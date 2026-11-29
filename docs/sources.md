@@ -575,6 +575,7 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
   - « The SEC does not allow "unclassified" bots or automated tools to crawl the site. »
 - **Limites** : « no more than 10 requests per second ».
 - **Décision : en attente.** Il faut une adresse e-mail dans l'agent utilisateur : une adresse sur sovermap.com, plus tard. Elle servira à confirmer les filiales des groupes américains (Exhibit 21 des formulaires 10-K).
+- **Essai du 29/11/2026** (05:00 UTC, depuis le PC, agent utilisateur `Sovermap-bot/0.1.0 (+https://github.com/sovermap/sovermap) contact@sovermap.com`) : la toute première requête, celle de `https://www.sec.gov/robots.txt`, a reçu la page « Request Rate Threshold Exceeded » (« Automated access to our sites must comply with SEC.gov's Privacy and Security Policy »). Aucune nouvelle requête automatique n'est faite, ni sous un autre agent : jamais de contournement. **Décision : lecture manuelle par une personne**, comme les rapports annuels (fiche 39) : les annexes « Exhibit 21 » des formulaires 10-K de F5, Inc., d'Akamai Technologies et d'Alphabet (13, 10 et 5 noms « État » au jour 8), téléchargées dans un navigateur par le propriétaire, puis lues en local.
 
 ### 37. Companies House (Royaume-Uni)
 - **Conditions, mot pour mot** : « We impose no rules or requirements on how the information on the public register is used » ; l'API « requires authentication credentials, in the form of an API key ».
