@@ -1,6 +1,6 @@
 # Le référencement de Sovermap
 
-Version du 22/11/2026 (chantier 2, D.7). Ce sont les fondations : **l'indexation reste fermée** jusqu'à l'ouverture (chantier 3), sur décision du propriétaire. Tant qu'elle est fermée, `robots.txt` interdit tout, chaque page porte `noindex, nofollow` (balise et en-tête `X-Robots-Tag`) et le plan du site est vide.
+Version du 22/11/2026 (chantier 2, D.7), mise à jour le 29/11/2026 (chantier 3 : les robots, E.4 ; les données structurées, H.3 ; les recherches, H.6). Ce sont les fondations : **l'indexation reste fermée** jusqu'à l'ouverture (chantier 3), sur décision du propriétaire. Tant qu'elle est fermée, `robots.txt` interdit tout, chaque page porte `noindex, nofollow` (balise et en-tête `X-Robots-Tag`) et le plan du site est vide.
 
 Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sans jamais dire qu'un site est « conforme » ou « non conforme » (`docs/juridique.md`).
 
@@ -38,8 +38,8 @@ Documentation de Google Search Central, lue le 22/11/2026 (les pages n'affichaie
 | `BreadcrumbList` | Montre la place de la page dans le site, dans les résultats sur ordinateur | Gardé, sur chaque page sauf l'accueil |
 | `WebSite` | Donne le nom du site dans les résultats (ordinateur et mobile) ; seulement sur la page d'accueil ; `name` et `url` exigés | Ajouté sur l'accueil, avec `name` et `url`. Sans `alternateName` : la question « Qui héberge l'État ? » n'est pas un autre nom du site |
 | Champ de recherche des liens annexes (`SearchAction`) | Retiré des résultats de Google le 21/11/2024 ; le balisage n'est plus utilisé | Pas ajouté |
-| `Organization` | Aide Google à reconnaître l'organisation, son logo dans les résultats et son panneau de connaissances | **Pas ajouté** : il présenterait Sovermap comme une organisation. Décision du propriétaire (point 11, Q4, réponse du point 13) : pas de balise `Organization` tant qu'aucune structure juridique n'existe ; un test le vérifie (`tests/referencement.test.ts`) |
-| `Dataset` | Rend un jeu de données visible dans Google Dataset Search ; `name` et `description` (50 à 5 000 caractères) exigés ; `license`, `creator`, `distribution` recommandés | Ajouté sur la page Données (`app/donnees/page.tsx`, `jsonLdDataset` de `lib/referencement.ts`) ; test : `tests/donnees-ouvertes.test.ts` |
+| `Organization` | Aide Google à reconnaître l'organisation, son logo dans les résultats et son panneau de connaissances | **Ajouté sur l'accueil** (brief du chantier 3, H.3, la commande la plus récente du propriétaire, qui remplace sa réponse du point 11, Q4) : Sovermap, l'adresse du site, son logo (`/apple-touch-icon.png`, 180 × 180) et son organisation GitHub (`sameAs`), dans un même `@graph` que `WebSite` (son `publisher`) ; aucune personne n'est nommée (C3-1) ; test : `tests/referencement.test.ts` |
+| `Dataset` | Rend un jeu de données visible dans Google Dataset Search ; `name` et `description` (50 à 5 000 caractères) exigés ; `license`, `creator`, `distribution` recommandés | Ajouté sur la page Données (`app/donnees/page.tsx`, `jsonLdDataset` de `lib/referencement.ts`) : sa licence, son créateur « Sovermap », ses fichiers CSV et JSON, sa couverture temporelle (le jour que décrivent les fichiers, remplacés chaque jour ; la série des jours est dans la branche donnees), sa date de mise à jour, l'accès gratuit (H.3) ; test : `tests/donnees-ouvertes.test.ts` |
 
 ## 3. La politique d'indexation
 
@@ -65,7 +65,18 @@ Proposée au point 11 du chantier 2, appliquée en attendant la réponse du prop
 
 ## 4. Les recherches visées, et la page qui y répond
 
-Les recherches viennent du brief et du propriétaire, jamais d'un outil de Google (aucune extraction automatique de ses suggestions ni de ses tendances). Le brief parle de « quatre recherches du propriétaire » : elles ne sont écrites dans aucun fichier du chantier ; les quatre premières lignes ci-dessous sont l'option recommandée au point 11, en attendant sa réponse.
+Les recherches viennent du brief et du propriétaire, jamais d'un outil de Google (aucune extraction automatique de ses suggestions ni de ses tendances).
+
+**Les quatre recherches du propriétaire** (brief du chantier 3, 25/11/2026) :
+
+| Recherche | Page qui répond | Pourquoi |
+|---|---|---|
+| sovermap | L'accueil (`/`) | Le nom du site, son titre, et les données structurées `WebSite` et `Organization` |
+| cloud ministère france | `/ministeres`, puis `/ministeres/<nom>` | Chaque ministère, ses sites et qui les sert ; « Pourquoi ça compte » cite la doctrine « Cloud au centre » |
+| cloud souveraineté france | « Pourquoi ça compte », puis `/pays/etats-unis` | Les textes (doctrine, loi SREN, SecNumCloud, CLOUD Act), cités et datés, puis les sites qui dépendent d'un siège hors de l'Union |
+| hébergeur souveraineté france | `/societes`, puis `/societes/<clé>` | Les hébergeurs et les CDN qui servent les sites de l'État, avec le pays de leur siège et de leur maison mère, sans jamais les comparer ni les recommander |
+
+**Les autres recherches visées** (point 11 du chantier 2) :
 
 | Recherche | Page qui répond | Pourquoi |
 |---|---|---|
@@ -150,6 +161,6 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 **Au chantier 3 (l'ouverture) :**
 - `NEXT_PUBLIC_SITE_URL=https://sovermap.com`, puis `SITE_INDEXING=open`, sur décision du propriétaire ;
 - Google Search Console (propriété de domaine, envoi de `/sitemap.xml`) et Bing Webmaster Tools ;
-- la déclaration de la réutilisation sur data.gouv.fr ;
-- des liens d'autres sites (presse, associations, communs numériques), jamais achetés ;
+- **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. La décision se rouvre s'il renonce un jour à l'anonymat ;
+- aucune création de liens par Claude Code : le propriétaire partagera le lien s'il le veut (presse, associations, communs numériques), jamais de liens achetés ;
 - relire les règles anti-spam de Google, et cette page.

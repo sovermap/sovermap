@@ -13,7 +13,11 @@ export const MOTIF_ROBOTS_DECLARES = "bot|crawl|spider|slurp|fetcher|scraper|arc
 /** The waiting page's addresses: the root, then the white list of the closed door (each entry ends with $ or /). */
 export const MOTIF_PAGE_D_ATTENTE = `^/$|^/(?:${LISTE_BLANCHE.join("|")})`;
 
-/** (a) The declared robots kept out of the radiographies: past half of Sovermap's monthly target (I.4). */
+/**
+ * (a) The declared robots kept out of the radiographies: past half of Sovermap's monthly target (I.4), read as a pace
+ * (half of it before the 15th, or the whole of it at any time: plan.md § 11), never as a fixed line the expected month
+ * would cross around the 20th.
+ */
 export const REGLE_URGENCE_ROBOTS = {
   name: "Urgence (a) : robots hors des radiographies",
   description: "E.7 : tous les robots declares refuses sur les radiographies ; desactivee hors urgence.",

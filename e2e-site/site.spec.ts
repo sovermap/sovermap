@@ -22,6 +22,7 @@ const PAGES: [string, string][] = [
   ["/societes/hebergeur-fr", "Hébergeur Exemple"],
   ["/ministeres", fr.ministeres.titre],
   ["/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
+  ["/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", fr.ministeres.comparer.titre],
   ["/demarches", fr.demarches.titre],
   ["/journal", fr.journal.titre],
   ["/journal/2026-11-21", fr.journal.jour("21/11/2026")],
@@ -53,6 +54,7 @@ const ROBOTS: [string, string][] = [
   ["/radiographie/service.example", "index, follow"],
   ["/radiographie/mairie.example", "noindex, follow"],
   ["/ministeres/ministere-de-l-exemple", "index, follow"],
+  ["/ministeres/comparer", "noindex, follow"],
   ["/societes/hebergeur-fr", "index, follow"],
   ["/pays/etats-unis", "index, follow"],
   ["/pays/allemagne", "noindex, follow"],
@@ -211,14 +213,19 @@ test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, c
   expect(await cle.text()).toBe(CLE_INDEXNOW);
 });
 
-test("accueil : les données structurées WebSite donnent le nom du site et son adresse", async ({ page }) => {
+test("accueil : les données structurées WebSite et Organization donnent le nom du site, son adresse et son logo", async ({
+  page,
+}) => {
   await page.goto("/");
   const scripts = page.locator('script[type="application/ld+json"]');
   await expect(scripts).toHaveCount(1);
-  const donnees = JSON.parse((await scripts.textContent()) ?? "{}") as Record<string, unknown>;
-  expect(donnees["@type"]).toBe("WebSite");
-  expect(donnees["name"]).toBe(fr.site.name);
-  expect(String(donnees["url"])).toMatch(/^https?:\/\/[^/]+\/$/);
+  const donnees = JSON.parse((await scripts.textContent()) ?? "{}") as { "@graph"?: Record<string, unknown>[] };
+  const [site, organisation] = donnees["@graph"] ?? [];
+  expect(site?.["@type"]).toBe("WebSite");
+  expect(site?.["name"]).toBe(fr.site.name);
+  expect(String(site?.["url"])).toMatch(/^https?:\/\/[^/]+\/$/);
+  expect(organisation?.["@type"]).toBe("Organization");
+  expect(String(organisation?.["logo"])).toMatch(/\/apple-touch-icon\.png$/);
 });
 
 test("clavier : le lien d'évitement d'abord, puis chaque élément atteint montre son focus", async ({ page }) => {
@@ -452,6 +459,33 @@ test("démarches : les plus utilisées d'abord, chacune avec le nom de son adres
   }
 });
 
+// « Comparer deux ministères » (R13, E.3): a form of two closed lists, then the two ministries side by side.
+test("comparer : deux ministères côte à côte, chacun avec ses domaines et ses exploitants", async ({ page }) => {
+  const t = fr.ministeres.comparer;
+  await page.goto("/ministeres");
+  await page.getByRole("link", { name: t.lien }).click();
+  await expect(page).toHaveURL(/\/ministeres\/comparer$/);
+  await expect(page.locator("main")).toContainText(t.choisir);
+  await page.getByLabel(t.premier).selectOption("ministere-de-l-exemple");
+  await page.getByLabel(t.second).selectOption("ministere-du-second-exemple");
+  await page.getByRole("button", { name: t.bouton }).click();
+  await expect(page).toHaveURL(/a=ministere-de-l-exemple&b=ministere-du-second-exemple$/);
+  const tableau = page.locator("main table");
+  await expect(tableau.locator("thead th")).toHaveCount(3);
+  await expect(tableau.locator("tfoot td").nth(0)).toHaveText("3");
+  await expect(tableau.locator("tfoot td").nth(1)).toHaveText("1");
+  await expect(page.getByRole("heading", { name: t.exploitants("Ministère du Second Exemple") })).toBeVisible();
+  // The same ministry twice, or an unknown one: the form only, never an error.
+  for (const adresse of [
+    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-de-l-exemple",
+    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-inconnu",
+  ]) {
+    await page.goto(adresse);
+    await expect(page.locator("main table")).toHaveCount(0);
+    await expect(page.locator("main")).toContainText(t.choisir);
+  }
+});
+
 // The Journal's Atom feed (point 13, § 10): served as Atom, well formed, announced by the journal's page.
 test("flux : le journal a un flux Atom bien formé, annoncé par sa page", async ({ page, request }) => {
   const reponse = await request.get("/journal/flux.xml");
@@ -512,7 +546,8 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
 }) => {
   await page.goto("/radiographie/service.example");
   await page.emulateMedia({ media: "print" });
-  for (const masque of [".entete", ".radiographie-modes", ".pied"]) await expect(page.locator(masque).first()).toBeHidden();
+  for (const masque of [".entete", ".radiographie-modes", ".pied"])
+    await expect(page.locator(masque).first()).toBeHidden();
   await expect(page.locator(".couche").first()).toBeVisible();
   await expect(page.locator("section.citer")).toBeVisible();
   await page.emulateMedia({ media: "screen" });

@@ -525,10 +525,13 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
             ],
             ["La collecte tourne sur les serveurs de GitHub Actions (même maison mère)."],
             [
-              "Le nom de domaine est enregistré chez Cloudflare, Inc., dont le siège est aux États-Unis, qui en est le registraire et en sert le DNS.",
+              "Le nom de domaine est enregistré chez Cloudflare, Inc., dont le siège est aux États-Unis, qui en est le registraire et en sert le DNS ; elle route aussi le courrier écrit aux adresses du site.",
             ],
             [
               "Dans votre navigateur : rien d’autre que le site lui-même. Aucune police, aucun script, aucune image ne vient d’un autre domaine.",
+            ],
+            [
+              "Sa politique de sécurité du contenu (CSP) n’autorise aucun autre domaine, mais garde une souplesse, « unsafe-inline », pour les scripts : Next.js écrit les données de chaque page dans de petits scripts en ligne, et les deux autres voies ne conviennent pas à des pages gardées en cache (un code à chaque visite, ou une intégrité qui ne couvre que les scripts externes). Les outils d’analyse des sites le notent ; le détail est dans le fichier SECURITY.md du dépôt.",
             ],
           ],
         },

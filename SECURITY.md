@@ -21,7 +21,11 @@ Vous pouvez aussi écrire à **security@sovermap.com**. Le fichier [`/.well-know
 
 ## Ce que le site ne fait pas
 
-Le site n’a ni compte, ni formulaire, ni cookie. Il ne charge aucun service tiers dans le navigateur. Les données collectées sont affichées en texte, jamais interprétées comme du HTML.
+Le site n’a ni compte ni cookie. Son seul formulaire, « Comparer deux ministères », n’a aucune saisie libre : deux choix dans des listes fermées, envoyés dans l’adresse de la page et comparés à la liste du jour. Il ne charge aucun service tiers dans le navigateur. Les données collectées sont affichées en texte, jamais interprétées comme du HTML.
+
+## La politique de sécurité du contenu (CSP)
+
+Le site envoie une CSP stricte : aucun domaine tiers (`default-src 'self'`), aucun cadre (`frame-ancestors 'none'`), aucun objet, aucun formulaire vers ailleurs. Une seule souplesse reste : `'unsafe-inline'` pour les scripts et les styles. Next.js écrit les données de chaque page dans de petits scripts en ligne ; sans cette souplesse, ils sont bloqués. Les deux autres voies ne conviennent pas ici : un « nonce » change à chaque requête, donc chaque page devrait être rendue à chaque visite, sans cache ; l'intégrité des scripts (SRI, expérimentale dans Next.js) ne couvre que les scripts externes. Essai refait le 29/11/2026 (Next.js 16.4.6) : sans `'unsafe-inline'`, 175 violations sur dix types de page ; le 22/11/2026, 137. Ce qui limite le risque : aucune saisie libre n’est envoyée au serveur, toutes les données s’affichent en texte (jamais en HTML), et le site ne charge rien d’un autre domaine.
 
 ## In English
 

@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
+import { ORGANISATION } from "@/lib/donnees/ouvertes";
 import { indexingOpen } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -91,9 +92,16 @@ export function jsonLdDataset(
     url: `${origine}/donnees`,
     license: "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
     isAccessibleForFree: true,
+    creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
     dateModified: date,
+    // The day the listed files describe (H.3): each is the state of that day, replaced every day; the series of the days
+    // lives in the « donnees » branch, which is no downloadable file (the second fresh review).
+    temporalCoverage: date.slice(0, 10),
     spatialCoverage: "France",
-    distribution: fichiers.map((f) => ({ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: f.adresse })),
+    distribution: fichiers.flatMap((f) => {
+      const format = f.fichier.endsWith(".csv") ? "text/csv" : f.fichier.endsWith(".json") ? "application/json" : null;
+      return format === null ? [] : [{ "@type": "DataDownload", encodingFormat: format, contentUrl: f.adresse }];
+    }),
   };
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
@@ -109,10 +117,26 @@ export function metadonneesTexte(page: { chemin: string; titre: string; descript
 }
 
 /**
- * The site's structured data (schema.org WebSite: its name and its home page, which Google reads on the home page for
- * the site's name), as the text of a script that is never executed: JSON whose « < » can never close the script.
+ * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
+ * page, which Google reads for the site's name) and Organization (Sovermap, the site's address, its logo, its GitHub
+ * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
+ * is named: the publisher stays anonymous (C3-1).
  */
 export function jsonLdSite(origine: string): string {
-  const donnees = { "@context": "https://schema.org", "@type": "WebSite", name: fr.site.name, url: `${origine}/` };
+  const organisation = `${origine}/#organisation`;
+  const donnees = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: fr.site.name, url: `${origine}/`, publisher: { "@id": organisation } },
+      {
+        "@type": "Organization",
+        "@id": organisation,
+        name: fr.site.name,
+        url: `${origine}/`,
+        logo: `${origine}/apple-touch-icon.png`,
+        sameAs: [`https://github.com/${ORGANISATION}`],
+      },
+    ],
+  };
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }

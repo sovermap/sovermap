@@ -69,12 +69,12 @@ Ce qui distingue Sovermap :
 
 **R10. Le Journal.** On y lit les changements confirmés (« déménagements »), jour par jour. Un changement n'apparaît qu'après deux collectes concordantes.
 
-**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (adresse sur sovermap.com, plus tard) ou par une issue GitHub publique. Il n'y a aucun formulaire sur le site. La correction est inscrite dans la page Corrections.
+**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (adresse sur sovermap.com, plus tard) ou par une issue GitHub publique. Il n'y a aucun formulaire de signalement sur le site (son seul formulaire, « Comparer deux ministères », R13, n'a que deux listes fermées). La correction est inscrite dans la page Corrections.
 
 ### P3 — plus tard
 
 - **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11).
-- **R13.** « Comparer deux ministères ».
+- **R13.** « Comparer deux ministères » : **faite au chantier 3** (E.3), à l'adresse `/ministeres/comparer` (EX-26), son coût tenant dans la cible (`plan.md` § 11).
 - **R14.** Les archives citables avec un DOI.
 - **R15.** La messagerie (MX) comme couche affichée : **avancée au chantier 2** (C2-1, D3 modifiée le 20/11/2026), avec son propre chiffre (R1, R2, EX-02).
 
@@ -127,6 +127,7 @@ Ce qui distingue Sovermap :
   - `/radiographie/<domaine>` : la Radiographie d'un domaine enregistré, par son nom (`/radiographie/impots.gouv.fr`) ;
   - `/pays/<nom>` : un pays, par son nom français sans accents ni espaces (`/pays/etats-unis`) ;
   - `/ministeres` et `/ministeres/<nom>` : la liste, puis un ministère par son nom court ; un ministère renommé garde son ancienne adresse, qui renvoie (308) vers la nouvelle ;
+  - `/ministeres/comparer?a=<nom>&b=<nom>` : « Comparer deux ministères » (R13, chantier 3, E.3), une seule page pour toutes les paires, jamais indexée ;
   - `/societes` et `/societes/<clé>` : la liste, puis une société par sa clé du référentiel (`/societes/celeste`) ;
   - `/territoires`, puis une région, un département, une commune ou un groupement par son code officiel et son nom : `/regions/53-bretagne`, `/departements/35-ille-et-vilaine`, `/communes/35238-rennes`, `/groupements/<SIREN>-<nom>` (le code officiel d'abord : deux communes peuvent porter le même nom ; un nom sans accents ni espaces) ;
   - `/demarches` : les démarches en ligne de l'Observatoire de la DINUM (C.8), sur une seule page ;
@@ -160,7 +161,7 @@ Le site ne montre pas :
 Il n'y aura pas :
 - de jeu ;
 - de classement « de la honte », de note morale, ni de commentaire politique ;
-- de compte visiteur, de formulaire, de base de données ni de Supabase ;
+- de compte visiteur, de formulaire à saisie libre, de base de données ni de Supabase (le seul formulaire, « Comparer deux ministères », n'a que deux listes fermées) ;
 - de requête HTTP vers les sites mesurés en V1 (le DNS seulement), sauf décision contraire.
 
 Hors du chantier T1 (voir `plan.md`) : la collecte quotidienne complète, l'Atlas réel, les fiches complètes, les textes définitifs, l'anglais, les pages légales finales, le branchement de sovermap.com et l'ouverture au public.

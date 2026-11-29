@@ -1026,6 +1026,18 @@
     font: inherit;
   }
 
+  /* The two lists of « Comparer deux ministères », like the search's field: 44 px, the controls' border. */
+  .comparer select {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-controle);
+    border-radius: var(--radius-trait);
+    background: var(--color-surface);
+    color: var(--color-encre);
+    font: inherit;
+  }
+
   .recherche-etat {
     margin: 0;
     min-height: 1.25rem;

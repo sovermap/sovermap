@@ -51,20 +51,33 @@ describe("the sitemaps (D.7)", () => {
   });
 });
 
-describe("the site's structured data (D.7)", () => {
-  it("gives the site's name and its home page, as JSON that no « < » can close", () => {
+describe("the site's structured data (D.7, H.3)", () => {
+  it("gives the site's name and home page, and Sovermap as an organization, as JSON that no « < » can close", () => {
     const texte = jsonLdSite("https://sovermap.com");
     expect(texte).not.toContain("<");
     expect(JSON.parse(texte)).toEqual({
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "Sovermap",
-      url: "https://sovermap.com/",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          name: "Sovermap",
+          url: "https://sovermap.com/",
+          publisher: { "@id": "https://sovermap.com/#organisation" },
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://sovermap.com/#organisation",
+          name: "Sovermap",
+          url: "https://sovermap.com/",
+          logo: "https://sovermap.com/apple-touch-icon.png",
+          sameAs: ["https://github.com/sovermap"],
+        },
+      ],
     });
   });
 
-  it("names no organization, no publisher and no author while no legal structure exists (point 11, Q4)", () => {
-    expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Organization|publisher|author|creator/);
+  it("names no person: the publisher stays anonymous (C3-1)", () => {
+    expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Person|author|founder|employee/);
   });
 });
 

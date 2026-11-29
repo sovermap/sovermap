@@ -23,6 +23,8 @@ if (dossier === undefined) throw new Error("usage : npx tsx scripts/donnees-essa
 
 const DATE_ESSAI = "2026-11-21";
 const MINISTERE = "00000000-0000-4000-8000-000000000001";
+/** A second made-up ministry, for « Comparer deux ministères » (E.3): it shares one domain with the first. */
+const MINISTERE_2 = "00000000-0000-4000-8000-000000000002";
 
 /** The AS of each made-up company: the CDN's, the relay's (an American subsidiary of a French group), the host's. */
 const AS_DE: Readonly<Record<string, number>> = { "cdn-us": 64500, "relais-us": 64501, "bouclier-il": 64502 };
@@ -82,7 +84,7 @@ const etat: Etat = {
   domaines: new Map([
     ["service.example", domaine("service.example", "État", [MINISTERE])],
     ["nuage.example", domaine("nuage.example", "État", [MINISTERE])],
-    ["relais.example", domaine("relais.example", "État", [MINISTERE])],
+    ["relais.example", domaine("relais.example", "État", [MINISTERE, MINISTERE_2])],
     ["mairie.example", domaine("mairie.example", "hors État", [])],
     ["bouclier.example", domaine("bouclier.example", "hors État", [])],
     ["panne.example", domaine("panne.example", "hors État", [])],
@@ -197,7 +199,10 @@ const fichiers = new Map<string, string>([
         },
       ],
     ]),
-    organismes: new Map([[MINISTERE, { nom: "Ministère de l’Exemple", sigle: null, ministere: null }]]),
+    organismes: new Map([
+      [MINISTERE, { nom: "Ministère de l’Exemple", sigle: null, ministere: null }],
+      [MINISTERE_2, { nom: "Ministère du Second Exemple", sigle: null, ministere: null }],
+    ]),
     organismesDe: new Map(),
     // Three made-up démarches (C.8, D.2): one on a measured name, one on a name the day does not measure, one without
     // an online address.
