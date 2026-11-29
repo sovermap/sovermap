@@ -1,0 +1,60 @@
+// What a screen reader says of the main pages (MEGA C3, G.3): the Virtual Screen Reader of Guidepup (a development
+// dependency), loaded into the page, walks the whole accessibility tree, item after item, as a reader's « next » does.
+// What a person hears must hold: the skip link first, the four regions (banner, main navigation, main, footer), the
+// menus read as lists, one heading of level 1, and no link, button or image without a name. No real screen reader is
+// replaced: the owner's own phone checks the site at the opening (I.2).
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { expect, test } from "@playwright/test";
+import { fr } from "../lib/i18n/fr";
+
+const require = createRequire(import.meta.url);
+const LECTEUR = readFileSync(require.resolve("@guidepup/virtual-screen-reader/browser.js"), "utf8");
+const PAGES = ["/", "/radiographie/service.example", "/ministeres/ministere-de-l-exemple", "/methode"];
+
+// The reader is loaded from a blob address, which the site's own CSP refuses, rightly: only in this test.
+test.use({ bypassCSP: true });
+
+for (const chemin of PAGES) {
+  test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({ page }) => {
+    await page.goto(chemin, { waitUntil: "load" });
+    const phrases = await page.evaluate(async (code) => {
+      const adresse = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      const { virtual } = (await import(adresse)) as {
+        virtual: {
+          start(o: { container: Node }): Promise<void>;
+          next(): Promise<void>;
+          lastSpokenPhrase(): Promise<string>;
+          spokenPhraseLog(): Promise<string[]>;
+          stop(): Promise<void>;
+        };
+      };
+      await virtual.start({ container: document.body });
+      for (let i = 0; i < 4000 && (await virtual.lastSpokenPhrase()) !== "end of document"; i += 1)
+        await virtual.next();
+      const log = [...(await virtual.spokenPhraseLog())];
+      await virtual.stop();
+      return log;
+    }, LECTEUR);
+
+    expect(phrases.at(-1), chemin).toBe("end of document");
+    // The skip link is the first thing read.
+    expect(phrases[1], chemin).toBe(`link, ${fr.coque.evitement}`);
+    for (const region of ["banner", `navigation, ${fr.coque.navigation.libelle}`, "main", "contentinfo"]) {
+      expect(phrases, `${chemin} : ${region}`).toContain(region);
+    }
+    // The menu is read as a list of its seven links, each with its place (« 1 of 7 »).
+    expect(phrases.join("\n"), chemin).toContain(
+      "navigation, Navigation principale\nlist\nlistitem, level 1, position 1, set size 7\nlink, Atlas",
+    );
+    expect(
+      phrases.filter((p) => /^heading, .*, level 1$/.test(p)),
+      chemin,
+    ).toHaveLength(1);
+    // Nothing that a person can reach is mute.
+    expect(
+      phrases.filter((p) => /^(link|button|img|image|graphic|combobox|textbox)$/.test(p)),
+      chemin,
+    ).toEqual([]);
+  });
+}
