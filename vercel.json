@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["cdg1"],
+  "ignoreCommand": "node scripts/vercel-ignore.ts",
+  "git": {
+    "deploymentEnabled": {
+      "dependabot/**": false,
+      "donnees": false,
+      "feat/c2-*": false
+    }
+  }
+}

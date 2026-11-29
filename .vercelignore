@@ -1,0 +1,5 @@
+# Never sent to Vercel by the CLI, which does not read .gitignore (MEGA C3, review of the first commit): the local list
+# of forbidden words, and the local results of measurement. Previews are made from a copy (git archive) anyway.
+.prive/
+essais/
+echantillon/

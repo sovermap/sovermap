@@ -1,0 +1,1437 @@
+{
+  "version": "0.4",
+  "date": "2026-11-23",
+  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4). La table complète est établie en T3.",
+  "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ».",
+  "as": {
+    "13335": {
+      "societe": "cloudflare-inc",
+      "titulaire_registre": "Cloudflare, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS13335 « CLOUDFLARENET - Cloudflare, Inc. »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Fichier de délégation de l'ARIN du 20/11/2026 (fiche 21) : l'AS13335 a le même titulaire que 7 des 15 plages IPv4 de la liste officielle de Cloudflare (fiche 27)",
+          "url": "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "54113": {
+      "societe": "fastly-inc",
+      "titulaire_registre": "Fastly, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS54113 « FASTLY - Fastly, Inc. »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Fichier de délégation de l'ARIN du 20/11/2026 (fiche 21) : l'AS54113 a le même titulaire que 13 des 21 plages IPv4 de la liste officielle de Fastly (fiche 27)",
+          "url": "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "20940": {
+      "societe": "akamai-international-bv",
+      "titulaire_registre": "Akamai International B.V.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS20940 « AKAMAI-ASN1 Akamai International B.V. »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "19551": {
+      "societe": "incapsula-inc",
+      "titulaire_registre": "Incapsula Inc",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS19551 « INCAPSULA - Incapsula Inc », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Fichier de délégation de l'ARIN du 20/11/2026 (fiche 21) : l'AS19551 a le même titulaire que 6 des 11 plages IPv4 de la liste officielle d'Imperva (fiche 27)",
+          "url": "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "198949": {
+      "societe": "radware-ltd",
+      "titulaire_registre": "Radware Ltd",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Radware Ltd",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : Radware Ltd (nom légal en hébreu), LEI 254900LYRZOTBQ99ZG59, Israël",
+          "url": "https://search.gleif.org/#/record/254900LYRZOTBQ99ZG59",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "48851": {
+      "societe": "radware-ltd",
+      "titulaire_registre": "Radware Ltd",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Radware Ltd",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : Radware Ltd (nom légal en hébreu), LEI 254900LYRZOTBQ99ZG59, Israël",
+          "url": "https://search.gleif.org/#/record/254900LYRZOTBQ99ZG59",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "8426": {
+      "societe": "claranet-limited",
+      "titulaire_registre": "Claranet Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Claranet Limited",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : CLARANET LIMITED, LEI 636700X36UM8OJWF4811, Royaume-Uni",
+          "url": "https://search.gleif.org/#/record/636700X36UM8OJWF4811",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "35280": {
+      "societe": "f5-networks-sarl",
+      "titulaire_registre": "F5 Networks SARL",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire F5 Networks SARL",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : F5 NETWORKS, SIREN 433615036, siège à Suresnes",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/433615036",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "60855": {
+      "societe": "dinum",
+      "titulaire_registre": "La Direction interministérielle du numérique",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS DISIC-RIE-AS, titulaire LA DIRECTION INTERMINISTERIELLE DU NUMERIQUE",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA), version du 18/11/2026 : Direction interministérielle du numérique",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "50588": {
+      "societe": "mae",
+      "titulaire_registre": "Ministère de l'Europe et des Affaires étrangères",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS FR-MAE, titulaire Ministere De L'europe Et Des Affaires Etrangeres",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA), version du 18/11/2026 : Ministère de l'Europe et des Affaires étrangères",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "16276": {
+      "societe": "ovh-sas",
+      "titulaire_registre": "OVH SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire OVH SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : OVH, SAS, SIREN 424761419, siège à Roubaix",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/424761419",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "2200": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS FR-RENATER, titulaire Renater",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, groupement d'intérêt public, SIREN 180089476",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "2202": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS FR-RENATER-REAUMUR, titulaire Renater",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : RENATER, groupement d'intérêt public, SIREN 180089476",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "2060": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS FR-RENATER, titulaire Renater",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : RENATER, groupement d'intérêt public, SIREN 180089476",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "2259": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS FR-RAREST, titulaire Renater",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : RENATER, groupement d'intérêt public, SIREN 180089476",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "34177": {
+      "societe": "celeste",
+      "titulaire_registre": "Celeste SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Celeste SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : CELESTE, SAS, SIREN 439905837, siège à Champs-sur-Marne",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/439905837",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "15557": {
+      "societe": "sfr",
+      "titulaire_registre": "Societe Francaise Du Radiotelephone - SFR SA",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS LDCOMNET, titulaire Societe Francaise Du Radiotelephone - SFR SA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : SOCIETE FRANCAISE DU RADIOTELEPHONE - S.F.R, SIREN 343059564, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/343059564",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "15401": {
+      "societe": "orange-business-services",
+      "titulaire_registre": "Orange Business Services SA",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS EOLAS-AS, titulaire Orange Business Services SA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : ORANGE BUSINESS SERVICES, SIREN 345039416, siège à Saint-Denis",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/345039416",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "3215": {
+      "societe": "orange",
+      "titulaire_registre": "Orange S.A.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Orange S.A.",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : ORANGE, SIREN 380129866, siège à Issy-les-Moulineaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/380129866",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "35625": {
+      "societe": "eurofiber-france",
+      "titulaire_registre": "Eurofiber France SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS EUROFIBER-FRANCE, titulaire Eurofiber France SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : EUROFIBER FRANCE, SAS, SIREN 530018639, siège à Issy-les-Moulineaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/530018639",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "24935": {
+      "societe": "eurofiber-france",
+      "titulaire_registre": "Eurofiber France SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS ATE-AS, titulaire Eurofiber France SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : EUROFIBER FRANCE, SAS, SIREN 530018639",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/530018639",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "12601": {
+      "societe": "cegedim-cloud",
+      "titulaire_registre": "Cegedim.Cloud SASU",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire Cegedim.Cloud SASU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : CEGEDIM.CLOUD, SAS, SIREN 790173066, siège à Boulogne-Billancourt",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/790173066",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "47957": {
+      "societe": "worldline-igsa",
+      "titulaire_registre": "Worldline IGSA SA",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS ING-AS, titulaire Worldline IGSA SA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : WORLDLINE IGSA, SIREN 317218758, siège à Puteaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/317218758",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "205461": {
+      "societe": "france-travail",
+      "titulaire_registre": "France Travail EPA",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS PE-AS, titulaire France Travail EPA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : FRANCE TRAVAIL, établissement public, SIREN 130005481, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/130005481",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "201085": {
+      "societe": "antemeta",
+      "titulaire_registre": "ANTEMETA SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire ANTEMETA SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : ANTEMETA, SAS, SIREN 489288969, siège à Guyancourt",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/489288969",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "15826": {
+      "societe": "nfrance-conseil",
+      "titulaire_registre": "NFrance Conseil",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire NFrance Conseil",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : NFRANCE CONSEIL, SAS, SIREN 425052941, siège à Toulouse",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/425052941",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "48426": {
+      "societe": "over-link",
+      "titulaire_registre": "OVER-LINK s.a.s.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire OVER-LINK s.a.s.",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : OVER-LINK, SAS, SIREN 443569330, siège à Valbonne",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/443569330",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "6738": {
+      "societe": "dri",
+      "titulaire_registre": "DRI SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire DRI SAS (Sirene donne plusieurs sociétés « DRI » : aucune n'est retenue sans preuve)",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "51038": {
+      "societe": "hcl",
+      "titulaire_registre": "Hospices civils de Lyon",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS HCL, titulaire Hospices civils de Lyon",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : HOSPICES CIVILS DE LYON, établissement d'hospitalisation, SIREN 266900273",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/266900273",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "48140": {
+      "societe": "acoss",
+      "titulaire_registre": "Agence Centrale Des Organismes De Securite Sociale",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS cirtilnet, titulaire Agence Centrale Des Organismes De Securite Sociale",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : AGENCE CENTRALE DES ORGANISMES DE SECURITE SOCIALE, établissement public, SIREN 180035016, siège à Montreuil",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035016",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "20756": {
+      "societe": "nameshield",
+      "titulaire_registre": "NAMESHIELD SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : titulaire NAMESHIELD SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : NAMESHIELD, SAS, SIREN 399140961, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/399140961",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "209510": {
+      "societe": "nameshield",
+      "titulaire_registre": "NAMESHIELD SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, fichier du 01/11/2026), d'après le registre du RIPE NCC : AS NAMESHIELDGRP, titulaire NAMESHIELD SAS",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : NAMESHIELD, SAS, SIREN 399140961, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/399140961",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "29169": {
+      "societe": "gandi",
+      "titulaire_registre": "GANDI SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS29169 GANDI-AS, titulaire GANDI SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Sirene : GANDI, SAS, SIREN 423093459, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/423093459",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "50624": {
+      "societe": "outscale",
+      "titulaire_registre": "Outscale SASU",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS50624 OUTSCALE, titulaire Outscale SASU, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Sirene : OUTSCALE (3DS OUTSCALE), SAS, SIREN 527594493, siège à Saint-Cloud, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/527594493",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "16509": {
+      "societe": "amazon-com-inc",
+      "titulaire_registre": "Amazon.com, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS16509 AMAZON-02, titulaire Amazon.com, Inc., pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : AMAZON.COM, INC., LEI ZXTILKJKG63JELOEG630, société du Delaware, bureaux à Seattle (États-Unis)",
+          "url": "https://search.gleif.org/#/record/ZXTILKJKG63JELOEG630",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "12876": {
+      "societe": "scaleway",
+      "titulaire_registre": "Scaleway SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS12876, titulaire Scaleway SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Sirene : SCALEWAY, SAS, SIREN 433115904, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/433115904",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "24940": {
+      "societe": "hetzner-online",
+      "titulaire_registre": "Hetzner Online GmbH",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS24940 HETZNER-AS, titulaire Hetzner Online GmbH, pays d'enregistrement DE",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : Hetzner Online GmbH, LEI 391200XMWUW8G8MXV439, siège à Gunzenhausen (Allemagne), HRB 6089",
+          "url": "https://search.gleif.org/#/record/391200XMWUW8G8MXV439",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "203476": {
+      "societe": "gandi",
+      "titulaire_registre": "GANDI SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS203476 GANDI-AS-2, titulaire GANDI SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : GANDI, SAS, SIREN 423093459, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/423093459",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "13273": {
+      "societe": "alter-way",
+      "titulaire_registre": "Alter Way SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS13273 ALTERWAY-OPS, titulaire Alter Way SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ALTER WAY, SAS, SIREN 490932308, siège à Asnières-sur-Seine, active (seule société « Alter Way » active)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/490932308",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "41628": {
+      "societe": "alter-way",
+      "titulaire_registre": "Alter Way SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS41628 ALTERWAYHOSTING-NETWORK, titulaire Alter Way SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ALTER WAY, SAS, SIREN 490932308, siège à Asnières-sur-Seine, active (seule société « Alter Way » active)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/490932308",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "20994": {
+      "societe": "actimage-consulting",
+      "titulaire_registre": "Actimage Consulting SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS20994 ACTIMAGE, titulaire Actimage Consulting SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ACTIMAGE CONSULTING SAS, SAS, SIREN 479557894, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/479557894",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "29222": {
+      "societe": "infomaniak-network",
+      "titulaire_registre": "Infomaniak Network SA",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS29222 Infomaniak-AS, titulaire Infomaniak Network SA, pays d'enregistrement CH",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8784": {
+      "societe": "odigo",
+      "titulaire_registre": "Odigo SASU",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8784 AS8784, titulaire Odigo SASU, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ODIGO, SAS, SIREN 529038978, siège à Boulogne-Billancourt, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/529038978",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "50474": {
+      "societe": "o2switch",
+      "titulaire_registre": "O2SWITCH SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS50474 O2SWITCH, titulaire O2SWITCH SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : O2SWITCH, SAS, SIREN 510909807, siège à Clermont-Ferrand, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/510909807",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "41653": {
+      "societe": "aqua-ray",
+      "titulaire_registre": "Aqua Ray SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS41653 AQUARAY, titulaire Aqua Ray SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : AQUA RAY, SAS, SIREN 447997099, siège à Ivry-sur-Seine, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/447997099",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "5410": {
+      "societe": "bouygues-telecom",
+      "titulaire_registre": "Bouygues Telecom SA",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS5410 BOUYGTEL-ISP, titulaire Bouygues Telecom SA, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : BOUYGUES TELECOM, société anonyme, SIREN 397480930, siège à Meudon, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/397480930",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8677": {
+      "societe": "worldline",
+      "titulaire_registre": "Worldline SA",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8677 WORLDLINE, titulaire Worldline SA, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : WORLDLINE, société anonyme, SIREN 378901946, siège à Puteaux, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/378901946",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8075": {
+      "societe": "microsoft-corporation",
+      "titulaire_registre": "Microsoft Corporation",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8075 MICROSOFT-CORP-MSN-AS-BLOCK, titulaire Microsoft Corporation, pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : MICROSOFT CORPORATION, LEI INR2EJN1ERAN0W5ZP974, société de l'État de Washington, bureaux à Redmond (États-Unis)",
+          "url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8304": {
+      "societe": "ecritel",
+      "titulaire_registre": "Ecritel SASU",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8304 ECRITEL-FRANCE, titulaire Ecritel SASU, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ECRITEL, SAS, SIREN 332484021, siège à Arradon, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/332484021",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "30781": {
+      "societe": "free-pro",
+      "titulaire_registre": "Free Pro SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS30781 JAGUAR-AS, titulaire Free Pro SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : FREE PRO (JAGUAR NETWORK), SAS, SIREN 439099656, siège à Marseille, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/439099656",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "47583": {
+      "societe": "hostinger-operations",
+      "titulaire_registre": "Hostinger Operations UAB",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 20/11/2026 (fiche 22) : AS47583 AS-HOSTINGER, organisation ORG-HOU2-RIPE, Hostinger Operations UAB, LT (IPtoASN, fichier daté du 01/11/2026, donnait encore Hostinger International Limited, CY)",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : HOSTINGER operations, UAB, LEI 894500QM0U6LWXLTOR14 (échu depuis le 23/09/2025), siège à Vilnius (Lituanie), registre 306308157",
+          "url": "https://search.gleif.org/#/record/894500QM0U6LWXLTOR14",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8560": {
+      "societe": "ionos-se",
+      "titulaire_registre": "IONOS SE",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8560 IONOS-AS, titulaire IONOS SE, pays d'enregistrement DE",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : IONOS SE, LEI 54930038KPLOYRDHV375, siège à Montabaur (Allemagne), HRB 24498",
+          "url": "https://search.gleif.org/#/record/54930038KPLOYRDHV375",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "50954": {
+      "societe": "eyona",
+      "titulaire_registre": "Eyona SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS50954 Eyona, titulaire Eyona SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre, « Eyona SAS », n'est rapproché d'une société de Sirene que par son nom (une seule « Eyona », d'activité principale sans rapport apparent avec un réseau) ; ce rapprochement n'est pas une seconde source."
+    },
+    "60362": {
+      "societe": "alwaysdata",
+      "titulaire_registre": "alwaysdata SARL",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS60362 alwaysdata, titulaire alwaysdata SARL, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ALWAYSDATA, SARL, SIREN 492893490, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/492893490",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "396982": {
+      "societe": "google-llc",
+      "titulaire_registre": "Google LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS396982 GOOGLE-CLOUD-PLATFORM, titulaire Google LLC, pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : GOOGLE LLC, LEI 7ZW8QJWVPR4P1J1KQY45, société du Delaware (États-Unis)",
+          "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "197696": {
+      "societe": "evolix",
+      "titulaire_registre": "Evolix SARL",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS197696 EVOLIX-AS, titulaire Evolix SARL, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : EVOLIX, SARL, SIREN 451952295, siège à Marseille, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/451952295",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "53589": {
+      "societe": "planethoster",
+      "titulaire_registre": "PlanetHoster",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS53589 PLANETHOSTER-8, titulaire PlanetHoster, pays d'enregistrement CA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "20529": {
+      "societe": "alfa-safety",
+      "titulaire_registre": "Alfa-Safety SARL",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS20529 AS1_ALFA-SAFETY, titulaire Alfa-Safety SARL, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "8220": {
+      "societe": "colt-technology-services-group-limited",
+      "titulaire_registre": "COLT Technology Services Group Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS8220 COLT, titulaire COLT Technology Services Group Limited, pays d'enregistrement GB",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : COLT TECHNOLOGY SERVICES GROUP LIMITED, siège à Londres (Royaume-Uni), Companies House 03232904 ; LEI non renouvelé depuis le 10/10/2016",
+          "url": "https://search.gleif.org/#/record/213800PIMH7Q7M27DB82",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "14061": {
+      "societe": "digitalocean-llc",
+      "titulaire_registre": "DigitalOcean, LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS14061 DIGITALOCEAN-ASN, titulaire DigitalOcean, LLC, pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : DigitalOcean, LLC, société du Delaware (n° 5118787), bureaux à New York (États-Unis)",
+          "url": "https://search.gleif.org/#/record/549300EDRXGWOG3MUL20",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "15169": {
+      "societe": "google-llc",
+      "titulaire_registre": "Google LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS15169 GOOGLE, titulaire Google LLC, pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : GOOGLE LLC, société du Delaware (États-Unis)",
+          "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Le fichier de l'ARIN donne à AS396982 (déjà relié à google-llc) un autre identifiant de titulaire : le rattachement repose sur le nom du titulaire, Google LLC, identique à la fiche GLEIF de la société."
+    },
+    "15830": {
+      "societe": "equinix-emea-acquisition-enterprises-bv",
+      "titulaire_registre": "Equinix (EMEA) Acquisition Enterprises B.V.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS15830 Equinix, titulaire Equinix (EMEA) Acquisition Enterprises B.V., pays d'enregistrement NL",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : Equinix (EMEA) Acquisition Enterprises B.V., fiche de catégorie succursale (« BRANCH »), adresse légale à Amsterdam (Pays-Bas), registre 63332248 ; LEI non renouvelé depuis le 22/09/2018",
+          "url": "https://search.gleif.org/#/record/549300PYU1L7U0OHTS42",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "48613": {
+      "societe": "cirso",
+      "titulaire_registre": "Ctre Informatique Recouvrement Sud Ouest",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS48613 Cirsonet, titulaire Ctre Informatique Recouvrement Sud Ouest, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : CTRE INFORMATIQUE RECOUVREMENT SUD OUEST (CIRSO), organisme du régime général de la sécurité sociale, SIREN 776901142, siège à Toulouse, actif",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/776901142",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "28855": {
+      "societe": "octopuce",
+      "titulaire_registre": "Octopuce s.a.r.l.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS28855 OCTOPUCE-AS, titulaire Octopuce s.a.r.l., pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "37153": {
+      "societe": "xneelo-pty-ltd",
+      "titulaire_registre": "Xneelo (Pty) Ltd",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS37153, titulaire Xneelo (Pty) Ltd, pays d'enregistrement ZA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "21000": {
+      "societe": "atos-france",
+      "titulaire_registre": "Atos France SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS21000 ATOS-AS, titulaire Atos France SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : ATOS FRANCE, SAS, SIREN 408024719, siège à Bezons, active (l'autre « ATOS FRANCE » de Sirene, SIREN 534714175, est une SARL d'une autre activité)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/408024719",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "50812": {
+      "societe": "axess-online",
+      "titulaire_registre": "Axess OnLine SARL",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS50812 AXESS-ONLINE, titulaire Axess OnLine SARL, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : AXESS ONLINE (AXESS NETWORK - AXESS TELECOM), SARL, SIREN 489548065, siège à Valence, active (seul résultat pour « Axess Online »)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/489548065",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "60068": {
+      "societe": "datacamp-limited",
+      "titulaire_registre": "Datacamp Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS60068 CDN77, titulaire Datacamp Limited, pays d'enregistrement GB",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : DataCamp Limited, siège à Londres (Royaume-Uni), Companies House 07489096",
+          "url": "https://search.gleif.org/#/record/315700H7VY11ZEYPCG73",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "1945": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS1945 FR-LyRES, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS1945 FR-LyRES a pour organisation « Renater », la même que AS2060, AS2200, AS2202 et AS2259, déjà reliés à renater."
+    },
+    "197562": {
+      "societe": "boscop",
+      "titulaire_registre": "Boscop SC",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS197562 BOSCOP, titulaire Boscop SC, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "21409": {
+      "societe": "ikoula-net",
+      "titulaire_registre": "Ikoula Net SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS21409 IKOULA, titulaire Ikoula Net SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : IKOULA NET (IKOULA), SAS, SIREN 417680618, siège à Paris, active, activité 63.11Z (traitement de données, hébergement et activités connexes) ; seule société de ce nom",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/417680618",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "1712": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS1712 FR-RENATER-ENST, titulaire Renater, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS1712 FR-RENATER-ENST a pour organisation « Renater », la même que AS1945 et AS2060, déjà relié(s) à renater."
+    },
+    "2269": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2269 FR-U-PARISSUD-ORSAY, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2269 FR-U-PARISSUD-ORSAY a pour organisation « Renater », la même que AS1945 et AS2060, déjà relié(s) à renater."
+    },
+    "2457": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2457 FR-RAIMU-2, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2457 FR-RAIMU-2 a pour organisation « Renater », la même que AS1945 et AS2060, déjà relié(s) à renater."
+    },
+    "2280": {
+      "societe": "orange",
+      "titulaire_registre": "Orange S.A.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2280 OCBHoney, titulaire Orange S.A., pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : ORANGE, SIREN 380129866, siège à Issy-les-Moulineaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/380129866",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2280 OCBHoney a pour organisation « Orange S.A. », la même que AS3215, déjà relié(s) à orange."
+    },
+    "14618": {
+      "societe": "amazon-com-inc",
+      "titulaire_registre": "Amazon.com, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS14618 AMAZON-AES, titulaire Amazon.com, Inc., pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "GLEIF : AMAZON.COM, INC., LEI ZXTILKJKG63JELOEG630, société du Delaware, bureaux à Seattle (États-Unis)",
+          "url": "https://search.gleif.org/#/record/ZXTILKJKG63JELOEG630",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Fichier de délégation de l'ARIN du 22/11/2026 (fiche 21) : AS14618 attribué le 04/11/2005, pays d'enregistrement US ; son identifiant de titulaire diffère de celui d'AS16509 (deux fiches de l'ARIN au nom d'Amazon) : le lien passe par le nom du titulaire et l'identité de la société."
+    },
+    "1715": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS1715 FR-REMIP2000, titulaire Renater, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS1715 FR-REMIP2000 a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "209242": {
+      "societe": "cloudflare-london-llc",
+      "titulaire_registre": "Cloudflare London, LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS209242 CLOUDFLARESPECTRUM, titulaire Cloudflare London, LLC, pays d'enregistrement US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS209242 CLOUDFLARESPECTRUM a pour organisation « Cloudflare London, LLC »."
+    },
+    "1724": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS1724 FR-AMPLIVIA, titulaire Renater, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS1724 FR-AMPLIVIA a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "1935": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS1935 FR-RENATER-LIMOUSIN, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS1935 FR-RENATER-LIMOUSIN a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "2094": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2094 FR-TELECOM-MANAGEMENT-SUDPARIS, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2094 FR-TELECOM-MANAGEMENT-SUDPARIS a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "2103": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2103 FR-IFREMER-BREST, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2103 FR-IFREMER-BREST a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "2198": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2198 FR-TOM-NOUVELLE-CALEDONIE, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2198 FR-TOM-NOUVELLE-CALEDONIE a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "2470": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2470 FR-LAREUNION, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2470 FR-LAREUNION a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "2472": {
+      "societe": "renater",
+      "titulaire_registre": "Renater",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS2472 FR-DOM-GUYANE, titulaire Renater, pays d'enregistrement EU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS2472 FR-DOM-GUYANE a pour organisation « Renater », la même que AS1945 et AS2060, déjà reliés à renater."
+    },
+    "15404": {
+      "societe": "colt-technology-services-group-limited",
+      "titulaire_registre": "COLT Technology Services Group Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS15404 COLT Technology Services Group Limited, titulaire COLT Technology Services Group Limited, pays d'enregistrement GB",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "GLEIF : COLT TECHNOLOGY SERVICES GROUP LIMITED, siège à Londres (Royaume-Uni), Companies House 03232904 ; LEI non renouvelé depuis le 10/10/2016",
+          "url": "https://search.gleif.org/#/record/213800PIMH7Q7M27DB82",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS15404 UNSPECIFIED a pour organisation « COLT Technology Services Group Limited », la même que AS8220, déjà relié à colt-technology-services-group-limited."
+    },
+    "198682": {
+      "societe": "eurofiber-france",
+      "titulaire_registre": "Eurofiber France SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS198682 NETIWAN-AS Eurofiber France SAS, titulaire Eurofiber France SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Sirene : EUROFIBER FRANCE, SAS, SIREN 530018639, siège à Issy-les-Moulineaux ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/530018639",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS198682 NETIWAN-AS a pour organisation « Eurofiber France SAS », la même que AS24935 et AS35625, déjà reliés à eurofiber-france."
+    },
+    "48703": {
+      "societe": "cnam",
+      "titulaire_registre": "CAISSE NATIONALE DE L'ASSURANCE MALADIE",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS48703 CNAM-AS, titulaire CAISSE NATIONALE DE L'ASSURANCE MALADIE, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : CAISSE NATIONALE DE L'ASSURANCE MALADIE (CNAM), SIREN 180035024, siège à Paris (75020), active, catégorie juridique 7389 (établissement public national à caractère administratif)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035024",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS48703 CNAM-AS a pour organisation « CAISSE NATIONALE DE L'ASSURANCE MALADIE ». Un organisme public : décrit par sa nature, jamais comme une société."
+    },
+    "202321": {
+      "societe": "ina",
+      "titulaire_registre": "Institut National de l'Audiovisuel",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS202321 INA, titulaire Institut National de l'Audiovisuel, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : INSTITUT NATIONAL DE L'AUDIOVISUEL (INA), SIREN 302421193, siège à Bry-sur-Marne (94360), actif, catégorie juridique 4120 (établissement public national à caractère industriel ou commercial)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/302421193",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS202321 INA a pour organisation « Institut National de l'Audiovisuel ». Un organisme public : décrit par sa nature, jamais comme une société."
+    },
+    "33930": {
+      "societe": "cloud-temple",
+      "titulaire_registre": "Cloud Temple SAS",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS33930 CLOUD-TEMPLE, titulaire Cloud Temple SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : CLOUD TEMPLE, SIREN 825400336, siège à Puteaux (92800), active, catégorie juridique 5710 (SAS)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/825400336",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS33930 CLOUD-TEMPLE a pour organisation « Cloud Temple SAS »."
+    },
+    "208789": {
+      "societe": "senat",
+      "titulaire_registre": "SENAT",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS208789 SENAT-AS, titulaire SENAT, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : SENAT, SIREN 110000023, siège à Paris (75006), actif, catégorie juridique 7111 (autorité constitutionnelle)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/110000023",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "note": "Base du RIPE, fichiers « split » aut-num et organisation du 23/11/2026 (fiche 22) : AS208789 SENAT-AS a pour organisation « SENAT ». Une institution publique : décrite par sa nature, jamais comme une société."
+    }
+  }
+}

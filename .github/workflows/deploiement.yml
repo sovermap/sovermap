@@ -1,0 +1,96 @@
+name: Déploiement
+
+# The production (MEGA C3, B.5): built and deployed by the CLI of Vercel from « main », never by Vercel's Git
+# integration, which is unplugged (on the Hobby plan it would refuse a commit signed by the robot). The CLI's output
+# names the team and the deployment's address: it never enters this public log. It goes to a file that is never shown;
+# a failure says only its step and its exit code, and is reproduced on the PC. Then probe:prod checks the production as
+# a stranger sees it (the closed door until the opening).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploiement-production
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Only « main » deploys to this environment (its rule); it holds the secrets below. It has no address: the list of an
+    # environment's deployments is public.
+    environment: production
+    permissions:
+      contents: read
+    env:
+      VERCEL_TELEMETRY_DISABLED: "1"
+      # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
+      ORIGINE: https://sovermap.vercel.app
+      NEXT_PUBLIC_SITE_URL: https://sovermap.vercel.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # No secret is in the environment yet: npm's install scripts never see the token.
+      - run: npm ci
+      # Without .git, the CLI sends no commit and no author (Vercel would refuse the robot's commit, with a message that
+      # names the team). The build reads the commit from GITHUB_SHA (lib/site.ts, servedVersion).
+      - run: rm -rf .git
+      # Never used: these secrets are only named here, so that GitHub masks them in this job's log, should any of them
+      # reach it; no command receives them.
+      - name: Masques
+        env:
+          MASQUE_1: ${{ secrets.VERCEL_EQUIPE }}
+          MASQUE_2: ${{ secrets.VERCEL_EQUIPE_NOM }}
+          MASQUE_3: ${{ secrets.VERCEL_COMPTE }}
+          MASQUE_4: ${{ secrets.VERCEL_COMPTE_EMAIL }}
+        run: "true"
+      - name: Vercel, sans rien afficher
+        env:
+          # The CLI, at a fixed version.
+          VERCEL_CLI: vercel@68.0.0
+          JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          journal="$RUNNER_TEMP/vercel.log"
+          : > "$journal"
+          for etape in pull build deploy; do
+            case "$etape" in
+              pull) args=(pull --yes --environment=production) ;;
+              build) args=(build --prod) ;;
+              deploy) args=(deploy --prebuilt --prod) ;;
+            esac
+            set +e
+            # The token goes to the CLI as its option only, never into the environment of what it runs (the build).
+            env -u JETON_VERCEL npx --yes "$VERCEL_CLI" "${args[@]}" --token "$JETON_VERCEL" >> "$journal" 2>&1
+            code=$?
+            set -e
+            if [ "$code" -ne 0 ]; then
+              echo "Déploiement : échec de l'étape « vercel $etape » (code $code) ; le détail reste hors du journal public." >&2
+              exit 1
+            fi
+            echo "vercel $etape : fait."
+          done
+          rm -f "$journal"
+      # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
+      # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
+      - name: La production vue de l'extérieur
+        run: |
+          set +e
+          npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::warning::probe:prod : défi du pare-feu de Vercel, sans écart trouvé avant lui ; ni vert ni rouge : la même liste est à passer dans Edge."
+            exit 0
+          fi
+          exit "$code"

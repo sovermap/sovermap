@@ -1,0 +1,114 @@
+// Claude Code `PreToolUse` hook: the guard of the robot's key and token, and of the public identity (MEGA C3, B.2).
+// Generic: no name and no secret in this file. Exit 2 + a reason on stderr = the tool call is refused.
+// Shell tools (Bash, PowerShell): the text of the command. File tools (Read, Edit, Write, Grep, Glob): their paths.
+// A bug that throws exits 1, which Claude Code does not treat as a refusal: the guard never locks the session.
+import { homedir } from "node:os";
+import path from "node:path";
+
+const brut = await new Promise((resolve) => {
+  let texte = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (morceau) => {
+    texte += morceau;
+  });
+  process.stdin.on("end", () => resolve(texte));
+  if (process.stdin.isTTY) resolve("");
+});
+
+function refuse(raison) {
+  process.stderr.write(`garde-identite : refusé, ${raison}.\n`);
+  process.exit(2);
+}
+
+let evenement;
+try {
+  evenement = JSON.parse(brut);
+} catch {
+  process.exit(0);
+}
+const outil = String(evenement?.tool_name ?? "");
+const entree = evenement?.tool_input ?? {};
+const cwd = typeof evenement?.cwd === "string" ? evenement.cwd : process.cwd();
+
+// The new repository and the organisation, as a command names them.
+const NOUVEAU = /(?:^|[^\w.-])(?:sovermap\/sovermap|orgs\/sovermap|users\/sovermap|github\.com[/:]sovermap\/)/i;
+
+if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
+  let reste = String(entree.command ?? "");
+  // The three exact calls into the app folder (MEGA C3, B.2), then the three exact `git config` of the robot's helper.
+  reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/ghs\.sh"(?=\s|$)/g, "ghs");
+  reste = reste.replace(/node "\$USERPROFILE\/\.config\/sovermap-app\/jeton\.mjs" --statut(?=\s*(?:[;|&)\n]|$))/g, "jeton-statut");
+  reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/range-cle\.sh"(?: --rotation)?(?=\s*(?:[;|&)\n]|$))/g, "range-cle");
+  // The personal account, for the old repository only (ancien.sh, MEGA C3, § 0.4).
+  reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/ancien\.sh"(?=\s|$)/g, "⟦ancien⟧");
+  for (const permise of [
+    `git config credential.https://github.com/sovermap.helper ""`,
+    `git config --add credential.https://github.com/sovermap.helper '!bash "$USERPROFILE/.config/sovermap-app/git-credential-sovermap.sh"'`,
+    `git config credential.https://github.com/sovermap.useHttpPath true`,
+  ]) {
+    reste = reste.split(permise).join("git-config-permis");
+  }
+
+  const REGLES = [
+    [/sovermap-app/i, "le dossier de l'application ne se nomme que dans ses appels permis"],
+    [/(?:^|[^\w-])\.prive(?:[\\/]|\b)/i, "la liste des mots interdits ne s'affiche jamais : seuls les scripts la lisent"],
+    [/\.pem\b/i, "aucune commande ne nomme un fichier .pem"],
+    [/git-credential-sovermap/i, "l'aide git du robot ne se lance que par git lui-même"],
+    [/--brut\b/, "--brut ne sert qu'à ghs.sh et à l'aide git"],
+    [/\bghs\s+auth\b/, "ghs auth est interdit"],
+    [/\bgh\s+auth\b/, "gh auth est interdit"],
+    [/--show-token\b/, "--show-token est interdit"],
+    [/\bgit\b[^\n;|&]*\bcredential(?:-[\w-]+)?\s+(?:fill|approve|reject|get|store|erase)\b/i, "git credential est interdit"],
+    [/\b(?:ba|z|k|da)?sh\s+-[a-zA-Z]*x/, "une trace du shell afficherait le jeton"],
+    [/\bset\s+-[a-zA-Z]*x/, "une trace du shell afficherait le jeton"],
+    [/\bxtrace\b|\bSHELLOPTS\b|\bBASH_XTRACEFD\b|\bSet-PSDebug\b/i, "une trace du shell afficherait le jeton"],
+    [/\b(?:GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN)\s*=|\$env:(?:GH_TOKEN|GITHUB_TOKEN)\b/i, "un jeton ne se pose que dans ghs.sh"],
+    [/\bGH_DEBUG\b|\bGIT_TRACE_CURL\b|\bGIT_CURL_VERBOSE\b|\bGIT_TRACE_REDACT\b/, "une trace réseau afficherait le jeton"],
+    [/\bGIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+|PARAMETERS|GLOBAL|SYSTEM)\b/, "la configuration de git ne change pas par l'environnement"],
+    [/\bgit\b[^\n;|&]*\s-c\s+["']?(?:credential|core\.hookspath|core\.askpass|include)/i, "git -c ne change ni l'aide aux identifiants ni les crochets"],
+    [/--config-env\b/i, "git --config-env ne change ni l'aide aux identifiants ni les crochets"],
+    [/\bgit\s+replace\b|info[\\/]grafts/i, "les remplacements d'objets de git tromperaient les garde-fous"],
+    [/--no-verify\b/, "--no-verify est interdit"],
+    [/https?:\/\/[^\s/@:]+:[^\s/@]+@/i, "un identifiant dans une adresse est interdit"],
+  ];
+  for (const [motif, raison] of REGLES) if (motif.test(reste)) refuse(raison);
+
+  for (const morceau of reste.split(/[;\n|&]+/)) {
+    const ecritureConfig =
+      /\bgit\s+(?:-C\s+\S+\s+)?config\b/.test(morceau) &&
+      /\b(?:credential\.|core\.hookspath)/i.test(morceau) &&
+      !/\s(?:--get(?:-all|-regexp|-urlmatch)?|--list|-l)\b/.test(morceau);
+    if (ecritureConfig) refuse("l'aide aux identifiants et les crochets de git ne changent que par les commandes permises");
+    if (/(?:^|[\s(])gh\s/.test(morceau) && NOUVEAU.test(morceau)) refuse("le nouveau dépôt et l'organisation passent par ghs");
+  }
+  // The personal account: only through ancien.sh, which aims at the old repository by default, from a folder that is no
+  // Git repository (the third review of the first commit: a text filter never closes; this is a lock). Any other command
+  // that touches gh's configuration or the target repository is refused, in any form.
+  if (/GH_CONF|GH_REPO|\benv\s+(?:-\S+\s+)*-i\b|Env:GH_/i.test(reste)) {
+    refuse("le compte personnel ne passe que par ancien.sh (l'ancien dépôt, jamais le nouveau)");
+  }
+  if (reste.includes("⟦ancien⟧") && (NOUVEAU.test(reste) || /graphql/i.test(reste))) {
+    refuse("ancien.sh ne touche jamais le nouveau dépôt ni l'organisation");
+  }
+  process.exit(0);
+}
+
+if (["Read", "Edit", "Write", "Grep", "Glob"].includes(outil)) {
+  const valeurs =
+    outil === "Grep" ? [entree.path, entree.glob] : outil === "Glob" ? [entree.path, entree.pattern] : [entree.file_path];
+  for (const valeur of valeurs) {
+    if (typeof valeur === "string" && /\.pem\b/i.test(valeur)) refuse("aucun outil ne touche un fichier .pem");
+    if (typeof valeur === "string" && outil !== "Glob" && /(?:^|[\\/])\.prive(?:[\\/]|$)/i.test(valeur)) {
+      refuse("la liste des mots interdits ne s'affiche ni ne s'écrit à la main : seuls les scripts la lisent");
+    }
+  }
+  if (outil === "Grep") {
+    const norme = (p) => path.resolve(cwd, p).replace(/\\/g, "/").toLowerCase().replace(/\/+$/, "");
+    const dossierApp = norme(path.join(homedir(), ".config", "sovermap-app"));
+    const cible = norme(typeof entree.path === "string" && entree.path !== "" ? entree.path : cwd);
+    if (cible === dossierApp || cible.startsWith(`${dossierApp}/`) || dossierApp.startsWith(`${cible}/`)) {
+      refuse("aucune recherche dans le dossier de la clé ni au-dessus");
+    }
+  }
+}
+process.exit(0);

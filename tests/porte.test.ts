@@ -1,0 +1,170 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
+import { describe, expect, it } from "vitest";
+import { fr } from "../lib/i18n/fr";
+import { ADRESSES_PORTE, type Attendu, CHEMIN_FERME, reecrituresPorte } from "../lib/porte";
+import { indexingOpen, sitePublic } from "../lib/site";
+import { ecartsPorte, SIGNES_DE_DONNEES } from "../scripts/lib/porte-controle";
+
+// The rewrite of a closed door, matched the way Next.js matches a rewrite: its own path matcher, in strict mode
+// (next/dist/server/lib/router-utils/filesystem.js). The e2e tests and probe:prod check the real answers.
+const [regle] = reecrituresPorte({});
+const correspond =
+  regle === undefined ? () => false : getPathMatch(regle.source, { strict: true, removeUnnamedParams: true });
+const fermee = (chemin: string) => correspond(chemin) !== false;
+/** The door's target, as a name: no file, folder or route may ever carry it. */
+const CIBLE = CHEMIN_FERME.slice(1);
+
+describe("the production door (brief of chantier 2, A.6)", () => {
+  it("opens only on the exact value SITE_PUBLIC=open", () => {
+    expect(sitePublic({ SITE_PUBLIC: "open" })).toBe(true);
+    for (const valeur of [undefined, "", "OPEN", "open ", " open", "1", "true", "yes", "closed", "ouvert"]) {
+      expect(sitePublic({ SITE_PUBLIC: valeur }), String(valeur)).toBe(false);
+    }
+  });
+
+  it("keeps search engines out unless the door is open AND SITE_INDEXING=open", () => {
+    expect(indexingOpen({ SITE_PUBLIC: "open", SITE_INDEXING: "open" })).toBe(true);
+    expect(indexingOpen({ SITE_INDEXING: "open" })).toBe(false);
+    expect(indexingOpen({ SITE_PUBLIC: "closed", SITE_INDEXING: "open" })).toBe(false);
+    expect(indexingOpen({ SITE_PUBLIC: "open", SITE_INDEXING: "closed" })).toBe(false);
+    expect(indexingOpen({})).toBe(false);
+  });
+
+  it("rewrites nothing when open, and one rule, to an address nothing can serve, when closed", () => {
+    expect(reecrituresPorte({ SITE_PUBLIC: "open" })).toEqual([]);
+    expect(reecrituresPorte({ SITE_PUBLIC: "" })).toHaveLength(1);
+    expect(regle?.destination).toBe(CHEMIN_FERME);
+    // One segment whose name starts with « _ »: a private folder of the App Router, never a route.
+    expect(CHEMIN_FERME).toMatch(/^\/_[a-z-]+$/);
+    // Nothing in public/ starts with the target's name: on Vercel, the suffixes of Next.js' internal requests (.rsc,
+    // .prefetch.rsc, .segments/…) are added after the door, so a file « _porte-fermee.rsc » would answer them.
+    expect(readdirSync("public").filter((nom) => nom.toLowerCase().startsWith(CIBLE))).toEqual([]);
+  });
+
+  it("leaves no other way around the door: no proxy, no other rewrite", async () => {
+    // A proxy (formerly « middleware ») runs before the door; afterFiles and fallback rewrites run after the file
+    // system and could take the target; a rewrite of vercel.json runs on the platform. Adding one means reviewing the
+    // door first (lib/porte.ts).
+    for (const nom of ["proxy", "middleware"]) {
+      for (const fichier of [".ts", ".tsx", ".js", ".mjs"].flatMap((ext) => [`${nom}${ext}`, `src/${nom}${ext}`])) {
+        expect(existsSync(fichier), fichier).toBe(false);
+      }
+    }
+    const config = (await import("../next.config")).default;
+    expect(await config.rewrites?.()).toEqual({ beforeFiles: reecrituresPorte(), afterFiles: [], fallback: [] });
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as Record<string, unknown>;
+    expect(Object.keys(vercel).filter((cle) => ["rewrites", "routes"].includes(cle))).toEqual([]);
+  });
+
+  it("finds no dynamic segment, nor a folder named after the target, at the root of the site", () => {
+    // Route groups « (x) » and parallel routes « @x » add no segment to the address: their children are at the root.
+    const segmentsALaRacine = (dossier: string): string[] =>
+      readdirSync(dossier, { withFileTypes: true })
+        .filter((entree) => entree.isDirectory())
+        .flatMap((entree) =>
+          /^[(@]/.test(entree.name) ? segmentsALaRacine(join(dossier, entree.name)) : [entree.name],
+        );
+    const segments = segmentsALaRacine("app");
+    const dynamiques = segments.filter((nom) => nom.startsWith("["));
+    expect(dynamiques, "un segment dynamique à la racine prendrait la cible de la porte pour une valeur").toEqual([]);
+    // A folder « %5Fporte-fermee » is a real route at /_porte-fermee (an encoded « _ » is not a private folder).
+    const decode = (nom: string) => {
+      try {
+        return decodeURIComponent(nom).toLowerCase();
+      } catch {
+        return nom.toLowerCase();
+      }
+    };
+    expect(segments.filter((nom) => decode(nom).startsWith(CIBLE))).toEqual([]);
+  });
+
+  it("lets the waiting page's addresses through", () => {
+    for (const chemin of [
+      "/",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/icon.svg",
+      "/licenses/manrope-OFL.txt",
+      "/licenses/chakra-petch-OFL.txt",
+      "/_next/static/chunks/0dwdep2qwupfl.css",
+      "/_next/static/media/manrope_latin_wght_normal.woff2",
+      "/_next/webpack-hmr",
+    ]) {
+      expect(fermee(chemin), chemin).toBe(false);
+    }
+  });
+
+  it("closes every other address", () => {
+    for (const chemin of [
+      "/globe/monde.json",
+      "/globe/repli.svg",
+      "/site/www.impots.gouv.fr",
+      "/ministeres",
+      "/api/etat",
+      "/_next/image",
+      "/_next/static",
+      "/_next/staticx/a.js",
+      "/_next/data/x.json",
+      "/robots.txt.bak",
+      "/robots.txtx",
+      "/sitemap-0.xml",
+      "/sitemaps/index.xml",
+      "/icon.svg.map",
+      "/licenses/a/b.txt",
+      "/licenses/manrope-OFL.txt.gz",
+      "/donnees/etat.json",
+      "/recherche/index.json",
+      "/opengraph-image",
+      "/favicon.ico",
+      "/_porte-fermee",
+      "/porte-fermee",
+      "/index.rsc",
+    ]) {
+      expect(fermee(chemin), chemin).toBe(true);
+    }
+  });
+
+  it("agrees with the addresses that probe:prod and the e2e tests ask", () => {
+    for (const adresse of ADRESSES_PORTE) {
+      const chemin = adresse.chemin.split("?")[0] ?? adresse.chemin;
+      const parLaRegle =
+        (adresse.attendu === "introuvable" || adresse.attendu === "refusee") && !adresse.laisseeParLaRegle;
+      expect(fermee(chemin), adresse.chemin).toBe(parLaRegle);
+    }
+  });
+
+  it("checks each answer the way probe:prod does", () => {
+    const adresse = (attendu: Attendu) => ({ chemin: "/x", famille: "essai", attendu });
+    const reponse = (status: number, contentType: string, texte = "") => ({ status, contentType, texte });
+    expect(ecartsPorte(adresse("refusee"), reponse(400, "text/plain", "INVALID_IMAGE_OPTIMIZE_REQUEST"))).toEqual([]);
+    expect(ecartsPorte(adresse("refusee"), reponse(404, "text/html", fr.notFound.title))).toEqual([]);
+    expect(ecartsPorte(adresse("refusee"), reponse(200, "image/png"))).toHaveLength(2);
+    expect(ecartsPorte(adresse("introuvable"), reponse(404, "text/html", `<h1>${fr.notFound.title}</h1>`))).toEqual([]);
+    expect(ecartsPorte(adresse("introuvable"), reponse(200, "text/html", "<h1>Atlas</h1>"))).toHaveLength(2);
+    expect(ecartsPorte(adresse("robots-ferme"), reponse(200, "text/plain", "User-Agent: *\nDisallow: /\n"))).toEqual(
+      [],
+    );
+    expect(ecartsPorte(adresse("robots-ferme"), reponse(200, "text/plain", "User-Agent: *\nAllow: /\n"))).toHaveLength(
+      2,
+    );
+    expect(ecartsPorte(adresse("plan-vide"), reponse(200, "application/xml", "<urlset><url>"))).toHaveLength(1);
+    expect(ecartsPorte(adresse("fichier"), reponse(200, "text/plain", '{"statut": "preparation"}'))).toHaveLength(1);
+    // Data hidden in Next.js' page payload (an escaped string) or written as HTML entities is still seen.
+    const page404 = `<h1>${fr.notFound.title}</h1>`;
+    const echappee = `${page404}<script>self.__next_f.push([1,"{\\"statut\\":\\"ok\\"}"])</script>`;
+    const entites = `${page404}<p>{&quot;statut&quot;: &quot;ok&quot;}</p>`;
+    expect(ecartsPorte(adresse("introuvable"), reponse(404, "text/html", echappee))).toHaveLength(1);
+    expect(ecartsPorte(adresse("introuvable"), reponse(404, "text/html", entites))).toHaveLength(1);
+    expect(ecartsPorte(adresse("attente-rsc"), reponse(200, "text/x-component", fr.attente.status))).toEqual([]);
+    expect(ecartsPorte(adresse("attente-rsc"), reponse(200, "text/html", "<h1>Atlas</h1>"))).toHaveLength(2);
+  });
+
+  it("keeps every sign of data out of the dictionary the browser receives (scan:build, 22/11/2026)", () => {
+    // The globe, the atlas and the search import lib/i18n/fr.ts in the browser: its whole text is in their files,
+    // served whatever the door. Words that name the data live in modules only the server reads (fr-donnees.ts).
+    const texte = readFileSync("lib/i18n/fr.ts", "utf8");
+    for (const signe of SIGNES_DE_DONNEES) expect(texte, signe.source).not.toMatch(signe);
+  });
+});

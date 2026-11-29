@@ -1,0 +1,51 @@
+name: Mots interdits
+
+# The forbidden words (MEGA C3, B.1 point 3), in a workflow of its own, whose job « mots-interdits » is required by the
+# rules of « main »: the secret PRIVE_MOTS goes to this job only. It runs again when a pull request's title or text is
+# edited. No npm ci, no action, no token: the public repository is fetched anonymously, and the tool that reads the
+# secret is « main »'s own (a pull request's script cannot weaken the check of itself), or the pull request's while
+# « main » has none. Untrusted fields reach the script through the environment only. It prints numbers only.
+# Never « pull_request_target »: a fork would then get the secret, and the job's verdict on words it chose would tell it,
+# one guess at a time, what the list holds. Without the secret (Dependabot, a fork), the job says so and passes.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: mots-interdits-${{ github.ref }}
+  # A push to « main » is never cancelled by the next one: each reads only its own new commits.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mots-interdits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    env:
+      PRIVE_MOTS: ${{ secrets.PRIVE_MOTS }}
+      DEPOT: ${{ github.repository }}
+      EVENEMENT: ${{ github.event_name }}
+      NUMERO: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      TETE: ${{ github.event.pull_request.head.sha || github.sha }}
+      TITRE: ${{ github.event.pull_request.title }}
+      TEXTE: ${{ github.event.pull_request.body }}
+      BRANCHE: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - name: Les mots interdits
+        run: |
+          git init -q depot
+          cd depot
+          if [ "$EVENEMENT" = "pull_request" ]; then ref="refs/pull/$NUMERO/head"; else ref="$GITHUB_REF"; fi
+          git fetch -q --no-tags "https://github.com/$DEPOT.git" "+refs/heads/main:refs/remotes/origin/main" "+$ref:refs/remotes/origin/tete"
+          git checkout -q --detach "$TETE"
+          mkdir -p ../outil/lib
+          for f in mots-interdits-ci.mjs lib/mots-interdits.mjs; do
+            git show "origin/main:scripts/$f" > "../outil/$f" 2> /dev/null || git show "$TETE:scripts/$f" > "../outil/$f"
+          done
+          node ../outil/mots-interdits-ci.mjs

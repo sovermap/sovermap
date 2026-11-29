@@ -1,0 +1,2206 @@
+{
+  "version": "0.4",
+  "date": "2026-11-23",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4). La table complète est établie en T3.",
+  "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
+  "societes": {
+    "cloudflare-inc": {
+      "nom": "Cloudflare, Inc.",
+      "pays": "US",
+      "mere": null,
+      "controle": "personnes physiques : les cofondateurs détiennent ensemble environ 52,8 % des droits de vote (10-K, exercice 2024)",
+      "lei": "5493007DY18BGNLDWU14",
+      "sources": [
+        {
+          "titre": "GLEIF : CLOUDFLARE, INC., siège aux États-Unis",
+          "url": "https://search.gleif.org/#/record/5493007DY18BGNLDWU14",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cloudflare, résultats du 3e trimestre 2026 (05/11/2026) : « Cloudflare, Inc. (NYSE: NET) », San Francisco",
+          "url": "https://cloudflare.net/files/content_files/Q3-26-Exhibit-99-1-1.pdf",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/5493007DY18BGNLDWU14",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cloudflare, formulaire 10-K de l'exercice 2024 (20/02/2025) : comptes de la société et de ses filiales à 100 % ; aucune société au-dessus",
+          "url": "https://cloudflare.net/files/doc_financials/2024/q4/2c5ce18c-bb02-4031-89cb-59ff64f22eaf.pdf",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "fastly-inc": {
+      "nom": "Fastly, Inc.",
+      "pays": "US",
+      "mere": null,
+      "lei": "549300E2FZC83FJ3H565",
+      "sources": [
+        {
+          "titre": "GLEIF : FASTLY, INC., siège aux États-Unis",
+          "url": "https://search.gleif.org/#/record/549300E2FZC83FJ3H565",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Fastly, communiqué du 14/10/2026 : « Fastly, Inc. (NASDAQ: FSLY) », San Francisco",
+          "url": "https://www.fastly.com/press/press-releases/fastly-named-a-leader-in-2026-idc-marketscape-for-worldwide-waap-platforms",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/549300E2FZC83FJ3H565",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Seconde source sur le sommet du groupe non lue : le site investisseurs de Fastly refuse les robots, et EDGAR exige une adresse e-mail dans l'agent utilisateur."
+    },
+    "akamai-international-bv": {
+      "nom": "Akamai International B.V.",
+      "pays": "NL",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 19/11/2026 (fiche 22) : ORG-AT1-RIPE, Akamai International B.V., NL ; aucun LEI trouvé dans GLEIF",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère attendue : Akamai Technologies, Inc. (États-Unis). Aucune source primaire lisible : les sites d'Akamai répondent « Access Denied » aux robots, même pour robots.txt, et EDGAR exige une adresse e-mail. Une lecture humaine de l'annexe 21.1 du 10-K suffirait. GLEIF (22/11/2026) n'a aucune fiche pour Akamai International B.V. : les seules entités proches, Akamai Technologies Netherlands B.V. (Amsterdam, LEI 9845002E1BS2D43DH296) et Akamai Technologies International AG (Zoug, LEI 984500BBEB3EMC3A8197), ne sont pas le titulaire de l'AS."
+    },
+    "akamai-technologies-inc": {
+      "nom": "Akamai Technologies, Inc.",
+      "pays": "US",
+      "mere": null,
+      "lei": "OC1LZNN2LF5WTJ5RIL89",
+      "sources": [
+        {
+          "titre": "GLEIF : AKAMAI TECHNOLOGIES, INC., siège aux États-Unis",
+          "url": "https://search.gleif.org/#/record/OC1LZNN2LF5WTJ5RIL89",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/OC1LZNN2LF5WTJ5RIL89",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "incapsula-inc": {
+      "nom": "Incapsula Inc",
+      "pays": "US",
+      "mere": "imperva-inc",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS19551 « INCAPSULA - Incapsula Inc », pays US ; aucun LEI trouvé dans GLEIF",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Imperva, communiqué du 16/12/2014 : « Incapsula, a wholly owned subsidiary of Imperva »",
+          "url": "https://www.imperva.com/company/press_releases/frost-sullivan-recognizes-imperva-for-becoming-the-revenue-leader-in-the-web-application-firewall-market-and-for-its-acquisition-of-incapsula/",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "imperva-inc": {
+      "nom": "Imperva, Inc.",
+      "pays": "US",
+      "mere": "thales",
+      "lei": "549300204GJIBLPF1S81",
+      "sources": [
+        {
+          "titre": "GLEIF : IMPERVA, INC., siège aux États-Unis",
+          "url": "https://search.gleif.org/#/record/549300204GJIBLPF1S81",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime THALES (LEI 529900FNDVTQJOVVPZ19)",
+          "url": "https://search.gleif.org/#/record/549300204GJIBLPF1S81",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Communiqué de Thales, repris par Imperva (04/12/2023) : Thales a finalisé l'acquisition d'Imperva",
+          "url": "https://www.imperva.com/company/press_releases/thales-completes-acquisition-of-imperva/",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "thales": {
+      "nom": "Thales",
+      "pays": "FR",
+      "mere": null,
+      "lei": "529900FNDVTQJOVVPZ19",
+      "sources": [
+        {
+          "titre": "GLEIF : THALES, siège en France",
+          "url": "https://search.gleif.org/#/record/529900FNDVTQJOVVPZ19",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Communiqué de Thales, repris par Imperva (04/12/2023) : « Thales (Euronext Paris: HO) », Meudon",
+          "url": "https://www.imperva.com/company/press_releases/thales-completes-acquisition-of-imperva/",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/529900FNDVTQJOVVPZ19",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "radware-ltd": {
+      "nom": "Radware Ltd.",
+      "pays": "IL",
+      "mere": "non-determinee",
+      "lei": "254900LYRZOTBQ99ZG59",
+      "sources": [
+        {
+          "titre": "GLEIF : Radware Ltd (nom légal en hébreu), siège en Israël",
+          "url": "https://search.gleif.org/#/record/254900LYRZOTBQ99ZG59",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Radware, formulaire 20-F de l'exercice 2024 (28/03/2025) : société israélienne, cotée au Nasdaq (RDWR)",
+          "url": "https://www.radware.com/getattachment/6b27a577-0d92-4afe-b565-1faf7c37c7fe/20F-2024-Final-As-Filed-with-FS.pdf.aspx",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_LEI » (un parent sans LEI existerait)",
+          "url": "https://search.gleif.org/#/record/254900LYRZOTBQ99ZG59",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Radware, formulaire 20-F de l'exercice 2024 : la société n'est détenue ni contrôlée par aucune société, aucun État ni aucune personne",
+          "url": "https://www.radware.com/getattachment/6b27a577-0d92-4afe-b565-1faf7c37c7fe/20F-2024-Final-As-Filed-with-FS.pdf.aspx",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Les deux sources se contredisent sur l'existence d'un parent : la maison mère reste « non déterminée », et le désaccord est montré (docs/methode.md § 5)."
+    },
+    "claranet-limited": {
+      "nom": "Claranet Limited",
+      "pays": "GB",
+      "mere": "claranet-group-limited",
+      "lei": "636700X36UM8OJWF4811",
+      "sources": [
+        {
+          "titre": "GLEIF : CLARANET LIMITED, siège au Royaume-Uni",
+          "url": "https://search.gleif.org/#/record/636700X36UM8OJWF4811",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime CLARANET GROUP LIMITED (LEI 213800UV357CYV31AQ61)",
+          "url": "https://search.gleif.org/#/record/636700X36UM8OJWF4811",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "claranet-group-limited": {
+      "nom": "Claranet Group Limited",
+      "pays": "GB",
+      "mere": null,
+      "lei": "213800UV357CYV31AQ61",
+      "sources": [
+        {
+          "titre": "GLEIF : CLARANET GROUP LIMITED, siège au Royaume-Uni",
+          "url": "https://search.gleif.org/#/record/213800UV357CYV31AQ61",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/213800UV357CYV31AQ61",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Claranet, page « Private Equity » (non datée) : groupe détenu de façon privée, avec l'investissement de croissance de trois fonds",
+          "url": "https://www.claranet.com/uk/private-equity/",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "f5-networks-sarl": {
+      "nom": "F5 Networks SARL",
+      "pays": "FR",
+      "mere": "f5-inc",
+      "sources": [
+        {
+          "titre": "Sirene : F5 NETWORKS, SIREN 433615036, siège à Suresnes",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/433615036",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "F5, rapport sur l'impôt sur les bénéfices (exercice 2024-2025, modifié le 26/10/2026) : F5 Networks SARL (France), société mère ultime F5, Inc. (États-Unis)",
+          "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "f5-inc": {
+      "nom": "F5, Inc.",
+      "pays": "US",
+      "mere": null,
+      "lei": "54930015FPK9KT966303",
+      "sources": [
+        {
+          "titre": "GLEIF : F5 NETWORKS, INC. (ancien nom d'F5, Inc.), siège aux États-Unis",
+          "url": "https://search.gleif.org/#/record/54930015FPK9KT966303",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "F5, rapport sur l'impôt sur les bénéfices : pays du siège de la société mère ultime, États-Unis",
+          "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/54930015FPK9KT966303",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "F5, rapport sur l'impôt sur les bénéfices : F5, Inc. est la société mère ultime du groupe",
+          "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "dinum": {
+      "nom": "Direction interministérielle du numérique (DINUM)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "administration centrale de l'État, rattachée au Premier ministre",
+      "sources": [
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA), version du 18/11/2026",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : DIRECTION INTERMINISTERIELLE DU NUMERIQUE (DINUM), administration, nature juridique 7120 (service central d'un ministère), SIREN 130025265, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/130025265",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA) : service de l'État",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Sirene : DIRECTION INTERMINISTERIELLE DU NUMERIQUE (DINUM), nature juridique 7120 (service central d'un ministère), SIREN 130025265",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/130025265",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "mae": {
+      "nom": "Ministère de l'Europe et des Affaires étrangères",
+      "pays": "FR",
+      "mere": null,
+      "controle": "administration centrale de l'État",
+      "sources": [
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA), version du 18/11/2026",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Référentiel de l'organisation administrative de l'État (DILA) : ministère",
+          "url": "https://www.data.gouv.fr/datasets/referentiel-de-lorganisation-administrative-de-letat",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "ovh-sas": {
+      "nom": "OVH SAS",
+      "pays": "FR",
+      "mere": "ovh-groupe",
+      "lei": "9695007586GCAKPYJ703",
+      "sources": [
+        {
+          "titre": "Sirene : OVH, SAS, SIREN 424761419, siège à Roubaix",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/424761419",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : OVH, siège en France",
+          "url": "https://search.gleif.org/#/record/9695007586GCAKPYJ703",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime OVH GROUPE (LEI 9695001J8OSOVX4TP939)",
+          "url": "https://search.gleif.org/#/record/9695007586GCAKPYJ703",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "OVH Groupe, document d'enregistrement universel 2025, § 1.7.2 « Filiales et participations » (déposé à l'AMF le 07/11/2025) : détient directement 100 % d'OVH SAS",
+          "url": "https://corporate.ovhcloud.com/sites/default/files/2025-11/ovh_urd_2025_fr_mel_bis_25_11_12.pdf",
+          "lu_le": "2026-11-18"
+        }
+      ]
+    },
+    "ovh-groupe": {
+      "nom": "OVH Groupe",
+      "pays": "FR",
+      "mere": null,
+      "controle": "société cotée",
+      "lei": "9695001J8OSOVX4TP939",
+      "sources": [
+        {
+          "titre": "GLEIF : OVH GROUPE, siège en France",
+          "url": "https://search.gleif.org/#/record/9695001J8OSOVX4TP939",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "OVH Groupe, document d'enregistrement universel 2025 (déposé à l'AMF le 07/11/2025)",
+          "url": "https://corporate.ovhcloud.com/sites/default/files/2025-11/ovh_urd_2025_fr_mel_bis_25_11_12.pdf",
+          "lu_le": "2026-11-18"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON » (relevée le 18/11/2026)",
+          "url": "https://search.gleif.org/#/record/9695001J8OSOVX4TP939",
+          "lu_le": "2026-11-18"
+        },
+        {
+          "titre": "OVH Groupe, document d'enregistrement universel 2025 : société mère du groupe, cotée",
+          "url": "https://corporate.ovhcloud.com/sites/default/files/2025-11/ovh_urd_2025_fr_mel_bis_25_11_12.pdf",
+          "lu_le": "2026-11-18"
+        }
+      ]
+    },
+    "renater": {
+      "nom": "RENATER (groupement d'intérêt public)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "groupement d'intérêt public, opérateur de l'État",
+      "sources": [
+        {
+          "titre": "Sirene : Réseau national de télécommunication pour la technologie, l'enseignement et la recherche, GIP, SIREN 180089476, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "RENATER, rapport d'activité 2024 (fichier mis en ligne en février 2026) : document publié par le « GIP RENATER », siège à Paris",
+          "url": "https://www.renater.fr/wp-content/uploads/2026/02/renater_rapport-2024.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Sirene : nature juridique « groupement d'intérêt public »",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180089476",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "RENATER, rapport d'activité 2024 : « GIP RENATER », groupement d'intérêt public, aucune société au-dessus",
+          "url": "https://www.renater.fr/wp-content/uploads/2026/02/renater_rapport-2024.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "RENATER n'a pas de LEI (GLEIF, recherche par SIREN et par nom, 21/11/2026). L'annexe « Opérateurs de l'État » du PLF 2026 (RENATER, GIP, opérateur de l'État) reste un contrôle : sa fiche du registre (6) la retient en contrôle seulement."
+    },
+    "celeste": {
+      "nom": "Celeste",
+      "pays": "FR",
+      "mere": null,
+      "controle": "personnes physiques",
+      "lei": "969500B8A5L23VV18M38",
+      "sources": [
+        {
+          "titre": "Sirene : CELESTE, SAS, SIREN 439905837, siège à Champs-sur-Marne",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/439905837",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : CELESTE, siège en France",
+          "url": "https://search.gleif.org/#/record/969500B8A5L23VV18M38",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
+          "url": "https://search.gleif.org/#/record/969500B8A5L23VV18M38",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "sfr": {
+      "nom": "Société française du radiotéléphone (SFR)",
+      "pays": "FR",
+      "mere": "altice-france",
+      "lei": "549300WESL03YASJ5X58",
+      "sources": [
+        {
+          "titre": "Sirene : SOCIETE FRANCAISE DU RADIOTELEPHONE - S.F.R, SIREN 343059564, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/343059564",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : SOCIETE FRANCAISE DU RADIOTELEPHONE - SFR, siège en France",
+          "url": "https://search.gleif.org/#/record/549300WESL03YASJ5X58",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct ALTICE FRANCE (LEI 5493001ZMCICV4N02J21)",
+          "url": "https://search.gleif.org/#/record/549300WESL03YASJ5X58",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Altice France, comptes consolidés de l'exercice 2025 (rapport des commissaires aux comptes du 28/04/2026), note 35 : SFR SA (France), intérêt du groupe 100 %, intégration globale, sous Altice France SAS, société mère du périmètre",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Les comptes 2025 d'Altice France (note 37) signalent un accord d'exclusivité du 16/04/2026 pour la vente des activités de télécommunications d'Altice France en métropole à un consortium (Bouygues Telecom, Iliad, Orange). Au 21/11/2026, GLEIF donne toujours ALTICE FRANCE comme parent direct de SFR."
+    },
+    "altice-france": {
+      "nom": "Altice France",
+      "pays": "FR",
+      "mere": "next-alt",
+      "lei": "5493001ZMCICV4N02J21",
+      "sources": [
+        {
+          "titre": "GLEIF : ALTICE FRANCE, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/5493001ZMCICV4N02J21",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Altice France, comptes consolidés de l'exercice 2025 (28/04/2026), note 1 : société de droit français, siège en France, transformée en société par actions simplifiée le 01/10/2025",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Altice France, comptes consolidés de l'exercice 2025 (28/04/2026), notes 1 et 36 : détenue au 31/12/2025 à 100 %, moins une action de préférence, par Altice France Lux 1 S.à r.l. ; actionnaire de contrôle ultime Next Alt S.à r.l. (Luxembourg) ; comptes inclus dans ceux d'Altice France Lux 3 et de Next Alt",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Désaccord montré : GLEIF (relu le 21/11/2026) donne encore pour parent direct et ultime Altice France Holding S.A. (Luxembourg, LEI 5299000JVHXKJPOE6H40, échu depuis le 17/04/2026), alors que les comptes 2025 disent qu'Altice France Holding a apporté ses actions à Altice France Lux 1 le 29/09/2025. Les deux sources s'accordent sur le pays (Luxembourg), pas sur la société. Le lien va à l'actionnaire de contrôle ultime ; les holdings intermédiaires (Altice France Lux 1, Altice France Lux 3) ne sont pas établies par deux sources."
+    },
+    "orange-business-services": {
+      "nom": "Orange Business Services",
+      "pays": "FR",
+      "mere": "orange",
+      "lei": "969500XIASJ73LZKU285",
+      "sources": [
+        {
+          "titre": "Sirene : ORANGE BUSINESS SERVICES, SIREN 345039416, siège à Saint-Denis",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/345039416",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : ORANGE BUSINESS SERVICES, siège en France",
+          "url": "https://search.gleif.org/#/record/969500XIASJ73LZKU285",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime ORANGE (LEI 969500MCOONR8990S771)",
+          "url": "https://search.gleif.org/#/record/969500XIASJ73LZKU285",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Orange, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), note 20 des comptes consolidés « Liste des principales sociétés consolidées », p. 283 : Orange Business Services SA et ses filiales, 100 % d'intérêt, sous Orange SA",
+          "url": "https://assets.orange.com/medias/domain12751/media101746/523986-yvts1td99t-75.pdf",
+          "lu_le": "2026-11-23"
+        }
+      ]
+    },
+    "orange": {
+      "nom": "Orange",
+      "pays": "FR",
+      "mere": null,
+      "controle": "société cotée",
+      "lei": "969500MCOONR8990S771",
+      "sources": [
+        {
+          "titre": "Sirene : ORANGE, SIREN 380129866, siège à Issy-les-Moulineaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/380129866",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : ORANGE, siège en France",
+          "url": "https://search.gleif.org/#/record/969500MCOONR8990S771",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/969500MCOONR8990S771",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Orange, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), p. 155 et 532 : son premier actionnaire, l'État (directement ou de concert avec Bpifrance Participations), détient au 31/12/2025 22,95 % du capital et 29,04 % des droits de vote, une part qui ne lui donne pas le contrôle de la société ; aucune société ne consolide Orange",
+          "url": "https://assets.orange.com/medias/domain12751/media101746/523986-yvts1td99t-75.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "eurofiber-france": {
+      "nom": "Eurofiber France",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : EUROFIBER FRANCE, SAS, SIREN 530018639, siège à Issy-les-Moulineaux ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/530018639",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non établie par une source permise (22/11/2026). GLEIF : aucune entité française parmi les résultats « Eurofiber », et aucun LEI pour le SIREN 530018639 (écrit avec ou sans espaces). ANTIN ELEPHANT BIDCO B.V. (Pays-Bas, LEI 213800G9QN7P1DCM3137), parent ultime d'Eurofiber Nederland B.V., n'a dans GLEIF que trois filiales, toutes néerlandaises (Eurofiber Cloud Infra B.V., Eurofiber Nederland B.V., Eurofiber Holding B.V.) : aucune source ne relie Eurofiber France à ces sociétés. Fichier de délégation du RIPE (21/11/2026) : un même titulaire pour sept AS (24935, 35625, 39405, 50960, 60001, 198682, 200780). Le robots.txt d'eurofiber.com ferme le site aux agents d'IA : une page du groupe y avait été lue le 19/11/2026 (partie B) ; elle n'est plus citée (écart corrigé le 21/11/2026)."
+    },
+    "cegedim-cloud": {
+      "nom": "Cegedim.cloud",
+      "pays": "FR",
+      "mere": "cegedim",
+      "lei": "969500N65CFEG84VPE23",
+      "sources": [
+        {
+          "titre": "Sirene : CEGEDIM.CLOUD, SAS, SIREN 790173066, siège à Boulogne-Billancourt",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/790173066",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : CEGEDIM.CLOUD, siège en France",
+          "url": "https://search.gleif.org/#/record/969500N65CFEG84VPE23",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct CEGEDIM (LEI 9695002XQWX9TKCOZT86)",
+          "url": "https://search.gleif.org/#/record/969500N65CFEG84VPE23",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cegedim, rapport financier semestriel 2026 (attestation du 08/10/2026), engagements hors bilan : Cegedim SA a nanti les titres de ses filiales, dont une partie de ceux de cegedim.cloud",
+          "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_RFS_2026_FR_OPTI.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "cegedim": {
+      "nom": "Cegedim",
+      "pays": "FR",
+      "mere": "fcb",
+      "lei": "9695002XQWX9TKCOZT86",
+      "sources": [
+        {
+          "titre": "GLEIF : CEGEDIM, siège en France",
+          "url": "https://search.gleif.org/#/record/9695002XQWX9TKCOZT86",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cegedim, rapport financier semestriel 2026 (08/10/2026) : société anonyme, siège à Boulogne-Billancourt, RCS Nanterre 350 422 622",
+          "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_RFS_2026_FR_OPTI.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime FCB (LEI 9695008A28UP3TB2XW95)",
+          "url": "https://search.gleif.org/#/record/9695002XQWX9TKCOZT86",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cegedim, document d'enregistrement universel 2025 (déposé à l'AMF le 17/04/2026), p. 20, 342 et 362 : Cegedim SA est une filiale de FCB, qui détient au 31/12/2025 58,56 % de son capital et 72,92 % des droits de vote, et la contrôle",
+          "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "La part de FCB (58,56 % du capital, 72,92 % des droits de vote au 31/12/2025) vient du document d'enregistrement universel 2025, lu le 22/11/2026 (robots.txt de www.cegedim.fr lu d'abord : /Docs_Communiques/ est permis)."
+    },
+    "fcb": {
+      "nom": "FCB",
+      "pays": "FR",
+      "mere": null,
+      "controle": "personnes physiques (une famille), selon le document d'enregistrement universel 2025 de Cegedim",
+      "lei": "9695008A28UP3TB2XW95",
+      "sources": [
+        {
+          "titre": "GLEIF : FCB, siège en France",
+          "url": "https://search.gleif.org/#/record/9695008A28UP3TB2XW95",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cegedim, document d'enregistrement universel 2025 (déposé à l'AMF le 17/04/2026), p. 193 : FCB, siège à Boulogne-Billancourt (France)",
+          "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : déclaré parent ultime de CEGEDIM et de CEGEDIM.CLOUD",
+          "url": "https://search.gleif.org/#/record/9695008A28UP3TB2XW95",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Cegedim, document d'enregistrement universel 2025 (déposé à l'AMF le 17/04/2026), p. 41 et 342 : FCB est détenue par les membres d'une famille, des personnes physiques ; la chaîne s'arrête à FCB (méthode, § 4)",
+          "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "worldline-igsa": {
+      "nom": "Worldline IGSA",
+      "pays": "FR",
+      "mere": "worldline",
+      "lei": "969500C1KK5OLNWK1S69",
+      "sources": [
+        {
+          "titre": "Sirene : WORLDLINE IGSA, SIREN 317218758, siège à Puteaux",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/317218758",
+          "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "GLEIF : WORLDLINE IGSA, siège en France",
+          "url": "https://search.gleif.org/#/record/969500C1KK5OLNWK1S69",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime WORLDLINE (LEI 549300CJMQNCA0U4TS33)",
+          "url": "https://search.gleif.org/#/record/969500C1KK5OLNWK1S69",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "worldline": {
+      "nom": "Worldline",
+      "pays": "FR",
+      "mere": null,
+      "controle": "société cotée",
+      "lei": "549300CJMQNCA0U4TS33",
+      "sources": [
+        {
+          "titre": "GLEIF : WORLDLINE, siège à Puteaux (France)",
+          "url": "https://search.gleif.org/#/record/549300CJMQNCA0U4TS33",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Sirene : WORLDLINE, société anonyme, SIREN 378901946, siège à Puteaux, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/378901946",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/549300CJMQNCA0U4TS33",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "Seconde source du sommet non lue : le document d'enregistrement universel 2025 est servi par investors.worldline.com, non consulté dans cette passe."
+    },
+    "france-travail": {
+      "nom": "France Travail",
+      "pays": "FR",
+      "mere": null,
+      "controle": "établissement public de l'État",
+      "sources": [
+        {
+          "titre": "Sirene : FRANCE TRAVAIL, établissement public, SIREN 130005481, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/130005481",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Sirene : nature juridique d'établissement public",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/130005481",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "antemeta": {
+      "nom": "Antemeta",
+      "pays": "FR",
+      "mere": null,
+      "controle": "société indépendante, selon elle ; actionnaires non publiés",
+      "sources": [
+        {
+          "titre": "Sirene : ANTEMETA, SAS, SIREN 489288969, siège à Guyancourt",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/489288969",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Antemeta, actualité du 08/01/2026 : « entreprise française indépendante »",
+          "url": "https://www.antemeta.fr/antemeta-cloudian-partenariat-nouvelle-etape-france/",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "note": "GLEIF ne connaît qu'une autre entité, ANTEMETA NOVA, avec l'exception « NO_LEI »."
+    },
+    "nfrance-conseil": {
+      "nom": "NFrance Conseil",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : NFRANCE CONSEIL, SAS, SIREN 425052941, siège à Toulouse",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/425052941",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": []
+    },
+    "over-link": {
+      "nom": "Over-Link",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : OVER-LINK, SAS, SIREN 443569330, siège à Valbonne",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/443569330",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": []
+    },
+    "dri": {
+      "nom": "DRI SAS",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 20/11/2026 (fiche 22) : AS6738 DRI, organisation ORG-DRIS1-RIPE, « DRI SAS », LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Société non identifiée (22/11/2026) : le fichier public du RIPE ne donne que le nom « DRI SAS » (comme pour toutes les organisations, le fichier public du RIPE en masque l'adresse). Dans Sirene, la recherche « DRI » parmi les SAS donne 88 résultats ; les 7 du secteur « information et communication » ont été créés entre 2017 et 2026, alors que l'AS est enregistré au RIPE depuis le 21/06/2006 (fichier de délégation). Aucune société n'est retenue sans preuve."
+    },
+    "hcl": {
+      "nom": "Hospices civils de Lyon",
+      "pays": "FR",
+      "mere": null,
+      "controle": "établissement public de santé",
+      "sources": [
+        {
+          "titre": "Sirene : HOSPICES CIVILS DE LYON, SIREN 266900273, siège à Lyon",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/266900273",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Sirene : nature juridique d'établissement d'hospitalisation public",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/266900273",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "acoss": {
+      "nom": "Urssaf Caisse nationale (Acoss)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "établissement public national",
+      "sources": [
+        {
+          "titre": "Sirene : AGENCE CENTRALE DES ORGANISMES DE SECURITE SOCIALE, SIREN 180035016, siège à Montreuil",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035016",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Sirene : nature juridique d'établissement public",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035016",
+          "lu_le": "2026-11-19"
+        }
+      ]
+    },
+    "nameshield": {
+      "nom": "Nameshield",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : NAMESHIELD, SAS, SIREN 399140961, siège à Paris",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/399140961",
+          "lu_le": "2026-11-19"
+        }
+      ],
+      "sources_mere": []
+    },
+    "next-alt": {
+      "nom": "Next Alt S.à r.l.",
+      "pays": "LU",
+      "mere": null,
+      "controle": "une personne physique (comptes 2025 d'Altice France, note 1)",
+      "lei": "222100RICL1VD5NZGN65",
+      "sources": [
+        {
+          "titre": "GLEIF : Next Alt S.à r.l., siège à Luxembourg, RCS B194978",
+          "url": "https://search.gleif.org/#/record/222100RICL1VD5NZGN65",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Altice France, comptes consolidés de l'exercice 2025 (28/04/2026), note 1.2 : Next Alt, société mère ultime du groupe, constituée au Luxembourg",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/222100RICL1VD5NZGN65",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Altice France, comptes consolidés de l'exercice 2025 (28/04/2026), note 1 : Next Alt est contrôlée par une personne physique ; aucune société au-dessus",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "gandi": {
+      "nom": "Gandi",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "lei": "969500L71I9IL0SN1184",
+      "sources": [
+        {
+          "titre": "Sirene : GANDI, SAS, SIREN 423093459, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/423093459",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : GANDI, SAS, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/969500L71I9IL0SN1184",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NON_PUBLIC » (les informations sur le parent ne sont pas publiques)",
+          "url": "https://search.gleif.org/#/record/969500L71I9IL0SN1184",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Un parent existe selon GLEIF, mais son nom n'est pas publié ; aucune source permise ne l'établit (22/11/2026, pas de rapport annuel du groupe lu). GLEIF connaît un groupe Your.Online aux Pays-Bas (Your.Online B.V., Zwolle ; Your.Online Trust B.V. et Total Webhosting Solutions B.V., Amsterdam ; parent ultime de ces deux dernières : une société de participations de Blaricum, Pays-Bas, en exception « NATURAL_PERSONS ») ; aucune relation de GLEIF ne le relie à Gandi. Le fichier de délégation du RIPE (21/11/2026) donne un même titulaire pour AS29169, AS203476 et AS209453."
+    },
+    "outscale": {
+      "nom": "Outscale (3DS Outscale)",
+      "pays": "FR",
+      "mere": "dassault-systemes-international",
+      "lei": "969500J8NAAJIUFQUC34",
+      "sources": [
+        {
+          "titre": "Sirene : OUTSCALE (3DS OUTSCALE), SAS, SIREN 527594493, siège à Saint-Cloud, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/527594493",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : OUTSCALE (autre nom 3DS OUTSCALE), SAS, siège à Saint-Cloud (France)",
+          "url": "https://search.gleif.org/#/record/969500J8NAAJIUFQUC34",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
+          "url": "https://search.gleif.org/#/record/969500J8NAAJIUFQUC34",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Seconde source de la chaîne non lue : le site investisseurs de Dassault Systèmes (investor.3ds.com) répond « Access Denied » aux robots, même pour robots.txt."
+    },
+    "dassault-systemes-international": {
+      "nom": "Dassault Systèmes International",
+      "pays": "FR",
+      "mere": "dassault-systemes",
+      "lei": "969500JQZ0UZ9CIV4894",
+      "sources": [
+        {
+          "titre": "Sirene : DASSAULT SYSTEMES INTERNATIONAL, SAS, SIREN 490096484, siège à Vélizy-Villacoublay, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/490096484",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : DASSAULT SYSTEMES INTERNATIONAL, SAS, siège à Vélizy-Villacoublay (France)",
+          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86)",
+          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "dassault-systemes": {
+      "nom": "Dassault Systèmes",
+      "pays": "FR",
+      "mere": "groupe-industriel-marcel-dassault",
+      "lei": "96950065LBWY0APQIM86",
+      "sources": [
+        {
+          "titre": "Sirene : DASSAULT SYSTEMES, société européenne, SIREN 322306440, siège à Vélizy-Villacoublay, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/322306440",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : DASSAULT SYSTEMES, siège à Vélizy-Villacoublay (France)",
+          "url": "https://search.gleif.org/#/record/96950065LBWY0APQIM86",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
+          "url": "https://search.gleif.org/#/record/96950065LBWY0APQIM86",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "groupe-industriel-marcel-dassault": {
+      "nom": "Groupe industriel Marcel Dassault (GIMD)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "société non cotée ; aucun parent qui la consolide, selon GLEIF",
+      "lei": "9695004A07O308YSRV47",
+      "sources": [
+        {
+          "titre": "Sirene : GROUPE INDUSTRIEL MARCEL DASSAULT (GIMD), SAS, SIREN 400628079, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/400628079",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : GROUPE INDUSTRIEL MARCEL DASSAULT, SAS, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/9695004A07O308YSRV47",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/9695004A07O308YSRV47",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "amazon-com-inc": {
+      "nom": "Amazon.com, Inc.",
+      "pays": "US",
+      "mere": null,
+      "controle": "société cotée (Nasdaq, AMZN)",
+      "lei": "ZXTILKJKG63JELOEG630",
+      "sources": [
+        {
+          "titre": "GLEIF : AMAZON.COM, INC., société du Delaware, bureaux à Seattle (États-Unis)",
+          "url": "https://search.gleif.org/#/record/ZXTILKJKG63JELOEG630",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Amazon, rapport annuel 2025 (formulaire 10-K, rapport d'audit du 05/02/2026) : Amazon.com, Inc., société du Delaware, siège à Seattle (Washington)",
+          "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2026/ar/Amazon-2025-Annual-Report.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/ZXTILKJKG63JELOEG630",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Amazon, rapport annuel 2025 (formulaire 10-K) : actions ordinaires cotées au Nasdaq (AMZN) ; comptes d'Amazon.com, Inc. et de ses filiales ; aucune société au-dessus",
+          "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2026/ar/Amazon-2025-Annual-Report.pdf",
+          "lu_le": "2026-11-21"
+        }
+      ]
+    },
+    "scaleway": {
+      "nom": "Scaleway",
+      "pays": "FR",
+      "mere": "iliad",
+      "sources": [
+        {
+          "titre": "Sirene : SCALEWAY, SAS, SIREN 433115904, siège à Paris, active ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/433115904",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Iliad, schéma de la structure du groupe au 31/03/2026 (rubrique investisseurs) : Scaleway, société du groupe en France",
+          "url": "https://www.iliad.fr/assets/images/investors/group-structure/schema-fr.png",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Iliad, schéma de la structure du groupe au 31/03/2026 : Scaleway, sous iliad, dans le périmètre consolidé et le périmètre restreint du groupe",
+          "url": "https://www.iliad.fr/assets/images/investors/group-structure/schema-fr.png",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Une seule source pour le lien : Scaleway n'a pas de LEI, et les rapports d'Iliad ne se lisent que par l'application JavaScript du site."
+    },
+    "iliad": {
+      "nom": "Iliad",
+      "pays": "FR",
+      "mere": "iliad-holding",
+      "lei": "969500FZ9BTRZS3JNB97",
+      "sources": [
+        {
+          "titre": "Sirene : ILIAD, société anonyme, SIREN 342376332, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/342376332",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : ILIAD, société anonyme, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/969500FZ9BTRZS3JNB97",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Iliad, schéma de la structure du groupe au 31/03/2026 : iliad Holding détient 99 % d'iliad",
+          "url": "https://www.iliad.fr/assets/images/investors/group-structure/schema-fr.png",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Désaccord montré : GLEIF (21/11/2026) déclare pour le parent direct d'Iliad l'exception « NON_CONSOLIDATING », alors que le schéma du groupe place iliad Holding (99 %) en tête du périmètre consolidé."
+    },
+    "iliad-holding": {
+      "nom": "iliad Holding",
+      "pays": "FR",
+      "mere": "maya",
+      "lei": "9695009BGMXB527HV965",
+      "sources": [
+        {
+          "titre": "Sirene : ILIAD HOLDING, SAS, SIREN 844857268, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/844857268",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : ILIAD HOLDING (autre nom HOLDCO II), SAS, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/9695009BGMXB527HV965",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime MAYA (LEI 9695009PXA7OI9NXN582)",
+          "url": "https://search.gleif.org/#/record/9695009BGMXB527HV965",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "iliad Holding, rapport financier annuel 2025 (comptes consolidés arrêtés le 23/03/2026), note 32.7, p. 74 : Maya, société de tête du groupe iliad Holding, en exerce le contrôle",
+          "url": "https://www.iliad.fr/media/iliad_Holding_2025_Annual_Financial_Report_bc9ea07ccc.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "maya": {
+      "nom": "Maya",
+      "pays": "FR",
+      "mere": null,
+      "controle": "personnes physiques, selon GLEIF",
+      "lei": "9695009PXA7OI9NXN582",
+      "sources": [
+        {
+          "titre": "Sirene : MAYA, SAS, SIREN 811282789, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/811282789",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : MAYA (autre nom ILIAD HOLDING), SAS, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/9695009PXA7OI9NXN582",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
+          "url": "https://search.gleif.org/#/record/9695009PXA7OI9NXN582",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "iliad Holding, rapport financier annuel 2025 (comptes consolidés arrêtés le 23/03/2026), note 32.7, p. 74 : Maya est la société de détention personnelle d'une famille, des personnes physiques ; la chaîne s'arrête à Maya (méthode, § 4)",
+          "url": "https://www.iliad.fr/media/iliad_Holding_2025_Annual_Financial_Report_bc9ea07ccc.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "hetzner-online": {
+      "nom": "Hetzner Online GmbH",
+      "pays": "DE",
+      "mere": null,
+      "controle": "société non cotée ; aucun parent qui la consolide, selon GLEIF",
+      "lei": "391200XMWUW8G8MXV439",
+      "sources": [
+        {
+          "titre": "GLEIF : Hetzner Online GmbH, siège à Gunzenhausen (Allemagne), HRB 6089",
+          "url": "https://search.gleif.org/#/record/391200XMWUW8G8MXV439",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/391200XMWUW8G8MXV439",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Aucune seconde source permise : Hetzner ne publie pas de rapport annuel parmi les sources du registre, et le registre du commerce allemand n'y figure pas."
+    },
+    "alter-way": {
+      "nom": "Alter Way",
+      "pays": "FR",
+      "mere": "smile",
+      "lei": "969500BKTLB31TVA9907",
+      "sources": [
+        {
+          "titre": "Sirene : ALTER WAY, SAS, SIREN 490932308, siège à Asnières-sur-Seine, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/490932308",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ALTER WAY, siège à Asnières-sur-Seine (France)",
+          "url": "https://search.gleif.org/#/record/969500BKTLB31TVA9907",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime SMILE (LEI 96950091WTS363BYOH83)",
+          "url": "https://search.gleif.org/#/record/969500BKTLB31TVA9907",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Sirene : les six autres sociétés « Alter Way » (dont ALTER WAY HOSTING, SIREN 423995224) sont cessées. Seconde source du lien non trouvée : aucun rapport annuel de Smile n'a été lu."
+    },
+    "smile": {
+      "nom": "Smile",
+      "pays": "FR",
+      "mere": null,
+      "controle": "personnes physiques, selon GLEIF",
+      "lei": "96950091WTS363BYOH83",
+      "sources": [
+        {
+          "titre": "Sirene : SMILE, SAS, SIREN 378615363, siège à Asnières-sur-Seine, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/378615363",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : SMILE, siège à Asnières-sur-Seine (France)",
+          "url": "https://search.gleif.org/#/record/96950091WTS363BYOH83",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
+          "url": "https://search.gleif.org/#/record/96950091WTS363BYOH83",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "actimage-consulting": {
+      "nom": "Actimage Consulting",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "lei": "969500P0EVM4RAK2Y078",
+      "sources": [
+        {
+          "titre": "Sirene : ACTIMAGE CONSULTING SAS, SAS, SIREN 479557894, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/479557894",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ACTIMAGE CONSULTING SAS, siège à Paris (France) ; LEI non renouvelé depuis le 07/01/2021",
+          "url": "https://search.gleif.org/#/record/969500P0EVM4RAK2Y078",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_LEI » (un parent sans LEI existerait ; fiche non renouvelée depuis 2021)",
+          "url": "https://search.gleif.org/#/record/969500P0EVM4RAK2Y078",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Un parent existe selon GLEIF, sans LEI et sans nom ; aucune source permise ne le nomme (22/11/2026)."
+    },
+    "infomaniak-network": {
+      "nom": "Infomaniak Network SA",
+      "pays": "CH",
+      "mere": "infomaniak-group",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS29222 Infomaniak-AS, titulaire Infomaniak Network SA, pays d'enregistrement CH",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Infomaniak Group SA, rapport financier du 1er semestre 2026 (consolidation au 30/06/2026), § 1.1 : Infomaniak Network SA, Genève, société du groupe ; aucun LEI trouvé dans GLEIF",
+          "url": "https://www.infomaniak.com/documents/financial/rapport-financier-semestriel-30-06-2026.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Infomaniak Group SA, rapport financier du 1er semestre 2026, § 1.1 « Group companies » : Infomaniak Network SA détenue à 100 % (capital et droits de vote) au 30/06/2026 comme au 31/12/2025, dans le groupe consolidé par Infomaniak Group SA",
+          "url": "https://www.infomaniak.com/documents/financial/rapport-financier-semestriel-30-06-2026.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "infomaniak-group": {
+      "nom": "Infomaniak Group SA",
+      "pays": "CH",
+      "mere": null,
+      "controle": "fondation : la Fondation Infomaniak détient la majorité des droits de vote (rapport du 1er semestre 2026)",
+      "sources": [
+        {
+          "titre": "Infomaniak Group SA, rapport financier du 1er semestre 2026 : société de tête du groupe (« Infomaniak Group SA and its subsidiaries »), société suisse indépendante ; aucun LEI trouvé dans GLEIF",
+          "url": "https://www.infomaniak.com/documents/financial/rapport-financier-semestriel-30-06-2026.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Infomaniak Group SA, rapport financier du 1er semestre 2026, § 1.1 : société de tête du groupe consolidé ; la Fondation Infomaniak détient la majorité des droits de vote",
+          "url": "https://www.infomaniak.com/documents/financial/rapport-financier-semestriel-30-06-2026.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Situation au 30/06/2026. GLEIF (fiche mise à jour le 09/10/2026) connaît aussi Infomaniak SA (ancien nom Perrot Duval Holding SA, Les Acacias, LEI 529900ZII23DTVHP9E90, exception « NATURAL_PERSONS »), à l'adresse d'Infomaniak Network SA ; le rapport mentionne des frais de cotation du groupe ; aucune source permise ne relie encore Infomaniak SA à Infomaniak Group SA. Le pays reste la Suisse dans les deux lectures."
+    },
+    "odigo": {
+      "nom": "Odigo",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "lei": "549300HZV4CQ560BAK81",
+      "sources": [
+        {
+          "titre": "Sirene : ODIGO, SAS, SIREN 529038978, siège à Boulogne-Billancourt, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/529038978",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ODIGO, siège à Boulogne-Billancourt (France)",
+          "url": "https://search.gleif.org/#/record/549300HZV4CQ560BAK81",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_PUBLIC » (les informations sur le parent ne sont pas publiques)",
+          "url": "https://search.gleif.org/#/record/549300HZV4CQ560BAK81",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Un parent existe selon GLEIF, mais son nom n'est pas publié ; aucune source permise ne l'établit (22/11/2026)."
+    },
+    "o2switch": {
+      "nom": "O2switch",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : O2SWITCH, SAS, SIREN 510909807, siège à Clermont-Ferrand, active ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/510909807",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Aucune source permise sur l'actionnariat (22/11/2026) : pas de LEI, aucun rapport annuel lu."
+    },
+    "aqua-ray": {
+      "nom": "Aqua Ray",
+      "pays": "FR",
+      "mere": null,
+      "controle": "personnes physiques, selon GLEIF",
+      "lei": "894500RUTNNGR1OW3C49",
+      "sources": [
+        {
+          "titre": "Sirene : AQUA RAY, SAS, SIREN 447997099, siège à Ivry-sur-Seine, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/447997099",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : AQUA RAY, siège à Ivry-sur-Seine (France)",
+          "url": "https://search.gleif.org/#/record/894500RUTNNGR1OW3C49",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
+          "url": "https://search.gleif.org/#/record/894500RUTNNGR1OW3C49",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "bouygues-telecom": {
+      "nom": "Bouygues Telecom",
+      "pays": "FR",
+      "mere": "bouygues",
+      "lei": "9695007Q9M1S87XUJV47",
+      "sources": [
+        {
+          "titre": "Sirene : BOUYGUES TELECOM, société anonyme, SIREN 397480930, siège à Meudon, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/397480930",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : BOUYGUES TELECOM, siège à Meudon (France)",
+          "url": "https://search.gleif.org/#/record/9695007Q9M1S87XUJV47",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime BOUYGUES (LEI 969500MOCLNQFNZN0D63)",
+          "url": "https://search.gleif.org/#/record/9695007Q9M1S87XUJV47",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source du lien non lue : www.bouygues.com répond « Access Denied » aux robots, même pour robots.txt (22/11/2026)."
+    },
+    "bouygues": {
+      "nom": "Bouygues",
+      "pays": "FR",
+      "mere": null,
+      "lei": "969500MOCLNQFNZN0D63",
+      "sources": [
+        {
+          "titre": "Sirene : BOUYGUES, société anonyme, SIREN 572015246, siège à Paris, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/572015246",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : BOUYGUES, siège à Paris (France)",
+          "url": "https://search.gleif.org/#/record/969500MOCLNQFNZN0D63",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/969500MOCLNQFNZN0D63",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source du sommet non lue : www.bouygues.com répond « Access Denied » aux robots, même pour robots.txt (22/11/2026)."
+    },
+    "microsoft-corporation": {
+      "nom": "Microsoft Corporation",
+      "pays": "US",
+      "mere": null,
+      "controle": "société cotée (Nasdaq, MSFT)",
+      "lei": "INR2EJN1ERAN0W5ZP974",
+      "sources": [
+        {
+          "titre": "GLEIF : MICROSOFT CORPORATION, société de l'État de Washington, bureaux à Redmond (États-Unis)",
+          "url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Microsoft, rapport annuel 2026 (exercice clos le 30/06/2026, rapport d'audit du 29/07/2026) : Microsoft Corporation, Redmond (Washington)",
+          "url": "https://www.microsoft.com/investor/reports/ar26/index.html",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Microsoft, rapport annuel 2026 : actions ordinaires cotées au Nasdaq (MSFT) ; comptes de Microsoft Corporation et de ses filiales ; aucune société au-dessus",
+          "url": "https://www.microsoft.com/investor/reports/ar26/index.html",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "ecritel": {
+      "nom": "Ecritel",
+      "pays": "FR",
+      "mere": "ecritel-group",
+      "lei": "8945003DBP5R6EXQIY81",
+      "sources": [
+        {
+          "titre": "Sirene : ECRITEL, SAS, SIREN 332484021, siège à Arradon, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/332484021",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ECRITEL, siège à Arradon (France)",
+          "url": "https://search.gleif.org/#/record/8945003DBP5R6EXQIY81",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime ECRITEL GROUP (LEI 894500K9Z3G1QDER1X57)",
+          "url": "https://search.gleif.org/#/record/8945003DBP5R6EXQIY81",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "ecritel-group": {
+      "nom": "Ecritel Group",
+      "pays": "FR",
+      "mere": null,
+      "lei": "894500K9Z3G1QDER1X57",
+      "sources": [
+        {
+          "titre": "Sirene : ECRITEL GROUP, SAS, SIREN 987414711, siège à Arradon, créée le 08/03/2024, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/987414711",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ECRITEL GROUP, siège à Arradon (France)",
+          "url": "https://search.gleif.org/#/record/894500K9Z3G1QDER1X57",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/894500K9Z3G1QDER1X57",
+          "lu_le": "2026-11-22"
+        }
+      ]
+    },
+    "free-pro": {
+      "nom": "Free Pro",
+      "pays": "FR",
+      "mere": "iliad",
+      "lei": "96950014V5ADQ4Z9C179",
+      "sources": [
+        {
+          "titre": "Sirene : FREE PRO (JAGUAR NETWORK), SAS, SIREN 439099656, siège à Marseille, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/439099656",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : FREE PRO (autre nom JAGUAR NETWORK), siège à Marseille (France)",
+          "url": "https://search.gleif.org/#/record/96950014V5ADQ4Z9C179",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Iliad, schéma de la structure du groupe au 31/03/2026 (rubrique investisseurs) : Free Pro, sous iliad, en France, dans le périmètre restreint du groupe",
+          "url": "https://www.iliad.fr/assets/images/investors/group-structure/schema-fr.png",
+          "lu_le": "2026-11-21"
+        }
+      ],
+      "note": "Une seule source pour le lien : GLEIF déclare pour le parent ultime de Free Pro l'exception « NON_PUBLIC » (22/11/2026), qui ne nomme pas le parent sans contredire le schéma."
+    },
+    "hostinger-operations": {
+      "nom": "Hostinger Operations, UAB",
+      "pays": "LT",
+      "mere": "hostinger-uab",
+      "lei": "894500QM0U6LWXLTOR14",
+      "sources": [
+        {
+          "titre": "GLEIF : HOSTINGER operations, UAB, siège à Vilnius (Lituanie), registre 306308157 ; LEI non renouvelé depuis le 23/09/2025",
+          "url": "https://search.gleif.org/#/record/894500QM0U6LWXLTOR14",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 20/11/2026 (fiche 22) : ORG-HOU2-RIPE, Hostinger Operations UAB, LT, LIR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime Hostinger, UAB (LEI 254900RUFNPSZGPS5402), d'après une fiche non renouvelée depuis le 23/09/2025",
+          "url": "https://search.gleif.org/#/record/894500QM0U6LWXLTOR14",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "IPtoASN (fichier daté du 01/11/2026) donne encore pour AS47583 « Hostinger International Limited », Chypre (LEI 984500CFD8VBCE9X4266, échu) ; le RIPE (fichiers du 20/11/2026 et délégation du 21/11/2026) donne Hostinger Operations UAB, Lituanie : le titulaire actuel du registre est retenu."
+    },
+    "hostinger-uab": {
+      "nom": "Hostinger, UAB",
+      "pays": "LT",
+      "mere": null,
+      "lei": "254900RUFNPSZGPS5402",
+      "sources": [
+        {
+          "titre": "GLEIF : Hostinger, UAB, siège à Vilnius (Lituanie), registre 302710386",
+          "url": "https://search.gleif.org/#/record/254900RUFNPSZGPS5402",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/254900RUFNPSZGPS5402",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Aucune seconde source permise : Hostinger ne publie pas de rapport annuel parmi les sources du registre, et le registre lituanien n'y figure pas."
+    },
+    "ionos-se": {
+      "nom": "IONOS SE",
+      "pays": "DE",
+      "mere": "united-internet",
+      "lei": "54930038KPLOYRDHV375",
+      "sources": [
+        {
+          "titre": "GLEIF : IONOS SE, siège à Montabaur (Allemagne), HRB 24498",
+          "url": "https://search.gleif.org/#/record/54930038KPLOYRDHV375",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "United Internet, comptes consolidés de l'exercice 2025 (établis à Montabaur le 17/03/2026), note 49 : IONOS SE, Montabaur",
+          "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime United Internet AG (LEI 3VEKWPJHTD4NKMBVG947), relation déclarée depuis le 23/06/2026",
+          "url": "https://search.gleif.org/#/record/54930038KPLOYRDHV375",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "United Internet, comptes consolidés de l'exercice 2025, note 49 (filiales dont United Internet AG détient directement ou indirectement la majorité, au 31/12/2025) : IONOS SE, Montabaur, à 100 % dans le sous-groupe d'IONOS Group SE, elle-même détenue à 63,84 %",
+          "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Les holdings intermédiaires IONOS Holding SE (LEI 391200QJ00EAEOKU9J47) et IONOS Group SE (LEI 391200NQNTF0AP2MP438, cotée) ne sont pas des maillons : GLEIF relie IONOS SE directement à United Internet AG."
+    },
+    "united-internet": {
+      "nom": "United Internet AG",
+      "pays": "DE",
+      "mere": null,
+      "controle": "une personne physique, par des sociétés qu'elle contrôle : 54,37 % des droits de vote au 31/12/2025 (comptes consolidés 2025)",
+      "lei": "3VEKWPJHTD4NKMBVG947",
+      "sources": [
+        {
+          "titre": "GLEIF : United Internet AG, siège à Montabaur (Allemagne), HRB 5762",
+          "url": "https://search.gleif.org/#/record/3VEKWPJHTD4NKMBVG947",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "United Internet, comptes consolidés de l'exercice 2025 (17/03/2026), « Group structure » : United Internet AG, Montabaur (Allemagne), société mère du groupe",
+          "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/3VEKWPJHTD4NKMBVG947",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "United Internet, comptes consolidés de l'exercice 2025 : société mère du groupe ; actionnariat au 31/12/2025 : des sociétés contrôlées par une personne physique détiennent 54,37 % des droits de vote",
+          "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Sommet du groupe. GLEIF déclare l'exception « NO_KNOWN_PERSON » (aucune personne connue ne la contrôle) ; les comptes consolidés 2025 disent qu'une personne physique détient la majorité des droits de vote par des sociétés de détention. Les deux sources diffèrent sur la personne, pas sur ce qui compte ici : aucune société ne consolide United Internet AG, qui est donc le sommet de la chaîne. La personne n'est pas nommée, et ses sociétés de détention, qui portent son nom, ne sont pas des maillons."
+    },
+    "eyona": {
+      "nom": "Eyona SAS",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS50954 Eyona, titulaire Eyona SAS, pays d'enregistrement FR",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Identité et pays : le titulaire du registre (IPtoASN), « Eyona SAS », FR. Un candidat dans Sirene, sur le seul nom : EYONA, SAS, SIREN 790645865, siège à Cognac, active, d'activité principale 58.14Z (édition de revues et périodiques), sans rapport apparent avec un réseau, et sans LEI dans GLEIF ; ce rapprochement par le nom n'est pas une source. Aucune source permise sur l'actionnariat (22/11/2026)."
+    },
+    "alwaysdata": {
+      "nom": "alwaysdata",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : ALWAYSDATA, SARL, SIREN 492893490, siège à Paris, active ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/492893490",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Aucune source permise sur l'actionnariat (22/11/2026)."
+    },
+    "evolix": {
+      "nom": "Evolix",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : EVOLIX, SARL, SIREN 451952295, siège à Marseille, active ; aucun LEI trouvé dans GLEIF",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/451952295",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Aucune source permise sur l'actionnariat (22/11/2026)."
+    },
+    "google-llc": {
+      "nom": "Google LLC",
+      "pays": "US",
+      "mere": "alphabet-inc",
+      "lei": "7ZW8QJWVPR4P1J1KQY45",
+      "sources": [
+        {
+          "titre": "GLEIF : GOOGLE LLC, société du Delaware (États-Unis)",
+          "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18)",
+          "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source non lue : le formulaire 10-K d'Alphabet est servi par s206.q4cdn.com, dont le robots.txt répond 403 (22/11/2026), et EDGAR exige une adresse e-mail (fiche 36)."
+    },
+    "alphabet-inc": {
+      "nom": "Alphabet Inc.",
+      "pays": "US",
+      "mere": null,
+      "lei": "5493006MHB84DD0ZWV18",
+      "sources": [
+        {
+          "titre": "GLEIF : ALPHABET INC., société du Delaware, bureaux à Mountain View (États-Unis)",
+          "url": "https://search.gleif.org/#/record/5493006MHB84DD0ZWV18",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/5493006MHB84DD0ZWV18",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source non lue : voir google-llc."
+    },
+    "planethoster": {
+      "nom": "PlanetHoster",
+      "pays": "CA",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS53589, titulaire PlanetHoster (forme juridique non indiquée), pays d'enregistrement CA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Identité et pays : le seul titulaire inscrit à l'ARIN, lu dans IPtoASN ; le pays est celui de l'enregistrement de l'AS (CA, aussi dans le fichier de délégation), pas un siège vérifié. Aucun LEI dans GLEIF (recherche « PlanetHoster » du 22/11/2026, passe précédente). Aucun registre d'entreprises canadien ne figure au registre des sources. Aucune source permise sur l'actionnariat (22/11/2026)."
+    },
+    "alfa-safety": {
+      "nom": "Alfa-Safety SARL",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS20529 AS1_ALFA-SAFETY, organisation ORG-CISP1-RIPE, « Alfa-Safety SARL », LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Société non identifiée dans un registre d'entreprises (22/11/2026) : Sirene ne donne aucune unité légale, active ou cessée, pour « Alfa Safety » ni pour « Alfa-Safety » (passe précédente, 22/11/2026) ; GLEIF ne connaît qu'une société espagnole sans lien, BLUE ALFA SAFETY SL (passe précédente). Le pays est celui de l'organisation au RIPE. Aucune source permise sur l'actionnariat."
+    },
+    "colt-technology-services-group-limited": {
+      "nom": "COLT Technology Services Group Limited",
+      "pays": "GB",
+      "mere": "non-determinee",
+      "lei": "213800PIMH7Q7M27DB82",
+      "sources": [
+        {
+          "titre": "GLEIF : COLT TECHNOLOGY SERVICES GROUP LIMITED, siège à Londres (Royaume-Uni), Companies House 03232904 ; LEI non renouvelé depuis le 10/10/2016",
+          "url": "https://search.gleif.org/#/record/213800PIMH7Q7M27DB82",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS8220 COLT, organisation ORG-CI9-RIPE, « COLT Technology Services Group Limited », LIR, GB",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "GLEIF déclare pour le parent direct et pour le parent ultime l'exception « NO_KNOWN_PERSON » (aucune personne connue ne la contrôlerait), mais sur une fiche non renouvelée depuis le 10/10/2016 et mise à jour pour la dernière fois le 16/01/2019 : déclaration trop ancienne pour établir l'absence de maison mère ; elle n'est pas retenue. Aucune autre source permise sur l'actionnariat (22/11/2026)."
+    },
+    "digitalocean-llc": {
+      "nom": "DigitalOcean, LLC",
+      "pays": "US",
+      "mere": "digitalocean-holdings-inc",
+      "lei": "549300EDRXGWOG3MUL20",
+      "sources": [
+        {
+          "titre": "GLEIF : DigitalOcean, LLC, société du Delaware (n° 5118787), bureaux à New York (États-Unis)",
+          "url": "https://search.gleif.org/#/record/549300EDRXGWOG3MUL20",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime DIGITALOCEAN HOLDINGS, INC. (LEI 549300EPISPY3RE3DL21), relation active depuis le 05/03/2012, déclarée par l'entité sans recoupement",
+          "url": "https://search.gleif.org/#/record/549300EDRXGWOG3MUL20",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source non lue : EDGAR exige une adresse e-mail (fiche 36) ; aucun rapport annuel du groupe lu (22/11/2026)."
+    },
+    "digitalocean-holdings-inc": {
+      "nom": "DigitalOcean Holdings, Inc.",
+      "pays": "US",
+      "mere": null,
+      "lei": "549300EPISPY3RE3DL21",
+      "sources": [
+        {
+          "titre": "GLEIF : DIGITALOCEAN HOLDINGS, INC., société du Delaware (n° 6032173), bureaux à New York (États-Unis)",
+          "url": "https://search.gleif.org/#/record/549300EPISPY3RE3DL21",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
+          "url": "https://search.gleif.org/#/record/549300EPISPY3RE3DL21",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source non lue : voir digitalocean-llc."
+    },
+    "equinix-emea-acquisition-enterprises-bv": {
+      "nom": "Equinix (EMEA) Acquisition Enterprises B.V.",
+      "pays": "NL",
+      "mere": "equinix-inc",
+      "lei": "549300PYU1L7U0OHTS42",
+      "sources": [
+        {
+          "titre": "GLEIF : Equinix (EMEA) Acquisition Enterprises B.V., fiche de catégorie succursale (« BRANCH »), adresse légale à Amsterdam (Pays-Bas), registre 63332248 ; LEI non renouvelé depuis le 22/09/2018",
+          "url": "https://search.gleif.org/#/record/549300PYU1L7U0OHTS42",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS15830 Equinix, organisation ORG-TP3-RIPE, « Equinix (EMEA) Acquisition Enterprises B.V. », LIR, NL",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : siège (« head office ») de cette succursale EQUINIX, INC. (LEI 549300EVUN2BTLJ3GT74) ; fiche non renouvelée depuis le 22/09/2018, dernière mise à jour le 04/08/2023",
+          "url": "https://search.gleif.org/#/record/549300PYU1L7U0OHTS42",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "GLEIF ne connaît sous ce nom qu'une fiche de succursale (juridiction US-DE, bureaux à Redwood City), rattachée à EQUINIX, INC. ; aucune fiche d'entité de ce nom aux Pays-Bas (recherche du 22/11/2026). Seconde source du lien non lue : EDGAR (fiche 36) exige une adresse e-mail ; aucun rapport annuel d'Equinix lu."
+    },
+    "equinix-inc": {
+      "nom": "Equinix, Inc.",
+      "pays": "US",
+      "mere": null,
+      "controle": "aucun parent qui la consolide, selon GLEIF",
+      "lei": "549300EVUN2BTLJ3GT74",
+      "sources": [
+        {
+          "titre": "GLEIF : EQUINIX, INC., société du Delaware (n° 2911438), bureaux à Redwood City (États-Unis)",
+          "url": "https://search.gleif.org/#/record/549300EVUN2BTLJ3GT74",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/549300EVUN2BTLJ3GT74",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source non lue : voir equinix-emea-acquisition-enterprises-bv."
+    },
+    "cirso": {
+      "nom": "Centre informatique recouvrement Sud-Ouest (CIRSO)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "organisme du régime général de la sécurité sociale",
+      "sources": [
+        {
+          "titre": "Sirene : CTRE INFORMATIQUE RECOUVREMENT SUD OUEST (CIRSO), organisme du régime général de la sécurité sociale, SIREN 776901142, siège à Toulouse, actif",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/776901142",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS48613 Cirsonet, organisation ORG-CIRS1-RIPE, « Ctre Informatique Recouvrement Sud Ouest », OTHER, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Sirene : catégorie juridique 8110 « Régime général de la sécurité sociale », activité 84.30A (activités générales de sécurité sociale)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/776901142",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Organisme du régime général de la sécurité sociale, pas une société. Le nom de Sirene est identique à celui de l'organisation du RIPE. Aucun LEI dans GLEIF (recherche par SIREN, avec et sans espaces, 22/11/2026). Aucune source permise ne le rattache à un autre organisme ; le pays (France) n'en dépend pas."
+    },
+    "octopuce": {
+      "nom": "Octopuce s.a.r.l.",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS28855 OCTOPUCE-AS, organisation ORG-OS113-RIPE, « Octopuce s.a.r.l. », LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Société non identifiée avec certitude (22/11/2026). Sirene donne deux sociétés de ce nom : l'une, seule au siège actif, est née après l'attribution de l'AS (18/03/2003) et son activité principale est sans rapport apparent avec un réseau ; l'autre a un siège fermé. Aucune n'est retenue : ce rapprochement par le nom n'est pas une source, et leurs numéros ne sont pas recopiés. Aucune source permise sur l'actionnariat."
+    },
+    "xneelo-pty-ltd": {
+      "nom": "Xneelo (Pty) Ltd",
+      "pays": "ZA",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fichier daté du 01/11/2026) : AS37153, titulaire Xneelo (Pty) Ltd, pays d'enregistrement ZA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Identité et pays : le seul titulaire inscrit à l'AFRINIC, lu dans IPtoASN ; le pays est celui de l'enregistrement de l'AS (ZA, aussi dans le fichier de délégation), pas un siège vérifié. Aucun LEI dans GLEIF (recherche « xneelo », 22/11/2026). Aucun registre d'entreprises sud-africain ne figure au registre des sources ; le RDAP de l'AFRINIC ne sert qu'au contrôle (fiche 23). Aucune source permise sur l'actionnariat."
+    },
+    "atos-france": {
+      "nom": "Atos France",
+      "pays": "FR",
+      "mere": "atos-group",
+      "lei": "549300ED3CTVUO9NLV84",
+      "sources": [
+        {
+          "titre": "Sirene : ATOS FRANCE, SAS, SIREN 408024719, siège à Bezons, active (l'autre « ATOS FRANCE » de Sirene, SIREN 534714175, est une SARL d'une autre activité)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/408024719",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : ATOS FRANCE, siège à Bezons (France)",
+          "url": "https://search.gleif.org/#/record/549300ED3CTVUO9NLV84",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct et parent ultime Atos Group (autre nom ATOS SE, LEI 5493001EZOOA66PTBR68), relation active depuis le 04/10/2023, validée sur des comptes déposés",
+          "url": "https://search.gleif.org/#/record/549300ED3CTVUO9NLV84",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source du lien non lue : aucun document d'Atos lu (22/11/2026)."
+    },
+    "atos-group": {
+      "nom": "Atos Group",
+      "pays": "FR",
+      "mere": null,
+      "controle": "aucun parent qui la consolide, selon GLEIF",
+      "lei": "5493001EZOOA66PTBR68",
+      "sources": [
+        {
+          "titre": "Sirene : ATOS GROUP, société européenne, SIREN 323623603, siège à Bezons, active",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/323623603",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : Atos Group (autre nom ATOS SE), siège à Bezons (France)",
+          "url": "https://search.gleif.org/#/record/5493001EZOOA66PTBR68",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
+          "url": "https://search.gleif.org/#/record/5493001EZOOA66PTBR68",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Seconde source du sommet non lue : document d'enregistrement universel d'Atos (fiche 39), non lu (22/11/2026)."
+    },
+    "axess-online": {
+      "nom": "Axess Online",
+      "pays": "FR",
+      "mere": "axess-groupe",
+      "lei": "969500C6UTB0OJN1AL97",
+      "sources": [
+        {
+          "titre": "Sirene : AXESS ONLINE (AXESS NETWORK - AXESS TELECOM), SARL, SIREN 489548065, siège à Valence, active (seul résultat pour « Axess Online »)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/489548065",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : AXESS ONLINE, siège à Valence (France) ; LEI non renouvelé depuis le 30/07/2026",
+          "url": "https://search.gleif.org/#/record/969500C6UTB0OJN1AL97",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : parent direct AXESS GROUPE (LEI 969500TZQIMFM4X4EV91), relation déclarée par l'entité sans recoupement, sur une fiche non renouvelée ; pour le parent ultime, exception « NON_PUBLIC »",
+          "url": "https://search.gleif.org/#/record/969500C6UTB0OJN1AL97",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "GLEIF fait commencer la relation le 30/06/2007, alors que Sirene date la création d'Axess Groupe du 02/07/2009 : déclaration de l'entité, non recoupée."
+    },
+    "axess-groupe": {
+      "nom": "Axess Groupe",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "lei": "969500TZQIMFM4X4EV91",
+      "sources": [
+        {
+          "titre": "Sirene : AXESS GROUPE, SAS, SIREN 513969345, siège à Valence, active, activité 70.10Z (activités des sièges sociaux)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/513969345",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "GLEIF : AXESS GROUPE, siège à Valence (France)",
+          "url": "https://search.gleif.org/#/record/969500TZQIMFM4X4EV91",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_PUBLIC » (les informations sur le parent ne sont pas publiques)",
+          "url": "https://search.gleif.org/#/record/969500TZQIMFM4X4EV91",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "GLEIF déclare aussi un parent direct d'Axess Groupe, une SAS de Valence (fiche non renouvelée depuis le 13/10/2026 ; relation active depuis le 20/07/2022, déclarée par l'entité), elle-même en exception « NON_CONSOLIDATING » pour son parent ultime. Ces déclarations ne s'accordent pas avec l'exception « NON_PUBLIC » d'Axess Online et d'Axess Groupe : le sommet n'est pas retenu. Ni le nom ni les numéros de cette SAS ne sont recopiés, par prudence (son nom pourrait reprendre un prénom)."
+    },
+    "datacamp-limited": {
+      "nom": "DataCamp Limited",
+      "pays": "GB",
+      "mere": "non-determinee",
+      "lei": "315700H7VY11ZEYPCG73",
+      "sources": [
+        {
+          "titre": "GLEIF : DataCamp Limited, siège à Londres (Royaume-Uni), Companies House 07489096",
+          "url": "https://search.gleif.org/#/record/315700H7VY11ZEYPCG73",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS60068 CDN77, organisation ORG-DL201-RIPE, « Datacamp Limited », LIR, GB",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NO_LEI » (un parent sans LEI existerait)",
+          "url": "https://search.gleif.org/#/record/315700H7VY11ZEYPCG73",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "note": "Un parent existe selon GLEIF, sans LEI et sans nom ; aucune source permise ne le nomme (22/11/2026). Le rapprochement avec le titulaire du RIPE repose sur le nom et le pays : GLEIF n'a qu'une « DataCamp Limited » au Royaume-Uni."
+    },
+    "boscop": {
+      "nom": "Boscop",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS197562 BOSCOP, organisation ORG-VTS4-RIPE, « Boscop SC », LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Organisation identifiée par le seul registre (« Boscop SC », base du RIPE) : plusieurs homonymes existent dans Sirene, et aucun écrit ne relie l'AS à l'un d'eux ; aucun SIREN n'est donc retenu (lecture stricte, 22/11/2026). Maison mère inconnue."
+    },
+    "ikoula-net": {
+      "nom": "Ikoula Net",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "Sirene : IKOULA NET (IKOULA), SAS, SIREN 417680618, siège à Paris, active, activité 63.11Z (traitement de données, hébergement et activités connexes) ; seule société de ce nom",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/417680618",
+          "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Base du RIPE, fichiers « split » aut-num et organisation du 21/11/2026 (fiche 22) : AS21409 IKOULA, organisation ORG-WH1-RIPE, « Ikoula Net SAS », LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-22"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Aucun LEI dans GLEIF (recherche par SIREN, avec et sans espaces, et par le nom « Ikoula », 22/11/2026). Aucune source permise sur l'actionnariat."
+    },
+    "cloudflare-london-llc": {
+      "nom": "Cloudflare London, LLC",
+      "pays": "US",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS209242 « CLOUDFLARESPECTRUM Cloudflare London, LLC », pays US ; aucun LEI trouvé dans GLEIF (23/11/2026)",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 23/11/2026 (fiche 22) : ORG-CLL6-RIPE, Cloudflare London, LLC, LIR, US",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère attendue : Cloudflare, Inc. (États-Unis), d'après le nom seul. Aucune source primaire lisible ici : GLEIF n'a aucune fiche pour cette société (23/11/2026) ; l'annexe 21 du 10-K de Cloudflare, sur SEC EDGAR (fiche 36, en attente d'une adresse e-mail), la donnera au chantier 3. Le pilote du point de mesure (B.4, 23/11/2026) a trouvé ce réseau derrière 3 des 300 domaines tirés parmi ceux qui sont derrière un CDN."
+    },
+    "cnam": {
+      "nom": "Caisse nationale de l'assurance maladie (CNAM)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "établissement public national à caractère administratif",
+      "sources": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : CAISSE NATIONALE DE L'ASSURANCE MALADIE (CNAM), SIREN 180035024, siège à Paris (75020), active, catégorie juridique 7389 (établissement public national à caractère administratif)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035024",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 23/11/2026 (fiche 22) : ORG-CA957-RIPE, CAISSE NATIONALE DE L'ASSURANCE MALADIE, LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : catégorie juridique 7389, établissement public national à caractère administratif",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/180035024",
+          "lu_le": "2026-11-23"
+        }
+      ]
+    },
+    "ina": {
+      "nom": "Institut national de l'audiovisuel (INA)",
+      "pays": "FR",
+      "mere": null,
+      "controle": "établissement public national à caractère industriel et commercial",
+      "sources": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : INSTITUT NATIONAL DE L'AUDIOVISUEL (INA), SIREN 302421193, siège à Bry-sur-Marne (94360), actif, catégorie juridique 4120 (établissement public national à caractère industriel ou commercial)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/302421193",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 23/11/2026 (fiche 22) : ORG-INDL4-RIPE, Institut National de l'Audiovisuel, LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : catégorie juridique 4120, établissement public national à caractère industriel ou commercial",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/302421193",
+          "lu_le": "2026-11-23"
+        }
+      ]
+    },
+    "cloud-temple": {
+      "nom": "Cloud Temple",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "sources": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : CLOUD TEMPLE, SIREN 825400336, siège à Puteaux (92800), active, catégorie juridique 5710 (SAS)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/825400336",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 23/11/2026 (fiche 22) : ORG-CTS49-RIPE, Cloud Temple SAS, LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "sources_mere": [],
+      "note": "GLEIF (23/11/2026) : CLOUD TEMPLE, LEI 969500ZF67WCYAIVXV54, fiche « LAPSED » (non renouvelée) ; parent direct NEURONES (LEI 9695008Y07TSG8SZCG57, FR) et parent ultime HOST DEVELOPPEMENT (LEI 969500RSMDKG0HN92504, FR). Une fiche échue peut avoir vieilli : la maison mère reste « non déterminée » jusqu'à une seconde source (le document d'enregistrement universel de Neurones, fiche 39)."
+    },
+    "senat": {
+      "nom": "Sénat",
+      "pays": "FR",
+      "mere": null,
+      "controle": "autorité constitutionnelle",
+      "sources": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : SENAT, SIREN 110000023, siège à Paris (75006), actif, catégorie juridique 7111 (autorité constitutionnelle)",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/110000023",
+          "lu_le": "2026-11-23"
+        },
+        {
+          "titre": "Base du RIPE, fichier « organisation » du 23/11/2026 (fiche 22) : ORG-SA4405-RIPE, SENAT, LIR, FR",
+          "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
+          "lu_le": "2026-11-23"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "API Recherche d'entreprises (fiche 32) : catégorie juridique 7111, autorité constitutionnelle",
+          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/110000023",
+          "lu_le": "2026-11-23"
+        }
+      ]
+    }
+  }
+}

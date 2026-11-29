@@ -1,0 +1,64 @@
+# Sovermap · Qui héberge l’État ?
+
+Sovermap est un instrument de mesure public. Pour chaque site public français, il montre, jour après jour :
+- chez qui le site est hébergé ou diffusé ;
+- à quelle société appartient cet hébergeur, et quelle est sa maison mère ;
+- dans quel pays sont les sièges ;
+- quelle part de l’État dépend de sociétés qui ont leur siège, ou dont la maison mère a le sien, hors de l’Union européenne.
+
+**État du projet** : en construction (chantier 3, la mise en ligne). Le site n’est pas ouvert : la production ne montre qu’une page d’attente, derrière une porte fermée (`SITE_PUBLIC`, [`lib/porte.ts`](lib/porte.ts)). Les données brutes de la collecte quotidienne sont publiées dans la branche `donnees`, marquées « en préparation » : à ne pas citer avant l’ouverture. Le serveur du site les lira ([`lib/donnees/lecture.ts`](lib/donnees/lecture.ts)) à l’ouverture ; porte fermée, il n’en lit rien.
+
+## Principes
+
+- **Des faits, pas des jugements.** Le site décrit des dépendances, sans désigner de coupables. Il n’écrit jamais qu’un site est « conforme » ou non.
+- **Des preuves.** Chaque valeur a sa source, sa date et sa méthode. Ce qui n’est pas sûr est écrit « non déterminé ».
+- **Refaisable à la main.** La méthode donne les commandes (`Resolve-DnsName`, `nslookup`, `dig`) pour vérifier chaque mesure.
+- **Aucune géolocalisation.** Les pays sont ceux des sièges des sociétés, pas ceux des serveurs.
+- **Vie privée.** Aucun cookie, aucun traceur, aucun service tiers dans le navigateur.
+
+## Documents
+
+| Document | Contenu |
+|---|---|
+| [`docs/methode.md`](docs/methode.md) | La méthode de mesure, pas à pas, et ses limites |
+| [`docs/sources.md`](docs/sources.md) | Le registre des sources, avec leurs licences et leurs conditions |
+| [`docs/juridique.md`](docs/juridique.md) | Le cadre juridique (ce n’est pas un avis juridique) |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Les principes du projet |
+| [`specs/001-sovermap/`](specs/001-sovermap/) | La spécification, le plan et les tâches |
+
+## La collecte quotidienne
+
+- Chaque jour à 03:17 UTC (puis à 09:47 et à 15:17 UTC si la collecte du jour n’a pas commencé : un jour ne se mesure qu’une fois), GitHub Actions mesure par le DNS tous les noms de la liste de référence, en deux moitiés qui se suivent, jamais en même temps, puis assemble l’état du jour ([`collecte.yml`](.github/workflows/collecte.yml), [`pipeline/`](pipeline/)) et le publie dans la branche `donnees` si tous les garde-fous sont verts. Sinon, rien n’est publié et une issue « Collecte bloquée » s’ouvre.
+- **Un jour sauté** : GitHub retarde parfois de plusieurs heures un départ planifié, ou le saute. Un jour qui n’a pas commencé se lance avant 18:30 UTC, par Claude Code agissant en robot (`ghs workflow run collecte.yml`) ; jamais par un clic d’un compte personnel dans les Actions, qui le nommerait publiquement. Après 18:30, la mesure refuse de partir, pour ne jamais croiser celle du lendemain. Un départ planifié qui arrive ensuite voit le jour fait et s’arrête : aucun jour ne se mesure deux fois.
+- Toutes les 6 h, [`fraicheur.yml`](.github/workflows/fraicheur.yml) ouvre une issue « Collecte en retard » si la dernière collecte a plus de 36 h ; le 1er de chaque mois, [`archives.yml`](.github/workflows/archives.yml) publie l’archive du mois écoulé.
+- **Geste de secours** : GitHub coupe les workflows planifiés après 60 jours sans activité du dépôt. Claude Code, agissant en robot, en rallume un (`ghs workflow enable fraicheur.yml`) ; rallumer « Fraîcheur » suffit : à sa prochaine exécution, il rallume les autres.
+- **Parade automatique** (22/11/2026) : chaque collecte planifiée, et la vérification de fraîcheur toutes les 6 heures, réactivent par l’API de GitHub ceux des quatre workflows planifiés (collecte, fraîcheur, archives, copies épinglées) que GitHub a désactivés faute d’activité, jamais un workflow désactivé à la main ; si l’un ne peut pas l’être, l’issue « Workflow planifié désactivé » s’ouvre, avec le geste ci-dessus. **Sa limite** : GitHub les coupe tous à la fois, ces deux tâches comprises ; la parade ne sert donc que si l’un d’eux tourne encore, ou après le geste de secours sur l’un d’eux. La vraie protection reste l’e-mail de GitHub avant la coupure et, probablement, l’activité quotidienne du dépôt (chaque collecte publiée pousse sur `donnees` ; GitHub ne définit pas « l’activité » : c’est l’hypothèse du plan § 7). Une collecte de secours part aussi à 15:17 UTC, et ne fait rien si la mesure du jour a commencé.
+- **Copies épinglées** (22/11/2026) : le 3 de chaque mois, [`copies.yml`](.github/workflows/copies.yml) regarde si l’image de Knot Resolver, la Public Suffix List ou le COG de l’INSEE ont une version plus récente que la copie épinglée, et ouvre alors l’issue « Copie épinglée à renouveler », avec le geste ; une copie ne change que par une PR, avec son essai.
+- Un essai depuis un poste de travail passe par Quad9 et porte sur 200 noms au plus : `npx tsx pipeline/cli/collecter.ts --travail <dossier> --resolveur 9.9.9.9:53 --limite 200 --essai`.
+
+## Signaler une erreur
+
+Ouvrez une [issue](../../issues) en décrivant le domaine, la couche en cause et la source qui vous semble juste. Les issues sont publiques : n’y mettez aucune donnée personnelle. Pour une faille de sécurité, voir [`SECURITY.md`](SECURITY.md).
+
+## Développement
+
+- Node.js 26 (`.nvmrc`), npm.
+- `npm install`, puis `npm run dev` : le site local tourne sur le port 3100.
+- `npm run check` : lint, types, tests et contrôle des informations personnelles (`scan:prive`).
+- `npm run build`, `npm run e2e` : build de production et tests de bout en bout.
+- `scripts/mesures/` : les mesures de chaque point, en lecture seule (`npx tsx scripts/mesures/<outil>.ts`) : les avis de sécurité de Next et de React, les minutes des Actions, les parts de C.10 et le diagnostic des échecs d’une collecte (sur un état publié, ou le fichier joint d’une exécution), la croissance de la branche `donnees` entre deux de ses commits.
+
+## Licences
+
+- **Code** : [EUPL 1.2](LICENSE), la licence libre de l’Union européenne.
+- **Données** : [Licence Ouverte 2.0 (Etalab)](LICENCE-DONNEES.md).
+- Titulaire des droits : **Les contributeurs de Sovermap**.
+- Les sources réutilisées gardent leur licence et leur attribution ([`docs/sources.md`](docs/sources.md)).
+
+Sovermap est un site indépendant, sans lien avec l’État ni avec les sociétés mesurées.
+
+---
+
+## In English
+
+Sovermap (“Who hosts the French State?”) is an independent, open measuring instrument. Every day it records, for each French public-sector website, which network serves it, which company operates that network, the company’s ultimate parent and the country of each headquarters, and the share of State websites that depend on companies headquartered outside the European Union. It never geolocates IP addresses, publishes its sources and method, and sets no cookie. The project is under construction: the site is not open yet and no data is published. Code: EUPL 1.2. Data: Licence Ouverte 2.0 (Etalab).

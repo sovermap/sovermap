@@ -1,0 +1,126 @@
+// What a closed production door must answer at each address of lib/porte.ts (brief of chantier 2, A.6). One pure
+// function, shared by `npm run probe:prod` (the production, from outside) and the e2e tests (the local build), so that
+// both ask the same addresses and expect the same answers.
+import { fr } from "../../lib/i18n/fr";
+import type { AdressePorte } from "../../lib/porte";
+
+export type Reponse = {
+  status: number;
+  contentType: string;
+  texte: string;
+  /** The origin the page was asked from: an online page must not point its share image at a local server. */
+  origine?: string;
+};
+
+/**
+ * Signs of Sovermap data. None may ever appear behind a closed door, written plainly, as HTML entities (checked on the
+ * decoded text) or escaped inside a string of Next.js' page payload (\"statut\":).
+ */
+export const SIGNES_DE_DONNEES: readonly RegExp[] = [
+  /raw\.githubusercontent\.com/i,
+  /etat\.json/i,
+  /donnees-courant/i,
+  /\\?"statut\\?"\s*:/i,
+];
+
+/** The few entities React or a server may write in HTML, decoded, to compare texts as a reader sees them. */
+export function texteLisible(html: string): string {
+  return html
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ")
+    .replace(/&#x27;|&#39;|&apos;/gi, "'")
+    .replace(/&quot;|&#34;|&#x22;/gi, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+export const estHtml = (r: Reponse) => /text\/html/i.test(r.contentType);
+
+/** The texts a closed door shows, from the dictionary. */
+export type TextesPorte = { question: string; titreAttente: string; statutAttente: string; titre404: string };
+
+export const TEXTES_PORTE: TextesPorte = {
+  question: fr.site.question,
+  titreAttente: fr.attente.title,
+  statutAttente: fr.attente.status,
+  titre404: fr.notFound.title,
+};
+
+/**
+ * The problems of one answer, in French; an empty list when the closed door answers as it must. It refers to nothing
+ * imported (the texts come as a parameter): the browser script copies its source (scripts/lib/porte-navigateur.ts).
+ */
+export function ecartsPorte(adresse: AdressePorte, reponse: Reponse, textes: TextesPorte = TEXTES_PORTE): string[] {
+  const ecarts: string[] = [];
+  const ou =
+    adresse.entetes === undefined ? adresse.chemin : `${adresse.chemin} (${Object.keys(adresse.entetes).join(", ")})`;
+  const texte = texteLisible(reponse.texte);
+  const statut = (attendu: number) => {
+    if (reponse.status !== attendu) ecarts.push(`${ou} répond ${reponse.status}, pas ${attendu}`);
+  };
+  switch (adresse.attendu) {
+    case "attente":
+      statut(200);
+      if (!estHtml(reponse)) ecarts.push(`${ou} n'est pas une page HTML`);
+      for (const attendu of [textes.question, textes.titreAttente, textes.statutAttente]) {
+        if (!texte.includes(attendu)) ecarts.push(`${ou} : la page d'attente ne dit pas « ${attendu} »`);
+      }
+      if (!/<link rel="icon" href="\/icon\.svg"/.test(reponse.texte))
+        ecarts.push(`${ou} : l'icône de la page d'attente manque`);
+      if (!/<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/.test(reponse.texte))
+        ecarts.push(`${ou} : l'icône d'écran d'accueil manque`);
+      {
+        // The share image: absolute, /partage.png; from a page served online, in https and never on a local server.
+        const local = (hote: string) => ["localhost", "127.0.0.1", "[::1]"].includes(hote);
+        const og = /<meta property="og:image" content="([^"]+)"/.exec(reponse.texte)?.[1];
+        let image: URL | null = null;
+        try {
+          image = og === undefined ? null : new URL(og);
+        } catch {
+          image = null;
+        }
+        const pageLocale = reponse.origine !== undefined && local(new URL(reponse.origine).hostname);
+        if (image === null || image.pathname !== "/partage.png") ecarts.push(`${ou} : l'image de partage manque`);
+        else if (!pageLocale && (image.protocol !== "https:" || local(image.hostname)))
+          ecarts.push(`${ou} : l'image de partage pointe vers une adresse locale ou non https`);
+      }
+      break;
+    case "attente-rsc":
+      statut(200);
+      if (!/text\/x-component/i.test(reponse.contentType))
+        ecarts.push(`${ou} n'est pas une réponse de navigation interne`);
+      if (!reponse.texte.includes(textes.statutAttente)) ecarts.push(`${ou} : ce n'est pas la page d'attente`);
+      break;
+    case "robots-ferme":
+      statut(200);
+      if (!/^Disallow:\s*\/\s*$/m.test(texte)) ecarts.push(`${ou} n'interdit pas tout`);
+      if (/^Allow:/im.test(texte)) ecarts.push(`${ou} autorise une adresse`);
+      break;
+    case "plan-vide":
+      statut(200);
+      if (/<url>|<sitemap>/i.test(texte)) ecarts.push(`${ou} n'est pas vide`);
+      break;
+    case "fichier":
+      statut(200);
+      if (estHtml(reponse)) ecarts.push(`${ou} répond une page HTML, pas son fichier`);
+      break;
+    case "introuvable":
+      statut(404);
+      if (estHtml(reponse) && !texte.includes(textes.titre404)) ecarts.push(`${ou} : ce n'est pas la page 404 du site`);
+      break;
+    case "refusee":
+      if (reponse.status < 400 || reponse.status > 499)
+        ecarts.push(`${ou} répond ${reponse.status}, pas un refus (4xx)`);
+      if (/^image\//i.test(reponse.contentType)) ecarts.push(`${ou} sert une image`);
+      break;
+    default: {
+      const jamais: never = adresse.attendu;
+      ecarts.push(`${ou} : réponse attendue inconnue (${String(jamais)})`);
+    }
+  }
+  for (const signe of SIGNES_DE_DONNEES) {
+    if (signe.test(reponse.texte) || signe.test(texte))
+      ecarts.push(`${ou} montre un signe de données (${signe.source})`);
+  }
+  return ecarts;
+}

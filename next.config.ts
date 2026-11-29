@@ -1,0 +1,42 @@
+import type { NextConfig } from "next";
+import { enTetesDeCache } from "./lib/cache";
+import { reecrituresPorte } from "./lib/porte";
+import { securityHeaders } from "./lib/security/headers";
+import { indexingOpen, servedVersion } from "./lib/site";
+
+const nextConfig: NextConfig = {
+  // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
+  // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA (the review of the first commit).
+  env: { SOVERMAP_VERSION: servedVersion() },
+  poweredByHeader: false,
+  // No source map is ever served in production (cahier §6).
+  productionBrowserSourceMaps: false,
+  reactStrictMode: true,
+  // No image goes through the optimizer (the site draws its images in code and serves its few files as they are).
+  // Switched off, so that Vercel's image service never answers before the production door (lib/porte.ts).
+  images: { unoptimized: true },
+  experimental: {
+    // Every build starts cold: a restored build cache once served a stale stylesheet in another project of the owner
+    // (specs/001-sovermap/pieges-connus.md).
+    turbopackFileSystemCacheForBuild: false,
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          development: process.env.NODE_ENV !== "production",
+          indexing: indexingOpen(),
+        }),
+      },
+      // The data pages, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
+      ...enTetesDeCache(),
+    ];
+  },
+  // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
+  async rewrites() {
+    return { beforeFiles: reecrituresPorte(), afterFiles: [], fallback: [] };
+  },
+};
+
+export default nextConfig;
