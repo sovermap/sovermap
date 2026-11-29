@@ -31,8 +31,8 @@ concurrency:
 
 jobs:
   # A push or a manual run always deploys; the daily run, only when the production serves another commit than main's.
-  # The redirects are followed: once the domain is in place, the project's default address sends to sovermap.com (C.6),
-  # and a redirect read as « no version » would deploy every day.
+  # The production's own address (C.2); the redirects are followed all the same: a redirect read as « no version »
+  # would deploy every day.
   decider:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -44,7 +44,7 @@ jobs:
         env:
           EVENEMENT: ${{ github.event_name }}
           TETE: ${{ github.sha }}
-          ORIGINE: https://sovermap.vercel.app
+          ORIGINE: https://sovermap.com
         run: |
           if [ "$EVENEMENT" != "schedule" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           servi=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
@@ -84,7 +84,7 @@ jobs:
       # token (vc.js, a switch it keeps for its tests; the third review of PR 8).
       __VERCEL_NATIVE_DOWNLOAD: "0"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
-      NEXT_PUBLIC_SITE_URL: https://sovermap.vercel.app
+      NEXT_PUBLIC_SITE_URL: https://sovermap.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -173,7 +173,9 @@ jobs:
       # « vert », or « non-concluant » on Vercel's Security Checkpoint (code 3 of probe:prod).
       sonde: ${{ steps.sonde.outputs.sonde }}
     env:
-      ORIGINE: https://sovermap.vercel.app
+      ORIGINE: https://sovermap.com
+      # The site's other addresses, each a permanent redirect to the same page of the origin (C.6).
+      AUTRES_ADRESSES: https://www.sovermap.com http://sovermap.com http://www.sovermap.com https://sovermap.vercel.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -192,6 +194,7 @@ jobs:
           options=()
           if [ "$PORTE" = ouverte ]; then options+=(--porte-ouverte); fi
           if [ "$INDEXATION" = ouverte ]; then options+=(--indexation-ouverte); fi
+          for autre in $AUTRES_ADRESSES; do options+=(--alias "$autre"); done
           set +e
           npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900 "${options[@]}"
           code=$?

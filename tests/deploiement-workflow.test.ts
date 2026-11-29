@@ -97,6 +97,22 @@ describe("the production's workflow", () => {
     );
   });
 
+  it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
+    expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");
+    expect(tache("deployer")).toContain("NEXT_PUBLIC_SITE_URL: https://sovermap.com\n");
+    const sonder = tache("sonder");
+    expect(sonder).toContain("ORIGINE: https://sovermap.com\n");
+    const autres = /AUTRES_ADRESSES: (.+)\n/.exec(sonder)?.[1]?.split(" ") ?? [];
+    expect(autres).toEqual([
+      "https://www.sovermap.com",
+      "http://sovermap.com",
+      "http://www.sovermap.com",
+      "https://sovermap.vercel.app",
+    ]);
+    expect(sonder).toContain('for autre in $AUTRES_ADRESSES; do options+=(--alias "$autre"); done');
+    expect(workflow).not.toMatch(/(ORIGINE|NEXT_PUBLIC_SITE_URL): https:\/\/sovermap\.vercel\.app/);
+  });
+
   it("checks the production in a job of its own, with npm but without any secret", () => {
     const sonder = tache("sonder");
     expect(sonder).toContain("needs: deployer");

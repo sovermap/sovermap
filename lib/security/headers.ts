@@ -8,7 +8,17 @@ export type SecurityHeaderOptions = {
   development: boolean;
   /** Search engines may index the site only when SITE_INDEXING is "open" (at launch, on the owner's decision). */
   indexing: boolean;
+  /** The production door is open (SITE_PUBLIC is "open", at launch): HSTS then covers the subdomains too. */
+  open: boolean;
 };
+
+/**
+ * HSTS (MEGA C3, C.5, decision 3 of the owner's adviser): two years, the value Vercel already sends on a custom domain;
+ * `includeSubDomains` from the launch only; never `preload`, which is slow to undo (an option of the maintenance guide).
+ */
+export function hsts(open: boolean): string {
+  return open ? "max-age=63072000; includeSubDomains" : "max-age=63072000";
+}
 
 export function contentSecurityPolicy({ development }: Pick<SecurityHeaderOptions, "development">): string {
   const directives: [string, string[]][] = [
@@ -61,8 +71,7 @@ export const PERMISSIONS_POLICY = [
 export function securityHeaders(options: SecurityHeaderOptions): HeaderEntry[] {
   return [
     { key: "Content-Security-Policy", value: contentSecurityPolicy(options) },
-    // One year without `preload` keeps the way back open until the domain is connected (T8).
-    { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+    { key: "Strict-Transport-Security", value: hsts(options.open) },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -1,4 +1,5 @@
 // npm run probe:prod -- --url <origin> [--commit <sha>] [--wait <seconds>] [--porte-ouverte] [--indexation-ouverte]
+//                       [--alias <origin>]…
 // The deployed site as a stranger and a robot see it (brief B.5 and E.7):
 //   1. it serves the expected commit (meta « sovermap-version »), waiting up to --wait seconds;
 //   2. the security headers of cahier §6, and a CSP without any third party;
@@ -6,7 +7,9 @@
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
 //   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts (brief of
 //      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, and nowhere a sign of data;
-//   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404.
+//   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
+//   6. each --alias (www, http, the project's default address: MEGA C3, C.6) sends to the same page of the origin,
+//      by permanent redirects (308), in two hops at most.
 // The two switches of the site are separate (SITE_PUBLIC, then SITE_INDEXING), and so are the two options.
 // Politeness (brief § 0.2, point 01 of chantier 2): one pass at a time, at least one second between two requests. When
 // Vercel answers with its « Security Checkpoint » (403, x-vercel-mitigated: challenge), the probe stops at once and
@@ -18,7 +21,9 @@ import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
 import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
+import { hsts } from "../lib/security/headers";
 import { ecartsPorte } from "./lib/porte-controle";
+import { ecartRedirection } from "./lib/redirections";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
@@ -28,6 +33,7 @@ const { values } = parseArgs({
     wait: { type: "string", default: "0" },
     "porte-ouverte": { type: "boolean", default: false },
     "indexation-ouverte": { type: "boolean", default: false },
+    alias: { type: "string", multiple: true, default: [] },
   },
 });
 
@@ -71,6 +77,12 @@ async function get(
 
 const servedVersion = (html: string) => html.match(/<meta name="sovermap-version" content="([^"]*)"/)?.[1] ?? null;
 
+/** One hop of a redirect, by the same polite request as every other. */
+const saut = async (adresse: string) => {
+  const reponse = await get(adresse);
+  return { status: reponse.status, location: reponse.headers.get("location") };
+};
+
 /** The gaps found so far: a checkpoint of Vercel met later never hides them (the review of the first commit). */
 const problems: string[] = [];
 
@@ -85,6 +97,8 @@ async function main() {
   if (!Number.isFinite(waitSeconds) || waitSeconds < 0) throw new ProbeFailure("--wait attend un nombre de secondes.");
   const porteOuverte = values["porte-ouverte"] === true;
   const indexationOuverte = values["indexation-ouverte"] === true;
+  const alias = values.alias ?? [];
+  if (alias.some((a) => !/^https?:\/\/[a-z0-9.-]+\/?$/i.test(a))) throw new ProbeFailure("--alias attend des origines http ou https.");
 
   // 1. The expected commit.
   const deadline = Date.now() + waitSeconds * 1000;
@@ -102,7 +116,11 @@ async function main() {
   const csp = h.get("content-security-policy") ?? "";
   if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) problems.push("CSP absente ou incomplète");
   if (/https?:\/\//.test(csp)) problems.push("la CSP autorise un autre domaine");
-  if (!(h.get("strict-transport-security") ?? "").includes("max-age=")) problems.push("HSTS absent");
+  // Exactly one HSTS header (two would read here as one value joined by a comma), with the value of the door's state.
+  const hstsAttendu = hsts(porteOuverte);
+  if (h.get("strict-transport-security") !== hstsAttendu) {
+    problems.push(`HSTS : « ${h.get("strict-transport-security") ?? "absent"} », pas « ${hstsAttendu} »`);
+  }
   if (h.get("x-content-type-options") !== "nosniff") problems.push("nosniff absent");
   if (h.get("x-frame-options") !== "DENY") problems.push("X-Frame-Options absent");
   if (!h.get("referrer-policy")) problems.push("Referrer-Policy absente");
@@ -204,6 +222,14 @@ async function main() {
   const missing = await get(`${origin}/page-qui-n-existe-pas`);
   if (missing.status !== 404) problems.push(`une page inconnue répond ${missing.status}, pas 404`);
 
+  // 6. The other addresses of the site send to the origin, the path kept.
+  for (const autre of alias) {
+    for (const chemin of ["/", "/methode"]) {
+      const ecart = await ecartRedirection(`${autre.replace(/\/$/, "")}${chemin}`, `${origin}${chemin}`, saut);
+      if (ecart !== null) problems.push(ecart);
+    }
+  }
+
   if (problems.length > 0) {
     for (const problem of problems) console.error(`probe:prod : ${problem}`);
     throw new ProbeFailure(`${problems.length} écart(s).`);
@@ -211,6 +237,7 @@ async function main() {
   const etat = [
     indexationOuverte ? "indexation ouverte" : "fermé à l'indexation",
     porteOuverte ? "porte ouverte" : `porte fermée sur ${ADRESSES_PORTE.length} adresses`,
+    ...(alias.length > 0 ? [`${alias.length} autre(s) adresse(s) redirigée(s)`] : []),
   ].join(", ");
   console.log(
     `probe:prod : OK (${origin}) : commit ${commit}, en-têtes de sécurité, ${etat}, aucune carte de sources, aucun cookie, fichiers privés non servis, 404.`,
