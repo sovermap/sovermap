@@ -26,8 +26,11 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
   { jeton: "Applebot-Extended", agent: false },
 ];
 
-/** The pages training robots never read (the radiographies; « /radiographie-de-sovermap » is another page). */
-export const CHEMINS_SANS_ENTRAINEMENT: readonly string[] = ["/radiographie/"];
+/**
+ * The pages training robots never read: the radiographies, in French and in English (plan K);
+ * « /radiographie-de-sovermap » is another page.
+ */
+export const CHEMINS_SANS_ENTRAINEMENT: readonly string[] = ["/radiographie/", "/en/radiographie/"];
 
 /**
  * The pattern of the training robots' user agents, each token bounded (neither a letter, a digit nor a hyphen on either

@@ -77,9 +77,15 @@ export const REECRITURE_ENCODEE: Reecriture = {
   destination: CHEMIN_FERME,
 };
 
-/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments'. */
+/** The same for the English pages (plan K): the same families, after /en. */
+export const REECRITURE_ENCODEE_ANGLAISE: Reecriture = {
+  source: `/en/:famille(${FAMILLES_A_VALEUR.join("|")})/:valeur(.*%.*)`,
+  destination: CHEMIN_FERME,
+};
+
+/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments', in both languages. */
 export function reecritures(env: Env = process.env): Reecriture[] {
-  return [...reecrituresPorte(env), REECRITURE_ENCODEE];
+  return [...reecrituresPorte(env), REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE];
 }
 
 /**
@@ -174,6 +180,22 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/societes/celeste", famille: "pages des sociétés", attendu: "introuvable" },
   { chemin: "/societes/celeste", famille: "page d'une société, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/radiographie/impots.gouv.fr", famille: "fiche d'un domaine, navigation interne", attendu: "introuvable", entetes: RSC },
+  // The English pages (plan K): one real address of each English family, behind a closed door as every other.
+  { chemin: "/en", famille: "accueil anglais", attendu: "introuvable" },
+  { chemin: "/en", famille: "accueil anglais, navigation interne", attendu: "introuvable", entetes: RSC },
+  { chemin: "/en/radiographie/impots.gouv.fr", famille: "fiches anglaises des domaines", attendu: "introuvable" },
+  {
+    chemin: "/en/radiographie/impots.gouv.fr",
+    famille: "fiche anglaise d'un domaine, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
+  { chemin: "/en/ministeres", famille: "pages anglaises de données", attendu: "introuvable" },
+  { chemin: "/en/pays/etats-unis", famille: "pages anglaises des pays", attendu: "introuvable" },
+  { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
+  { chemin: "/en/recherche/index.json", famille: "index anglais de recherche", attendu: "introuvable" },
+  { chemin: "/en/journal/flux.xml", famille: "flux Atom anglais du journal", attendu: "introuvable" },
+  { chemin: "/en/page-qui-n-existe-pas", famille: "pages anglaises inconnues", attendu: "introuvable" },
   { chemin: "/page-qui-n-existe-pas", famille: "navigation interne de Next.js", attendu: "introuvable", entetes: RSC },
   { chemin: "/page-qui-n-existe-pas", famille: "préchargement", attendu: "introuvable", entetes: PRECHARGEMENT },
   {

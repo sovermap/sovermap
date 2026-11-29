@@ -5,7 +5,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
-import { chemin, cheminFrancais, type Langue } from "@/lib/i18n/langue";
+import { chemin, cheminFrancais, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
 import { indexingOpen, origineDuSite, servedVersion, sitePublic } from "@/lib/site";
 
@@ -77,13 +77,31 @@ export function indexDesPlans(origine: string): string {
 /** A page of a sitemap: its path, and the day of its last confirmed change when the data give it (YYYY-MM-DD). */
 export type AdressePlan = { chemin: string; date?: string };
 
-/** A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). */
-export function plan(origine: string, adresses: readonly AdressePlan[]): string {
-  const lignes = adresses.slice(0, ADRESSES_PAR_PLAN).map(({ chemin, date }) => {
+/** The namespace of the alternates of a page in a sitemap (Google's documentation, « Localized versions »). */
+const ESPACE_XHTML = "http://www.w3.org/1999/xhtml";
+
+/**
+ * A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). Bilingual
+ * (plan K): each page in French and in English, both listed, each with the alternates of both and the French one by
+ * default (hreflang fr, en and x-default), as the pages themselves name them (alternatesDe).
+ */
+export function plan(origine: string, adresses: readonly AdressePlan[], bilingue = false): string {
+  const absolue = (chemin: string) => echapper(`${origine}${chemin}`);
+  const entrees = adresses.flatMap((a) =>
+    bilingue ? LANGUES.map((langue) => ({ ...a, loc: chemin(langue, a.chemin) })) : [{ ...a, loc: a.chemin }],
+  );
+  const lignes = entrees.slice(0, ADRESSES_PAR_PLAN).map(({ chemin: cheminFr, loc, date }) => {
     const jour = date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `<lastmod>${date}</lastmod>` : "";
-    return `<url><loc>${echapper(`${origine}${chemin}`)}</loc>${jour}</url>`;
+    const alternatives = bilingue
+      ? [
+          ...LANGUES.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${absolue(chemin(l, cheminFr))}"/>`),
+          `<xhtml:link rel="alternate" hreflang="x-default" href="${absolue(cheminFr)}"/>`,
+        ].join("")
+      : "";
+    return `<url><loc>${absolue(loc)}</loc>${jour}${alternatives}</url>`;
   });
-  return `${ENTETE}\n<urlset xmlns="${ESPACE}">\n${lignes.join("\n")}\n</urlset>\n`;
+  const espaces = bilingue ? `xmlns="${ESPACE}" xmlns:xhtml="${ESPACE_XHTML}"` : `xmlns="${ESPACE}"`;
+  return `${ENTETE}\n<urlset ${espaces}>\n${lignes.join("\n")}\n</urlset>\n`;
 }
 
 /** The kinds of page that have a share image (public/partage/<type>.png, drawn by scripts/design/partage.ts). */

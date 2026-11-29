@@ -6,7 +6,8 @@
 //   3. until indexing opens (unless --indexation-ouverte): X-Robots-Tag and meta robots noindex, robots.txt that
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
 //   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts (brief of
-//      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, and nowhere a sign of data;
+//      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, the English pages included, and
+//      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones (plan K);
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
 //   6. each --alias (www, http, the project's default address: MEGA C3, C.6) sends to the same page of the origin,
 //      by permanent redirects (308), in two hops at most.
@@ -202,16 +203,26 @@ async function main() {
   // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address, never the
   // page again (each would be a new entry of the CDN): on a text page, and on the search's index (about 750 KB).
   if (porteOuverte) {
-    for (const chemin of ["/methode", "/recherche/index.json"]) {
+    for (const chemin of ["/methode", "/recherche/index.json", "/en/methode", "/en/recherche/index.json"]) {
       const sale = await get(`${origin}${chemin}?sonde=1`);
       const cible = sale.headers.get("location") ?? "";
       if (sale.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
         problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas une redirection vers ${chemin}`);
       }
     }
-    // An encoded segment never reaches its page (lib/porte.ts, REECRITURE_ENCODEE): the door's 404.
-    const encodee = await get(`${origin}/pays/%65tats-unis`);
-    if (encodee.status !== 404) problems.push(`/pays/%65tats-unis répond ${encodee.status}, pas 404`);
+    // An encoded segment never reaches its page (lib/porte.ts, REECRITURE_ENCODEE and its English twin): the door's 404.
+    for (const chemin of ["/pays/%65tats-unis", "/en/pays/%65tats-unis"]) {
+      const encodee = await get(`${origin}${chemin}`);
+      if (encodee.status !== 404) problems.push(`${chemin} répond ${encodee.status}, pas 404`);
+    }
+    // The English pages (plan K): the English home page answers in English, and the French one names it (hreflang).
+    const anglaise = await get(`${origin}/en`);
+    if (anglaise.status !== 200 || !/<html lang="en"/.test(anglaise.text)) {
+      problems.push(`/en répond ${anglaise.status}, pas la page d'accueil anglaise`);
+    }
+    if (!/<link rel="alternate" hrefLang="en" href="[^"]*\/en"/i.test(home.text)) {
+      problems.push("/ ne nomme pas sa version anglaise (hreflang)");
+    }
   }
 
   // The named keys that Next.js cleans before a page, each a new entry of the CDN, and the methods that the CDN does

@@ -1,6 +1,6 @@
 # Le référencement de Sovermap
 
-Version du 22/11/2026 (chantier 2, D.7), mise à jour le 29/11/2026 (chantier 3 : les robots, E.4 ; les données structurées, H.3 ; les recherches, H.6). Ce sont les fondations : **l'indexation reste fermée** jusqu'à l'ouverture (chantier 3), sur décision du propriétaire. Tant qu'elle est fermée, `robots.txt` interdit tout, chaque page porte `noindex, nofollow` (balise et en-tête `X-Robots-Tag`) et le plan du site est vide.
+Version du 22/11/2026 (chantier 2, D.7), mise à jour le 29/11/2026 (chantier 3 : les robots, E.4 ; les données structurées, H.3 ; les recherches, H.6 ; les pages anglaises, K). Ce sont les fondations : **l'indexation reste fermée** jusqu'à l'ouverture (chantier 3), sur décision du propriétaire. Tant qu'elle est fermée, `robots.txt` interdit tout, chaque page porte `noindex, nofollow` (balise et en-tête `X-Robots-Tag`) et le plan du site est vide.
 
 Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sans jamais dire qu'un site est « conforme » ou « non conforme » (`docs/juridique.md`).
 
@@ -9,14 +9,14 @@ Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sa
 | Point du brief (D.7) | Où | Preuve |
 |---|---|---|
 | Adresse canonique absolue, venue de la configuration | `metadataBase` (`lib/site.ts`, `NEXT_PUBLIC_SITE_URL`, `https://sovermap.com` au chantier 3) et `alternates.canonical` de chaque page | `e2e-site/site.spec.ts` : chaque type de page |
-| Adresses en français, lisibles et stables | `specs/001-sovermap/spec.md`, EX-26 | — |
-| Un titre unique (le sujet d'abord, « · Sovermap » à la fin), une description d'environ 155 caractères, dans le dictionnaire | `lib/i18n/fr.ts` ; `title.template` de `app/layout.tsx` | `e2e-site/site.spec.ts` (titre, description de 50 à 180 caractères) |
+| Adresses en français, lisibles et stables ; en anglais, les mêmes après `/en` | `specs/001-sovermap/spec.md`, EX-26 ; `chemin` (`lib/i18n/langue.ts`) | `tests/anglais.test.ts` |
+| Un titre unique (le sujet d'abord, « · Sovermap » à la fin), une description d'environ 155 caractères, dans le dictionnaire de sa langue | `lib/i18n/fr.ts`, `lib/i18n/en.ts` ; `title.template` de `metadonneesDuSite` (`lib/referencement.ts`), dans les deux mises en page racines | `e2e-site/site.spec.ts` (titre, description de 50 à 180 caractères) |
 | Un seul H1 par page | chaque page | `e2e-site/site.spec.ts` |
 | Fil d'Ariane visible et `BreadcrumbList` | `components/coque/FilAriane.tsx` | `tests/fil-ariane.test.ts` |
 | `WebSite` sur l'accueil | `components/atlas/Atlas.tsx`, `lib/referencement.ts` | `tests/referencement.test.ts`, `e2e-site/site.spec.ts` |
 | Index des plans du site et sous-plans (50 000 adresses au plus chacun) | `app/sitemap.xml/route.ts`, `app/plans/pages.xml/route.ts`, `app/plans/radiographies.xml/route.ts` | `tests/referencement.test.ts`, `e2e-site/site.spec.ts`, `e2e/porte.spec.ts` |
 | Plans fermés porte fermée ou indexation fermée | `lib/referencement.ts` (`robotsDe`), `lib/porte.ts` | `tests/referencement.test.ts`, `probe:prod`, `e2e/porte.spec.ts` |
-| Aucune balise `hreflang` tant que les pages anglaises n'existent pas (T11) | — | aucune dans le code |
+| `hreflang` (fr, en, et x-default = la page française) sur chaque page qui a sa traduction, des deux côtés, et dans les plans du site ; aucune porte fermée (les pages anglaises y répondent 404) | `alternatesDe` et `plan` (`lib/referencement.ts`) | `tests/anglais.test.ts`, `tests/referencement.test.ts`, `e2e-site/site.spec.ts` |
 | Liens internes (pays, sociétés, ministères, fiches) | Radiographie, pages des sociétés, des ministères et des pays, recherche | — |
 | Images de partage dessinées par le code, par type de page, sans tiers | `scripts/design/partage.ts`, `public/partage/` (une image fixe par type, proposition A du point 11 ; la page d'attente garde `public/partage.png`) ; `partageDe` (`lib/referencement.ts`) | `e2e-site/site.spec.ts`, `e2e/porte.spec.ts` |
 
@@ -24,6 +24,7 @@ Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sa
 
 **Les plans du site.**
 - `/sitemap.xml` : l'index, construit une fois au build (un fichier, aucune fonction, aucune donnée lue). Vide tant que l'indexation est fermée, comme la porte l'attend (`lib/porte.ts`).
+- Chaque page y figure en français et en anglais (les mêmes adresses après `/en`), chacune avec ses deux versions et la française par défaut (`xhtml:link`, `hreflang` fr, en et x-default), comme le disent les pages elles-mêmes.
 - `/plans/pages.xml` : l'accueil, les listes, chaque ministère, chaque société, chaque pays qui sert au moins un domaine, le journal et la page Qualité.
 - `/plans/radiographies.xml` : les Radiographies du périmètre « État » (environ 1 900 domaines : plan § 7), lues dans `index/domaines.json`, chacune avec le jour du dernier changement de sa page (`lastmod`) : celui où la collecte a publié un autre enregistrement pour le domaine ou pour son nom web. Le premier jour où ces dates sont publiées, un domaine inchangé prend la date de l'état de la veille (la plus tardive possible) ; ensuite, la date suit chaque changement.
 - Les deux sous-plans sont rendus à la demande avec les données du jour, gardés une heure par le CDN (`s-maxage=3600`), sans écriture ISR (D.4). Ils répondent 404 tant que l'indexation est fermée ; porte fermée, la porte répond 404 avant eux.
@@ -39,7 +40,7 @@ Documentation de Google Search Central, lue le 22/11/2026 (les pages n'affichaie
 | `WebSite` | Donne le nom du site dans les résultats (ordinateur et mobile) ; seulement sur la page d'accueil ; `name` et `url` exigés | Ajouté sur l'accueil, avec `name` et `url`. Sans `alternateName` : la question « Qui héberge l'État ? » n'est pas un autre nom du site |
 | Champ de recherche des liens annexes (`SearchAction`) | Retiré des résultats de Google le 21/11/2024 ; le balisage n'est plus utilisé | Pas ajouté |
 | `Organization` | Aide Google à reconnaître l'organisation, son logo dans les résultats et son panneau de connaissances | **Ajouté sur l'accueil** (brief du chantier 3, H.3, la commande la plus récente du propriétaire, qui remplace sa réponse du point 11, Q4) : Sovermap, l'adresse du site, son logo (`/apple-touch-icon.png`, 180 × 180) et son organisation GitHub (`sameAs`), dans un même `@graph` que `WebSite` (son `publisher`) ; aucune personne n'est nommée (C3-1) ; test : `tests/referencement.test.ts` |
-| `Dataset` | Rend un jeu de données visible dans Google Dataset Search ; `name` et `description` (50 à 5 000 caractères) exigés ; `license`, `creator`, `distribution` recommandés | Ajouté sur la page Données (`app/donnees/page.tsx`, `jsonLdDataset` de `lib/referencement.ts`) : sa licence, son créateur « Sovermap », ses fichiers CSV et JSON, sa couverture temporelle (le jour que décrivent les fichiers, remplacés chaque jour ; la série des jours est dans la branche donnees), sa date de mise à jour, l'accès gratuit (H.3) ; test : `tests/donnees-ouvertes.test.ts` |
+| `Dataset` | Rend un jeu de données visible dans Google Dataset Search ; `name` et `description` (50 à 5 000 caractères) exigés ; `license`, `creator`, `distribution` recommandés | Ajouté sur la page Données, dans ses deux langues (`components/pages/Donnees.tsx`, `jsonLdDataset` de `lib/referencement.ts`) : sa licence, son créateur « Sovermap », ses fichiers CSV et JSON, sa couverture temporelle (le jour que décrivent les fichiers, remplacés chaque jour ; la série des jours est dans la branche donnees), sa date de mise à jour, l'accès gratuit (H.3) ; test : `tests/donnees-ouvertes.test.ts` |
 
 ## 3. La politique d'indexation
 
@@ -60,6 +61,8 @@ Proposée au point 11 du chantier 2, appliquée en attendant la réponse du prop
 | Qualité | `index, follow` | La fraîcheur et les contrôles du jour |
 | Régions et départements (C.6) | `index, follow` | Quand ces pages existeront |
 | Communes et groupements (C.6) | `noindex, follow` | Des milliers de pages sur un même modèle, sauf proposition chiffrée à un point |
+
+**Les pages anglaises** (plan K) suivent la même politique, page pour page. Les radiographies anglaises n'existent que pour le périmètre « État » (la cible des coûts, plan § 11) : au-delà, `/en/radiographie/<domaine>` répond 404, n'entre dans aucun plan du site, et les pages anglaises mènent un tel domaine à sa radiographie française, en le disant (`hreflang="fr"`).
 
 **Mise en œuvre.** `robotsDe(indexable)` (`lib/referencement.ts`) donne la règle de chaque page ; une page en `noindex` n'entre dans aucun plan du site. Après l'ouverture, `robots.txt` ne doit bloquer aucune de ces pages : une page bloquée par `robots.txt` n'est jamais lue, et son `noindex` non plus (documentation de Google, « Block Search indexing with noindex »).
 
@@ -115,7 +118,7 @@ Décision du propriétaire (C3-2, 25/11/2026) : les robots qui collectent des pa
 
 Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googlebot`, `bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User`, `Applebot`, `Amzn-SearchBot`…) ; Cohere, faute de page officielle trouvée. La liste se relit au moins à chaque grande mise à jour du site (guide d'entretien).
 
-**`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` (puis `/en/radiographie/` avec les pages anglaises) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
+**`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` et `Disallow: /en/radiographie/` (les radiographies anglaises, plan K) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
 
 **La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. La même règle porte, en groupes « ou », la parade des adresses que Next.js nettoie avant la page (I.0 bis, mesuré sur la préversion porte ouverte le 30/11/2026 : chacune serait une entrée neuve du CDN) : une clé `__proto__` ou `nextInternalLocale`, ou `_rsc` sans l'en-tête `RSC: 1` que les navigations de Next.js envoient avec elle (une autre valeur ne fait pas une requête RSC : la page serait rendue en entier) ; une paire vide (`?&`), les clés à préfixe (`nxtP…`, `nxtI…`) et un `_rsc` inventé avec `RSC: 1` n'ont ni nom ni valeur à viser : ils restent, dits dans le plan (M4 bis). Elle refuse enfin toute méthode autre que GET et HEAD : le CDN de Vercel ne garde que les réponses à ces deux méthodes (sa documentation, mise à jour le 14/09/2026), une autre rendrait la page à chaque demande (l'attaque simulée du 30/11/2026, sur un build local : POST, PUT et DELETE répondaient 200 avec la page), et le site n'en reçoit aucune : un test cherche dans tout le code que suit Git une route d'une autre méthode, une Server Action (la directive « use server »), un formulaire envoyé en POST, un dossier `pages/` et une adresse de rapport dans les en-têtes. `probe:prod` et le contrôle dans Edge vérifient aussi, dans les deux états de la porte, que le pare-feu laisse passer un HEAD et une navigation de Next.js (`_rsc` avec `RSC: 1`). Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
 
@@ -127,6 +130,16 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
     {
       "conditions": [
         { "type": "path", "op": "pre", "value": "/radiographie/" },
+        {
+          "type": "user_agent",
+          "op": "re",
+          "value": "(?:^|[^A-Za-z0-9-])(?:GPTBot|ClaudeBot|CCBot|Bytespider|meta-externalagent|Amazonbot|AI2Bot|MistralAI-Training)(?:$|[^A-Za-z0-9-])"
+        }
+      ]
+    },
+    {
+      "conditions": [
+        { "type": "path", "op": "pre", "value": "/en/radiographie/" },
         {
           "type": "user_agent",
           "op": "re",
@@ -162,7 +175,7 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 **Les deux règles d'urgence du pare-feu** (E.7, I.4), posées désactivées : avec celle des robots d'entraînement, ce sont les trois règles de l'offre Hobby. (a) Au-delà de la moitié de la cible mensuelle de Sovermap : tous les robots qui se déclarent comme tels, refusés sur les Radiographies. (b) Au-delà de 80 % d'une limite de l'équipe, ou dans le cas de I.4 : tout refusé sauf la page d'attente et ses fichiers (la liste blanche de `lib/porte.ts`) ; dans le cas « le workflow ne peut pas tourner » de I.4, la même règle, étendue à tout le site. Leurs copies (tirées de `lib/pare-feu.ts` ; un test garde les copies égales) :
 
 ```json
-{"name":"Urgence (a) : robots hors des radiographies","description":"E.7 : tous les robots declares refuses sur les radiographies ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"pre","value":"/radiographie/"},{"type":"user_agent","op":"re","value":"bot|crawl|spider|slurp|fetcher|scraper|archiver"}]}],"action":{"mitigate":{"action":"deny"}}}
+{"name":"Urgence (a) : robots hors des radiographies","description":"E.7 : tous les robots declares refuses sur les radiographies ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"pre","value":"/radiographie/"},{"type":"user_agent","op":"re","value":"bot|crawl|spider|slurp|fetcher|scraper|archiver"}]},{"conditions":[{"type":"path","op":"pre","value":"/en/radiographie/"},{"type":"user_agent","op":"re","value":"bot|crawl|spider|slurp|fetcher|scraper|archiver"}]}],"action":{"mitigate":{"action":"deny"}}}
 ```
 
 ```json

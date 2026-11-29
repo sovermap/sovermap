@@ -73,7 +73,7 @@ Ce qui distingue Sovermap :
 
 ### P3 — plus tard
 
-- **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11).
+- **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11) : **construit au chantier 3** (K), aux adresses de l'EX-26, les radiographies anglaises pour le périmètre « État » seulement.
 - **R13.** « Comparer deux ministères » : **faite au chantier 3** (E.3), à l'adresse `/ministeres/comparer` (EX-26), son coût tenant dans la cible (`plan.md` § 11).
 - **R14.** Les archives citables avec un DOI.
 - **R15.** La messagerie (MX) comme couche affichée : **avancée au chantier 2** (C2-1, D3 modifiée le 20/11/2026), avec son propre chiffre (R1, R2, EX-02).
@@ -134,7 +134,8 @@ Ce qui distingue Sovermap :
   - `/journal` et `/journal/<AAAA-MM-JJ>` ; `/qualite` ;
   - la recherche, sur l'Atlas (point 10) : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
   - les plans du site (D.7) : `/sitemap.xml` (l'index), `/plans/pages.xml` et `/plans/radiographies.xml` ;
-  - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie).
+  - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie) ;
+  - les pages anglaises (R12, chantier 3, K) : les mêmes adresses après `/en`, avec les mêmes segments (`/en`, `/en/radiographie/<domaine>`, `/en/ministeres/<nom>`, `/en/pays/etats-unis`, `/en/methode`…), et l'index de recherche anglais `/en/recherche/index.json` ; les radiographies anglaises n'existent que pour le périmètre « État » (au-delà, 404, hors du plan du site : plan § 11).
 
 ## 5. Critères de succès mesurables
 

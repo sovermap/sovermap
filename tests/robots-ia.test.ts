@@ -113,14 +113,19 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(JSON.parse(bloc)).toEqual(REGLE_PARE_FEU_ENTRAINEMENT);
   });
 
-  it("refuses a training robot only on the radiographies", () => {
+  it("refuses a training robot only on the radiographies, in French and in English (plan K)", () => {
     const gptbot = ENTRAINEMENT[0] ?? "";
     expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", gptbot)).toBe(true);
+    expect(refuseeParLePareFeu("/en/radiographie/impots.gouv.fr", gptbot)).toBe(true);
     expect(refuseeParLePareFeu("/radiographie-de-sovermap", gptbot)).toBe(false);
+    expect(refuseeParLePareFeu("/en/radiographie-de-sovermap", gptbot)).toBe(false);
     expect(refuseeParLePareFeu("/methode", gptbot)).toBe(false);
+    expect(refuseeParLePareFeu("/en/methode", gptbot)).toBe(false);
     expect(refuseeParLePareFeu("/", gptbot)).toBe(false);
+    expect(refuseeParLePareFeu("/en", gptbot)).toBe(false);
     for (const agent of PERMIS) {
       expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", agent), agent).toBe(false);
+      expect(refuseeParLePareFeu("/en/radiographie/impots.gouv.fr", agent), agent).toBe(false);
     }
   });
 
@@ -221,6 +226,6 @@ describe("robots.txt (app/robots.ts)", () => {
       ],
       sitemap: "https://sovermap.com/sitemap.xml",
     });
-    expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/"]);
+    expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/", "/en/radiographie/"]);
   });
 });

@@ -173,11 +173,17 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
   expect(pages).not.toContain("/pays/allemagne");
   expect(pages.filter((c) => c.startsWith("/communes/") || c.startsWith("/groupements/"))).toEqual([]);
   expect(pages.filter((c) => c.startsWith("/journal/") || c.startsWith("/radiographie/"))).toEqual([]);
+  // Each page in French, then in English (plan K): the English Radiographies of the « État » perimeter only.
+  expect(pages).toEqual(expect.arrayContaining(["/en", "/en/ministeres", "/en/societes/hebergeur-fr", "/en/methode"]));
+  expect(pages.filter((c) => !c.startsWith("/en")).length * 2).toBe(pages.length);
   const radiographies = chemins(await (await request.get("/plans/radiographies.xml")).text());
   expect(radiographies).toEqual([
     "/radiographie/nuage.example",
+    "/en/radiographie/nuage.example",
     "/radiographie/relais.example",
+    "/en/radiographie/relais.example",
     "/radiographie/service.example",
+    "/en/radiographie/service.example",
   ]);
 });
 
@@ -192,6 +198,7 @@ test("robots.txt : les robots d'entraînement hors des radiographies, tous les a
   const entrainement = groupes.find((g) => /^User-Agent: GPTBot$/im.test(g)) ?? "";
   for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(entrainement).toMatch(new RegExp(`^User-Agent: ${jeton}$`, "im"));
   expect(entrainement).toMatch(/^Disallow: \/radiographie\/$/m);
+  expect(entrainement).toMatch(/^Disallow: \/en\/radiographie\/$/m);
   expect(entrainement).not.toMatch(/^Disallow: \/$/m);
   const tous = groupes.find((g) => /^User-Agent: \*$/im.test(g)) ?? "";
   expect(tous).toMatch(/^Allow: \/$/m);
