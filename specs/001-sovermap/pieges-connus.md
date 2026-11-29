@@ -262,3 +262,9 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : `sha256sum < fichier` (le fichier par l'entrée standard).
 88. **Le premier déploiement après un déménagement de dépôt écrit, dans son journal public, la version que servait la production** (29/11/2026) : `probe:prod` attend le nouveau commit et dit « la production sert <ancienne empreinte> », une empreinte de l'ancien dépôt.
     - Parade : les journaux de cette exécution passés à la liste des mots interdits, puis supprimés (`DELETE …/actions/runs/<id>/logs`) ; une fois seulement.
+89. **`vercel firewall rules add --data … --no-enable` crée la règle active** (CLI 68.0.0, 29/11/2026) : l'option est ignorée quand la règle vient d'un JSON ; les deux règles d'urgence arrivaient actives dans le brouillon.
+    - Parade : relire le brouillon (`rules list --project sovermap`), puis `rules disable <identifiant> --yes`, avant toute publication.
+90. **`vercel firewall publish` demande l'empreinte de ses effets** (CLI 68.0.0, 29/11/2026) : sans elle, il montre les changements et s'arrête (« Only after a human approves ») ; chaque `rules add`, `enable` ou `disable` demande aussi `--yes`.
+    - Parade : la publication en deux temps de `docs/urgence.md` (§ 2) ; l'accord est l'autorisation permanente 5 du propriétaire.
+91. **Le « code Brevo » est celui du compte, pas du domaine** (29/11/2026) : deux domaines authentifiés par un même compte Brevo portent le même TXT `brevo-code:…` à leur racine, et Brevo refuse d'authentifier un domaine sans lui ; publié, il relierait les deux domaines.
+    - Parade : aucun code Brevo dans la zone de sovermap.com (comparaison C.1 avant chaque enregistrement) ; la décision est au propriétaire (point « geste »).

@@ -20,14 +20,16 @@ La porte ne se rouvre que sur la décision du propriétaire (son message « ouvr
 
 1. **Lire** : la page Usage de Vercel, dans Edge (toutes les limites ; les refus du pare-feu n'y coûtent rien, une page 404 de la porte, si).
 2. **Au-delà de la moitié de la cible de Sovermap pour le mois** (lue comme un rythme : la moitié avant le 15, ou la cible entière à tout moment ; `plan.md` § 11) : la règle (a), tous les robots déclarés refusés sur les radiographies :
-   - `npx vercel firewall rules list` (son identifiant ; la règle s'appelle « Urgence (a) : robots hors des radiographies ») ;
-   - `npx vercel firewall rules enable <identifiant>`, puis `npx vercel firewall publish`.
-3. **Au-delà de 80 % d'une limite de l'équipe** : la règle (b) (« Urgence (b) : seulement la page d'attente »), de même (`enable`, puis `publish`), et la porte fermée (§ 1) ; pour la désactiver ensuite : `npx vercel firewall rules disable <identifiant>`, puis `npx vercel firewall publish`.
+   - `npx vercel firewall rules list --project sovermap` (son identifiant ; la règle s'appelle « Urgence (a) : robots hors des radiographies ») ;
+   - `npx vercel firewall rules enable <identifiant> --project sovermap --yes`, puis la publication (ci-dessous).
+3. **Au-delà de 80 % d'une limite de l'équipe** : la règle (b) (« Urgence (b) : seulement la page d'attente »), de même (`enable`, puis la publication), et la porte fermée (§ 1) ; pour la désactiver ensuite : `npx vercel firewall rules disable <identifiant> --project sovermap --yes`, puis la publication.
+
+**La publication** (essayée le 29/11/2026 avec la CLI 68.0.0) : un changement de règle n'est qu'un brouillon tant qu'il n'est pas publié. `npx vercel firewall publish --project sovermap`, sans confirmation, montre les changements et leur empreinte (`effectsDigest`), sans rien publier ; puis `npx vercel firewall publish --project sovermap --confirm-name sovermap --effects-digest <empreinte>` les rend actifs aussitôt. Toujours `--project sovermap`, jamais `--team-level` (il toucherait l'autre projet). Relire ensuite `rules list` : `hasDraft` faux, et l'état voulu de chaque règle.
 4. Puis un point « blocage » : les chiffres de la page Usage, la règle posée, ce qui peut attendre le mois suivant, et l'option payante éventuelle, annoncée comme payante, jamais choisie sans son accord.
 
 ## 3. Le workflow ne peut pas tourner (panne des Actions, jeton expiré) alors qu'il faut fermer
 
-1. **La règle (b) étendue à tout le site, sans exception** (aucun déploiement) : `npx vercel firewall rules update <identifiant de (b)> --condition '{"type":"path","op":"pre","value":"/"}' --enable`, puis `npx vercel firewall publish`. Elle reprendra sa condition d'origine (`lib/pare-feu.ts`, `REGLE_URGENCE_PORTE`, copiée dans `docs/referencement.md`) quand le workflow remarchera.
+1. **La règle (b) étendue à tout le site, sans exception** (aucun déploiement) : `npx vercel firewall rules update <identifiant de (b)> --project sovermap --condition '{"type":"path","op":"pre","value":"/"}' --yes`, puis `npx vercel firewall rules enable <identifiant de (b)> --project sovermap --yes`, puis la publication (§ 2). Elle reprendra sa condition d'origine (`lib/pare-feu.ts`, `REGLE_URGENCE_PORTE`, copiée dans `docs/referencement.md` : `rules update … --data`, avec le JSON tiré du code) quand le workflow remarchera.
 2. **Le retour en arrière**, seulement si le déploiement porte fermée est le précédent immédiat de la production (l'offre Hobby ne permet que celui-là) : `npx vercel rollback <dpl_…> --yes`. Après lui, Vercel n'attribue plus le domaine aux nouveaux déploiements : quand le workflow remarche, `npx vercel promote <dpl_…>` du nouveau déploiement le rétablit (permis dans ce seul cas).
 3. Tout au journal (les déploiements par leur `dpl_…`, jamais leur adresse), puis un point « blocage ».
 
