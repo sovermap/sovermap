@@ -667,9 +667,9 @@ jobs:
         run: |
           tar -czf ../donnees-courant.tar.gz --exclude=.git .
           if ! gh release view donnees-courant > /dev/null 2>&1; then
-            gh release create donnees-courant --prerelease --target donnees \
-              --title "Données de Sovermap — en préparation (état courant)" \
-              --notes "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. Ce fichier est remplacé chaque jour par la collecte. Licence et attributions : README.md de la branche donnees."
+            gh release create donnees-courant --target donnees \
+              --title "Données de Sovermap (état courant)" \
+              --notes "L'état publié du jour, remplacé chaque jour par la collecte. À citer : « Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0 » (la date : etat.json). Licence et attributions : README.md de la branche donnees."
           fi
           gh release upload donnees-courant ../donnees-courant.tar.gz --clobber
           # The open files of the day (brief F.1): CSV and JSON tables, their data package and their checksums,

@@ -22,6 +22,7 @@ import {
   type ReferentielTemoins,
   verifierTemoins,
 } from "../controle";
+import { referenceACiter, STATUT_PUBLIE } from "../citer";
 import { coucheAdresses, type ContexteV1, coucheReseauPubliable } from "../couches";
 import { CompteurServeurs, type DebitServeurs } from "../debit-serveurs";
 import { cheminDiagnostic, diagnosticDesEchecs } from "../diagnostic";
@@ -1075,7 +1076,7 @@ async function principal(): Promise<number> {
   // communes and groups of communes (pipeline/territoires-index.ts).
   const cog = (fichier: string) => readFileSync(path.join(RACINE, "referentiels", "cog", fichier), "utf8");
   const nomsCog = lireNomsCog(cog("regions-2026.csv"), cog("departements-2026.csv"), cog("comer-2026.csv"));
-  const figures = chiffres(b.etat, METHODE);
+  const figures = chiffres(b.etat, METHODE, date);
   // The day of each domain's last change on the site (D.7, the sitemaps' lastmod).
   const jours = joursDeChangement(
     b.etat,
@@ -1254,8 +1255,8 @@ async function principal(): Promise<number> {
   const fin = new Date();
   const hier = new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const etatJson = {
-    statut: "preparation",
-    avertissement: "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
+    statut: STATUT_PUBLIE,
+    citer: referenceACiter(date),
     schema: VERSION_SCHEMA,
     date,
     essai: o.essai,

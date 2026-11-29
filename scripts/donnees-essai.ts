@@ -106,7 +106,7 @@ const etat: Etat = {
   ]),
 };
 
-const figures = chiffres(etat, "0.2.1");
+const figures = chiffres(etat, "0.2.1", DATE_ESSAI);
 // The figures' history (agregats/historique.json, its real format): a made-up day before and the day, so that the
 // Atlas's time slider shows (it appears from two published days); the day brings new rules.
 const veille = { perimetre: "État", domaines: 2, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 1 };

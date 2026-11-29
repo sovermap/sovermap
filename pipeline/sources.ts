@@ -5,10 +5,10 @@
 // caller keeps yesterday's copy of the source and says so in etat.json.
 
 /**
- * The project's address in the agent string (MEGA C3, § 0.2): the project's repository, which belongs to its own
- * organization and names no person (C3-1), until the opening; then the site's method page, https://sovermap.com/methode.
+ * The project's address in the agent string (MEGA C3, § 0.2 and I.3): the site's method page, since the opening; until
+ * then, the project's repository, which belongs to its own organization and names no person (C3-1).
  */
-export const ADRESSE_DU_PROJET = "https://github.com/sovermap/sovermap";
+export const ADRESSE_DU_PROJET = "https://sovermap.com/methode";
 
 /** The agent string of every download: the project's name, its version and its address; never built from git. */
 export const agentUtilisateur = (version: string) => `Sovermap-bot/${version} (+${ADRESSE_DU_PROJET})`;

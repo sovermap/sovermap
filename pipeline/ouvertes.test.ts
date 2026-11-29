@@ -291,12 +291,16 @@ describe("the open data of the day (F.1)", () => {
     const paquet = JSON.parse(fichiers.get("datapackage.json") ?? "{}") as {
       created: string;
       resources: { path: string; schema: { fields: { name: string; description: string }[] } }[];
-      sovermap: { method: string; status: string };
+      sovermap: { method: string; status: string; cite: string };
       sources: Record<string, unknown>[];
     };
     expect(paquet.created).toBe("2026-11-22T21:00:00.000Z");
-    expect(paquet.sovermap).toMatchObject({ method: "0.2.3", status: "preparation" });
-    expect(JSON.parse(fichiers.get("sovermap-domains.json") ?? "{}")).toMatchObject({ status: "preparation" });
+    expect(paquet.sovermap).toMatchObject({
+      method: "0.2.3",
+      status: "published",
+      cite: "Sovermap, état publié du 2026-11-22, https://sovermap.com/donnees, Licence Ouverte 2.0.",
+    });
+    expect(JSON.parse(fichiers.get("sovermap-domains.json") ?? "{}")).toMatchObject({ status: "published" });
     // The day's sources, dated, never their addresses (one of them names the repository's account); RIS, kept for
     // control only, said to be so.
     expect(paquet.sources[0]).toEqual({

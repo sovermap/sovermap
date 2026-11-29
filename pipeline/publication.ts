@@ -5,6 +5,7 @@
 // two collections in a row agree on its new content (hysteresis); a change of hosting then enters the journal, never a
 // change of rules or of the list; on the first day the initial state is published, without changes.
 import { createHash } from "node:crypto";
+import { referenceACiter, STATUT_PUBLIE } from "./citer";
 import type { CoucheAdresses, CoucheHotes, CoucheSpf } from "./couches";
 import { raisonExclusion } from "./noms";
 import type { ReferentielDemarches } from "./observatoire";
@@ -606,15 +607,15 @@ function part(couches: { horsUE: boolean | null; niveau: Niveau }[]): Part {
   };
 }
 
-/** The figures (decision D1; the name servers' and mail figures stand apart), all marked « en préparation ». */
-export function chiffres(etat: Etat, methode: string): Record<string, unknown> {
+/** The figures (decision D1; the name servers' and mail figures stand apart), published, with the reference to cite. */
+export function chiffres(etat: Etat, methode: string, date: string): Record<string, unknown> {
   const domainesEtat = [...etat.domaines.values()].filter((d) => d.perimetre === "État");
   const web = (d: EnregistrementDomaine) => etat.noms.get(d.nomWeb);
   const repondent = domainesEtat.filter((d) => web(d)?.etat === "ok");
   const couche = (d: EnregistrementDomaine) => web(d) as EnregistrementNom;
   return {
-    statut: "preparation",
-    avertissement: "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
+    statut: STATUT_PUBLIE,
+    citer: referenceACiter(date),
     methode,
     chiffreTitre: { perimetre: "État", ...part(repondent.map(couche)) },
     sousChiffreGouvFr: {

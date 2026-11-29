@@ -179,7 +179,7 @@ describe("the site's reading of the data (B.9)", () => {
     horloge.t += 60_000;
     await l.etat();
     expect(g.combien("etat.json")).toBe(2);
-    expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\/sovermap\/sovermap\)$/);
+    expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/sovermap\.com\/methode\)$/);
   });
 
   it("serves the last state read well, with its date, when a read fails, and logs every failure", async () => {

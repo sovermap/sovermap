@@ -4,6 +4,7 @@
 // « donnees-courant » release, next to the backup file, never into the history of the « donnees » branch.
 // Nothing here comes from a source kept for control only (RIS, RIPEstat, RDAP, Team Cymru): the records hold none.
 import { createHash } from "node:crypto";
+import { referenceACiter } from "./citer";
 import type { EnregistrementDomaine, EnregistrementNom, Etat, Organisme, Societe } from "./publication";
 import type { Categorie, Niveau } from "./types";
 
@@ -361,7 +362,8 @@ export type SourceDuJour = { id: string; fiche: number; etat: string; date: stri
 
 /** The cards of the sources the collection reads for control only (RIS, card 19): nothing of them is in these files. */
 const FICHES_CONTROLE = new Set([19]);
-const AVERTISSEMENT = "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.";
+/** The open files' word for the published state (their keys are in English, as the data package's standard). */
+const PUBLIE = "published";
 
 /**
  * The open files of the day: each table as CSV and JSON, their data package (Table Schema, licences, the method's
@@ -394,7 +396,7 @@ export function fichiersOuverts(
     fichiers.set(`sovermap-${nom}.csv`, csv(champs, lignes));
     fichiers.set(
       `sovermap-${nom}.json`,
-      `${JSON.stringify({ status: "preparation", warning: AVERTISSEMENT, date: jour.date, method: jour.methode, rows: lignes })}\n`,
+      `${JSON.stringify({ status: PUBLIE, cite: referenceACiter(jour.date), date: jour.date, method: jour.methode, rows: lignes })}\n`,
     );
   }
   const paquet = {
@@ -403,7 +405,7 @@ export function fichiersOuverts(
     description: `L'état publié du ${jour.date} : pour chaque site public mesuré, l'exploitant qui le sert, et les pays de son siège et de celui de sa maison mère.`,
     version: jour.date,
     created: jour.heure,
-    sovermap: { method: jour.methode, status: "preparation", warning: AVERTISSEMENT },
+    sovermap: { method: jour.methode, status: PUBLIE, cite: referenceACiter(jour.date) },
     licenses: [
       {
         name: "etalab-2.0",

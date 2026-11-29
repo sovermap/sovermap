@@ -2,7 +2,8 @@ name: Archives
 
 # On the 1st of each month at 00:13 UTC, before that day's collection (brief B.8 and F.2), the release « donnees-AAAA-MM »
 # of the month that ended: the full state of its last published day, in JSON and CSV, compressed, with each name's exact addresses and their TTL (left out of
-# the daily fragments). Marked « pre-release » and « en préparation » until the opening.
+# the daily fragments). Published with the reference to cite since the opening (until then: « pre-release » and
+# « en préparation »).
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
 # again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
@@ -92,7 +93,7 @@ jobs:
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${fichiers[@]}" --clobber
           else
-            gh release create "$tag" "${fichiers[@]}" --prerelease --target donnees \
-              --title "Données de Sovermap — archive de $MOIS (en préparation)" \
-              --notes "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). Licence et attributions : README.md de la branche donnees."
+            gh release create "$tag" "${fichiers[@]}" --target donnees \
+              --title "Données de Sovermap — archive de $MOIS" \
+              --notes "État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). À citer : « Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0 » (la date : le champ etatDu de l'archive). Licence et attributions : README.md de la branche donnees."
           fi
