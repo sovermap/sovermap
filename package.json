@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "dns-packet": "5.6.1",
-    "hyparquet": "1.32.0",
+    "hyparquet": "1.33.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -36,12 +36,12 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/dns-packet": "5.6.5",
-    "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "eslint": "10.15.0",
@@ -51,7 +51,7 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "allowScripts": {
     "esbuild": false
