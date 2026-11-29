@@ -254,3 +254,5 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : `MSYS_NO_PATHCONV=1 git show …`.
 84. **Lighthouse ne trouve pas Chrome sur ce poste** (29/11/2026) : « No Chrome installations found ».
     - Parade : `CHROME_PATH` vers Edge (`msedge.exe`), le seul navigateur Chromium du poste.
+85. **Une page qui appelle `notFound()` répond 404 avec la coque d'erreur de Next.js** (Next.js 16.4.6, 29/11/2026) : `<html id="__next_error__">`, sans `<h1>` ; la page introuvable ne s'affiche qu'avec JavaScript. Une adresse qui ne mène à aucune route reçoit, elle, la vraie page (`/_not-found`, figée au build). Le serveur de développement montre que l'erreur part bien de la page (`PaysPage`) et qu'aucune limite ne la rattrape pendant le rendu serveur, même avec une page introuvable au niveau du groupe de routes.
+    - Parade : aucune à ce jour ; le statut 404 est juste (robots, CDN), et un navigateur avec JavaScript affiche la page introuvable. À relire à chaque version de Next.js.
