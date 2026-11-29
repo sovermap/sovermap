@@ -29,6 +29,8 @@ const AGREGATS = [
   "/societes/:cle",
   "/ministeres",
   "/ministeres/:slug",
+  // « Comparer deux ministères » (E.3): kept like a ministry, one entry of the CDN for each pair of its query.
+  "/ministeres/comparer",
   "/demarches",
   "/pays/:slug",
   "/journal",

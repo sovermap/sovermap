@@ -22,6 +22,7 @@ const PAGES: [string, string][] = [
   ["/societes/hebergeur-fr", "Hébergeur Exemple"],
   ["/ministeres", fr.ministeres.titre],
   ["/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
+  ["/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", fr.ministeres.comparer.titre],
   ["/demarches", fr.demarches.titre],
   ["/journal", fr.journal.titre],
   ["/journal/2026-11-21", fr.journal.jour("21/11/2026")],
@@ -53,6 +54,7 @@ const ROBOTS: [string, string][] = [
   ["/radiographie/service.example", "index, follow"],
   ["/radiographie/mairie.example", "noindex, follow"],
   ["/ministeres/ministere-de-l-exemple", "index, follow"],
+  ["/ministeres/comparer", "noindex, follow"],
   ["/societes/hebergeur-fr", "index, follow"],
   ["/pays/etats-unis", "index, follow"],
   ["/pays/allemagne", "noindex, follow"],
@@ -455,6 +457,28 @@ test("démarches : les plus utilisées d'abord, chacune avec le nom de son adres
       "Observatoire de la qualité des démarches en ligne, édition 15 (octobre 2026)",
     );
   }
+});
+
+// « Comparer deux ministères » (R13, E.3): a form of two closed lists, then the two ministries side by side.
+test("comparer : deux ministères côte à côte, chacun avec ses domaines et ses exploitants", async ({ page }) => {
+  const t = fr.ministeres.comparer;
+  await page.goto("/ministeres");
+  await page.getByRole("link", { name: t.lien }).click();
+  await expect(page).toHaveURL(/\/ministeres\/comparer$/);
+  await expect(page.locator("main")).toContainText(t.choisir);
+  await page.getByLabel(t.premier).selectOption("ministere-de-l-exemple");
+  await page.getByLabel(t.second).selectOption("ministere-du-second-exemple");
+  await page.getByRole("button", { name: t.bouton }).click();
+  await expect(page).toHaveURL(/a=ministere-de-l-exemple&b=ministere-du-second-exemple$/);
+  const tableau = page.locator("main table");
+  await expect(tableau.locator("thead th")).toHaveCount(3);
+  await expect(tableau.locator("tfoot td").nth(0)).toHaveText("3");
+  await expect(tableau.locator("tfoot td").nth(1)).toHaveText("1");
+  await expect(page.getByRole("heading", { name: t.exploitants("Ministère du Second Exemple") })).toBeVisible();
+  // The same ministry twice, or an unknown one: the form only, never an error.
+  await page.goto("/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-de-l-exemple");
+  await expect(page.locator("main table")).toHaveCount(0);
+  await expect(page.locator("main")).toContainText(t.choisir);
 });
 
 // The Journal's Atom feed (point 13, § 10): served as Atom, well formed, announced by the journal's page.

@@ -121,6 +121,11 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/journal/flux.xml", famille: "flux Atom du journal", attendu: "introuvable" },
   { chemin: "/journal/2026-11-21", famille: "jour du journal, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "pages des ministères", attendu: "introuvable" },
+  {
+    chemin: "/ministeres/comparer?a=ministere-de-la-culture&b=ministere-des-armees",
+    famille: "comparaison de deux ministères",
+    attendu: "introuvable",
+  },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "page d'un ministère, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/territoires", famille: "carte des territoires", attendu: "introuvable" },
   { chemin: "/regions/53-bretagne", famille: "pages des régions", attendu: "introuvable" },

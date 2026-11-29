@@ -6,46 +6,18 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
 import { Valeur } from "@/components/texte/Valeur";
-import { fiche } from "@/lib/donnees/fiches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { type DomaineServi, groupesDe, lireMinisteres, parCategorie } from "@/lib/donnees/ministeres";
-import { type Categorie, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
+import { groupesDe, parCategorie } from "@/lib/donnees/ministeres";
+import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe } from "@/lib/referencement";
-import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 
 type Props = { params: Promise<{ slug: string }> };
 
 const t = fr.ministeres;
-const CATEGORIES: readonly Categorie[] = [
-  "France",
-  "UE hors France",
-  "Europe hors UE",
-  "hors d'Europe",
-  "non déterminé",
-];
-const estSlug = (s: string) => /^[a-z0-9-]{1,100}$/.test(s);
-
-/**
- * The ministry of an address: null when the day's index has none (or is not published yet); « indisponible » when the
- * index cannot be read or does not pass its checks, an error, never a « not found » kept by the CDN (the review of PR
- * 22).
- */
-async function ministereDe(slug: string) {
-  const lu = await lecteur.fichier("index/ministeres.json");
-  if (lu.statut === "absent" || lu.statut === "porte fermée") return null;
-  const liste = lu.statut === "ok" ? lireMinisteres(lu.donnees) : null;
-  return liste === null ? "indisponible" : (liste.find((m) => m.slug === slug) ?? null);
-}
-
-/** Maps a list a few at a time: a ministry's records are read 16 at once, never hundreds (GitHub's limits). */
-async function parLots<T, U>(liste: readonly T[], fn: (e: T) => Promise<U>, n = 16): Promise<U[]> {
-  const resultats: U[] = [];
-  for (let i = 0; i < liste.length; i += n) resultats.push(...(await Promise.all(liste.slice(i, i + n).map(fn))));
-  return resultats;
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -63,16 +35,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       };
 }
 
-/** The company that serves a web name: the one that delivers it when a CDN does, otherwise the first that hosts it. */
-function servi(domaine: string, web: EnregistrementNom | null): DomaineServi {
-  const exploitants = web?.exploitants ?? [];
-  const e =
-    exploitants.find((x) => x.role === "diffusé par" && x.societe !== null) ??
-    exploitants.find((x) => x.societe !== null);
-  const categorie = CATEGORIES.find((c) => c === web?.categorie) ?? "non déterminé";
-  return { domaine, societe: e?.societe ?? null, categorie };
-}
-
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie. First version: each domain's records are read (cached);
 // a per-ministry index will lighten it (D.4). Behind a closed door, no data is read: « not found ».
@@ -85,23 +47,12 @@ export default async function MinisterePage({ params }: Props) {
   const m = await ministereDe(slug);
   if (m === "indisponible") indisponible();
   if (m === null) notFound();
-  const lire = (chemin: string) => lecteur.fichier(chemin);
-  // A record that cannot be read is an error, never « non déterminé » kept by the CDN; a record that is not published
-  // stays « non déterminé » (the review of PR 22).
-  const luSocietes = await lire("index/exploitants.json");
-  const servis = await parLots(m.domaines, async (d): Promise<DomaineServi | null> => {
-    const lu = await fiche(lire, "domaines", d, etat.donnees.date);
-    if (lu.statut === "absent") return servi(d, null);
-    if (lu.statut !== "ok") return null;
-    const nomWeb = (lu.donnees as unknown as EnregistrementDomaine).nomWeb;
-    const web = await fiche(lire, "noms", nomWeb, etat.donnees.date);
-    if (web.statut !== "ok" && web.statut !== "absent") return null;
-    return servi(d, web.statut === "ok" ? (web.donnees as unknown as EnregistrementNom) : null);
-  });
+  // A record that cannot be read is an error, never « non déterminé » kept by the CDN (lib/donnees/ministere-lecture.ts).
+  const luSocietes = await lecteur.fichier("index/exploitants.json");
+  const domaines = await domainesServis(m, etat.donnees.date);
   if (luSocietes.statut !== "ok" && luSocietes.statut !== "absent") indisponible();
   const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : new Map();
-  if (societes === null || servis.some((s) => s === null)) indisponible();
-  const domaines = servis.filter((s): s is DomaineServi => s !== null);
+  if (societes === null || domaines === null) indisponible();
   const groupes = groupesDe(domaines, societes);
   return (
     <Coque>
@@ -113,6 +64,11 @@ export default async function MinisterePage({ params }: Props) {
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
       <h1 className="titre-page">{m.nom}</h1>
+      <p className="releve-note">
+        <Link href={`/ministeres/comparer?a=${m.slug}`} prefetch={false}>
+          {t.comparer.lienDepuis}
+        </Link>
+      </p>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
         <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>

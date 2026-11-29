@@ -74,7 +74,7 @@ Ce qui distingue Sovermap :
 ### P3 — plus tard
 
 - **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11).
-- **R13.** « Comparer deux ministères ».
+- **R13.** « Comparer deux ministères » : **faite au chantier 3** (E.3), à l'adresse `/ministeres/comparer` (EX-26), son coût tenant dans la cible (`plan.md` § 11).
 - **R14.** Les archives citables avec un DOI.
 - **R15.** La messagerie (MX) comme couche affichée : **avancée au chantier 2** (C2-1, D3 modifiée le 20/11/2026), avec son propre chiffre (R1, R2, EX-02).
 
@@ -127,6 +127,7 @@ Ce qui distingue Sovermap :
   - `/radiographie/<domaine>` : la Radiographie d'un domaine enregistré, par son nom (`/radiographie/impots.gouv.fr`) ;
   - `/pays/<nom>` : un pays, par son nom français sans accents ni espaces (`/pays/etats-unis`) ;
   - `/ministeres` et `/ministeres/<nom>` : la liste, puis un ministère par son nom court ; un ministère renommé garde son ancienne adresse, qui renvoie (308) vers la nouvelle ;
+  - `/ministeres/comparer?a=<nom>&b=<nom>` : « Comparer deux ministères » (R13, chantier 3, E.3), une seule page pour toutes les paires, jamais indexée ;
   - `/societes` et `/societes/<clé>` : la liste, puis une société par sa clé du référentiel (`/societes/celeste`) ;
   - `/territoires`, puis une région, un département, une commune ou un groupement par son code officiel et son nom : `/regions/53-bretagne`, `/departements/35-ille-et-vilaine`, `/communes/35238-rennes`, `/groupements/<SIREN>-<nom>` (le code officiel d'abord : deux communes peuvent porter le même nom ; un nom sans accents ni espaces) ;
   - `/demarches` : les démarches en ligne de l'Observatoire de la DINUM (C.8), sur une seule page ;

@@ -467,6 +467,28 @@ export const fr = {
         `${nom}${NBSP}: ${n === 1 ? "1 site" : `${n}${NBSP}sites`}, ${genre.toLowerCase()}`,
     },
     source: `Source${NBSP}: Référentiel de l’organisation administrative de l’État (DILA), et collecte du jour.`,
+    /** « Comparer deux ministères » (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
+    comparer: {
+      titre: "Comparer deux ministères",
+      description: `Deux ministères côte à côte${NBSP}: le nombre de leurs domaines, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
+      chapo: "Deux ministères côte à côte, d’après la collecte du jour. Des faits, jamais un classement.",
+      premier: "Premier ministère",
+      second: "Second ministère",
+      bouton: "Comparer",
+      /** The empty choice of each list, before one is made. */
+      choixVide: "—",
+      /** Between a company and its number of domains. */
+      separateur: `${NBSP}: `,
+      choisir: `Choisissez deux ministères différents, puis «${NBSP}Comparer${NBSP}».`,
+      tableau: "Les domaines de chaque ministère, par pays du siège retenu",
+      categorie: "Pays du siège retenu",
+      total: "Tous les domaines",
+      exploitants: (nom: string) => `Les exploitants qui servent le plus de domaines de ${nom}`,
+      exploitantsNote: `Au plus cinq, du plus grand nombre de domaines au plus petit${NBSP}; l’exploitant qui sert le nom web de chaque domaine.`,
+      domaines: (n: number) => (n === 1 ? "1 domaine" : `${n}${NBSP}domaines`),
+      lien: "Comparer deux ministères",
+      lienDepuis: "Comparer avec un autre ministère",
+    },
   },
   /**
    * The territories (D.2, decision C2-2; addresses: spec EX-26): the sites of the local authorities by région,
