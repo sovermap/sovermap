@@ -57,7 +57,7 @@ jobs:
         run: |
           titre="Copie épinglée à renouveler"
           { cat rapport.md; echo; echo "Exécution n° $RUN (Actions › Copies épinglées)."; } > corps.md
-          n=$(gh issue list --repo "$REPO" --state open --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
+          n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
           if [ -n "$n" ]; then
             gh issue comment "$n" --repo "$REPO" --body-file corps.md
           else

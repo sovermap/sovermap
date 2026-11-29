@@ -8,8 +8,8 @@
 //   node scripts/controle/controle.mjs entretien   the scheduled workflows enabled again, alone (each collection, and
 //                                                    the freshness check every 6 hours);
 //   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
-//                                                    JOURNAL, its output): red opens TITRES.production, green closes it;
-//   node scripts/controle/controle.mjs deploiement  a failed deployment (TITRE_PROBLEME): opens its issue.
+//                                                    LIGNES, its lines): red opens TITRES.production, green closes it;
+//   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
 // whose problem is gone is closed. An e-mail goes with each new issue, and with every bulletin: this script only writes
 // its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow (.github/workflows/alerte.yml).
@@ -82,19 +82,51 @@ const note = (ligne) => {
   console.log(ligne);
 };
 
-/** The open issue of this exact title (never a pull request), or null. */
-async function issueOuverte(titre) {
-  const issues = await api(`repos/${DEPOT}/issues?state=open&per_page=100`);
-  return issues.find((i) => i.pull_request === undefined && i.title === titre) ?? null;
+/** The identity of GITHUB_TOKEN: every issue of our workflows is opened by it, never by a visitor. */
+const NOS_WORKFLOWS = "github-actions[bot]";
+
+/** The fixed titles of every issue our workflows open (the checks', the collection's, the freshness check's, the copies'). */
+const TITRES_CONNUS = new Set([
+  ...Object.values(TITRES),
+  "Collecte bloquée",
+  "Collecte en retard",
+  "Copie épinglée à renouveler",
+]);
+
+/** The open issues of the repository (never a pull request). */
+async function issuesOuvertes() {
+  return (await api(`repos/${DEPOT}/issues?state=open&per_page=100`)).filter((i) => i.pull_request === undefined);
 }
 
-/** Opens the issue, or comments the one already open; a new one is kept for the e-mail. */
+/**
+ * The open issue of this exact title opened by our workflows, or null. Anyone may open an issue: one of the same title
+ * by a visitor never silences an alert, and is never commented nor closed here (the automated security review).
+ */
+async function issueOuverte(titre) {
+  return (await issuesOuvertes()).find((i) => i.title === titre && i.user?.login === NOS_WORKFLOWS) ?? null;
+}
+
+/** The text of our last word on an issue: its last comment by our workflows, else its body. */
+async function dernierMot(issue) {
+  const commentaires = await api(`repos/${DEPOT}/issues/${issue.number}/comments?per_page=100`);
+  const nos = commentaires.filter((c) => c.user?.login === NOS_WORKFLOWS);
+  return String((nos.at(-1) ?? issue).body ?? "");
+}
+
+/**
+ * Opens the issue, or comments the one already open. An e-mail goes with a new issue, and with a comment that says
+ * something new (another problem than the last one said): never the same alert twice, never a new problem in silence.
+ */
 async function signaler(titre, lignes) {
-  const corps = [...lignes, "", `Exécution n° ${RUN} (Actions › Contrôle ${MODE}).`].join("\n");
+  const pied = `Exécution n° ${RUN} (Actions › Contrôle ${MODE}).`;
+  const probleme = lignes.join("\n");
+  const corps = `${probleme}\n\n${pied}`;
   const ouverte = await issueOuverte(titre);
   if (ouverte !== null) {
+    const nouveau = !(await dernierMot(ouverte)).startsWith(probleme);
     await api(`repos/${DEPOT}/issues/${ouverte.number}/comments`, { methode: "POST", corps: { body: corps } });
-    note(`issue n° ${ouverte.number} commentée : ${titre}`);
+    note(`issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : ""} : ${titre}`);
+    if (nouveau) nouvelles.push({ numero: ouverte.number, titre, premiere: lignes[0] ?? "" });
     return ouverte.number;
   }
   const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
@@ -342,13 +374,18 @@ async function mensuel() {
     derniereCollecte = typeof fin === "string" && !Number.isNaN(Date.parse(fin)) ? fin : null;
   });
 
-  // Every issue still open is a point of the bulletin, with its number.
+  // Every issue of our workflows still open is a point of the bulletin, with its fixed title; the issues of visitors (the
+  // error reports, which are public) are counted, never quoted: their words are data, never a gesture to copy.
   await controle("issues", async () => {
-    const issues = (await api(`repos/${DEPOT}/issues?state=open&per_page=100`)).filter(
-      (i) => i.pull_request === undefined,
-    );
-    for (const i of issues)
-      points.push(`l'issue n° ${i.number}, « ${String(i.title).slice(0, 120)} » : ${geste(i.number)}`);
+    const issues = await issuesOuvertes();
+    const nos = issues.filter((x) => x.user?.login === NOS_WORKFLOWS && TITRES_CONNUS.has(x.title));
+    for (const i of nos) points.push(`l'issue n° ${i.number}, « ${i.title} » : ${geste(i.number)}`);
+    const visiteurs = issues.filter((x) => x.user?.login !== NOS_WORKFLOWS).length;
+    if (visiteurs > 0) {
+      points.push(
+        `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements) : ouvre Claude Code dans sovermap et écris : regarde les signalements ouverts.`,
+      );
+    }
   });
   if (illisible)
     points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › Contrôle mensuel).`);
@@ -373,11 +410,12 @@ function sortie(message) {
 
 /** probe:prod's outcome: its lines « probe:prod : … » are the problems (they name addresses of our own site only). */
 async function production() {
-  const code = process.env.CODE ?? "";
-  const lignes = readFileSync(process.env.JOURNAL ?? "probe.log", "utf8")
+  // The probe ran in a job without a token (it needs npm ci): its lines come as data, cut and counted.
+  const code = /^\d{1,3}$/.test(process.env.CODE ?? "") ? process.env.CODE : "illisible";
+  const lignes = String(process.env.LIGNES ?? "")
     .split("\n")
     .filter((l) => l.startsWith("probe:prod : ") && !l.includes(" en attente de "))
-    .map((l) => l.slice("probe:prod : ".length))
+    .map((l) => l.slice("probe:prod : ".length, 300))
     .slice(0, 60);
   note(`probe:prod : code ${code}`);
   if (code === "0") await clore(TITRES.production, "probe:prod est de nouveau vert.");

@@ -51,7 +51,7 @@ jobs:
           heures=$(( ($(date -u +%s) - $(date -u -d "$fin" +%s)) / 3600 ))
           echo "Dernière collecte publiée : $fin (il y a $heures h)."
           titre="Collecte en retard"
-          n=$(gh issue list --repo "$REPO" --state open --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
+          n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
           if [ "$ESSAI" = "true" ] || [ "$heures" -gt 36 ]; then
             {
               if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès) : la collecte n'est pas en retard."; echo; fi

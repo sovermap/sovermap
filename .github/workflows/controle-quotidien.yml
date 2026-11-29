@@ -55,16 +55,16 @@ jobs:
           DOMAINES: sovermap.com www.sovermap.com
         run: node scripts/controle/controle.mjs quotidien
 
+  # probe:prod needs npm ci: it runs in a job that holds no token at all; the issue is opened by the next job, with a
+  # fresh checkout and no package, which reads the probe's lines as data (the automated security review).
   production:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
-      issues: write
     outputs:
-      alerte: ${{ steps.issue.outputs.alerte }}
-      objet: ${{ steps.issue.outputs.objet }}
-      corps: ${{ steps.issue.outputs.corps }}
+      code: ${{ steps.probe.outputs.code }}
+      lignes: ${{ steps.probe.outputs.lignes }}
     env:
       ORIGINE: https://sovermap.vercel.app
     steps:
@@ -94,15 +94,41 @@ jobs:
           code=$?
           set -e
           cat probe.log
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          borne="FIN_$(date +%s%N)"
+          {
+            echo "code=$code"
+            echo "lignes<<$borne"
+            grep '^probe:prod : ' probe.log | grep -v ' en attente de ' | head -n 60 | cut -c1-300 || true
+            echo "$borne"
+          } >> "$GITHUB_OUTPUT"
+
+  production-issue:
+    needs: production
+    if: always() && needs.production.outputs.code != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      alerte: ${{ steps.issue.outputs.alerte }}
+      objet: ${{ steps.issue.outputs.objet }}
+      corps: ${{ steps.issue.outputs.corps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
       - id: issue
-        if: always() && steps.probe.outputs.code != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
-          CODE: ${{ steps.probe.outputs.code }}
-          JOURNAL: probe.log
+          CODE: ${{ needs.production.outputs.code }}
+          LIGNES: ${{ needs.production.outputs.lignes }}
         run: node scripts/controle/controle.mjs production
 
   alerte-controles:
@@ -119,13 +145,13 @@ jobs:
       ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
 
   alerte-production:
-    needs: production
-    if: always() && needs.production.outputs.alerte == 'true'
+    needs: production-issue
+    if: always() && needs.production-issue.outputs.alerte == 'true'
     permissions: {}
     uses: ./.github/workflows/alerte.yml
     with:
-      objet: ${{ needs.production.outputs.objet }}
-      corps: ${{ needs.production.outputs.corps }}
+      objet: ${{ needs.production-issue.outputs.objet }}
+      corps: ${{ needs.production-issue.outputs.corps }}
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
