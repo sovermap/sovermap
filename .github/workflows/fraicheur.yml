@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Collecte en retard »
     outputs:
       nouvelle: ${{ steps.age.outputs.nouvelle }}
       fin: ${{ steps.age.outputs.fin }}
@@ -88,9 +88,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: write
+      actions: write # enables again a scheduled workflow GitHub has turned off
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Workflow planifié désactivé »
     outputs:
       alerte: ${{ steps.entretien.outputs.alerte }}
       objet: ${{ steps.entretien.outputs.objet }}
@@ -115,7 +115,7 @@ jobs:
     needs: verifier
     if: always() && needs.verifier.outputs.nouvelle != ''
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte en retard
       corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
@@ -128,7 +128,7 @@ jobs:
     needs: entretien
     if: always() && needs.entretien.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.entretien.outputs.objet }}
       corps: ${{ needs.entretien.outputs.corps }}

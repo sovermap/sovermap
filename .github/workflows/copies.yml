@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write
+      issues: write # opens the issue « Copie épinglée à renouveler »
     outputs:
       nouvelle: ${{ steps.issue.outputs.nouvelle }}
     steps:
@@ -84,7 +84,7 @@ jobs:
     needs: verifier
     if: always() && needs.verifier.outputs.nouvelle != ''
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: Copie épinglée à renouveler
       corps: "Une copie que la collecte épingle a une version plus récente (image du résolveur, liste des suffixes publics ou code officiel géographique).\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."

@@ -68,7 +68,7 @@ describe("the pinned copies", () => {
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).not.toMatch(/^\s*(pull_request|push):/m);
     expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m);
-    expect(workflow).toMatch(/permissions:\n {6}contents: read\n {6}issues: write\n/);
+    expect(workflow).toMatch(/permissions:\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/);
     expect(workflow).toContain("npx tsx scripts/copies-epinglees.ts > rapport.md");
     expect(workflow).toContain('titre="Copie épinglée à renouveler"');
   });

@@ -170,7 +170,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Déploiement en échec »
     outputs:
       alerte: ${{ steps.issue.outputs.alerte }}
       objet: ${{ steps.issue.outputs.objet }}
@@ -198,7 +198,7 @@ jobs:
     needs: signaler
     if: always() && needs.signaler.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.signaler.outputs.objet }}
       corps: ${{ needs.signaler.outputs.corps }}

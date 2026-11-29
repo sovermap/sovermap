@@ -27,6 +27,14 @@ Le site n’a ni compte ni cookie. Son seul formulaire, « Comparer deux minist�
 
 Le site envoie une CSP stricte : aucun domaine tiers (`default-src 'self'`), aucun cadre (`frame-ancestors 'none'`), aucun objet, aucun formulaire vers ailleurs. Une seule souplesse reste : `'unsafe-inline'` pour les scripts et les styles. Next.js écrit les données de chaque page dans de petits scripts en ligne ; sans cette souplesse, ils sont bloqués. Les deux autres voies ne conviennent pas ici : un « nonce » change à chaque requête, donc chaque page devrait être rendue à chaque visite, sans cache ; l'intégrité des scripts (SRI, expérimentale dans Next.js) ne couvre que les scripts externes. Essai refait le 29/11/2026 (Next.js 16.4.6) : sans `'unsafe-inline'`, 175 violations sur dix types de page ; le 22/11/2026, 137. Ce qui limite le risque : aucune saisie libre n’est envoyée au serveur, toutes les données s’affichent en texte (jamais en HTML), et le site ne charge rien d’un autre domaine.
 
+## La chaîne d’approvisionnement
+
+- Chaque action de GitHub Actions est épinglée par l’empreinte complète de son commit ; chaque tâche a ses seules permissions, chacune expliquée par un commentaire ; aucune extraction du dépôt ne garde de jeton, sauf les deux qui écrivent la branche `donnees` (et qui n’envoient aucun artefact).
+- **zizmor** (analyse statique des workflows) tourne dans la CI, à une version fixée et vérifiée par son empreinte : un constat de gravité élevée la rend rouge. Au 29/11/2026, zizmor 1.33.1 : aucun constat au profil normal ; au profil « auditeur », un seul : le secret de la liste des mots interdits n’est pas rangé dans un environnement (il ne sert qu’à une tâche sans dépendance, qui n’affiche que des nombres ; un environnement ajouterait des déploiements publics à chaque PR). Deux exceptions justifiées dans les workflows (`zizmor: ignore[artipacked]`) : les deux extractions qui gardent leur jeton pour écrire `donnees`.
+- **OpenSSF Scorecard** note chaque semaine la chaîne du dépôt ; ses résultats sont publiés par l’OpenSSF (le badge du README), jamais versés aux alertes du dépôt : les contrôles qu’un projet tenu par un seul robot ne peut pas remplir (une relecture humaine de chaque changement, le fuzzing, le badge de l’OpenSSF) y resteraient des alertes ouvertes pour toujours.
+- **CodeQL** analyse le code et les workflows ; l’analyse des secrets et la protection des envois sont actives ; Dependabot suit les dépendances et les actions.
+- Les fichiers ouverts de chaque jour portent une attestation de provenance (`gh attestation verify <fichier> -R sovermap/sovermap` ; la Méthode le détaille).
+
 ## In English
 
 Please do not open a public issue for a security vulnerability. Use GitHub’s private reporting instead: **Security** tab, then **Report a vulnerability**. You may also write to **security@sovermap.com** (see [`/.well-known/security.txt`](https://sovermap.com/.well-known/security.txt)).

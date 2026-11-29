@@ -22,7 +22,9 @@ describe("the collection's workflow", () => {
     // without npm ci, so the token never meets a package; a new issue sends its e-mail.
     const verifier = (texte: string, tacheEntretien: string) => {
       expect(tacheEntretien).toContain("run: node scripts/controle/controle.mjs entretien");
-      expect(tacheEntretien).toMatch(/permissions:\n {6}actions: write\n {6}contents: read\n {6}issues: write\n/);
+      expect(tacheEntretien).toMatch(
+        /permissions:\n {6}actions: write(?: #[^\n]*)?\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/,
+      );
       expect(tacheEntretien).not.toMatch(/run: npm ci/);
       expect(texte).toMatch(/needs: entretien\n {4}if: always\(\) && needs\.entretien\.outputs\.alerte == 'true'/);
     };

@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read
+      actions: read # reads the caches that tell whether today was already measured
     outputs:
       date: ${{ steps.date.outputs.date }}
       faite: ${{ steps.publie.outputs.faite }}
@@ -115,7 +115,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      actions: read
+      actions: read # lists the runs: a trial waits for the day's collection
     outputs:
       arret: ${{ steps.collecte.outputs.arret }}
     steps:
@@ -329,7 +329,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      actions: read
+      actions: read # lists the runs: a trial waits for the day's collection
     outputs:
       arret: ${{ steps.collecte.outputs.arret }}
     steps:
@@ -588,7 +588,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: write # pushes the day to « donnees » and refreshes the Release donnees-courant
     # The local directory's publication (annuaire.yml) is in the same group: one writer of « donnees » at a time.
     concurrency:
       group: donnees-ecriture
@@ -605,7 +605,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: depot
-          fetch-depth: 1
+          fetch-depth: 1 # zizmor: ignore[artipacked] the token is kept to push « donnees »; this job uploads no artifact
       - name: Publier l'état du jour dans la branche donnees
         working-directory: depot
         run: |
@@ -673,6 +673,27 @@ jobs:
           # replaced every day beside the backup file; never in the history of the « donnees » branch.
           gh release upload donnees-courant ../collecte/ouvertes/* --clobber
 
+  # The day's open files, attested (MEGA C3, G.1): a provenance statement, signed through Sigstore and kept by GitHub,
+  # that says these very files were built by this workflow from this commit. Anyone checks a downloaded file with
+  # « gh attestation verify <file> -R sovermap/sovermap » (docs/methode.md). A job of its own: the token that signs never
+  # sits beside the one that writes « donnees ». A failed attestation leaves the published day as it is.
+  attester:
+    needs: publier
+    if: needs.publier.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write # obtains the short-lived Sigstore certificate that signs the attestation
+      attestations: write # keeps the attestation with the repository
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: collecte
+          path: collecte
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: collecte/ouvertes/*
+
   # A published day closes the issue « Collecte bloquée » of an earlier day, if one is open: the next blocked day opens a
   # new one, with its e-mail (the fresh review of chantier 3).
   debloquer:
@@ -681,7 +702,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      issues: write
+      issues: write # closes the issue « Collecte bloquée »
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -702,7 +723,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      issues: write
+      issues: write # opens or updates the issue « Collecte bloquée »
     outputs:
       nouvelle: ${{ steps.issue.outputs.nouvelle }}
     env:
@@ -761,9 +782,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: write
+      actions: write # enables again a scheduled workflow GitHub has turned off
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Workflow planifié désactivé »
     outputs:
       alerte: ${{ steps.entretien.outputs.alerte }}
       objet: ${{ steps.entretien.outputs.objet }}
@@ -789,7 +810,7 @@ jobs:
     needs: alerter
     if: always() && needs.alerter.outputs.nouvelle != ''
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte bloquée
       corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.alerter.outputs.nouvelle }}."
@@ -802,7 +823,7 @@ jobs:
     needs: entretien
     if: always() && needs.entretien.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.entretien.outputs.objet }}
       corps: ${{ needs.entretien.outputs.corps }}

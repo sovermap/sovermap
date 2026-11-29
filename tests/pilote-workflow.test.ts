@@ -30,7 +30,7 @@ describe("the pilot's workflow", () => {
 
   it("reads only: contents and actions read, no token kept in the checkouts, actions pinned by their hash", () => {
     expect(bloc("permissions")).toEqual(["contents: read"]);
-    expect(actif).toMatch(/^ {4}permissions:\n {6}contents: read\n {6}actions: read\n {4}steps:/m);
+    expect(actif).toMatch(/^ {4}permissions:\n {6}contents: read\n {6}actions: read(?: #[^\n]*)?\n {4}steps:/m);
     expect(actif).not.toMatch(/: *write/);
     const checkouts = actif.match(/uses: actions\/checkout@/g) ?? [];
     expect(checkouts).toHaveLength(2);

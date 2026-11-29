@@ -23,6 +23,17 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # The workflows' static analysis (MEGA C3, G.1): zizmor, from PyPI, at a fixed version whose file is checked by
+      # its hash (pip --require-hashes), offline (no token): red on any finding of high severity. Its findings of lower
+      # severity and the two justified exceptions (« zizmor: ignore » comments) are in SECURITY.md.
+      - name: zizmor
+        env:
+          ZIZMOR: zizmor==1.33.1 --hash=sha256:49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          printf '%s\n' "$ZIZMOR" > "$RUNNER_TEMP/zizmor.txt"
+          "$RUNNER_TEMP/zizmor/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/zizmor.txt"
+          "$RUNNER_TEMP/zizmor/bin/zizmor" --offline --no-progress --min-severity high --format github .
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc

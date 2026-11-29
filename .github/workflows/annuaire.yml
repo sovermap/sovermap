@@ -93,7 +93,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: write # pushes the copy to the « donnees » branch
     # The collection's publication is in the same group: one writer of « donnees » at a time.
     concurrency:
       group: donnees-ecriture
@@ -107,7 +107,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: depot
-          fetch-depth: 1
+          fetch-depth: 1 # zizmor: ignore[artipacked] the token is kept to push « donnees »; this job uploads no artifact
       - name: Publier la copie dans la branche donnees
         working-directory: depot
         run: |

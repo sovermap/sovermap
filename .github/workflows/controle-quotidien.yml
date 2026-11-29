@@ -29,11 +29,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      actions: write
-      checks: read
+      actions: write # enables again a scheduled workflow GitHub has turned off
+      checks: read # reads the CI of Dependabot's pull requests
       contents: read
-      issues: write
-      pull-requests: read
+      issues: write # opens or closes the issues of the daily checks
+      pull-requests: read # lists Dependabot's pull requests
     outputs:
       alerte: ${{ steps.controle.outputs.alerte }}
       objet: ${{ steps.controle.outputs.objet }}
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: read
+      actions: read # lists the runs: no probe while a deployment runs
     outputs:
       oui: ${{ steps.deploiement.outputs.oui }}
     steps:
@@ -137,7 +137,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Production : probe:prod rouge »
     outputs:
       alerte: ${{ steps.issue.outputs.alerte }}
       objet: ${{ steps.issue.outputs.objet }}
@@ -164,7 +164,7 @@ jobs:
     needs: controles
     if: always() && needs.controles.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.controles.outputs.objet }}
       corps: ${{ needs.controles.outputs.corps }}
@@ -177,7 +177,7 @@ jobs:
     needs: production-issue
     if: always() && needs.production-issue.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.production-issue.outputs.objet }}
       corps: ${{ needs.production-issue.outputs.corps }}
