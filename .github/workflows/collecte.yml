@@ -680,6 +680,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       issues: write
+    outputs:
+      nouvelle: ${{ steps.issue.outputs.nouvelle }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -694,6 +696,7 @@ jobs:
           name: collecte
           path: collecte
       - name: Ouvrir ou commenter l'issue « Collecte bloquée »
+        id: issue
         run: |
           {
             if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès, rien n'a été publié, la série des jours n'est pas cassée)."; echo; fi
@@ -707,47 +710,72 @@ jobs:
           } > corps.md
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
-          if [ -n "$n" ]; then gh issue comment "$n" --repo "$REPO" --body-file corps.md; else gh issue create --repo "$REPO" --title "$titre" --body-file corps.md; fi
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --repo "$REPO" --body-file corps.md
+          else
+            # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints.
+            adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
+            echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
+          fi
           # Nothing was published: the run ends in red, beside the issue (brief B.7).
           echo "Rien n'a été publié : l'exécution finit en rouge." >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
-  # GitHub disables the scheduled workflows of a public repository after 60 days without activity (the owner's answer
-  # to point 13, § 8): each scheduled run enables again those GitHub disabled for inactivity, never one disabled by hand
-  # (the freshness check does the same every 6 hours, and opens the issue « Workflow planifié désactivé » when one
-  # cannot be). Never on a pull request.
+  # GitHub disables the scheduled workflows of a public repository after 60 days without activity (brief of chantier 3,
+  # E.7): each scheduled run enables them all again (scripts/controle/controle.mjs, as the freshness check does every 6
+  # hours, and the daily and monthly checks), never one disabled by hand: a decision (the collection's politeness lever,
+  # point 17 of chantier 2, § 3). The issue « Workflow planifié désactivé » says when one was enabled again or could not
+  # be, with an e-mail. This job never turns the collection red. Never on a pull request.
   entretien:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+      contents: read
+      issues: write
+    outputs:
+      alerte: ${{ steps.entretien.outputs.alerte }}
+      objet: ${{ steps.entretien.outputs.objet }}
+      corps: ${{ steps.entretien.outputs.corps }}
     steps:
-      # A workflow disabled by hand is a decision (the collection's politeness lever, point 17, § 3): left as it is. This
-      # job never turns the collection red: a failure is a warning, and the freshness check opens the issue.
-      - run: |
-          for fichier in collecte.yml fraicheur.yml archives.yml copies.yml; do
-            etat=$(gh api "repos/$REPO/actions/workflows/$fichier" --jq .state 2> /dev/null || echo "illisible")
-            case "$etat" in
-              active)
-                # Nothing to do: an enable call would make the robot the recipient of the scheduled runs' e-mails.
-                echo "$fichier : actif."
-                ;;
-              disabled_inactivity)
-                if gh api -X PUT "repos/$REPO/actions/workflows/$fichier/enable" > /dev/null; then
-                  echo "$fichier : réactivé (désactivé faute d'activité)."
-                else
-                  echo "::warning::$fichier : réactivation impossible (la fraîcheur ouvrira l'issue)."
-                fi
-                ;;
-              disabled_manually)
-                echo "$fichier : désactivé à la main ; laissé tel quel."
-                ;;
-              *)
-                echo "::warning::$fichier : état illisible ($etat)."
-                ;;
-            esac
-          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
+      - id: entretien
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+        run: node scripts/controle/controle.mjs entretien
+
+  alerte:
+    needs: alerter
+    if: always() && needs.alerter.outputs.nouvelle != ''
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: Collecte bloquée
+      corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.alerter.outputs.nouvelle }}."
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
+
+  alerte-entretien:
+    needs: entretien
+    if: always() && needs.entretien.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.entretien.outputs.objet }}
+      corps: ${{ needs.entretien.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

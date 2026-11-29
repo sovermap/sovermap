@@ -1,0 +1,155 @@
+// The rules of the daily and monthly checks (brief of chantier 3, A.5 and E.7), pure: no network, no file, no clock
+// (each function takes « maintenant »). scripts/controle/controle.mjs applies them; tests/controle.test.ts checks them.
+// Plain JavaScript without any dependency: the checks run with no `npm ci` (their token never meets a package).
+
+/** Every scheduled workflow of the repository: each check enables them all again (E.7; the 60-day rule of GitHub). */
+export const WORKFLOWS_PLANIFIES = [
+  "collecte.yml",
+  "fraicheur.yml",
+  "archives.yml",
+  "copies.yml",
+  "annuaire.yml",
+  "deploiement.yml",
+  "controle-quotidien.yml",
+  "controle-mensuel.yml",
+];
+
+/**
+ * What each check does with a scheduled workflow (E.7), from its state: an active one is enabled again, as prevention
+ * (« enable »); one GitHub disabled for inactivity is enabled again and said (« reactiver »); one disabled by hand is a
+ * decision (the collection's politeness lever, point 17 of chantier 2, § 3) and is left as it is (« laisser »), except
+ * the workflow of a trial, disabled on purpose to prove the enabling; any other state is read again next time.
+ */
+export function decisionEntretien(etat, fichier, essai) {
+  if (etat === "active") return "enable";
+  if (etat === "disabled_inactivity") return "reactiver";
+  if (etat === "disabled_manually") return fichier === essai ? "reactiver" : "laisser";
+  return "illisible";
+}
+
+/** The fixed titles of the issues the checks open (one issue per kind, commented when it is already open). */
+export const TITRES = {
+  dependabot: "Dependabot : une mise à jour attend",
+  certificat: "Certificat du domaine à surveiller",
+  production: "Production : probe:prod rouge",
+  deploiement: "Déploiement en échec",
+  workflows: "Workflow planifié désactivé",
+  echeance: "Échéance proche",
+  majeure: "Mise à jour majeure en attente",
+  donnees: "La branche donnees grossit",
+  archive: "Archive du mois absente",
+};
+
+/** The one sentence the owner copies into Claude Code (E.7). */
+export const geste = (numero) => `Ouvre Claude Code dans sovermap et écris : regarde l'issue n° ${numero}.`;
+
+const JOUR = 86_400_000;
+
+/** Whole days from `maintenant` to `date` (an ISO date or date-time); negative once passed. */
+export function joursAvant(date, maintenant) {
+  return Math.floor((Date.parse(date) - maintenant.getTime()) / JOUR);
+}
+
+/** A date as the French write it, JJ/MM/AAAA (UTC). */
+export function dateFr(date) {
+  const d = new Date(date);
+  return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+}
+
+/**
+ * The open pull requests of Dependabot that need someone (A.5): a major version (never proposed for a version
+ * update, so a security update), a check in failure, an npm update whose automatic merge is off while the merge
+ * workflow exists, every update of GitHub Actions (Claude Code merges them: GITHUB_TOKEN may not touch workflows), and
+ * any pull request older than 14 days. `prs`: { numero, titre, branche, creee, fusionAuto, echecs }.
+ */
+export function alertesDependabot(prs, maintenant, fusionAutomatique) {
+  const alertes = [];
+  for (const pr of prs) {
+    const raisons = [];
+    const actions = pr.branche.startsWith("dependabot/github_actions/");
+    if (/\bfrom v?(\d+)\.[\w.-]* to v?(\d+)\./i.test(pr.titre)) {
+      const [, avant, apres] = /\bfrom v?(\d+)\.[\w.-]* to v?(\d+)\./i.exec(pr.titre) ?? [];
+      if (Number(apres) > Number(avant)) raisons.push("une version majeure");
+    }
+    if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
+    if (actions) raisons.push("une mise à jour des actions de GitHub, que seul Claude Code fusionne");
+    else if (fusionAutomatique && !pr.fusionAuto) raisons.push("sa fusion automatique est éteinte");
+    const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
+    if (age > 14) raisons.push(`ouverte depuis ${age} jours`);
+    if (raisons.length > 0) alertes.push({ numero: pr.numero, titre: pr.titre, raisons });
+  }
+  return alertes;
+}
+
+/**
+ * The deadlines of scripts/controle/echeances.json within their warning time (E.7): a token or a key 30 days before,
+ * the domain's renewal 60 days before, the end of life of Node.js 90 days before. Passed deadlines too.
+ */
+export function alertesEcheances(echeances, maintenant) {
+  const delais = { jeton: 30, domaine: 60, node: 90 };
+  return echeances
+    .filter((e) => e.fin !== null)
+    .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
+    .filter((e) => e.jours <= (delais[e.genre] ?? 30))
+    .sort((a, b) => a.jours - b.jours);
+}
+
+/** The next deadline of the list (the monthly bulletin names it), or null. */
+export function prochaineEcheance(echeances, maintenant) {
+  return (
+    echeances
+      .filter((e) => e.fin !== null && joursAvant(e.fin, maintenant) >= 0)
+      .sort((a, b) => Date.parse(a.fin) - Date.parse(b.fin))[0] ?? null
+  );
+}
+
+/** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */
+export function certificatAlerte(fin, maintenant) {
+  return joursAvant(fin, maintenant) < 20;
+}
+
+/** The last successful deployment is too old once security.txt expires in fewer than 335 days (25 days of age). */
+export function deploiementTropAncien(expires, maintenant) {
+  return joursAvant(expires, maintenant) < 360 - 25;
+}
+
+/** The month a monthly archive holds on the day of a check: the month before (archives.yml, the 1st at 00:13). */
+export function moisArchive(maintenant) {
+  const d = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), 0));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** The major versions waiting (A.5): the dependencies whose latest major is higher than the one in package.json. */
+export function majeuresEnAttente(dependances, dernieres) {
+  const majeure = (v) => Number(/^\D*(\d+)/.exec(String(v))?.[1] ?? Number.NaN);
+  return Object.entries(dependances)
+    .filter(([nom, v]) => dernieres[nom] !== undefined && majeure(dernieres[nom]) > majeure(v))
+    .map(([nom, v]) => ({ nom, actuelle: v, derniere: dernieres[nom] }));
+}
+
+/**
+ * The monthly bulletin (E.7): always sent, even when all is well; without it a given month, something no longer runs
+ * (guide d'entretien). `points`: one line per thing to look at (an issue's number in it).
+ */
+export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points }) {
+  const collecte = derniereCollecte === null ? "aucune publiée" : dateFr(derniereCollecte);
+  const deploiement = dernierDeploiement === null ? "inconnu" : dateFr(dernierDeploiement);
+  const suite =
+    prochaine === null
+      ? "aucune échéance connue"
+      : `prochaine échéance : ${prochaine.nom}, le ${dateFr(prochaine.fin)}`;
+  const resume = `Dernière collecte : ${collecte}. Dernier déploiement : ${deploiement}. Pour la suite, ${suite}.`;
+  if (points.length === 0) {
+    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.` };
+  }
+  return {
+    objet: points.length === 1 ? "1 point à regarder" : `${points.length} points à regarder`,
+    corps: [
+      `Sovermap tourne, avec ${points.length === 1 ? "un point" : `${points.length} points`} à regarder :`,
+      "",
+      ...points.map((p) => `- ${p}`),
+      "",
+      resume,
+    ].join("\n"),
+  };
+}

@@ -1,0 +1,60 @@
+name: Alerte
+
+# The e-mail alert of the project's workflows (brief of chantier 3, E.7): a short e-mail, in plain text, from
+# alertes@sovermap.com to the owner's mailbox, the verified destination of the domain's e-mail routing at Cloudflare.
+# Sending to a verified destination is free, on any plan, from a routing domain, with no onboarded sending domain
+# (Cloudflare's documentation of its Email Service, « Limits », read on 29/11/2026). Each workflow that opens an issue
+# calls this one itself (workflow_call): an issue opened with GITHUB_TOKEN starts no workflow. Nothing is shown: neither
+# the address nor Cloudflare's answer, only its HTTP status and counts. Without its three secrets (before the owner's
+# gesture), nothing is sent, and the run says so without failing.
+
+on:
+  workflow_call:
+    inputs:
+      objet:
+        description: "L'objet de l'e-mail : ce qui se passe, en quelques mots"
+        type: string
+        required: true
+      corps:
+        description: "Le corps : ce qui se passe, puis le geste, une seule phrase à copier"
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN:
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      ALERTE_DESTINATION:
+        required: false
+
+permissions: {}
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          JETON: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+          COMPTE: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
+          OBJET: ${{ inputs.objet }}
+          CORPS: ${{ inputs.corps }}
+        run: |
+          if [ -z "$JETON" ] || [ -z "$COMPTE" ] || [ -z "$DESTINATION" ]; then
+            echo "::notice::Alerte non envoyée : les secrets de l'envoi manquent encore."
+            exit 0
+          fi
+          if ! [[ "$COMPTE" =~ ^[0-9a-f]{32}$ ]]; then echo "::error::L'identifiant du compte Cloudflare est illisible."; exit 1; fi
+          # The message is written by jq from the variables: no value is ever read as shell or JSON syntax.
+          jq -n --arg to "$DESTINATION" --arg subject "Sovermap : $OBJET" --arg text "$CORPS" \
+            '{to: $to, from: {address: "alertes@sovermap.com", name: "Sovermap"}, subject: $subject, text: $text}' > message.json
+          code=$(curl -sS -o reponse.json -w '%{http_code}' --max-time 30 \
+            -H "Authorization: Bearer $JETON" -H "Content-Type: application/json" \
+            --data @message.json "https://api.cloudflare.com/client/v4/accounts/$COMPTE/email/sending/send" 2> /dev/null) || code="000"
+          # Only counts leave the answer, never an address.
+          compte=$(jq -r '"remis \(.result.delivered // [] | length), en file \(.result.queued // [] | length), refusé \(.result.permanent_bounces // [] | length)"' reponse.json 2> /dev/null || echo "réponse illisible")
+          rm -f message.json reponse.json
+          echo "Alerte : HTTP $code ($compte)."
+          if [ "$code" != "200" ]; then echo "::error::L'alerte n'est pas partie (HTTP $code)."; exit 1; fi

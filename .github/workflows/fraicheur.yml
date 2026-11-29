@@ -31,6 +31,9 @@ jobs:
     permissions:
       contents: read
       issues: write
+    outputs:
+      nouvelle: ${{ steps.age.outputs.nouvelle }}
+      fin: ${{ steps.age.outputs.fin }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -38,7 +41,8 @@ jobs:
       # The run's number, never its address (which names the account).
       RUN: ${{ github.run_number }}
     steps:
-      - run: |
+      - id: age
+        run: |
           fin=$( (gh api "repos/$REPO/contents/etat.json?ref=donnees" --jq .content | base64 -d | jq -r '.collecte.fin // ""') 2>/dev/null || true)
           if [ -z "$fin" ]; then
             echo "Aucune collecte publiée pour l'instant : rien à vérifier."
@@ -55,81 +59,71 @@ jobs:
               echo
               echo "Le site sert l'état publié le plus récent, avec sa date. Exécution n° $RUN (Actions › Fraîcheur)."
             } > corps.md
-            if [ -n "$n" ]; then gh issue comment "$n" --repo "$REPO" --body-file corps.md; else gh issue create --repo "$REPO" --title "$titre" --body-file corps.md; fi
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --repo "$REPO" --body-file corps.md
+            else
+              # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints.
+              adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
+              echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
+              echo "fin=$fin" >> "$GITHUB_OUTPUT"
+            fi
           elif [ -n "$n" ]; then
             gh issue close "$n" --repo "$REPO" --comment "La collecte est de nouveau à jour : la dernière date de $fin."
           fi
 
-  # GitHub disables the scheduled workflows of a public repository after 60 days without activity (the owner's answer
-  # to point 13, § 8): every 6 hours, this job enables again those GitHub disabled for inactivity (the collection does
-  # the same each day), never one disabled by hand. It says so in the issue « Workflow planifié désactivé »: when one
-  # cannot be enabled (the gesture to make), and when one was (the gesture to receive its e-mails again); the issue
-  # closes once every one is active. Its limit (README): GitHub disables them all at once, this job included; it only
-  # helps when one of them still runs, or is enabled again by hand.
+  # GitHub disables the scheduled workflows of a public repository after 60 days without activity: every 6 hours, this
+  # job enables them all again (scripts/controle/controle.mjs, as the collection and the daily and monthly checks do),
+  # never one disabled by hand. The issue « Workflow planifié désactivé » says when one was enabled again or could not
+  # be, with an e-mail; it closes once every one is active. Its limit (README): GitHub disables them all at once, this
+  # job included; it only helps when one of them still runs, or is enabled again by Claude Code, as the robot.
   entretien:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: write
+      contents: read
       issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+    outputs:
+      alerte: ${{ steps.entretien.outputs.alerte }}
+      objet: ${{ steps.entretien.outputs.objet }}
+      corps: ${{ steps.entretien.outputs.corps }}
     steps:
-      - run: |
-          titre="Workflow planifié désactivé"
-          echec=""
-          reactives=""
-          illisibles=""
-          for fichier in collecte.yml fraicheur.yml archives.yml copies.yml; do
-            etat=$(gh api "repos/$REPO/actions/workflows/$fichier" --jq .state 2> /dev/null || echo "illisible")
-            case "$etat" in
-              active)
-                # Nothing to do: an enable call would make the robot the recipient of the scheduled runs' e-mails.
-                :
-                ;;
-              disabled_inactivity)
-                echo "$fichier : désactivé faute d'activité ; réactivation." >&2
-                if gh api -X PUT "repos/$REPO/actions/workflows/$fichier/enable" > /dev/null; then
-                  reactives="$reactives $fichier"
-                else
-                  echec="$echec $fichier"
-                fi
-                ;;
-              disabled_manually)
-                # Disabled by hand: a decision (the collection's politeness lever, point 17, § 3), never undone here.
-                echo "$fichier : désactivé à la main ; laissé tel quel." >&2
-                ;;
-              *)
-                # An error of GitHub's API, never a sign of a disabled workflow: a warning, read again in 6 hours.
-                illisibles="$illisibles $fichier"
-                echo "::warning::$fichier : état illisible ($etat), relu dans 6 heures."
-                ;;
-            esac
-          done
-          # A list that cannot be read is an error of GitHub's API: nothing opened nor closed this time (never a second
-          # issue), read again in 6 hours; a workflow that could not be enabled still turns the run red.
-          if ! n=$(gh issue list --repo "$REPO" --state open --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty"); then
-            echo "::warning::La liste des issues n'a pas pu être lue ; rien n'est ouvert ni fermé ce passage-ci (relu dans 6 heures)."
-            if [ -n "$echec" ]; then exit 1; fi
-            exit 0
-          fi
-          if [ -n "$echec" ] || [ -n "$reactives" ]; then
-            {
-              if [ -n "$echec" ]; then
-                echo "Ces workflows planifiés n'ont pas pu être réactivés :$echec."
-                echo
-                echo "Le geste : ouvre Claude Code dans sovermap et écris « regarde l'issue Workflow planifié désactivé » : il les réactive en robot."
-              fi
-              if [ -n "$reactives" ]; then
-                echo "Ces workflows planifiés, coupés par GitHub faute d'activité, ont été réactivés :$reactives."
-                echo
-                echo "Rien à faire."
-              fi
-            } > corps.md
-            if [ -n "$n" ]; then gh issue comment "$n" --repo "$REPO" --body-file corps.md; else gh issue create --repo "$REPO" --title "$titre" --body-file corps.md; fi
-            if [ -n "$echec" ]; then exit 1; fi
-          elif [ -n "$n" ] && [ -z "$illisibles" ]; then
-            gh issue close "$n" --repo "$REPO" --comment "Les quatre workflows planifiés sont de nouveau actifs (ou désactivés à la main, à dessein)." || echo "::warning::L'issue n° $n n'a pas pu être fermée (relu dans 6 heures)."
-          fi
-          echo "Workflows planifiés vérifiés : collecte.yml, fraicheur.yml, archives.yml, copies.yml (ceux désactivés à la main sont laissés)."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
+      - id: entretien
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+        run: node scripts/controle/controle.mjs entretien
+
+  alerte-retard:
+    needs: verifier
+    if: always() && needs.verifier.outputs.nouvelle != ''
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: Collecte en retard
+      corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
+
+  alerte-entretien:
+    needs: entretien
+    if: always() && needs.entretien.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.entretien.outputs.objet }}
+      corps: ${{ needs.entretien.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

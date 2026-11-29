@@ -16,49 +16,30 @@ const tache = (nom: string) => {
 const MESURE = ["mesurer-1", "mesurer-2", "assembler"] as const;
 
 describe("the collection's workflow", () => {
-  it("enables the scheduled workflows again from two places, with the least rights, never on a pull request", () => {
-    const boucle = "for fichier in collecte.yml fraicheur.yml archives.yml copies.yml; do";
-    const enable = 'gh api -X PUT "repos/$REPO/actions/workflows/$fichier/enable"';
-    /** One branch of the loop's « case », up to its end. */
-    const branche = (texte: string, etiquette: string) => {
-      const debut = texte.indexOf(`${etiquette})`);
-      expect(debut).toBeGreaterThan(0);
-      return texte.slice(debut, texte.indexOf(";;", debut));
-    };
-    const verifier = (texte: string) => {
-      expect(texte).toContain(boucle);
-      // Only a workflow GitHub disabled for inactivity is enabled again: never one disabled by hand (the politeness
-      // lever, point 17, § 3), never an active one (the robot would become the recipient of its runs' e-mails).
-      expect(branche(texte, "disabled_inactivity")).toContain(enable);
-      expect(branche(texte, "disabled_manually")).not.toContain("PUT");
-      expect(branche(texte, "active")).not.toContain("PUT");
-      expect(texte.split(enable)).toHaveLength(2);
+  it("enables the scheduled workflows again from each run, with the least rights, never on a pull request", () => {
+    // One shared script (scripts/controle/controle.mjs, its rule decisionEntretien: tests/controle.test.ts), from the
+    // collection, the freshness check every 6 hours, and the daily and monthly checks (MEGA C3, E.7); plain Node.js,
+    // without npm ci, so the token never meets a package; a new issue sends its e-mail.
+    const verifier = (texte: string, tacheEntretien: string) => {
+      expect(tacheEntretien).toContain("run: node scripts/controle/controle.mjs entretien");
+      expect(tacheEntretien).toMatch(/permissions:\n {6}actions: write\n {6}contents: read\n {6}issues: write\n/);
+      expect(tacheEntretien).not.toMatch(/run: npm ci/);
+      expect(texte).toMatch(/needs: entretien\n {4}if: always\(\) && needs\.entretien\.outputs\.alerte == 'true'/);
     };
     const entretien = tache("entretien");
     expect(entretien).toContain("if: github.event_name != 'pull_request'");
-    expect(entretien).toMatch(/permissions:\n {6}actions: write\n {4}env:/);
-    verifier(entretien);
-    // This job never turns the collection red: a failure is a warning.
-    expect(entretien).not.toContain("exit 1");
-    // The freshness check does the same every 6 hours, and opens an issue when one cannot be enabled.
+    // This job never turns the collection red.
+    expect(entretien).toContain("continue-on-error: true");
+    verifier(workflow, entretien);
     const fraicheur = readFileSync(".github/workflows/fraicheur.yml", "utf8");
-    expect(fraicheur).toContain('titre="Workflow planifié désactivé"');
-    verifier(fraicheur);
-    expect(branche(fraicheur, "disabled_manually")).not.toContain("echec=");
-    // An unreadable state is an error of GitHub's API, never an alarm; a workflow enabled again is said in the issue
-    // (its e-mails may go to the robot), and the issue closes once every one is active and readable (the second and
-    // third reviews of PR 25), read in the freshness check's own maintenance job.
-    const debutEntretien = fraicheur.indexOf("\n  entretien:\n");
-    expect(debutEntretien).toBeGreaterThan(0);
-    const entretienFraicheur = fraicheur.slice(debutEntretien);
-    expect(branche(entretienFraicheur, "*")).not.toContain("echec=");
-    expect(branche(entretienFraicheur, "disabled_inactivity")).toContain('reactives="$reactives $fichier"');
-    expect(entretienFraicheur).toContain("ont été réactivés :$reactives.");
-    expect(entretienFraicheur).toMatch(/elif \[ -n "\$n" \] && \[ -z "\$illisibles" \]; then\n\s+gh issue close "\$n"/);
-    // Red only when a workflow could not be enabled: every « exit 1 » of the job stands behind that test.
-    const sorties = entretienFraicheur.match(/exit 1/g) ?? [];
-    expect(sorties.length).toBeGreaterThan(0);
-    expect(entretienFraicheur.match(/if \[ -n "\$echec" \]; then exit 1; fi/g) ?? []).toHaveLength(sorties.length);
+    const debut = fraicheur.indexOf("\n  entretien:\n");
+    expect(debut).toBeGreaterThan(0);
+    verifier(fraicheur, fraicheur.slice(debut, fraicheur.indexOf("\n  alerte-", debut)));
+    for (const controle of ["controle-quotidien.yml", "controle-mensuel.yml"]) {
+      expect(readFileSync(`.github/workflows/${controle}`, "utf8")).toMatch(
+        /run: node scripts\/controle\/controle\.mjs (quotidien|mensuel)/,
+      );
+    }
     // A third chance for the day's collection, which does nothing once the day has started.
     expect(workflow).toContain('- cron: "17 15 * * *"');
   });

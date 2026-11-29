@@ -1,0 +1,61 @@
+name: Contrôle mensuel
+
+# Once a month, the day after the monthly archive (brief of chantier 3, E.7 and A.5): every scheduled workflow enabled
+# again; the deadlines of scripts/controle/echeances.json (a token 30 days before, the domain's renewal 60, the end of
+# life of Node.js 90); security.txt of the production, whose Expires date gives the last deployment (none for 25 days:
+# a deployment is started, so that the date is never passed); the major versions waiting; the size of the repository;
+# the month's archive. Then the bulletin, ALWAYS sent by e-mail, even when all is well: without it a given month,
+# something no longer runs (the guide d'entretien).
+
+on:
+  schedule:
+    - cron: "23 20 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-mensuel
+  cancel-in-progress: false
+
+jobs:
+  controles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+    outputs:
+      alerte: ${{ steps.controle.outputs.alerte }}
+      objet: ${{ steps.controle.outputs.objet }}
+      corps: ${{ steps.controle.outputs.corps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
+      - id: controle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          ORIGINE: https://sovermap.vercel.app
+        run: node scripts/controle/controle.mjs mensuel
+
+  bulletin:
+    needs: controles
+    if: always() && needs.controles.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.controles.outputs.objet }}
+      corps: ${{ needs.controles.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

@@ -1,0 +1,425 @@
+// The daily and monthly checks (brief of chantier 3, A.5 and E.7):
+//   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests,
+//                                                    the certificates of the domain;
+//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines, security.txt
+//                                                    (and a deployment when the last one is too old), the major versions
+//                                                    waiting, the size of the repository, the month's archive, then the
+//                                                    bulletin, always;
+//   node scripts/controle/controle.mjs entretien   the scheduled workflows enabled again, alone (each collection, and
+//                                                    the freshness check every 6 hours);
+//   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
+//                                                    JOURNAL, its output): red opens TITRES.production, green closes it;
+//   node scripts/controle/controle.mjs deploiement  a failed deployment (TITRE_PROBLEME): opens its issue.
+// Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
+// whose problem is gone is closed. An e-mail goes with each new issue, and with every bulletin: this script only writes
+// its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow (.github/workflows/alerte.yml).
+// Plain Node.js, without any dependency and without `npm ci`: GITHUB_TOKEN never meets a package. It prints counts and
+// titles, never an answer's body. The production's answers come from our own site only.
+// Environment: GH_TOKEN, REPO (owner/name), ORIGINE (the production's origin), DOMAINES (hosts whose certificates are
+// read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN.
+import { appendFileSync, readFileSync } from "node:fs";
+import tls from "node:tls";
+import {
+  alertesDependabot,
+  alertesEcheances,
+  bulletin,
+  certificatAlerte,
+  dateFr,
+  decisionEntretien,
+  deploiementTropAncien,
+  geste,
+  majeuresEnAttente,
+  moisArchive,
+  prochaineEcheance,
+  TITRES,
+  WORKFLOWS_PLANIFIES,
+} from "./regles.mjs";
+
+const MODE = process.argv[2];
+const JETON = process.env.GH_TOKEN ?? "";
+const DEPOT = process.env.REPO ?? "";
+const ORIGINE = (process.env.ORIGINE ?? "https://sovermap.com").replace(/\/$/, "");
+const DOMAINES = (process.env.DOMAINES ?? "sovermap.com www.sovermap.com").split(/\s+/).filter(Boolean);
+const ESSAI = (process.env.ESSAI_REACTIVATION ?? "").trim();
+const RUN = process.env.RUN ?? "?";
+const maintenant = new Date();
+
+if (!["quotidien", "mensuel", "entretien", "production", "deploiement"].includes(MODE ?? "")) {
+  throw new Error("mode attendu : quotidien, mensuel, entretien, production ou deploiement");
+}
+if (JETON === "" || !/^[\w.-]+\/[\w.-]+$/.test(DEPOT)) throw new Error("GH_TOKEN et REPO sont exigés");
+if (ESSAI !== "" && !WORKFLOWS_PLANIFIES.includes(ESSAI)) throw new Error("ESSAI_REACTIVATION : un workflow planifié");
+
+class ErreurApi extends Error {
+  constructor(statut, chemin) {
+    super(`HTTP ${statut} sur ${chemin.split("?")[0]}`);
+    this.statut = statut;
+  }
+}
+
+/** One call to GitHub's REST API; the answer's JSON, null for « 204 No Content ». */
+async function api(chemin, { methode = "GET", corps } = {}) {
+  const reponse = await fetch(`https://api.github.com/${chemin}`, {
+    method: methode,
+    headers: {
+      Authorization: `Bearer ${JETON}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "sovermap-controle",
+      ...(corps === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+  if (!reponse.ok) throw new ErreurApi(reponse.status, chemin);
+  const texte = await reponse.text();
+  return texte === "" ? null : JSON.parse(texte);
+}
+
+const resume = [];
+const nouvelles = [];
+const note = (ligne) => {
+  resume.push(ligne);
+  console.log(ligne);
+};
+
+/** The open issue of this exact title (never a pull request), or null. */
+async function issueOuverte(titre) {
+  const issues = await api(`repos/${DEPOT}/issues?state=open&per_page=100`);
+  return issues.find((i) => i.pull_request === undefined && i.title === titre) ?? null;
+}
+
+/** Opens the issue, or comments the one already open; a new one is kept for the e-mail. */
+async function signaler(titre, lignes) {
+  const corps = [...lignes, "", `Exécution n° ${RUN} (Actions › Contrôle ${MODE}).`].join("\n");
+  const ouverte = await issueOuverte(titre);
+  if (ouverte !== null) {
+    await api(`repos/${DEPOT}/issues/${ouverte.number}/comments`, { methode: "POST", corps: { body: corps } });
+    note(`issue n° ${ouverte.number} commentée : ${titre}`);
+    return ouverte.number;
+  }
+  const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
+  nouvelles.push({ numero: creee.number, titre, premiere: lignes[0] ?? "" });
+  note(`issue n° ${creee.number} ouverte : ${titre}`);
+  return creee.number;
+}
+
+/** Closes the issue of this title, if one is open: its problem is gone. */
+async function clore(titre, raison) {
+  const ouverte = await issueOuverte(titre);
+  if (ouverte === null) return;
+  await api(`repos/${DEPOT}/issues/${ouverte.number}/comments`, { methode: "POST", corps: { body: raison } });
+  await api(`repos/${DEPOT}/issues/${ouverte.number}`, { methode: "PATCH", corps: { state: "closed" } });
+  note(`issue n° ${ouverte.number} fermée : ${titre}`);
+}
+
+/** A check that cannot run never stops the others: it becomes a line of the summary, and the run ends in red. */
+let illisible = false;
+async function controle(nom, fonction) {
+  try {
+    await fonction();
+  } catch (erreur) {
+    illisible = true;
+    note(`${nom} : illisible (${erreur instanceof Error ? erreur.message : "erreur"})`);
+  }
+}
+
+// Every scheduled workflow, enabled again (E.7): one enabled by GitHub's 60-day rule is said in an issue; one disabled
+// by hand is a decision (the collection's politeness lever) and stays as it is, except the workflow of a trial.
+async function entretien() {
+  if (ESSAI !== "") {
+    await api(`repos/${DEPOT}/actions/workflows/${ESSAI}/disable`, { methode: "PUT" });
+    note(`essai : ${ESSAI} désactivé exprès`);
+  }
+  const reactives = [];
+  const echecs = [];
+  let illisibles = 0;
+  for (const fichier of WORKFLOWS_PLANIFIES) {
+    let etat;
+    try {
+      etat = (await api(`repos/${DEPOT}/actions/workflows/${fichier}`)).state;
+    } catch (erreur) {
+      if (erreur instanceof ErreurApi && erreur.statut === 404) continue; // not on main yet
+      throw erreur;
+    }
+    const decision = decisionEntretien(etat, fichier, ESSAI);
+    if (decision === "laisser" || decision === "illisible") {
+      if (decision === "illisible") illisibles += 1;
+      note(
+        `${fichier} : ${decision === "laisser" ? "désactivé à la main, laissé tel quel" : `état ${etat}, relu au prochain passage`}`,
+      );
+      continue;
+    }
+    try {
+      await api(`repos/${DEPOT}/actions/workflows/${fichier}/enable`, { methode: "PUT" });
+      if (decision === "reactiver") reactives.push(fichier);
+    } catch {
+      if (decision === "reactiver") echecs.push(fichier);
+      else note(`${fichier} : actif, l'appel « enable » a échoué (relu au prochain passage)`);
+    }
+  }
+  note(
+    `workflows planifiés : ${WORKFLOWS_PLANIFIES.length} vus, ${reactives.length} réactivé(s), ${echecs.length} en échec`,
+  );
+  if (reactives.length === 0 && echecs.length === 0) {
+    // An unreadable state is an error of GitHub's API, never an alarm: the issue then stays as it is.
+    if (illisibles > 0) return;
+    await clore(
+      TITRES.workflows,
+      "Les workflows planifiés sont de nouveau actifs (ou désactivés à la main, à dessein).",
+    );
+  } else {
+    const lignes = [];
+    if (echecs.length > 0) lignes.push(`Ces workflows planifiés n'ont pas pu être réactivés : ${echecs.join(", ")}.`);
+    if (reactives.length > 0) {
+      lignes.push(
+        ESSAI === ""
+          ? `Ces workflows planifiés, coupés par GitHub faute d'activité, ont été réactivés : ${reactives.join(", ")}.`
+          : `Essai : ${reactives.join(", ")}, désactivé exprès, a été réactivé.`,
+      );
+    }
+    await signaler(TITRES.workflows, lignes);
+  }
+}
+
+async function dependabot() {
+  const prs = (await api(`repos/${DEPOT}/pulls?state=open&per_page=100`)).filter(
+    (p) => p.user?.login === "dependabot[bot]",
+  );
+  let fusionAutomatique = true;
+  try {
+    await api(`repos/${DEPOT}/contents/.github/workflows/fusion-dependabot.yml?ref=main`);
+  } catch {
+    fusionAutomatique = false;
+  }
+  const detail = [];
+  for (const p of prs) {
+    const controles = await api(`repos/${DEPOT}/commits/${p.head.sha}/check-runs?per_page=100`);
+    const echecs = controles.check_runs.filter((c) => ["failure", "timed_out"].includes(c.conclusion)).length;
+    detail.push({
+      numero: p.number,
+      titre: String(p.title).slice(0, 200),
+      branche: String(p.head.ref),
+      creee: p.created_at,
+      fusionAuto: p.auto_merge !== null,
+      echecs,
+    });
+  }
+  const alertes = alertesDependabot(detail, maintenant, fusionAutomatique);
+  note(`Dependabot : ${prs.length} PR ouverte(s), ${alertes.length} qui attend(ent)`);
+  if (alertes.length === 0) {
+    await clore(TITRES.dependabot, "Plus aucune mise à jour de Dependabot n'attend.");
+    return;
+  }
+  await signaler(TITRES.dependabot, [
+    `${alertes.length} PR de Dependabot attend(ent) :`,
+    ...alertes.map((a) => `- n° ${a.numero}, ${a.titre} : ${a.raisons.join(" ; ")}`),
+  ]);
+}
+
+/** The end date of a host's certificate, read on our own site (one TLS connection, port 443). */
+function finDuCertificat(hote) {
+  return new Promise((resoudre, rejeter) => {
+    const prise = tls.connect({ host: hote, port: 443, servername: hote, timeout: 15_000 }, () => {
+      const fin = prise.getPeerCertificate()?.valid_to;
+      prise.end();
+      if (typeof fin === "string" && !Number.isNaN(Date.parse(fin))) resoudre(new Date(Date.parse(fin)).toISOString());
+      else rejeter(new Error("certificat sans date de fin"));
+    });
+    prise.on("timeout", () => prise.destroy(new Error("délai dépassé")));
+    prise.on("error", rejeter);
+  });
+}
+
+async function certificats() {
+  const lignes = [];
+  for (const hote of DOMAINES) {
+    try {
+      const fin = await finDuCertificat(hote);
+      note(`certificat de ${hote} : jusqu'au ${dateFr(fin)}`);
+      if (certificatAlerte(fin, maintenant))
+        lignes.push(`Le certificat de ${hote} finit le ${dateFr(fin)} : il ne s'est pas renouvelé.`);
+    } catch (erreur) {
+      lignes.push(`Le certificat de ${hote} ne se lit pas (${erreur instanceof Error ? erreur.message : "erreur"}).`);
+    }
+  }
+  if (lignes.length === 0)
+    await clore(TITRES.certificat, "Les certificats du domaine sont de nouveau valables plus de 20 jours.");
+  else
+    await signaler(TITRES.certificat, [
+      ...lignes,
+      "",
+      "Une autorité refusée par les enregistrements CAA ferait échouer le renouvellement en silence.",
+    ]);
+}
+
+/** security.txt of the production: its Expires date (the last deployment plus 360 days), or null. */
+async function expirationSecurityTxt() {
+  const reponse = await fetch(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
+  if (!reponse.ok) return null;
+  const expires = /^Expires: (\S+)$/m.exec(await reponse.text())?.[1];
+  return expires !== undefined && !Number.isNaN(Date.parse(expires)) ? expires : null;
+}
+
+async function mensuel() {
+  const points = [];
+  const echeances = JSON.parse(readFileSync(new URL("./echeances.json", import.meta.url), "utf8")).echeances;
+  let dernierDeploiement = null;
+
+  await controle("security.txt", async () => {
+    const expires = await expirationSecurityTxt();
+    if (expires === null) {
+      points.push("security.txt ne se lit pas sur la production.");
+      return;
+    }
+    echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
+    dernierDeploiement = new Date(Date.parse(expires) - 360 * 86_400_000).toISOString();
+    if (deploiementTropAncien(expires, maintenant)) {
+      await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/dispatches`, {
+        methode: "POST",
+        corps: { ref: "main" },
+      });
+      note("aucun déploiement depuis 25 jours : un déploiement est lancé");
+    }
+  });
+
+  await controle("échéances", async () => {
+    const proches = alertesEcheances(echeances, maintenant);
+    note(`échéances : ${echeances.length} suivies, ${proches.length} proche(s)`);
+    if (proches.length === 0) await clore(TITRES.echeance, "Plus aucune échéance n'est proche.");
+    else
+      await signaler(
+        TITRES.echeance,
+        proches.map(
+          (e) =>
+            `- ${e.nom} : le ${dateFr(e.fin)}${e.jours < 0 ? " (passée)" : ` (dans ${e.jours} jours)`}${e.note ? ` ; ${e.note}` : ""}`,
+        ),
+      );
+  });
+
+  await controle("majeures", async () => {
+    const paquet = JSON.parse(readFileSync("package.json", "utf8"));
+    const dependances = { ...paquet.dependencies, ...paquet.devDependencies };
+    const dernieres = {};
+    for (const nom of Object.keys(dependances)) {
+      const reponse = await fetch(`https://registry.npmjs.org/${nom.replace("/", "%2F")}/latest`);
+      if (reponse.ok) dernieres[nom] = (await reponse.json()).version;
+    }
+    const majeures = majeuresEnAttente(dependances, dernieres);
+    note(`versions majeures en attente : ${majeures.length}`);
+    if (majeures.length === 0) await clore(TITRES.majeure, "Plus aucune version majeure n'attend.");
+    else
+      await signaler(TITRES.majeure, [
+        "Ces versions majeures attendent leur décision (A.5 : adoptée si la CI est verte et si ses notes ne montrent aucun risque) :",
+        ...majeures.map((m) => `- ${m.nom} : ${m.actuelle} → ${m.derniere}`),
+      ]);
+  });
+
+  await controle("taille", async () => {
+    const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
+    note(`taille du dépôt : ${Math.round(taille / 1024)} Mo`);
+    if (taille > 800 * 1024) {
+      await signaler(TITRES.donnees, [
+        `Le dépôt pèse ${Math.round(taille / 1024)} Mo (le seuil est de 800 Mo ; la décision se prend vers 1 Go, guide d'entretien).`,
+      ]);
+    }
+  });
+
+  await controle("archive", async () => {
+    const mois = moisArchive(maintenant);
+    try {
+      await api(`repos/${DEPOT}/releases/tags/donnees-${mois}`);
+      note(`archive du mois ${mois} : présente`);
+    } catch (erreur) {
+      if (!(erreur instanceof ErreurApi && erreur.statut === 404)) throw erreur;
+      await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
+    }
+  });
+
+  let derniereCollecte = null;
+  await controle("collecte", async () => {
+    const etat = await api(`repos/${DEPOT}/contents/etat.json?ref=donnees`);
+    const fin = JSON.parse(Buffer.from(etat.content, "base64").toString("utf8"))?.collecte?.fin;
+    derniereCollecte = typeof fin === "string" && !Number.isNaN(Date.parse(fin)) ? fin : null;
+  });
+
+  // Every issue still open is a point of the bulletin, with its number.
+  await controle("issues", async () => {
+    const issues = (await api(`repos/${DEPOT}/issues?state=open&per_page=100`)).filter(
+      (i) => i.pull_request === undefined,
+    );
+    for (const i of issues)
+      points.push(`l'issue n° ${i.number}, « ${String(i.title).slice(0, 120)} » : ${geste(i.number)}`);
+  });
+  if (illisible)
+    points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › Contrôle mensuel).`);
+  return bulletin({
+    derniereCollecte,
+    dernierDeploiement,
+    prochaine: prochaineEcheance(echeances, maintenant),
+    points,
+  });
+}
+
+/** Writes the e-mail for the workflow (GITHUB_OUTPUT), with a delimiter no line can contain. */
+function sortie(message) {
+  const fichier = process.env.GITHUB_OUTPUT;
+  if (fichier === undefined) return;
+  const borne = `FIN_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  appendFileSync(
+    fichier,
+    `alerte=${message === null ? "false" : "true"}\nobjet=${message?.objet ?? ""}\ncorps<<${borne}\n${message?.corps ?? ""}\n${borne}\n`,
+  );
+}
+
+/** probe:prod's outcome: its lines « probe:prod : … » are the problems (they name addresses of our own site only). */
+async function production() {
+  const code = process.env.CODE ?? "";
+  const lignes = readFileSync(process.env.JOURNAL ?? "probe.log", "utf8")
+    .split("\n")
+    .filter((l) => l.startsWith("probe:prod : ") && !l.includes(" en attente de "))
+    .map((l) => l.slice("probe:prod : ".length))
+    .slice(0, 60);
+  note(`probe:prod : code ${code}`);
+  if (code === "0") await clore(TITRES.production, "probe:prod est de nouveau vert.");
+  else if (code === "3") note("Security Checkpoint de Vercel : ni vert ni rouge, relu demain");
+  else {
+    await signaler(TITRES.production, ["probe:prod est rouge sur la production :", ...lignes.map((l) => `- ${l}`)]);
+    process.exitCode = 1; // the run ends in red, beside its issue
+  }
+}
+
+/** The deployment's outcome (RESULTAT, the deployment job's result): a failure opens its issue, a success closes it. */
+async function deploiement() {
+  if (process.env.RESULTAT === "success") {
+    await clore(TITRES.deploiement, "Le déploiement suivant a réussi.");
+    return;
+  }
+  await signaler(TITRES.deploiement, [
+    "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
+    "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : Claude Code reproduit l'erreur en local.",
+  ]);
+}
+
+let message = null;
+if (MODE === "quotidien" || MODE === "mensuel" || MODE === "entretien") await controle("workflows", entretien);
+if (MODE === "quotidien") {
+  await controle("Dependabot", dependabot);
+  await controle("certificats", certificats);
+} else if (MODE === "mensuel") {
+  message = await mensuel();
+} else if (MODE === "production") {
+  await production();
+} else {
+  await deploiement();
+}
+if (MODE !== "mensuel" && nouvelles.length > 0) {
+  message = {
+    objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} issues ouvertes`,
+    corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${geste(n.numero)}`).join("\n\n"),
+  };
+}
+sortie(message);
+if (process.env.GITHUB_STEP_SUMMARY !== undefined) {
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Contrôle ${MODE}\n\n${resume.map((l) => `- ${l}`).join("\n")}\n`);
+}
+if (illisible) process.exit(1);

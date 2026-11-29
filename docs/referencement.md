@@ -128,6 +128,16 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 }
 ```
 
+**Les deux règles d'urgence du pare-feu** (E.7, I.4), posées désactivées : avec celle des robots d'entraînement, ce sont les trois règles de l'offre Hobby. (a) Au-delà de la moitié de la cible mensuelle de Sovermap : tous les robots qui se déclarent comme tels, refusés sur les Radiographies. (b) Au-delà de 80 % d'une limite de l'équipe, ou dans le cas de I.4 : tout refusé sauf la page d'attente et ses fichiers (la liste blanche de `lib/porte.ts`) ; dans le cas « le workflow ne peut pas tourner » de I.4, la même règle, étendue à tout le site. Leurs copies (tirées de `lib/pare-feu.ts` ; un test garde les copies égales) :
+
+```json
+{"name":"Urgence (a) : robots hors des radiographies","description":"E.7 : tous les robots declares refuses sur les radiographies ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"pre","value":"/radiographie/"},{"type":"user_agent","op":"re","value":"bot|crawl|spider|slurp|fetcher|scraper|archiver"}]}],"action":{"mitigate":{"action":"deny"}}}
+```
+
+```json
+{"name":"Urgence (b) : seulement la page d'attente","description":"E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.","conditionGroup":[{"conditions":[{"type":"path","op":"re","value":"^/$|^/(?:robots\\.txt$|sitemap\\.xml$|icon\\.svg$|apple-touch-icon\\.png$|partage\\.png$|licenses/[A-Za-z0-9-]+\\.txt$|\\.well-known/security\\.txt$|_next/static/|_next/webpack-hmr$)","neg":true}]}],"action":{"mitigate":{"action":"deny"}}}
+```
+
 **`/llms.txt`** (la convention de https://llmstxt.org) : ce qu'est Sovermap, les liens vers la Méthode, les Sources, la page Données, le code, et les fichiers complets du jour : il invite les IA à prendre un fichier plutôt que de lire 41 720 pages. Indexation fermée, une seule phrase ; porte fermée, 404.
 
 **IndexNow** (H.5) : la clé est publique par nature, dans son fichier (`lib/indexnow.ts`, `public/`) ; porte fermée, 404. L'envoi des adresses commence à l'ouverture.
