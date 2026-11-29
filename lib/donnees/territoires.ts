@@ -132,15 +132,15 @@ export function lireFichierDepartement(valeur: unknown, code: string): FichierDe
   return { departement: code, conseil, communes, groupements };
 }
 
-/** A name in an address: without accents, apostrophes or spaces (« ille-et-vilaine »), 90 characters at most. */
 /**
- * No site attached to any territory yet: the local directory has published no office Sovermap can read (brief of
- * chantier 3, E.1). The page then says why, and when it will come, rather than a list of zeros.
+ * No site attached to any territory yet (brief of chantier 3, E.1): the page then says how sites are attached, and when
+ * they will come, rather than a list of zeros. It never claims a cause it only infers from the zeros.
  */
 export function territoiresVides(index: IndexTerritoires): boolean {
   return [...index.regions.values(), ...index.departements.values()].every((t) => t.domaines === 0);
 }
 
+/** A name in an address: without accents, apostrophes or spaces (« ille-et-vilaine »), 90 characters at most. */
 export function slugTerritoire(nom: string): string {
   const s = nom
     .normalize("NFD")
