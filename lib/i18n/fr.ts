@@ -8,7 +8,7 @@ export const fr = {
   site: {
     name: "Sovermap",
     question: `Qui héberge l’État${NBSP}?`,
-    description: `Pour chaque site public français${NBSP}: chez qui il est hébergé ou diffusé, à quelle société appartient cet hébergeur et dans quel pays est son siège, jour après jour.`,
+    description: `Pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
@@ -370,7 +370,7 @@ export const fr = {
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine servi" : `${texte}${NBSP}domaines servis`),
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
-    siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
+    siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
     siegeInconnu: "Maison mère non déterminée",
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
