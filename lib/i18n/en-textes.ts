@@ -1163,7 +1163,7 @@ export const planDuSite: PageDeTexte = soignee({
             [{ lien: "Quality and freshness", vers: "/en/qualite" }, " of the day’s collection."],
             [{ lien: "The open data", vers: "/en/donnees" }, ": the day’s files, their licences and their checksums."],
             [
-              "One X-ray per measured domain, and one page per country of headquarters: the Atlas’s search finds each domain, and the pages of the ministries, of the companies and of the countries lead to them.",
+              "One X-ray in English per domain in the ‘State’ scope, and one page per country of headquarters: the Atlas’s search finds each of these domains, and the pages of the ministries, of the companies and of the countries lead to them; the X-rays of the other measured domains are in French only.",
             ],
           ],
         },

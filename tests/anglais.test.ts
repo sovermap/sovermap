@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 import { filsDe, origineDe } from "@/lib/donnees/atlas";
 import { paysDuSlug } from "@/lib/donnees/pays";
 import { nomPays } from "@/lib/donnees/radiographie";
+import { planDuSite as planDuSiteEn } from "@/lib/i18n/en-textes";
+import { planDuSite as planDuSiteFr } from "@/lib/i18n/fr-textes";
 import { autreLangue, chemin, cheminFrancais } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { chercher, type Entree } from "@/lib/recherche";
 import { alternatesDe } from "@/lib/referencement";
+import type { PageDeTexte } from "@/lib/textes";
 
 describe("the addresses of each language", () => {
   it("are the French ones after /en, the same segments, the query and the anchor kept", () => {
@@ -90,5 +93,21 @@ describe("the countries in English", () => {
     expect(chercher(entrees, "united", 20, "en").map((r) => r.adresse)).toEqual(["/en/pays/etats-unis"]);
     expect(chercher(entrees, "impots", 20, "en").map((r) => r.adresse)).toEqual(["/en/radiographie/impots.gouv.fr"]);
     expect(chercher(entrees, "impots").map((r) => r.adresse)).toEqual(["/radiographie/impots.gouv.fr"]);
+  });
+});
+
+/** The whole text of a text page, its spaces made plain. */
+const texteDe = (p: PageDeTexte): string =>
+  p.sections
+    .flatMap((s) => s.blocs.flatMap((b) => ("paragraphe" in b ? [b.paragraphe] : b.liste)))
+    .map((segments) => segments.map((s) => (typeof s === "string" ? s : "lien" in s ? s.lien : "")).join(""))
+    .join(" ")
+    .replace(/\s/g, " ");
+
+describe("the English site map (plan K)", () => {
+  it("says that the English X-rays and the English search keep to the « État » perimeter, the French one unchanged", () => {
+    expect(texteDe(planDuSiteEn)).toContain("One X-ray in English per domain in the ‘State’ scope");
+    expect(texteDe(planDuSiteEn)).toContain("the X-rays of the other measured domains are in French only");
+    expect(texteDe(planDuSiteFr)).toContain("Une radiographie par domaine mesuré");
   });
 });
