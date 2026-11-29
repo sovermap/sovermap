@@ -4,7 +4,7 @@ import { fr } from "../lib/i18n/fr";
 
 // What a visitor sees: the waiting page, closed to indexing, accessible, and talking to no other domain.
 test("la page d'attente s'affiche sans tiers, sans erreur et sans violation d'accessibilité", async ({ page, baseURL }) => {
-  const origin = new URL(baseURL ?? "http://127.0.0.1:3100").origin;
+  const origin = new URL(baseURL ?? "http://127.0.0.1:3101").origin;
   const foreign: string[] = [];
   const errors: string[] = [];
   page.on("request", (request) => {

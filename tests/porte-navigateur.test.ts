@@ -74,7 +74,7 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
   });
 
   it("refuses a share image on a local server when the page is online", async () => {
-    const resultat = await executer(ADRESSES_PORTE.map((a) => bonneReponse(a.attendu, "http://localhost:3100")));
+    const resultat = await executer(ADRESSES_PORTE.map((a) => bonneReponse(a.attendu, "http://localhost:3101")));
     expect(resultat.ecarts).toEqual(["/ : l'image de partage pointe vers une adresse locale ou non https"]);
   });
 

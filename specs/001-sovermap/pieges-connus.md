@@ -107,7 +107,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 15. **PowerShell 5.1** : pas de `&&` ; écrire les fichiers JSON sans BOM.
 16. **Python** : `python3` est un faux exécutable du Microsoft Store, il faut taper `python`. En mode isolé (`-I`), `PYTHONIOENCODING` est ignoré : utiliser `sys.stdout.reconfigure(encoding='utf-8')`.
 17. **Git Bash** réécrit un argument qui commence par `/` en chemin Windows. Par exemple, `gh api /users/...` devient un chemin. Il faut écrire `gh api users/...`.
-18. **Le site local** tourne sur le port 3100. Le 3000 peut servir à un autre projet. On n'arrête jamais un processus d'après son port, seulement par son PID.
+18. **Le site local** tourne sur le port 3101 (depuis le chantier 3 ; avant, le 3100). Le 3100 et le 3000 servent à un autre projet du propriétaire. On n'arrête jamais un processus d'après son port, seulement par son PID.
 19. **Les pages GitHub protégées** (« Confirm access ») demandent un mot de passe : on ne les automatise pas.
 20. **`ubuntu-latest` passe à Ubuntu 26.04 en novembre 2026** (annonce d'actions/runner-images, lue le 18/11/2026). Parade : épingler `ubuntu-24.04` dans les workflows.
 21. **Cloudflare Registrar impose les serveurs de noms de Cloudflare.** Changer de DNS impose de transférer le domaine chez un autre registraire.

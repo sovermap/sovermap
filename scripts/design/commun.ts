@@ -1,5 +1,5 @@
 // Shared by the design tools (DESIGN.md §14). They measure the local production build (npm run build, then
-// npx next start -p 3100), or the site at ORIGINE. Their measures go outside the repository (the folder MESURES, or
+// npx next start -p 3101), or the site at ORIGINE. Their measures go outside the repository (the folder MESURES, or
 // sovermap-mesures in the system temporary folder): what counts is copied, dated, into
 // specs/001-sovermap/journal-design.md.
 import { spawnSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, devices, type BrowserContextOptions, type Page } from "@playwright/test";
 
-export const ORIGINE = process.env["ORIGINE"] ?? "http://localhost:3100";
+export const ORIGINE = process.env["ORIGINE"] ?? "http://localhost:3101";
 /** The address of a page of the site. Under Git Bash, an argument that starts with / becomes a Windows folder unless
  * the tool runs with MSYS_NO_PATHCONV=1: such a path is refused with that hint. */
 export function adresse(chemin: string): string {

@@ -109,7 +109,7 @@ const chemins = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((
 
 for (const [chemin, titre] of PAGES) {
   test(`site complet : ${chemin}`, async ({ page, baseURL }) => {
-    const { etrangeres, erreurs } = surveiller(page, new URL(baseURL ?? "http://127.0.0.1:3100").origin);
+    const { etrangeres, erreurs } = surveiller(page, new URL(baseURL ?? "http://127.0.0.1:3101").origin);
     const reponse = await page.goto(chemin);
     expect(reponse?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
