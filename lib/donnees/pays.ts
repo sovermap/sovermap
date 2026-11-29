@@ -1,9 +1,10 @@
 // A country's page (D.2, R7): the companies whose ultimate parent has its seat there, and the domains they serve, from
 // the day's indexes (index/pays.json, checked here; index/exploitants.json, read by radiographie.ts). Pure.
+import type { Langue } from "@/lib/i18n/langue";
 import pays from "@/referentiels/pays.json";
 import type { IndexSocietes, SocieteIndex } from "./radiographie";
 
-/** A country's address: its French name without accents, apostrophes or spaces (« etats-unis »). */
+/** A country's address: its French name without accents, apostrophes or spaces (« etats-unis »), in both languages. */
 export function slugPays(nom: string): string {
   return nom
     .normalize("NFD")
@@ -13,11 +14,14 @@ export function slugPays(nom: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const PAR_SLUG = new Map(pays.pays.map((p) => [slugPays(p.fr), { code: p.a2, nom: p.fr }]));
+const PAR_SLUG = new Map(pays.pays.map((p) => [slugPays(p.fr), { code: p.a2, nom: p.fr, en: p.en }]));
 const PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { slug: slugPays(p.fr), nom: p.fr }]));
 
-/** The country an address names, or null. */
-export const paysDuSlug = (slug: string): { code: string; nom: string } | null => PAR_SLUG.get(slug) ?? null;
+/** The country an address names, with its name in a language (plan K), or null. */
+export function paysDuSlug(slug: string, langue: Langue = "fr"): { code: string; nom: string } | null {
+  const p = PAR_SLUG.get(slug);
+  return p === undefined ? null : { code: p.code, nom: langue === "en" ? p.en : p.nom };
+}
 /** A country's address, from its ISO code, or null. */
 export const slugDuCode = (code: string): string | null => PAR_CODE.get(code)?.slug ?? null;
 
@@ -36,7 +40,7 @@ export function lireIndexPays(valeur: unknown): Map<string, { domaines: number; 
   return index;
 }
 
-/** The companies whose ultimate parent has its seat in a country, in alphabetical order of their names. */
+/** The companies whose ultimate parent has its seat in a country, in alphabetical order of their names (French). */
 export function societesDuPays(code: string, societes: IndexSocietes): [string, SocieteIndex][] {
   const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
   return [...societes].filter(([, s]) => s.paysRetenu === code).sort(([, a], [, b]) => ordre.compare(a.nom, b.nom));

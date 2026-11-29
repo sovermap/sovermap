@@ -7,5 +7,5 @@ import { fr } from "@/lib/i18n/fr";
 export const metadata: Metadata = { title: fr.notFound.title };
 
 export default function NotFound() {
-  return <PageIntrouvable />;
+  return <PageIntrouvable langue="fr" />;
 }

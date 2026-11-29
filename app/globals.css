@@ -263,6 +263,19 @@
     text-decoration: underline;
   }
 
+  /* The language switch (plan K): the same page in the other language, named in that language; a link like the
+     navigation's, beside it at the computer and beside « Menu » on a phone, never hidden in the compact menu. */
+  .langue {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .langue:hover {
+    text-decoration: underline;
+  }
+
   /* The compact menu (DESIGN.md § 9): more than five items, on a phone, behind « Menu »; a native disclosure, no
      script. Its sign is drawn, never written: a plus that becomes a minus (DESIGN.md § 5, signs of action). */
   .navigation-compacte {

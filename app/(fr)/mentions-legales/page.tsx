@@ -1,16 +1,11 @@
-import { notFound } from "next/navigation";
-import { PageTexte } from "@/components/texte/PageTexte";
-import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
-import { mentionsLegales } from "@/lib/i18n/fr-textes";
+// /mentions-legales, in French: a text page (part E), its words in lib/i18n/fr-textes.ts, shown by components/pages/Texte.tsx.
+import type { PropsRoute } from "@/components/pages/proprietes";
+import { PageDeTexteSimple } from "@/components/pages/Texte";
+import { mentionsLegales as page } from "@/lib/i18n/fr-textes";
 import { metadonneesTexte } from "@/lib/referencement";
-import { sitePublic } from "@/lib/site";
 
-export const metadata = metadonneesTexte(mentionsLegales);
+export const metadata = metadonneesTexte(page, "fr");
 
-// The legal notices (brief of chantier 3, F.1): an anonymous publisher, the host, the other services, the right of
-// reply. Behind a closed door, « not found ».
-export default async function Page({ searchParams }: { searchParams: RequetePage }) {
-  if (!sitePublic()) notFound();
-  await exigerAdressePropre(mentionsLegales.chemin, searchParams);
-  return <PageTexte page={mentionsLegales} />;
+export default function Page(props: PropsRoute) {
+  return <PageDeTexteSimple page={page} langue="fr" {...props} />;
 }

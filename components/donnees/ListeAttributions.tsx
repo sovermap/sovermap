@@ -1,13 +1,14 @@
 import type { Attributions } from "@/lib/donnees/attributions";
-import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
-
-const t = donneesOuvertes.attributions;
+import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
+import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
+import type { Langue } from "@/lib/i18n/langue";
 
 /**
  * The sources' attributions (F.1; docs/sources.md): those the licences or the conditions require, then those given by
  * courtesy, each with the real date of its file. Two sections, titled like every section of the text pages.
  */
-export function ListeAttributions({ attributions }: { attributions: Attributions }) {
+export function ListeAttributions({ attributions, langue }: { attributions: Attributions; langue: Langue }) {
+  const t = (langue === "en" ? anglais : francais).attributions;
   return (
     <>
       <section className="texte-section" aria-labelledby="attributions-exigees">

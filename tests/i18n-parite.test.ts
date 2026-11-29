@@ -26,25 +26,30 @@ const sorte = (v: unknown) =>
 
 /** Every difference of shape between a French value and its English one. */
 function ecarts(francais: unknown, anglais: unknown, ou: string): string[] {
-  if (sorte(francais) !== sorte(anglais)) return [`${ou} : ${sorte(francais)} en français, ${sorte(anglais)} en anglais`];
+  if (sorte(francais) !== sorte(anglais))
+    return [`${ou} : ${sorte(francais)} en français, ${sorte(anglais)} en anglais`];
   if (typeof francais === "function" && typeof anglais === "function") {
     const [a, b] = [parametres(francais as () => unknown), parametres(anglais as () => unknown)];
     return a === b ? [] : [`${ou} : paramètres (${a}) en français, (${b}) en anglais`];
   }
   if (typeof francais === "string") return (anglais as string).trim() === "" ? [`${ou} : texte anglais vide`] : [];
   if (Array.isArray(francais) && Array.isArray(anglais)) {
-    if (francais.length !== anglais.length) return [`${ou} : ${francais.length} éléments en français, ${anglais.length} en anglais`];
+    if (francais.length !== anglais.length)
+      return [`${ou} : ${francais.length} éléments en français, ${anglais.length} en anglais`];
     return francais.flatMap((v, i) => ecarts(v, anglais[i], `${ou}[${i}]`));
   }
   if (typeof francais === "object" && francais !== null && typeof anglais === "object" && anglais !== null) {
     const cles = Object.keys(francais);
     const clesEn = Object.keys(anglais);
-    const ordre = cles.join(",") === clesEn.join(",") ? [] : [`${ou} : clés (${cles.join(", ")}) / (${clesEn.join(", ")})`];
+    const ordre =
+      cles.join(",") === clesEn.join(",") ? [] : [`${ou} : clés (${cles.join(", ")}) / (${clesEn.join(", ")})`];
     return [
       ...ordre,
       ...cles
         .filter((c) => c in anglais)
-        .flatMap((c) => ecarts((francais as Record<string, unknown>)[c], (anglais as Record<string, unknown>)[c], `${ou}.${c}`)),
+        .flatMap((c) =>
+          ecarts((francais as Record<string, unknown>)[c], (anglais as Record<string, unknown>)[c], `${ou}.${c}`),
+        ),
     ];
   }
   return [];
@@ -57,7 +62,9 @@ describe("the English dictionary (lib/i18n/en.ts)", () => {
 
   it("keeps the values that are never translated: the site's name, the commands, the resolvers", () => {
     expect(en.site.name).toBe(fr.site.name);
-    expect(en.radiographie.verifier.commandeDig("A", "x.example")).toBe(fr.radiographie.verifier.commandeDig("A", "x.example"));
+    expect(en.radiographie.verifier.commandeDig("A", "x.example")).toBe(
+      fr.radiographie.verifier.commandeDig("A", "x.example"),
+    );
     expect(en.radiographie.verifier.commandeWindows("NS", "x.example")).toBe(
       fr.radiographie.verifier.commandeWindows("NS", "x.example"),
     );
@@ -107,13 +114,18 @@ function ecartsSegments(francais: readonly Segment[], anglais: readonly Segment[
 }
 
 function ecartsBlocs(francais: readonly Bloc[], anglais: readonly Bloc[], ou: string): string[] {
-  if (francais.length !== anglais.length) return [`${ou} : ${francais.length} blocs en français, ${anglais.length} en anglais`];
+  if (francais.length !== anglais.length)
+    return [`${ou} : ${francais.length} blocs en français, ${anglais.length} en anglais`];
   return francais.flatMap((b, j) => {
     const t = anglais[j];
     if (t === undefined) return [];
-    if ("paragraphe" in b) return "paragraphe" in t ? ecartsSegments(b.paragraphe, t.paragraphe, `${ou}.${j}`) : [`${ou}.${j} : un paragraphe devient une liste`];
+    if ("paragraphe" in b)
+      return "paragraphe" in t
+        ? ecartsSegments(b.paragraphe, t.paragraphe, `${ou}.${j}`)
+        : [`${ou}.${j} : un paragraphe devient une liste`];
     if (!("liste" in t)) return [`${ou}.${j} : une liste devient un paragraphe`];
-    if (b.liste.length !== t.liste.length) return [`${ou}.${j} : ${b.liste.length} éléments en français, ${t.liste.length} en anglais`];
+    if (b.liste.length !== t.liste.length)
+      return [`${ou}.${j} : ${b.liste.length} éléments en français, ${t.liste.length} en anglais`];
     return b.liste.flatMap((e, k) => ecartsSegments(e, t.liste[k] ?? [], `${ou}.${j}.${k}`));
   });
 }
@@ -122,17 +134,22 @@ function ecartsPage(francais: PageDeTexte, anglais: PageDeTexte): string[] {
   const ou = francais.chemin;
   const sortie: string[] = [];
   if (anglais.chemin !== chemin("en", francais.chemin)) sortie.push(`${ou} : adresse anglaise ${anglais.chemin}`);
-  if (anglais.revision !== francais.revision || anglais.relu !== francais.relu) sortie.push(`${ou} : révision ou relecture`);
+  if (anglais.revision !== francais.revision || anglais.relu !== francais.relu)
+    sortie.push(`${ou} : révision ou relecture`);
   if (anglais.sections.length !== francais.sections.length) return [...sortie, `${ou} : nombre de sections`];
   francais.sections.forEach((s, i) => {
     const t = anglais.sections[i];
     if (t === undefined) return;
-    if ((s.titre === undefined) !== (t.titre === undefined) || s.ancre !== t.ancre) sortie.push(`${ou}.${i} : titre ou ancre`);
+    if ((s.titre === undefined) !== (t.titre === undefined) || s.ancre !== t.ancre)
+      sortie.push(`${ou}.${i} : titre ou ancre`);
     let blocs = t.blocs;
     if (i === 0 && LEGALES.includes(francais.chemin)) {
       // The block that leads to the French version, the one that counts, in French.
       const [premier, ...reste] = t.blocs;
-      const lien = premier !== undefined && "paragraphe" in premier ? premier.paragraphe.find((x) => typeof x === "object" && "vers" in x) : undefined;
+      const lien =
+        premier !== undefined && "paragraphe" in premier
+          ? premier.paragraphe.find((x) => typeof x === "object" && "vers" in x)
+          : undefined;
       if (typeof lien !== "object" || !("vers" in lien) || lien.vers !== francais.chemin || lien.langue !== "fr")
         sortie.push(`${ou} : le premier bloc ne mène pas à la version française`);
       blocs = reste;
@@ -140,14 +157,19 @@ function ecartsPage(francais: PageDeTexte, anglais: PageDeTexte): string[] {
     sortie.push(...ecartsBlocs(s.blocs, blocs, `${ou}.${i}`));
   });
   if (anglais.sources.length !== francais.sources.length) sortie.push(`${ou} : nombre de sources`);
-  else francais.sources.forEach((s, i) => sortie.push(...ecartsSegments(s, anglais.sources[i] ?? [], `${ou}.sources.${i}`)));
+  else
+    francais.sources.forEach((s, i) =>
+      sortie.push(...ecartsSegments(s, anglais.sources[i] ?? [], `${ou}.sources.${i}`)),
+    );
   return sortie;
 }
 
 describe("the English text pages (lib/i18n/en-textes.ts)", () => {
   it("are the French ones, in the same order and under the same names", () => {
     expect(Object.keys(enTextes).sort()).toEqual(Object.keys(frTextes).sort());
-    expect(enTextes.PAGES_DE_TEXTE.map((p) => p.chemin)).toEqual(frTextes.PAGES_DE_TEXTE.map((p) => chemin("en", p.chemin)));
+    expect(enTextes.PAGES_DE_TEXTE.map((p) => p.chemin)).toEqual(
+      frTextes.PAGES_DE_TEXTE.map((p) => chemin("en", p.chemin)),
+    );
   });
 
   it("follow them section for section, block for block, segment for segment, each link to the English page", () => {
@@ -161,8 +183,13 @@ describe("the English text pages (lib/i18n/en-textes.ts)", () => {
   it("say on each legal page that the French version is authoritative", () => {
     for (const p of enTextes.PAGES_DE_TEXTE.filter((x) => LEGALES.map((c) => chemin("en", c)).includes(x.chemin))) {
       const premier = p.sections[0]?.blocs[0];
-      const texte = premier !== undefined && "paragraphe" in premier ? premier.paragraphe.map((s) => (typeof s === "string" ? s : "lien" in s ? s.lien : "")).join("") : "";
-      expect(texte, p.chemin).toBe("This translation is provided for convenience; the French version is authoritative.");
+      const texte =
+        premier !== undefined && "paragraphe" in premier
+          ? premier.paragraphe.map((s) => (typeof s === "string" ? s : "lien" in s ? s.lien : "")).join("")
+          : "";
+      expect(texte, p.chemin).toBe(
+        "This translation is provided for convenience; the French version is authoritative.",
+      );
     }
   });
 });

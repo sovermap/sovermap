@@ -1,29 +1,33 @@
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
-import { dateFr, heureUtc, nombre } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
-
-const t = fr.qualite;
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import type { Langue } from "@/lib/i18n/langue";
 
 /** The day of the published collection, its days in a row, and, past 36 hours, that the data are late (in words). */
-export function EnTete({ q, f }: { q: Qualite; f: Fraicheur }) {
+export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
+  const d = dictionnaire(langue);
+  const t = d.qualite;
+  const { date, heureUtc, nombre } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
       {f.enRetard ? (
         <p className="bulletin-retard">
-          <strong>{fr.fraicheur.enRetard}</strong> {fr.fraicheur.retard(nombre(Math.floor(f.ageHeures)))}
+          <strong>{d.fraicheur.enRetard}</strong> {d.fraicheur.retard(nombre(Math.floor(f.ageHeures)))}
         </p>
       ) : null}
       <p className="bulletin-tete">
-        {fin === null ? t.nonPublie : t.entete(dateFr(fin), heureUtc(fin))} · {t.jours(q.jours)}
+        {fin === null ? t.nonPublie : t.entete(date(fin), heureUtc(fin))} · {t.jours(q.jours)}
       </p>
     </>
   );
 }
 
 /** The sources of the day: their card in the registry, their date and their state. */
-export function Sources({ q }: { q: Qualite }) {
+export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
+  const t = dictionnaire(langue).qualite;
+  const { date } = formats(langue);
   return (
     <section className="releve" aria-labelledby="q-sources">
       <h2 id="q-sources">{t.sections.sources}</h2>
@@ -41,7 +45,7 @@ export function Sources({ q }: { q: Qualite }) {
             <tr key={s.id}>
               <td className="valeur">{s.fiche ?? ""}</td>
               <td>{s.id}</td>
-              <td className="valeur">{s.date === null ? "" : dateFr(s.date)}</td>
+              <td className="valeur">{s.date === null ? "" : date(s.date)}</td>
               <td>{s.etat}</td>
             </tr>
           ))}

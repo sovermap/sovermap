@@ -1,10 +1,11 @@
 // The Radiographie of a domain (D.2; spec R2, R3, R5): what its page shows, assembled from the day's records (checked
 // against their schemas by lib/donnees/fiches.ts), the day's indexes (checked here, at the border: they are outside
-// inputs too) and two referentials of the repository (the countries' French names, the CDN's names). Pure: the page
+// inputs too) and two referentials of the repository (the countries' names, the CDN's names). Pure: the page
 // reads the files, this module assembles them.
 import type { EnregistrementDomaine, EnregistrementNom, Hote } from "@/pipeline/publication";
 import cdn from "@/referentiels/cdn.json";
 import pays from "@/referentiels/pays.json";
+import type { Langue } from "@/lib/i18n/langue";
 import type { EtatPublie } from "./lecture";
 
 export type Niveau = "confirmé" | "probable" | "non déterminé";
@@ -113,9 +114,16 @@ export function lireIndexMinisteres(valeur: unknown): IndexMinisteres | null {
   return index;
 }
 
-const NOMS_PAYS = new Map<string, string>(pays.pays.map((p) => [p.a2, p.fr]));
-/** A country's French name, from its ISO code; null for a code that is not a country's (« EU » in a registry). */
-export const nomPays = (code: string | null): string | null => (code === null ? null : (NOMS_PAYS.get(code) ?? null));
+const NOMS_PAYS: Readonly<Record<Langue, ReadonlyMap<string, string>>> = {
+  fr: new Map(pays.pays.map((p) => [p.a2, p.fr])),
+  en: new Map(pays.pays.map((p) => [p.a2, p.en])),
+};
+/**
+ * A country's name in a language (French, or English: plan K), from its ISO code; null for a code that is not a
+ * country's (« EU » in a registry).
+ */
+export const nomPays = (code: string | null, langue: Langue = "fr"): string | null =>
+  code === null ? null : (NOMS_PAYS[langue].get(code) ?? null);
 const NOMS_CDN = new Map<string, string>(cdn.fournisseurs.map((f) => [f.id, f.nom]));
 
 /** The ultimate parent: its name is null when the day's index does not publish it (before 23/11/2026). */

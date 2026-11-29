@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, ViewTransition } from "react";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { chemin, type Langue } from "@/lib/i18n/langue";
 import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
-
-const t = fr.recherche;
 
 /**
  * The search (D.2, R4): its index is loaded whole at the first use (never piecemeal, which would tell what is typed),
  * then searched in the browser; each result with its category, a company or a public body named « Exploitant », never
- * « Société ».
+ * « Société ». In the page's language (plan K): its index, with the countries' names in that language, and its pages.
  */
-export function Recherche() {
+export function Recherche({ langue }: { langue: Langue }) {
+  const t = dictionnaire(langue).recherche;
   const [saisie, setSaisie] = useState("");
   const [entrees, setEntrees] = useState<Entree[] | null>(null);
   const [etat, setEtat] = useState<"repos" | "chargement" | "pret" | "erreur">("repos");
@@ -22,7 +22,7 @@ export function Recherche() {
     if (demande.current) return;
     demande.current = true;
     setEtat("chargement");
-    fetch("/recherche/index.json")
+    fetch(chemin(langue, "/recherche/index.json"))
       .then((r) => (r.ok ? (r.json() as Promise<unknown>) : Promise.reject(new Error(String(r.status)))))
       .then((v) => {
         setEntrees(lireIndexRecherche(v));
@@ -33,7 +33,7 @@ export function Recherche() {
         setEtat("erreur");
       });
   };
-  const resultats = entrees === null ? [] : chercher(entrees, saisie);
+  const resultats = entrees === null ? [] : chercher(entrees, saisie, 20, langue);
   const tape = saisie.trim() !== "";
   return (
     <div className="recherche" role="search">

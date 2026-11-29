@@ -33,6 +33,8 @@ export const fr = {
       donnees: "Données",
     },
     filAriane: "Fil d’Ariane",
+    /** The language switch (plan K): a link to the same page in the other language, named in that language. */
+    langue: "English",
   },
   attente: {
     title: "En préparation",

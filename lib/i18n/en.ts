@@ -39,6 +39,8 @@ export const en = {
       donnees: "Data",
     },
     filAriane: "Breadcrumb",
+    /** The language switch (plan K): a link to the same page in the other language, named in that language. */
+    langue: "Français",
   },
   attente: {
     title: "In preparation",

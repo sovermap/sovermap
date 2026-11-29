@@ -1,6 +1,7 @@
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import type { Langue } from "@/lib/i18n/langue";
 import { gardeFous } from "./garde-fous";
 
 /** The width of a scale, in its own units: the limit sits in its middle, twice the limit at its end. */
@@ -11,19 +12,20 @@ const LARGEUR = 300;
  * a dot; its figures, its limit and its verdict are said in words beside it (the scale is a picture, hidden from
  * screen readers). A value beyond twice the limit stops at the end of the scale.
  */
-export function Reglettes({ q, f }: { q: Qualite; f: Fraicheur }) {
-  const g = fr.qualite.gardeFous;
+export function Reglettes({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
+  const qualite = dictionnaire(langue).qualite;
+  const g = qualite.gardeFous;
   return (
     <section className="releve" aria-labelledby="q-gardes">
-      <h2 id="q-gardes">{fr.qualite.sections.gardeFous}</h2>
+      <h2 id="q-gardes">{qualite.sections.gardeFous}</h2>
       <ul className="reglettes">
-        {gardeFous(q, f).map((gf) => {
+        {gardeFous(q, f, langue).map((gf) => {
           const x = gf.valeur === null ? null : Math.min(LARGEUR, (gf.valeur / (2 * gf.limite)) * LARGEUR);
           // The pace's limits judge a trial of a new version, never the day's publication (methode § 7).
           const essai = gf.juge === "essai";
           const verdict =
             gf.tenu === null
-              ? fr.qualite.nonPublie
+              ? qualite.nonPublie
               : gf.tenu
                 ? essai
                   ? g.dansTolerance
@@ -35,7 +37,7 @@ export function Reglettes({ q, f }: { q: Qualite; f: Fraicheur }) {
             <li key={gf.cle} className="reglette">
               <p className="reglette-libelle">{gf.libelle}</p>
               <p className="reglette-chiffres">
-                <span className="valeur">{gf.texte ?? fr.qualite.nonPublie}</span> ·{" "}
+                <span className="valeur">{gf.texte ?? qualite.nonPublie}</span> ·{" "}
                 {essai ? g.toleranceEssais(gf.texteLimite) : g.limite(gf.texteLimite)} · {verdict}
               </p>
               <svg className="reglette-echelle" viewBox={`0 0 ${LARGEUR} 20`} aria-hidden="true" focusable="false">

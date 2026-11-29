@@ -17,7 +17,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="fr" className={POLICES}>
       <body>
-        <PageIntrouvable />
+        <PageIntrouvable langue="fr" global />
       </body>
     </html>
   );

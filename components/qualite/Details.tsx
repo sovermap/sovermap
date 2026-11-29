@@ -1,23 +1,23 @@
 import type { Qualite } from "@/lib/donnees/qualite";
-import { heureUtc, minutes, nombre, pourcent } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import type { Langue } from "@/lib/i18n/langue";
 
-const t = fr.qualite;
-const nd = (v: string | null) => v ?? t.nonPublie;
-const n = (v: number | null) => (v === null ? null : nombre(v));
-
-/** One « term : value » row; a value not published says so. */
-function Ligne({ terme, valeur }: { terme: string; valeur: string | null }) {
+/** One « term : value » row; a value not published says so (`nonPublie`, in the page's language). */
+function Ligne({ terme, valeur, nonPublie }: { terme: string; valeur: string | null; nonPublie: string }) {
   return (
     <div className="releve-ligne">
       <dt>{terme}</dt>
-      <dd className="valeur">{nd(valeur)}</dd>
+      <dd className="valeur">{valeur ?? nonPublie}</dd>
     </div>
   );
 }
 
 /** The figures of the day's collection as term-value rows (its run, coverage, failures, controls), under the scales. */
-export function Details({ q }: { q: Qualite }) {
+export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
+  const t = dictionnaire(langue).qualite;
+  const { heureUtc, minutes, nombre, pourcent } = formats(langue);
+  const n = (v: number | null) => (v === null ? null : nombre(v));
   const fin = q.collecte.fin;
   return (
     <>
@@ -25,25 +25,31 @@ export function Details({ q }: { q: Qualite }) {
         <h2 id="q-collecte">{t.sections.collecte}</h2>
         <dl>
           <Ligne
+            nonPublie={t.nonPublie}
             terme={t.collecte.debut}
             valeur={q.collecte.debut === null ? null : t.heureUtc(heureUtc(q.collecte.debut))}
           />
-          <Ligne terme={t.collecte.fin} valeur={fin === null ? null : t.heureUtc(heureUtc(fin))} />
           <Ligne
+            nonPublie={t.nonPublie}
+            terme={t.collecte.fin}
+            valeur={fin === null ? null : t.heureUtc(heureUtc(fin))}
+          />
+          <Ligne
+            nonPublie={t.nonPublie}
             terme={t.collecte.duree}
             valeur={q.collecte.dureeMinutes === null ? null : minutes(q.collecte.dureeMinutes)}
           />
-          <Ligne terme={t.collecte.point} valeur={q.collecte.pointDeMesure} />
-          <Ligne terme={t.collecte.methode} valeur={q.methode} />
+          <Ligne nonPublie={t.nonPublie} terme={t.collecte.point} valeur={q.collecte.pointDeMesure} />
+          <Ligne nonPublie={t.nonPublie} terme={t.collecte.methode} valeur={q.methode} />
         </dl>
       </section>
 
       <section className="releve" aria-labelledby="q-couverture">
         <h2 id="q-couverture">{t.sections.couverture}</h2>
         <dl>
-          <Ligne terme={t.couverture.noms} valeur={n(q.couverture.nomsMesures)} />
-          <Ligne terme={t.couverture.domaines} valeur={n(q.couverture.domaines)} />
-          <Ligne terme={t.couverture.dontEtat} valeur={n(q.couverture.domainesEtat)} />
+          <Ligne nonPublie={t.nonPublie} terme={t.couverture.noms} valeur={n(q.couverture.nomsMesures)} />
+          <Ligne nonPublie={t.nonPublie} terme={t.couverture.domaines} valeur={n(q.couverture.domaines)} />
+          <Ligne nonPublie={t.nonPublie} terme={t.couverture.dontEtat} valeur={n(q.couverture.domainesEtat)} />
         </dl>
       </section>
 
@@ -51,6 +57,7 @@ export function Details({ q }: { q: Qualite }) {
         <h2 id="q-echecs">{t.sections.echecs}</h2>
         <dl>
           <Ligne
+            nonPublie={t.nonPublie}
             terme={t.echecs.noms}
             valeur={
               q.echecs.noms === null
@@ -59,9 +66,10 @@ export function Details({ q }: { q: Qualite }) {
             }
           />
           {Object.entries(q.echecs.parCode).map(([code, k]) => (
-            <Ligne key={code} terme={code} valeur={nombre(k)} />
+            <Ligne nonPublie={t.nonPublie} key={code} terme={code} valeur={nombre(k)} />
           ))}
           <Ligne
+            nonPublie={t.nonPublie}
             terme={t.echecs.pannes}
             valeur={
               q.echecs.pannesConfirmees === null
@@ -76,6 +84,7 @@ export function Details({ q }: { q: Qualite }) {
         <h2 id="q-controles">{t.sections.controles}</h2>
         <dl>
           <Ligne
+            nonPublie={t.nonPublie}
             terme={t.controles.temoins}
             valeur={
               q.temoinsConcordants === null
@@ -86,6 +95,7 @@ export function Details({ q }: { q: Qualite }) {
             }
           />
           <Ligne
+            nonPublie={t.nonPublie}
             terme={t.controles.regle}
             valeur={q.regleInterne?.noms == null ? null : t.controles.nomsEcartes(nombre(q.regleInterne.noms))}
           />

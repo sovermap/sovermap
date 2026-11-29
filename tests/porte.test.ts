@@ -239,12 +239,13 @@ describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
     ]) {
       expect(prise(chemin), chemin).toBe(false);
     }
-    // The French pages (app/(fr)/, whose addresses are the site's own).
-    const racine = join("app", "(fr)");
-    const familles = readdirSync(racine, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && readdirSync(join(racine, e.name)).some((n) => n.startsWith("[")))
-      .map((e) => e.name)
-      .sort();
-    expect(familles).toEqual([...FAMILLES_A_VALEUR].sort());
+    // The French pages (app/(fr)/, whose addresses are the site's own), and the English ones, the same after /en.
+    for (const racine of [join("app", "(fr)"), join("app", "(en)", "en")]) {
+      const familles = readdirSync(racine, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && readdirSync(join(racine, e.name)).some((n) => n.startsWith("[")))
+        .map((e) => e.name)
+        .sort();
+      expect(familles, racine).toEqual([...FAMILLES_A_VALEUR].sort());
+    }
   });
 });
