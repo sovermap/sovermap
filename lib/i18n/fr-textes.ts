@@ -53,7 +53,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site), de GitHub, filiale de Microsoft (pour le code et les données), de Cloudflare (son registraire, son DNS et le routage de son courrier) et de Brevo (pour répondre aux messages). Elles peuvent figurer parmi les sociétés mesurées (voir ",
+            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site), de GitHub, filiale de Microsoft (pour le code et les données), et de Brevo (pour répondre aux messages) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier. Elles peuvent figurer parmi les sociétés mesurées (voir ",
             { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
             ").",
           ],
@@ -157,6 +157,11 @@ export const corrections: PageDeTexte = soignee({
             "), qui la transmet sans délai à l’éditeur ; vous pouvez aussi écrire à ",
             { valeur: CONTACT },
             ". La demande se présente dans les trois mois qui suivent la mise en ligne du message en cause.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Elle se fait par lettre recommandée avec avis de réception, ou par tout autre moyen qui garantit votre identité et prouve sa réception (décret n° 2007-1527, article 1). Elle donne les références du message en cause et la façon d’y accéder sur le site, le nom de son auteur s’il est indiqué, la nature du contenu (un écrit, des sons ou des images), les passages contestés et la teneur de la réponse demandée (article 2).",
           ],
         },
         {
@@ -780,7 +785,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure, sans aucun suivi (documentation de Vercel, « Firewall concepts », lue le 22/11/2026). La protection contre les robots de Vercel est éteinte sur ce site ; seules ses protections automatiques contre les attaques restent actives (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap n'en reçoit rien. La protection contre les robots de Vercel est éteinte sur ce site ; seules ses protections automatiques contre les attaques restent actives (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
