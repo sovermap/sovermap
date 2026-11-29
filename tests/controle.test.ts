@@ -1,12 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DUREE_SECURITY_TXT_JOURS } from "../lib/securite-txt";
 import {
   alertesDependabot,
   alertesEcheances,
   bulletin,
   certificatAlerte,
   decisionEntretien,
+  deploiementDe,
   deploiementTropAncien,
+  DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
   geste,
   majeuresEnAttente,
   moisArchive,
@@ -108,6 +111,12 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     // security.txt expires 360 days after its build.
     expect(deploiementTropAncien("2027-11-24T20:00:00Z", maintenant)).toBe(false);
     expect(deploiementTropAncien("2027-10-30T20:00:00Z", maintenant)).toBe(true);
+  });
+
+  it("reads security.txt's length of life from the same number as the site, and dates its deployment from it", () => {
+    // The script runs without npm and cannot import lib/securite-txt.ts: the two numbers stay equal here.
+    expect(DUREE_CONTROLE).toBe(DUREE_SECURITY_TXT_JOURS);
+    expect(deploiementDe("2027-11-24T10:00:00Z")).toBe("2026-11-29T10:00:00.000Z");
   });
 
   it("looks for the archive of the month before", () => {

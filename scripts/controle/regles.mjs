@@ -109,9 +109,20 @@ export function certificatAlerte(fin, maintenant) {
   return joursAvant(fin, maintenant) < 20;
 }
 
+/**
+ * How long security.txt stays valid after a build, in days: lib/securite-txt.ts says it too (this file runs without
+ * npm and cannot import it; a test keeps the two equal).
+ */
+export const DUREE_SECURITY_TXT_JOURS = 360;
+
 /** The last successful deployment is too old once security.txt expires in fewer than 335 days (25 days of age). */
 export function deploiementTropAncien(expires, maintenant) {
-  return joursAvant(expires, maintenant) < 360 - 25;
+  return joursAvant(expires, maintenant) < DUREE_SECURITY_TXT_JOURS - 25;
+}
+
+/** The moment of the deployment that wrote a security.txt, from its Expires date. */
+export function deploiementDe(expires) {
+  return new Date(Date.parse(expires) - DUREE_SECURITY_TXT_JOURS * 86_400_000).toISOString();
 }
 
 /** The month a monthly archive holds on the day of a check: the month before (archives.yml, the 1st at 00:13). */

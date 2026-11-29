@@ -44,7 +44,9 @@ export function alertesEcheances(
 ): (Echeance & { fin: string; jours: number })[];
 export function prochaineEcheance(echeances: readonly Echeance[], maintenant: Date): Echeance | null;
 export function certificatAlerte(fin: string, maintenant: Date): boolean;
+export const DUREE_SECURITY_TXT_JOURS: number;
 export function deploiementTropAncien(expires: string, maintenant: Date): boolean;
+export function deploiementDe(expires: string): string;
 export function moisArchive(maintenant: Date): string;
 export function majeuresEnAttente(
   dependances: Readonly<Record<string, string>>,

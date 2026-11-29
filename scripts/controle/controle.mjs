@@ -26,6 +26,7 @@ import {
   certificatAlerte,
   dateFr,
   decisionEntretien,
+  deploiementDe,
   deploiementTropAncien,
   geste,
   majeuresEnAttente,
@@ -337,7 +338,7 @@ async function certificats() {
     ]);
 }
 
-/** security.txt of the production: its Expires date (the last deployment plus 360 days), or null. */
+/** security.txt of the production: its Expires date (the last deployment plus DUREE_SECURITY_TXT_JOURS), or null. */
 async function expirationSecurityTxt() {
   const reponse = await fetch(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
   if (!reponse.ok) return null;
@@ -357,7 +358,7 @@ async function mensuel() {
       return;
     }
     echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
-    dernierDeploiement = new Date(Date.parse(expires) - 360 * 86_400_000).toISOString();
+    dernierDeploiement = deploiementDe(expires);
     if (deploiementTropAncien(expires, maintenant)) {
       await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/dispatches`, {
         methode: "POST",
