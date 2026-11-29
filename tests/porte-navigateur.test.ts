@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fr } from "../lib/i18n/fr";
 import { ADRESSES_PORTE, type Attendu } from "../lib/porte";
+import { securityTxt } from "../lib/securite-txt";
 import { scriptNavigateur } from "../scripts/lib/porte-navigateur";
 
 // The browser script of the door's list must run on its own (no reference to a module) and judge every answer the
@@ -26,6 +27,8 @@ const bonneReponse = (attendu: Attendu, origineImage = "https://site.example"): 
       return r(200, "application/xml", "<urlset></urlset>");
     case "fichier":
       return r(200, "image/svg+xml", "<svg></svg>");
+    case "security-txt":
+      return r(200, "text/plain; charset=utf-8", securityTxt(new Date()));
     case "introuvable":
       return r(404, "text/html", `<h1>${fr.notFound.title}</h1>`);
     case "refusee":

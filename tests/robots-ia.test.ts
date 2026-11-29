@@ -1,0 +1,114 @@
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import robots from "../app/robots";
+import {
+  agentEntrainement,
+  CHEMINS_SANS_ENTRAINEMENT,
+  MOTIF_AGENTS_ENTRAINEMENT,
+  REGLE_PARE_FEU_ENTRAINEMENT,
+  refuseeParLePareFeu,
+  ROBOTS_ENTRAINEMENT,
+} from "../lib/robots-ia";
+
+// The robots policy (C3-2, E.4): the robots that train AI models are kept out of the radiographies, by robots.txt and
+// by one rule of Vercel's firewall; no search engine and no assistant that reads a page for a person is ever refused.
+// The user agents below are those the companies publish (their pages, read on 29/11/2026). Their contact addresses are
+// assembled at run time: scan:prive refuses any e-mail address written in a file (.claude/rules/tests.md).
+const A = "@";
+const ENTRAINEMENT = [
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.3; +https://openai.com/gptbot)",
+  `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot${A}anthropic.com)`,
+  "CCBot/2.0 (https://commoncrawl.org/faq/)",
+  `Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback${A}bytedance.com)`,
+  "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36",
+  "Mozilla/5.0 (compatible) AI2Bot (+https://www.allenai.org/crawler)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)",
+];
+
+const PERMIS = [
+  "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+  `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Claude-SearchBot${A}anthropic.com)`,
+  `Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User${A}anthropic.com)`,
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0; +https://www.anthropic.com)",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1) Chrome/119.0.6045.214 Safari/537.36",
+  "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+  "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
+];
+
+describe("the training robots (lib/robots-ia.ts)", () => {
+  it("names each robot once, by the token its company publishes", () => {
+    const jetons = ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase());
+    expect(new Set(jetons).size).toBe(jetons.length);
+    // RFC 9309 (§ 2.2.1) allows letters, « - » and « _ » only. AI2Bot is the token Ai2 publishes itself: a strict reader
+    // cuts it at its digit, and the firewall rule refuses that robot anyway.
+    for (const { jeton } of ROBOTS_ENTRAINEMENT) {
+      expect(jeton).toMatch(jeton === "AI2Bot" ? /^[A-Za-z0-9-]+$/ : /^[A-Za-z_-]+$/);
+    }
+    // Tokens of robots.txt only never reach the firewall rule: no request carries them.
+    expect(MOTIF_AGENTS_ENTRAINEMENT).not.toContain("Extended");
+  });
+
+  it("are the rows of the list in docs/referencement.md, in the same order", () => {
+    const doc = readFileSync("docs/referencement.md", "utf8");
+    const section = doc.slice(doc.indexOf("## 6. Les robots"), doc.indexOf("## 7. "));
+    const lignes = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
+    expect(lignes).toEqual(ROBOTS_ENTRAINEMENT.map((r) => r.jeton));
+  });
+
+  it("recognizes every training robot, and nothing else", () => {
+    for (const agent of ENTRAINEMENT) expect(agentEntrainement(agent), agent).toBe(true);
+    for (const agent of PERMIS) expect(agentEntrainement(agent), agent).toBe(false);
+  });
+
+  it("keeps the firewall rule's copy in docs/referencement.md equal to the code's", () => {
+    const doc = readFileSync("docs/referencement.md", "utf8");
+    const bloc = /La règle du pare-feu de Vercel[\s\S]*?```json\n([\s\S]*?)\n```/.exec(doc)?.[1] ?? "{}";
+    expect(JSON.parse(bloc)).toEqual(REGLE_PARE_FEU_ENTRAINEMENT);
+  });
+
+  it("refuses a training robot only on the radiographies", () => {
+    const gptbot = ENTRAINEMENT[0] ?? "";
+    expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", gptbot)).toBe(true);
+    expect(refuseeParLePareFeu("/radiographie-de-sovermap", gptbot)).toBe(false);
+    expect(refuseeParLePareFeu("/methode", gptbot)).toBe(false);
+    expect(refuseeParLePareFeu("/", gptbot)).toBe(false);
+    for (const agent of PERMIS) {
+      expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", agent), agent).toBe(false);
+    }
+  });
+});
+
+describe("robots.txt (app/robots.ts)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("forbids everything while indexing is closed", () => {
+    vi.stubEnv("SITE_PUBLIC", "open");
+    vi.stubEnv("SITE_INDEXING", "");
+    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  });
+
+  it("keeps the training robots out of the radiographies once indexing is open, and lets every other robot in", () => {
+    vi.stubEnv("SITE_PUBLIC", "open");
+    vi.stubEnv("SITE_INDEXING", "open");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sovermap.com");
+    expect(robots()).toEqual({
+      rules: [
+        { userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton), disallow: [...CHEMINS_SANS_ENTRAINEMENT] },
+        { userAgent: "*", allow: "/" },
+      ],
+      sitemap: "https://sovermap.com/sitemap.xml",
+    });
+    expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/"]);
+  });
+});

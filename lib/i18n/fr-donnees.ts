@@ -86,3 +86,23 @@ export const donneesOuvertes = {
     cellar: `Références des décisions de l’UE${NBSP}: Cellar, Office des publications de l’Union européenne.`,
   },
 };
+
+/**
+ * The words of /llms.txt (brief of chantier 3, E.4): what Sovermap is, and where an AI finds the day's whole files
+ * rather than reading 41,720 pages. They name the day's files: only the server reads them, and the address answers 404
+ * behind a closed door (lib/porte.ts).
+ */
+export const llms = {
+  titre: "Sovermap",
+  resume: `Qui héberge l’État${NBSP}? Pour chaque site public français${NBSP}: chez qui il est hébergé ou diffusé, à quelle société il appartient et dans quel pays est son siège, jour après jour. Un instrument de mesure public et indépendant${NBSP}: il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
+  invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
+  fichiers: "Les fichiers du jour",
+  reference: "La méthode et les sources",
+  liens: {
+    methode: ["Méthode", "la méthode, refaisable à la main"],
+    sources: ["Sources", "le registre des sources, avec leurs licences"],
+    donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
+    code: ["Code", "le code et l’historique des données"],
+  },
+  ferme: "Sovermap n’est pas encore ouvert aux robots.",
+};

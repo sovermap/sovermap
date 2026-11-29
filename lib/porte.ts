@@ -7,6 +7,7 @@
 // function runs per request (nothing counted in the shared quotas), and a deployment built closed stays closed.
 // Identifiers keep the project's French domain words (porte, chemin…), like the rest of the code base.
 // No "@/" alias here: next.config.ts imports this file.
+import { CHEMIN_CLE_INDEXNOW } from "./indexnow";
 import { sitePublic } from "./site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -26,6 +27,8 @@ export const LISTE_BLANCHE: readonly string[] = [
   "partage\\.png$",
   // The licences of the fonts it uses (SIL OFL 1.1), for example manrope-OFL.txt.
   "licenses/[A-Za-z0-9-]+\\.txt$",
+  // security.txt (RFC 9116; brief of chantier 3, C.8): how to report a flaw, which holds no data.
+  "\\.well-known/security\\.txt$",
   // Its scripts, styles and fonts: files of the build, which hold no data.
   "_next/static/",
   // The reload channel of the development server (`next dev`); a production build has none.
@@ -56,7 +59,15 @@ export function reecrituresPorte(env: Env = process.env): Reecriture[] {
  * - « refusee »: an address the hosting platform answers itself, before the site's routing (Vercel's image service
  *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »): any 4xx, never an image, never data.
  */
-export type Attendu = "attente" | "attente-rsc" | "robots-ferme" | "plan-vide" | "fichier" | "introuvable" | "refusee";
+export type Attendu =
+  | "attente"
+  | "attente-rsc"
+  | "robots-ferme"
+  | "plan-vide"
+  | "fichier"
+  | "security-txt"
+  | "introuvable"
+  | "refusee";
 
 export type AdressePorte = {
   chemin: string;
@@ -87,6 +98,9 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/apple-touch-icon.png", famille: "icône d'écran d'accueil", attendu: "fichier" },
   { chemin: "/partage.png", famille: "image de partage de la page d'attente", attendu: "fichier" },
   { chemin: "/licenses/manrope-OFL.txt", famille: "licences des polices", attendu: "fichier" },
+  { chemin: "/.well-known/security.txt", famille: "security.txt", attendu: "security-txt" },
+  { chemin: "/llms.txt", famille: "llms.txt", attendu: "introuvable" },
+  { chemin: CHEMIN_CLE_INDEXNOW, famille: "clé IndexNow", attendu: "introuvable" },
   { chemin: "/page-qui-n-existe-pas", famille: "pages", attendu: "introuvable" },
   { chemin: "/qualite", famille: "pages de données", attendu: "introuvable" },
   { chemin: "/qualite", famille: "page de données, navigation interne", attendu: "introuvable", entetes: RSC },

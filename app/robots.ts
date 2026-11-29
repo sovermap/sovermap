@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
+import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "@/lib/robots-ia";
 import { indexingOpen, origineConfiguree } from "@/lib/site";
 
-// Closed to every robot until the launch (SITE_INDEXING=open, on the owner's decision). Once open, the sitemap is
-// announced by its absolute address, as the protocol requires; without the site's address, the line is left out.
+// Closed to every robot until the launch (SITE_INDEXING=open, on the owner's decision). Once open (C3-2): the robots
+// that train AI models keep out of the radiographies (lib/robots-ia.ts), every other robot may read everything, and the
+// sitemap is announced by its absolute address, as the protocol requires; without the site's address, the line is left
+// out. A robot reads the group that names it, and only that one (RFC 9309, § 2.2.1).
 export default function robots(): MetadataRoute.Robots {
   if (!indexingOpen()) return { rules: { userAgent: "*", disallow: "/" } };
+  const rules: MetadataRoute.Robots["rules"] = [
+    { userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton), disallow: [...CHEMINS_SANS_ENTRAINEMENT] },
+    { userAgent: "*", allow: "/" },
+  ];
   const origine = origineConfiguree();
-  return origine
-    ? { rules: { userAgent: "*", allow: "/" }, sitemap: `${origine}/sitemap.xml` }
-    : { rules: { userAgent: "*", allow: "/" } };
+  return origine ? { rules, sitemap: `${origine}/sitemap.xml` } : { rules };
 }

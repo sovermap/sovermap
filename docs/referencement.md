@@ -83,7 +83,56 @@ Les recherches viennent du brief et du propriétaire, jamais d'un outil de Googl
 - Des pages faites sur un même modèle ne sont pas interdites en soi : chacune doit apporter quelque chose. D'où la politique du § 3 : seules sont proposées aux moteurs les pages qui répondent à une question réelle (un ministère, une société, un pays, un site de l'État) ; les fiches en série restent lisibles par tous, mais en `noindex, follow`.
 - Jamais de texte caché, de mots-clés empilés, de pages-portes ni de liens achetés.
 
-## 6. Ce qui reste
+## 6. Les robots (C3-2)
+
+Décision du propriétaire (C3-2, 25/11/2026) : les robots qui collectent des pages pour entraîner des modèles d'IA ne lisent pas les Radiographies ; les moteurs de recherche, et les assistants qui lisent une page parce qu'une personne l'a demandé, restent les bienvenus partout. Les données restent sous Licence Ouverte : c'est une question de charge, pas de droits (aucun signal de réserve de droits, décision 11 du conseiller).
+
+**La liste**, lue le 29/11/2026 sur la page officielle de chaque société (une ligne par jeton ; la liste du code : `lib/robots-ia.ts`) :
+
+| Jeton | Société | Page lue | Ce que dit la page |
+|---|---|---|---|
+| `GPTBot` | OpenAI | https://developers.openai.com/api/docs/bots | entraînement (`OAI-SearchBot`, la recherche, et `ChatGPT-User`, une personne, restent permis) |
+| `ClaudeBot` | Anthropic | https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler | entraînement (`Claude-SearchBot` et `Claude-User` restent permis) |
+| `CCBot` | Common Crawl | https://commoncrawl.org/ccbot | une archive ouverte du web (la page ne parle pas d'entraînement) ; gardé de la liste du brief (25/11/2026) |
+| `Bytespider` | ByteDance | aucune page officielle trouvée le 29/11/2026 | gardé de la liste du brief (25/11/2026) |
+| `meta-externalagent` | Meta | https://developers.facebook.com/docs/sharing/webmasters/web-crawlers | entraînement, entre autres (`meta-externalfetcher`, une personne, et `meta-webindexer`, la recherche, restent permis) |
+| `Amazonbot` | Amazon | https://developer.amazon.com/amazonbot (modifiée le 26/10/2026) | ses données peuvent servir à entraîner des modèles d'Amazon (`Amzn-SearchBot` et `Amzn-User` restent permis) |
+| `AI2Bot` | Allen Institute for AI | https://allenai.org/crawler | entraînement de modèles de langue ouverts |
+| `MistralAI-Training` | Mistral AI | https://docs.mistral.ai/robots | entraînement (`MistralAI-User` et `MistralAI-Index` restent permis) |
+| `Google-Extended` | Google | https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers | un jeton de `robots.txt` seulement (aucune requête, donc aucune charge en moins) : il dit si les pages que lisent les robots de Google servent à l'entraînement de Gemini, et aussi à l'« ancrage » de ses réponses (« grounding » : le contenu donné au modèle au moment où une personne pose sa question) ; `Googlebot` reste permis ; nommé par le brief (E.4, 25/11/2026), gardé |
+| `Applebot-Extended` | Apple | https://support.apple.com/en-us/119829 (publiée le 04/09/2026) | un jeton de `robots.txt` seulement (aucune requête) : il dit si les pages que lit `Applebot` servent à l'entraînement des modèles d'Apple ; `Applebot` reste permis ; nommé par le brief (E.4) |
+
+Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googlebot`, `bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User`, `Applebot`, `Amzn-SearchBot`…) ; Cohere, faute de page officielle trouvée. La liste se relit au moins à chaque grande mise à jour du site (guide d'entretien).
+
+**`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` (puis `/en/radiographie/` avec les pages anglaises) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
+
+**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
+
+```json
+{
+  "name": "Robots d'entrainement hors des radiographies",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies (docs/referencement.md).",
+  "conditionGroup": [
+    {
+      "conditions": [
+        { "type": "path", "op": "pre", "value": "/radiographie/" },
+        {
+          "type": "user_agent",
+          "op": "re",
+          "value": "(?:^|[^A-Za-z0-9-])(?:GPTBot|ClaudeBot|CCBot|Bytespider|meta-externalagent|Amazonbot|AI2Bot|MistralAI-Training)(?:$|[^A-Za-z0-9-])"
+        }
+      ]
+    }
+  ],
+  "action": { "mitigate": { "action": "deny" } }
+}
+```
+
+**`/llms.txt`** (la convention de https://llmstxt.org) : ce qu'est Sovermap, les liens vers la Méthode, les Sources, la page Données, le code, et les fichiers complets du jour : il invite les IA à prendre un fichier plutôt que de lire 41 720 pages. Indexation fermée, une seule phrase ; porte fermée, 404.
+
+**IndexNow** (H.5) : la clé est publique par nature, dans son fichier (`lib/indexnow.ts`, `public/`) ; porte fermée, 404. L'envoi des adresses commence à l'ouverture.
+
+## 7. Ce qui reste
 
 **Avant l'ouverture (chantier 2) :**
 - la préversion, porte ouverte : les plans du site, les images de partage, le cache du CDN et les données `Dataset` de la page Données, vérifiés dans Edge.

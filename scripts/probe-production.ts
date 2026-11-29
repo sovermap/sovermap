@@ -3,7 +3,7 @@
 //   1. it serves the expected commit (meta « sovermap-version »), waiting up to --wait seconds;
 //   2. the security headers of cahier §6, and a CSP without any third party;
 //   3. until indexing opens (unless --indexation-ouverte): X-Robots-Tag and meta robots noindex, robots.txt that
-//      forbids everything, the empty sitemap;
+//      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
 //   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts (brief of
 //      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, and nowhere a sign of data;
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404.
@@ -16,7 +16,10 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
+import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ecartsPorte } from "./lib/porte-controle";
+import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
   options: {
@@ -115,6 +118,18 @@ async function main() {
     if (robots.status !== 200 || !/^Disallow:\s*\/\s*$/m.test(robots.text)) problems.push("robots.txt n'interdit pas tout");
     const sitemap = await get(`${origin}/sitemap.xml`);
     if (/<url>|<sitemap>/i.test(sitemap.text)) problems.push("le plan du site n'est pas vide");
+  } else {
+    // The robots policy (C3-2): the training robots kept out of the radiographies, every other robot let in. A robot
+    // reads only the group that names it: each rule is checked in its own group.
+    const robots = await get(`${origin}/robots.txt`);
+    if (robots.status !== 200) problems.push(`robots.txt répond ${robots.status}`);
+    problems.push(
+      ...ecartsPolitiqueRobots(
+        robots.text,
+        ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
+        CHEMINS_SANS_ENTRAINEMENT,
+      ),
+    );
   }
 
   // 4. The closed production door, at every address of its list.
@@ -129,6 +144,35 @@ async function main() {
           origine: origin,
         }),
       );
+    }
+  }
+
+  // security.txt answers in both states (behind a closed door, among the addresses above).
+  if (porteOuverte) {
+    const adresse = ADRESSES_PORTE.find((a) => a.attendu === "security-txt");
+    if (adresse === undefined) problems.push("security.txt manque à la liste de la porte");
+    else {
+      const reponse = await get(`${origin}${adresse.chemin}`);
+      problems.push(
+        ...ecartsPorte(adresse, {
+          status: reponse.status,
+          contentType: reponse.headers.get("content-type") ?? "",
+          texte: reponse.text,
+          origine: origin,
+        }),
+      );
+    }
+    // Behind an open door, IndexNow's key (H.5: the engines read it before taking the changed addresses) and llms.txt
+    // (E.4: one sentence until indexing opens, then the day's whole files).
+    const cle = await get(`${origin}${CHEMIN_CLE_INDEXNOW}`);
+    if (cle.status !== 200 || cle.text.trim() !== CLE_INDEXNOW) {
+      problems.push(`${CHEMIN_CLE_INDEXNOW} répond ${cle.status}, sans la clé IndexNow`);
+    }
+    const llms = await get(`${origin}/llms.txt`);
+    if (llms.status !== 200 || !/^text\/plain/i.test(llms.headers.get("content-type") ?? "") || !llms.text.startsWith("# Sovermap")) {
+      problems.push(`/llms.txt répond ${llms.status}, pas le texte de Sovermap`);
+    } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
+      problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);
     }
   }
 

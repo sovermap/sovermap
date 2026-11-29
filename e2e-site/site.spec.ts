@@ -5,6 +5,8 @@ import { fr } from "../lib/i18n/fr";
 import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { erreur } from "../lib/i18n/fr-erreur";
 import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
+import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
+import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 
 // Every kind of page of the full site (D.8), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts: its status, its title, no request to another domain, no console error, no serious or
@@ -175,6 +177,38 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
     "/radiographie/relais.example",
     "/radiographie/service.example",
   ]);
+});
+
+// The Sitemap line needs the site's configured address (NEXT_PUBLIC_SITE_URL), which this build has not: the unit test
+// of app/robots.ts checks it (tests/robots-ia.test.ts).
+test("robots.txt : les robots d'entraînement hors des radiographies, tous les autres admis", async ({ request }) => {
+  const reponse = await request.get("/robots.txt");
+  expect(reponse.status()).toBe(200);
+  const texte = await reponse.text();
+  // One group for the training robots (lib/robots-ia.ts), then one for every other robot.
+  const groupes = texte.trim().split(/\n\s*\n/);
+  const entrainement = groupes.find((g) => /^User-Agent: GPTBot$/im.test(g)) ?? "";
+  for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(entrainement).toMatch(new RegExp(`^User-Agent: ${jeton}$`, "im"));
+  expect(entrainement).toMatch(/^Disallow: \/radiographie\/$/m);
+  expect(entrainement).not.toMatch(/^Disallow: \/$/m);
+  const tous = groupes.find((g) => /^User-Agent: \*$/im.test(g)) ?? "";
+  expect(tous).toMatch(/^Allow: \/$/m);
+  expect(tous).not.toMatch(/^Disallow:/m);
+});
+
+test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, chacun en texte brut", async ({
+  request,
+}) => {
+  const securite = await request.get("/.well-known/security.txt");
+  expect(securite.status()).toBe(200);
+  expect(securite.headers()["content-type"]).toMatch(/^text\/plain/);
+  expect(await securite.text()).toContain("Contact: mailto:security@sovermap.com");
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toContain("/releases/download/donnees-courant/sovermap-domains.csv");
+  const cle = await request.get(CHEMIN_CLE_INDEXNOW);
+  expect(cle.status()).toBe(200);
+  expect(await cle.text()).toBe(CLE_INDEXNOW);
 });
 
 test("accueil : les données structurées WebSite donnent le nom du site et son adresse", async ({ page }) => {

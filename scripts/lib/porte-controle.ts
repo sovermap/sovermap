@@ -104,6 +104,19 @@ export function ecartsPorte(adresse: AdressePorte, reponse: Reponse, textes: Tex
       statut(200);
       if (estHtml(reponse)) ecarts.push(`${ou} répond une page HTML, pas son fichier`);
       break;
+    case "security-txt": {
+      // RFC 9116 (lib/securite-txt.ts): the contact, a date of expiry still to come, the canonical address.
+      statut(200);
+      if (!/^text\/plain/i.test(reponse.contentType)) ecarts.push(`${ou} n'est pas du texte brut`);
+      if (!/^Contact: mailto:security@sovermap\.com$/m.test(texte)) ecarts.push(`${ou} : le contact manque`);
+      if (!/^Canonical: https:\/\/sovermap\.com\/\.well-known\/security\.txt$/m.test(texte))
+        ecarts.push(`${ou} : l'adresse canonique manque`);
+      const expire = Date.parse(/^Expires: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/m.exec(texte)?.[1] ?? "");
+      if (!Number.isFinite(expire)) ecarts.push(`${ou} : la date Expires manque ou est illisible`);
+      else if (expire <= Date.now()) ecarts.push(`${ou} : la date Expires est passée`);
+      else if (expire > Date.now() + 366 * 86_400_000) ecarts.push(`${ou} : la date Expires dépasse un an`);
+      break;
+    }
     case "introuvable":
       statut(404);
       if (estHtml(reponse) && !texte.includes(textes.titre404)) ecarts.push(`${ou} : ce n'est pas la page 404 du site`);

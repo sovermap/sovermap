@@ -11,6 +11,8 @@ Utilisez le **signalement privé de GitHub** :
 
 Le signalement n’est visible que des mainteneurs. Une première réponse est donnée dès que possible. Une correction est publiée avec une note qui crédite l’auteur du signalement, s’il le souhaite.
 
+Vous pouvez aussi écrire à **security@sovermap.com**. Le fichier [`/.well-known/security.txt`](https://sovermap.com/.well-known/security.txt) du site (RFC 9116), refait à chaque déploiement et valable 360 jours, donne cette adresse et renvoie à cette page.
+
 ## Périmètre
 
 - Le site (pages, en-têtes, politique de sécurité du contenu).
@@ -23,4 +25,4 @@ Le site n’a ni compte, ni formulaire, ni cookie. Il ne charge aucun service ti
 
 ## In English
 
-Please do not open a public issue for a security vulnerability. Use GitHub’s private reporting instead: **Security** tab, then **Report a vulnerability**.
+Please do not open a public issue for a security vulnerability. Use GitHub’s private reporting instead: **Security** tab, then **Report a vulnerability**. You may also write to **security@sovermap.com** (see [`/.well-known/security.txt`](https://sovermap.com/.well-known/security.txt)).
