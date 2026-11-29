@@ -1,0 +1,69 @@
+// The robots policy (brief of chantier 3, C3-2 and E.4): the robots that collect pages to train AI models stay out of
+// the radiographies; search engines, and the assistants that read a page because a person asked, stay welcome. Each
+// entry comes from its company's own page, read on 29/11/2026 (docs/referencement.md, « Les robots »). Pure, with no
+// import: robots.txt (app/robots.ts), the firewall rule of Vercel (its copy in docs/referencement.md) and the tests
+// share it. No `@/` alias here: scripts read this file too.
+
+/** A robot that collects pages to train AI models. */
+export type RobotEntrainement = {
+  /** Its token in robots.txt, written exactly as its company writes it. */
+  jeton: string;
+  /** A user agent seen in requests (the firewall rule refuses it); false for a token of robots.txt only. */
+  agent: boolean;
+};
+
+export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
+  { jeton: "GPTBot", agent: true },
+  { jeton: "ClaudeBot", agent: true },
+  { jeton: "CCBot", agent: true },
+  { jeton: "Bytespider", agent: true },
+  { jeton: "meta-externalagent", agent: true },
+  { jeton: "Amazonbot", agent: true },
+  { jeton: "AI2Bot", agent: true },
+  { jeton: "MistralAI-Training", agent: true },
+  // Tokens of robots.txt only: these companies read them to decide what their search robots may give to training.
+  { jeton: "Google-Extended", agent: false },
+  { jeton: "Applebot-Extended", agent: false },
+];
+
+/** The pages training robots never read (the radiographies; « /radiographie-de-sovermap » is another page). */
+export const CHEMINS_SANS_ENTRAINEMENT: readonly string[] = ["/radiographie/"];
+
+/**
+ * The pattern of the training robots' user agents, each token bounded (neither a letter, a digit nor a hyphen on either
+ * side): « ClaudeBot » never catches « Claude-User » or « Claude-SearchBot ». Without regard to letter case, like
+ * robots.txt (RFC 9309, § 2.2.1).
+ */
+export const MOTIF_AGENTS_ENTRAINEMENT = `(?:^|[^A-Za-z0-9-])(?:${ROBOTS_ENTRAINEMENT.filter((r) => r.agent)
+  .map((r) => r.jeton.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  .join("|")})(?:$|[^A-Za-z0-9-])`;
+
+const AGENTS_ENTRAINEMENT = new RegExp(MOTIF_AGENTS_ENTRAINEMENT, "i");
+
+/** Whether a request's user agent is a training robot (what the firewall rule refuses on the radiographies). */
+export function agentEntrainement(agent: string): boolean {
+  return AGENTS_ENTRAINEMENT.test(agent);
+}
+
+/** Whether the firewall rule refuses a request: a training robot, on an address of CHEMINS_SANS_ENTRAINEMENT. */
+export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
+  return CHEMINS_SANS_ENTRAINEMENT.some((c) => chemin.startsWith(c)) && agentEntrainement(agent);
+}
+
+/**
+ * The custom rule of Vercel's firewall (`vercel firewall rules add --data`, then `vercel firewall publish`): one group
+ * per path, each a path that starts with it AND a training robot's user agent; the action refuses the request, which
+ * then costs nothing (decision 1 of the owner's advisor). Vercel's operators ignore letter case. Its copy is in
+ * docs/referencement.md (a test keeps the two equal).
+ */
+export const REGLE_PARE_FEU_ENTRAINEMENT = {
+  name: "Robots d'entrainement hors des radiographies",
+  description: "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies (docs/referencement.md).",
+  conditionGroup: CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
+    conditions: [
+      { type: "path", op: "pre", value: chemin },
+      { type: "user_agent", op: "re", value: MOTIF_AGENTS_ENTRAINEMENT },
+    ],
+  })),
+  action: { mitigate: { action: "deny" } },
+} as const;

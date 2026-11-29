@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { describe, expect, it } from "vitest";
 import { fr } from "../lib/i18n/fr";
+import { CHEMIN_CLE_INDEXNOW } from "../lib/indexnow";
 import { ADRESSES_PORTE, type Attendu, CHEMIN_FERME, reecrituresPorte } from "../lib/porte";
+import { securityTxt } from "../lib/securite-txt";
 import { indexingOpen, sitePublic } from "../lib/site";
 import { ecartsPorte, SIGNES_DE_DONNEES } from "../scripts/lib/porte-controle";
 
@@ -88,6 +90,7 @@ describe("the production door (brief of chantier 2, A.6)", () => {
       "/icon.svg",
       "/licenses/manrope-OFL.txt",
       "/licenses/chakra-petch-OFL.txt",
+      "/.well-known/security.txt",
       "/_next/static/chunks/0dwdep2qwupfl.css",
       "/_next/static/media/manrope_latin_wght_normal.woff2",
       "/_next/webpack-hmr",
@@ -121,6 +124,13 @@ describe("the production door (brief of chantier 2, A.6)", () => {
       "/_porte-fermee",
       "/porte-fermee",
       "/index.rsc",
+      "/.well-known/security.txt.bak",
+      "/.well-known/security.txtx",
+      "/.well-known/",
+      "/.well-known/change-password",
+      "/security.txt",
+      "/llms.txt",
+      CHEMIN_CLE_INDEXNOW,
     ]) {
       expect(fermee(chemin), chemin).toBe(true);
     }
@@ -159,6 +169,20 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     expect(ecartsPorte(adresse("introuvable"), reponse(404, "text/html", entites))).toHaveLength(1);
     expect(ecartsPorte(adresse("attente-rsc"), reponse(200, "text/x-component", fr.attente.status))).toEqual([]);
     expect(ecartsPorte(adresse("attente-rsc"), reponse(200, "text/html", "<h1>Atlas</h1>"))).toHaveLength(2);
+    // security.txt: the file of the build, then one that expired, one without its contact, an HTML page.
+    const securite = securityTxt(new Date());
+    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain; charset=utf-8", securite))).toEqual([]);
+    const perime = securityTxt(new Date(Date.now() - 400 * 86_400_000));
+    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain", perime))).toEqual([
+      "/x : la date Expires est passée",
+    ]);
+    const tropLoin = securityTxt(new Date(Date.now() + 30 * 86_400_000));
+    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain", tropLoin))).toHaveLength(1);
+    const sansContact = securite.replace(/^Contact:.*$/m, "");
+    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain", sansContact))).toEqual([
+      "/x : le contact manque",
+    ]);
+    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/html", `<h1>${fr.notFound.title}</h1>`))).toHaveLength(4);
   });
 
   it("keeps every sign of data out of the dictionary the browser receives (scan:build, 22/11/2026)", () => {
