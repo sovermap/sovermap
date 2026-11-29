@@ -77,13 +77,15 @@ export const fr = {
   textes: {
     sources: "Les sources",
     revision: (date: string) => `Révisé le ${date}.`,
-    iaNonRelu: `Ce texte a été rédigé avec l’aide d’une intelligence artificielle${NBSP}; l’éditeur ne l’a pas encore relu.`,
+    iaNonRelu: `Ce texte a été rédigé avec l’aide d’une intelligence artificielle${NBSP}; l’éditeur ne l’a pas relu.`,
     iaRelu: "Textes rédigés avec l’aide d’une IA.",
     voirCredits: "Voir les Crédits.",
   },
   footer: {
     version: `Version servie${NBSP}:`,
     independent: "Site indépendant, sans lien avec l’État.",
+    /** The AI's part (AI Act, article 50, § 4; brief of chantier 3, F.4), on every page behind an open door. */
+    ia: "Textes rédigés avec l’aide d’une intelligence artificielle, sans relecture de l’éditeur.",
     /** The links to the text pages, behind an open door. */
     liens: "Pages du site",
   },
