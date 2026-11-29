@@ -57,9 +57,9 @@ describe("the open data's page (F.1)", () => {
     expect(donnees["@type"]).toBe("Dataset");
     expect(donnees["url"]).toBe("https://sovermap.com/donnees");
     expect(String(donnees["description"]).length).toBeGreaterThanOrEqual(50);
-    // H.3: its creator, its temporal coverage from the first published day, free access, CSV and JSON files only.
+    // H.3: its creator, its temporal coverage (the day the files describe), free access, CSV and JSON files only.
     expect(donnees["creator"]).toEqual({ "@type": "Organization", name: "Sovermap", url: "https://sovermap.com/" });
-    expect(donnees["temporalCoverage"]).toBe("2026-11-21/..");
+    expect(donnees["temporalCoverage"]).toBe("2026-11-22");
     expect(donnees["isAccessibleForFree"]).toBe(true);
     expect(donnees["distribution"]).toEqual([
       {

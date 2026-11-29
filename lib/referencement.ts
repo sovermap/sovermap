@@ -94,8 +94,9 @@ export function jsonLdDataset(
     isAccessibleForFree: true,
     creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
     dateModified: date,
-    // From the first published day (21/11/2026) on, one state a day (H.3).
-    temporalCoverage: `${PREMIER_JOUR_PUBLIE}/..`,
+    // The day the listed files describe (H.3): each is the state of that day, replaced every day; the series of the days
+    // lives in the « donnees » branch, which is no downloadable file (the second fresh review).
+    temporalCoverage: date.slice(0, 10),
     spatialCoverage: "France",
     distribution: fichiers.flatMap((f) => {
       const format = f.fichier.endsWith(".csv") ? "text/csv" : f.fichier.endsWith(".json") ? "application/json" : null;
@@ -104,9 +105,6 @@ export function jsonLdDataset(
   };
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
-
-/** The first day the collection published (21/11/2026): the start of the data's temporal coverage. */
-export const PREMIER_JOUR_PUBLIE = "2026-11-21";
 
 /** The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image. */
 export function metadonneesTexte(page: { chemin: string; titre: string; description: string }): Metadata {

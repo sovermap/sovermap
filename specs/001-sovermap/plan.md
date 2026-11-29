@@ -360,13 +360,15 @@ Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; 
 |---|---|---|
 | Visites | 5 000 visites de 4 pages (§ 3), 26 requêtes chacune (le plan de capacité ci-dessus) | ≈ 130 000 |
 | Google et Bing | chacun un passage complet par mois : les 2 300 pages du plan du site, et les 41 720 radiographies par les liens internes, HTML seulement (leurs moteurs gardent scripts et styles en cache) | ≈ 2 × 45 000 = 90 000 |
-| Autres moteurs et robots de recherche | Applebot, DuckDuckBot, Yandex, Qwant, PerplexityBot, OAI-SearchBot, Claude-SearchBot, Amzn-SearchBot, meta-webindexer… : ensemble, un passage complet | ≈ 45 000 |
+| Autres moteurs et robots de recherche | Applebot, DuckDuckBot, Yandex, Qwant, PerplexityBot, OAI-SearchBot, Claude-SearchBot, Amzn-SearchBot, meta-webindexer… : ensemble, un passage complet (les petits moteurs parcourent peu un site neuf) | ≈ 45 000 |
+| Robots des outils de référencement | AhrefsBot, SemrushBot, MJ12bot, DotBot… : comptés à zéro dans l'hypothèse centrale | 0 |
 | Assistants qui lisent une page pour une personne | ChatGPT-User, Claude-User, Perplexity-User… : quelques pages par question | ≈ 5 000 |
-| Robots d'entraînement | refusés par le pare-feu sur les radiographies : ne comptent pas ; ailleurs, un passage sur les 2 300 autres pages | ≈ 5 000 |
-| **Total** | | **≈ 275 000 (77 % de la cible)** |
+| Robots d'entraînement | refusés par le pare-feu sur les radiographies : ne comptent pas ; ailleurs, chacun des 8 un passage sur les 2 300 autres pages | ≈ 18 000 |
+| **Total** | | **≈ 288 000 (81 % de la cible)** |
 
-- **Décision** : aucune parade de plus avant l'ouverture. La plus simple, si la mesure dépassait la cible (interdire à tous les robots, dans `robots.txt`, les radiographies hors du périmètre « État ») cacherait leur `noindex` aux moteurs : leur adresse nue pourrait apparaître dans les résultats ; elle n'est donc prise que si la mesure l'exige.
-- **Les garde-fous** : la règle d'urgence (a) du pare-feu (tous les robots déclarés refusés sur les radiographies) au-delà de la moitié de la cible du mois ; la règle (b) (tout refusé sauf la page d'attente) au-delà de 80 % d'une limite de l'équipe (`lib/pare-feu.ts`, I.4) ; la page Usage relevée chaque semaine pendant le chantier, puis les e-mails d'usage de Vercel (guide d'entretien).
+- **Ce que l'hypothèse centrale ne couvre pas** (la seconde relecture neuve du chantier 3) : si chaque petit moteur faisait son propre passage complet (9 × 45 000) et si quatre outils de référencement en faisaient un chacun (4 × 45 000), le mois dépasserait de loin la cible (≈ 820 000), sans atteindre la limite de l'équipe avant les e-mails d'usage de Vercel. Les radiographies (41 720 pages, dont environ 39 800 hors du périmètre « État ») font presque tout le risque.
+- **Décision** : aucune parade de plus avant l'ouverture ; la mesure d'abord (I.5 : la page Usage toutes les trois heures pendant les douze premières heures, puis chaque semaine du chantier). La parade la plus simple, si la mesure dépasse le rythme de la cible (interdire à tous les robots, dans `robots.txt`, les radiographies hors du périmètre « État ») cacherait leur `noindex` aux moteurs : leur adresse nue pourrait apparaître dans les résultats ; elle n'est donc prise que si la mesure l'exige, par une PR.
+- **Les garde-fous** : la règle d'urgence (a) du pare-feu (tous les robots déclarés refusés sur les radiographies) au-delà de la moitié de la cible du mois, lue comme un rythme : la moitié atteinte avant le 15 du mois (à ce rythme, la cible entière serait dépassée), ou la cible entière à tout moment ; lue à la lettre, la règle s'allumerait chaque mois vers le 20 avec l'hypothèse centrale, et refuserait aussi Googlebot et Bingbot sur les radiographies sans raison. La règle (b) (tout refusé sauf la page d'attente) au-delà de 80 % d'une limite de l'équipe (`lib/pare-feu.ts`, I.4). Après le chantier, les e-mails d'usage de Vercel (guide d'entretien).
 
 ## 12. Données lues par le serveur, jamais par le navigateur (zéro tiers)
 
