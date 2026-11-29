@@ -9,10 +9,10 @@ import { adressePropre, exigerAdressePropre, type Regles, type RequetePage } fro
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexSocietes, nomPays, sourcesDe } from "@/lib/donnees/radiographie";
-import { estCleSociete, lireDomainesSociete, numeroDePage, pageDe } from "@/lib/donnees/societes";
+import { estCleSociete, lireDomainesSociete, numeroDePage, PAR_PAGE, pageDe } from "@/lib/donnees/societes";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
-import { partageDe } from "@/lib/referencement";
+import { partageDe, robotsDe } from "@/lib/referencement";
 
 type Props = { params: Promise<{ cle: string }>; searchParams: RequetePage };
 
@@ -36,13 +36,19 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const lu = await lecteur.fichier("index/exploitants.json");
   const s = lu.statut === "ok" ? lireIndexSocietes(lu.donnees)?.get(cle) : undefined;
   if (s === undefined) return {};
-  // A page of the list past the first is its own canonical address; a page that is not one answers a 308 (the page).
+  // A page of the list past the first is its own canonical address, with its number in its title, and stays out of the
+  // engines' index while they follow its links to the radiographies: one page per company is offered to a search
+  // (docs/referencement.md; the walk of the real day found the first page's title on each of them). A page that is not
+  // one answers a 308 (the page).
   const p = numeroDePage(s.domaines, Number(valeurs.page ?? "1"));
+  const pages = Math.max(1, Math.ceil(s.domaines / PAR_PAGE));
+  const titre = p === 1 ? t.titrePage(s.nom) : t.titrePageSuite(s.nom, p, pages);
   return {
-    title: t.titrePage(s.nom),
+    title: titre,
     description: t.descriptionPage(s.nom),
     alternates: { canonical: adressePage(cle, p) },
-    openGraph: partageDe("societe", fr.meta.titre(t.titrePage(s.nom)), t.descriptionPage(s.nom)),
+    robots: robotsDe(p === 1),
+    openGraph: partageDe("societe", fr.meta.titre(titre), t.descriptionPage(s.nom)),
   };
 }
 
