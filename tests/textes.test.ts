@@ -59,6 +59,18 @@ describe("the text pages (E.6)", () => {
     for (const [, version, jour] of versions) expect(texte).toContain(`${version} (${jour})`);
   });
 
+  it("ties « % », « § », a date, a version and a unit to their number (the review of E.11)", () => {
+    const N = " ";
+    expect(typographie("2 % des noms ; voir § 2.1")).toBe(`2${N}% des noms${N}; voir §${N}2.1`);
+    expect(typographie("le 21 juin 2004 et le 1er juin")).toBe(`le 21${N}juin 2004 et le 1er${N}juin`);
+    expect(typographie("WCAG 2.2, EUPL 1.2, RGAA 4.1.2, Licence Ouverte 2.0")).toBe(
+      `WCAG${N}2.2, EUPL${N}1.2, RGAA${N}4.1.2, Licence Ouverte${N}2.0`,
+    );
+    expect(typographie("200 lignes, 1 920 pixels, 33 jours")).toBe(`200${N}lignes, 1${N}920${N}pixels, 33${N}jours`);
+    // Nothing else: a number followed by any other word keeps its plain space.
+    expect(typographie("en 2026 les sites")).toBe("en 2026 les sites");
+  });
+
   it("keeps « n° » with its number (the second fresh review)", () => {
     expect(typographie("le décret n° 2007-1527 et la loi N° 12")).toBe("le décret n° 2007-1527 et la loi N° 12");
     expect(typographie("le n° du jour")).toBe("le n° du jour");
@@ -66,7 +78,7 @@ describe("the text pages (E.6)", () => {
 
   it("sets French typography", () => {
     expect(typographie("Domaine : un nom « État » de 1 900 domaines ?")).toBe(
-      "Domaine : un nom « État » de 1 900 domaines ?",
+      "Domaine : un nom « État » de 1 900 domaines ?",
     );
   });
 });
