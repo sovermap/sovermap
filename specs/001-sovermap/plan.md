@@ -318,7 +318,7 @@ Sources :
 - **Robots** :
   - jusqu'à l'ouverture, `robots.txt` interdit tout ;
   - à l'ouverture, le sitemap ne liste que les pages agrégées et les domaines du périmètre « État » ;
-  - les robots d'IA sont réglés par décision au lancement.
+  - les robots d'IA sont réglés par la décision C3-2 (les robots d'entraînement écartés des radiographies, `docs/referencement.md` § 6).
 - **Préfetch** : aucun préchargement automatique des liens de listes (`prefetch={false}`). Sans cela, une liste de 50 fiches coûterait 50 requêtes.
 - **Surveillance** : la page Usage de Vercel est relevée chaque semaine en T4 et en T10. Un dépassement mettrait en pause les deux sites (« A paused Hobby team doesn't resume on its own », vercel.com/docs, lu le 18/11/2026). Cela justifie la marge de 50 %, et la question D2.
 
@@ -350,7 +350,23 @@ Sources :
   1. avant l'ouverture (chantier 3) : alléger la première vue, à 10 requêtes au plus (moins de fichiers de police et de morceaux de script) ;
   2. après l'ouverture : relever la page Usage chaque semaine, et chaque jour pendant un pic ;
   3. à 70 % de la cible du mois : proposer au propriétaire de refermer la porte jusqu'au mois suivant (`SITE_PUBLIC`), ou une offre payante, annoncée comme payante et jamais choisie sans son accord.
-- **Les robots** (politique à décider au chantier 3 avec ces chiffres) : un passage complet d'un moteur sur le plan du site, environ 2 300 pages ; un robot qui suit tous les liens peut demander les 41 720 radiographies, environ 45 000 requêtes par passage (13 % de la cible). Les robots d'entraînement sont donc à écarter des radiographies au moins (`robots.txt`) ; un robot bloqué par le pare-feu de Vercel compte quand même dans les requêtes.
+- **Les robots** (politique décidée au chantier 3, C3-2, `docs/referencement.md` § 6) : un passage complet d'un moteur sur le plan du site, environ 2 300 pages ; un robot qui suit tous les liens peut demander les 41 720 radiographies (une page `noindex` est quand même parcourue), environ 45 000 requêtes par passage (13 % de la cible). Les robots d'entraînement sont écartés des radiographies, par `robots.txt` et par une règle du pare-feu de Vercel : d'après la page « Usage & Pricing for Vercel WAF » (16/06/2026, décision 1 du conseiller du propriétaire), une requête refusée par le pare-feu ne compte ni en requêtes ni en transfert (ce qui remplace l'hypothèse du 22/11/2026, « un robot bloqué compte quand même »).
+
+### La projection des coûts (29/11/2026, brief du chantier 3, E.5)
+
+Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; la mesure réelle viendra des 30 premiers jours) :
+
+| Origine | Hypothèse | Requêtes par mois |
+|---|---|---|
+| Visites | 5 000 visites de 4 pages (§ 3), 26 requêtes chacune (le plan de capacité ci-dessus) | ≈ 130 000 |
+| Google et Bing | chacun un passage complet par mois : les 2 300 pages du plan du site, et les 41 720 radiographies par les liens internes, HTML seulement (leurs moteurs gardent scripts et styles en cache) | ≈ 2 × 45 000 = 90 000 |
+| Autres moteurs et robots de recherche | Applebot, DuckDuckBot, Yandex, Qwant, PerplexityBot, OAI-SearchBot, Claude-SearchBot, Amzn-SearchBot, meta-webindexer… : ensemble, un passage complet | ≈ 45 000 |
+| Assistants qui lisent une page pour une personne | ChatGPT-User, Claude-User, Perplexity-User… : quelques pages par question | ≈ 5 000 |
+| Robots d'entraînement | refusés par le pare-feu sur les radiographies : ne comptent pas ; ailleurs, un passage sur les 2 300 autres pages | ≈ 5 000 |
+| **Total** | | **≈ 275 000 (77 % de la cible)** |
+
+- **Décision** : aucune parade de plus avant l'ouverture. La plus simple, si la mesure dépassait la cible (interdire à tous les robots, dans `robots.txt`, les radiographies hors du périmètre « État ») cacherait leur `noindex` aux moteurs : leur adresse nue pourrait apparaître dans les résultats ; elle n'est donc prise que si la mesure l'exige.
+- **Les garde-fous** : la règle d'urgence (a) du pare-feu (tous les robots déclarés refusés sur les radiographies) au-delà de la moitié de la cible du mois ; la règle (b) (tout refusé sauf la page d'attente) au-delà de 80 % d'une limite de l'équipe (`lib/pare-feu.ts`, I.4) ; la page Usage relevée chaque semaine pendant le chantier, puis les e-mails d'usage de Vercel (guide d'entretien).
 
 ## 12. Données lues par le serveur, jamais par le navigateur (zéro tiers)
 
