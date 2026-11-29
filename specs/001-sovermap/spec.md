@@ -69,7 +69,7 @@ Ce qui distingue Sovermap :
 
 **R10. Le Journal.** On y lit les changements confirmés (« déménagements »), jour par jour. Un changement n'apparaît qu'après deux collectes concordantes.
 
-**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (adresse sur sovermap.com, plus tard) ou par une issue GitHub publique. Il n'y a aucun formulaire sur le site. La correction est inscrite dans la page Corrections.
+**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (adresse sur sovermap.com, plus tard) ou par une issue GitHub publique. Il n'y a aucun formulaire de signalement sur le site (son seul formulaire, « Comparer deux ministères », R13, n'a que deux listes fermées). La correction est inscrite dans la page Corrections.
 
 ### P3 — plus tard
 
@@ -161,7 +161,7 @@ Le site ne montre pas :
 Il n'y aura pas :
 - de jeu ;
 - de classement « de la honte », de note morale, ni de commentaire politique ;
-- de compte visiteur, de formulaire, de base de données ni de Supabase ;
+- de compte visiteur, de formulaire à saisie libre, de base de données ni de Supabase (le seul formulaire, « Comparer deux ministères », n'a que deux listes fermées) ;
 - de requête HTTP vers les sites mesurés en V1 (le DNS seulement), sauf décision contraire.
 
 Hors du chantier T1 (voir `plan.md`) : la collecte quotidienne complète, l'Atlas réel, les fiches complètes, les textes définitifs, l'anglais, les pages légales finales, le branchement de sovermap.com et l'ouverture au public.

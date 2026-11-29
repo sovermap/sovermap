@@ -476,9 +476,14 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   await expect(tableau.locator("tfoot td").nth(1)).toHaveText("1");
   await expect(page.getByRole("heading", { name: t.exploitants("Ministère du Second Exemple") })).toBeVisible();
   // The same ministry twice, or an unknown one: the form only, never an error.
-  await page.goto("/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-de-l-exemple");
-  await expect(page.locator("main table")).toHaveCount(0);
-  await expect(page.locator("main")).toContainText(t.choisir);
+  for (const adresse of [
+    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-de-l-exemple",
+    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-inconnu",
+  ]) {
+    await page.goto(adresse);
+    await expect(page.locator("main table")).toHaveCount(0);
+    await expect(page.locator("main")).toContainText(t.choisir);
+  }
 });
 
 // The Journal's Atom feed (point 13, § 10): served as Atom, well formed, announced by the journal's page.

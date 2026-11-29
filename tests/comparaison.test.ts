@@ -47,9 +47,15 @@ describe("one side of the comparison", () => {
     expect(cote.categories.get("hors d'Europe")).toBe(2);
     expect(cote.categories.get("non déterminé")).toBe(1);
     expect(cote.societes).toHaveLength(PREMIERES_SOCIETES);
-    expect(cote.societes.slice(0, 2).map((s) => [s.societe, s.domaines])).toEqual([
+    // Companies only, most first, then by name: the unknown operator is no company, and never takes a place (the review
+    // of PR 7: at a tie it came first, and pushed a company out).
+    expect(cote.societes.map((s) => [s.societe, s.domaines])).toEqual([
       ["deux", 3],
       ["un", 2],
+      ["cinq", 1],
+      ["quatre", 1],
+      ["six", 1],
     ]);
+    expect(cote.societes.some((s) => s.societe === null)).toBe(false);
   });
 });

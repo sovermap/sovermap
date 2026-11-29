@@ -35,7 +35,10 @@ export function coteDe(
   domaines: readonly DomaineServi[],
   societes: IndexSocietes,
 ): CoteComparaison {
+  // The companies only: the domains whose operator is not known are said by their category (« non déterminé »), never
+  // as one of the companies that serve the most (the review of PR 7: that group took a place, and the first at a tie).
   const groupes = groupesDe(domaines, societes)
+    .filter((g) => g.societe !== null)
     .map((g) => ({ societe: g.societe, nom: g.nom, domaines: g.domaines.length }))
     .sort((x, y) => y.domaines - x.domaines || String(x.nom ?? "").localeCompare(String(y.nom ?? ""), "fr"));
   return {

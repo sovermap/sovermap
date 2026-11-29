@@ -122,7 +122,8 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/journal/2026-11-21", famille: "jour du journal, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "pages des ministères", attendu: "introuvable" },
   {
-    chemin: "/ministeres/comparer?a=ministere-de-la-culture&b=ministere-des-armees",
+    // Two ministries of the published list (day 8, by slugMinistere): a real comparison, not only the form.
+    chemin: "/ministeres/comparer?a=ministere-de-la-culture&b=ministere-de-l-interieur",
     famille: "comparaison de deux ministères",
     attendu: "introuvable",
   },

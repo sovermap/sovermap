@@ -472,8 +472,9 @@ export const fr = {
       titre: "Comparer deux ministères",
       description: `Deux ministères côte à côte${NBSP}: le nombre de leurs domaines, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
       chapo: "Deux ministères côte à côte, d’après la collecte du jour. Des faits, jamais un classement.",
-      premier: "Premier ministère",
-      second: "Second ministère",
+      // The list holds the Prime Minister and services too (the page of the ministries says « ministères et services »).
+      premier: "Premier ministère ou service",
+      second: "Second ministère ou service",
       bouton: "Comparer",
       /** The empty choice of each list, before one is made. */
       choixVide: "—",

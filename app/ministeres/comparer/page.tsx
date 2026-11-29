@@ -86,11 +86,13 @@ export default async function ComparerPage({ searchParams }: Props) {
       />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <form className="releve" method="get" action="/ministeres/comparer">
+      <form className="releve comparer" method="get" action="/ministeres/comparer">
         {choix("a", a, t.premier)}
         {choix("b", b, t.second)}
         <p>
-          <button type="submit">{t.bouton}</button>
+          <button type="submit" className="bouton">
+            {t.bouton}
+          </button>
         </p>
       </form>
       {cotes === null ? (
