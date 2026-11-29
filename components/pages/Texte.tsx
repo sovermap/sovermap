@@ -43,6 +43,7 @@ export async function PageSources({ page, langue, searchParams }: PropsTexte) {
       <ListeAttributions
         attributions={attributionsDe(etat.donnees, demarches.statut === "ok" ? demarches : null, langue)}
         langue={langue}
+        francaises={demarches.statut === "ok" ? [demarches.periode] : []}
       />
     </PageTexte>
   );

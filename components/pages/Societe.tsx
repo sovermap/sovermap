@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-propre";
@@ -138,7 +139,11 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             <p className="releve-note">{t.siegeExplication}</p>
           </>
         )}
-        {s.controle === null ? null : <p>{t.controle(s.controle)}</p>}
+        {s.controle === null ? null : (
+          <p>
+            <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
+          </p>
+        )}
         <p className="releve-note">{t.source(sources.referentiels.societes ?? d.radiographie.nonDetermine)}</p>
       </section>
       <section className="releve" aria-labelledby="titre-domaines">

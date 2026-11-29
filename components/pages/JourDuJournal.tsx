@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
@@ -86,7 +87,8 @@ export async function PageJour({ langue, params, searchParams }: PropsPageA<"dat
                     <LienDuSite lien={lienRadiographie(langue, c.domaine, deLEtat)} className="valeur">
                       <Valeur texte={c.domaine} />
                     </LienDuSite>
-                    <p>{t.avantApres(c.avant, c.apres)}</p>
+                    {/* The layer's two states, as the collection writes them (its French categories). */}
+                    <p lang={langueDesDonnees(langue)}>{t.avantApres(c.avant, c.apres)}</p>
                   </li>
                 ))}
               </ul>

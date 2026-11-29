@@ -1,14 +1,30 @@
+import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
-/** One « term : value » row; a value not published says so (`nonPublie`, in the page's language). */
-function Ligne({ terme, valeur, nonPublie }: { terme: string; valeur: string | null; nonPublie: string }) {
+/**
+ * One « term : value » row; a value not published says so (`nonPublie`, in the page's language); a value the
+ * collection writes in French (`langueValeur`) says its language on a page in another one.
+ */
+function Ligne({
+  terme,
+  valeur,
+  nonPublie,
+  langueValeur,
+}: {
+  terme: string;
+  valeur: string | null;
+  nonPublie: string;
+  langueValeur?: "fr" | undefined;
+}) {
   return (
     <div className="releve-ligne">
       <dt>{terme}</dt>
-      <dd className="valeur">{valeur ?? nonPublie}</dd>
+      <dd className="valeur" lang={valeur === null ? undefined : langueValeur}>
+        {valeur ?? nonPublie}
+      </dd>
     </div>
   );
 }
@@ -39,7 +55,13 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
             terme={t.collecte.duree}
             valeur={q.collecte.dureeMinutes === null ? null : minutes(q.collecte.dureeMinutes)}
           />
-          <Ligne nonPublie={t.nonPublie} terme={t.collecte.point} valeur={q.collecte.pointDeMesure} />
+          {/* The collection writes its point of measure in French (« serveur de GitHub Actions… »). */}
+          <Ligne
+            nonPublie={t.nonPublie}
+            terme={t.collecte.point}
+            valeur={q.collecte.pointDeMesure}
+            langueValeur={langueDesDonnees(langue)}
+          />
           <Ligne nonPublie={t.nonPublie} terme={t.collecte.methode} valeur={q.methode} />
         </dl>
       </section>

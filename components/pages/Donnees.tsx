@@ -88,6 +88,7 @@ export async function PageDonnees({ langue, searchParams }: PropsPage) {
       <ListeAttributions
         attributions={attributionsDe(etat.donnees, demarches.statut === "ok" ? demarches : null, langue)}
         langue={langue}
+        francaises={demarches.statut === "ok" ? [demarches.periode] : []}
       />
       <section className="texte-section" aria-labelledby="donnees-verifier">
         <h2 id="donnees-verifier">{t.verifier}</h2>

@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -85,7 +86,11 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
                 <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
                   {s.nom}
                 </Link>
-                {s.controle === null ? null : <p>{d.societes.controle(s.controle)}</p>}
+                {s.controle === null ? null : (
+                  <p>
+                    <AvecValeurFrancaise langue={langue} phrase={d.societes.controle} valeur={s.controle} />
+                  </p>
+                )}
                 <p className="valeur">{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
             ))}

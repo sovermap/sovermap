@@ -1,3 +1,4 @@
+import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -46,7 +47,8 @@ export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
               <td className="valeur">{s.fiche ?? ""}</td>
               <td>{s.id}</td>
               <td className="valeur">{s.date === null ? "" : date(s.date)}</td>
-              <td>{s.etat}</td>
+              {/* The collection's own French word (« du jour »…): said so on an English page. */}
+              <td lang={langueDesDonnees(langue)}>{s.etat}</td>
             </tr>
           ))}
         </tbody>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import { Chaine, type Etape } from "./Chaine";
 import { CoucheLue } from "./CoucheLue";
@@ -405,7 +406,16 @@ export function VueRadiographie({
                         )}
                       </p>
                       <p className="releve-note">{t.champ(t.niveau, niveau(e.niveau))}</p>
-                      {expert ? <p className="releve-note">{t.champ(t.exploitant.preuve, e.preuve)}</p> : null}
+                      {/* The evidence is the collection's own words (« plage … de la liste officielle »). */}
+                      {expert ? (
+                        <p className="releve-note">
+                          <AvecValeurFrancaise
+                            langue={langue}
+                            phrase={(preuve) => t.champ(t.exploitant.preuve, preuve)}
+                            valeur={e.preuve}
+                          />
+                        </p>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

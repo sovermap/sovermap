@@ -1,3 +1,4 @@
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import type { DonneesOuvertes } from "@/lib/donnees/ouvertes";
 import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
@@ -15,7 +16,12 @@ export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; l
       <ul>
         {donnees.sources.map((s) => (
           <li key={`${s.id}-${s.fiche}`}>
-            {t.source(s.id, s.fiche, s.date === null ? t.sansDate : date(s.date), s.etat)}
+            {/* The source's state is the collection's own French word (« du jour »…): said so on an English page. */}
+            <AvecValeurFrancaise
+              langue={langue}
+              phrase={(etat) => t.source(s.id, s.fiche, s.date === null ? t.sansDate : date(s.date), etat)}
+              valeur={s.etat}
+            />
           </li>
         ))}
       </ul>

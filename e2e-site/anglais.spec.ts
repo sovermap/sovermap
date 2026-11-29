@@ -172,6 +172,26 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
   }
 });
 
+// The data's own French words on an English page (WCAG 3.1.2): marked in French there, never on a French page.
+test("anglais : les mots français des données sont dits en français, sur les pages anglaises seulement", async ({
+  page,
+}) => {
+  await page.goto("/en/qualite");
+  await expect(page.locator('section[aria-labelledby="q-sources"] td[lang="fr"]').first()).toHaveText("du jour");
+  await page.goto("/en/demarches");
+  await expect(page.locator('main [lang="fr"]', { hasText: "octobre 2026" })).toHaveCount(2);
+  await page.goto("/en/donnees");
+  await expect(page.locator('.attributions [lang="fr"]', { hasText: "octobre 2026" })).toHaveCount(1);
+  await page.goto("/en/radiographie/nuage.example?mode=expert");
+  await expect(page.locator('#couche-5 [lang="fr"]').first()).toBeVisible();
+  await page.goto("/en");
+  await expect(page.locator('.atlas-chiffre [lang="fr"]')).toHaveCount(1);
+  for (const chemin of ["/qualite", "/demarches", "/donnees", "/radiographie/nuage.example?mode=expert", "/"]) {
+    await page.goto(chemin);
+    await expect(page.locator('main [lang="fr"]'), chemin).toHaveCount(0);
+  }
+});
+
 test("anglais : une Radiographie hors du périmètre « État » n'a pas de version anglaise", async ({ page, request }) => {
   // The English one answers « not found »; the French one names no English alternate, and its switch leads to the
   // English home page.

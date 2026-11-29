@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -82,7 +83,11 @@ export async function PageSocietes({ langue, searchParams }: PropsPage) {
                 <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
                   {s.nom}
                 </Link>
-                {s.controle === null ? null : <span className="liste-controle">{t.controle(s.controle)}</span>}
+                {s.controle === null ? null : (
+                  <span className="liste-controle">
+                    <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
+                  </span>
+                )}
               </th>
               <td>{siegeDe(s, langue)}</td>
               <td className="nombre valeur">{nombre(s.domaines)}</td>

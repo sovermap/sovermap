@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { type DemarcheServie, lireIndexDemarches, servieDe } from "@/lib/donnees/demarches";
@@ -98,7 +99,7 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
   const t = mots.demarches;
   const { nombre } = formats(langue);
   /** The language of the Observatoire's own words, when the page's is another. */
-  const francais = langue === "fr" ? undefined : "fr";
+  const francais = langueDesDonnees(langue);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   const lu = etat.statut === "ok" ? await lecteur.fichier("index/demarches.json") : etat;
@@ -115,7 +116,14 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
       />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <p className="releve-note">{t.entete(nombre(index.demarches.length), String(index.edition), index.periode)}</p>
+      {/* The edition's period is the Observatoire's own words (« octobre 2026 »): said in French on an English page. */}
+      <p className="releve-note">
+        <AvecValeurFrancaise
+          langue={langue}
+          phrase={(periode) => t.entete(nombre(index.demarches.length), String(index.edition), periode)}
+          valeur={index.periode}
+        />
+      </p>
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
           it scrolls sideways inside its own, reachable by the keyboard (the review of the démarches' page). */}
       <div className="tableau-defilant" tabIndex={0} role="region" aria-label={t.tableau}>
@@ -157,7 +165,13 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
           </tbody>
         </table>
       </div>
-      <p className="releve-note">{t.source(String(index.edition), index.periode)}</p>
+      <p className="releve-note">
+        <AvecValeurFrancaise
+          langue={langue}
+          phrase={(periode) => t.source(String(index.edition), periode)}
+          valeur={index.periode}
+        />
+      </p>
     </Coque>
   );
 }
