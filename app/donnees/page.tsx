@@ -92,7 +92,7 @@ export default async function DonneesPage() {
             origineDuSite(),
             d.date,
             fichiers.flatMap(({ fichier, adresse }) =>
-              adresse !== null && fichier.endsWith(".csv") ? [{ fichier, adresse }] : [],
+              adresse !== null && fichier.startsWith("sovermap-") ? [{ fichier, adresse }] : [],
             ),
           ),
         }}

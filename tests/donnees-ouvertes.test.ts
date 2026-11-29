@@ -49,17 +49,28 @@ describe("the open data's page (F.1)", () => {
   it("describes the dataset for the engines, as JSON that no « < » can close", () => {
     const texte = jsonLdDataset("https://sovermap.com", "2026-11-22", [
       { fichier: "sovermap-domains.csv", adresse: "https://github.com/exemple/sovermap/releases/download/x/a.csv" },
+      { fichier: "sovermap-domains.json", adresse: "https://github.com/exemple/sovermap/releases/download/x/a.json" },
+      { fichier: "SHA256SUMS", adresse: "https://github.com/exemple/sovermap/releases/download/x/SHA256SUMS" },
     ]);
     expect(texte).not.toContain("<");
     const donnees = JSON.parse(texte) as Record<string, unknown>;
     expect(donnees["@type"]).toBe("Dataset");
     expect(donnees["url"]).toBe("https://sovermap.com/donnees");
     expect(String(donnees["description"]).length).toBeGreaterThanOrEqual(50);
+    // H.3: its creator, its temporal coverage from the first published day, free access, CSV and JSON files only.
+    expect(donnees["creator"]).toEqual({ "@type": "Organization", name: "Sovermap", url: "https://sovermap.com/" });
+    expect(donnees["temporalCoverage"]).toBe("2026-11-21/..");
+    expect(donnees["isAccessibleForFree"]).toBe(true);
     expect(donnees["distribution"]).toEqual([
       {
         "@type": "DataDownload",
         encodingFormat: "text/csv",
         contentUrl: "https://github.com/exemple/sovermap/releases/download/x/a.csv",
+      },
+      {
+        "@type": "DataDownload",
+        encodingFormat: "application/json",
+        contentUrl: "https://github.com/exemple/sovermap/releases/download/x/a.json",
       },
     ]);
   });

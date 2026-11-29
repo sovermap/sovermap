@@ -211,14 +211,19 @@ test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, c
   expect(await cle.text()).toBe(CLE_INDEXNOW);
 });
 
-test("accueil : les données structurées WebSite donnent le nom du site et son adresse", async ({ page }) => {
+test("accueil : les données structurées WebSite et Organization donnent le nom du site, son adresse et son logo", async ({
+  page,
+}) => {
   await page.goto("/");
   const scripts = page.locator('script[type="application/ld+json"]');
   await expect(scripts).toHaveCount(1);
-  const donnees = JSON.parse((await scripts.textContent()) ?? "{}") as Record<string, unknown>;
-  expect(donnees["@type"]).toBe("WebSite");
-  expect(donnees["name"]).toBe(fr.site.name);
-  expect(String(donnees["url"])).toMatch(/^https?:\/\/[^/]+\/$/);
+  const donnees = JSON.parse((await scripts.textContent()) ?? "{}") as { "@graph"?: Record<string, unknown>[] };
+  const [site, organisation] = donnees["@graph"] ?? [];
+  expect(site?.["@type"]).toBe("WebSite");
+  expect(site?.["name"]).toBe(fr.site.name);
+  expect(String(site?.["url"])).toMatch(/^https?:\/\/[^/]+\/$/);
+  expect(organisation?.["@type"]).toBe("Organization");
+  expect(String(organisation?.["logo"])).toMatch(/\/apple-touch-icon\.png$/);
 });
 
 test("clavier : le lien d'évitement d'abord, puis chaque élément atteint montre son focus", async ({ page }) => {
@@ -512,7 +517,8 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
 }) => {
   await page.goto("/radiographie/service.example");
   await page.emulateMedia({ media: "print" });
-  for (const masque of [".entete", ".radiographie-modes", ".pied"]) await expect(page.locator(masque).first()).toBeHidden();
+  for (const masque of [".entete", ".radiographie-modes", ".pied"])
+    await expect(page.locator(masque).first()).toBeHidden();
   await expect(page.locator(".couche").first()).toBeVisible();
   await expect(page.locator("section.citer")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
