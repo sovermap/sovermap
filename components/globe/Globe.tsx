@@ -169,6 +169,15 @@ export function Globe({ fils, origine, choisi, onChoisir }: Props) {
       if (annule || !canvas || !conteneur) return;
       const s = module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: false });
       scene.current = s;
+      // The main thread breathes between the scene's construction, the compilation of its shaders and its first frame:
+      // shorter tasks rather than one long one, while the page stays answerable (G.5, Lighthouse's blocking time).
+      await new Promise<void>((fin) => setTimeout(fin, 0));
+      await s.preparer();
+      if (annule) {
+        s.liberer();
+        scene.current = null;
+        return;
+      }
       const plafond = Math.min(2, window.devicePixelRatio || 1);
       let dpr = plafond;
       const mesure: Mesure = { fps: [], dpr, pret: false };

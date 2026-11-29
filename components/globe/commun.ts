@@ -25,6 +25,8 @@ export type Etiquette = { code: string; x: number; y: number; visible: boolean }
 
 /** What the page asks of a scene; the page owns the loop, the pointer and the labels. */
 export type Scene = {
+  /** Compiles the shaders without holding the main thread (KHR_parallel_shader_compile), before the first frame. */
+  preparer(): Promise<void>;
   dessiner(t: number, dt: number): void;
   taille(largeur: number, hauteur: number, dpr: number): void;
   glisser(dx: number, dy: number): void;
