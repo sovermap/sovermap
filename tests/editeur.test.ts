@@ -22,14 +22,19 @@ describe("the legal notices", () => {
     expect(page).toContain("par un particulier, qui a choisi de rester anonyme");
     // The law's condition is said; that it is met is said only once the publisher has sent his identity (C.11).
     expect(page).toContain("avoir donné à son hébergeur ses nom, prénoms, domicile et numéro de téléphone");
-    expect(page).not.toContain("ont été communiqués");
+    // Any wording that says it is done, not only « ont été communiqués » (the review of PR 6): none until C.11.
+    expect(page).not.toMatch(
+      /(ont été|a été|sont) (communiqu|transmis|donné|remis)|a (communiqué|transmis|donné) (son|ses)/,
+    );
     expect(page).toContain(CONTACT);
     expect(CONTACT).toBe("contact@sovermap.com");
   });
 
   it("name the host by its name and address, and the other services", () => {
     expect(page).toContain(`${HEBERGEUR.nom}, ${HEBERGEUR.adresse}`);
-    for (const service of ["Cloudflare, Inc.", "Brevo, Paris", "GitHub, Inc."]) expect(page).toContain(service);
+    for (const service of ["Cloudflare, Inc.", "GitHub, Inc."]) expect(page).toContain(service);
+    // No service that sends e-mail is named while none is used (point 05, option A: Brevo's code would tie two domains).
+    expect(page).not.toContain("Brevo");
   });
 
   it("send the right of reply through the host, within three months, published within three days", () => {

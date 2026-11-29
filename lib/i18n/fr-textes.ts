@@ -54,7 +54,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site), de GitHub, filiale de Microsoft (pour le code et les données), et de Brevo (pour répondre aux messages) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier. Elles peuvent figurer parmi les sociétés mesurées (voir ",
+            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site) et de GitHub, filiale de Microsoft (pour le code et les données) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier. Elles peuvent figurer parmi les sociétés mesurées (voir ",
             { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
             ").",
           ],
@@ -760,9 +760,9 @@ export const confidentialite: PageDeTexte = soignee({
   court: "Confidentialité",
   titre: "Confidentialité",
   description:
-    "Ce que Sovermap sait de ses visiteurs : aucun cookie ni traceur de sa part ; parfois, la session de défi de son hébergeur ; ses journaux techniques ; vos droits.",
+    "Ce que Sovermap sait de ses visiteurs : aucun cookie ni traceur de sa part ; les journaux de son hébergeur ; les messages qu’on lui écrit ; vos droits.",
   chapo:
-    "Sovermap n’a ni compte, ni cookie, ni traceur. Il ne reste que ce que tout site produit : les journaux techniques de son hébergeur, et parfois sa protection contre les robots.",
+    "Sovermap n’a ni compte, ni cookie, ni traceur. Il ne reste que les journaux techniques de son hébergeur, les messages que vous lui écrivez, et, en cas d’attaque, la vérification de son hébergeur.",
   sections: [
     {
       titre: "Le responsable du traitement",
@@ -786,7 +786,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap ne le lit pas. La protection contre les robots de Vercel est éteinte sur ce site ; seules ses protections automatiques contre les attaques restent actives (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap ne le lit pas. La protection contre les robots de Vercel est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site qui refuse aux seuls robots d’entraînement déclarés des IA la lecture des radiographies, sans vérification ni cookie (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -832,7 +832,7 @@ export const confidentialite: PageDeTexte = soignee({
               { valeur: CONTACT },
               " ou à ",
               { valeur: CONTACT_SECURITE },
-              " passent par le routage du courrier de Cloudflare, Inc., qui les transmet à la boîte de l’éditeur ; les réponses partent de l’adresse du site par Brevo, une société française. Ils ne servent qu’à répondre, et sont gardés un an au plus. La politique de confidentialité de Cloudflare déclare qu’il respecte le Data Privacy Framework UE–États-Unis.",
+              " passent par le routage du courrier de Cloudflare, Inc., qui les transmet à la boîte de l’éditeur, chez un fournisseur de messagerie établi aux États-Unis. Ils ne servent qu’à traiter la demande (une correction, une faille), au titre de l’intérêt légitime de l’éditeur à tenir le site exact et sûr (RGPD, article 6, 1, f), et sont gardés un an au plus. Cloudflare et ce fournisseur déclarent respecter le Data Privacy Framework UE–États-Unis.",
             ],
           ],
         },
@@ -971,7 +971,6 @@ export const mentionsLegales: PageDeTexte = soignee({
         {
           liste: [
             ["Le nom de domaine, son DNS et le routage du courrier : Cloudflare, Inc., San Francisco, États-Unis."],
-            ["L’envoi des réponses écrites depuis l’adresse du site : Brevo, Paris, France."],
             [
               "Le code et les fichiers de données : GitHub, Inc., San Francisco, États-Unis, filiale de Microsoft Corporation.",
             ],

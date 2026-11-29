@@ -133,6 +133,16 @@ describe("the site's reading of the data (B.9)", () => {
     }
   });
 
+  it("reads nothing for a malformed account, and logs the failure once (the review of PR 6)", async () => {
+    const g = github();
+    publier(g, "2026-11-22");
+    const { l, journal } = lecteur(g, { env: { SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: "a/b" } });
+    expect(await l.etat()).toEqual({ statut: "indisponible" });
+    expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "indisponible" });
+    expect(g.lus).toEqual([]);
+    expect(journal).toEqual(["donnees : lecture en échec (etat.json : configuration)"]);
+  });
+
   it("names the account in the shared cache's keys by a fingerprint only", () => {
     const g = github();
     const cles: string[][] = [];

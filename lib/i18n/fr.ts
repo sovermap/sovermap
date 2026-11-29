@@ -511,7 +511,7 @@ export const fr = {
       categorie: "Siège retenu",
       domaines: "Domaines",
     },
-    aucun: "Aucun site mesuré ce jour-là.",
+    aucun: "Aucun site rattaché à ce territoire ce jour-là.",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap les rattache par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi. Les territoires se rempliront à la collecte qui suivra le premier rattachement.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
