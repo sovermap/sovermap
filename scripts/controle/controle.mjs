@@ -143,6 +143,25 @@ async function verrouiller(numero) {
 }
 
 /**
+ * Our word on one of our issues. They are locked, and an app cannot comment a locked issue (GitHub's answer, community
+ * discussion 25230; the second fresh review): it is unlocked for the comment, then locked again, whatever happened.
+ */
+async function commenter(issue, texte) {
+  if (issue.locked === true) {
+    try {
+      await api(`repos/${DEPOT}/issues/${issue.number}/lock`, { methode: "DELETE" });
+    } catch {
+      note(`issue n° ${issue.number} : déverrouillage impossible`);
+    }
+  }
+  try {
+    await api(`repos/${DEPOT}/issues/${issue.number}/comments`, { methode: "POST", corps: { body: texte } });
+  } finally {
+    await verrouiller(issue.number);
+  }
+}
+
+/**
  * Opens the issue, or comments the one already open. An e-mail goes with a new issue, and with a comment that says
  * something new (another problem than the last one said): never the same alert twice, never a new problem in silence.
  */
@@ -153,7 +172,7 @@ async function signaler(titre, lignes) {
   const ouverte = await issueOuverte(titre);
   if (ouverte !== null) {
     const nouveau = !(await dernierMot(ouverte)).startsWith(probleme);
-    await api(`repos/${DEPOT}/issues/${ouverte.number}/comments`, { methode: "POST", corps: { body: corps } });
+    await commenter(ouverte, corps);
     note(`issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : ""} : ${titre}`);
     if (nouveau) nouvelles.push({ numero: ouverte.number, titre, premiere: lignes[0] ?? "" });
     return ouverte.number;
@@ -169,7 +188,7 @@ async function signaler(titre, lignes) {
 async function clore(titre, raison) {
   const ouverte = await issueOuverte(titre);
   if (ouverte === null) return;
-  await api(`repos/${DEPOT}/issues/${ouverte.number}/comments`, { methode: "POST", corps: { body: raison } });
+  await commenter(ouverte, raison);
   await api(`repos/${DEPOT}/issues/${ouverte.number}`, { methode: "PATCH", corps: { state: "closed" } });
   note(`issue n° ${ouverte.number} fermée : ${titre}`);
 }

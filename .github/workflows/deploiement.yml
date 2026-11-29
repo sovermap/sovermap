@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   # A push or a manual run always deploys; the daily run, only when the production serves another commit than main's.
+  # The redirects are followed: once the domain is in place, the project's default address sends to sovermap.com (C.6),
+  # and a redirect read as « no version » would deploy every day.
   decider:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -39,7 +41,7 @@ jobs:
           ORIGINE: https://sovermap.vercel.app
         run: |
           if [ "$EVENEMENT" != "schedule" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          servi=$(curl -fsS --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
+          servi=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
           if [ "$servi" = "${TETE:0:7}" ]; then
             echo "La production sert déjà la tête de main ($servi) : rien à déployer."
             echo "deployer=false" >> "$GITHUB_OUTPUT"

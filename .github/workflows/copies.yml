@@ -59,9 +59,12 @@ jobs:
           { cat rapport.md; echo; echo "Exécution n° $RUN (Actions › Copies épinglées)."; } > corps.md
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
           # Each month's renewal to make sends its e-mail (job « alerte »), a new issue or a comment (the fresh review of
-          # chantier 3); a new issue is locked: only the robot comments it.
+          # chantier 3); a new issue is locked: only the robot comments it. An app cannot comment a locked issue (the
+          # second fresh review): unlocked for the comment, locked again after; the e-mail goes even if it fails.
           if [ -n "$n" ]; then
-            gh issue comment "$n" --repo "$REPO" --body-file corps.md
+            gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+            gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+            gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
           else
             adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
             n="${adresse##*/}"

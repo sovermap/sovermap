@@ -188,6 +188,29 @@ describe("the collection's workflow", () => {
     expect(horloge).toBeLessThan(seconde.indexOf("docker run -d --name knot"));
   });
 
+  it("unlocks one of our locked issues for each word, and locks it again (an app cannot comment a locked issue)", () => {
+    let mots = 0;
+    for (const fichier of readdirSync(".github/workflows").filter((f) => f.endsWith(".yml"))) {
+      const lignes = readFileSync(`.github/workflows/${fichier}`, "utf8")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l !== "" && !l.startsWith("#"));
+      lignes.forEach((l, i) => {
+        if (!/^gh issue (comment|close) "\$n"/.test(l)) return;
+        mots += 1;
+        expect(lignes[i - 1], `${fichier} : ${l}`).toMatch(
+          /^gh issue unlock "\$n" --repo "\$REPO" > \/dev\/null 2>&1 \|\| true$/,
+        );
+        expect(lignes[i + 1], `${fichier} : ${l}`).toMatch(/^gh issue lock "\$n" --repo "\$REPO" --reason resolved /);
+      });
+      // A new issue is locked as soon as it is opened.
+      expect(lignes.filter((l) => l.startsWith("adresse=$(gh issue create")).length, fichier).toBeLessThanOrEqual(
+        lignes.filter((l) => l.startsWith("gh issue lock ")).length,
+      );
+    }
+    expect(mots).toBe(5);
+  });
+
   it("has shell blocks that bash can read (a stray quote would fail a day's run)", () => {
     const bash = spawnSync("bash", ["--version"], { encoding: "utf8" });
     if (bash.error !== undefined || bash.status !== 0) return; // no bash here: the CI's runner has one

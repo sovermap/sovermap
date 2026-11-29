@@ -59,8 +59,12 @@ jobs:
               echo
               echo "Le site sert l'état publié le plus récent, avec sa date. Exécution n° $RUN (Actions › Fraîcheur)."
             } > corps.md
+            # Our issues are locked, and an app cannot comment a locked issue (the second fresh review): unlocked for
+            # the comment, locked again after.
             if [ -n "$n" ]; then
-              gh issue comment "$n" --repo "$REPO" --body-file corps.md
+              gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+              gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
             else
               # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints. It is locked: only
               # the robot comments it (the fresh review of chantier 3).
@@ -70,7 +74,9 @@ jobs:
               echo "fin=$fin" >> "$GITHUB_OUTPUT"
             fi
           elif [ -n "$n" ]; then
+            gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
             gh issue close "$n" --repo "$REPO" --comment "La collecte est de nouveau à jour : la dernière date de $fin."
+            gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
           fi
 
   # GitHub disables the scheduled workflows of a public repository after 60 days without activity: every 6 hours, this

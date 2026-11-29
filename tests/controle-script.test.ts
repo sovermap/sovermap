@@ -8,41 +8,73 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { moisArchive, WORKFLOWS_PLANIFIES } from "../scripts/controle/regles.mjs";
 
 const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
 afterAll(() => rmSync(DOSSIER, { recursive: true, force: true }));
 
+// Like GitHub, it refuses a comment on a locked issue, even from an app with « issues: write » (community discussion
+// 25230; the second fresh review): our issues are locked, so the script must unlock them for its word.
 const FAUX_GITHUB = `
 import { appendFileSync, readFileSync } from "node:fs";
 const scenario = JSON.parse(readFileSync(process.env.SCENARIO, "utf8"));
+const verrous = new Map((scenario.issues ?? []).map((i) => [i.number, i.locked === true]));
 const reponse = (status, corps) =>
   new Response(corps === null ? null : JSON.stringify(corps), { status, headers: { "content-type": "application/json" } });
+const introuvable = () => reponse(404, { message: "Not Found" });
 globalThis.fetch = async (adresse, init = {}) => {
   const u = new URL(String(adresse));
   const chemin = u.pathname.replace(/^\\//, "");
   const methode = init.method ?? "GET";
-  appendFileSync(process.env.APPELS, JSON.stringify({ methode, chemin, corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
+  appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin, corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
+  // Outside GitHub's API: the production's security.txt, when the scenario has one; nothing else (the npm registry).
+  if (u.hostname !== "api.github.com") {
+    if (chemin === ".well-known/security.txt" && scenario.securityTxt) return new Response(scenario.securityTxt, { status: 200 });
+    return introuvable();
+  }
+  const numero = Number(/^repos\\/exemple\\/depot\\/issues\\/(\\d+)/.exec(chemin)?.[1] ?? 0);
   if (methode === "GET" && chemin === "repos/exemple/depot/issues") {
     const createur = u.searchParams.get("creator");
-    const issues = (scenario.issues ?? []).filter((i) => createur === null || i.user.login === createur);
+    const issues = (scenario.issues ?? [])
+      .filter((i) => createur === null || i.user.login === createur)
+      .map((i) => ({ ...i, locked: verrous.get(i.number) === true }));
     return reponse(200, u.searchParams.get("page") === "1" ? issues : []);
   }
   if (methode === "GET" && /^repos\\/exemple\\/depot\\/actions\\/workflows\\/[^/]+$/.test(chemin)) {
     const etat = (scenario.workflows ?? {})[chemin.split("/").pop()];
-    return etat === undefined ? reponse(404, { message: "Not Found" }) : reponse(200, { state: etat });
+    return etat === undefined ? introuvable() : reponse(200, { state: etat });
   }
   if (methode === "GET" && chemin.endsWith("/comments")) return reponse(200, scenario.commentaires ?? []);
   if (methode === "GET" && chemin === "repos/exemple/depot/pulls") return reponse(200, scenario.prs ?? []);
+  if (methode === "GET" && chemin.endsWith("/check-runs")) return reponse(200, { check_runs: scenario.controles ?? [] });
+  if (methode === "GET" && chemin === "repos/exemple/depot") return reponse(200, { size: scenario.taille ?? 1024 });
+  if (methode === "GET" && chemin.startsWith("repos/exemple/depot/releases/tags/")) {
+    return (scenario.releases ?? []).includes(chemin.split("/").pop()) ? reponse(200, {}) : introuvable();
+  }
+  if (methode === "GET" && chemin === "repos/exemple/depot/contents/etat.json" && scenario.etat) {
+    return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
+  }
+  if (chemin.endsWith("/lock") && (methode === "PUT" || methode === "DELETE")) {
+    verrous.set(numero, methode === "PUT");
+    return reponse(204, null);
+  }
   if (methode === "PUT") return reponse(204, null);
-  if (methode === "POST" && chemin === "repos/exemple/depot/issues") return reponse(201, { number: 41 });
+  if (methode === "POST" && chemin.endsWith("/comments")) {
+    if (verrous.get(numero) === true) return reponse(403, { message: "Unable to create comment because issue is locked." });
+    return reponse(201, {});
+  }
+  if (methode === "POST" && chemin === "repos/exemple/depot/issues") {
+    verrous.set(41, false);
+    return reponse(201, { number: 41 });
+  }
   if (methode === "POST" || methode === "PATCH") return reponse(200, {});
-  return reponse(404, { message: "Not Found" });
+  return introuvable();
 };
 `;
 const MODULE = path.join(DOSSIER, "faux-github.mjs");
 writeFileSync(MODULE, FAUX_GITHUB);
 
-type Appel = { methode: string; chemin: string; corps: Record<string, unknown> | null };
+type Appel = { hote: string; methode: string; chemin: string; corps: Record<string, unknown> | null };
 let n = 0;
 
 /** Runs the script in a mode against a scenario: its exit code, its calls, and what it wrote for the e-mail. */
@@ -78,30 +110,28 @@ function lancer(mode: string, scenario: Record<string, unknown>, env: Record<str
   return { code: r.status, appels, sortie: readFileSync(fichier("sortie.txt"), "utf8"), erreurs: r.stderr };
 }
 
-const ACTIFS = Object.fromEntries(
-  [
-    "collecte.yml",
-    "fraicheur.yml",
-    "archives.yml",
-    "copies.yml",
-    "annuaire.yml",
-    "deploiement.yml",
-    "controle-quotidien.yml",
-    "controle-mensuel.yml",
-  ].map((f) => [f, "active"]),
-);
-const issue = (numero: number, titre: string, login: string) => ({
+/** Every scheduled workflow of the repository, active. */
+const ACTIFS = Object.fromEntries(WORKFLOWS_PLANIFIES.map((f) => [f, "active"]));
+const issue = (numero: number, titre: string, login: string, locked = false) => ({
   number: numero,
   title: titre,
   user: { login },
   comments: 0,
+  locked,
 });
+/** The calls made to one issue, in their order, as « METHOD path-end ». */
+const suite = (r: ReturnType<typeof lancer>, numero: number) =>
+  r.appels
+    .filter((a) => a.chemin.startsWith(`repos/exemple/depot/issues/${numero}`) && a.methode !== "GET")
+    .map((a) => `${a.methode} ${a.chemin.replace(`repos/exemple/depot/issues/${numero}`, "") || "/"}`);
 
 describe("the checks' script (scripts/controle/controle.mjs)", () => {
   it("« entretien » enables the workflows again, and opens no issue at all when all is well", () => {
     const r = lancer("entretien", { workflows: ACTIFS });
     expect(r.code, r.erreurs).toBe(0);
-    expect(r.appels.filter((a) => a.methode === "PUT" && a.chemin.endsWith("/enable"))).toHaveLength(8);
+    expect(r.appels.filter((a) => a.methode === "PUT" && a.chemin.endsWith("/enable"))).toHaveLength(
+      WORKFLOWS_PLANIFIES.length,
+    );
     expect(r.appels.filter((a) => a.methode === "POST")).toEqual([]);
     expect(r.sortie).toContain("alerte=false");
   });
@@ -144,6 +174,73 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const corps = String(r.appels.find((a) => a.methode === "POST")?.corps?.["body"]);
     expect(corps).toContain("- /qualite répond 200, pas 404");
     expect(corps).not.toContain("autre chose");
+  });
+
+  it("unlocks one of our locked issues for its word, then locks it again, and closes it", () => {
+    const r = lancer(
+      "deploiement",
+      { issues: [issue(9, "Déploiement en échec", "github-actions[bot]", true)] },
+      { RESULTAT: "success" },
+    );
+    expect(r.code, r.erreurs).toBe(0);
+    expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PATCH /"]);
+  });
+
+  it("comments a locked issue still open with a new problem, and sends its e-mail", () => {
+    const r = lancer(
+      "production",
+      { issues: [issue(9, "Production : probe:prod rouge", "github-actions[bot]", true)] },
+      { CODE: "1", LIGNES: "probe:prod : /qualite répond 200, pas 404" },
+    );
+    expect(r.code).toBe(1);
+    expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock"]);
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« quotidien », when all is well: the workflows enabled again, no issue, no e-mail", () => {
+    const r = lancer("quotidien", { workflows: ACTIFS });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.appels.filter((a) => a.methode === "PUT" && a.chemin.endsWith("/enable"))).toHaveLength(
+      WORKFLOWS_PLANIFIES.length,
+    );
+    expect(r.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    // No domain yet (DOMAINES empty): no certificate is read.
+    expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with an e-mail", () => {
+    const pr = {
+      number: 12,
+      title: "chore(deps-dev): bump vitest from 5.1.2 to 5.1.3",
+      user: { login: "dependabot[bot]" },
+      head: { sha: "a".repeat(40), ref: "dependabot/npm_and_yarn/vitest-5.1.3" },
+      created_at: new Date().toISOString(),
+      auto_merge: null,
+    };
+    const r = lancer("quotidien", { workflows: ACTIFS, prs: [pr], controles: [{ conclusion: "failure" }] });
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Dependabot : une mise à jour attend");
+    expect(String(creee?.corps?.["body"])).toContain("1 contrôle(s) en échec");
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« mensuel » always writes its bulletin: « Sovermap va bien » when nothing waits", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.sortie).toContain("alerte=true");
+    // Today's deadlines may or may not be near (echeances.json, the real clock): the bulletin is written either way.
+    expect(r.sortie).toMatch(/objet=(Sovermap va bien|\d+ points? à regarder)/);
+    expect(r.sortie).toContain("Dernière collecte : 28/11/2026.");
+    // The npm registry is asked, never written to; no deployment is started: security.txt, built with +360 days, says
+    // the last one is 5 days old.
+    expect(r.appels.filter((a) => a.hote !== "api.github.com").every((a) => a.methode === "GET")).toBe(true);
+    expect(r.appels.some((a) => a.chemin.endsWith("/dispatches"))).toBe(false);
   });
 
   it("an issue of the same title opened by a visitor never silences an alert", () => {
