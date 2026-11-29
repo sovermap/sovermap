@@ -52,7 +52,7 @@ export default async function RegionPage({ params }: Props) {
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
       <h1 className="titre-page">{t.titrePage(region.nom)}</h1>
-      <figure className="releve">
+      <figure className="releve" role="group" aria-label={t.fond}>
         <CarteFrance titre={t.carteRegion(region.nom)} cadrer={departementsDeLaRegion(code)} />
         <figcaption className="releve-note">{t.fond}</figcaption>
       </figure>

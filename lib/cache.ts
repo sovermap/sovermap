@@ -58,6 +58,7 @@ export const TEXTES = [
   "/methode",
   "/confidentialite",
   "/mentions-legales",
+  "/plan-du-site",
 ];
 
 /** The cache rules of next.config.ts's headers(): none behind a closed door. */

@@ -30,7 +30,9 @@ describe("the text pages (E.6)", () => {
       expect(p.chemin).toMatch(/^\/[a-z-]+$/);
       expect(chemins.has(p.chemin), p.chemin).toBe(false);
       chemins.add(p.chemin);
-      for (const lien of liensDe(p)) expect(lien, p.chemin).toMatch(/^\/[a-z0-9-]*(#[a-z0-9-]+)?$/);
+      for (const lien of liensDe(p)) {
+        expect(lien, p.chemin).toMatch(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(#[a-z0-9-]+)?$/);
+      }
       expect(p.description.length, p.chemin).toBeGreaterThanOrEqual(50);
       expect(p.description.length, p.chemin).toBeLessThanOrEqual(180);
     }

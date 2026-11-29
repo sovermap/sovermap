@@ -66,7 +66,7 @@ export default async function DepartementPage({ params }: Props) {
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
       <h1 className="titre-page">{t.titrePage(departement.nom)}</h1>
       {surLaCarte ? (
-        <figure className="releve">
+        <figure className="releve" role="group" aria-label={t.fond}>
           <CarteFrance
             titre={collectivite ? t.carteCollectivite(departement.nom) : t.carteDepartement(departement.nom)}
             surligner={new Set([code])}

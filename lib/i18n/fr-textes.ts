@@ -792,7 +792,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap ne le lit pas. La protection contre les robots de Vercel est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site qui refuse aux seuls robots d’entraînement déclarés des IA la lecture des radiographies, sans vérification ni cookie (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection contre les robots de Vercel est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site qui refuse aux seuls robots d’entraînement déclarés des IA la lecture des radiographies, sans vérification ni cookie (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -1021,6 +1021,90 @@ export const mentionsLegales: PageDeTexte = soignee({
   relu: false,
 });
 
+/**
+ * The site map (RGAA 4.1.2, criterion 12.1; MEGA C3, G.3): with the main menu, the second way to every page. The search
+ * of the Atlas finds the domains, not the pages: a map, linked from the footer of every page, finds the pages.
+ */
+export const planDuSite: PageDeTexte = soignee({
+  chemin: "/plan-du-site",
+  court: "Plan du site",
+  titre: "Plan du site",
+  description:
+    "Toutes les pages de Sovermap : les données (l’Atlas, les ministères, les exploitants, les territoires, les démarches, le journal), la méthode et le site.",
+  chapo: "Toutes les pages de Sovermap, par rubrique.",
+  sections: [
+    {
+      titre: "Les données",
+      blocs: [
+        {
+          liste: [
+            [
+              { lien: "L’Atlas", vers: "/" },
+              " : la part des sites de l’État qui dépendent d’un siège hors de l’Union européenne, les pays des sièges, et la recherche d’un domaine.",
+            ],
+            [
+              { lien: "Les ministères", vers: "/ministeres" },
+              " et les services de l’État, chacun avec ses domaines ; ",
+              { lien: "Comparer deux ministères", vers: "/ministeres/comparer" },
+              ".",
+            ],
+            [
+              { lien: "Les sociétés et organismes", vers: "/societes" },
+              " qui hébergent ou diffusent les sites mesurés, chacun avec ses domaines.",
+            ],
+            [
+              { lien: "Les territoires", vers: "/territoires" },
+              " : les régions, les départements, les communes et leurs groupements.",
+            ],
+            [{ lien: "Les démarches en ligne", vers: "/demarches" }, " et ce qui sert chacune d’elles."],
+            [{ lien: "Le journal", vers: "/journal" }, " des changements confirmés, jour par jour."],
+            [{ lien: "Qualité et fraîcheur", vers: "/qualite" }, " de la collecte du jour."],
+            [
+              { lien: "Les données ouvertes", vers: "/donnees" },
+              " : les fichiers du jour, leurs licences et leurs sommes de contrôle.",
+            ],
+            [
+              "Une radiographie par domaine mesuré, et une page par pays des sièges : la recherche de l’Atlas trouve chaque domaine, et les pages des ministères, des sociétés et des pays y mènent.",
+            ],
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Comprendre",
+      blocs: [
+        {
+          liste: [
+            [{ lien: "La méthode", vers: "/methode" }, ", refaisable à la main."],
+            [{ lien: "Les sources", vers: "/sources" }, ", leurs licences et leurs limites."],
+            [{ lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, "."],
+            [{ lien: "Le glossaire", vers: "/glossaire" }, "."],
+            [{ lien: "Sovermap passé à sa propre radiographie", vers: "/radiographie-de-sovermap" }, "."],
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Le site",
+      blocs: [
+        {
+          liste: [
+            [{ lien: "À propos", vers: "/a-propos" }, "."],
+            [{ lien: "Signaler une erreur", vers: "/corrections" }, "."],
+            [{ lien: "Accessibilité", vers: "/accessibilite" }, "."],
+            [{ lien: "Confidentialité", vers: "/confidentialite" }, "."],
+            [{ lien: "Crédits", vers: "/credits" }, "."],
+            [{ lien: "Mentions légales", vers: "/mentions-legales" }, "."],
+          ],
+        },
+      ],
+    },
+  ],
+  sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
+  revision: REVISION_C3,
+  relu: false,
+});
+
 export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   aPropos,
   methode,
@@ -1033,4 +1117,5 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   confidentialite,
   credits,
   mentionsLegales,
+  planDuSite,
 ];

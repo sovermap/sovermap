@@ -44,7 +44,7 @@ export default async function TerritoiresPage() {
       <FilAriane miettes={[{ nom: fr.coque.navigation.territoires, chemin: "/territoires" }]} />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <figure className="releve">
+      <figure className="releve" role="group" aria-label={t.fond}>
         <CarteFrance titre={t.carte} />
         <figcaption className="releve-note">{t.fond}</figcaption>
       </figure>
