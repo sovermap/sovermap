@@ -39,9 +39,12 @@ const MODE = process.argv[2];
 const JETON = process.env.GH_TOKEN ?? "";
 const DEPOT = process.env.REPO ?? "";
 const ORIGINE = (process.env.ORIGINE ?? "https://sovermap.com").replace(/\/$/, "");
-const DOMAINES = (process.env.DOMAINES ?? "sovermap.com www.sovermap.com").split(/\s+/).filter(Boolean);
+// None until the domain is served by Vercel (the variable DOMAINES_CERTIFICATS, set at C.2): no certificate to read.
+const DOMAINES = (process.env.DOMAINES ?? "").split(/\s+/).filter(Boolean);
 const ESSAI = (process.env.ESSAI_REACTIVATION ?? "").trim();
 const RUN = process.env.RUN ?? "?";
+/** The workflow of the run, by its name (run numbers belong to each workflow): « Collecte », « Fraîcheur »… */
+const WORKFLOW = (process.env.WORKFLOW ?? "").trim() || "Contrôle";
 const maintenant = new Date();
 
 if (!["quotidien", "mensuel", "entretien", "production", "deploiement"].includes(MODE ?? "")) {
@@ -93,9 +96,20 @@ const TITRES_CONNUS = new Set([
   "Copie épinglée à renouveler",
 ]);
 
-/** The open issues of the repository (never a pull request). */
+/** Every page of a list of the API (100 a page, 20 pages at most). */
+async function toutesLesPages(chemin) {
+  const tout = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const lot = await api(`${chemin}${chemin.includes("?") ? "&" : "?"}per_page=100&page=${page}`);
+    tout.push(...lot);
+    if (lot.length < 100) break;
+  }
+  return tout;
+}
+
+/** The open issues of the repository (never a pull request), every page of them. */
 async function issuesOuvertes() {
-  return (await api(`repos/${DEPOT}/issues?state=open&per_page=100`)).filter((i) => i.pull_request === undefined);
+  return (await toutesLesPages(`repos/${DEPOT}/issues?state=open`)).filter((i) => i.pull_request === undefined);
 }
 
 /**
@@ -103,14 +117,29 @@ async function issuesOuvertes() {
  * by a visitor never silences an alert, and is never commented nor closed here (the automated security review).
  */
 async function issueOuverte(titre) {
-  return (await issuesOuvertes()).find((i) => i.title === titre && i.user?.login === NOS_WORKFLOWS) ?? null;
+  const nos = await toutesLesPages(`repos/${DEPOT}/issues?state=open&creator=${encodeURIComponent(NOS_WORKFLOWS)}`);
+  return nos.find((i) => i.pull_request === undefined && i.title === titre && i.user?.login === NOS_WORKFLOWS) ?? null;
 }
 
-/** The text of our last word on an issue: its last comment by our workflows, else its body. */
+/** The text of our last word on an issue: its last comment by our workflows (the last page of them), else its body. */
 async function dernierMot(issue) {
-  const commentaires = await api(`repos/${DEPOT}/issues/${issue.number}/comments?per_page=100`);
+  const derniere = Math.max(1, Math.ceil(Number(issue.comments ?? 0) / 100));
+  const commentaires = await api(`repos/${DEPOT}/issues/${issue.number}/comments?per_page=100&page=${derniere}`);
   const nos = commentaires.filter((c) => c.user?.login === NOS_WORKFLOWS);
   return String((nos.at(-1) ?? issue).body ?? "");
+}
+
+/**
+ * Locks a new issue of our workflows: only the repository's collaborators may comment it, never a visitor whose words
+ * the gesture « regarde l'issue n° X » would bring to Claude Code (the fresh review of the chantier's branches). A lock
+ * that fails is said, never an alarm.
+ */
+async function verrouiller(numero) {
+  try {
+    await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
+  } catch {
+    note(`issue n° ${numero} : verrou impossible`);
+  }
 }
 
 /**
@@ -118,7 +147,7 @@ async function dernierMot(issue) {
  * something new (another problem than the last one said): never the same alert twice, never a new problem in silence.
  */
 async function signaler(titre, lignes) {
-  const pied = `Exécution n° ${RUN} (Actions › Contrôle ${MODE}).`;
+  const pied = `Exécution n° ${RUN} (Actions › ${WORKFLOW}).`;
   const probleme = lignes.join("\n");
   const corps = `${probleme}\n\n${pied}`;
   const ouverte = await issueOuverte(titre);
@@ -130,6 +159,7 @@ async function signaler(titre, lignes) {
     return ouverte.number;
   }
   const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
+  await verrouiller(creee.number);
   nouvelles.push({ numero: creee.number, titre, premiere: lignes[0] ?? "" });
   note(`issue n° ${creee.number} ouverte : ${titre}`);
   return creee.number;
@@ -263,6 +293,10 @@ function finDuCertificat(hote) {
 }
 
 async function certificats() {
+  if (DOMAINES.length === 0) {
+    note("certificats : aucun domaine à surveiller encore (DOMAINES_CERTIFICATS)");
+    return;
+  }
   const lignes = [];
   for (const hote of DOMAINES) {
     try {
@@ -387,8 +421,7 @@ async function mensuel() {
       );
     }
   });
-  if (illisible)
-    points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › Contrôle mensuel).`);
+  if (illisible) points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › ${WORKFLOW}).`);
   return bulletin({
     derniereCollecte,
     dernierDeploiement,
@@ -426,29 +459,52 @@ async function production() {
   }
 }
 
-/** The deployment's outcome (RESULTAT, the deployment job's result): a failure opens its issue, a success closes it. */
+/**
+ * The deployment's outcome (RESULTAT, the deployment job's result; DEPLOYE, « true » once Vercel has deployed): a
+ * failure opens its issue, a success closes it. A failure after the deployment is probe:prod finding the new
+ * production off its course: never said as « the previous deployment is still served » (the fresh review).
+ */
 async function deploiement() {
   if (process.env.RESULTAT === "success") {
     await clore(TITRES.deploiement, "Le déploiement suivant a réussi.");
     return;
   }
-  await signaler(TITRES.deploiement, [
-    "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
-    "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : Claude Code reproduit l'erreur en local.",
-  ]);
+  await signaler(
+    TITRES.deploiement,
+    process.env.DEPLOYE === "true"
+      ? [
+          "La production a été déployée, mais probe:prod la trouve en écart : la production sert le nouveau déploiement, avec cet écart.",
+          "S'il montre une donnée, une donnée personnelle ou une page hors de la porte fermée, c'est urgent : la porte se referme d'abord (I.4).",
+        ]
+      : [
+          "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
+          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : Claude Code reproduit l'erreur en local.",
+        ],
+  );
 }
 
 let message = null;
-if (MODE === "quotidien" || MODE === "mensuel" || MODE === "entretien") await controle("workflows", entretien);
-if (MODE === "quotidien") {
-  await controle("Dependabot", dependabot);
-  await controle("certificats", certificats);
-} else if (MODE === "mensuel") {
-  message = await mensuel();
-} else if (MODE === "production") {
-  await production();
-} else {
-  await deploiement();
+switch (MODE) {
+  case "quotidien":
+    await controle("workflows", entretien);
+    await controle("Dependabot", dependabot);
+    await controle("certificats", certificats);
+    break;
+  case "mensuel":
+    await controle("workflows", entretien);
+    message = await mensuel();
+    break;
+  case "entretien":
+    await controle("workflows", entretien);
+    break;
+  case "production":
+    await production();
+    break;
+  case "deploiement":
+    await deploiement();
+    break;
+  default:
+    throw new Error(`mode inconnu : ${MODE}`);
 }
 if (MODE !== "mensuel" && nouvelles.length > 0) {
   message = {
@@ -457,7 +513,7 @@ if (MODE !== "mensuel" && nouvelles.length > 0) {
   };
 }
 sortie(message);
-if (process.env.GITHUB_STEP_SUMMARY !== undefined) {
+if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Contrôle ${MODE}\n\n${resume.map((l) => `- ${l}`).join("\n")}\n`);
 }
 if (illisible) process.exit(1);

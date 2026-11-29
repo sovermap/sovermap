@@ -60,7 +60,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(alertes[0]?.raisons).toEqual(["une version majeure"]);
     expect(alertes[1]?.raisons[0]).toContain("actions de GitHub");
     expect(alertes[2]?.raisons).toEqual(["sa fusion automatique est éteinte"]);
-    expect(alertes[3]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis 22 jours"]);
+    expect(alertes[3]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis plus de 14 jours"]);
   });
 
   it("does not ask for an automatic merge before its workflow exists (it comes at the end of the chantier)", () => {

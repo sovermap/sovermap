@@ -58,13 +58,16 @@ jobs:
           titre="Copie épinglée à renouveler"
           { cat rapport.md; echo; echo "Exécution n° $RUN (Actions › Copies épinglées)."; } > corps.md
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
+          # Each month's renewal to make sends its e-mail (job « alerte »), a new issue or a comment (the fresh review of
+          # chantier 3); a new issue is locked: only the robot comments it.
           if [ -n "$n" ]; then
             gh issue comment "$n" --repo "$REPO" --body-file corps.md
           else
-            # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints.
             adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
-            echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
+            n="${adresse##*/}"
+            gh issue lock "$n" --repo "$REPO" --reason resolved || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
           fi
+          echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
       # Green only when every copy could be read: a copy that could not be read turns the run red, after the issue.
       - env:
           CODE: ${{ steps.verification.outputs.code }}

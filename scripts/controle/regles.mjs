@@ -75,7 +75,8 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
     if (actions) raisons.push("une mise à jour des actions de GitHub, que seul Claude Code fusionne");
     else if (fusionAutomatique && !pr.fusionAuto) raisons.push("sa fusion automatique est éteinte");
     const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
-    if (age > 14) raisons.push(`ouverte depuis ${age} jours`);
+    // A fixed text: an age that changes every day would make each daily comment « new », an e-mail a day.
+    if (age > 14) raisons.push("ouverte depuis plus de 14 jours");
     if (raisons.length > 0) alertes.push({ numero: pr.numero, titre: pr.titre, raisons });
   }
   return alertes;

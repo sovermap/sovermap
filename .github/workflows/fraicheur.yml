@@ -62,8 +62,10 @@ jobs:
             if [ -n "$n" ]; then
               gh issue comment "$n" --repo "$REPO" --body-file corps.md
             else
-              # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints.
+              # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints. It is locked: only
+              # the robot comments it (the fresh review of chantier 3).
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
+              gh issue lock "${adresse##*/}" --repo "$REPO" --reason resolved || echo "::warning::L'issue n'a pas pu être verrouillée."
               echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
               echo "fin=$fin" >> "$GITHUB_OUTPUT"
             fi
@@ -100,6 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
         run: node scripts/controle/controle.mjs entretien
 
   alerte-retard:

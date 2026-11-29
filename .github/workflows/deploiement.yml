@@ -58,6 +58,8 @@ jobs:
     environment: production
     permissions:
       contents: read
+    outputs:
+      deploye: ${{ steps.vercel.outputs.deploye }}
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
@@ -125,6 +127,7 @@ jobs:
             fi
           done
           rm -f "$journal"
+          echo "deploye=true" >> "$GITHUB_OUTPUT"
       # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
       # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
       - name: La production vue de l'extérieur
@@ -170,7 +173,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
           RESULTAT: ${{ needs.deployer.result }}
+          # « true » once Vercel has deployed: a failure after it is probe:prod's, on the new production.
+          DEPLOYE: ${{ needs.deployer.outputs.deploye }}
         run: node scripts/controle/controle.mjs deploiement
 
   alerte:

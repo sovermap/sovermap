@@ -673,6 +673,26 @@ jobs:
           # replaced every day beside the backup file; never in the history of the « donnees » branch.
           gh release upload donnees-courant ../collecte/ouvertes/* --clobber
 
+  # A published day closes the issue « Collecte bloquée » of an earlier day, if one is open: the next blocked day opens a
+  # new one, with its e-mail (the fresh review of chantier 3).
+  debloquer:
+    needs: publier
+    if: needs.publier.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          titre="Collecte bloquée"
+          n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty") || n=""
+          if [ -n "$n" ]; then
+            gh issue close "$n" --repo "$REPO" --comment "La collecte du jour est publiée." || echo "::warning::L'issue n° $n n'a pas pu être fermée."
+          fi
+
   alerter:
     needs: [jour, mesurer-1, mesurer-2, assembler, publier]
     if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
@@ -710,13 +730,16 @@ jobs:
           } > corps.md
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
+          # Every blocked collection sends its e-mail (job « alerte »), a new issue or a comment: each is a day that may
+          # still be saved before 18:30 UTC (the fresh review). A new issue is locked: only the robot comments it.
           if [ -n "$n" ]; then
             gh issue comment "$n" --repo "$REPO" --body-file corps.md
           else
-            # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints.
             adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
-            echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
+            n="${adresse##*/}"
+            gh issue lock "$n" --repo "$REPO" --reason resolved || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
           fi
+          echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
           # Nothing was published: the run ends in red, beside the issue (brief B.7).
           echo "Rien n'a été publié : l'exécution finit en rouge." >> "$GITHUB_STEP_SUMMARY"
           exit 1
@@ -752,6 +775,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
         run: node scripts/controle/controle.mjs entretien
 
   alerte:
