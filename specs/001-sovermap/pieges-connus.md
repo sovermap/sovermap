@@ -258,3 +258,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : aucune à ce jour ; le statut 404 est juste (robots, CDN), et un navigateur avec JavaScript affiche la page introuvable. À relire à chaque version de Next.js.
 86. **`next dev` ajoute un bloc à `AGENTS.md`** (Next.js 16.4.6, 29/11/2026) : « This block is written and re-added by `next dev` » ; notre `AGENTS.md` dit déjà la même chose, en français.
     - Parade : après tout `next dev`, `git checkout -- AGENTS.md` (le site se vérifie sur un build de production, jamais sur le serveur de développement).
+87. **`sha256sum` de Git Bash fait précéder l'empreinte d'une barre oblique inverse quand le chemin en contient une** (29/11/2026) : la ligne commence par `\`, et la comparaison des 64 premiers caractères échoue.
+    - Parade : `sha256sum < fichier` (le fichier par l'entrée standard).
+88. **Le premier déploiement après un déménagement de dépôt écrit, dans son journal public, la version que servait la production** (29/11/2026) : `probe:prod` attend le nouveau commit et dit « la production sert <ancienne empreinte> », une empreinte de l'ancien dépôt.
+    - Parade : les journaux de cette exécution passés à la liste des mots interdits, puis supprimés (`DELETE …/actions/runs/<id>/logs`) ; une fois seulement.
