@@ -1,0 +1,52 @@
+// IndexNow (brief of chantier 3, H.5): sends to the engines that share IndexNow the addresses of the site's sitemap
+// changed since yesterday (TOUT=true: every address, once, at the opening). Nothing is sent while the sitemap is empty:
+// the site closed to indexing (lib/porte.ts). Plain Node.js, no dependency, no token; it prints counts and HTTP codes.
+//   node scripts/indexnow/envoyer.mjs
+import { readdirSync, readFileSync } from "node:fs";
+import { aEnvoyer, corps, issue, lots, ORIGINE, pagesDe, plansDe, POINT_D_ENTREE, veille } from "./regles.mjs";
+
+const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+const AGENT = `Sovermap-bot/${version} (+https://github.com/sovermap/sovermap)`;
+const tout = process.env.TOUT === "true";
+
+// The key: the one file of public/ named after its own content (lib/indexnow.ts, tests/securite-txt.test.ts).
+const cles = readdirSync("public").filter(
+  (f) => /^[a-z0-9]{32}\.txt$/.test(f) && readFileSync(`public/${f}`, "utf8").trim() === f.slice(0, -4),
+);
+if (cles.length !== 1) {
+  console.log(`IndexNow : ${cles.length} fichier(s) de clé dans public/, 1 attendu ; rien n'est envoyé.`);
+  process.exit(1);
+}
+const cle = cles[0].slice(0, -4);
+
+async function lire(adresse) {
+  const r = await fetch(adresse, { headers: { "User-Agent": AGENT }, redirect: "follow" });
+  if (!r.ok) throw new Error(`${adresse} répond ${r.status}`);
+  return r.text();
+}
+
+const plans = plansDe(await lire(`${ORIGINE}/sitemap.xml`));
+if (plans.length === 0) {
+  console.log("IndexNow : le plan du site est vide (le site est fermé à l'indexation) : rien à envoyer.");
+  process.exit(0);
+}
+const pages = [];
+for (const plan of plans) pages.push(...pagesDe(await lire(plan)));
+const depuis = veille(new Date());
+const adresses = aEnvoyer(pages, depuis, tout);
+console.log(
+  `IndexNow : ${pages.length} page(s) au plan du site ; ${adresses.length} à envoyer (${tout ? "toutes" : `changées depuis le ${depuis}`}).`,
+);
+let echec = false;
+for (const [i, lot] of lots(adresses).entries()) {
+  const r = await fetch(POINT_D_ENTREE, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8", "User-Agent": AGENT },
+    body: JSON.stringify(corps(lot, cle)),
+  });
+  const verdict = issue(r.status);
+  console.log(`envoi ${i + 1} : ${lot.length} adresse(s), HTTP ${r.status} (${verdict})`);
+  if (verdict === "échec") echec = true;
+  if (verdict === "plus tard") break;
+}
+if (echec) process.exitCode = 1;
