@@ -1,0 +1,113 @@
+// The open data's words in English (F.1): lib/i18n/fr-donnees.ts, key for key and in the same order. Apart from the
+// dictionary: these words name the day's files, a sign of data (« donnees-courant ») that the browser's files never
+// carry while the door is closed (scan:build). Only the server reads this module. English typography: no space before
+// « : ; ! ? »; a non-breaking space keeps a licence or a standard with its version (Licence Ouverte 2.0, CC BY 4.0).
+// The official names of French sources stay in French, as in lib/i18n/en.ts. Typed by the French words' own shape.
+import type * as Francais from "./fr-donnees";
+
+const NBSP = " ";
+
+/** The open data's page (F.1): the day's files, their licences, the dated sources, how to check a file. */
+export const donneesOuvertes: typeof Francais.donneesOuvertes = {
+  titre: "The data",
+  description: `Sovermap’s data, free to reuse: the day’s state in CSV and JSON, with their schema, their licences, their dated sources and their checksums.`,
+  chapo: "Everything Sovermap publishes may be reused freely. Here is the day’s state, as open files.",
+  fichiers: "The day’s files",
+  /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
+  sansLiens: "Their download links will be given here when the site opens.",
+  fichiersDate: (date: string) =>
+    `The state published on ${date}, replaced every day, and marked “en préparation” (in preparation) until the opening.`,
+  noms: {
+    "sovermap-domains.csv": "the domains, layer by layer (CSV)",
+    "sovermap-domains.json": "the domains (JSON)",
+    "sovermap-operators.csv": "the operators, companies or public bodies (CSV)",
+    "sovermap-operators.json": "the operators (JSON)",
+    "sovermap-ministries.csv": "the ministries (CSV)",
+    "sovermap-ministries.json": "the ministries (JSON)",
+    "sovermap-countries.csv": "the countries of the headquarters (CSV)",
+    "sovermap-countries.json": "the countries of the headquarters (JSON)",
+    "datapackage.json": "the schema of each file, its fields described in French, its licence and its sources",
+    SHA256SUMS: "the checksums",
+    "donnees-courant.tar.gz": "the day’s complete state, as the site reads it",
+  },
+  licences: "The licences",
+  licencesTexte: [
+    `The data: Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, which remain subject to its terms.`,
+    `The code: EUPL${NBSP}1.2.`,
+    "The holder: “Les contributeurs de Sovermap” (the Sovermap contributors).",
+  ],
+  sources: "The day’s sources",
+  methode: (version: string) => `Version of the method: ${version}.`,
+  source: (id: string, fiche: number, date: string, etat: string) =>
+    `${id} (entry ${fiche} of the sources register): copy dated ${date}, ${etat}.`,
+  sansDate: "date unknown",
+  verifier: "Check a file",
+  verifierTexte:
+    "Each file has its SHA-256 checksum in SHA256SUMS. To check it, in the folder of the downloaded files:",
+  commandes: {
+    windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
+    unix: "sha256sum -c SHA256SUMS",
+  },
+  commandeWindows: "Windows command (PowerShell)",
+  commandeUnix: "macOS or Linux command",
+  jeu: "Sovermap: who hosts French public websites",
+  /** The attributions (docs/sources.md), each with the real date of the file the day's state was made from. */
+  attributions: {
+    exigees: "The required attributions",
+    exigeesIntro:
+      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from. None implies an endorsement by the producer.",
+    courtoisie: "The courtesy attributions",
+    courtoisieIntro: "Those that no licence requires, given as a courtesy, dated in the same way.",
+    /** « on 21 November 2026 », or « from 20 November 2026 to 21 November 2026 » for files or readings of several days. */
+    periode: (debut: string, fin: string) => (debut === fin ? `on ${fin}` : `from ${debut} to ${fin}`),
+    dinumArchive: (date: string) =>
+      `Source: DINUM / Etalab, list of domain names of public bodies, archived copy dated ${date}, https://github.com/etalab/noms-de-domaine-organismes-publics, Licence Ouverte${NBSP}2.0.`,
+    dinum: (date: string) =>
+      `Source: DINUM, list of domain names of public bodies, version dated ${date}, Licence Ouverte${NBSP}2.0.`,
+    dila: (fichier: string, date: string) =>
+      `Source: Service-Public.gouv.fr / DILA, Référentiel de l’organisation administrative de l’État, file ${fichier} dated ${date}, https://echanges.dila.gouv.fr/OPENDATA/RefOrgaAdminEtat/FluxAnneeCourante/dila_refOrga_admin_Etat_fr_latest.zip, Licence Ouverte.`,
+    sig: (date: string) =>
+      `Source: Service d’information du Gouvernement (SIG), Observatoire de l’écosystème numérique de l’État – Sites internet, update of ${date} — Licence Ouverte${NBSP}2.0.`,
+    mesr: (date: string) =>
+      `Source: ministère de l’Enseignement supérieur, de la Recherche et de l’Espace (the French ministry for higher education, research and space), Main higher education institutions, updated on ${date} — Licence Ouverte.`,
+    /** Card 55: when the démarches are shown (their page). */
+    observatoire: (edition: string, periode: string) =>
+      `Source: DINUM, Observatoire de la qualité des démarches en ligne, edition ${edition} (${periode}), Licence Ouverte${NBSP}2.0.`,
+    sirene: (periode: string) => `Source: Insee, Sirene database (www.insee.fr), data read ${periode}.`,
+    ripe: (date: string) =>
+      `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
+    ue: (date: string) =>
+      `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6), read on ${date}.`,
+    ueCcBy: (annee: string) =>
+      `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
+    rir: (periode: string) =>
+      `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
+    iptoasn: (date: string) => `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0, snapshot dated ${date}.`,
+    gleif: (periode: string) => `LEI data: GLEIF, read ${periode}.`,
+    naturalEarth: "Base map: Natural Earth (public domain).",
+    psl: (date: string) =>
+      `Registered domains: Public Suffix List (publicsuffix.org), MPL${NBSP}2.0, version dated ${date}.`,
+    cellar: "References of the EU’s decisions: Cellar, Publications Office of the European Union.",
+  },
+};
+
+/**
+ * The words of /llms.txt in English (brief of chantier 3, E.4): what Sovermap is, and where an AI finds the day's whole
+ * files rather than reading 41,720 pages. They name the day's files: only the server reads them, and the address
+ * answers 404 behind a closed door (lib/porte.ts).
+ */
+export const llms: typeof Francais.llms = {
+  titre: "Sovermap",
+  resume:
+    "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument, based only on the public data of the DNS.",
+  invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
+  fichiers: "The day’s files",
+  reference: "The method and the sources",
+  liens: {
+    methode: ["Method", "the method, which anyone can redo by hand"],
+    sources: ["Sources", "the register of the sources, with their licences"],
+    donnees: ["Data", "the open files, their licences and their checksums"],
+    code: ["Code", "the code and the history of the data"],
+  },
+  ferme: "Sovermap is not yet open to robots.",
+};

@@ -1,7 +1,7 @@
 // French dictionary: the one source of every text shown or read aloud by the site, metadata included. No text is
-// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English comes after the launch (decision D5,
-// chantier T11) and will follow this file key for key. French typography: a non-breaking space before « : ; ! ? » and
-// inside « », compound names never split (DESIGN.md §6).
+// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English (decision D5, chantier T11; plan K)
+// follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
+// before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6).
 const NBSP = " ";
 
 export const fr = {

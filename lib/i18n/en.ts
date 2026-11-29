@@ -1,0 +1,670 @@
+// English dictionary (decision D5, chantier T11): lib/i18n/fr.ts key for key, in the same order; the one source of
+// every English text shown or read aloud by the site, metadata included. No text is written in a component:
+// `npm run lint:design` refuses it (DESIGN.md §9). British English. English typography: no space before : ; ! ? or %,
+// curly quotes “ ” with no inner space (‘ ’ in the ‘State’ scope); a non-breaking space still keeps a time with its
+// zone and a number with its unit symbol, and compound names are never split (DESIGN.md §6). Its shape is checked
+// against the French one (Dictionnaire, lib/i18n/langue.ts) and by tests/i18n-parite.test.ts: the same keys, in the
+// same order, with the same parameters.
+import type { Dictionnaire } from "./langue";
+
+const NBSP = " ";
+
+export const en = {
+  site: {
+    name: "Sovermap",
+    question: "Who hosts the French State?",
+    description:
+      "For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day.",
+  },
+  meta: {
+    /** The title of a page, followed by the name of the site. */
+    titre: (page: string) => `${page} · Sovermap`,
+    accueil: "Who hosts the French State? · Sovermap",
+  },
+  coque: {
+    evitement: "Skip to content",
+    logo: "Sovermap, home",
+    /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
+    navigation: {
+      libelle: "Main navigation",
+      /** The compact menu's button, on a phone (DESIGN.md § 9). */
+      menu: "Menu",
+      atlas: "Atlas",
+      ministeres: "Ministries",
+      societes: "Companies",
+      territoires: "Territories",
+      demarches: "Procedures",
+      journal: "Journal",
+      methode: "Method",
+      donnees: "Data",
+    },
+    filAriane: "Breadcrumb",
+  },
+  attente: {
+    title: "In preparation",
+    lead: "Every day, Sovermap will measure the hosting of French public websites, layer by layer, with its sources and its method.",
+    status: "The site is not open yet. No data is published for now.",
+    /** The text alternative of the waiting page's share image (public/partage.png). */
+    partage: "Sovermap · Who hosts the French State? The site is in preparation.",
+  },
+  /**
+   * The share images of the full site (D.7, proposal A « la question »: public/partage/<type>.png, drawn by
+   * scripts/design/partage.ts), one per kind of page: its kind, its question, one sentence; and their text alternative.
+   */
+  partage: {
+    accueil: {
+      etiquette: "Atlas",
+      question: "Who hosts the French State?",
+      phrase:
+        "Every French public website: the company that serves it, its parent company and the countries of their headquarters, day after day.",
+    },
+    radiographie: {
+      etiquette: "X-ray",
+      question: "Who hosts this site?",
+      phrase:
+        "From the site’s name to the country of the headquarters of the company that serves it, layer by layer, each with its source.",
+    },
+    ministere: {
+      etiquette: "Ministry",
+      question: "Who hosts its sites?",
+      phrase: "A ministry’s sites: the operator of each, its parent company and the countries of their headquarters.",
+    },
+    societe: {
+      etiquette: "Operator",
+      question: "Which public websites does it serve?",
+      phrase:
+        "The domains it serves, its chain of ownership up to the parent company, and the country of its headquarters.",
+    },
+    pays: {
+      etiquette: "Country of headquarters",
+      question: "Which public websites depend on its operators?",
+      phrase: "The country of the headquarters, never the location of the servers.",
+    },
+    alt: (etiquette: string, question: string) => `Sovermap · ${etiquette}: ${question}`,
+  },
+  /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
+  textes: {
+    sources: "Sources",
+    revision: (date: string) => `Revised on ${date}.`,
+    iaNonRelu: "This text was written with the help of an artificial intelligence; the publisher has not reviewed it.",
+    iaRelu: "Texts written with the help of an AI.",
+    voirCredits: "See the Credits.",
+  },
+  footer: {
+    version: "Version served:",
+    independent: "Independent site, with no connection to the French State.",
+    /** The AI's part (AI Act, article 50, § 4; brief of chantier 3, F.4), on every page behind an open door. */
+    ia: "Texts written with the help of an artificial intelligence, not reviewed by the publisher.",
+    /** The links to the text pages, behind an open door. */
+    liens: "Site pages",
+  },
+  notFound: {
+    code: "404",
+    title: "Page not found",
+    lead: "This address does not match any page on Sovermap.",
+    back: "Back to the home page",
+  },
+  /** “Cite this page” (point 13, § 10): the page's title, the date of its data and its address, as plain text. */
+  citer: {
+    titre: "Cite this page",
+    /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
+    modele: (titre: string, date: string) => `Sovermap, “${titre}”, data of ${date}, `,
+    fin: ".",
+    /** The browser's own share sheet, when it has one (point 13, § 10). */
+    partager: "Share",
+  },
+  globe: {
+    titre: "Threads from France to the countries of headquarters",
+    honnetete:
+      "The threads go to the country of the retained headquarters, the farther of the two: the company’s or its parent company’s; not to the location of a server.",
+    descriptionScene:
+      "Globe: threads run from France to the countries of the companies’ retained headquarters. The list of countries follows.",
+    chargement: "Loading the 3D map",
+    recentrer: "Recentre",
+    explorer: "Explore the globe",
+    terminer: "Stop exploring",
+    aideTactile: "Swipe to rotate. Tap “Stop exploring” to resume scrolling.",
+    repli: "Static map: reduced motion, data saver or WebGL unavailable.",
+  },
+  /** Every page of the full site (plan § 6, point 2). */
+  fraicheur: {
+    derniereCollecte: (date: string) => `Last collection: ${date}`,
+    dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
+    enRetard: "Data overdue",
+    retard: (heures: string) => `Last collection ${heures} hours ago, beyond 36 hours.`,
+  },
+  /** The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. */
+  qualite: {
+    titre: "Quality and freshness",
+    description:
+      "The quality of the day’s data: the date of the last collection, the age of each source, the coverage, the failures and the checks that validated the collection.",
+    chapo: "What the day’s collection measured, how it was checked, and the age of each of its sources.",
+    nonPublie: "not published",
+    /** The day and the end of the collection (the day's state says when it ended, not when it was published). */
+    entete: (date: string, heure: string) => `Collection of ${date}, ended at ${heure}${NBSP}UTC`,
+    /** A time in UTC, never cut from its zone. */
+    heureUtc: (heure: string) => `${heure}${NBSP}UTC`,
+    jours: (n: number) => (n === 1 ? "First day published" : `${n} consecutive days published`),
+    sections: {
+      collecte: "Collection",
+      couverture: "Coverage",
+      echecs: "Failures",
+      controles: "Checks",
+      gardeFous: "Safeguards",
+      debit: "Politeness towards servers",
+      sources: "Sources",
+    },
+    collecte: {
+      debut: "Start",
+      fin: "End",
+      duree: "Duration",
+      point: "Measurement point",
+      methode: "Method",
+    },
+    couverture: {
+      noms: "Names measured",
+      surListe: (n: string) => `out of ${n} names on the list`,
+      domaines: "Domains",
+      dontEtat: "of which in the ‘State’ scope",
+    },
+    echecs: {
+      noms: "Failed names",
+      parCode: "By code",
+      pannes: "Domains with a confirmed outage",
+    },
+    controles: {
+      temoins: "Witness domains (Quad9 and Cloudflare)",
+      concordants: "in agreement",
+      discordants: "in disagreement",
+      regle: "“Internal subzone” rule",
+      nomsEcartes: (n: string) => `${n} names excluded`,
+      controleRegle: (date: string, poses: string, avecAdresse: string) =>
+        `${poses} names submitted again to Quad9 on ${date}; ${avecAdresse} with an address`,
+    },
+    debit: {
+      maximum: "Most queries in one second to any one server",
+      auDela: "Seconds above 10 queries",
+      surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
+      tolerance:
+        "The tolerance judges the trial of each new version of the collection: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). These figures count all the day’s queries, the resolver’s own included (its DNSSEC validation, for example); an overrun does not prevent the day’s publication: it is published here, and examined.",
+    },
+    sources: {
+      fiche: "Entry",
+      source: "Source",
+      date: "Date",
+      etat: "Status",
+    },
+    /** The guards of the day's collection and their limits (proposals B and C). */
+    gardeFous: {
+      echecs: "Failures not confirmed by the control resolver",
+      pannes: "Domains with a confirmed outage",
+      debitPart: "Seconds above 10 queries to any one server",
+      debitMax: "Most queries in one second to any one server",
+      fraicheur: "Age of the last collection",
+      heures: (h: string) => `${h}${NBSP}h`,
+      limite: (s: string) => `limit: ${s}`,
+      tenu: "within the limit",
+      depasse: "beyond the limit",
+      /** The pace's limits judge the trial of a new version of the collection, never the day's publication. */
+      toleranceEssais: (s: string) => `trial tolerance: ${s}`,
+      dansTolerance: "within the tolerance",
+      auDelaTolerance: "beyond the tolerance, examined",
+      lecture: (libelle: string, valeur: string, limite: string) => `${libelle}: ${valeur}, ${limite}.`,
+      colonnes: { controle: "Check", valeur: "Value", limite: "Limit", resultat: "Result" },
+    },
+  },
+  /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
+  radiographie: {
+    titre: (domaine: string) => `${domaine}: who hosts this site?`,
+    description: (domaine: string) =>
+      `X-ray of ${domaine}: name servers, addresses, network, company, parent company and country of headquarters, each with its source and its date.`,
+    surtitre: "X-ray",
+    chapo:
+      "The site’s layers, from its name to the country of the headquarters of the company that serves it. Each layer gives its source, its date and its confidence level.",
+    /** What the page does not show (spec EX-25), under its chapô, which says what it shows. */
+    limites:
+      "This record shows neither where the servers are, nor where users’ data is stored, nor whether this site respects the law; behind a CDN, the origin host is not observable (see ",
+    limitesLien: "what Sovermap shows, and what it does not show",
+    limitesFin: ").",
+    indisponible: "This domain’s data could not be read. Try again later.",
+    modes: { libelle: "Display", simple: "Simple", expert: "Expert" },
+    collecte: (date: string) => `Collection of ${date}`,
+    couches: "Layers",
+    chaine: "The chain, from the site to the country of headquarters",
+    source: "Source",
+    date: "Date",
+    niveau: "Level",
+    nonDetermine: "undetermined",
+    partiel: "Partial record that day (shortened lists or reduced record).",
+    categories: {
+      France: "France",
+      "UE hors France": "EU outside France",
+      "Europe hors UE": "Europe outside the EU",
+      "hors d'Europe": "outside Europe",
+      "non déterminé": "undetermined",
+    },
+    niveaux: { confirmé: "confirmed", probable: "probable", "non déterminé": "undetermined" },
+    /** A company and its country: “Celeste · France”. */
+    societe: (nom: string, pays: string) => `${nom} · ${pays}`,
+    /** An AS: “AS34177”, and its holder when the day's index publishes it. */
+    as: (numero: number, titulaire: string | null) =>
+      titulaire === null ? `AS${numero}` : `AS${numero} · ${titulaire}`,
+    liste: (valeurs: readonly string[]) => valeurs.join(", "),
+    /** A list whose items hold commas. */
+    listeLongue: (valeurs: readonly string[]) => valeurs.join("; "),
+    site: "Site",
+    resolveurs: { quad9: "Quad9", cloudflare: "Cloudflare" },
+    /** “Level: probable”, “Evidence: AS34177”. */
+    champ: (libelle: string, valeur: string) => `${libelle}: ${valeur}`,
+    /** “In the ‘State’ scope (.gouv.fr domain, DILA’s Référentiel)”. */
+    avecRaisons: (perimetre: string, raisons: readonly string[]) =>
+      raisons.length === 0 ? perimetre : `${perimetre} (${raisons.join(", ")})`,
+    /** “Hosted by Celeste · France”. */
+    role: (role: string, societe: string) => `${role} ${societe}`,
+    domaine: {
+      titre: "Domain",
+      nomWeb: "Web name",
+      etat: "In the ‘State’ scope",
+      horsEtat: "Outside the ‘State’ scope",
+      raisons: {
+        "gouv.fr": ".gouv.fr domain",
+        dila: "DILA’s Référentiel",
+        sig: "SIG’s Observatoire",
+        mesr: "MESR",
+      },
+      ministeres: "Ministries",
+      autresNoms: (n: number) => (n === 1 ? "1 other name measured" : `${n} other names measured`),
+      provenances: {
+        dinum: "List of domain names of public bodies (DINUM)",
+        dila: "Référentiel de l’organisation administrative de l’État (DILA)",
+        sig: "Observatoire de l’écosystème numérique de l’État, websites (SIG)",
+        mesr: "Main higher education institutions (MESR)",
+        domaine: "Added as the web name of its domain",
+      },
+      copies: (source: string, dates: readonly string[]) =>
+        dates.length === 0
+          ? source
+          : dates.length === 1
+            ? `${source}, copy dated ${dates[0]}`
+            : `${source}, copies dated ${dates.slice(0, -1).join(", ")} and ${dates.at(-1)}`,
+    },
+    serveurs: {
+      titre: "Name servers",
+      valeur: (n: number) => (n === 1 ? "1 name server" : `${n} name servers`),
+      dnssec: "DNSSEC",
+      dnssecOui: "answers validated",
+      dnssecNon: "answers not validated",
+      source: "DNS, the collection’s resolver",
+    },
+    adresses: {
+      titre: "Addresses",
+      ok: "The web name responds",
+      nxdomain: "The web name does not exist (NXDOMAIN)",
+      nodata: "The web name exists, with no address (NODATA)",
+      echec: (code: string) => `Query failed (${code})`,
+      echecConfirme: (code: string, par: string) => `Query failed (${code}), failure confirmed by ${par}`,
+      familleEnEchec: (famille: string) => `${famille} addresses: query failed, unknown`,
+      cname: "CNAME chain",
+      plages: "Address ranges",
+      plage: (debut: string, fin: string) => `${debut} to ${fin}`,
+      controle: (resolveur: string, accord: boolean) =>
+        accord ? `Checked against ${resolveur}: same answer` : `Checked against ${resolveur}: different answer`,
+      source: "DNS, the collection’s resolver, and the control resolver",
+    },
+    reseau: {
+      titre: "Network",
+      aucun: "No network",
+      enregistre: (pays: string) => `registered: ${pays}`,
+      source: (iptoasn: string, ris: string) =>
+        `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
+    },
+    exploitant: {
+      titre: "Operator",
+      role: { "hébergé par": "Hosted by", "diffusé par": "Delivered by" },
+      preuve: "Evidence",
+      aucune: "No operator established",
+      source: (version: string) =>
+        `Sovermap’s reference data, version ${version} (each line’s sources in the register)`,
+    },
+    mere: {
+      titre: "Parent company",
+      sommet: (nom: string) => `${nom}, at the top of its chain`,
+      nomNonPublie: "name not published that day",
+      /** “who owns whom”: “OVH SAS → OVH Groupe”. */
+      chaine: (noms: readonly string[]) => noms.join(" → "),
+    },
+    pays: {
+      titre: "Country of headquarters",
+      /** “United States · outside Europe”; “France” once, never “France · France”. */
+      valeur: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+      /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
+      deuxSieges: (paysSociete: string, paysMere: string) =>
+        `Headquarters of the company: ${paysSociete}; of its parent company: ${paysMere}.`,
+      sansMere: "Parent company undetermined.",
+    },
+    cdn: {
+      titre: "CDN",
+      aucun: "No CDN recognised",
+      methode: {
+        cname: "recognised by its CNAME",
+        plage: "recognised by its address range",
+        as: "recognised by its AS",
+      },
+      source: (version: string) =>
+        `Sovermap’s CDN reference data, version ${version}, and the providers’ official lists`,
+    },
+    secnumcloud: {
+      titre: "SecNumCloud offerings",
+      valeur: "Not yet linked to the companies (work in progress)",
+      source: "ANSSI’s catalogue of qualified services",
+    },
+    messagerie: {
+      titre: "Email",
+      aucun: "No mail server",
+      nul: "Email refused (null MX)",
+      echec: "Query failed",
+    },
+    verifier: {
+      titre: "Check for yourself",
+      chapo: "The same DNS queries, sent from your computer to the public resolver Quad9.",
+      windows: "Windows (PowerShell)",
+      macLinux: "macOS and Linux",
+      /** The commands: values, never translated. */
+      commandeWindows: (type: string, nom: string) => `Resolve-DnsName -Name ${nom} -Type ${type} -Server 9.9.9.9`,
+      commandeDig: (type: string, nom: string) => `dig ${type} ${nom} @9.9.9.9`,
+    },
+  },
+  /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
+  societes: {
+    titre: "Companies and organisations",
+    /** The breadcrumb of the list and of each operator's page (the navigation keeps “Companies”, DESIGN.md §8). */
+    miette: "Companies and organisations",
+    description:
+      "The companies and public bodies that host or deliver the public websites measured by Sovermap: who owns whom, and the countries of their headquarters and of their parent company’s.",
+    chapo:
+      "The companies and public bodies that host or deliver the measured sites, in alphabetical order. A public body is never called a company here.",
+    entete: (n: string) => `${n} companies and organisations`,
+    domaines: (n: number, texte: string) => (n === 1 ? "1 domain served" : `${texte} domains served`),
+    siege: (pays: string, categorie: string) =>
+      `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
+    siegeExplication:
+      "The retained headquarters is the farther of the two, the company’s or its parent company’s, by its category (outside the European Union before the Union, the Union before France): it is the one that sets the category, and the thread on the Atlas.",
+    siegeInconnu: "Parent company undetermined",
+    /** The table's columns (point 11, Q2 A). */
+    colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
+    /** The seat in the table's column, whose header already names it. */
+    siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    controle: (texte: string) => `Control: ${texte}`,
+    surtitre: "Operator",
+    titrePage: (nom: string) => `${nom}: the public websites served`,
+    /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
+    titrePageSuite: (nom: string, p: number, n: number) =>
+      `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
+    descriptionPage: (nom: string) =>
+      `${nom}: the domains of the public websites served, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
+    pays: (pays: string) => `Country: ${pays}`,
+    chaine: "Who owns whom",
+    sommet: "At the top of its chain.",
+    mereInconnue: "Parent company undetermined: no permitted source establishes it.",
+    chaineNonPubliee: "Chain of ownership not published that day.",
+    listeDomaines: "Domains served",
+    page: (p: number, n: number) => `Page ${p} of ${n}`,
+    precedente: "Previous page",
+    suivante: "Next page",
+    pagination: "Pages of the list",
+    source: (version: string) => `Source: Sovermap’s reference data, version ${version}, and the day’s collection.`,
+  },
+  /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
+  demarches: {
+    titre: "Online procedures",
+    description:
+      "The most used online procedures, tracked by DINUM’s Observatoire: the name of their address, and who serves it that day.",
+    chapo:
+      "The online procedures tracked by DINUM’s Observatoire de la qualité des démarches en ligne, the most used first, according to the edition’s usage volumes. For each, the name of its address and the operator that serves it on the day of the collection. Sovermap says nothing about the quality of a procedure.",
+    entete: (n: string, edition: string, periode: string) =>
+      `${n} procedures, according to edition ${edition} (${periode})`,
+    /** The name of the table's frame, which scrolls sideways when the table is wider than the page. */
+    tableau: "Table of online procedures",
+    colonnes: {
+      demarche: "Procedure",
+      perimetre: "Observatoire scope",
+      volume: "Volume",
+      adresse: "Name of its address",
+      servie: "Served by",
+      siege: "Retained headquarters",
+    },
+    sansVolume: "not given",
+    sansAdresse: "no usable address in the edition",
+    nonMesure: "name not measured",
+    sansSociete: "operator undetermined",
+    /** The state of the name of its address, when it does not answer with addresses. */
+    etats: {
+      nxdomain: "the name does not exist",
+      nodata: "the name exists, with no address",
+      echec: "query failed that day",
+    },
+    partiel: "partial record that day",
+    /** Between two companies that serve one name. */
+    separateur: ", ",
+    /** A note after a value: “(name not measured)”. */
+    note: (texte: string) => `(${texte})`,
+    source: (edition: string, periode: string) =>
+      `Source: DINUM, Observatoire de la qualité des démarches en ligne, edition ${edition} (${periode}), Licence Ouverte 2.0; the measurement of the names, Sovermap.`,
+    /** The link from the ministries' list. */
+    lien: "See also the most used online procedures, and who serves each one.",
+  },
+  /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
+  ministeres: {
+    titre: "Ministries",
+    description:
+      "The ministries and State services to which DILA’s Référentiel links sites: who hosts or delivers them, and the country of its headquarters or of its parent company.",
+    chapo:
+      "The ministries and State services to which the Référentiel de l’organisation administrative de l’État (DILA) links measured sites, in alphabetical order.",
+    entete: (n: string) => `${n} ministries and services`,
+    domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
+    /** The table's columns (point 11, Q2 A). */
+    colonnes: { ministere: "Ministry or service", domaines: "Domains" },
+    surtitre: "Ministry",
+    /**
+     * Above an entry of the list that is no ministry (the SGDSN, the CNCT…): an « administration centrale » of the DILA's
+     * Référentiel with no ministry above it (E.1, on the real data). Its own name follows.
+     */
+    surtitreService: "Central administration",
+    titrePage: (nom: string) => `${nom}: who hosts its sites?`,
+    descriptionPage: (nom: string) =>
+      `${nom}: its sites, the company or organisation that serves each of them, and the country of its headquarters or of its parent company’s.`,
+    repartition: "Country of retained headquarters",
+    repartitionNote:
+      "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it).",
+    groupes: "Domains, by operator",
+    sansSociete: "Operator undetermined",
+    ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
+    /** The constellation (DESIGN.md §5). */
+    constellation: {
+      titre: "Constellation",
+      legende: "Constellation legend",
+      genres: {
+        "hors-ue": "Retained headquarters outside the European Union",
+        ue: "Retained headquarters in France or in the Union",
+        inconnu: "Operator or parent company undetermined",
+      },
+      taille: "One disc per site; one group per operator, larger with more sites.",
+      libelleGroupe: (nom: string, n: number, genre: string) =>
+        `${nom}: ${n === 1 ? "1 site" : `${n} sites`}, ${genre.charAt(0).toLowerCase()}${genre.slice(1)}`,
+    },
+    source: "Source: Référentiel de l’organisation administrative de l’État (DILA), and the day’s collection.",
+    /** “Compare two ministries” (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
+    comparer: {
+      titre: "Compare two ministries",
+      description:
+        "Two ministries side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
+      chapo: "Two ministries side by side, according to the day’s collection. Facts, never a ranking.",
+      premier: "First ministry",
+      second: "Second ministry",
+      bouton: "Compare",
+      /** The empty choice of each list, before one is made. */
+      choixVide: "—",
+      /** Between a company and its number of domains. */
+      separateur: ": ",
+      choisir: "Choose two different ministries, then “Compare”.",
+      tableau: "Each ministry’s domains, by country of retained headquarters",
+      categorie: "Country of retained headquarters",
+      total: "All domains",
+      // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
+      exploitants: (nom: string) => `${nom}: the operators that serve the most domains`,
+      exploitantsNote:
+        "At most five, from the largest number of domains to the smallest; the operator that serves each domain’s web name.",
+      domaines: (n: number) => (n === 1 ? "1 domain" : `${n} domains`),
+      lien: "Compare two ministries",
+      lienDepuis: "Compare with another ministry",
+    },
+  },
+  /**
+   * The territories (D.2, decision C2-2; addresses: spec EX-26): the sites of the local authorities by région,
+   * département, commune and group of communes. Facts, never a ranking: lists in the order of their names.
+   */
+  territoires: {
+    titre: "Territories",
+    description:
+      "The sites of local authorities, by region, department, commune and group of communes: who serves them, and the countries of the headquarters.",
+    chapo:
+      "The sites of local authorities measured by Sovermap, arranged by region, department, commune and group of communes, according to the administration directory. Facts, never a ranking.",
+    surtitres: {
+      region: "Region",
+      departement: "Department",
+      collectivite: "Overseas collectivity",
+      commune: "Commune",
+      groupement: "Group of communes",
+    },
+    titrePage: (nom: string) => `${nom}: who hosts the sites of its local authorities?`,
+    titreCommune: (nom: string) => `${nom}: who hosts the commune’s sites?`,
+    titreGroupement: (nom: string) => `${nom}: who hosts its sites?`,
+    descriptionPage: (nom: string) =>
+      `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
+    carte: "Map of France’s regions and departments, with the overseas departments as insets",
+    carteRegion: (nom: string) => `Map of the ${nom} region and its departments`,
+    carteDepartement: (nom: string) => `Map: ${nom} and its neighbouring departments`,
+    carteCollectivite: (nom: string) => `Map: ${nom}`,
+    regions: "Regions",
+    departements: "Departments",
+    outreMer: "Overseas collectivities",
+    conseilRegional: "Sites of the regional council",
+    conseilDepartemental: "Sites of the departmental council",
+    conseilCollectivite: "Sites of the local authority",
+    communes: "Communes",
+    groupements: "Groups of communes",
+    sites: "Sites",
+    colonnes: {
+      region: "Region",
+      departement: "Department",
+      commune: "Commune",
+      groupement: "Group of communes",
+      domaine: "Domain",
+      categorie: "Retained headquarters",
+      domaines: "Domains",
+    },
+    aucun: "No site measured that day.",
+    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    attenteAnnuaire:
+      "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday. The territories will fill up with the collection that follows the first link.",
+    sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
+    source:
+      "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE); each link is “probable” (a single source).",
+    fond: "Base map: IGN, ADMIN EXPRESS COG CARTO PE, November 2026 edition, Licence Ouverte 2.0; outlines simplified by Sovermap.",
+  },
+  /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
+  journal: {
+    titre: "Journal",
+    description: "Changes in the hosting of public websites, confirmed by two successive collections, day by day.",
+    chapo:
+      "Changes in hosting confirmed by two successive collections, day by day. A change of list, of reference data or of method never enters it.",
+    etatInitial: "Initial state: the first day published, nothing to compare.",
+    reglesChangees: "New rules that day: the previous day was reclassified, nothing enters the journal.",
+    changements: (n: number, texte: string) =>
+      n === 0 ? "No confirmed changes" : n === 1 ? "1 confirmed change" : `${texte} confirmed changes`,
+    jour: (date: string) => date,
+    titreJour: (date: string) => `Journal for ${date}`,
+    descriptionJour: (date: string) => `Changes in the hosting of public websites, confirmed on ${date}.`,
+    couches: { adresses: "Addresses", serveursDeNoms: "Name servers", messagerie: "Email" },
+    avantApres: (avant: string, apres: string) => `${avant} → ${apres}`,
+    retour: "All days",
+    /** The Journal's Atom feed (point 13, § 10). */
+    flux: {
+      titre: "Sovermap, the journal",
+      auteur: "Sovermap",
+      lien: "The journal as an Atom feed",
+    },
+  },
+  /** A country (D.2, R7): the companies whose ultimate parent has its seat there. */
+  pays: {
+    surtitre: "Country of headquarters",
+    titrePage: (nom: string) => `${nom}: the public websites served by this country’s operators`,
+    descriptionPage: (nom: string) =>
+      `${nom}: the operators whose retained headquarters is there (their own or their parent company’s, the farther one), and the domains of the public websites they serve.`,
+    honnetete:
+      "The country of the retained headquarters (the operator’s or its parent company’s, the farther one), not the location of the servers.",
+    domaines: (n: string, etat: string) => `${n} domains served, including ${etat} in the ‘State’ scope`,
+    societes: "Operators",
+    aucune: "No operator whose retained headquarters is in this country, that day.",
+  },
+  /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
+  atlas: {
+    auMoins: (pourcent: string) => `At least ${pourcent}`,
+    definition: (domaines: string) =>
+      `of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union; each step is established by two independent sources (“confirmed”).`,
+    probable: (pourcent: string) => `Probable: ${pourcent} more`,
+    nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
+    collecte: (date: string) => `Collection of ${date}`,
+    sousChiffres: "Alongside",
+    gouvFr: (pourcent: string, domaines: string) => `.gouv.fr domains: at least ${pourcent} of ${domaines}`,
+    serveursDeNoms: (pourcent: string, domaines: string) => `Name servers: at least ${pourcent} of ${domaines} domains`,
+    messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of ${domaines} domains`,
+    tableau: "Countries of headquarters, as a table",
+    colonnes: {
+      pays: "Country of headquarters",
+      domaines: "Domains in the ‘State’ scope",
+      categorie: "European Union",
+    },
+    horsUE: "outside the EU",
+    dansUE: "in the EU",
+    panneau: (n: string) =>
+      `${n} domains in the ‘State’ scope served by operators whose retained headquarters is in this country`,
+    voirPays: "See the country’s page",
+    fermer: "Close",
+    /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
+    limites: {
+      titre: "What Sovermap shows, and what it does not show",
+      montre:
+        "For each public website on the list, Sovermap shows who serves it, layer by layer: its name servers, its addresses, its network, the operator of that network, its parent company and the countries of their headquarters, with the source, the date and the confidence level of each layer.",
+      neMontrePas:
+        "It shows neither where the servers are, nor where users’ data is stored, nor whether a site respects the law: a dependency is not a fault (see ",
+      lien: "the method",
+      fin: ").",
+    },
+    /** The time slider (D.2), from two published days. */
+    temps: {
+      libelle: "The figure, day after day",
+      jour: (date: string, auMoins: string, probable: string, nonDetermine: string) =>
+        `On ${date}: at least ${auMoins}; probable: ${probable} more; undetermined: ${nonDetermine}.`,
+      reglesChangees: (methode: string) =>
+        `New rules that day (method ${methode}): a difference from the previous day comes from the rules, never from a move.`,
+    },
+  },
+  /** The search (D.2, R4). */
+  recherche: {
+    libelle: "Search for a site, a ministry, a company or a country",
+    exemple: "impots.gouv.fr, Culture, OVH, United States…",
+    chargement: "Loading the index…",
+    erreur: "The search could not load. Try again later.",
+    nombre: (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`),
+    categories: { d: "Domain", s: "Operator", m: "Ministry or State service", p: "Country of headquarters" },
+    /** An operator that is a public body: its nature, never “Operator” alone (D.3, correction 1). */
+    natures: {
+      administration: "State administration",
+      gip: "Public interest group",
+      etablissement: "Public establishment",
+      securiteSociale: "Social security body",
+    },
+    categorieEtat: "Domain, ‘State’ scope",
+  },
+} as const satisfies Dictionnaire;

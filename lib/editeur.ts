@@ -3,10 +3,14 @@
 // to the host (C.11). The options that published an identity (B and C of chantier 2) are gone: to bring one back, read
 // lib/editeur.ts and the legal notices of the repository's first commit. Nothing personal is ever in the repository.
 
-/** The host the law asks to name: in the anonymous case, its name and address (LCEN, article 1-1, II). */
+/**
+ * The host the law asks to name: in the anonymous case, its name and address (LCEN, article 1-1, II); the address's
+ * country in English for the English legal notice, which the French one rules (plan K, 29/11/2026).
+ */
 export const HEBERGEUR = {
   nom: "Vercel Inc.",
   adresse: "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis",
+  adresseAnglaise: "440 N Barranca Avenue #4133, Covina, CA 91723, United States",
 } as const;
 
 /** The site's address for every message (routed by Cloudflare to the publisher's mailbox). */

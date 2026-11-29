@@ -1,12 +1,18 @@
-// The text pages of the site (part E): their structure, shared by the dictionary that holds their words
-// (lib/i18n/fr-textes.ts), the component that shows them (components/texte/PageTexte.tsx) and the tests. A text is
-// never HTML: plain sentences, raw values and links of the site, nothing else.
+// The text pages of the site (part E): their structure, shared by the dictionaries that hold their words
+// (lib/i18n/fr-textes.ts, lib/i18n/en-textes.ts), the component that shows them (components/texte/PageTexte.tsx) and the
+// tests. A text is never HTML: plain sentences, raw values and links of the site, nothing else.
+import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site, or a short
- * quotation of someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks).
+ * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site (with the
+ * language of the page it leads to when that is not the page's own: hreflang and lang), or a short quotation of
+ * someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks).
  */
-export type Segment = string | { valeur: string } | { lien: string; vers: string } | { citation: string };
+export type Segment =
+  | string
+  | { valeur: string }
+  | { lien: string; vers: string; langue?: Langue }
+  | { citation: string };
 
 export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[] };
 

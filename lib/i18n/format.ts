@@ -1,7 +1,12 @@
-// French formats of numbers, dates and times for the site (DESIGN.md § 6): a narrow no-break space between thousands,
-// before « % » and before a unit, so that a value is never cut in the middle; a decimal comma; dates as 21/11/2026 (the
-// UTC day); times in UTC, for raw values only. English formats will follow, key for key (T11).
-const FINE = " ";
+// The formats of numbers, dates and times for the site (DESIGN.md § 6), in each language. In French: a narrow no-break
+// space between thousands, before « % » and before a unit, so that a value is never cut in the middle; a decimal comma;
+// dates as 21/11/2026 (the UTC day). In English (plan K): a comma between thousands and a decimal point (1,435; 7.0%),
+// a no-break space before a unit, dates as 21 November 2026, never cut. Times in UTC, for raw values only.
+import type { Langue } from "./langue";
+
+/** The narrow no-break space (U+202F) and the no-break space (U+00A0). */
+const FINE = String.fromCharCode(0x202f);
+const INSECABLE = String.fromCharCode(0xa0);
 
 /** 101827 → « 101 827 »; 0.054 with 3 decimals → « 0,054 ». */
 export function nombre(n: number, decimales = 0): string {
@@ -33,3 +38,41 @@ export function heureUtc(iso: string): string {
   const d = jour(iso);
   return d === null ? "" : `${deux(d.getUTCHours())}:${deux(d.getUTCMinutes())}`;
 }
+
+/** 101827 → « 101,827 »; 0.054 with 3 decimals → « 0.054 ». */
+export function nombreEn(n: number, decimales = 0): string {
+  return new Intl.NumberFormat("en-GB", { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(
+    n,
+  );
+}
+
+/** 7 with 1 decimal → « 7.0% ». */
+export const pourcentEn = (n: number, decimales = 2): string => `${nombreEn(n, decimales)}%`;
+
+/** 189 → « 189 min ». */
+export const minutesEn = (n: number): string => `${nombreEn(n)}${INSECABLE}min`;
+
+const DATE_EN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** « 2026-11-21 », or an ISO time → « 21 November 2026 » (its UTC day, never cut); an unreadable value → « ». */
+export function dateEn(iso: string): string {
+  const d = jour(iso);
+  return d === null ? "" : DATE_EN.format(d).replace(/\s/g, INSECABLE);
+}
+
+/** The formats of a language. */
+export type Formats = {
+  nombre: (n: number, decimales?: number) => string;
+  pourcent: (n: number, decimales?: number) => string;
+  minutes: (n: number) => string;
+  date: (iso: string) => string;
+  heureUtc: (iso: string) => string;
+};
+
+const FORMATS: Readonly<Record<Langue, Formats>> = {
+  fr: { nombre, pourcent, minutes, date: dateFr, heureUtc },
+  en: { nombre: nombreEn, pourcent: pourcentEn, minutes: minutesEn, date: dateEn, heureUtc },
+};
+
+/** The formats of a language: the French ones above, or the English ones. */
+export const formats = (langue: Langue): Formats => FORMATS[langue];
