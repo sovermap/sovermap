@@ -54,8 +54,10 @@ export default async function MinisteresPage() {
           {t.comparer.lien}
         </Link>
       </p>
-      <p className="releve-note">{t.entete(nombre(ministeres.length))}</p>
-      <table className="releve-table liste-releve">
+      <p className="releve-note" id="ministeres-liste">
+        {t.entete(nombre(ministeres.length))}
+      </p>
+      <table className="releve-table liste-releve" aria-labelledby="ministeres-liste">
         <thead>
           <tr>
             <th scope="col">{t.colonnes.ministere}</th>

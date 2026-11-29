@@ -103,7 +103,7 @@ export default async function DemarchesPage() {
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
           it scrolls sideways inside its own, reachable by the keyboard (the review of the démarches' page). */}
       <div className="tableau-defilant" tabIndex={0} role="region" aria-label={t.tableau}>
-        <table className="releve-table liste-releve">
+        <table className="releve-table liste-releve" aria-label={t.tableau}>
           <thead>
             <tr>
               <th scope="col">{t.colonnes.demarche}</th>

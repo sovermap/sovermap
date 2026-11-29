@@ -74,7 +74,7 @@ export default async function RegionPage({ params }: Props) {
       </section>
       <section className="releve" aria-labelledby="region-departements">
         <h2 id="region-departements">{t.departements}</h2>
-        <table className="releve-table liste-releve">
+        <table className="releve-table liste-releve" aria-labelledby="region-departements">
           <thead>
             <tr>
               <th scope="col">{t.colonnes.departement}</th>

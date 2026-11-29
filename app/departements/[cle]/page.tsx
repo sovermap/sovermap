@@ -77,14 +77,14 @@ export default async function DepartementPage({ params }: Props) {
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">
         <h2 id="departement-conseil">{collectivite ? t.conseilCollectivite : t.conseilDepartemental}</h2>
-        <Domaines domaines={fichier.conseil} />
+        <Domaines domaines={fichier.conseil} titre="departement-conseil" />
       </section>
       <section className="releve" aria-labelledby="departement-communes">
         <h2 id="departement-communes">{t.communes}</h2>
         {fichier.communes.length === 0 ? (
           <p>{t.aucun}</p>
         ) : (
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="departement-communes">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.commune}</th>
@@ -113,7 +113,7 @@ export default async function DepartementPage({ params }: Props) {
         {fichier.groupements.length === 0 ? (
           <p>{t.aucun}</p>
         ) : (
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="departement-groupements">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.groupement}</th>

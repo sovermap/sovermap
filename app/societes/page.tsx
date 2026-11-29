@@ -51,8 +51,10 @@ export default async function SocietesPage() {
       <FilAriane miettes={[{ nom: fr.societes.miette, chemin: "/societes" }]} />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <p className="releve-note">{t.entete(nombre(societes.length))}</p>
-      <table className="releve-table liste-releve">
+      <p className="releve-note" id="societes-liste">
+        {t.entete(nombre(societes.length))}
+      </p>
+      <table className="releve-table liste-releve" aria-labelledby="societes-liste">
         <thead>
           <tr>
             <th scope="col">{t.colonnes.societe}</th>

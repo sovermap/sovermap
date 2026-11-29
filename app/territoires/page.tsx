@@ -53,7 +53,7 @@ export default async function TerritoiresPage() {
       ) : (
         <section className="releve" aria-labelledby="territoires-regions">
           <h2 id="territoires-regions">{t.regions}</h2>
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="territoires-regions">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.region}</th>

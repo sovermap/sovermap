@@ -63,7 +63,7 @@ export default async function CommunePage({ params }: Props) {
       <h1 className="titre-page">{t.titreCommune(commune.nom)}</h1>
       <section className="releve" aria-labelledby="commune-sites">
         <h2 id="commune-sites">{t.sites}</h2>
-        <Domaines domaines={commune.domaines} />
+        <Domaines domaines={commune.domaines} titre="commune-sites" />
       </section>
       <p className="releve-note">{t.source}</p>
     </Coque>

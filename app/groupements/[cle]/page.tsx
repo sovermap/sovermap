@@ -62,7 +62,7 @@ export default async function GroupementPage({ params }: Props) {
       <h1 className="titre-page">{t.titreGroupement(groupement.nom)}</h1>
       <section className="releve" aria-labelledby="groupement-sites">
         <h2 id="groupement-sites">{t.sites}</h2>
-        <Domaines domaines={groupement.domaines} />
+        <Domaines domaines={groupement.domaines} titre="groupement-sites" />
       </section>
       <p className="releve-note">{t.source}</p>
     </Coque>

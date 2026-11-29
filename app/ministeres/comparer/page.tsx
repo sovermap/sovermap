@@ -101,7 +101,7 @@ export default async function ComparerPage({ searchParams }: Props) {
         <>
           <section className="releve" aria-labelledby="comparer-tableau">
             <h2 id="comparer-tableau">{t.tableau}</h2>
-            <table className="releve-table">
+            <table className="releve-table" aria-labelledby="comparer-tableau">
               <thead>
                 <tr>
                   <th scope="col">{t.categorie}</th>

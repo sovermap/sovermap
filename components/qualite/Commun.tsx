@@ -27,7 +27,7 @@ export function Sources({ q }: { q: Qualite }) {
   return (
     <section className="releve" aria-labelledby="q-sources">
       <h2 id="q-sources">{t.sections.sources}</h2>
-      <table className="releve-table">
+      <table className="releve-table" aria-labelledby="q-sources">
         <thead>
           <tr>
             <th scope="col">{t.sources.fiche}</th>
