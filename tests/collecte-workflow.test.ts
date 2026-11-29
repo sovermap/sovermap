@@ -190,10 +190,11 @@ describe("the collection's workflow", () => {
     expect(horloge).toBeLessThan(seconde.indexOf("docker run -d --name knot"));
   });
 
-  it("unlocks one of our locked issues for each word, and locks it again (an app cannot comment a locked issue)", () => {
+  it("unlocks one of our locked issues for each word, then locks it again and checks the lock (G.9)", () => {
     let mots = 0;
     for (const fichier of readdirSync(".github/workflows").filter((f) => f.endsWith(".yml"))) {
-      const lignes = readFileSync(`.github/workflows/${fichier}`, "utf8")
+      const texte = readFileSync(`.github/workflows/${fichier}`, "utf8");
+      const lignes = texte
         .split("\n")
         .map((l) => l.trim())
         .filter((l) => l !== "" && !l.startsWith("#"));
@@ -203,15 +204,29 @@ describe("the collection's workflow", () => {
         expect(lignes[i - 1], `${fichier} : ${l}`).toMatch(
           /^gh issue unlock "\$n" --repo "\$REPO" > \/dev\/null 2>&1 \|\| true$/,
         );
-        expect(lignes[i + 1], `${fichier} : ${l}`).toMatch(/^gh issue lock "\$n" --repo "\$REPO" --reason resolved /);
+        // Locked again before the step ends, by the function that checks the lock.
+        const suite = lignes.slice(i + 1);
+        const fin = suite.findIndex((x) => x.startsWith("- "));
+        const etape = fin === -1 ? suite : suite.slice(0, fin);
+        expect(etape.some((x) => /^verrouiller "\$n"(?: \|\| true)?$/.test(x)), `${fichier} : ${l}`).toBe(true);
       });
-      // A new issue is locked as soon as it is opened: within the two lines after its creation (a count of every lock
-      // of the file stayed green without it: the fresh review of PR 5).
+      // Every lock goes through « verrouiller », which reads the issue back: a lock that fails twice is said, in red.
+      expect(
+        lignes.filter((l) => l.startsWith("gh issue lock ") && !l.startsWith('gh issue lock "$1"')),
+        fichier,
+      ).toEqual([]);
+      if (texte.includes("gh issue lock")) {
+        expect(texte, fichier).toContain(
+          'if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi',
+        );
+      }
+      // A new issue is locked as soon as it is opened: « verrouiller » of its number within the lines that follow its
+      // creation (a count of every lock of the file stayed green without it: the fresh review of PR 5).
       lignes.forEach((l, i) => {
         if (!l.startsWith("adresse=$(gh issue create")) return;
-        const ensuite = lignes.slice(i + 1, i + 3);
+        const ensuite = lignes.slice(i + 1, i + 6);
         expect(
-          ensuite.some((s) => /^gh issue lock "(\$n|\$\{adresse##\*\/\})" --repo "\$REPO" --reason resolved /.test(s)),
+          ensuite.some((s) => /^verrouiller "\$n"(?: \|\| true)?$/.test(s)),
           `${fichier} : ${l}`,
         ).toBe(true);
       });

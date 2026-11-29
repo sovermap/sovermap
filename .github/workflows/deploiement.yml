@@ -97,8 +97,12 @@ jobs:
           MASQUE_3: ${{ secrets.VERCEL_COMPTE }}
           MASQUE_4: ${{ secrets.VERCEL_COMPTE_EMAIL }}
         run: "true"
-      - name: Vercel, sans rien afficher
-        id: vercel
+      # Three steps, and the token only in the two that need it (pull, deploy): the build runs npm's packages (Next.js,
+      # PostCSS, Tailwind…), and none of its processes holds the token, in its environment or its options (the fresh
+      # audit of the whole site, G.9; Vercel's own guide builds without it). Each step's output goes to a file never
+      # shown; a failure says only the step and its code.
+      - name: Vercel pull, sans rien afficher
+        id: tirer
         env:
           # The CLI, at a fixed version.
           VERCEL_CLI: vercel@68.0.0
@@ -107,44 +111,69 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           journal="$RUNNER_TEMP/vercel.log"
-          : > "$journal"
-          for etape in pull build deploy; do
-            case "$etape" in
-              pull) args=(pull --yes --environment=production) ;;
-              build) args=(build --prod) ;;
-              deploy) args=(deploy --prebuilt --prod) ;;
-            esac
-            set +e
-            # The token goes to the CLI as its option only, never into the environment of what it runs (the build).
-            env -u JETON_VERCEL npx --yes "$VERCEL_CLI" "${args[@]}" --token "$JETON_VERCEL" >> "$journal" 2>&1
-            code=$?
-            set -e
-            if [ "$code" -ne 0 ]; then
-              echo "Déploiement : échec de l'étape « vercel $etape » (code $code) ; le détail reste hors du journal public." >&2
-              exit 1
-            fi
-            echo "vercel $etape : fait."
-            # The door's mode, from the production's variables just pulled (never shown: only « ouverte » or « fermee »).
-            if [ "$etape" = pull ]; then
-              valeur() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p" .vercel/.env.production.local 2> /dev/null | head -n 1; }
-              public=$(valeur SITE_PUBLIC)
-              indexation=$(valeur SITE_INDEXING)
-              if [ "$public" = open ]; then porte=ouverte; else porte=fermee; fi
-              if [ "$public" = open ] && [ "$indexation" = open ]; then index=ouverte; else index=fermee; fi
-              echo "porte=$porte" >> "$GITHUB_OUTPUT"
-              echo "indexation=$index" >> "$GITHUB_OUTPUT"
-              echo "Porte $porte, indexation $index."
-            fi
-          done
+          set +e
+          npx --yes "$VERCEL_CLI" pull --yes --environment=production --token "$JETON_VERCEL" > "$journal" 2>&1
+          code=$?
+          set -e
           rm -f "$journal"
+          if [ "$code" -ne 0 ]; then
+            echo "Déploiement : échec de l'étape « vercel pull » (code $code) ; le détail reste hors du journal public." >&2
+            exit 1
+          fi
+          echo "vercel pull : fait."
+          # The door's mode, from the production's variables just pulled (never shown: only « ouverte » or « fermee »).
+          valeur() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p" .vercel/.env.production.local 2> /dev/null | head -n 1; }
+          public=$(valeur SITE_PUBLIC)
+          indexation=$(valeur SITE_INDEXING)
+          if [ "$public" = open ]; then porte=ouverte; else porte=fermee; fi
+          if [ "$public" = open ] && [ "$indexation" = open ]; then index=ouverte; else index=fermee; fi
+          echo "porte=$porte" >> "$GITHUB_OUTPUT"
+          echo "indexation=$index" >> "$GITHUB_OUTPUT"
+          echo "Porte $porte, indexation $index."
+      - name: Vercel build, sans jeton
+        env:
+          VERCEL_CLI: vercel@68.0.0
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          journal="$RUNNER_TEMP/vercel.log"
+          set +e
+          npx --yes "$VERCEL_CLI" build --prod > "$journal" 2>&1
+          code=$?
+          set -e
+          rm -f "$journal"
+          if [ "$code" -ne 0 ]; then
+            echo "Déploiement : échec de l'étape « vercel build » (code $code) ; le détail reste hors du journal public." >&2
+            exit 1
+          fi
+          echo "vercel build : fait."
+      - name: Vercel deploy, sans rien afficher
+        id: vercel
+        env:
+          VERCEL_CLI: vercel@68.0.0
+          JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          journal="$RUNNER_TEMP/vercel.log"
+          set +e
+          npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token "$JETON_VERCEL" > "$journal" 2>&1
+          code=$?
+          set -e
+          rm -f "$journal"
+          if [ "$code" -ne 0 ]; then
+            echo "Déploiement : échec de l'étape « vercel deploy » (code $code) ; le détail reste hors du journal public." >&2
+            exit 1
+          fi
+          echo "vercel deploy : fait."
           echo "deploye=true" >> "$GITHUB_OUTPUT"
       # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
       # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
       - name: La production vue de l'extérieur
         id: sonde
         env:
-          PORTE: ${{ steps.vercel.outputs.porte }}
-          INDEXATION: ${{ steps.vercel.outputs.indexation }}
+          PORTE: ${{ steps.tirer.outputs.porte }}
+          INDEXATION: ${{ steps.tirer.outputs.indexation }}
         run: |
           options=()
           if [ "$PORTE" = ouverte ]; then options+=(--porte-ouverte); fi

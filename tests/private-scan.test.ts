@@ -54,6 +54,15 @@ describe("scanText", () => {
     expect(kinds).toContain("adresse e-mail non autorisée (@gmail.com)");
     for (const finding of findings) expect(finding.kind.toLowerCase()).not.toContain("exemplaire");
   });
+  it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {
+    expect(scanText(`écrire à ${mail("jean", "mairie-évry.fr")}`, "f.md", ctx)).toEqual([
+      { where: "f.md:1", kind: "adresse e-mail non autorisée (@mairie-évry.fr)" },
+    ]);
+    expect(scanText(`écrire à ${["jean", "mairie.fr"].join("＠")}`, "f.md", ctx)).toEqual([
+      { where: "f.md:1", kind: "adresse e-mail non autorisée (@mairie.fr)" },
+    ]);
+    expect(scanText(`écrire à ${mail("contact", "sovermap.com")}`, "f.md", ctx)).toEqual([]);
+  });
   it("says where, line by line", () => {
     expect(scanText("rien\nrien\nvu Exemplaire", "x.md", ctx)).toEqual([{ where: "x.md:3", kind: "mot interdit n° 1" }]);
   });

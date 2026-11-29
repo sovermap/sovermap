@@ -47,21 +47,36 @@ describe("the production's workflow", () => {
     const deployer = tache("deployer");
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
-    // npm ci, then no .git (the CLI would send the robot's commit and author), then the CLI.
+    // npm ci, then no .git (the CLI would send the robot's commit and author), then the CLI's three steps.
     const ci = deployer.indexOf("- run: npm ci");
     const sansGit = deployer.indexOf("- run: rm -rf .git");
-    const cli = deployer.indexOf("name: Vercel, sans rien afficher");
+    const tirer = deployer.indexOf("- name: Vercel pull, sans rien afficher");
+    const construire = deployer.indexOf("- name: Vercel build, sans jeton");
+    const deployerEtape = deployer.indexOf("- name: Vercel deploy, sans rien afficher");
+    const sonde = deployer.indexOf("- name: La production vue de l'extérieur");
     expect(ci).toBeGreaterThan(0);
     expect(sansGit).toBeGreaterThan(ci);
-    expect(cli).toBeGreaterThan(sansGit);
-    // No secret before the CLI's step but the masks, which no command receives.
+    expect(tirer).toBeGreaterThan(sansGit);
+    expect(construire).toBeGreaterThan(tirer);
+    expect(deployerEtape).toBeGreaterThan(construire);
+    expect(sonde).toBeGreaterThan(deployerEtape);
+    // No secret before the CLI's steps but the masks, which no command receives.
     expect(deployer.slice(0, deployer.indexOf("- name: Masques"))).not.toContain("secrets.");
-    const etape = deployer.slice(cli);
-    expect(etape).toMatch(/VERCEL_CLI: vercel@\d+\.\d+\.\d+\n/);
-    expect(etape).toContain(
-      'env -u JETON_VERCEL npx --yes "$VERCEL_CLI" "${args[@]}" --token "$JETON_VERCEL" >> "$journal" 2>&1',
-    );
-    expect(etape).toContain('rm -f "$journal"');
-    expect(etape).not.toMatch(/cat "\$journal"|--debug|tee /);
+    const etapes = {
+      pull: deployer.slice(tirer, construire),
+      build: deployer.slice(construire, deployerEtape),
+      deploy: deployer.slice(deployerEtape, sonde),
+    };
+    for (const [nom, etape] of Object.entries(etapes)) {
+      expect(etape, nom).toMatch(/VERCEL_CLI: vercel@\d+\.\d+\.\d+\n/);
+      expect(etape, nom).toContain(' > "$journal" 2>&1');
+      expect(etape, nom).toContain('rm -f "$journal"');
+      expect(etape, nom).not.toMatch(/cat "\$journal"|--debug|tee /);
+    }
+    // The build runs npm's packages: its step holds no token, neither the secret nor the option (G.9).
+    expect(etapes.build).toContain('npx --yes "$VERCEL_CLI" build --prod > "$journal" 2>&1');
+    expect(etapes.build).not.toMatch(/VERCEL_TOKEN|JETON_VERCEL|--token/);
+    expect(etapes.pull).toContain('pull --yes --environment=production --token "$JETON_VERCEL"');
+    expect(etapes.deploy).toContain('deploy --prebuilt --prod --token "$JETON_VERCEL"');
   });
 });

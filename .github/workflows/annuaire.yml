@@ -35,7 +35,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A trial runs only the code of this repository's own branches: a pull request from a fork never runs on the project's
+  # machines (the fresh audit of the whole site, G.9).
   lire:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

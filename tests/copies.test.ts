@@ -68,29 +68,39 @@ describe("the pinned copies", () => {
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).not.toMatch(/^\s*(pull_request|push):/m);
     expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m);
-    expect(workflow).toMatch(/permissions:\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/);
+    expect(workflow).toMatch(/\n {2}verifier:\n(?: {4}[^\n]*\n)*? {4}permissions:\n {6}contents: read\n {4}outputs:/);
+    expect(workflow).toMatch(/\n {2}signaler:\n(?: {4}[^\n]*\n)*? {4}permissions:\n {6}issues: write(?: #[^\n]*)?\n/);
     expect(workflow).toContain("npx tsx scripts/copies-epinglees.ts > rapport.md");
     expect(workflow).toContain('titre="Copie épinglée à renouveler"');
   });
 
-  it("gives the token to the issue's step only: npm and the script never see it", () => {
+  it("gives the token to a job of its own, with neither npm nor the repository: the script never meets it (G.9)", () => {
     const workflow = readFileSync(".github/workflows/copies.yml", "utf8");
-    const etapes = workflow.split(/\n {6}- /);
-    const avecJeton = etapes.filter((e) => e.includes("GH_TOKEN"));
-    expect(avecJeton).toHaveLength(1);
-    expect(avecJeton[0]).toContain("if: steps.verification.outputs.code == '3'");
-    expect(avecJeton[0]).toContain("gh issue");
-    expect(avecJeton[0]).not.toMatch(/npm|npx|tsx/);
-    expect(workflow).not.toMatch(/^ {4}env:\n {6}GH_TOKEN/m);
+    const tache = (nom: string) => {
+      const debut = workflow.indexOf(`\n  ${nom}:\n`);
+      const suite = workflow.slice(debut + 1).search(/\n {2}[a-z-]+:\n/);
+      return suite === -1 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
+    };
+    const signaler = tache("signaler");
+    expect(signaler).toContain("GH_TOKEN: ${{ github.token }}");
+    expect(signaler).toContain("gh issue");
+    expect(signaler).not.toMatch(/npm|npx|tsx|actions\/checkout/);
+    expect(tache("verifier")).not.toMatch(/GH_TOKEN|github\.token|issues: write/);
+    expect(workflow.match(/GH_TOKEN/g)).toHaveLength(1);
+    // The lock is checked, and one that fails turns the job red (the fresh audit of the whole site, G.9).
+    expect(signaler).toContain('if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]');
+    expect(signaler).toMatch(/echo "nouvelle=\$n" >> "\$GITHUB_OUTPUT"\n {10}verrouiller "\$n"\n/);
   });
 
   it("opens the issue when a copy is to renew even if another could not be read, and is green only when all were read", () => {
     const script = readFileSync("scripts/copies-epinglees.ts", "utf8");
     expect(script).toContain("process.exitCode = aRenouveler.length > 0 ? 3 : erreurs.length > 0 ? 1 : 0;");
     const workflow = readFileSync(".github/workflows/copies.yml", "utf8");
+    expect(workflow).toContain('if grep -q "^Lectures impossibles" rapport.md; then illisible=true; else illisible=false; fi');
     expect(workflow).toContain('if [ "$CODE" = "0" ]; then exit 0; fi');
-    expect(workflow).toContain('if [ "$CODE" = "3" ] && ! grep -q "^Lectures impossibles" rapport.md; then exit 0; fi');
-    // Any other exit (1, a killed process) is red.
+    expect(workflow).toContain('if [ "$CODE" = "3" ] && [ "$ILLISIBLE" = "false" ]; then exit 0; fi');
+    // Any other exit (1, a killed process, a lost issue) is red.
+    expect(workflow).toContain('if [ "$CODE" = "3" ] && [ "$SIGNALEMENT" != "success" ]; then');
     expect(workflow).toMatch(/then exit 0; fi\n[^\n]*\n {10}exit 1\n/);
   });
 });

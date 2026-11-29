@@ -45,8 +45,11 @@ env:
   LIMITE_ESSAI: "8000"
 
 jobs:
-  # Is today already done? (The run of 09:47 UTC then does nothing.)
+  # Is today already done? (The run of 09:47 UTC then does nothing.) A trial runs only the code of this repository's own
+  # branches: a pull request from a fork never runs on the project's machines, under its agent (the fresh audit of the
+  # whole site, G.9). The trial's other jobs need this one; the rest never run on a pull request.
   jour:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -710,11 +713,20 @@ jobs:
       - run: |
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty") || n=""
-          # Our issues are locked, and an app cannot comment a locked issue: unlocked for the closing word, locked again.
+          # Our issues are locked, and an app cannot comment a locked issue: unlocked for the closing word, locked again,
+          # and checked: a lock that fails twice leaves the issue open to anyone's words; the run ends in red (G.9).
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
           if [ -n "$n" ]; then
             gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
             gh issue close "$n" --repo "$REPO" --comment "La collecte du jour est publiée." || echo "::warning::L'issue n° $n n'a pas pu être fermée."
-            gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+            verrouiller "$n"
           fi
 
   alerter:
@@ -757,17 +769,25 @@ jobs:
           # Every blocked collection sends its e-mail (job « alerte »), a new issue or a comment: each is a day that may
           # still be saved before 18:30 UTC (the fresh review). A new issue is locked: only the robot comments it. An app
           # cannot comment a locked issue (the second fresh review): unlocked for the comment, locked again after; the
-          # e-mail goes even if the comment fails.
+          # e-mail goes even if the comment fails. The lock is checked: a lock that fails twice leaves the issue open to
+          # anyone's words, which an ::error:: says (the run ends in red anyway, below; G.9).
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
           if [ -n "$n" ]; then
             gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
             gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
-            gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
           else
             adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
             n="${adresse##*/}"
-            gh issue lock "$n" --repo "$REPO" --reason resolved || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
           fi
           echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
+          verrouiller "$n" || true
           # Nothing was published: the run ends in red, beside the issue (brief B.7).
           echo "Rien n'a été publié : l'exécution finit en rouge." >> "$GITHUB_STEP_SUMMARY"
           exit 1

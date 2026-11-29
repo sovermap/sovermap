@@ -65,6 +65,7 @@ globalThis.fetch = async (adresse, init = {}) => {
     return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
   }
   if (chemin.endsWith("/lock") && (methode === "PUT" || methode === "DELETE")) {
+    if (methode === "PUT" && scenario.verrouRefuse) return reponse(500, { message: "Server Error" });
     verrous.set(numero, methode === "PUT");
     return reponse(204, null);
   }
@@ -290,6 +291,16 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     );
     expect(r.code, r.erreurs).toBe(0);
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PATCH /"]);
+  });
+
+  it("tries a lost lock once more, then ends in red: the issue would stay open to anyone's words (G.9)", () => {
+    const r = lancer(
+      "deploiement",
+      { issues: [issue(9, "Déploiement en échec", "github-actions[bot]", true)], verrouRefuse: true },
+      { RESULTAT: "success" },
+    );
+    expect(r.code).toBe(1);
+    expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PUT /lock", "PATCH /"]);
   });
 
   it("comments a locked issue still open with a new problem, and sends its e-mail", () => {
