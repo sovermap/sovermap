@@ -32,7 +32,13 @@ export function typographie(texte: string): string {
 }
 
 const segment = (s: Segment): Segment =>
-  typeof s === "string" ? typographie(s) : "valeur" in s ? s : { ...s, lien: typographie(s.lien) };
+  typeof s === "string"
+    ? typographie(s)
+    : "valeur" in s
+      ? s
+      : "citation" in s
+        ? { citation: typographie(s.citation) }
+        : { ...s, lien: typographie(s.lien) };
 
 /** A page, its typography set. */
 function soignee(p: PageDeTexte): PageDeTexte {
@@ -395,7 +401,11 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "C’est pourquoi Sovermap écrira, quand il reliera les qualifications aux sociétés : « Cette société a au moins une offre qualifiée SecNumCloud. Cela ne veut pas dire que ce site l’utilise. »",
+            "C’est pourquoi Sovermap écrira, quand il reliera les qualifications aux sociétés : ",
+            {
+              citation:
+                "Cette société a au moins une offre qualifiée SecNumCloud. Cela ne veut pas dire que ce site l’utilise.",
+            },
           ],
         },
         {
@@ -812,7 +822,9 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "La règle qui s’applique est l’article 82 de la loi Informatique et Libertés : il exempte de consentement ce qui est strictement nécessaire à un service de communication en ligne expressément demandé par l’utilisateur. Parmi ses exemples, la CNIL cite les traceurs qui assurent la sécurité d’un mécanisme d’authentification, « par exemple en limitant les tentatives d’accès robotisées ou inattendues » (page « Cookies et traceurs : que dit la loi ? », lue le 23/11/2026).",
+            "La règle qui s’applique est l’article 82 de la loi Informatique et Libertés : il exempte de consentement ce qui est strictement nécessaire à un service de communication en ligne expressément demandé par l’utilisateur. Parmi ses exemples, la CNIL cite les traceurs qui assurent la sécurité d’un mécanisme d’authentification, ",
+            { citation: "par exemple en limitant les tentatives d’accès robotisées ou inattendues" },
+            " (page « Cookies et traceurs : que dit la loi ? », lue le 23/11/2026).",
           ],
         },
       ],
@@ -831,7 +843,9 @@ export const confidentialite: PageDeTexte = soignee({
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité ne chiffre la durée de conservation ni de ces journaux ni de ses autres données, gardées « le temps nécessaire ».",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité ne chiffre la durée de conservation ni de ces journaux ni de ses autres données, gardées ",
+              { citation: "le temps nécessaire" },
+              ".",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",

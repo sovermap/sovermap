@@ -14,9 +14,11 @@ const textesDe = (p: PageDeTexte): string[] => [
     ...(s.titre === undefined ? [] : [s.titre]),
     ...s.blocs
       .flatMap((b) => ("paragraphe" in b ? b.paragraphe : b.liste.flat()))
-      .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : [])),
+      .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
   ]),
-  ...p.sources.flat().flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : [])),
+  ...p.sources
+    .flat()
+    .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
 ];
 
 describe("the text pages (E.6)", () => {

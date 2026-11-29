@@ -64,7 +64,8 @@ export default async function ComparerPage({ searchParams }: Props) {
   const choix = (nom: "a" | "b", valeur: string | string[] | undefined, libelle: string) => (
     <p>
       <label htmlFor={`comparer-${nom}`}>{libelle}</label>{" "}
-      <select id={`comparer-${nom}`} name={nom} defaultValue={typeof valeur === "string" ? valeur : ""}>
+      {/* Both are needed (RGAA 11.10): the browser says so before sending, and the page's instruction says it in words. */}
+      <select id={`comparer-${nom}`} name={nom} required defaultValue={typeof valeur === "string" ? valeur : ""}>
         <option value="" disabled>
           {t.choixVide}
         </option>

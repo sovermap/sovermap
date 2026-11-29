@@ -2,8 +2,11 @@
 // (lib/i18n/fr-textes.ts), the component that shows them (components/texte/PageTexte.tsx) and the tests. A text is
 // never HTML: plain sentences, raw values and links of the site, nothing else.
 
-/** A piece of a sentence: plain text, a raw value (never broken in the middle), or a link to a page of the site. */
-export type Segment = string | { valeur: string } | { lien: string; vers: string };
+/**
+ * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site, or a short
+ * quotation of someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks).
+ */
+export type Segment = string | { valeur: string } | { lien: string; vers: string } | { citation: string };
 
 export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[] };
 

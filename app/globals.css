@@ -57,6 +57,11 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* A short quotation (RGAA 9.4) in French marks, a non-breaking space inside them. */
+  q {
+    quotes: "«\00A0" "\00A0»" "“" "”";
+  }
+
   h1,
   h2 {
     text-wrap: balance;
