@@ -43,40 +43,50 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
 
-  it("keeps the CLI of Vercel out of the public log, and its token away from the packages", () => {
+  it("keeps the CLI of Vercel out of the public log, and its token away from every package of npm (G.9)", () => {
     const deployer = tache("deployer");
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
-    // npm ci, then no .git (the CLI would send the robot's commit and author), then the CLI's three steps.
-    const ci = deployer.indexOf("- run: npm ci");
+    // The job that holds the token installs and runs no package: Vercel builds on its own machines.
+    expect(deployer).not.toMatch(/npm ci|npm run|npm install|npx tsx|cache: npm|vercel build|--prebuilt/);
+    // No .git (the CLI would send the robot's commit and author), then the CLI's two steps.
     const sansGit = deployer.indexOf("- run: rm -rf .git");
     const tirer = deployer.indexOf("- name: Vercel pull, sans rien afficher");
-    const construire = deployer.indexOf("- name: Vercel build, sans jeton");
-    const deployerEtape = deployer.indexOf("- name: Vercel deploy, sans rien afficher");
-    const sonde = deployer.indexOf("- name: La production vue de l'extérieur");
-    expect(ci).toBeGreaterThan(0);
-    expect(sansGit).toBeGreaterThan(ci);
+    const deployerEtape = deployer.indexOf("- name: Vercel deploy, construit par Vercel");
+    expect(sansGit).toBeGreaterThan(0);
     expect(tirer).toBeGreaterThan(sansGit);
-    expect(construire).toBeGreaterThan(tirer);
-    expect(deployerEtape).toBeGreaterThan(construire);
-    expect(sonde).toBeGreaterThan(deployerEtape);
+    expect(deployerEtape).toBeGreaterThan(tirer);
     // No secret before the CLI's steps but the masks, which no command receives.
     expect(deployer.slice(0, deployer.indexOf("- name: Masques"))).not.toContain("secrets.");
-    const etapes = {
-      pull: deployer.slice(tirer, construire),
-      build: deployer.slice(construire, deployerEtape),
-      deploy: deployer.slice(deployerEtape, sonde),
-    };
+    const etapes = { pull: deployer.slice(tirer, deployerEtape), deploy: deployer.slice(deployerEtape) };
     for (const [nom, etape] of Object.entries(etapes)) {
       expect(etape, nom).toMatch(/VERCEL_CLI: vercel@\d+\.\d+\.\d+\n/);
       expect(etape, nom).toContain(' > "$journal" 2>&1');
       expect(etape, nom).toContain('rm -f "$journal"');
       expect(etape, nom).not.toMatch(/cat "\$journal"|--debug|tee /);
     }
-    // The build runs npm's packages: its step holds no token, neither the secret nor the option (G.9).
-    expect(etapes.build).toContain('npx --yes "$VERCEL_CLI" build --prod > "$journal" 2>&1');
-    expect(etapes.build).not.toMatch(/VERCEL_TOKEN|JETON_VERCEL|--token/);
     expect(etapes.pull).toContain('pull --yes --environment=production --token "$JETON_VERCEL"');
-    expect(etapes.deploy).toContain('deploy --prebuilt --prod --token "$JETON_VERCEL"');
+    // The pulled variables leave the machine before anything is sent.
+    expect(etapes.pull).toContain("rm -rf .vercel");
+    // The build reads its commit and the site's address from the two variables given to Vercel's build.
+    expect(etapes.deploy).toContain(
+      'deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL"',
+    );
+  });
+
+  it("checks the production in a job of its own, with npm but without any secret", () => {
+    const sonder = tache("sonder");
+    expect(sonder).toContain("needs: deployer");
+    expect(sonder).toContain("- run: npm ci");
+    expect(sonder).toContain('npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900');
+    expect(sonder).not.toMatch(/secrets\.|GH_TOKEN|github\.token|environment:/);
+    const signaler = tache("signaler");
+    expect(signaler).toContain("needs: [deployer, sonder]");
+    expect(signaler).toContain(
+      "RESULTAT: ${{ (needs.deployer.result == 'cancelled' || needs.sonder.result == 'cancelled') && 'cancelled' || (needs.deployer.result == 'success' && needs.sonder.result == 'success') && 'success' || 'failure' }}",
+    );
+    // The probe's own outcome (green, or unseen behind Vercel's Checkpoint) comes from the probe's job.
+    expect(sonder).toContain("sonde: ${{ steps.sonde.outputs.sonde }}");
+    expect(signaler).toContain("SONDE: ${{ needs.sonder.outputs.sonde }}");
   });
 });

@@ -1,15 +1,18 @@
 name: Déploiement
 
-# The production (MEGA C3, B.5): built and deployed by the CLI of Vercel from « main », never by Vercel's Git
-# integration, which is unplugged (on the Hobby plan it would refuse a commit signed by the robot). The CLI's output
-# names the team and the deployment's address: it never enters this public log. It goes to a file that is never shown;
-# a failure says only its step and its exit code, and is reproduced on the PC. Then probe:prod checks the production as
-# a stranger sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled
-# by the CLI in the same job (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve
-# the head of « main »: a merge made with GITHUB_TOKEN (Dependabot's automatic merge, A.5) starts no workflow, and the
-# monthly check starts one when the last deployment is 25 days old (security.txt's date, E.7). A failure opens the
-# issue « Déploiement en échec », with an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it
-# cannot see (Vercel's Security Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
+# The production (MEGA C3, B.5): deployed by the CLI of Vercel from « main », never by Vercel's Git integration, which
+# is unplugged (on the Hobby plan it would refuse a commit signed by the robot). Vercel builds the site on its own
+# machines, as it builds the previews: the job that holds the token runs no package of npm, so no package's code ever
+# meets it (the fresh audit of the whole site, G.9, and the automatic security review that followed: a build in the
+# same job could watch the next step). The CLI's output names the team and the deployment's address: it never enters
+# this public log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
+# reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
+# sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI
+# (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve the head of « main »: a
+# merge made with GITHUB_TOKEN (Dependabot's automatic merge, A.5) starts no workflow, and the monthly check starts one
+# when the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en
+# échec », with an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it cannot see (Vercel's
+# Security Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
   push:
@@ -56,6 +59,8 @@ jobs:
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # The CLI of Vercel and nothing else: no npm ci, no package of the project, no build here. The checkout runs no code;
+  # Vercel builds what it sends, with the production's variables and the two given below.
   deployer:
     needs: decider
     if: needs.decider.outputs.deployer == 'true'
@@ -68,25 +73,22 @@ jobs:
       contents: read
     outputs:
       deploye: ${{ steps.vercel.outputs.deploye }}
-      # « vert », or « non-concluant » on Vercel's Security Checkpoint (code 3 of probe:prod).
-      sonde: ${{ steps.sonde.outputs.sonde }}
+      porte: ${{ steps.tirer.outputs.porte }}
+      indexation: ${{ steps.tirer.outputs.indexation }}
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
-      ORIGINE: https://sovermap.vercel.app
       NEXT_PUBLIC_SITE_URL: https://sovermap.vercel.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Node.js for the CLI only (npx): nothing of package-lock.json is installed in this job.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      # No secret is in the environment yet: npm's install scripts never see the token.
-      - run: npm ci
       # Without .git, the CLI sends no commit and no author (Vercel would refuse the robot's commit, with a message that
-      # names the team). The build reads the commit from GITHUB_SHA (lib/site.ts, servedVersion).
+      # names the team). The build reads the commit from GITHUB_SHA, given below (lib/site.ts, servedVersion).
       - run: rm -rf .git
       # Never used: these secrets are only named here, so that GitHub masks them in this job's log, should any of them
       # reach it; no command receives them.
@@ -97,10 +99,7 @@ jobs:
           MASQUE_3: ${{ secrets.VERCEL_COMPTE }}
           MASQUE_4: ${{ secrets.VERCEL_COMPTE_EMAIL }}
         run: "true"
-      # Three steps, and the token only in the two that need it (pull, deploy): the build runs npm's packages (Next.js,
-      # PostCSS, Tailwind…), and none of its processes holds the token, in its environment or its options (the fresh
-      # audit of the whole site, G.9; Vercel's own guide builds without it). Each step's output goes to a file never
-      # shown; a failure says only the step and its code.
+      # The production's variables, for the door's mode only (never shown: only « ouverte » or « fermee »).
       - name: Vercel pull, sans rien afficher
         id: tirer
         env:
@@ -121,7 +120,6 @@ jobs:
             exit 1
           fi
           echo "vercel pull : fait."
-          # The door's mode, from the production's variables just pulled (never shown: only « ouverte » or « fermee »).
           valeur() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p" .vercel/.env.production.local 2> /dev/null | head -n 1; }
           public=$(valeur SITE_PUBLIC)
           indexation=$(valeur SITE_INDEXING)
@@ -130,24 +128,9 @@ jobs:
           echo "porte=$porte" >> "$GITHUB_OUTPUT"
           echo "indexation=$index" >> "$GITHUB_OUTPUT"
           echo "Porte $porte, indexation $index."
-      - name: Vercel build, sans jeton
-        env:
-          VERCEL_CLI: vercel@68.0.0
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: |
-          journal="$RUNNER_TEMP/vercel.log"
-          set +e
-          npx --yes "$VERCEL_CLI" build --prod > "$journal" 2>&1
-          code=$?
-          set -e
-          rm -f "$journal"
-          if [ "$code" -ne 0 ]; then
-            echo "Déploiement : échec de l'étape « vercel build » (code $code) ; le détail reste hors du journal public." >&2
-            exit 1
-          fi
-          echo "vercel build : fait."
-      - name: Vercel deploy, sans rien afficher
+          # The variables leave the machine before anything is sent: nothing of them is deployed.
+          rm -rf .vercel
+      - name: Vercel deploy, construit par Vercel
         id: vercel
         env:
           VERCEL_CLI: vercel@68.0.0
@@ -157,7 +140,7 @@ jobs:
         run: |
           journal="$RUNNER_TEMP/vercel.log"
           set +e
-          npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token "$JETON_VERCEL" > "$journal" 2>&1
+          npx --yes "$VERCEL_CLI" deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" > "$journal" 2>&1
           code=$?
           set -e
           rm -f "$journal"
@@ -167,13 +150,35 @@ jobs:
           fi
           echo "vercel deploy : fait."
           echo "deploye=true" >> "$GITHUB_OUTPUT"
-      # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
-      # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
+
+  # probe:prod runs npm's packages: on another machine, without any secret. Code 3: Vercel's « Security Checkpoint »
+  # answered (403, a challenge) before any gap was found: neither green nor red (CLAUDE.md); the same list is then asked
+  # in Edge. A gap found before the challenge is code 1, red.
+  sonder:
+    needs: deployer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      # « vert », or « non-concluant » on Vercel's Security Checkpoint (code 3 of probe:prod).
+      sonde: ${{ steps.sonde.outputs.sonde }}
+    env:
+      ORIGINE: https://sovermap.vercel.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: La production vue de l'extérieur
         id: sonde
         env:
-          PORTE: ${{ steps.tirer.outputs.porte }}
-          INDEXATION: ${{ steps.tirer.outputs.indexation }}
+          PORTE: ${{ needs.deployer.outputs.porte }}
+          INDEXATION: ${{ needs.deployer.outputs.indexation }}
         run: |
           options=()
           if [ "$PORTE" = ouverte ]; then options+=(--porte-ouverte); fi
@@ -193,7 +198,7 @@ jobs:
   # A failure, or an interrupted run, opens the issue « Déploiement en échec » (with its e-mail); a success seen by
   # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.
   signaler:
-    needs: deployer
+    needs: [deployer, sonder]
     if: always() && (needs.deployer.result == 'success' || needs.deployer.result == 'failure' || needs.deployer.result == 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -217,10 +222,12 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
-          RESULTAT: ${{ needs.deployer.result }}
+          # A success only when Vercel deployed and probe:prod found the production as it should be; « cancelled » when
+          # either job was cut (its time limit, or by hand).
+          RESULTAT: ${{ (needs.deployer.result == 'cancelled' || needs.sonder.result == 'cancelled') && 'cancelled' || (needs.deployer.result == 'success' && needs.sonder.result == 'success') && 'success' || 'failure' }}
           # « true » once Vercel has deployed: a failure after it is probe:prod's, on the new production.
           DEPLOYE: ${{ needs.deployer.outputs.deploye }}
-          SONDE: ${{ needs.deployer.outputs.sonde }}
+          SONDE: ${{ needs.sonder.outputs.sonde }}
         run: node scripts/controle/controle.mjs deploiement
 
   alerte:
