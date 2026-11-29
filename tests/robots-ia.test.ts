@@ -45,12 +45,23 @@ const PERMIS = [
 ];
 
 describe("the training robots (lib/robots-ia.ts)", () => {
-  it("names each robot once, by a token robots.txt accepts", () => {
+  it("names each robot once, by the token its company publishes", () => {
     const jetons = ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase());
     expect(new Set(jetons).size).toBe(jetons.length);
-    for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(jeton).toMatch(/^[A-Za-z0-9-]+$/);
+    // RFC 9309 (§ 2.2.1) allows letters, « - » and « _ » only. AI2Bot is the token Ai2 publishes itself: a strict reader
+    // cuts it at its digit, and the firewall rule refuses that robot anyway.
+    for (const { jeton } of ROBOTS_ENTRAINEMENT) {
+      expect(jeton).toMatch(jeton === "AI2Bot" ? /^[A-Za-z0-9-]+$/ : /^[A-Za-z_-]+$/);
+    }
     // Tokens of robots.txt only never reach the firewall rule: no request carries them.
     expect(MOTIF_AGENTS_ENTRAINEMENT).not.toContain("Extended");
+  });
+
+  it("are the rows of the list in docs/referencement.md, in the same order", () => {
+    const doc = readFileSync("docs/referencement.md", "utf8");
+    const section = doc.slice(doc.indexOf("## 6. Les robots"), doc.indexOf("## 7. "));
+    const lignes = [...section.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
+    expect(lignes).toEqual(ROBOTS_ENTRAINEMENT.map((r) => r.jeton));
   });
 
   it("recognizes every training robot, and nothing else", () => {

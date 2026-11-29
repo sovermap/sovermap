@@ -17,7 +17,9 @@ import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
 import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ecartsPorte } from "./lib/porte-controle";
+import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
   options: {
@@ -117,16 +119,17 @@ async function main() {
     const sitemap = await get(`${origin}/sitemap.xml`);
     if (/<url>|<sitemap>/i.test(sitemap.text)) problems.push("le plan du site n'est pas vide");
   } else {
-    // The robots policy (C3-2): the training robots kept out of the radiographies, every other robot let in.
+    // The robots policy (C3-2): the training robots kept out of the radiographies, every other robot let in. A robot
+    // reads only the group that names it: each rule is checked in its own group.
     const robots = await get(`${origin}/robots.txt`);
     if (robots.status !== 200) problems.push(`robots.txt répond ${robots.status}`);
-    for (const { jeton } of ROBOTS_ENTRAINEMENT) {
-      if (!new RegExp(`^User-Agent: ${jeton}$`, "im").test(robots.text)) problems.push(`robots.txt ne nomme pas ${jeton}`);
-    }
-    for (const chemin of CHEMINS_SANS_ENTRAINEMENT) {
-      if (!robots.text.includes(`Disallow: ${chemin}`)) problems.push(`robots.txt n'écarte pas ${chemin}`);
-    }
-    if (/^Disallow:\s*\/\s*$/m.test(robots.text)) problems.push("robots.txt interdit encore tout");
+    problems.push(
+      ...ecartsPolitiqueRobots(
+        robots.text,
+        ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
+        CHEMINS_SANS_ENTRAINEMENT,
+      ),
+    );
   }
 
   // 4. The closed production door, at every address of its list.
@@ -158,6 +161,18 @@ async function main() {
           origine: origin,
         }),
       );
+    }
+    // Behind an open door, IndexNow's key (H.5: the engines read it before taking the changed addresses) and llms.txt
+    // (E.4: one sentence until indexing opens, then the day's whole files).
+    const cle = await get(`${origin}${CHEMIN_CLE_INDEXNOW}`);
+    if (cle.status !== 200 || cle.text.trim() !== CLE_INDEXNOW) {
+      problems.push(`${CHEMIN_CLE_INDEXNOW} répond ${cle.status}, sans la clé IndexNow`);
+    }
+    const llms = await get(`${origin}/llms.txt`);
+    if (llms.status !== 200 || !/^text\/plain/i.test(llms.headers.get("content-type") ?? "") || !llms.text.startsWith("# Sovermap")) {
+      problems.push(`/llms.txt répond ${llms.status}, pas le texte de Sovermap`);
+    } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
+      problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);
     }
   }
 

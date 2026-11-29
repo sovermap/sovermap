@@ -99,8 +99,8 @@ Décision du propriétaire (C3-2, 25/11/2026) : les robots qui collectent des pa
 | `Amazonbot` | Amazon | https://developer.amazon.com/amazonbot (modifiée le 26/10/2026) | ses données peuvent servir à entraîner des modèles d'Amazon (`Amzn-SearchBot` et `Amzn-User` restent permis) |
 | `AI2Bot` | Allen Institute for AI | https://allenai.org/crawler | entraînement de modèles de langue ouverts |
 | `MistralAI-Training` | Mistral AI | https://docs.mistral.ai/robots | entraînement (`MistralAI-User` et `MistralAI-Index` restent permis) |
-| `Google-Extended` | Google | https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers | un jeton de `robots.txt` seulement, lu par les robots de Google pour l'entraînement de Gemini ; `Googlebot` reste permis |
-| `Applebot-Extended` | Apple | https://support.apple.com/en-us/119829 (publiée le 04/09/2026) | un jeton de `robots.txt` seulement, pour l'entraînement des modèles d'Apple ; `Applebot` reste permis |
+| `Google-Extended` | Google | https://developers.google.com/search/docs/crawling-indexing/google-common-crawlers | un jeton de `robots.txt` seulement (aucune requête, donc aucune charge en moins) : il dit si les pages que lisent les robots de Google servent à l'entraînement de Gemini, et aussi à l'« ancrage » de ses réponses (« grounding » : le contenu donné au modèle au moment où une personne pose sa question) ; `Googlebot` reste permis ; nommé par le brief (E.4, 25/11/2026), gardé |
+| `Applebot-Extended` | Apple | https://support.apple.com/en-us/119829 (publiée le 04/09/2026) | un jeton de `robots.txt` seulement (aucune requête) : il dit si les pages que lit `Applebot` servent à l'entraînement des modèles d'Apple ; `Applebot` reste permis ; nommé par le brief (E.4) |
 
 Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googlebot`, `bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User`, `Applebot`, `Amzn-SearchBot`…) ; Cohere, faute de page officielle trouvée. La liste se relit au moins à chaque grande mise à jour du site (guide d'entretien).
 

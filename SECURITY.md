@@ -11,7 +11,7 @@ Utilisez le **signalement privé de GitHub** :
 
 Le signalement n’est visible que des mainteneurs. Une première réponse est donnée dès que possible. Une correction est publiée avec une note qui crédite l’auteur du signalement, s’il le souhaite.
 
-Vous pouvez aussi écrire à **security@sovermap.com**. Le site publie ces deux voies dans son fichier [`/.well-known/security.txt`](https://sovermap.com/.well-known/security.txt) (RFC 9116), refait à chaque déploiement, valable 360 jours.
+Vous pouvez aussi écrire à **security@sovermap.com**. Le fichier [`/.well-known/security.txt`](https://sovermap.com/.well-known/security.txt) du site (RFC 9116), refait à chaque déploiement et valable 360 jours, donne cette adresse et renvoie à cette page.
 
 ## Périmètre
 

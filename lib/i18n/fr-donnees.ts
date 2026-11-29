@@ -94,7 +94,7 @@ export const donneesOuvertes = {
  */
 export const llms = {
   titre: "Sovermap",
-  resume: `Qui héberge l’État${NBSP}? Pour chaque site public français${NBSP}: chez qui il est hébergé ou diffusé, à quelle société il appartient et dans quel pays est son siège, jour après jour. Un instrument de mesure public et indépendant, fondé sur les seules données publiques du DNS.`,
+  resume: `Qui héberge l’État${NBSP}? Pour chaque site public français${NBSP}: chez qui il est hébergé ou diffusé, à quelle société il appartient et dans quel pays est son siège, jour après jour. Un instrument de mesure public et indépendant${NBSP}: il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",
