@@ -129,9 +129,10 @@ jobs:
             echo "$borne"
           } >> "$GITHUB_OUTPUT"
 
+  # Always, even when the probe could not run (its install, the variable PORTE): an unchecked production is said.
   production-issue:
     needs: production
-    if: always() && needs.production.outputs.code != ''
+    if: always() && needs.production.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -155,7 +156,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
-          CODE: ${{ needs.production.outputs.code }}
+          CODE: ${{ needs.production.outputs.code || 'illisible' }}
           LIGNES: ${{ needs.production.outputs.lignes }}
         run: node scripts/controle/controle.mjs production
 

@@ -38,6 +38,7 @@ export function alertesDependabot(
 ): { numero: number; titre: string; raisons: string[] }[];
 
 export type Echeance = { genre: string; nom: string; fin: string | null; note?: string };
+export const CADENCE_MENSUELLE_JOURS: number;
 export function alertesEcheances(
   echeances: readonly Echeance[],
   maintenant: Date,

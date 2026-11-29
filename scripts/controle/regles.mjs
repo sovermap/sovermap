@@ -38,6 +38,7 @@ export const TITRES = {
   majeure: "Mise à jour majeure en attente",
   donnees: "La branche donnees grossit",
   archive: "Archive du mois absente",
+  nonConcluant: "Production : contrôle non concluant",
 };
 
 /** The one sentence the owner copies into Claude Code (E.7). */
@@ -82,16 +83,21 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
   return alertes;
 }
 
+/** Days between two monthly checks, at most: a warning given at the last check before its time, never after it. */
+export const CADENCE_MENSUELLE_JOURS = 31;
+
 /**
- * The deadlines of scripts/controle/echeances.json within their warning time (E.7): a token or a key 30 days before,
- * the domain's renewal 60 days before, the end of life of Node.js 90 days before. Passed deadlines too.
+ * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
+ * before, the domain's renewal 60 days, the end of life of Node.js 90 days. The check runs once a month: a deadline is
+ * said as soon as its warning time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of
+ * a month, and no word until 3 days were left). Passed deadlines too.
  */
 export function alertesEcheances(echeances, maintenant) {
   const delais = { jeton: 30, domaine: 60, node: 90 };
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
-    .filter((e) => e.jours <= (delais[e.genre] ?? 30))
+    .filter((e) => e.jours <= (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS)
     .sort((a, b) => a.jours - b.jours);
 }
 

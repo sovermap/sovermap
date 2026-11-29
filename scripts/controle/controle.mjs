@@ -23,6 +23,7 @@ import {
   alertesDependabot,
   alertesEcheances,
   bulletin,
+  CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
   dateFr,
   decisionEntretien,
@@ -88,6 +89,8 @@ const note = (ligne) => {
 
 /** The identity of GITHUB_TOKEN: every issue of our workflows is opened by it, never by a visitor. */
 const NOS_WORKFLOWS = "github-actions[bot]";
+/** The robot's own issues (its trials, closed after them): never counted as a visitor's. */
+const ROBOT = "sovermap[bot]";
 
 /** The fixed titles of every issue our workflows open (the checks', the collection's, the freshness check's, the copies'). */
 const TITRES_CONNUS = new Set([
@@ -408,7 +411,7 @@ async function mensuel() {
       await signaler(TITRES.donnees, [
         `Le dépôt pèse ${Math.round(taille / 1024)} Mo (le seuil est de 800 Mo ; la décision se prend vers 1 Go, guide d'entretien).`,
       ]);
-    }
+    } else await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous le seuil de 800 Mo.`);
   });
 
   await controle("archive", async () => {
@@ -416,6 +419,7 @@ async function mensuel() {
     try {
       await api(`repos/${DEPOT}/releases/tags/donnees-${mois}`);
       note(`archive du mois ${mois} : présente`);
+      await clore(TITRES.archive, `L'archive du mois ${mois} existe.`);
     } catch (erreur) {
       if (!(erreur instanceof ErreurApi && erreur.statut === 404)) throw erreur;
       await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
@@ -435,10 +439,23 @@ async function mensuel() {
     const issues = await issuesOuvertes();
     const nos = issues.filter((x) => x.user?.login === NOS_WORKFLOWS && TITRES_CONNUS.has(x.title));
     for (const i of nos) points.push(`l'issue n° ${i.number}, « ${i.title} » : ${geste(i.number)}`);
-    const visiteurs = issues.filter((x) => x.user?.login !== NOS_WORKFLOWS).length;
+    const visiteurs = issues.filter((x) => x.user?.login !== NOS_WORKFLOWS && x.user?.login !== ROBOT).length;
     if (visiteurs > 0) {
       points.push(
         `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements) : ouvre Claude Code dans sovermap et écris : regarde les signalements ouverts.`,
+      );
+    }
+  });
+  // The runs of the month that ended in red, outside the pull requests' trials: a check failing every day would
+  // otherwise let the bulletin say that all is well (the fresh review of PR 5).
+  await controle("exécutions", async () => {
+    const depuis = new Date(maintenant.getTime() - CADENCE_MENSUELLE_JOURS * 86_400_000).toISOString().slice(0, 10);
+    const reponse = await api(`repos/${DEPOT}/actions/runs?status=failure&created=%3E%3D${depuis}&per_page=100`);
+    const rouges = (reponse.workflow_runs ?? []).filter((r) => r.event !== "pull_request").length;
+    note(`exécutions en échec depuis le ${depuis} (hors PR) : ${rouges}`);
+    if (rouges > 0) {
+      points.push(
+        `${rouges} exécution(s) de workflow en échec depuis un mois : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
       );
     }
   });
@@ -472,12 +489,32 @@ async function production() {
     .map((l) => l.slice("probe:prod : ".length, 300))
     .slice(0, 60);
   note(`probe:prod : code ${code}`);
-  if (code === "0") await clore(TITRES.production, "probe:prod est de nouveau vert.");
-  else if (code === "3") note("Security Checkpoint de Vercel : ni vert ni rouge, relu demain");
-  else {
+  if (code === "0") {
+    await clore(TITRES.production, "probe:prod est de nouveau vert.");
+    await clore(TITRES.nonConcluant, "probe:prod a de nouveau vu la production, et la trouve verte.");
+  } else if (code === "3") await nonConcluant();
+  else if (code === "illisible") {
+    // The probe never ran (its install, or the variable PORTE): the production is unchecked, which is said (the review).
+    await signaler(TITRES.production, [
+      "Le contrôle de la production n'a pas pu tourner (son installation, ou la variable PORTE) : la production n'est pas vérifiée.",
+    ]);
+    process.exitCode = 1;
+  } else {
     await signaler(TITRES.production, ["probe:prod est rouge sur la production :", ...lignes.map((l) => `- ${l}`)]);
     process.exitCode = 1; // the run ends in red, beside its issue
   }
+}
+
+/**
+ * Code 3 of probe:prod: Vercel's « Security Checkpoint » answered before any gap was found: neither green nor red
+ * (CLAUDE.md). Nothing is closed on it; its own issue says the gesture (the same list in Edge), its e-mail goes once,
+ * and a green probe closes it (the fresh review of PR 5).
+ */
+async function nonConcluant() {
+  await signaler(TITRES.nonConcluant, [
+    "probe:prod n'a pas pu voir la production : Vercel a répondu par son « Security Checkpoint » (ni vert ni rouge).",
+    "Claude Code passe alors la même liste dans Edge (npm run porte:navigateur), puis relance le contrôle.",
+  ]);
 }
 
 /**
@@ -486,8 +523,21 @@ async function production() {
  * production off its course: never said as « the previous deployment is still served » (the fresh review).
  */
 async function deploiement() {
+  if (process.env.RESULTAT === "success" && process.env.SONDE === "non-concluant") {
+    // Deployed, but unseen: an issue of a failed deployment stays open until a probe sees the production (the review).
+    await nonConcluant();
+    return;
+  }
   if (process.env.RESULTAT === "success") {
     await clore(TITRES.deploiement, "Le déploiement suivant a réussi.");
+    await clore(TITRES.nonConcluant, "probe:prod a de nouveau vu la production, et la trouve verte.");
+    return;
+  }
+  if (process.env.RESULTAT === "cancelled") {
+    await signaler(TITRES.deploiement, [
+      "Le déploiement de la production a été interrompu (son délai, ou à la main) : la production n'est pas vérifiée.",
+      "Claude Code regarde l'exécution, puis relance le déploiement.",
+    ]);
     return;
   }
   await signaler(
@@ -518,11 +568,12 @@ switch (MODE) {
   case "entretien":
     await controle("workflows", entretien);
     break;
+  // Within controle(): an error of GitHub's API never stops the script before its e-mail (the fresh review of PR 5).
   case "production":
-    await production();
+    await controle("probe:prod", production);
     break;
   case "deploiement":
-    await deploiement();
+    await controle("déploiement", deploiement);
     break;
   default:
     throw new Error(`mode inconnu : ${MODE}`);
@@ -531,6 +582,12 @@ if (MODE !== "mensuel" && nouvelles.length > 0) {
   message = {
     objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} issues ouvertes`,
     corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${geste(n.numero)}`).join("\n\n"),
+  };
+} else if ((MODE === "production" || MODE === "deploiement") && illisible) {
+  // The check could not write its issue: the e-mail still goes, and names the run.
+  message = {
+    objet: "Un contrôle n'a pas pu écrire son issue",
+    corps: `Le contrôle « ${MODE} » n'a pas pu écrire son issue (une erreur de l'API de GitHub).\nOuvre Claude Code dans sovermap et écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
   };
 }
 sortie(message);

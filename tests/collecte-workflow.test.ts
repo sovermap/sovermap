@@ -203,10 +203,16 @@ describe("the collection's workflow", () => {
         );
         expect(lignes[i + 1], `${fichier} : ${l}`).toMatch(/^gh issue lock "\$n" --repo "\$REPO" --reason resolved /);
       });
-      // A new issue is locked as soon as it is opened.
-      expect(lignes.filter((l) => l.startsWith("adresse=$(gh issue create")).length, fichier).toBeLessThanOrEqual(
-        lignes.filter((l) => l.startsWith("gh issue lock ")).length,
-      );
+      // A new issue is locked as soon as it is opened: within the two lines after its creation (a count of every lock
+      // of the file stayed green without it: the fresh review of PR 5).
+      lignes.forEach((l, i) => {
+        if (!l.startsWith("adresse=$(gh issue create")) return;
+        const ensuite = lignes.slice(i + 1, i + 3);
+        expect(
+          ensuite.some((s) => /^gh issue lock "(\$n|\$\{adresse##\*\/\})" --repo "\$REPO" --reason resolved /.test(s)),
+          `${fichier} : ${l}`,
+        ).toBe(true);
+      });
     }
     expect(mots).toBe(5);
   });

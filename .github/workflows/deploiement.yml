@@ -45,8 +45,13 @@ jobs:
           if [ "$servi" = "${TETE:0:7}" ]; then
             echo "La production sert déjà la tête de main ($servi) : rien à déployer."
             echo "deployer=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$servi" ]; then
+            # Unread (Vercel's Security Checkpoint, a network error): never a blind deployment each day; the daily check
+            # sees the production (the fresh review of PR 5).
+            echo "::warning::La version servie ne se lit pas : rien n'est déployé ; le contrôle quotidien regarde la production."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
           else
-            echo "La production sert ${servi:-une version illisible} ; main est à ${TETE:0:7} : déploiement."
+            echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -62,6 +67,8 @@ jobs:
       contents: read
     outputs:
       deploye: ${{ steps.vercel.outputs.deploye }}
+      # « vert », or « non-concluant » on Vercel's Security Checkpoint (code 3 of probe:prod).
+      sonde: ${{ steps.sonde.outputs.sonde }}
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
@@ -133,6 +140,7 @@ jobs:
       # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
       # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
       - name: La production vue de l'extérieur
+        id: sonde
         env:
           PORTE: ${{ steps.vercel.outputs.porte }}
           INDEXATION: ${{ steps.vercel.outputs.indexation }}
@@ -146,14 +154,17 @@ jobs:
           set -e
           if [ "$code" -eq 3 ]; then
             echo "::warning::probe:prod : défi du pare-feu de Vercel, sans écart trouvé avant lui ; ni vert ni rouge : la même liste est à passer dans Edge."
+            echo "sonde=non-concluant" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ "$code" -eq 0 ]; then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi
           exit "$code"
 
-  # A failure opens the issue « Déploiement en échec » (with its e-mail); a success closes it.
+  # A failure, or an interrupted run, opens the issue « Déploiement en échec » (with its e-mail); a success seen by
+  # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.
   signaler:
     needs: deployer
-    if: always() && (needs.deployer.result == 'success' || needs.deployer.result == 'failure')
+    if: always() && (needs.deployer.result == 'success' || needs.deployer.result == 'failure' || needs.deployer.result == 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -179,6 +190,7 @@ jobs:
           RESULTAT: ${{ needs.deployer.result }}
           # « true » once Vercel has deployed: a failure after it is probe:prod's, on the new production.
           DEPLOYE: ${{ needs.deployer.outputs.deploye }}
+          SONDE: ${{ needs.deployer.outputs.sonde }}
         run: node scripts/controle/controle.mjs deploiement
 
   alerte:

@@ -54,7 +54,10 @@ jobs:
             -H "Authorization: Bearer $JETON" -H "Content-Type: application/json" \
             --data @message.json "https://api.cloudflare.com/client/v4/accounts/$COMPTE/email/sending/send" 2> /dev/null) || code="000"
           # Only counts leave the answer, never an address.
-          compte=$(jq -r '"remis \(.result.delivered // [] | length), en file \(.result.queued // [] | length), refusé \(.result.permanent_bounces // [] | length)"' reponse.json 2> /dev/null || echo "réponse illisible")
+          compte=$(jq -r '"remis \(.result.delivered // [] | length), en file \(.result.queued // [] | length), refusé \(.result.permanent_bounces // [] | length), bloqué \(.result.suppressed_recipients // [] | length)"' reponse.json 2> /dev/null || echo "réponse illisible")
+          # An HTTP 200 whose address was refused or blocked delivered nothing: the run says it (the fresh review of PR 5).
+          refus=$(jq -r '((.result.permanent_bounces // []) + (.result.suppressed_recipients // [])) | length' reponse.json 2> /dev/null || echo "?")
           rm -f message.json reponse.json
           echo "Alerte : HTTP $code ($compte)."
           if [ "$code" != "200" ]; then echo "::error::L'alerte n'est pas partie (HTTP $code)."; exit 1; fi
+          if [ "$refus" != "0" ]; then echo "::error::Cloudflare n'a pas remis l'alerte : l'adresse est refusée ou bloquée."; exit 1; fi

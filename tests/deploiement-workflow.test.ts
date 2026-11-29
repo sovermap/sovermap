@@ -26,6 +26,16 @@ describe("the production's workflow", () => {
     expect(decider).toMatch(/permissions: \{\}\n/);
     expect(decider).toContain('curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/"');
     expect(decider).not.toMatch(/secrets\.|GH_TOKEN|github\.token/);
+    // An unread version (Vercel's Checkpoint) never deploys blindly each day (the fresh review of PR 5).
+    expect(decider).toMatch(
+      /elif \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
+    );
+  });
+
+  it("says a probe unseen (code 3) as such: it closes nothing, and an interrupted run is said too", () => {
+    expect(workflow).toContain('echo "sonde=non-concluant" >> "$GITHUB_OUTPUT"');
+    expect(workflow).toContain("SONDE: ${{ needs.");
+    expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
 
   it("keeps the CLI of Vercel out of the public log, and its token away from the packages", () => {

@@ -75,21 +75,29 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(alertes).toEqual([]);
   });
 
-  it("warns 30 days before a token, 60 before the domain's renewal, 90 before the end of life of Node.js", () => {
+  it("warns, at the monthly check before it, 30 days before a token, 60 before the domain, 90 before Node.js's end", () => {
+    // The check runs once a month: a warning time that begins before the next check is said now (31 days more).
     const echeances = [
-      { genre: "jeton", nom: "a", fin: "2026-12-30" },
-      { genre: "jeton", nom: "b", fin: "2027-01-10" },
-      { genre: "domaine", nom: "c", fin: "2027-01-25" },
-      { genre: "node", nom: "d", fin: "2027-02-25" },
-      { genre: "node", nom: "e", fin: "2027-03-15" },
+      { genre: "jeton", nom: "a", fin: "2026-12-30" }, // 27 days left
+      { genre: "jeton", nom: "b", fin: "2027-01-10" }, // 38: its 30 days begin before the next check
+      { genre: "jeton", nom: "k", fin: "2027-02-02" }, // 61: the last check before its 30 days
+      { genre: "jeton", nom: "l", fin: "2027-02-03" }, // 62: the next check says it
+      { genre: "domaine", nom: "c", fin: "2027-01-25" }, // 53
+      { genre: "domaine", nom: "i", fin: "2027-03-05" }, // 92: not yet
+      { genre: "node", nom: "d", fin: "2027-02-25" }, // 84
+      { genre: "node", nom: "e", fin: "2027-03-15" }, // 102
+      { genre: "node", nom: "j", fin: "2027-04-04" }, // 122: not yet
       { genre: "jeton", nom: "f", fin: null },
-      { genre: "jeton", nom: "g", fin: "2026-11-30" },
+      { genre: "jeton", nom: "g", fin: "2026-11-30" }, // passed
     ];
     expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([
       ["g", -3],
       ["a", 27],
+      ["b", 38],
       ["c", 53],
+      ["k", 61],
       ["d", 84],
+      ["e", 102],
     ]);
     expect(prochaineEcheance(echeances, maintenant)?.nom).toBe("a");
   });

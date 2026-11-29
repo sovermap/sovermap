@@ -48,6 +48,9 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/pulls") return reponse(200, scenario.prs ?? []);
   if (methode === "GET" && chemin.endsWith("/check-runs")) return reponse(200, { check_runs: scenario.controles ?? [] });
   if (methode === "GET" && chemin === "repos/exemple/depot") return reponse(200, { size: scenario.taille ?? 1024 });
+  if (methode === "GET" && chemin === "repos/exemple/depot/actions/runs") {
+    return reponse(200, { workflow_runs: scenario.executions ?? [] });
+  }
   if (methode === "GET" && chemin.startsWith("repos/exemple/depot/releases/tags/")) {
     return (scenario.releases ?? []).includes(chemin.split("/").pop()) ? reponse(200, {}) : introuvable();
   }
@@ -168,6 +171,63 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     ]);
   });
 
+  it("« deploiement » unseen (Vercel's Checkpoint) closes nothing, and says so once in its own issue", () => {
+    const r = lancer(
+      "deploiement",
+      { issues: [issue(9, "Déploiement en échec", "github-actions[bot]")] },
+      { RESULTAT: "success", DEPLOYE: "true", SONDE: "non-concluant" },
+    );
+    expect(r.code, r.erreurs).toBe(0);
+    expect(suite(r, 9)).toEqual([]);
+    const creee = r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST");
+    expect(creee?.corps?.["title"]).toBe("Production : contrôle non concluant");
+    expect(String(creee?.corps?.["body"])).toContain("Security Checkpoint");
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« deploiement » interrupted (its time limit) opens its issue, and the next seen success closes both", () => {
+    const coupe = lancer("deploiement", {}, { RESULTAT: "cancelled", DEPLOYE: "" });
+    const titre = (r: ReturnType<typeof lancer>) =>
+      r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST")?.corps?.["title"];
+    expect(titre(coupe)).toBe("Déploiement en échec");
+    const vu = lancer(
+      "deploiement",
+      {
+        issues: [
+          issue(9, "Déploiement en échec", "github-actions[bot]"),
+          issue(10, "Production : contrôle non concluant", "github-actions[bot]"),
+        ],
+      },
+      { RESULTAT: "success", DEPLOYE: "true", SONDE: "vert" },
+    );
+    expect(vu.appels.filter((a) => a.methode === "PATCH").map((a) => a.chemin)).toEqual([
+      "repos/exemple/depot/issues/9",
+      "repos/exemple/depot/issues/10",
+    ]);
+  });
+
+  it("« production » that never ran says the production is unchecked, in red, never as a red probe", () => {
+    const r = lancer("production", {}, { CODE: "illisible" });
+    expect(r.code).toBe(1);
+    const corps = String(r.appels.find((a) => a.methode === "POST")?.corps?.["body"]);
+    expect(corps).toContain("n'a pas pu tourner");
+    expect(corps).not.toContain("probe:prod est rouge");
+  });
+
+  it("« production » on the Checkpoint opens « contrôle non concluant », and a green probe closes it", () => {
+    const defi = lancer("production", {}, { CODE: "3" });
+    expect(defi.code, defi.erreurs).toBe(0);
+    expect(defi.appels.find((a) => a.methode === "POST")?.corps?.["title"]).toBe("Production : contrôle non concluant");
+    const vert = lancer(
+      "production",
+      { issues: [issue(10, "Production : contrôle non concluant", "github-actions[bot]")] },
+      { CODE: "0" },
+    );
+    expect(vert.appels.filter((a) => a.methode === "PATCH").map((a) => a.chemin)).toEqual([
+      "repos/exemple/depot/issues/10",
+    ]);
+  });
+
   it("« production » opens its issue when probe:prod is red, ends in red, and keeps only the probe's own lines", () => {
     const r = lancer("production", {}, { CODE: "1", LIGNES: "probe:prod : /qualite répond 200, pas 404\nautre chose" });
     expect(r.code).toBe(1);
@@ -241,6 +301,26 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     // the last one is 5 days old.
     expect(r.appels.filter((a) => a.hote !== "api.github.com").every((a) => a.methode === "GET")).toBe(true);
     expect(r.appels.some((a) => a.chemin.endsWith("/dispatches"))).toBe(false);
+  });
+
+  it("« mensuel » starts a deployment after 25 days, closes an archive's issue once it exists, counts the red runs", () => {
+    // security.txt expires in 330 days: it was built 30 days ago (+360), more than the 25 days allowed.
+    const expires = new Date(Date.now() + 330 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Expires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      issues: [issue(12, "Archive du mois absente", "github-actions[bot]")],
+      executions: [{ event: "schedule" }, { event: "pull_request" }],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(
+      r.appels.some((a) => a.methode === "POST" && a.chemin.endsWith("/actions/workflows/deploiement.yml/dispatches")),
+    ).toBe(true);
+    expect(suite(r, 12)).toContain("PATCH /");
+    // The trial of a pull request is not counted: one red run, not two.
+    expect(r.sortie).toContain("1 exécution(s) de workflow en échec");
   });
 
   it("an issue of the same title opened by a visitor never silences an alert", () => {
