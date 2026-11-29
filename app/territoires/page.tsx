@@ -7,7 +7,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { adresseDepartement, adresseRegion, lireIndexTerritoires } from "@/lib/donnees/territoires";
+import { adresseDepartement, adresseRegion, lireIndexTerritoires, territoiresVides } from "@/lib/donnees/territoires";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe } from "@/lib/referencement";
@@ -37,6 +37,8 @@ export default async function TerritoiresPage() {
   if (index === null || etat.statut !== "ok") indisponible();
   const regions = [...index.regions.values()].sort(parNom);
   const sansRegion = [...index.departements.values()].filter((d) => d.region === null).sort(parNom);
+  // No office of the local directory yet: the page says why, and when it will come, rather than a list of zeros (E.1).
+  const vide = territoiresVides(index);
   return (
     <Coque large>
       <FilAriane miettes={[{ nom: fr.coque.navigation.territoires, chemin: "/territoires" }]} />
@@ -46,32 +48,36 @@ export default async function TerritoiresPage() {
         <CarteFrance titre={t.carte} />
         <figcaption className="releve-note">{t.fond}</figcaption>
       </figure>
-      <section className="releve" aria-labelledby="territoires-regions">
-        <h2 id="territoires-regions">{t.regions}</h2>
-        <table className="releve-table liste-releve">
-          <thead>
-            <tr>
-              <th scope="col">{t.colonnes.region}</th>
-              <th scope="col" className="nombre">
-                {t.colonnes.domaines}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {regions.map((r) => (
-              <tr key={r.code}>
-                <th scope="row">
-                  <Link href={adresseRegion(r.code, r.nom)} prefetch={false}>
-                    {r.nom}
-                  </Link>
+      {vide ? (
+        <p className="releve">{t.attenteAnnuaire}</p>
+      ) : (
+        <section className="releve" aria-labelledby="territoires-regions">
+          <h2 id="territoires-regions">{t.regions}</h2>
+          <table className="releve-table liste-releve">
+            <thead>
+              <tr>
+                <th scope="col">{t.colonnes.region}</th>
+                <th scope="col" className="nombre">
+                  {t.colonnes.domaines}
                 </th>
-                <td className="nombre valeur">{nombre(r.domaines)}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      {sansRegion.length === 0 ? null : (
+            </thead>
+            <tbody>
+              {regions.map((r) => (
+                <tr key={r.code}>
+                  <th scope="row">
+                    <Link href={adresseRegion(r.code, r.nom)} prefetch={false}>
+                      {r.nom}
+                    </Link>
+                  </th>
+                  <td className="nombre valeur">{nombre(r.domaines)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+      {sansRegion.length === 0 || vide ? null : (
         <section className="releve" aria-labelledby="territoires-outre-mer">
           <h2 id="territoires-outre-mer">{t.outreMer}</h2>
           <ul>

@@ -1,7 +1,7 @@
 {
-  "version": "0.4",
-  "date": "2026-11-23",
-  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4). La table complète est établie en T3.",
+  "version": "0.5",
+  "date": "2026-11-29",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes. La table complète est établie en T3.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "societes": {
     "cloudflare-inc": {
@@ -927,7 +927,7 @@
     "outscale": {
       "nom": "Outscale (3DS Outscale)",
       "pays": "FR",
-      "mere": "dassault-systemes-international",
+      "mere": "dassault-systemes",
       "lei": "969500J8NAAJIUFQUC34",
       "sources": [
         {
@@ -946,34 +946,19 @@
           "titre": "GLEIF : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
           "url": "https://search.gleif.org/#/record/969500J8NAAJIUFQUC34",
           "lu_le": "2026-11-21"
-        }
-      ],
-      "note": "Seconde source de la chaîne non lue : le site investisseurs de Dassault Systèmes (investor.3ds.com) répond « Access Denied » aux robots, même pour robots.txt."
-    },
-    "dassault-systemes-international": {
-      "nom": "Dassault Systèmes International",
-      "pays": "FR",
-      "mere": "dassault-systemes",
-      "lei": "969500JQZ0UZ9CIV4894",
-      "sources": [
+        },
         {
-          "titre": "Sirene : DASSAULT SYSTEMES INTERNATIONAL, SAS, SIREN 490096484, siège à Vélizy-Villacoublay, active",
-          "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/490096484",
+          "titre": "GLEIF : DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894), parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86)",
+          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
           "lu_le": "2026-11-21"
         },
         {
-          "titre": "GLEIF : DASSAULT SYSTEMES INTERNATIONAL, SAS, siège à Vélizy-Villacoublay (France)",
-          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
-          "lu_le": "2026-11-21"
+          "titre": "Dassault Systèmes, document d'enregistrement universel 2025 (déposé à l'AMF le 31/03/2026), note 28 « Principales sociétés consolidées », page 272 : Outscale SAS (France), filiale de Dassault Systèmes SE à 100 % d'intérêt au 31/12/2025",
+          "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
+          "lu_le": "2026-11-28"
         }
       ],
-      "sources_mere": [
-        {
-          "titre": "GLEIF : parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86)",
-          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
-          "lu_le": "2026-11-21"
-        }
-      ]
+      "note": "Dassault Systèmes International (SIREN 490096484), la société de détention par laquelle Dassault Systèmes détient Outscale (GLEIF), n'est pas un maillon de la chaîne : son pays (la France) et son groupe sont ceux de Dassault Systèmes. Le document d'enregistrement universel 2025 a été téléchargé à la main (le site investisseurs de Dassault Systèmes répond « Access Denied » aux robots, même pour robots.txt) et lu le 28/11/2026."
     },
     "dassault-systemes": {
       "nom": "Dassault Systèmes",
@@ -997,6 +982,11 @@
           "titre": "GLEIF : parent direct GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
           "url": "https://search.gleif.org/#/record/96950065LBWY0APQIM86",
           "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Dassault Systèmes, document d'enregistrement universel 2025 (déposé à l'AMF le 31/03/2026), § 6.3.2 « Contrôle », page 399 : au 31/12/2025, Groupe Industriel Marcel Dassault SAS (GIMD) détient 39,91 % du capital et 53,75 % des droits de vote exerçables de Dassault Systèmes, donc plus de la moitié des droits de vote",
+          "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
+          "lu_le": "2026-11-28"
         }
       ]
     },
@@ -1004,7 +994,7 @@
       "nom": "Groupe industriel Marcel Dassault (GIMD)",
       "pays": "FR",
       "mere": null,
-      "controle": "société non cotée ; aucun parent qui la consolide, selon GLEIF",
+      "controle": "société non cotée, contrôlée par des personnes physiques (document d'enregistrement universel 2025 de Dassault Systèmes, § 6.3.2) ; aucun parent qui la consolide, selon GLEIF",
       "lei": "9695004A07O308YSRV47",
       "sources": [
         {
@@ -1023,6 +1013,11 @@
           "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
           "url": "https://search.gleif.org/#/record/9695004A07O308YSRV47",
           "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Dassault Systèmes, document d'enregistrement universel 2025, § 6.3.2 « Contrôle », page 399 : GIMD appartient à des personnes physiques ; aucune société au-dessus",
+          "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
+          "lu_le": "2026-11-28"
         }
       ]
     },

@@ -18,14 +18,14 @@ export const FICHIERS_OUVERTS = [
 ] as const;
 
 /**
- * The project's GitHub organization (chantier 3): the only account a page may name. Until the repository moves there,
- * no page carries the name of the account that publishes the data (plan § 15, 21/11/2026; the review of PR 22).
+ * The project's GitHub organization (chantier 3): the only account a page names, and the one that publishes the data.
  */
 export const ORGANISATION = "sovermap";
 
 /**
- * The address of an open file in the release, or null while the data is not published by the project's organization
- * (configuration, `SOVERMAP_GITHUB_OWNER`): the files are then listed without links.
+ * The address of an open file in the release, or null when the data is published by another account than the project's
+ * organization (a made-up account of the tests, lib/donnees/lecture.ts, compteDonnees): the files are then listed
+ * without links.
  */
 export function adresseFichierOuvert(
   fichier: (typeof FICHIERS_OUVERTS)[number],

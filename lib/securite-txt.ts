@@ -2,9 +2,7 @@
 // behind a closed door too (lib/porte.ts). Its Expires date is the build's date plus 360 days: the monthly check
 // deploys at least once a month (E.7), so the date is never passed. Pure, with no import: the route, probe:prod and the
 // tests share it. No `@/` alias here: scripts read this file too.
-
-/** The address that receives security reports (routed by Cloudflare to the publisher's mailbox). */
-export const CONTACT_SECURITE = "security@sovermap.com";
+import { CONTACT_SECURITE } from "./editeur";
 
 /** The file's own canonical address (RFC 9116, § 2.5.2). */
 export const CANONIQUE_SECURITY_TXT = "https://sovermap.com/.well-known/security.txt";

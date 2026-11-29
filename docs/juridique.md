@@ -6,7 +6,9 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 
 **Mise à jour du 22/11/2026** (chantier 2, E.2) : les points du § 4 qui pouvaient l'être ont été relus ce jour-là, par un agent de recherche, sur les pages officielles citées (§ 1.11, § 2.1, § 2.6 et § 4). Pages refusées ou illisibles ce jour-là : congress.gov (403), EUR-Lex (pages vides), InfoCuria et dataprivacyframework.gov (contenu chargé par script), uscode.house.gov (404).
 
-**Accès aux sources**
+**Mise à jour du 29/11/2026** (chantier 3, F.6) : chaque point a été relu ce jour-là sur sa source officielle, par un agent de recherche, avant l'ouverture. Ce jour-là, **Légifrance a répondu** sans protection contre les robots ; EUR-Lex n'a servi que ses adresses ELI (pages vides pour les arrêts) ; InfoCuria, dataprivacyframework.gov et cyber.gouv.fr n'ont pas pu être lus automatiquement.
+
+**Accès aux sources** (18/11/2026)
 - **Légifrance** a refusé les robots (protection Cloudflare). Les textes français ont donc été lus dans les bases officielles de la DILA qui l'alimentent (LEGI, JORF, CNIL, sur echanges.dila.gouv.fr), dans leur version applicable au 18/11/2026. Les liens Légifrance donnés ci-dessous reprennent les identifiants officiels, mais n'ont pas pu être ouverts.
 - **cyber.gouv.fr** (ANSSI) et **congress.gov** ont refusé les robots. **cnil.fr** était en maintenance.
 - **Replis** : messervices.cyber.gouv.fr (ANSSI), govinfo.gov et uscode.house.gov (textes américains), EUR-Lex (droit et arrêts européens).
@@ -17,20 +19,21 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Références** :
   - circulaire n° 6282/SG du 5 juillet 2021, relative à la doctrine d'utilisation de l'informatique en nuage par l'État ;
   - circulaire n° 6404/SG du 31 mai 2023, qui l'actualise.
-  - Numéros et intitulés relevés dans le rapport du Sénat n° 199 (2025-2026) et dans une décision de l'ANSSI du 31/07/2026. Texte des circulaires sur Légifrance : **non vérifié**.
-- **Règle R9**, page de la DINUM (https://www.numerique.gouv.fr/offre-accompagnement/cloud-administrations/programme/) : « Si le système ou l’application informatique traite des données, à caractère personnel ou non, d’une sensibilité particulière et dont la violation est susceptible d’engendrer une atteinte à l’ordre public, à la sécurité publique, à la santé et la vie des personnes ou à la protection de la propriété intellectuelle, l’offre de cloud commerciale retenue devra impérativement respecter la qualification SecNumCloud (ou une qualification européenne garantissant un niveau au moins équivalent, notamment de cybersécurité) et être immunisée contre tout accès non autorisé par des autorités publiques d’État tiers »
+  - Numéros et intitulés relevés dans le rapport du Sénat n° 199 (2025-2026) et dans une décision de l'ANSSI du 31/07/2026.
+  - Lus le 29/11/2026 : la circulaire de 2021, en PDF officiel (https://www.transformation.gouv.fr/files/presse/Circulaire-n6282-SG-5072021-doctrineuutilisation-informatique-en-nuage-Etat.pdf) ; la fiche de la circulaire de 2023 sur Légifrance (NOR PRMG2314778C, https://www.legifrance.gouv.fr/circulaire/id/45446), dont le PDF est indisponible.
+- **Règle R9, dans sa version actualisée en 2023, telle que la publie la DINUM** (https://www.numerique.gouv.fr/offre-accompagnement/cloud-administrations/programme/, page relue le 29/11/2026, citation conforme). Le texte de 2021 la rédigeait autrement (des données « qu'elles relèvent notamment des données personnelles des citoyens français, des données économiques relatives aux entreprises françaises… », une offre « immunisée contre toute réglementation extracommunautaire ») : Sovermap cite la version de 2023. « Si le système ou l’application informatique traite des données, à caractère personnel ou non, d’une sensibilité particulière et dont la violation est susceptible d’engendrer une atteinte à l’ordre public, à la sécurité publique, à la santé et la vie des personnes ou à la protection de la propriété intellectuelle, l’offre de cloud commerciale retenue devra impérativement respecter la qualification SecNumCloud (ou une qualification européenne garantissant un niveau au moins équivalent, notamment de cybersécurité) et être immunisée contre tout accès non autorisé par des autorités publiques d’État tiers »
 - **Qui est visé** (communiqué de la DINUM du 6 octobre 2021) : « Les services de l’État et les organismes placés sous sa tutelle ».
 - **Vade-mecum de la DINUM sur l'article 31 de la loi SREN** (https://numerique.gouv.fr/documents/244/20260204_Vademecum_donnees_sensibles_.pdf) : « le recours à une offre dite « de confiance » n’est pas systématiquement obligatoire ».
 - **Pour Sovermap** :
   - la doctrine vise l'État et ses organismes, pas les collectivités ;
-  - l'exigence SecNumCloud vise les données d'une sensibilité particulière ; depuis la mise à jour de 2023 (circulaire n° 6404/SG), elles comprennent les données protégées par la loi au titre des articles L. 311-5 et L. 311-6 du code des relations entre le public et l'administration, dont des données personnelles (Banque des Territoires, 5/06/2023, cité par le propriétaire au point 17) : un site public n'y échappe pas par nature, et Sovermap ne dit jamais le contraire ;
+  - l'exigence SecNumCloud vise les données d'une sensibilité particulière ; la loi SREN (article 31, II, 1°, § 1.2) y range les « secrets protégés par la loi, notamment au titre des articles L. 311-5 et L. 311-6 » du code des relations entre le public et l'administration, dont des données personnelles : un site public n'y échappe pas par nature, et Sovermap ne dit jamais le contraire ;
   - Sovermap ne voit pas les données d'un site : il ne peut donc **jamais** conclure qu'un site est « non conforme ».
 
 ### 1.2 La loi SREN, article 31, et ses textes d'application
 - **Loi** : loi n° 2024-449 du 21 mai 2024 visant à sécuriser et à réguler l'espace numérique, article 31. En vigueur depuis le 23/05/2024, sans modification (https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049563368).
   - I, alinéa 2 : quand l'État, ses opérateurs et certains groupements recourent à un cloud privé pour des « données d'une sensibilité particulière », ils « veillent à ce que le service d'informatique en nuage fourni par le prestataire privé mette en œuvre des critères de sécurité et de protection des données garantissant notamment la protection des données traitées ou stockées contre tout accès par des autorités publiques d'Etats tiers non autorisé par le droit de l'Union européenne ou d'un Etat membre. »
-  - II : ces données sont celles qui relèvent de secrets protégés par la loi, et celles « nécessaires à l'accomplissement des missions essentielles de l'Etat ».
-- **Décret d'application** : décret n° 2026-272 du 14 avril 2026, JO du 16/04/2026 (https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053900789).
+  - II : ces données sont celles qui relèvent de secrets protégés par la loi (1° : « notamment au titre des articles L. 311-5 et L. 311-6 » du code des relations entre le public et l'administration), et celles « nécessaires à l'accomplissement des missions essentielles de l'Etat » ; les dérogations durent 18 mois au plus (article relu le 29/11/2026, version initiale, sans modification : https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000049563610).
+- **Décret d'application** : décret n° 2026-272 du 14 avril 2026, JO n° 0090 du 16/04/2026 (https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053900789), avec un rectificatif au JO n° 0092 du 18/04/2026.
   - Article 2, 9° : le référentiel porte notamment sur « la localisation du lieu du siège ou du principal établissement du prestataire et les modalités de son contrôle, au travers notamment de la détention, directe ou indirecte, de son capital social et de ses droits de vote ».
 - **Arrêtés d'application** :
   - arrêté du 14 avril 2026 sur les dérogations ;
@@ -38,8 +41,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Article 27 de la loi SREN** (frais de changement de fournisseur) : l'arrêté du 17 novembre 2025 fixe leur montant maximal à « zéro euro », jusqu'au 12 janvier 2027.
 - **Pour Sovermap** :
   - l'article 31 **ne vise pas les collectivités territoriales** ;
-  - une proposition de loi pour les y inclure (un « article 31-1 ») doit être examinée en séance à l'Assemblée nationale le 10/12/2026 (rapport AN n° 2522) ;
-  - au 18/11/2026, elle n'est pas adoptée.
+  - une proposition de loi pour les y inclure (un « article 31-1 ») doit être examinée en séance à l'Assemblée nationale le jeudi 10/12/2026 (rapport AN n° 2522 ; 31 amendements déposés). Le texte de la commission (25/02/2026) étend le I de l'article 31 aux régions, aux départements, aux communes de plus de 30 000 habitants, à leurs groupements de cette taille, aux centres de gestion, aux SDIS et à certains syndicats, avec les données « nécessaires à la mise en œuvre des compétences essentielles des collectivités territoriales » et une dérogation de 18 mois au plus ;
+  - au 29/11/2026, elle n'est pas adoptée.
 
 ### 1.3 Le référentiel SecNumCloud de l'ANSSI
 - **Version utilisée en 2026** : la décision de qualification ANSSI n° 3395/ANSSI/SDE/NP du 31 juillet 2026 (https://messervices.cyber.gouv.fr/visas/2026_3395_np.pdf) vise le « référentiel d'exigences applicables aux prestataires de services d’informatique en nuage (SecNumCloud), version 3.2 du 8 mars 2022 ».
@@ -66,8 +69,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 ### 1.6 Le cadre UE–États-Unis (Data Privacy Framework) et ses recours
 - **Décision d'adéquation** : décision d'exécution (UE) 2023/1795 du 10 juillet 2023 (https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32023D1795). Elle ne couvre que les organisations américaines inscrites sur la « liste du cadre de protection des données ».
 - **Tribunal de l'UE** : arrêt du 3 septembre 2025, *Latombe / Commission*, T-553/23 : « Le recours est rejeté. »
-- **Pourvoi** : affaire C-703/25 P, formé le 31 octobre 2025.
-  - Au 18/11/2026, EUR-Lex ne montre ni arrêt ni conclusions : l'affaire paraît **pendante**.
+- **Pourvoi** : affaire C-703/25 P, formé le 31 octobre 2025 (avis au Journal officiel de l'UE, C/2025/6610 du 22/12/2025, lu le 29/11/2026 : https://eur-lex.europa.eu/eli/C/2025/6610/oj ; autres parties : la Commission, l'Irlande, les États-Unis ; quatre moyens ; il demande l'annulation de l'arrêt et de la décision 2023/1795).
+  - Au 29/11/2026, aucun arrêt, aucunes conclusions de l'avocat général et aucune audience n'ont été trouvés : l'affaire paraît **pendante**.
   - Son état sur le site de la Cour : **non vérifié** (application JavaScript).
 
 ### 1.7 Le CLOUD Act (États-Unis, 2018)
@@ -83,7 +86,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   - Note du code des États-Unis, à jour au 10/11/2026 : « the repeals made by section 403(b)(1) are effective June 12, 2026. »
 - **Procédures transitoires** : les autorisations en cours « shall continue in effect until the date of the expiration of such order, authorization, or directive. »
 - **Formulation prudente** : d'après le code des États-Unis à jour au 10/11/2026, la base légale de la section 702 a pris fin le 12 juin 2026, et les autorisations en cours restent valables jusqu'à leur échéance.
-- **Non vérifié** : une loi adoptée après le 10/11/2026, et l'état réel des certifications.
+- **Relu le 29/11/2026** : la liste officielle des lois du Congrès (https://www.archives.gov/federal-register/laws/current.html, revue le 24/11/2026) s'arrête à la Pub. L. 119-142 du 10/11/2026, sans aucune loi sur le FISA après la Pub. L. 119-87. **Non vérifié** : l'état réel des certifications (des sources non officielles les disent en vigueur jusque vers le 17/03/2027).
 
 ### 1.9 Le Data Act : changer de fournisseur de cloud
 - **Référence** : règlement (UE) 2023/2854 du 13 décembre 2023, chapitre VI, articles 23 à 31 (https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32023R2854). Applicable depuis le 12 septembre 2025.
@@ -109,17 +112,18 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 ## 2. Les obligations du site lui-même
 
 ### 2.1 RGPD : ce qui reste comme données personnelles
-- **Le site n'est pas une activité « domestique »**. CJCE, 6 novembre 2003, *Lindqvist*, C-101/01, point 47 : l'exception ne couvre pas une publication sur Internet « rendues accessibles à un nombre indéfini de personnes ».
+- **Le site n'est pas une activité « domestique »**. CJCE, 6 novembre 2003, *Lindqvist*, C-101/01, point 47 : l'exception ne couvre pas une publication sur Internet « rendues accessibles à un nombre indéfini de personnes ». Même sens : CJUE, 14 février 2019, *Buivids*, C-345/17, point 43 (une vidéo mise en ligne sans restriction sort de l'exception ; numéro du point **non vérifié**, EUR-Lex vide le 29/11/2026).
+- **L'anonymat et l'article 13** (analyse du 29/11/2026) : aucune position officielle (CNIL, CEPD, Cour) n'a été trouvée sur un éditeur anonyme au titre de la LCEN face à l'article 13, 1, a) du RGPD, qui demande « l'identité et les coordonnées du responsable du traitement ». La page d'aide de la CNIL sur les mentions légales (non datée, lue le 29/11/2026) dit que « Tout site web doit permettre d'identifier son responsable et son hébergeur », et distingue ces mentions de l'information due au titre du RGPD. **Le risque qui reste** : l'éditeur reste responsable du traitement (journaux de l'hébergeur, e-mails reçus), et l'anonymat de la LCEN ne le dispense pas de l'article 13 ; sans identité publiée, l'information reste incomplète. La probabilité d'une suite est faible, mais une plainte à la CNIL pourrait viser ce point. La page Confidentialité nomme le responsable par sa qualité (« l'éditeur de Sovermap, un particulier ») et donne un contact, qui reçoit. Tant qu'aucun service d'envoi n'est en place (§ 2.1, point 2 ; décision du propriétaire attendue, point 05), une réponse ne peut pas partir de l'adresse du site : une demande d'exercice des droits ne pourrait recevoir de réponse sans que l'anonymat en souffre ; le risque est à dire au point d'ouverture.
 - **Les données mesurées ne sont pas, en principe, personnelles** : le RGPD « ne couvre pas le traitement des données à caractère personnel qui concernent les personnes morales » (considérant 14).
   - Mais certains champs DNS peuvent en contenir : le champ RNAME du SOA (souvent l'adresse e-mail d'un administrateur), certains noms inverses (PTR).
   - Règle : ne pas les conserver, comme les contacts des registres.
 - **Ce qui reste** :
   1. les journaux techniques de l'hébergeur : adresse IP des visiteurs, agent utilisateur, heure. L'éditeur est responsable du traitement, et Vercel est son sous-traitant, une société américaine (chapitre V). Lu le 22/11/2026 sur les pages de Vercel :
      - sa politique de confidentialité (« Last Updated June 1, 2026 », https://vercel.com/legal/privacy-policy) dit que Vercel respecte le Data Privacy Framework UE–États-Unis, son extension britannique et le cadre Suisse–États-Unis ; sa certification est annoncée le 04/06/2024 (https://vercel.com/changelog/vercel-is-now-certified-under-the-eu-us-data-privacy-framework-dpf). Sa fiche sur la liste officielle (dataprivacyframework.gov) reste **non vérifiée** : elle n'a pas pu être lue ;
-     - ses journaux d'exécution sont gardés **une heure** sur l'offre Hobby (https://vercel.com/docs/logs/runtime ; https://vercel.com/docs/plans/hobby). Sa politique ne donne aucune durée chiffrée : les données sont gardées « for the minimum necessary period », puis supprimées ou anonymisées. Pour les visiteurs des sites de ses clients, Vercel agit en sous-traitant, sous son accord de traitement (DPA) ;
-     - son adresse : 440 N Barranca Avenue #4133, Covina, CA 91723, United States (politique, et conditions, § 23.3.4 : https://vercel.com/legal/terms). **Aucun numéro de téléphone** sur ces deux pages ;
-  2. les e-mails reçus pour une correction ;
-  3. les issues GitHub publiques. Il faut prévenir qu'elles sont publiques, et proposer l'e-mail comme autre voie.
+     - son tableau de bord montre **une heure** de journaux d'exécution sur l'offre Hobby (https://vercel.com/docs/logs/runtime, mise à jour le 28/08/2026 ; https://vercel.com/docs/plans/hobby, 12/11/2026) : c'est une limite d'affichage, pas une durée de conservation garantie. Sa politique ne donne aucune durée chiffrée : les données sont gardées « for the minimum necessary period », puis supprimées ou anonymisées. Pour les visiteurs des sites de ses clients, Vercel agit en sous-traitant, sous son accord de traitement (DPA) ;
+     - son adresse : 440 N Barranca Avenue #4133, Covina, CA 91723, United States (politique, et conditions mises à jour le 19/10/2026, § 23.3.4 : https://vercel.com/legal/terms). **Aucun numéro de téléphone** sur ces pages, ni sur https://vercel.com/contact et https://vercel.com/legal (relues le 29/11/2026 ; le seul numéro des conditions est celui de l'arbitre JAMS) ;
+  2. les e-mails reçus à `contact@` ou à `security@` : routés par Cloudflare, Inc. (sa politique, en vigueur le 4/11/2025, https://www.cloudflare.com/privacypolicy/ : « Cloudflare has certified to the U.S. Department of Commerce » au titre du Data Privacy Framework, de son extension britannique et du cadre suisse) vers la boîte de l'éditeur, chez un fournisseur de messagerie établi aux États-Unis, certifié lui aussi ; traités pour la seule demande (une correction, une faille), au titre de l'intérêt légitime (RGPD, art. 6, 1, f) ; gardés un an au plus. **Aucune réponse ne part de l'adresse du site pour l'instant** (29/11/2026) : Brevo exige un enregistrement propre au compte, qui relierait sovermap.com à un autre domaine ; la décision est au propriétaire (point 05). Tant qu'aucun service d'envoi n'est en place, aucun n'est nommé dans les pages ;
+  3. les issues GitHub publiques. Il faut prévenir qu'elles sont publiques, et proposer l'e-mail comme autre voie. GitHub, Inc. (déclaration en vigueur le 27/04/2026, https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement : « GitHub has certified to the U.S. Department of Commerce » ; Microsoft le confirme : https://www.microsoft.com/en-us/privacy/microsoft-data-privacy-framework-covered-entities).
 - **Informations à donner (art. 13)** dans la page Confidentialité :
   - responsable et coordonnées, finalités et base juridique, destinataires (hébergeur, messagerie) ;
   - transfert hors UE, et « l'existence ou l'absence d'une décision d'adéquation » ;
@@ -144,7 +148,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Art. 1-1, I** : l'éditeur publie, s'il est une personne physique, « leurs nom, prénoms, domicile et numéro de téléphone ». Il publie aussi le nom du directeur de la publication, et le nom, l'adresse et le téléphone de l'hébergeur.
 - **Art. 1-1, II : l'éditeur non professionnel** : « Les personnes éditant à titre non professionnel un service de communication au public en ligne peuvent ne tenir à la disposition du public, pour préserver leur anonymat, que le nom, la dénomination ou la raison sociale et l'adresse du fournisseur de services d'hébergement, sous réserve d'avoir communiqué à ce fournisseur les éléments d'identification personnelle mentionnés au I du présent article. »
 - **Art. 1-2 : la sanction** : « un an d'emprisonnement et de 75 000 euros d'amende ».
-- **Pour Sovermap** : l'identité de l'éditeur sera décidée plus tard par le propriétaire. L'anonymat est possible, à condition que l'hébergeur ait son identité.
+- **Ce que demande le cas anonyme** (relu sur Légifrance le 29/11/2026) : seulement le nom (ou la dénomination) et l'adresse de l'hébergeur. Son numéro de téléphone n'est exigé qu'au I, quand l'éditeur publie son identité ; Vercel n'en publie aucun.
+- **Pour Sovermap** (décision C3-1, 25/11/2026) : l'éditeur reste anonyme, à condition d'avoir donné son identité à l'hébergeur (le message de C.11, envoyé par le propriétaire lui-même) ; la phrase qui dit que c'est fait ne s'écrit qu'après son envoi. L'hébergeur est tenu au secret professionnel sur cette identité, qui ne vaut pas face au juge.
 
 ### 2.4 Accessibilité
 - **Qui est obligé** : article 47 de la loi n° 2005-102, dans sa version issue de l'ordonnance n° 2023-859.
@@ -154,6 +159,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Recommandation** :
   - viser WCAG 2.2 niveau AA (constitution, principe 6) ;
   - publier une déclaration d'accessibilité volontaire, dite volontaire, avec l'état de conformité, les contenus non accessibles et un moyen de signaler un problème.
+- **Le RGAA** (relu le 29/11/2026, https://accessibilite.numerique.gouv.fr/) : la version en vigueur est le **RGAA 4.1.2** (mise à jour du 18/04/2023) ; « La version 5 du RGAA est en cours de rédaction, avec une publication prévue fin 2026 » ; elle intégrera WCAG 2.2, et les déclarations antérieures « resteront valables 18 mois » (DINUM, 2/03/2026, https://design.numerique.gouv.fr/articles/2026-03-02-rgaa5/). Le modèle officiel de déclaration (https://accessibilite.numerique.gouv.fr/obligations/declaration-accessibilite/) emploie trois formules : « totalement conforme » si tous les critères sont respectés ; « partiellement conforme » si au moins 50 % le sont ; « non conforme » au-dessous de 50 %, ou sans « aucun résultat d'audit en cours de validité ». La déclaration volontaire de Sovermap emploie ces mots pour Sovermap lui-même (seule exception au vocabulaire du § 0.2 du brief), sur la base de son propre audit sur la grille officielle.
 - **Non vérifié** : la norme harmonisée visée depuis le décret du 24 août 2026, et son lien avec WCAG 2.2.
 
 ### 2.5 Licences des données republiées
@@ -171,18 +177,21 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Exception** : « Cette obligation ne s’applique pas […] lorsque le contenu généré par l’IA a fait l’objet d’un processus d’examen humain ou de contrôle éditorial et lorsqu’une personne physique ou morale assume la responsabilité éditoriale de la publication du contenu. »
 - **Visuels** (§ 4, 1er alinéa) : l'obligation vise les « hypertrucages », c'est-à-dire des contenus qui ressemblent à des personnes, objets, lieux ou événements existants et peuvent passer pour authentiques. Un logo ou une illustration non réaliste n'en est pas un.
 - **Dates** : l'article 50 s'applique depuis le **2 août 2026** (art. 113). L'« omnibus numérique sur l'IA », adopté (règlement (UE) 2026/1744 du 8 juillet 2026), ne reporte pas le § 4. Il ne touche, pour l'article 50, que le § 7 et un délai pour les fournisseurs (§ 2).
-- **Lignes directrices de la Commission** (lues le 22/11/2026) : « Guidelines on the implementation of the transparency obligations for certain AI systems », publiées le 20/07/2026 (https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems ; leur référence C(2026) est **non vérifiée**). Points 130 à 143 :
+- **Lignes directrices de la Commission** (relues le 29/11/2026) : communication **C(2026) 7702 final** du 5/11/2026, « Guidelines on the implementation of the transparency obligations for certain AI systems » (son PDF : https://ec.europa.eu/newsroom/dae/redirection/document/131215), sur la page « Guidelines on transparency obligations for providers and deployers of AI systems », publiée le 20/07/2026 et mise à jour le 5/11/2026 (https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems). Points 130 à 143 :
   - « publié » veut dire accessible à un nombre indéterminé de personnes ; l'intérêt public couvre l'administration et les services publics ;
   - l'exception exige les deux conditions à la fois ;
-  - l'examen humain porte sur le fond, avec au minimum une vérification des faits : une correction de l'orthographe, ou une simple politique éditoriale, ne suffit pas ;
+  - l'examen humain porte sur le fond, par une personne qui a la connaissance et le jugement professionnel voulus (« relevant knowledge and professional judgement », point 134), avec au minimum une vérification des faits : une correction de l'orthographe, ou une simple politique éditoriale, ne suffit pas ;
   - une retouche par une IA après la validation fait perdre l'exception ;
   - la responsabilité éditoriale est la responsabilité juridique ultime ; l'identité et les coordonnées de la personne, ou de « the function », responsable devraient être publiées à un endroit facile à trouver, par exemple les mentions légales ;
-  - l'information ne doit pas être cachée dans des conditions d'utilisation (point 142).
+  - l'information ne doit pas être cachée dans des conditions d'utilisation (point 142) ; elle se donne au plus tard à la première exposition, pour chaque contenu (points 141 à 143) ;
+  - l'usage « purely personal, non-professional » est exclu, mais il faut les deux à la fois (points 19 et 20).
+  - La FAQ de la Commission (24/07/2026) le confirme : « Article 50 of the AI Act applies as from 2 August 2026 » ; seul délai, le marquage du § 2, jusqu'au 2/12/2026, pour les systèmes mis sur le marché avant cette date.
 - **Code de bonnes pratiques** : « Code of Practice on Transparency of AI-Generated Content », version finale du 10/06/2026, volontaire (https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content). Pour l'exception, il demande une politique interne qui nomme le responsable, et la publication des coordonnées « of the function, the natural persons or the legal persons ».
 - **Sanction** : jusqu'à 15 000 000 € d'amende (art. 99, § 4, g). L'autorité française compétente est **non vérifiée**.
-- **Solution proposée pour Sovermap, les deux à la fois** :
-  1. **Relecture éditoriale.** Chaque texte est relu et validé par le propriétaire, qui en assume la responsabilité comme directeur de la publication. Les textes entrent ainsi dans l'exception, à trois conditions venues des lignes directrices (22/11/2026) : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation (sinon, relire de nouveau) ; et des coordonnées publiées pour la personne ou la fonction responsable (le choix E.4 en décide). Tant qu'un texte n'est pas relu, la mention se place près de lui, sur sa page, dès la première lecture (c'est ce que fait le site).
-  2. **Mention volontaire** dans la page Crédits : « Textes rédigés avec l'aide d'un outil d'IA, relus et validés par l'éditeur, qui en assume la responsabilité. »
+- **Ce que fait Sovermap** (décision 9 du conseiller du propriétaire, 25/11/2026 : la mention de l'IA est gardée et visible ; le propriétaire ne relit pas les textes) : les textes n'entrent donc pas dans l'exception, et la mention est donnée partout, sans condition :
+  1. sur chaque page de texte, en tête, dès la première lecture : « Ce texte a été rédigé avec l'aide d'une intelligence artificielle ; l'éditeur ne l'a pas relu » ;
+  2. au pied de chaque page du site : « Textes rédigés avec l'aide d'une intelligence artificielle, sans relecture de l'éditeur », avec un lien vers les Crédits, qui donnent le détail ;
+  3. les mentions légales le disent aussi. Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
   - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants. L'outil est cité dans les Crédits.
 
 ## 3. Risques et parades
@@ -204,9 +213,10 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Non vérifié** : la jurisprudence sur la bonne foi, et sur la diffamation d'une société.
 
 ### 3.2 Droit de réponse en ligne
-- **LCEN, art. 1-1, III** : « Toute personne nommée ou désignée dans un service de communication au public en ligne dispose d'un droit de réponse ». La réponse s'insère « dans les trois jours de leur réception », sous peine d'une amende de 3 750 €. Elle est gratuite.
-- **Décret n° 2007-1527** : la réponse fait 200 lignes au plus, et se publie à la suite du contenu en cause.
-- **Parade** : une procédure écrite dans la page Corrections, avec une adresse dédiée, un délai de trois jours et la publication à côté de la fiche concernée.
+- **LCEN, art. 1-1, III** (relu sur Légifrance le 29/11/2026) : « Toute personne nommée ou désignée dans un service de communication au public en ligne dispose d'un droit de réponse ». La demande « est adressée au directeur de la publication » ou, quand l'éditeur non professionnel est resté anonyme, « au fournisseur de services d'hébergement, qui la transmet sans délai » ; elle « est présentée dans un délai de trois mois à compter de la mise à la disposition du public du message » ; la réponse s'insère « dans les trois jours de leur réception », sous peine d'une amende de 3 750 €. Elle est gratuite.
+- **Décret n° 2007-1527 du 24/10/2007** (inchangé, version en vigueur relue le 29/11/2026 : https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000428279) : la demande par lettre recommandée avec avis de réception, ou par tout autre moyen qui prouve l'identité et la réception (art. 1) ; la réponse limitée à la longueur du message en cause, et à 200 lignes au plus (art. 3) ; publiée à la suite du message ou accessible depuis lui, aussi longtemps que lui, au moins un jour (art. 4) ; la demande peut devenir sans objet si le message est retiré ou corrigé dans les trois jours (art. 5).
+- **Parade** : la procédure écrite dans les mentions légales et la page « Signaler une erreur » : la demande à l'hébergeur (et, en plus, `contact@sovermap.com`), les trois mois, les trois jours, la publication à la suite de la fiche concernée.
+- **Risque** : Vercel n'annonce aucune procédure pour transmettre ces demandes (pages relues le 29/11/2026).
 
 ### 3.3 Marques
 - **Le principe** : le Code de la propriété intellectuelle interdit l'usage d'une marque « dans la vie des affaires » sans autorisation (art. L713-2).
@@ -260,17 +270,18 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 
 ## 4. Points non vérifiés
 
-1. **Les circulaires 6282/SG et 6404/SG** : texte non lu sur Légifrance. Leur contenu a été lu sur le site de la DINUM.
-2. **Légifrance** : aucune page n'a pu être ouverte. Les textes français viennent des bases officielles de la DILA.
+1. **Les circulaires 6282/SG et 6404/SG** : la première, lue en PDF officiel le 29/11/2026 ; la seconde, fiche Légifrance lue, PDF indisponible. La règle R9 citée est celle que publie la DINUM (§ 1.1).
+2. **Légifrance** : aucune page n'a pu être ouverte jusqu'au 22/11/2026 (les textes français venaient des bases officielles de la DILA) ; le 29/11/2026, les articles cités de la LCEN, de la loi SREN et du décret n° 2007-1527 y ont été relus.
 3. **SecNumCloud** : le référentiel lui-même, le numéro de sa section sur le droit extra-européen, les critères de capital, et la version approuvée par l'arrêté du 12 août 2026.
 4. **FISA 702** : relu le 22/11/2026. La loi publique 119-84 (18/04/2026) fixait la fin du titre VII au 30/04/2026 ; la loi 119-87 (30/04/2026) l'a reportée au 12/06/2026 (https://www.govinfo.gov/content/pkg/PLAW-119publ84/html/PLAW-119publ84.htm ; https://www.govinfo.gov/content/pkg/PLAW-119publ87/html/PLAW-119publ87.htm). Aucune loi postérieure sur la FISA dans la liste officielle des lois, à jour au 13/11/2026 (dernière loi : 119-142 du 10/11/2026 ; https://www.archives.gov/federal-register/laws/current.html). Restent **non vérifiés** : les lois signées après le 13/11/2026 et pas encore publiées ; la validité des certifications de la FISC « through March of 2027 », lue seulement dans le communiqué d'une élue (https://adams.house.gov/media-center/press-releases/rep-adams-statement-expiration-fisa).
 5. **Le pourvoi C-703/25 P** : toujours **non vérifié** le 22/11/2026 (le site de la Cour renvoie vers InfoCuria, illisible pour un robot ; EUR-Lex vide). Une source secondaire, non officielle, le dit pendant, sans audience ni conclusions annoncées : elle n'est pas citée sur le site.
-6. **CNIL** : la formulation « pas de bandeau sans traceur » ; les modifications de la recommandation n° 2020-092.
+6. **CNIL** (page d'aide sur les mentions légales lue le 29/11/2026, § 2.1) : la formulation « pas de bandeau sans traceur » ; les modifications de la recommandation n° 2020-092.
 7. **Vercel** : relu le 22/11/2026 (§ 2.1). Reste **non vérifiée** sa fiche sur la liste officielle du Data Privacy Framework. Sa politique et ses conditions ne donnent aucun téléphone, ni aucun moyen de lui confier l'identité d'un éditeur (question E.4).
 8. **IA** : les lignes directrices de la Commission ont été lues le 22/11/2026 (§ 2.6). L'autorité française reste **non vérifiée** : la liste de la Commission (09/11/2026) donne la DGCCRF comme point de contact unique pour la France, désignation « still pending final adoption » (https://digital-strategy.ec.europa.eu/en/policies/market-surveillance-authorities-under-ai-act) ; le projet de loi DDADUE, adopté au Sénat le 18/02/2026, est en première lecture à l'Assemblée, et son amendement 442 ne confierait à la CNIL que l'article 50, § 3 (https://www.senat.fr/enseance/2025-2026/348/Amdt_442.html).
 9. **Accessibilité** : la norme harmonisée en vigueur, et sa version par rapport à WCAG 2.2.
 10. **Jurisprudence** : la bonne foi en diffamation, la diffamation d'une société, le « maintien frauduleux ».
-11. **Proposition de loi sur les collectivités** : son issue après la séance du 10/12/2026 (date pas encore passée le 22/11/2026).
+11. **Proposition de loi sur les collectivités** : son issue après la séance du 10/12/2026 (date pas encore passée le 29/11/2026).
+12. **SecNumCloud, l'offre d'Outscale** : sa décision de qualification (n° 2118 du 30/11/2023, valable trois ans) finit le 30/11/2026 ; son renouvellement ou sa fin se relit à la main après le 1/12/2026, sur le catalogue de l'ANSSI (cyber.gouv.fr est fermé aux robots).
 
 ## 5. Le droit en cinq points (pour l'ARRÊT 1)
 
@@ -278,4 +289,4 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 2. **Les données de Sovermap peuvent être publiées sous Licence Ouverte 2.0**, avec les attributions de chaque source. Les sources aux conditions restrictives (RIPEstat, registres) ne servent qu'à vérifier ; la reprise limitée du RIPE est à faire relire par un juriste.
 3. **Le site n'a ni cookie ni traceur, donc pas de bandeau.** Les journaux de l'hébergeur restent des données personnelles : la page Confidentialité doit le dire, avec le transfert vers les États-Unis.
 4. **Mentions légales** (LCEN, art. 1-1) : un éditeur non professionnel peut rester anonyme, à condition que l'hébergeur ait son identité. Un droit de réponse doit pouvoir être inséré sous trois jours.
-5. **Les textes faits avec une IA** sont relus et validés par le propriétaire, qui en assume la responsabilité (règlement sur l'IA, art. 50, § 4, applicable depuis le 2 août 2026). Une mention le dit dans les Crédits.
+5. **Les textes faits avec une IA** ne sont pas relus par le propriétaire (décision 9 de son conseiller, 25/11/2026) : une mention claire le dit en tête de chaque page de texte et au pied de chaque page, les Crédits donnent le détail (règlement sur l'IA, art. 50, § 4, applicable depuis le 2 août 2026 ; § 2.6).

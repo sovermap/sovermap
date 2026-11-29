@@ -1,5 +1,5 @@
-// Facts about the deployed site that pages and scripts share. Nothing here is personal: the account name of the
-// repository comes from configuration (SOVERMAP_GITHUB_OWNER), never from the code.
+// Facts about the deployed site that pages and scripts share. Nothing here is personal: the data are published by the
+// project's organization (lib/donnees/lecture.ts, compteDonnees), never by a person's account.
 
 type Env = Readonly<Record<string, string | undefined>>;
 

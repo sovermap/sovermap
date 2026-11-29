@@ -67,7 +67,8 @@ const garde = (d: string, args: string[], lignes: string, env: Record<string, st
 const ligne = (sha: string, ref = "refs/heads/main") => `${ref} ${sha} ${ref} ${ZERO}\n`;
 const LOCAL = ["", "un-dossier-local"];
 
-describe("garde-envoi (the pre-push hook)", () => {
+// Real pushes to bare repositories: 30 seconds each, since a loaded PC once took more than the default 5 (29/11/2026).
+describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
   it("lets a clean history of the robot go, and says so in numbers", () => {
     const { d, commit } = depot();
     const sha = commit("a.md", "bonjour\n");

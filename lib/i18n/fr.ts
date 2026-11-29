@@ -77,13 +77,15 @@ export const fr = {
   textes: {
     sources: "Les sources",
     revision: (date: string) => `Révisé le ${date}.`,
-    iaNonRelu: `Ce texte a été rédigé avec l’aide d’une intelligence artificielle${NBSP}; l’éditeur ne l’a pas encore relu.`,
+    iaNonRelu: `Ce texte a été rédigé avec l’aide d’une intelligence artificielle${NBSP}; l’éditeur ne l’a pas relu.`,
     iaRelu: "Textes rédigés avec l’aide d’une IA.",
     voirCredits: "Voir les Crédits.",
   },
   footer: {
     version: `Version servie${NBSP}:`,
     independent: "Site indépendant, sans lien avec l’État.",
+    /** The AI's part (AI Act, article 50, § 4; brief of chantier 3, F.4), on every page behind an open door. */
+    ia: "Textes rédigés avec l’aide d’une intelligence artificielle, sans relecture de l’éditeur.",
     /** The links to the text pages, behind an open door. */
     liens: "Pages du site",
   },
@@ -509,7 +511,9 @@ export const fr = {
       categorie: "Siège retenu",
       domaines: "Domaines",
     },
-    aucun: "Aucun site mesuré ce jour-là.",
+    aucun: "Aucun site rattaché à ce territoire ce jour-là.",
+    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap les rattache par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi. Les territoires se rempliront à la collecte qui suivra le premier rattachement.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; un rattachement «${NBSP}probable${NBSP}» (une seule source).`,
     fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,

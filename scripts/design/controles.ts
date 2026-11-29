@@ -1,6 +1,8 @@
 // D.4 controls of pages of the site (DESIGN.md §14): horizontal scrolling at 9 widths from 360 to 1920 px, axe (serious
 // or critical violations, at 390 and 1707 px), console errors and requests to another domain, in Edge, Firefox and
-// WebKit. A page given as <chemin>#<bouton> is measured after a click on that button (e.g. /site/x#Expert).
+// WebKit. A page given as <chemin>#<nom> is measured after a click on the control of that name, a button or a link (the
+// mode « Expert » of a radiography is a link, « ?mode=expert », in its navigation « Affichage »: /radiographie/x#Expert;
+// the same page is also /radiographie/x?mode=expert).
 //   npx tsx scripts/design/controles.ts <chemin>... [--attente 700]
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, firefox, webkit, type Browser, type Page } from "@playwright/test";
@@ -19,9 +21,14 @@ type Resultat = { navigateur: string; page: string; debordements: number[]; axe:
 const resultats: Resultat[] = [];
 
 async function ouvrir(page: Page, chemin: string) {
-  const [lien = "/", bouton] = chemin.split("#");
+  const [lien = "/", nom] = chemin.split("#");
   await page.goto(adresse(lien), { waitUntil: "load" });
-  if (bouton) await page.getByRole("button", { name: bouton }).click();
+  if (nom) {
+    // A button or a link: chantier 2 looked for a button « Expert », which is a link (MEGA C3, E.1).
+    const bouton = page.getByRole("button", { name: nom, exact: true });
+    await bouton.or(page.getByRole("link", { name: nom, exact: true })).first().click();
+    await page.waitForLoadState("load");
+  }
   // Panels and layers unfold: measure once they have settled.
   await page.waitForTimeout(ATTENTE);
 }

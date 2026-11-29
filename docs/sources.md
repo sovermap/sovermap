@@ -591,6 +591,8 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Ce qu'on en tire** : des **faits** qui confirment une chaîne de détention (« la société X détient 100 % de Y »), avec le document, la page, la date du document et la date de lecture. Le texte n'est pas recopié.
 - **Exemple** : le document d'enregistrement universel 2025 d'OVH Groupe, § 1.7.2, déposé à l'AMF le 07/11/2025. Il indique que la société détient directement 100 % d'OVH SAS. Cela confirme GLEIF (fiche 31).
 - **Décision : retenue**, comme seconde source de la maison mère.
+- **Lecture** (chantier 3, C3-5) : quand le site d'un groupe est fermé aux robots, le document est téléchargé à la main par le propriétaire, dans un navigateur ordinaire, puis lu en local par une bibliothèque libre (pypdf), jamais par un service en ligne ; la source citée est la page officielle du groupe qui annonce ou publie le document.
+- **Documents lus** : OVH Groupe, document d'enregistrement universel 2025 (lu le 18/11/2026) ; Dassault Systèmes, document d'enregistrement universel 2025, déposé à l'AMF le 31/03/2026 (téléchargé à la main, lu le 28/11/2026 ; note 28 et § 6.3.2 : référentiels 0.5).
 
 ### 56. Légifrance (DILA) : textes juridiques
 - **Producteur** : Direction de l'information légale et administrative (DILA).

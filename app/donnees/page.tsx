@@ -9,7 +9,7 @@ import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
 import { adresseFichierOuvert, donneesOuvertesDe, FICHIERS_OUVERTS } from "@/lib/donnees/ouvertes";
 import { indisponible } from "@/lib/donnees/indisponible";
-import { lecteur } from "@/lib/donnees/lecture";
+import { compteDonnees, lecteur } from "@/lib/donnees/lecture";
 import { dateFr } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
@@ -39,7 +39,7 @@ export default async function DonneesPage() {
   // does not read gives an error, never a page cached without that attribution.
   const demarches = editionDemarches(await lecteur.fichier("index/demarches.json"));
   if (demarches.statut === "indisponible") indisponible();
-  const compte = process.env["SOVERMAP_GITHUB_OWNER"];
+  const compte = compteDonnees(process.env);
   const fichiers = FICHIERS_OUVERTS.map((f) => ({ fichier: f, adresse: adresseFichierOuvert(f, compte) }));
   return (
     <Coque>
