@@ -241,6 +241,12 @@
     margin-left: auto;
   }
 
+  /* A menu is a list (RGAA 9.3): its list and items take no box, so the links stay the items of the row or the column. */
+  .liste-liens,
+  .liste-liens > li {
+    display: contents;
+  }
+
   .navigation a {
     display: inline-flex;
     align-items: center;
