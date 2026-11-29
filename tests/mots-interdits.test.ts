@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adressesNonPermises,
   chercher,
   compiler,
   estDonneePublique,
@@ -117,5 +118,20 @@ describe("identitePermise", () => {
     expect(identitePermise("Sovermap[bot]", adresse("362490283", "sovermap[bot]").toUpperCase())).toBe(true);
     expect(identitePermise("sovermap[bot]", adresse("41898282", "github-actions[bot]"))).toBe(false);
     expect(identitePermise("quelqu-un", adresse("1", "quelqu-un"))).toBe(false);
+  });
+});
+
+describe("adressesNonPermises", () => {
+  // Assembled at run time, so that scan:prive stays green (made-up names, a documentation domain).
+  const arobase = "@";
+  it("sees an accented address and the full-width at sign, and gives only the domain", () => {
+    expect(adressesNonPermises(`écrire à josé${arobase}domaine.test ou à jose${"＠"}domaine.test`)).toEqual([
+      "domaine.test",
+      "domaine.test",
+    ]);
+    expect(adressesNonPermises(`élodie${arobase}société.test`)).toEqual(["société.test"]);
+  });
+  it("lets the project's own addresses and the examples pass", () => {
+    expect(adressesNonPermises(`contact${arobase}sovermap.com, a${arobase}example.org`)).toEqual([]);
   });
 });

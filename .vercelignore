@@ -3,3 +3,5 @@
 .prive/
 essais/
 echantillon/
+# The deployment's own CLI (installed in the workflow, never part of the site).
+.github/vercel-cli/node_modules/

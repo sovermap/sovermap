@@ -20,6 +20,23 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
+  # The CLI of Vercel of the production's workflow, locked apart (.github/vercel-cli): the same rules as the site's
+  # packages, once a month, in one group.
+  - package-ecosystem: npm
+    directory: /.github/vercel-cli
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    cooldown:
+      default-days: 7
+    groups:
+      vercel-cli:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     # Once a month, in one group: each update touches .github/workflows/, which only Claude Code merges (A.5).

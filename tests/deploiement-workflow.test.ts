@@ -1,6 +1,6 @@
 // The production's workflow (MEGA C3, B.5 and E.7), read as text so that a later edit cannot drop a guard silently:
-// the CLI of Vercel never speaks in the public log, the token never meets a package, and the daily run deploys only
-// when the production serves another commit than main's.
+// the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's own locked tree, and the
+// daily run deploys only when the production serves another commit than main's.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -43,12 +43,31 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
 
-  it("keeps the CLI of Vercel out of the public log, and its token away from every package of npm (G.9)", () => {
+  it("keeps the CLI of Vercel out of the public log, and its token away from every other package's code (G.9)", () => {
     const deployer = tache("deployer");
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
-    // The job that holds the token installs and runs no package: Vercel builds on its own machines.
-    expect(deployer).not.toMatch(/npm ci|npm run|npm install|npx tsx|cache: npm|vercel build|--prebuilt/);
+    // The job that holds the token installs no package of the project and resolves nothing at run time (no npx): only
+    // the CLI's own locked tree, without any install script, in a step that holds no secret (the review of PR 8).
+    const sansCommentaires = deployer
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("#"))
+      .join("\n");
+    expect(sansCommentaires).not.toMatch(/npx|npm run|npm install|cache: npm|vercel build|--prebuilt/);
+    const installation = deployer.slice(
+      deployer.indexOf("- name: CLI de Vercel, verrouillée, sans script"),
+      deployer.indexOf("- run: rm -rf .git"),
+    );
+    expect(installation).toContain("run: npm ci --ignore-scripts --no-audit --no-fund --prefix .github/vercel-cli\n");
+    expect(installation).not.toContain("secrets.");
+    expect(deployer.match(/npm ci/g)).toHaveLength(1);
+    const verrou = JSON.parse(readFileSync(".github/vercel-cli/package-lock.json", "utf8")) as {
+      packages: Record<string, { version?: string; resolved?: string }>;
+    };
+    expect(verrou.packages["node_modules/vercel"]?.version).toMatch(/^\d+\.\d+\.\d+$/);
+    for (const [chemin, paquet] of Object.entries(verrou.packages)) {
+      if (chemin !== "") expect(paquet.resolved ?? "", chemin).toMatch(/^https:\/\/registry\.npmjs\.org\//);
+    }
     // No .git (the CLI would send the robot's commit and author), then the CLI's two steps.
     const sansGit = deployer.indexOf("- run: rm -rf .git");
     const tirer = deployer.indexOf("- name: Vercel pull, sans rien afficher");
@@ -60,7 +79,8 @@ describe("the production's workflow", () => {
     expect(deployer.slice(0, deployer.indexOf("- name: Masques"))).not.toContain("secrets.");
     const etapes = { pull: deployer.slice(tirer, deployerEtape), deploy: deployer.slice(deployerEtape) };
     for (const [nom, etape] of Object.entries(etapes)) {
-      expect(etape, nom).toMatch(/VERCEL_CLI: vercel@\d+\.\d+\.\d+\n/);
+      // The locked CLI by its path, the token as its option only, out of the environment of what it runs.
+      expect(etape, nom).toContain("env -u JETON_VERCEL .github/vercel-cli/node_modules/.bin/vercel ");
       expect(etape, nom).toContain(' > "$journal" 2>&1');
       expect(etape, nom).toContain('rm -f "$journal"');
       expect(etape, nom).not.toMatch(/cat "\$journal"|--debug|tee /);

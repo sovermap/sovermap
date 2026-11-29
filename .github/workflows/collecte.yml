@@ -678,7 +678,9 @@ jobs:
 
   # The day's open files, attested (MEGA C3, G.1): a provenance statement, signed through Sigstore and kept by GitHub,
   # that says these very files were built by this workflow from this commit. Anyone checks a downloaded file with
-  # « gh attestation verify <file> -R sovermap/sovermap » (docs/methode.md). A job of its own: the token that signs never
+  # « gh attestation verify <file> -R sovermap/sovermap --signer-workflow sovermap/sovermap/.github/workflows/collecte.yml
+  # --source-ref refs/heads/main » (docs/methode.md): the repository alone would also let another workflow's
+  # attestation pass. The open files only, not the backup copy donnees-courant.tar.gz. A job of its own: the token that signs never
   # sits beside the one that writes « donnees ». A failed attestation leaves the published day as it is.
   attester:
     needs: publier

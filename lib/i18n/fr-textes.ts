@@ -745,7 +745,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.2 (24/11/2026) : les domaines hors du périmètre « État » reposés chaque jour au résolveur de contrôle suivent un tour de 33 jours, fixé par leur nom, et non plus un tirage au hasard ; un nom qui n'est pas reposé garde l'accord de son dernier contrôle tant que ce qui le sert ne change pas, 40 jours au plus ; derrière un CDN, les réseaux d'un nom se publient par leur seul numéro d'AS.",
             ],
             [
-              "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d'échec de sa fiche publiée tant qu'il reste en échec ; deux jours d'échec de suite suffisent à publier un échec, quels que soient leurs codes. Le chiffre ne change pas ; les fichiers publiés grossissent moins chaque jour.",
+              "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d'échec de sa fiche publiée tant qu'il reste en échec ; deux jours d'échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu ; les fichiers publiés grossissent moins chaque jour.",
             ],
           ],
         },
