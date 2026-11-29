@@ -21,7 +21,7 @@ Vous pouvez aussi écrire à **security@sovermap.com**. Le fichier [`/.well-know
 
 ## Ce que le site ne fait pas
 
-Le site n’a ni compte, ni formulaire, ni cookie. Il ne charge aucun service tiers dans le navigateur. Les données collectées sont affichées en texte, jamais interprétées comme du HTML.
+Le site n’a ni compte ni cookie. Son seul formulaire, « Comparer deux ministères », n’a aucune saisie libre : deux choix dans des listes fermées, envoyés dans l’adresse de la page et comparés à la liste du jour. Il ne charge aucun service tiers dans le navigateur. Les données collectées sont affichées en texte, jamais interprétées comme du HTML.
 
 ## La politique de sécurité du contenu (CSP)
 

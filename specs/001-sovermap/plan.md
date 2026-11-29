@@ -364,6 +364,7 @@ Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; 
 | Robots des outils de référencement | AhrefsBot, SemrushBot, MJ12bot, DotBot… : comptés à zéro dans l'hypothèse centrale | 0 |
 | Assistants qui lisent une page pour une personne | ChatGPT-User, Claude-User, Perplexity-User… : quelques pages par question | ≈ 5 000 |
 | Robots d'entraînement | refusés par le pare-feu sur les radiographies : ne comptent pas ; ailleurs, chacun des 8 un passage sur les 2 300 autres pages | ≈ 18 000 |
+| « Comparer deux ministères » (E.3) | 24 ministères, 552 paires ordonnées (« a/b » et « b/a » sont deux pages) ; `noindex`, hors du plan du site ; les robots n'y entrent que par les 24 liens « Comparer avec un autre ministère » (un seul ministère choisi) : les paires viennent des visiteurs, déjà comptés plus haut ; au pire, chaque paire rendue une fois par mois : 552 rendus et environ 93 000 lectures de fichiers à GitHub (un ministère après l'autre, 16 lectures à la fois) | ≈ 0 de plus |
 | **Total** | | **≈ 288 000 (81 % de la cible)** |
 
 - **Ce que l'hypothèse centrale ne couvre pas** (la seconde relecture neuve du chantier 3) : si chaque petit moteur faisait son propre passage complet (9 × 45 000) et si quatre outils de référencement en faisaient un chacun (4 × 45 000), le mois dépasserait de loin la cible (≈ 820 000), sans atteindre la limite de l'équipe avant les e-mails d'usage de Vercel. Les radiographies (41 720 pages, dont environ 39 800 hors du périmètre « État ») font presque tout le risque.

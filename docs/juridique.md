@@ -247,7 +247,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 2. **Conclure à une non-conformité.** L'article 31 ne vise que des données sensibles de l'État, et pas les collectivités. Parade : ne jamais afficher « conforme » ou « non conforme ».
 3. **Données personnelles dans la collecte** : RNAME du SOA, PTR, contacts des registres. Parade : ne pas les conserver.
 4. **L'hébergement du site chez une société américaine** : 18 U.S.C. § 2713 s'applique à Vercel.
-   - Le risque juridique est faible : pas de compte, pas de formulaire, pas de cookie.
+   - Le risque juridique est faible : pas de compte, pas de cookie, aucun formulaire qui recueille une donnée (le seul, « Comparer deux ministères », choisit deux noms dans des listes fermées).
    - Parade : le dire en clair dans Confidentialité et sur la page « Sovermap passé à sa propre radiographie ».
 5. **Les conditions des offres gratuites** :
    - Vercel Hobby est réservé à un « personal or non-commercial use » (https://vercel.com/legal/terms) ;

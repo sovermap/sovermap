@@ -43,7 +43,10 @@ export default async function ComparerPage({ searchParams }: Props) {
     const luSocietes = await lecteur.fichier("index/exploitants.json");
     if (luSocietes.statut !== "ok" && luSocietes.statut !== "absent") indisponible();
     const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : new Map();
-    const [domainesA, domainesB] = await Promise.all(paire.map((m) => domainesServis(m, etat.donnees.date)));
+    // One ministry after the other: each reads its records 16 at once (ministere-lecture.ts), never 32 (the second
+    // fresh review: a burst past GitHub's limits makes the whole site wait a minute).
+    const domainesA = await domainesServis(paire[0], etat.donnees.date);
+    const domainesB = await domainesServis(paire[1], etat.donnees.date);
     if (
       societes === null ||
       domainesA === null ||

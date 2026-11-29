@@ -483,7 +483,8 @@ export const fr = {
       tableau: "Les domaines de chaque ministère, par pays du siège retenu",
       categorie: "Pays du siège retenu",
       total: "Tous les domaines",
-      exploitants: (nom: string) => `Les exploitants qui servent le plus de domaines de ${nom}`,
+      // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
+      exploitants: (nom: string) => `${nom}${NBSP}: les exploitants qui servent le plus de domaines`,
       exploitantsNote: `Au plus cinq, du plus grand nombre de domaines au plus petit${NBSP}; l’exploitant qui sert le nom web de chaque domaine.`,
       domaines: (n: number) => (n === 1 ? "1 domaine" : `${n}${NBSP}domaines`),
       lien: "Comparer deux ministères",
