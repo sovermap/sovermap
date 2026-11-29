@@ -104,12 +104,18 @@ export function plan(origine: string, adresses: readonly AdressePlan[], bilingue
   return `${ENTETE}\n<urlset ${espaces}>\n${lignes.join("\n")}\n</urlset>\n`;
 }
 
-/** The kinds of page that have a share image (public/partage/<type>.png, drawn by scripts/design/partage.ts). */
+/**
+ * The kinds of page that have a share image (public/partage/<type>.png, and public/partage/en/<type>.png in English:
+ * drawn by scripts/design/partage.ts).
+ */
 export const TYPES_PARTAGE = ["accueil", "radiographie", "ministere", "societe", "pays"] as const;
 export type TypePartage = (typeof TYPES_PARTAGE)[number];
 
 /** The locale of each language's Open Graph data. */
 const LOCALES: Readonly<Record<Langue, string>> = { fr: "fr_FR", en: "en_GB" };
+
+/** The folder of a language's share images, under public/ (scripts/design/partage.ts): « /partage », « /partage/en ». */
+export const dossierPartage = (langue: Langue): string => (langue === "fr" ? "/partage" : `/partage/${langue}`);
 
 /**
  * A page's Open Graph data (D.7): its title and description, and the share image of its kind, a fixed file; in the
@@ -129,7 +135,14 @@ export function partageDe(
     locale: LOCALES[langue],
     title: titre,
     description,
-    images: [{ url: `/partage/${type}.png`, width: 1200, height: 630, alt: d.partage.alt(t.etiquette, t.question) }],
+    images: [
+      {
+        url: `${dossierPartage(langue)}/${type}.png`,
+        width: 1200,
+        height: 630,
+        alt: d.partage.alt(t.etiquette, t.question),
+      },
+    ],
   };
 }
 
