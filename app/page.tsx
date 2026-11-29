@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atlas } from "@/components/atlas/Atlas";
 import { Coque } from "@/components/coque/Coque";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
@@ -24,8 +25,12 @@ export const metadata: Metadata = {
 // Production shows only this sober waiting page, without any data, until the launch (brief B.5 and E.2): behind a
 // closed door, the page is the static waiting page and reads nothing. Behind an open door (a local build or a protected
 // preview, then the launch), the Atlas (D.2).
-export default function HomePage() {
-  if (sitePublic()) return <Atlas />;
+export default async function HomePage({ searchParams }: { searchParams: RequetePage }) {
+  // The waiting page reads nothing, its query neither: it stays frozen at build time, served whole by the CDN.
+  if (sitePublic()) {
+    await exigerAdressePropre("/", searchParams);
+    return <Atlas />;
+  }
   return (
     <Coque>
       <p className="etiquette-capitales">{fr.attente.title}</p>

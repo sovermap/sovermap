@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { ListeAttributions } from "@/components/donnees/ListeAttributions";
 import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
 import { PageTexte } from "@/components/texte/PageTexte";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -18,8 +19,9 @@ export const metadata = metadonneesTexte(page);
 // what the day's state was made from: its downloads, and the attributions with the real dates of their files (the
 // démarches' edition included, card 55, as on the open data's page). Behind a closed door, no data is read: « not
 // found ».
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: RequetePage }) {
   if (!sitePublic()) notFound();
+  await exigerAdressePropre("/sources", searchParams);
   await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();

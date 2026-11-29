@@ -219,10 +219,21 @@ export function VueRadiographie({
   return (
     <div className="radiographie">
       <nav className="radiographie-modes" aria-label={t.modes.libelle}>
-        <Link href="?mode=simple" aria-current={expert ? undefined : "page"} prefetch={false} scroll={false}>
+        {/* The page's two clean addresses (G.9): the simple view has no query, any other would answer a 308. */}
+        <Link
+          href={`/radiographie/${r.domaine}`}
+          aria-current={expert ? undefined : "page"}
+          prefetch={false}
+          scroll={false}
+        >
           {t.modes.simple}
         </Link>
-        <Link href="?mode=expert" aria-current={expert ? "page" : undefined} prefetch={false} scroll={false}>
+        <Link
+          href={`/radiographie/${r.domaine}?mode=expert`}
+          aria-current={expert ? "page" : undefined}
+          prefetch={false}
+          scroll={false}
+        >
           {t.modes.expert}
         </Link>
       </nav>

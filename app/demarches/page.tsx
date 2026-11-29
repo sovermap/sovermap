@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Valeur } from "@/components/texte/Valeur";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { type DemarcheServie, lireIndexDemarches, servieDe } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -81,10 +82,11 @@ function Servie({ d, societes }: { d: DemarcheServie; societes: IndexSocietes })
 // The démarches (C.8, D.2): those the DINUM's Observatoire follows, the most used first (the volume of its edition:
 // what D.2 asks here, never a ranking of hosts), each with the name of its address and the companies that serve it that
 // day. Never a mark of the Observatoire. Behind a closed door, no data is read: « not found ».
-export default async function DemarchesPage() {
+export default async function DemarchesPage({ searchParams }: { searchParams: RequetePage }) {
   // Behind a closed door, never rendered (« not found »); behind an open door, rendered on demand with the day's data,
   // never frozen at build time (its caching: D.4).
   if (!sitePublic()) notFound();
+  await exigerAdressePropre("/demarches", searchParams);
   await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();

@@ -314,7 +314,7 @@ Sources :
 - **Pages agrégées** (environ 400 : accueil, ministères, sociétés, pays) : ISR avec `revalidate` d'une heure. Elles ne s'écrivent qu'une fois par jour, quand les données changent.
 - **Données lues par le serveur** :
   - un cache en mémoire dans la fonction, et des fragments de 8 Ko au plus, soit une unité par lecture si le cache de données de Vercel sert ;
-  - le cache de `fetch` est partagé par les deux projets de l'équipe, et limité à 2 Mo par entrée (vercel.com/docs/runtime-cache, lu le 18/11/2026).
+  - le cache de `fetch` est partagé par les deux projets de l'équipe, et limité à 2 Mo par entrée (vercel.com/docs/runtime-cache, lu le 18/11/2026) ; précisé le 29/11/2026 (audit G.9, même page) : sur Hobby, une seule réserve pour toute l'équipe, mais chaque entrée est rangée sous son propriétaire, son projet, son environnement et sa clé : un projet ne lit jamais celles de l'autre ; une purge (`vercel cache purge`) viderait aussi celles de l'autre projet : jamais de purge.
 - **Robots** :
   - jusqu'à l'ouverture, `robots.txt` interdit tout ;
   - à l'ouverture, le sitemap ne liste que les pages agrégées et les domaines du périmètre « État » ;
@@ -436,6 +436,9 @@ Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; 
   - Parades : `robots.txt` ; `noindex` jusqu'à l'ouverture ; sitemap limité ; décision sur les robots d'IA au lancement.
 - **M3. Une API de contrôle indisponible** (RIPEstat, GLEIF). Les fichiers en masse prennent le relais, et la couche passe en « probable ».
 - **M4. Abus de la recherche.** Elle ne fait aucune requête serveur : il n'y a pas de surface.
+- **M4 bis. Adresses inventées** (audit neuf du site entier, G.9, 29/11/2026). Le CDN garde une entrée par adresse entière, requête comprise, et ses clés ne se règlent pas (vercel.com/docs/caching/cdn-cache/purge, « Cache keys », lu le 29/11/2026) : une clé inventée (`?n=1`, `?n=2`…) rendait la page à chaque valeur ; sur l'index de recherche (757 Ko), environ 12 000 requêtes auraient épuisé le Fast Origin Transfer de l'équipe, et mis en pause les deux projets.
+  - Parades : chaque page et chaque route rendue à la demande répond aussitôt 308 vers son adresse propre, avant toute lecture (`lib/adresse-propre.ts`) : une clé qu'elle ne lit pas, une valeur qu'elle n'emploie pas, un domaine en capitales ou encodé, une page de liste après la dernière ; un lien qui porte `utm_…` ou `fbclid` arrive sur sa page, gardée par le CDN. Vérifié par `tests/adresse-propre.test.ts` (chaque page et chaque route, avant sa première lecture), le test de bout en bout « adresses propres » et `probe:prod` porte ouverte.
+  - Reste : une adresse inventée coûte encore une invocation courte (une redirection de moins d'un Ko, sans lecture) ; le pare-feu de Vercel ne vise qu'une clé nommée (`vercel firewall rules add --help`, 29/11/2026), et une limite de débit prendrait une des trois règles de l'offre Hobby : écartée tant que la mesure ne la demande pas.
 - **M5. Une table tenue à la main qui vieillit** (rachats de sociétés). Chaque ligne a une date de revue, et une alerte se déclenche au-delà de 12 mois.
 
 ### Bas

@@ -356,6 +356,41 @@ test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territo
   expect((await request.get("/groupements/123456789-inconnu")).status()).toBe(404);
 });
 
+// The fresh audit of the whole site (G.9): each page and view has one address, so that the CDN keeps one entry for it,
+// never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded,
+// a page of a list past its end: a 308 to the clean address. A segment that is not one of the site's: « not found ».
+test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l'adresse propre de la page", async ({
+  request,
+}) => {
+  for (const [sale, propre] of [
+    ["/?fbclid=essai", "/"],
+    ["/qualite?utm_source=essai", "/qualite"],
+    ["/methode?n=1", "/methode"],
+    ["/radiographie/nuage.example?mode=simple", "/radiographie/nuage.example"],
+    ["/radiographie/nuage.example?mode=expert&n=1", "/radiographie/nuage.example?mode=expert"],
+    ["/radiographie/NUAGE.example", "/radiographie/nuage.example"],
+    ["/societes/hebergeur-fr?page=1", "/societes/hebergeur-fr"],
+    ["/societes/hebergeur-fr?page=01", "/societes/hebergeur-fr"],
+    ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],
+    ["/ministeres/comparer?a=inconnu", "/ministeres/comparer"],
+    ["/ministeres/comparer?a=ministere-de-l-exemple&x=1", "/ministeres/comparer?a=ministere-de-l-exemple"],
+    ["/pays/etats-unis?x=1", "/pays/etats-unis"],
+    ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
+    ["/recherche/index.json?n=1", "/recherche/index.json"],
+    ["/journal/flux.xml?n=1", "/journal/flux.xml"],
+  ] as const) {
+    const reponse = await request.get(sale, { maxRedirects: 0 });
+    expect(reponse.status(), sale).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, sale).toBe(propre);
+  }
+  expect((await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 })).status()).toBe(200);
+  // Next.js decodes a segment before the page reads it: an encoded one goes to the door's target (lib/porte.ts).
+  for (const encodee of ["/pays/%65tats-unis", "/radiographie/nuage%2Eexample", "/societes/hebergeur%2Dfr"]) {
+    expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);
+  }
+});
+
 test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et les territoires dedans", async ({
   page,
 }, testInfo) => {
