@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
 // « Comparer deux ministères » (R13; brief of chantier 3, E.3): a form of two closed lists (the day's ministries; no
 // free input), then the two ministries side by side. Behind a closed door, no data is read: « not found ».
 export default async function ComparerPage({ searchParams }: Props) {
+  // Rendered at each request, never at build time: connection() before any read (the review of PR 22). Without it, the
+  // build read the day's data, and failed when they could not be read (E.1, on the real data).
+  await connection();
   if (!sitePublic()) notFound();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
