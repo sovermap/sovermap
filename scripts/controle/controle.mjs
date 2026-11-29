@@ -387,7 +387,8 @@ async function mensuel() {
     const dependances = { ...paquet.dependencies, ...paquet.devDependencies };
     const dernieres = {};
     for (const nom of Object.keys(dependances)) {
-      const reponse = await fetch(`https://registry.npmjs.org/${nom.replace("/", "%2F")}/latest`);
+      // A scoped name (« @scope/name ») keeps its « @ » and has its slash encoded, as the registry wants: every slash.
+      const reponse = await fetch(`https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`);
       if (reponse.ok) dernieres[nom] = (await reponse.json()).version;
     }
     const majeures = majeuresEnAttente(dependances, dernieres);
