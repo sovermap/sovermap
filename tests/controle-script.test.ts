@@ -297,7 +297,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const r = lancer(
       "deploiement",
       { issues: [issue(9, "Déploiement en échec", "github-actions[bot]", true)], verrouRefuse: true },
-      { RESULTAT: "success" },
+      { RESULTAT: "success", SONDE: "vert" },
     );
     expect(r.code).toBe(1);
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PUT /lock", "PATCH /"]);
