@@ -39,6 +39,8 @@ export const TITRES = {
   donnees: "La branche donnees grossit",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
+  // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
+  impossible: "Production : contrôle impossible",
 };
 
 /** The one sentence the owner copies into Claude Code (E.7). */

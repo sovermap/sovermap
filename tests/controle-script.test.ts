@@ -34,6 +34,7 @@ globalThis.fetch = async (adresse, init = {}) => {
   }
   const numero = Number(/^repos\\/exemple\\/depot\\/issues\\/(\\d+)/.exec(chemin)?.[1] ?? 0);
   if (methode === "GET" && chemin === "repos/exemple/depot/issues") {
+    if (scenario.panne) return reponse(502, { message: "Bad Gateway" });
     const createur = u.searchParams.get("creator");
     const issues = (scenario.issues ?? [])
       .filter((i) => createur === null || i.user.login === createur)
@@ -49,7 +50,13 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin.endsWith("/check-runs")) return reponse(200, { check_runs: scenario.controles ?? [] });
   if (methode === "GET" && chemin === "repos/exemple/depot") return reponse(200, { size: scenario.taille ?? 1024 });
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/runs") {
-    return reponse(200, { workflow_runs: scenario.executions ?? [] });
+    // Like GitHub: the branch and the conclusion asked for filter the runs, and total_count counts them.
+    const runs = (scenario.executions ?? []).filter(
+      (r) =>
+        (u.searchParams.get("branch") === null || r.head_branch === u.searchParams.get("branch")) &&
+        (u.searchParams.get("status") === null || r.conclusion === u.searchParams.get("status")),
+    );
+    return reponse(200, { total_count: runs.length, workflow_runs: runs });
   }
   if (methode === "GET" && chemin.startsWith("repos/exemple/depot/releases/tags/")) {
     return (scenario.releases ?? []).includes(chemin.split("/").pop()) ? reponse(200, {}) : introuvable();
@@ -164,25 +171,55 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       {
         issues: [issue(5, "Déploiement en échec", "visiteur"), issue(9, "Déploiement en échec", "github-actions[bot]")],
       },
-      { RESULTAT: "success" },
+      { RESULTAT: "success", SONDE: "vert" },
     );
     expect(r.appels.filter((a) => a.methode === "PATCH").map((a) => a.chemin)).toEqual([
       "repos/exemple/depot/issues/9",
     ]);
   });
 
-  it("« deploiement » unseen (Vercel's Checkpoint) closes nothing, and says so once in its own issue", () => {
+  it("« deploiement » unseen (Vercel's Checkpoint) closes nothing, says so in its own issue, and words the failure's", () => {
     const r = lancer(
       "deploiement",
       { issues: [issue(9, "Déploiement en échec", "github-actions[bot]")] },
       { RESULTAT: "success", DEPLOYE: "true", SONDE: "non-concluant" },
     );
     expect(r.code, r.erreurs).toBe(0);
-    expect(suite(r, 9)).toEqual([]);
+    // The failure's issue stays open, with a fixed word: the next failure, said as the last one was, is new again.
+    expect(suite(r, 9)).toEqual(["POST /comments", "PUT /lock"]);
+    const mot = r.appels.find((a) => a.chemin === "repos/exemple/depot/issues/9/comments" && a.methode === "POST");
+    expect(String(mot?.corps?.["body"])).toContain("n'a pas pu voir la production");
     const creee = r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST");
     expect(creee?.corps?.["title"]).toBe("Production : contrôle non concluant");
     expect(String(creee?.corps?.["body"])).toContain("Security Checkpoint");
     expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« deploiement » failing again after an unseen success sends its e-mail again (the second review of PR 5)", () => {
+    const r = lancer(
+      "deploiement",
+      {
+        issues: [issue(9, "Déploiement en échec", "github-actions[bot]")],
+        commentaires: [
+          {
+            user: { login: "github-actions[bot]" },
+            body: "Un déploiement suivant a été fait, mais probe:prod n'a pas pu voir la production : cette issue reste ouverte jusqu'à un contrôle qui la voit.",
+          },
+        ],
+      },
+      { RESULTAT: "failure", DEPLOYE: "" },
+    );
+    expect(suite(r, 9)).toEqual(["POST /comments", "PUT /lock"]);
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« deploiement » whose probe said nothing (a broken wiring) is unseen, never green", () => {
+    const r = lancer(
+      "deploiement",
+      { issues: [issue(9, "Déploiement en échec", "github-actions[bot]")] },
+      { RESULTAT: "success", DEPLOYE: "true" },
+    );
+    expect(r.appels.some((a) => a.methode === "PATCH")).toBe(false);
   });
 
   it("« deploiement » interrupted (its time limit) opens its issue, and the next seen success closes both", () => {
@@ -206,12 +243,21 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     ]);
   });
 
-  it("« production » that never ran says the production is unchecked, in red, never as a red probe", () => {
+  it("« production » that never ran says the production is unchecked, in red, under its own title, never « rouge »", () => {
     const r = lancer("production", {}, { CODE: "illisible" });
     expect(r.code).toBe(1);
-    const corps = String(r.appels.find((a) => a.methode === "POST")?.corps?.["body"]);
-    expect(corps).toContain("n'a pas pu tourner");
-    expect(corps).not.toContain("probe:prod est rouge");
+    const creee = r.appels.find((a) => a.methode === "POST");
+    expect(creee?.corps?.["title"]).toBe("Production : contrôle impossible");
+    expect(String(creee?.corps?.["body"])).toContain("n'a pas pu tourner");
+    expect(String(creee?.corps?.["body"])).not.toContain("probe:prod est rouge");
+    expect(r.sortie).toContain("objet=Production : contrôle impossible");
+  });
+
+  it("a check that cannot finish (GitHub's API down) still sends its e-mail, and ends in red", () => {
+    const r = lancer("production", { panne: true }, { CODE: "1", LIGNES: "probe:prod : /qualite répond 200, pas 404" });
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("alerte=true");
+    expect(r.sortie).toContain("objet=Un contrôle n'a pas pu se faire jusqu'au bout");
   });
 
   it("« production » on the Checkpoint opens « contrôle non concluant », and a green probe closes it", () => {
@@ -240,7 +286,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const r = lancer(
       "deploiement",
       { issues: [issue(9, "Déploiement en échec", "github-actions[bot]", true)] },
-      { RESULTAT: "success" },
+      { RESULTAT: "success", SONDE: "vert" },
     );
     expect(r.code, r.erreurs).toBe(0);
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PATCH /"]);
@@ -310,8 +356,16 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       workflows: ACTIFS,
       securityTxt: `Expires: ${expires}\n`,
       releases: [`donnees-${moisArchive(new Date())}`],
-      issues: [issue(12, "Archive du mois absente", "github-actions[bot]")],
-      executions: [{ event: "schedule" }, { event: "pull_request" }],
+      issues: [
+        issue(12, "Archive du mois absente", "github-actions[bot]"),
+        issue(13, "La branche donnees grossit", "github-actions[bot]"),
+        issue(14, "Un essai du robot", "sovermap[bot]"),
+      ],
+      executions: [
+        { event: "schedule", head_branch: "main", conclusion: "failure" },
+        { event: "schedule", head_branch: "main", conclusion: "timed_out" },
+        { event: "pull_request", head_branch: "feat/essai", conclusion: "failure" },
+      ],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
     });
     expect(r.code, r.erreurs).toBe(0);
@@ -319,8 +373,31 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       r.appels.some((a) => a.methode === "POST" && a.chemin.endsWith("/actions/workflows/deploiement.yml/dispatches")),
     ).toBe(true);
     expect(suite(r, 12)).toContain("PATCH /");
-    // The trial of a pull request is not counted: one red run, not two.
-    expect(r.sortie).toContain("1 exécution(s) de workflow en échec");
+    // The repository is under 800 MB: its issue closes on its own.
+    expect(suite(r, 13)).toContain("PATCH /");
+    // The runs of main that ended in red, failed or timed out; never a pull request's trial.
+    expect(r.sortie).toContain("2 exécution(s) de workflow en échec");
+    // The robot's own issue is no visitor's.
+    expect(r.sortie).not.toContain("ouverte(s) par des visiteurs");
+  });
+
+  it("« mensuel » keeps an archive's issue open while a month it names still misses its archive", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Expires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      issues: [
+        {
+          ...issue(12, "Archive du mois absente", "github-actions[bot]"),
+          // An older month than the one the check looks for today (moisArchive): its archive still misses.
+          body: "L'archive du mois 2025-01 (Release « donnees-2025-01 ») n'existe pas.",
+        },
+      ],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(suite(r, 12)).not.toContain("PATCH /");
   });
 
   it("an issue of the same title opened by a visitor never silences an alert", () => {

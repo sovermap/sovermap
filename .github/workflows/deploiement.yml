@@ -8,7 +8,8 @@ name: Déploiement
 # by the CLI in the same job (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve
 # the head of « main »: a merge made with GITHUB_TOKEN (Dependabot's automatic merge, A.5) starts no workflow, and the
 # monthly check starts one when the last deployment is 25 days old (security.txt's date, E.7). A failure opens the
-# issue « Déploiement en échec », with an e-mail (alerte.yml); the next success closes it.
+# issue « Déploiement en échec », with an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it
+# cannot see (Vercel's Security Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
   push:

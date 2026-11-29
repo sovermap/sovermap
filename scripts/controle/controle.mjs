@@ -415,14 +415,28 @@ async function mensuel() {
   });
 
   await controle("archive", async () => {
+    /** Whether the month's archive exists (its Release); any other error than « not found » stops the check. */
+    const existe = async (m) => {
+      try {
+        await api(`repos/${DEPOT}/releases/tags/donnees-${m}`);
+        return true;
+      } catch (erreur) {
+        if (erreur instanceof ErreurApi && erreur.statut === 404) return false;
+        throw erreur;
+      }
+    };
     const mois = moisArchive(maintenant);
-    try {
-      await api(`repos/${DEPOT}/releases/tags/donnees-${mois}`);
-      note(`archive du mois ${mois} : présente`);
-      await clore(TITRES.archive, `L'archive du mois ${mois} existe.`);
-    } catch (erreur) {
-      if (!(erreur instanceof ErreurApi && erreur.statut === 404)) throw erreur;
-      await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
+    if (await existe(mois)) note(`archive du mois ${mois} : présente`);
+    else await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
+    // The issue closes only when every month it names has its archive: the next month's never hides a missing one
+    // (the second review of PR 5).
+    const ouverte = await issueOuverte(TITRES.archive);
+    if (ouverte !== null) {
+      const nommes = [...new Set([...`${ouverte.body ?? ""}`.matchAll(/donnees-(\d{4}-\d{2})/g)].map((x) => x[1]))];
+      const manquants = [];
+      for (const m of [...nommes, mois]) if (!(await existe(m))) manquants.push(m);
+      if (manquants.length === 0)
+        await clore(TITRES.archive, `Les archives des mois ${[...new Set([...nommes, mois])].join(", ")} existent.`);
     }
   });
 
@@ -449,10 +463,17 @@ async function mensuel() {
   // The runs of the month that ended in red, outside the pull requests' trials: a check failing every day would
   // otherwise let the bulletin say that all is well (the fresh review of PR 5).
   await controle("exécutions", async () => {
+    // The runs of main only (a pull request's trial is never counted), each way a run can end in red: failed, timed
+    // out, or never started (the second review of PR 5).
     const depuis = new Date(maintenant.getTime() - CADENCE_MENSUELLE_JOURS * 86_400_000).toISOString().slice(0, 10);
-    const reponse = await api(`repos/${DEPOT}/actions/runs?status=failure&created=%3E%3D${depuis}&per_page=100`);
-    const rouges = (reponse.workflow_runs ?? []).filter((r) => r.event !== "pull_request").length;
-    note(`exécutions en échec depuis le ${depuis} (hors PR) : ${rouges}`);
+    let rouges = 0;
+    for (const statut of ["failure", "timed_out", "startup_failure"]) {
+      const reponse = await api(
+        `repos/${DEPOT}/actions/runs?branch=main&status=${statut}&created=%3E%3D${depuis}&per_page=100`,
+      );
+      rouges += Number(reponse.total_count ?? (reponse.workflow_runs ?? []).length);
+    }
+    note(`exécutions en échec depuis le ${depuis} (main) : ${rouges}`);
     if (rouges > 0) {
       points.push(
         `${rouges} exécution(s) de workflow en échec depuis un mois : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
@@ -489,14 +510,15 @@ async function production() {
     .map((l) => l.slice("probe:prod : ".length, 300))
     .slice(0, 60);
   note(`probe:prod : code ${code}`);
+  if (code === "0" || code === "3") await clore(TITRES.impossible, "Le contrôle de la production tourne de nouveau.");
   if (code === "0") {
     await clore(TITRES.production, "probe:prod est de nouveau vert.");
     await clore(TITRES.nonConcluant, "probe:prod a de nouveau vu la production, et la trouve verte.");
   } else if (code === "3") await nonConcluant();
   else if (code === "illisible") {
-    // The probe never ran (its install, or the variable PORTE): the production is unchecked, which is said (the review).
-    await signaler(TITRES.production, [
-      "Le contrôle de la production n'a pas pu tourner (son installation, ou la variable PORTE) : la production n'est pas vérifiée.",
+    // The probe never ran: the production is unchecked, which is said under its own title, never « rouge » (the reviews).
+    await signaler(TITRES.impossible, [
+      "Le contrôle de la production n'a pas pu tourner (son installation, la variable PORTE, son délai ou une annulation) : la production n'est pas vérifiée.",
     ]);
     process.exitCode = 1;
   } else {
@@ -523,8 +545,17 @@ async function nonConcluant() {
  * production off its course: never said as « the previous deployment is still served » (the fresh review).
  */
 async function deploiement() {
-  if (process.env.RESULTAT === "success" && process.env.SONDE === "non-concluant") {
-    // Deployed, but unseen: an issue of a failed deployment stays open until a probe sees the production (the review).
+  if (process.env.RESULTAT === "success" && process.env.SONDE !== "vert") {
+    // Deployed, but unseen (the Checkpoint, or a probe whose outcome never came): nothing is closed. An issue of a failed
+    // deployment still open gets a fixed word, so that the next failure, said with the same words as the last one, is
+    // new again and sends its e-mail (the second review of PR 5).
+    const echec = await issueOuverte(TITRES.deploiement);
+    if (echec !== null) {
+      await commenter(
+        echec,
+        "Un déploiement suivant a été fait, mais probe:prod n'a pas pu voir la production : cette issue reste ouverte jusqu'à un contrôle qui la voit.",
+      );
+    }
     await nonConcluant();
     return;
   }
@@ -583,11 +614,12 @@ if (MODE !== "mensuel" && nouvelles.length > 0) {
     objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} issues ouvertes`,
     corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${geste(n.numero)}`).join("\n\n"),
   };
-} else if ((MODE === "production" || MODE === "deploiement") && illisible) {
-  // The check could not write its issue: the e-mail still goes, and names the run.
+} else if (MODE !== "mensuel" && illisible) {
+  // A check that could not finish (an error of GitHub's API) says so by e-mail in every mode: its issue may be missing
+  // (the reviews of PR 5); the monthly bulletin says it in its own points.
   message = {
-    objet: "Un contrôle n'a pas pu écrire son issue",
-    corps: `Le contrôle « ${MODE} » n'a pas pu écrire son issue (une erreur de l'API de GitHub).\nOuvre Claude Code dans sovermap et écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
+    objet: "Un contrôle n'a pas pu se faire jusqu'au bout",
+    corps: `Le contrôle « ${MODE} » n'a pas pu se faire jusqu'au bout (une erreur de l'API de GitHub) : une issue peut manquer.\nOuvre Claude Code dans sovermap et écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
   };
 }
 sortie(message);

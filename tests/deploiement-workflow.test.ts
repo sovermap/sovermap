@@ -33,7 +33,12 @@ describe("the production's workflow", () => {
   });
 
   it("says a probe unseen (code 3) as such: it closes nothing, and an interrupted run is said too", () => {
+    // The three links of the probe's outcome: the step writes it, its job gives it out, the issue's job reads it (a
+    // missing link would read as « unseen », never as green: scripts/controle/controle.mjs).
     expect(workflow).toContain('echo "sonde=non-concluant" >> "$GITHUB_OUTPUT"');
+    expect(workflow).toContain('then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi');
+    expect(workflow).toMatch(/- name: La production vue de l'extérieur\n\s+id: sonde\n/);
+    expect(workflow).toContain("sonde: ${{ steps.sonde.outputs.sonde }}");
     expect(workflow).toContain("SONDE: ${{ needs.");
     expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
