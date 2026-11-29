@@ -49,6 +49,12 @@ export function PageTexte({ page, langue, children }: { page: PageDeTexte; langu
       <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
       <h1 className="titre-page">{page.titre}</h1>
       {page.relu ? null : <p className="note texte-ia">{t.iaNonRelu}</p>}
+      {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
+      {page.avis === undefined ? null : (
+        <p className="note texte-avis">
+          <Segments segments={page.avis} />
+        </p>
+      )}
       <p className="chapo">{page.chapo}</p>
       {page.sections.map((s, i) => (
         <section

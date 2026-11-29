@@ -5,14 +5,11 @@ import type { Langue } from "@/lib/i18n/langue";
 
 /**
  * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site (with the
- * language of the page it leads to when that is not the page's own: hreflang and lang), or a short quotation of
+ * language of the page it leads to when that is not the page's own: hreflang), or a short quotation of
  * someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks).
  */
 export type Segment =
-  | string
-  | { valeur: string }
-  | { lien: string; vers: string; langue?: Langue }
-  | { citation: string };
+  string | { valeur: string } | { lien: string; vers: string; langue?: Langue } | { citation: string };
 
 export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[] };
 
@@ -26,6 +23,11 @@ export type PageDeTexte = {
   court: string;
   /** The page's description for the engines, about 155 characters. */
   description: string;
+  /**
+   * A notice at the head of the page, before its lead and its sections: a translated legal page's, that the French
+   * version is authoritative, with the link to it (plan K).
+   */
+  avis?: readonly Segment[];
   chapo: string;
   sections: readonly Section[];
   /** Where each fact comes from: at least one source a page. */
@@ -42,6 +44,7 @@ export type PageDeTexte = {
 /** Every link of a text, for the tests: each must lead to a page of the site. */
 export function liensDe(page: PageDeTexte): string[] {
   const segments = [
+    ...(page.avis ?? []),
     ...page.sections.flatMap((s) => s.blocs.flatMap((b) => ("paragraphe" in b ? b.paragraphe : b.liste.flat()))),
     ...page.sources.flat(),
   ];

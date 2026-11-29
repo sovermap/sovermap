@@ -94,7 +94,7 @@ describe("the English words of the open data and of the error page", () => {
   });
 });
 
-/** The four legal pages, which open in English on the block that leads to their French version. */
+/** The four legal pages, which open in English on the notice that leads to their French version. */
 const LEGALES = ["/corrections", "/accessibilite", "/confidentialite", "/mentions-legales"];
 
 const sorteSegment = (s: Segment) =>
@@ -136,25 +136,21 @@ function ecartsPage(francais: PageDeTexte, anglais: PageDeTexte): string[] {
   if (anglais.chemin !== chemin("en", francais.chemin)) sortie.push(`${ou} : adresse anglaise ${anglais.chemin}`);
   if (anglais.revision !== francais.revision || anglais.relu !== francais.relu)
     sortie.push(`${ou} : révision ou relecture`);
+  // The notice at the head of an English legal page leads to its French version, the one that counts, in French; a
+  // French page has none.
+  if (francais.avis !== undefined) sortie.push(`${ou} : la page française a un avis`);
+  if (LEGALES.includes(francais.chemin)) {
+    const lien = anglais.avis?.find((x) => typeof x === "object" && "vers" in x);
+    if (typeof lien !== "object" || !("vers" in lien) || lien.vers !== francais.chemin || lien.langue !== "fr")
+      sortie.push(`${ou} : l'avis ne mène pas à la version française`);
+  } else if (anglais.avis !== undefined) sortie.push(`${ou} : un avis sur une page qui n'est pas légale`);
   if (anglais.sections.length !== francais.sections.length) return [...sortie, `${ou} : nombre de sections`];
   francais.sections.forEach((s, i) => {
     const t = anglais.sections[i];
     if (t === undefined) return;
     if ((s.titre === undefined) !== (t.titre === undefined) || s.ancre !== t.ancre)
       sortie.push(`${ou}.${i} : titre ou ancre`);
-    let blocs = t.blocs;
-    if (i === 0 && LEGALES.includes(francais.chemin)) {
-      // The block that leads to the French version, the one that counts, in French.
-      const [premier, ...reste] = t.blocs;
-      const lien =
-        premier !== undefined && "paragraphe" in premier
-          ? premier.paragraphe.find((x) => typeof x === "object" && "vers" in x)
-          : undefined;
-      if (typeof lien !== "object" || !("vers" in lien) || lien.vers !== francais.chemin || lien.langue !== "fr")
-        sortie.push(`${ou} : le premier bloc ne mène pas à la version française`);
-      blocs = reste;
-    }
-    sortie.push(...ecartsBlocs(s.blocs, blocs, `${ou}.${i}`));
+    sortie.push(...ecartsBlocs(s.blocs, t.blocs, `${ou}.${i}`));
   });
   if (anglais.sources.length !== francais.sources.length) sortie.push(`${ou} : nombre de sources`);
   else
@@ -180,13 +176,9 @@ describe("the English text pages (lib/i18n/en-textes.ts)", () => {
     expect(ecartsTrouves).toEqual([]);
   });
 
-  it("say on each legal page that the French version is authoritative", () => {
+  it("say at the head of each legal page, before its first section, that the French version is authoritative", () => {
     for (const p of enTextes.PAGES_DE_TEXTE.filter((x) => LEGALES.map((c) => chemin("en", c)).includes(x.chemin))) {
-      const premier = p.sections[0]?.blocs[0];
-      const texte =
-        premier !== undefined && "paragraphe" in premier
-          ? premier.paragraphe.map((s) => (typeof s === "string" ? s : "lien" in s ? s.lien : "")).join("")
-          : "";
+      const texte = (p.avis ?? []).map((s) => (typeof s === "string" ? s : "lien" in s ? s.lien : "")).join("");
       expect(texte, p.chemin).toBe(
         "This translation is provided for convenience; the French version is authoritative.",
       );

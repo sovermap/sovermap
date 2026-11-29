@@ -115,6 +115,15 @@ test("anglais : chaque page légale dit que la version française fait foi, et m
     const lien = avis.getByRole("link", { name: "the French version" });
     await expect(lien, chemin).toHaveAttribute("href", francaise(chemin));
     await expect(lien, chemin).toHaveAttribute("hreflang", "fr");
+    // At the head of the page: after its title, before its lead and its first section.
+    const ordre = await page
+      .locator("main > *")
+      .evaluateAll((elements) =>
+        ["texte-avis", "chapo", "texte-section"].map((c) => elements.findIndex((e) => e.classList.contains(c))),
+      );
+    expect(ordre[0], chemin).toBeGreaterThan(0);
+    expect(ordre[0], chemin).toBeLessThan(ordre[1] ?? 0);
+    expect(ordre[1], chemin).toBeLessThan(ordre[2] ?? 0);
   }
 });
 

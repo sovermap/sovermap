@@ -1,14 +1,14 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
 // section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
 // that wrote the French texts, and not reviewed by the publisher (relu: false). Each address is the French one after
-// /en (spec.md, EX-26). The four legal pages (Report an error, Accessibility, Privacy, Legal notice) open on one more
-// paragraph: the French version is authoritative, and a link leads to it. British English, with the vocabulary of
-// lib/i18n/en.ts; the names of French bodies and the titles of French laws and decrees stay in French. English
-// typography: no space before : ; ! ? or %, curly quotes “ ” (‘ ’ for the ‘State’ scope), dates as 29 November 2026,
-// numbers as 1,920 and 37.2%.
+// /en (spec.md, EX-26). The four legal pages (Report an error, Accessibility, Privacy, Legal notice) open on a notice,
+// before their first section: the French version is authoritative, and a link leads to it. British English, with the
+// vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French laws and decrees stay in French.
+// English typography: no space before : ; ! ? or %, curly quotes “ ” (‘ ’ for the ‘State’ scope), dates as
+// 29 November 2026, numbers as 1,920 and 37.2%.
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
-import type { Bloc, PageDeTexte, Segment } from "@/lib/textes";
+import type { PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
 const REVISION = "2026-11-22";
@@ -59,20 +59,20 @@ function soignee(p: PageDeTexte): PageDeTexte {
       ),
     })),
     sources: p.sources.map((s) => s.map(segment)),
+    ...(p.avis === undefined ? {} : { avis: p.avis.map(segment) }),
   };
 }
 
 /**
- * The first block of an English legal page (Report an error, Accessibility, Privacy, Legal notice): the French text is
- * the one that counts, and the link leads to it, at its French address, in French (hreflang and lang).
+ * The notice at the head of an English legal page (Report an error, Accessibility, Privacy, Legal notice), before its
+ * first section: the French text is the one that counts, and the link leads to it, at its French address, in French
+ * (hreflang).
  */
-const versionFrancaise = (chemin: string): Bloc => ({
-  paragraphe: [
-    "This translation is provided for convenience; ",
-    { lien: "the French version", vers: chemin, langue: "fr" },
-    " is authoritative.",
-  ],
-});
+const versionFrancaise = (chemin: string): readonly Segment[] => [
+  "This translation is provided for convenience; ",
+  { lien: "the French version", vers: chemin, langue: "fr" },
+  " is authoritative.",
+];
 
 export const aPropos: PageDeTexte = soignee({
   chemin: "/en/a-propos",
@@ -137,6 +137,7 @@ export const aPropos: PageDeTexte = soignee({
 
 export const corrections: PageDeTexte = soignee({
   chemin: "/en/corrections",
+  avis: versionFrancaise("/corrections"),
   court: "Report an error",
   titre: "Report an error",
   description:
@@ -147,7 +148,6 @@ export const corrections: PageDeTexte = soignee({
     {
       titre: "How to report",
       blocs: [
-        versionFrancaise("/corrections"),
         {
           liste: [
             [
@@ -219,6 +219,7 @@ export const corrections: PageDeTexte = soignee({
 
 export const accessibilite: PageDeTexte = soignee({
   chemin: "/en/accessibilite",
+  avis: versionFrancaise("/accessibilite"),
   court: "Accessibility",
   titre: "Accessibility statement",
   description:
@@ -229,7 +230,6 @@ export const accessibilite: PageDeTexte = soignee({
     {
       titre: "Compliance status",
       blocs: [
-        versionFrancaise("/accessibilite"),
         {
           paragraphe: [
             "Sovermap (https://sovermap.com) is fully compliant with the référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
@@ -858,6 +858,7 @@ export const methode: PageDeTexte = soignee({
 
 export const confidentialite: PageDeTexte = soignee({
   chemin: "/en/confidentialite",
+  avis: versionFrancaise("/confidentialite"),
   court: "Privacy",
   titre: "Privacy",
   description:
@@ -868,7 +869,6 @@ export const confidentialite: PageDeTexte = soignee({
     {
       titre: "The data controller",
       blocs: [
-        versionFrancaise("/confidentialite"),
         {
           paragraphe: [
             "The data controller is Sovermap’s publisher: a private individual, who has chosen to remain anonymous (loi pour la confiance dans l’économie numérique, Article 1-1, II). The publisher can be reached at ",
@@ -1044,6 +1044,7 @@ export const sources: PageDeTexte = soignee({
  */
 export const mentionsLegales: PageDeTexte = soignee({
   chemin: "/en/mentions-legales",
+  avis: versionFrancaise("/mentions-legales"),
   court: "Legal notice",
   titre: "Legal notice",
   description:
@@ -1053,7 +1054,6 @@ export const mentionsLegales: PageDeTexte = soignee({
     {
       titre: "The publisher",
       blocs: [
-        versionFrancaise("/mentions-legales"),
         {
           paragraphe: [
             "Sovermap is published in a non-professional capacity by a private individual, who has chosen to remain anonymous. Article 1-1, II, of the loi pour la confiance dans l’économie numérique (the French law on confidence in the digital economy) allows this on one condition: having given the host the publisher’s surname, first names, home address and telephone number. The site then gives the name and the address of its host.",
