@@ -1,0 +1,333 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { en } from "../lib/i18n/en";
+import { donneesOuvertes } from "../lib/i18n/en-donnees";
+import { erreur } from "../lib/i18n/en-erreur";
+import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
+import { dateEn } from "../lib/i18n/format";
+import { fr } from "../lib/i18n/fr";
+
+// The English pages (MEGA C3, part K), door and indexing open, on the made-up published state of
+// scripts/donnees-essai.ts, on a computer and a Pixel 7: every kind of page under /en, in English (lang="en"), with its
+// status, its title, no request to another domain, no console error, no serious or critical axe violation, no horizontal
+// scroll; the alternates of both languages (hreflang), the language switch, the English Radiographies of the « État »
+// perimeter only, the English search, sitemaps, share images and clean addresses.
+const PAGES: [string, string][] = [
+  ["/en", en.site.question],
+  ["/en/radiographie/service.example", "service.example"],
+  ["/en/radiographie/nuage.example?mode=expert", "nuage.example"],
+  ["/en/societes", en.societes.titre],
+  ["/en/societes/hebergeur-fr", "Hébergeur Exemple"],
+  ["/en/ministeres", en.ministeres.titre],
+  ["/en/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
+  ["/en/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", en.ministeres.comparer.titre],
+  ["/en/demarches", en.demarches.titre],
+  ["/en/journal", en.journal.titre],
+  ["/en/journal/2026-11-21", en.journal.jour(dateEn("2026-11-21"))],
+  ["/en/pays/etats-unis", "United States"],
+  ["/en/territoires", en.territoires.titre],
+  ["/en/regions/53-bretagne", en.territoires.titrePage("Bretagne")],
+  ["/en/departements/35-ille-et-vilaine", en.territoires.titrePage("Ille-et-Vilaine")],
+  ["/en/communes/35238-rennes", en.territoires.titreCommune("Rennes")],
+  ["/en/groupements/200000001-metropole-exemple", en.territoires.titreGroupement("Métropole Exemple")],
+  ["/en/qualite", en.qualite.titre],
+  ["/en/donnees", donneesOuvertes.titre],
+  ...PAGES_DE_TEXTE.map((p): [string, string] => [p.chemin, p.titre]),
+];
+
+/** The French address of an English one. */
+const francaise = (chemin: string) => (chemin === "/en" ? "/" : chemin.replace(/^\/en/, ""));
+
+/** Requests to another domain and console errors, from the page's opening. */
+function surveiller(page: Page, origine: string) {
+  const etrangeres: string[] = [];
+  const erreurs: string[] = [];
+  page.on("request", (r) => {
+    const url = new URL(r.url());
+    if (url.protocol.startsWith("http") && url.origin !== origine) etrangeres.push(url.origin);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") erreurs.push(m.text());
+  });
+  return { etrangeres, erreurs };
+}
+
+for (const [chemin, titre] of PAGES) {
+  test(`anglais : ${chemin}`, async ({ page, baseURL }) => {
+    const { etrangeres, erreurs } = surveiller(page, new URL(baseURL ?? "http://127.0.0.1:3101").origin);
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page).toHaveTitle(/ · Sovermap$/);
+    const description = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+    expect(description.length).toBeGreaterThanOrEqual(50);
+    expect(description.length).toBeLessThanOrEqual(180);
+    // Its canonical address is its own, under /en, without its query; its alternates name both languages, the same on
+    // both sides, the French one by default.
+    const lien = async (selecteur: string) =>
+      new URL((await page.locator(selecteur).first().getAttribute("href")) ?? "/", "relative:/").pathname;
+    const sansRequete = new URL(chemin, "http://exemple").pathname;
+    expect(await lien('link[rel="canonical"]')).toBe(sansRequete);
+    expect(await lien('link[rel="alternate"][hreflang="en"]')).toBe(sansRequete);
+    expect(await lien('link[rel="alternate"][hreflang="fr"]')).toBe(francaise(sansRequete));
+    expect(await lien('link[rel="alternate"][hreflang="x-default"]')).toBe(francaise(sansRequete));
+    // The switch leads to the same page in French, in French.
+    const bascule = page.locator("a.langue");
+    await expect(bascule).toHaveText(en.coque.langue);
+    await expect(bascule).toHaveAttribute("lang", "fr");
+    await expect(bascule).toHaveAttribute("hreflang", "fr");
+    expect(new URL((await bascule.getAttribute("href")) ?? "", "http://exemple").pathname).toBe(francaise(sansRequete));
+    const resultats = await new AxeBuilder({ page }).analyze();
+    expect(
+      resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+    ).toEqual([]);
+    const [largeur, visible] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(largeur).toBeLessThanOrEqual(visible ?? 0);
+    expect(etrangeres).toEqual([]);
+    expect(erreurs).toEqual([]);
+  });
+}
+
+// The text pages (E.6), in English: their sources, the day of their revision in English, the AI notice.
+for (const p of PAGES_DE_TEXTE) {
+  test(`anglais, texte : ${p.chemin} donne ses sources et sa date de révision`, async ({ page }) => {
+    await page.goto(p.chemin);
+    await expect(page.locator(".texte-sources li")).toHaveCount(p.sources.length);
+    await expect(page.locator(".texte-revision")).toContainText(dateEn(p.revision));
+    await expect(page.locator(".texte-ia")).toHaveCount(p.relu ? 0 : 1);
+  });
+}
+
+test("anglais : chaque page légale dit que la version française fait foi, et mène à elle", async ({ page }) => {
+  for (const chemin of ["/en/corrections", "/en/accessibilite", "/en/confidentialite", "/en/mentions-legales"]) {
+    await page.goto(chemin);
+    const avis = page.locator("main p", { hasText: "the French version is authoritative" });
+    await expect(avis, chemin).toHaveCount(1);
+    const lien = avis.getByRole("link", { name: "the French version" });
+    await expect(lien, chemin).toHaveAttribute("href", francaise(chemin));
+    await expect(lien, chemin).toHaveAttribute("hreflang", "fr");
+  }
+});
+
+test("anglais : chaque page française mène à sa version anglaise, en anglais", async ({ page }) => {
+  for (const chemin of ["/", "/ministeres", "/radiographie/service.example", "/societes/hebergeur-fr", "/methode"]) {
+    await page.goto(chemin);
+    const bascule = page.locator("a.langue");
+    await expect(bascule, chemin).toHaveText(fr.coque.langue);
+    await expect(bascule, chemin).toHaveAttribute("lang", "en");
+    await expect(bascule, chemin).toHaveAttribute("hreflang", "en");
+    await expect(bascule, chemin).toHaveAttribute("href", chemin === "/" ? "/en" : `/en${chemin}`);
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]'), chemin).toHaveCount(1);
+  }
+});
+
+test("anglais : une Radiographie hors du périmètre « État » n'a pas de version anglaise", async ({ page, request }) => {
+  // The English one answers « not found »; the French one names no English alternate, and its switch leads to the
+  // English home page.
+  expect((await request.get("/en/radiographie/mairie.example")).status()).toBe(404);
+  await page.goto("/radiographie/mairie.example");
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+  await expect(page.locator("a.langue")).toHaveAttribute("href", "/en");
+  // An English page leads such a domain to its French Radiographie, and says so; an « État » domain to its English one.
+  await page.goto("/en/communes/35238-rennes");
+  const versFrancais = page.locator('main a[href="/radiographie/mairie.example"]');
+  await expect(versFrancais).toHaveAttribute("hreflang", "fr");
+  await page.goto("/en/groupements/200000001-metropole-exemple");
+  await expect(page.locator('main a[href="/en/radiographie/nuage.example"]')).toHaveCount(1);
+});
+
+test("anglais : une page inconnue répond 404, en français puis en anglais", async ({ page }) => {
+  const reponse = await page.goto("/en/page-qui-n-existe-pas");
+  expect(reponse?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.notFound.title);
+  const anglais = page.locator('main [lang="en"]');
+  await expect(anglais).toContainText(en.notFound.lead);
+  await expect(anglais.getByRole("link", { name: en.notFound.back })).toHaveAttribute("href", "/en");
+});
+
+test("anglais : une page dont les données ne se lisent pas répond une erreur, en anglais", async ({ page }) => {
+  // A record that cannot be read says nothing of its perimeter: an error, never kept by the CDN, as in French.
+  const reponse = await page.goto("/en/radiographie/panne.example");
+  expect(reponse?.status()).toBeGreaterThanOrEqual(500);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(erreur.titre);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("anglais : les liens internes de chaque type de page anglaise mènent à une page qui répond", async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "les liens sont les mêmes sur téléphone");
+  test.setTimeout(120_000);
+  const internes = new Map<string, string>();
+  for (const [chemin] of PAGES) {
+    await page.goto(chemin);
+    for (const href of await page
+      .locator("a[href]")
+      .evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
+      if (!href.startsWith("/") || href.startsWith("//")) continue;
+      const cible = href.split("#")[0] ?? "";
+      if (cible !== "" && !internes.has(cible)) internes.set(cible, chemin);
+    }
+  }
+  expect([...internes.keys()].filter((c) => c.startsWith("/en")).length).toBeGreaterThan(20);
+  const cassees: string[] = [];
+  for (const [cible, depuis] of internes) {
+    const reponse = await request.get(cible);
+    if (reponse.status() >= 400) cassees.push(`${cible} (${reponse.status()}, depuis ${depuis})`);
+  }
+  expect(cassees).toEqual([]);
+});
+
+test("anglais : la politique d'indexation est celle des pages françaises", async ({ page }) => {
+  for (const [chemin, regle] of [
+    ["/en", "index, follow"],
+    ["/en/radiographie/service.example", "index, follow"],
+    ["/en/ministeres/comparer", "noindex, follow"],
+    ["/en/pays/allemagne", "noindex, follow"],
+    ["/en/journal/2026-11-21", "noindex, follow"],
+    ["/en/communes/35238-rennes", "noindex, follow"],
+  ] as const) {
+    await page.goto(chemin);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveAttribute("content", regle);
+  }
+});
+
+test("anglais : la recherche charge l'index anglais, nomme les pays en anglais, et ne garde que les domaines de l'État", async ({
+  page,
+}) => {
+  let chargements = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/en/recherche/index.json")) chargements += 1;
+  });
+  await page.goto("/en");
+  const champ = page.getByLabel(en.recherche.libelle);
+  await champ.fill("united");
+  const resultats = page.locator(".recherche-resultats");
+  await expect(resultats.getByRole("link", { name: "United States" })).toHaveAttribute("href", "/en/pays/etats-unis");
+  await champ.fill("serv");
+  await expect(resultats.getByRole("link", { name: "service.example" })).toHaveAttribute(
+    "href",
+    "/en/radiographie/service.example",
+  );
+  await champ.fill("mairie");
+  await expect(page.locator(".recherche-etat")).toHaveText(en.recherche.nombre(0));
+  expect(chargements).toBe(1);
+});
+
+test("anglais : les plans du site nomment chaque page dans ses deux langues", async ({ request }) => {
+  const xml = await (await request.get("/plans/pages.xml")).text();
+  expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+  expect(xml).toMatch(
+    /<loc>[^<]*\/en\/ministeres<\/loc><xhtml:link rel="alternate" hreflang="fr" href="[^"]*\/ministeres"\/>/,
+  );
+  const radiographies = await (await request.get("/plans/radiographies.xml")).text();
+  expect(radiographies).not.toContain("mairie.example");
+  expect(radiographies).toContain("/en/radiographie/service.example</loc>");
+});
+
+test("anglais : chaque type de page annonce son image de partage anglaise, un fichier servi tel quel", async ({
+  page,
+  request,
+}) => {
+  for (const [chemin, type] of [
+    ["/en", "accueil"],
+    ["/en/radiographie/service.example", "radiographie"],
+    ["/en/ministeres/ministere-de-l-exemple", "ministere"],
+    ["/en/societes/hebergeur-fr", "societe"],
+    ["/en/pays/etats-unis", "pays"],
+  ] as const) {
+    await page.goto(chemin);
+    await expect(page.locator('meta[property="og:locale"]'), chemin).toHaveAttribute("content", "en_GB");
+    const image = new URL(
+      (await page.locator('meta[property="og:image"]').getAttribute("content")) ?? "",
+      "relative:/",
+    );
+    expect(image.pathname, chemin).toBe(`/partage/en/${type}.png`);
+    const reponse = await request.get(image.pathname);
+    expect(reponse.status(), chemin).toBe(200);
+    expect(reponse.headers()["content-type"], chemin).toContain("image/png");
+  }
+});
+
+test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse propre de la page anglaise", async ({
+  request,
+}) => {
+  for (const [sale, propre] of [
+    ["/en?fbclid=essai", "/en"],
+    ["/en/methode?n=1", "/en/methode"],
+    ["/en/radiographie/NUAGE.example", "/en/radiographie/nuage.example"],
+    ["/en/radiographie/nuage.example?mode=simple", "/en/radiographie/nuage.example"],
+    ["/en/societes/hebergeur-fr?page=1", "/en/societes/hebergeur-fr"],
+    ["/en/ministeres/comparer?a=inconnu", "/en/ministeres/comparer"],
+    ["/en/recherche/index.json?n=1", "/en/recherche/index.json"],
+    ["/en/journal/flux.xml?n=1", "/en/journal/flux.xml"],
+  ] as const) {
+    const reponse = await request.get(sale, { maxRedirects: 0 });
+    expect(reponse.status(), sale).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, sale).toBe(propre);
+  }
+  for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {
+    expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);
+  }
+});
+
+test("anglais : le journal a son flux Atom anglais, bien formé, annoncé par sa page", async ({ page, request }) => {
+  const reponse = await request.get("/en/journal/flux.xml");
+  expect(reponse.status()).toBe(200);
+  expect(reponse.headers()["content-type"]).toContain("application/atom+xml");
+  const texte = await reponse.text();
+  expect(texte).toContain('xml:lang="en"');
+  await page.goto("/en/journal");
+  const lecture = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return {
+      erreur: doc.getElementsByTagName("parsererror").length,
+      entrees: [...doc.getElementsByTagName("entry")].map((e) => e.getElementsByTagName("id")[0]?.textContent ?? ""),
+    };
+  }, texte);
+  expect(lecture.erreur).toBe(0);
+  expect(lecture.entrees[0]).toMatch(/[/]en[/]journal[/]2026-11-21$/);
+  await expect(page.getByRole("link", { name: en.journal.flux.lien })).toHaveAttribute("href", "/en/journal/flux.xml");
+});
+
+test("anglais : la Radiographie dit ses dates et ses pays en anglais", async ({ page }) => {
+  await page.goto("/en/radiographie/relais.example");
+  const pays = en.radiographie.pays;
+  await expect(
+    page.getByText(pays.valeur("United States", en.radiographie.categories["hors d'Europe"])).first(),
+  ).toBeVisible();
+  await expect(page.getByText(pays.deuxSieges("United States", "France"))).toBeVisible();
+  await expect(page.locator("section.citer")).toContainText(`data of ${dateEn("2026-11-21")}`);
+  await expect(page.locator("section.citer .citer-adresse")).toContainText("/en/radiographie/relais.example");
+});
+
+// The Confidentiality page says that Sovermap writes nothing in the browser: proved on every kind of English page too,
+// then after the English search and its result.
+test("anglais : rien n'est écrit dans le navigateur, sur aucune page anglaise", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  const rienEcrit = async (ou: string) => {
+    expect(await context.cookies(), `cookies : ${ou}`).toEqual([]);
+    const stockage = await page.evaluate(async () => ({
+      local: window.localStorage.length,
+      session: window.sessionStorage.length,
+      bases: (await window.indexedDB.databases()).map((b) => b.name ?? "?"),
+    }));
+    expect(stockage, `stockage : ${ou}`).toEqual({ local: 0, session: 0, bases: [] });
+  };
+  for (const [chemin] of PAGES) {
+    await page.goto(chemin);
+    await rienEcrit(chemin);
+  }
+  await page.goto("/en");
+  await page.getByLabel(en.recherche.libelle).fill("serv");
+  await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
+  await page.waitForURL("**/en/radiographie/service.example");
+  await rienEcrit("après la recherche anglaise");
+});
