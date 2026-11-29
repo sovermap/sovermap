@@ -943,8 +943,13 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894), elle-même détenue directement par DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
+          "titre": "GLEIF : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
           "url": "https://search.gleif.org/#/record/969500J8NAAJIUFQUC34",
+          "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "GLEIF : DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894), parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86)",
+          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
           "lu_le": "2026-11-21"
         },
         {
