@@ -57,6 +57,11 @@ describe("the text pages (E.6)", () => {
     for (const [, version, jour] of versions) expect(texte).toContain(`${version} (${jour})`);
   });
 
+  it("keeps « n° » with its number (the second fresh review)", () => {
+    expect(typographie("le décret n° 2007-1527 et la loi N° 12")).toBe("le décret n° 2007-1527 et la loi N° 12");
+    expect(typographie("le n° du jour")).toBe("le n° du jour");
+  });
+
   it("sets French typography", () => {
     expect(typographie("Domaine : un nom « État » de 1 900 domaines ?")).toBe(
       "Domaine : un nom « État » de 1 900 domaines ?",

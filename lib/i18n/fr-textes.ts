@@ -16,6 +16,7 @@ const REVISION_C3 = "2026-11-29";
  */
 export function typographie(texte: string): string {
   return texte
+    .replace(/\b([nN]°) (?=\d)/g, `$1${NBSP}`)
     .replace(/ ([:;!?»])/g, `${NBSP}$1`)
     .replace(/« /g, `«${NBSP}`)
     .replace(/(\d) (?=\d{3}\b)/g, `$1${NBSP}`);
@@ -785,7 +786,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap n'en reçoit rien. La protection contre les robots de Vercel est éteinte sur ce site ; seules ses protections automatiques contre les attaques restent actives (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel, « Firewall concepts », lue le 22/11/2026) ; Sovermap ne le lit pas. La protection contre les robots de Vercel est éteinte sur ce site ; seules ses protections automatiques contre les attaques restent actives (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
