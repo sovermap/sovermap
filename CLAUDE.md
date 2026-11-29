@@ -48,10 +48,10 @@ Un instrument de mesure public, exact, sobre et beau. En cas de doute : la versi
 - Aucune base de données, aucun compte visiteur, aucun cookie, aucun tiers dans le navigateur.
 
 ## Commandes
-- `npm run dev` : site local sur le port **3100** (jamais 3000).
+- `npm run dev` : site local sur le port **3101** (jamais 3100 ni 3000 : un autre projet du propriétaire).
 - `npm run check` : lint (dont `lint:design`), types, tests, `scan:prive`.
 - `npm run build` (à froid) puis `npm run scan:build` : aucune carte de sources ni aucun secret dans la sortie.
-- `npm run e2e` : tests de bout en bout sur un build de production (port 3100).
+- `npm run e2e` : tests de bout en bout sur un build de production (port 3101).
 - `npm run probe:prod -- --url <origine> --wait 900` : la production vue de l’extérieur, porte fermée comprise (`lib/porte.ts`) ; `npm run porte:navigateur` : le même contrôle, à lancer dans un onglet du site (Edge).
 
 ## Conventions TypeScript

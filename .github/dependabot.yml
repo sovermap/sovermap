@@ -6,23 +6,31 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    # Minor versions and patches only: a major version waits for its own decision (A.1). This rule does not restrict
-    # security updates.
+    # Minor versions and patches only: a major version waits for its own decision (brief of chantier 3, A.5). In
+    # « allow », update-types restricts version updates only: security updates still come, majors included.
     allow:
       - dependency-name: "*"
         update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    # A new version is proposed 7 days after its release at the earliest, time for a trapped version to be withdrawn
+    # (version updates only: a security update is never delayed).
+    cooldown:
+      default-days: 7
     groups:
       npm:
+        applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
+    # Once a month, in one group: each update touches .github/workflows/, which only Claude Code merges (A.5).
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     allow:
       - dependency-name: "*"
         update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    cooldown:
+      default-days: 7
     groups:
       actions:
+        applies-to: version-updates
         patterns: ["*"]

@@ -83,7 +83,7 @@ describe("the site's origin, for the share image", () => {
     expect(origineDuSite({ NEXT_PUBLIC_SITE_URL: "", VERCEL_PROJECT_PRODUCTION_URL: "projet.example" })).toBe(
       "https://projet.example",
     );
-    expect(origineDuSite({})).toBe("http://localhost:3100");
+    expect(origineDuSite({})).toBe("http://localhost:3101");
   });
 
   it("stops the build on a configured address that is not a bare origin, never falling back silently", () => {

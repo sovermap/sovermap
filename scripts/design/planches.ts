@@ -4,7 +4,7 @@
 // chantier. Captures are kept in a folder and can be reused: a board can join screens taken from two builds (run once
 // per build with --ecrans, then once with --composer).
 //   npx tsx scripts/design/planches.ts <description.json> <dossier> [--ecrans 0,1] [--composer]
-// Description: { "titre": "…", "origine": "http://localhost:3100", "aplats": [{ "nom": "…", "couleur": "#D7DADD" }],
+// Description: { "titre": "…", "origine": "http://localhost:3101", "aplats": [{ "nom": "…", "couleur": "#D7DADD" }],
 //   "lignes": [{ "nom": "…", "prefixe": "/" }], "ecrans": [{ "nom": "…", "chemin": "", "absolu": false,
 //   "bouton": "Expert", "attente": 1500, "pleinePage": false }] }
 // « pleinePage »: the whole page, not only its first screen (a long page whose proposals differ below the fold).

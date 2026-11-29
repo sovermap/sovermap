@@ -1,10 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The site is served on port 3100, never 3000 (another project of the owner may use it). The build is the production
+// The site is served on port 3101, never 3100 nor 3000 (another project of the owner uses them). The build is the production
 // one: `npm run build` then `npm run start`.
 // Browsers: locally, Edge (`msedge`), the owner's Firefox (`moz-firefox`) and WebKit; in the CI, a browser already on the
 // runner (`PW_CHANNEL=chrome`), so nothing is downloaded and no system package is installed.
-const PORT = 3100;
+const PORT = 3101;
 const channel = process.env["PW_CHANNEL"] ?? "msedge";
 
 export default defineConfig({
