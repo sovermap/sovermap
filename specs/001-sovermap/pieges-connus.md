@@ -231,3 +231,26 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 73. **Lire des milliers de fichiers d'un commit, un `git show` à la fois, prend des dizaines de minutes** (23/11/2026) : un seul `git cat-file --batch` les lit d'un coup ; sa sortie se lit en octets, jamais en texte, pour suivre la taille de chaque objet.
 
 74. **Une zone visée par des CNAME, au DNSSEC cassé, fait poser au résolveur une tempête de questions DNSKEY** (24/11/2026) : à l'essai 45462085602 (groupe AB), 36 questions de la collecte vers une zone tierce en ont fait poser 681 DNSKEY par le résolveur, jusqu'à 52 par seconde vers un serveur d'un domaine de premier niveau ; l'essai est hors de la tolérance du débit. Le mécanisme des zones muettes (`collecte.ts`, `ZONE_MORTE`, `SOUS_ZONE_MORTE`) ne couvre que la zone d'un nom et ses sous-zones, jamais une zone où mènent des CNAME, et le frein ne règle que les questions de la collecte, pas celles que le résolveur pose pour valider. Même famille que le piège 46. Le 25/11, la collecte du jour 5 en a eu une autre (2 839 questions DNSKEY pour 261 des nôtres, jusqu'à 18 par seconde vers deux serveurs d'une même zone), alors que les noms répondaient : déclarer muette une zone dont les noms échouent n'y aurait rien fait. La cause, côté rythme : le poids d'une question ne lisait que le coût de sa propre zone, jamais celui de la zone où mènent ses CNAME, qui porte ces questions DNSKEY. **Corrigé** dans le groupe AB (PR n° 19) : une question prend le poids le plus lourd des deux. Reste ouvert : une seule question peut encore coûter une rafale, et la première question d'une zone part avant qu'on sache où mènent ses CNAME.
+
+## Chantier 3 (en ligne)
+
+75. **La clé du cache du CDN de Vercel contient la requête, et ne se règle pas** (29/11/2026, audit neuf G.9) : `?n=1`, puis `?n=2`, sont deux entrées neuves ; seuls les fichiers statiques ignorent la requête (vercel.com/docs, « Cache keys »). Une clé inventée rendait donc la page à chaque valeur (l'index de recherche : environ 750 Ko).
+    - Parade : chaque page et chaque route rendue à la demande répond 308 vers son adresse propre, avant toute lecture (`lib/adresse-propre.ts`) ; le pare-feu ne vise qu'une clé nommée.
+76. **Next.js décode un segment dynamique avant la page** (29/11/2026, build local) : `/pays/%65tats-unis` rendait la page de `/pays/etats-unis`, sous une seconde adresse ; une adresse fixe encodée (`/qualit%65`) répond 404.
+    - Parade : une réécriture envoie un segment encodé des familles à paramètre vers la cible de la porte (`REECRITURE_ENCODEE`, `lib/porte.ts`).
+77. **Sur l'offre Hobby, les projets d'une équipe partagent la réserve du cache d'exécution et du cache de données** (vercel.com/docs/runtime-cache, lu le 29/11/2026) : les entrées restent rangées par projet, mais `vercel cache purge` viderait aussi celles de l'autre projet du propriétaire.
+    - Parade : jamais de purge ; un cache se renouvelle par sa durée ou par une clé nouvelle.
+78. **Une application GitHub ne peut pas commenter une issue verrouillée** (28/11/2026), même avec « issues: write » : GitHub répond 403 « Unable to create comment because issue is locked ».
+    - Parade : déverrouiller, commenter, reverrouiller, puis relire le verrou (un verrou raté laisse l'issue ouverte à tous : l'exécution finit en rouge) ; d'une issue, ne lire que les mots de nos robots.
+79. **Dans une même tâche des Actions, le code d'un paquet peut piéger l'étape suivante** (29/11/2026, revue de sécurité automatique) : `$GITHUB_ENV`, `$GITHUB_PATH`, le cache de `npx` et un processus resté en arrière-plan survivent d'une étape à l'autre.
+    - Parade : une tâche qui tient un jeton n'installe ni ne lance aucun paquet du projet ; le travail avec npm se fait dans une autre tâche, sur une autre machine (le déploiement est construit par Vercel).
+80. **`git archive` sous Windows convertit les fins de ligne** (29/11/2026) : `core.autocrlf` s'applique aux fichiers extraits, et leurs sommes ne correspondent plus.
+    - Parade : `git --git-dir=<miroir> config core.autocrlf false` pour le miroir dont on tire les copies.
+81. **`tar` de Git Bash lit « C: » comme un hôte distant** (29/11/2026) : `tar -xf C:/…` cherche une machine nommée C.
+    - Parade : se placer dans le dossier (`cd`) avant `tar -xf` avec un chemin relatif.
+82. **Lancer `node` par `shell: true` sous Windows coupe une adresse à `&`** (29/11/2026) : `cmd` prend `&` pour la fin d'une commande.
+    - Parade : `spawn(process.execPath, [script, …])`, sans shell.
+83. **Git Bash réécrit aussi `branche:chemin`** (29/11/2026) : `git show feat/x:.github/workflows/a.yml` devient un chemin Windows et git ne trouve rien.
+    - Parade : `MSYS_NO_PATHCONV=1 git show …`.
+84. **Lighthouse ne trouve pas Chrome sur ce poste** (29/11/2026) : « No Chrome installations found ».
+    - Parade : `CHROME_PATH` vers Edge (`msedge.exe`), le seul navigateur Chromium du poste.
