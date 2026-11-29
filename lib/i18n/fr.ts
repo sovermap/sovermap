@@ -33,8 +33,11 @@ export const fr = {
       donnees: "Données",
     },
     filAriane: "Fil d’Ariane",
-    /** The language switch (plan K): a link to the same page in the other language, named in that language. */
-    langue: "English",
+    /**
+     * The language switch (plan K; DESIGN.md §9: « FR · EN », the navigation's last item): each language's code, and its
+     * name written in that language (the link's title). The same in every language.
+     */
+    langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
   },
   attente: {
     title: "En préparation",

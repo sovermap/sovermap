@@ -73,12 +73,16 @@ for (const [chemin, titre] of PAGES) {
     expect(await lien('link[rel="alternate"][hreflang="en"]')).toBe(sansRequete);
     expect(await lien('link[rel="alternate"][hreflang="fr"]')).toBe(francaise(sansRequete));
     expect(await lien('link[rel="alternate"][hreflang="x-default"]')).toBe(francaise(sansRequete));
-    // The switch leads to the same page in French, in French.
-    const bascule = page.locator("a.langue");
-    await expect(bascule).toHaveText(en.coque.langue);
-    await expect(bascule).toHaveAttribute("lang", "fr");
-    await expect(bascule).toHaveAttribute("hreflang", "fr");
-    expect(new URL((await bascule.getAttribute("href")) ?? "", "http://exemple").pathname).toBe(francaise(sansRequete));
+    // The switch, the navigation's last item (« FR · EN »): English in text, French a link to the same page in French.
+    const bascule = page.locator(".navigation-barre .langues");
+    await expect(bascule.locator('[aria-current="true"]')).toHaveText(en.coque.langues.en.code);
+    const versFrancais = bascule.locator("a");
+    await expect(versFrancais).toHaveText(en.coque.langues.fr.code);
+    await expect(versFrancais).toHaveAttribute("lang", "fr");
+    await expect(versFrancais).toHaveAttribute("hreflang", "fr");
+    expect(new URL((await versFrancais.getAttribute("href")) ?? "", "http://exemple").pathname).toBe(
+      francaise(sansRequete),
+    );
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
@@ -117,12 +121,54 @@ test("anglais : chaque page légale dit que la version française fait foi, et m
 test("anglais : chaque page française mène à sa version anglaise, en anglais", async ({ page }) => {
   for (const chemin of ["/", "/ministeres", "/radiographie/service.example", "/societes/hebergeur-fr", "/methode"]) {
     await page.goto(chemin);
-    const bascule = page.locator("a.langue");
-    await expect(bascule, chemin).toHaveText(fr.coque.langue);
-    await expect(bascule, chemin).toHaveAttribute("lang", "en");
-    await expect(bascule, chemin).toHaveAttribute("hreflang", "en");
-    await expect(bascule, chemin).toHaveAttribute("href", chemin === "/" ? "/en" : `/en${chemin}`);
+    const bascule = page.locator(".navigation-barre .langues");
+    await expect(bascule.locator('[aria-current="true"]'), chemin).toHaveText(fr.coque.langues.fr.code);
+    const versAnglais = bascule.locator("a");
+    await expect(versAnglais, chemin).toHaveText(fr.coque.langues.en.code);
+    await expect(versAnglais, chemin).toHaveAttribute("lang", "en");
+    await expect(versAnglais, chemin).toHaveAttribute("hreflang", "en");
+    await expect(versAnglais, chemin).toHaveAttribute("href", chemin === "/" ? "/en" : `/en${chemin}`);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]'), chemin).toHaveCount(1);
+  }
+});
+
+// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 51 rem (816 px), where it holds on one line
+// with the seven items in both languages, and in the compact menu below, never beside it.
+test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 816 à 1920 px", async ({
+  page,
+}, testInfo) => {
+  if (testInfo.project.name === "pixel-7") {
+    await page.goto("/en");
+    const menu = page.locator(".navigation-compacte");
+    await expect(menu.locator(".langues")).toBeHidden();
+    await menu.locator("summary").click();
+    await expect(menu.locator(".langues")).toBeVisible();
+    await expect(menu.locator("li").last()).toHaveClass(/langues/);
+    return;
+  }
+  for (const chemin of ["/", "/en"]) {
+    await page.goto(chemin);
+    for (const largeur of [360, 768, 815, 816, 900, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width: largeur, height: 800 });
+      const mesure = await page.evaluate(() => {
+        const barre = document.querySelector(".navigation-barre");
+        const elements = barre === null ? [] : [...barre.querySelectorAll("li:not(.langues) > a, li.langues")];
+        const hauts = elements.map((e) => Math.round(e.getBoundingClientRect().top));
+        return {
+          barre: barre !== null && getComputedStyle(barre).display !== "none",
+          derniere: elements.at(-1)?.classList.contains("langues") ?? false,
+          uneLigne: hauts.length > 0 && Math.max(...hauts) - Math.min(...hauts) < 4,
+          defile: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+      const ou = `${chemin} à ${largeur} px`;
+      expect(mesure.defile, ou).toBe(false);
+      expect(mesure.barre, ou).toBe(largeur >= 816);
+      if (mesure.barre) {
+        expect(mesure.derniere, ou).toBe(true);
+        expect(mesure.uneLigne, ou).toBe(true);
+      }
+    }
   }
 });
 
@@ -132,7 +178,7 @@ test("anglais : une Radiographie hors du périmètre « État » n'a pas de vers
   expect((await request.get("/en/radiographie/mairie.example")).status()).toBe(404);
   await page.goto("/radiographie/mairie.example");
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
-  await expect(page.locator("a.langue")).toHaveAttribute("href", "/en");
+  await expect(page.locator(".navigation-barre .langues a")).toHaveAttribute("href", "/en");
   // An English page leads such a domain to its French Radiographie, and says so; an « État » domain to its English one.
   await page.goto("/en/communes/35238-rennes");
   const versFrancais = page.locator('main a[href="/radiographie/mairie.example"]');

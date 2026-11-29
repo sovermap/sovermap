@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import { autreLangue, chemin, type Langue } from "@/lib/i18n/langue";
+import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
 import { servedVersion, sitePublic } from "@/lib/site";
 import { Fraicheur } from "./Fraicheur";
@@ -22,7 +22,14 @@ const NOMS = {
  * A menu is a list (RGAA 4.1.2, criterion 9.3; MEGA C3, G.3): a list and items that take no box (« liste-liens »), so
  * the links stay the items of the row or of the column, as before; their roles are said, should a browser drop them.
  */
-function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string }[] }) {
+function ListeDeLiens({
+  liens,
+  bascule,
+}: {
+  liens: readonly { vers: string; texte: string }[];
+  /** The language switch, the navigation's last item (« FR · EN »), which keeps its own box. */
+  bascule?: ReactNode;
+}) {
   return (
     <ul className="liste-liens" role="list">
       {liens.map((l) => (
@@ -32,16 +39,42 @@ function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string
           </Link>
         </li>
       ))}
+      {bascule === undefined ? null : (
+        <li className="langues" role="listitem">
+          {bascule}
+        </li>
+      )}
     </ul>
   );
 }
 
 /**
+ * The language switch (plan K; DESIGN.md §9): « FR · EN », the page's language in text, the other a plain link (it has
+ * its own root layout: the browser loads the whole page anyway) to the same page in that language, with its language
+ * (lang, hreflang) and its name (title).
+ */
+function Bascule({ langue, vers }: { langue: Langue; vers: string }) {
+  const d = dictionnaire(langue);
+  return LANGUES.map((l, i) => (
+    <Fragment key={l}>
+      {i > 0 ? <span aria-hidden="true">·</span> : null}
+      {l === langue ? (
+        <span aria-current="true">{d.coque.langues[l].code}</span>
+      ) : (
+        <a href={vers} hrefLang={l} lang={l} title={d.coque.langues[l].nom}>
+          {d.coque.langues[l].code}
+        </a>
+      )}
+    </Fragment>
+  ));
+}
+
+/**
  * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer with the
- * served version. The navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données) and
- * the language switch join the header behind an open door: until the launch, production shows only the waiting page.
- * The switch leads to the same page in the other language (`traduction`, its French address), or to the other
- * language's home page when the page has none (null); a 404 page has no switch (undefined).
+ * served version. The navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données, then
+ * « FR · EN ») joins the header behind an open door: until the launch, production shows only the waiting page. The
+ * switch leads to the same page in the other language (`traduction`, its French address), or to the other language's
+ * home page when the page has none (null); a 404 page has no switch (undefined).
  */
 export function Coque({
   children,
@@ -58,8 +91,11 @@ export function Coque({
   fraicheur?: boolean;
 }) {
   const d = dictionnaire(langue);
-  const autre = autreLangue(langue);
   const navigation = NAVIGATION.map((vers) => ({ vers: chemin(langue, vers), texte: d.coque.navigation[NOMS[vers]] }));
+  const bascule =
+    traduction === undefined ? undefined : (
+      <Bascule langue={langue} vers={chemin(autreLangue(langue), traduction ?? "/")} />
+    );
   return (
     <div className="coque">
       <a className="evitement" href="#contenu">
@@ -74,20 +110,14 @@ export function Coque({
             {/* A bar where it holds; on a phone, a compact menu (DESIGN.md § 9), without any script: a native
                 disclosure. Only one of the two is ever shown, so only one navigation is ever read. */}
             <nav className="navigation navigation-barre" aria-label={d.coque.navigation.libelle}>
-              <ListeDeLiens liens={navigation} />
+              <ListeDeLiens liens={navigation} bascule={bascule} />
             </nav>
             <details className="navigation-compacte">
               <summary>{d.coque.navigation.menu}</summary>
               <nav className="navigation" aria-label={d.coque.navigation.libelle}>
-                <ListeDeLiens liens={navigation} />
+                <ListeDeLiens liens={navigation} bascule={bascule} />
               </nav>
             </details>
-            {/* The other language, named in that language (plan K): a plain link, since it has its own root layout. */}
-            {traduction === undefined ? null : (
-              <a className="langue" href={chemin(autre, traduction ?? "/")} hrefLang={autre} lang={autre}>
-                {d.coque.langue}
-              </a>
-            )}
           </>
         ) : null}
       </header>
