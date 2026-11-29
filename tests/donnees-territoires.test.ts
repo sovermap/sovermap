@@ -10,6 +10,7 @@ import {
   departementDeCommune,
   lireFichierDepartement,
   lireIndexTerritoires,
+  territoiresVides,
 } from "@/lib/donnees/territoires";
 
 const INDEX = {
@@ -36,6 +37,20 @@ describe("the territories' index, read at the border (D.2)", () => {
     ).toBeNull();
     expect(lireIndexTerritoires({ ...INDEX, groupements: { "200000001": "22" } })).toBeNull();
     expect(lireIndexTerritoires(null)).toBeNull();
+  });
+
+  it("knows when no site is attached to any territory yet (the local directory has published nothing, E.1)", () => {
+    const plein = lireIndexTerritoires(INDEX);
+    expect(plein !== null && territoiresVides(plein)).toBe(false);
+    const vide = lireIndexTerritoires({
+      regions: { "53": { ...INDEX.regions["53"], domaines: 0, conseil: [] } },
+      departements: {
+        "35": { ...INDEX.departements["35"], domaines: 0 },
+        "977": { ...INDEX.departements["977"], domaines: 0 },
+      },
+      groupements: {},
+    });
+    expect(vide !== null && territoiresVides(vide)).toBe(true);
   });
 
   it("reads a département's file, only the one asked for, each domain with a known category", () => {

@@ -133,6 +133,14 @@ export function lireFichierDepartement(valeur: unknown, code: string): FichierDe
 }
 
 /** A name in an address: without accents, apostrophes or spaces (« ille-et-vilaine »), 90 characters at most. */
+/**
+ * No site attached to any territory yet: the local directory has published no office Sovermap can read (brief of
+ * chantier 3, E.1). The page then says why, and when it will come, rather than a list of zeros.
+ */
+export function territoiresVides(index: IndexTerritoires): boolean {
+  return [...index.regions.values(), ...index.departements.values()].every((t) => t.domaines === 0);
+}
+
 export function slugTerritoire(nom: string): string {
   const s = nom
     .normalize("NFD")

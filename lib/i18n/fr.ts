@@ -512,6 +512,8 @@ export const fr = {
       domaines: "Domaines",
     },
     aucun: "Aucun site mesuré ce jour-là.",
+    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    attenteAnnuaire: `Les territoires attendent l’annuaire de l’administration${NBSP}: sa base de données locales n’a encore publié aucun guichet que Sovermap puisse lire, et aucun site n’est donc encore rattaché à une collectivité. Sovermap relit cet annuaire chaque lundi${NBSP}; les territoires se rempliront à la collecte qui suivra sa première publication.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; un rattachement «${NBSP}probable${NBSP}» (une seule source).`,
     fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,

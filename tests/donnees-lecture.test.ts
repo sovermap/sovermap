@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   adresseDonnees,
+  compteDonnees,
   ATTENTE_MS,
   DUREE_ETAT_S,
   LecteurDonnees,
@@ -120,17 +121,16 @@ describe("the site's reading of the data (B.9)", () => {
     for (const chemin of ["../etat.json", "noms/../etat.json", "Etat.json", "etat.txt", "/etat.json", "noms/ab/"]) {
       expect(adresseDonnees(chemin, OUVERT)).toBeNull();
     }
-    for (const compte of ["", " ", "a/b", "-a", "a.b", "a".repeat(40)]) {
+    for (const compte of ["a/b", "-a", "a.b", "a".repeat(40)]) {
       expect(adresseDonnees("etat.json", { ...OUVERT, SOVERMAP_GITHUB_OWNER: compte })).toBeNull();
     }
-    // No account configured: nothing is read, and the failure is logged once.
-    const g = github();
-    publier(g, "2026-11-22");
-    const { l, journal } = lecteur(g, { env: { SITE_PUBLIC: "open" } });
-    expect(await l.etat()).toEqual({ statut: "indisponible" });
-    expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "indisponible" });
-    expect(g.lus).toEqual([]);
-    expect(journal).toEqual(["donnees : lecture en échec (etat.json : configuration)"]);
+    // No account configured (or an empty one): the project's organization publishes the data (chantier 3).
+    for (const env of [{ SITE_PUBLIC: "open" }, { SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: " " }]) {
+      expect(compteDonnees(env)).toBe("sovermap");
+      expect(adresseDonnees("etat.json", env)).toBe(
+        "https://raw.githubusercontent.com/sovermap/sovermap/donnees/etat.json",
+      );
+    }
   });
 
   it("names the account in the shared cache's keys by a fingerprint only", () => {

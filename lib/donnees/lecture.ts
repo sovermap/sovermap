@@ -21,6 +21,7 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import paquet from "@/package.json";
 import { agentUtilisateur } from "@/pipeline/sources";
+import { ORGANISATION } from "@/lib/donnees/ouvertes";
 import { sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -83,9 +84,18 @@ const MOTIF_SOMME = /^[0-9a-f]{64}$/;
 const MOTIF_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MOTIF_FRAGMENT = /^((?:noms|domaines)\/[0-9a-f]{2})\/([0-9a-f]{2}(?:\.\d+)?\.json)$/;
 
+/**
+ * The account that publishes the data: the project's organization (chantier 3), unless the configuration names another
+ * one (SOVERMAP_GITHUB_OWNER: the tests' made-up account, never a person's).
+ */
+export function compteDonnees(env: Env): string {
+  const configure = env["SOVERMAP_GITHUB_OWNER"]?.trim() ?? "";
+  return configure === "" ? ORGANISATION : configure;
+}
+
 /** The address of a published file, or null when the account (configuration) or the path is not as expected. */
 export function adresseDonnees(chemin: string, env: Env): string | null {
-  const compte = env["SOVERMAP_GITHUB_OWNER"]?.trim() ?? "";
+  const compte = compteDonnees(env);
   if (!MOTIF_COMPTE.test(compte) || !MOTIF_CHEMIN.test(chemin) || chemin.includes("..")) return null;
   return `https://raw.githubusercontent.com/${compte}/sovermap/donnees/${chemin}`;
 }
@@ -152,7 +162,7 @@ export class LecteurDonnees {
     this.#deps = deps;
     // The keys name the account by a fingerprint (what is read depends on it; Next may print a key in the logs) and a
     // version, changed when what is kept changes: an entry kept by an older deployment is never misread.
-    const compte = sha256(deps.env["SOVERMAP_GITHUB_OWNER"]?.trim() ?? "").slice(0, 16);
+    const compte = sha256(compteDonnees(deps.env)).slice(0, 16);
     this.#etatPartage = deps.memoriser(() => this.#lireEtat(), ["sovermap-donnees", "etat", "3", compte], {
       revalidate: DUREE_ETAT_S,
     });
