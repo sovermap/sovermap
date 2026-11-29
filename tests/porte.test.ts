@@ -239,8 +239,10 @@ describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
     ]) {
       expect(prise(chemin), chemin).toBe(false);
     }
-    const familles = readdirSync("app", { withFileTypes: true })
-      .filter((e) => e.isDirectory() && readdirSync(join("app", e.name)).some((n) => n.startsWith("[")))
+    // The French pages (app/(fr)/, whose addresses are the site's own).
+    const racine = join("app", "(fr)");
+    const familles = readdirSync(racine, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && readdirSync(join(racine, e.name)).some((n) => n.startsWith("[")))
       .map((e) => e.name)
       .sort();
     expect(familles).toEqual([...FAMILLES_A_VALEUR].sort());

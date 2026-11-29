@@ -1,12 +1,39 @@
 // The foundations of search-engine indexing (D.7; docs/referencement.md): the robots rule of a page, the sitemaps and
 // the site's structured data. Pure: the pages, the sitemap routes and the tests share it.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
+import type { Langue } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
-import { indexingOpen } from "@/lib/site";
+import { indexingOpen, origineDuSite, servedVersion } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
+
+/**
+ * The metadata every page of a language shares: its root layout's, and the global 404 page's, which has no layout. The
+ * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end), the robots
+ * rule of a page the indexing policy lists, the logo (lib/design/logo.ts, drawn by scripts/design/icones.ts, served from
+ * public/ at stable addresses) and the version frozen at build time (next.config.ts), else read now (tests, tools).
+ */
+export function metadonneesDuSite(langue: Langue): Metadata {
+  const d = dictionnaire(langue);
+  return {
+    metadataBase: new URL(origineDuSite()),
+    title: { default: d.meta.accueil, template: d.meta.titre("%s") },
+    description: d.site.description,
+    robots: robotsDe(true),
+    twitter: { card: "summary_large_image" },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    other: { "sovermap-version": process.env.SOVERMAP_VERSION ?? servedVersion() },
+  };
+}
+
+/** The viewport of every page: the whole screen, its safe areas included (DESIGN.md § 10). */
+export const VIEWPORT: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 /**
  * The robots rule of a page: closed to every engine until indexing opens (SITE_INDEXING=open behind an open door);
