@@ -444,6 +444,11 @@ export const fr = {
     /** The table's columns (point 11, Q2 A). */
     colonnes: { ministere: "Ministère ou service", domaines: "Domaines" },
     surtitre: "Ministère",
+    /**
+     * Above an entry of the list that is no ministry (the SGDSN, the CNCT…): an « administration centrale » of the DILA's
+     * Référentiel with no ministry above it (E.1, on the real data). Its own name follows.
+     */
+    surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
       `Les sites de ${nom}${NBSP}: la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,

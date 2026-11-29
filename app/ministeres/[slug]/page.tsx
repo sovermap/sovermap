@@ -9,7 +9,7 @@ import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
-import { groupesDe, parCategorie } from "@/lib/donnees/ministeres";
+import { estUnMinistere, groupesDe, parCategorie } from "@/lib/donnees/ministeres";
 import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
@@ -62,7 +62,7 @@ export default async function MinisterePage({ params }: Props) {
           { nom: m.nom, chemin: `/ministeres/${m.slug}` },
         ]}
       />
-      <p className="etiquette-capitales">{t.surtitre}</p>
+      <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
       <h1 className="titre-page">{m.nom}</h1>
       <p className="releve-note">
         <Link href={`/ministeres/comparer?a=${m.slug}`} prefetch={false}>
