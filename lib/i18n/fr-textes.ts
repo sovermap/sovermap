@@ -205,40 +205,43 @@ export const accessibilite: PageDeTexte = soignee({
   chemin: "/accessibilite",
   court: "Accessibilité",
   titre: "Déclaration d’accessibilité",
-  description: `Sovermap publie volontairement sa déclaration d’accessibilité${NBSP}: le niveau visé (WCAG${NBSP}2.2 AA), ce qui est vérifié, et les contenus qui ont une alternative.`,
-  chapo: `Sovermap n’est pas tenu par la loi de publier cette déclaration${NBSP}: il la publie volontairement, et vise le niveau AA des règles WCAG${NBSP}2.2.`,
+  description: `La déclaration d’accessibilité de Sovermap${NBSP}: totalement conforme au RGAA${NBSP}4.1.2 selon son audit interne du 29${NBSP}novembre 2026, et les limites de cet audit.`,
+  chapo: `Sovermap n’est pas tenu par la loi de publier cette déclaration${NBSP}: il la publie volontairement. Elle s’applique au site https://sovermap.com.`,
   sections: [
     {
       titre: "État de conformité",
       blocs: [
         {
           paragraphe: [
-            "Aucun audit d’accessibilité n’a encore été fait : le site ne déclare donc aucun état de conformité. L’objectif est le niveau AA des règles d’accessibilité WCAG 2.2. Déjà vérifié à chaque version, sur chaque type de page, à l’ordinateur et au téléphone : aucune erreur sérieuse ou critique de l’outil automatique axe, et aucun défilement horizontal.",
+            "Sovermap (https://sovermap.com) est totalement conforme au référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
           ],
         },
       ],
     },
     {
-      titre: "Ce qui est vérifié à chaque version du site",
+      titre: "Résultats des tests",
       blocs: [
         {
-          liste: [
-            ["Un contrôle automatique (axe) de chaque type de page, sans violation sérieuse ni critique."],
-            [
-              "Un parcours au clavier : le lien d’évitement d’abord, puis un contour visible sur chaque élément atteint.",
-            ],
-            ["Aucun défilement horizontal, de 360 à 1 920 pixels de large, dans Edge, Firefox et WebKit (Safari)."],
-            [
-              "Le mouvement réduit : quand le visiteur le demande, les animations s’arrêtent et le globe devient une image fixe.",
-            ],
-            ["Le contraste des couleurs, mesuré."],
+          paragraphe: [
+            "L’audit de conformité réalisé le 29 novembre 2026 par l’éditeur, avec l’outil d’intelligence artificielle qui a écrit le site, révèle que 100 % des critères du RGAA version 4.1.2 sont respectés : 69 critères applicables, tous respectés ; 37 critères sans objet (aucune vidéo, aucun son, aucun cadre, aucun CAPTCHA, aucune donnée personnelle demandée). La grille complète, critère par critère, est publiée dans le dépôt du code (docs/audit-rgaa.md).",
+          ],
+        },
+        {
+          paragraphe: [
+            "Ses limites, dites franchement : aucun auditeur indépendant ne l’a refait ; il ne s’est servi d’aucun lecteur d’écran réel, mais d’un lecteur d’écran virtuel, dans les tests ; un essai sur un téléphone réel est fait avant l’ouverture du site. Un défaut qui aurait échappé à cet audit se signale comme une erreur (ci-dessous).",
           ],
         },
       ],
     },
     {
-      titre: "Contenus non accessibles, et leur alternative",
+      titre: "Contenus non accessibles",
       blocs: [
+        { paragraphe: ["Aucune non-conformité n’est connue ; aucune dérogation n’est demandée."] },
+        {
+          paragraphe: [
+            "Trois contenus ne se lisent pas en entier sans la vue ; chacun a son équivalent en texte, sur la même page :",
+          ],
+        },
         {
           liste: [
             ["Le globe en trois dimensions de l’Atlas : le tableau des pays, sous le globe, donne les mêmes chiffres."],
@@ -251,17 +254,75 @@ export const accessibilite: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Signaler un problème",
-      blocs: [{ paragraphe: [{ lien: "Signaler une erreur", vers: "/corrections" }, "."] }],
+      titre: "Établissement de cette déclaration",
+      blocs: [
+        { paragraphe: ["Cette déclaration a été établie le 29 novembre 2026."] },
+        {
+          paragraphe: [
+            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Environnement de test : Microsoft Edge, Mozilla Firefox et WebKit (le moteur de Safari), à l’ordinateur et au téléphone (profil Pixel 7), de 320 à 1 920 pixels de large, le texte agrandi à 200 %, l’espacement du texte augmenté, au clavier seul, et avec le mouvement réduit.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Outils : axe-core (contrôle automatique), html-validate (validité du code), le lecteur d’écran virtuel de Guidepup (ce qu’entend une personne), Lighthouse, et les contrôles de bout en bout du site (le contraste des couleurs mesuré sur l’image, le parcours au clavier, les titres, les liens, les tableaux et les formulaires).",
+          ],
+        },
+        {
+          paragraphe: [
+            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site et la page d’erreur (404).",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Retour d’information et contact",
+      blocs: [
+        {
+          paragraphe: [
+            "Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à contact@sovermap.com, ou passez par la page ",
+            { lien: "Signaler une erreur", vers: "/corrections" },
+            " : nous vous indiquerons une autre façon d’y accéder, et le défaut sera corrigé.",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Voies de recours",
+      blocs: [
+        {
+          paragraphe: [
+            "Si vous constatez un défaut d’accessibilité qui vous empêche d’accéder à un contenu ou à une fonctionnalité du site, que vous nous le signalez et que vous n’obtenez pas de réponse de notre part, vous pouvez adresser vos doléances ou une demande de saisine au Défenseur des droits :",
+          ],
+        },
+        {
+          liste: [
+            ["lui écrire un message par le formulaire de son site (defenseurdesdroits.fr) ;"],
+            ["contacter le délégué du Défenseur des droits dans votre région ;"],
+            [
+              "lui envoyer un courrier par la poste, gratuit, sans timbre : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.",
+            ],
+          ],
+        },
+      ],
     },
   ],
   sources: [
     [
       `Loi n°${NBSP}2005-102 du 11${NBSP}février 2005, article 47 (version issue de l’ordonnance n°${NBSP}2023-859) ; décret n°${NBSP}2019-768, article 2 : un site édité par un particulier, gratuit, n’entre dans aucune des catégories soumises à l’obligation.`,
     ],
-    ["Le journal du design de Sovermap (contrastes mesurés) et ses tests de bout en bout (contrôles de chaque page)."],
+    [
+      "RGAA 4.1.2, critères et tests, et le modèle de déclaration d’accessibilité de la DINUM (accessibilite.numerique.gouv.fr, lus le 29/11/2026 ; la version 5 du RGAA est annoncée pour la fin de 2026).",
+    ],
+    [
+      "La grille de l’audit (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
+    ],
   ],
-  revision: REVISION,
+  revision: REVISION_C3,
   relu: false,
 });
 
