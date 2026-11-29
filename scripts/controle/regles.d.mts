@@ -1,0 +1,61 @@
+// Types of scripts/controle/regles.mjs (plain JavaScript, run without any dependency), for the tests.
+export const WORKFLOWS_PLANIFIES: readonly string[];
+export const TITRES: Readonly<
+  Record<
+    | "dependabot"
+    | "certificat"
+    | "production"
+    | "deploiement"
+    | "workflows"
+    | "echeance"
+    | "majeure"
+    | "donnees"
+    | "archive",
+    string
+  >
+>;
+export function decisionEntretien(
+  etat: string,
+  fichier: string,
+  essai: string,
+): "enable" | "reactiver" | "laisser" | "illisible";
+export function geste(numero: number): string;
+export function joursAvant(date: string, maintenant: Date): number;
+export function dateFr(date: string): string;
+
+export type PrDependabot = {
+  numero: number;
+  titre: string;
+  branche: string;
+  creee: string;
+  fusionAuto: boolean;
+  echecs: number;
+};
+export function alertesDependabot(
+  prs: readonly PrDependabot[],
+  maintenant: Date,
+  fusionAutomatique: boolean,
+): { numero: number; titre: string; raisons: string[] }[];
+
+export type Echeance = { genre: string; nom: string; fin: string | null; note?: string };
+export const CADENCE_MENSUELLE_JOURS: number;
+export function alertesEcheances(
+  echeances: readonly Echeance[],
+  maintenant: Date,
+): (Echeance & { fin: string; jours: number })[];
+export function prochaineEcheance(echeances: readonly Echeance[], maintenant: Date): Echeance | null;
+export function certificatAlerte(fin: string, maintenant: Date): boolean;
+export const DUREE_SECURITY_TXT_JOURS: number;
+export function deploiementTropAncien(expires: string, maintenant: Date): boolean;
+export function deploiementDe(expires: string): string;
+export function moisArchive(maintenant: Date): string;
+export function majeuresEnAttente(
+  dependances: Readonly<Record<string, string>>,
+  dernieres: Readonly<Record<string, string>>,
+): { nom: string; actuelle: string; derniere: string }[];
+export function bulletin(etat: {
+  derniereCollecte: string | null;
+  dernierDeploiement: string | null;
+  prochaine: Echeance | null;
+  points: readonly string[];
+}): { objet: string; corps: string };

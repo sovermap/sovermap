@@ -1,0 +1,187 @@
+name: Contrôle quotidien
+
+# Every day, outside the collection's hours (brief of chantier 3, E.7 and A.5): every scheduled workflow enabled again
+# (GitHub disables those of a public repository after 60 days without activity), the pull requests of Dependabot that
+# need someone, the certificates of sovermap.com and www.sovermap.com, then the production seen from outside (probe:prod,
+# in the door's mode given by the variable PORTE, set at the launch). The freshness of the last collection has its own
+# workflow, every 6 hours (fraicheur.yml). Each problem opens an issue, or comments the one already open, and each new
+# issue sends an e-mail (alerte.yml), called from here: an issue opened with GITHUB_TOKEN starts no workflow.
+
+on:
+  schedule:
+    - cron: "53 19 * * *"
+  workflow_dispatch:
+    inputs:
+      essai_reactivation:
+        description: "Essai : un workflow planifié désactivé exprès, puis réactivé (par exemple copies.yml) ; vide sinon"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-quotidien
+  cancel-in-progress: false
+
+jobs:
+  controles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      alerte: ${{ steps.controle.outputs.alerte }}
+      objet: ${{ steps.controle.outputs.objet }}
+      corps: ${{ steps.controle.outputs.corps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
+      - id: controle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
+          ESSAI_REACTIVATION: ${{ github.event_name == 'workflow_dispatch' && inputs.essai_reactivation || '' }}
+          # Empty until sovermap.com is served by Vercel (C.2): then « sovermap.com www.sovermap.com ».
+          DOMAINES: ${{ vars.DOMAINES_CERTIFICATS }}
+        run: node scripts/controle/controle.mjs quotidien
+
+  # probe:prod needs npm ci: it runs in a job that holds no token at all; the issue is opened by the next job, with a
+  # fresh checkout and no package, which reads the probe's lines as data (the automated security review).
+  # One pass of probe:prod at a time (CLAUDE.md): while a deployment runs, its own probe:prod checks the production, and
+  # this one waits for tomorrow (the fresh review of chantier 3).
+  sonder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      oui: ${{ steps.deploiement.outputs.oui }}
+    steps:
+      - id: deploiement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          n=$(gh run list --repo "$REPO" --workflow deploiement.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length' 2> /dev/null) || n=0
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "Un déploiement est en cours : sa propre sonde contrôle la production."
+            echo "oui=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "oui=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  production:
+    needs: sonder
+    if: needs.sonder.outputs.oui == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.probe.outputs.code }}
+      lignes: ${{ steps.probe.outputs.lignes }}
+    env:
+      ORIGINE: https://sovermap.vercel.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The commit the production serves now: a deployment still to come (deploiement.yml catches up every day) is not a
+      # problem of the production; a deployment that fails opens its own issue.
+      - id: probe
+        env:
+          PORTE: ${{ vars.PORTE || 'fermee' }}
+        run: |
+          case "$PORTE" in
+            fermee) options=() ;;
+            ouverte) options=(--porte-ouverte) ;;
+            ouverte-indexee) options=(--porte-ouverte --indexation-ouverte) ;;
+            *) echo "::error::La variable PORTE vaut fermee, ouverte ou ouverte-indexee."; exit 1 ;;
+          esac
+          servi=$(curl -fsS --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
+          set +e
+          npm run --silent probe:prod -- --url "$ORIGINE" --commit "${servi:-illisible}" "${options[@]}" > probe.log 2>&1
+          code=$?
+          set -e
+          cat probe.log
+          borne="FIN_$(date +%s%N)"
+          {
+            echo "code=$code"
+            echo "lignes<<$borne"
+            grep '^probe:prod : ' probe.log | grep -v ' en attente de ' | head -n 60 | cut -c1-300 || true
+            echo "$borne"
+          } >> "$GITHUB_OUTPUT"
+
+  # Always, even when the probe could not run (its install, the variable PORTE): an unchecked production is said.
+  production-issue:
+    needs: production
+    if: always() && needs.production.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      alerte: ${{ steps.issue.outputs.alerte }}
+      objet: ${{ steps.issue.outputs.objet }}
+      corps: ${{ steps.issue.outputs.corps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Plain Node.js, without npm ci: the token never meets a package.
+      - id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
+          CODE: ${{ needs.production.outputs.code || 'illisible' }}
+          LIGNES: ${{ needs.production.outputs.lignes }}
+        run: node scripts/controle/controle.mjs production
+
+  alerte-controles:
+    needs: controles
+    if: always() && needs.controles.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.controles.outputs.objet }}
+      corps: ${{ needs.controles.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
+
+  alerte-production:
+    needs: production-issue
+    if: always() && needs.production-issue.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.production-issue.outputs.objet }}
+      corps: ${{ needs.production-issue.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

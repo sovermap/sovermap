@@ -4,11 +4,18 @@ name: Déploiement
 # integration, which is unplugged (on the Hobby plan it would refuse a commit signed by the robot). The CLI's output
 # names the team and the deployment's address: it never enters this public log. It goes to a file that is never shown;
 # a failure says only its step and its exit code, and is reproduced on the PC. Then probe:prod checks the production as
-# a stranger sees it (the closed door until the opening).
+# a stranger sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled
+# by the CLI in the same job (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve
+# the head of « main »: a merge made with GITHUB_TOKEN (Dependabot's automatic merge, A.5) starts no workflow, and the
+# monthly check starts one when the last deployment is 25 days old (security.txt's date, E.7). A failure opens the
+# issue « Déploiement en échec », with an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it
+# cannot see (Vercel's Security Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 19 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -18,7 +25,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A push or a manual run always deploys; the daily run, only when the production serves another commit than main's.
+  # The redirects are followed: once the domain is in place, the project's default address sends to sovermap.com (C.6),
+  # and a redirect read as « no version » would deploy every day.
+  decider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      deployer: ${{ steps.decision.outputs.deployer }}
+    steps:
+      - id: decision
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          TETE: ${{ github.sha }}
+          ORIGINE: https://sovermap.vercel.app
+        run: |
+          if [ "$EVENEMENT" != "schedule" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          servi=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
+          if [ "$servi" = "${TETE:0:7}" ]; then
+            echo "La production sert déjà la tête de main ($servi) : rien à déployer."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$servi" ]; then
+            # Unread (Vercel's Security Checkpoint, a network error): never a blind deployment each day; the daily check
+            # sees the production (the fresh review of PR 5).
+            echo "::warning::La version servie ne se lit pas : rien n'est déployé ; le contrôle quotidien regarde la production."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          fi
+
   deployer:
+    needs: decider
+    if: needs.decider.outputs.deployer == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Only « main » deploys to this environment (its rule); it holds the secrets below. It has no address: the list of an
@@ -26,6 +66,10 @@ jobs:
     environment: production
     permissions:
       contents: read
+    outputs:
+      deploye: ${{ steps.vercel.outputs.deploye }}
+      # « vert », or « non-concluant » on Vercel's Security Checkpoint (code 3 of probe:prod).
+      sonde: ${{ steps.sonde.outputs.sonde }}
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
@@ -54,6 +98,7 @@ jobs:
           MASQUE_4: ${{ secrets.VERCEL_COMPTE_EMAIL }}
         run: "true"
       - name: Vercel, sans rien afficher
+        id: vercel
         env:
           # The CLI, at a fixed version.
           VERCEL_CLI: vercel@68.0.0
@@ -79,18 +124,85 @@ jobs:
               exit 1
             fi
             echo "vercel $etape : fait."
+            # The door's mode, from the production's variables just pulled (never shown: only « ouverte » or « fermee »).
+            if [ "$etape" = pull ]; then
+              valeur() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}\$/\1/p" .vercel/.env.production.local 2> /dev/null | head -n 1; }
+              public=$(valeur SITE_PUBLIC)
+              indexation=$(valeur SITE_INDEXING)
+              if [ "$public" = open ]; then porte=ouverte; else porte=fermee; fi
+              if [ "$public" = open ] && [ "$indexation" = open ]; then index=ouverte; else index=fermee; fi
+              echo "porte=$porte" >> "$GITHUB_OUTPUT"
+              echo "indexation=$index" >> "$GITHUB_OUTPUT"
+              echo "Porte $porte, indexation $index."
+            fi
           done
           rm -f "$journal"
+          echo "deploye=true" >> "$GITHUB_OUTPUT"
       # Code 3: Vercel's « Security Checkpoint » answered (403, a challenge) before any gap was found: neither green nor
       # red (CLAUDE.md); the same list is then asked in Edge. A gap found before the challenge is code 1, red.
       - name: La production vue de l'extérieur
+        id: sonde
+        env:
+          PORTE: ${{ steps.vercel.outputs.porte }}
+          INDEXATION: ${{ steps.vercel.outputs.indexation }}
         run: |
+          options=()
+          if [ "$PORTE" = ouverte ]; then options+=(--porte-ouverte); fi
+          if [ "$INDEXATION" = ouverte ]; then options+=(--indexation-ouverte); fi
           set +e
-          npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900
+          npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900 "${options[@]}"
           code=$?
           set -e
           if [ "$code" -eq 3 ]; then
             echo "::warning::probe:prod : défi du pare-feu de Vercel, sans écart trouvé avant lui ; ni vert ni rouge : la même liste est à passer dans Edge."
+            echo "sonde=non-concluant" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ "$code" -eq 0 ]; then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi
           exit "$code"
+
+  # A failure, or an interrupted run, opens the issue « Déploiement en échec » (with its e-mail); a success seen by
+  # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.
+  signaler:
+    needs: deployer
+    if: always() && (needs.deployer.result == 'success' || needs.deployer.result == 'failure' || needs.deployer.result == 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      alerte: ${{ steps.issue.outputs.alerte }}
+      objet: ${{ steps.issue.outputs.objet }}
+      corps: ${{ steps.issue.outputs.corps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
+          RESULTAT: ${{ needs.deployer.result }}
+          # « true » once Vercel has deployed: a failure after it is probe:prod's, on the new production.
+          DEPLOYE: ${{ needs.deployer.outputs.deploye }}
+          SONDE: ${{ needs.deployer.outputs.sonde }}
+        run: node scripts/controle/controle.mjs deploiement
+
+  alerte:
+    needs: signaler
+    if: always() && needs.signaler.outputs.alerte == 'true'
+    permissions: {}
+    uses: ./.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.signaler.outputs.objet }}
+      corps: ${{ needs.signaler.outputs.corps }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

@@ -1,0 +1,41 @@
+{
+  "lu": "2026-11-29",
+  "echeances": [
+    {
+      "genre": "jeton",
+      "nom": "le jeton Vercel du déploiement (VERCEL_TOKEN)",
+      "fin": "2027-11-27",
+      "note": "créé le 28/11/2026 pour un an : le geste pour le refaire est dans le guide d'entretien"
+    },
+    {
+      "genre": "jeton",
+      "nom": "le jeton Cloudflare du DNS de sovermap.com (sur le PC)",
+      "fin": "2027-02-26",
+      "note": "valable 90 jours, jusqu'au 26/02/2027 à 22:59 UTC (sa vérification du 28/11/2026)"
+    },
+    {
+      "genre": "jeton",
+      "nom": "la clé Brevo (envoi depuis contact@)",
+      "fin": null,
+      "note": "sans date de fin connue ; Brevo la met en veille après 90 jours sans appel réussi, et prévient 7 jours avant"
+    },
+    {
+      "genre": "jeton",
+      "nom": "le jeton Cloudflare des alertes",
+      "fin": null,
+      "note": "sans date de fin"
+    },
+    {
+      "genre": "domaine",
+      "nom": "le renouvellement de sovermap.com (la carte bancaire chez Cloudflare)",
+      "fin": "2027-10-19",
+      "note": "renouvellement automatique le 19/10/2027 ; échéance du domaine le 18/11/2027"
+    },
+    {
+      "genre": "node",
+      "nom": "la fin de vie de Node.js 26 (Lithium)",
+      "fin": "2029-04-30",
+      "note": "calendrier officiel du projet Node.js (nodejs/Release, schedule.json), lu le 29/11/2026"
+    }
+  ]
+}
