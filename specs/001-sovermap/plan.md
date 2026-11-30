@@ -371,6 +371,17 @@ Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; 
 - **Décision** : aucune parade de plus avant l'ouverture ; la mesure d'abord (I.5 : la page Usage toutes les trois heures pendant les douze premières heures, puis chaque semaine du chantier). La parade la plus simple, si la mesure dépasse le rythme de la cible (interdire à tous les robots, dans `robots.txt`, les radiographies hors du périmètre « État ») cacherait leur `noindex` aux moteurs : leur adresse nue pourrait apparaître dans les résultats ; elle n'est donc prise que si la mesure l'exige, par une PR.
 - **Les garde-fous** : la règle d'urgence (a) du pare-feu (tous les robots déclarés refusés sur les radiographies) au-delà de la moitié de la cible du mois, lue comme un rythme : la moitié atteinte avant le 15 du mois (à ce rythme, la cible entière serait dépassée), ou la cible entière à tout moment ; lue à la lettre, la règle s'allumerait chaque mois vers le 20 avec l'hypothèse centrale, et refuserait aussi Googlebot et Bingbot sur les radiographies sans raison. La règle (b) (tout refusé sauf la page d'attente) au-delà de 80 % d'une limite de l'équipe (`lib/pare-feu.ts`, I.4). Après le chantier, les e-mails d'usage de Vercel (guide d'entretien).
 
+### Avec les pages anglaises (K, 30/11/2026)
+
+E.5 refait avec les pages anglaises (elles doublent les pages à parcourir), sur le jour 8 : 41 786 domaines, dont 2 012 du périmètre « État ». Les radiographies anglaises s'arrêtent à ces 2 012 : au-delà de la cible, celles hors du périmètre « État » ne sont pas créées (brief de K). Par mois, en plus de l'hypothèse centrale (≈ 288 000) :
+
+- visites anglaises, un dixième des françaises : ≈ +13 000 ;
+- Google et Bing, chacun les 2 300 pages anglaises et les 2 012 radiographies anglaises : ≈ 2 × 4 300 = +8 600 ;
+- les autres moteurs, un passage : ≈ +4 300 ; les assistants : ≈ +500 ;
+- les 8 robots d'entraînement, sur les 2 300 pages anglaises hors des radiographies : ≈ +18 400.
+
+**Total : ≈ 333 000 par mois, 93 % de la cible de 357 000** : sous la cible, plus près d'elle. K part après l'ouverture si les premières mesures (I.5, la page Usage toutes les trois heures) le permettent ; la mesure des 30 premiers jours confirme, et la règle d'urgence (a) reste le garde-fou.
+
 ## 12. Données lues par le serveur, jamais par le navigateur (zéro tiers)
 
 - Le navigateur ne parle qu'au domaine du site. La CSP le garantit : `default-src 'self'`, `connect-src 'self'`, sans aucun autre domaine.
