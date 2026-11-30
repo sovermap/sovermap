@@ -139,10 +139,18 @@ async function dernierMot(issue) {
  * that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
-  try {
-    await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
-  } catch {
-    note(`issue n° ${numero} : verrou impossible`);
+  // Twice at most: a lock that fails leaves the issue open to anyone's words, which Claude Code would read when the
+  // e-mail says « regarde l'issue » ; the run then ends in red, its e-mail sent (the fresh audit of the whole site, G.9).
+  for (let essai = 1; essai <= 2; essai++) {
+    try {
+      await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
+      return;
+    } catch {
+      if (essai === 2) {
+        note(`issue n° ${numero} : verrou impossible, elle reste ouverte aux mots de chacun`);
+        process.exitCode = 1;
+      }
+    }
   }
 }
 

@@ -1,11 +1,20 @@
 // Tests of the ministries' pages' data (D.2): made-up index, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
-import { groupesDe, lireMinisteres, parCategorie, slugMinistere } from "@/lib/donnees/ministeres";
+import { estUnMinistere, groupesDe, lireMinisteres, parCategorie, slugMinistere } from "@/lib/donnees/ministeres";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 
 const ID = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
 describe("the ministries' pages (D.2)", () => {
+  it("calls a ministry a ministry, and the other entries of the list what they are (E.1, the real data)", () => {
+    expect(estUnMinistere("Ministère de la Culture")).toBe(true);
+    expect(estUnMinistere("Ministère des petites et moyennes Entreprises, du Commerce")).toBe(true);
+    expect(estUnMinistere("Premier ministre")).toBe(false);
+    expect(estUnMinistere("Centre national de contre-terrorisme (CNCT)")).toBe(false);
+    expect(estUnMinistere("Secrétariat du Conseil de défense et de sécurité nationale")).toBe(false);
+    expect(estUnMinistere("Ministères sociaux")).toBe(false);
+  });
+
   it("gives a ministry a readable address, without accents, apostrophes or spaces", () => {
     expect(slugMinistere("Ministère de l’Agriculture et de la Souveraineté alimentaire")).toBe(
       "ministere-de-l-agriculture-et-de-la-souverainete-alimentaire",

@@ -53,11 +53,41 @@ export function reecrituresPorte(env: Env = process.env): Reecriture[] {
   return sitePublic(env) ? [] : [{ source: `/:chemin(${MOTIF_FERME})`, destination: CHEMIN_FERME }];
 }
 
+/** The families of pages whose segment is a value: a domain, a company, a ministry, a country, a day, a territory. */
+export const FAMILLES_A_VALEUR = [
+  "radiographie",
+  "societes",
+  "ministeres",
+  "pays",
+  "journal",
+  "communes",
+  "groupements",
+  "regions",
+  "departements",
+] as const;
+
+/**
+ * Next.js decodes such a segment before the page reads it: « /pays/%65tats-unis » was the page of « /pays/etats-unis »
+ * under a second address, a new entry of the CDN at each new way of writing it (the fresh audit of the whole site, G.9;
+ * measured on the local build, 29/11/2026). The site's own addresses never hold a « % » (letters, digits, « - », « . »):
+ * an encoded segment goes to the door's target, which nothing serves, door open or closed (a 404, static).
+ */
+export const REECRITURE_ENCODEE: Reecriture = {
+  source: `/:famille(${FAMILLES_A_VALEUR.join("|")})/:valeur(.*%.*)`,
+  destination: CHEMIN_FERME,
+};
+
+/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments'. */
+export function reecritures(env: Env = process.env): Reecriture[] {
+  return [...reecrituresPorte(env), REECRITURE_ENCODEE];
+}
+
 /**
  * What a closed door must answer at an address.
  * - « attente-rsc »: the waiting page's payload for an internal navigation of Next.js (header `RSC: 1`).
  * - « refusee »: an address the hosting platform answers itself, before the site's routing (Vercel's image service
- *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »): any 4xx, never an image, never data.
+ *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »; the firewall's permanent rule answers 403, I.0 bis):
+ *   any 4xx, never an image, never data.
  */
 export type Attendu =
   | "attente"
@@ -145,7 +175,9 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     attendu: "introuvable",
     entetes: PRECHARGEMENT_SEGMENTS,
   },
-  { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "introuvable" },
+  // Without the RSC header, the firewall's permanent rule refuses it at Vercel (403, I.0 bis); the build, without a
+  // firewall, answers 404: either is a refusal (the review of PR 10).
+  { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "refusee" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte", attendu: "introuvable" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/globe/monde.json", famille: "fichiers publics hors de la page d'attente", attendu: "introuvable" },
@@ -162,6 +194,27 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   {
     chemin: "/_next/static/x.js",
     famille: "fichier du build inexistant",
+    attendu: "introuvable",
+    laisseeParLaRegle: true,
+  },
+  // A path that climbs out of the build's folder (the fresh audit of the whole site, G.9): the rule lets each through.
+  // A browser and fetch() resolve « .. » and « %2e%2e » before sending (WHATWG URL), so the first two ask /qualite;
+  // « ..%2f » is sent as it is. Each must answer the door's 404, whatever the platform makes of it.
+  {
+    chemin: "/_next/static/../../qualite",
+    famille: "chemin qui remonte",
+    attendu: "introuvable",
+    laisseeParLaRegle: true,
+  },
+  {
+    chemin: "/_next/static/%2e%2e/%2e%2e/qualite",
+    famille: "chemin qui remonte, points encodés",
+    attendu: "introuvable",
+    laisseeParLaRegle: true,
+  },
+  {
+    chemin: "/_next/static/..%2f..%2fqualite",
+    famille: "chemin qui remonte, barres encodées",
     attendu: "introuvable",
     laisseeParLaRegle: true,
   },

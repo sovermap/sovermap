@@ -5,17 +5,21 @@ import { CarteFrance, departementsDeLaRegion } from "@/components/carte/CarteFra
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Valeur } from "@/components/texte/Valeur";
+import { adressePropre, exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
 import { indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe, robotsDe } from "@/lib/referencement";
 
-type Props = { params: Promise<{ cle: string }> };
+type Props = { params: Promise<{ cle: string }>; searchParams: RequetePage };
 const t = fr.territoires;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const code = codeDeAdresse((await params).cle, "region");
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { cle } = await params;
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (!adressePropre(`/regions/${cle}`, await searchParams).propre) return {};
+  const code = codeDeAdresse(cle, "region");
   const region = code === null ? undefined : (await indexTerritoiresDuJour()).regions.get(code);
   if (code === null || region === undefined) return {};
   return {
@@ -30,10 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // A région (D.2; address: spec EX-26): its map with its départements, its council's sites, and its départements in the
 // order of their names, each with its number of domains. An address whose name is not the région's answers with a
 // permanent redirect to the right one.
-export default async function RegionPage({ params }: Props) {
+export default async function RegionPage({ params, searchParams }: Props) {
   const { cle } = await params;
   const code = codeDeAdresse(cle, "region");
   if (code === null) notFound();
+  await exigerAdressePropre(`/regions/${cle}`, searchParams);
   const territoires = await indexTerritoiresDuJour();
   const region = territoires.regions.get(code);
   if (region === undefined) notFound();
@@ -52,7 +57,7 @@ export default async function RegionPage({ params }: Props) {
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
       <h1 className="titre-page">{t.titrePage(region.nom)}</h1>
-      <figure className="releve">
+      <figure className="releve" role="group" aria-label={t.fond}>
         <CarteFrance titre={t.carteRegion(region.nom)} cadrer={departementsDeLaRegion(code)} />
         <figcaption className="releve-note">{t.fond}</figcaption>
       </figure>
@@ -74,7 +79,7 @@ export default async function RegionPage({ params }: Props) {
       </section>
       <section className="releve" aria-labelledby="region-departements">
         <h2 id="region-departements">{t.departements}</h2>
-        <table className="releve-table liste-releve">
+        <table className="releve-table liste-releve" aria-labelledby="region-departements">
           <thead>
             <tr>
               <th scope="col">{t.colonnes.departement}</th>

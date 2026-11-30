@@ -20,7 +20,7 @@ Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sa
 | Liens internes (pays, sociétés, ministères, fiches) | Radiographie, pages des sociétés, des ministères et des pays, recherche | — |
 | Images de partage dessinées par le code, par type de page, sans tiers | `scripts/design/partage.ts`, `public/partage/` (une image fixe par type, proposition A du point 11 ; la page d'attente garde `public/partage.png`) ; `partageDe` (`lib/referencement.ts`) | `e2e-site/site.spec.ts`, `e2e/porte.spec.ts` |
 
-**L'adresse canonique.** Elle ne garde jamais la requête : le mode expert de la Radiographie (`?mode=expert`) est la même page que le mode simple. Seule exception : une page de la liste d'une société au-delà de la première (`/societes/<clé>?page=2`) est sa propre adresse canonique, car elle montre d'autres domaines ; une page qui n'existe pas montre la première, et l'adresse canonique le dit.
+**L'adresse canonique.** Elle ne garde jamais la requête : le mode expert de la Radiographie (`?mode=expert`) est la même page que le mode simple. Seule exception : une page de la liste d'une société au-delà de la première (`/societes/<clé>?page=2`) est sa propre adresse canonique, car elle montre d'autres domaines ; elle porte son numéro dans son titre (« page 2 sur 5 ») et reste hors de l'index des moteurs (`noindex, follow`) : ils suivent ses liens vers les radiographies, et chaque société n'offre qu'une page à une recherche (le parcours du jour 8, le 29/11/2026, trouvait le titre de la première page sur chacune). Une adresse qui n'est pas celle de la page (une clé qu'elle ne lit pas, comme `utm_source` ou `fbclid`, une valeur qu'elle n'emploie pas, ses clés dans un autre ordre, un domaine en capitales) répond 308 vers son adresse propre, avant toute lecture (audit G.9, `lib/adresse-propre.ts`) ; une page de liste qui n'existe pas ce jour-là, ou un ministère que la liste du jour n'a pas (« Comparer »), répond 307 (une décision du jour, qu'un moteur ne doit pas prendre pour définitive), après la lecture du jour. Les moteurs suivent ces redirections jusqu'à une seule adresse par page. Le CDN, lui, voit encore ce que Next.js nettoie avant la page (une paire vide `?&`, une clé `__proto__`, les clés propres à Next.js, une clé ou une valeur encodée) : sa parade est due avant l'ouverture (`specs/001-sovermap/tasks.md`, I.0 bis).
 
 **Les plans du site.**
 - `/sitemap.xml` : l'index, construit une fois au build (un fichier, aucune fonction, aucune donnée lue). Vide tant que l'indexation est fermée, comme la porte l'attend (`lib/porte.ts`).
@@ -117,12 +117,12 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 
 **`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` (puis `/en/radiographie/` avec les pages anglaises) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
 
-**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
+**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. La même règle porte, en groupes « ou », la parade des adresses que Next.js nettoie avant la page (I.0 bis, mesuré sur la préversion porte ouverte le 30/11/2026 : chacune serait une entrée neuve du CDN) : une clé `__proto__` ou `nextInternalLocale`, ou `_rsc` sans l'en-tête `RSC: 1` que les navigations de Next.js envoient avec elle (une autre valeur ne fait pas une requête RSC : la page serait rendue en entier) ; une paire vide (`?&`), les clés à préfixe (`nxtP…`, `nxtI…`) et un `_rsc` inventé avec `RSC: 1` n'ont ni nom ni valeur à viser : ils restent, dits dans le plan (M4 bis). Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
 
 ```json
 {
-  "name": "Robots d'entrainement hors des radiographies",
-  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies (docs/referencement.md).",
+  "name": "Robots d'entrainement et adresses nettoyees",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
   "conditionGroup": [
     {
       "conditions": [
@@ -132,6 +132,20 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
           "op": "re",
           "value": "(?:^|[^A-Za-z0-9-])(?:GPTBot|ClaudeBot|CCBot|Bytespider|meta-externalagent|Amazonbot|AI2Bot|MistralAI-Training)(?:$|[^A-Za-z0-9-])"
         }
+      ]
+    },
+    { "conditions": [{ "type": "query", "key": "__proto__", "op": "ex" }] },
+    { "conditions": [{ "type": "query", "key": "nextInternalLocale", "op": "ex" }] },
+    {
+      "conditions": [
+        { "type": "query", "key": "_rsc", "op": "ex" },
+        { "type": "header", "key": "rsc", "op": "nex" }
+      ]
+    },
+    {
+      "conditions": [
+        { "type": "query", "key": "_rsc", "op": "ex" },
+        { "type": "header", "key": "rsc", "op": "neq", "value": "1" }
       ]
     }
   ],
@@ -151,7 +165,7 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 
 **`/llms.txt`** (la convention de https://llmstxt.org) : ce qu'est Sovermap, les liens vers la Méthode, les Sources, la page Données, le code, et les fichiers complets du jour : il invite les IA à prendre un fichier plutôt que de lire 41 720 pages. Indexation fermée, une seule phrase ; porte fermée, 404.
 
-**IndexNow** (H.5) : la clé est publique par nature, dans son fichier (`lib/indexnow.ts`, `public/`) ; porte fermée, 404. L'envoi des adresses commence à l'ouverture.
+**IndexNow** (H.5) : la clé est publique par nature, dans son fichier (`lib/indexnow.ts`, `public/`) ; porte fermée, 404. L'envoi des adresses commence à l'ouverture : chaque soir à 23:47 UTC, le workflow « IndexNow » (`.github/workflows/indexnow.yml`, `scripts/indexnow/`) envoie au point d'entrée commun (`api.indexnow.org`, que Bing, Yandex, Seznam et Naver partagent) les adresses du plan du site changées depuis la veille (leur `lastmod`), 10 000 au plus par envoi (documentation d'indexnow.org, lue le 29/11/2026) ; tant que le plan du site est vide (indexation fermée), il n'envoie rien. À l'ouverture, Claude Code le lance une fois, en robot, avec « tout » : toutes les adresses du plan. Aucun jeton, aucun paquet ; un refus d'IndexNow (400, 403, 422) rend l'exécution rouge, un « trop de requêtes » (429) attend le lendemain.
 
 ## 7. Ce qui reste
 
@@ -159,7 +173,7 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 - la préversion, porte ouverte : les plans du site, les images de partage, le cache du CDN et les données `Dataset` de la page Données, vérifiés dans Edge.
 
 **Au chantier 3 (l'ouverture) :**
-- `NEXT_PUBLIC_SITE_URL=https://sovermap.com`, puis `SITE_INDEXING=open`, sur décision du propriétaire ;
+- `NEXT_PUBLIC_SITE_URL=https://sovermap.com` (fait : la PR de la mise à l'adresse sovermap.com, 30/11/2026) ; puis `SITE_INDEXING=open`, sur décision du propriétaire ;
 - Google Search Console (propriété de domaine, envoi de `/sitemap.xml`) et Bing Webmaster Tools ;
 - **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. La décision se rouvre s'il renonce un jour à l'anonymat ;
 - aucune création de liens par Claude Code : le propriétaire partagera le lien s'il le veut (presse, associations, communs numériques), jamais de liens achetés ;

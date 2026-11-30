@@ -2,7 +2,7 @@
 
 **Ne pas citer.** Ces données sont en préparation : le site Sovermap n'est pas encore ouvert, la méthode est provisoire et les chiffres peuvent changer sans préavis. Elles deviendront citables à l'ouverture du site, avec une référence prête à copier.
 
-Cette branche est écrite par les workflows de Sovermap sur GitHub Actions : chaque jour par la collecte automatique (workflow « Collecte »), et chaque semaine (ou lors d'une relance à la main), pour `territoires/annuaire/` seulement, par le workflow « Annuaire local ». Personne ne la modifie à la main, et son historique ne se réécrit jamais.
+Cette branche est écrite par les workflows de Sovermap sur GitHub Actions : chaque jour par la collecte automatique (workflow « Collecte »), et chaque semaine (ou lors d'une relance à la main), pour `territoires/annuaire/` seulement, par le workflow « Annuaire local ». Personne ne la modifie à la main. Son historique a été réécrit deux fois, jamais plus ensuite : le 25/11/2026, pour retirer une donnée personnelle publiée par erreur les deux premiers jours ; puis reconstruit le 29/11/2026, quand le projet a déménagé dans l'organisation GitHub « sovermap » (mêmes contenus, mêmes dates d'auteur, seules les empreintes des commits changent).
 
 ## Ce qu'elle contient
 

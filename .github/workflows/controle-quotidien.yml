@@ -29,11 +29,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      actions: write
-      checks: read
+      actions: write # enables again a scheduled workflow GitHub has turned off
+      checks: read # reads the CI of Dependabot's pull requests
       contents: read
-      issues: write
-      pull-requests: read
+      issues: write # opens or closes the issues of the daily checks
+      pull-requests: read # lists Dependabot's pull requests
     outputs:
       alerte: ${{ steps.controle.outputs.alerte }}
       objet: ${{ steps.controle.outputs.objet }}
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: read
+      actions: read # lists the runs: no probe while a deployment runs
     outputs:
       oui: ${{ steps.deploiement.outputs.oui }}
     steps:
@@ -93,7 +93,9 @@ jobs:
       code: ${{ steps.probe.outputs.code }}
       lignes: ${{ steps.probe.outputs.lignes }}
     env:
-      ORIGINE: https://sovermap.vercel.app
+      ORIGINE: https://sovermap.com
+      # The site's other addresses, each a permanent redirect to the same page of the origin (C.6).
+      AUTRES_ADRESSES: https://www.sovermap.com http://sovermap.com http://www.sovermap.com https://sovermap.vercel.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,6 +117,7 @@ jobs:
             ouverte-indexee) options=(--porte-ouverte --indexation-ouverte) ;;
             *) echo "::error::La variable PORTE vaut fermee, ouverte ou ouverte-indexee."; exit 1 ;;
           esac
+          for autre in $AUTRES_ADRESSES; do options+=(--alias "$autre"); done
           servi=$(curl -fsS --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
           set +e
           npm run --silent probe:prod -- --url "$ORIGINE" --commit "${servi:-illisible}" "${options[@]}" > probe.log 2>&1
@@ -137,7 +140,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Production : probe:prod rouge »
     outputs:
       alerte: ${{ steps.issue.outputs.alerte }}
       objet: ${{ steps.issue.outputs.objet }}
@@ -164,7 +167,7 @@ jobs:
     needs: controles
     if: always() && needs.controles.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.controles.outputs.objet }}
       corps: ${{ needs.controles.outputs.corps }}
@@ -177,7 +180,7 @@ jobs:
     needs: production-issue
     if: always() && needs.production-issue.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.production-issue.outputs.objet }}
       corps: ${{ needs.production-issue.outputs.corps }}

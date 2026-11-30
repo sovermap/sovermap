@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexSocietes, nomPays, type SocieteIndex } from "@/lib/donnees/radiographie";
@@ -34,10 +35,11 @@ const siegeDe = (s: SocieteIndex) =>
 // The companies (D.2, R9): those that host or deliver the measured sites that day, in alphabetical order (a list,
 // never a ranking), each with its retained seat (ARRÊT 2: the farther of its own and its ultimate parent's) and the number of domains it serves, in a
 // table (point 11, Q2 A, chosen by the owner on 22/11/2026). Behind a closed door, no data is read: « not found ».
-export default async function SocietesPage() {
+export default async function SocietesPage({ searchParams }: { searchParams: RequetePage }) {
   // Behind a closed door, never rendered (« not found »); behind an open door, rendered on demand with the day's data,
   // never frozen at build time (its caching: D.4).
   if (!sitePublic()) notFound();
+  await exigerAdressePropre("/societes", searchParams);
   await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
@@ -51,8 +53,10 @@ export default async function SocietesPage() {
       <FilAriane miettes={[{ nom: fr.societes.miette, chemin: "/societes" }]} />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <p className="releve-note">{t.entete(nombre(societes.length))}</p>
-      <table className="releve-table liste-releve">
+      <p className="releve-note" id="societes-liste">
+        {t.entete(nombre(societes.length))}
+      </p>
+      <table className="releve-table liste-releve" aria-labelledby="societes-liste">
         <thead>
           <tr>
             <th scope="col">{t.colonnes.societe}</th>

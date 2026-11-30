@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
 import { Valeur } from "@/components/texte/Valeur";
+import { adressePropre, type Regles, type RequetePage } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -23,10 +24,10 @@ import { partageDe, robotsDe } from "@/lib/referencement";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
 
-type Props = {
-  params: Promise<{ domaine: string }>;
-  searchParams: Promise<{ mode?: string | string[] }>;
-};
+type Props = { params: Promise<{ domaine: string }>; searchParams: RequetePage };
+
+/** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
+const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
 
 /** The domain of the address, lower case, if it is a DNS name; null otherwise (the page answers « not found »). */
 function domaineDe(brut: string): string | null {
@@ -39,9 +40,12 @@ function domaineDe(brut: string): string | null {
   return estNomDns(d) ? d : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const domaine = domaineDe((await params).domaine);
-  if (domaine === null) return {};
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (domaine === null || brut !== domaine) return {};
+  if (!adressePropre(`/radiographie/${domaine}`, await searchParams, REGLES).propre) return {};
   // The indexing policy (docs/referencement.md): the Radiographies of the « État » perimeter only, and never a page
   // whose data could not be read. Behind a closed door, the reader reads nothing.
   const etat = await lecteur.etat();
@@ -64,12 +68,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // its source, its date and its level. Behind a closed door, no data is read: the page answers « not found » (the door's
 // rewrite already sends the address there in production). A domain the day's state does not publish: « not found ».
 export default async function RadiographiePage({ params, searchParams }: Props) {
-  const domaine = domaineDe((await params).domaine);
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
   if (domaine === null) notFound();
+  // One address per domain and view (G.9): the domain in lower case (an encoded one never reaches the page: lib/porte.ts),
+  // then only « mode=expert ». Any other answers a 308 to it before any read: each would be a new entry of the CDN.
+  const { adresse, propre, valeurs } = adressePropre(`/radiographie/${domaine}`, await searchParams, REGLES);
+  if (brut !== domaine || !propre) permanentRedirect(adresse);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
-  const { mode } = await searchParams;
-  const vue: Mode = mode === "expert" ? "expert" : "simple";
+  const vue: Mode = valeurs.mode === "expert" ? "expert" : "simple";
   const lire = (chemin: string) => lecteur.fichier(chemin);
   const lu = etat.statut === "ok" ? await fiche(lire, "domaines", domaine, etat.donnees.date) : etat;
   if (lu.statut === "absent" || lu.statut === "porte fermée") notFound();

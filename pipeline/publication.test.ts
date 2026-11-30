@@ -18,6 +18,7 @@ import {
   joursDeChangement,
   journal,
   nomAJour,
+  pourComparer,
   seau,
 } from "./publication";
 import { DOMAINE, NOM, valider } from "./schemas";
@@ -112,6 +113,58 @@ describe("the fragments", () => {
 
   it("write the same text whatever the order of the keys", () => {
     expect(jsonStable({ b: 1, a: { d: 2, c: 3 } })).toBe('{"a":{"c":3,"d":2},"b":1}');
+  });
+});
+
+describe("a lasting failure (method 0.3.3, brief of chantier 3, A.1)", () => {
+  /** A copy of a state where the web name of d0.example fails, with a failure code. */
+  const enEchec = (base: Etat, code: string): Etat => {
+    const noms = new Map(base.noms);
+    const web = noms.get("www.d0.example");
+    if (web === undefined) throw new Error("www.d0.example manque");
+    noms.set("www.d0.example", { ...web, etat: "echec", echec: { code, confirmePar: null } });
+    return { noms, domaines: base.domaines };
+  };
+
+  it("keeps the published record of a failure that only changes its code from day to day", () => {
+    const publie = enEchec(etat(10, 0), "SERVFAIL");
+    const b = bilan(enEchec(etat(10, 0), "TIMEOUT"), enEchec(etat(10, 0), "TIMEOUT"), publie, false);
+    expect(b.etat.noms.get("www.d0.example")?.echec?.code).toBe("SERVFAIL");
+  });
+
+  it("publishes a failure after two failing days, whatever their codes", () => {
+    const publie = etat(10, 0);
+    const b = bilan(enEchec(etat(10, 0), "TIMEOUT"), enEchec(etat(10, 0), "ZONE_MUETTE"), publie, false);
+    expect(b.etat.noms.get("www.d0.example")?.etat).toBe("echec");
+    expect(b.etat.noms.get("www.d0.example")?.echec?.code).toBe("TIMEOUT");
+  });
+
+  it("still publishes the end of a failure, and a failure that Quad9 now confirms", () => {
+    const publie = enEchec(etat(10, 0), "SERVFAIL");
+    const fin = bilan(etat(10, 0), etat(10, 0), publie, false);
+    expect(fin.etat.noms.get("www.d0.example")?.etat).toBe("ok");
+    const confirme = (e: Etat): Etat => {
+      const noms = new Map(e.noms);
+      const web = noms.get("www.d0.example");
+      if (web?.echec) noms.set("www.d0.example", { ...web, echec: { ...web.echec, confirmePar: "quad9" } });
+      return { noms, domaines: e.domaines };
+    };
+    const b = bilan(
+      confirme(enEchec(etat(10, 0), "TIMEOUT")),
+      confirme(enEchec(etat(10, 0), "TIMEOUT")),
+      publie,
+      false,
+    );
+    expect(b.etat.noms.get("www.d0.example")?.echec).toEqual({ code: "TIMEOUT", confirmePar: "quad9" });
+  });
+
+  it("leaves a zone's failure code out of the comparison too, and nothing else", () => {
+    const d = etat(1, 0).domaines.get("d0.example");
+    if (d === undefined) throw new Error("d0.example manque");
+    const zone = { ...d, zone: { ...d.zone, etat: "echec", echec: { code: "SERVFAIL", confirmePar: null } } };
+    expect(pourComparer(zone).zone.echec?.code).toBe("");
+    expect(pourComparer(zone).zone.etat).toBe("echec");
+    expect(pourComparer(d)).toBe(d);
   });
 });
 

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { adressePropre, exigerAdressePropre, type Regles, type RequetePage } from "@/lib/adresse-propre";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { CATEGORIES, domainesServis, listeMinisteres } from "@/lib/donnees/ministere-lecture";
+import { CATEGORIES, domainesServis, estSlug, listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
@@ -16,7 +17,10 @@ import { sitePublic } from "@/lib/site";
 
 const t = fr.ministeres.comparer;
 
-type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = { searchParams: RequetePage };
+
+/** Its two keys, each the address of a ministry (G.9); one the day's list does not have is dropped once it is read. */
+const REGLES: Regles = { a: (v) => (estSlug(v) ? v : null), b: (v) => (estSlug(v) ? v : null) };
 
 // Never indexed (E.3): one address for every pair, rendered on demand, its canonical address without the query.
 export const metadata: Metadata = {
@@ -34,13 +38,20 @@ export default async function ComparerPage({ searchParams }: Props) {
   // build read the day's data, and failed when they could not be read (E.1, on the real data).
   await connection();
   if (!sitePublic()) notFound();
+  const valeurs = await exigerAdressePropre("/ministeres/comparer", searchParams, REGLES);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
   const liste = await listeMinisteres();
   if (liste === "indisponible") indisponible();
   if (liste === null) notFound();
-  const { a, b } = await searchParams;
+  // One entry of the CDN per real choice: a ministry the day's list does not have leaves the address (G.9). A 307, not a
+  // 308: the day's list decides it, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
+  const connus = Object.fromEntries(Object.entries(valeurs).filter(([, slug]) => liste.some((m) => m.slug === slug)));
+  if (Object.keys(connus).length !== Object.keys(valeurs).length) {
+    redirect(adressePropre("/ministeres/comparer", connus, REGLES).adresse);
+  }
+  const { a, b } = connus;
   const paire = paireDe(a, b, liste);
   let cotes: [CoteComparaison, CoteComparaison] | null = null;
   if (paire !== null) {
@@ -64,7 +75,8 @@ export default async function ComparerPage({ searchParams }: Props) {
   const choix = (nom: "a" | "b", valeur: string | string[] | undefined, libelle: string) => (
     <p>
       <label htmlFor={`comparer-${nom}`}>{libelle}</label>{" "}
-      <select id={`comparer-${nom}`} name={nom} defaultValue={typeof valeur === "string" ? valeur : ""}>
+      {/* Both are needed (RGAA 11.10): the browser says so before sending, and the page's instruction says it in words. */}
+      <select id={`comparer-${nom}`} name={nom} required defaultValue={typeof valeur === "string" ? valeur : ""}>
         <option value="" disabled>
           {t.choixVide}
         </option>
@@ -101,7 +113,7 @@ export default async function ComparerPage({ searchParams }: Props) {
         <>
           <section className="releve" aria-labelledby="comparer-tableau">
             <h2 id="comparer-tableau">{t.tableau}</h2>
-            <table className="releve-table">
+            <table className="releve-table" aria-labelledby="comparer-tableau">
               <thead>
                 <tr>
                   <th scope="col">{t.categorie}</th>

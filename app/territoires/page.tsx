@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { CarteFrance } from "@/components/carte/CarteFrance";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { adresseDepartement, adresseRegion, lireIndexTerritoires, territoiresVides } from "@/lib/donnees/territoires";
@@ -26,8 +27,9 @@ const parNom = <T extends { nom: string }>(a: T, b: T) => a.nom.localeCompare(b.
 // The territories (D.2, decision C2-2): the map of France, then the régions and the overseas collectivities without a
 // région, in the order of their names (a list, never a ranking), each with its number of domains. Behind a closed
 // door, no data is read: « not found ».
-export default async function TerritoiresPage() {
+export default async function TerritoiresPage({ searchParams }: { searchParams: RequetePage }) {
   if (!sitePublic()) notFound();
+  await exigerAdressePropre("/territoires", searchParams);
   await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
@@ -44,7 +46,7 @@ export default async function TerritoiresPage() {
       <FilAriane miettes={[{ nom: fr.coque.navigation.territoires, chemin: "/territoires" }]} />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <figure className="releve">
+      <figure className="releve" role="group" aria-label={t.fond}>
         <CarteFrance titre={t.carte} />
         <figcaption className="releve-note">{t.fond}</figcaption>
       </figure>
@@ -53,7 +55,7 @@ export default async function TerritoiresPage() {
       ) : (
         <section className="releve" aria-labelledby="territoires-regions">
           <h2 id="territoires-regions">{t.regions}</h2>
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="territoires-regions">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.region}</th>

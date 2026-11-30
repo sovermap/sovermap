@@ -9,10 +9,10 @@ const t = fr.territoires;
  * The sites of a territory (D.2): each domain, linked to its Radiographie, with the category of its retained seat, in
  * the order of their names; « aucun » when there is none that day.
  */
-export function Domaines({ domaines }: { domaines: readonly DomaineTerritoire[] }) {
+export function Domaines({ domaines, titre }: { domaines: readonly DomaineTerritoire[]; titre: string }) {
   if (domaines.length === 0) return <p>{t.aucun}</p>;
   return (
-    <table className="releve-table liste-releve">
+    <table className="releve-table liste-releve" aria-labelledby={titre}>
       <thead>
         <tr>
           <th scope="col">{t.colonnes.domaine}</th>

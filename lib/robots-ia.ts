@@ -51,19 +51,62 @@ export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
 }
 
 /**
- * The custom rule of Vercel's firewall (`vercel firewall rules add --data`, then `vercel firewall publish`): one group
- * per path, each a path that starts with it AND a training robot's user agent; the action refuses the request, which
- * then costs nothing (decision 1 of the owner's advisor). Vercel's operators ignore letter case. Its copy is in
- * docs/referencement.md (a test keeps the two equal).
+ * The named keys that Next.js takes away before a page or a route reads the query (specs/001-sovermap/pieges-connus.md,
+ * 92): each new value would be a new entry of the CDN, the page rendered in full, and only the firewall sees them
+ * (measured on the open preview of 30/11/2026, tasks.md I.0 bis). « _rsc » is refused unless it comes with the header
+ * « RSC: 1 » that Next.js's own navigations send with it: Next.js 16.4.6 renders a request as RSC only for that exact
+ * value (is-rsc-request.js), so « RSC: 0 » would render the page in full (the review of PR 10). An empty pair (« ?& »),
+ * the prefixed keys (« nxtP… », « nxtI… ») and a made-up « _rsc » with « RSC: 1 » have no name or value to aim at:
+ * they stay, said in plan.md (M4 bis), with the emergency rule (b) for an answer.
+ */
+export const GROUPES_ADRESSES_NETTOYEES = [
+  { conditions: [{ type: "query", key: "__proto__", op: "ex" }] },
+  { conditions: [{ type: "query", key: "nextInternalLocale", op: "ex" }] },
+  {
+    conditions: [
+      { type: "query", key: "_rsc", op: "ex" },
+      { type: "header", key: "rsc", op: "nex" },
+    ],
+  },
+  {
+    conditions: [
+      { type: "query", key: "_rsc", op: "ex" },
+      { type: "header", key: "rsc", op: "neq", value: "1" },
+    ],
+  },
+] as const;
+
+/**
+ * The permanent custom rule of Vercel's firewall (`vercel firewall rules update --data`, then `vercel firewall
+ * publish`): one group per path, each a path that starts with it AND a training robot's user agent; then the groups of
+ * the addresses that Next.js cleans. Any group refuses the request, which then costs nothing (decision 1 of the owner's
+ * advisor). Vercel's operators ignore letter case. Its copy is in docs/referencement.md (a test keeps the two equal).
  */
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
-  name: "Robots d'entrainement hors des radiographies",
-  description: "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies (docs/referencement.md).",
-  conditionGroup: CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
-    conditions: [
-      { type: "path", op: "pre", value: chemin },
-      { type: "user_agent", op: "re", value: MOTIF_AGENTS_ENTRAINEMENT },
-    ],
-  })),
+  name: "Robots d'entrainement et adresses nettoyees",
+  description:
+    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
+  conditionGroup: [
+    ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
+      conditions: [
+        { type: "path", op: "pre", value: chemin },
+        { type: "user_agent", op: "re", value: MOTIF_AGENTS_ENTRAINEMENT },
+      ],
+    })),
+    ...GROUPES_ADRESSES_NETTOYEES,
+  ],
   action: { mitigate: { action: "deny" } },
 } as const;
+
+/**
+ * One request of each form that the permanent rule refuses for its query (GROUPES_ADRESSES_NETTOYEES; a test reads it
+ * against the groups themselves): probe:prod and the browser script of the door's list ask them, and expect the
+ * firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
+ */
+export const REFUS_DU_PARE_FEU: readonly { readonly chemin: string; readonly entetes?: Readonly<Record<string, string>> }[] =
+  [
+    { chemin: "/?__proto__=sonde" },
+    { chemin: "/?nextInternalLocale=sonde" },
+    { chemin: "/?_rsc=sonde" },
+    { chemin: "/?_rsc=sonde", entetes: { RSC: "0" } },
+  ];

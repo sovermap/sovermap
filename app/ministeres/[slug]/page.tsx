@@ -6,22 +6,24 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
 import { Valeur } from "@/components/texte/Valeur";
+import { adressePropre, exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
-import { groupesDe, parCategorie } from "@/lib/donnees/ministeres";
+import { estUnMinistere, groupesDe, parCategorie } from "@/lib/donnees/ministeres";
 import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe } from "@/lib/referencement";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: RequetePage };
 
 const t = fr.ministeres;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
-  if (!estSlug(slug)) return {};
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (!estSlug(slug) || !adressePropre(`/ministeres/${slug}`, await searchParams).propre) return {};
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return {};
   const m = await ministereDe(slug);
@@ -38,9 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie. First version: each domain's records are read (cached);
 // a per-ministry index will lighten it (D.4). Behind a closed door, no data is read: « not found ».
-export default async function MinisterePage({ params }: Props) {
+export default async function MinisterePage({ params, searchParams }: Props) {
   const { slug } = await params;
   if (!estSlug(slug)) notFound();
+  await exigerAdressePropre(`/ministeres/${slug}`, searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
@@ -62,7 +65,7 @@ export default async function MinisterePage({ params }: Props) {
           { nom: m.nom, chemin: `/ministeres/${m.slug}` },
         ]}
       />
-      <p className="etiquette-capitales">{t.surtitre}</p>
+      <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
       <h1 className="titre-page">{m.nom}</h1>
       <p className="releve-note">
         <Link href={`/ministeres/comparer?a=${m.slug}`} prefetch={false}>

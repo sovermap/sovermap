@@ -95,7 +95,7 @@ export async function Atlas() {
       </div>
       <section className="releve" aria-labelledby="atlas-tableau">
         <h2 id="atlas-tableau">{t.tableau}</h2>
-        <table className="releve-table">
+        <table className="releve-table" aria-labelledby="atlas-tableau">
           <thead>
             <tr>
               <th scope="col">{t.colonnes.pays}</th>

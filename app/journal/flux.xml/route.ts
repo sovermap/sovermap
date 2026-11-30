@@ -1,3 +1,4 @@
+import { requetePropre } from "@/lib/adresse-propre";
 import { cheminJour, joursPublies, lireJour, type Jour } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
 import { fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
@@ -9,7 +10,10 @@ import { origineDuSite } from "@/lib/site";
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
 
-export async function GET(): Promise<Response> {
+export async function GET(requete: Request): Promise<Response> {
+  // Any query answers a 308 to the route's own path, with nothing read (G.9: each would be a new entry of the CDN).
+  const sale = requetePropre(requete);
+  if (sale !== null) return sale;
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return etat.statut === "indisponible" ? INDISPONIBLE() : ABSENT();
   const dates = joursPublies(etat.donnees).slice(0, JOURS_DU_FLUX);

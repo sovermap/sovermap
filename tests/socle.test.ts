@@ -6,8 +6,8 @@ import { findDesignViolations } from "../scripts/lib/design-rules";
 import { decide } from "../scripts/vercel-ignore";
 
 describe("security headers", () => {
-  const headers = (indexing: boolean) =>
-    Object.fromEntries(securityHeaders({ development: false, indexing }).map((h) => [h.key, h.value]));
+  const headers = (indexing: boolean, open = false) =>
+    Object.fromEntries(securityHeaders({ development: false, indexing, open }).map((h) => [h.key, h.value]));
 
   it("allow no third party and close every browser feature", () => {
     const h = headers(false);
@@ -20,12 +20,25 @@ describe("security headers", () => {
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
     expect(h["Strict-Transport-Security"]).toContain("max-age=");
     expect(h["Cross-Origin-Opener-Policy"]).toBe("same-origin");
+    expect(h["Cross-Origin-Resource-Policy"]).toBe("same-origin");
     expect(h["Permissions-Policy"]).toContain("camera=()");
   });
 
   it("keep the site out of search engines until the launch", () => {
     expect(headers(false)["X-Robots-Tag"]).toBe("noindex, nofollow");
     expect(headers(true)["X-Robots-Tag"]).toBeUndefined();
+  });
+
+  it("ask for HTTPS for two years, the subdomains too from the launch only, never preloaded (MEGA C3, C.5)", () => {
+    expect(headers(false)["Strict-Transport-Security"]).toBe("max-age=63072000");
+    expect(headers(false, true)["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
+    expect(headers(true, true)["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
+    for (const open of [false, true]) {
+      const liste = securityHeaders({ development: false, indexing: open, open });
+      const hsts = liste.filter((h) => h.key.toLowerCase() === "strict-transport-security");
+      expect(hsts).toHaveLength(1);
+      expect(hsts[0]?.value).not.toContain("preload");
+    }
   });
 });
 

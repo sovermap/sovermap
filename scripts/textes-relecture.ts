@@ -6,7 +6,8 @@ import { dateFr } from "../lib/i18n/format";
 import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
 import type { Bloc, Segment } from "../lib/textes";
 
-const segment = (s: Segment): string => (typeof s === "string" ? s : "lien" in s ? `[${s.lien}](${s.vers})` : s.valeur);
+const segment = (s: Segment): string =>
+  typeof s === "string" ? s : "lien" in s ? `[${s.lien}](${s.vers})` : "citation" in s ? `« ${s.citation} »` : s.valeur;
 const texte = (segments: readonly Segment[]) => segments.map(segment).join("");
 const bloc = (b: Bloc): string =>
   "paragraphe" in b ? texte(b.paragraphe) : b.liste.map((item) => `- ${texte(item)}`).join("\n");

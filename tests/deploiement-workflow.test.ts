@@ -1,7 +1,7 @@
 // The production's workflow (MEGA C3, B.5 and E.7), read as text so that a later edit cannot drop a guard silently:
-// the CLI of Vercel never speaks in the public log, the token never meets a package, and the daily run deploys only
-// when the production serves another commit than main's.
-import { readFileSync } from "node:fs";
+// the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
+// the daily run deploys only when the production serves another commit than main's.
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploiement.yml", "utf8");
@@ -43,25 +43,146 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("needs.deployer.result == 'cancelled'");
   });
 
-  it("keeps the CLI of Vercel out of the public log, and its token away from the packages", () => {
+  it("keeps the CLI of Vercel out of the public log, and its token away from every other package's code (G.9)", () => {
     const deployer = tache("deployer");
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
-    // npm ci, then no .git (the CLI would send the robot's commit and author), then the CLI.
-    const ci = deployer.indexOf("- run: npm ci");
-    const sansGit = deployer.indexOf("- run: rm -rf .git");
-    const cli = deployer.indexOf("name: Vercel, sans rien afficher");
-    expect(ci).toBeGreaterThan(0);
-    expect(sansGit).toBeGreaterThan(ci);
-    expect(cli).toBeGreaterThan(sansGit);
-    // No secret before the CLI's step but the masks, which no command receives.
-    expect(deployer.slice(0, deployer.indexOf("- name: Masques"))).not.toContain("secrets.");
-    const etape = deployer.slice(cli);
-    expect(etape).toMatch(/VERCEL_CLI: vercel@\d+\.\d+\.\d+\n/);
-    expect(etape).toContain(
-      'env -u JETON_VERCEL npx --yes "$VERCEL_CLI" "${args[@]}" --token "$JETON_VERCEL" >> "$journal" 2>&1',
+    // The job that holds the token runs no npm and no package launcher, and builds nothing: the CLI is two exact files
+    // checked by their digests, in a step that holds no secret (the reviews of PR 8). Read without its comments, so that
+    // a call kept in a comment proves nothing.
+    const sansCommentaires = (texte: string) =>
+      texte
+        .split("\n")
+        .filter((l) => !l.trim().startsWith("#"))
+        .join("\n");
+    const code = sansCommentaires(deployer);
+    expect(code).not.toMatch(
+      /\bnpx\b|\bnpm\b|\b(?:pnpm|yarn|bunx|bun|deno)\b|cache: npm|vercel build|--prebuilt|continue-on-error/,
     );
-    expect(etape).toContain('rm -f "$journal"');
-    expect(etape).not.toMatch(/cat "\$journal"|--debug|tee /);
+    // The launcher's own switch: it fails rather than download a binary beside the token.
+    expect(code).toContain('__VERCEL_NATIVE_DOWNLOAD: "0"\n');
+    // No secret in the workflow's own environment, before its jobs, in any spelling (secrets.X or secrets['X']).
+    expect(sansCommentaires(workflow.slice(0, workflow.indexOf("\njobs:\n")))).not.toMatch(/\bsecrets\b/);
+    const installation = code.slice(
+      code.indexOf("- name: CLI de Vercel, vérifiée par ses empreintes"),
+      code.indexOf("- run: rm -rf .git"),
+    );
+    expect(installation).toContain('run: bash scripts/deploiement/cli-vercel.sh "$RUNNER_TEMP/cli-vercel"\n');
+    expect(installation).not.toMatch(/\bsecrets\b/);
+    // No .git (the CLI would send the robot's commit and author), then the CLI's two steps.
+    const sansGit = code.indexOf("- run: rm -rf .git");
+    const tirer = code.indexOf("- name: Vercel pull, sans rien afficher");
+    const deployerEtape = code.indexOf("- name: Vercel deploy, construit par Vercel");
+    expect(sansGit).toBeGreaterThan(0);
+    expect(tirer).toBeGreaterThan(sansGit);
+    expect(deployerEtape).toBeGreaterThan(tirer);
+    // No secret before the CLI's steps but the masks, which no command receives.
+    expect(code.slice(0, code.indexOf("- name: Masques"))).not.toMatch(/\bsecrets\b/);
+    const etapes = { pull: code.slice(tirer, deployerEtape), deploy: code.slice(deployerEtape) };
+    for (const [nom, etape] of Object.entries(etapes)) {
+      // The checked CLI by its path, the token as its option only, its variable out of the CLI's environment.
+      expect(etape, nom).toContain(
+        'env -u JETON_VERCEL node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" ',
+      );
+      expect(etape, nom).toContain(' > "$journal" 2>&1');
+      expect(etape, nom).toContain('rm -f "$journal"');
+      expect(etape, nom).not.toMatch(/cat "\$journal"|--debug|tee /);
+    }
+    expect(etapes.pull).toContain('pull --yes --environment=production --token "$JETON_VERCEL"');
+    // The pulled variables leave the machine before anything is sent.
+    expect(etapes.pull).toContain("rm -rf .vercel");
+    // The build reads its commit and the site's address from the two variables given to Vercel's build.
+    expect(etapes.deploy).toContain(
+      'deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL"',
+    );
+  });
+
+  it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
+    expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");
+    expect(tache("deployer")).toContain("NEXT_PUBLIC_SITE_URL: https://sovermap.com\n");
+    const sonder = tache("sonder");
+    expect(sonder).toContain("ORIGINE: https://sovermap.com\n");
+    const autres = /AUTRES_ADRESSES: (.+)\n/.exec(sonder)?.[1]?.split(" ") ?? [];
+    expect(autres).toEqual([
+      "https://www.sovermap.com",
+      "http://sovermap.com",
+      "http://www.sovermap.com",
+      "https://sovermap.vercel.app",
+    ]);
+    expect(sonder).toContain('for autre in $AUTRES_ADRESSES; do options+=(--alias "$autre"); done');
+    expect(workflow).not.toMatch(/(ORIGINE|NEXT_PUBLIC_SITE_URL): https:\/\/sovermap\.vercel\.app/);
+  });
+
+  it("checks the production in a job of its own, with npm but without any secret", () => {
+    const sonder = tache("sonder");
+    expect(sonder).toContain("needs: deployer");
+    expect(sonder).toContain("- run: npm ci");
+    expect(sonder).toContain('npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900');
+    expect(sonder).not.toMatch(/secrets\.|GH_TOKEN|github\.token|environment:/);
+    const signaler = tache("signaler");
+    expect(signaler).toContain("needs: [deployer, sonder]");
+    expect(signaler).toContain(
+      "RESULTAT: ${{ (needs.deployer.result == 'cancelled' || needs.sonder.result == 'cancelled') && 'cancelled' || (needs.deployer.result == 'success' && needs.sonder.result == 'success') && 'success' || 'failure' }}",
+    );
+    // The probe's own outcome (green, or unseen behind Vercel's Checkpoint) comes from the probe's job.
+    expect(sonder).toContain("sonde: ${{ steps.sonde.outputs.sonde }}");
+    expect(signaler).toContain("SONDE: ${{ needs.sonder.outputs.sonde }}");
+  });
+});
+
+describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
+  const script = readFileSync("scripts/deploiement/cli-vercel.sh", "utf8");
+  const code = script
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("#"))
+    .join("\n");
+
+  it("takes two exact files of the npm registry, checks their pinned digests before unpacking them, runs no npm", () => {
+    // Its code, line for line (the version and the digests aside): a file left unchecked, a download beside the two, an
+    // unpacking before the check or a check that tolerates a malformed line would each change a line (the third review
+    // of PR 8). An update changes only the three values.
+    const lignes = code
+      .split("\n")
+      .filter((l) => l.trim() !== "")
+      .map((l) =>
+        l
+          .replace(/^VERSION=\d+\.\d+\.\d+$/, "VERSION=<version>")
+          .replace(/^(EMPREINTE_(?:LANCEUR|BINAIRE))=[0-9a-f]{128}$/, "$1=<empreinte>"),
+      );
+    expect(lignes).toEqual([
+      "set -euo pipefail",
+      "VERSION=<version>",
+      "EMPREINTE_LANCEUR=<empreinte>",
+      "EMPREINTE_BINAIRE=<empreinte>",
+      `dossier="\${1:?le dossier de la CLI est attendu}"`,
+      `modules="$dossier/node_modules"`,
+      `mkdir -p "$modules/vercel" "$modules/@vercel/vc-native-linux-x64"`,
+      `curl -fsSL --retry 2 --max-time 600 -o "$dossier/lanceur.tgz" "https://registry.npmjs.org/vercel/-/vercel-$VERSION.tgz"`,
+      `curl -fsSL --retry 2 --max-time 600 -o "$dossier/binaire.tgz" \\`,
+      `  "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-$VERSION.tgz"`,
+      `printf '%s  %s\\n' "$EMPREINTE_LANCEUR" "$dossier/lanceur.tgz" "$EMPREINTE_BINAIRE" "$dossier/binaire.tgz" | sha512sum -c --strict --quiet`,
+      `tar -xzf "$dossier/lanceur.tgz" -C "$modules/vercel" --strip-components=1`,
+      `tar -xzf "$dossier/binaire.tgz" -C "$modules/@vercel/vc-native-linux-x64" --strip-components=1`,
+      `rm -f "$dossier/lanceur.tgz" "$dossier/binaire.tgz"`,
+      `test -x "$modules/@vercel/vc-native-linux-x64/bin/vercel"`,
+      `echo "CLI de Vercel $VERSION : le lanceur et le binaire, vérifiés par leurs empreintes."`,
+    ]);
+  });
+
+  it("is run by the CI as by the deployment, the launcher's download off, its cache left empty", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+    const etape = ci.slice(ci.indexOf("- name: CLI de Vercel, comme au déploiement"));
+    expect(etape).toContain('__VERCEL_NATIVE_DOWNLOAD: "0"\n');
+    expect(etape).toContain('bash scripts/deploiement/cli-vercel.sh "$RUNNER_TEMP/cli-vercel"\n');
+    expect(etape).toContain('node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" --version\n');
+    expect(etape).toContain('test ! -e "${XDG_CACHE_HOME:-$HOME/.cache}/com.vercel.cli/native"\n');
+  });
+
+  it("finds no configuration that the CLI would compile and run beside the token, at the root", () => {
+    // The CLI 68 runs a vercel.ts, .mts, .js, .mjs or .cjs of the project's root (the third review of PR 8): only
+    // vercel.json, which is read, never run.
+    for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
+      expect(existsSync(fichier), fichier).toBe(false);
+    }
   });
 });

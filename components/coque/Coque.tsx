@@ -16,6 +16,24 @@ const NAVIGATION = [
 ] as const;
 
 /**
+ * A menu is a list (RGAA 4.1.2, criterion 9.3; MEGA C3, G.3): a list and items that take no box (« liste-liens »), so
+ * the links stay the items of the row or of the column, as before; their roles are said, should a browser drop them.
+ */
+function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string }[] }) {
+  return (
+    <ul className="liste-liens" role="list">
+      {liens.map((l) => (
+        <li key={l.vers} role="listitem">
+          <Link href={l.vers} prefetch={false}>
+            {l.texte}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
  * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer with the
  * served version. The navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données,
  * FR · EN) joins the header when its pages exist: until the launch, production shows only the waiting page.
@@ -44,20 +62,12 @@ export function Coque({
             {/* A bar where it holds; on a phone, a compact menu (DESIGN.md § 9), without any script: a native
                 disclosure. Only one of the two is ever shown, so only one navigation is ever read. */}
             <nav className="navigation navigation-barre" aria-label={fr.coque.navigation.libelle}>
-              {NAVIGATION.map((n) => (
-                <Link key={n.href} href={n.href} prefetch={false}>
-                  {n.texte}
-                </Link>
-              ))}
+              <ListeDeLiens liens={NAVIGATION.map((n) => ({ vers: n.href, texte: n.texte }))} />
             </nav>
             <details className="navigation-compacte">
               <summary>{fr.coque.navigation.menu}</summary>
               <nav className="navigation" aria-label={fr.coque.navigation.libelle}>
-                {NAVIGATION.map((n) => (
-                  <Link key={n.href} href={n.href} prefetch={false}>
-                    {n.texte}
-                  </Link>
-                ))}
+                <ListeDeLiens liens={NAVIGATION.map((n) => ({ vers: n.href, texte: n.texte }))} />
               </nav>
             </details>
           </>
@@ -70,11 +80,7 @@ export function Coque({
       <footer className="pied">
         {sitePublic() ? (
           <nav className="pied-liens" aria-label={fr.footer.liens}>
-            {PAGES_DE_TEXTE.map((p) => (
-              <Link key={p.chemin} href={p.chemin} prefetch={false}>
-                {p.court}
-              </Link>
-            ))}
+            <ListeDeLiens liens={PAGES_DE_TEXTE.map((p) => ({ vers: p.chemin, texte: p.court }))} />
           </nav>
         ) : null}
         <p>

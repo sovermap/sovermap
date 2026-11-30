@@ -35,6 +35,15 @@ describe("the guard against personal data (F.3)", () => {
     expect(masquer(adresse)).toBe("ho…ple");
   });
 
+  it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {
+    const accentuee = ["prenom.nom", arobase, "mairie-évry.example"].join("");
+    const pleineChasse = ["prenom.nom", "＠", "mairie.example"].join("");
+    for (const texte of [accentuee, pleineChasse, ["élu", arobase, "exemple.example"].join("")]) {
+      expect(donneesPersonnelles([["index/as.json", `{"titulaire":"${texte}"}`]]), texte).toHaveLength(1);
+      expect(motifsPersonnels(`Écrire à ${texte}`), texte).toEqual(["adresse e-mail"]);
+    }
+  });
+
   it("lets through what the collection publishes: names, SPF includes, checksums, addresses of the site", () => {
     expect(
       donneesPersonnelles([

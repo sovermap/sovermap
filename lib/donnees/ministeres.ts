@@ -5,6 +5,15 @@ import type { Categorie, IndexSocietes } from "./radiographie";
 
 export type Ministere = { id: string; nom: string; slug: string; domaines: string[] };
 
+/**
+ * Whether an entry of the list is a ministry by its official name (« Ministère … »). The list holds the highest
+ * « administrations centrales » of the DILA's Référentiel, and a few have no ministry above them (the SGDSN, the CNCT,
+ * the Médiation du crédit aux entreprises, at day 8): their page calls them what they are (E.1, on the real data).
+ */
+export function estUnMinistere(nom: string): boolean {
+  return /^Ministère\b/.test(nom);
+}
+
 /** A ministry's address: its name without accents, apostrophes or spaces (« ministere-de-la-culture »), 90 characters. */
 export function slugMinistere(nom: string): string {
   const s = nom

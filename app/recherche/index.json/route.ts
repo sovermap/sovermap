@@ -1,6 +1,7 @@
 // The search's index (D.2, R4): built on demand from the day's data (never at build time, so that a new day needs no
 // deployment: EX-14), served with a shared cache, loaded whole by the browser at the search's first use. Behind a closed
 // door, the door's rewrite answers « not found » before this route; it checks the door again, and reads nothing.
+import { requetePropre } from "@/lib/adresse-propre";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
@@ -18,8 +19,11 @@ function lireDomaines(valeur: unknown): [string, 0 | 1][] | null {
   return lireIndexDomaines(valeur)?.map((d): [string, 0 | 1] => [d.domaine, d.etat ? 1 : 0]) ?? null;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(requete: Request): Promise<Response> {
   if (!sitePublic()) return ABSENT();
+  // Any query answers a 308 to the route's own path, with nothing read (G.9: each would be a new entry of the CDN).
+  const sale = requetePropre(requete);
+  if (sale !== null) return sale;
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") {
     return etat.statut === "indisponible"

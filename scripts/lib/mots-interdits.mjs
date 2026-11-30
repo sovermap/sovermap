@@ -114,8 +114,11 @@ export const sansSignatureDependabot = (message) =>
 
 /** A path to a Windows user's folder: the « Users » folder of a drive, written with either kind of slash. */
 export const CHEMIN_PERSONNEL = /[a-z]:[\\/]+users[\\/]|\/c\/users\//i;
-/** An e-mail address. */
-const ADRESSE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+/**
+ * An e-mail address: any letter, accented or not, and the full-width at sign too (« ＠ »), as in pipeline/personnelles.ts
+ * and scripts/lib/private-scan.ts (the fresh audit of the whole site, G.9, and the review of PR 8).
+ */
+const ADRESSE = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
 /**
  * Addresses that may appear anywhere: GitHub and Anthropic no-reply addresses, the project's own domain, examples.
@@ -141,7 +144,7 @@ export function adressePermise(adresse) {
  * @returns {string[]}
  */
 export function adressesNonPermises(texte) {
-  return [...String(texte).matchAll(ADRESSE)].map((m) => m[0]).filter((a) => !adressePermise(a)).map((a) => a.split("@")[1] ?? "?");
+  return [...String(texte).matchAll(ADRESSE)].map((m) => m[0]).filter((a) => !adressePermise(a)).map((a) => a.split(/[@＠]/)[1] ?? "?");
 }
 
 /**

@@ -110,7 +110,7 @@ const VERSION_CLASSEMENT = 1;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.2 until the rule C2-4 of chantier 2 (part C). */
-const METHODE = "0.3.2";
+const METHODE = "0.3.3";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({

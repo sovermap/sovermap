@@ -246,6 +246,22 @@ export type Bilan = {
 };
 
 /**
+ * A record as the publication compares it (method 0.3.3; brief of chantier 3, A.1): the code of a failure (SERVFAIL,
+ * ZONE_MUETTE, TIMEOUT…) is left out of the comparison while the name or the zone keeps failing. That code often
+ * changes from one failing day to the next, and its change alone rewrote a record and its whole fragment every few
+ * days: the growth of « donnees ». A failing record therefore keeps the code of the day it was published; the day's
+ * codes stay in the collection's diagnostic (its artifact). Whether Quad9 confirmed the failure is still compared.
+ */
+export function pourComparer<T extends EnregistrementNom | EnregistrementDomaine>(e: T): T {
+  if ("zone" in e) {
+    return e.zone.etat === "echec" && e.zone.echec !== null
+      ? { ...e, zone: { ...e.zone, echec: { ...e.zone.echec, code: "" } } }
+      : e;
+  }
+  return e.etat === "echec" && e.echec !== null ? { ...e, echec: { ...e.echec, code: "" } } : e;
+}
+
+/**
  * The state to publish. `jour`: today's records; `veille`: yesterday's observations classified with today's rules
  * (null when the cache was lost); `publie`: the published state (null on the first day); `reglesChangees`: the
  * list, the referentials or the method changed since the published state (brief B.7 bis).
@@ -288,7 +304,7 @@ export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, regl
     reglesChangees && veille !== null
       ? { noms: sansReduits(veille.noms, jour.noms), domaines: sansReduits(veille.domaines, jour.domaines) }
       : publie;
-  const garder = <T extends { reduit?: true }>(
+  const garder = <T extends (EnregistrementNom | EnregistrementDomaine) & { reduit?: true }>(
     cle: string,
     aujourdhui: T,
     hier: Map<string, T> | undefined,
@@ -299,8 +315,12 @@ export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, regl
     // A record that could not be built today never replaces the published one.
     if (aujourdhui.reduit && !avant.reduit) return avant;
     const v = hier?.get(cle);
-    const texte = jsonStable(aujourdhui);
-    return v !== undefined && jsonStable(v) === texte && jsonStable(avant) !== texte ? aujourdhui : avant;
+    // Compared without the code of a lasting failure (pourComparer): two failing days publish a failure whatever their
+    // codes, and a failure that only changes its code keeps its published record.
+    const texte = jsonStable(pourComparer(aujourdhui));
+    return v !== undefined && jsonStable(pourComparer(v)) === texte && jsonStable(pourComparer(avant)) !== texte
+      ? aujourdhui
+      : avant;
   };
   const noms = new Map<string, EnregistrementNom>();
   for (const [nom, e] of jour.noms) noms.set(nom, garder(nom, e, veille?.noms, base.noms));

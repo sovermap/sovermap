@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import { enTetesDeCache } from "./lib/cache";
-import { reecrituresPorte } from "./lib/porte";
+import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
-import { indexingOpen, servedVersion } from "./lib/site";
+import { indexingOpen, servedVersion, sitePublic } from "./lib/site";
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           development: process.env.NODE_ENV !== "production",
           indexing: indexingOpen(),
+          open: sitePublic(),
         }),
       },
       // The data pages, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
@@ -35,7 +36,7 @@ const nextConfig: NextConfig = {
   },
   // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
   async rewrites() {
-    return { beforeFiles: reecrituresPorte(), afterFiles: [], fallback: [] };
+    return { beforeFiles: reecritures(), afterFiles: [], fallback: [] };
   },
 };
 

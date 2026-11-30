@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
@@ -24,10 +25,11 @@ const t = fr.ministeres;
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of domains, in a table (point 11, Q2 A, chosen by the owner on 22/11/2026).
 // Behind a closed door, no data is read: « not found ».
-export default async function MinisteresPage() {
+export default async function MinisteresPage({ searchParams }: { searchParams: RequetePage }) {
   // Behind a closed door, never rendered (« not found »); behind an open door, rendered on demand with the day's data,
   // never frozen at build time (its caching: D.4).
   if (!sitePublic()) notFound();
+  await exigerAdressePropre("/ministeres", searchParams);
   await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
@@ -54,8 +56,10 @@ export default async function MinisteresPage() {
           {t.comparer.lien}
         </Link>
       </p>
-      <p className="releve-note">{t.entete(nombre(ministeres.length))}</p>
-      <table className="releve-table liste-releve">
+      <p className="releve-note" id="ministeres-liste">
+        {t.entete(nombre(ministeres.length))}
+      </p>
+      <table className="releve-table liste-releve" aria-labelledby="ministeres-liste">
         <thead>
           <tr>
             <th scope="col">{t.colonnes.ministere}</th>

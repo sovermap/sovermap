@@ -14,8 +14,9 @@ next-env.d.ts
 # Vercel
 .vercel
 
-# Claude Code : réglages locaux du poste
+# Claude Code : réglages locaux du poste, et les arbres de travail de ses sous-agents
 .claude/settings.local.json
+.claude/worktrees/
 
 # Liste locale des mots interdits (jamais versionnée ; en CI, le secret PRIVE_MOTS)
 .prive/

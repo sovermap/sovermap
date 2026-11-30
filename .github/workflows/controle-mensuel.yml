@@ -25,9 +25,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      actions: write
+      actions: write # enables the scheduled workflows; starts a deployment after 25 days
       contents: read
-      issues: write
+      issues: write # opens the issues of the due dates and of the monthly checks
     outputs:
       alerte: ${{ steps.controle.outputs.alerte }}
       objet: ${{ steps.controle.outputs.objet }}
@@ -46,14 +46,14 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
-          ORIGINE: https://sovermap.vercel.app
+          ORIGINE: https://sovermap.com
         run: node scripts/controle/controle.mjs mensuel
 
   bulletin:
     needs: controles
     if: always() && needs.controles.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.controles.outputs.objet }}
       corps: ${{ needs.controles.outputs.corps }}

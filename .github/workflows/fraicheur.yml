@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Collecte en retard »
     outputs:
       nouvelle: ${{ steps.age.outputs.nouvelle }}
       fin: ${{ steps.age.outputs.fin }}
@@ -50,6 +50,16 @@ jobs:
           fi
           heures=$(( ($(date -u +%s) - $(date -u -d "$fin" +%s)) / 3600 ))
           echo "Dernière collecte publiée : $fin (il y a $heures h)."
+          # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words, which Claude Code would
+          # read when the e-mail says « regarde l'issue » ; the step then ends in red, its e-mail sent (G.9).
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
           titre="Collecte en retard"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
           if [ "$ESSAI" = "true" ] || [ "$heures" -gt 36 ]; then
@@ -64,19 +74,19 @@ jobs:
             if [ -n "$n" ]; then
               gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
               gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
-              gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || echo "::warning::L'issue n° $n n'a pas pu être verrouillée."
             else
               # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints. It is locked: only
               # the robot comments it (the fresh review of chantier 3).
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
-              gh issue lock "${adresse##*/}" --repo "$REPO" --reason resolved || echo "::warning::L'issue n'a pas pu être verrouillée."
-              echo "nouvelle=${adresse##*/}" >> "$GITHUB_OUTPUT"
+              n="${adresse##*/}"
+              echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
               echo "fin=$fin" >> "$GITHUB_OUTPUT"
             fi
+            verrouiller "$n"
           elif [ -n "$n" ]; then
             gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
             gh issue close "$n" --repo "$REPO" --comment "La collecte est de nouveau à jour : la dernière date de $fin."
-            gh issue lock "$n" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+            verrouiller "$n"
           fi
 
   # GitHub disables the scheduled workflows of a public repository after 60 days without activity: every 6 hours, this
@@ -88,9 +98,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: write
+      actions: write # enables again a scheduled workflow GitHub has turned off
       contents: read
-      issues: write
+      issues: write # opens or closes the issue « Workflow planifié désactivé »
     outputs:
       alerte: ${{ steps.entretien.outputs.alerte }}
       objet: ${{ steps.entretien.outputs.objet }}
@@ -115,7 +125,7 @@ jobs:
     needs: verifier
     if: always() && needs.verifier.outputs.nouvelle != ''
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte en retard
       corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
@@ -128,7 +138,7 @@ jobs:
     needs: entretien
     if: always() && needs.entretien.outputs.alerte == 'true'
     permissions: {}
-    uses: ./.github/workflows/alerte.yml
+    uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.entretien.outputs.objet }}
       corps: ${{ needs.entretien.outputs.corps }}

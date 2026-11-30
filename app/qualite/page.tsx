@@ -6,6 +6,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { EnTete, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
 // The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
 // data is read: the page answers « not found ». Its form is the guards' scales (point 09, Q1 B, chosen by the owner on
 // 22/11/2026), then the figures of the day as term-value rows.
-export default async function QualitePage() {
+export default async function QualitePage({ searchParams }: { searchParams: RequetePage }) {
+  await exigerAdressePropre("/qualite", searchParams);
   // Rendered at each request, never at build time: connection() before any read (the review of PR 22).
   await connection();
   const lu = await lecteur.etat();

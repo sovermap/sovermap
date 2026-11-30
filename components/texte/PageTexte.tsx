@@ -20,6 +20,10 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
           <span key={i} className="valeur">
             <Valeur texte={s.valeur} />
           </span>
+        ) : "citation" in s ? (
+          <q key={i}>
+            <Texte texte={s.citation} />
+          </q>
         ) : (
           <Link key={i} href={s.vers} prefetch={false}>
             {s.lien}
