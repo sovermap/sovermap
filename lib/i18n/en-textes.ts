@@ -929,7 +929,7 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap sets no cookie of its own and writes nothing in your browser. It loads nothing from another domain: no font, no script, no image, no audience measurement. There is therefore no banner to accept.",
+            "Sovermap sets no cookie of its own and writes nothing in your browser. It loads nothing from another domain: no font, no script, no image, no audience measurement. There is therefore no banner to accept. When you follow a link to another site, your browser does not tell it that you come from Sovermap.",
           ],
         },
         {
