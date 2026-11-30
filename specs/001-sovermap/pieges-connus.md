@@ -279,3 +279,15 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 94. **Un 308 se lit comme définitif ; le CDN garde 307 et 308 de la même façon** (les deux relectures de la PR n° 9, 30/11/2026) : une redirection permanente qui dépend des données du jour (une page de liste au-delà de la dernière, un ministère absent de la liste du jour) dirait aux moteurs que l'adresse est morte pour toujours, alors que la page peut exister demain. Le navigateur, lui, ne la garde pas : une page rendue à la demande part avec `Cache-Control: private, no-cache, no-store` (Next.js 16.4.6). Le CDN de Vercel garde la redirection comme la page, 307 ou 308 : une heure, puis périmée jusqu'à un jour (`lib/cache.ts`).
     - Parade : `redirect()` de Next.js (307) pour ce que décident les données du jour et qu'un autre jour peut défaire ; `permanentRedirect()` (308) pour une forme d'adresse (clé, valeur, ordre, capitales) et pour le nom d'un territoire, que les données officielles donnent et qui change rarement (une commune, un groupement, une région, un département renommés). À lire sur la préversion porte ouverte : `cache-control` et `x-vercel-cache` d'une page de liste au-delà de la dernière.
+
+95. **Le pare-feu de Vercel décode une clé avant de la comparer, et vaut aussi pour les préversions** (mesuré à la publication de la règle de I.0 bis, 30/11/2026) : `/?%5F%5Fproto%5F%5F=1` est refusé comme `/?__proto__=1` ; une règle du projet refuse aussi sur une préversion. Un refus d'une règle personnalisée répond 403 avec `x-vercel-mitigated: deny` (le Checkpoint, lui : `challenge`).
+    - Parade : contrôler les formes encodées avec les autres (`REFUS_DU_PARE_FEU`, `lib/robots-ia.ts`) ; sur une préversion, `pareFeu` du contrôle dans Edge doit être vide dès que la règle est publiée.
+
+96. **Le `tar` de Git Bash lit « C:… » comme un serveur distant** (30/11/2026, l'outil de préversion) : `tar -xf C:\…\copie.tar` cherche l'hôte « C » et échoue (« Child returned status 128 »).
+    - Parade : se placer dans le dossier et donner des noms relatifs (`cwd`, ou `cd` puis `tar -xf copie.tar`) ; cela évite aussi qu'un message montre un chemin d'utilisateur.
+
+97. **Le planificateur de GitHub saute presque tous les départs d'un dépôt neuf** (du 29/11/2026, 18:35, au 30/11/2026, 10:30) : un seul départ planifié sur une quinzaine attendus (la « Fraîcheur » de 00:41) ; aucun incident publié par GitHub. Un jour sans départ se lance par le robot (`ghs workflow run collecte.yml`) ; un départ planifié tardif ne refait rien, le jour étant commencé.
+    - Parade : regarder chaque matin si la collecte est partie ; si cela dure, proposer au propriétaire un déclenchement extérieur (il demanderait un jeton et son accord).
+
+98. **L'outil d'édition ne retrouve pas une ligne qui porte une espace insécable** (30/11/2026) : une ligne `const NBSP = " ";` (une espace insécable entre les guillemets) ne se cite pas avec une espace ordinaire ; l'édition échoue sans dire pourquoi.
+    - Parade : citer un passage voisin sans cette ligne, ou modifier par un script qui lit le fichier tel qu'il est.
