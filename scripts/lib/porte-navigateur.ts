@@ -75,7 +75,12 @@ export function scriptNavigateur(espacementMs = 1_000): string {
     const attente = derniere + ${Math.max(0, Math.round(espacementMs))} - Date.now();
     if (attente > 0) await new Promise((resolve) => setTimeout(resolve, attente));
     derniere = Date.now();
-    const r = await fetch(adresse.chemin, { cache: "no-store", redirect: "manual", headers: { ...adresse.entetes } });
+    const r = await fetch(adresse.chemin, {
+      cache: "no-store",
+      redirect: "manual",
+      headers: { ...adresse.entetes },
+      method: adresse.methode ?? "GET",
+    });
     const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
     if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
       return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts, pareFeu };

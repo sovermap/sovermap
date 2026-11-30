@@ -49,6 +49,7 @@ async function get(
   url: string,
   headers?: Readonly<Record<string, string>>,
   redirect: "manual" | "follow" = headers === undefined ? "manual" : "follow",
+  method = "GET",
 ): Promise<{ status: number; text: string; headers: Headers }> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -58,8 +59,9 @@ async function get(
     try {
       // A request that carries headers imitates an internal navigation of Next.js, which may be redirected once to add
       // its `_rsc` check: it follows redirects, unless told otherwise (the firewall's requests see the first answer,
-      // as in the browser script); every other request sees the first answer.
-      const response = await fetch(url, { cache: "no-store", redirect, headers: { ...headers } });
+      // as in the browser script); every other request sees the first answer. A method other than GET is one of the
+      // firewall's requests (REFUS_DU_PARE_FEU).
+      const response = await fetch(url, { cache: "no-store", redirect, headers: { ...headers }, method });
       if (response.status === 403 && response.headers.get("x-vercel-mitigated") === "challenge") {
         throw new VercelCheckpoint(new URL(url).pathname);
       }
@@ -210,11 +212,12 @@ async function main() {
     if (encodee.status !== 404) problems.push(`/pays/%65tats-unis répond ${encodee.status}, pas 404`);
   }
 
-  // The named keys that Next.js cleans before a page, each a new entry of the CDN: the firewall's permanent rule
-  // refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the firewall, never the page again. The
-  // browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU) and judges them the same way.
+  // The named keys that Next.js cleans before a page, each a new entry of the CDN, and the methods that the CDN does
+  // not keep: the firewall's permanent rule refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the
+  // firewall, never the page again. The browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU)
+  // and judges them the same way.
   for (const adresse of REFUS_DU_PARE_FEU) {
-    const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual");
+    const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPareFeu(adresse, refus.status, refus.headers.get("x-vercel-mitigated"));
     if (ecart !== null) problems.push(ecart);
   }

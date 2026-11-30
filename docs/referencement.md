@@ -117,12 +117,12 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 
 **`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` (puis `/en/radiographie/` avec les pages anglaises) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
 
-**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. La même règle porte, en groupes « ou », la parade des adresses que Next.js nettoie avant la page (I.0 bis, mesuré sur la préversion porte ouverte le 30/11/2026 : chacune serait une entrée neuve du CDN) : une clé `__proto__` ou `nextInternalLocale`, ou `_rsc` sans l'en-tête `RSC: 1` que les navigations de Next.js envoient avec elle (une autre valeur ne fait pas une requête RSC : la page serait rendue en entier) ; une paire vide (`?&`), les clés à préfixe (`nxtP…`, `nxtI…`) et un `_rsc` inventé avec `RSC: 1` n'ont ni nom ni valeur à viser : ils restent, dits dans le plan (M4 bis). Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
+**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. La même règle porte, en groupes « ou », la parade des adresses que Next.js nettoie avant la page (I.0 bis, mesuré sur la préversion porte ouverte le 30/11/2026 : chacune serait une entrée neuve du CDN) : une clé `__proto__` ou `nextInternalLocale`, ou `_rsc` sans l'en-tête `RSC: 1` que les navigations de Next.js envoient avec elle (une autre valeur ne fait pas une requête RSC : la page serait rendue en entier) ; une paire vide (`?&`), les clés à préfixe (`nxtP…`, `nxtI…`) et un `_rsc` inventé avec `RSC: 1` n'ont ni nom ni valeur à viser : ils restent, dits dans le plan (M4 bis). Elle refuse enfin toute méthode autre que GET et HEAD : le CDN de Vercel ne garde que les réponses à ces deux méthodes (sa documentation, mise à jour le 14/09/2026), une autre rendrait la page à chaque demande (l'attaque simulée du 30/11/2026, sur un build local : POST, PUT et DELETE répondaient 200 avec la page), et le site n'en reçoit aucune (ni route qui écrit, ni Server Action, ni formulaire envoyé en POST : un test le vérifie). Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
 
 ```json
 {
   "name": "Robots d'entrainement et adresses nettoyees",
-  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD.",
   "conditionGroup": [
     {
       "conditions": [
@@ -146,6 +146,12 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
       "conditions": [
         { "type": "query", "key": "_rsc", "op": "ex" },
         { "type": "header", "key": "rsc", "op": "neq", "value": "1" }
+      ]
+    },
+    {
+      "conditions": [
+        { "type": "method", "op": "neq", "value": "GET" },
+        { "type": "method", "op": "neq", "value": "HEAD" }
       ]
     }
   ],

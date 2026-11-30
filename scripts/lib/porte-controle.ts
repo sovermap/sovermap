@@ -141,19 +141,21 @@ export function ecartsPorte(adresse: AdressePorte, reponse: Reponse, textes: Tex
 /**
  * The problem of one request that the firewall must refuse (lib/robots-ia.ts, REFUS_DU_PARE_FEU), in French; null when
  * it answers with the firewall's refusal: 403 and « x-vercel-mitigated: deny ». The message says what was read, so a
- * refusal of another kind shows (the review of PR 11). It refers to nothing imported: the browser script copies it.
+ * refusal of another kind shows (the review of PR 11), and names a method other than GET. It refers to nothing
+ * imported: the browser script copies it.
  */
 export function ecartPareFeu(
-  adresse: { readonly chemin: string; readonly entetes?: Readonly<Record<string, string>> },
+  adresse: { readonly chemin: string; readonly entetes?: Readonly<Record<string, string>>; readonly methode?: string },
   status: number,
   mitige: string | null,
 ): string | null {
   if (status === 403 && mitige === "deny") return null;
+  const methode = adresse.methode === undefined ? "" : `${adresse.methode} `;
   const avec =
     adresse.entetes === undefined
       ? ""
       : ` (${Object.entries(adresse.entetes)
           .map(([cle, valeur]) => `${cle}: ${valeur}`)
           .join(", ")})`;
-  return `${adresse.chemin}${avec} répond ${status}, x-vercel-mitigated ${mitige ?? "absent"} : pas le refus du pare-feu (403, deny)`;
+  return `${methode}${adresse.chemin}${avec} répond ${status}, x-vercel-mitigated ${mitige ?? "absent"} : pas le refus du pare-feu (403, deny)`;
 }

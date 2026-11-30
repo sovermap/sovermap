@@ -88,14 +88,16 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
       ecarts: [],
       pareFeu: [],
     });
-    // The firewall's requests come last, each with its headers (« RSC: 0 » for the fourth), no redirect followed.
+    // The firewall's requests come last, each with its headers (« RSC: 0 » for the fourth) and its method (GET when it
+    // names none), no redirect followed.
     expect(appels).toHaveLength(ADRESSES_PORTE.length + REFUS_DU_PARE_FEU.length);
     expect(appels.slice(ADRESSES_PORTE.length)).toEqual(
       REFUS_DU_PARE_FEU.map((r) => ({
         chemin: r.chemin,
-        init: { cache: "no-store", redirect: "manual", headers: { ...r.entetes } },
+        init: { cache: "no-store", redirect: "manual", headers: { ...r.entetes }, method: r.methode ?? "GET" },
       })),
     );
+    expect(appels.slice(ADRESSES_PORTE.length).map((a) => a.init.method)).toContain("POST");
   });
 
   it("names each request that the firewall lets through, with what it read (the review of PR 11)", async () => {
@@ -107,6 +109,11 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     );
     expect(resultat.pareFeu[3]).toBe(
       "/?_rsc=sonde (RSC: 0) répond 404, x-vercel-mitigated absent : pas le refus du pare-feu (403, deny)",
+    );
+    // A method other than GET is named.
+    const post = REFUS_DU_PARE_FEU.findIndex((r) => r.methode === "POST");
+    expect(resultat.pareFeu[post]).toBe(
+      "POST / répond 404, x-vercel-mitigated absent : pas le refus du pare-feu (403, deny)",
     );
   });
 
