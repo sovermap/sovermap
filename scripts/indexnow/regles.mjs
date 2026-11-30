@@ -63,7 +63,10 @@ export function corps(adresses, cle, origine = ORIGINE) {
   return { host: new URL(origine).host, key: cle, keyLocation: `${origine}/${cle}.txt`, urlList: adresses };
 }
 
-/** What a reply of IndexNow means for the run: sent, or a failure to see; « too many » waits for tomorrow. */
+/**
+ * What a reply of IndexNow means for the run: sent, or a failure to see; « too many » stops the run, red, and what it
+ * did not send goes again only by hand (scripts/indexnow/envoyer.mjs).
+ */
 export function issue(statut) {
   if (statut === 200 || statut === 202) return "envoyé";
   if (statut === 429) return "plus tard";

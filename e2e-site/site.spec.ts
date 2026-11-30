@@ -373,6 +373,8 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     ["/societes/hebergeur-fr?page=1", "/societes/hebergeur-fr"],
     ["/societes/hebergeur-fr?page=01", "/societes/hebergeur-fr"],
     ["/ministeres/comparer?a=ministere-de-l-exemple&x=1", "/ministeres/comparer?a=ministere-de-l-exemple"],
+    // The keys in another order, seen with the real searchParams of Next.js, before any read (the reviews of PR 9).
+    ["/ministeres/comparer?b=inconnu&a=autre", "/ministeres/comparer?a=autre&b=inconnu"],
     ["/pays/etats-unis?x=1", "/pays/etats-unis"],
     ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
     ["/recherche/index.json?n=1", "/recherche/index.json"],
@@ -383,7 +385,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  // What the day's data decides is a 307, never kept for good by a browser: a page of a list past its end, a ministry
+  // What the day's data decides is a 307, never read as final by a search engine: a page of a list past its end, a ministry
   // the day's list does not have (the review of PR 9).
   for (const [sale, propre] of [
     ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],

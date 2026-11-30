@@ -20,18 +20,23 @@ if (cles.length !== 1) {
 }
 const cle = cles[0].slice(0, -4);
 
-// At least one second between two requests to the same host, the site's and IndexNow's (CLAUDE.md).
+// At least one second between two requests to the same host, the site's and IndexNow's (CLAUDE.md), counted from one
+// start to the next on the monotonic clock: a timer may fire a few milliseconds early, so the wait loops until the
+// second has passed (the second review of PR 9).
 const derniere = new Map();
 async function attendreSonTour(adresse) {
   const hote = new URL(adresse).host;
-  const attente = (derniere.get(hote) ?? 0) + 1000 - Date.now();
-  if (attente > 0) await new Promise((resolve) => setTimeout(resolve, attente));
-  derniere.set(hote, Date.now());
+  const permis = (derniere.get(hote) ?? -Infinity) + 1000;
+  while (performance.now() < permis) {
+    await new Promise((resolve) => setTimeout(resolve, permis - performance.now() + 1));
+  }
+  derniere.set(hote, performance.now());
 }
 
+// The sitemaps answer 200 themselves: a redirect would be followed at once, without its pause, so none is followed.
 async function lire(adresse) {
   await attendreSonTour(adresse);
-  const r = await fetch(adresse, { headers: { "User-Agent": AGENT }, redirect: "follow" });
+  const r = await fetch(adresse, { headers: { "User-Agent": AGENT }, redirect: "error" });
   if (!r.ok) throw new Error(`${adresse} répond ${r.status}`);
   return r.text();
 }
@@ -59,8 +64,9 @@ for (const [i, lot] of lots(adresses).entries()) {
   const verdict = issue(r.status);
   console.log(`envoi ${i + 1} : ${lot.length} adresse(s), HTTP ${r.status} (${verdict})`);
   if (verdict === "échec") echec = true;
-  // Asked to wait (429): the batches left are not sent, and the run ends red, so that they are sent again by hand
-  // (the opening's « every address ») or by the next evening's run (the review of PR 9).
+  // Asked to wait (429): the batches left are not sent, and the run ends red. They go again only by hand (the opening's
+  // « every address », or a run on the same day): the next evening's run sends the pages changed since its own day
+  // before, so a page left by this run is not sent again on its own (the reviews of PR 9).
   if (verdict === "plus tard") {
     console.log("IndexNow : le point d'entrée demande d'attendre ; les lots restants ne partent pas : à relancer plus tard.");
     echec = true;

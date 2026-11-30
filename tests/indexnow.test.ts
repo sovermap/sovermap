@@ -127,7 +127,8 @@ describe("the IndexNow script", { timeout: 60_000 }, () => {
     // At least a second between two requests to the site (CLAUDE.md).
     const site = jour.appels.filter((a) => a.u.startsWith(SITE)).map((a) => a.t);
     expect(site).toHaveLength(3);
-    for (let i = 1; i < site.length; i += 1) expect((site[i] ?? 0) - (site[i - 1] ?? 0)).toBeGreaterThanOrEqual(990);
+    // Read on the fake's wall clock, at a millisecond: the script waits a full second on its monotonic clock.
+    for (let i = 1; i < site.length; i += 1) expect((site[i] ?? 0) - (site[i - 1] ?? 0)).toBeGreaterThanOrEqual(999);
   });
 
   it("names the project's address in its user agent, as the collection does (it changes at the opening)", () => {

@@ -46,7 +46,7 @@ export default async function ComparerPage({ searchParams }: Props) {
   if (liste === "indisponible") indisponible();
   if (liste === null) notFound();
   // One entry of the CDN per real choice: a ministry the day's list does not have leaves the address (G.9). A 307, not a
-  // 308: the day's list decides it, and a browser keeps a permanent redirect for good (the review of PR 9).
+  // 308: the day's list decides it, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
   const connus = Object.fromEntries(Object.entries(valeurs).filter(([, slug]) => liste.some((m) => m.slug === slug)));
   if (Object.keys(connus).length !== Object.keys(valeurs).length) {
     redirect(adressePropre("/ministeres/comparer", connus, REGLES).adresse);

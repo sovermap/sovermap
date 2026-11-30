@@ -256,10 +256,14 @@ export const accessibilite: PageDeTexte = soignee({
     {
       titre: "Établissement de cette déclaration",
       blocs: [
-        { paragraphe: ["Cette déclaration a été établie le 29 novembre 2026."] },
         {
           paragraphe: [
-            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript. Une exception : la page « introuvable » d’un domaine, d’un pays ou d’une société que Sovermap ne connaît pas ne s’affiche qu’avec JavaScript (une limite de Next.js, le cadre du site).",
+            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées).",
+          ],
+        },
+        {
+          paragraphe: [
+            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript. Deux exceptions, une limite de Next.js (le cadre du site) : la page « introuvable » d’une adresse que Sovermap ne connaît pas (un domaine, un exploitant, un ministère, un pays, un territoire, un jour du journal) et la page « données indisponibles » ne s’affichent qu’avec JavaScript.",
           ],
         },
         {

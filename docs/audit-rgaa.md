@@ -13,10 +13,10 @@ Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur a
 ## Outils et preuves
 
 - **Contrôles du site** (`scripts/design/controles.ts`) : 28 pages × Edge, Firefox et WebKit × 9 largeurs de 360 à 1 920 px : 0 défilement horizontal, 0 violation axe-core grave ou critique (390 et 1 707 px), 0 erreur de console, 0 requête vers un autre domaine.
-- **Audit automatique de l’échantillon** (un outil du dossier temporaire du chantier, Edge) : langue, titre, titres, repères, lien d’évitement, images, liens, champs et étiquettes, tableaux, cadres, identifiants en double, parcours au clavier (contour visible à chaque arrêt, aucun piège), 320 px, texte à 200 % (640 px), espacement du texte (WCAG 1.4.12). Cet outil reste hors du dépôt, et les contrôles du dépôt vont de 360 à 1 920 px : la largeur de 320 px n’est vérifiée que par lui, aux dates de l’audit. `/corrections`, le 30/11/2026 (build local, vraies données du jour 8) : langue, titre, un seul `<h1>`, titres sans saut, repères, lien d’évitement, 32 liens, aucun champ ni tableau ni image, 25 arrêts au clavier sans piège ni contour manquant, 320 px, 200 % et espacement : rien à signaler ; sa lecture (liens explicites, titres, listes) : comme les autres pages de texte.
-- **Validité du code** : html-validate 11.23.0, préréglage « standard » : 0 erreur sur les 15 pages (un fichier fautif d’essai est bien refusé).
+- **Audit automatique de l’échantillon** (un outil du dossier temporaire du chantier, Edge) : langue, titre, titres, repères, lien d’évitement, images, liens, champs et étiquettes, tableaux, cadres, identifiants en double, parcours au clavier (contour visible à chaque arrêt, aucun piège), 320 px, texte à 200 % (640 px), espacement du texte (WCAG 1.4.12). Cet outil reste hors du dépôt, et les contrôles du dépôt vont de 360 à 1 920 px : la largeur de 320 px n’est vérifiée que par lui, aux dates de l’audit. `/corrections`, le 30/11/2026 (build local, vraies données du jour 8) : langue, titre, un seul `<h1>`, titres sans saut, repères, lien d’évitement, 32 liens, aucun champ ni tableau ni image, 25 arrêts au clavier sans piège ni contour manquant, 320 px, 200 % et espacement : rien à signaler ; html-validate : 0 message ; ses 32 liens : aucun intitulé générique ni ambigu (relevé refait sur un build porte ouverte, après une première passe qui avait lu par erreur la page 404 d’un build porte fermée) ; sa lecture (titres, listes) : comme les autres pages de texte.
+- **Validité du code** : html-validate 11.23.0, préréglage « standard » : 0 erreur sur les 16 pages (les 15 du 29/11/2026, puis « Signaler une erreur » le 30/11/2026 ; un fichier fautif d’essai est bien refusé).
 - **Lecteur d’écran virtuel** : `e2e-site/lecteur-ecran.spec.ts` (Guidepup Virtual Screen Reader 0.33.0) lit l’Atlas, une radiographie, un ministère et la Méthode d’un bout à l’autre, à l’ordinateur et au téléphone.
-- **Liens** : 669 liens de l’échantillon lus : aucun intitulé générique (« ici », « voir »…), aucun même intitulé vers deux cibles dans une page ; un parcours du site entier : 0 lien interne cassé (`journal-design.md`).
+- **Liens** : 701 liens de l’échantillon lus (669 le 29/11/2026, puis les 32 de « Signaler une erreur » le 30/11/2026) : aucun intitulé générique (« ici », « voir »…), aucun même intitulé vers deux cibles dans une page ; un parcours du site entier : 0 lien interne cassé (`journal-design.md`).
 - **Contrastes** : mesurés sur l’image, texte et éléments graphiques (`journal-design.md`, `scripts/design/contrastes.ts`).
 - **Menus** : 15 captures de l’en-tête et du pied, avant et après leur passage en listes : identiques, octet pour octet.
 
@@ -94,7 +94,7 @@ C : conforme ; NA : sans objet.
 
 | Critère | Résultat | Preuve |
 |---|---|---|
-| 6.1 Liens explicites | C | 669 liens lus : aucun intitulé générique ni ambigu. |
+| 6.1 Liens explicites | C | 701 liens lus : aucun intitulé générique ni ambigu. |
 | 6.2 Intitulé de chaque lien | C | Aucun lien vide. |
 
 ### 7. Scripts

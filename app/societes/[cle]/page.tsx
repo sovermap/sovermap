@@ -74,7 +74,7 @@ export default async function SocietePage({ params, searchParams }: Props) {
   const demandee = Number(valeurs.page ?? "1");
   const p = pageDe(domaines, demandee);
   // A page past the end of the day's list: its first page, at its own address (G.9). A 307, not a 308: tomorrow's list
-  // may have that page, and a browser keeps a permanent redirect for good (the review of PR 9).
+  // may have that page, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
   if (p.page !== demandee) redirect(adressePage(cle, p.page));
   const sources = sourcesDe(etat.donnees);
   return (
