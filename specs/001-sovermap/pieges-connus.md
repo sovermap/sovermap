@@ -268,3 +268,12 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : la publication en deux temps de `docs/urgence.md` (§ 2) ; l'accord est l'autorisation permanente 5 du propriétaire.
 91. **Le « code Brevo » est celui du compte, pas du domaine** (29/11/2026) : deux domaines authentifiés par un même compte Brevo portent le même TXT `brevo-code:…` à leur racine, et Brevo refuse d'authentifier un domaine sans lui ; publié, il relierait les deux domaines.
     - Parade : aucun code Brevo dans la zone de sovermap.com (comparaison C.1 avant chaque enregistrement) ; la décision est au propriétaire (point « geste »).
+
+92. **Next.js nettoie la requête avant la page et la route** (Next.js 16.4.6, relecture de la PR n° 9, 30/11/2026) : une paire vide (`?&`) disparaît, une clé `__proto__` aussi (même écrite `%5F%5Fproto%5F%5F`), ses propres clés (`_rsc`, `nxtP…`, `nxtI…`, `nextInternalLocale`) sont retirées, et chaque clé et chaque valeur arrive décodée ; une route voit une adresse refaite (`normalizeCdnUrl`). Le CDN de Vercel, lui, garde une entrée par adresse brute (piège 75). Une parade écrite dans la page ou la route ne voit donc pas ces adresses.
+    - Parade : `lib/adresse-propre.ts` le dit et impose ce qu'il voit (clés, valeurs, ordre) ; le reste attend une couche qui voit l'adresse brute, avant l'ouverture (`tasks.md`, I.0 bis). Le pare-feu de Vercel ne vise qu'une clé nommée (`vercel firewall rules add --help` : `query` demande une clé ; `raw_path` est le chemin sans la requête).
+
+93. **`git rebase --update-refs` ne déplace pas la branche ouverte quand il commence** (Git 2.56.1, 29/11/2026) : lancé depuis une branche de la pile (`git rebase --update-refs --onto main X sommet` pendant qu'une branche du milieu était ouverte), il a remis la pile sur `main` sauf cette branche, restée sur l'ancienne tranche.
+    - Parade : ouvrir d'abord le sommet de la pile (`git switch <sommet>`), puis rebaser ; après chaque rebase, vérifier que chaque branche de la pile a la nouvelle base pour ancêtre (`git merge-base --is-ancestor`).
+
+94. **Un 308 se garde pour toujours dans le navigateur** (relecture de la PR n° 9, 30/11/2026) : une redirection permanente qui dépend des données du jour (une page de liste au-delà de la dernière, un ministère absent de la liste du jour) resterait vraie dans le navigateur le jour où la page existe.
+    - Parade : `redirect()` de Next.js (307) pour ce que décident les données du jour ; `permanentRedirect()` (308) seulement pour une forme d'adresse (clé, valeur, ordre, capitales).

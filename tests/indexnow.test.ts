@@ -7,6 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { CLE_INDEXNOW } from "../lib/indexnow";
+import { ADRESSE_DU_PROJET } from "../pipeline/sources";
 import { indexDesPlans, plan } from "../lib/referencement";
 import { aEnvoyer, corps, issue, lots, pagesDe, plansDe, veille } from "../scripts/indexnow/regles.mjs";
 
@@ -69,7 +70,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 const scenario = JSON.parse(readFileSync(process.env.SCENARIO, "utf8"));
 globalThis.fetch = async (adresse, init = {}) => {
   const u = String(adresse);
-  appendFileSync(process.env.APPELS, JSON.stringify({ u, methode: init.method ?? "GET", corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
+  appendFileSync(process.env.APPELS, JSON.stringify({ u, t: Date.now(), methode: init.method ?? "GET", corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
   if (u in scenario.pages) return new Response(scenario.pages[u], { status: 200 });
   if (u === "https://api.indexnow.org/indexnow") return new Response(null, { status: scenario.reponse ?? 200 });
   return new Response(null, { status: 404 });
@@ -91,12 +92,13 @@ function lancer(pages: Record<string, string>, env: Record<string, string> = {},
   const liste = readFileSync(appels, "utf8")
     .split("\n")
     .filter(Boolean)
-    .map((l) => JSON.parse(l) as { u: string; methode: string; corps: { urlList: string[] } | null });
+    .map((l) => JSON.parse(l) as { u: string; t: number; methode: string; corps: { urlList: string[] } | null });
   return { code: r.status, sortie: r.stdout, appels: liste };
 }
 const aujourdhui = new Date().toISOString().slice(0, 10);
 
-describe("the IndexNow script", () => {
+// Each run waits a second between two requests to the same host: a few seconds per run.
+describe("the IndexNow script", { timeout: 60_000 }, () => {
   it("sends nothing while the sitemap is empty (the site closed to indexing)", () => {
     const vide = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n`;
     const r = lancer({ [`${SITE}/sitemap.xml`]: vide });
@@ -118,6 +120,18 @@ describe("the IndexNow script", () => {
     expect(tout.appels.filter((a) => a.methode === "POST").flatMap((a) => a.corps?.urlList ?? [])).toHaveLength(3);
     // A refusal of IndexNow turns the run red.
     expect(lancer(pages, {}, 403).code).toBe(1);
+    // So does a « wait » (429): the batches left are not sent, and the run says so (the review of PR 9).
+    const attendre = lancer(pages, { TOUT: "true" }, 429);
+    expect(attendre.code).toBe(1);
+    expect(attendre.sortie).toContain("à relancer plus tard");
+    // At least a second between two requests to the site (CLAUDE.md).
+    const site = jour.appels.filter((a) => a.u.startsWith(SITE)).map((a) => a.t);
+    expect(site).toHaveLength(3);
+    for (let i = 1; i < site.length; i += 1) expect((site[i] ?? 0) - (site[i - 1] ?? 0)).toBeGreaterThanOrEqual(990);
+  });
+
+  it("names the project's address in its user agent, as the collection does (it changes at the opening)", () => {
+    expect(readFileSync("scripts/indexnow/envoyer.mjs", "utf8")).toContain(`(+${ADRESSE_DU_PROJET})`);
   });
 });
 

@@ -357,8 +357,9 @@ test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territo
 });
 
 // The fresh audit of the whole site (G.9): each page and view has one address, so that the CDN keeps one entry for it,
-// never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded,
-// a page of a list past its end: a 308 to the clean address. A segment that is not one of the site's: « not found ».
+// never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded:
+// a 308 to the clean address; a page of a list past its end: a 307. A segment that is not one of the site's: « not
+// found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here (pieges-connus.md, 92).
 test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l'adresse propre de la page", async ({
   request,
 }) => {
@@ -371,8 +372,6 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     ["/radiographie/NUAGE.example", "/radiographie/nuage.example"],
     ["/societes/hebergeur-fr?page=1", "/societes/hebergeur-fr"],
     ["/societes/hebergeur-fr?page=01", "/societes/hebergeur-fr"],
-    ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],
-    ["/ministeres/comparer?a=inconnu", "/ministeres/comparer"],
     ["/ministeres/comparer?a=ministere-de-l-exemple&x=1", "/ministeres/comparer?a=ministere-de-l-exemple"],
     ["/pays/etats-unis?x=1", "/pays/etats-unis"],
     ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
@@ -381,6 +380,17 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, sale).toBe(propre);
+  }
+  // What the day's data decides is a 307, never kept for good by a browser: a page of a list past its end, a ministry
+  // the day's list does not have (the review of PR 9).
+  for (const [sale, propre] of [
+    ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],
+    ["/ministeres/comparer?a=inconnu", "/ministeres/comparer"],
+  ] as const) {
+    const reponse = await request.get(sale, { maxRedirects: 0 });
+    expect(reponse.status(), sale).toBe(307);
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }

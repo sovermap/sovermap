@@ -45,16 +45,24 @@ describe("adressePropre", () => {
       propre: true,
     });
     const paire: Regles = { a: (v) => v, b: (v) => v };
-    expect(adressePropre("/ministeres/comparer", { b: "y", a: "x" }, paire).adresse).toBe(
-      "/ministeres/comparer?a=x&b=y",
-    );
+    // The keys in another order are another address at the CDN: a 308 to the order of the rules (the review of PR 9).
+    expect(adressePropre("/ministeres/comparer", { b: "y", a: "x" }, paire)).toMatchObject({
+      adresse: "/ministeres/comparer?a=x&b=y",
+      propre: false,
+    });
+    expect(adressePropre("/ministeres/comparer", { a: "x", b: "y" }, paire)).toMatchObject({
+      adresse: "/ministeres/comparer?a=x&b=y",
+      propre: true,
+    });
     // A value is written encoded in the address, never raw.
     expect(adressePropre("/c", { a: "x y&z" }, { a: (v) => v }).adresse).toBe("/c?a=x+y%26z");
   });
 });
 
 describe("requetePropre", () => {
-  it("answers any query with a 308 to the route's own path, never stored", () => {
+  // What reaches the route: Next.js has already taken away an empty pair and its own keys (pieges-connus.md, 92), so
+  // this proves the route's answer to a query it sees, not that every made-up address reaches it.
+  it("answers a query that reaches the route with a 308 to the route's own path, never stored", () => {
     expect(requetePropre(new Request("https://sovermap.com/recherche/index.json"))).toBeNull();
     const reponse = requetePropre(new Request("https://sovermap.com/recherche/index.json?n=1"));
     expect(reponse?.status).toBe(308);

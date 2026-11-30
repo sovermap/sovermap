@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { aEnvoyer, corps, issue, lots, ORIGINE, pagesDe, plansDe, POINT_D_ENTREE, veille } from "./regles.mjs";
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
+// The same address as ADRESSE_DU_PROJET (pipeline/sources.ts; a test compares the two): it changes at the opening.
 const AGENT = `Sovermap-bot/${version} (+https://github.com/sovermap/sovermap)`;
 const tout = process.env.TOUT === "true";
 
@@ -19,7 +20,17 @@ if (cles.length !== 1) {
 }
 const cle = cles[0].slice(0, -4);
 
+// At least one second between two requests to the same host, the site's and IndexNow's (CLAUDE.md).
+const derniere = new Map();
+async function attendreSonTour(adresse) {
+  const hote = new URL(adresse).host;
+  const attente = (derniere.get(hote) ?? 0) + 1000 - Date.now();
+  if (attente > 0) await new Promise((resolve) => setTimeout(resolve, attente));
+  derniere.set(hote, Date.now());
+}
+
 async function lire(adresse) {
+  await attendreSonTour(adresse);
   const r = await fetch(adresse, { headers: { "User-Agent": AGENT }, redirect: "follow" });
   if (!r.ok) throw new Error(`${adresse} répond ${r.status}`);
   return r.text();
@@ -39,6 +50,7 @@ console.log(
 );
 let echec = false;
 for (const [i, lot] of lots(adresses).entries()) {
+  await attendreSonTour(POINT_D_ENTREE);
   const r = await fetch(POINT_D_ENTREE, {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=utf-8", "User-Agent": AGENT },
@@ -47,6 +59,12 @@ for (const [i, lot] of lots(adresses).entries()) {
   const verdict = issue(r.status);
   console.log(`envoi ${i + 1} : ${lot.length} adresse(s), HTTP ${r.status} (${verdict})`);
   if (verdict === "échec") echec = true;
-  if (verdict === "plus tard") break;
+  // Asked to wait (429): the batches left are not sent, and the run ends red, so that they are sent again by hand
+  // (the opening's « every address ») or by the next evening's run (the review of PR 9).
+  if (verdict === "plus tard") {
+    console.log("IndexNow : le point d'entrée demande d'attendre ; les lots restants ne partent pas : à relancer plus tard.");
+    echec = true;
+    break;
+  }
 }
 if (echec) process.exitCode = 1;

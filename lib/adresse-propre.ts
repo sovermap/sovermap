@@ -2,9 +2,13 @@
 // address, its query included: a key that a page does not read, or a value it does not use, would make a new entry at
 // each new value, and the page rendered again each time (a made-up key on the search's index: about 750 KB a request,
 // the team's whole Fast Origin Transfer in a few hours). So each page names the keys it reads and the one way it writes
-// each value; any other address answers at once with a 308 to its clean address, before any read, and a link that
-// carries a tracking key (utm_…, fbclid) still lands on its page, kept by the CDN. Next.js has taken its own key away
-// before the page sees the query (« _rsc », base-server.js of Next.js 16.4).
+// each value, in the order of its rules; any other address answers at once with a 308 to its clean address, before any
+// read, and a link that carries a tracking key (utm_…, fbclid) still lands on its page, kept by the CDN.
+// What this cannot see (the review of PR 9, Next.js 16.4.6; specs/001-sovermap/pieges-connus.md, 92): Next.js cleans the
+// query before any page or route reads it. An empty pair (« ?& »), a « __proto__ » key, its own keys (« _rsc »,
+// « nxtP… », « nxtI… », « nextInternalLocale ») never reach this code, and each key and value arrives decoded (« %65 »
+// is « e »): such an address is taken for clean and rendered, each its own entry at the CDN. Their parade sits where the
+// raw address is seen, and is due before the opening (specs/001-sovermap/tasks.md, C3, I.0 bis).
 import "server-only";
 import { permanentRedirect } from "next/navigation";
 
@@ -36,8 +40,12 @@ export function adressePropre(
     valeurs[cle] = gardee;
     gardees.append(cle, gardee);
   }
+  // The keys as asked, in the address's order (Next.js builds the query in that order): clean only when they are the
+  // kept keys, in the order of the rules, each with its value written its one way.
   const cles = Object.keys(requete);
-  const propre = cles.length === gardees.size && cles.every((cle) => requete[cle] === valeurs[cle]);
+  const ordre = [...gardees.keys()];
+  const propre =
+    cles.length === ordre.length && cles.every((cle, i) => cle === ordre[i] && requete[cle] === valeurs[cle]);
   return { adresse: gardees.size === 0 ? chemin : `${chemin}?${gardees.toString()}`, propre, valeurs };
 }
 
@@ -56,8 +64,9 @@ export async function exigerAdressePropre(
 }
 
 /**
- * The same for a route of its own (an index, a feed, a sitemap): none reads a query, so any query answers a 308 to the
- * route's own path, with nothing read.
+ * The same for a route of its own (an index, a feed, a sitemap): none reads a query, so a query that reaches the route
+ * answers a 308 to the route's own path, with nothing read. The route sees the address that Next.js has rebuilt
+ * (normalizeCdnUrl): an empty pair or one of Next.js's own keys is already gone (see the head of this file).
  */
 export function requetePropre(requete: Request): Response | null {
   const url = new URL(requete.url);

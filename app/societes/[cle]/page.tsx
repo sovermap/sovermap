@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
@@ -73,8 +73,9 @@ export default async function SocietePage({ params, searchParams }: Props) {
   if (s === undefined || domaines === null) indisponible();
   const demandee = Number(valeurs.page ?? "1");
   const p = pageDe(domaines, demandee);
-  // A page past the end of the day's list: its first page, at its own address (G.9).
-  if (p.page !== demandee) permanentRedirect(adressePage(cle, p.page));
+  // A page past the end of the day's list: its first page, at its own address (G.9). A 307, not a 308: tomorrow's list
+  // may have that page, and a browser keeps a permanent redirect for good (the review of PR 9).
+  if (p.page !== demandee) redirect(adressePage(cle, p.page));
   const sources = sourcesDe(etat.donnees);
   return (
     <Coque>

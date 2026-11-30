@@ -259,7 +259,7 @@ export const accessibilite: PageDeTexte = soignee({
         { paragraphe: ["Cette déclaration a été établie le 29 novembre 2026."] },
         {
           paragraphe: [
-            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript.",
+            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript. Une exception : la page « introuvable » d’un domaine, d’un pays ou d’une société que Sovermap ne connaît pas ne s’affiche qu’avec JavaScript (une limite de Next.js, le cadre du site).",
           ],
         },
         {
@@ -274,7 +274,7 @@ export const accessibilite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site et la page d’erreur (404).",
+            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » (le contact, vérifiée le 30 novembre 2026) et la page d’erreur (404).",
           ],
         },
       ],
