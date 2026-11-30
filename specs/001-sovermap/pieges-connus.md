@@ -291,3 +291,6 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 98. **L'outil d'édition ne retrouve pas une ligne qui porte une espace insécable** (30/11/2026) : une ligne `const NBSP = " ";` (une espace insécable entre les guillemets) ne se cite pas avec une espace ordinaire ; l'édition échoue sans dire pourquoi.
     - Parade : citer un passage voisin sans cette ligne, ou modifier par un script qui lit le fichier tel qu'il est.
+
+99. **Arrêter la tâche de fond d'un `npm run start` laisse le serveur tourner** (Windows, 30/11/2026) : l'arrêt ne coupe que l'enveloppe du shell ; `cmd /c next start -p 3101` et son serveur Node restent, et le port répond encore.
+    - Parade : retrouver le processus par sa ligne de commande (`next start -p 3101`, depuis le dossier du dépôt) et son heure de départ, puis l'arrêter par son PID (`Stop-Process -Id …`), jamais d'après son port ; vérifier ensuite que le port ne répond plus.
