@@ -46,7 +46,7 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
-          ORIGINE: https://sovermap.vercel.app
+          ORIGINE: https://sovermap.com
         run: node scripts/controle/controle.mjs mensuel
 
   bulletin:

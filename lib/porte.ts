@@ -86,7 +86,8 @@ export function reecritures(env: Env = process.env): Reecriture[] {
  * What a closed door must answer at an address.
  * - « attente-rsc »: the waiting page's payload for an internal navigation of Next.js (header `RSC: 1`).
  * - « refusee »: an address the hosting platform answers itself, before the site's routing (Vercel's image service
- *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »): any 4xx, never an image, never data.
+ *   at /_next/image answers 400 « INVALID_IMAGE_OPTIMIZE_REQUEST »; the firewall's permanent rule answers 403, I.0 bis):
+ *   any 4xx, never an image, never data.
  */
 export type Attendu =
   | "attente"
@@ -174,7 +175,9 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     attendu: "introuvable",
     entetes: PRECHARGEMENT_SEGMENTS,
   },
-  { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "introuvable" },
+  // Without the RSC header, the firewall's permanent rule refuses it at Vercel (403, I.0 bis); the build, without a
+  // firewall, answers 404: either is a refusal (the review of PR 10).
+  { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "refusee" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte", attendu: "introuvable" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/globe/monde.json", famille: "fichiers publics hors de la page d'attente", attendu: "introuvable" },

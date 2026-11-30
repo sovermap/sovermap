@@ -600,20 +600,57 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne. Il le dit, avec les mêmes mots que pour les sites qu’il mesure.",
   sections: [
     {
+      titre: "La chaîne de sovermap.com, mesurée le 30 novembre 2026",
+      ancre: "chaine-mesuree",
       blocs: [
+        {
+          paragraphe: [
+            "Mesurée comme chaque site public : par le DNS seulement, puis avec les tables de la méthode (le réseau de chaque adresse d’après IPtoASN, la société de chaque réseau, le siège de chaque société).",
+          ],
+        },
         {
           liste: [
             [
-              "Le site est hébergé et diffusé par Vercel Inc. (offre gratuite « Hobby »), dont le siège est aux États-Unis ; ses fonctions serveur tournent dans la région de Paris (",
+              "Serveurs de noms : deux serveurs de Cloudflare (",
+              { valeur: "addyson.ns.cloudflare.com" },
+              ", ",
+              { valeur: "ned.ns.cloudflare.com" },
+              "), sur le réseau AS13335 de Cloudflare, Inc., dont le siège est aux États-Unis. La zone est signée (DNSSEC).",
+            ],
+            [
+              "Site : sovermap.com et www.sovermap.com répondent depuis deux adresses (",
+              { valeur: "216.198.79.1" },
+              ", ",
+              { valeur: "64.29.17.1" },
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (son offre gratuite « Hobby » ; siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
               { valeur: "cdg1" },
               ").",
             ],
             [
-              "Les données sont publiées sur GitHub, qui appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
+              "Courrier : les messages écrits aux adresses du site sont routés par Cloudflare (",
+              { valeur: "route1.mx.cloudflare.net" },
+              " à ",
+              { valeur: "route3.mx.cloudflare.net" },
+              "), sur le même réseau AS13335.",
             ],
-            ["La collecte tourne sur les serveurs de GitHub Actions (même maison mère)."],
             [
-              "Le nom de domaine est enregistré chez Cloudflare, Inc., dont le siège est aux États-Unis, qui en est le bureau d’enregistrement et en sert le DNS ; elle route aussi le courrier écrit aux adresses du site.",
+              "Certificats : seules les autorités nommées dans la zone (enregistrements CAA) sont autorisées à en émettre pour sovermap.com : Let’s Encrypt (",
+              { valeur: "letsencrypt.org" },
+              "), et celles qu’y ajoute Cloudflare pour son propre service (",
+              { valeur: "comodoca.com" },
+              ", ",
+              { valeur: "digicert.com" },
+              ", ",
+              { valeur: "pki.goog" },
+              ", ",
+              { valeur: "ssl.com" },
+              ").",
+            ],
+            [
+              "Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement.",
+            ],
+            [
+              "Données et collecte, hors de cette chaîne : les données sont publiées sur GitHub, et la collecte tourne sur les serveurs de GitHub Actions ; GitHub appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
             ],
             [
               "Dans votre navigateur : rien d’autre que le site lui-même. Aucune police, aucun script, aucune image ne vient d’un autre domaine.",
@@ -632,12 +669,16 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     },
   ],
   sources: [
+    [
+      "La mesure du 30 novembre 2026 : les réponses DNS de deux résolveurs (1.1.1.1 et 9.9.9.9), relevées par le code de la collecte ; IPtoASN, copie du 20 novembre 2026 gardée dans le dépôt public ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
+    ],
     ["Le plan technique de Sovermap (hébergement, décisions D2 et C3-1 ; quotas)."],
     [
       "La politique de sécurité du site (aucun tiers) et ses tests de bout en bout (aucune requête vers un autre domaine).",
     ],
   ],
-  revision: REVISION,
+  // The chain measured on 30/11/2026 (F.5): the page says the day of its measure (the review of PR 10).
+  revision: "2026-11-30",
   relu: false,
 });
 
@@ -882,7 +923,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site qui refuse aux seuls robots d’entraînement déclarés des IA la lecture des radiographies, sans vérification ni cookie (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -903,14 +944,17 @@ export const confidentialite: PageDeTexte = soignee({
           ],
         },
         {
+          paragraphe: [
+            "Ses conditions l’autorisent aussi, pendant et après le contrat, à utiliser les données nées de son service, dont ses journaux, à toute fin commerciale, à sa discrétion, et à n’en divulguer que des formes agrégées ou dépersonnalisées ; elles disent qu’il traite les données personnelles comme responsable du traitement ou comme sous-traitant, selon les cas. Sa politique de confidentialité vaut pour ce qu’il traite comme responsable ; elle cite l’adresse IP des visiteurs des sites de ses clients parmi les informations qu’il reçoit d’eux, et exclut ce qu’il traite pour le compte d’un client, que régit la politique de ce client : pour ce site, la présente page.",
+          ],
+        },
+        {
           liste: [
             [
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité ne chiffre la durée de conservation ni de ces journaux ni de ses autres données, gardées ",
-              { citation: "le temps nécessaire" },
-              ".",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
@@ -969,7 +1013,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel, lues le 29/11/2026 : sa politique de confidentialité (mise à jour du 1er juin 2026), ses conditions (mise à jour du 19 octobre 2026) et sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026) ; l’état de son pare-feu pour ce site.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -979,7 +1023,10 @@ export const confidentialite: PageDeTexte = soignee({
     ],
     ["Le cadre juridique de Sovermap (docs/juridique.md, § 2.1 et § 2.2)."],
   ],
-  revision: REVISION_C3,
+  // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
+  // privacy policy; none gives a retention period; the two reviews of PR 11), and the firewall's rule that also
+  // refuses the requests of I.0 bis.
+  revision: "2026-11-30",
   relu: false,
 });
 

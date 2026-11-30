@@ -4,7 +4,8 @@
 // lib/porte.ts, one at a time and one second apart, judged by the very functions probe:prod uses: their source is
 // copied into the script, so both always apply the same rules.
 import { ADRESSES_PORTE } from "../../lib/porte";
-import { ecartsPorte, estHtml, SIGNES_DE_DONNEES, TEXTES_PORTE, texteLisible } from "./porte-controle";
+import { REFUS_DU_PARE_FEU } from "../../lib/robots-ia";
+import { ecartPareFeu, ecartsPorte, estHtml, SIGNES_DE_DONNEES, TEXTES_PORTE, texteLisible } from "./porte-controle";
 
 /**
  * A text in ASCII only: every other UTF-16 unit becomes a « \u » escape, valid in the strings, templates and regular
@@ -21,7 +22,10 @@ export function enAscii(texte: string): string {
 }
 
 /**
- * The text of the script; the browser tool returns its last value: `{ origine, version, adresses, ecarts }`.
+ * The text of the script; the browser tool returns its last value: `{ origine, version, adresses, checkpoint, ecarts,
+ * pareFeu }`. `ecarts`: the door's list (lib/porte.ts). `pareFeu`: then the requests that the firewall must refuse
+ * (lib/robots-ia.ts, REFUS_DU_PARE_FEU), judged as probe:prod judges them, one problem each where the rule does not
+ * apply (the review of PR 11). A `checkpoint` stops the run there: what follows is not checked.
  * `espacementMs`: the pause between two requests to the site (one second at least, brief § 0.2; the tests use 0).
  */
 export function scriptNavigateur(espacementMs = 1_000): string {
@@ -33,8 +37,11 @@ export function scriptNavigateur(espacementMs = 1_000): string {
   const texteLisible = ${texteLisible.toString()};
   const estHtml = ${estHtml.toString()};
   const ecartsPorte = ${ecartsPorte.toString()};
+  const ecartPareFeu = ${ecartPareFeu.toString()};
   const adresses = ${JSON.stringify(ADRESSES_PORTE)};
+  const refus = ${JSON.stringify(REFUS_DU_PARE_FEU)};
   const ecarts = [];
+  const pareFeu = [];
   let derniere = 0;
   for (const adresse of adresses) {
     const attente = derniere + ${Math.max(0, Math.round(espacementMs))} - Date.now();
@@ -48,7 +55,7 @@ export function scriptNavigateur(espacementMs = 1_000): string {
     const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
     // Vercel's Security Checkpoint: neither green nor red; stop at once and say where (CLAUDE.md).
     if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
-      return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts };
+      return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts, pareFeu };
     }
     const redirige = r.type === "opaqueredirect";
     ecarts.push(
@@ -64,7 +71,19 @@ export function scriptNavigateur(espacementMs = 1_000): string {
       ),
     );
   }
+  for (const adresse of refus) {
+    const attente = derniere + ${Math.max(0, Math.round(espacementMs))} - Date.now();
+    if (attente > 0) await new Promise((resolve) => setTimeout(resolve, attente));
+    derniere = Date.now();
+    const r = await fetch(adresse.chemin, { cache: "no-store", redirect: "manual", headers: { ...adresse.entetes } });
+    const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
+    if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
+      return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts, pareFeu };
+    }
+    const ecart = ecartPareFeu(adresse, r.type === "opaqueredirect" ? 300 : r.status, r.headers.get("x-vercel-mitigated"));
+    if (ecart !== null) pareFeu.push(ecart);
+  }
   const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
-  return { origine: location.origin, version, adresses: adresses.length, checkpoint: null, ecarts };
+  return { origine: location.origin, version, adresses: adresses.length, checkpoint: null, ecarts, pareFeu };
 })()`);
 }
