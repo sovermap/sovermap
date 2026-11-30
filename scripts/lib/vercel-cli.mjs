@@ -1,6 +1,7 @@
 // What the maintenance tools (scripts/entretien/) need from Vercel's CLI and API: pure functions, or reading only the
-// CLI's own folder. Plain JavaScript, so that the .mjs tools import it without a build (types: vercel-cli.d.mts).
-import { existsSync, readFileSync } from "node:fs";
+// CLI's own folder and a lock file. Plain JavaScript, so that the .mjs tools import it without a build (types:
+// vercel-cli.d.mts).
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 /** The CLI's version, as scripts/entretien/cli-vercel-pc.sh and scripts/deploiement/cli-vercel.sh install it (a test). */
@@ -11,6 +12,9 @@ export const PROJET = "sovermap";
 
 /** The production's own addresses: a deployment that answers on one of them is never deleted. */
 export const ALIAS_PRODUCTION = ["sovermap.com", "www.sovermap.com", "sovermap.vercel.app"];
+
+/** The Windows binary's package, beside the launcher. */
+const NATIF = ["@vercel", "vc-native-win32-x64"];
 
 /**
  * The JSON object that the CLI prints among its own lines of text (from the first « { » to the last « } »), or null
@@ -29,14 +33,20 @@ export function jsonDeLaSortie(sortie) {
 }
 
 /**
- * Why the CLI at vc.js must not run, or null. Its launcher and its Windows binary must be those the install script
- * verified, at VERSION_CLI, side by side: the launcher then runs that binary, never one of its cache nor a download,
- * so the token or the owner's session only ever reach the verified binary (the review of PR 12).
+ * Why the CLI at vc.js must not run, or null. vc.js must sit at <folder>/node_modules/vercel/dist/vc.js, with the
+ * launcher and the Windows binary that the install script verified, at VERSION_CLI, side by side; and none of the
+ * folders the launcher reads first may hold another binary (its resolveTarget). The launcher then runs the verified
+ * binary, never one of its cache nor a download, so the token or the owner's session only ever reach it (the two
+ * reviews of PR 12).
  * @param {string} vc
  */
 export function cliNonVerifiee(vc) {
-  const modules = path.resolve(path.dirname(vc), "..", "..");
-  const natif = path.join(modules, "@vercel", "vc-native-win32-x64");
+  const morceaux = path.resolve(vc).split(path.sep);
+  if (morceaux.slice(-4).join("/") !== "node_modules/vercel/dist/vc.js") {
+    return "la CLI n'est pas à sa place (<dossier>/node_modules/vercel/dist/vc.js)";
+  }
+  const modules = morceaux.slice(0, -3).join(path.sep);
+  const lanceur = path.join(modules, "vercel");
   /** @param {string} fichier */
   const version = (fichier) => {
     try {
@@ -46,10 +56,17 @@ export function cliNonVerifiee(vc) {
     }
   };
   if (!existsSync(vc)) return "la CLI de Vercel est absente";
-  if (version(path.join(modules, "vercel", "package.json")) !== VERSION_CLI)
-    return `le lanceur n'est pas la ${VERSION_CLI}`;
-  if (version(path.join(natif, "package.json")) !== VERSION_CLI) return `le binaire n'est pas la ${VERSION_CLI}`;
-  if (!existsSync(path.join(natif, "bin", "vercel.exe"))) return "le binaire vérifié manque (vercel.exe)";
+  const fantomes = [
+    path.join(lanceur, "dist", "node_modules"),
+    path.join(lanceur, "node_modules"),
+    path.join(modules, "node_modules"),
+  ];
+  if (fantomes.some((dossier) => existsSync(path.join(dossier, ...NATIF))))
+    return "un autre binaire précède le binaire vérifié";
+  if (version(path.join(lanceur, "package.json")) !== VERSION_CLI) return `le lanceur n'est pas la ${VERSION_CLI}`;
+  if (version(path.join(modules, ...NATIF, "package.json")) !== VERSION_CLI)
+    return `le binaire n'est pas la ${VERSION_CLI}`;
+  if (!existsSync(path.join(modules, ...NATIF, "bin", "vercel.exe"))) return "le binaire vérifié manque (vercel.exe)";
   return null;
 }
 
@@ -99,15 +116,77 @@ export function adresseDeLaSortie(sortie) {
 }
 
 /**
- * The door that a pulled environment file gives (« vercel pull » writes .vercel/.env.preview.local): open only for the
- * exact value « open », as lib/porte.ts reads it.
+ * The state of one door variable in a pulled environment file (« vercel pull » writes .vercel/.env.preview.local):
+ * « ouverte » for the exact « open », as lib/porte.ts reads it; « inconnue » when it is there but unreadable (a
+ * Sensitive variable comes as « [SENSITIVE] » or empty: the review of PR 12); « fermee » otherwise.
+ * @param {string} texte
+ * @param {string} nom
+ * @returns {"ouverte" | "fermee" | "inconnue"}
+ */
+export function etatVariable(texte, nom) {
+  const ligne = new RegExp(`^${nom}=(?:"([^"\\r\\n]*)"|([^\\r\\n]*?))[ \\t]*$`, "m").exec(texte);
+  if (ligne === null) return "fermee";
+  const valeur = ligne[1] ?? ligne[2] ?? "";
+  if (valeur === "open") return "ouverte";
+  return valeur === "" || valeur === "[SENSITIVE]" ? "inconnue" : "fermee";
+}
+
+/**
+ * The door and the indexing that a pulled environment file gives.
  * @param {string} texte
  */
 export function porteDesVariables(texte) {
-  /** @param {string} nom */
-  const valeur = (nom) => new RegExp(`^${nom}="?([^"\\r\\n]*)"?[ \\t]*$`, "m").exec(texte)?.[1] ?? "";
-  return { public: valeur("SITE_PUBLIC") === "open", indexation: valeur("SITE_INDEXING") === "open" };
+  return { public: etatVariable(texte, "SITE_PUBLIC"), indexation: etatVariable(texte, "SITE_INDEXING") };
 }
+
+/**
+ * How many draft changes publishing would make live, read in the CLI's sentence (« Makes 2 draft changes live… »), or
+ * null when it does not say.
+ * @param {string} texte
+ */
+export function changementsDuBrouillon(texte) {
+  const n = /\b(\d+) draft changes?\b/i.exec(texte)?.[1];
+  return n === undefined ? null : Number(n);
+}
+
+/**
+ * Whether a process still runs (a lock's owner).
+ * @param {number} pid
+ */
+export function processusVivant(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return /** @type {{ code?: string }} */ (e).code === "EPERM";
+  }
+}
+
+/**
+ * Takes a lock file for this process: true when taken, false when a live process holds it. A lock left by a stopped
+ * run (Ctrl+C, a timeout) is taken over (the review of PR 12).
+ * @param {string} fichier
+ * @param {number} pid
+ * @param {(pid: number) => boolean} [vivant]
+ */
+export function prendreVerrou(fichier, pid, vivant = processusVivant) {
+  try {
+    writeFileSync(fichier, String(pid), { flag: "wx" });
+    return true;
+  } catch (e) {
+    if (/** @type {{ code?: string }} */ (e).code !== "EEXIST") throw e;
+  }
+  const ancien = Number.parseInt(readFileSync(fichier, "utf8"), 10);
+  if (Number.isInteger(ancien) && ancien > 0 && ancien !== pid && vivant(ancien)) return false;
+  writeFileSync(fichier, String(pid));
+  return true;
+}
+
+/**
+ * Whether one of these addresses is the production's.
+ * @param {unknown[]} alias
+ */
+export const aliasDeProduction = (alias) => alias.some((a) => ALIAS_PRODUCTION.includes(String(a).toLowerCase()));
 
 /**
  * Why a deployment read from Vercel's API (GET /v13/deployments/<id>) may not be deleted, or null: unread, another
@@ -120,7 +199,6 @@ export function suppressionRefusee(deploiement, projectId) {
   const d = /** @type {{ projectId?: unknown, target?: unknown, alias?: unknown }} */ (deploiement);
   if (typeof projectId !== "string" || projectId === "" || d.projectId !== projectId) return "autre projet";
   if (d.target === "production") return "la production";
-  const alias = Array.isArray(d.alias) ? d.alias : [];
-  if (alias.some((a) => ALIAS_PRODUCTION.includes(String(a).toLowerCase()))) return "une adresse de la production";
+  if (aliasDeProduction(Array.isArray(d.alias) ? d.alias : [])) return "une adresse de la production";
   return null;
 }

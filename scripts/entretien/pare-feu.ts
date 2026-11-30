@@ -19,7 +19,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { REGLE_PARE_FEU_ENTRAINEMENT } from "../../lib/robots-ia";
-import { cliNonVerifiee, environnementCli, jsonDeLaSortie, PROJET } from "../lib/vercel-cli.mjs";
+import {
+  changementsDuBrouillon,
+  cliNonVerifiee,
+  environnementCli,
+  jsonDeLaSortie,
+  PROJET,
+} from "../lib/vercel-cli.mjs";
 
 /** The permanent rule's identifier at Vercel (it keeps the one of its first name). */
 const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiographies_mEbYHb";
@@ -57,10 +63,14 @@ function liste(): Regles | null {
   return regles;
 }
 
-/** The effects that publishing the draft would have, and their digest ("" when there is nothing to publish). */
-function apercu(): { effets: number; empreinte: string } {
+/**
+ * How many draft changes publishing would make live (read in the CLI's sentence: null when it does not say), and their
+ * digest ("" when there is nothing to publish).
+ */
+function apercu(): { changements: number | null; empreinte: string } {
   const lu = jsonDeLaSortie(cli("apercu", ["publish"]).stdout) as Apercu | null;
-  return { effets: lu?.data?.effects?.length ?? 0, empreinte: lu?.data?.effectsDigest ?? "" };
+  const phrases = (lu?.data?.effects ?? []).map(String).join(" ");
+  return { changements: changementsDuBrouillon(phrases), empreinte: lu?.data?.effectsDigest ?? "" };
 }
 
 /** The step asked for; its exit code. */
@@ -72,6 +82,11 @@ function principal(): number {
       // Over the permanent rule's own identifier only, never another rule (an emergency one).
       const regles = liste();
       if (regles === null) return 1;
+      // Never mixed with another change waiting in the draft (an emergency rule): it would go out with it.
+      if (regles.hasDraft === true) {
+        console.log("pare-feu regle : un brouillon attend déjà ; « apercu », puis le publier ou l'écarter d'abord");
+        return 1;
+      }
       if (!(regles.rules ?? []).some((r) => r.id === ID_REGLE_PERMANENTE)) {
         console.log("pare-feu regle : la règle permanente est introuvable ; rien n'est changé");
         return 1;
@@ -82,8 +97,12 @@ function principal(): number {
       return r.code === 0 ? 0 : 1;
     }
     case "apercu": {
-      const { effets, empreinte } = apercu();
-      console.log(empreinte === "" ? "rien à publier" : `effets : ${effets} ; empreinte : ${empreinte}`);
+      const { changements, empreinte } = apercu();
+      console.log(
+        empreinte === ""
+          ? "rien à publier"
+          : `changements du brouillon : ${changements ?? "?"} ; empreinte : ${empreinte}`,
+      );
       return empreinte === "" ? 1 : 0;
     }
     case "publie": {
@@ -111,5 +130,12 @@ if (refus !== null) {
   console.log(`pare-feu : ${refus} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);
   process.exit(2);
 }
-mkdirSync(journaux, { recursive: true });
-process.exit(principal());
+try {
+  mkdirSync(journaux, { recursive: true });
+  process.exit(principal());
+} catch (e) {
+  // An error by its code only: its message or its stack could show a user's folder.
+  const erreur = e as { code?: string; name?: string };
+  console.log(`pare-feu : erreur (${erreur.code ?? erreur.name ?? "inconnue"})`);
+  process.exit(1);
+}
