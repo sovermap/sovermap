@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fr } from "../lib/i18n/fr";
 import { ADRESSES_PORTE, type Attendu } from "../lib/porte";
-import { REFUS_DU_PARE_FEU } from "../lib/robots-ia";
+import { PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { securityTxt } from "../lib/securite-txt";
 import { scriptNavigateur } from "../scripts/lib/porte-navigateur";
 
@@ -88,16 +88,37 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
       ecarts: [],
       pareFeu: [],
     });
-    // The firewall's requests come last, each with its headers (« RSC: 0 » for the fourth) and its method (GET when it
-    // names none), no redirect followed.
-    expect(appels).toHaveLength(ADRESSES_PORTE.length + REFUS_DU_PARE_FEU.length);
+    // The firewall's requests come last, those it must refuse then those it must let through, each with its headers
+    // (« RSC: 0 » for the fourth) and its method (GET when it names none), no redirect followed.
+    expect(appels).toHaveLength(ADRESSES_PORTE.length + REFUS_DU_PARE_FEU.length + PASSAGES_DU_PARE_FEU.length);
     expect(appels.slice(ADRESSES_PORTE.length)).toEqual(
-      REFUS_DU_PARE_FEU.map((r) => ({
+      [...REFUS_DU_PARE_FEU, ...PASSAGES_DU_PARE_FEU].map((r) => ({
         chemin: r.chemin,
         init: { cache: "no-store", redirect: "manual", headers: { ...r.entetes }, method: r.methode ?? "GET" },
       })),
     );
-    expect(appels.slice(ADRESSES_PORTE.length).map((a) => a.init.method)).toContain("POST");
+    expect(appels.slice(ADRESSES_PORTE.length).map((a) => a.init.method)).toEqual(
+      expect.arrayContaining(["POST", "OPTIONS", "HEAD"]),
+    );
+  });
+
+  it("names a request of the site that the firewall refuses (the fresh review of PR 13)", async () => {
+    const refusee: Faux = {
+      status: 403,
+      type: "basic",
+      contentType: "text/plain",
+      texte: "Forbidden",
+      entetes: { "x-vercel-mitigated": "deny" },
+    };
+    const resultat = await executer([
+      ...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)),
+      ...REFUS,
+      refusee,
+      { status: 200, type: "basic", contentType: "text/html", texte: "" },
+    ]);
+    expect(resultat.pareFeu).toEqual([
+      `${PASSAGES_DU_PARE_FEU[0]?.chemin} (RSC: 1) répond 403, x-vercel-mitigated deny : le pare-feu refuse une demande du site`,
+    ]);
   });
 
   it("names each request that the firewall lets through, with what it read (the review of PR 11)", async () => {
@@ -146,6 +167,23 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     const resultat = await executer(fausses);
     expect(resultat.checkpoint).toBe(ADRESSES_PORTE[3]?.chemin);
     expect(resultat.ecarts).toEqual([]);
+    expect(resultat.pareFeu).toEqual([]);
+  });
+
+  it("names a checkpoint with its method, so that « OPTIONS / » is not taken for the home", async () => {
+    const i = REFUS_DU_PARE_FEU.findIndex((r) => r.methode === "OPTIONS");
+    const defi: Faux = {
+      status: 403,
+      type: "basic",
+      contentType: "text/html",
+      texte: "",
+      entetes: { "x-vercel-mitigated": "challenge" },
+    };
+    const resultat = await executer([
+      ...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)),
+      ...REFUS.map((f, j) => (j === i ? defi : f)),
+    ]);
+    expect(resultat.checkpoint).toBe("OPTIONS /");
     expect(resultat.pareFeu).toEqual([]);
   });
 

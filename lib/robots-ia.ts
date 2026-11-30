@@ -78,7 +78,7 @@ export const GROUPES_ADRESSES_NETTOYEES = [
 
 /**
  * The methods that the site never receives: it has no route that writes, no Server Action, no form sent by POST and no
- * report address (a test reads app/, lib/ and components/ for them). Vercel's CDN keeps the answers to GET and HEAD
+ * report address (a test reads all the code that Git follows for them). Vercel's CDN keeps the answers to GET and HEAD
  * only (vercel.com/docs/caching/cdn-cache, updated on 14/09/2026, read on 30/11/2026): any other method would render
  * the page in full each time, and reach Next.js's handling of Server Actions (the simulated attack of 30/11/2026, on a
  * local build: POST, PUT and DELETE answered 200 with the page). Every method but GET and HEAD is refused, OPTIONS
@@ -117,17 +117,19 @@ export const REGLE_PARE_FEU_ENTRAINEMENT = {
   action: { mitigate: { action: "deny" } },
 } as const;
 
-/**
- * One request of each form that the permanent rule refuses for its query or its method (GROUPES_ADRESSES_NETTOYEES,
- * GROUPES_METHODES; a test reads it against the groups themselves): probe:prod and the browser script of the door's
- * list ask them, and expect the firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11). With no
- * `methode`, a GET.
- */
-export const REFUS_DU_PARE_FEU: readonly {
+/** A request that probe:prod and the browser script of the door's list send to the firewall. With no `methode`, a GET. */
+export type DemandePareFeu = {
   readonly chemin: string;
   readonly entetes?: Readonly<Record<string, string>>;
   readonly methode?: string;
-}[] = [
+};
+
+/**
+ * One request of each form that the permanent rule refuses for its query or its method (GROUPES_ADRESSES_NETTOYEES,
+ * GROUPES_METHODES; a test reads it against the groups themselves): probe:prod and the browser script of the door's
+ * list ask them, and expect the firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
+ */
+export const REFUS_DU_PARE_FEU: readonly DemandePareFeu[] = [
   { chemin: "/?__proto__=sonde" },
   { chemin: "/?nextInternalLocale=sonde" },
   { chemin: "/?_rsc=sonde" },
@@ -140,4 +142,15 @@ export const REFUS_DU_PARE_FEU: readonly {
   // A method that the CDN does not keep: a POST, and the OPTIONS of another origin's preflight.
   { chemin: "/", methode: "POST" },
   { chemin: "/", methode: "OPTIONS" },
+];
+
+/**
+ * The site's own requests that the rule must let through, whatever the door: a navigation of Next.js (« _rsc » with
+ * « RSC: 1 ») and a HEAD, which Next.js 16.4 sends to check the connection (next/dist/client/components/offline.js).
+ * probe:prod and the browser script ask them in both states of the door: never the firewall's refusal (the fresh review
+ * of PR 13: behind an open door, nothing else would see a rule that refuses them).
+ */
+export const PASSAGES_DU_PARE_FEU: readonly DemandePareFeu[] = [
+  { chemin: "/?_rsc=sonde", entetes: { RSC: "1" } },
+  { chemin: "/", methode: "HEAD" },
 ];

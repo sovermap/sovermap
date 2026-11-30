@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "../app/robots";
 import {
@@ -8,6 +8,7 @@ import {
   GROUPES_ADRESSES_NETTOYEES,
   GROUPES_METHODES,
   MOTIF_AGENTS_ENTRAINEMENT,
+  PASSAGES_DU_PARE_FEU,
   REFUS_DU_PARE_FEU,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
@@ -145,9 +146,14 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     for (const requete of ["", "mode=expert", "page=2", "a=x&b=y", "utm_source=x", "n=1"]) {
       expect(refusee(requete), requete).toBe(false);
     }
-    // Each request that probe:prod and the browser script ask is one that the groups refuse.
+    // Each request that probe:prod and the browser script ask is one that the groups refuse, and each of the site's
+    // own requests that they ask too (a navigation of Next.js, a HEAD) is one that no group refuses.
     for (const { chemin, entetes, methode } of REFUS_DU_PARE_FEU) {
       expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes, methode), chemin).toBe(true);
+    }
+    expect(PASSAGES_DU_PARE_FEU.map((p) => p.methode ?? "GET")).toEqual(["GET", "HEAD"]);
+    for (const { chemin, entetes, methode } of PASSAGES_DU_PARE_FEU) {
+      expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes, methode), chemin).toBe(false);
     }
   });
 
@@ -160,17 +166,34 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     for (const methode of ["POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE", "PROPFIND"]) {
       expect(refusee(methode), methode).toBe(true);
     }
-    // Nothing of the site answers another method: no route that writes, no Server Action. A new one must come with a
-    // change of GROUPES_METHODES, or the firewall refuses it.
-    const sources = ["app", "lib", "components"].flatMap((dossier) =>
-      readdirSync(dossier, { recursive: true, encoding: "utf8" })
-        .filter((f) => /\.(ts|tsx|mts|js|mjs)$/.test(f))
-        .map((f) => path.join(dossier, f)),
-    );
-    expect(sources.length).toBeGreaterThan(50);
-    const ecriture =
-      /export\s+(?:async\s+)?function\s+(?:POST|PUT|DELETE|PATCH|OPTIONS)\b|export\s+(?:const|let)\s+(?:POST|PUT|DELETE|PATCH|OPTIONS)\b|["']use server["']/;
-    for (const fichier of sources) expect(ecriture.test(readFileSync(fichier, "utf8")), fichier).toBe(false);
+    // Nothing of the site receives another method. A new one must come with a change of GROUPES_METHODES, or the
+    // firewall refuses it. All the code that Git follows is read (the fresh review of PR 13: a Server Action may live
+    // in any folder), but the tests, which name these words to look for them:
+    // - no route handler for another method, written in any form (a function, a constant, a list of exports);
+    // - no Server Action: without the « use server » directive, a form's action runs in the browser and sends nothing;
+    // - no form sent by POST; no `pages/` folder (its API routes answer every method).
+    const sources = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+      .split("\n")
+      .filter(
+        (f) => /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/.test(f) && !/^(tests|e2e|e2e-site)\/|\.(test|spec)\./.test(f),
+      );
+    expect(sources.length).toBeGreaterThan(100);
+    const METHODES = "(?:POST|PUT|DELETE|PATCH|OPTIONS)";
+    const ecriture = [
+      new RegExp(`export\\s+(?:async\\s+)?function\\s+${METHODES}\\b`),
+      new RegExp(`export\\s+(?:const|let|var)\\s+${METHODES}\\b`),
+      new RegExp(`export\\s*(?:type\\s*)?\\{[^}]*\\b${METHODES}\\b[^}]*\\}`),
+      /["']use server["']/,
+      /\b(?:method|formMethod)\s*=\s*\{?\s*["'`]post["'`]/i,
+    ];
+    for (const fichier of sources) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const motif of ecriture) expect(motif.test(texte), `${fichier} : ${motif}`).toBe(false);
+    }
+    expect(sources.filter((f) => /^(src\/)?pages\//.test(f))).toEqual([]);
+    // No report address either: no browser sends a report to the site (a POST).
+    const enTetes = readFileSync("lib/security/headers.ts", "utf8");
+    expect(enTetes).not.toMatch(/report-uri|report-to|Reporting-Endpoints|Report-To|\bNEL\b/i);
     // Vercel keeps 256 characters of a rule's description.
     expect(REGLE_PARE_FEU_ENTRAINEMENT.description.length).toBeLessThanOrEqual(256);
   });

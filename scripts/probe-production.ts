@@ -19,10 +19,10 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
-import { CHEMINS_SANS_ENTRAINEMENT, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_SANS_ENTRAINEMENT, PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
-import { ecartPareFeu, ecartsPorte } from "./lib/porte-controle";
+import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
@@ -63,7 +63,9 @@ async function get(
       // firewall's requests (REFUS_DU_PARE_FEU).
       const response = await fetch(url, { cache: "no-store", redirect, headers: { ...headers }, method });
       if (response.status === 403 && response.headers.get("x-vercel-mitigated") === "challenge") {
-        throw new VercelCheckpoint(new URL(url).pathname);
+        // Where, said whole: the method, the path and the query (a challenge on « OPTIONS / » is not one on the home).
+        const ou = new URL(url);
+        throw new VercelCheckpoint(`${method === "GET" ? "" : `${method} `}${ou.pathname}${ou.search}`);
       }
       return { status: response.status, text: await response.text(), headers: response.headers };
     } catch (error) {
@@ -219,6 +221,13 @@ async function main() {
   for (const adresse of REFUS_DU_PARE_FEU) {
     const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPareFeu(adresse, refus.status, refus.headers.get("x-vercel-mitigated"));
+    if (ecart !== null) problems.push(ecart);
+  }
+  // And the site's own requests that the rule must let through, in both states of the door: a navigation of Next.js and
+  // a HEAD (PASSAGES_DU_PARE_FEU; the fresh review of PR 13).
+  for (const adresse of PASSAGES_DU_PARE_FEU) {
+    const passage = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
+    const ecart = ecartPassage(adresse, passage.status, passage.headers.get("x-vercel-mitigated"));
     if (ecart !== null) problems.push(ecart);
   }
 
