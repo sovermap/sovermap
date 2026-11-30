@@ -3,7 +3,9 @@
 // proves it, file by file, before anything is sent: an e-mail address, a « mailto: » or a « tel: » link stops the
 // publication. What it reports is masked, since the logs are public.
 
-const ADRESSE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+// Any letter, accented or not, on each side, and the full-width at sign too (« ＠ »): a name in « mairie-évry.fr » or
+// written with « ＠ » is an address all the same (the fresh audit of the whole site, G.9).
+const ADRESSE = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 const LIEN = /\b(?:mailto|tel):[^\s"',;<>)]+/gi;
 
 export type Trouvaille = { fichier: string; extrait: string };
@@ -29,7 +31,7 @@ export function donneesPersonnelles(fichiers: Iterable<readonly [string, string]
  * most), so that no address is ever seen cut in two.
  */
 const ADRESSE_LIBRE =
-  /[A-Za-z0-9._%+-]+\s{0,2}@\s{0,2}[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}|[\p{L}\p{N}._%+-]+\s*(?:\[at\]|\(at\)|\[arobase\]|\(arobase\))\s*[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/iu;
+  /[\p{L}\p{N}._%+-]+\s{0,2}[@＠]\s{0,2}[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}|[\p{L}\p{N}._%+-]+\s*(?:\[at\]|\(at\)|\[arobase\]|\(arobase\))\s*[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/iu;
 /**
  * A phone number: French (« 01 23 45 67 89 », « 0123456789 », « 01/23/45/67/89 ») or international (« +33 1 23 45 67
  * 89 », « 0033… », « (+33) 1… »), its groups apart by up to two spaces, dots, slashes or hyphens; never a run of

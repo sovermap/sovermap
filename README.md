@@ -1,5 +1,7 @@
 # Sovermap · Qui héberge l’État ?
 
+[![CI](https://github.com/sovermap/sovermap/actions/workflows/ci.yml/badge.svg)](https://github.com/sovermap/sovermap/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sovermap/sovermap/badge)](https://scorecard.dev/viewer/?uri=github.com/sovermap/sovermap)
+
 Sovermap est un instrument de mesure public. Pour chaque site public français, il montre, jour après jour :
 - chez qui le site est hébergé ou diffusé ;
 - à quelle société appartient cet hébergeur, et quelle est sa maison mère ;

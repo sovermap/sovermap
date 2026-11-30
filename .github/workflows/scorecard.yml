@@ -1,0 +1,41 @@
+name: Scorecard
+
+# OpenSSF Scorecard (MEGA C3, G.1): the supply chain of this public repository, scored by the OpenSSF and published to
+# api.scorecard.dev, which serves the README's badge and the public viewer. The shape is the official example of the
+# day (scorecard-action v2.6.0), whose rules the API enforces before it accepts the results: no workflow-level env,
+# defaults nor write permission; in the job, only these two steps. The results go to the OpenSSF only, never to code
+# scanning: there, the checks a one-robot project cannot meet (a human review of each change, fuzzing, the OpenSSF
+# badge) would stay open alerts for ever (SECURITY.md).
+
+on:
+  # Only the default branch is scored.
+  branch_protection_rule:
+  schedule:
+    - cron: "41 13 * * 0"
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyse:
+    if: github.event.repository.default_branch == github.ref_name
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write # signs the results published to api.scorecard.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+          # A refusal of the OpenSSF's API turns the run red.
+          fail_on_publish_error: true

@@ -22,7 +22,8 @@ export type ScanContext = {
 
 export type Finding = { where: string; kind: string };
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+// Any letter, accented or not, and the full-width at sign too (« ＠ »; the fresh audit of the whole site, G.9).
+const EMAIL = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
 /** Addresses that may appear anywhere: GitHub and Anthropic no-reply addresses, the project's own domain, examples. */
 export const emailAllowed = adressePermise;
@@ -47,7 +48,7 @@ export function scanText(
     for (const match of line.matchAll(EMAIL)) {
       const email = match[0];
       if (!emailAllowed(email)) {
-        findings.push({ where: at, kind: `adresse e-mail non autorisée (@${email.split("@")[1] ?? "?"})` });
+        findings.push({ where: at, kind: `adresse e-mail non autorisée (@${email.split(/[@＠]/)[1] ?? "?"})` });
       }
     }
     if (user.length >= 3 && line.toLowerCase().includes(user)) {

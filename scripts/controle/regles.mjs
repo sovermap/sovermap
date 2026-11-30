@@ -12,6 +12,7 @@ export const WORKFLOWS_PLANIFIES = [
   "deploiement.yml",
   "controle-quotidien.yml",
   "controle-mensuel.yml",
+  "scorecard.yml",
 ];
 
 /**
