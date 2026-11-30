@@ -7,7 +7,7 @@ import { aEnvoyer, corps, issue, lots, ORIGINE, pagesDe, plansDe, POINT_D_ENTREE
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 // The same address as ADRESSE_DU_PROJET (pipeline/sources.ts; a test compares the two): it changes at the opening.
-const AGENT = `Sovermap-bot/${version} (+https://github.com/sovermap/sovermap)`;
+const AGENT = `Sovermap-bot/${version} (+https://sovermap.com/methode)`;
 const tout = process.env.TOUT === "true";
 
 // The key: the one file of public/ named after its own content (lib/indexnow.ts, tests/securite-txt.test.ts).
