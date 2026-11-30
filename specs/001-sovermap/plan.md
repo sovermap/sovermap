@@ -720,6 +720,7 @@ Le titulaire s'écrit toujours « Les contributeurs de Sovermap ».
 - **Plus de 9 déploiements le 30/11** seulement en urgence : la PR des outils, celle des en-têtes et celle de Dependabot fusionnées le 01/12.
 - **La collecte du jour lancée par le robot** quand le planificateur de GitHub ne part pas (45 minutes après 09:47 dans le nouveau dépôt, où il ne part presque jamais ; une collecte plus tôt évite le chemin DNS dégradé de l'après-midi) (30/11/2026, piège 97).
 - **Le navigateur ne reçoit que les textes qu'il montre** (`lib/i18n/navigateur.ts`, K, 30/11/2026) : −40 Ko de JavaScript.
+- **Le pare-feu refuse toute méthode autre que GET et HEAD** (`GROUPES_METHODES`, PR n° 13, 30/11/2026) : le CDN ne garde que ces deux méthodes, une autre rendrait la page à chaque demande et atteindrait le traitement des Server Actions (l'attaque simulée, sur un build local) ; le site n'en reçoit aucune (un test le lit dans le code). Se défait en retirant le groupe de la règle.
 - **La question du point 05 (Brevo)** : réponse attendue ; l'option A s'applique (aucun envoi).
 
 ## 16. Questions pour plus tard (listées seulement)
