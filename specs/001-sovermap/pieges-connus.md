@@ -294,3 +294,6 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 99. **Arrêter la tâche de fond d'un `npm run start` laisse le serveur tourner** (Windows, 30/11/2026) : l'arrêt ne coupe que l'enveloppe du shell ; `cmd /c next start -p 3101` et son serveur Node restent, et le port répond encore.
     - Parade : retrouver le processus par sa ligne de commande (`next start -p 3101`, depuis le dossier du dépôt) et son heure de départ, puis l'arrêter par son PID (`Stop-Process -Id …`), jamais d'après son port ; vérifier ensuite que le port ne répond plus.
+
+100. **La CLI vérifiée de Vercel peut disparaître du dossier temporaire** (30/11/2026) : trouvée absente à 16:20, sans qu'aucun code du dépôt ne l'efface. Cause probable : l'Assistant Stockage de Windows, réglé pour vider les fichiers temporaires quand le disque manque de place (5 % libres ce jour-là), et les fichiers d'un paquet npm datés du 26/10/1985.
+    - Parade : les outils d'entretien vérifient la CLI avant de s'en servir et refusent sans elle ; la refaire par `bash scripts/entretien/cli-vercel-pc.sh <dossier>` (deux minutes, empreintes vérifiées) ; la chercher avant une suite d'étapes (préversion, pare-feu), pas au milieu.
