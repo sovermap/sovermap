@@ -56,6 +56,18 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ## 6. Les passages
 
+### Passage du 30/11/2026 : l'état du jour 10
+
+- **L'état vérifié** : la collecte du 30/11/2026 (publiée à 14:48 UTC), commit `bb1579e2a` de la branche `donnees` du nouveau dépôt, méthode 0.3.3. Vérification depuis un ordinateur, à 14:57 UTC, avec l'outil (`pipeline/cli/contre-verifier.ts`), dans un arbre détaché sur ce commit.
+- **Le tirage** : graine 20261130 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN, 5 pour la messagerie.
+- **Le résultat** : **98 contrôles concordent sur 98 faits (100 %)**, au-dessus de l'objectif de 95 % ; 36 contrôles non vérifiables. Questions à Team Cymru ce jour : 38 par l'outil, et 3 à la main pour comprendre la panne ci-dessous (au plus 100).
+- **Par couche** : chaîne CNAME 30 sur 30 ; serveurs de noms 30 sur 30 ; messagerie 25 sur 25 ; réseau (AS) 5 sur 5 ; CDN 3 sur 3 ; maison mère 5 sur 5.
+- **Les 36 contrôles non vérifiables** :
+  - 25 « réseaux » : **le résolveur de l'ordinateur ne répond pas sur la zone de Team Cymru** (« défaillance du serveur », puis délai dépassé), alors que Quad9 y répond à la même question ; Team Cymru ne refuse donc pas le service : son chemin depuis ce résolveur est coupé. La couche se refait quand ce chemin revient ; sinon, l'outil gagnerait un résolveur au choix pour cette seule couche (une PR de `pipeline/`, avec son essai) ;
+  - 6 CDN par plage d'adresses, sans réponse de Team Cymru pour la même raison ;
+  - 5 maisons mères : pas de LEI, ou aucune maison mère déclarée à la GLEIF.
+- **Attribution** : Team Cymru ; GLEIF (CC0).
+
 ### Passage du 23/11/2026 : l'état du jour 3
 
 - **L'état vérifié** : la collecte du 23/11/2026 (publiée à 15:13 UTC), commit de l'ancien dépôt, non public de la branche `donnees`. Vérification depuis un ordinateur, à 17:45 UTC, avec l'outil corrigé après sa relecture neuve.
