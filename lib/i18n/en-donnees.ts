@@ -99,7 +99,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
 export const llms: typeof Francais.llms = {
   titre: "Sovermap",
   resume:
-    "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument, based only on the public data of the DNS.",
+    "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument: it measures through the DNS alone, then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   fichiers: "The day’s files",
   reference: "The method and the sources",

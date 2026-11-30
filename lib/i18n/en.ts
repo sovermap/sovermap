@@ -504,8 +504,8 @@ export const en = {
       description:
         "Two ministries side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
       chapo: "Two ministries side by side, according to the day’s collection. Facts, never a ranking.",
-      premier: "First ministry",
-      second: "Second ministry",
+      premier: "First ministry or service",
+      second: "Second ministry or service",
       bouton: "Compare",
       /** The empty choice of each list, before one is made. */
       choixVide: "—",
@@ -548,7 +548,7 @@ export const en = {
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     carte: "Map of France’s regions and departments, with the overseas departments as insets",
     carteRegion: (nom: string) => `Map of the ${nom} region and its departments`,
-    carteDepartement: (nom: string) => `Map: ${nom} and its neighbouring departments`,
+    carteDepartement: (nom: string) => `Map: ${nom} in its region`,
     carteCollectivite: (nom: string) => `Map: ${nom}`,
     regions: "Regions",
     departements: "Departments",
@@ -568,7 +568,7 @@ export const en = {
       categorie: "Retained headquarters",
       domaines: "Domains",
     },
-    aucun: "No site measured that day.",
+    aucun: "No site attached to this territory that day.",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire:
       "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday. The territories will fill up with the collection that follows the first link.",

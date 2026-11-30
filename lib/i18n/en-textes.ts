@@ -86,7 +86,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Yet it is not without ties to the companies it describes: it uses the free plans of Vercel (for the site), of GitHub, a subsidiary of Microsoft (for the code and the data), and of Brevo (to reply to messages); its domain name is registered, for a fee, with Cloudflare, which also serves its DNS and routes its email free of charge. These companies may be among those it measures (see ",
+            "Yet it is not without ties to the companies it describes: it uses the free plans of Vercel (for the site) and of GitHub, a subsidiary of Microsoft (for the code and the data); its domain name is registered, for a fee, with Cloudflare, which also serves its DNS and routes its email free of charge. These companies may be among those it measures (see ",
             { lien: "Sovermap, put through its own X-ray", vers: "/en/radiographie-de-sovermap" },
             ").",
           ],
@@ -275,10 +275,14 @@ export const accessibilite: PageDeTexte = soignee({
     {
       titre: "Preparation of this statement",
       blocs: [
-        { paragraphe: ["This statement was prepared on 29 November 2026."] },
         {
           paragraphe: [
-            "Technologies used: HTML, CSS, SVG, JavaScript, WebGL (for the globe). The content of each page is in its HTML: it can be read without JavaScript.",
+            "This statement was prepared on 29 November 2026, and updated on 30 November 2026 (the “Report an error” page added to the pages checked).",
+          ],
+        },
+        {
+          paragraphe: [
+            "Technologies used: HTML, CSS, SVG, JavaScript, WebGL (for the globe). The content of each page is in its HTML: it can be read without JavaScript. Two exceptions, a limit of Next.js (the site’s framework): the “not found” page of an address Sovermap does not know (a domain, an operator, a ministry, a country, a territory, a day of the log) and the “data unavailable” page are shown only with JavaScript.",
           ],
         },
         {
@@ -293,7 +297,7 @@ export const accessibilite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map and the error page (404).",
+            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page (the contact, checked on 30 November 2026) and the error page (404).",
           ],
         },
       ],
@@ -614,22 +618,60 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union. It says so, in the same words as for the sites it measures.",
   sections: [
     {
+      titre: "The chain of sovermap.com, measured on 30 November 2026",
+      ancre: "chaine-mesuree",
       blocs: [
+        {
+          paragraphe: [
+            "Measured as every public site is: through the DNS only, then with the method’s tables (each address’s network according to IPtoASN, each network’s company, each company’s headquarters).",
+          ],
+        },
         {
           liste: [
             [
-              "The site is hosted and delivered by Vercel Inc. (free “Hobby” plan), whose headquarters is in the United States; its server functions run in the Paris region (",
+              "Name servers: two servers of Cloudflare (",
+              { valeur: "addyson.ns.cloudflare.com" },
+              ", ",
+              { valeur: "ned.ns.cloudflare.com" },
+              "), on the network AS13335 of Cloudflare, Inc., whose headquarters is in the United States. The zone is signed (DNSSEC).",
+            ],
+            [
+              "Site: sovermap.com and www.sovermap.com answer from two addresses (",
+              { valeur: "216.198.79.1" },
+              ", ",
+              { valeur: "64.29.17.1" },
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (its free “Hobby” plan; headquarters in the United States); its server functions run in the Paris region (",
               { valeur: "cdg1" },
               ").",
             ],
             [
-              "The data is published on GitHub, which belongs to Microsoft Corporation, whose headquarters is in the United States.",
+              "Mail: the messages written to the site’s addresses are routed by Cloudflare (",
+              { valeur: "route1.mx.cloudflare.net" },
+              " to ",
+              { valeur: "route3.mx.cloudflare.net" },
+              "), on the same network AS13335.",
             ],
-            ["The collection runs on the servers of GitHub Actions (same parent company)."],
             [
-              "The domain name is registered with Cloudflare, Inc., whose headquarters is in the United States and which is its registrar and serves its DNS.",
+              "Certificates: only the authorities named in the zone (CAA records) are allowed to issue them for sovermap.com: Let’s Encrypt (",
+              { valeur: "letsencrypt.org" },
+              "), and those that Cloudflare adds there for its own service (",
+              { valeur: "comodoca.com" },
+              ", ",
+              { valeur: "digicert.com" },
+              ", ",
+              { valeur: "pki.goog" },
+              ", ",
+              { valeur: "ssl.com" },
+              ").",
+            ],
+            ["Domain name: registered with Cloudflare, Inc., its registrar."],
+            [
+              "Data and collection, outside this chain: the data is published on GitHub, and the collection runs on the servers of GitHub Actions; GitHub belongs to Microsoft Corporation, whose headquarters is in the United States.",
             ],
             ["In your browser: nothing but the site itself. No font, no script, no image comes from another domain."],
+            [
+              "Its content security policy (CSP) allows no other domain, but keeps one leeway, “unsafe-inline”, for scripts: Next.js writes each page’s data in small inline scripts, and the two other ways do not suit pages kept in a cache (a code at each visit, or an integrity that only covers external scripts). Site analysis tools note it; the details are in the repository’s SECURITY.md file.",
+            ],
           ],
         },
         {
@@ -641,10 +683,14 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     },
   ],
   sources: [
+    [
+      "The measurement of 30 November 2026: the DNS answers of two resolvers (1.1.1.1 and 9.9.9.9), taken by the collection’s code; IPtoASN, a copy of 20 November 2026 kept in the public repository; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
+    ],
     ["Sovermap’s technical plan (hosting, decisions D2 and C3-1; quotas)."],
     ["The site’s security policy (no third parties) and its end-to-end tests (no request to another domain)."],
   ],
-  revision: REVISION,
+  // The chain measured on 30/11/2026 (F.5), as the French page.
+  revision: "2026-11-30",
   relu: false,
 });
 
@@ -840,7 +886,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.2 (24 November 2026): the 3% of domains outside the ‘State’ scope submitted again each day to the control resolver follow a rotation of 33 days, set by their name, instead of a random draw; a name that is not submitted again keeps the agreement of its last check as long as what serves it does not change, 40 days at most; behind a CDN, a name’s networks are published by their AS number alone.",
             ],
             [
-              "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The figure does not change; the published files grow less each day.",
+              "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little; the published files grow less each day.",
             ],
           ],
         },
@@ -862,9 +908,9 @@ export const confidentialite: PageDeTexte = soignee({
   court: "Privacy",
   titre: "Privacy",
   description:
-    "What Sovermap knows about its visitors: no cookie or tracker of its own; sometimes, its host’s challenge session; its technical logs; your rights.",
+    "What Sovermap knows about its visitors: no cookie or tracker of its own; its host’s logs; the messages written to it; your rights.",
   chapo:
-    "Sovermap has no accounts, no cookies and no trackers. All that remains is what every site produces: its host’s technical logs and, rarely, a challenge from its firewall.",
+    "Sovermap has no accounts, no cookies and no trackers. All that remains is its host’s technical logs, the messages you write to it and, rarely, a challenge from its firewall.",
   sections: [
     {
       titre: "The data controller",
@@ -888,7 +934,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it. Vercel’s bot protection is turned off on this site; only its automatic protections against attacks remain active (status read on 29 November 2026). Its “Attack Challenge Mode”, a challenge for every visitor, remains off: it would be turned on only during a real attack.",
+            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it. Vercel’s bot protection is turned off on this site; what remains active is its automatic protections against attacks, and a rule of the site that refuses the reading of the X-rays to the declared AI training bots alone, with no challenge and no cookie (status read on 29 November 2026). Its “Attack Challenge Mode”, a challenge for every visitor, remains off: it would be turned on only during a real attack.",
           ],
         },
         {
@@ -939,7 +985,7 @@ export const confidentialite: PageDeTexte = soignee({
               { valeur: CONTACT },
               " or to ",
               { valeur: CONTACT_SECURITE },
-              " go through the email routing of Cloudflare, Inc., which forwards them to the publisher’s mailbox; replies leave from the site’s address through Brevo, a French company. The messages are used only to reply, and are kept for one year at most. Cloudflare’s privacy policy states that the company complies with the EU-U.S. Data Privacy Framework.",
+              " go through the email routing of Cloudflare, Inc., which forwards them to the publisher’s mailbox, with an email provider established in the United States. They are used only to handle the request (a correction, a flaw), on the basis of the publisher’s legitimate interest in keeping the site accurate and secure (GDPR, Article 6(1)(f)), and are kept for one year at most. Cloudflare and this provider state that they comply with the EU-U.S. Data Privacy Framework.",
             ],
           ],
         },
@@ -1078,7 +1124,6 @@ export const mentionsLegales: PageDeTexte = soignee({
         {
           liste: [
             ["The domain name, its DNS and the email routing: Cloudflare, Inc., San Francisco, United States."],
-            ["The sending of the replies written from the site’s address: Brevo, Paris, France."],
             [
               "The code and the data files: GitHub, Inc., San Francisco, United States, a subsidiary of Microsoft Corporation.",
             ],
