@@ -103,6 +103,7 @@ export const llms = {
     sources: ["Sources", "le registre des sources, avec leurs licences"],
     donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
     code: ["Code", "le code et l’historique des données"],
+    anglais: ["English", "le même site, en anglais"],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
 };
