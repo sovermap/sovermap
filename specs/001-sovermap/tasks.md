@@ -219,7 +219,7 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 ### Partie C — Le domaine et le courrier
 - [ ] C.1 Les valeurs comparées aux autres domaines avant chaque enregistrement (le TXT de GitHub : 0 égal, 28/11/2026).
 - [x] C.2 Le domaine dans Vercel (29/11/2026, 19:30) : sovermap.com et www.sovermap.com ajoutés au projet ; deux A génériques de Vercel pour chacun (aucune valeur propre au compte), DNS seul ; certificat Let’s Encrypt.
-- [ ] C.3 DNSSEC (demandé ; DS présent, algorithme 13, réponses validées le 28/11/2026).
+- [x] C.3 DNSSEC : DS présent (algorithme 13), réponses validées par un résolveur public (drapeau AD), le 28/11/2026, revu le 30/11/2026.
 - [x] C.4 CAA (29/11/2026, 19:50) : issue et issuewild letsencrypt.org ; Cloudflare ajoute ses autorités du SSL universel (option au point « geste »).
 - [ ] C.5 HSTS.
 - [ ] C.6 Les redirections (le départ quotidien du déploiement suit les redirections, prêt pour C.6).
@@ -255,7 +255,7 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 - [x] F.2 Confidentialité.
 - [x] F.3 Accessibilité : la déclaration, d'après l'audit (G.3), sur le modèle de la DINUM du 29/11/2026.
 - [x] F.4 L'IA : la mention en tête des pages de texte et au pied de chaque page.
-- [ ] F.5 Les autres pages (la radiographie de Sovermap attend sa vraie chaîne, après C).
+- [x] F.5 Les autres pages ; « Sovermap passé à sa propre radiographie » montre la vraie chaîne de sovermap.com, mesurée par la méthode le 30/11/2026 : serveurs de noms de Cloudflare (AS13335) ; le site sur deux adresses de l'AS16509 d'Amazon.com, Inc., que sert Vercel (la méthode ne voit pas Vercel, et le dit) ; le courrier routé par Cloudflare ; DNSSEC ; CAA. Brevo n'y est pas (option A du point 05).
 - [x] F.6 Le droit revérifié et daté (`docs/juridique.md`) ; `textes.md` au point 01.
 - [x] F.7 Les preuves (le test des pages de texte : date, sources, liens).
 

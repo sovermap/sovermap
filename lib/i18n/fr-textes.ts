@@ -600,20 +600,47 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne. Il le dit, avec les mêmes mots que pour les sites qu’il mesure.",
   sections: [
     {
+      titre: "La chaîne de sovermap.com, mesurée le 30 novembre 2026",
+      ancre: "chaine-mesuree",
       blocs: [
+        {
+          paragraphe: [
+            "Mesurée comme chaque site public : par le DNS seulement, puis avec les tables de la méthode (le réseau de chaque adresse d’après IPtoASN, la société de chaque réseau, le siège de chaque société).",
+          ],
+        },
         {
           liste: [
             [
-              "Le site est hébergé et diffusé par Vercel Inc. (offre gratuite « Hobby »), dont le siège est aux États-Unis ; ses fonctions serveur tournent dans la région de Paris (",
+              "Serveurs de noms : deux serveurs de Cloudflare (",
+              { valeur: "addyson.ns.cloudflare.com" },
+              ", ",
+              { valeur: "ned.ns.cloudflare.com" },
+              "), sur le réseau AS13335 de Cloudflare, Inc., dont le siège est aux États-Unis. La zone est signée (DNSSEC).",
+            ],
+            [
+              "Site : sovermap.com et www.sovermap.com répondent depuis deux adresses (",
+              { valeur: "216.198.79.1" },
+              ", ",
+              { valeur: "64.29.17.1" },
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (son offre gratuite « Hobby » ; siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
               { valeur: "cdg1" },
               ").",
             ],
             [
-              "Les données sont publiées sur GitHub, qui appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
+              "Courrier : les messages écrits aux adresses du site sont routés par Cloudflare (",
+              { valeur: "route1.mx.cloudflare.net" },
+              " à ",
+              { valeur: "route3.mx.cloudflare.net" },
+              "), sur le même réseau AS13335.",
             ],
-            ["La collecte tourne sur les serveurs de GitHub Actions (même maison mère)."],
             [
-              "Le nom de domaine est enregistré chez Cloudflare, Inc., dont le siège est aux États-Unis, qui en est le bureau d’enregistrement et en sert le DNS ; elle route aussi le courrier écrit aux adresses du site.",
+              "Certificats : seules les autorités nommées dans la zone (enregistrements CAA) peuvent en émettre pour sovermap.com : Let’s Encrypt, et celles qu’y ajoute Cloudflare pour son propre service.",
+            ],
+            [
+              "Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement.",
+            ],
+            [
+              "Données et collecte, hors de cette chaîne : les données sont publiées sur GitHub, et la collecte tourne sur les serveurs de GitHub Actions ; GitHub appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
             ],
             [
               "Dans votre navigateur : rien d’autre que le site lui-même. Aucune police, aucun script, aucune image ne vient d’un autre domaine.",
@@ -632,6 +659,9 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     },
   ],
   sources: [
+    [
+      "La mesure du 30 novembre 2026 : les réponses DNS de deux résolveurs (1.1.1.1 et 9.9.9.9), relevées par le code de la collecte ; IPtoASN, copie du 20 novembre 2026 gardée dans le dépôt public ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
+    ],
     ["Le plan technique de Sovermap (hébergement, décisions D2 et C3-1 ; quotas)."],
     [
       "La politique de sécurité du site (aucun tiers) et ses tests de bout en bout (aucune requête vers un autre domaine).",
