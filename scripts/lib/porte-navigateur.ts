@@ -22,6 +22,20 @@ export function enAscii(texte: string): string {
 }
 
 /**
+ * The script made to run in the background of the tab, its result left in `window.__porte` (« en cours » until then):
+ * Claude in Chrome's JavaScript tool waits for no promise and stops a run after 45 seconds, and the list lasts about a
+ * minute. Read the result afterwards with `JSON.stringify(window.__porte)`.
+ */
+export function enArrierePlan(script: string): string {
+  if (!script.startsWith("await ")) throw new Error("le script ne commence pas par await");
+  const corps = script.slice("await ".length).replace(/;\s*$/, "");
+  return enAscii(
+    `window.__porte = "en cours";\n(async () => {\n  try {\n    window.__porte = await ${corps};\n` +
+      `  } catch (e) {\n    window.__porte = "erreur : " + String(e);\n  }\n})();\n"lancé";`,
+  );
+}
+
+/**
  * The text of the script; the browser tool returns its last value: `{ origine, version, adresses, checkpoint, ecarts,
  * pareFeu }`. `ecarts`: the door's list (lib/porte.ts). `pareFeu`: then the requests that the firewall must refuse
  * (lib/robots-ia.ts, REFUS_DU_PARE_FEU), judged as probe:prod judges them, one problem each where the rule does not
