@@ -297,7 +297,7 @@ export const accessibilite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page (the contact, checked on 30 November 2026) and the error page (404).",
+            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page (the contact, checked on 30 November 2026) and the error page (404); the same pages in English, checked on 30 November 2026.",
           ],
         },
       ],

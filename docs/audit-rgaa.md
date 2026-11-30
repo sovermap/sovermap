@@ -10,6 +10,8 @@ Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur a
 
 `/` (l’Atlas et sa recherche), `/radiographie/economie.gouv.fr` (« Simple ») et `?mode=expert`, `/ministeres`, `/ministeres/ministere-de-la-culture`, `/ministeres/comparer?a=…&b=…`, `/societes/akamai-international-bv`, `/pays/etats-unis`, `/territoires`, `/qualite`, `/donnees`, `/methode`, `/mentions-legales`, `/accessibilite`, `/plan-du-site`, `/corrections` (« Signaler une erreur », la page de contact ; ajoutée le 30/11/2026, après la relecture neuve de la PR n° 9 : la méthode du RGAA la demande quand elle existe), une page 404.
 
+**Les pages anglaises** (plan K, 30/11/2026) : les mêmes 17 pages sous `/en`, sur le build local porte ouverte de la branche de l'anglais, vraies données du jour 8 : langue anglaise déclarée (`lang="en"`, les mots français des données en `lang="fr"`), titres, repères, lien d’évitement, clavier sans piège ni contour manquant, 320 px, texte à 200 % : rien à signaler (l’outil compte comme « coupé », à l’espacement agrandi, le texte du globe masqué à l’écran pour les lecteurs d’écran, classe `.cache` : voulu) ; html-validate : 0 message sur 17 pages ; 814 liens : aucun intitulé générique ni ambigu.
+
 ## Outils et preuves
 
 - **Contrôles du site** (`scripts/design/controles.ts`) : 28 pages × Edge, Firefox et WebKit × 9 largeurs de 360 à 1 920 px : 0 défilement horizontal, 0 violation axe-core grave ou critique (390 et 1 707 px), 0 erreur de console, 0 requête vers un autre domaine.
