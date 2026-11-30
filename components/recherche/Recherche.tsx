@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, ViewTransition } from "react";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
 
@@ -12,7 +12,7 @@ import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
  * « Société ». In the page's language (plan K): its index, with the countries' names in that language, and its pages.
  */
 export function Recherche({ langue }: { langue: Langue }) {
-  const t = dictionnaire(langue).recherche;
+  const t = NAVIGATEUR[langue].recherche;
   const [saisie, setSaisie] = useState("");
   const [entrees, setEntrees] = useState<Entree[] | null>(null);
   const [etat, setEtat] = useState<"repos" | "chargement" | "pret" | "erreur">("repos");

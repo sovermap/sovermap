@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Globe } from "@/components/globe/Globe";
 import type { Fil } from "@/components/globe/geo";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import type { Langue } from "@/lib/i18n/langue";
 
 /** The width under which the panel takes the whole height of the screen (DESIGN.md §9; the computer's breakpoint). */
@@ -27,7 +27,7 @@ export function GlobeAtlas({
   liens: Record<string, string>;
   langue: Langue;
 }) {
-  const t = dictionnaire(langue).atlas;
+  const t = NAVIGATEUR[langue].atlas;
   const [choisi, setChoisi] = useState<string | null>(null);
   const titre = useRef<HTMLHeadingElement>(null);
   const pays = fils.find((f) => f.code === choisi) ?? null;

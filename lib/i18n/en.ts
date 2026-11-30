@@ -6,6 +6,7 @@
 // against the French one (Dictionnaire, lib/i18n/langue.ts) and by tests/i18n-parite.test.ts: the same keys, in the
 // same order, with the same parameters.
 import type { Dictionnaire } from "./langue";
+import { NAVIGATEUR_EN } from "./navigateur";
 
 const NBSP = " ";
 
@@ -118,19 +119,7 @@ export const en = {
     /** The browser's own share sheet, when it has one (point 13, § 10). */
     partager: "Share",
   },
-  globe: {
-    titre: "Threads from France to the countries of headquarters",
-    honnetete:
-      "The threads go to the country of the retained headquarters, the farther of the two: the company’s or its parent company’s; not to the location of a server.",
-    descriptionScene:
-      "Globe: threads run from France to the countries of the companies’ retained headquarters. The list of countries follows.",
-    chargement: "Loading the 3D map",
-    recentrer: "Recentre",
-    explorer: "Explore the globe",
-    terminer: "Stop exploring",
-    aideTactile: "Swipe to rotate. Tap “Stop exploring” to resume scrolling.",
-    repli: "Static map: reduced motion, data saver or WebGL unavailable.",
-  },
+  globe: NAVIGATEUR_EN.globe,
   /** Every page of the full site (plan § 6, point 2). */
   fraicheur: {
     derniereCollecte: (date: string) => `Last collection: ${date}`,
@@ -613,63 +602,7 @@ export const en = {
     aucune: "No operator whose retained headquarters is in this country, that day.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
-  atlas: {
-    auMoins: (pourcent: string) => `At least ${pourcent}`,
-    definition: (domaines: string) =>
-      `of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union; each step is established by two independent sources (“confirmed”).`,
-    probable: (pourcent: string) => `Probable: ${pourcent} more`,
-    nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
-    collecte: (date: string) => `Collection of ${date}`,
-    sousChiffres: "Alongside",
-    gouvFr: (pourcent: string, domaines: string) => `.gouv.fr domains: at least ${pourcent} of ${domaines}`,
-    serveursDeNoms: (pourcent: string, domaines: string) => `Name servers: at least ${pourcent} of ${domaines} domains`,
-    messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of ${domaines} domains`,
-    tableau: "Countries of headquarters, as a table",
-    colonnes: {
-      pays: "Country of headquarters",
-      domaines: "Domains in the ‘State’ scope",
-      categorie: "European Union",
-    },
-    horsUE: "outside the EU",
-    dansUE: "in the EU",
-    panneau: (n: string) =>
-      `${n} domains in the ‘State’ scope served by operators whose retained headquarters is in this country`,
-    voirPays: "See the country’s page",
-    fermer: "Close",
-    /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
-    limites: {
-      titre: "What Sovermap shows, and what it does not show",
-      montre:
-        "For each public website on the list, Sovermap shows who serves it, layer by layer: its name servers, its addresses, its network, the operator of that network, its parent company and the countries of their headquarters, with the source, the date and the confidence level of each layer.",
-      neMontrePas:
-        "It shows neither where the servers are, nor where users’ data is stored, nor whether a site respects the law: a dependency is not a fault (see ",
-      lien: "the method",
-      fin: ").",
-    },
-    /** The time slider (D.2), from two published days. */
-    temps: {
-      libelle: "The figure, day after day",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string) =>
-        `On ${date}: at least ${auMoins}; probable: ${probable} more; undetermined: ${nonDetermine}.`,
-      reglesChangees: (methode: string) =>
-        `New rules that day (method ${methode}): a difference from the previous day comes from the rules, never from a move.`,
-    },
-  },
+  atlas: NAVIGATEUR_EN.atlas,
   /** The search (D.2, R4). */
-  recherche: {
-    libelle: "Search for a site, a ministry, a company or a country",
-    exemple: "impots.gouv.fr, Culture, OVH, United States…",
-    chargement: "Loading the index…",
-    erreur: "The search could not load. Try again later.",
-    nombre: (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`),
-    categories: { d: "Domain", s: "Operator", m: "Ministry or State service", p: "Country of headquarters" },
-    /** An operator that is a public body: its nature, never “Operator” alone (D.3, correction 1). */
-    natures: {
-      administration: "State administration",
-      gip: "Public interest group",
-      etablissement: "Public establishment",
-      securiteSociale: "Social security body",
-    },
-    categorieEtat: "Domain, ‘State’ scope",
-  },
+  recherche: NAVIGATEUR_EN.recherche,
 } as const satisfies Dictionnaire;

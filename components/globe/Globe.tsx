@@ -4,7 +4,7 @@
 // come first; the scene loads after the first paint and fades in; a static fallback shows the same scene.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { JETONS } from "@/lib/design/tokens";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import type { Langue } from "@/lib/i18n/langue";
 import type { Etiquette, Scene } from "./commun";
 import { estMonde, type Fil } from "./geo";
@@ -111,7 +111,7 @@ function afficher(suivi: Suivi, sortie: Etiquette[], fils: Point[][], poses: Map
 
 /** The one 3D scene of the site: after the first paint, paused off screen, never a trap for scrolling on a phone. */
 export function Globe({ fils, origine, choisi, onChoisir, langue }: Props) {
-  const mots = dictionnaire(langue).globe;
+  const mots = NAVIGATEUR[langue].globe;
   const boite = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);

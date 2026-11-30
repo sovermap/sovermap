@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { JourPublie } from "@/lib/donnees/historique";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
@@ -16,7 +16,7 @@ export function CurseurTemps({ jours, langue }: { jours: readonly JourPublie[]; 
   const id = useId();
   const jour = jours[i];
   if (jours.length < 2 || jour === undefined) return null;
-  const t = dictionnaire(langue).atlas.temps;
+  const t = NAVIGATEUR[langue].atlas.temps;
   const { date, pourcent } = formats(langue);
   const pc = (n: number) => pourcent(n, 1);
   return (

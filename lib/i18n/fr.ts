@@ -1,7 +1,10 @@
 // French dictionary: the one source of every text shown or read aloud by the site, metadata included. No text is
 // written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English (decision D5, chantier T11; plan K)
 // follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
-// before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6).
+// before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6). The three sections that the browser
+// also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
+import { NAVIGATEUR_FR } from "./navigateur";
+
 const NBSP = " ";
 
 export const fr = {
@@ -109,17 +112,7 @@ export const fr = {
     /** The browser's own share sheet, when it has one (point 13, § 10). */
     partager: "Partager",
   },
-  globe: {
-    titre: "Les fils de la France vers les pays des sièges",
-    honnetete: `Les fils vont vers le pays du siège retenu, le plus éloigné des deux${NBSP}: celui de la société ou celui de sa maison mère${NBSP}; pas vers l’emplacement d’un serveur.`,
-    descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des sociétés. La liste des pays suit.`,
-    chargement: "Chargement de la carte en relief",
-    recentrer: "Recentrer",
-    explorer: "Explorer le globe",
-    terminer: "Terminer l’exploration",
-    aideTactile: `Glissez pour tourner. Touchez «${NBSP}Terminer l’exploration${NBSP}» pour reprendre le défilement.`,
-    repli: `Carte fixe${NBSP}: animations réduites, économie de données ou WebGL indisponible.`,
-  },
+  globe: NAVIGATEUR_FR.globe,
   /** Every page of the full site (plan § 6, point 2). */
   fraicheur: {
     derniereCollecte: (date: string) => `Dernière collecte${NBSP}: ${date}`,
@@ -595,65 +588,9 @@ export const fr = {
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
-  atlas: {
-    auMoins: (pourcent: string) => `Au moins ${pourcent}`,
-    definition: (domaines: string) =>
-      `des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne${NBSP}; chaque étape est établie par deux sources indépendantes («${NBSP}confirmé${NBSP}»).`,
-    probable: (pourcent: string) => `Probable${NBSP}: ${pourcent} de plus`,
-    nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
-    collecte: (date: string) => `Collecte du ${date}`,
-    sousChiffres: "À côté",
-    gouvFr: (pourcent: string, domaines: string) => `Domaines en .gouv.fr${NBSP}: au moins ${pourcent} de ${domaines}`,
-    serveursDeNoms: (pourcent: string, domaines: string) =>
-      `Serveurs de noms${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
-    messagerie: (pourcent: string, domaines: string) =>
-      `Messagerie${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
-    tableau: "Les pays des sièges, en tableau",
-    colonnes: {
-      pays: "Pays du siège",
-      domaines: `Domaines du périmètre «${NBSP}État${NBSP}»`,
-      categorie: "Union européenne",
-    },
-    horsUE: "hors UE",
-    dansUE: "dans l’UE",
-    panneau: (n: string) =>
-      `${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis par des exploitants dont le siège retenu est dans ce pays`,
-    voirPays: "Voir la page du pays",
-    fermer: "Fermer",
-    /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
-    limites: {
-      titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
-      montre: `Pour chaque site public de la liste, Sovermap montre qui le sert, couche par couche${NBSP}: ses serveurs de noms, ses adresses, son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges, avec la source, la date et le niveau de confiance de chaque couche.`,
-      neMontrePas: `Il ne montre ni où se trouvent les serveurs, ni où sont stockées les données des usagers, ni si un site respecte la loi${NBSP}: une dépendance n’est pas une faute (voir `,
-      lien: "la méthode",
-      fin: ").",
-    },
-    /** The time slider (D.2), from two published days. */
-    temps: {
-      libelle: "Le chiffre, jour après jour",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string) =>
-        `Le ${date}${NBSP}: au moins ${auMoins}${NBSP}; probable${NBSP}: ${probable} de plus${NBSP}; non déterminé${NBSP}: ${nonDetermine}.`,
-      reglesChangees: (methode: string) =>
-        `Règles nouvelles ce jour-là (méthode ${methode})${NBSP}: un écart avec la veille vient des règles, jamais d’un déménagement.`,
-    },
-  },
+  atlas: NAVIGATEUR_FR.atlas,
   /** The search (D.2, R4). */
-  recherche: {
-    libelle: "Chercher un site, un ministère, une société ou un pays",
-    exemple: "impots.gouv.fr, Culture, OVH, États-Unis…",
-    chargement: "Chargement de l’index…",
-    erreur: "La recherche n’a pas pu se charger. Réessayez plus tard.",
-    nombre: (n: number) => (n === 0 ? "Aucun résultat" : n === 1 ? "1 résultat" : `${n}${NBSP}résultats`),
-    categories: { d: "Domaine", s: "Exploitant", m: "Ministère ou service de l’État", p: "Pays du siège" },
-    /** An operator that is a public body: its nature, never « Exploitant » alone (D.3, correction 1). */
-    natures: {
-      administration: "Administration de l’État",
-      gip: "Groupement d’intérêt public",
-      etablissement: "Établissement public",
-      securiteSociale: "Organisme de sécurité sociale",
-    },
-    categorieEtat: `Domaine, périmètre «${NBSP}État${NBSP}»`,
-  },
+  recherche: NAVIGATEUR_FR.recherche,
 } as const;
 
 export type Dictionary = typeof fr;
