@@ -24,7 +24,7 @@ mkdir -p "$modules/vercel" "$modules/@vercel/vc-native-linux-x64"
 curl -fsSL --retry 2 --max-time 600 -o "$dossier/lanceur.tgz" "https://registry.npmjs.org/vercel/-/vercel-$VERSION.tgz"
 curl -fsSL --retry 2 --max-time 600 -o "$dossier/binaire.tgz" \
   "https://registry.npmjs.org/@vercel/vc-native-linux-x64/-/vc-native-linux-x64-$VERSION.tgz"
-printf '%s  %s\n' "$EMPREINTE_LANCEUR" "$dossier/lanceur.tgz" "$EMPREINTE_BINAIRE" "$dossier/binaire.tgz" | sha512sum -c --quiet
+printf '%s  %s\n' "$EMPREINTE_LANCEUR" "$dossier/lanceur.tgz" "$EMPREINTE_BINAIRE" "$dossier/binaire.tgz" | sha512sum -c --strict --quiet
 tar -xzf "$dossier/lanceur.tgz" -C "$modules/vercel" --strip-components=1
 tar -xzf "$dossier/binaire.tgz" -C "$modules/@vercel/vc-native-linux-x64" --strip-components=1
 rm -f "$dossier/lanceur.tgz" "$dossier/binaire.tgz"

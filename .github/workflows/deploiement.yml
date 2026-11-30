@@ -80,6 +80,9 @@ jobs:
       indexation: ${{ steps.tirer.outputs.indexation }}
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
+      # The launcher's own switch: should it ever miss its checked binary, it fails rather than download one beside the
+      # token (vc.js, a switch it keeps for its tests; the third review of PR 8).
+      __VERCEL_NATIVE_DOWNLOAD: "0"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
       NEXT_PUBLIC_SITE_URL: https://sovermap.vercel.app
     steps:

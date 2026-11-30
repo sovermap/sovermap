@@ -47,13 +47,17 @@ jobs:
       - run: npm run build
       - run: npm run scan:build
       # The production's CLI of Vercel, installed as the deployment installs it (two exact files checked by their
-      # digests), then asked its version: each PR proves it on the runner, without any secret (the review of PR 8).
+      # digests), then asked its version with the launcher's download switched off, as in the deployment: it fails
+      # rather than fetch a binary of its own, and none is left in its cache. Each PR proves on the runner, without any
+      # secret, that the checked binary is the one that runs (the reviews of PR 8).
       - name: CLI de Vercel, comme au déploiement
         env:
           VERCEL_TELEMETRY_DISABLED: "1"
+          __VERCEL_NATIVE_DOWNLOAD: "0"
         run: |
           bash scripts/deploiement/cli-vercel.sh "$RUNNER_TEMP/cli-vercel"
           timeout 120 node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" --version
+          test ! -e "${XDG_CACHE_HOME:-$HOME/.cache}/com.vercel.cli/native"
 
   # The public e2e batch on a browser the hosted runner already carries (Google Chrome, PW_CHANNEL=chrome): nothing is
   # downloaded, no system package is installed (no `playwright install --with-deps`, which calls apt). The image is
