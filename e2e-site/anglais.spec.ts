@@ -339,7 +339,6 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     ["/en/radiographie/NUAGE.example", "/en/radiographie/nuage.example"],
     ["/en/radiographie/nuage.example?mode=simple", "/en/radiographie/nuage.example"],
     ["/en/societes/hebergeur-fr?page=1", "/en/societes/hebergeur-fr"],
-    ["/en/ministeres/comparer?a=inconnu", "/en/ministeres/comparer"],
     ["/en/recherche/index.json?n=1", "/en/recherche/index.json"],
     ["/en/journal/flux.xml?n=1", "/en/journal/flux.xml"],
   ] as const) {
@@ -347,6 +346,13 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     expect(reponse.status(), sale).toBe(308);
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
+  }
+  // What the day's data decides is a 307, as in French: a ministry the day's list does not have (trap 94).
+  {
+    const reponse = await request.get("/en/ministeres/comparer?a=inconnu", { maxRedirects: 0 });
+    expect(reponse.status()).toBe(307);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search).toBe("/en/ministeres/comparer");
   }
   for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {
     expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);
