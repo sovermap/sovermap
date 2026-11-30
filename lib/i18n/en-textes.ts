@@ -961,9 +961,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Legal basis: the publisher’s legitimate interest in running and protecting the site (GDPR, Article 6(1)(f)).",
             ],
             [
-              "Retention: Vercel’s dashboard shows one hour of runtime logs on the site’s free plan (its documentation, updated on 28 August 2026); its privacy policy gives no figure for how long it keeps either these logs or its other data, kept ",
-              { citation: "as long as necessary" },
-              ".",
+              "Retention: Vercel’s dashboard shows one hour of runtime logs on the site’s free plan (its documentation, updated on 28 August 2026); its privacy policy (last updated on 1 June 2026) gives no figure for how long it keeps either these logs or its other data: it keeps them for “the minimum necessary period to fulfill our legal and contractual obligations”, then deletes or anonymizes them.",
             ],
             [
               "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal against the judgment of the General Court of the EU that upheld this decision is pending before the Court of Justice (case C-703/25 P; no judgment known as of 29 November 2026).",
