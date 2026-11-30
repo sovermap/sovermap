@@ -2,12 +2,12 @@
   "statut": "preparation",
   "avertissement": "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
   "schema": 3,
-  "date": "2026-11-28",
+  "date": "2026-11-30",
   "essai": false,
   "collecte": {
-    "debut": "2026-11-28T11:45:23.000Z",
-    "fin": "2026-11-28T16:05:31.242Z",
-    "dureeMinutes": 260,
+    "debut": "2026-11-30T10:30:28.000Z",
+    "fin": "2026-11-30T14:46:26.601Z",
+    "dureeMinutes": 256,
     "pointDeMesure": "serveur de GitHub Actions (ubuntu-24.04)",
     "resolveur": "Knot Resolver 6.5.1, validation DNSSEC"
   },
@@ -33,7 +33,7 @@
       "iptoasn": "2026-11-20T00:00:00.000Z",
       "sousZoneInterne": "appliquée"
     },
-    "dila": "dila_refOrga_admin_Etat_fr_20261128.json",
+    "dila": "dila_refOrga_admin_Etat_fr_20261130.json",
     "schema": 3
   },
   "sources": [
@@ -41,97 +41,97 @@
       "id": "dila",
       "fiche": 4,
       "etat": "du jour",
-      "date": "2026-11-28T03:32:03.000Z",
+      "date": "2026-11-30T03:32:02.000Z",
       "ageJours": 0,
       "octets": 3175521,
-      "sha256": "c4311fa3e2f9e4a5e237e4efada10dfba8e963524d52b8d500e9c9f3e82255c9"
+      "sha256": "76d7f13117e780d2ef1b081e95b913ce836971f105e9fc87471633a1a36af5ee"
     },
     {
       "id": "ris-ipv4",
       "fiche": 19,
       "etat": "du jour",
-      "date": "2026-11-28T11:41:09.000Z",
+      "date": "2026-11-30T10:13:55.000Z",
       "ageJours": 0,
-      "octets": 5670468,
-      "sha256": "795b4450dc87af114762167b897aaf8cbf5ddf1b2af6ae3453d9cce305d8885c"
+      "octets": 5675802,
+      "sha256": "865e301e89ba5886cc5b26fcf7f69e5fa3c03c27af58b9978e8d4932afea7001"
     },
     {
       "id": "ris-ipv6",
       "fiche": 19,
       "etat": "du jour",
-      "date": "2026-11-28T11:45:40.000Z",
-      "ageJours": -1,
-      "octets": 1348891,
-      "sha256": "11aa8817c56ef235b7b2631e01b03d9923421cc60a4a1d935bdad8ee78757856"
+      "date": "2026-11-30T10:13:55.000Z",
+      "ageJours": 0,
+      "octets": 1351294,
+      "sha256": "c0a46eed29e22aa89cb96f475bb1ec8a779659790f9825ff40b1796d2d00c50f"
     },
     {
       "id": "rir-ripencc",
       "fiche": 21,
       "etat": "du jour",
-      "date": "2026-11-27T23:11:53.000Z",
+      "date": "2026-11-29T23:12:03.000Z",
       "ageJours": 0,
-      "octets": 18147168,
-      "sha256": "f0eed957414f45e1560c4113694cdd1aebd5a49e7e283c51c54db8f2e7747e99"
+      "octets": 18147184,
+      "sha256": "c2cd097da3bc1d28bd253f346ff7d61e13072209fa14c71bdb869bdbed55184c"
     },
     {
       "id": "rir-arin",
       "fiche": 21,
       "etat": "du jour",
-      "date": "2026-11-27T14:00:28.000Z",
+      "date": "2026-11-29T14:00:28.000Z",
       "ageJours": 0,
       "octets": 12940903,
-      "sha256": "eced9f9b54eaa6b8b7aff85a2cdb6d655add026859a8ed509fc44ddc50895492"
+      "sha256": "55fdaf46fe47bce0048e914a91bfa10ca6771aa6eae583c7ca4bb44e7ce5aa46"
     },
     {
       "id": "rir-apnic",
       "fiche": 21,
       "etat": "du jour",
-      "date": "2026-11-27T15:15:02.000Z",
+      "date": "2026-11-29T15:15:01.000Z",
       "ageJours": 0,
-      "octets": 9322329,
-      "sha256": "8d1caf69d314feb9419bf9fd9b0918f339dda3e8e3873d6e0e63ab550c7fb4e6"
+      "octets": 9322653,
+      "sha256": "32b1af0b0656d4f20258b101e67758e444e84a395380ccbae59a8f28a3002486"
     },
     {
       "id": "rir-lacnic",
       "fiche": 21,
       "etat": "du jour",
-      "date": "2026-11-28T03:02:29.000Z",
+      "date": "2026-11-30T03:02:44.000Z",
       "ageJours": 0,
       "octets": 4592431,
-      "sha256": "44c01fca9495674e2a35e942851b0af5c78ea8b1fe80252953be6f68baa9bee3"
+      "sha256": "83224c02dfed515c04ade02a72ed013ce38717171e055a2eb437a44433e7e854"
     },
     {
       "id": "rir-afrinic",
       "fiche": 21,
-      "etat": "du jour",
-      "date": "2026-11-27T00:07:13.000Z",
-      "ageJours": 1,
-      "octets": 1010449,
-      "sha256": "431c41a9be6af6eb86c72035e184a992f132e5825c69adbe45b178cb72fb6610"
+      "etat": "en échec",
+      "date": null,
+      "ageJours": null,
+      "octets": 0,
+      "sha256": null
     },
     {
       "id": "ripe-aut-num",
       "fiche": 22,
       "etat": "du jour",
-      "date": "2026-11-27T23:26:50.000Z",
+      "date": "2026-11-29T23:22:20.000Z",
       "ageJours": 0,
-      "octets": 9007260,
-      "sha256": "0786bd0e7ac545717ee34b22322d8dd8c0c185532b82b9e1fb118059b5ad48f7"
+      "octets": 9008557,
+      "sha256": "62fc1e81220c0087f191329e9dec71ae5a507a5ad4b5fb041d344833dea49101"
     },
     {
       "id": "ripe-organisation",
       "fiche": 22,
       "etat": "du jour",
-      "date": "2026-11-27T23:26:50.000Z",
+      "date": "2026-11-29T23:22:20.000Z",
       "ageJours": 0,
-      "octets": 5462640,
-      "sha256": "f2c010f68a9b24ea7a41ff7e611ae07a3e7a8e211f4f759317a6a64239b4aeee"
+      "octets": 5464002,
+      "sha256": "e0de2f88ce1d823245723949504af4d1ec1159c17a39d6ec50ce31ddfefb0505"
     },
     {
       "id": "cloudflare-ipv4",
       "fiche": 27,
       "etat": "du jour",
-      "date": "2026-11-28T09:14:39.000Z",
+      "date": "2026-11-30T09:14:45.000Z",
       "ageJours": 0,
       "octets": 230,
       "sha256": "f02c6d83bc01ab0ae8577160e036d700c7455359bce054df884e5d7d9e4e9e7b"
@@ -140,7 +140,7 @@
       "id": "cloudflare-ipv6",
       "fiche": 27,
       "etat": "du jour",
-      "date": "2026-11-28T00:10:09.000Z",
+      "date": "2026-11-30T00:10:11.000Z",
       "ageJours": 0,
       "octets": 104,
       "sha256": "9e9d39e3e83bad00c4decafd53c63fa62029f3d95db68de937d2be28234ca0a9"
@@ -149,7 +149,7 @@
       "id": "fastly",
       "fiche": 27,
       "etat": "du jour",
-      "date": "2026-11-28T11:45:23.000Z",
+      "date": "2026-11-30T10:30:28.000Z",
       "ageJours": 0,
       "octets": 451,
       "sha256": "b5e8800ff76c2a8fdcedb7d9b27f23b6cb3158034b157540e594651d42b60bc6"
@@ -159,33 +159,34 @@
       "fiche": 18,
       "etat": "relevé manuel",
       "date": "2026-11-20T00:00:00.000Z",
-      "ageJours": 8,
+      "ageJours": 10,
       "octets": 10955454,
       "sha256": "1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e"
     }
   ],
-  "lecturesEnEchec": 0,
+  "lecturesEnEchec": 1,
   "qualite": {
     "nomsDeLaListe": 101986,
     "nomsMesures": 101986,
     "couverturePourcent": 100,
-    "echecs": 3387,
+    "echecs": 1113,
     "echecsParCode": {
-      "SERVFAIL": 975,
-      "ZONE_MUETTE": 2208,
-      "SOUS_ZONE_MUETTE": 77,
-      "TIMEOUT": 127
+      "SERVFAIL": 831,
+      "ZONE_MUETTE": 218,
+      "ERREUR": 1,
+      "TIMEOUT": 36,
+      "SOUS_ZONE_MUETTE": 27
     },
-    "nomsUneFamilleEnEchec": 5,
-    "tauxEchecPourcent": 3.32,
+    "nomsUneFamilleEnEchec": 7,
+    "tauxEchecPourcent": 1.09,
     "enregistrementsReduits": 0,
     "nomsDilaNeutralises": 0,
     "texteLibreEcarte": {},
     "enregistrementsEnErreur": 0,
-    "domainesEnEchec": 416,
-    "echecsNonConfirmes": 156,
-    "tauxEchecNonConfirmesPourcent": 0.37,
-    "pannesConfirmees": 260,
+    "domainesEnEchec": 276,
+    "echecsNonConfirmes": 19,
+    "tauxEchecNonConfirmesPourcent": 0.05,
+    "pannesConfirmees": 257,
     "pannesConfirmeesPourcent": 0.62,
     "domaines": 41786,
     "domainesEtat": 2012,
@@ -203,17 +204,17 @@
       "nomsConcernes": 3901,
       "etat": "appliquée",
       "liste": "2026-11-19",
-      "methode": "0.3.2",
+      "methode": "0.3.3",
       "controle": {
-        "date": "2026-11-27",
+        "date": "2026-11-30",
         "poses": 20,
         "reponses": 0,
         "codes": {
           "avecAdresse": 0,
           "nxdomain": 1,
           "sansAdresse": 0,
-          "servfail": 11,
-          "delai": 8,
+          "servfail": 8,
+          "delai": 11,
           "autre": 0
         }
       }
@@ -224,22 +225,22 @@
     },
     "controle": {
       "resolveur": "quad9",
-      "noms": 5411,
+      "noms": 5440,
       "mx": 2012
     },
     "debitMaxParServeur": {
-      "questions": 510480,
-      "secondes": 12195,
-      "secondesAuDela": 100,
-      "partAuDelaPourcent": 0.82,
-      "max": 23,
+      "questions": 513763,
+      "secondes": 12505,
+      "secondesAuDela": 3,
+      "partAuDelaPourcent": 0.024,
+      "max": 12,
       "serveur": [],
-      "seconde": "2026-11-28T15:58:12"
+      "seconde": "2026-11-30T14:27:01"
     },
     "disjoncteur": {
-      "compares": 32725,
-      "changes": 25,
-      "part": 0.0007639419404125286
+      "compares": 0,
+      "changes": 0,
+      "part": null
     }
   },
   "territoires": {
@@ -253,13 +254,13 @@
   },
   "journal": {
     "etatInitial": false,
-    "reglesChangees": false,
-    "changements": 67
+    "reglesChangees": true,
+    "changements": 0
   },
-  "jours": 2,
+  "jours": 1,
   "sommes": {
-    "agregats/chiffres.json": "a434f0cedf6ec53397acc2ef00aaab333af3f825887dbb456a679bf5c6fab594",
-    "agregats/historique.json": "f845391a1f57ab5ea07aa2eaa9aca009f08a23987816a1f5aa0de0148776323b",
+    "agregats/chiffres.json": "4208a313bd201f0d168f21356035b2527cb2d5e81a05d5613959ab9c5c3c1830",
+    "agregats/historique.json": "44dfefe682888ccdbbad242572fb81f14ec99bfb0a8dc4168f3cd97329270c92",
     "domaines/00/sommes.json": "68b73ea5dc9019515daae7cf97d5ba27b78667b6910adb519ae9d6fc2b1340dc",
     "domaines/01/sommes.json": "7a615e9232132e8a72df5eb12aa2f15e4652f3c092d03665b60d846c6e35efcf",
     "domaines/02/sommes.json": "ec79c7f7a73413e4faf7a5b0f922b59573c94c1126c69ea68af4cb347e8c4c98",
@@ -516,10 +517,10 @@
     "domaines/fd/sommes.json": "15d812274a783031dfe6bd1d63202e623abe8727555159f0582736f364482d18",
     "domaines/fe/sommes.json": "8d1a6df9c27e986d99f19d32d9722366ece8aad20d8e3d386307738380a511ca",
     "domaines/ff/sommes.json": "0e66b2fe8f225dd8747e9eadb8a2b9ce134162bb82855afe81054e344c957bd0",
-    "index/as.json": "3c2001fc81fe0cb37a75267107aa4fcc1dde865ecf94bbe1d756c3760992a0cd",
+    "index/as.json": "469eef995e13b6c1278d9ce90a1a9adee8c3e84a13115485d7b4bd5459f04767",
     "index/demarches.json": "a49340eb6530863bd1a33f8b0b944a4298f9951d39c998f666898bb0221be4a6",
     "index/domaines.json": "3eb504788c7bee0dd2ff6f8fb7ae54d5ea71bf33dd783165a3304e634f2f97ea",
-    "index/exploitants.json": "88ea21fee67876946d25bda18fe94fce73db202734ff7901eaf7cf1e4112edcd",
+    "index/exploitants.json": "f0a1168cc6078e8235fedbe4ad2fd42269d5b365dae370b23723db96fa7f2d66",
     "index/exploitants/acoss.json": "9b79b0ec6f78548aa2e600710cc0b70d6b9f4303798c12670c7a213c1243dfa3",
     "index/exploitants/actimage-consulting.json": "c143465a4b789842b15a4e5883924e1390bf9b573baa4104fe0b9e4c69761fed",
     "index/exploitants/akamai-international-bv.json": "4f54e13f56b76f64b26699ea10b1ac5b17d00cd1a3e8451ade2e36f3559aea6c",
@@ -590,7 +591,7 @@
     "index/organismes.json": "cf603fad39277b9c4d940bdcd1dc965d343da2af65c1cf22f21160fda819ac1b",
     "index/pays.json": "ccf37be33191bc497d554f4d3e802c642b0c1ca99f189674ac4365bf34b99ebb",
     "index/territoires.json": "4556bc9ffe2b25e917f7a86b8439db59747bc49e80ae1807079f03a05fc4dcb0",
-    "journal/2026/11/2026-11-28.json": "1f8e88bfecc976213c1cce7f4226ebc9a8d23036ed2e34615e950782748b950f",
+    "journal/2026/11/2026-11-30.json": "58cd78ae0a40b6c6050ce3830b46bce34e890f5fc0ce3f2c5c23666246d410c7",
     "noms/00/sommes.json": "fe5249f55f1365452b89f66a84e1f68ccc6e08544e6927384060cf2d5aa6fb52",
     "noms/01/sommes.json": "c5082e36e58f6298baa31f295af89e0de749d5412e366f01fa0e8a7f17d04700",
     "noms/02/sommes.json": "6a67ebc62b3c8fdf2fc176f40d0707e24acbbb07ba51c89cbf2fe9cb9804c6dd",
