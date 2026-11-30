@@ -274,6 +274,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 93. **`git rebase --update-refs` ne déplace pas la branche ouverte quand il commence** (Git 2.56.1, 29/11/2026) : lancé depuis une branche de la pile (`git rebase --update-refs --onto main X sommet` pendant qu'une branche du milieu était ouverte), il a remis la pile sur `main` sauf cette branche, restée sur l'ancienne tranche.
     - Parade : ouvrir d'abord le sommet de la pile (`git switch <sommet>`), puis rebaser ; après chaque rebase, vérifier que chaque branche de la pile a la nouvelle base pour ancêtre (`git merge-base --is-ancestor`).
+    - Même effet, autre cause (30/11/2026) : un commit fait sur une branche du milieu après le dernier rebase n'est pas dans l'historique du sommet ; un rebase du sommet ne le porte donc pas, et cette branche reste à part. Parade : après un commit au milieu, rebaser aussitôt le haut de la pile sur lui (`git rebase --onto <milieu> <ancien sommet du milieu> <sommet>`), puis vérifier que chaque branche est sous le sommet.
 
 94. **Un 308 se garde pour toujours dans le navigateur** (relecture de la PR n° 9, 30/11/2026) : une redirection permanente qui dépend des données du jour (une page de liste au-delà de la dernière, un ministère absent de la liste du jour) resterait vraie dans le navigateur le jour où la page existe.
     - Parade : `redirect()` de Next.js (307) pour ce que décident les données du jour ; `permanentRedirect()` (308) seulement pour une forme d'adresse (clé, valeur, ordre, capitales).
