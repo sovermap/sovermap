@@ -4,9 +4,9 @@ import robots from "../app/robots";
 import {
   agentEntrainement,
   CHEMINS_SANS_ENTRAINEMENT,
-  cleNettoyeeRefusee,
   GROUPES_ADRESSES_NETTOYEES,
   MOTIF_AGENTS_ENTRAINEMENT,
+  REFUS_DU_PARE_FEU,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
   ROBOTS_ENTRAINEMENT,
@@ -45,6 +45,34 @@ const PERMIS = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
   "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
 ];
+
+/** A condition of a group of Vercel's firewall, on the query or a header. */
+type Condition = { type: string; key: string; op: string; value?: string };
+
+/**
+ * Whether groups of conditions refuse a request, read as Vercel's firewall reads them: every condition of a group, any
+ * group; its operators ignore letter case, and so do header names. « eq » and « neq » are read as false on an absent
+ * value, so that the group « nex » must cover an absent header, whatever Vercel does then.
+ */
+function refuseeParLesGroupes(
+  groupes: readonly { conditions: readonly Condition[] }[],
+  requete: string,
+  entetes: Record<string, string>,
+): boolean {
+  const cles = new URLSearchParams(requete);
+  const lus = new Headers(entetes);
+  const vraie = (c: Condition): boolean => {
+    if (c.type !== "query" && c.type !== "header") throw new Error(`type inconnu : ${c.type}`);
+    const valeur = c.type === "query" ? cles.get(c.key) : lus.get(c.key);
+    const egale = valeur !== null && valeur.toLowerCase() === (c.value ?? "").toLowerCase();
+    if (c.op === "ex") return valeur !== null;
+    if (c.op === "nex") return valeur === null;
+    if (c.op === "eq") return egale;
+    if (c.op === "neq") return valeur !== null && !egale;
+    throw new Error(`opérateur inconnu : ${c.op}`);
+  };
+  return groupes.some((groupe) => groupe.conditions.every(vraie));
+}
 
 describe("the training robots (lib/robots-ia.ts)", () => {
   it("names each robot once, by the token its company publishes", () => {
@@ -93,18 +121,25 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual(
       GROUPES_ADRESSES_NETTOYEES,
     );
-    const sans = new Headers();
-    const navigation = new Headers({ RSC: "1" });
-    expect(cleNettoyeeRefusee(new URLSearchParams("__proto__=1"), sans)).toBe(true);
-    expect(cleNettoyeeRefusee(new URLSearchParams("nextInternalLocale=fr"), sans)).toBe(true);
-    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), sans)).toBe(true);
+    // The very groups sent to Vercel, read as its firewall reads them (the review of PR 11): an « eq » written for a
+    // « neq » fails here.
+    const refusee = (requete: string, entetes: Record<string, string> = {}) =>
+      refuseeParLesGroupes(GROUPES_ADRESSES_NETTOYEES, requete, entetes);
+    expect(refusee("__proto__=1")).toBe(true);
+    expect(refusee("nextInternalLocale=fr")).toBe(true);
+    expect(refusee("_rsc=abc")).toBe(true);
     // Another value than « 1 » is not an RSC request for Next.js: the page would render in full (the review of PR 10).
-    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), new Headers({ RSC: "0" }))).toBe(true);
+    expect(refusee("_rsc=abc", { RSC: "0" })).toBe(true);
     // Next.js's own navigations and prefetches send « _rsc » with « RSC: 1 »: never refused.
-    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), navigation)).toBe(false);
+    expect(refusee("_rsc=abc", { RSC: "1" })).toBe(false);
+    expect(refusee("_rsc=abc", { rsc: "1", "Next-Router-Prefetch": "1" })).toBe(false);
     // The site's own keys, and a made-up one that lib/adresse-propre.ts answers with a 308.
     for (const requete of ["", "mode=expert", "page=2", "a=x&b=y", "utm_source=x", "n=1"]) {
-      expect(cleNettoyeeRefusee(new URLSearchParams(requete), sans), requete).toBe(false);
+      expect(refusee(requete), requete).toBe(false);
+    }
+    // Each request that probe:prod and the browser script ask is one that the groups refuse.
+    for (const { chemin, entetes } of REFUS_DU_PARE_FEU) {
+      expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes), chemin).toBe(true);
     }
   });
 });

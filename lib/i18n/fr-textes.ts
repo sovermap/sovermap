@@ -923,7 +923,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site qui refuse aux seuls robots d’entraînement déclarés des IA la lecture des radiographies, sans vérification ni cookie (état lu le 29/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques adresses que le site ne produit jamais (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -949,7 +949,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité (mise à jour le 1er juin 2026) ne chiffre la durée de conservation ni de ces journaux ni de ses autres données : elle les garde pour la durée minimale nécessaire à ses obligations légales et contractuelles, puis les supprime ou les anonymise.",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026). Aucune durée de conservation de ces journaux n’est chiffrée, ni par sa politique de confidentialité (mise à jour le 1er juin 2026), qui ne couvre pas ce qu’il traite pour ses clients, ni par son accord de traitement des données (mis à jour le 17 mars 2026), écrit pour ses offres Pro et Enterprise.",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
@@ -1008,7 +1008,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel, lues le 29/11/2026 : sa politique de confidentialité (mise à jour du 1er juin 2026), ses conditions (mise à jour du 19 octobre 2026) et sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026) ; l’état de son pare-feu pour ce site.",
+      "Pages de Vercel : sa politique de confidentialité (mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; ses conditions (mise à jour du 19 octobre 2026) et sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lues le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -1018,7 +1018,9 @@ export const confidentialite: PageDeTexte = soignee({
     ],
     ["Le cadre juridique de Sovermap (docs/juridique.md, § 2.1 et § 2.2)."],
   ],
-  revision: REVISION_C3,
+  // 30/11/2026: what Vercel's documents say of the logs' retention (its privacy policy does not cover what it does for
+  // its customers; the review of PR 11), and the firewall's rule that also refuses the addresses of I.0 bis.
+  revision: "2026-11-30",
   relu: false,
 });
 

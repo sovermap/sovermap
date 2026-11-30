@@ -85,7 +85,7 @@ export const GROUPES_ADRESSES_NETTOYEES = [
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC).",
+    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [
@@ -99,13 +99,14 @@ export const REGLE_PARE_FEU_ENTRAINEMENT = {
 } as const;
 
 /**
- * Whether the permanent rule refuses a request for its query: one of the named keys that Next.js cleans (« _rsc »
- * unless it comes with « RSC: 1 »).
+ * One request of each form that the permanent rule refuses for its query (GROUPES_ADRESSES_NETTOYEES; a test reads it
+ * against the groups themselves): probe:prod and the browser script of the door's list ask them, and expect the
+ * firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
  */
-export function cleNettoyeeRefusee(requete: URLSearchParams, entetes: Headers): boolean {
-  return (
-    requete.has("__proto__") ||
-    requete.has("nextInternalLocale") ||
-    (requete.has("_rsc") && entetes.get("rsc") !== "1")
-  );
-}
+export const REFUS_DU_PARE_FEU: readonly { readonly chemin: string; readonly entetes?: Readonly<Record<string, string>> }[] =
+  [
+    { chemin: "/?__proto__=sonde" },
+    { chemin: "/?nextInternalLocale=sonde" },
+    { chemin: "/?_rsc=sonde" },
+    { chemin: "/?_rsc=sonde", entetes: { RSC: "0" } },
+  ];

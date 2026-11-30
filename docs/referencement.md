@@ -122,7 +122,7 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 ```json
 {
   "name": "Robots d'entrainement et adresses nettoyees",
-  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC).",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
   "conditionGroup": [
     {
       "conditions": [

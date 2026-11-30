@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fr } from "../lib/i18n/fr";
 import { ADRESSES_PORTE, type Attendu } from "../lib/porte";
+import { REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { securityTxt } from "../lib/securite-txt";
 import { scriptNavigateur } from "../scripts/lib/porte-navigateur";
 
@@ -36,7 +37,23 @@ const bonneReponse = (attendu: Attendu, origineImage = "https://site.example"): 
   }
 };
 
-type Resultat = { origine: string; version: string; adresses: number; checkpoint: string | null; ecarts: string[] };
+type Resultat = {
+  origine: string;
+  version: string;
+  adresses: number;
+  checkpoint: string | null;
+  ecarts: string[];
+  pareFeu: string[];
+};
+
+// The firewall's refusal of each request of REFUS_DU_PARE_FEU, asked after the door's list.
+const REFUS: Faux[] = REFUS_DU_PARE_FEU.map(() => ({
+  status: 403,
+  type: "basic",
+  contentType: "text/plain",
+  texte: "Forbidden",
+  entetes: { "x-vercel-mitigated": "deny" },
+}));
 
 async function executer(fausses: Faux[]): Promise<Resultat> {
   let n = 0;
@@ -56,15 +73,28 @@ async function executer(fausses: Faux[]): Promise<Resultat> {
 }
 
 describe("the browser script of the door's list (point 01 of chantier 2)", () => {
-  it("finds nothing when every address gets the closed door's answer", async () => {
-    const resultat = await executer(ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)));
+  it("finds nothing when every address gets the closed door's answer, and the firewall refuses its requests", async () => {
+    const resultat = await executer([...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS]);
     expect(resultat).toEqual({
       origine: "https://site.example",
       version: "abc1234",
       adresses: ADRESSES_PORTE.length,
       checkpoint: null,
       ecarts: [],
+      pareFeu: [],
     });
+  });
+
+  it("names each request that the firewall lets through, with what it read (the review of PR 11)", async () => {
+    const resultat = await executer(ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)));
+    expect(resultat.ecarts).toEqual([]);
+    expect(resultat.pareFeu).toHaveLength(REFUS_DU_PARE_FEU.length);
+    expect(resultat.pareFeu[0]).toBe(
+      "/?__proto__=sonde répond 404, x-vercel-mitigated absent : pas le refus du pare-feu (403, deny)",
+    );
+    expect(resultat.pareFeu[3]).toBe(
+      "/?_rsc=sonde (RSC: 0) répond 404, x-vercel-mitigated absent : pas le refus du pare-feu (403, deny)",
+    );
   });
 
   it("names the address that answers otherwise, as probe:prod would", async () => {
@@ -96,6 +126,7 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     const resultat = await executer(fausses);
     expect(resultat.checkpoint).toBe(ADRESSES_PORTE[3]?.chemin);
     expect(resultat.ecarts).toEqual([]);
+    expect(resultat.pareFeu).toEqual([]);
   });
 
   it("asks one second apart by default", () => {

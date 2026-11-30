@@ -19,10 +19,10 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
-import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_SANS_ENTRAINEMENT, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
-import { ecartsPorte } from "./lib/porte-controle";
+import { ecartPareFeu, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
@@ -211,18 +211,12 @@ async function main() {
   }
 
   // The named keys that Next.js cleans before a page, each a new entry of the CDN: the firewall's permanent rule
-  // refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the firewall, never the page again.
-  for (const [suite, entetes] of [
-    ["?__proto__=sonde", undefined],
-    ["?nextInternalLocale=sonde", undefined],
-    ["?_rsc=sonde", undefined],
-    ["?_rsc=sonde", { RSC: "0" }],
-  ] as const) {
-    const refus = await get(`${origin}/${suite}`, entetes);
-    if (refus.status !== 403 || refus.headers.get("x-vercel-mitigated") !== "deny") {
-      const avec = entetes === undefined ? "" : " (RSC: 0)";
-      problems.push(`/${suite}${avec} répond ${refus.status}, pas le refus du pare-feu (403)`);
-    }
+  // refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the firewall, never the page again. The
+  // browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU) and judges them the same way.
+  for (const adresse of REFUS_DU_PARE_FEU) {
+    const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes);
+    const ecart = ecartPareFeu(adresse, refus.status, refus.headers.get("x-vercel-mitigated"));
+    if (ecart !== null) problems.push(ecart);
   }
 
   // 5. No source map, nothing private served, a real 404.
