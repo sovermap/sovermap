@@ -39,7 +39,7 @@ Deux écarts attendus ne sont pas des erreurs, et sont expliqués comme tels : u
 ## 4. La politesse
 
 - Le DNS seulement vers les domaines mesurés : aucune requête HTTP, aucune connexion vers leurs sites.
-- Le résolveur de l'ordinateur : un quart de seconde entre deux questions.
+- Le résolveur de l'ordinateur : un quart de seconde entre deux questions. Les seules questions à Team Cymru peuvent passer par un résolveur de la méthode, Quad9 ou Cloudflare (`--resolveur-cymru`), au même rythme, quand celui de l'ordinateur ne répond pas sur sa zone.
 - Team Cymru (fiche 24 du registre des sources) : 100 questions par jour au plus, comptées pour toute la journée (UTC) dans un fichier du dossier de sortie ; un second passage le même jour, avec le même dossier, continue le compte. Le contrôle seulement : ce document dit si Team Cymru concorde, jamais ce qu'il répond.
 - La GLEIF (fiche 31) : deux questions au plus par société (sa maison mère ultime, puis le pays de celle-ci), une seconde au moins entre deux requêtes, avec l'agent utilisateur du projet ; un identifiant reçu n'est employé que s'il a la forme d'un LEI.
 
@@ -56,16 +56,14 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ## 6. Les passages
 
-### Passage du 30/11/2026 : l'état du jour 10
+### Passage du 30/11/2026 : l'état du jour 10 (refait le même jour)
 
-- **L'état vérifié** : la collecte du 30/11/2026 (publiée à 14:48 UTC), commit `bb1579e2a` de la branche `donnees` du nouveau dépôt, méthode 0.3.3. Vérification depuis un ordinateur, à 14:57 UTC, avec l'outil (`pipeline/cli/contre-verifier.ts`), dans un arbre détaché sur ce commit.
-- **Le tirage** : graine 20261130 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN, 5 pour la messagerie.
-- **Le résultat** : **98 contrôles concordent sur 98 faits (100 %)**, au-dessus de l'objectif de 95 % ; 36 contrôles non vérifiables. Questions à Team Cymru ce jour : 38 par l'outil, et 3 à la main pour comprendre la panne ci-dessous (au plus 100).
-- **Par couche** : chaîne CNAME 30 sur 30 ; serveurs de noms 30 sur 30 ; messagerie 25 sur 25 ; réseau (AS) 5 sur 5 ; CDN 3 sur 3 ; maison mère 5 sur 5.
-- **Les 36 contrôles non vérifiables** :
-  - 25 « réseaux » : **le résolveur de l'ordinateur ne répond pas sur la zone de Team Cymru** (« défaillance du serveur », puis délai dépassé), alors que Quad9 y répond à la même question ; Team Cymru ne refuse donc pas le service : son chemin depuis ce résolveur est coupé. La couche se refait quand ce chemin revient ; sinon, l'outil gagnerait un résolveur au choix pour cette seule couche (une PR de `pipeline/`, avec son essai) ;
-  - 6 CDN par plage d'adresses, sans réponse de Team Cymru pour la même raison ;
-  - 5 maisons mères : pas de LEI, ou aucune maison mère déclarée à la GLEIF.
+- **L'état vérifié** : la collecte du 30/11/2026 (publiée à 14:48 UTC), commit `bb1579e2a` de la branche `donnees` du nouveau dépôt, méthode 0.3.3. Vérification depuis un ordinateur, avec l'outil (`pipeline/cli/contre-verifier.ts`), dans un arbre détaché sur ce commit : un premier passage à 14:57 UTC, puis un second à 17:19 UTC, qui le remplace.
+- **Le tirage** : graine 20261130 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN, 5 pour la messagerie (le même tirage aux deux passages).
+- **Le résultat** (le second passage) : **129 contrôles concordent sur 129 faits (100 %)**, au-dessus de l'objectif de 95 % ; 5 contrôles non vérifiables. Questions à Team Cymru ce jour : 79 (au plus 100) : 38 au premier passage et 3 à la main pour comprendre la panne ci-dessous, puis 38 au second.
+- **Par couche** : chaîne CNAME 30 sur 30 ; serveurs de noms 30 sur 30 ; messagerie 25 sur 25 ; réseau (AS) 30 sur 30 ; CDN 9 sur 9 (7 par plage d'adresses, 2 par suffixe) ; maison mère 5 sur 5 (Alter Way, Cloudflare, IONOS, Orange, OVH).
+- **Les 5 contrôles non vérifiables** : la maison mère de la DINUM, de Renater, d'o2switch, d'Incapsula et de Scaleway : pas de LEI, ou aucune maison mère déclarée à la GLEIF.
+- **Le premier passage** : 98 contrôles concordaient sur 98 faits, mais 36 n'étaient pas vérifiables, dont 25 « réseaux » et 6 CDN par plage d'adresses : **le résolveur de l'ordinateur ne répondait pas sur la zone de Team Cymru** (« défaillance du serveur », puis délai dépassé), alors que Quad9 répondait à la même question ; Team Cymru ne refusait donc pas le service : son chemin depuis ce résolveur était coupé. L'outil prend depuis l'option `--resolveur-cymru` (Quad9 ou Cloudflare, les résolveurs de la méthode) pour ces seules questions : la réponse reste celle de Team Cymru, et les autres couches gardent le résolveur de l'ordinateur, indépendant de la collecte. Le second passage a fait passer les questions à Team Cymru par Quad9.
 - **Attribution** : Team Cymru ; GLEIF (CC0).
 
 ### Passage du 23/11/2026 : l'état du jour 3
@@ -99,5 +97,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 git worktree add --detach ../donnees <commit de l'état>
 npx tsx pipeline/cli/contre-verifier.ts --donnees ../donnees --sortie <dossier>
 ```
+
+Si le résolveur de l'ordinateur ne répond pas sur la zone de Team Cymru, ajouter `--resolveur-cymru quad9` (ou `cloudflare`) : ces seules questions passent alors par ce résolveur, et le rapport le dit.
 
 L'outil écrit `<dossier>/contre-verification.md`, un brouillon (le tableau couche par couche, sans les valeurs de Team Cymru), et `<dossier>/resultats.json`, qui nomment tous deux le commit de l'état ; le compte des questions du jour à Team Cymru est dans `<dossier>/questions-<jour>.json`. L'outil tourne depuis un ordinateur, jamais sur les machines de la collecte : sinon, le chemin ne serait plus indépendant. Les désaccords s'expliquent ensuite à la main, ici.

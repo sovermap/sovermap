@@ -6,13 +6,17 @@
 //   that fails (a time limit, a server failure) makes its layer « non vérifiable », never « concorde »;
 // - the AS of the web name's IPv4 addresses by Team Cymru (DNS, card 24: 100 questions a day at most, counted in a file
 //   of the output folder for the whole day), kept for control only: the report says whether it agrees, never what it
-//   answers. RIPEstat is no longer asked: it rests on RIS, which the collection already uses (the review of C.9);
+//   answers. RIPEstat is no longer asked: it rests on RIS, which the collection already uses (the review of C.9).
+//   These questions take the computer's resolver too, or, with --resolveur-cymru, one of the method's (Quad9 or
+//   Cloudflare), when the computer's fails on Team Cymru's zone (30/11/2026): the answer is Team Cymru's either way, and
+//   the report names the path;
 // - a CDN by the provider's documented suffixes and AS (referentiels/cdn.json);
 // - each operator's ultimate parent by GLEIF (card 31), when the company has a LEI, once per company: the category of
 //   its country against the one the state publishes (index/exploitants.json), never one computed again here.
 // Writes <sortie>/resultats.json and <sortie>/contre-verification.md, a draft whose disagreements are explained by hand;
 // both name the state's commit, so that anyone can draw the same domains again.
 //   npx tsx pipeline/cli/contre-verifier.ts --donnees <a checkout of « donnees »> --sortie <folder> [--limite N]
+//     [--resolveur-cymru quad9|cloudflare]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Resolver } from "node:dns/promises";
@@ -34,7 +38,12 @@ import { agentUtilisateur, Telechargeur } from "../sources";
 
 const RACINE = process.cwd();
 const { values: o } = parseArgs({
-  options: { donnees: { type: "string" }, sortie: { type: "string" }, limite: { type: "string" } },
+  options: {
+    donnees: { type: "string" },
+    sortie: { type: "string" },
+    limite: { type: "string" },
+    "resolveur-cymru": { type: "string" },
+  },
 });
 if (o.donnees === undefined || o.sortie === undefined) {
   throw new Error("usage : npx tsx pipeline/cli/contre-verifier.ts --donnees <dossier> --sortie <dossier>");
@@ -42,6 +51,13 @@ if (o.donnees === undefined || o.sortie === undefined) {
 if (o.limite !== undefined && !/^[1-9]\d*$/.test(o.limite)) {
   throw new Error(`--limite : un nombre entier de domaines, au moins 1 (reçu « ${o.limite} »)`);
 }
+/** The method's own resolvers (methode § 5: the daily controls ask Quad9, and Cloudflare the witnesses). */
+const RESOLVEURS_METHODE: Readonly<Record<string, string>> = { quad9: "9.9.9.9", cloudflare: "1.1.1.1" };
+const viaCymru = o["resolveur-cymru"];
+if (viaCymru !== undefined && !Object.hasOwn(RESOLVEURS_METHODE, viaCymru)) {
+  throw new Error(`--resolveur-cymru : quad9 ou cloudflare (reçu « ${viaCymru} »)`);
+}
+const serveurCymru = viaCymru === undefined ? null : (RESOLVEURS_METHODE[viaCymru] ?? null);
 const BUDGET_CYMRU = 100;
 const SOURCES_CONTROLE = new Set(["Team Cymru"]);
 /** A LEI (ISO 17442): what GLEIF answers is checked before it is used in an address or the report. */
@@ -87,6 +103,9 @@ const societes = JSON.parse(readFileSync(path.join(RACINE, "referentiels/societe
 };
 
 const resolveur = new Resolver();
+/** Team Cymru's questions only: the computer's resolver, unless --resolveur-cymru names one of the method's. */
+const resolveurCymru = new Resolver();
+if (serveurCymru !== null) resolveurCymru.setServers([serveurCymru]);
 const pause = () => new Promise((r) => setTimeout(r, 250));
 const telechargeur = new Telechargeur({ agent: agentUtilisateur(process.env["npm_package_version"] ?? "0.1.0") });
 
@@ -141,7 +160,9 @@ async function asCymru(ip: string): Promise<number[] | null> {
   if (cymru >= BUDGET_CYMRU) return null;
   cymru += 1;
   noterBudget();
-  const txt = await demander(() => resolveur.resolveTxt(`${ip.split(".").reverse().join(".")}.origin.asn.cymru.com`));
+  const txt = await demander(() =>
+    resolveurCymru.resolveTxt(`${ip.split(".").reverse().join(".")}.origin.asn.cymru.com`),
+  );
   const champ = txt?.[0]?.join("").split("|")[0]?.trim() ?? "";
   const as = champ
     .split(/\s+/)
@@ -336,15 +357,16 @@ const montrer = (c: Controle) => (SOURCES_CONTROLE.has(c.source) ? "" : c.indepe
 mkdirSync(o.sortie, { recursive: true });
 writeFileSync(
   path.join(o.sortie, "resultats.json"),
-  `${JSON.stringify({ date: etat.date, commit: etat.commit, graine, resultats }, null, 2)}\n`,
+  `${JSON.stringify({ date: etat.date, commit: etat.commit, graine, cymruPar: viaCymru ?? null, resultats }, null, 2)}\n`,
 );
+const cheminCymru = serveurCymru === null ? "par le résolveur de l'ordinateur" : `par ${viaCymru} (${serveurCymru})`;
 const lignes = [
   `# Contre-vérification de l'état du ${etat.date} (C.9)`,
   "",
   `État : commit ${etat.commit} de la branche « donnees ».`,
   `Tirage : graine ${graine} (le jour de l'état), ${STRATES.map((s) => `${s.nombre} « ${s.strate} »`).join(", ")}.`,
   `Résultat : ${concordent} contrôles concordent sur ${verifies} vérifiés${part === null ? "" : ` (${(part * 100).toFixed(1)} %)`} ; ${tous.length - verifies} non vérifiables.`,
-  `Questions : Team Cymru ${cymru} ce jour (au plus ${BUDGET_CYMRU}).`,
+  `Questions : Team Cymru ${cymru} ce jour (au plus ${BUDGET_CYMRU}), ${cheminCymru} ; les autres couches par le résolveur de l'ordinateur.`,
   "Sources de contrôle : Team Cymru ; GLEIF (CC0).",
   "",
   "| Domaine | Strate | Couche | Verdict | Publié | Trouvé ailleurs | Source |",
