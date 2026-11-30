@@ -934,7 +934,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it. Vercel’s bot protection is turned off on this site; what remains active is its automatic protections against attacks, and a rule of the site that refuses the reading of the X-rays to the declared AI training bots alone, with no challenge and no cookie (status read on 29 November 2026). Its “Attack Challenge Mode”, a challenge for every visitor, remains off: it would be turned on only during a real attack.",
+            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it. Vercel’s bot protection is turned off on this site; what remains active is its automatic protections against attacks, and a rule of the site, with no challenge and no cookie: it refuses the reading of the X-rays to the declared AI training bots alone, and refuses to everyone a few requests the site never makes itself (status read on 30 November 2026). Its “Attack Challenge Mode”, a challenge for every visitor, remains off: it would be turned on only during a real attack.",
           ],
         },
         {
@@ -956,12 +956,17 @@ export const confidentialite: PageDeTexte = soignee({
           ],
         },
         {
+          paragraphe: [
+            "Its terms also allow it, during and after the contract, to use the data its service generates, its logs included, “for any business purposes in its sole discretion”, and to disclose them only in aggregate or de-identified form; they say it processes personal data as a controller or as a processor, as applicable. Its privacy notice applies to what it processes as a controller; it lists the IP address of visitors to its customers’ sites among the information it receives from them, and excludes what it processes on a customer’s behalf, which that customer’s own notice governs: for this site, this page.",
+          ],
+        },
+        {
           liste: [
             [
               "Legal basis: the publisher’s legitimate interest in running and protecting the site (GDPR, Article 6(1)(f)).",
             ],
             [
-              "Retention: Vercel’s dashboard shows one hour of runtime logs on the site’s free plan (its documentation, updated on 28 August 2026); its privacy policy (last updated on 1 June 2026) gives no figure for how long it keeps either these logs or its other data: it keeps them for “the minimum necessary period to fulfill our legal and contractual obligations”, then deletes or anonymizes them.",
+              "Retention: Vercel’s dashboard shows one hour of runtime logs on the site’s free plan (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
             ],
             [
               "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal against the judgment of the General Court of the EU that upheld this decision is pending before the Court of Justice (case C-703/25 P; no judgment known as of 29 November 2026).",
@@ -1020,7 +1025,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, Article 82 (cookies and trackers); the CNIL’s guidelines, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Vercel’s pages, read on 29 November 2026: its privacy policy (updated on 1 June 2026), its terms (updated on 19 October 2026) and its documentation of logs (Hobby plan, updated on 28 August 2026); the status of its firewall for this site.",
+      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026), read on 30 November 2026; its documentation of logs (Hobby plan, updated on 28 August 2026), read on 29 November 2026; the status of its firewall for this site, read on 30 November 2026.",
     ],
     [
       "Cloudflare’s privacy policy (effective 4 November 2025) and GitHub’s privacy statement (effective 27 April 2026), read on 29 November 2026.",
@@ -1030,7 +1035,8 @@ export const confidentialite: PageDeTexte = soignee({
     ],
     ["Sovermap’s legal framework (docs/juridique.md, § 2.1 and § 2.2)."],
   ],
-  revision: REVISION_C3,
+  // 30/11/2026: as the French: what Vercel's documents say of the logs, and the firewall's rule (the reviews of PR 11).
+  revision: "2026-11-30",
   relu: false,
 });
 
