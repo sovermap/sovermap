@@ -690,6 +690,38 @@ Le titulaire s'écrit toujours « Les contributeurs de Sovermap ».
 
 - **La vérification mensuelle des copies épinglées (22/11/2026, consigne du propriétaire au point 13, § 8)** : le 3 de chaque mois, `copies.yml` lit les étiquettes de l'image de Knot Resolver (Docker Hub), la Public Suffix List (publicsuffix.org) et la fiche du COG (data.gouv.fr), robots.txt lu d'abord, une requête par source ; une version plus récente ouvre l'issue « Copie épinglée à renouveler ». Fiches 12, 42 et 48 du registre complétées avant tout usage. Premier passage à la main, le 22/11/2026 : l'image et le COG à jour, la Public Suffix List plus récente (2026-11-21 contre 2026-11-19 épinglée).
 
+### Décisions prises seul au chantier 3 (annoncées aux points ; chacune se défait)
+
+- **Le compte personnel** ne passe plus que par un script qui vise l'ancien dépôt par défaut (point 01).
+- **Le port local 3101** (le 3100 est à l'autre projet du propriétaire), écrit aussi dans `.claude/rules/tests.md` (points 01, 04).
+- **Les alertes** partent par l'envoi d'e-mails de Cloudflare vers la boîte déjà vérifiée du propriétaire (point 01) ; le jeton : son geste.
+- **Chaque contrôle rallume les workflows planifiés** (GitHub les éteint après 60 jours sans activité) (point 01).
+- **Mentions légales** : l'option anonyme seule (point 01).
+- **La mention de l'IA** en tête de chaque page de texte et au pied de chaque page (point 01).
+- **Outscale** : la société de détention intermédiaire n'est plus un maillon de la chaîne (point 01).
+- **Les données structurées** nomment Sovermap comme organisation, sans nom de personne (point 01).
+- **Un plan du site**, au pied de chaque page (RGAA, deux moyens d'atteindre chaque page) ; **« Administration centrale »** pour quatre entrées de la liste des ministères qui n'en sont pas ; la légende de la constellation dit « siège retenu » ; la page Accessibilité sur le modèle de la DINUM ; les menus en listes (point 02).
+- **SEC EDGAR** lue à la main (point 02 ; écart du registre dit).
+- **Les 15 branches en 7 PR** (10 déploiements par jour au plus) (point 02), puis 10 PR.
+- **La production construite par Vercel** (pas sur les machines de GitHub) ; sa CLI en deux fichiers vérifiés par leurs empreintes (points 03 et 06, relectures de la PR n° 8).
+- **L'anglais préparé en local**, publié après l'ouverture (point 03) ; le menu compact jusqu'à 816 px avec « FR · EN » (point 03, planche au point d'ouverture).
+- **Les pages 2, 3… d'une société** hors de l'index des moteurs (point 03).
+- **Le déménagement le 29/11**, le jour 8 comme dernier jour publié (point 04).
+- **La PR n° 2 fusionnée** sans attendre les 7 jours de ses versions (vérifiées juste avant) (point 04) ; **la CLI de Vercel 68.0.0** prise avant ce délai (écart dit dans `SECURITY.md`).
+- **La branche `donnees`** protégée contre la suppression et la réécriture, faute de pouvoir la réserver au robot des Actions (point 04).
+- **Google-Extended et Applebot-Extended** refusés sur les radiographies ; **la règle d'urgence (a) lue comme un rythme** ; **www** sur les adresses génériques de Vercel ; **DMARC `p=reject`** ; **le RNE de l'INPI** après l'ouverture ; **le formulaire de « Comparer »** aux contrôles du site ; **les 307** pour ce que décident les données du jour (point 06).
+- **I.0 bis** : la parade au pare-feu pour les clés nommées que Next.js nettoie ; ce qui n'a ni nom ni valeur à viser reste dit (30/11/2026).
+- **`Cross-Origin-Resource-Policy: same-origin`** (G.1, 30/11/2026).
+- **La règle du pare-feu publiée juste avant la fusion** qui l'attend, hors de 19:20 à 23:00 UTC (relecture de la PR n° 11 ; `tasks.md`, I.0 bis) (point 07).
+- **Les PR gardent les numéros de GitHub** (Dependabot a pris le n° 9) ; le texte de chaque PR dit son ancien numéro (point 07).
+- **La page Confidentialité ne dit des documents de Vercel que ce qu'ils disent**, chaque citation lue deux fois ; le risque côté hébergeur (son accord de traitement écrit pour Pro et Enterprise, l'usage propre des journaux) dit au point 07 et au point d'ouverture, sans avis (30/11/2026).
+- **`Referrer-Policy: same-origin`** (G.1, internet.nl ; 30/11/2026, fusion le 01/12) : rien ne part vers les sites cités.
+- **Les outils d'entretien rangés dans le dépôt** (`scripts/entretien/`, PR n° 12) (L, 30/11/2026).
+- **Plus de 9 déploiements le 30/11** seulement en urgence : la PR des outils, celle des en-têtes et celle de Dependabot fusionnées le 01/12.
+- **La collecte du jour lancée par le robot** quand le planificateur de GitHub ne part pas (45 minutes après 09:47 dans le nouveau dépôt, où il ne part presque jamais ; une collecte plus tôt évite le chemin DNS dégradé de l'après-midi) (30/11/2026, piège 97).
+- **Le navigateur ne reçoit que les textes qu'il montre** (`lib/i18n/navigateur.ts`, K, 30/11/2026) : −40 Ko de JavaScript.
+- **La question du point 05 (Brevo)** : réponse attendue ; l'option A s'applique (aucun envoi).
+
 ## 16. Questions pour plus tard (listées seulement)
 
 - L'identité de l'éditeur dans les mentions légales.
