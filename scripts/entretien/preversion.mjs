@@ -35,9 +35,11 @@ const refuse = (message, code = 2) => {
 async function principal() {
   const [reference, mode = "fermee"] = process.argv.slice(2);
   if (!reference || !["fermee", "ouverte"].includes(mode)) refuse("<branche ou commit> [fermee|ouverte] attendus");
-  const vc =
+  // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit.
+  const vc = path.resolve(
     process.env.SOVERMAP_CLI_VERCEL ??
-    path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js");
+      path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js"),
+  );
   const cli = cliNonVerifiee(vc);
   if (cli !== null) refuse(`${cli} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);
   const jeton = process.env.VERCEL_TOKEN ?? "";
@@ -62,12 +64,24 @@ async function principal() {
   const ici = path.join(tmpdir(), "sovermap-preversion");
   mkdirSync(ici, { recursive: true });
   const verrou = path.join(ici, "verrou");
-  if (!prendreVerrou(verrou, process.pid)) refuse("une préversion est déjà en cours");
+  if (!prendreVerrou(verrou, process.pid)) {
+    refuse(
+      "une préversion est déjà en cours (son verrou : <dossier temporaire>/sovermap-preversion/verrou, repris après 2 h)",
+    );
+  }
   const copie = path.join(ici, `copie-${sha.slice(0, 9)}`);
   // The copy (and the pulled variables in it) and the lock never stay behind: an error, an exit, Ctrl+C.
+  // The lock first; each removal on its own, its failure said by its code only (an antivirus can hold a file a moment).
+  const effacer = (chemin, options) => {
+    try {
+      rmSync(chemin, { force: true, maxRetries: 3, ...options });
+    } catch (e) {
+      console.log(`preversion : nettoyage incomplet (${e?.code ?? "erreur"})`);
+    }
+  };
   process.on("exit", () => {
-    rmSync(copie, { recursive: true, force: true });
-    rmSync(verrou, { force: true });
+    effacer(verrou);
+    effacer(copie, { recursive: true });
   });
   process.on("SIGINT", () => process.exit(130));
   const journal = path.join(ici, "journal.log");

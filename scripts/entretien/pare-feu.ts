@@ -34,9 +34,10 @@ type Regles = { hasDraft?: boolean; rules?: { id: string; name: string; active: 
 type Apercu = { data?: { effectsDigest?: string; effects?: unknown[] } };
 
 const [action, empreinteDemandee = ""] = process.argv.slice(2);
-const vc =
+const vc = path.resolve(
   process.env["SOVERMAP_CLI_VERCEL"] ??
-  path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js");
+    path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js"),
+);
 const journaux = path.join(tmpdir(), "sovermap-pare-feu");
 
 /** One command of « vercel firewall » for the project sovermap; its output kept in a log, its stdout returned. */
@@ -58,7 +59,7 @@ function liste(): Regles | null {
     console.log(`rules list : code ${r.code}, illisible`);
     return null;
   }
-  console.log(`brouillon en attente : ${regles.hasDraft === true ? "oui" : "non"}`);
+  console.log(`brouillon en attente : ${regles.hasDraft === false ? "non" : "oui (ou inconnu)"}`);
   for (const regle of regles.rules ?? []) console.log(`  ${regle.id} ; ${regle.name} ; active : ${regle.active}`);
   return regles;
 }
@@ -83,7 +84,7 @@ function principal(): number {
       const regles = liste();
       if (regles === null) return 1;
       // Never mixed with another change waiting in the draft (an emergency rule): it would go out with it.
-      if (regles.hasDraft === true) {
+      if (regles.hasDraft !== false) {
         console.log("pare-feu regle : un brouillon attend déjà ; « apercu », puis le publier ou l'écarter d'abord");
         return 1;
       }

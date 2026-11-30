@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
-import { membresTar, texteSur } from "../lib/fichiers-publies.mjs";
+import { membresTar, nomLong, texteSur } from "../lib/fichiers-publies.mjs";
 import {
   adressesNonPermises,
   CHEMIN_PERSONNEL,
@@ -75,11 +75,15 @@ function principal() {
         refuse(`${base} : pas une archive tar lisible`);
       }
       for (const m of membres) {
-        trouves += compte(m.nom);
-        // A file's content, and the GNU and pax long names (L, x, g), are read as text; the rest has its name only.
-        if (!["0", "\0", "L", "x", "g"].includes(m.type)) continue;
-        lus += 1;
-        trouves += compte(texteOuRefus(m.contenu, `${base}, un membre`));
+        // Every header's names: the member's, its link's, its owner's user and group (a user's name on a PC).
+        trouves += compte(`${m.nom}\n${m.lien}\n${m.proprietaires}`);
+        // A file's content, the GNU long names (L, K: cut at their NUL) and the pax headers (x, g) are read as text.
+        if (m.type === "L" || m.type === "K") {
+          trouves += compte(texteOuRefus(nomLong(m.contenu), `${base}, un nom long`));
+        } else if (["0", "\0", "x", "g"].includes(m.type)) {
+          lus += 1;
+          trouves += compte(texteOuRefus(m.contenu, `${base}, un membre`));
+        }
       }
     } else if (/\.gz$/i.test(fichier)) {
       trouves = compte(texteOuRefus(gunzipSync(brut), base));

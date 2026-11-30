@@ -1,11 +1,11 @@
 // The maintenance tools run from the PC (scripts/entretien/): what can be proved without Vercel's CLI nor its API.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { tmpdir, userInfo } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
-import { membresTar, texteSur } from "../scripts/lib/fichiers-publies.mjs";
+import { membresTar, nomLong, texteSur } from "../scripts/lib/fichiers-publies.mjs";
 import {
   adresseDeLaSortie,
   aliasDeProduction,
@@ -16,7 +16,9 @@ import {
   jsonDeLaSortie,
   porteDesVariables,
   prendreVerrou,
+  processusVivant,
   suppressionRefusee,
+  VERROU_PERIME_MS,
   VERSION_CLI,
 } from "../scripts/lib/vercel-cli.mjs";
 
@@ -61,18 +63,32 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     return path.join(modules, "vercel", "dist", "vc.js");
   };
 
+  // The PC's platform, given: the CI runs these tests on Linux.
+  const verifiee = (vc: string) => cliNonVerifiee(vc, "win32-x64");
+
   it("runs the CLI only beside its verified binary, at the pinned version, with no other before it", () => {
-    expect(cliNonVerifiee(installe("bonne", VERSION_CLI, VERSION_CLI, true))).toBeNull();
-    expect(cliNonVerifiee(installe("sans-binaire", VERSION_CLI, VERSION_CLI, false))).toMatch(/vercel\.exe/);
-    expect(cliNonVerifiee(installe("autre-binaire", VERSION_CLI, "1.0.0", true))).toMatch(/binaire/);
-    expect(cliNonVerifiee(installe("autre-lanceur", "1.0.0", VERSION_CLI, true))).toMatch(/lanceur/);
-    expect(cliNonVerifiee(path.join(DOSSIER, "absente", "node_modules", "vercel", "dist", "vc.js"))).toMatch(/absente/);
+    expect(verifiee(installe("bonne", VERSION_CLI, VERSION_CLI, true))).toBeNull();
+    expect(verifiee(installe("sans-binaire", VERSION_CLI, VERSION_CLI, false))).toMatch(/vercel\.exe/);
+    expect(verifiee(installe("autre-binaire", VERSION_CLI, "1.0.0", true))).toMatch(/binaire/);
+    expect(verifiee(installe("autre-lanceur", "1.0.0", VERSION_CLI, true))).toMatch(/lanceur/);
+    expect(verifiee(path.join(DOSSIER, "absente", "node_modules", "vercel", "dist", "vc.js"))).toMatch(/absente/);
     // Elsewhere than <folder>/node_modules/vercel/dist/vc.js, the check would read a folder the launcher never reads.
-    expect(cliNonVerifiee(path.join(DOSSIER, "ailleurs", "vc.js"))).toMatch(/pas à sa place/);
-    // A binary in a folder that the launcher reads first (the second review of PR 12).
-    const vc = installe("fantome", VERSION_CLI, VERSION_CLI, true);
-    mkdirSync(path.join(path.dirname(vc), "..", "node_modules", "@vercel", "vc-native-win32-x64"), { recursive: true });
-    expect(cliNonVerifiee(vc)).toMatch(/autre binaire/);
+    expect(verifiee(path.join(DOSSIER, "ailleurs", "vc.js"))).toMatch(/pas à sa place/);
+    // Another platform than the verified binary's.
+    expect(cliNonVerifiee(installe("linux", VERSION_CLI, VERSION_CLI, true), "linux-x64")).toMatch(/Windows/);
+  });
+
+  it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
+    for (const [nom, avant] of [
+      ["fantome-dist", ["vercel", "dist", "node_modules"]],
+      ["fantome-lanceur", ["vercel", "node_modules"]],
+      ["fantome-modules", ["node_modules"]],
+    ] as const) {
+      const vc = installe(nom, VERSION_CLI, VERSION_CLI, true);
+      const modules = path.resolve(path.dirname(vc), "..", "..");
+      mkdirSync(path.join(modules, ...avant, "@vercel", "vc-native-win32-x64"), { recursive: true });
+      expect(verifiee(vc), nom).toMatch(/autre binaire/);
+    }
   });
 
   it("gives the CLI no token and forbids it any download", () => {
@@ -123,13 +139,19 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(changementsDuBrouillon("Nothing to publish")).toBeNull();
   });
 
-  it("takes one lock at a time, and takes over the lock of a stopped run", () => {
+  it("takes one lock at a time, and takes over the lock of a stopped run or a stale one", () => {
     const verrou = path.join(DOSSIER, "verrou");
     expect(prendreVerrou(verrou, 111, () => true)).toBe(true);
     expect(readFileSync(verrou, "utf8")).toBe("111");
     expect(prendreVerrou(verrou, 222, () => true)).toBe(false);
+    // Its process is gone (Ctrl+C, a timeout).
     expect(prendreVerrou(verrou, 222, () => false)).toBe(true);
     expect(readFileSync(verrou, "utf8")).toBe("222");
+    // More than two hours old: stale, even if Windows gave its id to a live process since.
+    expect(prendreVerrou(verrou, 333, () => true, Date.now() + VERROU_PERIME_MS + 1000)).toBe(true);
+    expect(readFileSync(verrou, "utf8")).toBe("333");
+    // The real check of a process: this one runs.
+    expect(processusVivant(process.pid)).toBe(true);
   });
 
   it("deletes a preview of the project only, never the production nor one of its addresses", () => {
@@ -142,6 +164,8 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(suppressionRefusee(preview, "")).toBe("autre projet");
     expect(aliasDeProduction(["www.sovermap.com"])).toBe(true);
     expect(aliasDeProduction(["sovermap-abc123-x.vercel.app"])).toBe(false);
+    // Any domain that is not one of Vercel's own preview addresses.
+    expect(aliasDeProduction(["essai.example"])).toBe(true);
   });
 
   it("reads the JSON the CLI prints among its own lines", () => {
@@ -176,15 +200,18 @@ describe("what is read from a file to be published (scripts/lib/fichiers-publies
     // An ANSI « é » (PowerShell 5.1's Set-Content) is not UTF-8: refused, never decoded with U+FFFD.
     expect(texteSur(Buffer.from([0x63, 0x61, 0x66, 0xe9]))).toBeNull();
     expect(texteSur(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01]))).toBeNull();
+    // A real U+FFFD in valid UTF-8 (a workflow's log may hold one) stays readable.
+    expect(texteSur(Buffer.from("un � dans un journal", "utf8"))).toBe("un � dans un journal");
   });
 
-  it("reads a tar archive's members, their long names included, and refuses anything else", () => {
+  it("reads a tar archive's members, their long names and owners included, and refuses anything else", () => {
     const membres = [
       ...membresTar(
         tar(
           entreeTar("a.json", "{}"),
           entreeTar("b.csv", "x,y", "0", "dossier"),
-          entreeTar("././@LongLink", "long", "L"),
+          // A GNU long name ends with a NUL byte, as GNU tar, libarchive and Python write it.
+          entreeTar("././@LongLink", "donnees/un-nom-long.json\0", "L"),
         ),
       ),
     ];
@@ -194,9 +221,20 @@ describe("what is read from a file to be published (scripts/lib/fichiers-publies
       ["././@LongLink", "L"],
     ]);
     expect(Buffer.from(membres[1]?.contenu ?? []).toString("utf8")).toBe("x,y");
+    expect(Buffer.from(nomLong(membres[2]?.contenu ?? new Uint8Array())).toString("utf8")).toBe(
+      "donnees/un-nom-long.json",
+    );
+    // The owner's names, written in each header by the archiver of a PC.
+    const proprietaire = entreeTar("c.json", "{}");
+    proprietaire.write("quelquun", 265, "utf8");
+    expect([...membresTar(tar(proprietaire))][0]?.proprietaires).toContain("quelquun");
     expect(() => [...membresTar(Buffer.from("du texte, pas une archive".repeat(40)))]).toThrow();
     expect(() => [...membresTar(Buffer.alloc(1024))]).toThrow();
     expect(() => [...membresTar(Buffer.alloc(10))]).toThrow();
+    expect(() => [...membresTar(tar(entreeTar("d", "x", "7")))]).toThrow(/type inconnu/);
+    expect(() => [...membresTar(Buffer.concat([tar(entreeTar("e", "x")), Buffer.from("cache")]))]).toThrow(
+      /après la fin/,
+    );
   });
 });
 
@@ -226,13 +264,26 @@ describe("the forbidden words in a file (scripts/entretien/mots-fichiers.mjs), w
   it("reads every member of a release archive, and refuses what it cannot read", () => {
     const archive = gzipSync(tar(entreeTar("donnees/a.json", '{"x":"motessai"}')));
     expect(lancer(fichier("jour.tar.gz", archive)).status).toBe(1);
+    const nomLongCache = gzipSync(
+      tar(entreeTar("././@LongLink", "donnees/motessai.json\0", "L"), entreeTar("x", "{}")),
+    );
+    expect(lancer(fichier("long.tar.gz", nomLongCache)).status).toBe(1);
     expect(lancer(fichier("faux.tar.gz", gzipSync(Buffer.from("du texte, pas une archive")))).status).toBe(2);
     expect(lancer(fichier("image.png", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x01]))).status).toBe(2);
     expect(lancer(fichier("ansi.md", Buffer.from([0x63, 0x61, 0x66, 0xe9]))).status).toBe(2);
-    expect(lancer("--texte", "propre.md").status).toBe(2);
-    const sortie = lancer("mot.md").stdout;
+    expect(lancer("--texte", fichier("propre2.md", "rien")).status).toBe(2);
+    const sortie = lancer(fichier("mot2.md", "un motessai caché")).stdout;
     expect(sortie).toContain("trouvés : 1");
     expect(sortie).not.toContain("motessai");
+  });
+
+  it("finds an e-mail address in data too, assembled here (scan:prive reads this file)", () => {
+    const adresse = ["quelquun", "exemple.org"].join("@");
+    expect(lancer("--donnees", fichier("donnees.json", `{"contact":"${adresse}"}`)).status).toBe(1);
+  });
+
+  it.skipIf(process.platform !== "win32")("finds the Windows user's name, read here at run time", () => {
+    expect(lancer(fichier("utilisateur.md", `dossier de ${userInfo().username} ici`)).status).toBe(1);
   });
 });
 
@@ -254,7 +305,7 @@ describe("the tools use those checks", () => {
     const pareFeu = readFileSync("scripts/entretien/pare-feu.ts", "utf8");
     expect(pareFeu).toContain("cliNonVerifiee(");
     expect(pareFeu).toContain("environnementCli(");
-    expect(pareFeu).toContain("hasDraft === true");
+    expect(pareFeu).toContain("hasDraft !== false");
     expect(pareFeu).not.toMatch(/["'`]--team-level/);
   });
 });

@@ -1,7 +1,7 @@
 // What the maintenance tools (scripts/entretien/) need from Vercel's CLI and API: pure functions, or reading only the
 // CLI's own folder and a lock file. Plain JavaScript, so that the .mjs tools import it without a build (types:
 // vercel-cli.d.mts).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 /** The CLI's version, as scripts/entretien/cli-vercel-pc.sh and scripts/deploiement/cli-vercel.sh install it (a test). */
@@ -40,7 +40,9 @@ export function jsonDeLaSortie(sortie) {
  * reviews of PR 12).
  * @param {string} vc
  */
-export function cliNonVerifiee(vc) {
+export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.arch}`) {
+  // The verified binary is Windows's: elsewhere, the launcher would read its cache before any check.
+  if (plateforme !== "win32-x64") return "ces outils ne vérifient que la CLI de Windows (x64)";
   const morceaux = path.resolve(vc).split(path.sep);
   if (morceaux.slice(-4).join("/") !== "node_modules/vercel/dist/vc.js") {
     return "la CLI n'est pas à sa place (<dossier>/node_modules/vercel/dist/vc.js)";
@@ -162,31 +164,53 @@ export function processusVivant(pid) {
   }
 }
 
+/** A lock older than this is stale whatever its process (Windows soon gives a dead process's id to another one). */
+export const VERROU_PERIME_MS = 2 * 60 * 60 * 1000;
+
 /**
  * Takes a lock file for this process: true when taken, false when a live process holds it. A lock left by a stopped
- * run (Ctrl+C, a timeout) is taken over (the review of PR 12).
+ * run (Ctrl+C, a timeout), or older than two hours, is removed, then taken again exclusively: of two runs that find it
+ * stale at once, one only takes it (the reviews of PR 12).
  * @param {string} fichier
  * @param {number} pid
  * @param {(pid: number) => boolean} [vivant]
+ * @param {number} [maintenant]
  */
-export function prendreVerrou(fichier, pid, vivant = processusVivant) {
+export function prendreVerrou(fichier, pid, vivant = processusVivant, maintenant = Date.now()) {
+  const prendre = () => {
+    try {
+      writeFileSync(fichier, String(pid), { flag: "wx" });
+      return true;
+    } catch (e) {
+      if (/** @type {{ code?: string }} */ (e).code !== "EEXIST") throw e;
+      return false;
+    }
+  };
+  if (prendre()) return true;
+  let ancien = 0;
+  let age = 0;
   try {
-    writeFileSync(fichier, String(pid), { flag: "wx" });
-    return true;
-  } catch (e) {
-    if (/** @type {{ code?: string }} */ (e).code !== "EEXIST") throw e;
+    ancien = Number.parseInt(readFileSync(fichier, "utf8"), 10);
+    age = maintenant - statSync(fichier).mtimeMs;
+  } catch {
+    return prendre();
   }
-  const ancien = Number.parseInt(readFileSync(fichier, "utf8"), 10);
-  if (Number.isInteger(ancien) && ancien > 0 && ancien !== pid && vivant(ancien)) return false;
-  writeFileSync(fichier, String(pid));
-  return true;
+  const tenu = Number.isInteger(ancien) && ancien > 0 && ancien !== pid && vivant(ancien) && age < VERROU_PERIME_MS;
+  if (tenu) return false;
+  rmSync(fichier, { force: true });
+  return prendre();
 }
 
 /**
  * Whether one of these addresses is the production's.
  * @param {unknown[]} alias
  */
-export const aliasDeProduction = (alias) => alias.some((a) => ALIAS_PRODUCTION.includes(String(a).toLowerCase()));
+export const aliasDeProduction = (alias) =>
+  alias.some((a) => {
+    const nom = String(a).toLowerCase();
+    // A preview's addresses are Vercel's own (*.vercel.app); any other domain is refused, the production's first.
+    return ALIAS_PRODUCTION.includes(nom) || !nom.endsWith(".vercel.app");
+  });
 
 /**
  * Why a deployment read from Vercel's API (GET /v13/deployments/<id>) may not be deleted, or null: unread, another
