@@ -2,11 +2,12 @@ name: Déploiement
 
 # The production (MEGA C3, B.5): deployed by the CLI of Vercel from « main », never by Vercel's Git integration, which
 # is unplugged (on the Hobby plan it would refuse a commit signed by the robot). Vercel builds the site on its own
-# machines, as it builds the previews: the job that holds the token runs no package of the project, and the CLI itself
-# comes from its own locked tree (.github/vercel-cli), installed without any script before any secret is given; the
-# CLI is the only code that receives the token, as its option (the fresh audit of the whole site, G.9, the automatic
-# security review that followed, and the review of PR 8: npx had resolved a floating tree beside the token). The CLI's output names the team and the deployment's address: it never enters
-# this public log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
+# machines, as it builds the previews: the job that holds the token runs no package of the project, and no npm. The CLI
+# itself is two exact files of the npm registry (its launcher and its native binary), checked by their pinned digests
+# before any secret is given (scripts/deploiement/cli-vercel.sh, also run by the CI); it is the only code that receives
+# the token, as its option (the fresh audit of the whole site, G.9, the automatic security review that followed, and
+# the two reviews of PR 8). The CLI's output names the team and the deployment's address: it never enters this public
+# log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI
 # (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve the head of « main »: a
@@ -60,8 +61,9 @@ jobs:
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           fi
 
-  # The CLI of Vercel and nothing else: its own locked tree, no package of the project, no build here. The checkout runs no code;
-  # Vercel builds what it sends, with the production's variables and the two given below.
+  # The CLI of Vercel and nothing else: no npm, no package of the project, no build here. Of the checkout, only the
+  # CLI's install script runs, before any secret; Vercel builds what it sends, with the production's variables and the
+  # two given below.
   deployer:
     needs: decider
     if: needs.decider.outputs.deployer == 'true'
@@ -84,15 +86,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Node.js for the CLI of Vercel only: nothing of the project's package-lock.json is installed in this job.
+      # Node.js for the CLI's launcher only: nothing of the project's package-lock.json is installed in this job.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      # The CLI of Vercel, locked by its own package-lock.json (.github/vercel-cli, followed by Dependabot) and installed
-      # without any install script, in a step that holds no secret: no package's code runs before the token is given,
-      # and none of its install scripts ever runs (the review of PR 8: npx resolved a floating tree beside the token).
-      - name: CLI de Vercel, verrouillée, sans script
-        run: npm ci --ignore-scripts --no-audit --no-fund --prefix .github/vercel-cli
+      # The CLI of Vercel: its launcher and its native binary, two exact files of the npm registry checked by their pinned
+      # digests, in a step that holds no secret; the launcher finds its binary there and never downloads another one
+      # (scripts/deploiement/cli-vercel.sh; the two reviews of PR 8). No npm, no lock, no install script.
+      - name: CLI de Vercel, vérifiée par ses empreintes
+        run: bash scripts/deploiement/cli-vercel.sh "$RUNNER_TEMP/cli-vercel"
       # Without .git, the CLI sends no commit and no author (Vercel would refuse the robot's commit, with a message that
       # names the team). The build reads the commit from GITHUB_SHA, given below (lib/site.ts, servedVersion).
       - run: rm -rf .git
@@ -115,8 +117,8 @@ jobs:
         run: |
           journal="$RUNNER_TEMP/vercel.log"
           set +e
-          # The locked CLI, by its path; the token as its option only, never in the environment of what it runs.
-          env -u JETON_VERCEL .github/vercel-cli/node_modules/.bin/vercel pull --yes --environment=production --token "$JETON_VERCEL" > "$journal" 2>&1
+          # The checked CLI, by its path; the token as its option only, its variable out of the CLI's environment.
+          env -u JETON_VERCEL node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" pull --yes --environment=production --token "$JETON_VERCEL" > "$journal" 2>&1
           code=$?
           set -e
           rm -f "$journal"
@@ -144,7 +146,7 @@ jobs:
         run: |
           journal="$RUNNER_TEMP/vercel.log"
           set +e
-          env -u JETON_VERCEL .github/vercel-cli/node_modules/.bin/vercel deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" > "$journal" 2>&1
+          env -u JETON_VERCEL node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" > "$journal" 2>&1
           code=$?
           set -e
           rm -f "$journal"

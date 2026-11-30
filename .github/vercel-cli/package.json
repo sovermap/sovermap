@@ -1,9 +1,0 @@
-{
-  "name": "sovermap-vercel-cli",
-  "private": true,
-  "description": "The CLI of Vercel for the production's workflow (.github/workflows/deploiement.yml): locked by its package-lock.json, followed by Dependabot, installed without any script in a step without secrets.",
-  "license": "EUPL-1.2",
-  "dependencies": {
-    "vercel": "68.0.0"
-  }
-}
