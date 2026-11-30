@@ -109,4 +109,9 @@ export const REFUS_DU_PARE_FEU: readonly { readonly chemin: string; readonly ent
     { chemin: "/?nextInternalLocale=sonde" },
     { chemin: "/?_rsc=sonde" },
     { chemin: "/?_rsc=sonde", entetes: { RSC: "0" } },
+    // The same keys encoded: the firewall decodes a key before it compares it (measured at the rule's publication,
+    // 30/11/2026); a change there would reopen the door to new entries of the CDN.
+    { chemin: "/?%5F%5Fproto%5F%5F=sonde" },
+    { chemin: "/?nextInternal%4Cocale=sonde" },
+    { chemin: "/?%5Frsc=sonde" },
   ];

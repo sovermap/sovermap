@@ -21,6 +21,8 @@ describe("security headers", () => {
     expect(h["Strict-Transport-Security"]).toContain("max-age=");
     expect(h["Cross-Origin-Opener-Policy"]).toBe("same-origin");
     expect(h["Cross-Origin-Resource-Policy"]).toBe("same-origin");
+    // Nothing goes to the sites the pages cite (G.1, internet.nl).
+    expect(h["Referrer-Policy"]).toBe("same-origin");
     expect(h["Permissions-Policy"]).toContain("camera=()");
   });
 
