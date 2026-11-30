@@ -117,12 +117,12 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 
 **`robots.txt`**, indexation ouverte (`app/robots.ts`) : un groupe qui nomme les jetons ci-dessus, avec `Disallow: /radiographie/` (puis `/en/radiographie/` avec les pages anglaises) ; un groupe `*` qui permet tout ; la ligne `Sitemap`. Un robot ne lit que le groupe qui le nomme (RFC 9309, § 2.2.1) : un robot d'entraînement lit donc tout le reste du site. `/radiographie-de-sovermap` n'est pas concernée.
 
-**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
+**La règle du pare-feu de Vercel** : la même liste, pour les robots qui ne lisent pas `robots.txt` ; un refus du pare-feu ne compte ni en requêtes ni en transfert (décision 1 du conseiller). Une seule règle personnalisée (l'offre Hobby en permet trois), seulement de vrais agents (pas les deux jetons de `robots.txt`), chacun borné (`ClaudeBot` n'attrape jamais `Claude-User`) ; les opérateurs de Vercel ignorent la casse. La même règle porte, en groupes « ou », la parade des adresses que Next.js nettoie avant la page (I.0 bis, mesuré sur la préversion porte ouverte le 30/11/2026 : chacune serait une entrée neuve du CDN) : une clé `__proto__` ou `nextInternalLocale`, ou `_rsc` sans l'en-tête `RSC` que les navigations de Next.js envoient avec elle ; une paire vide (`?&`) et les clés à préfixe (`nxtP…`, `nxtI…`) n'ont pas de nom à viser : elles restent, dites dans le plan (M4 bis). Sa copie, sans secret (tirée de `REGLE_PARE_FEU_ENTRAINEMENT`, `lib/robots-ia.ts` ; un test garde les deux égales) :
 
 ```json
 {
-  "name": "Robots d'entrainement hors des radiographies",
-  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies (docs/referencement.md).",
+  "name": "Robots d'entrainement et adresses nettoyees",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC).",
   "conditionGroup": [
     {
       "conditions": [
@@ -132,6 +132,14 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
           "op": "re",
           "value": "(?:^|[^A-Za-z0-9-])(?:GPTBot|ClaudeBot|CCBot|Bytespider|meta-externalagent|Amazonbot|AI2Bot|MistralAI-Training)(?:$|[^A-Za-z0-9-])"
         }
+      ]
+    },
+    { "conditions": [{ "type": "query", "key": "__proto__", "op": "ex" }] },
+    { "conditions": [{ "type": "query", "key": "nextInternalLocale", "op": "ex" }] },
+    {
+      "conditions": [
+        { "type": "query", "key": "_rsc", "op": "ex" },
+        { "type": "header", "key": "rsc", "op": "nex" }
       ]
     }
   ],

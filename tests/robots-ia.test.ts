@@ -4,6 +4,8 @@ import robots from "../app/robots";
 import {
   agentEntrainement,
   CHEMINS_SANS_ENTRAINEMENT,
+  cleNettoyeeRefusee,
+  GROUPES_ADRESSES_NETTOYEES,
   MOTIF_AGENTS_ENTRAINEMENT,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
@@ -83,6 +85,24 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(refuseeParLePareFeu("/", gptbot)).toBe(false);
     for (const agent of PERMIS) {
       expect(refuseeParLePareFeu("/radiographie/impots.gouv.fr", agent), agent).toBe(false);
+    }
+  });
+
+  it("also refuses the named keys that Next.js cleans before a page, never one of the site's (I.0 bis)", () => {
+    // The groups that follow the robots' ones, in this order: Vercel matches any group.
+    expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual(
+      GROUPES_ADRESSES_NETTOYEES,
+    );
+    const sans = new Headers();
+    const navigation = new Headers({ RSC: "1" });
+    expect(cleNettoyeeRefusee(new URLSearchParams("__proto__=1"), sans)).toBe(true);
+    expect(cleNettoyeeRefusee(new URLSearchParams("nextInternalLocale=fr"), sans)).toBe(true);
+    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), sans)).toBe(true);
+    // Next.js's own navigations and prefetches send « _rsc » with the RSC header: never refused.
+    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), navigation)).toBe(false);
+    // The site's own keys, and a made-up one that lib/adresse-propre.ts answers with a 308.
+    for (const requete of ["", "mode=expert", "page=2", "a=x&b=y", "utm_source=x", "n=1"]) {
+      expect(cleNettoyeeRefusee(new URLSearchParams(requete), sans), requete).toBe(false);
     }
   });
 });

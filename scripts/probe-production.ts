@@ -125,6 +125,7 @@ async function main() {
   if (h.get("x-frame-options") !== "DENY") problems.push("X-Frame-Options absent");
   if (!h.get("referrer-policy")) problems.push("Referrer-Policy absente");
   if (h.get("cross-origin-opener-policy") !== "same-origin") problems.push("COOP absente");
+  if (h.get("cross-origin-resource-policy") !== "same-origin") problems.push("CORP absente");
   if (!(h.get("permissions-policy") ?? "").includes("camera=()")) problems.push("Permissions-Policy absente ou ouverte");
   if (h.get("set-cookie")) problems.push("un cookie est posé");
 

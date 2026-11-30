@@ -76,6 +76,9 @@ export function securityHeaders(options: SecurityHeaderOptions): HeaderEntry[] {
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    // No other site's page may load the site's files (G.1, measured missing on the open preview of 30/11/2026); a
+    // search engine or a share preview fetches them from a server, which this header does not concern.
+    { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
     { key: "Permissions-Policy", value: PERMISSIONS_POLICY },
     ...(options.indexing ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
   ];
