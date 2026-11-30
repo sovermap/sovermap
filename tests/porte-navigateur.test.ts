@@ -55,9 +55,13 @@ const REFUS: Faux[] = REFUS_DU_PARE_FEU.map(() => ({
   entetes: { "x-vercel-mitigated": "deny" },
 }));
 
-async function executer(fausses: Faux[]): Promise<Resultat> {
+/** Each request of the script, as it asked it (the review of PR 11). */
+type Appel = { chemin: string; init: RequestInit };
+
+async function executer(fausses: Faux[], appels: Appel[] = []): Promise<Resultat> {
   let n = 0;
-  const fetch = async () => {
+  const fetch = async (chemin: string, init: RequestInit) => {
+    appels.push({ chemin, init });
     const f = fausses[n] ?? bonneReponse("introuvable");
     n += 1;
     const entete = (nom: string) => (nom === "content-type" ? f.contentType : (f.entetes?.[nom] ?? null));
@@ -74,7 +78,8 @@ async function executer(fausses: Faux[]): Promise<Resultat> {
 
 describe("the browser script of the door's list (point 01 of chantier 2)", () => {
   it("finds nothing when every address gets the closed door's answer, and the firewall refuses its requests", async () => {
-    const resultat = await executer([...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS]);
+    const appels: Appel[] = [];
+    const resultat = await executer([...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS], appels);
     expect(resultat).toEqual({
       origine: "https://site.example",
       version: "abc1234",
@@ -83,6 +88,14 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
       ecarts: [],
       pareFeu: [],
     });
+    // The firewall's requests come last, each with its headers (« RSC: 0 » for the fourth), no redirect followed.
+    expect(appels).toHaveLength(ADRESSES_PORTE.length + REFUS_DU_PARE_FEU.length);
+    expect(appels.slice(ADRESSES_PORTE.length)).toEqual(
+      REFUS_DU_PARE_FEU.map((r) => ({
+        chemin: r.chemin,
+        init: { cache: "no-store", redirect: "manual", headers: { ...r.entetes } },
+      })),
+    );
   });
 
   it("names each request that the firewall lets through, with what it read (the review of PR 11)", async () => {
@@ -129,8 +142,8 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     expect(resultat.pareFeu).toEqual([]);
   });
 
-  it("asks one second apart by default", () => {
-    expect(scriptNavigateur()).toContain("derniere + 1000 - Date.now()");
+  it("asks one second apart by default, in both of its loops", () => {
+    expect(scriptNavigateur().split("derniere + 1000 - Date.now()")).toHaveLength(3);
   });
 
   it("is written in ASCII only, so that copying it by hand loses no character", () => {

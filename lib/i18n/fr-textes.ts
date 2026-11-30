@@ -923,7 +923,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques adresses que le site ne produit jamais (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -944,12 +944,17 @@ export const confidentialite: PageDeTexte = soignee({
           ],
         },
         {
+          paragraphe: [
+            "Ses conditions l’autorisent aussi, pendant et après le contrat, à utiliser les données nées de son service, dont ses journaux, à toute fin commerciale, à sa discrétion, et à n’en divulguer que des formes agrégées ou dépersonnalisées ; elles disent qu’il traite les données personnelles comme responsable du traitement ou comme sous-traitant, selon les cas. Sa politique de confidentialité vaut pour ce qu’il traite comme responsable ; elle cite l’adresse IP des visiteurs des sites de ses clients parmi les informations qu’il reçoit d’eux, et exclut ce qu’il traite pour le compte d’un client, que régit la politique de ce client : pour ce site, la présente page.",
+          ],
+        },
+        {
           liste: [
             [
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026). Aucune durée de conservation de ces journaux n’est chiffrée, ni par sa politique de confidentialité (mise à jour le 1er juin 2026), qui ne couvre pas ce qu’il traite pour ses clients, ni par son accord de traitement des données (mis à jour le 17 mars 2026), écrit pour ses offres Pro et Enterprise.",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
@@ -1008,7 +1013,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel : sa politique de confidentialité (mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; ses conditions (mise à jour du 19 octobre 2026) et sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lues le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -1018,8 +1023,9 @@ export const confidentialite: PageDeTexte = soignee({
     ],
     ["Le cadre juridique de Sovermap (docs/juridique.md, § 2.1 et § 2.2)."],
   ],
-  // 30/11/2026: what Vercel's documents say of the logs' retention (its privacy policy does not cover what it does for
-  // its customers; the review of PR 11), and the firewall's rule that also refuses the addresses of I.0 bis.
+  // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
+  // privacy policy; none gives a retention period; the two reviews of PR 11), and the firewall's rule that also
+  // refuses the requests of I.0 bis.
   revision: "2026-11-30",
   relu: false,
 });
