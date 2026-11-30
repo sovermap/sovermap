@@ -949,9 +949,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité ne chiffre la durée de conservation ni de ces journaux ni de ses autres données, gardées ",
-              { citation: "le temps nécessaire" },
-              ".",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026) ; sa politique de confidentialité (mise à jour le 1er juin 2026) ne chiffre la durée de conservation ni de ces journaux ni de ses autres données : elle les garde pour la durée minimale nécessaire à ses obligations légales et contractuelles, puis les supprime ou les anonymise.",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
