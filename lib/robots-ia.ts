@@ -53,9 +53,11 @@ export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
 /**
  * The named keys that Next.js takes away before a page or a route reads the query (specs/001-sovermap/pieges-connus.md,
  * 92): each new value would be a new entry of the CDN, the page rendered in full, and only the firewall sees them
- * (measured on the open preview of 30/11/2026, tasks.md I.0 bis). « _rsc » is refused only without the RSC header that
- * Next.js's own navigations send with it. An empty pair (« ?& ») and the prefixed keys (« nxtP… », « nxtI… ») have no
- * name to aim at: they stay, said in plan.md (M4 bis), with the emergency rule (b) for an answer.
+ * (measured on the open preview of 30/11/2026, tasks.md I.0 bis). « _rsc » is refused unless it comes with the header
+ * « RSC: 1 » that Next.js's own navigations send with it: Next.js 16.4.6 renders a request as RSC only for that exact
+ * value (is-rsc-request.js), so « RSC: 0 » would render the page in full (the review of PR 10). An empty pair (« ?& »),
+ * the prefixed keys (« nxtP… », « nxtI… ») and a made-up « _rsc » with « RSC: 1 » have no name or value to aim at:
+ * they stay, said in plan.md (M4 bis), with the emergency rule (b) for an answer.
  */
 export const GROUPES_ADRESSES_NETTOYEES = [
   { conditions: [{ type: "query", key: "__proto__", op: "ex" }] },
@@ -64,6 +66,12 @@ export const GROUPES_ADRESSES_NETTOYEES = [
     conditions: [
       { type: "query", key: "_rsc", op: "ex" },
       { type: "header", key: "rsc", op: "nex" },
+    ],
+  },
+  {
+    conditions: [
+      { type: "query", key: "_rsc", op: "ex" },
+      { type: "header", key: "rsc", op: "neq", value: "1" },
     ],
   },
 ] as const;
@@ -91,11 +99,13 @@ export const REGLE_PARE_FEU_ENTRAINEMENT = {
 } as const;
 
 /**
- * Whether the permanent rule refuses a request for its query: one of the named keys that Next.js cleans (« _rsc » only
- * without the RSC header).
+ * Whether the permanent rule refuses a request for its query: one of the named keys that Next.js cleans (« _rsc »
+ * unless it comes with « RSC: 1 »).
  */
 export function cleNettoyeeRefusee(requete: URLSearchParams, entetes: Headers): boolean {
   return (
-    requete.has("__proto__") || requete.has("nextInternalLocale") || (requete.has("_rsc") && !entetes.has("rsc"))
+    requete.has("__proto__") ||
+    requete.has("nextInternalLocale") ||
+    (requete.has("_rsc") && entetes.get("rsc") !== "1")
   );
 }

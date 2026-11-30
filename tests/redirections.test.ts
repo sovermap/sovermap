@@ -38,7 +38,9 @@ describe("the site's other addresses (MEGA C3, C.6)", () => {
     });
     expect(await ecartRedirection("https://temporaire.example/", `${ORIGINE}/`, s.lire)).toContain("307");
     expect(await ecartRedirection("https://servie.example/", `${ORIGINE}/`, s.lire)).toContain("200");
-    expect(await ecartRedirection("https://perdu.example/methode", `${ORIGINE}/methode`, s.lire)).not.toBeNull();
+    expect(await ecartRedirection("https://perdu.example/methode", `${ORIGINE}/methode`, s.lire)).toContain(
+      "le chemin perdu",
+    );
     expect(await ecartRedirection("http://a.example/", `${ORIGINE}/`, s.lire)).toContain("3 sauts");
   });
 

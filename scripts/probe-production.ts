@@ -210,6 +210,21 @@ async function main() {
     if (encodee.status !== 404) problems.push(`/pays/%65tats-unis répond ${encodee.status}, pas 404`);
   }
 
+  // The named keys that Next.js cleans before a page, each a new entry of the CDN: the firewall's permanent rule
+  // refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the firewall, never the page again.
+  for (const [suite, entetes] of [
+    ["?__proto__=sonde", undefined],
+    ["?nextInternalLocale=sonde", undefined],
+    ["?_rsc=sonde", undefined],
+    ["?_rsc=sonde", { RSC: "0" }],
+  ] as const) {
+    const refus = await get(`${origin}/${suite}`, entetes);
+    if (refus.status !== 403 || refus.headers.get("x-vercel-mitigated") !== "deny") {
+      const avec = entetes === undefined ? "" : " (RSC: 0)";
+      problems.push(`/${suite}${avec} répond ${refus.status}, pas le refus du pare-feu (403)`);
+    }
+  }
+
   // 5. No source map, nothing private served, a real 404.
   const scripts = [...home.text.matchAll(/<script[^>]+src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1] ?? "");
   for (const src of scripts.slice(0, 5)) {

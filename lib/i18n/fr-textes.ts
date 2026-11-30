@@ -634,7 +634,17 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               "), sur le même réseau AS13335.",
             ],
             [
-              "Certificats : seules les autorités nommées dans la zone (enregistrements CAA) peuvent en émettre pour sovermap.com : Let’s Encrypt, et celles qu’y ajoute Cloudflare pour son propre service.",
+              "Certificats : seules les autorités nommées dans la zone (enregistrements CAA) sont autorisées à en émettre pour sovermap.com : Let’s Encrypt (",
+              { valeur: "letsencrypt.org" },
+              "), et celles qu’y ajoute Cloudflare pour son propre service (",
+              { valeur: "comodoca.com" },
+              ", ",
+              { valeur: "digicert.com" },
+              ", ",
+              { valeur: "pki.goog" },
+              ", ",
+              { valeur: "ssl.com" },
+              ").",
             ],
             [
               "Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement.",
@@ -667,7 +677,8 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
       "La politique de sécurité du site (aucun tiers) et ses tests de bout en bout (aucune requête vers un autre domaine).",
     ],
   ],
-  revision: REVISION,
+  // The chain measured on 30/11/2026 (F.5): the page says the day of its measure (the review of PR 10).
+  revision: "2026-11-30",
   relu: false,
 });
 

@@ -98,7 +98,9 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(cleNettoyeeRefusee(new URLSearchParams("__proto__=1"), sans)).toBe(true);
     expect(cleNettoyeeRefusee(new URLSearchParams("nextInternalLocale=fr"), sans)).toBe(true);
     expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), sans)).toBe(true);
-    // Next.js's own navigations and prefetches send « _rsc » with the RSC header: never refused.
+    // Another value than « 1 » is not an RSC request for Next.js: the page would render in full (the review of PR 10).
+    expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), new Headers({ RSC: "0" }))).toBe(true);
+    // Next.js's own navigations and prefetches send « _rsc » with « RSC: 1 »: never refused.
     expect(cleNettoyeeRefusee(new URLSearchParams("_rsc=abc"), navigation)).toBe(false);
     // The site's own keys, and a made-up one that lib/adresse-propre.ts answers with a 308.
     for (const requete of ["", "mode=expert", "page=2", "a=x&b=y", "utm_source=x", "n=1"]) {

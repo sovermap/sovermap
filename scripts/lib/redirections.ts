@@ -11,6 +11,7 @@ export async function ecartRedirection(
   cible: string,
   lire: (adresse: string) => Promise<Saut>,
 ): Promise<string | null> {
+  const but = new URL(cible).href;
   let adresse = depart;
   for (let saut = 1; saut <= 3; saut += 1) {
     const reponse = await lire(adresse);
@@ -18,7 +19,11 @@ export async function ecartRedirection(
       return `${depart} : le saut ${saut} répond ${reponse.status}, pas une redirection permanente (308)`;
     }
     adresse = new URL(reponse.location, adresse).href;
-    if (adresse === cible) return saut <= 2 ? null : `${depart} : ${saut} sauts jusqu'à ${cible}, pour deux au plus`;
+    if (adresse === but) return saut <= 2 ? null : `${depart} : ${saut} sauts jusqu'à ${but}, pour deux au plus`;
+    // The origin reached at another page: the path was lost on the way (the review of PR 10).
+    if (new URL(adresse).origin === new URL(but).origin) {
+      return `${depart} : renvoyée vers ${adresse}, le chemin perdu (attendu : ${but})`;
+    }
   }
-  return `${depart} n'arrive pas à ${cible} en trois sauts`;
+  return `${depart} n'arrive pas à ${but} en trois sauts`;
 }

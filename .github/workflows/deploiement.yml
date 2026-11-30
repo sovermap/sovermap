@@ -31,8 +31,8 @@ concurrency:
 
 jobs:
   # A push or a manual run always deploys; the daily run, only when the production serves another commit than main's.
-  # The production's own address (C.2); the redirects are followed all the same: a redirect read as « no version »
-  # would deploy every day.
+  # The production's own address (C.2); the redirects are followed all the same, so that a redirect is never read as
+  # « no version » (an unread version deploys nothing and says so: the review of PR 5).
   decider:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
