@@ -124,8 +124,8 @@ describe("the IndexNow script", { timeout: 60_000 }, () => {
     const attendre = lancer(pages, { TOUT: "true" }, 429);
     expect(attendre.code).toBe(1);
     expect(attendre.sortie).toContain("à relancer plus tard");
-    // At least a second between two requests to the site (CLAUDE.md).
-    const site = jour.appels.filter((a) => a.u.startsWith(SITE)).map((a) => a.t);
+    // At least a second between two requests to the site (CLAUDE.md): the site's requests, by their origin.
+    const site = jour.appels.filter((a) => new URL(a.u).origin === SITE).map((a) => a.t);
     expect(site).toHaveLength(3);
     // Read on the fake's wall clock, at a millisecond: the script waits a full second on its monotonic clock.
     for (let i = 1; i < site.length; i += 1) expect((site[i] ?? 0) - (site[i - 1] ?? 0)).toBeGreaterThanOrEqual(999);
