@@ -1,9 +1,11 @@
-// Deletes ONE deployment of the project sovermap by its id (a preview once checked, a cancelled or failed one), after
-// checking through Vercel's API that it belongs to this very project and is not the production (the owner's rule:
-// one by one, by their id, never « vercel remove sovermap »). Prints codes and checks only.
+// Deletes ONE preview of the project sovermap by its id (once checked, or cancelled, or failed), after checking through
+// Vercel's API that the linked project is sovermap, that the deployment belongs to it, and that it is not the
+// production: neither its target nor one of its addresses (the owner's rule: one by one, by their id, never « vercel
+// remove sovermap »). Prints codes and checks only.
 // From the repository's root, with the project's token in .env.local (never shown):
 //   node --env-file=.env.local scripts/entretien/supprimer-deploiement.mjs <dpl_…>
 import { readFileSync } from "node:fs";
+import { PROJET, suppressionRefusee } from "../lib/vercel-cli.mjs";
 
 const id = process.argv[2] ?? "";
 if (!/^dpl_[A-Za-z0-9]+$/.test(id)) {
@@ -16,9 +18,12 @@ if (jeton === "") {
   process.exit(1);
 }
 const projet = JSON.parse(readFileSync(".vercel/project.json", "utf8"));
-const url = `https://api.vercel.com/v13/deployments/${id}?teamId=${encodeURIComponent(projet.orgId)}`;
-const appel = async (methode) => {
-  const r = await fetch(url, { method: methode, headers: { Authorization: `Bearer ${jeton}` } });
+const equipe = `teamId=${encodeURIComponent(String(projet.orgId ?? ""))}`;
+const appel = async (methode, chemin) => {
+  const r = await fetch(`https://api.vercel.com${chemin}?${equipe}`, {
+    method: methode,
+    headers: { Authorization: `Bearer ${jeton}` },
+  });
   let j = null;
   try {
     j = await r.json();
@@ -27,16 +32,17 @@ const appel = async (methode) => {
   }
   return { code: r.status, j };
 };
-const vu = await appel("GET");
-const memeProjet = vu.j?.projectId === projet.projectId;
-const cible = vu.j?.target ?? "preview";
+// The project the link names must be sovermap, read from Vercel itself.
+const lie = await appel("GET", `/v9/projects/${encodeURIComponent(String(projet.projectId ?? ""))}`);
+const vu = await appel("GET", `/v13/deployments/${id}`);
+const refus = lie.j?.name !== PROJET ? "le projet lié n'est pas sovermap" : suppressionRefusee(vu.j, projet.projectId);
 console.log(
-  `lecture : HTTP ${vu.code} ; projet sovermap : ${memeProjet} ; cible : ${cible} ; état : ${vu.j?.readyState ?? "?"}`,
+  `lecture : HTTP ${vu.code} ; cible : ${vu.code === 200 ? (vu.j?.target ?? "preview") : "?"} ; état : ${vu.j?.readyState ?? "?"} ; refus : ${refus ?? "aucun"}`,
 );
-if (vu.code !== 200 || !memeProjet || cible === "production") {
-  console.log("supprimer-deploiement : refus (autre projet, production, ou lecture impossible)");
+if (vu.code !== 200 || refus !== null) {
+  console.log("supprimer-deploiement : rien n'est supprimé");
   process.exit(1);
 }
-const rm = await appel("DELETE");
+const rm = await appel("DELETE", `/v13/deployments/${id}`);
 console.log(`suppression : HTTP ${rm.code} ; état : ${rm.j?.state ?? "?"}`);
 process.exit(rm.code === 200 ? 0 : 1);

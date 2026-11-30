@@ -24,14 +24,16 @@ export function enAscii(texte: string): string {
 /**
  * The script made to run in the background of the tab, its result left in `window.__porte` (« en cours » until then):
  * Claude in Chrome's JavaScript tool waits for no promise and stops a run after 45 seconds, and the list lasts about a
- * minute. Read the result afterwards with `JSON.stringify(window.__porte)`.
+ * minute. Read the result afterwards with `JSON.stringify(window.__porte)`. A second launch while the first runs does
+ * nothing (one pass at a time, CLAUDE.md).
  */
 export function enArrierePlan(script: string): string {
   if (!script.startsWith("await ")) throw new Error("le script ne commence pas par await");
   const corps = script.slice("await ".length).replace(/;\s*$/, "");
   return enAscii(
-    `window.__porte = "en cours";\n(async () => {\n  try {\n    window.__porte = await ${corps};\n` +
-      `  } catch (e) {\n    window.__porte = "erreur : " + String(e);\n  }\n})();\n"lancé";`,
+    `if (window.__porte === "en cours") {\n  "déjà en cours";\n} else {\n  window.__porte = "en cours";\n` +
+      `  (async () => {\n    try {\n      window.__porte = await ${corps};\n    } catch (e) {\n` +
+      `      window.__porte = "erreur : " + String(e);\n    }\n  })();\n  "lancé";\n}`,
   );
 }
 

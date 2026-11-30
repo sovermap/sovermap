@@ -171,6 +171,8 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     const lancer = new Function("window", "fetch", "document", "location", enFond) as (...v: unknown[]) => void;
     lancer(fenetre, fetch, document, location);
     expect(fenetre.__porte).toBe("en cours");
+    // A second launch while the first runs does nothing: one pass at a time (the review of PR 12).
+    lancer(fenetre, fetch, document, location);
     await vi.waitFor(() => expect(fenetre.__porte).not.toBe("en cours"));
     expect(fenetre.__porte).toMatchObject({
       adresses: ADRESSES_PORTE.length,
@@ -178,6 +180,14 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
       ecarts: [],
       pareFeu: [],
     });
+    expect(n).toBe(fausses.length);
+    // A failure is said in window.__porte, never lost.
+    const enPanne = async () => {
+      throw new Error("réseau");
+    };
+    lancer(fenetre, enPanne, document, location);
+    await vi.waitFor(() => expect(fenetre.__porte).not.toBe("en cours"));
+    expect(fenetre.__porte).toBe("erreur : Error: réseau");
     expect(() => enArrierePlan("(async () => 1)()")).toThrow();
   });
 });
