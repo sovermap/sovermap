@@ -5,6 +5,7 @@ import { CarteFrance, dansLeFondDeCarte, departementsDeLaRegion } from "@/compon
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Domaines } from "@/components/territoires/Domaines";
+import { adressePropre, exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import {
   adresseCommune,
   adresseDepartement,
@@ -17,11 +18,14 @@ import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe, robotsDe } from "@/lib/referencement";
 
-type Props = { params: Promise<{ cle: string }> };
+type Props = { params: Promise<{ cle: string }>; searchParams: RequetePage };
 const t = fr.territoires;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const code = codeDeAdresse((await params).cle, "departement");
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { cle } = await params;
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (!adressePropre(`/departements/${cle}`, await searchParams).propre) return {};
+  const code = codeDeAdresse(cle, "departement");
   const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
   if (code === null || departement === undefined) return {};
   return {
@@ -36,10 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. An address whose name is not the
 // département's answers with a permanent redirect to the right one.
-export default async function DepartementPage({ params }: Props) {
+export default async function DepartementPage({ params, searchParams }: Props) {
   const { cle } = await params;
   const code = codeDeAdresse(cle, "departement");
   if (code === null) notFound();
+  await exigerAdressePropre(`/departements/${cle}`, searchParams);
   const territoires = await indexTerritoiresDuJour();
   const departement = territoires.departements.get(code);
   if (departement === undefined) notFound();
@@ -66,7 +71,7 @@ export default async function DepartementPage({ params }: Props) {
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
       <h1 className="titre-page">{t.titrePage(departement.nom)}</h1>
       {surLaCarte ? (
-        <figure className="releve">
+        <figure className="releve" role="group" aria-label={t.fond}>
           <CarteFrance
             titre={collectivite ? t.carteCollectivite(departement.nom) : t.carteDepartement(departement.nom)}
             surligner={new Set([code])}
@@ -77,14 +82,14 @@ export default async function DepartementPage({ params }: Props) {
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">
         <h2 id="departement-conseil">{collectivite ? t.conseilCollectivite : t.conseilDepartemental}</h2>
-        <Domaines domaines={fichier.conseil} />
+        <Domaines domaines={fichier.conseil} titre="departement-conseil" />
       </section>
       <section className="releve" aria-labelledby="departement-communes">
         <h2 id="departement-communes">{t.communes}</h2>
         {fichier.communes.length === 0 ? (
           <p>{t.aucun}</p>
         ) : (
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="departement-communes">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.commune}</th>
@@ -113,7 +118,7 @@ export default async function DepartementPage({ params }: Props) {
         {fichier.groupements.length === 0 ? (
           <p>{t.aucun}</p>
         ) : (
-          <table className="releve-table liste-releve">
+          <table className="releve-table liste-releve" aria-labelledby="departement-groupements">
             <thead>
               <tr>
                 <th scope="col">{t.colonnes.groupement}</th>

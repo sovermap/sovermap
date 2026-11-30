@@ -5,6 +5,7 @@ import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
+import { adressePropre, exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, paysDuSlug, societesDuPays } from "@/lib/donnees/pays";
@@ -13,14 +14,15 @@ import { nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe, robotsDe } from "@/lib/referencement";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: RequetePage };
 
 const t = fr.pays;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = paysDuSlug(slug);
-  if (p === null) return {};
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (p === null || !adressePropre(`/pays/${slug}`, await searchParams).propre) return {};
   // Indexable only when the country serves at least one domain: an empty page is never offered to the engines
   // (docs/referencement.md). Behind a closed door, the reader reads nothing.
   const etat = await lecteur.etat();
@@ -38,9 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // A country's page (D.2, R7): the domains served from companies whose ultimate parent has its seat there, and those
 // companies, each leading to its page. The country of a seat, never the place of the servers (DESIGN.md §8). Behind a
 // closed door, no data is read: « not found ».
-export default async function PaysPage({ params }: Props) {
+export default async function PaysPage({ params, searchParams }: Props) {
   const p = paysDuSlug((await params).slug);
   if (p === null) notFound();
+  await exigerAdressePropre(`/pays/${(await params).slug}`, searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   const [luPays, luSocietes] =

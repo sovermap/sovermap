@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Valeur } from "@/components/texte/Valeur";
+import { exigerAdressePropre, type RequetePage } from "@/lib/adresse-propre";
 import { cheminJour, estJour, joursPublies, lireJour, parCouche } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -11,7 +12,7 @@ import { dateFr, nombre } from "@/lib/i18n/format";
 import { fr } from "@/lib/i18n/fr";
 import { partageDe, robotsDe } from "@/lib/referencement";
 
-type Props = { params: Promise<{ date: string }> };
+type Props = { params: Promise<{ date: string }>; searchParams: RequetePage };
 
 const t = fr.journal;
 
@@ -31,9 +32,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // A day of the journal (D.2, R10): its confirmed changes by layer, each domain leading to its Radiographie. A day the
 // state does not publish: « not found ». Behind a closed door, no data is read: « not found ».
-export default async function JourPage({ params }: Props) {
+export default async function JourPage({ params, searchParams }: Props) {
   const { date } = await params;
   if (!estJour(date)) notFound();
+  await exigerAdressePropre(`/journal/${date}`, searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();

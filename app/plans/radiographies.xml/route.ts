@@ -1,3 +1,4 @@
+import { requetePropre } from "@/lib/adresse-propre";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { lecteur } from "@/lib/donnees/lecture";
 import { ADRESSES_PAR_PLAN, type AdressePlan, CACHE_PLANS, plan } from "@/lib/referencement";
@@ -9,8 +10,11 @@ import { indexingOpen, origineDuSite } from "@/lib/site";
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
 
-export async function GET(): Promise<Response> {
+export async function GET(requete: Request): Promise<Response> {
   if (!indexingOpen()) return ABSENT();
+  // Any query answers a 308 to the route's own path, with nothing read (G.9: each would be a new entry of the CDN).
+  const sale = requetePropre(requete);
+  if (sale !== null) return sale;
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return etat.statut === "indisponible" ? INDISPONIBLE() : ABSENT();
   const lu = await lecteur.fichier("index/domaines.json");

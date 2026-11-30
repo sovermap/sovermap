@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { enTetesDeCache } from "./lib/cache";
-import { reecrituresPorte } from "./lib/porte";
+import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
 import { indexingOpen, servedVersion } from "./lib/site";
 
@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
   },
   // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
   async rewrites() {
-    return { beforeFiles: reecrituresPorte(), afterFiles: [], fallback: [] };
+    return { beforeFiles: reecritures(), afterFiles: [], fallback: [] };
   },
 };
 

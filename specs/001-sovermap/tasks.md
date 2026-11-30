@@ -188,3 +188,98 @@ Brief du 20/11/2026 (dossier du propriétaire). Décisions C2-1 à C2-4 : `plan.
 - [ ] IPtoASN : redemander au propriétaire une nouvelle copie au point qui suit les 80 jours de la précédente (relevé du 20/11/2026 : vers le 08/02/2027), avec le clic par clic ; la verser dans la Release `sources-iptoasn`.
 - [ ] Le README des données (`pipeline/donnees/README.md`, publié en tête de `donnees`) dit encore que son historique ne se réécrit jamais : le corriger (la réécriture du 25/11/2026), dans une PR qui touche `pipeline/`, avec son essai.
 - [ ] Avant l'ouverture, vérifier que la protection de Vercel laisse passer les robots de Google et de Bing, et les téléchargements par script des données ouvertes (consigne du point 01, 20/11/2026 : le « Security Checkpoint » de Vercel a répondu 403 aux contrôles de `probe:prod`).
+
+## C3 — En ligne (T7 à T11)
+
+Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du long), I sur le seul mot du propriétaire, puis J, K et L. Chaque case porte sa preuve ; le journal du chantier (dossier du propriétaire) donne le détail daté.
+
+### Prérequis
+- [x] Le robot : l'application GitHub « sovermap » de l'organisation (App ID 5971287), installée sur tous ses dépôts, 16 permissions de dépôt plus Metadata, aucune d'organisation ; clé privée rangée sans être lue ; `jeton.mjs --statut` : « statut : bon » ; `sovermap[bot]` (identifiant 362490283). Preuve : journal du 28/11/2026, 22:15 UTC.
+- [x] L'organisation : double authentification exigée ; les membres ne suppriment ni ne transfèrent de dépôt ; profil (nom, description, site, contact@, logo) ; domaine sovermap.com vérifié (C.9). Preuve : journal du 28/11/2026, 22:25 UTC ; API publique : `is_verified=true`.
+- [x] Les garde-fous locaux : règles `deny` (clé, liste des mots), crochet de Claude Code (85 cas d'essai avec le garde d'envoi), crochet `pre-push` (essai par de vrais envois), aide git du robot, le compte personnel par un seul script, pour l'ancien dépôt seulement. Preuve : journal des 28 et 29/11/2026.
+
+### Partie A — La reprise
+- [x] A.1 Les jours 6, 7 et 8. Preuve : jour 6 (26/11) non publié (garde-fous rouges : chemin DNS de GitHub dégradé ; rien de faux publié) ; jours 7 et 8 publiés (277 et 260 min ; échecs non confirmés 0,26 et 0,37 %) ; croissance du jour 7 au jour 8 : 4,11 Mo, dont 69 % d'effet de démarrage du tour de contrôle de 33 jours ; parade : méthode 0.3.3 (un échec qui dure garde son code publié ; `pipeline/publication.ts`, 4 tests).
+- [x] A.2 Les parts au jour 8 : « confirmé » 49,1 %, « probable » 28,3 %, « non déterminé » 22,6 % (1 435 noms web « État » qui répondent).
+- [x] A.3 La copie de secours du chantier 2 supprimée (absente, 28/11/2026).
+- [x] A.4 Avis de sécurité : 0 pour Next.js 16.4.6, React 19.3.1 et les dépendances (`npm audit`) ; Node.js 26.13.1, LTS du jour.
+- [ ] A.5 Les mises à jour : 6 mineures ou correctives (notes lues) ; TypeScript 7 attend `typescript-eslint` (< 6.1 au 29/11/2026) ; `dependabot.yml` (délai de 7 jours, actions une fois par mois en un groupe) ; la fusion automatique en L.
+- [x] A.6 Les restes du chantier 2 : E.1 fait (le mode Expert est un lien), B.4 (README des données), B.1 point 6 et G.7 (l'archive du 01/12 lit le dépôt courant : bascule le 29/11), D.2 (Dassault Systèmes).
+
+### Partie B — L'anonymat et le déménagement
+- [x] B.1 La préparation (liste des mots interdits, règle de comparaison, `scan:prive` et la tâche « mots-interdits », l'arbre de `main`, l'historique de `donnees` reconstruit à l'essai, ce que les workflows lisent hors de Git).
+- [x] B.2 Le garde-fou de l'identité.
+- [x] B.3 Le nouveau dépôt (29/11/2026, 18:45 UTC) : public, dans l’organisation, créé par le robot ; un seul commit sur main ; réglages des fusions et des Actions ; environnement production ; trois jeux de règles (écart : GitHub refuse le robot des Actions comme exception).
+- [ ] B.4 Les Releases (refaites le 29/11/2026 : 12 fichiers, empreintes égales ; pre-release jusqu’à l’ouverture) ; le README des données (la phrase honnête : `pipeline/donnees/README.md`, `docs/methode.md`, dans la PR de la croissance, à fusionner).
+- [x] B.5 Le déploiement par GitHub Actions (`deploiement.yml`) : Vercel construit la production ; la CLI de Vercel (son lanceur et son binaire pour le runner) vient de deux fichiers exacts du registre npm, vérifiés par leurs empreintes dans une étape sans secret (`scripts/deploiement/cli-vercel.sh`, que la CI lance aussi), sans npm ni verrou (les deux relectures de la PR n° 8). Preuve : préversion faite par les commandes du déploiement le 30/11/2026 (`dpl_22ohcXJjGaxqk5t3doreuSka4D38`, puis supprimée) : version servie `09f2baf`, 58 adresses de la porte dans Edge, 0 écart ; l'installation par empreintes et `vercel --version` dans la CI de la PR n° 8.
+- [x] B.6 La bascule (29/11/2026, 18:31 à 18:45 UTC) : ancien dépôt désactivé puis privé ; donnees reconstruite (7 jours, identiques) ; premier déploiement par le workflow, probe:prod vert.
+- [x] B.7 Les preuves, six heures après la bascule (30/11/2026, 00:46 UTC ; puis chaque semaine) : 23 événements publics (sovermap[bot] 13, dependabot[bot] 8, github-advanced-security[bot] 2), 0 observateur, 0 étoile, 0 fork, 1 contributeur (le robot), aucune adresse d'environnement publiée ; les commits de `main`, de `donnees`, des branches et des étiquettes : seulement des robots permis.
+- [ ] B.8 Hors de GitHub : Wayback Machine (rien d'archivé, 28/11/2026) ; Software Heritage (non vérifiable, 403).
+
+### Partie C — Le domaine et le courrier
+- [ ] C.1 Les valeurs comparées aux autres domaines avant chaque enregistrement (le TXT de GitHub : 0 égal, 28/11/2026).
+- [x] C.2 Le domaine dans Vercel (29/11/2026, 19:30) : sovermap.com et www.sovermap.com ajoutés au projet ; deux A génériques de Vercel pour chacun (aucune valeur propre au compte), DNS seul ; certificat Let’s Encrypt.
+- [ ] C.3 DNSSEC (demandé ; DS présent, algorithme 13, réponses validées le 28/11/2026).
+- [x] C.4 CAA (29/11/2026, 19:50) : issue et issuewild letsencrypt.org ; Cloudflare ajoute ses autorités du SSL universel (option au point « geste »).
+- [ ] C.5 HSTS.
+- [ ] C.6 Les redirections (le départ quotidien du déploiement suit les redirections, prêt pour C.6).
+- [ ] C.7 Le courrier : routage de Cloudflare en place ; Brevo : son code est celui du compte et relierait les deux domaines (comparaison du 29/11/2026) : aucun envoi pour l’instant, DMARC `p=reject` ; QUESTION au point « geste » (point 05).
+- [x] C.8 `security.txt` (RFC 9116 ; porte fermée : permis, contrôlé par `probe:prod`) et `SECURITY.md`.
+- [x] C.9 Le domaine vérifié de l'organisation (28/11/2026).
+- [ ] C.10 Les messages de l'annexe 1 (après l'ouverture).
+- [ ] C.11 L'identité de l'éditeur donnée à l'hébergeur (le texte au point « geste »).
+
+### Partie D — La qualité des données
+- [x] D.1 Le départ : les maillons du jour 8, du plus gros au plus petit : SFR 145, Gandi 109, 84 noms sans exploitant connu (77 réseaux), Eurofiber France 35, Imperva 31, Alter Way 30, Outscale 25, Worldline 28…
+- [x] D.2 Le document de Dassault Systèmes : GIMD détient 53,75 % des droits de vote exerçables de Dassault Systèmes SE, qui détient 100 % d'Outscale SAS (31/12/2025) ; référentiels 0.5.
+- [ ] D.3 Les documents fermés aux robots (Thales, Worldline, Altice France ; au point « geste »).
+- [ ] D.4 Les sources nouvelles (SEC EDGAR : une requête d'essai, refusée, faite alors que sa fiche disait encore « en attente » : écart dit au registre ; le RNE de l'INPI, décision du propriétaire).
+- [ ] D.5 Chaque confirmation nouvelle, une version des référentiels (0.5 : Outscale).
+- [ ] D.6 Le suivi des parts.
+
+### Partie E — Le site complet
+- [x] E.1 Le contrôle sur les vraies données (jour 8) : 28 pages × Edge, Firefox, WebKit × 9 largeurs : 0 débordement, 0 violation axe grave, 0 erreur de console, 0 requête vers un autre domaine ; le mode Expert est un lien ; les territoires disent pourquoi ils attendent ; la page Comparer rendue à chaque requête (test sur toutes les pages de données).
+- [x] E.2 Les liens vers l'organisation ; la page Données et les Releases du nouveau dépôt.
+- [x] E.3 « Comparer deux ministères » (`/ministeres/comparer?a=…&b=…`, `noindex`, son coût dans la projection).
+- [x] E.4 La politique des robots : `robots.txt` et la règle du pare-feu (PR n° 3) ; la règle publiée sur Vercel le 29/11/2026 à 19:53 ; essai sur la production porte fermée : 11 cas sur 11 (les robots d’entraînement 403 sur une radiographie, les autres 404 : la porte).
+- [x] E.5 La projection des coûts : environ 288 000 requêtes par mois (81 % de la cible), le pire cas écrit ; la mesure d'abord (I.5).
+- [x] E.6 La politique d'indexation : 2 128 adresses au plan du site, toutes indexables ; aucune page indexable hors du plan.
+- [ ] E.7 La surveillance : workflows d'alerte, contrôles quotidien et mensuel, rattrapage du déploiement, règles d'urgence écrites ; le jeton des alertes au point « geste ».
+- [x] E.8 La vitesse sur les vraies données : accueil LCP 604 ms, CLS 0, INP 72 ms ; radiographie 620 ms ; ministère 632 ms ; première vue de l'Atlas : 15 requêtes avant le globe.
+- [x] E.9 La CSP : `'unsafe-inline'` garde sa raison (175 violations sans lui), dans `SECURITY.md`.
+- [x] E.10 Les pages d'erreur, la mention « données en retard », la date de chaque page (tests de bout en bout).
+- [x] E.11 Les textes relus : 67 constats d'une relecture neuve, appliqués ; la fonction typographie étendue.
+
+### Partie F — Les textes et les pages légales
+- [x] F.1 Mentions légales (option A, anonyme ; les options B et C retirées). La phrase sur l'identité donnée à l'hébergeur attend C.11.
+- [x] F.2 Confidentialité.
+- [x] F.3 Accessibilité : la déclaration, d'après l'audit (G.3), sur le modèle de la DINUM du 29/11/2026.
+- [x] F.4 L'IA : la mention en tête des pages de texte et au pied de chaque page.
+- [ ] F.5 Les autres pages (la radiographie de Sovermap attend sa vraie chaîne, après C).
+- [x] F.6 Le droit revérifié et daté (`docs/juridique.md`) ; `textes.md` au point 01.
+- [x] F.7 Les preuves (le test des pages de texte : date, sources, liens).
+
+### Partie G — L'audit complet
+- [ ] G.1 La sécurité : zizmor dans la CI (0 constat au profil normal), Scorecard, attestations des fichiers du jour ; les essais en ligne après C.
+- [x] G.2 La vie privée sur les vraies données : 0 adresse e-mail ni lien `mailto:`/`tel:` dans les 83 012 fichiers du jour 8 ; aucun cookie ni stockage (tests).
+- [x] G.3 L'accessibilité : audit RGAA 4.1.2, 69 critères applicables, 69 respectés (`docs/audit-rgaa.md`) ; lecteur d'écran virtuel dans les tests.
+- [ ] G.4 Navigateurs et appareils, sur la préversion porte ouverte.
+- [x] G.5 Lighthouse en local : accueil 95, 100, 100, 100 (médiane de 5) ; radiographie 99, 100, 100, 100 ; ministère 100 partout.
+- [x] G.6 Les liens : 0 lien interne cassé et 0 lien qui passe par une redirection (3 251 pages lues, jour 8, 29/11/2026, après G.9) ; les liens externes, une fois, avant l'ouverture.
+- [ ] G.7 Les données (le jour 8 : schémas valides, 589 sommes justes ; la suite après la bascule).
+- [ ] G.8 Le droit.
+- [ ] G.9 Une relecture neuve du site entier : faite le 29/11/2026 (sous-agent neuf, 8 constats ; aucun passage de la porte, aucune injection, aucune donnée personnelle). Corrigés : les adresses propres (308 avant toute lecture, segments encodés vers la cible de la porte), les jetons d'écriture hors du code des paquets (déploiement construit par Vercel, archives et copies en deux tâches), les essais fermés aux forks, les verrous relus, les motifs d'adresse e-mail. Restent à prouver sur la préversion porte ouverte : la séparation HTML/RSC et les adresses propres dans le CDN. La relecture de la PR n° 9 : l'ordre des clés est imposé (308) ; ce que Next.js nettoie avant la page n'est pas vu (I.0 bis).
+
+### Parties H à L
+- [ ] H.1 La Search Console (propriété sovermap.com vérifiée le 29/11/2026) et Bing (import à faire).
+- [x] H.2 Les plans du site, servis seulement indexation ouverte.
+- [x] H.3 Les données structurées (`WebSite`, `Organization`, `BreadcrumbList`, `Dataset`).
+- [x] H.4 Un titre et une description uniques, un seul H1, une adresse canonique absolue, une image de partage : 3 251 pages vérifiées (jour 8, 29/11/2026) : 0 titre ni description en double, 0 page indexable hors du plan du site, après la correction des pages 2, 3… des sociétés (leur numéro dans le titre, noindex, follow).
+- [ ] H.5 IndexNow : la clé et le workflow du soir, prêts ; l'envoi commence à l'ouverture.
+- [x] H.6 `docs/referencement.md`.
+- [x] H.7 Aucun texte caché, aucun mot-clé empilé, aucune page-porte.
+- [ ] I.0 bis Avant l'ouverture, la parade des adresses que Next.js nettoie avant la page et la route (relecture de la PR n° 9 ; `pieges-connus.md`, 92) : un `?` seul, une paire vide (`?&`), une clé `__proto__`, les clés de Next.js (`_rsc`, `nxtP…`, `nxtI…`, `nextInternalLocale`), une clé ou une valeur encodée. Chacune serait rendue en entier, une entrée neuve du CDN (l'index de recherche : 757 Ko). D'abord mesurer ces variantes sur la préversion porte ouverte (le CDN de Vercel les sépare-t-il ? `x-vercel-cache` à la première demande de chacune, après l'adresse propre), puis poser la parade là où l'adresse brute se voit : le pare-feu ne vise qu'une clé nommée (`__proto__`, `_rsc` sans l'en-tête `RSC`, en groupes « ou » de la règle permanente). Écartés : un index de recherche figé au build (EX-14 : une mise à jour des données ne redéploie pas le site) ; `proxy.ts` (mesuré sur un build local le 30/11/2026 : il voit l'adresse déjà nettoyée ; `?&`, `__proto__` et `_rsc` y disparaissent ; `nxtPx=1` y devient `x=1`, que la parade voit déjà). Ce que rien ne peut viser (un `?` seul, une paire vide) reste dit, avec la règle d'urgence (b) pour réponse. Preuve attendue : sur la préversion porte ouverte, chaque variante répond 308, 404 ou 403, ou le CDN la confond avec l'adresse propre ; `probe:prod` essaie celles qu'une parade couvre.
+- [ ] I.1 à I.5 L'ouverture.
+- [ ] J.1 à J.3 Après l'ouverture.
+- [ ] K L'anglais.
+- [ ] L.1 à L.4 La fin (L.1 bis : `scripts/robot/` et `docs/robot.md`, prêts).

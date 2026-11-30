@@ -32,7 +32,7 @@ describe("the Journal's Atom feed", () => {
       "https://site.example/journal/2026-11-21",
       "https://site.example/journal/2026-11-20",
     ]);
-    expect(flux).toContain("<summary>3 changements confirmés.</summary>");
+    expect(flux).toContain("<summary>3 changements confirmés.</summary>");
     expect(flux).toContain("<summary>Règles nouvelles ce jour-là");
     expect(flux).toContain("<summary>État initial");
     // No domain name: the feed counts, the day's page shows.

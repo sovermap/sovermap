@@ -13,7 +13,15 @@ if (fichier === undefined) throw new Error("usage : npx tsx scripts/textes-md.ts
 /** A sentence as Markdown: a raw value in code, a link of the site with its address. */
 const phrase = (segments: readonly Segment[]) =>
   segments
-    .map((s) => (typeof s === "string" ? s : "valeur" in s ? `\`${s.valeur}\`` : `[${s.lien}](${s.vers})`))
+    .map((s) =>
+      typeof s === "string"
+        ? s
+        : "valeur" in s
+          ? `\`${s.valeur}\``
+          : "citation" in s
+            ? `« ${s.citation} »`
+            : `[${s.lien}](${s.vers})`,
+    )
     .join("");
 
 const lignes: string[] = [

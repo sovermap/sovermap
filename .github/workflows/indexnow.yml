@@ -1,0 +1,45 @@
+name: IndexNow
+
+# IndexNow (MEGA C3, H.5): every evening, the addresses of the sitemap changed since yesterday go to the search engines
+# that share IndexNow (Bing, Yandex, Seznam, Naver…), so that they read them again. Nothing is sent while the sitemap is
+# empty, the site closed to indexing: until the opening, this workflow sends nothing. At the opening, Claude Code runs it
+# once with « tout », as the robot, to send every address of the sitemap (I.3). No token, no package: plain Node.js.
+
+on:
+  schedule:
+    - cron: "47 23 * * *"
+  workflow_dispatch:
+    inputs:
+      tout:
+        description: "Envoyer toutes les adresses du plan du site (l'ouverture)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            package.json
+            public
+            scripts/indexnow
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          TOUT: ${{ inputs.tout }}
+        run: node scripts/indexnow/envoyer.mjs

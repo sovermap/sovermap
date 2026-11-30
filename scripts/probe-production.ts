@@ -176,6 +176,21 @@ async function main() {
     }
   }
 
+  // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address, never the
+  // page again (each would be a new entry of the CDN): on a text page, and on the search's index (about 750 KB).
+  if (porteOuverte) {
+    for (const chemin of ["/methode", "/recherche/index.json"]) {
+      const sale = await get(`${origin}${chemin}?sonde=1`);
+      const cible = sale.headers.get("location") ?? "";
+      if (sale.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
+        problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas une redirection vers ${chemin}`);
+      }
+    }
+    // An encoded segment never reaches its page (lib/porte.ts, REECRITURE_ENCODEE): the door's 404.
+    const encodee = await get(`${origin}/pays/%65tats-unis`);
+    if (encodee.status !== 404) problems.push(`/pays/%65tats-unis répond ${encodee.status}, pas 404`);
+  }
+
   // 5. No source map, nothing private served, a real 404.
   const scripts = [...home.text.matchAll(/<script[^>]+src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1] ?? "");
   for (const src of scripts.slice(0, 5)) {

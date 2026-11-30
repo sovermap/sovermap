@@ -57,6 +57,11 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* A short quotation (RGAA 9.4) in French marks, a non-breaking space inside them. */
+  q {
+    quotes: "«\00A0" "\00A0»" "“" "”";
+  }
+
   h1,
   h2 {
     text-wrap: balance;
@@ -239,6 +244,12 @@
     flex-wrap: wrap;
     gap: 0 1.25rem;
     margin-left: auto;
+  }
+
+  /* A menu is a list (RGAA 9.3): its list and items take no box, so the links stay the items of the row or the column. */
+  .liste-liens,
+  .liste-liens > li {
+    display: contents;
   }
 
   .navigation a {

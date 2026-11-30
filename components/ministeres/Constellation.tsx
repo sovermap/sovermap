@@ -25,7 +25,7 @@ function Groupe_({ g }: { g: Groupe }) {
   const genre = genreDe(g);
   const nom = g.nom ?? fr.ministeres.sansSociete;
   return (
-    <figure className="constellation-groupe">
+    <figure className="constellation-groupe" role="group" aria-label={`${nom} ${nombre(n)}`}>
       <svg
         className={`constellation-disques constellation-${genre}`}
         viewBox={`0 0 ${largeur} ${hauteur}`}

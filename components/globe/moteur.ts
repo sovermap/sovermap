@@ -157,6 +157,9 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
     calme() {
       derive = false;
     },
+    async preparer() {
+      await rendu.compileAsync(scene, camera);
+    },
     liberer() {
       habit.liberer?.();
       scene.traverse((objet) => {
