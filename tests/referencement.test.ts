@@ -1,8 +1,8 @@
 // Tests of the foundations of indexing (D.7): the robots rule, the sitemaps, the site's structured data, the domains'
 // index and the canonical page of a company's list. Made-up values, no network.
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
+import { CHEMINS_HORS_INDEX, enTetesHorsIndex } from "@/lib/hors-index";
 import { numeroDePage } from "@/lib/donnees/societes";
 import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
 import {
@@ -110,10 +110,30 @@ describe("the legal notices, out of the indexes (the owner's point 05)", () => {
     }
   });
 
-  it("are the only page kept out, and the sitemap of the pages leaves them out", () => {
+  it("are the only page kept out, and the header's list says the same", () => {
     expect(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin)).toEqual(["/mentions-legales"]);
-    const route = readFileSync("app/plans/pages.xml/route.ts", "utf8");
-    expect(route).toContain("PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true)");
+    expect([...CHEMINS_HORS_INDEX]).toEqual(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin));
+  });
+
+  it("get their « noindex, follow » header once indexing opens, after the site's own headers (the fresh review of PR 16)", async () => {
+    expect(enTetesHorsIndex(false)).toEqual([]);
+    expect(enTetesHorsIndex(true)).toEqual([
+      { source: "/mentions-legales", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
+    ]);
+    const anciens = { indexation: process.env["SITE_INDEXING"], porte: process.env["SITE_PUBLIC"] };
+    process.env["SITE_INDEXING"] = "open";
+    process.env["SITE_PUBLIC"] = "open";
+    try {
+      const regles = (await (await import("../next.config")).default.headers?.()) ?? [];
+      const i = regles.findIndex((r) => r.source === "/mentions-legales");
+      expect(i).toBeGreaterThan(regles.findIndex((r) => r.source === "/:path*"));
+      expect(regles[i]?.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, follow" }]);
+    } finally {
+      if (anciens.indexation === undefined) delete process.env["SITE_INDEXING"];
+      else process.env["SITE_INDEXING"] = anciens.indexation;
+      if (anciens.porte === undefined) delete process.env["SITE_PUBLIC"];
+      else process.env["SITE_PUBLIC"] = anciens.porte;
+    }
   });
 });
 

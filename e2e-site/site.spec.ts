@@ -70,28 +70,35 @@ const ROBOTS: [string, string][] = [
 
 // The publisher's name (the owner's point 05, (2)(c)): the made-up one of playwright.site.config.ts, on the legal
 // notices and nowhere else: not in another page, nor in the sitemaps, the Atom feed or llms.txt.
-test("le nom de l'éditeur n'est que sur les mentions légales", async ({ request }) => {
+test("le nom de l'éditeur n'est que sur les mentions légales", async ({ page, request }) => {
   const nom = ["Camille", "Exemple"].join(" ");
   const NBSP = " ";
-  const mentions = await (await request.get("/mentions-legales")).text();
-  expect(mentions).toContain(
+  const reponse = await page.goto("/mentions-legales");
+  expect(await page.locator("main").innerText()).toContain(
     `Éditeur et directeur de la publication${NBSP}: ${nom}, particulier, à titre non professionnel.`,
   );
-  // Once in the page's body, never in its metadata (title, description, social cards).
-  const tete = mentions.slice(0, mentions.indexOf("</head>"));
-  expect(tete).not.toContain(nom);
-  for (const adresse of [
-    "/",
-    "/a-propos",
-    "/confidentialite",
-    "/credits",
-    "/corrections",
-    "/plan-du-site",
-    "/radiographie-de-sovermap",
+  // Out of the indexes by its header too (the fresh review of PR 16), indexing open.
+  expect(reponse?.headers()["x-robots-tag"]).toBe("noindex, follow");
+  // Never in its metadata, wherever Next.js streams them (in the head or the body): title, description, social cards,
+  // canonical address, structured data.
+  const metadonnees = await page.evaluate(() =>
+    [
+      document.title,
+      ...[...document.querySelectorAll("meta")].map((m) => m.getAttribute("content") ?? ""),
+      ...[...document.querySelectorAll("link")].map((l) => l.getAttribute("href") ?? ""),
+      ...[...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent ?? ""),
+    ].join("\n"),
+  );
+  expect(metadonnees).not.toContain(nom);
+  // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt.
+  const ailleurs = [
+    ...PAGES.map(([adresse]) => adresse).filter((adresse) => adresse !== "/mentions-legales"),
     "/plans/pages.xml",
     "/journal/flux.xml",
     "/llms.txt",
-  ]) {
+    "/sitemap.xml",
+  ];
+  for (const adresse of ailleurs) {
     const texte = await (await request.get(adresse)).text();
     expect(texte, adresse).not.toContain(nom);
   }

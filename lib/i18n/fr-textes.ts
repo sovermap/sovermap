@@ -118,7 +118,7 @@ export const aPropos: PageDeTexte = soignee({
     [`La méthode de Sovermap, §${NBSP}1 et §${NBSP}3 ; les nombres du jour, sur la page Qualité.`],
     ["Le registre des sources de Sovermap (la liste officielle des noms de domaine du secteur public)."],
   ],
-  revision: REVISION_C3,
+  revision: REVISION_POINT_05,
   ia: true,
 });
 
@@ -199,7 +199,7 @@ export const corrections: PageDeTexte = soignee({
     ],
     ["La méthode de Sovermap, ses versions et le journal des changements confirmés."],
   ],
-  revision: REVISION_C3,
+  revision: REVISION_POINT_05,
   ia: false,
 });
 
@@ -260,7 +260,7 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées).",
+            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe).",
           ],
         },
         {
@@ -328,7 +328,7 @@ export const accessibilite: PageDeTexte = soignee({
       "La grille de l’auto-évaluation (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
     ],
   ],
-  revision: REVISION_C3,
+  revision: REVISION_POINT_05,
   ia: false,
 });
 
@@ -518,7 +518,7 @@ export const credits: PageDeTexte = soignee({
   titre: "Crédits",
   description:
     "Le code de Sovermap et sa licence, les polices sous licence libre, les logiciels libres et les fonds de carte dont il est fait.",
-  chapo: "Les outils, les polices, les logiciels et les données dont Sovermap est fait.",
+  chapo: "Les polices, les logiciels et les données dont Sovermap est fait.",
   sections: [
     {
       titre: "Le code",
@@ -572,7 +572,7 @@ export const credits: PageDeTexte = soignee({
     ["Les dépendances du site (package.json) et les licences des polices (public/licenses)."],
     ["Le registre des sources de Sovermap (fiches 12 et 41)."],
   ],
-  revision: REVISION_C3,
+  revision: REVISION_POINT_05,
   ia: false,
 });
 
@@ -1096,7 +1096,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
           },
           {
             paragraphe: [
-              "Son adresse et son numéro de téléphone ne sont pas publiés : l’article 1-1, II, de la loi pour la confiance dans l’économie numérique le permet à une personne qui édite un site à titre non professionnel, à condition d’avoir donné à son hébergeur ses éléments d’identification personnelle. Ses éléments d’identification (nom, prénoms, domicile et numéro de téléphone) ont été communiqués à l’hébergeur, Vercel : ils sont enregistrés dans le compte qui héberge le site.",
+              `${nom === null ? "Son nom, son adresse et son numéro de téléphone ne sont pas publiés" : "Son adresse et son numéro de téléphone ne sont pas publiés"} : l’article 1-1, II, de la loi pour la confiance dans l’économie numérique le permet à une personne qui édite un site à titre non professionnel, à condition d’avoir donné à son hébergeur ses éléments d’identification personnelle. Ses éléments d’identification (nom, prénoms, domicile et numéro de téléphone) ont été communiqués à l’hébergeur, Vercel : ils sont enregistrés dans le compte qui héberge le site.`,
             ],
           },
           { paragraphe: ["Pour écrire au site et à son directeur de la publication : ", { valeur: CONTACT }, "."] },
