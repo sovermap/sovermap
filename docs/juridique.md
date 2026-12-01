@@ -8,6 +8,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 
 **Mise à jour du 29/11/2026** (chantier 3, F.6) : chaque point a été relu ce jour-là sur sa source officielle, par un agent de recherche, avant l'ouverture. Ce jour-là, **Légifrance a répondu** sans protection contre les robots ; EUR-Lex n'a servi que ses adresses ELI (pages vides pour les arrêts) ; InfoCuria, dataprivacyframework.gov et cyber.gouv.fr n'ont pas pu être lus automatiquement.
 
+**Mise à jour du 01/12/2026** (chantier 3, point 05 du propriétaire) : le § 2.6 relu sur les lignes directrices publiées au Journal officiel (texte français, par un agent de recherche) et récrit, page par page ; le § 2.3 et le § 3.2 suivent le choix du propriétaire de se nommer sur la seule page des mentions légales.
+
 **Accès aux sources** (18/11/2026)
 - **Légifrance** a refusé les robots (protection Cloudflare). Les textes français ont donc été lus dans les bases officielles de la DILA qui l'alimentent (LEGI, JORF, CNIL, sur echanges.dila.gouv.fr), dans leur version applicable au 18/11/2026. Les liens Légifrance donnés ci-dessous reprennent les identifiants officiels, mais n'ont pas pu être ouverts.
 - **cyber.gouv.fr** (ANSSI) et **congress.gov** ont refusé les robots. **cnil.fr** était en maintenance.
@@ -155,7 +157,12 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Art. 1-1, II : l'éditeur non professionnel** : « Les personnes éditant à titre non professionnel un service de communication au public en ligne peuvent ne tenir à la disposition du public, pour préserver leur anonymat, que le nom, la dénomination ou la raison sociale et l'adresse du fournisseur de services d'hébergement, sous réserve d'avoir communiqué à ce fournisseur les éléments d'identification personnelle mentionnés au I du présent article. »
 - **Art. 1-2 : la sanction** : « un an d'emprisonnement et de 75 000 euros d'amende ».
 - **Ce que demande le cas anonyme** (relu sur Légifrance le 29/11/2026) : seulement le nom (ou la dénomination) et l'adresse de l'hébergeur. Son numéro de téléphone n'est exigé qu'au I, quand l'éditeur publie son identité ; Vercel n'en publie aucun.
-- **Pour Sovermap** (décision C3-1, 25/11/2026) : l'éditeur reste anonyme, à condition d'avoir donné son identité à l'hébergeur (le message de C.11, envoyé par le propriétaire lui-même) ; la phrase qui dit que c'est fait ne s'écrit qu'après son envoi. L'hébergeur est tenu au secret professionnel sur cette identité, qui ne vaut pas face au juge.
+- **Pour Sovermap** (décision C3-1 du 25/11/2026, changée par le propriétaire le 01/12/2026, point 05) :
+  - l'éditeur, un particulier à titre non professionnel, est nommé (prénom et nom) sur la seule page des mentions légales, et sur son équivalent anglais, comme « éditeur et directeur de la publication » ; son domicile, son téléphone et son adresse e-mail restent privés, selon l'option de l'art. 1-1, II ;
+  - la condition de cette option est remplie : son identité complète (nom, prénoms, adresse postale, téléphone) est enregistrée dans les réglages du compte Vercel qui possède le projet (dit par le propriétaire le 01/12/2026, vérifié par son conseiller le même jour) ; le message 7 de l'annexe 1 du brief n'est plus à envoyer ;
+  - ces deux pages restent liées depuis le pied de page, mais hors des index des moteurs (« noindex, follow ») et hors du plan du site, pour que le nom n'y remonte pas ; il n'est écrit ni dans l'en-tête, ni dans le pied de page, ni dans les métadonnées, les données structurées, le flux Atom ou les fichiers de données ;
+  - le nom n'est écrit dans **aucun fichier du dépôt public**, que les moteurs lisent aussi : il vient à la page par une variable du projet Vercel, `EDITEUR_NOM` (production et préversions), lue par le serveur ; sans elle, la page dit « un particulier » ;
+  - l'hébergeur est tenu au secret professionnel sur cette identité, qui ne vaut pas face au juge.
 
 ### 2.4 Accessibilité
 - **Qui est obligé** : article 47 de la loi n° 2005-102, dans sa version issue de l'ordonnance n° 2023-859.
@@ -183,22 +190,38 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Exception** : « Cette obligation ne s’applique pas […] lorsque le contenu généré par l’IA a fait l’objet d’un processus d’examen humain ou de contrôle éditorial et lorsqu’une personne physique ou morale assume la responsabilité éditoriale de la publication du contenu. »
 - **Visuels** (§ 4, 1er alinéa) : l'obligation vise les « hypertrucages », c'est-à-dire des contenus qui ressemblent à des personnes, objets, lieux ou événements existants et peuvent passer pour authentiques. Un logo ou une illustration non réaliste n'en est pas un.
 - **Dates** : l'article 50 s'applique depuis le **2 août 2026** (art. 113). L'« omnibus numérique sur l'IA », adopté (règlement (UE) 2026/1744 du 8 juillet 2026), ne reporte pas le § 4. Il ne touche, pour l'article 50, que le § 7 et un délai pour les fournisseurs (§ 2).
-- **Lignes directrices de la Commission** (relues le 29/11/2026) : communication **C(2026) 7702 final** du 5/11/2026, « Guidelines on the implementation of the transparency obligations for certain AI systems » (son PDF : https://ec.europa.eu/newsroom/dae/redirection/document/131215), sur la page « Guidelines on transparency obligations for providers and deployers of AI systems », publiée le 20/07/2026 et mise à jour le 5/11/2026 (https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems). Points 130 à 143 :
+- **Lignes directrices de la Commission** (relues le 29/11/2026, puis le 01/12/2026 dans leur texte français publié au Journal officiel de l'Union : « Lignes directrices relatives à la mise en œuvre des obligations de transparence pour certains systèmes d'IA au titre de l'article 50 du règlement (UE) 2024/1689 », JO C/2026/6005 du 12/11/2026, http://data.europa.eu/eli/C/2026/6005/oj ; elles ne sont pas contraignantes : seule la Cour de justice interprète le règlement, point 5) : communication **C(2026) 7702 final** du 5/11/2026, « Guidelines on the implementation of the transparency obligations for certain AI systems » (son PDF : https://ec.europa.eu/newsroom/dae/redirection/document/131215), sur la page « Guidelines on transparency obligations for providers and deployers of AI systems », publiée le 20/07/2026 et mise à jour le 5/11/2026 (https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems). Points 130 à 143 :
+  - le champ, quatre conditions à la fois (points 130 et 131) : un système d'IA génère ou manipule le texte ; le texte est publié ; il a pour but d'informer ; il porte sur une question d'intérêt public. Un texte court sans contenu substantiel en est hors (point 131, ii) ;
   - « publié » veut dire accessible à un nombre indéterminé de personnes ; l'intérêt public couvre l'administration et les services publics ;
   - l'exception exige les deux conditions à la fois ;
   - l'examen humain porte sur le fond, par une personne qui a la connaissance et le jugement professionnel voulus (« relevant knowledge and professional judgement », point 134), avec au minimum une vérification des faits : une correction de l'orthographe, ou une simple politique éditoriale, ne suffit pas ;
   - une retouche par une IA après la validation fait perdre l'exception ;
   - la responsabilité éditoriale est la responsabilité juridique ultime ; l'identité et les coordonnées de la personne, ou de « the function », responsable devraient être publiées à un endroit facile à trouver, par exemple les mentions légales ;
-  - l'information ne doit pas être cachée dans des conditions d'utilisation (point 142) ; elle se donne au plus tard à la première exposition, pour chaque contenu (points 141 à 143) ;
+  - l'information ne doit pas être cachée dans des conditions d'utilisation (point 142) ; elle se donne au plus tard à la première exposition, pour chaque contenu, par exemple au début du texte (points 141 à 143) : une mention de tout le site ne suffit pas ; l'accessibilité suit les règles qui valent déjà pour le site (point 144) ;
+  - une traduction faite par une IA et relue est un exemple de l'exception (point 138) : une traduction non relue porte donc la mention (lecture de Sovermap) ;
   - l'usage « purely personal, non-professional » est exclu, mais il faut les deux à la fois (points 19 et 20).
   - La FAQ de la Commission (24/07/2026) le confirme : « Article 50 of the AI Act applies as from 2 August 2026 » ; seul délai, le marquage du § 2, jusqu'au 2/12/2026, pour les systèmes mis sur le marché avant cette date.
 - **Code de bonnes pratiques** : « Code of Practice on Transparency of AI-Generated Content », version finale du 10/06/2026, volontaire (https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content). Pour l'exception, il demande une politique interne qui nomme le responsable, et la publication des coordonnées « of the function, the natural persons or the legal persons ».
 - **Sanction** : jusqu'à 15 000 000 € d'amende (art. 99, § 4, g). L'autorité française compétente est **non vérifiée**.
-- **Ce que fait Sovermap** (décision 9 du conseiller du propriétaire, 25/11/2026 : la mention de l'IA est gardée et visible ; le propriétaire ne relit pas les textes) : les textes n'entrent donc pas dans l'exception, et la mention est donnée partout, sans condition :
-  1. sur chaque page de texte, en tête, dès la première lecture : « Ce texte a été rédigé avec l'aide d'une intelligence artificielle ; l'éditeur ne l'a pas relu » ;
-  2. au pied de chaque page du site : « Textes rédigés avec l'aide d'une intelligence artificielle, sans relecture de l'éditeur », avec un lien vers les Crédits, qui donnent le détail ;
-  3. les mentions légales le disent aussi. Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
-  - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants. L'outil est cité dans les Crédits.
+- **Ce que fait Sovermap** (le propriétaire, point 05 du 01/12/2026, qui remplace F.4 et la décision 9 du 25/11/2026) : le propriétaire ne relit pas les textes ; l'exception ne s'applique donc pas. La mention est donnée **là où la loi peut l'exiger, et seulement là** : une ligne sous le titre, en petit mais lisible (contraste AA, la couleur des notes du site), « Texte rédigé par une intelligence artificielle, à partir des sources citées. » (en anglais, avec K : « Text written by artificial intelligence, from the sources cited. »). Jamais « sans relecture », jamais une relecture inventée : ailleurs, le site ne dit simplement rien. Page par page (lecture prudente des points 130 à 132, faute de jurisprudence) :
+
+  | Page | Mention | Raison |
+  |---|---|---|
+  | À propos | oui | Un texte substantiel, rédigé par l'IA, qui informe le public sur la mesure des sites publics : l'administration et les services publics (point 130). |
+  | Méthode | oui | Le même but : comment la dépendance des sites publics est mesurée, et comment refaire la mesure. |
+  | Pourquoi ça compte | oui | Le même but : les textes de droit et ce qu'ils changent pour les services publics. |
+  | Glossaire | oui | Pris dans son ensemble, un texte substantiel qui sert à lire la mesure (« Hors UE », « SecNumCloud », « Périmètre État ») ; chaque définition seule serait courte : lecture prudente. |
+  | Mentions légales, Confidentialité, Accessibilité, Crédits | non | Ils parlent du site lui-même (son éditeur, ses données personnelles, son accessibilité, ses outils), pas d'une question d'intérêt public ; ce sont aussi des textes que la loi ou l'usage demandent au site. |
+  | Signaler une erreur, Sources | non | La procédure du site, et l'origine de ses propres données (les attributions que demandent les licences). |
+  | Sovermap, passé à sa propre radiographie | non | La chaîne d'un site privé : pas une question d'intérêt public. |
+  | Plan du site, page 404 | non | Des textes courts, sans contenu substantiel (point 131, ii). |
+  | Pages de données (Atlas, radiographies, ministères, exploitants, pays, territoires, démarches, Qualité, Données, Journal) | non | Leur contenu est produit par le code à partir des données, sans système d'IA (point 130, i) ; leurs phrases fixes sont courtes (point 131, ii). |
+  | Pied de page | non | Une mention de tout le site ne remplace pas celle de chaque texte (points 142 et 143) ; il est retiré. |
+
+  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes quatre pages (point 138).
+  - L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée : un site ouvert à tous, sur une question d'intérêt public, sous le nom de son éditeur.
+  - Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
+  - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.
 
 ## 3. Risques et parades
 
@@ -221,7 +244,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 ### 3.2 Droit de réponse en ligne
 - **LCEN, art. 1-1, III** (relu sur Légifrance le 29/11/2026) : « Toute personne nommée ou désignée dans un service de communication au public en ligne dispose d'un droit de réponse ». La demande « est adressée au directeur de la publication » ou, quand l'éditeur non professionnel est resté anonyme, « au fournisseur de services d'hébergement, qui la transmet sans délai » ; elle « est présentée dans un délai de trois mois à compter de la mise à la disposition du public du message » ; la réponse s'insère « dans les trois jours de leur réception », sous peine d'une amende de 3 750 €. Elle est gratuite.
 - **Décret n° 2007-1527 du 24/10/2007** (inchangé, version en vigueur relue le 29/11/2026 : https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000428279) : la demande par lettre recommandée avec avis de réception, ou par tout autre moyen qui prouve l'identité et la réception (art. 1) ; la réponse limitée à la longueur du message en cause, et à 200 lignes au plus (art. 3) ; publiée à la suite du message ou accessible depuis lui, aussi longtemps que lui, au moins un jour (art. 4) ; la demande peut devenir sans objet si le message est retiré ou corrigé dans les trois jours (art. 5).
-- **Parade** : la procédure écrite dans les mentions légales et la page « Signaler une erreur » : la demande à l'hébergeur (et, en plus, `contact@sovermap.com`), les trois mois, les trois jours, la publication à la suite de la fiche concernée.
+- **Parade** : la procédure écrite dans les mentions légales et la page « Signaler une erreur » : la demande au directeur de la publication, à `contact@sovermap.com`, ou à l'hébergeur, qui la lui transmet (l'éditeur se nomme depuis le 01/12/2026 mais garde privés son domicile et son téléphone : la voie de l'hébergeur reste ouverte, pour une lettre recommandée) ; les trois mois, les trois jours, la publication à la suite de la fiche concernée.
 - **Risque** : Vercel n'annonce aucune procédure pour transmettre ces demandes (pages relues le 29/11/2026).
 
 ### 3.3 Marques
@@ -268,7 +291,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 | Droit de réponse non inséré sous 3 jours | Moyenne (3 750 €) | Moyenne | Procédure écrite, adresse dédiée |
 | Mentions légales incomplètes | Haute (pénal) | Faible | LCEN, art. 1-1 ; option de l'éditeur anonyme |
 | Base tierce republiée sans droit | Moyenne | Moyenne | Registre des sources, extraits non substantiels, relecture juridique |
-| Texte fait avec une IA, non relu ou non signalé | Moyenne | Faible | Relecture éditoriale et mention dans les Crédits |
+| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des quatre pages du § 2.6, vérifiée par les tests |
 | Conditions d'une offre gratuite | Moyenne | Faible | Usage non commercial ; plan de migration (D2) |
 | Marque (logo, confusion) | Faible | Faible | Noms seuls, sans logo |
 | Accès « frauduleux » à un système | Faible | Très faible | DNS seul, sans AXFR, débit limité |

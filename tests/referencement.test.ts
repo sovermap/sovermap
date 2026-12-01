@@ -1,9 +1,19 @@
 // Tests of the foundations of indexing (D.7): the robots rule, the sitemaps, the site's structured data, the domains'
 // index and the canonical page of a company's list. Made-up values, no network.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { numeroDePage } from "@/lib/donnees/societes";
-import { ADRESSES_PAR_PLAN, indexDesPlans, jsonLdSite, PLAN_VIDE, plan, robotsDe } from "@/lib/referencement";
+import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
+import {
+  ADRESSES_PAR_PLAN,
+  indexDesPlans,
+  jsonLdSite,
+  metadonneesTexte,
+  PLAN_VIDE,
+  plan,
+  robotsDe,
+} from "@/lib/referencement";
 
 describe("the robots rule of a page (D.7)", () => {
   it("closes every page until the door and indexing are open, then follows the indexing policy", () => {
@@ -76,8 +86,34 @@ describe("the site's structured data (D.7, H.3)", () => {
     });
   });
 
-  it("names no person: the publisher stays anonymous (C3-1)", () => {
+  it("names no person: the publisher is named on the legal notices only (the owner's point 05)", () => {
     expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Person|author|founder|employee/);
+  });
+});
+
+describe("the legal notices, out of the indexes (the owner's point 05)", () => {
+  it("are « noindex, follow » once indexing opens, and the other text pages keep the site's rule", () => {
+    const ancien = process.env["SITE_INDEXING"];
+    const ancienne = process.env["SITE_PUBLIC"];
+    process.env["SITE_INDEXING"] = "open";
+    process.env["SITE_PUBLIC"] = "open";
+    try {
+      expect(metadonneesTexte(mentionsLegales).robots).toEqual({ index: false, follow: true });
+      for (const p of PAGES_DE_TEXTE.filter((page) => page.horsIndex !== true)) {
+        expect(metadonneesTexte(p).robots).toBeUndefined();
+      }
+    } finally {
+      if (ancien === undefined) delete process.env["SITE_INDEXING"];
+      else process.env["SITE_INDEXING"] = ancien;
+      if (ancienne === undefined) delete process.env["SITE_PUBLIC"];
+      else process.env["SITE_PUBLIC"] = ancienne;
+    }
+  });
+
+  it("are the only page kept out, and the sitemap of the pages leaves them out", () => {
+    expect(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin)).toEqual(["/mentions-legales"]);
+    const route = readFileSync("app/plans/pages.xml/route.ts", "utf8");
+    expect(route).toContain("PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true)");
   });
 });
 

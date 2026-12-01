@@ -35,17 +35,16 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
 }
 
 /**
- * A text page of the site (part E): its title, a notice by the title while the publisher has not read the text again
- * (brief E.3: clear, and from the first reading), its sections, its sources and the day of its last revision; once
- * read again, one line at the foot of the page instead. A page that reads the day's state (the sources page) gives
- * that part as its children, after its sections.
+ * A text page of the site (part E): its title, the AI's line under it on the pages that need it (AI Act, article 50,
+ * § 4: from the first reading, with the text; lib/textes.ts), its sections, its sources and the day of its last
+ * revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
  */
 export function PageTexte({ page, children }: { page: PageDeTexte; children?: ReactNode }) {
   return (
     <Coque>
       <FilAriane miettes={[{ nom: page.titre, chemin: page.chemin }]} />
       <h1 className="titre-page">{page.titre}</h1>
-      {page.relu ? null : <p className="note texte-ia">{t.iaNonRelu}</p>}
+      {page.ia ? <p className="releve-note texte-ia">{t.ia}</p> : null}
       <p className="chapo">{page.chapo}</p>
       {page.sections.map((s, i) => (
         <section
@@ -84,14 +83,6 @@ export function PageTexte({ page, children }: { page: PageDeTexte; children?: Re
         </ul>
         <p className="releve-note texte-revision">{t.revision(dateFr(page.revision))}</p>
       </section>
-      {page.relu ? (
-        <p className="releve-note">
-          {t.iaRelu}{" "}
-          <Link href="/credits" prefetch={false}>
-            {t.voirCredits}
-          </Link>
-        </p>
-      ) : null}
     </Coque>
   );
 }

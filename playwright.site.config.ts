@@ -34,6 +34,8 @@ export default defineConfig({
     env: {
       SITE_PUBLIC: "open",
       SITE_INDEXING: "open",
+      // A made-up publisher's name (e2e-site/site.spec.ts checks it is on the legal notices only).
+      EDITEUR_NOM: "Camille Exemple",
       SOVERMAP_GITHUB_OWNER: "exemple",
       SOVERMAP_DONNEES_LOCALES: DONNEES_ESSAI,
     },

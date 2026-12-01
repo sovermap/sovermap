@@ -2,6 +2,7 @@
 // to pages of the site only, a description of about 155 characters, and French typography; and the typography helper.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { fr } from "@/lib/i18n/fr";
 import { methode, PAGES_DE_TEXTE, typographie } from "@/lib/i18n/fr-textes";
 import { liensDe, type PageDeTexte } from "@/lib/textes";
 
@@ -20,6 +21,33 @@ const textesDe = (p: PageDeTexte): string[] => [
     .flat()
     .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
 ];
+
+describe("the AI's line (AI Act, article 50, § 4; the owner's point 05; docs/juridique.md, § 2.6)", () => {
+  it("is the owner's sentence, word for word", () => {
+    expect(fr.textes.ia).toBe("Texte rédigé par une intelligence artificielle, à partir des sources citées.");
+  });
+
+  it("goes under the title of the four pages of the list only, and the list in docs/juridique.md says so", () => {
+    const avec = PAGES_DE_TEXTE.filter((p) => p.ia).map((p) => p.chemin);
+    expect(avec.sort()).toEqual(["/a-propos", "/glossaire", "/methode", "/pourquoi-ca-compte"]);
+    const juridique = readFileSync("docs/juridique.md", "utf8");
+    for (const titre of ["À propos", "Méthode", "Pourquoi ça compte", "Glossaire"]) {
+      expect(juridique).toContain(`| ${titre} | oui |`);
+    }
+  });
+
+  it("never says « without reading », nor any reading again, in a text, the footer or the shared words", () => {
+    for (const p of PAGES_DE_TEXTE) {
+      for (const texte of textesDe(p)) {
+        expect(texte, p.chemin).not.toMatch(
+          /sans relecture|relecture de l’éditeur|pas relu|ne les relit pas|avec l’aide d’une (intelligence artificielle|IA)/i,
+        );
+      }
+    }
+    expect(JSON.stringify(fr.footer)).not.toMatch(/intelligence artificielle|relecture/);
+    expect(readFileSync("components/coque/Coque.tsx", "utf8")).not.toContain("fr.footer.ia");
+  });
+});
 
 describe("the text pages (E.6)", () => {
   it("each has a real day of revision, at least one source, its own address and links to the site only", () => {
