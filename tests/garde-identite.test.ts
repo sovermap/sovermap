@@ -113,8 +113,27 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Bash", { command: `npx ${WRANGLER} deploy` }, 2],
   ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}` }, 2],
   ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/autre/secrets` }, 2],
-  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/${HORLOGE}/schedules` }, 0],
+  // No command names a Workers address at all, the clock's included: only scripts/horloge/ call them (the automatic
+  // security review of PR 17: « sovermap-horloge/../autre », « sovermap-horloge-autre », an encoded path).
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/${HORLOGE}/schedules` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/${HORLOGE}/../autre` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/${HORLOGE}-autre` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/workers%2Fscripts` }, 2],
+  // Its folder by a detour: « ./ », « .. », a file pattern, a « cd » into .config.
+  ["Bash", { command: `cat ~/.config/./${HORLOGE}/x` }, 2],
+  ["Bash", { command: `cat ~/.config/../.config/${HORLOGE}/x` }, 2],
+  ["Bash", { command: "cat ~/.config/sovermap-hor*/x" }, 2],
+  ["Bash", { command: "cat sovermap-h?rloge/x" }, 2],
+  ["Bash", { command: "cd ~/.config && ls" }, 2],
+  ["PowerShell", { command: "Set-Location $env:USERPROFILE\\.config; Get-ChildItem" }, 2],
+  // Its robot's identity stays nameable (a run's actor), and the repository's own folder « horloge/ ».
+  ["Bash", { command: `echo "${HORLOGE}[bot]"` }, 0],
+  ["Bash", { command: "npx vitest run tests/horloge.test.ts" }, 0],
   ["Read", { file_path: path.join(horloge, "cle.txt") }, 2],
+  ["Read", { file_path: path.join(homedir(), ".config", ".", HORLOGE, "x") }, 2],
+  ["Read", { file_path: `${homedir()}/.config/../.config/${HORLOGE}/x` }, 2],
+  ["Read", { file_path: path.join(racine, "horloge", "worker.mjs") }, 0],
+  ["Glob", { pattern: "*", path: path.join(homedir(), ".config") }, 2],
   ["Write", { file_path: path.join(horloge, "app.json"), content: "{}" }, 2],
   ["Grep", { pattern: "x", path: horloge }, 2],
 ];

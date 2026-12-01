@@ -63,13 +63,22 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
 
   const REGLES = [
     [/sovermap-app/i, "le dossier de l'application ne se nomme que dans ses appels permis"],
-    [/\.config[\\/]+sovermap-horloge/i, "le dossier de l'horloge ne se nomme que dans ses appels permis"],
+    // The clock's folder, in any form a shell could reach it (« ./ », « .. », a variable): any mention of its name but its
+    // robot's identity, and any file pattern in .config (the automatic security review of PR 17).
+    [/sovermap-horloge(?!\[bot\])/i, "le dossier de l'horloge ne se nomme que dans ses appels permis"],
+    [/\.config[\\/]+[^\s"'\\/]*[*?[]/i, "aucun motif de fichiers dans le dossier .config"],
+    [/sovermap-[^\s"'\\/]*(?:[*?]|\[(?!bot\]))/i, "aucun motif de fichiers sur un dossier sovermap-*"],
+    [
+      /\b(?:cd|pushd|Set-Location|sl)\s+[^;&|\n]*\.config\b/i,
+      "on n'entre pas dans le dossier .config : un nom relatif y contournerait les règles",
+    ],
     // The Workers token is the whole Cloudflare account's, where another project lives (the owner's point 05, (4), iv):
-    // only the Worker sovermap-horloge is touched, by scripts/horloge/, never a list of the account's Workers.
+    // the account's Workers are touched only by scripts/horloge/, which name the clock's Worker alone; no command names
+    // a Workers address at all (no « .. », no encoded path, no other name can slip through).
     [/\bwrangler\b/i, "wrangler est interdit : l'horloge se déploie par scripts/horloge/, avec son seul jeton"],
     [
-      /workers\/(?:scripts|services|dispatch|deployments)(?!\/sovermap-horloge\b)/i,
-      "seul le Worker sovermap-horloge se touche, jamais la liste des Workers du compte",
+      /workers\/(?:scripts|services|dispatch|deployments|subdomain|account-settings)|api\.cloudflare\.com[^\s"']*\/workers\b/i,
+      "les Workers du compte ne se touchent que par scripts/horloge/, jamais leur liste",
     ],
     [
       /(?:^|[^\w-])\.prive(?:[\\/]|\b)/i,
@@ -140,17 +149,23 @@ if (["Read", "Edit", "Write", "Grep", "Glob"].includes(outil)) {
       : outil === "Glob"
         ? [entree.path, entree.pattern]
         : [entree.file_path];
+  const norme = (p) => path.resolve(cwd, p).replace(/\\/g, "/").toLowerCase().replace(/\/+$/, "");
+  const dossierHorloge = norme(path.join(homedir(), ".config", "sovermap-horloge"));
   for (const valeur of valeurs) {
     if (typeof valeur === "string" && /\.pem\b/i.test(valeur)) refuse("aucun outil ne touche un fichier .pem");
-    if (typeof valeur === "string" && /(?:^|[\\/])\.config[\\/]+sovermap-horloge(?:[\\/]|$)/i.test(valeur)) {
-      refuse("aucun outil ne touche le dossier de l'horloge");
+    // The clock's folder: by its name, or by its path once resolved (« ./ », « .. »: the automatic security review of
+    // PR 17).
+    if (typeof valeur === "string" && valeur !== "") {
+      const resolu = norme(valeur);
+      if (/sovermap-horloge/i.test(valeur) || resolu === dossierHorloge || resolu.startsWith(`${dossierHorloge}/`)) {
+        refuse("aucun outil ne touche le dossier de l'horloge");
+      }
     }
     if (typeof valeur === "string" && outil !== "Glob" && /(?:^|[\\/])\.prive(?:[\\/]|$)/i.test(valeur)) {
       refuse("la liste des mots interdits ne s'affiche ni ne s'écrit à la main : seuls les scripts la lisent");
     }
   }
-  if (outil === "Grep") {
-    const norme = (p) => path.resolve(cwd, p).replace(/\\/g, "/").toLowerCase().replace(/\/+$/, "");
+  if (outil === "Grep" || outil === "Glob") {
     const cible = norme(typeof entree.path === "string" && entree.path !== "" ? entree.path : cwd);
     for (const dossier of ["sovermap-app", "sovermap-horloge"]) {
       const dossierApp = norme(path.join(homedir(), ".config", dossier));
