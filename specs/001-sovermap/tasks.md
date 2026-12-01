@@ -232,9 +232,9 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 ### Partie D — La qualité des données
 - [x] D.1 Le départ : les maillons du jour 8, du plus gros au plus petit : SFR 145, Gandi 109, 84 noms sans exploitant connu (77 réseaux), Eurofiber France 35, Imperva 31, Alter Way 30, Outscale 25, Worldline 28…
 - [x] D.2 Le document de Dassault Systèmes : GIMD détient 53,75 % des droits de vote exerçables de Dassault Systèmes SE, qui détient 100 % d'Outscale SAS (31/12/2025) ; référentiels 0.5.
-- [ ] D.3 Les documents fermés aux robots (Thales, Worldline, Altice France ; au point « geste »).
-- [ ] D.4 Les sources nouvelles (SEC EDGAR : une requête d'essai, refusée, faite alors que sa fiche disait encore « en attente » : écart dit au registre ; le RNE de l'INPI, décision du propriétaire).
-- [ ] D.5 Chaque confirmation nouvelle, une version des référentiels (0.5 : Outscale).
+- [x] D.3 Les documents fermés aux robots : téléchargés par le propriétaire (point 05) et lus le 01/12/2026 : Thales (DEU 2025), Worldline (semestriel 2026), Bouygues (DEU 2025, traduction anglaise), le catalogue SecNumCloud du 24/11, trois annexes 21 de la SEC (F5, Akamai, Alphabet). Altice France : pas demandé. Preuve : le relevé du jour (`%LOCALAPPDATA%\sovermap\d\faits-2026-12-01.md`, hors du dépôt, empreintes SHA-256 des 8 fichiers) ; registre, fiches 36, 39 et 40.
+- [ ] D.4 Les sources nouvelles (SEC EDGAR : une requête d'essai, refusée, faite alors que sa fiche disait encore « en attente » : écart dit au registre ; puis lecture manuelle de trois annexes 21, 01/12/2026 ; le RNE de l'INPI, décision du propriétaire, après l'ouverture).
+- [ ] D.5 Chaque confirmation nouvelle, une version des référentiels (0.5 : Outscale ; 0.6, 01/12/2026 : les sommets de Thales, Worldline et Bouygues, Bouygues Telecom et F5 « confirmé », Akamai International B.V. « probable », hors d'Europe ; `tests/referentiels-societes.test.ts`, la Méthode § 9, point 11).
 - [ ] D.6 Le suivi des parts.
 
 ### Partie E — Le site complet

@@ -1,7 +1,7 @@
 {
-  "version": "0.5",
-  "date": "2026-11-29",
-  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes. La table complète est établie en T3.",
+  "version": "0.6",
+  "date": "2026-12-01",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes. ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues, le lien de Bouygues Telecom, la chaîne de F5 et le lien de Google LLC confirmés par leurs documents annuels et les annexes 21 déposées à la SEC (lues à la main) ; la maison mère d'Akamai International B.V. nommée, sur une seule source. La table complète est établie en T3.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "societes": {
     "cloudflare-inc": {
@@ -64,7 +64,7 @@
     "akamai-international-bv": {
       "nom": "Akamai International B.V.",
       "pays": "NL",
-      "mere": "non-determinee",
+      "mere": "akamai-technologies-inc",
       "sources": [
         {
           "titre": "Base du RIPE, fichier « organisation » du 19/11/2026 (fiche 22) : ORG-AT1-RIPE, Akamai International B.V., NL ; aucun LEI trouvé dans GLEIF",
@@ -72,8 +72,14 @@
           "lu_le": "2026-11-21"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère attendue : Akamai Technologies, Inc. (États-Unis). Aucune source primaire lisible : les sites d'Akamai répondent « Access Denied » aux robots, même pour robots.txt, et EDGAR exige une adresse e-mail. Une lecture humaine de l'annexe 21.1 du 10-K suffirait. GLEIF (22/11/2026) n'a aucune fiche pour Akamai International B.V. : les seules entités proches, Akamai Technologies Netherlands B.V. (Amsterdam, LEI 9845002E1BS2D43DH296) et Akamai Technologies International AG (Zoug, LEI 984500BBEB3EMC3A8197), ne sont pas le titulaire de l'AS."
+      "sources_mere": [
+        {
+          "titre": "SEC EDGAR, formulaire 10-K 2025 d'Akamai Technologies, Inc., annexe 21.1 « Subsidiaries of the registrant as of December 31, 2025 » : AKAMAI INTERNATIONAL B.V., constituée aux Pays-Bas ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1086222",
+          "lu_le": "2026-12-01"
+        }
+      ],
+      "note": "Le lien vers Akamai Technologies, Inc. n'a qu'une source (l'annexe 21.1 de son 10-K) : « probable ». GLEIF (22/11/2026) n'a aucune fiche pour Akamai International B.V. ; l'annexe nomme à part Akamai Technologies Netherlands B.V. et Akamai Technologies International AG, qui ne sont pas le titulaire de l'AS."
     },
     "akamai-technologies-inc": {
       "nom": "Akamai Technologies, Inc.",
@@ -161,8 +167,14 @@
           "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
           "url": "https://search.gleif.org/#/record/529900FNDVTQJOVVPZ19",
           "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Thales, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), § 6.2.1 à 6.2.3.3 (pages 238 à 242 du PDF) : au 31/12/2025, le secteur public (TSA, société détenue à 100 % par l'État, et l'État) a 26,60 % du capital et 36,35 % des droits de vote, Dassault Aviation 26,59 % et 29,91 % ; les deux agissent de concert ; Thales est la société mère du groupe (note 15 des comptes consolidés)",
+          "url": "https://www.thalesgroup.com/fr/relations-investisseurs/information-reglementee",
+          "lu_le": "2026-12-01"
         }
-      ]
+      ],
+      "controle": "société cotée, contrôlée de concert par l'État, par TSA (qu'il détient en entier), et par Dassault Aviation : 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (document d'enregistrement universel 2025, § 6.2) ; aucune société ne la consolide"
     },
     "radware-ltd": {
       "nom": "Radware Ltd.",
@@ -249,6 +261,11 @@
           "titre": "Sirene : F5 NETWORKS, SIREN 433615036, siège à Suresnes",
           "url": "https://annuaire-entreprises.data.gouv.fr/entreprise/433615036",
           "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "SEC EDGAR, formulaire 10-K de F5, Inc. (exercice clos le 30/09/2026), annexe 21.1 « Subsidiaries of the registrant as of September 30, 2026 » : F5 Networks SARL (France) ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1048695",
+          "lu_le": "2026-12-01"
         }
       ],
       "sources_mere": [
@@ -256,6 +273,11 @@
           "titre": "F5, rapport sur l'impôt sur les bénéfices (exercice 2024-2025, modifié le 26/10/2026) : F5 Networks SARL (France), société mère ultime F5, Inc. (États-Unis)",
           "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
           "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "SEC EDGAR, formulaire 10-K de F5, Inc. (exercice clos le 30/09/2026), annexe 21.1 « Subsidiaries of the registrant as of September 30, 2026 » : F5 Networks SARL (France) ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1048695",
+          "lu_le": "2026-12-01"
         }
       ]
     },
@@ -710,7 +732,7 @@
       "nom": "Worldline",
       "pays": "FR",
       "mere": null,
-      "controle": "société cotée",
+      "controle": "société cotée, sans actionnaire de contrôle : au 30/06/2026, le premier, Bpifrance, a 10,7 % des droits de vote (rapport financier semestriel 2026)",
       "lei": "549300CJMQNCA0U4TS33",
       "sources": [
         {
@@ -729,9 +751,13 @@
           "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
           "url": "https://search.gleif.org/#/record/549300CJMQNCA0U4TS33",
           "lu_le": "2026-11-19"
+        },
+        {
+          "titre": "Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026) : Worldline S.A., société mère du groupe et seule société cotée (page 31) ; actionnariat au 30/06/2026, après les augmentations de capital de mars 2026 : Bpifrance 10,3 % du capital et 10,7 % des droits de vote, Crédit Agricole S.A. 10,2 % et 10,0 %, BNP Paribas 8,5 % et 8,3 %, Banque Fédérative du Crédit Mutuel 7,9 % et 7,7 %, flottant 61,3 % ; aucun pacte (§ E.3.1.2, page 81)",
+          "url": "https://investors.worldline.com/content/dam/investors-worldline-com/assets/documents/regulated-information/worldline-rapport-financier-s1-2026-fr.pdf",
+          "lu_le": "2026-12-01"
         }
-      ],
-      "note": "Seconde source du sommet non lue : le document d'enregistrement universel 2025 est servi par investors.worldline.com, non consulté dans cette passe."
+      ]
     },
     "france-travail": {
       "nom": "France Travail",
@@ -1397,9 +1423,13 @@
           "titre": "GLEIF : parent direct et parent ultime BOUYGUES (LEI 969500MOCLNQFNZN0D63)",
           "url": "https://search.gleif.org/#/record/9695007Q9M1S87XUJV47",
           "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Bouygues, document d'enregistrement universel 2025, dans sa traduction anglaise, note 25 des comptes consolidés : Bouygues Telecom, société contrôlée, 90,53 % d'intérêt au 31/12/2025 ; Bouygues SA en détient directement 90,16 % (comptes de la société mère, note 21)",
+          "url": "https://www.bouygues.com/publications/",
+          "lu_le": "2026-12-01"
         }
-      ],
-      "note": "Seconde source du lien non lue : www.bouygues.com répond « Access Denied » aux robots, même pour robots.txt (22/11/2026)."
+      ]
     },
     "bouygues": {
       "nom": "Bouygues",
@@ -1423,9 +1453,14 @@
           "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
           "url": "https://search.gleif.org/#/record/969500MOCLNQFNZN0D63",
           "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Bouygues, document d'enregistrement universel 2025 (déposé à l'AMF le 19/03/2026), dans sa traduction anglaise, § 5.3.3 et 5.3.4 : aucun actionnaire ne contrôle Bouygues au sens de l'article L. 233-3 du code de commerce, et aucun pacte d'actionnaires ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 28,3 % du capital et 29,3 % des droits de vote",
+          "url": "https://www.bouygues.com/publications/",
+          "lu_le": "2026-12-01"
         }
       ],
-      "note": "Seconde source du sommet non lue : www.bouygues.com répond « Access Denied » aux robots, même pour robots.txt (22/11/2026)."
+      "controle": "société cotée, sans actionnaire de contrôle au sens de l'article L. 233-3 du code de commerce ; le premier, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote au 31/12/2025 (document d'enregistrement universel 2025)"
     },
     "microsoft-corporation": {
       "nom": "Microsoft Corporation",
@@ -1696,6 +1731,11 @@
           "titre": "GLEIF : GOOGLE LLC, société du Delaware (États-Unis)",
           "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
           "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "SEC EDGAR, formulaire 10-K 2025 d'Alphabet Inc., annexe 21.01 : « The following is a list of subsidiaries of Alphabet Inc. » ; Google LLC, Delaware (États-Unis) ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1652044",
+          "lu_le": "2026-12-01"
         }
       ],
       "sources_mere": [
@@ -1703,9 +1743,13 @@
           "titre": "GLEIF : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18)",
           "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
           "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "SEC EDGAR, formulaire 10-K 2025 d'Alphabet Inc., annexe 21.01 : « The following is a list of subsidiaries of Alphabet Inc. » ; Google LLC, Delaware (États-Unis) ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1652044",
+          "lu_le": "2026-12-01"
         }
-      ],
-      "note": "Seconde source non lue : le formulaire 10-K d'Alphabet est servi par s206.q4cdn.com, dont le robots.txt répond 403 (22/11/2026), et EDGAR exige une adresse e-mail (fiche 36)."
+      ]
     },
     "alphabet-inc": {
       "nom": "Alphabet Inc.",

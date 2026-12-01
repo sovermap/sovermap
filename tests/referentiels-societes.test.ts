@@ -8,8 +8,43 @@ import type { ReferentielSocietes } from "@/pipeline/societes";
 const societes = JSON.parse(readFileSync("referentiels/societes.json", "utf8")) as ReferentielSocietes;
 
 describe("the companies' referential", () => {
-  it("is version 0.5", () => {
-    expect(societes.version).toBe("0.5");
+  it("is version 0.6", () => {
+    expect(societes.version).toBe("0.6");
+  });
+
+  it("confirms the tops of Thales, Worldline and Bouygues by their own annual documents, with GLEIF (D.5, 0.6)", () => {
+    for (const cle of ["thales", "worldline", "bouygues", "bouygues-telecom"]) {
+      const chaine = chaineDepuisSociete(cle, societes);
+      expect(chaine.niveau, cle).toBe("confirmé");
+    }
+    expect(chaineDepuisSociete("bouygues-telecom", societes).mere?.cle).toBe("bouygues");
+    // Who controls a top is said by its nature, never by a person's name.
+    expect(societes.societes["thales"]?.controle).toContain("de concert par l'État");
+    expect(societes.societes["bouygues"]?.controle).toContain("personnes physiques");
+    expect(societes.societes["worldline"]?.note).toBeUndefined();
+  });
+
+  it("confirms F5's French company and its link by the SEC's exhibit 21, with Sirene and F5's own report (0.6)", () => {
+    const chaine = chaineDepuisSociete("f5-networks-sarl", societes);
+    expect(chaine.mere?.cle).toBe("f5-inc");
+    expect(chaine.niveau).toBe("confirmé");
+  });
+
+  it("names Akamai International B.V.'s parent on one source only: « probable », outside Europe (0.6)", () => {
+    const chaine = chaineDepuisSociete("akamai-international-bv", societes);
+    expect(chaine.mere?.cle).toBe("akamai-technologies-inc");
+    expect(chaine.niveau).toBe("probable");
+    expect(chaine.categorie).toBe("hors d'Europe");
+  });
+
+  it("cites each document read by hand at a page of its producer, read on 01/12/2026, and names no person", () => {
+    const lus = Object.values(societes.societes)
+      .flatMap((s) => [...s.sources, ...s.sources_mere])
+      .filter((x) => x.lu_le === "2026-12-01");
+    expect(new Set(lus.map((x) => new URL(x.url).hostname))).toEqual(
+      new Set(["www.thalesgroup.com", "investors.worldline.com", "www.bouygues.com", "www.sec.gov"]),
+    );
+    expect(JSON.stringify(lus)).not.toMatch(/famille|fondateur|président/i);
   });
 
   it("confirms Outscale's chain up to its top, GIMD, by GLEIF and Dassault Systèmes' 2025 registration document (D.2)", () => {
