@@ -71,8 +71,13 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
     // robot's identity, and any file pattern in .config (the automatic security review of PR 17).
     [/sovermap-horloge(?!\[bot\])/i, "le dossier de l'horloge ne se nomme que dans ses appels permis"],
     [/\.config[\\/]+[^\s"'\\/]*[*?[{]/i, "aucun motif de fichiers dans le dossier .config"],
-    // A bare « sovermap-… » with a pattern (« ? », « * », « [ », « { »), never an address's (« //sovermap-x.app/?a »).
-    [/(?<![\\/])sovermap-[^\s"'\\/]*(?:[*?{]|\[(?!bot\]))/i, "aucun motif de fichiers sur un dossier sovermap-*"],
+    // A « sovermap-… » with a pattern (« ? », « * », « [ », « { »), wherever it stands: the web addresses alone are
+    // taken out of the text before (an address's query is no pattern: the automatic security reviews of PR 17).
+    [
+      /sovermap-[^\s"'\\/]*(?:[*?{]|\[(?!bot\]))/i,
+      "aucun motif de fichiers sur un dossier sovermap-*",
+      "sans adresses",
+    ],
     [
       /\b(?:cd|pushd|Set-Location|sl)\s+[^;&|\n]*\.config\b/i,
       "on n'entre pas dans le dossier .config : un nom relatif y contournerait les règles",
@@ -125,8 +130,13 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
   ];
   // The same rules on the text with its quotes and escapes taken out, as the shell reads it (« sove"rmap-ho"rloge »).
   const sansGuillemets = reste.replace(/["'`\\]/g, "");
-  for (const [motif, raison] of REGLES) if (motif.test(reste) || motif.test(sansGuillemets)) refuse(raison);
-  if (/\bfind\b[^\n;|&]*(?:~|\$HOME|\$USERPROFILE|\$env:USERPROFILE|\.config[\\/])/i.test(sansGuillemets)) {
+  // The pattern rules, on the text without its web addresses (an address's query is no pattern of files).
+  const sansAdresses = (texte) => texte.replace(/https?:\/\/[^\s"'`]+/gi, " ");
+  for (const [motif, raison, mode] of REGLES) {
+    const cible = mode === "sans adresses" ? sansAdresses : (t) => t;
+    if (motif.test(cible(reste)) || motif.test(cible(sansGuillemets))) refuse(raison);
+  }
+  if (/\bfind\b[^\n;|&]*(?:~|\$HOME|\$USERPROFILE|\$env:USERPROFILE|\.config(?:[\\/\s"']|$))/i.test(sansGuillemets)) {
     refuse("aucune recherche de fichiers dans le dossier de l'utilisateur ni dans .config");
   }
 

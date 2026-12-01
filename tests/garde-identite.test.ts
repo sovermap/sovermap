@@ -136,6 +136,10 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Bash", { command: "cat ~/.config/sovermap-{app,x}/y" }, 2],
   ["Bash", { command: `find . -name "*.config.*"` }, 0],
   ["Bash", { command: `curl -sI "https://sovermap-abc123-exemple.vercel.app/?_rsc=1"` }, 0],
+  // The second automatic review: a pattern after a slash still counts; « find .config » without a slash too.
+  ["Bash", { command: "cat /tmp/x/sovermap-ho?loge/y" }, 2],
+  ["Bash", { command: "find .config -name x" }, 2],
+  ["Bash", { command: `find . -name "*.config.*"` }, 0],
   ["PowerShell", { command: "Set-Location $env:USERPROFILE\\.config; Get-ChildItem" }, 2],
   // Its robot's identity stays nameable (a run's actor), and the repository's own folder « horloge/ ».
   ["Bash", { command: `echo "${HORLOGE}[bot]"` }, 0],
