@@ -35,8 +35,8 @@ export const AVANCE_MINUTES = 30;
 export const TOUR_MINUTES = 15;
 /** The owner is told when the last published collection ended this long ago. */
 export const VIEILLE_HEURES = 36;
-/** When GitHub cannot be read, the e-mail goes at this time of the UTC day (once a day). */
-export const HEURE_ALERTE_GITHUB = 7;
+/** When GitHub or the published state cannot be read, the e-mail goes at this time of the UTC day (once a day). */
+export const HEURE_ALERTE = 7;
 
 /** A run that has not ended: it runs, or waits in a queue. */
 const EN_COURS = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
@@ -137,7 +137,12 @@ const debutDuJour = (instant) => {
  * @typedef {{ id: number, evenement: string, statut: string, conclusion: string | null, cree: number, parHorloge: boolean }} Execution
  */
 
-/** A pull request's trial never counts as a day's run, and the clock never touches it. */
+/**
+ * A pull request's trial never counts as a day's run, and the clock never touches it. Any other run counts, whatever
+ * started it and from whatever branch: a run started by hand may have measured, and politeness to the servers comes
+ * before the data's freshness (the second fresh review of PR 17 asked to leave out a trial started by hand; the API
+ * does not say a run's inputs, and a dispatched trial is rare: GitHub's next times of the day remain).
+ */
 const duJour = (runs) => runs.filter((r) => r.evenement !== "pull_request");
 
 /**
@@ -155,8 +160,9 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
  * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never
  * while a pull request's trial measures (two measurements would double the questions to the shared servers: B.3, the
- * fresh review of PR 17); the archive, only on the 1st and only before that day's collection has started (it archives
- * the month that ends with the last published state: after the 1st's collection, that state is the new month's).
+ * fresh review of PR 17); the archive, only on the 1st, only before that day's collection has started (it archives
+ * the month that ends with the last published state: after the 1st's collection, that state is the new month's), and
+ * never while a collection runs (a late run of the month's last day would publish after it: the second fresh review).
  * @param {number} maintenant
  * @param {Map<string, Execution[]>} executions the runs of the last day and a half, by workflow file
  * @returns {{ fichier: string, depart: number, entrees: Record<string, string> }[]}
@@ -180,7 +186,7 @@ export function aRelancer(maintenant, executions) {
       const jour = debutDuJour(maintenant);
       // Without the collection's runs read, the clock cannot know whether the 1st's collection started: no archive.
       if (new Date(maintenant).getUTCDate() !== 1 || !executions.has("collecte.yml")) continue;
-      if (duJour(collecte).some((r) => r.cree >= jour)) continue;
+      if (duJour(collecte).some((r) => r.cree >= jour || EN_COURS.has(r.statut))) continue;
     }
     relances.push({ fichier: h.fichier, depart, entrees: { ...(h.entrees ?? {}) } });
   }
@@ -232,8 +238,11 @@ export function alerteVieille(maintenant, finDeLaCollecte) {
   return depuis % (24 * HEURE) < TOUR_MINUTES * MINUTE;
 }
 
-/** Should the clock write to the owner now that it cannot read GitHub? In its turn at HEURE_ALERTE_GITHUB, once a day. */
-export function alerteGithub(maintenant) {
+/**
+ * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
+ * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
+ */
+export function alerteDuMatin(maintenant) {
   const d = new Date(maintenant);
-  return d.getUTCHours() === HEURE_ALERTE_GITHUB && d.getUTCMinutes() < TOUR_MINUTES;
+  return d.getUTCHours() === HEURE_ALERTE && d.getUTCMinutes() < TOUR_MINUTES;
 }

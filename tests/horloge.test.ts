@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   aAnnuler,
-  alerteGithub,
+  alerteDuMatin,
   alerteVieille,
   aRelancer,
   dernierDepart,
@@ -161,6 +161,11 @@ describe("the runs it starts again", () => {
     const echoue = lus({ "collecte.yml": [run({ cree: jour(1, 0, 30), conclusion: "failure" })] });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), echoue))).not.toContain("archives.yml");
     expect(fichiersDe(aRelancer(jour(2, 0, 59), lus({})))).not.toContain("archives.yml");
+    // Never while a collection runs: a late run of the month's last day would publish after it (the second fresh review).
+    const derniereEnRetard = lus({
+      "collecte.yml": [run({ cree: Date.UTC(2026, 10, 30, 20, 17), statut: "in_progress", conclusion: null })],
+    });
+    expect(fichiersDe(aRelancer(jour(1, 0, 59), derniereEnRetard))).not.toContain("archives.yml");
   });
 
   it("starts the daily deployment as its schedule would (deploying only if the production lags), and never Scorecard", () => {
@@ -238,20 +243,28 @@ describe("its e-mails", () => {
     expect(ecrits).toBe(1);
   });
 
-  it("say that GitHub cannot be read once a day, at 07:00 UTC", () => {
-    expect(alerteGithub(jour(2, 7, 0))).toBe(true);
-    expect(alerteGithub(jour(2, 7, 15))).toBe(false);
-    expect(alerteGithub(jour(2, 8, 0))).toBe(false);
+  it("say what cannot be read (GitHub, the published state) once a day, at 07:00 UTC", () => {
+    expect(alerteDuMatin(jour(2, 7, 0))).toBe(true);
+    expect(alerteDuMatin(jour(2, 7, 15))).toBe(false);
+    expect(alerteDuMatin(jour(2, 8, 0))).toBe(false);
   });
 });
 
 describe("one turn against a made-up GitHub", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const cle = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+  /** The made-up GitHub's failures: all of its API, the published state's status, the first token requests, a start. */
+  type Pannes = { enPanne?: boolean; etatStatut?: number; jetonsRefuses?: number; relanceJette?: boolean };
+  const dates: number[] = [];
 
-  function github(runs: Record<string, unknown[]>, finCollecte: string, enPanne = false) {
+  function github(runs: Record<string, unknown[]>, finCollecte: string, pannes: Pannes = {}) {
     const appels: { methode: string; adresse: string; corps?: unknown }[] = [];
+    let jetonsRefuses = pannes.jetonsRefuses ?? 0;
     vi.stubGlobal(
       "fetch",
       vi.fn(async (adresse: string, init: RequestInit = {}) => {
@@ -259,8 +272,12 @@ describe("one turn against a made-up GitHub", () => {
         const corps = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
         appels.push({ methode, adresse, corps });
         const entetes = new Headers(init.headers);
-        if (enPanne && adresse.startsWith("https://api.github.com/")) return new Response("{}", { status: 503 });
+        if (pannes.enPanne && adresse.startsWith("https://api.github.com/")) return new Response("{}", { status: 503 });
         if (adresse.endsWith("/app/installations/42/access_tokens")) {
+          if (jetonsRefuses > 0) {
+            jetonsRefuses -= 1;
+            return new Response("{}", { status: 502 });
+          }
           const [tete, charge, signature] = (entetes.get("Authorization") ?? "").replace("Bearer ", "").split(".");
           const valide = verify(
             "sha256",
@@ -269,10 +286,13 @@ describe("one turn against a made-up GitHub", () => {
             Buffer.from(signature ?? "", "base64url"),
           );
           const contenu = JSON.parse(Buffer.from(charge ?? "", "base64url").toString());
+          dates.push(contenu.iat);
           if (!valide || contenu.iss !== "client-exemple") return new Response("{}", { status: 401 });
           return new Response(JSON.stringify({ token: "jeton-exemple" }), { status: 201 });
         }
         if (adresse.startsWith("https://raw.githubusercontent.com/")) {
+          const statut = pannes.etatStatut ?? 200;
+          if (statut !== 200) return new Response("{}", { status: statut });
           return new Response(JSON.stringify({ collecte: { fin: finCollecte } }), { status: 200 });
         }
         expect(entetes.get("Authorization")).toBe("Bearer jeton-exemple");
@@ -281,7 +301,10 @@ describe("one turn against a made-up GitHub", () => {
           expect(decodeURIComponent(adresse)).toMatch(/created=>=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
           return new Response(JSON.stringify({ workflow_runs: runs[liste[1] ?? ""] ?? [] }), { status: 200 });
         }
-        if (/\/dispatches$/.test(adresse)) return new Response(null, { status: 204 });
+        if (/\/dispatches$/.test(adresse)) {
+          if (pannes.relanceJette) throw new TypeError("connexion coupée");
+          return new Response(null, { status: 204 });
+        }
         if (/\/cancel$/.test(adresse)) return new Response(null, { status: 202 });
         return new Response("{}", { status: 404 });
       }),
@@ -370,7 +393,7 @@ describe("one turn against a made-up GitHub", () => {
   });
 
   it("says once, at 07:00 UTC and after trying twice, that GitHub cannot be read; never at another turn", async () => {
-    const appels = github({}, "2026-12-02T05:00:00Z", true);
+    const appels = github({}, "2026-12-02T05:00:00Z", { enPanne: true });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
     await tour(jour(2, 7, 0), env(send));
     expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
@@ -378,6 +401,54 @@ describe("one turn against a made-up GitHub", () => {
     expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus GitHub");
     await tour(jour(2, 8, 0), env(send));
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes each failed reading of the published state to its log, reads it twice, and says so once at 07:00", async () => {
+    const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+    const appels = github({}, "2026-12-02T05:00:00Z", { etatStatut: 429 });
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(2, 6, 45), env(send));
+    expect(appels.filter((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toHaveLength(2);
+    expect(journal.mock.calls.flat()).toContain("état publié illisible (essai 2) : HTTP 429");
+    expect(send).not.toHaveBeenCalled();
+    await tour(jour(2, 7, 0), env(send));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus l'état publié");
+    expect(send.mock.calls[0]?.[0]?.text).toContain("HTTP 429");
+  });
+
+  it("writes one e-mail only when neither GitHub nor the published state can be read", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    github({}, "2026-12-02T05:00:00Z", { enPanne: true, etatStatut: 503 });
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(2, 7, 0), env(send));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus GitHub ni l'état publié");
+  });
+
+  it("tries again at 07:00 only its token and the runs: a start is sent once, even when its answer is lost", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const manque = { "collecte.yml": [gh(1, "schedule", "2026-12-01T05:46:00Z")] };
+    // The first token request fails: the second try reads, and the skipped collection is started once.
+    const appels = github(manque, "2026-12-01T10:01:57Z", { jetonsRefuses: 1 });
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(2, 7, 0), env(send));
+    expect(appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
+    expect(send).not.toHaveBeenCalled();
+    // A start whose answer is lost is never sent again in the turn, nor an e-mail written about GitHub.
+    const perdus = github(manque, "2026-12-01T10:01:57Z", { relanceJette: true });
+    await tour(jour(2, 7, 0), env(send));
+    expect(perdus.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("dates its token by the clock of the moment, never by the turn's scheduled time (a late turn)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(jour(2, 4, 20));
+    github({}, "2026-12-01T10:01:57Z");
+    dates.length = 0;
+    await tour(jour(2, 4, 0), env());
+    expect(dates).toEqual([Math.floor(jour(2, 4, 20) / 1000) - 60]);
   });
 
   it("writes one trial e-mail in the turn of the hour its deployment names, and no other", async () => {

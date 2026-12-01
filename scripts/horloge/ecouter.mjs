@@ -34,12 +34,40 @@ if (!queue?.url || !queue?.id) {
 console.log(`écoute ouverte pour ${minutes} min (HTTP ${cree.status})`);
 const ws = new WebSocket(queue.url, "trace-v1");
 const heure = (t) => (Number.isFinite(t) ? new Date(t).toISOString().slice(11, 19) : "?");
+// The tail is always deleted: at the end, when Cloudflare closes the connection, or on Ctrl+C (the second fresh review
+// of PR 17: a closed connection would look like « no turn », and an interrupted listening left its tail behind).
+let ferme = false;
+async function fermer(raison) {
+  if (ferme) return;
+  ferme = true;
+  try {
+    ws.close();
+  } catch {
+    // Already closed.
+  }
+  const fin = await fetch(`${script}/tails/${queue.id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${jeton}` },
+  }).catch(() => null);
+  console.log(`écoute fermée : ${raison} (suppression : HTTP ${fin?.status ?? "?"})`);
+}
+process.on("SIGINT", () => {
+  void fermer("interrompue").then(() => process.exit(130));
+});
+const coupee = new Promise((resolve) =>
+  ws.addEventListener("close", (e) => {
+    if (!ferme) console.log(`écoute : connexion fermée par Cloudflare (code ${e.code})`);
+    resolve("connexion fermée");
+  }),
+);
 ws.addEventListener("message", async (m) => {
   try {
     const texte = typeof m.data === "string" ? m.data : await new Response(m.data).text();
     const e = JSON.parse(texte);
     const tour = e.event?.scheduledTime ?? e.eventTimestamp;
-    console.log(`tour de ${heure(tour)} UTC : ${e.outcome ?? "?"}`);
+    // The processor time, when Cloudflare gives it: the true margin below the free plan's 10 ms.
+    const temps = Number.isFinite(e.cpuTime) ? ` (processeur ${e.cpuTime} ms, durée ${e.wallTime ?? "?"} ms)` : "";
+    console.log(`tour de ${heure(tour)} UTC : ${e.outcome ?? "?"}${temps}`);
     for (const l of e.logs ?? [])
       console.log(
         `  ${[]
@@ -54,10 +82,12 @@ ws.addEventListener("message", async (m) => {
   }
 });
 ws.addEventListener("error", () => console.log("écoute : erreur de la connexion"));
-await new Promise((resolve) => setTimeout(resolve, minutes * 60_000));
-ws.close();
-const fin = await fetch(`${script}/tails/${queue.id}`, {
-  method: "DELETE",
-  headers: { Authorization: `Bearer ${jeton}` },
-});
-console.log(`écoute fermée (HTTP ${fin.status})`);
+let minuterie;
+const raison = await Promise.race([
+  coupee,
+  new Promise((resolve) => {
+    minuterie = setTimeout(() => resolve(`${minutes} min écoulées`), minutes * 60_000);
+  }),
+]);
+clearTimeout(minuterie);
+await fermer(raison);

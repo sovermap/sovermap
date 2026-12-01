@@ -1,15 +1,16 @@
 // The clock (the owner's point 05, (4); docs/robot.md, « L'horloge »): a Cloudflare Worker, without any route, run
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
-// owner when the last published collection is older than 36 hours, or when GitHub cannot be read (an outage of GitHub
-// Actions included): once a day at most for each. Its rules: horloge/horaires.mjs, proved by tests/horloge.test.ts.
+// owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
+// read (an outage of GitHub Actions included): once a day at most for each. Its rules: horloge/horaires.mjs, proved by
+// tests/horloge.test.ts.
 // It acts as the GitHub App « sovermap-horloge » (Actions: read and write; Metadata: read), installed on this
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
 // private key, PKCS#8), ALERTE_DESTINATION (the owner's verified address); its binding ALERTE (send_email, without
 // destination_address). It logs counts and names of workflows only, never a secret, never an address.
 import {
   aAnnuler,
-  alerteGithub,
+  alerteDuMatin,
   alerteVieille,
   aRelancer,
   HORAIRES,
@@ -24,6 +25,9 @@ const AGENT = "sovermap-horloge";
 const ROBOT = "sovermap-horloge[bot]";
 const EXPEDITEUR = { email: "alertes@sovermap.com", name: "Sovermap" };
 const HEURE = 3_600_000;
+/** The wait before a second try, in the same turn (a turn may last minutes: only its processor time is counted). */
+const PAUSE_MS = 1000;
+const pause = () => new Promise((fin) => setTimeout(fin, PAUSE_MS));
 
 const base64url = (octets) =>
   btoa(String.fromCharCode(...new Uint8Array(octets)))
@@ -32,14 +36,18 @@ const base64url = (octets) =>
     .replace(/=+$/, "");
 const texteBase64url = (texte) => base64url(new TextEncoder().encode(texte));
 
-/** The App's JSON Web Token (RS256, 9 minutes), signed with its private key (PKCS#8, PEM). */
-async function jetonApplication(env, maintenant) {
+/**
+ * The App's JSON Web Token (RS256, 9 minutes), signed with its private key (PKCS#8, PEM). Dated by the clock of the
+ * moment, never by the turn's scheduled time: a turn that starts late would get a token already expired, and a false
+ * e-mail (the second fresh review of PR 17).
+ */
+async function jetonApplication(env) {
   const corps = env.CLE_APPLICATION.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const der = Uint8Array.from(atob(corps), (c) => c.charCodeAt(0));
   const cle = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, [
     "sign",
   ]);
-  const iat = Math.floor(maintenant / 1000) - 60;
+  const iat = Math.floor(Date.now() / 1000) - 60;
   const entete = texteBase64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const charge = texteBase64url(JSON.stringify({ iat, exp: iat + 540, iss: env.APP_CLIENT_ID }));
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cle, new TextEncoder().encode(`${entete}.${charge}`));
@@ -54,8 +62,8 @@ const entetes = (jeton) => ({
 });
 
 /** An installation token for this repository alone, with the Actions permission alone. */
-async function jetonInstallation(env, maintenant) {
-  const jwt = await jetonApplication(env, maintenant);
+async function jetonInstallation(env) {
+  const jwt = await jetonApplication(env);
   const r = await fetch(`${API}/app/installations/${env.INSTALLATION_ID}/access_tokens`, {
     method: "POST",
     headers: { ...entetes(jwt), "Content-Type": "application/json" },
@@ -78,14 +86,17 @@ async function lireExecutions(jeton, maintenant) {
   for (const h of HORAIRES) {
     if (!h.relance) continue;
     const adresse = `${API}/repos/${DEPOT}/actions/workflows/${h.fichier}/runs?per_page=100&created=${encodeURIComponent(`>=${depuis}`)}`;
-    const r = await fetch(adresse, { headers: entetes(jeton) });
-    if (r.status !== 200) {
+    let j;
+    try {
+      const r = await fetch(adresse, { headers: entetes(jeton) });
+      if (r.status !== 200) throw new Error(`HTTP ${r.status}`);
+      j = await r.json();
+    } catch (e) {
       echecs += 1;
-      console.log(`${h.fichier} : HTTP ${r.status}, laissé de côté`);
+      console.log(`${h.fichier} : ${String(e?.message ?? "illisible").slice(0, 40)}, laissé de côté`);
       continue;
     }
     lus += 1;
-    const j = await r.json();
     executions.set(
       h.fichier,
       (j.workflow_runs ?? []).map((run) => ({
@@ -102,39 +113,95 @@ async function lireExecutions(jeton, maintenant) {
   return executions;
 }
 
-/** GitHub's part of a turn: the token, the runs, the cancellations, then the new starts. */
-async function partieGithub(env, maintenant) {
-  const jeton = await jetonInstallation(env, maintenant);
-  const executions = await lireExecutions(jeton, maintenant);
-  for (const { fichier, id } of aAnnuler(executions)) {
-    const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
-      method: "POST",
-      headers: entetes(jeton),
-    });
-    console.log(`annulé : ${fichier}, départ de GitHub en retard, encore en attente (HTTP ${r.status})`);
-  }
-  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
-    const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
-      method: "POST",
-      headers: { ...entetes(jeton), "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: "main", inputs: entrees }),
-    });
-    console.log(
-      `relancé : ${fichier}, départ de ${new Date(depart).toISOString().slice(11, 16)} UTC (HTTP ${r.status})`,
-    );
+/**
+ * The token and the runs, tried `essais` times: only these two are ever tried again, never a cancellation nor a start,
+ * which GitHub may have received even when its answer was lost (the second fresh review of PR 17). Null if unread.
+ */
+async function lireGithub(env, maintenant, essais) {
+  for (let essai = 1; ; essai += 1) {
+    try {
+      const jeton = await jetonInstallation(env);
+      return { jeton, executions: await lireExecutions(jeton, maintenant) };
+    } catch (e) {
+      console.log(`GitHub illisible (essai ${essai}) : ${String(e?.message ?? e).slice(0, 120)}`);
+      if (essai >= essais) return null;
+      await pause();
+    }
   }
 }
 
-/** When the last published collection ended (milliseconds), read from the published state; null if unread. */
-async function finDeLaCollecte() {
-  try {
-    const r = await fetch(ETAT, { headers: { "User-Agent": AGENT }, cf: { cacheTtl: 60 } });
-    if (r.status !== 200) return null;
-    const fin = Date.parse((await r.json())?.collecte?.fin ?? "");
-    return Number.isFinite(fin) ? fin : null;
-  } catch {
-    return null;
+/** The cancellations, then the new starts: each sent once, its failure written to the log, never sent again here. */
+async function agir(jeton, maintenant, executions) {
+  for (const { fichier, id } of aAnnuler(executions)) {
+    try {
+      const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
+        method: "POST",
+        headers: entetes(jeton),
+      });
+      console.log(`annulé : ${fichier}, départ de GitHub en retard, encore en attente (HTTP ${r.status})`);
+    } catch {
+      console.log(`annulation : échec (${fichier}), rien n'est refait dans ce tour`);
+    }
   }
+  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
+    const heure = new Date(depart).toISOString().slice(11, 16);
+    try {
+      const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
+        method: "POST",
+        headers: { ...entetes(jeton), "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: "main", inputs: entrees }),
+      });
+      console.log(`relancé : ${fichier}, départ de ${heure} UTC (HTTP ${r.status})`);
+    } catch {
+      console.log(`relance : échec (${fichier}, départ de ${heure} UTC), rien n'est refait dans ce tour`);
+    }
+  }
+}
+
+/**
+ * When the last published collection ended (milliseconds), read from the published state, twice at most; or why it
+ * could not be read. Each failure is written to the log (the second fresh review of PR 17: a silent failure would
+ * silence the e-mail of the data's age). Errors are never cached: a second try asks GitHub again.
+ */
+async function lireEtat() {
+  let cause = "";
+  for (let essai = 1; essai <= 2; essai += 1) {
+    try {
+      const r = await fetch(ETAT, {
+        headers: { "User-Agent": AGENT },
+        cf: { cacheTtlByStatus: { "200-299": 60, "300-599": -1 } },
+      });
+      if (r.status === 200) {
+        const fin = Date.parse((await r.json())?.collecte?.fin ?? "");
+        if (Number.isFinite(fin)) return { fin, cause: null };
+        cause = "sans date de fin de collecte";
+      } else cause = `HTTP ${r.status}`;
+    } catch (e) {
+      cause = `erreur (${String(e?.name ?? "réseau").slice(0, 40)})`;
+    }
+    console.log(`état publié illisible (essai ${essai}) : ${cause}`);
+    if (essai < 2) await pause();
+  }
+  return { fin: null, cause };
+}
+
+/** The morning's e-mail: what the clock cannot read (GitHub, the published state, or both), in one message. */
+function courrielDuMatin(pannes) {
+  const sujet = pannes.github
+    ? pannes.etat
+      ? "Sovermap : l'horloge ne lit plus GitHub ni l'état publié"
+      : "Sovermap : l'horloge ne lit plus GitHub"
+    : "Sovermap : l'horloge ne lit plus l'état publié";
+  const parties = [];
+  if (pannes.github)
+    parties.push(
+      "L'horloge de Sovermap n'arrive pas, ce matin, à lire les exécutions de GitHub Actions : elle ne peut pas relancer les départs que GitHub saute.\n\nÀ regarder : la page d'état de GitHub, puis l'application sovermap-horloge et sa clé (docs/robot.md, « L'horloge »).\n",
+    );
+  if (pannes.etat)
+    parties.push(
+      `L'horloge de Sovermap n'arrive pas, ce matin, à lire l'état publié des données (etat.json de la branche donnees : ${pannes.etat}) : elle ne peut plus dire si les données vieillissent.\n\nÀ regarder : la dernière exécution de « Collecte » du dépôt, puis docs/robot.md, « L'horloge ».\n`,
+    );
+  return { sujet, texte: parties.join("\n") };
 }
 
 /** An e-mail to the owner, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
@@ -153,10 +220,12 @@ async function ecrire(env, sujet, texte) {
 
 /**
  * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail
- * (the fresh review of PR 17). A failed reading of GitHub at the alert's hour is tried once more before writing.
+ * (the fresh review of PR 17). At the morning's alert, GitHub is read twice before writing; the published state is
+ * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail moves that
+ * e-mail to the next day (docs/robot.md).
  */
 export async function tour(maintenant, env) {
-  const fin = await finDeLaCollecte();
+  const { fin, cause } = await lireEtat();
   if (alerteVieille(maintenant, fin)) {
     const heures = Math.floor((maintenant - fin) / HEURE);
     await ecrire(
@@ -178,24 +247,19 @@ export async function tour(maintenant, env) {
       );
     }
   }
-  if (!(env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION)) {
+  const matin = alerteDuMatin(maintenant);
+  const pannes = { github: false, etat: fin === null ? cause : null };
+  if (env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION) {
+    const lu = await lireGithub(env, maintenant, matin ? 2 : 1);
+    if (lu === null) pannes.github = true;
+    else await agir(lu.jeton, maintenant, lu.executions);
+  } else {
     console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
-    return;
   }
-  for (let essai = 1; essai <= 2; essai += 1) {
-    try {
-      await partieGithub(env, maintenant);
-      return;
-    } catch (e) {
-      console.log(`GitHub illisible (essai ${essai}) : ${String(e?.message ?? e).slice(0, 120)}`);
-      if (!alerteGithub(maintenant)) return;
-    }
+  if (matin && (pannes.github || pannes.etat)) {
+    const { sujet, texte } = courrielDuMatin(pannes);
+    await ecrire(env, sujet, texte);
   }
-  await ecrire(
-    env,
-    "Sovermap : l'horloge ne lit plus GitHub",
-    "L'horloge de Sovermap n'arrive pas, ce matin, à lire les exécutions de GitHub Actions : elle ne peut pas relancer les départs que GitHub saute.\n\nÀ regarder : la page d'état de GitHub, puis l'application sovermap-horloge et sa clé (docs/robot.md, « L'horloge »).\n",
-  );
 }
 
 const horloge = {

@@ -22,9 +22,20 @@ async function compte() {
   return id;
 }
 
+if (jeton === "") {
+  console.log("horloge : CLOUDFLARE_WORKERS_TOKEN absent ; rien n'est fait");
+  process.exit(1);
+}
 const fichierApp =
   process.env.HORLOGE_APP ?? path.join(process.env.LOCALAPPDATA ?? "", "sovermap", "horloge", "app.json");
-const app = JSON.parse(readFileSync(fichierApp, "utf8"));
+let app;
+try {
+  app = JSON.parse(readFileSync(fichierApp, "utf8").replace(/^﻿/, ""));
+} catch {
+  // Never Node's own message: it would show the file's full path, the user's folder included (the second fresh review).
+  console.log("horloge : le fichier de l'application (HORLOGE_APP) est absent ou abîmé ; rien n'est fait");
+  process.exit(1);
+}
 const valeurs = {
   APP_CLIENT_ID: String(app.clientId ?? ""),
   INSTALLATION_ID: String(app.installationId ?? ""),
@@ -35,10 +46,6 @@ const formes = {
   INSTALLATION_ID: /^\d{4,12}$/,
   ALERTE_DESTINATION: /^[^@\s]+@[^@\s]+\.[^@\s]+$/,
 };
-if (jeton === "") {
-  console.log("horloge : CLOUDFLARE_WORKERS_TOKEN absent ; rien n'est fait");
-  process.exit(1);
-}
 const id = await compte();
 let echec = false;
 for (const [nom, valeur] of Object.entries(valeurs)) {
