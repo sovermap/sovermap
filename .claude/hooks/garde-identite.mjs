@@ -2,6 +2,10 @@
 // Generic: no name and no secret in this file. Exit 2 + a reason on stderr = the tool call is refused.
 // Shell tools (Bash, PowerShell): the text of the command. File tools (Read, Edit, Write, Grep, Glob): their paths.
 // A bug that throws exits 1, which Claude Code does not treat as a refusal: the guard never locks the session.
+// A filter of a command's text is a tripwire, never a wall (the automatic security reviews of PR 17): a shell can
+// always build a name it cannot see (a variable, a pattern). The boundary is elsewhere: no key is ever read or shown,
+// the permission rules deny reading the keys' folders, and only the permitted scripts touch them.
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -118,7 +122,12 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
     [/--no-verify\b/, "--no-verify est interdit"],
     [/https?:\/\/[^\s/@:]+:[^\s/@]+@/i, "un identifiant dans une adresse est interdit"],
   ];
-  for (const [motif, raison] of REGLES) if (motif.test(reste)) refuse(raison);
+  // The same rules on the text with its quotes and escapes taken out, as the shell reads it (« sove"rmap-ho"rloge »).
+  const sansGuillemets = reste.replace(/["'`\\]/g, "");
+  for (const [motif, raison] of REGLES) if (motif.test(reste) || motif.test(sansGuillemets)) refuse(raison);
+  if (/\bfind\b[^\n;|&]*(?:~|\$HOME|\$USERPROFILE|\$env:USERPROFILE|\.config)/i.test(sansGuillemets)) {
+    refuse("aucune recherche de fichiers dans le dossier de l'utilisateur ni dans .config");
+  }
 
   for (const morceau of reste.split(/[;\n|&]+/)) {
     const ecritureConfig =
@@ -150,14 +159,31 @@ if (["Read", "Edit", "Write", "Grep", "Glob"].includes(outil)) {
         ? [entree.path, entree.pattern]
         : [entree.file_path];
   const norme = (p) => path.resolve(cwd, p).replace(/\\/g, "/").toLowerCase().replace(/\/+$/, "");
+  // The real path, links and junctions followed, through the nearest folder that exists (the automatic security review
+  // of PR 17); a path that cannot be read stays as written.
+  const reel = (p) => {
+    let tete = path.resolve(cwd, p);
+    const reste = [];
+    for (let i = 0; i < 64; i += 1) {
+      try {
+        return norme(path.join(realpathSync.native(tete), ...reste.reverse()));
+      } catch {
+        const parent = path.dirname(tete);
+        if (parent === tete) break;
+        reste.push(path.basename(tete));
+        tete = parent;
+      }
+    }
+    return norme(p);
+  };
   const dossierHorloge = norme(path.join(homedir(), ".config", "sovermap-horloge"));
   for (const valeur of valeurs) {
     if (typeof valeur === "string" && /\.pem\b/i.test(valeur)) refuse("aucun outil ne touche un fichier .pem");
     // The clock's folder: by its name, or by its path once resolved (« ./ », « .. »: the automatic security review of
     // PR 17).
     if (typeof valeur === "string" && valeur !== "") {
-      const resolu = norme(valeur);
-      if (/sovermap-horloge/i.test(valeur) || resolu === dossierHorloge || resolu.startsWith(`${dossierHorloge}/`)) {
+      const dedans = (p) => p === dossierHorloge || p.startsWith(`${dossierHorloge}/`);
+      if (/sovermap-horloge/i.test(valeur) || dedans(norme(valeur)) || dedans(reel(valeur))) {
         refuse("aucun outil ne touche le dossier de l'horloge");
       }
     }

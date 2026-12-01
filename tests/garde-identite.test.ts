@@ -125,6 +125,11 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Bash", { command: "cat ~/.config/sovermap-hor*/x" }, 2],
   ["Bash", { command: "cat sovermap-h?rloge/x" }, 2],
   ["Bash", { command: "cd ~/.config && ls" }, 2],
+  ["Bash", { command: `cat ~/.co"nf"ig/sove"rmap-ho"rloge/x` }, 2],
+  ["Bash", { command: `cat ~/.config/sovermap-hor\\loge/x` }, 2],
+  ["Bash", { command: `find ~ -path "*horloge*" -name "x"` }, 2],
+  ["Bash", { command: `find "$USERPROFILE" -name "x"` }, 2],
+  ["Bash", { command: "find . -name '*.test.ts'" }, 0],
   ["PowerShell", { command: "Set-Location $env:USERPROFILE\\.config; Get-ChildItem" }, 2],
   // Its robot's identity stays nameable (a run's actor), and the repository's own folder « horloge/ ».
   ["Bash", { command: `echo "${HORLOGE}[bot]"` }, 0],
