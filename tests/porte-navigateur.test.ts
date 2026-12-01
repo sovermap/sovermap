@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fr } from "../lib/i18n/fr";
 import { ADRESSES_PORTE, type Attendu } from "../lib/porte";
 import { PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { securityTxt } from "../lib/securite-txt";
-import { scriptNavigateur } from "../scripts/lib/porte-navigateur";
+import { enArrierePlan, scriptNavigateur } from "../scripts/lib/porte-navigateur";
 
 // The browser script of the door's list must run on its own (no reference to a module) and judge every answer the
 // way probe:prod does. Here it runs against a simulated site that gives every closed-door answer but one.
@@ -196,5 +196,43 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     expect([...script].every((c) => c.charCodeAt(0) < 128)).toBe(true);
     // The texts keep their non-breaking space and apostrophes, escaped.
     expect(script).toContain("Qui h\\u00e9berge l\\u2019\\u00c9tat\\u00a0?");
+  });
+
+  it("runs in the background of the tab with « --arriere-plan », its result left in window.__porte", async () => {
+    const enFond = enArrierePlan(scriptNavigateur(0));
+    expect([...enFond].every((c) => c.charCodeAt(0) < 128)).toBe(true);
+    const fenetre: { __porte?: unknown } = {};
+    const fausses = [...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS];
+    let n = 0;
+    const fetch = async () => {
+      const f = fausses[n] ?? bonneReponse("introuvable");
+      n += 1;
+      const entete = (nom: string) => (nom === "content-type" ? f.contentType : (f.entetes?.[nom] ?? null));
+      return { status: f.status, type: f.type, headers: { get: entete }, text: async () => f.texte };
+    };
+    const document = { querySelector: () => ({ getAttribute: () => "abc1234" }) };
+    const location = { origin: "https://site.example" };
+    // The generated script, run as the browser tool runs it (no outside text in it).
+    const lancer = new Function("window", "fetch", "document", "location", enFond) as (...v: unknown[]) => void;
+    lancer(fenetre, fetch, document, location);
+    expect(fenetre.__porte).toBe("en cours");
+    // A second launch while the first runs does nothing: one pass at a time (the review of PR 12).
+    lancer(fenetre, fetch, document, location);
+    await vi.waitFor(() => expect(fenetre.__porte).not.toBe("en cours"));
+    expect(fenetre.__porte).toMatchObject({
+      adresses: ADRESSES_PORTE.length,
+      checkpoint: null,
+      ecarts: [],
+      pareFeu: [],
+    });
+    expect(n).toBe(fausses.length);
+    // A failure is said in window.__porte, never lost.
+    const enPanne = async () => {
+      throw new Error("réseau");
+    };
+    lancer(fenetre, enPanne, document, location);
+    await vi.waitFor(() => expect(fenetre.__porte).not.toBe("en cours"));
+    expect(fenetre.__porte).toBe("erreur : Error: réseau");
+    expect(() => enArrierePlan("(async () => 1)()")).toThrow();
   });
 });
