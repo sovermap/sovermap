@@ -30,7 +30,10 @@ describe("the companies' referential", () => {
     expect(chaine.niveauSociete).toBe("confirmé");
     // Its tax report and its 10-K are both F5's own: one producer in substance (the fresh review of PR 18).
     expect(chaine.niveau).toBe("probable");
-    expect(societes.societes["f5-networks-sarl"]?.sources_mere.some((x) => x.url.includes("sec.gov"))).toBe(false);
+    // The exact host, never a part of the address (CodeQL: incomplete URL substring sanitization).
+    const hotes = (societes.societes["f5-networks-sarl"]?.sources_mere ?? []).map((x) => new URL(x.url).hostname);
+    expect(hotes).not.toContain("www.sec.gov");
+    expect(hotes.length).toBeGreaterThan(0);
   });
 
   it("confirms Google LLC's seat (GLEIF and Alphabet's exhibit), so that its names are « hors UE » confirmed; its chain stays probable (0.6)", () => {
