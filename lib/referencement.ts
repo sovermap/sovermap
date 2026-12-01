@@ -106,13 +106,23 @@ export function jsonLdDataset(
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
 
-/** The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image. */
-export function metadonneesTexte(page: { chemin: string; titre: string; description: string }): Metadata {
+/**
+ * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image; for a
+ * page kept out of the indexes (the legal notices, which name the publisher: the owner's point 05), « noindex, follow »
+ * once indexing opens. Never the publisher's name: it is in the page's body only.
+ */
+export function metadonneesTexte(page: {
+  chemin: string;
+  titre: string;
+  description: string;
+  horsIndex?: true;
+}): Metadata {
   return {
     title: page.titre,
     description: page.description,
     alternates: { canonical: page.chemin },
     openGraph: partageDe("accueil", fr.meta.titre(page.titre), page.description),
+    ...(page.horsIndex === true ? { robots: robotsDe(false) } : {}),
   };
 }
 
@@ -120,7 +130,7 @@ export function metadonneesTexte(page: { chemin: string; titre: string; descript
  * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
  * page, which Google reads for the site's name) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
- * is named: the publisher stays anonymous (C3-1).
+ * is named: the publisher's name is on the legal notices only, out of the indexes (the owner's point 05).
  */
 export function jsonLdSite(origine: string): string {
   const organisation = `${origine}/#organisation`;

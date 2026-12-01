@@ -223,11 +223,11 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 - [x] C.4 CAA (29/11/2026, 19:50) : issue et issuewild letsencrypt.org ; Cloudflare ajoute ses autorités du SSL universel (option au point « geste »).
 - [ ] C.5 HSTS.
 - [ ] C.6 Les redirections (le départ quotidien du déploiement suit les redirections, prêt pour C.6).
-- [ ] C.7 Le courrier : routage de Cloudflare en place ; Brevo : son code est celui du compte et relierait les deux domaines (comparaison du 29/11/2026) : aucun envoi pour l’instant, DMARC `p=reject` ; QUESTION au point « geste » (point 05).
+- [ ] C.7 Le courrier : routage de Cloudflare en place. Brevo gardé (point 05, son code permis dans la zone) : le 01/12/2026, le domaine ajouté par l'API, ses enregistrements créés par l'API de Cloudflare en DNS seul (le TXT du code à la racine ; deux DKIM en CNAME, `brevo1` et `brevo2._domainkey`, des clés RSA de 2048 bits) après la comparaison C.1 (le code égal sur l'autre domaine, permis ; les DKIM différentes) ; « authentifié » à 18:51 UTC ; DMARC à la valeur que Brevo demande ce jour-là (`p=none`, son adresse de rapport) ; l'expéditeur `Sovermap <contact@sovermap.com>` créé ; l'e-mail d'essai (annexe 1, message 6) « delivered » à 18:54 UTC ; zone : 17 enregistrements, aucun en proxy, un seul SPF, aucun MX ajouté. Restent : les trois mots SPF, DKIM et DMARC lus par le propriétaire (point d'ouverture), puis DMARC à `p=reject` ; le test du courrier d'internet.nl.
 - [x] C.8 `security.txt` (RFC 9116 ; porte fermée : permis, contrôlé par `probe:prod`) et `SECURITY.md`.
 - [x] C.9 Le domaine vérifié de l'organisation (28/11/2026).
 - [ ] C.10 Les messages de l'annexe 1 (après l'ouverture).
-- [ ] C.11 L'identité de l'éditeur donnée à l'hébergeur (le texte au point « geste »).
+- [x] C.11 L'identité de l'éditeur donnée à l'hébergeur. Preuve : le propriétaire, point 05 (01/12/2026) : son identité complète est enregistrée dans les réglages de son compte Vercel, qui possède le projet (vérifié par son conseiller le même jour) ; le message 7 de l'annexe 1 n'est plus à envoyer ; la phrase posée aux mentions légales (F.1).
 
 ### Partie D — La qualité des données
 - [x] D.1 Le départ : les maillons du jour 8, du plus gros au plus petit : SFR 145, Gandi 109, 84 noms sans exploitant connu (77 réseaux), Eurofiber France 35, Imperva 31, Alter Way 30, Outscale 25, Worldline 28…
@@ -251,11 +251,11 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 - [x] E.11 Les textes relus : 67 constats d'une relecture neuve, appliqués ; la fonction typographie étendue.
 
 ### Partie F — Les textes et les pages légales
-- [x] F.1 Mentions légales (option A, anonyme ; les options B et C retirées). La phrase sur l'identité donnée à l'hébergeur attend C.11.
+- [x] F.1 Mentions légales (option A, anonyme ; les options B et C retirées). Depuis le point 05 (01/12/2026) : « Éditeur et directeur de la publication : <prénom nom>, particulier, à titre non professionnel », sur cette seule page, le nom lu dans la variable `EDITEUR_NOM` du projet Vercel (jamais dans le dépôt) ; la page en « noindex » (balise et en-tête `X-Robots-Tag`) et hors du plan XML ; `probe:prod`, porte ouverte, vérifie qu'elle nomme l'éditeur ; la phrase de C.11 ; Brevo ; le droit de réponse au directeur de la publication ou par l'hébergeur. Preuve : `tests/editeur.test.ts`, `tests/referencement.test.ts`, `e2e-site/site.spec.ts` (un nom inventé, sur cette seule page ; 89 tests verts à l'ordinateur).
 - [x] F.2 Confidentialité.
 - [x] F.3 Accessibilité : la déclaration, d'après l'audit (G.3), sur le modèle de la DINUM du 29/11/2026.
-- [x] F.4 L'IA : la mention en tête des pages de texte et au pied de chaque page.
-- [x] F.5 Les autres pages ; « Sovermap passé à sa propre radiographie » montre la vraie chaîne de sovermap.com, mesurée par la méthode le 30/11/2026 : serveurs de noms de Cloudflare (AS13335) ; le site sur deux adresses de l'AS16509 d'Amazon.com, Inc., que sert Vercel (la méthode ne voit pas Vercel, et le dit) ; le courrier routé par Cloudflare ; DNSSEC ; CAA. Brevo n'y est pas (option A du point 05).
+- [x] F.4 L'IA. Remplacée par le point 05 (01/12/2026) : une ligne sous le titre de À propos, Méthode, Pourquoi ça compte et Glossaire, « Texte rédigé par une intelligence artificielle, à partir des sources citées. », et nulle part ailleurs (ni pied de page, ni pages légales, ni Crédits) ; la liste, page par page, et ses raisons : `docs/juridique.md` § 2.6 (lignes directrices relues au Journal officiel). Preuve : `tests/textes.test.ts`, `e2e-site/site.spec.ts`.
+- [x] F.5 Les autres pages ; « Sovermap passé à sa propre radiographie » montre la vraie chaîne de sovermap.com, mesurée par la méthode le 30/11/2026 : serveurs de noms de Cloudflare (AS13335) ; le site sur deux adresses de l'AS16509 d'Amazon.com, Inc., que sert Vercel (la méthode ne voit pas Vercel, et le dit) ; le courrier routé par Cloudflare ; DNSSEC ; CAA. Mesurée de nouveau le 01/12/2026 (point 05) : les CAA ne nomment plus que Let's Encrypt (le SSL universel éteint) ; Brevo, qui envoie le courrier du site, et ses deux clés DKIM ; 8.8.8.8 en second résolveur ce jour-là (9.9.9.9 refusait le poste), dit sur la page.
 - [x] F.6 Le droit revérifié et daté (`docs/juridique.md`) ; `textes.md` au point 01.
 - [x] F.7 Les preuves (le test des pages de texte : date, sources, liens).
 

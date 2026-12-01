@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { enTetesDeCache } from "./lib/cache";
+import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
 import { indexingOpen, servedVersion, sitePublic } from "./lib/site";
@@ -30,6 +31,8 @@ const nextConfig: NextConfig = {
           open: sitePublic(),
         }),
       },
+      // The pages that name the publisher, out of the indexes by a header too, once indexing opens (lib/hors-index.ts).
+      ...enTetesHorsIndex(indexingOpen()),
       // The data pages, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
       ...enTetesDeCache(),
     ];

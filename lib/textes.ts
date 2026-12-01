@@ -27,10 +27,16 @@ export type PageDeTexte = {
   /** The day of its last revision (YYYY-MM-DD). */
   revision: string;
   /**
-   * Read again by the publisher, who takes responsibility for it (brief E.3 and E.5). Until then, the page says by its
-   * title that the text was written with the help of an AI and has not been read again.
+   * The AI's line under the title (AI Act, article 50, § 4, second subparagraph; the owner's point 05, which replaces
+   * F.4): only on a page whose main text an AI wrote to inform the public on a matter of public interest. The list, page
+   * by page, and the reason of each choice: docs/juridique.md, § 2.6.
    */
-  relu: boolean;
+  ia: boolean;
+  /**
+   * Kept out of the engines' indexes (« noindex, follow ») and out of the sitemaps; still linked from the footer. Only
+   * the legal notices, which name the publisher (the owner's point 05, (2)(c)).
+   */
+  horsIndex?: true;
 };
 
 /** Every link of a text, for the tests: each must lead to a page of the site. */
