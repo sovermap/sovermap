@@ -9,7 +9,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { adressesExactes } from "../archive";
-import { donneesPubliees, referenceArchive, STATUT_PREPARATION, STATUT_PUBLIE } from "../citer";
+import { donneesPubliees, referenceArchive, statutDe } from "../citer";
 import type { MesureNom } from "../mesure";
 import type { EnregistrementDomaine, EnregistrementNom } from "../publication";
 
@@ -75,7 +75,7 @@ function principal(): void {
     path.join(sortie, `donnees-${mois}.json.gz`),
     gzipSync(
       JSON.stringify({
-        ...(publiees ? { statut: STATUT_PUBLIE, citer } : { statut: STATUT_PREPARATION, avertissement }),
+        ...statutDe(publiees, citer, avertissement),
         mois,
         etatDu: etat.date,
         observationsDu: memeJour ? observations.date : null,

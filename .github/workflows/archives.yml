@@ -96,9 +96,11 @@ jobs:
             fi
           done
           tag="donnees-$MOIS"
-          # The Release says what the archive says of itself (pipeline/citer.ts): published once the door of the site
-          # is open (PORTE), « en préparation » until then; never « Latest », which stays the day's Release.
-          if [[ "$PORTE" == ouverte* ]]; then
+          # The Release says what the archive it carries says of itself (the first line of its CSV, written by the
+          # preparing job: pipeline/citer.ts), never what PORTE says now (the second fresh review of the opening's
+          # branch): published, or « en préparation »; never « Latest », which stays the day's Release.
+          premiere="$( { gunzip -c "archives/donnees-$MOIS.csv.gz" || true; } | head -n 1 )"
+          if [[ "$premiere" == "# Sovermap, archive de "* ]]; then
             titre="Données de Sovermap — archive de $MOIS"
             notes="État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). À citer : la référence du champ citer de l'archive (« Sovermap, archive de AAAA-MM (état publié du AAAA-MM-JJ), https://github.com/sovermap/sovermap/releases/tag/donnees-AAAA-MM, Licence Ouverte 2.0. »). Licence et attributions : README.md de la branche donnees."
             preversion=false
@@ -109,6 +111,10 @@ jobs:
           fi
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${fichiers[@]}" --clobber
+            # A month's Release made again takes the words of its new files; the files are sent already: a Release whose
+            # words could not be set is said, never a red archive.
+            gh release edit "$tag" --prerelease="$preversion" --title "$titre" --notes "$notes" > /dev/null ||
+              echo "::warning::La Release $tag n'a pas pu prendre son titre et ses notes."
           else
             gh release create "$tag" "${fichiers[@]}" --target donnees --latest=false --prerelease="$preversion" \
               --title "$titre" --notes "$notes"

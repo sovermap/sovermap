@@ -3,15 +3,20 @@
 // one host; five redirects at most, each one checked against the robots.txt of its host; an identified user agent
 // (agentUtilisateur below), without any e-mail address and without any account name. A refusal is a refusal: the
 // caller keeps yesterday's copy of the source and says so in etat.json.
+import { porteOuverte } from "./citer";
 
 /**
- * The project's address in the agent string (MEGA C3, § 0.2 and I.3): the site's method page, since the opening; until
- * then, the project's repository, which belongs to its own organization and names no person (C3-1).
+ * The project's addresses in the agent string (MEGA C3, § 0.2 and I.3; CLAUDE.md): the site's method page once the
+ * door of the site is open (the variable PORTE, pipeline/citer.ts); until then, the project's repository, which belongs
+ * to its own organization and names no person (C3-1): an agent never names a page that answers 404 (the second fresh
+ * review of the opening's branch).
  */
 export const ADRESSE_DU_PROJET = "https://sovermap.com/methode";
+export const ADRESSE_DU_DEPOT = "https://github.com/sovermap/sovermap";
 
 /** The agent string of every download: the project's name, its version and its address; never built from git. */
-export const agentUtilisateur = (version: string) => `Sovermap-bot/${version} (+${ADRESSE_DU_PROJET})`;
+export const agentUtilisateur = (version: string, env: Readonly<Record<string, string | undefined>> = process.env) =>
+  `Sovermap-bot/${version} (+${porteOuverte(env) ? ADRESSE_DU_PROJET : ADRESSE_DU_DEPOT})`;
 
 export type Robots = { regles: { autorise: boolean; chemin: string }[]; delaiSecondes: number | null };
 

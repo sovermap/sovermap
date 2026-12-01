@@ -18,6 +18,11 @@ concurrency:
   group: pilote-ecs
   cancel-in-progress: false
 
+env:
+  # The door of the site (the variable set at the opening): the downloads' agent names the method page once it is open,
+  # the repository until then (pipeline/sources.ts). Read as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
+
 jobs:
   pilote:
     runs-on: ubuntu-24.04

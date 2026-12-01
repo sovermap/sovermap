@@ -22,7 +22,7 @@ import {
   type ReferentielTemoins,
   verifierTemoins,
 } from "../controle";
-import { donneesPubliees, referenceACiter, STATUT_PREPARATION, STATUT_PUBLIE } from "../citer";
+import { donneesPubliees, referenceACiter, statutDe } from "../citer";
 import { coucheAdresses, type ContexteV1, coucheReseauPubliable } from "../couches";
 import { CompteurServeurs, type DebitServeurs } from "../debit-serveurs";
 import { cheminDiagnostic, diagnosticDesEchecs } from "../diagnostic";
@@ -1259,12 +1259,11 @@ async function principal(): Promise<number> {
   const fin = new Date();
   const hier = new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const etatJson = {
-    ...(publiees
-      ? { statut: STATUT_PUBLIE, citer: referenceACiter(date) }
-      : {
-          statut: STATUT_PREPARATION,
-          avertissement: "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
-        }),
+    ...statutDe(
+      publiees,
+      referenceACiter(date),
+      "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
+    ),
     schema: VERSION_SCHEMA,
     date,
     essai: o.essai,

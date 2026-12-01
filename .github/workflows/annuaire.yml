@@ -34,6 +34,11 @@ concurrency:
   group: annuaire-${{ github.event_name == 'pull_request' && 'essai' || 'courant' }}
   cancel-in-progress: false
 
+env:
+  # The door of the site (the variable set at the opening): the downloads' agent names the method page once it is open,
+  # the repository until then (pipeline/sources.ts). Read as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
+
 jobs:
   # A trial runs only the code of this repository's own branches: a pull request from a fork never runs on the project's
   # machines (the fresh audit of the whole site, G.9).

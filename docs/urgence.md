@@ -11,6 +11,7 @@
    - `npx vercel env update SITE_PUBLIC --environment production --value closed --yes`
    - `npx vercel env update SITE_INDEXING --environment production --value closed --yes`
 3. **Le déploiement**, par le workflow, en robot : `ghs workflow run deploiement.yml -R sovermap/sovermap`, puis suivre son exécution (`ghs run list -R sovermap/sovermap --workflow deploiement.yml -L 1`). Jamais `vercel deploy --prod` depuis le PC, sauf le cas du § 3.
+   **La variable des Actions `PORTE`**, aussitôt : `ghs variable set PORTE -b fermee -R sovermap/sovermap`. Elle dit aux workflows que la porte est fermée : le contrôle quotidien attend alors la porte fermée, et ce que publie la collecte suivante redevient « en préparation », sans référence vers une page fermée, comme l'agent de ses téléchargements (`pipeline/citer.ts`, `pipeline/sources.ts`). À la réouverture, sur le seul message du propriétaire : `ghs variable set PORTE -b ouverte-indexee -R sovermap/sovermap`.
 4. **La preuve** : `npm run probe:prod -- --url https://sovermap.com --wait 900` (porte fermée : sans `--porte-ouverte`) ; devant le « Security Checkpoint » de Vercel, la même liste dans Edge (`npm run porte:navigateur`).
 5. Si la règle (b) a servi : la désactiver une fois la porte fermée vérifiée (§ 2, point 3).
 

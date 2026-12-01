@@ -207,7 +207,9 @@ export class LecteurDonnees {
     try {
       const reponse = await this.#deps.fetch(adresse, {
         redirect: "error",
-        headers: { "User-Agent": agentUtilisateur(paquet.version) },
+        // The site reads its data only behind an open door (lib/porte.ts): its agent names the method page, which then
+        // answers (pipeline/sources.ts; the workflows' own downloads follow the variable PORTE instead).
+        headers: { "User-Agent": agentUtilisateur(paquet.version, { PORTE: "ouverte" }) },
         signal: AbortSignal.timeout(DELAI_LECTURE_MS),
       });
       if (reponse.ok) {

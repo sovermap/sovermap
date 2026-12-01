@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { aEnvoyer, corps, issue, lots, ORIGINE, pagesDe, plansDe, POINT_D_ENTREE, veille } from "./regles.mjs";
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
-// The same address as ADRESSE_DU_PROJET (pipeline/sources.ts; a test compares the two): it changes at the opening.
+// The same address as ADRESSE_DU_PROJET (pipeline/sources.ts; a test compares the two). IndexNow asks no one but the
+// site while its sitemap is empty (the door closed): its agent reaches the engines only once that page answers.
 const AGENT = `Sovermap-bot/${version} (+https://sovermap.com/methode)`;
 const tout = process.env.TOUT === "true";
 

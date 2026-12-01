@@ -670,11 +670,12 @@ jobs:
         working-directory: depot
         run: |
           tar -czf ../donnees-courant.tar.gz --exclude=.git .
-          # The Release says what the day's state says of itself (pipeline/citer.ts): published, with the reference to
-          # cite, once the door of the site is open (PORTE); « en préparation » until then. Its flag, title and notes
-          # are set again each day: a Release made before the opening never stays « en préparation » after it (the
-          # fresh review of the opening's branch).
-          if [[ "$PORTE" == ouverte* ]]; then
+          # The Release says what the day's state it carries says of itself (its etat.json, written by the assembling
+          # job: pipeline/citer.ts), never what PORTE says now (the two fresh reviews of the opening's branch): published,
+          # with the reference to cite, or « en préparation ». Its flag, title and notes are set again each day: a Release
+          # made before the opening never stays « en préparation » after it.
+          statut="$(jq -r '.statut // empty' etat.json)"
+          if [ "$statut" = "publie" ]; then
             titre="Données de Sovermap (état courant)"
             notes="L'état publié du jour, remplacé chaque jour par la collecte. À citer : la référence du champ citer d'etat.json (« Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0. »). Licence et attributions : README.md de la branche donnees."
           else
@@ -688,10 +689,14 @@ jobs:
           # The open files of the day (brief F.1): CSV and JSON tables, their data package and their checksums,
           # replaced every day beside the backup file; never in the history of the « donnees » branch.
           gh release upload donnees-courant ../collecte/ouvertes/* --clobber
-          if [[ "$PORTE" == ouverte* ]]; then
-            gh release edit donnees-courant --prerelease=false --latest --title "$titre" --notes "$notes"
+          # The day is published already (the « donnees » branch, the files above): a Release whose words could not be set
+          # again is said, never a red publication.
+          if [ "$statut" = "publie" ]; then
+            gh release edit donnees-courant --prerelease=false --latest --title "$titre" --notes "$notes" > /dev/null ||
+              echo "::warning::La Release donnees-courant n'a pas pu prendre son titre et ses notes de l'état publié."
           else
-            gh release edit donnees-courant --prerelease --title "$titre" --notes "$notes"
+            gh release edit donnees-courant --prerelease --title "$titre" --notes "$notes" > /dev/null ||
+              echo "::warning::La Release donnees-courant n'a pas pu prendre son titre et ses notes de l'état en préparation."
           fi
 
   # The day's open files, attested (MEGA C3, G.1): a provenance statement, signed through Sigstore and kept by GitHub,

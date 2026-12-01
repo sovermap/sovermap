@@ -5,7 +5,7 @@
 // two collections in a row agree on its new content (hysteresis); a change of hosting then enters the journal, never a
 // change of rules or of the list; on the first day the initial state is published, without changes.
 import { createHash } from "node:crypto";
-import { referenceACiter, STATUT_PREPARATION, STATUT_PUBLIE } from "./citer";
+import { referenceACiter, statutDe } from "./citer";
 import type { CoucheAdresses, CoucheHotes, CoucheSpf } from "./couches";
 import { raisonExclusion } from "./noms";
 import type { ReferentielDemarches } from "./observatoire";
@@ -617,12 +617,11 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
   const repondent = domainesEtat.filter((d) => web(d)?.etat === "ok");
   const couche = (d: EnregistrementDomaine) => web(d) as EnregistrementNom;
   return {
-    ...(publiees
-      ? { statut: STATUT_PUBLIE, citer: referenceACiter(date) }
-      : {
-          statut: STATUT_PREPARATION,
-          avertissement: "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
-        }),
+    ...statutDe(
+      publiees,
+      referenceACiter(date),
+      "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
+    ),
     methode,
     chiffreTitre: { perimetre: "État", ...part(repondent.map(couche)) },
     sousChiffreGouvFr: {

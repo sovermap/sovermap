@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donneesPubliees, referenceACiter, referenceArchive } from "./citer";
+import { donneesPubliees, porteOuverte, referenceACiter, referenceArchive, statutDe } from "./citer";
 
 // The reference to cite (MEGA C3, I.3): the door of the site, not the code, decides when the data say they are
 // published (the fresh review of the opening's branch, 01/12/2026).
@@ -12,6 +12,13 @@ describe("the reference to cite (I.3)", () => {
     expect(donneesPubliees({ PORTE: "ouverte" }, false)).toBe(true);
     expect(donneesPubliees({ PORTE: "ouverte-indexee" }, false)).toBe(true);
     expect(donneesPubliees({ PORTE: "ouverte-indexee" }, true)).toBe(false);
+    expect(porteOuverte({ PORTE: "ouverte-indexee" })).toBe(true);
+    expect(porteOuverte({ PORTE: "fermee" })).toBe(false);
+  });
+
+  it("writes either « publie » with the reference, or « preparation » with its warning, never both", () => {
+    expect(statutDe(true, "R.", "A.")).toEqual({ statut: "publie", citer: "R." });
+    expect(statutDe(false, "R.", "A.")).toEqual({ statut: "preparation", avertissement: "A." });
   });
 
   it("cites the open data's page for a day, and its own Release for a month's archive", () => {

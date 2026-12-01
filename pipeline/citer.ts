@@ -17,11 +17,28 @@ export const STATUT_PUBLIE = "publie";
 export const STATUT_PREPARATION = "preparation";
 
 /**
- * Whether what the collection writes says it is published: once the door of the site is open (the Actions variable
- * PORTE, set by the opening and read by the daily check too, starts with « ouverte »), and never for a trial.
+ * Whether the door of the site is open, as the workflows tell it: the Actions variable PORTE, set by the opening (and
+ * read by the daily check too), starts with « ouverte ». Set back to « fermee » when the door closes (docs/urgence.md).
  */
+export function porteOuverte(env: Readonly<Record<string, string | undefined>>): boolean {
+  return /^ouverte/.test(env["PORTE"] ?? "");
+}
+
+/** Whether what the collection writes says it is published: once the door is open, and never for a trial. */
 export function donneesPubliees(env: Readonly<Record<string, string | undefined>>, essai: boolean): boolean {
-  return !essai && /^ouverte/.test(env["PORTE"] ?? "");
+  return !essai && porteOuverte(env);
+}
+
+/**
+ * What a state, its figures or a month's archive say of themselves: « publie » with the reference to cite, or
+ * « preparation » with its warning, never both.
+ */
+export function statutDe(
+  publiees: boolean,
+  citer: string,
+  avertissement: string,
+): { statut: typeof STATUT_PUBLIE; citer: string } | { statut: typeof STATUT_PREPARATION; avertissement: string } {
+  return publiees ? { statut: STATUT_PUBLIE, citer } : { statut: STATUT_PREPARATION, avertissement };
 }
 
 /** « Sovermap, état publié du 2026-12-01, https://sovermap.com/donnees, Licence Ouverte 2.0. » */
