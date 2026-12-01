@@ -98,6 +98,8 @@ git worktree add --detach ../donnees <commit de l'état>
 npx tsx pipeline/cli/contre-verifier.ts --donnees ../donnees --sortie <dossier>
 ```
 
+Après l'ouverture, la même commande précédée de `PORTE=ouverte-indexee` (sous Git Bash) : l'agent utilisateur des téléchargements suit cette variable, et nomme alors la page Méthode au lieu du dépôt (`pipeline/sources.ts`). De même pour `pipeline/cli/fond-de-carte.ts`.
+
 Si le résolveur de l'ordinateur ne répond pas sur la zone de Team Cymru, ajouter `--resolveur-cymru quad9` (ou `cloudflare`) : ces seules questions passent alors par ce résolveur, et le rapport le dit.
 
 L'outil écrit `<dossier>/contre-verification.md`, un brouillon (le tableau couche par couche, sans les valeurs de Team Cymru), et `<dossier>/resultats.json`, qui nomment tous deux le commit de l'état ; le compte des questions du jour à Team Cymru est dans `<dossier>/questions-<jour>.json`. L'outil tourne depuis un ordinateur, jamais sur les machines de la collecte : sinon, le chemin ne serait plus indépendant. Les désaccords s'expliquent ensuite à la main, ici.

@@ -70,6 +70,9 @@ jobs:
   # nothing else the artifact might hold.
   publier:
     needs: preparer
+    # Only from « main »: a start by hand from another branch (a trial of the archive's code) never overwrites the real
+    # Release of the month (the third fresh review of the opening; annuaire.yml does the same).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -113,7 +116,7 @@ jobs:
             gh release upload "$tag" "${fichiers[@]}" --clobber
             # A month's Release made again takes the words of its new files; the files are sent already: a Release whose
             # words could not be set is said, never a red archive.
-            gh release edit "$tag" --prerelease="$preversion" --title "$titre" --notes "$notes" > /dev/null ||
+            gh release edit "$tag" --latest=false --prerelease="$preversion" --title "$titre" --notes "$notes" > /dev/null ||
               echo "::warning::La Release $tag n'a pas pu prendre son titre et ses notes."
           else
             gh release create "$tag" "${fichiers[@]}" --target donnees --latest=false --prerelease="$preversion" \

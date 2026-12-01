@@ -18,15 +18,39 @@ export const STATUT_PREPARATION = "preparation";
 
 /**
  * Whether the door of the site is open, as the workflows tell it: the Actions variable PORTE, set by the opening (and
- * read by the daily check too), starts with « ouverte ». Set back to « fermee » when the door closes (docs/urgence.md).
+ * read by the daily check too), is exactly « ouverte » or « ouverte-indexee », the two open values the daily check
+ * accepts (controle-quotidien.yml): a mistyped value never says the data are published while that check is red (the
+ * third fresh review of the opening). Set back to « fermee » when the door closes (docs/urgence.md).
  */
 export function porteOuverte(env: Readonly<Record<string, string | undefined>>): boolean {
-  return /^ouverte/.test(env["PORTE"] ?? "");
+  return /^ouverte(?:-indexee)?$/.test(env["PORTE"] ?? "");
 }
 
 /** Whether what the collection writes says it is published: once the door is open, and never for a trial. */
 export function donneesPubliees(env: Readonly<Record<string, string | undefined>>, essai: boolean): boolean {
   return !essai && porteOuverte(env);
+}
+
+/**
+ * Whether a month's archive says it is published: the door open now AND the state it holds published itself. A state
+ * assembled before the opening (« preparation ») stays so in its archive, even when the archive is made after the
+ * opening (the last day of the month, or a 1st whose 00:13 start comes late: the third fresh review of the opening).
+ */
+export function archivePubliee(env: Readonly<Record<string, string | undefined>>, statutEtat: unknown): boolean {
+  return donneesPubliees(env, false) && statutEtat === STATUT_PUBLIE;
+}
+
+/** What an archive says until it is published (its JSON's warning, its CSV's first line). */
+export const AVERTISSEMENT_ARCHIVE =
+  "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture.";
+
+/**
+ * The first line of an archive's CSV: its reference to cite once published, else its warning. archives.yml reads it to
+ * decide the Release's flag: a published archive's line starts with PREFIXE_ARCHIVE (a test ties the two).
+ */
+export const PREFIXE_ARCHIVE = "# Sovermap, archive de ";
+export function premiereLigneArchive(publiee: boolean, mois: string, date: string): string {
+  return `# ${publiee ? referenceArchive(mois, date) : AVERTISSEMENT_ARCHIVE}`;
 }
 
 /**

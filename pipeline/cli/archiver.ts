@@ -9,7 +9,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { adressesExactes } from "../archive";
-import { donneesPubliees, referenceArchive, statutDe } from "../citer";
+import { archivePubliee, AVERTISSEMENT_ARCHIVE, premiereLigneArchive, referenceArchive, statutDe } from "../citer";
 import type { MesureNom } from "../mesure";
 import type { EnregistrementDomaine, EnregistrementNom } from "../publication";
 
@@ -47,7 +47,7 @@ function principal(): void {
   ) {
     throw new Error("options : --donnees <dossier> --veille <dossier> --mois AAAA-MM --sortie <dossier>");
   }
-  const etat = JSON.parse(readFileSync(path.join(donnees, "etat.json"), "utf8")) as { date: string };
+  const etat = JSON.parse(readFileSync(path.join(donnees, "etat.json"), "utf8")) as { date: string; statut?: string };
   // The archive of a month holds a day of that month, never the next one's (brief B.8).
   if (!etat.date.startsWith(`${mois}-`)) throw new Error(`l'état publié est du ${etat.date}, hors du mois ${mois}`);
   const observations = JSON.parse(
@@ -66,10 +66,11 @@ function principal(): void {
   );
   // A record held back by the hysteresis (an earlier day's content) gets none either (pipeline/archive.ts).
   const adresses = (n: EnregistrementNom) => adressesExactes(n, exactes.get(n.nom));
-  // The archive cites its own Release (pipeline/citer.ts); « en préparation » until the door of the site opens.
-  const publiees = donneesPubliees(process.env, false);
+  // The archive cites its own Release (pipeline/citer.ts); « en préparation » until the door of the site opens, and
+  // whenever the state it holds was assembled before (its own « statut »: the third fresh review of the opening).
+  const publiees = archivePubliee(process.env, etat.statut);
   const citer = referenceArchive(mois, etat.date);
-  const avertissement = "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture.";
+  const avertissement = AVERTISSEMENT_ARCHIVE;
   mkdirSync(sortie, { recursive: true });
   writeFileSync(
     path.join(sortie, `donnees-${mois}.json.gz`),
@@ -85,7 +86,7 @@ function principal(): void {
     ),
   );
   const lignes = [
-    `# ${publiees ? citer : avertissement}`,
+    premiereLigneArchive(publiees, mois, etat.date),
     "nom,domaine,etat,adresses,ttl_minimal,as,exploitants,categorie,hors_ue,niveau,famille_en_echec",
     ...noms.map((n) => {
       const a = adresses(n);
