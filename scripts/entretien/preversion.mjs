@@ -10,7 +10,7 @@
 // From the repository's root, with the project's token in .env.local (never shown), with a long time limit (a build
 // takes minutes; a run stopped midway leaves its lock, taken over by the next one):
 //   node --env-file=.env.local scripts/entretien/preversion.mjs <branch or commit> [fermee|ouverte]
-// The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in <temporary folder>/sovermap-cli-vercel. Then: the
+// The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in %LOCALAPPDATA%\sovermap\cli-vercel. Then: the
 // door's list in Edge (npm run porte:navigateur -- --arriere-plan), and the preview deleted once checked
 // (scripts/entretien/supprimer-deploiement.mjs). At most 10 deployments a day (UTC), previews included.
 import { spawnSync } from "node:child_process";
@@ -36,9 +36,13 @@ async function principal() {
   const [reference, mode = "fermee"] = process.argv.slice(2);
   if (!reference || !["fermee", "ouverte"].includes(mode)) refuse("<branche ou commit> [fermee|ouverte] attendus");
   // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit.
+  // The verified CLI: SOVERMAP_CLI_VERCEL, or the PC's own folder, %LOCALAPPDATA%\sovermap\cli-vercel, which Windows
+  // never empties (its Storage Sense empties the temporary folder: trap 100); elsewhere, the temporary folder.
+  const dossierCli = process.env.LOCALAPPDATA
+    ? path.join(process.env.LOCALAPPDATA, "sovermap", "cli-vercel")
+    : path.join(tmpdir(), "sovermap-cli-vercel");
   const vc = path.resolve(
-    process.env.SOVERMAP_CLI_VERCEL ??
-      path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js"),
+    process.env.SOVERMAP_CLI_VERCEL ?? path.join(dossierCli, "node_modules", "vercel", "dist", "vc.js"),
   );
   const cli = cliNonVerifiee(vc);
   if (cli !== null) refuse(`${cli} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);

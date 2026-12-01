@@ -34,9 +34,13 @@ type Regles = { hasDraft?: boolean; rules?: { id: string; name: string; active: 
 type Apercu = { data?: { effectsDigest?: string; effects?: unknown[] } };
 
 const [action, empreinteDemandee = ""] = process.argv.slice(2);
+// The verified CLI: SOVERMAP_CLI_VERCEL, or %LOCALAPPDATA%\sovermap\cli-vercel, which Windows never empties (trap 100).
+const dossierCli =
+  process.env["LOCALAPPDATA"] !== undefined
+    ? path.join(process.env["LOCALAPPDATA"], "sovermap", "cli-vercel")
+    : path.join(tmpdir(), "sovermap-cli-vercel");
 const vc = path.resolve(
-  process.env["SOVERMAP_CLI_VERCEL"] ??
-    path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js"),
+  process.env["SOVERMAP_CLI_VERCEL"] ?? path.join(dossierCli, "node_modules", "vercel", "dist", "vc.js"),
 );
 const journaux = path.join(tmpdir(), "sovermap-pare-feu");
 
