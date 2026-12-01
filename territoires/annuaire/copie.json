@@ -1,0 +1,23 @@
+{
+  "fichiers": [
+    {
+      "chemin": "data/local-administrations-directory-latest/local_administrations_directory_part_0.parquet",
+      "taille": 260739872,
+      "sha256": "7bd36b3169ce7b90fb682687b089e8918ccc6c21a023e33e700160475667df20",
+      "commit": "2e9d6259e311a552ac7fec75f1ed19adc3ddbbd6",
+      "date": "2026-11-27T20:31:37.000Z"
+    },
+    {
+      "chemin": "data/local-administrations-directory-latest/local_administrations_directory_part_1.parquet",
+      "taille": 188746621,
+      "sha256": "98eaa6e62462ab9a99d15357dea4e0e7b6c62d93f1ae0ae33965e232df0818de",
+      "commit": "2e9d6259e311a552ac7fec75f1ed19adc3ddbbd6",
+      "date": "2026-11-27T20:31:37.000Z"
+    }
+  ],
+  "guichets": 37181,
+  "etat": "2026-11-26",
+  "lue": "2026-12-01T04:01:13.262Z",
+  "regles": 2,
+  "ecarts": {}
+}
