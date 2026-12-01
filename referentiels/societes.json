@@ -1,7 +1,7 @@
 {
   "version": "0.6",
   "date": "2026-12-01",
-  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes. ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues, le lien de Bouygues Telecom, la chaîne de F5 et le lien de Google LLC confirmés par leurs documents annuels et les annexes 21 déposées à la SEC (lues à la main) ; la maison mère d'Akamai International B.V. nommée, sur une seule source. La table complète est établie en T3.",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues et le lien de Bouygues Telecom confirmés par leurs documents annuels (avec GLEIF) ; l'identité de F5 Networks SARL, de Google LLC et d'Akamai International B.V. confirmée par les annexes 21 déposées à la SEC (lues à la main), mais pas leur lien vers leur maison mère quand l'annexe est la déclaration du même groupe que l'autre source (F5) ; la maison mère d'Akamai International B.V. nommée, sur une seule source. La table complète est établie en T3.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "societes": {
     "cloudflare-inc": {
@@ -59,7 +59,7 @@
           "lu_le": "2026-11-19"
         }
       ],
-      "note": "Seconde source sur le sommet du groupe non lue : le site investisseurs de Fastly refuse les robots, et EDGAR exige une adresse e-mail dans l'agent utilisateur."
+      "note": "Seconde source sur le sommet du groupe non lue : le site investisseurs de Fastly refuse les robots, et EDGAR refuse l'agent du projet (essai du 29/11/2026, fiche 36) : seule une lecture à la main de son rapport annuel le permettrait."
     },
     "akamai-international-bv": {
       "nom": "Akamai International B.V.",
@@ -70,6 +70,11 @@
           "titre": "Base du RIPE, fichier « organisation » du 19/11/2026 (fiche 22) : ORG-AT1-RIPE, Akamai International B.V., NL ; aucun LEI trouvé dans GLEIF",
           "url": "https://ftp.ripe.net/ripe/dbase/split/ripe.db.organisation.gz",
           "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "SEC EDGAR, formulaire 10-K 2025 d'Akamai Technologies, Inc., annexe 21.1 « Subsidiaries of the registrant as of December 31, 2025 » : AKAMAI INTERNATIONAL B.V., constituée aux Pays-Bas ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1086222",
+          "lu_le": "2026-12-01"
         }
       ],
       "sources_mere": [
@@ -169,12 +174,12 @@
           "lu_le": "2026-11-19"
         },
         {
-          "titre": "Thales, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), § 6.2.1 à 6.2.3.3 (pages 238 à 242 du PDF) : au 31/12/2025, le secteur public (TSA, société détenue à 100 % par l'État, et l'État) a 26,60 % du capital et 36,35 % des droits de vote, Dassault Aviation 26,59 % et 29,91 % ; les deux agissent de concert ; Thales est la société mère du groupe (note 15 des comptes consolidés)",
+          "titre": "Thales, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026) : au 31/12/2025, le secteur public (TSA, société détenue à 100 % par l'État, et l'État en direct) a 26,60 % du capital et 36,35 % des droits de vote, Dassault Aviation 26,59 % et 29,91 % (§ 6.2.1.2, page 238 du PDF) ; TSA et Dassault Aviation agissent de concert, TSA majoritaire dans le concert (§ 6.2.3.2.1 et 6.2.3.3, pages 239 et 240) ; Thales est la société mère du groupe (note 15 des comptes consolidés, page 300)",
           "url": "https://www.thalesgroup.com/fr/relations-investisseurs/information-reglementee",
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée, contrôlée de concert par l'État, par TSA (qu'il détient en entier), et par Dassault Aviation : 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (document d'enregistrement universel 2025, § 6.2) ; aucune société ne la consolide"
+      "controle": "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation (§ 6.2.3.3) ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » du § 6.2.1.2 totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)"
     },
     "radware-ltd": {
       "nom": "Radware Ltd.",
@@ -273,13 +278,9 @@
           "titre": "F5, rapport sur l'impôt sur les bénéfices (exercice 2024-2025, modifié le 26/10/2026) : F5 Networks SARL (France), société mère ultime F5, Inc. (États-Unis)",
           "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
           "lu_le": "2026-11-19"
-        },
-        {
-          "titre": "SEC EDGAR, formulaire 10-K de F5, Inc. (exercice clos le 30/09/2026), annexe 21.1 « Subsidiaries of the registrant as of September 30, 2026 » : F5 Networks SARL (France) ; lue à la main (la SEC refuse l'agent du projet)",
-          "url": "https://www.sec.gov/edgar/browse/?CIK=1048695",
-          "lu_le": "2026-12-01"
         }
-      ]
+      ],
+      "note": "Le lien vers F5, Inc. n'a qu'un producteur : son rapport fiscal et l'annexe 21.1 de son 10-K sont deux déclarations de F5 elle-même (« probable », la relecture neuve de la PR n° 18). L'annexe confirme l'identité et le pays de la société française."
     },
     "f5-inc": {
       "nom": "F5, Inc.",
@@ -732,7 +733,7 @@
       "nom": "Worldline",
       "pays": "FR",
       "mere": null,
-      "controle": "société cotée, sans actionnaire de contrôle : au 30/06/2026, le premier, Bpifrance, a 10,7 % des droits de vote (rapport financier semestriel 2026)",
+      "controle": "société cotée ; au 30/06/2026, aucun actionnaire n'a plus de 10,7 % des droits de vote (Bpifrance), et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026, § E.3.1.2)",
       "lei": "549300CJMQNCA0U4TS33",
       "sources": [
         {
@@ -753,7 +754,7 @@
           "lu_le": "2026-11-19"
         },
         {
-          "titre": "Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026) : Worldline S.A., société mère du groupe et seule société cotée (page 31) ; actionnariat au 30/06/2026, après les augmentations de capital de mars 2026 : Bpifrance 10,3 % du capital et 10,7 % des droits de vote, Crédit Agricole S.A. 10,2 % et 10,0 %, BNP Paribas 8,5 % et 8,3 %, Banque Fédérative du Crédit Mutuel 7,9 % et 7,7 %, flottant 61,3 % ; aucun pacte (§ E.3.1.2, page 81)",
+          "titre": "Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026) : Worldline S.A., société mère du groupe et seule société cotée (page 31) ; actionnariat au 30/06/2026, après les augmentations de capital de mars 2026 : Bpifrance 10,3 % du capital et 10,7 % des droits de vote, Crédit Agricole S.A. 10,2 % et 10,0 %, BNP Paribas 8,5 % et 8,3 %, Banque Fédérative du Crédit Mutuel 7,9 % et 7,7 %, flottant 61,3 % ; aucun pacte mentionné (§ E.3.1.2, page 81)",
           "url": "https://investors.worldline.com/content/dam/investors-worldline-com/assets/documents/regulated-information/worldline-rapport-financier-s1-2026-fr.pdf",
           "lu_le": "2026-12-01"
         }
@@ -1455,12 +1456,12 @@
           "lu_le": "2026-11-22"
         },
         {
-          "titre": "Bouygues, document d'enregistrement universel 2025 (déposé à l'AMF le 19/03/2026), dans sa traduction anglaise, § 5.3.3 et 5.3.4 : aucun actionnaire ne contrôle Bouygues au sens de l'article L. 233-3 du code de commerce, et aucun pacte d'actionnaires ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 28,3 % du capital et 29,3 % des droits de vote",
+          "titre": "Bouygues, document d'enregistrement universel 2025 (déposé à l'AMF le 19/03/2026), dans sa traduction anglaise : aucun actionnaire ne contrôle Bouygues au sens de l'article L. 233-3 du code de commerce, et aucun pacte d'actionnaires à la connaissance de la société (§ 5.3.3 et 5.3.4, page 406 du PDF) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 28,3 % du capital et 29,3 % des droits de vote (§ 5.3.1, pages 405 et 406)",
           "url": "https://www.bouygues.com/publications/",
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée, sans actionnaire de contrôle au sens de l'article L. 233-3 du code de commerce ; le premier, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote au 31/12/2025 (document d'enregistrement universel 2025)"
+      "controle": "société cotée ; aucun actionnaire ne la contrôle au sens de l'article L. 233-3 du code de commerce (§ 5.3.3) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote, et les cinq fonds d'épargne salariale, ensemble, 29,3 % aussi (§ 5.3.1 ; document d'enregistrement universel 2025)"
     },
     "microsoft-corporation": {
       "nom": "Microsoft Corporation",
@@ -1770,7 +1771,7 @@
           "lu_le": "2026-11-22"
         }
       ],
-      "note": "Seconde source non lue : voir google-llc."
+      "note": "Son sommet n'a que GLEIF : l'annexe 21.01 de son 10-K (lue à la main le 01/12/2026) liste ses filiales, sans rien dire de ses actionnaires ; EDGAR refuse l'agent du projet (fiche 36)."
     },
     "planethoster": {
       "nom": "PlanetHoster",
@@ -1839,7 +1840,7 @@
           "lu_le": "2026-11-22"
         }
       ],
-      "note": "Seconde source non lue : EDGAR exige une adresse e-mail (fiche 36) ; aucun rapport annuel du groupe lu (22/11/2026)."
+      "note": "Seconde source non lue : EDGAR refuse l'agent du projet (essai du 29/11/2026, fiche 36) ; aucun rapport annuel du groupe lu à la main."
     },
     "digitalocean-holdings-inc": {
       "nom": "DigitalOcean Holdings, Inc.",

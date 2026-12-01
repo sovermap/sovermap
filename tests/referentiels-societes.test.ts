@@ -19,15 +19,30 @@ describe("the companies' referential", () => {
     }
     expect(chaineDepuisSociete("bouygues-telecom", societes).mere?.cle).toBe("bouygues");
     // Who controls a top is said by its nature, never by a person's name.
-    expect(societes.societes["thales"]?.controle).toContain("de concert par l'État");
+    expect(societes.societes["thales"]?.controle).toContain("de concert par TSA, que l'État détient en entier");
     expect(societes.societes["bouygues"]?.controle).toContain("personnes physiques");
     expect(societes.societes["worldline"]?.note).toBeUndefined();
   });
 
-  it("confirms F5's French company and its link by the SEC's exhibit 21, with Sirene and F5's own report (0.6)", () => {
+  it("confirms F5's French company by Sirene and the SEC's exhibit, never its link by two statements of F5 itself (0.6)", () => {
     const chaine = chaineDepuisSociete("f5-networks-sarl", societes);
     expect(chaine.mere?.cle).toBe("f5-inc");
-    expect(chaine.niveau).toBe("confirmé");
+    expect(chaine.niveauSociete).toBe("confirmé");
+    // Its tax report and its 10-K are both F5's own: one producer in substance (the fresh review of PR 18).
+    expect(chaine.niveau).toBe("probable");
+    expect(societes.societes["f5-networks-sarl"]?.sources_mere.some((x) => x.url.includes("sec.gov"))).toBe(false);
+  });
+
+  it("confirms Google LLC's seat (GLEIF and Alphabet's exhibit), so that its names are « hors UE » confirmed; its chain stays probable (0.6)", () => {
+    const chaine = chaineDepuisSociete("google-llc", societes);
+    expect(chaine.niveauSociete).toBe("confirmé");
+    expect(chaine.niveau).toBe("probable");
+    expect(chaine.categorie).toBe("hors d'Europe");
+  });
+
+  it("keeps Incapsula's own seat on one source: its names stay « probable », whatever Thales's top", () => {
+    expect(chaineDepuisSociete("incapsula-inc", societes).niveauSociete).toBe("probable");
+    expect(chaineDepuisSociete("thales", societes).niveau).toBe("confirmé");
   });
 
   it("names Akamai International B.V.'s parent on one source only: « probable », outside Europe (0.6)", () => {
@@ -45,6 +60,11 @@ describe("the companies' referential", () => {
       new Set(["www.thalesgroup.com", "investors.worldline.com", "www.bouygues.com", "www.sec.gov"]),
     );
     expect(JSON.stringify(lus)).not.toMatch(/famille|fondateur|président/i);
+    // Anywhere in the referential, control is said by its nature (« personnes physiques », « une famille »): never a
+    // title or a role that would introduce a person's name.
+    const textes = JSON.stringify(societes);
+    expect(textes).not.toMatch(/président|directeur général|\bPDG\b|héritier/i);
+    expect(textes).not.toMatch(/\bM\.\s|\bMme\s|\bMM\.\s/);
   });
 
   it("confirms Outscale's chain up to its top, GIMD, by GLEIF and Dassault Systèmes' 2025 registration document (D.2)", () => {
