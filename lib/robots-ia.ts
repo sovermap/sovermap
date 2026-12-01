@@ -77,15 +77,33 @@ export const GROUPES_ADRESSES_NETTOYEES = [
 ] as const;
 
 /**
+ * The methods that the site never receives: it has no route that writes, no Server Action, no form sent by POST and no
+ * report address (a test reads all the code that Git follows for them). Vercel's CDN keeps the answers to GET and HEAD
+ * only (vercel.com/docs/caching/cdn-cache, updated on 14/09/2026, read on 30/11/2026): any other method would render
+ * the page in full each time, and reach Next.js's handling of Server Actions (the simulated attack of 30/11/2026, on a
+ * local build: POST, PUT and DELETE answered 200 with the page). Every method but GET and HEAD is refused, OPTIONS
+ * included: the site asks nothing of another origin, and no other origin needs to ask it.
+ */
+export const GROUPES_METHODES = [
+  {
+    conditions: [
+      { type: "method", op: "neq", value: "GET" },
+      { type: "method", op: "neq", value: "HEAD" },
+    ],
+  },
+] as const;
+
+/**
  * The permanent custom rule of Vercel's firewall (`vercel firewall rules update --data`, then `vercel firewall
  * publish`): one group per path, each a path that starts with it AND a training robot's user agent; then the groups of
- * the addresses that Next.js cleans. Any group refuses the request, which then costs nothing (decision 1 of the owner's
- * advisor). Vercel's operators ignore letter case. Its copy is in docs/referencement.md (a test keeps the two equal).
+ * the addresses that Next.js cleans, and of the methods that the CDN does not keep. Any group refuses the request,
+ * which then costs nothing (decision 1 of the owner's advisor). Vercel's operators ignore letter case; its description
+ * holds 256 characters at most. Its copy is in docs/referencement.md (a test keeps the two equal).
  */
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1).",
+    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD.",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [
@@ -94,19 +112,45 @@ export const REGLE_PARE_FEU_ENTRAINEMENT = {
       ],
     })),
     ...GROUPES_ADRESSES_NETTOYEES,
+    ...GROUPES_METHODES,
   ],
   action: { mitigate: { action: "deny" } },
 } as const;
 
+/** A request that probe:prod and the browser script of the door's list send to the firewall. With no `methode`, a GET. */
+export type DemandePareFeu = {
+  readonly chemin: string;
+  readonly entetes?: Readonly<Record<string, string>>;
+  readonly methode?: string;
+};
+
 /**
- * One request of each form that the permanent rule refuses for its query (GROUPES_ADRESSES_NETTOYEES; a test reads it
- * against the groups themselves): probe:prod and the browser script of the door's list ask them, and expect the
- * firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
+ * One request of each form that the permanent rule refuses for its query or its method (GROUPES_ADRESSES_NETTOYEES,
+ * GROUPES_METHODES; a test reads it against the groups themselves): probe:prod and the browser script of the door's
+ * list ask them, and expect the firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
  */
-export const REFUS_DU_PARE_FEU: readonly { readonly chemin: string; readonly entetes?: Readonly<Record<string, string>> }[] =
-  [
-    { chemin: "/?__proto__=sonde" },
-    { chemin: "/?nextInternalLocale=sonde" },
-    { chemin: "/?_rsc=sonde" },
-    { chemin: "/?_rsc=sonde", entetes: { RSC: "0" } },
-  ];
+export const REFUS_DU_PARE_FEU: readonly DemandePareFeu[] = [
+  { chemin: "/?__proto__=sonde" },
+  { chemin: "/?nextInternalLocale=sonde" },
+  { chemin: "/?_rsc=sonde" },
+  { chemin: "/?_rsc=sonde", entetes: { RSC: "0" } },
+  // The same keys encoded: the firewall decodes a key before it compares it (measured at the rule's publication,
+  // 30/11/2026); a change there would reopen the door to new entries of the CDN.
+  { chemin: "/?%5F%5Fproto%5F%5F=sonde" },
+  { chemin: "/?nextInternal%4Cocale=sonde" },
+  { chemin: "/?%5Frsc=sonde" },
+  // A method that the CDN does not keep: a POST, and the OPTIONS of another origin's preflight.
+  { chemin: "/", methode: "POST" },
+  { chemin: "/", methode: "OPTIONS" },
+];
+
+/**
+ * The site's own requests that the rule must let through, whatever the door: a navigation of Next.js (« _rsc » with
+ * « RSC: 1 ») and a HEAD, which Next.js 16.4 sends to check the connection (next/dist/client/components/offline.js).
+ * probe:prod and the browser script ask them in both states of the door: never the firewall's refusal (the fresh review
+ * of PR 13: behind an open door, nothing else would see a rule that refuses them).
+ */
+export const PASSAGES_DU_PARE_FEU: readonly DemandePareFeu[] = [
+  { chemin: "/?_rsc=sonde", entetes: { RSC: "1" } },
+  { chemin: "/", methode: "HEAD" },
+];

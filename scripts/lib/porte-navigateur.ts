@@ -4,8 +4,16 @@
 // lib/porte.ts, one at a time and one second apart, judged by the very functions probe:prod uses: their source is
 // copied into the script, so both always apply the same rules.
 import { ADRESSES_PORTE } from "../../lib/porte";
-import { REFUS_DU_PARE_FEU } from "../../lib/robots-ia";
-import { ecartPareFeu, ecartsPorte, estHtml, SIGNES_DE_DONNEES, TEXTES_PORTE, texteLisible } from "./porte-controle";
+import { PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU } from "../../lib/robots-ia";
+import {
+  ecartPareFeu,
+  ecartPassage,
+  ecartsPorte,
+  estHtml,
+  SIGNES_DE_DONNEES,
+  TEXTES_PORTE,
+  texteLisible,
+} from "./porte-controle";
 
 /**
  * A text in ASCII only: every other UTF-16 unit becomes a « \u » escape, valid in the strings, templates and regular
@@ -40,8 +48,9 @@ export function enArrierePlan(script: string): string {
 /**
  * The text of the script; the browser tool returns its last value: `{ origine, version, adresses, checkpoint, ecarts,
  * pareFeu }`. `ecarts`: the door's list (lib/porte.ts). `pareFeu`: then the requests that the firewall must refuse
- * (lib/robots-ia.ts, REFUS_DU_PARE_FEU), judged as probe:prod judges them, one problem each where the rule does not
- * apply (the review of PR 11). A `checkpoint` stops the run there: what follows is not checked.
+ * (lib/robots-ia.ts, REFUS_DU_PARE_FEU) and those it must let through (PASSAGES_DU_PARE_FEU), judged as probe:prod
+ * judges them, one problem each where the rule does not do so (the reviews of PR 11 and PR 13). A `checkpoint` stops the
+ * run there, named with its method and headers: what follows is not checked.
  * `espacementMs`: the pause between two requests to the site (one second at least, brief § 0.2; the tests use 0).
  */
 export function scriptNavigateur(espacementMs = 1_000): string {
@@ -54,8 +63,15 @@ export function scriptNavigateur(espacementMs = 1_000): string {
   const estHtml = ${estHtml.toString()};
   const ecartsPorte = ${ecartsPorte.toString()};
   const ecartPareFeu = ${ecartPareFeu.toString()};
+  const ecartPassage = ${ecartPassage.toString()};
   const adresses = ${JSON.stringify(ADRESSES_PORTE)};
   const refus = ${JSON.stringify(REFUS_DU_PARE_FEU)};
+  const passages = ${JSON.stringify(PASSAGES_DU_PARE_FEU)};
+  // A request named whole: its method (GET unsaid), its path and query, its headers.
+  const nommer = (a) =>
+    (a.methode ? a.methode + " " : "") +
+    a.chemin +
+    (a.entetes ? " (" + Object.entries(a.entetes).map(([cle, valeur]) => cle + ": " + valeur).join(", ") + ")" : "");
   const ecarts = [];
   const pareFeu = [];
   let derniere = 0;
@@ -71,7 +87,7 @@ export function scriptNavigateur(espacementMs = 1_000): string {
     const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
     // Vercel's Security Checkpoint: neither green nor red; stop at once and say where (CLAUDE.md).
     if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
-      return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts, pareFeu };
+      return { origine: location.origin, version, adresses: adresses.length, checkpoint: nommer(adresse), ecarts, pareFeu };
     }
     const redirige = r.type === "opaqueredirect";
     ecarts.push(
@@ -87,16 +103,25 @@ export function scriptNavigateur(espacementMs = 1_000): string {
       ),
     );
   }
-  for (const adresse of refus) {
+  // The firewall's requests: those it must refuse, then those it must let through, each judged by its own function.
+  const demandes = refus
+    .map((adresse) => ({ adresse, juger: ecartPareFeu }))
+    .concat(passages.map((adresse) => ({ adresse, juger: ecartPassage })));
+  for (const { adresse, juger } of demandes) {
     const attente = derniere + ${Math.max(0, Math.round(espacementMs))} - Date.now();
     if (attente > 0) await new Promise((resolve) => setTimeout(resolve, attente));
     derniere = Date.now();
-    const r = await fetch(adresse.chemin, { cache: "no-store", redirect: "manual", headers: { ...adresse.entetes } });
+    const r = await fetch(adresse.chemin, {
+      cache: "no-store",
+      redirect: "manual",
+      headers: { ...adresse.entetes },
+      method: adresse.methode ?? "GET",
+    });
     const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;
     if (r.status === 403 && r.headers.get("x-vercel-mitigated") === "challenge") {
-      return { origine: location.origin, version, adresses: adresses.length, checkpoint: adresse.chemin, ecarts, pareFeu };
+      return { origine: location.origin, version, adresses: adresses.length, checkpoint: nommer(adresse), ecarts, pareFeu };
     }
-    const ecart = ecartPareFeu(adresse, r.type === "opaqueredirect" ? 300 : r.status, r.headers.get("x-vercel-mitigated"));
+    const ecart = juger(adresse, r.type === "opaqueredirect" ? 300 : r.status, r.headers.get("x-vercel-mitigated"));
     if (ecart !== null) pareFeu.push(ecart);
   }
   const version = document.querySelector('meta[name="sovermap-version"]')?.getAttribute("content") ?? null;

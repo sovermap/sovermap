@@ -122,6 +122,13 @@ const PRECHARGEMENT_SEGMENTS = { RSC: "1", "Next-Router-Prefetch": "1", "Next-Ro
 export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/", famille: "page d'attente", attendu: "attente" },
   { chemin: "/", famille: "navigation interne vers la page d'attente", attendu: "attente-rsc", entetes: RSC },
+  // Next.js's own navigations send « _rsc » with « RSC: 1 »: the firewall's rule must never refuse them (I.0 bis).
+  {
+    chemin: "/?_rsc=sonde",
+    famille: "navigation interne avec sa clé _rsc, jamais refusée",
+    attendu: "attente-rsc",
+    entetes: RSC,
+  },
   { chemin: "/robots.txt", famille: "robots.txt", attendu: "robots-ferme" },
   { chemin: "/sitemap.xml", famille: "plan du site", attendu: "plan-vide" },
   { chemin: "/icon.svg", famille: "icône de la page d'attente", attendu: "fichier" },

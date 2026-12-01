@@ -19,10 +19,10 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
-import { CHEMINS_SANS_ENTRAINEMENT, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_SANS_ENTRAINEMENT, PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
-import { ecartPareFeu, ecartsPorte } from "./lib/porte-controle";
+import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
@@ -49,6 +49,7 @@ async function get(
   url: string,
   headers?: Readonly<Record<string, string>>,
   redirect: "manual" | "follow" = headers === undefined ? "manual" : "follow",
+  method = "GET",
 ): Promise<{ status: number; text: string; headers: Headers }> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -58,10 +59,13 @@ async function get(
     try {
       // A request that carries headers imitates an internal navigation of Next.js, which may be redirected once to add
       // its `_rsc` check: it follows redirects, unless told otherwise (the firewall's requests see the first answer,
-      // as in the browser script); every other request sees the first answer.
-      const response = await fetch(url, { cache: "no-store", redirect, headers: { ...headers } });
+      // as in the browser script); every other request sees the first answer. A method other than GET is one of the
+      // firewall's requests (REFUS_DU_PARE_FEU).
+      const response = await fetch(url, { cache: "no-store", redirect, headers: { ...headers }, method });
       if (response.status === 403 && response.headers.get("x-vercel-mitigated") === "challenge") {
-        throw new VercelCheckpoint(new URL(url).pathname);
+        // Where, said whole: the method, the path and the query (a challenge on « OPTIONS / » is not one on the home).
+        const ou = new URL(url);
+        throw new VercelCheckpoint(`${method === "GET" ? "" : `${method} `}${ou.pathname}${ou.search}`);
       }
       return { status: response.status, text: await response.text(), headers: response.headers };
     } catch (error) {
@@ -121,7 +125,9 @@ async function main() {
   }
   if (h.get("x-content-type-options") !== "nosniff") problems.push("nosniff absent");
   if (h.get("x-frame-options") !== "DENY") problems.push("X-Frame-Options absent");
-  if (!h.get("referrer-policy")) problems.push("Referrer-Policy absente");
+  if (h.get("referrer-policy") !== "same-origin") {
+    problems.push(`Referrer-Policy : « ${h.get("referrer-policy") ?? "absente"} », pas « same-origin »`);
+  }
   if (h.get("cross-origin-opener-policy") !== "same-origin") problems.push("COOP absente");
   if (h.get("cross-origin-resource-policy") !== "same-origin") problems.push("CORP absente");
   if (!(h.get("permissions-policy") ?? "").includes("camera=()")) problems.push("Permissions-Policy absente ou ouverte");
@@ -208,12 +214,20 @@ async function main() {
     if (encodee.status !== 404) problems.push(`/pays/%65tats-unis répond ${encodee.status}, pas 404`);
   }
 
-  // The named keys that Next.js cleans before a page, each a new entry of the CDN: the firewall's permanent rule
-  // refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the firewall, never the page again. The
-  // browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU) and judges them the same way.
+  // The named keys that Next.js cleans before a page, each a new entry of the CDN, and the methods that the CDN does
+  // not keep: the firewall's permanent rule refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the
+  // firewall, never the page again. The browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU)
+  // and judges them the same way.
   for (const adresse of REFUS_DU_PARE_FEU) {
-    const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual");
+    const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPareFeu(adresse, refus.status, refus.headers.get("x-vercel-mitigated"));
+    if (ecart !== null) problems.push(ecart);
+  }
+  // And the site's own requests that the rule must let through, in both states of the door: a navigation of Next.js and
+  // a HEAD (PASSAGES_DU_PARE_FEU; the fresh review of PR 13).
+  for (const adresse of PASSAGES_DU_PARE_FEU) {
+    const passage = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
+    const ecart = ecartPassage(adresse, passage.status, passage.headers.get("x-vercel-mitigated"));
     if (ecart !== null) problems.push(ecart);
   }
 

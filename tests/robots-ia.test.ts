@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "../app/robots";
@@ -5,7 +6,9 @@ import {
   agentEntrainement,
   CHEMINS_SANS_ENTRAINEMENT,
   GROUPES_ADRESSES_NETTOYEES,
+  GROUPES_METHODES,
   MOTIF_AGENTS_ENTRAINEMENT,
+  PASSAGES_DU_PARE_FEU,
   REFUS_DU_PARE_FEU,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
@@ -46,8 +49,8 @@ const PERMIS = [
   "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
 ];
 
-/** A condition of a group of Vercel's firewall, on the query or a header. */
-type Condition = { type: string; key: string; op: string; value?: string };
+/** A condition of a group of Vercel's firewall, on the query or a header (by its key), or on the method. */
+type Condition = { type: string; key?: string; op: string; value?: string };
 
 /**
  * Whether groups of conditions refuse a request, read as Vercel's firewall reads them: every condition of a group, any
@@ -58,12 +61,17 @@ function refuseeParLesGroupes(
   groupes: readonly { conditions: readonly Condition[] }[],
   requete: string,
   entetes: Record<string, string>,
+  methode = "GET",
 ): boolean {
   const cles = new URLSearchParams(requete);
   const lus = new Headers(entetes);
+  const lue = (c: Condition): string | null => {
+    if (c.type === "method") return methode;
+    if (c.key === undefined || (c.type !== "query" && c.type !== "header")) throw new Error(`type inconnu : ${c.type}`);
+    return c.type === "query" ? cles.get(c.key) : lus.get(c.key);
+  };
   const vraie = (c: Condition): boolean => {
-    if (c.type !== "query" && c.type !== "header") throw new Error(`type inconnu : ${c.type}`);
-    const valeur = c.type === "query" ? cles.get(c.key) : lus.get(c.key);
+    const valeur = lue(c);
     const egale = valeur !== null && valeur.toLowerCase() === (c.value ?? "").toLowerCase();
     if (c.op === "ex") return valeur !== null;
     if (c.op === "nex") return valeur === null;
@@ -118,13 +126,14 @@ describe("the training robots (lib/robots-ia.ts)", () => {
 
   it("also refuses the named keys that Next.js cleans before a page, never one of the site's (I.0 bis)", () => {
     // The groups that follow the robots' ones, in this order: Vercel matches any group.
-    expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual(
-      GROUPES_ADRESSES_NETTOYEES,
-    );
+    expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual([
+      ...GROUPES_ADRESSES_NETTOYEES,
+      ...GROUPES_METHODES,
+    ]);
     // The very groups sent to Vercel, read as its firewall reads them (the review of PR 11): an « eq » written for a
     // « neq » fails here.
-    const refusee = (requete: string, entetes: Record<string, string> = {}) =>
-      refuseeParLesGroupes(GROUPES_ADRESSES_NETTOYEES, requete, entetes);
+    const refusee = (requete: string, entetes: Record<string, string> = {}, methode = "GET") =>
+      refuseeParLesGroupes([...GROUPES_ADRESSES_NETTOYEES, ...GROUPES_METHODES], requete, entetes, methode);
     expect(refusee("__proto__=1")).toBe(true);
     expect(refusee("nextInternalLocale=fr")).toBe(true);
     expect(refusee("_rsc=abc")).toBe(true);
@@ -137,10 +146,56 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     for (const requete of ["", "mode=expert", "page=2", "a=x&b=y", "utm_source=x", "n=1"]) {
       expect(refusee(requete), requete).toBe(false);
     }
-    // Each request that probe:prod and the browser script ask is one that the groups refuse.
-    for (const { chemin, entetes } of REFUS_DU_PARE_FEU) {
-      expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes), chemin).toBe(true);
+    // Each request that probe:prod and the browser script ask is one that the groups refuse, and each of the site's
+    // own requests that they ask too (a navigation of Next.js, a HEAD) is one that no group refuses.
+    for (const { chemin, entetes, methode } of REFUS_DU_PARE_FEU) {
+      expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes, methode), chemin).toBe(true);
     }
+    expect(PASSAGES_DU_PARE_FEU.map((p) => p.methode ?? "GET")).toEqual(["GET", "HEAD"]);
+    for (const { chemin, entetes, methode } of PASSAGES_DU_PARE_FEU) {
+      expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes, methode), chemin).toBe(false);
+    }
+  });
+
+  it("refuses every method but GET and HEAD, which the site never needs (the simulated attack of 30/11/2026)", () => {
+    const refusee = (methode: string) => refuseeParLesGroupes(GROUPES_METHODES, "", {}, methode);
+    expect(refusee("GET")).toBe(false);
+    expect(refusee("HEAD")).toBe(false);
+    // Vercel's operators ignore letter case.
+    expect(refusee("get")).toBe(false);
+    for (const methode of ["POST", "PUT", "DELETE", "PATCH", "OPTIONS", "TRACE", "PROPFIND"]) {
+      expect(refusee(methode), methode).toBe(true);
+    }
+    // Nothing of the site receives another method. A new one must come with a change of GROUPES_METHODES, or the
+    // firewall refuses it. All the code that Git follows is read (the fresh review of PR 13: a Server Action may live
+    // in any folder), but the tests, which name these words to look for them:
+    // - no route handler for another method, written in any form (a function, a constant, a list of exports);
+    // - no Server Action: without the « use server » directive, a form's action runs in the browser and sends nothing;
+    // - no form sent by POST; no `pages/` folder (its API routes answer every method).
+    const sources = execFileSync("git", ["ls-files"], { encoding: "utf8" })
+      .split("\n")
+      .filter(
+        (f) => /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/.test(f) && !/^(tests|e2e|e2e-site)\/|\.(test|spec)\./.test(f),
+      );
+    expect(sources.length).toBeGreaterThan(100);
+    const METHODES = "(?:POST|PUT|DELETE|PATCH|OPTIONS)";
+    const ecriture = [
+      new RegExp(`export\\s+(?:async\\s+)?function\\s+${METHODES}\\b`),
+      new RegExp(`export\\s+(?:const|let|var)\\s+${METHODES}\\b`),
+      new RegExp(`export\\s*(?:type\\s*)?\\{[^}]*\\b${METHODES}\\b[^}]*\\}`),
+      /["']use server["']/,
+      /\b(?:method|formMethod)\s*=\s*\{?\s*["'`]post["'`]/i,
+    ];
+    for (const fichier of sources) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const motif of ecriture) expect(motif.test(texte), `${fichier} : ${motif}`).toBe(false);
+    }
+    expect(sources.filter((f) => /^(src\/)?pages\//.test(f))).toEqual([]);
+    // No report address either: no browser sends a report to the site (a POST).
+    const enTetes = readFileSync("lib/security/headers.ts", "utf8");
+    expect(enTetes).not.toMatch(/report-uri|report-to|Reporting-Endpoints|Report-To|\bNEL\b/i);
+    // Vercel keeps 256 characters of a rule's description.
+    expect(REGLE_PARE_FEU_ENTRAINEMENT.description.length).toBeLessThanOrEqual(256);
   });
 });
 
