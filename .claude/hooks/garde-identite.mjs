@@ -37,8 +37,20 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
   let reste = String(entree.command ?? "");
   // The three exact calls into the app folder (MEGA C3, B.2), then the three exact `git config` of the robot's helper.
   reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/ghs\.sh"(?=\s|$)/g, "ghs");
-  reste = reste.replace(/node "\$USERPROFILE\/\.config\/sovermap-app\/jeton\.mjs" --statut(?=\s*(?:[;|&)\n]|$))/g, "jeton-statut");
-  reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/range-cle\.sh"(?: --rotation)?(?=\s*(?:[;|&)\n]|$))/g, "range-cle");
+  reste = reste.replace(
+    /node "\$USERPROFILE\/\.config\/sovermap-app\/jeton\.mjs" --statut(?=\s*(?:[;|&)\n]|$))/g,
+    "jeton-statut",
+  );
+  reste = reste.replace(
+    /bash "\$USERPROFILE\/\.config\/sovermap-app\/range-cle\.sh"(?: --rotation)?(?=\s*(?:[;|&)\n]|$))/g,
+    "range-cle",
+  );
+  // The clock's App (the owner's point 05, (4), and authorization 18): its folder is named only by its own range-cle.sh,
+  // as the robot's; its key is set by scripts/horloge/pose-cle.mjs, which names no folder.
+  reste = reste.replace(
+    /bash "\$USERPROFILE\/\.config\/sovermap-horloge\/range-cle\.sh"(?: --rotation)?(?=\s*(?:[;|&)\n]|$))/g,
+    "range-cle-horloge",
+  );
   // The personal account, for the old repository only (ancien.sh, MEGA C3, § 0.4).
   reste = reste.replace(/bash "\$USERPROFILE\/\.config\/sovermap-app\/ancien\.sh"(?=\s|$)/g, "⟦ancien⟧");
   for (const permise of [
@@ -51,21 +63,47 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
 
   const REGLES = [
     [/sovermap-app/i, "le dossier de l'application ne se nomme que dans ses appels permis"],
-    [/(?:^|[^\w-])\.prive(?:[\\/]|\b)/i, "la liste des mots interdits ne s'affiche jamais : seuls les scripts la lisent"],
+    [/\.config[\\/]+sovermap-horloge/i, "le dossier de l'horloge ne se nomme que dans ses appels permis"],
+    // The Workers token is the whole Cloudflare account's, where another project lives (the owner's point 05, (4), iv):
+    // only the Worker sovermap-horloge is touched, by scripts/horloge/, never a list of the account's Workers.
+    [/\bwrangler\b/i, "wrangler est interdit : l'horloge se déploie par scripts/horloge/, avec son seul jeton"],
+    [
+      /workers\/(?:scripts|services|dispatch|deployments)(?!\/sovermap-horloge\b)/i,
+      "seul le Worker sovermap-horloge se touche, jamais la liste des Workers du compte",
+    ],
+    [
+      /(?:^|[^\w-])\.prive(?:[\\/]|\b)/i,
+      "la liste des mots interdits ne s'affiche jamais : seuls les scripts la lisent",
+    ],
     [/\.pem\b/i, "aucune commande ne nomme un fichier .pem"],
     [/git-credential-sovermap/i, "l'aide git du robot ne se lance que par git lui-même"],
     [/--brut\b/, "--brut ne sert qu'à ghs.sh et à l'aide git"],
     [/\bghs\s+auth\b/, "ghs auth est interdit"],
     [/\bgh\s+auth\b/, "gh auth est interdit"],
     [/--show-token\b/, "--show-token est interdit"],
-    [/\bgit\b[^\n;|&]*\bcredential(?:-[\w-]+)?\s+(?:fill|approve|reject|get|store|erase)\b/i, "git credential est interdit"],
+    [
+      /\bgit\b[^\n;|&]*\bcredential(?:-[\w-]+)?\s+(?:fill|approve|reject|get|store|erase)\b/i,
+      "git credential est interdit",
+    ],
     [/\b(?:ba|z|k|da)?sh\s+-[a-zA-Z]*x/, "une trace du shell afficherait le jeton"],
     [/\bset\s+-[a-zA-Z]*x/, "une trace du shell afficherait le jeton"],
     [/\bxtrace\b|\bSHELLOPTS\b|\bBASH_XTRACEFD\b|\bSet-PSDebug\b/i, "une trace du shell afficherait le jeton"],
-    [/\b(?:GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN)\s*=|\$env:(?:GH_TOKEN|GITHUB_TOKEN)\b/i, "un jeton ne se pose que dans ghs.sh"],
-    [/\bGH_DEBUG\b|\bGIT_TRACE_CURL\b|\bGIT_CURL_VERBOSE\b|\bGIT_TRACE_REDACT\b/, "une trace réseau afficherait le jeton"],
-    [/\bGIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+|PARAMETERS|GLOBAL|SYSTEM)\b/, "la configuration de git ne change pas par l'environnement"],
-    [/\bgit\b[^\n;|&]*\s-c\s+["']?(?:credential|core\.hookspath|core\.askpass|include)/i, "git -c ne change ni l'aide aux identifiants ni les crochets"],
+    [
+      /\b(?:GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN)\s*=|\$env:(?:GH_TOKEN|GITHUB_TOKEN)\b/i,
+      "un jeton ne se pose que dans ghs.sh",
+    ],
+    [
+      /\bGH_DEBUG\b|\bGIT_TRACE_CURL\b|\bGIT_CURL_VERBOSE\b|\bGIT_TRACE_REDACT\b/,
+      "une trace réseau afficherait le jeton",
+    ],
+    [
+      /\bGIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+|PARAMETERS|GLOBAL|SYSTEM)\b/,
+      "la configuration de git ne change pas par l'environnement",
+    ],
+    [
+      /\bgit\b[^\n;|&]*\s-c\s+["']?(?:credential|core\.hookspath|core\.askpass|include)/i,
+      "git -c ne change ni l'aide aux identifiants ni les crochets",
+    ],
     [/--config-env\b/i, "git --config-env ne change ni l'aide aux identifiants ni les crochets"],
     [/\bgit\s+replace\b|info[\\/]grafts/i, "les remplacements d'objets de git tromperaient les garde-fous"],
     [/--no-verify\b/, "--no-verify est interdit"],
@@ -78,8 +116,10 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
       /\bgit\s+(?:-C\s+\S+\s+)?config\b/.test(morceau) &&
       /\b(?:credential\.|core\.hookspath)/i.test(morceau) &&
       !/\s(?:--get(?:-all|-regexp|-urlmatch)?|--list|-l)\b/.test(morceau);
-    if (ecritureConfig) refuse("l'aide aux identifiants et les crochets de git ne changent que par les commandes permises");
-    if (/(?:^|[\s(])gh\s/.test(morceau) && NOUVEAU.test(morceau)) refuse("le nouveau dépôt et l'organisation passent par ghs");
+    if (ecritureConfig)
+      refuse("l'aide aux identifiants et les crochets de git ne changent que par les commandes permises");
+    if (/(?:^|[\s(])gh\s/.test(morceau) && NOUVEAU.test(morceau))
+      refuse("le nouveau dépôt et l'organisation passent par ghs");
   }
   // The personal account: only through ancien.sh, which aims at the old repository by default, from a folder that is no
   // Git repository (the third review of the first commit: a text filter never closes; this is a lock). Any other command
@@ -95,19 +135,28 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
 
 if (["Read", "Edit", "Write", "Grep", "Glob"].includes(outil)) {
   const valeurs =
-    outil === "Grep" ? [entree.path, entree.glob] : outil === "Glob" ? [entree.path, entree.pattern] : [entree.file_path];
+    outil === "Grep"
+      ? [entree.path, entree.glob]
+      : outil === "Glob"
+        ? [entree.path, entree.pattern]
+        : [entree.file_path];
   for (const valeur of valeurs) {
     if (typeof valeur === "string" && /\.pem\b/i.test(valeur)) refuse("aucun outil ne touche un fichier .pem");
+    if (typeof valeur === "string" && /(?:^|[\\/])\.config[\\/]+sovermap-horloge(?:[\\/]|$)/i.test(valeur)) {
+      refuse("aucun outil ne touche le dossier de l'horloge");
+    }
     if (typeof valeur === "string" && outil !== "Glob" && /(?:^|[\\/])\.prive(?:[\\/]|$)/i.test(valeur)) {
       refuse("la liste des mots interdits ne s'affiche ni ne s'écrit à la main : seuls les scripts la lisent");
     }
   }
   if (outil === "Grep") {
     const norme = (p) => path.resolve(cwd, p).replace(/\\/g, "/").toLowerCase().replace(/\/+$/, "");
-    const dossierApp = norme(path.join(homedir(), ".config", "sovermap-app"));
     const cible = norme(typeof entree.path === "string" && entree.path !== "" ? entree.path : cwd);
-    if (cible === dossierApp || cible.startsWith(`${dossierApp}/`) || dossierApp.startsWith(`${cible}/`)) {
-      refuse("aucune recherche dans le dossier de la clé ni au-dessus");
+    for (const dossier of ["sovermap-app", "sovermap-horloge"]) {
+      const dossierApp = norme(path.join(homedir(), ".config", dossier));
+      if (cible === dossierApp || cible.startsWith(`${dossierApp}/`) || dossierApp.startsWith(`${cible}/`)) {
+        refuse("aucune recherche dans le dossier d'une clé ni au-dessus");
+      }
     }
   }
 }

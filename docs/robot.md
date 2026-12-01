@@ -86,3 +86,26 @@ git config credential.https://github.com/sovermap.useHttpPath true
 ## Ce qui ne change pas
 
 Le propriétaire n'agit jamais lui-même sur le dépôt public avec son compte personnel : pas un clic « Run workflow », « Re-run », une fusion ou un commentaire. Il ouvre Claude Code dans `sovermap` et lui dit ce qu'il veut ; Claude Code agit en robot.
+
+## L'horloge (le point 05 du propriétaire, 01/12/2026)
+
+**Pourquoi** : le planificateur de GitHub saute des départs du dépôt, ou les lance avec plusieurs heures de retard. L'horloge les relance, pour que les données ne vieillissent pas quand personne ne regarde. Le planificateur de GitHub reste : l'horloge ne fait que rattraper.
+
+**Ce qu'elle est** :
+- une seconde application GitHub de l'organisation, `sovermap-horloge` : « Actions » en lecture et écriture, « Metadata » en lecture, rien d'autre, aucun webhook, installée sur le seul dépôt `sovermap/sovermap`. Son identité, `sovermap-horloge[bot]`, lance et annule des exécutions ; elle n'écrit jamais un commit. Ses identifiants (non secrets, mais gardés hors du dépôt) : `%LOCALAPPDATA%\sovermap\horloge\app.json` ; sa clé privée : rangée sans être lue par `bash "$USERPROFILE/.config/sovermap-horloge/range-cle.sh"`, puis posée et effacée par `pose-cle.mjs` (ci-dessous) ;
+- un Worker Cloudflare, `sovermap-horloge`, sur l'offre gratuite : aucune route, ni adresse `workers.dev` ni adresses de préversion, un déclencheur toutes les 15 minutes. Son code : `horloge/worker.mjs` et ses règles, `horloge/horaires.mjs` (prouvées par `tests/horloge.test.ts`) ; ses secrets : `APP_CLIENT_ID`, `INSTALLATION_ID`, `CLE_APPLICATION` (la clé, en PKCS#8), `ALERTE_DESTINATION` (l'adresse vérifiée du propriétaire) ; sa liaison d'envoi d'e-mail `ALERTE`, sans adresse dans la configuration.
+
+**Ce qu'elle fait, à chaque tour** :
+- elle lit les exécutions des workflows planifiés (la table `HORAIRES` égale leurs lignes `cron`, un test le prouve) ;
+- elle relance (`workflow_dispatch`, depuis `main`) un départ que GitHub n'a pas créé 45 minutes après son heure, dans les 5 heures qui suivent ; jamais pendant qu'une exécution du même workflow tourne ou attend ; **jamais une seconde collecte le même jour** (une collecte du jour réussie ou en cours suffit ; le job « jour » du workflow l'arrêterait aussi) ; **l'archive seulement le 1er du mois, et seulement avant la collecte de ce jour-là** ; le déploiement quotidien avec `rattrapage` (il ne déploie que si la production ne sert pas la tête de `main`) ; Scorecard jamais (il n'a pas de départ à la main) ;
+- elle annule un départ de GitHub arrivé en retard pour une heure qu'elle a déjà relancée, tant que sa propre exécution n'a pas échoué ;
+- elle écrit au propriétaire, une fois par jour au plus : quand la dernière collecte publiée (`collecte.fin` de l'état publié) a plus de 36 heures, à partir de la 36ᵉ heure ; quand elle ne lit plus GitHub (une panne de GitHub Actions comprise), à 07:00 UTC. Sans sa clé, elle ne surveille que la fraîcheur.
+
+**L'entretien** (depuis `sovermap`, avec le jeton `CLOUDFLARE_WORKERS_TOKEN` de `.env.local`, valable 90 jours ; jamais `wrangler login`) :
+- **la mettre en pause** : `node --env-file=.env.local scripts/horloge/deployer.mjs --pause` (le code reste ; le relancer la remet en marche) ;
+- **la redéployer** (après un changement de son code, fusionné) : `node --env-file=.env.local scripts/horloge/deployer.mjs` ; ses secrets restent ;
+- **refaire ses identifiants ou l'adresse** : `node --env-file=.env.local scripts/horloge/secrets.mjs` ;
+- **refaire son jeton Cloudflare** (avant ses 90 jours) : dans le tableau de bord de Cloudflare, « My Profile » › « API Tokens », un jeton « Workers Scripts » en écriture, plus « Workers Tail » et « Account Settings » en lecture, sur ce seul compte ; il remplace la ligne `CLOUDFLARE_WORKERS_TOKEN` de `.env.local` (le propriétaire, lui seul) ;
+- **refaire sa clé** : dans Edge, l'application `sovermap-horloge` › « Generate a private key » ; `bash "$USERPROFILE/.config/sovermap-horloge/range-cle.sh" --rotation` la range sans la lire ; puis, une seule ligne, tapée par le propriétaire : `node --env-file=.env.local scripts/horloge/pose-cle.mjs` (elle la convertit en PKCS#8, la pose comme secret du Worker et efface la copie locale) ; enfin, dans Edge, supprimer l'ancienne clé de cette seule application.
+
+Le jeton des Workers vaut pour tout le compte Cloudflare, où vit aussi un autre projet du propriétaire : les outils n'appellent que les adresses du seul Worker `sovermap-horloge`, et jamais la liste des Workers du compte.

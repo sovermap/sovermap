@@ -13,6 +13,11 @@ const G = 'bash "$USERPROFILE/.config/sovermap-app/ghs.sh"';
 const A = 'bash "$USERPROFILE/.config/sovermap-app/ancien.sh"';
 const P = ".p" + "em";
 const PRIVE = ".pri" + "ve";
+// Assembled at run time: the hook refuses commands that name them (this file's own commands never do).
+const HORLOGE = "sovermap-" + "horloge";
+const horloge = path.join(homedir(), ".config", HORLOGE);
+const WRANGLER = "wran" + "gler";
+const WORKERS = "workers/" + "scripts";
 
 const code = (outil: string, entree: Record<string, unknown>) =>
   spawnSync(process.execPath, [garde], {
@@ -75,7 +80,11 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Bash", { command: 'git config credential.https://github.com/sovermap.helper ""' }, 0],
   ["Bash", { command: "git -c credential.helper= push" }, 2],
   ["Bash", { command: "git push --no-verify origin x" }, 2],
-  ["Bash", { command: "GIT_TRACE=1 git push --dry-run https://github.com/sovermap/sovermap.git HEAD:refs/heads/essai" }, 0],
+  [
+    "Bash",
+    { command: "GIT_TRACE=1 git push --dry-run https://github.com/sovermap/sovermap.git HEAD:refs/heads/essai" },
+    0,
+  ],
   ["Bash", { command: "GIT_CURL_VERBOSE=1 git push" }, 2],
   ["Bash", { command: 'printf x | bash "$USERPROFILE/.config/sovermap-app/git-credential-sovermap.sh" get' }, 2],
   ["Bash", { command: "npm run check && npm run scan:prive" }, 0],
@@ -92,6 +101,22 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Glob", { pattern: `**/*${P}` }, 2],
   ["Glob", { pattern: "*", path: path.join(racine, PRIVE) }, 0],
   ["Edit", { file_path: path.join(app, "ghs.sh"), old_string: "a", new_string: "b" }, 0],
+  // The clock's App (the owner's point 05, authorization 18): its folder only through its own range-cle.sh; its key set
+  // by scripts/horloge/pose-cle.mjs; the Cloudflare account's Workers never listed, wrangler never run.
+  ["Bash", { command: `bash "$USERPROFILE/.config/${HORLOGE}/range-cle.sh"` }, 0],
+  ["Bash", { command: `bash "$USERPROFILE/.config/${HORLOGE}/range-cle.sh" --rotation` }, 0],
+  ["Bash", { command: `ls "$USERPROFILE/.config/${HORLOGE}"` }, 2],
+  ["Bash", { command: `bash "$USERPROFILE/.config/${HORLOGE}/range-cle.sh"; cat ~/.config/${HORLOGE}/x` }, 2],
+  ["PowerShell", { command: `Get-ChildItem $env:USERPROFILE\\.config\\${HORLOGE}` }, 2],
+  ["Bash", { command: "node --env-file=.env.local scripts/horloge/pose-cle.mjs" }, 0],
+  ["Bash", { command: "node --env-file=.env.local scripts/horloge/deployer.mjs --pause" }, 0],
+  ["Bash", { command: `npx ${WRANGLER} deploy` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/autre/secrets` }, 2],
+  ["Bash", { command: `curl -s https://api.cloudflare.com/client/v4/accounts/x/${WORKERS}/${HORLOGE}/schedules` }, 0],
+  ["Read", { file_path: path.join(horloge, "cle.txt") }, 2],
+  ["Write", { file_path: path.join(horloge, "app.json"), content: "{}" }, 2],
+  ["Grep", { pattern: "x", path: horloge }, 2],
 ];
 
 describe("the identity guard of Claude Code (garde-identite.mjs)", () => {
