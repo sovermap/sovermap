@@ -19,6 +19,12 @@ concurrency:
   group: archives
   cancel-in-progress: false
 
+env:
+  # The door of the site (the variable set at the opening, read by the daily check too): the archive and its Release say
+  # they are published, with the reference to cite, once it is open; « en préparation » until then (pipeline/citer.ts).
+  # Read as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
+
 jobs:
   # The month's archive, built with npm's packages but without any right to write: a package that ran its own code here
   # could change nothing (the fresh audit of the whole site, G.9). Its two files go to the next job as this run's
@@ -90,10 +96,20 @@ jobs:
             fi
           done
           tag="donnees-$MOIS"
+          # The Release says what the archive says of itself (pipeline/citer.ts): published once the door of the site
+          # is open (PORTE), « en préparation » until then; never « Latest », which stays the day's Release.
+          if [[ "$PORTE" == ouverte* ]]; then
+            titre="Données de Sovermap — archive de $MOIS"
+            notes="État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). À citer : la référence du champ citer de l'archive (« Sovermap, archive de AAAA-MM (état publié du AAAA-MM-JJ), https://github.com/sovermap/sovermap/releases/tag/donnees-AAAA-MM, Licence Ouverte 2.0. »). Licence et attributions : README.md de la branche donnees."
+            preversion=false
+          else
+            titre="Données de Sovermap — archive de $MOIS (en préparation)"
+            notes="En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). Licence et attributions : README.md de la branche donnees."
+            preversion=true
+          fi
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${fichiers[@]}" --clobber
           else
-            gh release create "$tag" "${fichiers[@]}" --target donnees \
-              --title "Données de Sovermap — archive de $MOIS" \
-              --notes "État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). À citer : « Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0 » (la date : le champ etatDu de l'archive). Licence et attributions : README.md de la branche donnees."
+            gh release create "$tag" "${fichiers[@]}" --target donnees --latest=false --prerelease="$preversion" \
+              --title "$titre" --notes "$notes"
           fi

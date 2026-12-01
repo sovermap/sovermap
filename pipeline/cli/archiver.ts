@@ -2,14 +2,14 @@
 //   npx tsx pipeline/cli/archiver.ts --donnees <dir> --veille <dir> --mois AAAA-MM --sortie <dir>
 // The published state of the last day (the « donnees » branch) with what the daily fragments leave out: each name's
 // exact addresses and their TTL, from the last collection's observations (the Actions cache). Two compressed files,
-// JSON and CSV, both published with the reference to cite (pipeline/citer.ts); nothing from a « control only » source
-// (RIS).
+// JSON and CSV, both published with the reference to cite once the door of the site is open (the variable PORTE),
+// « en préparation » until then (pipeline/citer.ts); nothing from a « control only » source (RIS).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { adressesExactes } from "../archive";
-import { referenceACiter, STATUT_PUBLIE } from "../citer";
+import { donneesPubliees, referenceArchive, STATUT_PREPARATION, STATUT_PUBLIE } from "../citer";
 import type { MesureNom } from "../mesure";
 import type { EnregistrementDomaine, EnregistrementNom } from "../publication";
 
@@ -66,14 +66,16 @@ function principal(): void {
   );
   // A record held back by the hysteresis (an earlier day's content) gets none either (pipeline/archive.ts).
   const adresses = (n: EnregistrementNom) => adressesExactes(n, exactes.get(n.nom));
-  const citer = referenceACiter(etat.date);
+  // The archive cites its own Release (pipeline/citer.ts); « en préparation » until the door of the site opens.
+  const publiees = donneesPubliees(process.env, false);
+  const citer = referenceArchive(mois, etat.date);
+  const avertissement = "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture.";
   mkdirSync(sortie, { recursive: true });
   writeFileSync(
     path.join(sortie, `donnees-${mois}.json.gz`),
     gzipSync(
       JSON.stringify({
-        statut: STATUT_PUBLIE,
-        citer,
+        ...(publiees ? { statut: STATUT_PUBLIE, citer } : { statut: STATUT_PREPARATION, avertissement }),
         mois,
         etatDu: etat.date,
         observationsDu: memeJour ? observations.date : null,
@@ -83,7 +85,7 @@ function principal(): void {
     ),
   );
   const lignes = [
-    `# ${citer}`,
+    `# ${publiees ? citer : avertissement}`,
     "nom,domaine,etat,adresses,ttl_minimal,as,exploitants,categorie,hors_ue,niveau,famille_en_echec",
     ...noms.map((n) => {
       const a = adresses(n);

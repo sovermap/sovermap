@@ -43,6 +43,10 @@ env:
   ESSAI_DISJONCTEUR: ${{ github.event_name == 'workflow_dispatch' && inputs.essai == 'disjoncteur' }}
   # The size of a trial: a sample of the list, drawn at random (the limit of 200 names holds outside Actions only).
   LIMITE_ESSAI: "8000"
+  # The door of the site (the variable set at the opening, read by the daily check too): the day's state, its files and
+  # its Release say they are published, with the reference to cite, once it is open; « en préparation » until then
+  # (pipeline/citer.ts). Read here as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
 
 jobs:
   # Is today already done? (The run of 09:47 UTC then does nothing.) A trial runs only the code of this repository's own
@@ -666,15 +670,29 @@ jobs:
         working-directory: depot
         run: |
           tar -czf ../donnees-courant.tar.gz --exclude=.git .
+          # The Release says what the day's state says of itself (pipeline/citer.ts): published, with the reference to
+          # cite, once the door of the site is open (PORTE); « en préparation » until then. Its flag, title and notes
+          # are set again each day: a Release made before the opening never stays « en préparation » after it (the
+          # fresh review of the opening's branch).
+          if [[ "$PORTE" == ouverte* ]]; then
+            titre="Données de Sovermap (état courant)"
+            notes="L'état publié du jour, remplacé chaque jour par la collecte. À citer : la référence du champ citer d'etat.json (« Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0. »). Licence et attributions : README.md de la branche donnees."
+          else
+            titre="Données de Sovermap — en préparation (état courant)"
+            notes="En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. Ce fichier est remplacé chaque jour par la collecte. Licence et attributions : README.md de la branche donnees."
+          fi
           if ! gh release view donnees-courant > /dev/null 2>&1; then
-            gh release create donnees-courant --target donnees \
-              --title "Données de Sovermap (état courant)" \
-              --notes "L'état publié du jour, remplacé chaque jour par la collecte. À citer : « Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0 » (la date : etat.json). Licence et attributions : README.md de la branche donnees."
+            gh release create donnees-courant --prerelease --target donnees --title "$titre" --notes "$notes"
           fi
           gh release upload donnees-courant ../donnees-courant.tar.gz --clobber
           # The open files of the day (brief F.1): CSV and JSON tables, their data package and their checksums,
           # replaced every day beside the backup file; never in the history of the « donnees » branch.
           gh release upload donnees-courant ../collecte/ouvertes/* --clobber
+          if [[ "$PORTE" == ouverte* ]]; then
+            gh release edit donnees-courant --prerelease=false --latest --title "$titre" --notes "$notes"
+          else
+            gh release edit donnees-courant --prerelease --title "$titre" --notes "$notes"
+          fi
 
   # The day's open files, attested (MEGA C3, G.1): a provenance statement, signed through Sigstore and kept by GitHub,
   # that says these very files were built by this workflow from this commit. Anyone checks a downloaded file with

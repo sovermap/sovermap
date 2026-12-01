@@ -136,6 +136,7 @@ const JOUR = {
   date: "2026-11-22",
   heure: "2026-11-22T21:00:00.000Z",
   methode: "0.2.3",
+  publiees: true,
   sources: [
     { id: "iptoasn", fiche: 18, etat: "relevé manuel", date: "2026-11-20" },
     { id: "ris-ipv4", fiche: 19, etat: "du jour", date: "2026-11-22" },
@@ -272,7 +273,7 @@ describe("the open data of the day (F.1)", () => {
     });
   });
 
-  it("publishes each table as CSV and JSON, their data package and their checksums, « en préparation »", () => {
+  it("publishes each table as CSV and JSON, their data package and their checksums, with the reference to cite", () => {
     const fichiers = fichiersOuverts(etat, refs, JOUR);
     expect([...fichiers.keys()].sort()).toEqual([
       "SHA256SUMS",
@@ -301,6 +302,19 @@ describe("the open data of the day (F.1)", () => {
       cite: "Sovermap, état publié du 2026-11-22, https://sovermap.com/donnees, Licence Ouverte 2.0.",
     });
     expect(JSON.parse(fichiers.get("sovermap-domains.json") ?? "{}")).toMatchObject({ status: "published" });
+    // Published: the warning of the days before the opening is gone, everywhere.
+    expect(paquet.sovermap).not.toHaveProperty("warning");
+    expect(JSON.parse(fichiers.get("sovermap-domains.json") ?? "{}")).not.toHaveProperty("warning");
+    // Until the door of the site opens (pipeline/citer.ts): « en préparation », with its warning, and no reference.
+    const avant = fichiersOuverts(etat, refs, { ...JOUR, publiees: false });
+    const paquetAvant = JSON.parse(avant.get("datapackage.json") ?? "{}") as { sovermap: Record<string, unknown> };
+    expect(paquetAvant.sovermap).toEqual({
+      method: "0.2.3",
+      status: "preparation",
+      warning: "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
+    });
+    expect(JSON.parse(avant.get("sovermap-domains.json") ?? "{}")).not.toHaveProperty("cite");
+    expect(verifierOuvertes(avant)).toEqual([]);
     // The day's sources, dated, never their addresses (one of them names the repository's account); RIS, kept for
     // control only, said to be so.
     expect(paquet.sources[0]).toEqual({

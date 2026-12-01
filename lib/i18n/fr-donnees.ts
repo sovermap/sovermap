@@ -12,9 +12,8 @@ export const donneesOuvertes = {
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Leurs liens de téléchargement seront donnés ici à l’ouverture du site.",
   fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
-  /** The reference to cite the day's files (MEGA C3, I.3), the same as in etat.json (pipeline/citer.ts). */
-  citer: (date: string) =>
-    `À citer${NBSP}: «${NBSP}Sovermap, état publié du ${date}, https://sovermap.com/donnees, Licence Ouverte${NBSP}2.0${NBSP}».`,
+  /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word (pipeline/citer.ts). */
+  citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
   noms: {
     "sovermap-domains.csv": "les domaines, couche par couche (CSV)",
     "sovermap-domains.json": "les domaines (JSON)",
