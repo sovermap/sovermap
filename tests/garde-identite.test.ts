@@ -130,6 +130,12 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Bash", { command: `find ~ -path "*horloge*" -name "x"` }, 2],
   ["Bash", { command: `find "$USERPROFILE" -name "x"` }, 2],
   ["Bash", { command: "find . -name '*.test.ts'" }, 0],
+  // The fresh review of PR 17: braces are a pattern too; a file name with « .config » in it, or a preview's address
+  // with a query, are no folder of the user.
+  ["Bash", { command: "cat sovermap-ho{r,}loge/x" }, 2],
+  ["Bash", { command: "cat ~/.config/sovermap-{app,x}/y" }, 2],
+  ["Bash", { command: `find . -name "*.config.*"` }, 0],
+  ["Bash", { command: `curl -sI "https://sovermap-abc123-exemple.vercel.app/?_rsc=1"` }, 0],
   ["PowerShell", { command: "Set-Location $env:USERPROFILE\\.config; Get-ChildItem" }, 2],
   // Its robot's identity stays nameable (a run's actor), and the repository's own folder « horloge/ ».
   ["Bash", { command: `echo "${HORLOGE}[bot]"` }, 0],

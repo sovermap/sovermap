@@ -20,6 +20,14 @@ export const AVANCE_MINUTES: number;
 export const TOUR_MINUTES: number;
 export const VIEILLE_HEURES: number;
 export const HEURE_ALERTE_GITHUB: number;
+export type LigneCron = {
+  minute: number;
+  heures: Set<number> | null;
+  jours: Set<number> | null;
+  mois: Set<number> | null;
+  semaine: Set<number> | null;
+};
+export function lire(cron: string): LigneCron;
 export function tombe(cron: string, instant: number): boolean;
 export function dernierDepart(crons: string[], instant: number): number | null;
 export function collecteDuJourFaiteOuEnCours(runs: Execution[], maintenant: number): boolean;

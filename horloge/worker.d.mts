@@ -4,6 +4,8 @@ export type EnvHorloge = {
   INSTALLATION_ID?: string;
   CLE_APPLICATION?: string;
   ALERTE_DESTINATION?: string;
+  /** A one-off trial of the e-mail: the UTC hour (YYYY-MM-DDTHH) of the turn that writes it. */
+  ESSAI_COURRIEL?: string;
   ALERTE?: {
     send(message: {
       to: string;

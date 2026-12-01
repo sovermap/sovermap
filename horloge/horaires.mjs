@@ -2,7 +2,9 @@
 // sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, and when it writes
 // to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
 // (tests/horloge.test.ts) prove them, and prove that HORAIRES equals the « cron » lines of the workflows.
-// Plain JavaScript, so that Cloudflare runs it as it is (no build); its types: horaires.d.mts.
+// Plain JavaScript, so that Cloudflare runs it as it is (no build); its types: horaires.d.mts. Cheap on purpose: the
+// free plan gives a turn 10 ms of processor (the fresh review of PR 17): a time is searched hour by hour, never minute
+// by minute, and each « cron » line is read once.
 
 /**
  * The workflows GitHub schedules, with their « cron » lines, word for word (a test compares them with the files).
@@ -36,40 +38,90 @@ export const VIEILLE_HEURES = 36;
 /** When GitHub cannot be read, the e-mail goes at this time of the UTC day (once a day). */
 export const HEURE_ALERTE_GITHUB = 7;
 
+/** A run that has not ended: it runs, or waits in a queue. */
 const EN_COURS = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
+/** A run that waits and has not started: the only kind the clock ever cancels (the fresh review of PR 17). */
+const EN_ATTENTE = new Set(["queued", "waiting", "requested", "pending"]);
 const MINUTE = 60_000;
+const HEURE = 60 * MINUTE;
 
-/** One field of a « cron » line: « * », « *\/n », a number, a list and ranges of numbers. */
-function champ(texte, valeur) {
-  return texte.split(",").some((partie) => {
-    if (partie === "*") return true;
+/**
+ * One field of a « cron » line, as a set of numbers: « * » (null: any), « *\/n » (from the field's first value), a
+ * number, a list and ranges of numbers. Any other form (names, steps of a range, 7 for Sunday) is refused: a line the
+ * clock cannot read the way GitHub does must never start a run GitHub does not plan.
+ */
+function ensemble(texte, min, max) {
+  if (texte === "*") return null;
+  const valeurs = new Set();
+  for (const partie of texte.split(",")) {
     const pas = /^\*\/(\d+)$/.exec(partie);
-    if (pas) return valeur % Number(pas[1]) === 0;
     const plage = /^(\d+)-(\d+)$/.exec(partie);
-    if (plage) return valeur >= Number(plage[1]) && valeur <= Number(plage[2]);
-    return /^\d+$/.test(partie) && Number(partie) === valeur;
-  });
+    if (pas && Number(pas[1]) > 0) for (let v = min; v <= max; v += Number(pas[1])) valeurs.add(v);
+    else if (plage && Number(plage[1]) <= Number(plage[2])) {
+      for (let v = Number(plage[1]); v <= Number(plage[2]); v += 1) valeurs.add(v);
+    } else if (/^\d+$/.test(partie)) valeurs.add(Number(partie));
+    else throw new Error(`champ « ${texte} » non géré`);
+  }
+  for (const v of valeurs) if (v < min || v > max) throw new Error(`champ « ${texte} » hors de ${min}-${max}`);
+  return valeurs;
 }
+
+const lues = new Map();
+/** A « cron » line, read once: its fixed minute, and its hours, days, months and days of the week (null: any). */
+export function lire(cron) {
+  const connue = lues.get(cron);
+  if (connue) return connue;
+  const champs = cron.trim().split(/\s+/);
+  if (champs.length !== 5) throw new Error(`ligne « ${cron} » : cinq champs attendus`);
+  const [minute, heure, jour, mois, semaine] = champs;
+  if (!/^\d{1,2}$/.test(minute) || Number(minute) > 59) throw new Error(`ligne « ${cron} » : une minute fixe attendue`);
+  const ligne = {
+    minute: Number(minute),
+    heures: ensemble(heure, 0, 23),
+    jours: ensemble(jour, 1, 31),
+    mois: ensemble(mois, 1, 12),
+    semaine: ensemble(semaine, 0, 6),
+  };
+  // Both a day of the month and a day of the week: cron then means « either », a rule no workflow uses here.
+  if (ligne.jours !== null && ligne.semaine !== null) throw new Error(`ligne « ${cron} » : jour et jour de semaine`);
+  lues.set(cron, ligne);
+  return ligne;
+}
+
+const dans = (ensembleOuNul, v) => ensembleOuNul === null || ensembleOuNul.has(v);
 
 /** Does this « cron » line (in UTC, as GitHub reads it) fall on this minute? */
 export function tombe(cron, instant) {
-  const [minute, heure, jour, mois, semaine] = cron.trim().split(/\s+/);
-  if (semaine === undefined) return false;
+  const l = lire(cron);
   const d = new Date(instant);
   return (
-    champ(minute, d.getUTCMinutes()) &&
-    champ(heure, d.getUTCHours()) &&
-    champ(jour, d.getUTCDate()) &&
-    champ(mois, d.getUTCMonth() + 1) &&
-    champ(semaine, d.getUTCDay())
+    d.getUTCMinutes() === l.minute &&
+    dans(l.heures, d.getUTCHours()) &&
+    dans(l.jours, d.getUTCDate()) &&
+    dans(l.mois, d.getUTCMonth() + 1) &&
+    dans(l.semaine, d.getUTCDay())
   );
 }
 
-/** The last scheduled minute of these « cron » lines at or before `instant`, within a day and a half; or null. */
+/**
+ * The last scheduled minute of these « cron » lines at or before `instant`, within a day and a half; or null. Each line
+ * has a fixed minute: the search goes back hour by hour (37 steps at most), never minute by minute.
+ */
 export function dernierDepart(crons, instant) {
-  const fin = Math.floor(instant / MINUTE) * MINUTE;
-  for (let t = fin; t > fin - 36 * 60 * MINUTE; t -= MINUTE) {
-    if (crons.some((c) => tombe(c, t))) return t;
+  const lignes = crons.map(lire);
+  const heure = Math.floor(instant / HEURE) * HEURE;
+  for (let k = 0; k <= 36; k += 1) {
+    const debut = heure - k * HEURE;
+    const d = new Date(debut);
+    let meilleur = null;
+    for (const l of lignes) {
+      const t = debut + l.minute * MINUTE;
+      if (t > instant) continue;
+      if (!dans(l.heures, d.getUTCHours()) || !dans(l.jours, d.getUTCDate())) continue;
+      if (!dans(l.mois, d.getUTCMonth() + 1) || !dans(l.semaine, d.getUTCDay())) continue;
+      if (meilleur === null || t > meilleur) meilleur = t;
+    }
+    if (meilleur !== null) return meilleur;
   }
   return null;
 }
@@ -85,7 +137,7 @@ const debutDuJour = (instant) => {
  * @typedef {{ id: number, evenement: string, statut: string, conclusion: string | null, cree: number, parHorloge: boolean }} Execution
  */
 
-/** A pull request's trial never counts: it is no day's run, and the clock never touches it. */
+/** A pull request's trial never counts as a day's run, and the clock never touches it. */
 const duJour = (runs) => runs.filter((r) => r.evenement !== "pull_request");
 
 /**
@@ -101,9 +153,10 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
 /**
  * The runs to start again, now: for each workflow the clock may start, its last scheduled time between
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
- * AVANCE_MINUTES before it, and none runs or waits. Two guards: the collection, never twice a day (above); the archive,
- * only on the 1st and only before that day's collection has started (it archives the month that ends with the last
- * published state: after the 1st's collection, that state is the new month's, and the archive is refused).
+ * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never
+ * while a pull request's trial measures (two measurements would double the questions to the shared servers: B.3, the
+ * fresh review of PR 17); the archive, only on the 1st and only before that day's collection has started (it archives
+ * the month that ends with the last published state: after the 1st's collection, that state is the new month's).
  * @param {number} maintenant
  * @param {Map<string, Execution[]>} executions the runs of the last day and a half, by workflow file
  * @returns {{ fichier: string, depart: number, entrees: Record<string, string> }[]}
@@ -112,16 +165,21 @@ export function aRelancer(maintenant, executions) {
   const relances = [];
   const collecte = executions.get("collecte.yml") ?? [];
   for (const h of HORAIRES) {
-    if (!h.relance) continue;
+    if (!h.relance || !executions.has(h.fichier)) continue;
     const depart = dernierDepart(h.crons, maintenant - RETARD_MINUTES * MINUTE);
     if (depart === null || depart < maintenant - FENETRE_MINUTES * MINUTE) continue;
-    const runs = duJour(executions.get(h.fichier) ?? []);
+    const tous = executions.get(h.fichier) ?? [];
+    const runs = duJour(tous);
     if (runs.some((r) => EN_COURS.has(r.statut))) continue;
     if (runs.some((r) => r.cree >= depart - AVANCE_MINUTES * MINUTE)) continue;
-    if (h.fichier === "collecte.yml" && collecteDuJourFaiteOuEnCours(collecte, maintenant)) continue;
+    if (h.fichier === "collecte.yml") {
+      if (collecteDuJourFaiteOuEnCours(collecte, maintenant)) continue;
+      if (tous.some((r) => r.evenement === "pull_request" && EN_COURS.has(r.statut))) continue;
+    }
     if (h.fichier === "archives.yml") {
       const jour = debutDuJour(maintenant);
-      if (new Date(maintenant).getUTCDate() !== 1) continue;
+      // Without the collection's runs read, the clock cannot know whether the 1st's collection started: no archive.
+      if (new Date(maintenant).getUTCDate() !== 1 || !executions.has("collecte.yml")) continue;
       if (duJour(collecte).some((r) => r.cree >= jour)) continue;
     }
     relances.push({ fichier: h.fichier, depart, entrees: { ...(h.entrees ?? {}) } });
@@ -131,8 +189,9 @@ export function aRelancer(maintenant, executions) {
 
 /**
  * The late scheduled runs to cancel: a run of GitHub's scheduler that came after the clock had started the same
- * scheduled time again, and that still waits or runs, while the clock's run did not fail (if it failed, GitHub's run is
- * kept: it is the day's second chance). Never a trial, never a run started by hand.
+ * scheduled time again, and that still WAITS (queued: a run that has started is never cut, it may be deploying or
+ * holding an issue open: the fresh review of PR 17), while the clock's run runs or ended well (if it failed, in any way,
+ * GitHub's run is kept: it is the day's second chance). Never a trial, never a run started by hand.
  * @param {Map<string, Execution[]>} executions
  * @returns {{ fichier: string, id: number }[]}
  */
@@ -142,7 +201,7 @@ export function aAnnuler(executions) {
     if (!h.relance) continue;
     const runs = executions.get(h.fichier) ?? [];
     for (const tardif of runs) {
-      if (tardif.evenement !== "schedule" || !EN_COURS.has(tardif.statut)) continue;
+      if (tardif.evenement !== "schedule" || !EN_ATTENTE.has(tardif.statut)) continue;
       const depart = dernierDepart(h.crons, tardif.cree);
       if (depart === null) continue;
       const relance = runs.find(
@@ -150,10 +209,8 @@ export function aAnnuler(executions) {
           r.parHorloge &&
           r.evenement === "workflow_dispatch" &&
           r.cree < tardif.cree &&
-          dernierDepart(h.crons, r.cree) === depart &&
-          r.conclusion !== "failure" &&
-          r.conclusion !== "cancelled" &&
-          r.conclusion !== "timed_out",
+          (r.conclusion === null || r.conclusion === "success") &&
+          dernierDepart(h.crons, r.cree) === depart,
       );
       if (relance !== undefined) annulations.push({ fichier: h.fichier, id: tardif.id });
     }
@@ -170,9 +227,9 @@ export function aAnnuler(executions) {
  */
 export function alerteVieille(maintenant, finDeLaCollecte) {
   if (finDeLaCollecte === null) return false;
-  const depuis = maintenant - (finDeLaCollecte + VIEILLE_HEURES * 60 * MINUTE);
+  const depuis = maintenant - (finDeLaCollecte + VIEILLE_HEURES * HEURE);
   if (depuis < 0) return false;
-  return depuis % (24 * 60 * MINUTE) < TOUR_MINUTES * MINUTE;
+  return depuis % (24 * HEURE) < TOUR_MINUTES * MINUTE;
 }
 
 /** Should the clock write to the owner now that it cannot read GitHub? In its turn at HEURE_ALERTE_GITHUB, once a day. */

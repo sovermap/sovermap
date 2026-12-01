@@ -13,6 +13,7 @@ import {
   dernierDepart,
   type Execution,
   HORAIRES,
+  lire,
   tombe,
 } from "../horloge/horaires.mjs";
 import { tour } from "../horloge/worker.mjs";
@@ -30,6 +31,10 @@ const run = (r: Partial<Execution> & { cree: number }): Execution => ({
   ...r,
 });
 const executions = (o: Record<string, Execution[]>) => new Map(Object.entries(o));
+/** Every workflow the clock may start, read without a run, then the given runs over them (a workflow left unread is
+ * never started: the fresh review of PR 17). */
+const lus = (o: Record<string, Execution[]> = {}) =>
+  executions({ ...Object.fromEntries(HORAIRES.filter((h) => h.relance).map((h) => [h.fichier, []])), ...o });
 type Envoi = (message: {
   to: string;
   from: { email: string; name: string };
@@ -56,6 +61,27 @@ describe("the clock's table", () => {
     }
   });
 
+  it("reads each of its own lines, and refuses a form it cannot read as GitHub does", () => {
+    for (const h of HORAIRES) for (const c of h.crons) expect(() => lire(c), c).not.toThrow();
+    for (const faux of ["*/15 * * * *", "0 4 * JAN *", "0 4 * * 7", "0 4 1-10/2 * *", "0 4 1 * 1", "0 4 * *"]) {
+      expect(() => lire(faux), faux).toThrow();
+    }
+  });
+
+  it("searches a time hour by hour, cheaply enough for the free plan's 10 ms of processor (the fresh review of PR 17)", () => {
+    const ensemble = lus({
+      "collecte.yml": [run({ cree: jour(2, 5, 46), statut: "queued", conclusion: null })],
+      "fraicheur.yml": [run({ cree: jour(2, 6, 50), statut: "queued", conclusion: null })],
+    });
+    const debut = performance.now();
+    for (let i = 0; i < 200; i += 1) {
+      aRelancer(jour(2, 6, 0) + i * M, ensemble);
+      aAnnuler(ensemble);
+    }
+    // Far below a millisecond a turn on this machine; the bound leaves room for a slow runner.
+    expect((performance.now() - debut) / 200).toBeLessThan(2);
+  });
+
   it("reads « cron » lines as GitHub does, in UTC", () => {
     expect(tombe("41 */6 * * *", jour(2, 6, 41))).toBe(true);
     expect(tombe("41 */6 * * *", jour(2, 7, 41))).toBe(false);
@@ -71,20 +97,20 @@ describe("the runs it starts again", () => {
   const fichiersDe = (r: { fichier: string }[]) => r.map((x) => x.fichier);
 
   it("starts the collection GitHub skipped, 45 minutes after its time, from « main », as the schedule would", () => {
-    const r = aRelancer(jour(2, 4, 5), executions({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }));
+    const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }));
     expect(r).toContainEqual({ fichier: "collecte.yml", depart: jour(2, 3, 17), entrees: {} });
     // Not before 45 minutes: GitHub is often late.
-    expect(fichiersDe(aRelancer(jour(2, 3, 55), executions({})))).not.toContain("collecte.yml");
+    expect(fichiersDe(aRelancer(jour(2, 3, 55), lus({})))).not.toContain("collecte.yml");
   });
 
   it("never starts a second measurement in a day, nor one while one runs or waits", () => {
-    const fait = executions({ "collecte.yml": [run({ cree: jour(2, 3, 20) })] });
+    const fait = lus({ "collecte.yml": [run({ cree: jour(2, 3, 20) })] });
     expect(fichiersDe(aRelancer(jour(2, 10, 35), fait))).not.toContain("collecte.yml");
-    const enCours = executions({
+    const enCours = lus({
       "collecte.yml": [run({ cree: jour(2, 2, 0), statut: "in_progress", conclusion: null })],
     });
     expect(fichiersDe(aRelancer(jour(2, 4, 5), enCours))).not.toContain("collecte.yml");
-    const enAttente = executions({
+    const enAttente = lus({
       "collecte.yml": [run({ cree: jour(2, 3, 30), statut: "queued", conclusion: null })],
     });
     expect(fichiersDe(aRelancer(jour(2, 10, 35), enAttente))).not.toContain("collecte.yml");
@@ -93,7 +119,7 @@ describe("the runs it starts again", () => {
   });
 
   it("starts the day's second chance when the first collection failed and GitHub skipped the next", () => {
-    const echec = executions({ "collecte.yml": [run({ cree: jour(2, 3, 20), conclusion: "failure" })] });
+    const echec = lus({ "collecte.yml": [run({ cree: jour(2, 3, 20), conclusion: "failure" })] });
     expect(aRelancer(jour(2, 10, 35), echec)).toContainEqual({
       fichier: "collecte.yml",
       depart: jour(2, 9, 47),
@@ -101,36 +127,46 @@ describe("the runs it starts again", () => {
     });
   });
 
-  it("never counts a pull request's trial: it neither covers a time nor makes the day done", () => {
-    const essai = executions({
-      "collecte.yml": [
-        run({ cree: jour(2, 3, 30), evenement: "pull_request" }),
-        run({ cree: jour(2, 3, 40), evenement: "pull_request", statut: "in_progress", conclusion: null }),
-      ],
-    });
-    expect(fichiersDe(aRelancer(jour(2, 4, 5), essai))).toContain("collecte.yml");
+  it("never counts a pull request's trial as the day's run, and never starts a collection while a trial measures", () => {
+    // A trial that ended neither covers the time nor makes the day done.
+    const essaiFini = lus({ "collecte.yml": [run({ cree: jour(2, 3, 30), evenement: "pull_request" })] });
+    expect(fichiersDe(aRelancer(jour(2, 4, 5), essaiFini))).toContain("collecte.yml");
+    // A trial that runs or waits: never two measurements at once (B.3; the fresh review of PR 17), even 5 h late.
+    for (const statut of ["in_progress", "queued"]) {
+      const essai = lus({
+        "collecte.yml": [run({ cree: jour(2, 5, 20), evenement: "pull_request", statut, conclusion: null })],
+      });
+      expect(fichiersDe(aRelancer(jour(2, 5, 45), essai)), statut).not.toContain("collecte.yml");
+    }
+  });
+
+  it("never starts a workflow it could not read, nor the archive when the collection's runs are unknown", () => {
+    const sansCollecte = lus();
+    sansCollecte.delete("collecte.yml");
+    expect(fichiersDe(aRelancer(jour(2, 4, 5), sansCollecte))).not.toContain("collecte.yml");
+    expect(fichiersDe(aRelancer(jour(1, 0, 59), sansCollecte))).not.toContain("archives.yml");
   });
 
   it("leaves a time older than five hours to its next turn", () => {
-    expect(fichiersDe(aRelancer(jour(2, 8, 30), executions({})))).not.toContain("collecte.yml");
+    expect(fichiersDe(aRelancer(jour(2, 8, 30), lus({})))).not.toContain("collecte.yml");
   });
 
   it("starts the monthly archive only on the 1st, and only before that day's collection has started", () => {
-    expect(fichiersDe(aRelancer(jour(1, 0, 59), executions({})))).toContain("archives.yml");
-    const collecteDuPremier = executions({
+    expect(fichiersDe(aRelancer(jour(1, 0, 59), lus({})))).toContain("archives.yml");
+    const collecteDuPremier = lus({
       "collecte.yml": [run({ cree: jour(1, 0, 40), statut: "in_progress", conclusion: null })],
     });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), collecteDuPremier))).not.toContain("archives.yml");
     // Even a collection that failed: the published state may already be the new month's.
-    const echoue = executions({ "collecte.yml": [run({ cree: jour(1, 0, 30), conclusion: "failure" })] });
+    const echoue = lus({ "collecte.yml": [run({ cree: jour(1, 0, 30), conclusion: "failure" })] });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), echoue))).not.toContain("archives.yml");
-    expect(fichiersDe(aRelancer(jour(2, 0, 59), executions({})))).not.toContain("archives.yml");
+    expect(fichiersDe(aRelancer(jour(2, 0, 59), lus({})))).not.toContain("archives.yml");
   });
 
   it("starts the daily deployment as its schedule would (deploying only if the production lags), and never Scorecard", () => {
-    const r = aRelancer(jour(2, 20, 10), executions({}));
+    const r = aRelancer(jour(2, 20, 10), lus({}));
     expect(r).toContainEqual({ fichier: "deploiement.yml", depart: jour(2, 19, 23), entrees: { rattrapage: "true" } });
-    expect(fichiersDe(aRelancer(Date.UTC(2026, 11, 6, 14, 30), executions({})))).not.toContain("scorecard.yml");
+    expect(fichiersDe(aRelancer(Date.UTC(2026, 11, 6, 14, 30), lus({})))).not.toContain("scorecard.yml");
   });
 });
 
@@ -171,6 +207,19 @@ describe("the late runs it cancels", () => {
     });
     expect(aAnnuler(executions({ "collecte.yml": [tardif, autreDepart] }))).toEqual([]);
   });
+
+  it("never cuts a late run that has started, and keeps it when the clock's run failed in any way", () => {
+    const relance = run({ cree: jour(2, 4, 2), evenement: "workflow_dispatch", parHorloge: true });
+    const commence = run({ cree: jour(2, 5, 46), statut: "in_progress", conclusion: null });
+    expect(aAnnuler(executions({ "deploiement.yml": [commence, { ...relance, cree: jour(2, 4, 2) }] }))).toEqual([]);
+    const tardif = run({ cree: jour(2, 5, 46), statut: "queued", conclusion: null });
+    for (const conclusion of ["startup_failure", "timed_out", "cancelled", "failure", "action_required"]) {
+      expect(aAnnuler(executions({ "collecte.yml": [tardif, { ...relance, conclusion }] })), conclusion).toEqual([]);
+    }
+    expect(aAnnuler(executions({ "collecte.yml": [tardif, relance] }))).toEqual([
+      { fichier: "collecte.yml", id: tardif.id },
+    ]);
+  });
 });
 
 describe("its e-mails", () => {
@@ -201,7 +250,7 @@ describe("one turn against a made-up GitHub", () => {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const cle = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 
-  function github(runs: Record<string, unknown[]>, finCollecte: string) {
+  function github(runs: Record<string, unknown[]>, finCollecte: string, enPanne = false) {
     const appels: { methode: string; adresse: string; corps?: unknown }[] = [];
     vi.stubGlobal(
       "fetch",
@@ -210,6 +259,7 @@ describe("one turn against a made-up GitHub", () => {
         const corps = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
         appels.push({ methode, adresse, corps });
         const entetes = new Headers(init.headers);
+        if (enPanne && adresse.startsWith("https://api.github.com/")) return new Response("{}", { status: 503 });
         if (adresse.endsWith("/app/installations/42/access_tokens")) {
           const [tete, charge, signature] = (entetes.get("Authorization") ?? "").replace("Bearer ", "").split(".");
           const valide = verify(
@@ -271,8 +321,14 @@ describe("one turn against a made-up GitHub", () => {
     expect(relances).toHaveLength(1);
     expect(relances[0]?.adresse).toContain("/actions/workflows/collecte.yml/dispatches");
     expect(relances[0]?.corps).toEqual({ ref: "main", inputs: {} });
-    // Its token: this repository alone, the Actions permission alone.
-    expect(appels[0]?.corps).toEqual({ repositories: ["sovermap"], permissions: { actions: "write" } });
+    // Its token: this repository alone, the Actions permission alone; the data's age read first.
+    expect(appels[0]?.adresse).toMatch(/^https:\/\/raw\.githubusercontent\.com\//);
+    expect(appels.find((a) => a.adresse.endsWith("/access_tokens"))?.corps).toEqual({
+      repositories: ["sovermap"],
+      permissions: { actions: "write" },
+    });
+    // A hundred runs a page: a burst of trials never pushes the day's run out of the first page.
+    for (const a of appels.filter((x) => x.adresse.includes("/runs?"))) expect(a.adresse).toContain("per_page=100");
     expect(appels.length).toBeLessThanOrEqual(50);
     expect(send).not.toHaveBeenCalled();
   });
@@ -311,6 +367,28 @@ describe("one turn against a made-up GitHub", () => {
     });
     await tour(jour(2, 22, 15), { ALERTE_DESTINATION: "x", ALERTE: { send } });
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("says once, at 07:00 UTC and after trying twice, that GitHub cannot be read; never at another turn", async () => {
+    const appels = github({}, "2026-12-02T05:00:00Z", true);
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(2, 7, 0), env(send));
+    expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus GitHub");
+    await tour(jour(2, 8, 0), env(send));
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes one trial e-mail in the turn of the hour its deployment names, and no other", async () => {
+    github({}, "2026-12-02T05:00:00Z");
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    const base = { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } };
+    await tour(jour(2, 1, 0), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });
+    await tour(jour(2, 1, 15), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });
+    await tour(jour(2, 2, 0), { ...base, ESSAI_COURRIEL: "2026-12-02T01" });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ subject: "Sovermap : essai de l'horloge" });
   });
 
   it("is deployed by tools that touch its own Worker only, never the list of the account's Workers", () => {

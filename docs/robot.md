@@ -98,13 +98,16 @@ Le propriétaire n'agit jamais lui-même sur le dépôt public avec son compte p
 **Ce qu'elle fait, à chaque tour** :
 - elle lit les exécutions des workflows planifiés (la table `HORAIRES` égale leurs lignes `cron`, un test le prouve) ;
 - elle relance (`workflow_dispatch`, depuis `main`) un départ que GitHub n'a pas créé 45 minutes après son heure, dans les 5 heures qui suivent ; jamais pendant qu'une exécution du même workflow tourne ou attend ; **jamais une seconde collecte le même jour** (une collecte du jour réussie ou en cours suffit ; le job « jour » du workflow l'arrêterait aussi) ; **l'archive seulement le 1er du mois, et seulement avant la collecte de ce jour-là** ; le déploiement quotidien avec `rattrapage` (il ne déploie que si la production ne sert pas la tête de `main`) ; Scorecard jamais (il n'a pas de départ à la main) ;
-- elle annule un départ de GitHub arrivé en retard pour une heure qu'elle a déjà relancée, tant que sa propre exécution n'a pas échoué ;
+- elle annule un départ de GitHub arrivé en retard pour une heure qu'elle a déjà relancée, tant qu'il attend encore (un départ commencé n'est jamais coupé) et que sa propre exécution tourne ou a réussi ;
+- elle ne cherche une heure que d'heure en heure : l'offre gratuite donne 10 ms de processeur à chaque tour ;
 - elle écrit au propriétaire, une fois par jour au plus : quand la dernière collecte publiée (`collecte.fin` de l'état publié) a plus de 36 heures, à partir de la 36ᵉ heure ; quand elle ne lit plus GitHub (une panne de GitHub Actions comprise), à 07:00 UTC. Sans sa clé, elle ne surveille que la fraîcheur.
 
 **L'entretien** (depuis `sovermap`, avec le jeton `CLOUDFLARE_WORKERS_TOKEN` de `.env.local`, valable 90 jours ; jamais `wrangler login`) :
 - **la mettre en pause** : `node --env-file=.env.local scripts/horloge/deployer.mjs --pause` (le code reste ; le relancer la remet en marche) ;
 - **la redéployer** (après un changement de son code, fusionné) : `node --env-file=.env.local scripts/horloge/deployer.mjs` ; ses secrets restent ;
 - **refaire ses identifiants ou l'adresse** : `node --env-file=.env.local scripts/horloge/secrets.mjs` ;
+- **lire son journal** (chaque tour : relances, annulations, e-mails, sans secret ni adresse) : `node --env-file=.env.local scripts/horloge/ecouter.mjs 20` (une écoute de 20 minutes, puis effacée) ;
+- **essayer son e-mail** : `node --env-file=.env.local scripts/horloge/deployer.mjs --essai-courriel AAAA-MM-JJTHH` (un e-mail d'essai au tour de cette heure UTC), puis un déploiement simple, qui le retire ;
 - **refaire son jeton Cloudflare** (avant ses 90 jours) : dans le tableau de bord de Cloudflare, « My Profile » › « API Tokens », un jeton « Workers Scripts » en écriture, plus « Workers Tail » et « Account Settings » en lecture, sur ce seul compte ; il remplace la ligne `CLOUDFLARE_WORKERS_TOKEN` de `.env.local` (le propriétaire, lui seul) ;
 - **refaire sa clé** : dans Edge, l'application `sovermap-horloge` › « Generate a private key » ; `bash "$USERPROFILE/.config/sovermap-horloge/range-cle.sh" --rotation` la range sans la lire ; puis, une seule ligne, tapée par le propriétaire : `node --env-file=.env.local scripts/horloge/pose-cle.mjs` (elle la convertit en PKCS#8, la pose comme secret du Worker et efface la copie locale) ; enfin, dans Edge, supprimer l'ancienne clé de cette seule application.
 

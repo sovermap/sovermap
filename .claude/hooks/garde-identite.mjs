@@ -70,15 +70,16 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
     // The clock's folder, in any form a shell could reach it (« ./ », « .. », a variable): any mention of its name but its
     // robot's identity, and any file pattern in .config (the automatic security review of PR 17).
     [/sovermap-horloge(?!\[bot\])/i, "le dossier de l'horloge ne se nomme que dans ses appels permis"],
-    [/\.config[\\/]+[^\s"'\\/]*[*?[]/i, "aucun motif de fichiers dans le dossier .config"],
-    [/sovermap-[^\s"'\\/]*(?:[*?]|\[(?!bot\]))/i, "aucun motif de fichiers sur un dossier sovermap-*"],
+    [/\.config[\\/]+[^\s"'\\/]*[*?[{]/i, "aucun motif de fichiers dans le dossier .config"],
+    // A bare « sovermap-… » with a pattern (« ? », « * », « [ », « { »), never an address's (« //sovermap-x.app/?a »).
+    [/(?<![\\/])sovermap-[^\s"'\\/]*(?:[*?{]|\[(?!bot\]))/i, "aucun motif de fichiers sur un dossier sovermap-*"],
     [
       /\b(?:cd|pushd|Set-Location|sl)\s+[^;&|\n]*\.config\b/i,
       "on n'entre pas dans le dossier .config : un nom relatif y contournerait les règles",
     ],
     // The Workers token is the whole Cloudflare account's, where another project lives (the owner's point 05, (4), iv):
-    // the account's Workers are touched only by scripts/horloge/, which name the clock's Worker alone; no command names
-    // a Workers address at all (no « .. », no encoded path, no other name can slip through).
+    // the account's Workers are touched only by scripts/horloge/, which name the clock's Worker alone; a command that
+    // names a Workers address is refused (a tripwire: an encoded or built address can still pass it, see the header).
     [/\bwrangler\b/i, "wrangler est interdit : l'horloge se déploie par scripts/horloge/, avec son seul jeton"],
     [
       /workers\/(?:scripts|services|dispatch|deployments|subdomain|account-settings)|api\.cloudflare\.com[^\s"']*\/workers\b/i,
@@ -125,7 +126,7 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
   // The same rules on the text with its quotes and escapes taken out, as the shell reads it (« sove"rmap-ho"rloge »).
   const sansGuillemets = reste.replace(/["'`\\]/g, "");
   for (const [motif, raison] of REGLES) if (motif.test(reste) || motif.test(sansGuillemets)) refuse(raison);
-  if (/\bfind\b[^\n;|&]*(?:~|\$HOME|\$USERPROFILE|\$env:USERPROFILE|\.config)/i.test(sansGuillemets)) {
+  if (/\bfind\b[^\n;|&]*(?:~|\$HOME|\$USERPROFILE|\$env:USERPROFILE|\.config[\\/])/i.test(sansGuillemets)) {
     refuse("aucune recherche de fichiers dans le dossier de l'utilisateur ni dans .config");
   }
 

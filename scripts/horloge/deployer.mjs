@@ -7,12 +7,20 @@
 // preview addresses (it has no route). Prints HTTP statuses only.
 //   node --env-file=.env.local scripts/horloge/deployer.mjs            deploy (or redeploy) and start the clock
 //   node --env-file=.env.local scripts/horloge/deployer.mjs --pause    stop its cron trigger (the code stays)
+//   node --env-file=.env.local scripts/horloge/deployer.mjs --essai-courriel 2026-12-02T01
+//       the same, plus one trial e-mail in the turn of that UTC hour; the next plain deployment takes it away
 import { readFileSync } from "node:fs";
 
 const NOM = "sovermap-horloge";
 const CRON = "*/15 * * * *";
 const API = "https://api.cloudflare.com/client/v4";
 const pause = process.argv.includes("--pause");
+const i = process.argv.indexOf("--essai-courriel");
+const essaiCourriel = i > 0 ? (process.argv[i + 1] ?? "") : null;
+if (essaiCourriel !== null && !/^\d{4}-\d{2}-\d{2}T\d{2}$/.test(essaiCourriel)) {
+  console.log("horloge : --essai-courriel attend une heure UTC, AAAA-MM-JJTHH ; rien n'est fait");
+  process.exit(2);
+}
 
 const jeton = process.env.CLOUDFLARE_WORKERS_TOKEN ?? "";
 if (jeton === "") {
@@ -62,7 +70,10 @@ formulaire.append(
       JSON.stringify({
         main_module: "worker.mjs",
         compatibility_date: "2026-12-01",
-        bindings: [{ type: "send_email", name: "ALERTE" }],
+        bindings: [
+          { type: "send_email", name: "ALERTE" },
+          ...(essaiCourriel === null ? [] : [{ type: "plain_text", name: "ESSAI_COURRIEL", text: essaiCourriel }]),
+        ],
         // A redeployment keeps the secrets set by scripts/horloge/secrets.mjs and pose-cle.mjs.
         keep_bindings: ["secret_text"],
       }),

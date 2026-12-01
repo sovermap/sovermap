@@ -7,7 +7,15 @@
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
 // private key, PKCS#8), ALERTE_DESTINATION (the owner's verified address); its binding ALERTE (send_email, without
 // destination_address). It logs counts and names of workflows only, never a secret, never an address.
-import { aAnnuler, alerteGithub, alerteVieille, aRelancer, HORAIRES, VIEILLE_HEURES } from "./horaires.mjs";
+import {
+  aAnnuler,
+  alerteGithub,
+  alerteVieille,
+  aRelancer,
+  HORAIRES,
+  TOUR_MINUTES,
+  VIEILLE_HEURES,
+} from "./horaires.mjs";
 
 const DEPOT = "sovermap/sovermap";
 const API = "https://api.github.com";
@@ -57,15 +65,26 @@ async function jetonInstallation(env, maintenant) {
   return (await r.json()).token;
 }
 
-/** The runs of each scheduled workflow, created in the last day and a half, as the rules read them. */
+/**
+ * The runs of each scheduled workflow, created in the last day and a half, as the rules read them (100 a page: a burst
+ * of trials never pushes the day's run out of the first page). A workflow that cannot be read (renamed, removed) is
+ * left out alone, and the rules never start it; GitHub is unreadable when none can be read.
+ */
 async function lireExecutions(jeton, maintenant) {
   const depuis = new Date(maintenant - 36 * HEURE).toISOString().slice(0, 19) + "Z";
   const executions = new Map();
+  let echecs = 0;
+  let lus = 0;
   for (const h of HORAIRES) {
     if (!h.relance) continue;
-    const adresse = `${API}/repos/${DEPOT}/actions/workflows/${h.fichier}/runs?per_page=30&created=${encodeURIComponent(`>=${depuis}`)}`;
+    const adresse = `${API}/repos/${DEPOT}/actions/workflows/${h.fichier}/runs?per_page=100&created=${encodeURIComponent(`>=${depuis}`)}`;
     const r = await fetch(adresse, { headers: entetes(jeton) });
-    if (r.status !== 200) throw new Error(`${h.fichier} : HTTP ${r.status}`);
+    if (r.status !== 200) {
+      echecs += 1;
+      console.log(`${h.fichier} : HTTP ${r.status}, laissé de côté`);
+      continue;
+    }
+    lus += 1;
     const j = await r.json();
     executions.set(
       h.fichier,
@@ -79,7 +98,31 @@ async function lireExecutions(jeton, maintenant) {
       })),
     );
   }
+  if (lus === 0) throw new Error(`aucun workflow lisible (${echecs} échecs)`);
   return executions;
+}
+
+/** GitHub's part of a turn: the token, the runs, the cancellations, then the new starts. */
+async function partieGithub(env, maintenant) {
+  const jeton = await jetonInstallation(env, maintenant);
+  const executions = await lireExecutions(jeton, maintenant);
+  for (const { fichier, id } of aAnnuler(executions)) {
+    const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
+      method: "POST",
+      headers: entetes(jeton),
+    });
+    console.log(`annulé : ${fichier}, départ de GitHub en retard, encore en attente (HTTP ${r.status})`);
+  }
+  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
+    const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
+      method: "POST",
+      headers: { ...entetes(jeton), "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "main", inputs: entrees }),
+    });
+    console.log(
+      `relancé : ${fichier}, départ de ${new Date(depart).toISOString().slice(11, 16)} UTC (HTTP ${r.status})`,
+    );
+  }
 }
 
 /** When the last published collection ended (milliseconds), read from the published state; null if unread. */
@@ -94,56 +137,25 @@ async function finDeLaCollecte() {
   }
 }
 
+/** An e-mail to the owner, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
 async function ecrire(env, sujet, texte) {
   if (!env.ALERTE || !env.ALERTE_DESTINATION) {
     console.log("alerte : liaison ou adresse absente, rien n'est envoyé");
     return;
   }
   try {
-    await env.ALERTE.send({ to: env.ALERTE_DESTINATION, from: EXPEDITEUR, subject: sujet, text: texte });
-    console.log(`alerte envoyée : ${sujet}`);
+    const r = await env.ALERTE.send({ to: env.ALERTE_DESTINATION, from: EXPEDITEUR, subject: sujet, text: texte });
+    console.log(`alerte envoyée : ${sujet} (${r?.messageId ? "identifiant reçu" : "sans identifiant"})`);
   } catch (e) {
     console.log(`alerte : échec (${e?.code ?? "?"})`);
   }
 }
 
-/** One turn of the clock. */
+/**
+ * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail
+ * (the fresh review of PR 17). A failed reading of GitHub at the alert's hour is tried once more before writing.
+ */
 export async function tour(maintenant, env) {
-  const configuree = Boolean(env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION);
-  if (configuree) {
-    try {
-      const jeton = await jetonInstallation(env, maintenant);
-      const executions = await lireExecutions(jeton, maintenant);
-      for (const { fichier, id } of aAnnuler(executions)) {
-        const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
-          method: "POST",
-          headers: entetes(jeton),
-        });
-        console.log(`annulé : ${fichier}, départ de GitHub en retard (HTTP ${r.status})`);
-      }
-      for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
-        const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
-          method: "POST",
-          headers: { ...entetes(jeton), "Content-Type": "application/json" },
-          body: JSON.stringify({ ref: "main", inputs: entrees }),
-        });
-        console.log(
-          `relancé : ${fichier}, départ de ${new Date(depart).toISOString().slice(11, 16)} UTC (HTTP ${r.status})`,
-        );
-      }
-    } catch (e) {
-      console.log(`GitHub illisible : ${String(e?.message ?? e).slice(0, 120)}`);
-      if (alerteGithub(maintenant)) {
-        await ecrire(
-          env,
-          "Sovermap : l'horloge ne lit plus GitHub",
-          "L'horloge de Sovermap n'arrive pas, ce matin, à lire les exécutions de GitHub Actions : elle ne peut pas relancer les départs que GitHub saute.\n\nÀ regarder : la page d'état de GitHub, puis l'application sovermap-horloge et sa clé (docs/robot.md, « L'horloge »).\n",
-        );
-      }
-    }
-  } else {
-    console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
-  }
   const fin = await finDeLaCollecte();
   if (alerteVieille(maintenant, fin)) {
     const heures = Math.floor((maintenant - fin) / HEURE);
@@ -153,10 +165,43 @@ export async function tour(maintenant, env) {
       `La dernière collecte publiée de Sovermap s'est terminée le ${new Date(fin).toISOString().slice(0, 16).replace("T", " à ")} UTC, il y a ${heures} heures (plus de ${VIEILLE_HEURES}).\n\nÀ regarder : les exécutions de « Collecte » du dépôt, et la page d'état de GitHub (docs/urgence.md).\n`,
     );
   }
+  // A one-off trial of the e-mail (scripts/horloge/deployer.mjs --essai-courriel): in the turn of the hour it names.
+  if (
+    typeof env.ESSAI_COURRIEL === "string" &&
+    new Date(maintenant).toISOString().slice(0, 13) === env.ESSAI_COURRIEL
+  ) {
+    if (new Date(maintenant).getUTCMinutes() < TOUR_MINUTES) {
+      await ecrire(
+        env,
+        "Sovermap : essai de l'horloge",
+        "L'horloge de Sovermap sait vous écrire. Aucune action n'est demandée.\n",
+      );
+    }
+  }
+  if (!(env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION)) {
+    console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
+    return;
+  }
+  for (let essai = 1; essai <= 2; essai += 1) {
+    try {
+      await partieGithub(env, maintenant);
+      return;
+    } catch (e) {
+      console.log(`GitHub illisible (essai ${essai}) : ${String(e?.message ?? e).slice(0, 120)}`);
+      if (!alerteGithub(maintenant)) return;
+    }
+  }
+  await ecrire(
+    env,
+    "Sovermap : l'horloge ne lit plus GitHub",
+    "L'horloge de Sovermap n'arrive pas, ce matin, à lire les exécutions de GitHub Actions : elle ne peut pas relancer les départs que GitHub saute.\n\nÀ regarder : la page d'état de GitHub, puis l'application sovermap-horloge et sa clé (docs/robot.md, « L'horloge »).\n",
+  );
 }
 
-export default {
+const horloge = {
   async scheduled(controleur, env, ctx) {
     ctx.waitUntil(tour(controleur.scheduledTime, env));
   },
 };
+
+export default horloge;
