@@ -485,7 +485,7 @@ export const fr = {
       /** Between a company and its number of domains. */
       separateur: `${NBSP}: `,
       choisir: `Choisissez deux ministères ou services différents, puis «${NBSP}Comparer${NBSP}».`,
-      tableau: "Les domaines de chacun, par pays du siège retenu",
+      tableau: "Les domaines de chaque ministère ou service, par pays du siège retenu",
       categorie: "Pays du siège retenu",
       total: "Tous les domaines",
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
@@ -493,7 +493,7 @@ export const fr = {
       exploitantsNote: `Au plus cinq, du plus grand nombre de domaines au plus petit${NBSP}; l’exploitant qui sert le nom web de chaque domaine.`,
       domaines: (n: number) => (n === 1 ? "1 domaine" : `${n}${NBSP}domaines`),
       lien: "Comparer deux ministères",
-      lienDepuis: "Comparer avec un autre ministère",
+      lienDepuis: "Comparer avec un autre ministère ou service",
     },
   },
   /**

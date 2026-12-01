@@ -20,8 +20,10 @@ import path from "node:path";
 import {
   adresseDeLaSortie,
   argumentsPreversion,
+  cheminCli,
   cliNonVerifiee,
   environnementCli,
+  INSTALLER_CLI,
   PROJET,
   porteDesVariables,
   prendreVerrou,
@@ -35,17 +37,12 @@ const refuse = (message, code = 2) => {
 async function principal() {
   const [reference, mode = "fermee"] = process.argv.slice(2);
   if (!reference || !["fermee", "ouverte"].includes(mode)) refuse("<branche ou commit> [fermee|ouverte] attendus");
-  // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit.
-  // The verified CLI: SOVERMAP_CLI_VERCEL, or the PC's own folder, %LOCALAPPDATA%\sovermap\cli-vercel, which Windows
-  // never empties (its Storage Sense empties the temporary folder: trap 100); elsewhere, the temporary folder.
-  const dossierCli = process.env.LOCALAPPDATA
-    ? path.join(process.env.LOCALAPPDATA, "sovermap", "cli-vercel")
-    : path.join(tmpdir(), "sovermap-cli-vercel");
-  const vc = path.resolve(
-    process.env.SOVERMAP_CLI_VERCEL ?? path.join(dossierCli, "node_modules", "vercel", "dist", "vc.js"),
-  );
+  // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit
+  // (cheminCli: SOVERMAP_CLI_VERCEL, or %LOCALAPPDATA%\sovermap\cli-vercel; an absolute path only).
+  const vc = cheminCli();
+  if (vc === null) refuse("SOVERMAP_CLI_VERCEL doit être un chemin absolu");
   const cli = cliNonVerifiee(vc);
-  if (cli !== null) refuse(`${cli} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);
+  if (cli !== null) refuse(`${cli} ; d'abord : ${INSTALLER_CLI}`);
   const jeton = process.env.VERCEL_TOKEN ?? "";
   if (jeton === "") refuse("VERCEL_TOKEN absent", 1);
   const projet = JSON.parse(readFileSync(".vercel/project.json", "utf8"));

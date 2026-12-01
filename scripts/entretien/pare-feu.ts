@@ -21,8 +21,10 @@ import path from "node:path";
 import { REGLE_PARE_FEU_ENTRAINEMENT } from "../../lib/robots-ia";
 import {
   changementsDuBrouillon,
+  cheminCli,
   cliNonVerifiee,
   environnementCli,
+  INSTALLER_CLI,
   jsonDeLaSortie,
   PROJET,
 } from "../lib/vercel-cli.mjs";
@@ -34,14 +36,9 @@ type Regles = { hasDraft?: boolean; rules?: { id: string; name: string; active: 
 type Apercu = { data?: { effectsDigest?: string; effects?: unknown[] } };
 
 const [action, empreinteDemandee = ""] = process.argv.slice(2);
-// The verified CLI: SOVERMAP_CLI_VERCEL, or %LOCALAPPDATA%\sovermap\cli-vercel, which Windows never empties (trap 100).
-const dossierCli =
-  process.env["LOCALAPPDATA"] !== undefined
-    ? path.join(process.env["LOCALAPPDATA"], "sovermap", "cli-vercel")
-    : path.join(tmpdir(), "sovermap-cli-vercel");
-const vc = path.resolve(
-  process.env["SOVERMAP_CLI_VERCEL"] ?? path.join(dossierCli, "node_modules", "vercel", "dist", "vc.js"),
-);
+// The verified CLI (cheminCli: SOVERMAP_CLI_VERCEL, or %LOCALAPPDATA%\sovermap\cli-vercel; an absolute path only).
+const vcTrouve = cheminCli();
+const vc = vcTrouve ?? "";
 const journaux = path.join(tmpdir(), "sovermap-pare-feu");
 
 /** One command of « vercel firewall » for the project sovermap; its output kept in a log, its stdout returned. */
@@ -130,9 +127,9 @@ function principal(): number {
   }
 }
 
-const refus = cliNonVerifiee(vc);
+const refus = vcTrouve === null ? "SOVERMAP_CLI_VERCEL doit être un chemin absolu" : cliNonVerifiee(vc);
 if (refus !== null) {
-  console.log(`pare-feu : ${refus} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);
+  console.log(`pare-feu : ${refus} ; d'abord : ${INSTALLER_CLI}`);
   process.exit(2);
 }
 try {

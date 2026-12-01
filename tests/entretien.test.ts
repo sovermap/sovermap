@@ -11,8 +11,10 @@ import {
   aliasDeProduction,
   argumentsPreversion,
   changementsDuBrouillon,
+  cheminCli,
   cliNonVerifiee,
   environnementCli,
+  INSTALLER_CLI,
   jsonDeLaSortie,
   porteDesVariables,
   prendreVerrou,
@@ -76,6 +78,23 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(verifiee(path.join(DOSSIER, "ailleurs", "vc.js"))).toMatch(/pas à sa place/);
     // Another platform than the verified binary's.
     expect(cliNonVerifiee(installe("linux", VERSION_CLI, VERSION_CLI, true), "linux-x64")).toMatch(/Windows/);
+  });
+
+  it("looks for the CLI in an absolute folder only, never one read from the repository (the fresh review of PR 19)", () => {
+    const temporaire = path.join(DOSSIER, "temporaire");
+    const local = path.join(DOSSIER, "local");
+    const dans = (...morceaux: string[]) => path.join(...morceaux, "node_modules", "vercel", "dist", "vc.js");
+    expect(cheminCli({ LOCALAPPDATA: local }, temporaire)).toBe(dans(local, "sovermap", "cli-vercel"));
+    // A relative or empty LOCALAPPDATA: the temporary folder, never the current one.
+    for (const relatif of ["AppData", "", "."]) {
+      expect(cheminCli({ LOCALAPPDATA: relatif }, temporaire), relatif).toBe(dans(temporaire, "sovermap-cli-vercel"));
+    }
+    expect(cheminCli({}, temporaire)).toBe(dans(temporaire, "sovermap-cli-vercel"));
+    // SOVERMAP_CLI_VERCEL: taken when absolute; refused (null) when relative.
+    const donne = path.join(DOSSIER, "ailleurs", "vc.js");
+    expect(cheminCli({ SOVERMAP_CLI_VERCEL: donne, LOCALAPPDATA: local }, temporaire)).toBe(donne);
+    expect(cheminCli({ SOVERMAP_CLI_VERCEL: "node_modules/vercel/dist/vc.js" }, temporaire)).toBeNull();
+    expect(INSTALLER_CLI).toContain('"$LOCALAPPDATA/sovermap/cli-vercel"');
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -305,6 +324,10 @@ describe("the tools use those checks", () => {
     const pareFeu = readFileSync("scripts/entretien/pare-feu.ts", "utf8");
     expect(pareFeu).toContain("cliNonVerifiee(");
     expect(pareFeu).toContain("environnementCli(");
+    for (const outil of [preversion, pareFeu]) {
+      expect(outil).toContain("cheminCli()");
+      expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);
+    }
     expect(pareFeu).toContain("hasDraft !== false");
     expect(pareFeu).not.toMatch(/["'`]--team-level/);
   });
