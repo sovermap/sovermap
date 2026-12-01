@@ -202,7 +202,11 @@ describe("the browser script of the door's list (point 01 of chantier 2)", () =>
     const enFond = enArrierePlan(scriptNavigateur(0));
     expect([...enFond].every((c) => c.charCodeAt(0) < 128)).toBe(true);
     const fenetre: { __porte?: unknown } = {};
-    const fausses = [...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS];
+    const fausses: Faux[] = [
+      ...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)),
+      ...REFUS,
+      ...PASSAGES_DU_PARE_FEU.map(() => ({ status: 200, type: "basic", contentType: "text/html", texte: "" })),
+    ];
     let n = 0;
     const fetch = async () => {
       const f = fausses[n] ?? bonneReponse("introuvable");
