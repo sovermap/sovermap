@@ -96,6 +96,45 @@ export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.a
 }
 
 /**
+ * The commands of the emergencies (docs/urgence.md), the only ones scripts/entretien/vercel.mjs lets reach the CLI: a
+ * subcommand from this list (null: any of its own), never anything else. Production deploys by the workflow alone, a
+ * deletion has its own tool (supprimer-deploiement.mjs), a preview too (preversion.mjs); « link », « pull » and
+ * « env pull » would write .env.local or .vercel/ in the repository.
+ */
+const COMMANDES_URGENCE = {
+  // Never « whoami »: with the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the
+  // CLI and its token instead.
+  inspect: null,
+  ls: null,
+  list: null,
+  rollback: null,
+  promote: null,
+  firewall: null,
+  env: ["update", "ls", "list"],
+};
+
+/**
+ * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null (the fresh review of PR 19).
+ * The refusal never repeats an option's value (a token given by mistake).
+ * @param {string[]} args
+ * @returns {string | null}
+ */
+export function argumentsRefuses(args) {
+  const [commande = "", sous = ""] = args;
+  if (commande === "") return "les arguments de la CLI sont attendus (docs/urgence.md)";
+  if (!Object.hasOwn(COMMANDES_URGENCE, commande)) {
+    return `« ${commande.slice(0, 40)} » n'est pas une commande des urgences (docs/urgence.md) ; une préversion : preversion.mjs`;
+  }
+  const sousPermises = COMMANDES_URGENCE[/** @type {keyof typeof COMMANDES_URGENCE} */ (commande)];
+  if (sousPermises !== null && !sousPermises.includes(sous)) {
+    return `« ${commande} ${sous.slice(0, 40)} » n'est pas permis ici`;
+  }
+  const interdite = args.find((a) => /^--(?:prod|token|team-level|target)(?:=|$)/.test(a));
+  if (interdite !== undefined) return `l'option « ${interdite.split("=")[0]} » est interdite ici`;
+  return null;
+}
+
+/**
  * The CLI's environment: never a binary downloaded (the switch of the deployment's workflow), never the token (it goes
  * as the CLI's option only), no telemetry.
  * @param {Record<string, string | undefined>} env

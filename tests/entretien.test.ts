@@ -10,6 +10,7 @@ import {
   adresseDeLaSortie,
   aliasDeProduction,
   argumentsPreversion,
+  argumentsRefuses,
   changementsDuBrouillon,
   cheminCli,
   cliNonVerifiee,
@@ -95,6 +96,42 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(cheminCli({ SOVERMAP_CLI_VERCEL: donne, LOCALAPPDATA: local }, temporaire)).toBe(donne);
     expect(cheminCli({ SOVERMAP_CLI_VERCEL: "node_modules/vercel/dist/vc.js" }, temporaire)).toBeNull();
     expect(INSTALLER_CLI).toContain('"$LOCALAPPDATA/sovermap/cli-vercel"');
+  });
+
+  it("lets only the emergencies' commands reach the verified CLI (scripts/entretien/vercel.mjs)", () => {
+    for (const permis of [
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--yes"],
+      ["firewall", "rules", "list", "--project", "sovermap"],
+      ["firewall", "rules", "enable", "rule_exemple", "--project", "sovermap", "--yes"],
+      ["firewall", "publish", "--project", "sovermap", "--yes"],
+      ["rollback", "deploiement-exemple"],
+      ["env", "ls"],
+    ]) {
+      expect(argumentsRefuses(permis), permis.join(" ")).toBeNull();
+    }
+    // Never a deployment, a deletion, a login, nor what writes .env.local or .vercel/ in the repository.
+    for (const refuse of [
+      [],
+      ["deploy"],
+      ["deploy", "--prod"],
+      ["remove", "sovermap"],
+      ["rm", "deploiement-exemple"],
+      ["link"],
+      ["pull"],
+      ["env", "pull"],
+      ["env", "add", "SITE_PUBLIC"],
+      ["env", "rm", "SITE_PUBLIC"],
+      ["login"],
+      ["firewall", "rules", "list", "--team-level"],
+      ["rollback", "--prod"],
+      ["whoami"],
+      ["env", "ls", "--token", "x"],
+      ["env", "update", "X", "--target=production"],
+    ]) {
+      expect(argumentsRefuses(refuse), refuse.join(" ")).not.toBeNull();
+    }
+    // A value given by mistake is never repeated.
+    expect(argumentsRefuses(["env", "ls", "--token=valeur-exemple"])).not.toContain("valeur-exemple");
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -324,7 +361,11 @@ describe("the tools use those checks", () => {
     const pareFeu = readFileSync("scripts/entretien/pare-feu.ts", "utf8");
     expect(pareFeu).toContain("cliNonVerifiee(");
     expect(pareFeu).toContain("environnementCli(");
-    for (const outil of [preversion, pareFeu]) {
+    const urgence = readFileSync("scripts/entretien/vercel.mjs", "utf8");
+    for (const appel of ["argumentsRefuses(", "cheminCli()", "cliNonVerifiee(", "environnementCli("]) {
+      expect(urgence, appel).toContain(appel);
+    }
+    for (const outil of [preversion, pareFeu, urgence]) {
       expect(outil).toContain("cheminCli()");
       expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);
     }
