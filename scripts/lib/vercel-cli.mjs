@@ -95,42 +95,115 @@ export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.a
   return null;
 }
 
-/**
- * The commands of the emergencies (docs/urgence.md), the only ones scripts/entretien/vercel.mjs lets reach the CLI: a
- * subcommand from this list (null: any of its own), never anything else. Production deploys by the workflow alone, a
- * deletion has its own tool (supprimer-deploiement.mjs), a preview too (preversion.mjs); « link », « pull » and
- * « env pull » would write .env.local or .vercel/ in the repository.
- */
-const COMMANDES_URGENCE = {
-  // Never « whoami »: with the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the
-  // CLI and its token instead.
-  inspect: null,
-  ls: null,
-  list: null,
-  rollback: null,
-  promote: null,
-  firewall: null,
-  env: ["update", "ls", "list"],
+/** What a value of an emergency's command may be: a pattern, or a test (a rule's JSON). */
+const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
+const REGLE = /^rule_[A-Za-z0-9_]{1,80}$/;
+const DEPLOIEMENT = /^dpl_[A-Za-z0-9]{10,40}$/;
+const PROJET_SEUL = /^sovermap$/;
+const EMPREINTE = /^[A-Za-z0-9_-]{8,128}$/;
+/** @param {string} v */
+const json = (v) => {
+  if (v.length > 4000 || v.startsWith("-")) return false;
+  try {
+    JSON.parse(v);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 /**
- * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null (the fresh review of PR 19).
- * The refusal never repeats an option's value (a token given by mistake).
+ * The commands of the emergencies (docs/urgence.md), shape by shape: the only ones scripts/entretien/vercel.mjs lets
+ * reach the CLI (the fresh reviews of PR 19 and PR 22). A shape: its words, its values in order, the options it may
+ * take with what each value may be (null: a flag), and those it needs. Any other argument is refused: an option the CLI
+ * hides (« --api » would send the token elsewhere, « -Q » another configuration), « -- » (it would turn the options
+ * after it into plain words), a short form, « --scope », « --cwd », another project, « --json ». Never « whoami »: with
+ * the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the CLI and its token.
+ * Production deploys by the workflow alone; a deletion and a preview have their own tools (supprimer-deploiement.mjs,
+ * preversion.mjs); « promote » never takes « --yes », which would build a preview again with the production's
+ * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ».
+ * @type {{ mots: string[], valeurs?: RegExp[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[] }[]}
+ */
+const FORMES_URGENCE = [
+  { mots: ["env", "ls"], options: {} },
+  {
+    mots: ["env", "update"],
+    valeurs: [VARIABLE_PORTE],
+    options: { "--environment": /^production$/, "--value": /^closed$/, "--yes": null },
+    requises: ["--environment", "--value"],
+  },
+  { mots: ["firewall", "rules", "list"], options: { "--project": PROJET_SEUL }, requises: ["--project"] },
+  {
+    mots: ["firewall", "rules", "enable"],
+    valeurs: [REGLE],
+    options: { "--project": PROJET_SEUL, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "rules", "disable"],
+    valeurs: [REGLE],
+    options: { "--project": PROJET_SEUL, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "rules", "update"],
+    valeurs: [REGLE],
+    options: { "--project": PROJET_SEUL, "--condition": json, "--data": json, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "publish"],
+    options: { "--project": PROJET_SEUL, "--confirm-name": PROJET_SEUL, "--effects-digest": EMPREINTE },
+    requises: ["--project"],
+  },
+  { mots: ["rollback"], valeurs: [DEPLOIEMENT], options: { "--yes": null } },
+  { mots: ["promote"], valeurs: [DEPLOIEMENT], options: {} },
+];
+
+/**
+ * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null. A refusal never repeats an
+ * argument (a token given by mistake), only the names of the options this list knows.
  * @param {string[]} args
+ * @param {{ ouverture?: boolean }} [contexte] « ouverture »: the door may be set to « open » (the owner's « ouvre »)
  * @returns {string | null}
  */
-export function argumentsRefuses(args) {
-  const [commande = "", sous = ""] = args;
-  if (commande === "") return "les arguments de la CLI sont attendus (docs/urgence.md)";
-  if (!Object.hasOwn(COMMANDES_URGENCE, commande)) {
-    return `« ${commande.slice(0, 40)} » n'est pas une commande des urgences (docs/urgence.md) ; une préversion : preversion.mjs`;
+export function argumentsRefuses(args, { ouverture = false } = {}) {
+  if (args.length === 0) return "les arguments de la CLI sont attendus (docs/urgence.md)";
+  if (args.includes("--")) return "« -- » est interdit ici";
+  const forme = FORMES_URGENCE.find((f) => f.mots.every((m, i) => args[i] === m));
+  if (forme === undefined) {
+    return "ce n'est pas une commande des urgences (docs/urgence.md) ; une préversion : preversion.mjs ; une suppression : supprimer-deploiement.mjs";
   }
-  const sousPermises = COMMANDES_URGENCE[/** @type {keyof typeof COMMANDES_URGENCE} */ (commande)];
-  if (sousPermises !== null && !sousPermises.includes(sous)) {
-    return `« ${commande} ${sous.slice(0, 40)} » n'est pas permis ici`;
+  const reste = args.slice(forme.mots.length);
+  /** @type {string[]} */
+  const valeurs = [];
+  const vues = new Set();
+  for (let i = 0; i < reste.length; i += 1) {
+    const a = reste[i] ?? "";
+    if (!a.startsWith("-")) {
+      valeurs.push(a);
+      continue;
+    }
+    const egal = a.indexOf("=");
+    const nom = egal < 0 ? a : a.slice(0, egal);
+    if (!Object.hasOwn(forme.options, nom)) return `une option n'est pas permise pour « ${forme.mots.join(" ")} »`;
+    if (vues.has(nom)) return `${nom} est répété`;
+    vues.add(nom);
+    const regle = forme.options[nom];
+    if (regle === null || regle === undefined) {
+      if (egal >= 0) return `${nom} ne prend pas de valeur`;
+      continue;
+    }
+    const valeur = egal >= 0 ? a.slice(egal + 1) : reste[(i += 1)];
+    const permise = nom === "--value" && ouverture ? /^(?:closed|open)$/ : regle;
+    const ok = valeur !== undefined && (typeof permise === "function" ? permise(valeur) : permise.test(valeur));
+    if (!ok) return `la valeur de ${nom} n'est pas permise ici`;
   }
-  const interdite = args.find((a) => /^--(?:prod|token|team-level|target)(?:=|$)/.test(a));
-  if (interdite !== undefined) return `l'option « ${interdite.split("=")[0]} » est interdite ici`;
+  const attendues = forme.valeurs ?? [];
+  if (valeurs.length !== attendues.length || !valeurs.every((v, i) => attendues[i]?.test(v) === true)) {
+    return `les valeurs de « ${forme.mots.join(" ")} » ne sont pas celles des urgences`;
+  }
+  for (const r of forme.requises ?? []) if (!vues.has(r)) return `${r} est requis pour « ${forme.mots.join(" ")} »`;
   return null;
 }
 

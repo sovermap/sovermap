@@ -98,40 +98,98 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(INSTALLER_CLI).toContain('"$LOCALAPPDATA/sovermap/cli-vercel"');
   });
 
-  it("lets only the emergencies' commands reach the verified CLI (scripts/entretien/vercel.mjs)", () => {
+  it("lets only the shapes of the emergencies' commands reach the verified CLI (scripts/entretien/vercel.mjs)", () => {
+    const json = '{"type":"path","op":"pre","value":"/"}';
     for (const permis of [
-      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--yes"],
-      ["firewall", "rules", "list", "--project", "sovermap"],
-      ["firewall", "rules", "enable", "rule_exemple", "--project", "sovermap", "--yes"],
-      ["firewall", "publish", "--project", "sovermap", "--yes"],
-      ["rollback", "deploiement-exemple"],
       ["env", "ls"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_INDEXING", "--environment=production", "--value=closed", "--yes"],
+      ["firewall", "rules", "list", "--project", "sovermap"],
+      ["firewall", "rules", "enable", "rule_exemple_a", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "disable", "rule_exemple_a", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "update", "rule_exemple_b", "--project", "sovermap", "--condition", json, "--yes"],
+      ["firewall", "publish", "--project", "sovermap"],
+      [
+        "firewall",
+        "publish",
+        "--project",
+        "sovermap",
+        "--confirm-name",
+        "sovermap",
+        "--effects-digest",
+        "abc123def456",
+      ],
+      ["rollback", "dpl_ExempleDe1Deploiement", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement"],
     ]) {
       expect(argumentsRefuses(permis), permis.join(" ")).toBeNull();
     }
-    // Never a deployment, a deletion, a login, nor what writes .env.local or .vercel/ in the repository.
+    // The second fresh review's attacks: an option the CLI hides, « -- », short forms, another project or folder, a
+    // preview promoted again into production, the door opened, the firewall's other parts, a raw output.
     for (const refuse of [
       [],
       ["deploy"],
       ["deploy", "--prod"],
       ["remove", "sovermap"],
-      ["rm", "deploiement-exemple"],
       ["link"],
       ["pull"],
       ["env", "pull"],
       ["env", "add", "SITE_PUBLIC"],
       ["env", "rm", "SITE_PUBLIC"],
-      ["login"],
-      ["firewall", "rules", "list", "--team-level"],
-      ["rollback", "--prod"],
       ["whoami"],
-      ["env", "ls", "--token", "x"],
-      ["env", "update", "X", "--target=production"],
+      ["env", "ls", "--api", "https://exemple.invalid"],
+      ["env", "ls", "--api=https://exemple.invalid"],
+      ["--api", "https://exemple.invalid", "env", "ls"],
+      ["env", "ls", "-Q", "dossier"],
+      ["env", "ls", "--"],
+      ["env", "ls", "-t", "x"],
+      ["env", "ls", "-tx"],
+      ["env", "ls", "-dt", "x"],
+      ["env", "ls", "--scope", "autre"],
+      ["env", "ls", "--cwd", "ailleurs"],
+      ["env", "ls", "--json"],
+      ["env", "update", "AUTRE", "--environment", "production", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "preview", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "open", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--sensitive"],
+      ["env", "update", "SITE_PUBLIC", "--value", "closed"],
+      ["firewall", "rules", "list", "--project", "autre"],
+      ["firewall", "rules", "list"],
+      ["firewall", "rules", "remove", "rule_exemple_a", "--project", "sovermap"],
+      ["firewall", "system-mitigations", "--project", "sovermap"],
+      ["firewall", "attack-mode", "--project", "sovermap"],
+      ["firewall", "rules", "list", "--project", "sovermap", "--team-level"],
+      ["firewall", "rules", "update", "rule_exemple_b", "--project", "sovermap", "--condition", "pas du json"],
+      ["firewall", "rules", "enable", "rule_exemple_a", "rule_exemple_b", "--project", "sovermap"],
+      ["rollback", "https://exemple.vercel.app", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement", "-y"],
+      ["rollback", "dpl_ExempleDe1Deploiement", "--yes", "--yes"],
     ]) {
       expect(argumentsRefuses(refuse), refuse.join(" ")).not.toBeNull();
     }
-    // A value given by mistake is never repeated.
-    expect(argumentsRefuses(["env", "ls", "--token=valeur-exemple"])).not.toContain("valeur-exemple");
+    // The door opens only with the tool's own « --ouverture » (the owner's « ouvre »), and only on its two variables.
+    const ouvrir = ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "open", "--yes"];
+    expect(argumentsRefuses(ouvrir, { ouverture: true })).toBeNull();
+    expect(
+      argumentsRefuses(["env", "update", "AUTRE", "--environment", "production", "--value", "open"], {
+        ouverture: true,
+      }),
+    ).not.toBeNull();
+    // A value given by mistake is never repeated, wherever it stands.
+    const secret = ["valeur", "exemple", "du", "jeton"].join("-");
+    for (const avecSecret of [
+      ["env", "ls", `--token=${secret}`],
+      [`--token=${secret}`, "env", "ls"],
+      ["env", `--token=${secret}`, "ls"],
+      [`-t${secret}`, "env", "ls"],
+      [secret, "env", "ls"],
+      ["env", "ls", secret],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", secret],
+    ]) {
+      expect(argumentsRefuses(avecSecret) ?? "", avecSecret.join(" ")).not.toContain(secret);
+      expect(argumentsRefuses(avecSecret), avecSecret.join(" ")).not.toBeNull();
+    }
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -365,6 +423,10 @@ describe("the tools use those checks", () => {
     for (const appel of ["argumentsRefuses(", "cheminCli()", "cliNonVerifiee(", "environnementCli("]) {
       expect(urgence, appel).toContain(appel);
     }
+    // The token in the CLI's own environment, never on its command line (a « -- » would turn it into a plain word).
+    expect(urgence).toContain("VERCEL_TOKEN: jeton");
+    expect(urgence).not.toMatch(/["'`]--token["'`]/);
+    expect(urgence).toContain('projectName !== "sovermap"');
     for (const outil of [preversion, pareFeu, urgence]) {
       expect(outil).toContain("cheminCli()");
       expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);
