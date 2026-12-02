@@ -193,14 +193,23 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain", sansContact))).toEqual([
       "/x : le contact manque",
     ]);
-    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/html", `<h1>${fr.notFound.title}</h1>`))).toHaveLength(4);
+    expect(
+      ecartsPorte(adresse("security-txt"), reponse(200, "text/html", `<h1>${fr.notFound.title}</h1>`)),
+    ).toHaveLength(4);
   });
 
   it("keeps every sign of data out of the dictionaries the browser receives (scan:build, 22/11/2026)", () => {
-    // The globe, the atlas and the search import lib/i18n/fr.ts and lib/i18n/en.ts in the browser: their whole text is
-    // in their files, served whatever the door. Words that name the data live in modules only the server reads
-    // (fr-donnees.ts, en-donnees.ts).
-    for (const fichier of ["lib/i18n/fr.ts", "lib/i18n/en.ts", "lib/i18n/langue.ts", "lib/i18n/dictionnaire.ts"]) {
+    // The browser's components import lib/i18n/navigateur.ts (with format.ts; plan K), which takes its words from
+    // lib/i18n/fr.ts and lib/i18n/en.ts: their whole text is in the files served whatever the door. Words that name the
+    // data live in modules only the server reads (fr-donnees.ts, en-donnees.ts; the fresh review of PR 23).
+    for (const fichier of [
+      "lib/i18n/fr.ts",
+      "lib/i18n/en.ts",
+      "lib/i18n/langue.ts",
+      "lib/i18n/dictionnaire.ts",
+      "lib/i18n/navigateur.ts",
+      "lib/i18n/format.ts",
+    ]) {
       const texte = readFileSync(fichier, "utf8");
       for (const signe of SIGNES_DE_DONNEES) expect(texte, `${fichier} : ${signe.source}`).not.toMatch(signe);
     }

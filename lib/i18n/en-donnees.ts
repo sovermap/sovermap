@@ -109,7 +109,7 @@ export const llms: typeof Francais.llms = {
     sources: ["Sources", "the register of the sources, with their licences"],
     donnees: ["Data", "the open files, their licences and their checksums"],
     code: ["Code", "the code and the history of the data"],
-    anglais: ["English", "the same site, in English"],
+    anglais: ["English", "the same pages in English (the X-rays of the ‘State’ scope only)"],
   },
   ferme: "Sovermap is not yet open to robots.",
 };
