@@ -11,6 +11,8 @@ const REVISION = "2026-11-22";
 const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
+/** The accessibility statement, with the English pages it covers (K, published on 03/12/2026). */
+const REVISION_K = "2026-12-03";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -260,7 +262,7 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe).",
+            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe), puis le 3 décembre 2026 (les mêmes pages en anglais ajoutées aux pages vérifiées).",
           ],
         },
         {
@@ -328,7 +330,7 @@ export const accessibilite: PageDeTexte = soignee({
       "La grille de l’auto-évaluation (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
     ],
   ],
-  revision: REVISION_POINT_05,
+  revision: REVISION_K,
   ia: false,
 });
 

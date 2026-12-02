@@ -194,6 +194,16 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/ministeres", famille: "pages anglaises de données", attendu: "introuvable" },
   { chemin: "/en/pays/etats-unis", famille: "pages anglaises des pays", attendu: "introuvable" },
   { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
+  // The English families that have a French twin of their own above (the fresh review of PR 23): one real address each.
+  { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
+  { chemin: "/en/journal/2026-11-21", famille: "jours anglais du journal", attendu: "introuvable" },
+  { chemin: "/en/communes/35238-rennes", famille: "pages anglaises des communes", attendu: "introuvable" },
+  {
+    chemin: "/en/ministeres/comparer?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    famille: "comparaison anglaise de deux ministères",
+    attendu: "introuvable",
+  },
+  { chemin: "/en/mentions-legales", famille: "mentions légales anglaises", attendu: "introuvable" },
   { chemin: "/en/recherche/index.json", famille: "index anglais de recherche", attendu: "introuvable" },
   { chemin: "/en/journal/flux.xml", famille: "flux Atom anglais du journal", attendu: "introuvable" },
   { chemin: "/en/page-qui-n-existe-pas", famille: "pages anglaises inconnues", attendu: "introuvable" },

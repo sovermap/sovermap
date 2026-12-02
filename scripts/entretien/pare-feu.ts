@@ -117,7 +117,14 @@ function principal(): number {
         console.log("pare-feu urgence-a : la règle (a) est introuvable ; rien n'est changé");
         return 1;
       }
-      const regle = JSON.stringify({ ...REGLE_URGENCE_ROBOTS, active: cible.active });
+      // Its state comes from the CLI's output, read as JSON: kept only when it is a real boolean (the fresh review of
+      // PR 23), never guessed, so the update can never turn the emergency rule on by mistake.
+      const active: unknown = cible.active;
+      if (typeof active !== "boolean") {
+        console.log("pare-feu urgence-a : l'état de la règle (a) n'est pas lisible ; rien n'est changé");
+        return 1;
+      }
+      const regle = JSON.stringify({ ...REGLE_URGENCE_ROBOTS, active });
       const r = cli("urgence-a", ["rules", "update", cible.id, "--data", regle, "--yes"]);
       console.log(`rules update : code ${r.code} (dans le brouillon ; « apercu », puis « publie <empreinte> »)`);
       return r.code === 0 ? 0 : 1;

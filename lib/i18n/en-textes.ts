@@ -17,6 +17,8 @@ const REVISION = "2026-11-22";
 const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
+/** The accessibility statement, with the English pages it covers (K, published on 03/12/2026). */
+const REVISION_K = "2026-12-03";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -280,7 +282,7 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "This statement was prepared on 29 November 2026, and updated on 30 November 2026 (the “Report an error” page added to the pages checked), then on 1 December 2026 (the assessment named for what it is: a self-assessment, without an external audit).",
+            "This statement was prepared on 29 November 2026, and updated on 30 November 2026 (the “Report an error” page added to the pages checked), then on 1 December 2026 (the assessment named for what it is: a self-assessment, without an external audit), then on 3 December 2026 (the same pages in English added to the pages checked).",
           ],
         },
         {
@@ -348,7 +350,7 @@ export const accessibilite: PageDeTexte = soignee({
       "The self-assessment grid (docs/audit-rgaa.md in the repository), the design journal (measured contrasts) and the site’s end-to-end tests.",
     ],
   ],
-  revision: REVISION_POINT_05,
+  revision: REVISION_K,
   ia: false,
 });
 
