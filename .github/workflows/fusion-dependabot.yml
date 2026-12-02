@@ -1,0 +1,62 @@
+name: Fusion automatique de Dependabot
+
+# The owner's answer to point 10, Q4 B (authorization 21, 02/12/2026; A.5 of the brief): a pull request of Dependabot
+# for npm that is a patch or a minor version (a security update that is not a major one included) gets GitHub's
+# automatic merge, in squash: GitHub merges it only once every required check of main's ruleset is green. This workflow
+# merges nothing itself, never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may
+# not touch .github/workflows/: GitHub would turn the automatic merge off without a word; Claude Code merges those).
+# What the required checks hold for a pull request of Dependabot (the fresh review of PR 26): the CI runs in full
+# (« check »: lint, types, tests, npm audit; « e2e-public »); « mots-interdits » runs without its list (a run started
+# by Dependabot gets Dependabot's secrets only, and PRIVE_MOTS is an Actions secret), so it passes without reading;
+# CodeQL's merge protection leaves out Dependabot's pull requests analysed by the default setup. So the squash's message
+# is fixed here, never the pull request's text (its release notes could name anyone): what enters main is package.json,
+# package-lock.json and the pull request's title (« Bump … from … to … »). The delay of 7 days is Dependabot's own
+# (.github/dependabot.yml); a security update is never delayed. Its merge starts no workflow (an event of
+# GITHUB_TOKEN): the daily run of the deployment ships it (deploiement.yml), and the daily check says what waits and
+# warns if this file is missing (scripts/controle/controle.mjs). Never « pull_request_target »; no checkout; no code of
+# the pull request runs.
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: fusion-dependabot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # What Dependabot updates, read with a token that cannot write: the action never holds the right to merge (the fresh
+  # review of PR 26). The pull request's author and this repository only, never « github.actor » (spoofable, zizmor).
+  lire:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # the action checks that the pull request's commits are Dependabot's, signed by GitHub
+      pull-requests: read # and reads the pull request
+    outputs:
+      ecosysteme: ${{ steps.metadonnees.outputs.package-ecosystem }}
+      genre: ${{ steps.metadonnees.outputs.update-type }}
+    steps:
+      - id: metadonnees
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+  # The automatic merge, for npm's patch and minor versions only, with a fixed message.
+  activer:
+    needs: lire
+    if: >-
+      needs.lire.outputs.ecosysteme == 'npm_and_yarn' &&
+      (needs.lire.outputs.genre == 'version-update:semver-patch' ||
+      needs.lire.outputs.genre == 'version-update:semver-minor')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # lets GitHub merge the pull request once its checks are green
+      pull-requests: write # turns the automatic merge on
+    steps:
+      - env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: "Dependabot: a patch or minor update of npm, merged on its own once main's required checks passed (.github/workflows/fusion-dependabot.yml)."
+        run: gh pr merge --auto --squash --body "$MESSAGE" "$PR"
