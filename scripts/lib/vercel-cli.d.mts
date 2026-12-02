@@ -3,6 +3,8 @@ export type EtatPorte = "ouverte" | "fermee" | "inconnue";
 export declare const VERSION_CLI: string;
 export declare const PROJET: string;
 export declare const ALIAS_PRODUCTION: string[];
+export declare const INSTALLER_CLI: string;
+export declare function cheminCli(env?: Record<string, string | undefined>, temporaire?: string): string | null;
 export declare function jsonDeLaSortie(sortie: string): unknown;
 export declare function cliNonVerifiee(vc: string, plateforme?: string): string | null;
 export declare function environnementCli<T extends Record<string, string | undefined>>(env: T): T;

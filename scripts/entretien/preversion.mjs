@@ -10,7 +10,7 @@
 // From the repository's root, with the project's token in .env.local (never shown), with a long time limit (a build
 // takes minutes; a run stopped midway leaves its lock, taken over by the next one):
 //   node --env-file=.env.local scripts/entretien/preversion.mjs <branch or commit> [fermee|ouverte]
-// The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in <temporary folder>/sovermap-cli-vercel. Then: the
+// The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in %LOCALAPPDATA%\sovermap\cli-vercel. Then: the
 // door's list in Edge (npm run porte:navigateur -- --arriere-plan), and the preview deleted once checked
 // (scripts/entretien/supprimer-deploiement.mjs). At most 10 deployments a day (UTC), previews included.
 import { spawnSync } from "node:child_process";
@@ -20,8 +20,10 @@ import path from "node:path";
 import {
   adresseDeLaSortie,
   argumentsPreversion,
+  cheminCli,
   cliNonVerifiee,
   environnementCli,
+  INSTALLER_CLI,
   PROJET,
   porteDesVariables,
   prendreVerrou,
@@ -35,13 +37,12 @@ const refuse = (message, code = 2) => {
 async function principal() {
   const [reference, mode = "fermee"] = process.argv.slice(2);
   if (!reference || !["fermee", "ouverte"].includes(mode)) refuse("<branche ou commit> [fermee|ouverte] attendus");
-  // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit.
-  const vc = path.resolve(
-    process.env.SOVERMAP_CLI_VERCEL ??
-      path.join(tmpdir(), "sovermap-cli-vercel", "node_modules", "vercel", "dist", "vc.js"),
-  );
+  // Resolved once, from the repository's root: the CLI later runs inside the copy, never on a file of the commit
+  // (cheminCli: SOVERMAP_CLI_VERCEL, or %LOCALAPPDATA%\sovermap\cli-vercel; an absolute path only).
+  const vc = cheminCli();
+  if (vc === null) refuse("SOVERMAP_CLI_VERCEL doit être un chemin absolu");
   const cli = cliNonVerifiee(vc);
-  if (cli !== null) refuse(`${cli} ; d'abord : bash scripts/entretien/cli-vercel-pc.sh <dossier>`);
+  if (cli !== null) refuse(`${cli} ; d'abord : ${INSTALLER_CLI}`);
   const jeton = process.env.VERCEL_TOKEN ?? "";
   if (jeton === "") refuse("VERCEL_TOKEN absent", 1);
   const projet = JSON.parse(readFileSync(".vercel/project.json", "utf8"));

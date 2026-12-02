@@ -473,8 +473,9 @@ export const fr = {
     /** « Comparer deux ministères » (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
     comparer: {
       titre: "Comparer deux ministères",
-      description: `Deux ministères côte à côte${NBSP}: le nombre de leurs domaines, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
-      chapo: "Deux ministères côte à côte, d’après la collecte du jour. Des faits, jamais un classement.",
+      description: `Deux ministères ou services de l’État côte à côte${NBSP}: le nombre de leurs domaines, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
+      chapo:
+        "Deux ministères ou services de l’État côte à côte, d’après la collecte du jour. Des faits, jamais un classement.",
       // The list holds the Prime Minister and services too (the page of the ministries says « ministères et services »).
       premier: "Premier ministère ou service",
       second: "Second ministère ou service",
@@ -483,8 +484,8 @@ export const fr = {
       choixVide: "—",
       /** Between a company and its number of domains. */
       separateur: `${NBSP}: `,
-      choisir: `Choisissez deux ministères différents, puis «${NBSP}Comparer${NBSP}».`,
-      tableau: "Les domaines de chaque ministère, par pays du siège retenu",
+      choisir: `Choisissez deux ministères ou services différents, puis «${NBSP}Comparer${NBSP}».`,
+      tableau: "Les domaines de chaque ministère ou service, par pays du siège retenu",
       categorie: "Pays du siège retenu",
       total: "Tous les domaines",
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
@@ -492,7 +493,7 @@ export const fr = {
       exploitantsNote: `Au plus cinq, du plus grand nombre de domaines au plus petit${NBSP}; l’exploitant qui sert le nom web de chaque domaine.`,
       domaines: (n: number) => (n === 1 ? "1 domaine" : `${n}${NBSP}domaines`),
       lien: "Comparer deux ministères",
-      lienDepuis: "Comparer avec un autre ministère",
+      lienDepuis: "Comparer avec un autre ministère ou service",
     },
   },
   /**
