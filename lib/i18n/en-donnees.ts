@@ -15,15 +15,16 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   fichiers: "The day’s files",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Their download links will be given here when the site opens.",
-  fichiersDate: (date: string) =>
-    `The state published on ${date}, replaced every day, and marked “en préparation” (in preparation) until the opening.`,
+  fichiersDate: (date: string) => `The state published on ${date}, replaced every day.`,
+  /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word, in French (pipeline/citer.ts). */
+  citer: (reference: string) => `To cite: “${reference}”`,
   noms: {
     "sovermap-domains.csv": "the domains, layer by layer (CSV)",
     "sovermap-domains.json": "the domains (JSON)",
     "sovermap-operators.csv": "the operators, companies or public bodies (CSV)",
     "sovermap-operators.json": "the operators (JSON)",
-    "sovermap-ministries.csv": "the ministries (CSV)",
-    "sovermap-ministries.json": "the ministries (JSON)",
+    "sovermap-ministries.csv": "the ministries and services (CSV)",
+    "sovermap-ministries.json": "the ministries and services (JSON)",
     "sovermap-countries.csv": "the countries of the headquarters (CSV)",
     "sovermap-countries.json": "the countries of the headquarters (JSON)",
     "datapackage.json": "the schema of each file, its fields described in French, its licence and its sources",

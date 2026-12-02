@@ -97,13 +97,13 @@ for (const [chemin, titre] of PAGES) {
   });
 }
 
-// The text pages (E.6), in English: their sources, the day of their revision in English, the AI notice.
+// The text pages (E.6), in English: their sources, the day of their revision in English, the AI line on the four pages that have it.
 for (const p of PAGES_DE_TEXTE) {
   test(`anglais, texte : ${p.chemin} donne ses sources et sa date de révision`, async ({ page }) => {
     await page.goto(p.chemin);
     await expect(page.locator(".texte-sources li")).toHaveCount(p.sources.length);
     await expect(page.locator(".texte-revision")).toContainText(dateEn(p.revision));
-    await expect(page.locator(".texte-ia")).toHaveCount(p.relu ? 0 : 1);
+    await expect(page.locator(".texte-ia")).toHaveCount(p.ia ? 1 : 0);
   });
 }
 

@@ -30,7 +30,7 @@ import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
-import { ecartsMentions } from "./lib/mentions-controle";
+import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
@@ -203,14 +203,18 @@ async function main() {
         }),
       );
     }
-    // Behind an open door, the legal notices name the publisher, and stay out of the indexes (the owner's point 05).
-    const mentions = await get(`${origin}/mentions-legales`);
-    problems.push(
-      ...ecartsMentions(
-        { status: mentions.status, texte: mentions.text, robots: mentions.headers.get("x-robots-tag") },
-        indexationOuverte,
-      ),
-    );
+    // Behind an open door, the legal notices name the publisher, and stay out of the indexes, in both languages (the
+    // owner's point 05; plan K).
+    for (const page of MENTIONS) {
+      const mentions = await get(`${origin}${page.chemin}`);
+      problems.push(
+        ...ecartsMentions(
+          { status: mentions.status, texte: mentions.text, robots: mentions.headers.get("x-robots-tag") },
+          indexationOuverte,
+          page,
+        ),
+      );
+    }
     // Behind an open door, IndexNow's key (H.5: the engines read it before taking the changed addresses) and llms.txt
     // (E.4: one sentence until indexing opens, then the day's whole files).
     const cle = await get(`${origin}${CHEMIN_CLE_INDEXNOW}`);

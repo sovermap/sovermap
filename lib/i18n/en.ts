@@ -92,15 +92,12 @@ export const en = {
   textes: {
     sources: "Sources",
     revision: (date: string) => `Revised on ${date}.`,
-    iaNonRelu: "This text was written with the help of an artificial intelligence; the publisher has not reviewed it.",
-    iaRelu: "Texts written with the help of an AI.",
-    voirCredits: "See the Credits.",
+    /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
+    ia: "Text written by artificial intelligence, from the sources cited.",
   },
   footer: {
     version: "Version served:",
     independent: "Independent site, with no connection to the French State.",
-    /** The AI's part (AI Act, article 50, § 4; brief of chantier 3, F.4), on every page behind an open door. */
-    ia: "Texts written with the help of an artificial intelligence, not reviewed by the publisher.",
     /** The links to the text pages, behind an open door. */
     liens: "Site pages",
   },
@@ -491,8 +488,9 @@ export const en = {
     comparer: {
       titre: "Compare two ministries",
       description:
-        "Two ministries side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
-      chapo: "Two ministries side by side, according to the day’s collection. Facts, never a ranking.",
+        "Two ministries or State services side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
+      chapo:
+        "Two ministries or State services side by side, according to the day’s collection. Facts, never a ranking.",
       premier: "First ministry or service",
       second: "Second ministry or service",
       bouton: "Compare",
@@ -500,8 +498,8 @@ export const en = {
       choixVide: "—",
       /** Between a company and its number of domains. */
       separateur: ": ",
-      choisir: "Choose two different ministries, then “Compare”.",
-      tableau: "Each ministry’s domains, by country of retained headquarters",
+      choisir: "Choose two different ministries or services, then “Compare”.",
+      tableau: "The domains of each ministry or service, by country of the retained headquarters",
       categorie: "Country of retained headquarters",
       total: "All domains",
       // The ministry's official name stands alone (« Ministère des Transports » takes no article inside a sentence).
@@ -510,7 +508,7 @@ export const en = {
         "At most five, from the largest number of domains to the smallest; the operator that serves each domain’s web name.",
       domaines: (n: number) => (n === 1 ? "1 domain" : `${n} domains`),
       lien: "Compare two ministries",
-      lienDepuis: "Compare with another ministry",
+      lienDepuis: "Compare with another ministry or service",
     },
   },
   /**

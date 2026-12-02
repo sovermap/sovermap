@@ -1074,8 +1074,8 @@ export const sources: PageDeTexte = soignee({
 /**
  * The legal notices (brief of chantier 3, F.1; the owner's point 05, (2)(c)): the publisher and director of the
  * publication, a private individual publishing as a non-professional, named here only (the name comes from the server's
- * environment, lib/editeur-nom.ts, never from the repository); his address and telephone private (LCEN, article 1-1,
- * II), his identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
+ * environment, lib/editeur-nom.ts, never from the repository); their address and telephone private (LCEN, article 1-1,
+ * II), their identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
  * page says « un particulier »: the lists of pages (footer, plan, sitemap) use that version, which names no one.
  */
 export function mentionsLegalesAvec(nom: string | null): PageDeTexte {

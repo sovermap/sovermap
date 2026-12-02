@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ecartsMentions } from "../scripts/lib/mentions-controle";
+import { ecartsMentions, MENTIONS } from "../scripts/lib/mentions-controle";
 import { CONTACT, HEBERGEUR } from "@/lib/editeur";
 import { nomDeLEditeur } from "@/lib/editeur-nom";
 import { mentionsLegales, mentionsLegalesAvec } from "@/lib/i18n/fr-textes";
@@ -56,7 +56,7 @@ describe("the publisher's name", () => {
         .map((f) => join(f.parentPath, f.name).replace(/\\/g, "/"))
         .filter((f) => /\bfrom\s+["'][^"']*editeur-nom["']/.test(readFileSync(f, "utf8"))),
     );
-    expect(lecteurs).toEqual(["app/(fr)/mentions-legales/page.tsx"]);
+    expect(lecteurs.sort()).toEqual(["app/(en)/en/mentions-legales/page.tsx", "app/(fr)/mentions-legales/page.tsx"]);
   });
 });
 
@@ -76,6 +76,20 @@ describe("the legal notices, as probe:prod sees them behind an open door", () =>
     expect(ecartsMentions({ status: 404, texte: "", robots: null }, false)).toEqual(["/mentions-legales répond 404"]);
     // Never the name in what it says.
     expect(ecartsMentions({ status: 200, texte: avecNom, robots: "index" }, true).join(" ")).not.toContain(NOM);
+  });
+
+  it("are checked in English too, by the same rules (plan K)", () => {
+    const anglaise = MENTIONS.find((m) => m.chemin === "/en/mentions-legales");
+    if (anglaise === undefined) throw new Error("la page anglaise manque à MENTIONS");
+    const avecNomEn = `<p>Publisher and director of the publication: ${NOM}, private individual, in a non-professional capacity.</p>`;
+    const sansNomEn =
+      "<p>Publisher and director of the publication: a private individual, in a non-professional capacity.</p>";
+    expect(ecartsMentions({ status: 200, texte: avecNomEn, robots: "noindex, follow" }, true, anglaise)).toEqual([]);
+    expect(ecartsMentions({ status: 200, texte: sansNomEn, robots: null }, false, anglaise)).toHaveLength(1);
+    expect(ecartsMentions({ status: 404, texte: "", robots: null }, false, anglaise)).toEqual([
+      "/en/mentions-legales répond 404",
+    ]);
+    expect(MENTIONS.map((m) => m.chemin)).toEqual(["/mentions-legales", "/en/mentions-legales"]);
   });
 });
 
