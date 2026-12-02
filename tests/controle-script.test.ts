@@ -58,6 +58,9 @@ globalThis.fetch = async (adresse, init = {}) => {
     );
     return reponse(200, { total_count: runs.length, workflow_runs: runs });
   }
+  if (methode === "GET" && chemin === "repos/exemple/depot/actions/workflows/deploiement.yml/runs") {
+    return reponse(200, { workflow_runs: scenario.deploiements ?? [] });
+  }
   if (methode === "GET" && chemin.startsWith("repos/exemple/depot/releases/tags/")) {
     return (scenario.releases ?? []).includes(chemin.split("/").pop()) ? reponse(200, {}) : introuvable();
   }
@@ -409,6 +412,20 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     });
     expect(r.code, r.erreurs).toBe(0);
     expect(suite(r, 12)).not.toContain("PATCH /");
+  });
+
+  it("« mensuel » never starts a second deployment while one runs (a late start, with the clock)", () => {
+    const expires = new Date(Date.now() + 330 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Expires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      deploiements: [{ status: "in_progress", conclusion: null }],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.appels.some((a) => a.methode === "GET" && a.chemin.endsWith("/deploiement.yml/runs"))).toBe(true);
+    expect(r.appels.some((a) => a.chemin.endsWith("/deploiement.yml/dispatches"))).toBe(false);
   });
 
   it("an issue of the same title opened by a visitor never silences an alert", () => {

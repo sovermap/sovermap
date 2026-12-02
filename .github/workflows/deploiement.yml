@@ -22,6 +22,13 @@ on:
   schedule:
     - cron: "23 19 * * *"
   workflow_dispatch:
+    inputs:
+      # The clock (horloge/, the owner's point 05) starts a skipped daily run with this input: it then deploys only when
+      # the production lags behind « main », as the scheduled run does. A start by hand without it always deploys.
+      rattrapage:
+        description: "Comme le départ planifié : ne déployer que si la production ne sert pas la tête de main"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -43,10 +50,11 @@ jobs:
       - id: decision
         env:
           EVENEMENT: ${{ github.event_name }}
+          RATTRAPAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.rattrapage == true }}
           TETE: ${{ github.sha }}
           ORIGINE: https://sovermap.com
         run: |
-          if [ "$EVENEMENT" != "schedule" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENEMENT" != "schedule" ] && [ "$RATTRAPAGE" != "true" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           servi=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
           if [ "$servi" = "${TETE:0:7}" ]; then
             echo "La production sert déjà la tête de main ($servi) : rien à déployer."

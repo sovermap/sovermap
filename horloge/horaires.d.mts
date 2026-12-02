@@ -1,0 +1,40 @@
+// Types of horloge/horaires.mjs (the clock's rules), for the TypeScript tests.
+export type Horaire = {
+  fichier: string;
+  crons: string[];
+  relance: boolean;
+  entrees?: Record<string, string>;
+};
+export type Execution = {
+  id: number;
+  evenement: string;
+  statut: string;
+  conclusion: string | null;
+  cree: number;
+  parHorloge: boolean;
+};
+export const HORAIRES: Horaire[];
+export const RETARD_MINUTES: number;
+export const FENETRE_MINUTES: number;
+export const AVANCE_MINUTES: number;
+export const TOUR_MINUTES: number;
+export const VIEILLE_HEURES: number;
+export const HEURE_ALERTE: number;
+export type LigneCron = {
+  minute: number;
+  heures: Set<number> | null;
+  jours: Set<number> | null;
+  mois: Set<number> | null;
+  semaine: Set<number> | null;
+};
+export function lire(cron: string): LigneCron;
+export function tombe(cron: string, instant: number): boolean;
+export function dernierDepart(crons: string[], instant: number): number | null;
+export function collecteDuJourFaiteOuEnCours(runs: Execution[], maintenant: number): boolean;
+export function aRelancer(
+  maintenant: number,
+  executions: Map<string, Execution[]>,
+): { fichier: string; depart: number; entrees: Record<string, string> }[];
+export function aAnnuler(executions: Map<string, Execution[]>): { fichier: string; id: number }[];
+export function alerteVieille(maintenant: number, finDeLaCollecte: number | null): boolean;
+export function alerteDuMatin(maintenant: number): boolean;

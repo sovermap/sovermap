@@ -1,0 +1,248 @@
+// The clock's rules (the owner's point 05, (4); docs/robot.md, « L'horloge »): which scheduled runs of
+// sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, and when it writes
+// to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
+// (tests/horloge.test.ts) prove them, and prove that HORAIRES equals the « cron » lines of the workflows.
+// Plain JavaScript, so that Cloudflare runs it as it is (no build); its types: horaires.d.mts. Cheap on purpose: the
+// free plan gives a turn 10 ms of processor (the fresh review of PR 17): a time is searched hour by hour, never minute
+// by minute, and each « cron » line is read once.
+
+/**
+ * The workflows GitHub schedules, with their « cron » lines, word for word (a test compares them with the files).
+ * `relance`: the clock may start it (it has « workflow_dispatch »); `entrees`: what a start by the clock sends, so that
+ * it behaves as the scheduled run (deploiement.yml deploys only when the production lags behind « main »).
+ */
+export const HORAIRES = [
+  { fichier: "collecte.yml", crons: ["17 3 * * *", "47 9 * * *", "17 15 * * *"], relance: true },
+  { fichier: "archives.yml", crons: ["13 0 1 * *"], relance: true },
+  { fichier: "annuaire.yml", crons: ["23 13 * * 1"], relance: true },
+  { fichier: "controle-mensuel.yml", crons: ["23 20 2 * *"], relance: true },
+  { fichier: "controle-quotidien.yml", crons: ["53 19 * * *"], relance: true },
+  { fichier: "copies.yml", crons: ["23 6 3 * *"], relance: true },
+  { fichier: "deploiement.yml", crons: ["23 19 * * *"], relance: true, entrees: { rattrapage: "true" } },
+  { fichier: "fraicheur.yml", crons: ["41 */6 * * *"], relance: true },
+  { fichier: "indexnow.yml", crons: ["47 23 * * *"], relance: true },
+  // No « workflow_dispatch »: GitHub's scheduler alone; a skipped week waits for the next one.
+  { fichier: "scorecard.yml", crons: ["41 13 * * 0"], relance: false },
+];
+
+/** A scheduled run counts as skipped this long after its time (GitHub often starts them 5 to 30 minutes late). */
+export const RETARD_MINUTES = 45;
+/** A skipped run is started again only within this long after its time (an older one waits for its next turn). */
+export const FENETRE_MINUTES = 5 * 60;
+/** A run created up to this long before its time covers it (a start by hand just before). */
+export const AVANCE_MINUTES = 30;
+/** The clock's own turn (its Cloudflare cron, every 15 minutes): one e-mail at most falls in each such slot. */
+export const TOUR_MINUTES = 15;
+/** The owner is told when the last published collection ended this long ago. */
+export const VIEILLE_HEURES = 36;
+/** When GitHub or the published state cannot be read, the e-mail goes at this time of the UTC day (once a day). */
+export const HEURE_ALERTE = 7;
+
+/** A run that has not ended: it runs, or waits in a queue. */
+const EN_COURS = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
+/** A run that waits and has not started: the only kind the clock ever cancels (the fresh review of PR 17). */
+const EN_ATTENTE = new Set(["queued", "waiting", "requested", "pending"]);
+const MINUTE = 60_000;
+const HEURE = 60 * MINUTE;
+
+/**
+ * One field of a « cron » line, as a set of numbers: « * » (null: any), « *\/n » (from the field's first value), a
+ * number, a list and ranges of numbers. Any other form (names, steps of a range, 7 for Sunday) is refused: a line the
+ * clock cannot read the way GitHub does must never start a run GitHub does not plan.
+ */
+function ensemble(texte, min, max) {
+  if (texte === "*") return null;
+  const valeurs = new Set();
+  for (const partie of texte.split(",")) {
+    const pas = /^\*\/(\d+)$/.exec(partie);
+    const plage = /^(\d+)-(\d+)$/.exec(partie);
+    if (pas && Number(pas[1]) > 0) for (let v = min; v <= max; v += Number(pas[1])) valeurs.add(v);
+    else if (plage && Number(plage[1]) <= Number(plage[2])) {
+      for (let v = Number(plage[1]); v <= Number(plage[2]); v += 1) valeurs.add(v);
+    } else if (/^\d+$/.test(partie)) valeurs.add(Number(partie));
+    else throw new Error(`champ « ${texte} » non géré`);
+  }
+  for (const v of valeurs) if (v < min || v > max) throw new Error(`champ « ${texte} » hors de ${min}-${max}`);
+  return valeurs;
+}
+
+const lues = new Map();
+/** A « cron » line, read once: its fixed minute, and its hours, days, months and days of the week (null: any). */
+export function lire(cron) {
+  const connue = lues.get(cron);
+  if (connue) return connue;
+  const champs = cron.trim().split(/\s+/);
+  if (champs.length !== 5) throw new Error(`ligne « ${cron} » : cinq champs attendus`);
+  const [minute, heure, jour, mois, semaine] = champs;
+  if (!/^\d{1,2}$/.test(minute) || Number(minute) > 59) throw new Error(`ligne « ${cron} » : une minute fixe attendue`);
+  const ligne = {
+    minute: Number(minute),
+    heures: ensemble(heure, 0, 23),
+    jours: ensemble(jour, 1, 31),
+    mois: ensemble(mois, 1, 12),
+    semaine: ensemble(semaine, 0, 6),
+  };
+  // Both a day of the month and a day of the week: cron then means « either », a rule no workflow uses here.
+  if (ligne.jours !== null && ligne.semaine !== null) throw new Error(`ligne « ${cron} » : jour et jour de semaine`);
+  lues.set(cron, ligne);
+  return ligne;
+}
+
+const dans = (ensembleOuNul, v) => ensembleOuNul === null || ensembleOuNul.has(v);
+
+/** Does this « cron » line (in UTC, as GitHub reads it) fall on this minute? */
+export function tombe(cron, instant) {
+  const l = lire(cron);
+  const d = new Date(instant);
+  return (
+    d.getUTCMinutes() === l.minute &&
+    dans(l.heures, d.getUTCHours()) &&
+    dans(l.jours, d.getUTCDate()) &&
+    dans(l.mois, d.getUTCMonth() + 1) &&
+    dans(l.semaine, d.getUTCDay())
+  );
+}
+
+/**
+ * The last scheduled minute of these « cron » lines at or before `instant`, within a day and a half; or null. Each line
+ * has a fixed minute: the search goes back hour by hour (37 steps at most), never minute by minute.
+ */
+export function dernierDepart(crons, instant) {
+  const lignes = crons.map(lire);
+  const heure = Math.floor(instant / HEURE) * HEURE;
+  for (let k = 0; k <= 36; k += 1) {
+    const debut = heure - k * HEURE;
+    const d = new Date(debut);
+    let meilleur = null;
+    for (const l of lignes) {
+      const t = debut + l.minute * MINUTE;
+      if (t > instant) continue;
+      if (!dans(l.heures, d.getUTCHours()) || !dans(l.jours, d.getUTCDate())) continue;
+      if (!dans(l.mois, d.getUTCMonth() + 1) || !dans(l.semaine, d.getUTCDay())) continue;
+      if (meilleur === null || t > meilleur) meilleur = t;
+    }
+    if (meilleur !== null) return meilleur;
+  }
+  return null;
+}
+
+const debutDuJour = (instant) => {
+  const d = new Date(instant);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+};
+
+/**
+ * A run, as the clock reads it from GitHub: its id, its event (« schedule », « workflow_dispatch », « pull_request »…),
+ * its status and conclusion, the time GitHub created it (milliseconds) and whether the clock itself started it.
+ * @typedef {{ id: number, evenement: string, statut: string, conclusion: string | null, cree: number, parHorloge: boolean }} Execution
+ */
+
+/**
+ * A pull request's trial never counts as a day's run, and the clock never touches it. Any other run counts, whatever
+ * started it and from whatever branch: a run started by hand may have measured, and politeness to the servers comes
+ * before the data's freshness (the second fresh review of PR 17 asked to leave out a trial started by hand; the API
+ * does not say a run's inputs, and a dispatched trial is rare: GitHub's next times of the day remain).
+ */
+const duJour = (runs) => runs.filter((r) => r.evenement !== "pull_request");
+
+/**
+ * The day's measurement is done or under way: a run of the collection (not a trial) created today (UTC) that ended
+ * well, or that still runs. Then the clock never starts another one that day (« jamais une mesure en double »): the
+ * workflow's own « jour » job would also stop it.
+ */
+export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
+  const jour = debutDuJour(maintenant);
+  return duJour(runs).some((r) => r.cree >= jour && (r.conclusion === "success" || EN_COURS.has(r.statut)));
+}
+
+/**
+ * The runs to start again, now: for each workflow the clock may start, its last scheduled time between
+ * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
+ * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never
+ * while a pull request's trial measures (two measurements would double the questions to the shared servers: B.3, the
+ * fresh review of PR 17); the archive, only on the 1st, only before that day's collection has started (it archives
+ * the month that ends with the last published state: after the 1st's collection, that state is the new month's), and
+ * never while a collection runs (a late run of the month's last day would publish after it: the second fresh review).
+ * @param {number} maintenant
+ * @param {Map<string, Execution[]>} executions the runs of the last day and a half, by workflow file
+ * @returns {{ fichier: string, depart: number, entrees: Record<string, string> }[]}
+ */
+export function aRelancer(maintenant, executions) {
+  const relances = [];
+  const collecte = executions.get("collecte.yml") ?? [];
+  for (const h of HORAIRES) {
+    if (!h.relance || !executions.has(h.fichier)) continue;
+    const depart = dernierDepart(h.crons, maintenant - RETARD_MINUTES * MINUTE);
+    if (depart === null || depart < maintenant - FENETRE_MINUTES * MINUTE) continue;
+    const tous = executions.get(h.fichier) ?? [];
+    const runs = duJour(tous);
+    if (runs.some((r) => EN_COURS.has(r.statut))) continue;
+    if (runs.some((r) => r.cree >= depart - AVANCE_MINUTES * MINUTE)) continue;
+    if (h.fichier === "collecte.yml") {
+      if (collecteDuJourFaiteOuEnCours(collecte, maintenant)) continue;
+      if (tous.some((r) => r.evenement === "pull_request" && EN_COURS.has(r.statut))) continue;
+    }
+    if (h.fichier === "archives.yml") {
+      const jour = debutDuJour(maintenant);
+      // Without the collection's runs read, the clock cannot know whether the 1st's collection started: no archive.
+      if (new Date(maintenant).getUTCDate() !== 1 || !executions.has("collecte.yml")) continue;
+      if (duJour(collecte).some((r) => r.cree >= jour || EN_COURS.has(r.statut))) continue;
+    }
+    relances.push({ fichier: h.fichier, depart, entrees: { ...(h.entrees ?? {}) } });
+  }
+  return relances;
+}
+
+/**
+ * The late scheduled runs to cancel: a run of GitHub's scheduler that came after the clock had started the same
+ * scheduled time again, and that still WAITS (queued: a run that has started is never cut, it may be deploying or
+ * holding an issue open: the fresh review of PR 17), while the clock's run runs or ended well (if it failed, in any way,
+ * GitHub's run is kept: it is the day's second chance). Never a trial, never a run started by hand.
+ * @param {Map<string, Execution[]>} executions
+ * @returns {{ fichier: string, id: number }[]}
+ */
+export function aAnnuler(executions) {
+  const annulations = [];
+  for (const h of HORAIRES) {
+    if (!h.relance) continue;
+    const runs = executions.get(h.fichier) ?? [];
+    for (const tardif of runs) {
+      if (tardif.evenement !== "schedule" || !EN_ATTENTE.has(tardif.statut)) continue;
+      const depart = dernierDepart(h.crons, tardif.cree);
+      if (depart === null) continue;
+      const relance = runs.find(
+        (r) =>
+          r.parHorloge &&
+          r.evenement === "workflow_dispatch" &&
+          r.cree < tardif.cree &&
+          (r.conclusion === null || r.conclusion === "success") &&
+          dernierDepart(h.crons, r.cree) === depart,
+      );
+      if (relance !== undefined) annulations.push({ fichier: h.fichier, id: tardif.id });
+    }
+  }
+  return annulations;
+}
+
+/**
+ * Should the clock write to the owner now about the data's age? Once a day for as long as the last published
+ * collection is older than VIEILLE_HEURES: in the clock's first turn after that age, then every 24 hours (no state:
+ * the time alone decides, one turn of TOUR_MINUTES a day).
+ * @param {number} maintenant
+ * @param {number | null} finDeLaCollecte when the last published collection ended (milliseconds), or null if unread
+ */
+export function alerteVieille(maintenant, finDeLaCollecte) {
+  if (finDeLaCollecte === null) return false;
+  const depuis = maintenant - (finDeLaCollecte + VIEILLE_HEURES * HEURE);
+  if (depuis < 0) return false;
+  return depuis % (24 * HEURE) < TOUR_MINUTES * MINUTE;
+}
+
+/**
+ * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
+ * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
+ */
+export function alerteDuMatin(maintenant) {
+  const d = new Date(maintenant);
+  return d.getUTCHours() === HEURE_ALERTE && d.getUTCMinutes() < TOUR_MINUTES;
+}

@@ -371,11 +371,19 @@ async function mensuel() {
     echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
     dernierDeploiement = deploiementDe(expires);
     if (deploiementTropAncien(expires, maintenant)) {
-      await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/dispatches`, {
-        methode: "POST",
-        corps: { ref: "main" },
-      });
-      note("aucun déploiement depuis 25 jours : un déploiement est lancé");
+      // A deployment that runs or waits renews security.txt itself: never a second one (the second fresh review of PR
+      // 17: with the clock, a late start of this control may fall during the daily deployment). Runs that cannot be
+      // read never stop the renewal.
+      const recents = await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/runs?per_page=5`).catch(() => null);
+      if ((recents?.workflow_runs ?? []).some((r) => r.status !== "completed")) {
+        note("security.txt a plus de 25 jours, mais un déploiement tourne déjà : aucun autre n'est lancé");
+      } else {
+        await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/dispatches`, {
+          methode: "POST",
+          corps: { ref: "main" },
+        });
+        note("aucun déploiement depuis 25 jours : un déploiement est lancé");
+      }
     }
   });
 
