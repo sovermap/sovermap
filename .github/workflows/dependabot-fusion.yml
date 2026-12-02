@@ -1,0 +1,37 @@
+name: Fusion automatique de Dependabot
+
+# The owner's answer to point 10, Q4 B (authorization 21, 02/12/2026): Dependabot's patch and minor updates of npm merge
+# on their own, 7 days after their release at the earliest (the cooldown of .github/dependabot.yml), once everything the
+# rules of « main » require is green: the CI's « check » and « e2e-public », the forbidden words, and CodeQL's results
+# (the ruleset's code scanning rule). This job only turns GitHub's auto-merge on; GitHub merges when those checks pass.
+# Never a major version: it waits for its own decision (A.5, the monthly control's issue); never an update of GitHub's
+# actions, which touches .github/workflows/ and which Claude Code merges (A.5). Never « pull_request_target », no
+# checkout, no code of the pull request runs: the token's write permissions serve one « gh pr merge --auto » only.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  activer:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Ce que Dependabot met à jour
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: La fusion automatique, pour une corrective ou une mineure de npm seulement
+        if: >-
+          steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
+          (steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          steps.meta.outputs.update-type == 'version-update:semver-minor')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR"
