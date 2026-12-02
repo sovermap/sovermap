@@ -194,8 +194,18 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/ministeres", famille: "pages anglaises de données", attendu: "introuvable" },
   { chemin: "/en/pays/etats-unis", famille: "pages anglaises des pays", attendu: "introuvable" },
   { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
-  // The English families that have a French twin of their own above (the fresh review of PR 23): one real address each.
+  // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
+  // notices, whose French twins have their own address above (the fresh reviews of PR 23): one real address each. The
+  // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
   { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
+  { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
+  { chemin: "/en/regions/53-bretagne", famille: "pages anglaises des régions", attendu: "introuvable" },
+  { chemin: "/en/departements/35-ille-et-vilaine", famille: "pages anglaises des départements", attendu: "introuvable" },
+  {
+    chemin: "/en/groupements/243500139-rennes-metropole",
+    famille: "pages anglaises des groupements de communes",
+    attendu: "introuvable",
+  },
   { chemin: "/en/journal/2026-11-21", famille: "jours anglais du journal", attendu: "introuvable" },
   { chemin: "/en/communes/35238-rennes", famille: "pages anglaises des communes", attendu: "introuvable" },
   {
