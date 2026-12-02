@@ -95,15 +95,224 @@ export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.a
   return null;
 }
 
+/** The permanent rule's identifier at Vercel (scripts/entretien/pare-feu.ts sets it from the code): never an emergency's. */
+export const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiographies_mEbYHb";
+
+/** What a value of an emergency's command may be: a pattern, or a test. */
+const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
 /**
- * The CLI's environment: never a binary downloaded (the switch of the deployment's workflow), never the token (it goes
- * as the CLI's option only), no telemetry.
+ * An emergency rule, (a) or (b), by the start of its identifier (« rule_urgence_a_… », « rule_urgence_b_… », read on
+ * 30/11/2026): the CLI finds a rule by its exact identifier, then its name, then any piece of either, whatever the case
+ * (its resolveRule), so a piece of the permanent rule's identifier would reach it (the third fresh review of PR 22).
+ * @param {string} v
+ */
+const regleUrgence = (v) => /^rule_urgence_[ab]_[A-Za-z0-9_]{1,80}$/.test(v) && v !== ID_REGLE_PERMANENTE;
+const DEPLOIEMENT = /^dpl_[A-Za-z0-9]{10,40}$/;
+const PROJET_SEUL = /^sovermap$/;
+/** The effects' digest: never a leading dash, which the CLI would read as an option (the second fresh review of PR 22). */
+const EMPREINTE = /^[A-Za-z0-9_][A-Za-z0-9_-]{7,127}$/;
+/** @param {string} v */
+const objetJson = (v) => {
+  if (v.length > 4000) return null;
+  try {
+    const o = JSON.parse(v);
+    return o !== null && typeof o === "object" && !Array.isArray(o) ? o : null;
+  } catch {
+    return null;
+  }
+};
+/**
+ * « --condition »: only the condition of docs/urgence.md, § 3.1, every path refused (the rule (b) widened to the whole
+ * site), whatever its spacing.
+ * @param {string} v
+ */
+const conditionToutLeSite = (v) => {
+  const o = objetJson(v);
+  return (
+    o !== null &&
+    Object.keys(o).sort().join(",") === "op,type,value" &&
+    o.type === "path" &&
+    o.op === "pre" &&
+    o.value === "/"
+  );
+};
+/**
+ * « --data » replaces a whole rule (the CLI's help: « Replace rule with a JSON payload »): only a rule that refuses
+ * (« deny »), with the keys of the code's rules (lib/pare-feu.ts), conditions on paths only; never a redirection, a
+ * bypass or a challenge (the second fresh review of PR 22). Refusing too much shuts the site, which an emergency allows.
+ * @param {string} v
+ */
+const regleQuiRefuse = (v) => {
+  const o = objetJson(v);
+  if (o === null) return false;
+  const cles = Object.keys(o).sort().join(",");
+  if (cles !== "action,conditionGroup,description,name" && cles !== "action,active,conditionGroup,description,name")
+    return false;
+  if (JSON.stringify(o.action) !== JSON.stringify({ mitigate: { action: "deny" } })) return false;
+  if (typeof o.name !== "string" || typeof o.description !== "string") return false;
+  if ("active" in o && typeof o.active !== "boolean") return false;
+  if (!Array.isArray(o.conditionGroup) || o.conditionGroup.length === 0) return false;
+  return o.conditionGroup.every(
+    (/** @type {unknown} */ g) =>
+      g !== null &&
+      typeof g === "object" &&
+      Object.keys(g).join(",") === "conditions" &&
+      Array.isArray(/** @type {{ conditions: unknown }} */ (g).conditions) &&
+      /** @type {{ conditions: unknown[] }} */ (g).conditions.every(
+        (c) =>
+          c !== null &&
+          typeof c === "object" &&
+          /** @type {{ type?: unknown }} */ (c).type === "path" &&
+          Object.keys(c).every((k) => ["type", "op", "value", "neg"].includes(k)),
+      ),
+  );
+};
+
+/**
+ * The commands of the emergencies (docs/urgence.md), shape by shape: the only ones scripts/entretien/vercel.mjs lets
+ * reach the CLI (the fresh reviews of PR 19 and PR 22). A shape: its words, its values in order, the options it may
+ * take with what each value may be (null: a flag), and those it needs. Any other argument is refused: an option the CLI
+ * hides (« --api » would send the token elsewhere, « -Q » another configuration), « -- » (it would turn the options
+ * after it into plain words), a short form, « --scope », « --cwd », another project, « --json ». Never « whoami »: with
+ * the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the CLI and its token.
+ * Production deploys by the workflow alone; a deletion and a preview have their own tools (supprimer-deploiement.mjs,
+ * preversion.mjs); « promote » never takes « --yes », which would build a preview again with the production's
+ * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ». The rules: the
+ * emergency ones only, never the permanent one. The deployments of « rollback » and « promote »: read from Vercel by
+ * the tool before the CLI runs (cibleRefusee).
+ * @type {{ mots: string[], valeurs?: (RegExp | ((v: string) => boolean))[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[], ensemble?: string[] }[]}
+ */
+const FORMES_URGENCE = [
+  { mots: ["env", "ls"], options: {} },
+  {
+    mots: ["env", "update"],
+    valeurs: [VARIABLE_PORTE],
+    options: { "--environment": /^production$/, "--value": /^closed$/, "--yes": null },
+    requises: ["--environment", "--value"],
+  },
+  { mots: ["firewall", "rules", "list"], options: { "--project": PROJET_SEUL }, requises: ["--project"] },
+  {
+    mots: ["firewall", "rules", "enable"],
+    valeurs: [regleUrgence],
+    options: { "--project": PROJET_SEUL, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "rules", "disable"],
+    valeurs: [regleUrgence],
+    options: { "--project": PROJET_SEUL, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "rules", "update"],
+    valeurs: [regleUrgence],
+    options: { "--project": PROJET_SEUL, "--condition": conditionToutLeSite, "--data": regleQuiRefuse, "--yes": null },
+    requises: ["--project"],
+  },
+  {
+    mots: ["firewall", "publish"],
+    options: { "--project": PROJET_SEUL, "--confirm-name": PROJET_SEUL, "--effects-digest": EMPREINTE },
+    requises: ["--project"],
+    // The publication itself takes both, or neither (a look at the draft): the CLI asks the digest only of an agent.
+    ensemble: ["--confirm-name", "--effects-digest"],
+  },
+  { mots: ["rollback"], valeurs: [DEPLOIEMENT], options: { "--yes": null } },
+  { mots: ["promote"], valeurs: [DEPLOIEMENT], options: {} },
+];
+
+/**
+ * Why the deployment that « rollback » or « promote » names must not be their target, or null (the second fresh
+ * review of PR 22): the CLI acts on the deployment's own project, which may be another of the team, so it must be the
+ * linked project's (sovermap's); and a production deployment (promoting a preview would rebuild it with the
+ * production's variables).
+ * @param {unknown} deploiement the deployment as Vercel's API gives it (/v13/deployments/…)
+ * @param {unknown} projectId the linked project's identifier (.vercel/project.json)
+ * @returns {string | null}
+ */
+export function cibleRefusee(deploiement, projectId) {
+  if (deploiement === null || typeof deploiement !== "object") return "le déploiement ne se lit pas";
+  const d = /** @type {{ projectId?: unknown, target?: unknown }} */ (deploiement);
+  if (typeof projectId !== "string" || projectId === "" || d.projectId !== projectId) {
+    return "un déploiement d'un autre projet";
+  }
+  if (d.target !== "production") return "pas un déploiement de production";
+  return null;
+}
+
+/**
+ * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null. A refusal never repeats an
+ * argument (a token given by mistake), only the names of the options this list knows.
+ * @param {string[]} args
+ * @param {{ ouverture?: boolean }} [contexte] « ouverture »: the door may be set to « open » (the owner's « ouvre »)
+ * @returns {string | null}
+ */
+export function argumentsRefuses(args, { ouverture = false } = {}) {
+  if (args.length === 0) return "les arguments de la CLI sont attendus (docs/urgence.md)";
+  if (args.includes("--")) return "« -- » est interdit ici";
+  const forme = FORMES_URGENCE.find((f) => f.mots.every((m, i) => args[i] === m));
+  if (forme === undefined) {
+    return "ce n'est pas une commande des urgences (docs/urgence.md) ; une préversion : preversion.mjs ; une suppression : supprimer-deploiement.mjs";
+  }
+  const reste = args.slice(forme.mots.length);
+  /** @type {string[]} */
+  const valeurs = [];
+  const vues = new Set();
+  for (let i = 0; i < reste.length; i += 1) {
+    const a = reste[i] ?? "";
+    if (!a.startsWith("-")) {
+      valeurs.push(a);
+      continue;
+    }
+    const egal = a.indexOf("=");
+    const nom = egal < 0 ? a : a.slice(0, egal);
+    if (!Object.hasOwn(forme.options, nom)) return `une option n'est pas permise pour « ${forme.mots.join(" ")} »`;
+    if (vues.has(nom)) return `${nom} est répété`;
+    vues.add(nom);
+    const regle = forme.options[nom];
+    if (regle === null || regle === undefined) {
+      if (egal >= 0) return `${nom} ne prend pas de valeur`;
+      continue;
+    }
+    const valeur = egal >= 0 ? a.slice(egal + 1) : reste[(i += 1)];
+    const permise = nom === "--value" && ouverture ? /^(?:closed|open)$/ : regle;
+    const ok = valeur !== undefined && (typeof permise === "function" ? permise(valeur) : permise.test(valeur));
+    if (!ok) return `la valeur de ${nom} n'est pas permise ici`;
+  }
+  const attendues = forme.valeurs ?? [];
+  const passe = (/** @type {RegExp | ((v: string) => boolean) | undefined} */ r, /** @type {string} */ v) =>
+    r !== undefined && (typeof r === "function" ? r(v) : r.test(v));
+  if (valeurs.length !== attendues.length || !valeurs.every((v, i) => passe(attendues[i], v))) {
+    return `les valeurs de « ${forme.mots.join(" ")} » ne sont pas celles des urgences`;
+  }
+  for (const r of forme.requises ?? []) if (!vues.has(r)) return `${r} est requis pour « ${forme.mots.join(" ")} »`;
+  const ensemble = forme.ensemble ?? [];
+  if (ensemble.some((o) => vues.has(o)) && !ensemble.every((o) => vues.has(o))) {
+    return `${ensemble.join(" et ")} vont ensemble pour « ${forme.mots.join(" ")} »`;
+  }
+  return null;
+}
+
+/**
+ * The system's variables a CLI needs on Windows (its paths, its user's folders, its temporary folder). Every other
+ * variable is left out (the third fresh review of PR 22: a list of the secrets' names would miss a name it does not
+ * know): .env.local's secrets, NODE_OPTIONS (which could load code into the CLI), the token, and CLAUDECODE, with which
+ * the CLI writes a hint that suggests installing a third-party plugin (the fourth review): AI_AGENT says instead that an
+ * agent runs it (the CLI reads it first; it then still asks the digest of a firewall's publication).
+ */
+const VARIABLES_DU_SYSTEME =
+  /^(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|USERNAME|USERDOMAIN|COMPUTERNAME|APPDATA|LOCALAPPDATA|PROGRAMDATA|ALLUSERSPROFILE|PUBLIC|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMW6432|COMMONPROGRAMFILES|COMMONPROGRAMFILES\(X86\)|COMMONPROGRAMW6432|OS|PROCESSOR_ARCHITECTURE|NUMBER_OF_PROCESSORS|TERM|LANG)$/i;
+
+/**
+ * The CLI's environment: the system's variables only (VARIABLES_DU_SYSTEME), never a binary downloaded (the switch of
+ * the deployment's workflow), no telemetry, an agent said by AI_AGENT. Never the token: preversion.mjs gives it as the
+ * CLI's option, vercel.mjs in the CLI's own environment, after this; pare-feu.ts uses the owner's CLI session.
  * @param {Record<string, string | undefined>} env
  */
 export function environnementCli(env) {
-  const e = { ...env, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0" };
-  delete e.VERCEL_TOKEN;
-  return e;
+  /** @type {Record<string, string | undefined>} */
+  const e = {};
+  for (const [cle, valeur] of Object.entries(env)) if (VARIABLES_DU_SYSTEME.test(cle)) e[cle] = valeur;
+  return { ...e, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0", AI_AGENT: "sovermap-entretien" };
 }
 
 /**
