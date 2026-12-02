@@ -28,13 +28,11 @@ import {
   cheminCli,
   cliNonVerifiee,
   environnementCli,
+  ID_REGLE_PERMANENTE,
   INSTALLER_CLI,
   jsonDeLaSortie,
   PROJET,
 } from "../lib/vercel-cli.mjs";
-
-/** The permanent rule's identifier at Vercel (it keeps the one of its first name). */
-const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiographies_mEbYHb";
 
 type Regles = { hasDraft?: boolean; rules?: { id: string; name: string; active: boolean }[] };
 type Apercu = { data?: { effectsDigest?: string; effects?: unknown[] } };
@@ -49,7 +47,8 @@ const journaux = path.join(tmpdir(), "sovermap-pare-feu");
 function cli(etape: string, args: string[]): { code: number | null; stdout: string } {
   const r = spawnSync(process.execPath, [vc, "firewall", ...args, "--project", PROJET], {
     encoding: "utf8",
-    env: environnementCli(process.env),
+    // A filtered copy of the environment (the system's variables only): what spawnSync takes as its whole environment.
+    env: environnementCli(process.env) as NodeJS.ProcessEnv,
     maxBuffer: 1 << 24,
   });
   writeFileSync(path.join(journaux, `${etape}.log`), `${r.stdout ?? ""}\n${r.stderr ?? ""}\n`);

@@ -10,10 +10,13 @@ import {
   adresseDeLaSortie,
   aliasDeProduction,
   argumentsPreversion,
+  argumentsRefuses,
   changementsDuBrouillon,
   cheminCli,
+  cibleRefusee,
   cliNonVerifiee,
   environnementCli,
+  ID_REGLE_PERMANENTE,
   INSTALLER_CLI,
   jsonDeLaSortie,
   porteDesVariables,
@@ -95,6 +98,215 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(cheminCli({ SOVERMAP_CLI_VERCEL: donne, LOCALAPPDATA: local }, temporaire)).toBe(donne);
     expect(cheminCli({ SOVERMAP_CLI_VERCEL: "node_modules/vercel/dist/vc.js" }, temporaire)).toBeNull();
     expect(INSTALLER_CLI).toContain('"$LOCALAPPDATA/sovermap/cli-vercel"');
+  });
+
+  it("lets only the shapes of the emergencies' commands reach the verified CLI (scripts/entretien/vercel.mjs)", () => {
+    const json = '{"type":"path","op":"pre","value":"/"}';
+    for (const permis of [
+      ["env", "ls"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_INDEXING", "--environment=production", "--value=closed", "--yes"],
+      ["firewall", "rules", "list", "--project", "sovermap"],
+      ["firewall", "rules", "enable", "rule_urgence_a_exemple", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "disable", "rule_urgence_a_exemple", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "update", "rule_urgence_b_exemple", "--project", "sovermap", "--condition", json, "--yes"],
+      ["firewall", "publish", "--project", "sovermap"],
+      [
+        "firewall",
+        "publish",
+        "--project",
+        "sovermap",
+        "--confirm-name",
+        "sovermap",
+        "--effects-digest",
+        "abc123def456",
+      ],
+      ["rollback", "dpl_ExempleDe1Deploiement", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement"],
+    ]) {
+      expect(argumentsRefuses(permis), permis.join(" ")).toBeNull();
+    }
+    // The second fresh review's attacks: an option the CLI hides, « -- », short forms, another project or folder, a
+    // preview promoted again into production, the door opened, the firewall's other parts, a raw output.
+    for (const refuse of [
+      [],
+      ["deploy"],
+      ["deploy", "--prod"],
+      ["remove", "sovermap"],
+      ["link"],
+      ["pull"],
+      ["env", "pull"],
+      ["env", "add", "SITE_PUBLIC"],
+      ["env", "rm", "SITE_PUBLIC"],
+      ["whoami"],
+      ["env", "ls", "--api", "https://exemple.invalid"],
+      ["env", "ls", "--api=https://exemple.invalid"],
+      ["--api", "https://exemple.invalid", "env", "ls"],
+      ["env", "ls", "-Q", "dossier"],
+      ["env", "ls", "--"],
+      ["env", "ls", "-t", "x"],
+      ["env", "ls", "-tx"],
+      ["env", "ls", "-dt", "x"],
+      ["env", "ls", "--scope", "autre"],
+      ["env", "ls", "--cwd", "ailleurs"],
+      ["env", "ls", "--json"],
+      ["env", "update", "AUTRE", "--environment", "production", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "preview", "--value", "closed", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "open", "--yes"],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--sensitive"],
+      ["env", "update", "SITE_PUBLIC", "--value", "closed"],
+      ["firewall", "rules", "list", "--project", "autre"],
+      ["firewall", "rules", "list"],
+      ["firewall", "rules", "remove", "rule_urgence_a_exemple", "--project", "sovermap"],
+      ["firewall", "system-mitigations", "--project", "sovermap"],
+      ["firewall", "attack-mode", "--project", "sovermap"],
+      ["firewall", "rules", "list", "--project", "sovermap", "--team-level"],
+      ["firewall", "rules", "update", "rule_urgence_b_exemple", "--project", "sovermap", "--condition", "pas du json"],
+      ["firewall", "rules", "enable", "rule_urgence_a_exemple", "rule_urgence_b_exemple", "--project", "sovermap"],
+      ["rollback", "https://exemple.vercel.app", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement", "--yes"],
+      ["promote", "dpl_ExempleDe1Deploiement", "-y"],
+      ["rollback", "dpl_ExempleDe1Deploiement", "--yes", "--yes"],
+    ]) {
+      expect(argumentsRefuses(refuse), refuse.join(" ")).not.toBeNull();
+    }
+    // The door opens only with the tool's own « --ouverture » (the owner's « ouvre »), and only on its two variables.
+    const ouvrir = ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "open", "--yes"];
+    expect(argumentsRefuses(ouvrir, { ouverture: true })).toBeNull();
+    expect(
+      argumentsRefuses(["env", "update", "AUTRE", "--environment", "production", "--value", "open"], {
+        ouverture: true,
+      }),
+    ).not.toBeNull();
+    // A value given by mistake is never repeated, wherever it stands.
+    const secret = ["valeur", "exemple", "du", "jeton"].join("-");
+    for (const avecSecret of [
+      ["env", "ls", `--token=${secret}`],
+      [`--token=${secret}`, "env", "ls"],
+      ["env", `--token=${secret}`, "ls"],
+      [`-t${secret}`, "env", "ls"],
+      [secret, "env", "ls"],
+      ["env", "ls", secret],
+      ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", secret],
+    ]) {
+      expect(argumentsRefuses(avecSecret) ?? "", avecSecret.join(" ")).not.toContain(secret);
+      expect(argumentsRefuses(avecSecret), avecSecret.join(" ")).not.toBeNull();
+    }
+  });
+
+  it("lets a rule be replaced only by one that refuses, and never touches the permanent rule (the second fresh review of PR 22)", () => {
+    const mettre = (regle: string, ...options: string[]) => [
+      "firewall",
+      "rules",
+      "update",
+      regle,
+      "--project",
+      "sovermap",
+      ...options,
+      "--yes",
+    ];
+    const refuse = {
+      name: "Urgence (b) : seulement la page d'attente",
+      description: "exemple",
+      conditionGroup: [{ conditions: [{ type: "path", op: "re", value: "^/(?!attente)", neg: true }] }],
+      action: { mitigate: { action: "deny" } },
+    };
+    expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(refuse)))).toBeNull();
+    expect(
+      argumentsRefuses(
+        mettre("rule_urgence_b_exemple", "--condition", '{ "value": "/", "op": "pre", "type": "path" }'),
+      ),
+    ).toBeNull();
+    for (const autre of [
+      { ...refuse, action: { mitigate: { action: "redirect", redirect: { location: "https://exemple.invalid" } } } },
+      { ...refuse, action: { mitigate: { action: "bypass" } } },
+      { ...refuse, action: { mitigate: { action: "challenge" } } },
+      { ...refuse, autre: true },
+      { ...refuse, conditionGroup: [{ conditions: [{ type: "header", op: "eq", key: "x", value: "y" }] }] },
+      { ...refuse, conditionGroup: [] },
+    ]) {
+      expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(autre)))).not.toBeNull();
+    }
+    for (const condition of [
+      '{"type":"path","op":"pre","value":"/radiographie"}',
+      '{"type":"host","op":"pre","value":"/"}',
+      "[]",
+    ]) {
+      expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--condition", condition)), condition).not.toBeNull();
+    }
+    for (const commande of ["enable", "disable"]) {
+      const permanente = ["firewall", "rules", commande, ID_REGLE_PERMANENTE, "--project", "sovermap", "--yes"];
+      expect(argumentsRefuses(permanente), commande).not.toBeNull();
+    }
+    expect(argumentsRefuses(mettre(ID_REGLE_PERMANENTE, "--data", JSON.stringify(refuse)))).not.toBeNull();
+    // The CLI finds a rule by any piece of its identifier or its name, whatever the case: only « rule_urgence_a_… » and
+    // « rule_urgence_b_… » pass (the third fresh review of PR 22).
+    for (const morceau of [
+      "rule_robots_d",
+      "RULE_URGENCE_A_EXEMPLE",
+      "rule_urgence_c_exemple",
+      "rule_exemple",
+      "Urgence (b)",
+    ]) {
+      const commande = ["firewall", "rules", "disable", morceau, "--project", "sovermap", "--yes"];
+      expect(argumentsRefuses(commande), morceau).not.toBeNull();
+    }
+    // The effects' digest never starts with a dash, which the CLI would read as an option.
+    const publier = ["firewall", "publish", "--project", "sovermap", "--confirm-name", "sovermap", "--effects-digest"];
+    expect(argumentsRefuses([...publier, "abc123def456"])).toBeNull();
+    expect(argumentsRefuses([...publier, "--global-config"])).not.toBeNull();
+    // The publication takes its confirmation and its digest together, or neither (a look at the draft).
+    expect(argumentsRefuses(["firewall", "publish", "--project", "sovermap"])).toBeNull();
+    expect(
+      argumentsRefuses(["firewall", "publish", "--project", "sovermap", "--confirm-name", "sovermap"]),
+    ).not.toBeNull();
+    expect(
+      argumentsRefuses(["firewall", "publish", "--project", "sovermap", "--effects-digest", "abc123def456"]),
+    ).not.toBeNull();
+  });
+
+  it("rolls back or promotes only a production deployment of the linked project, read from Vercel", () => {
+    expect(cibleRefusee({ projectId: "prj_exemple", target: "production" }, "prj_exemple")).toBeNull();
+    expect(cibleRefusee({ projectId: "prj_autre", target: "production" }, "prj_exemple")).toMatch(/autre projet/);
+    expect(cibleRefusee({ projectId: "prj_exemple", target: null }, "prj_exemple")).toMatch(/production/);
+    expect(cibleRefusee({ projectId: "prj_exemple" }, "prj_exemple")).toMatch(/production/);
+    expect(cibleRefusee(null, "prj_exemple")).toMatch(/ne se lit pas/);
+    expect(cibleRefusee({ projectId: "prj_exemple", target: "production" }, "")).toMatch(/autre projet/);
+  });
+
+  it("gives the CLI none of the secrets of .env.local, nor the token", () => {
+    const env = environnementCli({
+      PATH: "C:/exemple",
+      VERCEL_TOKEN: "a",
+      BREVO_API_KEY: "b",
+      CLOUDFLARE_API_TOKEN: "c",
+      CLOUDFLARE_WORKERS_TOKEN: "d",
+      ALERTE_DESTINATION: "e",
+      EDITEUR_NOM: "f",
+    });
+    expect(Object.keys(env).sort()).toEqual([
+      "AI_AGENT",
+      "PATH",
+      "VERCEL_TELEMETRY_DISABLED",
+      "__VERCEL_NATIVE_DOWNLOAD",
+    ]);
+    // A list of the system's variables, never of the secrets' names: a name it does not know stays out, NODE_OPTIONS too,
+    // and CLAUDECODE (the CLI would suggest a third-party plugin): AI_AGENT says that an agent runs it (the fourth review).
+    const systeme = environnementCli({
+      APPDATA: "a",
+      Path: "b",
+      CLAUDECODE: "1",
+      BREVO_CLE: "c",
+      ALERTE_ADRESSE: "d",
+      NODE_OPTIONS: "e",
+    });
+    expect(Object.keys(systeme).sort()).toEqual([
+      "AI_AGENT",
+      "APPDATA",
+      "Path",
+      "VERCEL_TELEMETRY_DISABLED",
+      "__VERCEL_NATIVE_DOWNLOAD",
+    ]);
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -324,7 +536,19 @@ describe("the tools use those checks", () => {
     const pareFeu = readFileSync("scripts/entretien/pare-feu.ts", "utf8");
     expect(pareFeu).toContain("cliNonVerifiee(");
     expect(pareFeu).toContain("environnementCli(");
-    for (const outil of [preversion, pareFeu]) {
+    const urgence = readFileSync("scripts/entretien/vercel.mjs", "utf8");
+    for (const appel of ["argumentsRefuses(", "cheminCli()", "cliNonVerifiee(", "environnementCli("]) {
+      expect(urgence, appel).toContain(appel);
+    }
+    // The token in the CLI's own environment, never on its command line (a « -- » would turn it into a plain word).
+    expect(urgence).toContain("VERCEL_TOKEN: jeton");
+    expect(urgence).not.toMatch(/["'`]--token["'`]/);
+    expect(urgence).toContain("projet?.projectName !== PROJET");
+    expect(urgence).toContain("cibleRefusee(");
+    expect(urgence).toContain("VERCEL_PROJECT_ID: projectId");
+    // Never the standard input: « env update » reads it before « --value ».
+    expect(urgence).toContain('stdio: ["ignore", "inherit", "inherit"]');
+    for (const outil of [preversion, pareFeu, urgence]) {
       expect(outil).toContain("cheminCli()");
       expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);
     }
