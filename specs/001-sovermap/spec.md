@@ -69,7 +69,7 @@ Ce qui distingue Sovermap :
 
 **R10. Le Journal.** On y lit les changements confirmés (« déménagements »), jour par jour. Un changement n'apparaît qu'après deux collectes concordantes.
 
-**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (adresse sur sovermap.com, plus tard) ou par une issue GitHub publique. Il n'y a aucun formulaire de signalement sur le site (son seul formulaire, « Comparer deux ministères », R13, n'a que deux listes fermées). La correction est inscrite dans la page Corrections.
+**R11. Signaler une erreur.** Une personne signale une erreur par e-mail (`contact@sovermap.com`, depuis le chantier 3) ou par une issue GitHub publique. Il n'y a aucun formulaire de signalement sur le site (son seul formulaire, « Comparer deux ministères », R13, n'a que deux listes fermées). La correction est inscrite dans la page Corrections.
 
 ### P3 — plus tard
 
@@ -99,7 +99,7 @@ Ce qui distingue Sovermap :
 - **EX-10** Un panel fixe de domaines témoins est contrôlé à chaque collecte. Un écart bloque la publication.
 - **EX-11** Un échec (délai dépassé, SERVFAIL) n'est jamais confondu avec « pas de site » : on fait plusieurs essais espacés, et l'échec est noté.
 - **EX-12** Le débit est limité selon les conditions de chaque source.
-  - L'agent utilisateur s'identifie sans adresse e-mail (sauf là où une source l'exige) et sans nom de personne : `Sovermap-bot/<version> (+https://github.com/sovermap/sovermap)`, puis `(+https://sovermap.com/methode)` après l'ouverture (C3-1).
+  - L'agent utilisateur s'identifie sans adresse e-mail (sauf là où une source l'exige) et sans nom de personne : `Sovermap-bot/<version> (+https://github.com/sovermap/sovermap)`, puis `(+https://sovermap.com/methode)` depuis l'ouverture du 02/12/2026 (C3-1 ; il suit `PORTE`).
 - **EX-13** La collecte ne garde aucune donnée personnelle.
 
 ### Publication
@@ -115,7 +115,7 @@ Ce qui distingue Sovermap :
 - **EX-21** Aucune chaîne n'est écrite en dur dans les composants : tout passe par des clés de traduction.
 - **EX-22** En-têtes de sécurité : CSP stricte sans tiers, HSTS, `nosniff`, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy fermée, COOP. Aucune carte de sources en production.
 - **EX-23** La production reste fermée à l'indexation tant que `SITE_INDEXING` ne vaut pas `open` : `robots.txt` qui interdit tout, `noindex` en en-tête et en balise, sitemap vide.
-- **EX-23 bis** La porte de la production (chantier 2, A.6, 20/11/2026). La production reste fermée : seule `SITE_PUBLIC=open`, posée seulement à l'ouverture sur décision du propriétaire, l'ouvre ; porte fermée, aucune lecture de données.
+- **EX-23 bis** La porte de la production (chantier 2, A.6, 20/11/2026). La production restait fermée : seule `SITE_PUBLIC=open`, posée seulement à l'ouverture sur décision du propriétaire, l'ouvre ; porte fermée, aucune lecture de données. **Ouverte le 02/12/2026 à 15:22 UTC** (EX-29) ; la refermer est l'urgence « ferme la porte » (`docs/urgence.md`).
   - Porte fermée, seules répondent les adresses de la page d'attente : la racine, ses fichiers et ses icônes, `robots.txt` (qui interdit tout) et le plan du site vide. Toute autre adresse répond par la page 404 : pages, requêtes internes de Next.js, index de recherche, images de partage, plans du site, routes d'API, fichiers de données.
   - Une liste blanche, à un seul endroit (`lib/porte.ts`), appliquée au routage, au build.
   - L'indexation exige la porte ouverte et `SITE_INDEXING=open`.
@@ -137,7 +137,7 @@ Ce qui distingue Sovermap :
   - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie).
 - **EX-27** Les robots d'entraînement des IA ne lisent pas les radiographies (décision C3-2 du propriétaire) : un groupe de `robots.txt` qui les nomme, avec `Disallow: /radiographie/`, et une règle du pare-feu de Vercel pour les agents qu'ils déclarent ; les moteurs de recherche et les assistants qui lisent une page pour une personne restent permis (`docs/referencement.md`). La même règle refuse quelques demandes que le site ne fait jamais lui-même (I.0 bis, `lib/robots-ia.ts`).
 - **EX-28** L'anonymat de l'éditeur (décision C3-1) : le dépôt public `sovermap/sovermap`, dans l'organisation « sovermap », a pour seul auteur public le robot `sovermap[bot]`, avec les robots de GitHub ; aucun nom de personne, aucune adresse e-mail personnelle, aucun chemin d'un dossier d'utilisateur dans un fichier, un commit, une PR, une issue ou une page (`scan:prive`, la garde d'envoi, le contrôle des mots interdits de la CI).
-- **EX-29** L'ouverture seulement sur le feu vert du propriétaire (décision C3-3) : la porte (`SITE_PUBLIC`) et l'indexation (`SITE_INDEXING`) ne s'ouvrent en production que sur son message « ouvre » ; la variable des Actions `PORTE`, le troisième interrupteur, avec elles (elle décide de ce que la collecte dit « publié », et de ce qu'attend le contrôle quotidien), et elle se referme avec la porte (`docs/urgence.md`).
+- **EX-29** L'ouverture seulement sur le feu vert du propriétaire (décision C3-3) : la porte (`SITE_PUBLIC`) et l'indexation (`SITE_INDEXING`) ne s'ouvrent en production que sur son message « ouvre » ; la variable des Actions `PORTE`, le troisième interrupteur, avec elles (elle décide de ce que la collecte dit « publié », et de ce qu'attend le contrôle quotidien), et elle se referme avec la porte (`docs/urgence.md`). Le feu vert est donné le 02/12/2026 (réponse au point 10 : une version 1.0 complète) : `SITE_PUBLIC` et `SITE_INDEXING` à `open`, puis `PORTE` à « ouverte-indexee », après `probe:prod` vert porte ouverte.
 
 ## 5. Critères de succès mesurables
 
