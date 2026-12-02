@@ -107,10 +107,21 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       echeances: { genre: string; nom: string; fin: string | null }[];
     };
     for (const e of fichier.echeances) {
-      expect(["jeton", "domaine", "node"]).toContain(e.genre);
+      expect(["jeton", "domaine", "node", "source"]).toContain(e.genre);
       if (e.fin !== null) expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(fichier.echeances.some((e) => e.genre === "node" && e.fin === "2029-04-30")).toBe(true);
+    // The clock's token and the copy of IPtoASN read by hand (L, 02/12/2026).
+    expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
+    expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
+  });
+
+  it("warns of a source read by hand 30 days before, like a token", () => {
+    const echeances = [
+      { genre: "source", nom: "s", fin: "2027-01-31" }, // 59: its 30 days begin before the next check
+      { genre: "source", nom: "t", fin: "2027-02-04" }, // 63: not yet
+    ];
+    expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([["s", 59]]);
   });
 
   it("warns 20 days before a certificate ends, and when the last deployment is 25 days old", () => {

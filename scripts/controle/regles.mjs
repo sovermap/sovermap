@@ -92,12 +92,12 @@ export const CADENCE_MENSUELLE_JOURS = 31;
 
 /**
  * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
- * before, the domain's renewal 60 days, the end of life of Node.js 90 days. The check runs once a month: a deadline is
+ * before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30 days. The check runs once a month: a deadline is
  * said as soon as its warning time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of
  * a month, and no word until 3 days were left). Passed deadlines too.
  */
 export function alertesEcheances(echeances, maintenant) {
-  const delais = { jeton: 30, domaine: 60, node: 90 };
+  const delais = { jeton: 30, domaine: 60, node: 90, source: 30 };
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))

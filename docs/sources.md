@@ -342,7 +342,7 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
   - Le propriétaire le télécharge lui-même dans son navigateur, environ une fois par trimestre (à redemander au point qui suit ses 80 jours) ; la copie, datée du jour du relevé, est versée dans la Release `sources-iptoasn` du dépôt, d'où la collecte la prend, sans geste de sa part.
   - Premier relevé : 20/11/2026, `ip2asn-combined-2026-11-20.tsv.gz`, 10 955 454 octets, SHA-256 `1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e`, 719 149 lignes (la version servie portait la date du 01/11/2026).
   - L'âge de la copie est publié chaque jour (`etat.json`, `sources`, `ageJours`) et le sera sur la page Qualité ; quand RIS la contredit le jour même, le niveau est « non déterminé ».
-  - Pour le chantier 3 : demander à l'auteur, depuis une adresse sovermap.com, si un téléchargement automatique quotidien est permis (option C).
+  - La demande à l'auteur (option C) est faite le 02/12/2026 (chantier 3, annexe 1, message 3), de `contact@sovermap.com` à l'adresse que donne le pied de https://iptoasn.com : un téléchargement automatique, au plus une fois par jour, par l'agent du projet ; en attente de réponse. D'ici là, le relevé manuel continue.
   - Son accord avec la table RIS **du jour** suffit pour le niveau « confirmé », quel que soit l'âge du fichier IPtoASN (décision du 19/11/2026).
   - La dernière copie datée est gardée, au cas où le projet s'arrêterait.
 
@@ -368,10 +368,10 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
 - **Limites, mot pour mot** : « No limit on the amount of requests but please register if you plan to regularly do more than 1000 requests/day » ; « The system limits the usage to 8 concurrent (at the same time) requests coming from one IP address. »
 - **À savoir** : `network-info` repose sur RIS (« based on information from RIPE RIS »). Ce n'est donc pas une source indépendante de la fiche 19.
 - **Téléchargement automatique testé** : oui, deux appels avec `sourceapp=sovermap-cadrage`, concordants avec IPtoASN.
-- **Décision : retenue en contrôle seulement** (140 requêtes par jour au plus).
+- **Décision : retenue en contrôle seulement** (140 requêtes par jour au plus) ; **plus interrogée depuis le 23/11/2026** : ses réponses viennent de RIS (fiche 19), que la collecte emploie déjà ; ce n'est pas un chemin indépendant (`docs/contre-verification.md`, § 3).
   - Aucune donnée de RIPEstat n'est republiée. Les exemples de la méthode citent IPtoASN.
   - La page « Vérifier vous-même » renvoie le lecteur vers RIPEstat.
-  - Si le propriétaire juge que Sovermap relève de la « research » de l'art. 3.2, une déclaration par e-mail sera faite depuis une adresse sur sovermap.com.
+  - La déclaration de l'art. 3.2 est faite le 02/12/2026 (chantier 3, annexe 1, message 1), de `contact@sovermap.com` à l'adresse que donne l'article : le seul passage qui a interrogé RIPEstat (22/11/2026) et son résultat recompté, 132 couches concordantes sur 134 (98,5 %).
 
 ### 21. Fichiers de délégation des cinq registres régionaux (RIR)
 - **Producteurs** : RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC.
@@ -428,6 +428,8 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
 
 ### 26. Sources écartées pour IP → AS
 - **RouteViews** (CC BY 4.0) : `archive.routeviews.org` est fermé aux robots (`disallow: /`). Écartée pour l'instant.
+  - Leur page d'accueil (lue le 02/12/2026) : « licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0) » ; la citation demandée passe par leur DOI, 10.7264/1y7v-2d90.
+  - La question est posée le 02/12/2026 (chantier 3, annexe 1, message 4), de `contact@sovermap.com` à l'adresse de leur page « Contact » : l'instantané RIB quotidien (MRT) d'un seul collecteur, au plus un fichier par jour, par l'agent du projet, comme seconde source de l'AS qui annonce chaque adresse ; en attente de réponse. Rien n'est téléchargé avant leur accord écrit et une fiche complète.
 - **CAIDA, prefix2as et AS2Org** :
   - « a limited, non-exclusive, non-transferable, non-assignable, and terminable license » ;
   - chaque publication doit être déclarée à CAIDA ;
@@ -593,8 +595,9 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Ce qu'on en tire** : des **faits** qui confirment une chaîne de détention (« la société X détient 100 % de Y »), avec le document, la page, la date du document et la date de lecture. Le texte n'est pas recopié.
 - **Exemple** : le document d'enregistrement universel 2025 d'OVH Groupe, § 1.7.2, déposé à l'AMF le 07/11/2025. Il indique que la société détient directement 100 % d'OVH SAS. Cela confirme GLEIF (fiche 31).
 - **Décision : retenue**, comme seconde source de la maison mère.
+- **La base BDIF de l'AMF** : aucun usage automatique. La question de sa consultation automatisée et de ses conditions de réutilisation est posée le 02/12/2026 (chantier 3, annexe 1, message 5), de `contact@sovermap.com` à la personne responsable de l'accès aux documents administratifs de l'AMF (PRADA), que sa page officielle charge « des questions relatives à la réutilisation des informations publiques » (sa page « Nous contacter » n'offre que des formulaires) ; en attente de réponse.
 - **Lecture** (chantier 3, C3-5) : quand le site d'un groupe est fermé aux robots, le document est téléchargé à la main par le propriétaire, dans un navigateur ordinaire, puis lu en local par une bibliothèque libre (pypdf), jamais par un service en ligne ; la source citée est la page officielle du groupe qui annonce ou publie le document.
-- **Documents lus** : OVH Groupe, document d'enregistrement universel 2025 (lu le 18/11/2026) ; Dassault Systèmes, document d'enregistrement universel 2025, déposé à l'AMF le 31/03/2026 (téléchargé à la main, lu le 28/11/2026 ; note 28 et § 6.3.2 : référentiels 0.5) ; téléchargés à la main par le propriétaire et lus en local le 01/12/2026 (référentiels 0.6 ; les faits, avec leurs pages, dans le relevé du jour, hors du dépôt) : Thales, document d'enregistrement universel 2025, déposé à l'AMF le 02/04/2026 (§ 6.1 et 6.2 ; note 15) ; Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026 ; § E.3.1.2), le document annuel 2026 ne paraissant qu'au printemps 2027 et le capital ayant changé en mars 2026 ; Bouygues, document d'enregistrement universel 2025, déposé à l'AMF le 19/03/2026, dans sa traduction anglaise (§ 5.3.3 et 5.3.4 ; note 25 : les numéros de page peuvent différer de la version officielle, en français). Les sources citées sont les pages officielles qui publient ces documents (`thalesgroup.com`, `investors.worldline.com`, `bouygues.com`). Aucun nom de personne n'est repris : un contrôle par des personnes se dit « personnes physiques ».
+- **Documents lus** : OVH Groupe, document d'enregistrement universel 2025 (lu le 18/11/2026) ; Dassault Systèmes, document d'enregistrement universel 2025, déposé à l'AMF le 31/03/2026 (téléchargé à la main, lu le 28/11/2026 ; note 28 et § 6.3.2 : référentiels 0.5) ; téléchargés à la main par le propriétaire et lus en local le 01/12/2026 (référentiels 0.6 ; les faits, avec leurs pages, dans le relevé du jour, hors du dépôt) : Thales, document d'enregistrement universel 2025, déposé à l'AMF le 02/04/2026 (§ 6.1 et 6.2 ; note 15) ; Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026 ; § E.3.1.2), le document annuel 2026 ne paraissant qu'au printemps 2027 et le capital ayant changé en mars 2026 ; Bouygues, document d'enregistrement universel 2025, déposé à l'AMF le 19/03/2026, dans sa traduction anglaise (§ 5.3.3 et 5.3.4 ; note 25 : les numéros de page peuvent différer de la version officielle, en français). Les sources citées sont les pages officielles qui publient ces documents (`thalesgroup.com`, `investors.worldline.com`, `bouygues.com`). Aucun nom de personne n'est repris : un contrôle par des personnes se dit « personnes physiques ». Altice France S.A.S., comptes consolidés de l'exercice 2025 et leur rapport de gestion (téléchargés à la main par le propriétaire depuis la page « Financial Documentation » d'alticefrance.com, lus en local le 02/12/2026) : ce sont les documents que les référentiels citent déjà (lus le 21/11/2026), d'un seul producteur, le groupe Altice ; ils confirment les faits sans en contredire aucun, mais aucun maillon n'y gagne un second producteur : le lien d'Altice France vers Next Alt reste « probable » (pas de version 0.7).
 
 ### 56. Légifrance (DILA) : textes juridiques
 - **Producteur** : Direction de l'information légale et administrative (DILA).
@@ -635,6 +638,7 @@ Chaque suffixe est lu dans la documentation du fournisseur, le 18/11/2026 :
 - **Pièges** : une qualification a une date de fin (Outscale : 30/11/2026 ; OVH, Hosted Private Cloud : 29/12/2026) ; un service peut changer de nom d'une édition à l'autre ; l'extraction du PDF en texte mélange les cellules sur plusieurs lignes (relire le tableau en mode « table »).
 - **Mise à jour** : un nouveau relevé manuel à chaque nouvelle édition mensuelle, déposé par le propriétaire ; la date de l'édition est publiée avec la couche. Plus tard, et sur décision du propriétaire : demander à l'ANSSI une version ouverte de la liste.
 - **Décision : retenue (relevé manuel daté).**
+- **La certification HDS** (hébergeurs de données de santé, Agence du numérique en santé) : aucune liste en fichier n'est publiée (la liste des hébergeurs certifiés est une page d'esante.gouv.fr). La demande d'un fichier sous licence ouverte (chantier 3, annexe 1, message 2) ne peut passer que par leur formulaire de contact, protégé par un CAPTCHA : le propriétaire l'envoie lui-même, au nom de Sovermap ; rien n'est relevé avant leur réponse et une fiche complète.
 
 ### 41. Natural Earth
 - **Producteur** : projet Natural Earth (domaine public).

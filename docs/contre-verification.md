@@ -52,7 +52,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
   - un utilisateur qui fait une recherche avec RIPEstat en déclare les résultats au RIPE NCC, par un e-mail à l'adresse du service que donne l'article (« they must notify the RIPE NCC about the results of this research ») ;
   - quand il publie ces résultats, il cite le RIPE NCC et la source des données de RIPEstat, si elle est autre.
 - **L'article 3.3** interdit de redistribuer les données de RIPEstat : aucune n'est publiée ici, seulement la concordance.
-- **Ce que fait Sovermap** : le passage du 22/11/2026 cite « RIPE NCC, RIPEstat (données de RIS, du RIPE NCC) ». La déclaration par e-mail se fera au chantier 3, depuis une adresse sur sovermap.com (décision du propriétaire du 22/11/2026, point 13, Q2 A).
+- **Ce que fait Sovermap** : le passage du 22/11/2026 cite « RIPE NCC, RIPEstat (données de RIS, du RIPE NCC) ». La déclaration par e-mail est faite le 02/12/2026, de `contact@sovermap.com` (décision du propriétaire du 22/11/2026, point 13, Q2 A ; chantier 3, annexe 1, message 1) : ce passage et son résultat recompté, 132 couches concordantes sur 134 (98,5 %).
 
 ## 6. Les passages
 
