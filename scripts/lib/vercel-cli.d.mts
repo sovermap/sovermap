@@ -7,6 +7,8 @@ export declare const INSTALLER_CLI: string;
 export declare function cheminCli(env?: Record<string, string | undefined>, temporaire?: string): string | null;
 export declare function jsonDeLaSortie(sortie: string): unknown;
 export declare function cliNonVerifiee(vc: string, plateforme?: string): string | null;
+export declare const ID_REGLE_PERMANENTE: string;
+export declare function cibleRefusee(deploiement: unknown, projectId: unknown): string | null;
 export declare function argumentsRefuses(args: string[], contexte?: { ouverture?: boolean }): string | null;
 export declare function environnementCli<T extends Record<string, string | undefined>>(env: T): T;
 export declare function argumentsPreversion(jeton: string, sha: string, mode: string): string[];

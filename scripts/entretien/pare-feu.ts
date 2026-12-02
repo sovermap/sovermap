@@ -24,13 +24,11 @@ import {
   cheminCli,
   cliNonVerifiee,
   environnementCli,
+  ID_REGLE_PERMANENTE,
   INSTALLER_CLI,
   jsonDeLaSortie,
   PROJET,
 } from "../lib/vercel-cli.mjs";
-
-/** The permanent rule's identifier at Vercel (it keeps the one of its first name). */
-const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiographies_mEbYHb";
 
 type Regles = { hasDraft?: boolean; rules?: { id: string; name: string; active: boolean }[] };
 type Apercu = { data?: { effectsDigest?: string; effects?: unknown[] } };

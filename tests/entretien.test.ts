@@ -13,8 +13,10 @@ import {
   argumentsRefuses,
   changementsDuBrouillon,
   cheminCli,
+  cibleRefusee,
   cliNonVerifiee,
   environnementCli,
+  ID_REGLE_PERMANENTE,
   INSTALLER_CLI,
   jsonDeLaSortie,
   porteDesVariables,
@@ -190,6 +192,77 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       expect(argumentsRefuses(avecSecret) ?? "", avecSecret.join(" ")).not.toContain(secret);
       expect(argumentsRefuses(avecSecret), avecSecret.join(" ")).not.toBeNull();
     }
+  });
+
+  it("lets a rule be replaced only by one that refuses, and never touches the permanent rule (the second fresh review of PR 22)", () => {
+    const mettre = (regle: string, ...options: string[]) => [
+      "firewall",
+      "rules",
+      "update",
+      regle,
+      "--project",
+      "sovermap",
+      ...options,
+      "--yes",
+    ];
+    const refuse = {
+      name: "Urgence (b) : seulement la page d'attente",
+      description: "exemple",
+      conditionGroup: [{ conditions: [{ type: "path", op: "re", value: "^/(?!attente)", neg: true }] }],
+      action: { mitigate: { action: "deny" } },
+    };
+    expect(argumentsRefuses(mettre("rule_exemple_b", "--data", JSON.stringify(refuse)))).toBeNull();
+    expect(
+      argumentsRefuses(mettre("rule_exemple_b", "--condition", '{ "value": "/", "op": "pre", "type": "path" }')),
+    ).toBeNull();
+    for (const autre of [
+      { ...refuse, action: { mitigate: { action: "redirect", redirect: { location: "https://exemple.invalid" } } } },
+      { ...refuse, action: { mitigate: { action: "bypass" } } },
+      { ...refuse, action: { mitigate: { action: "challenge" } } },
+      { ...refuse, autre: true },
+      { ...refuse, conditionGroup: [{ conditions: [{ type: "header", op: "eq", key: "x", value: "y" }] }] },
+      { ...refuse, conditionGroup: [] },
+    ]) {
+      expect(argumentsRefuses(mettre("rule_exemple_b", "--data", JSON.stringify(autre)))).not.toBeNull();
+    }
+    for (const condition of [
+      '{"type":"path","op":"pre","value":"/radiographie"}',
+      '{"type":"host","op":"pre","value":"/"}',
+      "[]",
+    ]) {
+      expect(argumentsRefuses(mettre("rule_exemple_b", "--condition", condition)), condition).not.toBeNull();
+    }
+    for (const commande of ["enable", "disable"]) {
+      const permanente = ["firewall", "rules", commande, ID_REGLE_PERMANENTE, "--project", "sovermap", "--yes"];
+      expect(argumentsRefuses(permanente), commande).not.toBeNull();
+    }
+    expect(argumentsRefuses(mettre(ID_REGLE_PERMANENTE, "--data", JSON.stringify(refuse)))).not.toBeNull();
+    // The effects' digest never starts with a dash, which the CLI would read as an option.
+    const publier = ["firewall", "publish", "--project", "sovermap", "--confirm-name", "sovermap", "--effects-digest"];
+    expect(argumentsRefuses([...publier, "abc123def456"])).toBeNull();
+    expect(argumentsRefuses([...publier, "--global-config"])).not.toBeNull();
+  });
+
+  it("rolls back or promotes only a production deployment of the linked project, read from Vercel", () => {
+    expect(cibleRefusee({ projectId: "prj_exemple", target: "production" }, "prj_exemple")).toBeNull();
+    expect(cibleRefusee({ projectId: "prj_autre", target: "production" }, "prj_exemple")).toMatch(/autre projet/);
+    expect(cibleRefusee({ projectId: "prj_exemple", target: null }, "prj_exemple")).toMatch(/production/);
+    expect(cibleRefusee({ projectId: "prj_exemple" }, "prj_exemple")).toMatch(/production/);
+    expect(cibleRefusee(null, "prj_exemple")).toMatch(/ne se lit pas/);
+    expect(cibleRefusee({ projectId: "prj_exemple", target: "production" }, "")).toMatch(/autre projet/);
+  });
+
+  it("gives the CLI none of the secrets of .env.local, nor the token", () => {
+    const env = environnementCli({
+      PATH: "C:/exemple",
+      VERCEL_TOKEN: "a",
+      BREVO_API_KEY: "b",
+      CLOUDFLARE_API_TOKEN: "c",
+      CLOUDFLARE_WORKERS_TOKEN: "d",
+      ALERTE_DESTINATION: "e",
+      EDITEUR_NOM: "f",
+    });
+    expect(Object.keys(env).sort()).toEqual(["PATH", "VERCEL_TELEMETRY_DISABLED", "__VERCEL_NATIVE_DOWNLOAD"]);
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -426,7 +499,9 @@ describe("the tools use those checks", () => {
     // The token in the CLI's own environment, never on its command line (a « -- » would turn it into a plain word).
     expect(urgence).toContain("VERCEL_TOKEN: jeton");
     expect(urgence).not.toMatch(/["'`]--token["'`]/);
-    expect(urgence).toContain('projectName !== "sovermap"');
+    expect(urgence).toContain("projet?.projectName !== PROJET");
+    expect(urgence).toContain("cibleRefusee(");
+    expect(urgence).toContain("VERCEL_PROJECT_ID: projectId");
     for (const outil of [preversion, pareFeu, urgence]) {
       expect(outil).toContain("cheminCli()");
       expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);

@@ -95,21 +95,72 @@ export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.a
   return null;
 }
 
-/** What a value of an emergency's command may be: a pattern, or a test (a rule's JSON). */
+/** The permanent rule's identifier at Vercel (scripts/entretien/pare-feu.ts sets it from the code): never an emergency's. */
+export const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiographies_mEbYHb";
+
+/** What a value of an emergency's command may be: a pattern, or a test. */
 const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
-const REGLE = /^rule_[A-Za-z0-9_]{1,80}$/;
+/** @param {string} v an emergency rule, (a) or (b): never the permanent one */
+const regleUrgence = (v) => /^rule_[A-Za-z0-9_]{1,80}$/.test(v) && v !== ID_REGLE_PERMANENTE;
 const DEPLOIEMENT = /^dpl_[A-Za-z0-9]{10,40}$/;
 const PROJET_SEUL = /^sovermap$/;
-const EMPREINTE = /^[A-Za-z0-9_-]{8,128}$/;
+/** The effects' digest: never a leading dash, which the CLI would read as an option (the second fresh review of PR 22). */
+const EMPREINTE = /^[A-Za-z0-9_][A-Za-z0-9_-]{7,127}$/;
 /** @param {string} v */
-const json = (v) => {
-  if (v.length > 4000 || v.startsWith("-")) return false;
+const objetJson = (v) => {
+  if (v.length > 4000) return null;
   try {
-    JSON.parse(v);
-    return true;
+    const o = JSON.parse(v);
+    return o !== null && typeof o === "object" && !Array.isArray(o) ? o : null;
   } catch {
-    return false;
+    return null;
   }
+};
+/**
+ * « --condition »: only the condition of docs/urgence.md, § 3.1, every path refused (the rule (b) widened to the whole
+ * site), whatever its spacing.
+ * @param {string} v
+ */
+const conditionToutLeSite = (v) => {
+  const o = objetJson(v);
+  return (
+    o !== null &&
+    Object.keys(o).sort().join(",") === "op,type,value" &&
+    o.type === "path" &&
+    o.op === "pre" &&
+    o.value === "/"
+  );
+};
+/**
+ * « --data » replaces a whole rule (the CLI's help: « Replace rule with a JSON payload »): only a rule that refuses
+ * (« deny »), with the keys of the code's rules (lib/pare-feu.ts), conditions on paths only; never a redirection, a
+ * bypass or a challenge (the second fresh review of PR 22). Refusing too much shuts the site, which an emergency allows.
+ * @param {string} v
+ */
+const regleQuiRefuse = (v) => {
+  const o = objetJson(v);
+  if (o === null) return false;
+  const cles = Object.keys(o).sort().join(",");
+  if (cles !== "action,conditionGroup,description,name" && cles !== "action,active,conditionGroup,description,name")
+    return false;
+  if (JSON.stringify(o.action) !== JSON.stringify({ mitigate: { action: "deny" } })) return false;
+  if (typeof o.name !== "string" || typeof o.description !== "string") return false;
+  if ("active" in o && typeof o.active !== "boolean") return false;
+  if (!Array.isArray(o.conditionGroup) || o.conditionGroup.length === 0) return false;
+  return o.conditionGroup.every(
+    (/** @type {unknown} */ g) =>
+      g !== null &&
+      typeof g === "object" &&
+      Object.keys(g).join(",") === "conditions" &&
+      Array.isArray(/** @type {{ conditions: unknown }} */ (g).conditions) &&
+      /** @type {{ conditions: unknown[] }} */ (g).conditions.every(
+        (c) =>
+          c !== null &&
+          typeof c === "object" &&
+          /** @type {{ type?: unknown }} */ (c).type === "path" &&
+          Object.keys(c).every((k) => ["type", "op", "value", "neg"].includes(k)),
+      ),
+  );
 };
 
 /**
@@ -121,8 +172,10 @@ const json = (v) => {
  * the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the CLI and its token.
  * Production deploys by the workflow alone; a deletion and a preview have their own tools (supprimer-deploiement.mjs,
  * preversion.mjs); « promote » never takes « --yes », which would build a preview again with the production's
- * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ».
- * @type {{ mots: string[], valeurs?: RegExp[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[] }[]}
+ * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ». The rules: the
+ * emergency ones only, never the permanent one. The deployments of « rollback » and « promote »: read from Vercel by
+ * the tool before the CLI runs (cibleRefusee).
+ * @type {{ mots: string[], valeurs?: (RegExp | ((v: string) => boolean))[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[] }[]}
  */
 const FORMES_URGENCE = [
   { mots: ["env", "ls"], options: {} },
@@ -135,20 +188,20 @@ const FORMES_URGENCE = [
   { mots: ["firewall", "rules", "list"], options: { "--project": PROJET_SEUL }, requises: ["--project"] },
   {
     mots: ["firewall", "rules", "enable"],
-    valeurs: [REGLE],
+    valeurs: [regleUrgence],
     options: { "--project": PROJET_SEUL, "--yes": null },
     requises: ["--project"],
   },
   {
     mots: ["firewall", "rules", "disable"],
-    valeurs: [REGLE],
+    valeurs: [regleUrgence],
     options: { "--project": PROJET_SEUL, "--yes": null },
     requises: ["--project"],
   },
   {
     mots: ["firewall", "rules", "update"],
-    valeurs: [REGLE],
-    options: { "--project": PROJET_SEUL, "--condition": json, "--data": json, "--yes": null },
+    valeurs: [regleUrgence],
+    options: { "--project": PROJET_SEUL, "--condition": conditionToutLeSite, "--data": regleQuiRefuse, "--yes": null },
     requises: ["--project"],
   },
   {
@@ -159,6 +212,25 @@ const FORMES_URGENCE = [
   { mots: ["rollback"], valeurs: [DEPLOIEMENT], options: { "--yes": null } },
   { mots: ["promote"], valeurs: [DEPLOIEMENT], options: {} },
 ];
+
+/**
+ * Why the deployment that « rollback » or « promote » names must not be their target, or null (the second fresh
+ * review of PR 22): the CLI acts on the deployment's own project, which may be another of the team, so it must be the
+ * linked project's (sovermap's); and a production deployment (promoting a preview would rebuild it with the
+ * production's variables).
+ * @param {unknown} deploiement the deployment as Vercel's API gives it (/v13/deployments/…)
+ * @param {unknown} projectId the linked project's identifier (.vercel/project.json)
+ * @returns {string | null}
+ */
+export function cibleRefusee(deploiement, projectId) {
+  if (deploiement === null || typeof deploiement !== "object") return "le déploiement ne se lit pas";
+  const d = /** @type {{ projectId?: unknown, target?: unknown }} */ (deploiement);
+  if (typeof projectId !== "string" || projectId === "" || d.projectId !== projectId) {
+    return "un déploiement d'un autre projet";
+  }
+  if (d.target !== "production") return "pas un déploiement de production";
+  return null;
+}
 
 /**
  * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null. A refusal never repeats an
@@ -200,7 +272,9 @@ export function argumentsRefuses(args, { ouverture = false } = {}) {
     if (!ok) return `la valeur de ${nom} n'est pas permise ici`;
   }
   const attendues = forme.valeurs ?? [];
-  if (valeurs.length !== attendues.length || !valeurs.every((v, i) => attendues[i]?.test(v) === true)) {
+  const passe = (/** @type {RegExp | ((v: string) => boolean) | undefined} */ r, /** @type {string} */ v) =>
+    r !== undefined && (typeof r === "function" ? r(v) : r.test(v));
+  if (valeurs.length !== attendues.length || !valeurs.every((v, i) => passe(attendues[i], v))) {
     return `les valeurs de « ${forme.mots.join(" ")} » ne sont pas celles des urgences`;
   }
   for (const r of forme.requises ?? []) if (!vues.has(r)) return `${r} est requis pour « ${forme.mots.join(" ")} »`;
@@ -208,13 +282,17 @@ export function argumentsRefuses(args, { ouverture = false } = {}) {
 }
 
 /**
- * The CLI's environment: never a binary downloaded (the switch of the deployment's workflow), never the token (it goes
- * as the CLI's option only), no telemetry.
+ * The CLI's environment: never a binary downloaded (the switch of the deployment's workflow), no telemetry, and none of
+ * the secrets that .env.local gives the tools (the second fresh review of PR 22: the Brevo key, the Cloudflare tokens,
+ * the alerts' address), nor the token: preversion.mjs and pare-feu.ts give it as the CLI's option, vercel.mjs in the
+ * CLI's own environment, after this.
  * @param {Record<string, string | undefined>} env
  */
 export function environnementCli(env) {
   const e = { ...env, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0" };
-  delete e.VERCEL_TOKEN;
+  for (const cle of Object.keys(e)) {
+    if (/TOKEN|SECRET|PASSWORD|PASSWD|_KEY|PRIVATE|DESTINATION|EDITEUR/i.test(cle)) delete e[cle];
+  }
   return e;
 }
 
