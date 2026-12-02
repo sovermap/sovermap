@@ -2,8 +2,18 @@
 // index and the canonical page of a company's list. Made-up values, no network.
 import { describe, expect, it } from "vitest";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
+import { CHEMINS_HORS_INDEX, enTetesHorsIndex } from "@/lib/hors-index";
 import { numeroDePage } from "@/lib/donnees/societes";
-import { ADRESSES_PAR_PLAN, indexDesPlans, jsonLdSite, PLAN_VIDE, plan, robotsDe } from "@/lib/referencement";
+import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
+import {
+  ADRESSES_PAR_PLAN,
+  indexDesPlans,
+  jsonLdSite,
+  metadonneesTexte,
+  PLAN_VIDE,
+  plan,
+  robotsDe,
+} from "@/lib/referencement";
 
 describe("the robots rule of a page (D.7)", () => {
   it("closes every page until the door and indexing are open, then follows the indexing policy", () => {
@@ -95,8 +105,54 @@ describe("the site's structured data (D.7, H.3)", () => {
     });
   });
 
-  it("names no person: the publisher stays anonymous (C3-1)", () => {
+  it("names no person: the publisher is named on the legal notices only (the owner's point 05)", () => {
     expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Person|author|founder|employee/);
+  });
+});
+
+describe("the legal notices, out of the indexes (the owner's point 05)", () => {
+  it("are « noindex, follow » once indexing opens, and the other text pages keep the site's rule", () => {
+    const ancien = process.env["SITE_INDEXING"];
+    const ancienne = process.env["SITE_PUBLIC"];
+    process.env["SITE_INDEXING"] = "open";
+    process.env["SITE_PUBLIC"] = "open";
+    try {
+      expect(metadonneesTexte(mentionsLegales).robots).toEqual({ index: false, follow: true });
+      for (const p of PAGES_DE_TEXTE.filter((page) => page.horsIndex !== true)) {
+        expect(metadonneesTexte(p).robots).toBeUndefined();
+      }
+    } finally {
+      if (ancien === undefined) delete process.env["SITE_INDEXING"];
+      else process.env["SITE_INDEXING"] = ancien;
+      if (ancienne === undefined) delete process.env["SITE_PUBLIC"];
+      else process.env["SITE_PUBLIC"] = ancienne;
+    }
+  });
+
+  it("are the only page kept out, and the header's list says the same", () => {
+    expect(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin)).toEqual(["/mentions-legales"]);
+    expect([...CHEMINS_HORS_INDEX]).toEqual(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin));
+  });
+
+  it("get their « noindex, follow » header once indexing opens, after the site's own headers (the fresh review of PR 16)", async () => {
+    expect(enTetesHorsIndex(false)).toEqual([]);
+    expect(enTetesHorsIndex(true)).toEqual([
+      { source: "/mentions-legales", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
+    ]);
+    const anciens = { indexation: process.env["SITE_INDEXING"], porte: process.env["SITE_PUBLIC"] };
+    process.env["SITE_INDEXING"] = "open";
+    process.env["SITE_PUBLIC"] = "open";
+    try {
+      const regles = (await (await import("../next.config")).default.headers?.()) ?? [];
+      const i = regles.findIndex((r) => r.source === "/mentions-legales");
+      expect(i).toBeGreaterThan(regles.findIndex((r) => r.source === "/:path*"));
+      expect(regles[i]?.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, follow" }]);
+    } finally {
+      if (anciens.indexation === undefined) delete process.env["SITE_INDEXING"];
+      else process.env["SITE_INDEXING"] = anciens.indexation;
+      if (anciens.porte === undefined) delete process.env["SITE_PUBLIC"];
+      else process.env["SITE_PUBLIC"] = anciens.porte;
+    }
   });
 });
 

@@ -20,11 +20,17 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
-import { CHEMINS_SANS_ENTRAINEMENT, PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import {
+  CHEMINS_SANS_ENTRAINEMENT,
+  PASSAGES_DU_PARE_FEU,
+  REFUS_DU_PARE_FEU,
+  ROBOTS_ENTRAINEMENT,
+} from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
+import { ecartsMentions } from "./lib/mentions-controle";
 import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
@@ -91,8 +97,13 @@ const problems: string[] = [];
 
 async function main() {
   const origin = (values.url ?? "").replace(/\/$/, "");
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin)) throw new ProbeFailure("--url attend une origine https (ou SOVERMAP_PRODUCTION_URL).");
-  const commit = (values.commit ?? process.env["GITHUB_SHA"] ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }))
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin))
+    throw new ProbeFailure("--url attend une origine https (ou SOVERMAP_PRODUCTION_URL).");
+  const commit = (
+    values.commit ??
+    process.env["GITHUB_SHA"] ??
+    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" })
+  )
     .trim()
     .slice(0, 7)
     .toLowerCase();
@@ -101,7 +112,8 @@ async function main() {
   const porteOuverte = values["porte-ouverte"] === true;
   const indexationOuverte = values["indexation-ouverte"] === true;
   const alias = values.alias ?? [];
-  if (alias.some((a) => !/^https?:\/\/[a-z0-9.-]+\/?$/i.test(a))) throw new ProbeFailure("--alias attend des origines http ou https.");
+  if (alias.some((a) => !/^https?:\/\/[a-z0-9.-]+\/?$/i.test(a)))
+    throw new ProbeFailure("--alias attend des origines http ou https.");
 
   // 1. The expected commit.
   const deadline = Date.now() + waitSeconds * 1000;
@@ -112,12 +124,14 @@ async function main() {
     home = await get(`${origin}/`);
   }
   if (home.status !== 200) problems.push(`/ répond ${home.status}`);
-  if (servedVersion(home.text) !== commit) problems.push(`la production sert ${servedVersion(home.text) ?? "?"}, pas ${commit}`);
+  if (servedVersion(home.text) !== commit)
+    problems.push(`la production sert ${servedVersion(home.text) ?? "?"}, pas ${commit}`);
 
   // 2. Security headers.
   const h = home.headers;
   const csp = h.get("content-security-policy") ?? "";
-  if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) problems.push("CSP absente ou incomplète");
+  if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'"))
+    problems.push("CSP absente ou incomplète");
   if (/https?:\/\//.test(csp)) problems.push("la CSP autorise un autre domaine");
   // Exactly one HSTS header (two would read here as one value joined by a comma), with the value of the door's state.
   const hstsAttendu = hsts(porteOuverte);
@@ -131,15 +145,18 @@ async function main() {
   }
   if (h.get("cross-origin-opener-policy") !== "same-origin") problems.push("COOP absente");
   if (h.get("cross-origin-resource-policy") !== "same-origin") problems.push("CORP absente");
-  if (!(h.get("permissions-policy") ?? "").includes("camera=()")) problems.push("Permissions-Policy absente ou ouverte");
+  if (!(h.get("permissions-policy") ?? "").includes("camera=()"))
+    problems.push("Permissions-Policy absente ou ouverte");
   if (h.get("set-cookie")) problems.push("un cookie est posé");
 
   // 3. Closed to search engines until indexing opens.
   if (!indexationOuverte) {
     if (!(h.get("x-robots-tag") ?? "").includes("noindex")) problems.push("en-tête X-Robots-Tag noindex absent");
-    if (!/<meta name="robots" content="noindex, ?nofollow"/.test(home.text)) problems.push("balise robots noindex absente");
+    if (!/<meta name="robots" content="noindex, ?nofollow"/.test(home.text))
+      problems.push("balise robots noindex absente");
     const robots = await get(`${origin}/robots.txt`);
-    if (robots.status !== 200 || !/^Disallow:\s*\/\s*$/m.test(robots.text)) problems.push("robots.txt n'interdit pas tout");
+    if (robots.status !== 200 || !/^Disallow:\s*\/\s*$/m.test(robots.text))
+      problems.push("robots.txt n'interdit pas tout");
     const sitemap = await get(`${origin}/sitemap.xml`);
     if (/<url>|<sitemap>/i.test(sitemap.text)) problems.push("le plan du site n'est pas vide");
   } else {
@@ -186,6 +203,14 @@ async function main() {
         }),
       );
     }
+    // Behind an open door, the legal notices name the publisher, and stay out of the indexes (the owner's point 05).
+    const mentions = await get(`${origin}/mentions-legales`);
+    problems.push(
+      ...ecartsMentions(
+        { status: mentions.status, texte: mentions.text, robots: mentions.headers.get("x-robots-tag") },
+        indexationOuverte,
+      ),
+    );
     // Behind an open door, IndexNow's key (H.5: the engines read it before taking the changed addresses) and llms.txt
     // (E.4: one sentence until indexing opens, then the day's whole files).
     const cle = await get(`${origin}${CHEMIN_CLE_INDEXNOW}`);
@@ -193,7 +218,11 @@ async function main() {
       problems.push(`${CHEMIN_CLE_INDEXNOW} répond ${cle.status}, sans la clé IndexNow`);
     }
     const llms = await get(`${origin}/llms.txt`);
-    if (llms.status !== 200 || !/^text\/plain/i.test(llms.headers.get("content-type") ?? "") || !llms.text.startsWith("# Sovermap")) {
+    if (
+      llms.status !== 200 ||
+      !/^text\/plain/i.test(llms.headers.get("content-type") ?? "") ||
+      !llms.text.startsWith("# Sovermap")
+    ) {
       problems.push(`/llms.txt répond ${llms.status}, pas le texte de Sovermap`);
     } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
       problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);

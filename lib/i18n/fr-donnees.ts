@@ -11,15 +11,16 @@ export const donneesOuvertes = {
   fichiers: "Les fichiers du jour",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Leurs liens de téléchargement seront donnés ici à l’ouverture du site.",
-  fichiersDate: (date: string) =>
-    `L’état publié du ${date}, remplacé chaque jour, avant l’ouverture marqué «${NBSP}en préparation${NBSP}».`,
+  fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
+  /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word (pipeline/citer.ts). */
+  citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
   noms: {
     "sovermap-domains.csv": "les domaines, couche par couche (CSV)",
     "sovermap-domains.json": "les domaines (JSON)",
     "sovermap-operators.csv": "les exploitants, sociétés ou organismes publics (CSV)",
     "sovermap-operators.json": "les exploitants (JSON)",
-    "sovermap-ministries.csv": "les ministères (CSV)",
-    "sovermap-ministries.json": "les ministères (JSON)",
+    "sovermap-ministries.csv": "les ministères et services (CSV)",
+    "sovermap-ministries.json": "les ministères et services (JSON)",
     "sovermap-countries.csv": "les pays des sièges (CSV)",
     "sovermap-countries.json": "les pays des sièges (JSON)",
     "datapackage.json": "le schéma de chaque fichier, ses champs décrits en français, sa licence et ses sources",

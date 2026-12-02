@@ -5,6 +5,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { ListeAttributions } from "@/components/donnees/ListeAttributions";
 import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
@@ -60,6 +61,13 @@ export async function PageDonnees({ langue, searchParams }: PropsPage) {
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
         <p>{t.fichiersDate(date(d.date))}</p>
+        {/* The reference to cite, word for word the one of etat.json (pipeline/citer.ts), once the day is published; in
+            French on an English page, marked as such (WCAG 3.1.2). */}
+        {d.citer === null ? null : (
+          <p>
+            <AvecValeurFrancaise langue={langue} phrase={t.citer} valeur={d.citer} />
+          </p>
+        )}
         {fichiers.every(({ adresse }) => adresse === null) ? <p>{t.sansLiens}</p> : null}
         <ul>
           {fichiers.map(({ fichier, adresse }) => (

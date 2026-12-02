@@ -14,8 +14,11 @@ export type Chiffre = {
   probablePourcent: number;
   nonDeterminePourcent: number;
 };
+/**
+ * The day's figures. Their « en préparation » warning is never shown: once the site is open, it would be false; behind
+ * a closed door, no page shows them (the fresh review of the opening's branch, 01/12/2026).
+ */
 export type Chiffres = {
-  avertissement: string | null;
   chiffreTitre: Chiffre;
   sousChiffreGouvFr: Chiffre | null;
   serveursDeNoms: Chiffre | null;
@@ -43,9 +46,7 @@ export function lireChiffres(valeur: unknown): Chiffres | null {
   const o = objet(valeur);
   const chiffreTitre = chiffreDe(o?.["chiffreTitre"]);
   if (o === null || chiffreTitre === null) return null;
-  const avertissement = o["avertissement"];
   return {
-    avertissement: typeof avertissement === "string" && avertissement.length <= 300 ? avertissement : null,
     chiffreTitre,
     sousChiffreGouvFr: chiffreDe(o["sousChiffreGouvFr"]),
     serveursDeNoms: chiffreDe(o["serveursDeNoms"]),

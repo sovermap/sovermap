@@ -2,6 +2,7 @@
 // CLI's own folder and a lock file. Plain JavaScript, so that the .mjs tools import it without a build (types:
 // vercel-cli.d.mts).
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 /** The CLI's version, as scripts/entretien/cli-vercel-pc.sh and scripts/deploiement/cli-vercel.sh install it (a test). */
@@ -15,6 +16,28 @@ export const ALIAS_PRODUCTION = ["sovermap.com", "www.sovermap.com", "sovermap.v
 
 /** The Windows binary's package, beside the launcher. */
 const NATIF = ["@vercel", "vc-native-win32-x64"];
+
+/** The command that installs the verified CLI where the tools look for it first. */
+export const INSTALLER_CLI = 'bash scripts/entretien/cli-vercel-pc.sh "$LOCALAPPDATA/sovermap/cli-vercel"';
+
+/**
+ * The verified CLI's vc.js, as the maintenance tools look for it: SOVERMAP_CLI_VERCEL (its vc.js), else
+ * %LOCALAPPDATA%\sovermap\cli-vercel (outside the temporary folder, which Windows emptied, probably by its Storage
+ * Sense), else the temporary folder. A relative path is never taken: it would be read from the current folder, the
+ * repository itself (the fresh review of PR 19); a relative SOVERMAP_CLI_VERCEL gives null, and the tool refuses.
+ * @param {Record<string, string | undefined>} env
+ * @param {string} temporaire
+ * @returns {string | null}
+ */
+export function cheminCli(env = process.env, temporaire = tmpdir()) {
+  const absolu = (/** @type {string | undefined} */ p) => typeof p === "string" && p !== "" && path.isAbsolute(p);
+  const donne = env["SOVERMAP_CLI_VERCEL"];
+  if (donne !== undefined && donne !== "") return absolu(donne) ? path.resolve(donne) : null;
+  const dossier = absolu(env["LOCALAPPDATA"])
+    ? path.join(env["LOCALAPPDATA"] ?? "", "sovermap", "cli-vercel")
+    : path.join(temporaire, "sovermap-cli-vercel");
+  return path.join(dossier, "node_modules", "vercel", "dist", "vc.js");
+}
 
 /**
  * The JSON object that the CLI prints among its own lines of text (from the first « { » to the last « } »), or null

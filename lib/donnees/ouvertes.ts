@@ -37,12 +37,29 @@ export function adresseFichierOuvert(
 }
 
 export type SourceDatee = { id: string; fiche: number; etat: string; date: string | null };
-export type DonneesOuvertes = { date: string; methode: string | null; sources: SourceDatee[] };
+export type DonneesOuvertes = { date: string; methode: string | null; citer: string | null; sources: SourceDatee[] };
 
 const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
-/** The day's date, the method's version and the dated sources, from the published etat.json, checked field by field. */
+/**
+ * The reference to cite, word for word the one of etat.json (pipeline/citer.ts): only when the day's state says it is
+ * published, and when it has the reference's form; null otherwise (a day « en préparation » cites nothing).
+ */
+function citerDe(etat: EtatPublie): string | null {
+  const citer = etat.brut["citer"];
+  return etat.statut === "publie" &&
+    typeof citer === "string" &&
+    citer.length <= 300 &&
+    /^Sovermap, état publié du \d{4}-\d{2}-\d{2}, https:\/\/sovermap\.com\/donnees, Licence Ouverte 2\.0\.$/.test(citer)
+    ? citer
+    : null;
+}
+
+/**
+ * The day's date, the method's version, the reference to cite and the dated sources, from the published etat.json,
+ * checked field by field.
+ */
 export function donneesOuvertesDe(etat: EtatPublie): DonneesOuvertes {
   const regles = objet(objet(etat.brut["versions"])?.["regles"]);
   const methode = regles?.["methode"];
@@ -50,6 +67,7 @@ export function donneesOuvertesDe(etat: EtatPublie): DonneesOuvertes {
   return {
     date: etat.date,
     methode: typeof methode === "string" && /^\d{1,3}(\.\d{1,3}){1,2}$/.test(methode) ? methode : null,
+    citer: citerDe(etat),
     sources: sources.flatMap((s): SourceDatee[] => {
       const o = objet(s);
       const id = o?.["id"];

@@ -373,13 +373,26 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
 });
 
 describe("the figures", () => {
-  it("say « at least » the confirmed share, over the « État » domains that answer, marked « en préparation »", () => {
+  it("say « at least » the confirmed share, over the « État » domains that answer, published with the reference to cite", () => {
     const e = etat(10, 2);
     e.domaines.set("autre.example", domaine("autre.example", "hors État"));
     e.noms.set("www.autre.example", nom("www.autre.example", "autre.example", "cloud-us", true));
-    const c = chiffres(e, "0.2") as { statut: string; chiffreTitre: { domaines: number; auMoinsPourcent: number } };
-    expect(c.statut).toBe("preparation");
+    const c = chiffres(e, "0.2", "2026-12-01", true) as {
+      statut: string;
+      citer: string;
+      chiffreTitre: { domaines: number; auMoinsPourcent: number };
+    };
+    expect(c.statut).toBe("publie");
+    expect(c.citer).toBe("Sovermap, état publié du 2026-12-01, https://sovermap.com/donnees, Licence Ouverte 2.0.");
+    expect(c).not.toHaveProperty("avertissement");
     expect(c.chiffreTitre).toMatchObject({ domaines: 10, auMoinsPourcent: 20 });
+    // Until the door of the site opens (pipeline/citer.ts): « en préparation », with its warning, and no reference.
+    const avant = chiffres(e, "0.2", "2026-12-01", false);
+    expect(avant).toMatchObject({
+      statut: "preparation",
+      avertissement: "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
+    });
+    expect(avant).not.toHaveProperty("citer");
   });
 });
 

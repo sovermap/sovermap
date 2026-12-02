@@ -29,7 +29,7 @@ for (const page of PAGES_DE_TEXTE) {
   }
   parties.push("**Sources**", page.sources.map((s) => `- ${texte(s)}`).join("\n"));
   parties.push(
-    `*Révisé le ${dateFr(page.revision)}* ; ${page.relu ? "relu par l'éditeur" : "pas encore relu par l'éditeur"}.`,
+    `*Révisé le ${dateFr(page.revision)}* ; ${page.ia ? "mention de l'IA sous le titre" : "sans mention de l'IA"}.`,
   );
 }
 process.stdout.write(`${parties.join("\n\n")}\n`);

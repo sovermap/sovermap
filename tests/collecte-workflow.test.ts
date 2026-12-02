@@ -134,6 +134,20 @@ describe("the collection's workflow", () => {
     expect(publier).not.toContain("diagnostic");
   });
 
+  it("gives the day's Release the words of the state it carries, never a red publication (I.3, the reviews of the opening)", () => {
+    const publier = tache("publier");
+    // The status comes from the published etat.json, never from PORTE at the time of the Release.
+    expect(publier).toContain(`statut="$(jq -r '.statut // empty' etat.json)"`);
+    expect(publier).not.toMatch(/\$PORTE/);
+    // Each edit of the Release only warns when it fails: the day is published already.
+    const edits = publier.match(/gh release edit donnees-courant[^\n]*\n[^\n]*/g) ?? [];
+    expect(edits).toHaveLength(2);
+    for (const e of edits) expect(e).toMatch(/\|\|\n\s+echo "::warning::/);
+    // The workflow reads PORTE as an environment variable only, for the data's state and the downloads' agent.
+    expect(workflow).toContain("  PORTE: ${{ vars.PORTE }}");
+    expect(workflow.match(/\$\{\{ vars\.PORTE \}\}/g)).toHaveLength(1);
+  });
+
   it("measures the day the check named, never the clock's", () => {
     for (const nom of MESURE) {
       expect(tache(nom)).toContain("DATE: ${{ needs.jour.outputs.date }}");

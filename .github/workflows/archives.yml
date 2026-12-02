@@ -2,7 +2,8 @@ name: Archives
 
 # On the 1st of each month at 00:13 UTC, before that day's collection (brief B.8 and F.2), the release « donnees-AAAA-MM »
 # of the month that ended: the full state of its last published day, in JSON and CSV, compressed, with each name's exact addresses and their TTL (left out of
-# the daily fragments). Marked « pre-release » and « en préparation » until the opening.
+# the daily fragments). Published with the reference to cite since the opening (until then: « pre-release » and
+# « en préparation »).
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
 # again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
@@ -17,6 +18,12 @@ permissions:
 concurrency:
   group: archives
   cancel-in-progress: false
+
+env:
+  # The door of the site (the variable set at the opening, read by the daily check too): the archive and its Release say
+  # they are published, with the reference to cite, once it is open; « en préparation » until then (pipeline/citer.ts).
+  # Read as an environment variable only, never written into a script.
+  PORTE: ${{ vars.PORTE }}
 
 jobs:
   # The month's archive, built with npm's packages but without any right to write: a package that ran its own code here
@@ -63,6 +70,9 @@ jobs:
   # nothing else the artifact might hold.
   publier:
     needs: preparer
+    # Only from « main »: a start by hand from another branch (a trial of the archive's code) never overwrites the real
+    # Release of the month (the third fresh review of the opening; annuaire.yml does the same).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -89,10 +99,26 @@ jobs:
             fi
           done
           tag="donnees-$MOIS"
+          # The Release says what the archive it carries says of itself (the first line of its CSV, written by the
+          # preparing job: pipeline/citer.ts), never what PORTE says now (the second fresh review of the opening's
+          # branch): published, or « en préparation »; never « Latest », which stays the day's Release.
+          premiere="$( { gunzip -c "archives/donnees-$MOIS.csv.gz" || true; } | head -n 1 )"
+          if [[ "$premiere" == "# Sovermap, archive de "* ]]; then
+            titre="Données de Sovermap — archive de $MOIS"
+            notes="État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). À citer : la référence du champ citer de l'archive (« Sovermap, archive de AAAA-MM (état publié du AAAA-MM-JJ), https://github.com/sovermap/sovermap/releases/tag/donnees-AAAA-MM, Licence Ouverte 2.0. »). Licence et attributions : README.md de la branche donnees."
+            preversion=false
+          else
+            titre="Données de Sovermap — archive de $MOIS (en préparation)"
+            notes="En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). Licence et attributions : README.md de la branche donnees."
+            preversion=true
+          fi
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${fichiers[@]}" --clobber
+            # A month's Release made again takes the words of its new files; the files are sent already: a Release whose
+            # words could not be set is said, never a red archive.
+            gh release edit "$tag" --latest=false --prerelease="$preversion" --title "$titre" --notes "$notes" > /dev/null ||
+              echo "::warning::La Release $tag n'a pas pu prendre son titre et ses notes."
           else
-            gh release create "$tag" "${fichiers[@]}" --prerelease --target donnees \
-              --title "Données de Sovermap — archive de $MOIS (en préparation)" \
-              --notes "En préparation : le site n'est pas encore ouvert ; ne pas citer avant l'ouverture. État complet du dernier jour publié du mois, avec les adresses exactes et leur durée de vie (TTL). Licence et attributions : README.md de la branche donnees."
+            gh release create "$tag" "${fichiers[@]}" --target donnees --latest=false --prerelease="$preversion" \
+              --title "$titre" --notes "$notes"
           fi

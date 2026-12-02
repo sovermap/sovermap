@@ -135,14 +135,6 @@ export function Coque({
           {d.footer.version} <span className="valeur">{servedVersion()}</span>
         </p>
         <p>{d.footer.independent}</p>
-        {sitePublic() ? (
-          <p>
-            {d.footer.ia}{" "}
-            <Link href={chemin(langue, "/credits")} prefetch={false}>
-              {d.textes.voirCredits}
-            </Link>
-          </p>
-        ) : null}
       </footer>
     </div>
   );

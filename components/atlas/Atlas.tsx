@@ -2,7 +2,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
-import { langueDesDonnees } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import { type Chiffres, filsDe, lireChiffres, origineDe } from "@/lib/donnees/atlas";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -33,12 +32,6 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
         <li>{t.probable(pc(titre.probablePourcent))}</li>
         <li>{t.nonDetermine(pc(titre.nonDeterminePourcent))}</li>
       </ul>
-      {/* The collection writes its warning in French: said so on an English page (WCAG 3.1.2). */}
-      {c.avertissement === null ? null : (
-        <p className="releve-note" lang={langueDesDonnees(langue)}>
-          {c.avertissement}
-        </p>
-      )}
       <ul className="atlas-sous-chiffres" aria-label={t.sousChiffres}>
         {c.sousChiffreGouvFr === null ? null : (
           <li>{t.gouvFr(pc(c.sousChiffreGouvFr.auMoinsPourcent), nombre(c.sousChiffreGouvFr.domaines))}</li>

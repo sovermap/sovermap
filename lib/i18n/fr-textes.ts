@@ -1,5 +1,5 @@
 // The words of the text pages (part E), page by page: the one source of what they say, with their sources and the day
-// of their last revision. Not read again by the publisher yet (relu: false), until the review of brief E.5. French
+// of their last revision. The AI's line under the title on the pages that need it (ia, lib/textes.ts). French
 // typography: a non-breaking space before « : ; ! ? » and inside « » (DESIGN.md §6).
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
@@ -9,6 +9,8 @@ const NBSP = " ";
 const REVISION = "2026-11-22";
 /** The pages revised in chantier 3 (F). */
 const REVISION_C3 = "2026-11-29";
+/** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
+const REVISION_POINT_05 = "2026-12-01";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -69,7 +71,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site) et de GitHub, filiale de Microsoft (pour le code et les données) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier. Ces sociétés peuvent figurer parmi celles qu’il mesure (voir ",
+            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site) et de GitHub, filiale de Microsoft (pour le code et les données) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier ; ses messages partent par Brevo. Ces sociétés peuvent figurer parmi celles qu’il mesure (voir ",
             { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
             ").",
           ],
@@ -102,7 +104,7 @@ export const aPropos: PageDeTexte = soignee({
         { paragraphe: ["Le site n’a ni compte ni publicité, et ne dépose lui-même aucun cookie ni traceur."] },
         {
           paragraphe: [
-            "Son éditeur, un particulier, a choisi de rester anonyme (voir les ",
+            "Son éditeur est un particulier, qui l’édite à titre non professionnel (voir les ",
             { lien: "mentions légales", vers: "/mentions-legales" },
             "). Pour écrire au site : ",
             { valeur: CONTACT },
@@ -116,8 +118,8 @@ export const aPropos: PageDeTexte = soignee({
     [`La méthode de Sovermap, §${NBSP}1 et §${NBSP}3 ; les nombres du jour, sur la page Qualité.`],
     ["Le registre des sources de Sovermap (la liste officielle des noms de domaine du secteur public)."],
   ],
-  revision: REVISION_C3,
-  relu: false,
+  revision: REVISION_POINT_05,
+  ia: true,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -168,11 +170,11 @@ export const corrections: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Toute personne nommée ou désignée sur le site dispose d’un droit de réponse. L’éditeur de Sovermap étant anonyme, la demande s’adresse à son hébergeur (voir les ",
-            { lien: "mentions légales", vers: "/mentions-legales" },
-            "), qui la transmet sans délai à l’éditeur ; vous pouvez aussi écrire à ",
+            "Toute personne nommée ou désignée sur le site dispose d’un droit de réponse. La demande s’adresse au directeur de la publication, à ",
             { valeur: CONTACT },
-            ". La demande se présente dans les trois mois qui suivent la mise en ligne du message en cause.",
+            ", ou à l’hébergeur du site (voir les ",
+            { lien: "mentions légales", vers: "/mentions-legales" },
+            "), qui la lui transmet sans délai. Elle se présente dans les trois mois qui suivent la mise en ligne du message en cause.",
           ],
         },
         {
@@ -197,15 +199,15 @@ export const corrections: PageDeTexte = soignee({
     ],
     ["La méthode de Sovermap, ses versions et le journal des changements confirmés."],
   ],
-  revision: REVISION_C3,
-  relu: false,
+  revision: REVISION_POINT_05,
+  ia: false,
 });
 
 export const accessibilite: PageDeTexte = soignee({
   chemin: "/accessibilite",
   court: "Accessibilité",
   titre: "Déclaration d’accessibilité",
-  description: `La déclaration d’accessibilité de Sovermap${NBSP}: totalement conforme au RGAA${NBSP}4.1.2 selon son audit interne du 29${NBSP}novembre 2026, et les limites de cet audit.`,
+  description: `La déclaration d’accessibilité de Sovermap${NBSP}: totalement conforme au RGAA${NBSP}4.1.2 selon son auto-évaluation du 29/11/2026, sans audit externe, et les limites de cette évaluation.`,
   chapo: `Sovermap n’est pas tenu par la loi de publier cette déclaration${NBSP}: il la publie volontairement. Elle s’applique au site https://sovermap.com.`,
   sections: [
     {
@@ -223,12 +225,12 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "L’audit de conformité réalisé le 29 novembre 2026 par l’éditeur, avec l’outil d’intelligence artificielle qui a écrit le site, révèle que 100 % des critères du RGAA version 4.1.2 sont respectés : 69 critères applicables, tous respectés ; 37 critères sans objet (aucune vidéo, aucun son, aucun cadre, aucun CAPTCHA, aucune donnée personnelle demandée). La grille complète, critère par critère, est publiée dans le dépôt du code (docs/audit-rgaa.md).",
+            "L’auto-évaluation du 29/11/2026, sans audit externe, révèle que 100 % des critères du RGAA version 4.1.2 sont respectés : 69 critères applicables, tous respectés ; 37 critères sans objet (aucune vidéo, aucun son, aucun cadre, aucun CAPTCHA, aucune donnée personnelle demandée). La grille complète, critère par critère, est publiée dans le dépôt du code (docs/audit-rgaa.md).",
           ],
         },
         {
           paragraphe: [
-            "Ses limites, dites franchement : aucun auditeur indépendant ne l’a refait ; il ne s’est servi d’aucun lecteur d’écran réel, mais d’un lecteur d’écran virtuel, dans les tests ; un essai sur un téléphone réel est fait avant l’ouverture du site. Un défaut qui aurait échappé à cet audit se signale comme une erreur (ci-dessous).",
+            "Ses limites, dites franchement : aucun auditeur indépendant ne l’a refaite ; elle ne s’est servie d’aucun lecteur d’écran réel, mais d’un lecteur d’écran virtuel, dans les tests ; un essai sur un téléphone réel est fait avant l’ouverture du site. Un défaut qui aurait échappé à cette évaluation se signale comme une erreur (ci-dessous).",
           ],
         },
       ],
@@ -258,7 +260,7 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées).",
+            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe).",
           ],
         },
         {
@@ -323,11 +325,11 @@ export const accessibilite: PageDeTexte = soignee({
       "RGAA 4.1.2, critères et tests, et le modèle de déclaration d’accessibilité de la DINUM (accessibilite.numerique.gouv.fr, lus le 29/11/2026 ; la version 5 du RGAA est annoncée pour la fin de 2026).",
     ],
     [
-      "La grille de l’audit (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
+      "La grille de l’auto-évaluation (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
     ],
   ],
-  revision: REVISION_C3,
-  relu: false,
+  revision: REVISION_POINT_05,
+  ia: false,
 });
 
 export const glossaire: PageDeTexte = soignee({
@@ -399,7 +401,7 @@ export const glossaire: PageDeTexte = soignee({
     ],
   ],
   revision: REVISION,
-  relu: false,
+  ia: true,
 });
 
 export const pourquoi: PageDeTexte = soignee({
@@ -507,7 +509,7 @@ export const pourquoi: PageDeTexte = soignee({
     ],
   ],
   revision: REVISION,
-  relu: false,
+  ia: true,
 });
 
 export const credits: PageDeTexte = soignee({
@@ -515,28 +517,12 @@ export const credits: PageDeTexte = soignee({
   court: "Crédits",
   titre: "Crédits",
   description:
-    "Qui a fait quoi : les textes et le code écrits avec l’aide d’une IA, les polices sous licence libre, les logiciels libres et le fond de carte.",
-  chapo: "Les outils, les polices, les logiciels et les données dont Sovermap est fait.",
+    "Le code de Sovermap et sa licence, les polices sous licence libre, les logiciels libres et les fonds de carte dont il est fait.",
+  chapo: "Les polices, les logiciels et les données dont Sovermap est fait.",
   sections: [
     {
-      titre: "Les textes",
-      blocs: [
-        {
-          paragraphe: [
-            "Les textes du site ont été rédigés avec l’aide d’une intelligence artificielle, Claude, d’Anthropic. L’éditeur ne les relit pas : chaque page de texte le dit en tête, et le pied de chaque page le rappelle (règlement européen sur l’intelligence artificielle, article 50, paragraphe 4).",
-          ],
-        },
-      ],
-    },
-    {
       titre: "Le code",
-      blocs: [
-        {
-          paragraphe: [
-            "Le code a été écrit avec l’aide de la même intelligence artificielle. Il est publié sous licence EUPL 1.2.",
-          ],
-        },
-      ],
+      blocs: [{ paragraphe: ["Le code est publié sous licence EUPL 1.2."] }],
     },
     {
       titre: "Les polices",
@@ -586,8 +572,8 @@ export const credits: PageDeTexte = soignee({
     ["Les dépendances du site (package.json) et les licences des polices (public/licenses)."],
     ["Le registre des sources de Sovermap (fiches 12 et 41)."],
   ],
-  revision: REVISION_C3,
-  relu: false,
+  revision: REVISION_POINT_05,
+  ia: false,
 });
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
@@ -600,7 +586,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne. Il le dit, avec les mêmes mots que pour les sites qu’il mesure.",
   sections: [
     {
-      titre: "La chaîne de sovermap.com, mesurée le 30 novembre 2026",
+      titre: "La chaîne de sovermap.com, mesurée le 1er décembre 2026",
       ancre: "chaine-mesuree",
       blocs: [
         {
@@ -631,24 +617,18 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "route1.mx.cloudflare.net" },
               " à ",
               { valeur: "route3.mx.cloudflare.net" },
-              "), sur le même réseau AS13335.",
-            ],
-            [
-              "Certificats : seules les autorités nommées dans la zone (enregistrements CAA) sont autorisées à en émettre pour sovermap.com : Let’s Encrypt (",
-              { valeur: "letsencrypt.org" },
-              "), et celles qu’y ajoute Cloudflare pour son propre service (",
-              { valeur: "comodoca.com" },
-              ", ",
-              { valeur: "digicert.com" },
-              ", ",
-              { valeur: "pki.goog" },
-              ", ",
-              { valeur: "ssl.com" },
+              "), sur le même réseau AS13335. Ceux que le site envoie partent par Brevo SAS, dont le siège est en France : la zone publie ses deux clés de signature (DKIM), des alias vers Brevo (",
+              { valeur: "brevo1._domainkey" },
+              " et ",
+              { valeur: "brevo2._domainkey" },
               ").",
             ],
             [
-              "Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement.",
+              "Certificats : seule l’autorité nommée dans la zone (enregistrements CAA) est autorisée à en émettre pour sovermap.com : Let’s Encrypt (",
+              { valeur: "letsencrypt.org" },
+              ").",
             ],
+            ["Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement."],
             [
               "Données et collecte, hors de cette chaîne : les données sont publiées sur GitHub, et la collecte tourne sur les serveurs de GitHub Actions ; GitHub appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
             ],
@@ -670,16 +650,18 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "La mesure du 30 novembre 2026 : les réponses DNS de deux résolveurs (1.1.1.1 et 9.9.9.9), relevées par le code de la collecte ; IPtoASN, copie du 20 novembre 2026 gardée dans le dépôt public ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
+      "La mesure du 1er décembre 2026 : les réponses DNS de deux résolveurs, validées par DNSSEC (1.1.1.1 et, ce jour-là, 8.8.8.8 : le second résolveur de la collecte, 9.9.9.9, refusait les requêtes du poste de mesure) ; IPtoASN, copie du 20 novembre 2026 gardée dans le dépôt public ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
     ],
+    ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025), lues le 01/12/2026."],
     ["Le plan technique de Sovermap (hébergement, décisions D2 et C3-1 ; quotas)."],
     [
       "La politique de sécurité du site (aucun tiers) et ses tests de bout en bout (aucune requête vers un autre domaine).",
     ],
   ],
-  // The chain measured on 30/11/2026 (F.5): the page says the day of its measure (the review of PR 10).
-  revision: "2026-11-30",
-  relu: false,
+  // The chain measured again on 01/12/2026 (F.5; the owner's point 05: Universal SSL off, so Let's Encrypt alone in the
+  // CAA; Brevo's DKIM): the page says the day of its measure (the review of PR 10).
+  revision: "2026-12-01",
+  ia: false,
 });
 
 export const methode: PageDeTexte = soignee({
@@ -889,7 +871,7 @@ export const methode: PageDeTexte = soignee({
   ],
   // 23/11/2026: the reading of the site's question beside « diffusé par » (brief E.1).
   revision: "2026-11-23",
-  relu: false,
+  ia: true,
 });
 
 export const confidentialite: PageDeTexte = soignee({
@@ -906,7 +888,9 @@ export const confidentialite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Le responsable du traitement est l’éditeur de Sovermap : un particulier, qui a choisi de rester anonyme (loi pour la confiance dans l’économie numérique, article 1-1, II). Il est joignable à ",
+            "Le responsable du traitement est l’éditeur de Sovermap, un particulier, à titre non professionnel (voir les ",
+            { lien: "mentions légales", vers: "/mentions-legales" },
+            "). Il est joignable à ",
             { valeur: CONTACT },
             ".",
           ],
@@ -923,7 +907,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 01/12/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -978,6 +962,11 @@ export const confidentialite: PageDeTexte = soignee({
               { valeur: CONTACT_SECURITE },
               " passent par le routage du courrier de Cloudflare, Inc., qui les transmet à la boîte de l’éditeur, chez un fournisseur de messagerie établi aux États-Unis. Ils ne servent qu’à traiter la demande (une correction, une faille), au titre de l’intérêt légitime de l’éditeur à tenir le site exact et sûr (RGPD, article 6, 1, f), et sont gardés un an au plus. Cloudflare et ce fournisseur déclarent respecter le Data Privacy Framework UE–États-Unis.",
             ],
+            [
+              "Les réponses du site partent de ",
+              { valeur: CONTACT },
+              " par Brevo SAS, une société établie à Paris, qui les envoie pour l’éditeur, comme sous-traitant (au sens du RGPD) : l’adresse du destinataire et le message passent par elle. Ses conditions disent qu’elle héberge les données chez OVH, en France, et chez Google Cloud, dans l’Union européenne, et qu’elle passe par Cloudflare (réseau de diffusion et pare-feu) ; elles ne chiffrent pas la durée de conservation des journaux d’envoi.",
+            ],
           ],
         },
       ],
@@ -1013,7 +1002,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 01/12/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -1021,13 +1010,17 @@ export const confidentialite: PageDeTexte = soignee({
     [
       "Avis du pourvoi C-703/25 P, Journal officiel de l’Union européenne, C/2025/6610 du 22 décembre 2025 (contre l’arrêt T-553/23 du Tribunal, 3 septembre 2025).",
     ],
+    [
+      "Brevo : ses mentions légales, sa politique de confidentialité et ses conditions générales (version du 1er octobre 2025), dont son accord de traitement des données et la liste de ses sous-traitants, lues le 01/12/2026.",
+    ],
     ["Le cadre juridique de Sovermap (docs/juridique.md, § 2.1 et § 2.2)."],
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
   // privacy policy; none gives a retention period; the two reviews of PR 11), and the firewall's rule that also
-  // refuses the requests of I.0 bis.
-  revision: "2026-11-30",
-  relu: false,
+  // refuses the requests of I.0 bis. 01/12/2026: the publisher named on the legal notices; Brevo, read that day; the
+  // rule's state read again, once it refused the other methods too (PR 13).
+  revision: REVISION_POINT_05,
+  ia: false,
 });
 
 /** Every text page, in the order of the site's footer. */
@@ -1075,92 +1068,97 @@ export const sources: PageDeTexte = soignee({
   ],
   sources: [["Le registre des sources de Sovermap (docs/sources.md) : ses règles et ses décisions possibles."]],
   revision: REVISION,
-  relu: false,
+  ia: false,
 });
 
 /**
- * The legal notices (brief of chantier 3, F.1): the publisher, a private individual who stays anonymous (LCEN,
- * article 1-1, II), the host (its name and address: what the law asks in that case), the other services, the right of
- * reply through the host. The sentence saying the publisher's identity was given to the host comes once he has sent it.
+ * The legal notices (brief of chantier 3, F.1; the owner's point 05, (2)(c)): the publisher and director of the
+ * publication, a private individual publishing as a non-professional, named here only (the name comes from the server's
+ * environment, lib/editeur-nom.ts, never from the repository); his address and telephone private (LCEN, article 1-1,
+ * II), his identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
+ * page says « un particulier »: the lists of pages (footer, plan, sitemap) use that version, which names no one.
  */
-export const mentionsLegales: PageDeTexte = soignee({
-  chemin: "/mentions-legales",
-  court: "Mentions légales",
-  titre: "Mentions légales",
-  description:
-    "L’éditeur de Sovermap, son hébergeur, ses autres services et le droit de réponse, selon l’article 1-1 de la loi pour la confiance dans l’économie numérique.",
-  chapo: "Qui édite Sovermap, qui l’héberge, et comment écrire au site.",
-  sections: [
-    {
-      titre: "L’éditeur",
-      blocs: [
-        {
-          paragraphe: [
-            "Sovermap est édité à titre non professionnel par un particulier, qui a choisi de rester anonyme. L’article 1-1, II, de la loi pour la confiance dans l’économie numérique le permet à une condition : avoir donné à son hébergeur ses nom, prénoms, domicile et numéro de téléphone. Le site donne alors le nom et l’adresse de son hébergeur.",
-          ],
-        },
-        { paragraphe: ["Pour écrire au site : ", { valeur: CONTACT }, "."] },
-      ],
-    },
-    {
-      titre: "L’hébergeur",
-      blocs: [
-        {
-          paragraphe: [
-            `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact (lues le 29/11/2026).`,
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Les autres services",
-      blocs: [
-        {
-          liste: [
-            ["Le nom de domaine, son DNS et le routage du courrier : Cloudflare, Inc., San Francisco, États-Unis."],
-            [
-              "Le code et les fichiers de données : GitHub, Inc., San Francisco, États-Unis, filiale de Microsoft Corporation.",
+export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
+  return soignee({
+    chemin: "/mentions-legales",
+    court: "Mentions légales",
+    titre: "Mentions légales",
+    description:
+      "L’éditeur de Sovermap, son hébergeur, ses autres services et le droit de réponse, selon l’article 1-1 de la loi pour la confiance dans l’économie numérique.",
+    chapo: "Qui édite Sovermap, qui l’héberge, et comment écrire au site.",
+    sections: [
+      {
+        titre: "L’éditeur",
+        blocs: [
+          {
+            paragraphe: [
+              `Éditeur et directeur de la publication : ${nom === null ? "un particulier" : `${nom}, particulier`}, à titre non professionnel.`,
             ],
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Le droit de réponse",
-      blocs: [
-        {
-          paragraphe: [
-            "Toute personne nommée ou désignée sur le site dispose d’un droit de réponse. L’éditeur étant anonyme, la demande s’adresse à l’hébergeur, qui la transmet sans délai à l’éditeur. Elle se présente dans les trois mois qui suivent la mise en ligne du message en cause. La réponse est publiée dans les trois jours de sa réception, à la suite de ce message ou accessible depuis lui (voir ",
-            { lien: "Signaler une erreur", vers: "/corrections" },
-            ").",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Les textes",
-      blocs: [
-        {
-          paragraphe: [
-            "Les textes du site ont été rédigés avec l’aide d’une intelligence artificielle, sans relecture de l’éditeur (voir ",
-            { lien: "Crédits", vers: "/credits" },
-            ").",
-          ],
-        },
-      ],
-    },
-  ],
-  sources: [
-    [
-      `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, lue sur Légifrance le 29/11/2026 ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
+          },
+          {
+            paragraphe: [
+              `${nom === null ? "Son nom, son adresse et son numéro de téléphone ne sont pas publiés" : "Son adresse et son numéro de téléphone ne sont pas publiés"} : l’article 1-1, II, de la loi pour la confiance dans l’économie numérique le permet à une personne qui édite un site à titre non professionnel, à condition d’avoir donné à son hébergeur ses éléments d’identification personnelle. Ses éléments d’identification (nom, prénoms, domicile et numéro de téléphone) ont été communiqués à l’hébergeur, Vercel : ils sont enregistrés dans le compte qui héberge le site.`,
+            ],
+          },
+          { paragraphe: ["Pour écrire au site et à son directeur de la publication : ", { valeur: CONTACT }, "."] },
+        ],
+      },
+      {
+        titre: "L’hébergeur",
+        blocs: [
+          {
+            paragraphe: [
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact (lues le 29/11/2026).`,
+            ],
+          },
+        ],
+      },
+      {
+        titre: "Les autres services",
+        blocs: [
+          {
+            liste: [
+              ["Le nom de domaine, son DNS et le routage du courrier : Cloudflare, Inc., San Francisco, États-Unis."],
+              ["L’envoi du courrier du site : Brevo SAS, Paris, France."],
+              [
+                "Le code et les fichiers de données : GitHub, Inc., San Francisco, États-Unis, filiale de Microsoft Corporation.",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        titre: "Le droit de réponse",
+        blocs: [
+          {
+            paragraphe: [
+              "Toute personne nommée ou désignée sur le site dispose d’un droit de réponse. La demande s’adresse au directeur de la publication, à ",
+              { valeur: CONTACT },
+              ", ou à l’hébergeur, qui la lui transmet sans délai. Elle se présente dans les trois mois qui suivent la mise en ligne du message en cause. La réponse est publiée dans les trois jours de sa réception, à la suite de ce message ou accessible depuis lui (voir ",
+              { lien: "Signaler une erreur", vers: "/corrections" },
+              ").",
+            ],
+          },
+        ],
+      },
     ],
-    [
-      "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026), lues le 29/11/2026.",
+    sources: [
+      [
+        `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, lue sur Légifrance le 29/11/2026 ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
+      ],
+      [
+        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026), lues le 29/11/2026.",
+      ],
+      ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025), lues le 01/12/2026."],
     ],
-  ],
-  revision: REVISION_C3,
-  relu: false,
-});
+    revision: REVISION_POINT_05,
+    ia: false,
+    horsIndex: true,
+  });
+}
+
+/** The legal notices without the publisher's name: for the lists of pages, the sitemap's filter and the tests. */
+export const mentionsLegales: PageDeTexte = mentionsLegalesAvec(null);
 
 /**
  * The site map (RGAA 4.1.2, criterion 12.1; MEGA C3, G.3): with the main menu, the second way to every page. The search
@@ -1243,7 +1241,7 @@ export const planDuSite: PageDeTexte = soignee({
   ],
   sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
   revision: REVISION_C3,
-  relu: false,
+  ia: false,
 });
 
 export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [

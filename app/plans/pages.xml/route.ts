@@ -64,7 +64,8 @@ export async function GET(requete: Request): Promise<Response> {
     { chemin: "/journal" },
     { chemin: "/qualite" },
     { chemin: "/donnees" },
-    ...PAGES_DE_TEXTE.map((p) => ({ chemin: p.chemin })),
+    // Never the legal notices, which name the publisher (the owner's point 05): out of the indexes (lib/textes.ts).
+    ...PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true).map((p) => ({ chemin: p.chemin })),
   ];
   return new Response(plan(origineDuSite(), adresses, true), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": CACHE_PLANS },

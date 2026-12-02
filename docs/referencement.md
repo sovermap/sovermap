@@ -61,6 +61,7 @@ Proposée au point 11 du chantier 2, appliquée en attendant la réponse du prop
 | Qualité | `index, follow` | La fraîcheur et les contrôles du jour |
 | Régions et départements (C.6) | `index, follow` | Quand ces pages existeront |
 | Communes et groupements (C.6) | `noindex, follow` | Des milliers de pages sur un même modèle, sauf proposition chiffrée à un point |
+| Mentions légales (et leur équivalent anglais) | `noindex, follow`, par la balise et par l'en-tête `X-Robots-Tag` | Elles nomment l'éditeur, qui ne veut pas que son nom remonte dans les moteurs (point 05 du propriétaire, 01/12/2026) ; liées depuis le pied de page, hors du plan XML (`lib/hors-index.ts`) |
 
 **Les pages anglaises** (plan K) suivent la même politique, page pour page. Les radiographies anglaises n'existent que pour le périmètre « État » (la cible des coûts, plan § 11) : au-delà, `/en/radiographie/<domaine>` répond 404, n'entre dans aucun plan du site, et les pages anglaises mènent un tel domaine à sa radiographie française, en le disant (`hreflang="fr"`).
 
@@ -194,6 +195,6 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 **Au chantier 3 (l'ouverture) :**
 - `NEXT_PUBLIC_SITE_URL=https://sovermap.com` (fait : la PR de la mise à l'adresse sovermap.com, 30/11/2026) ; puis `SITE_INDEXING=open`, sur décision du propriétaire ;
 - Google Search Console (propriété de domaine, envoi de `/sitemap.xml`) et Bing Webmaster Tools ;
-- **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. La décision se rouvre s'il renonce un jour à l'anonymat ;
+- **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. **À rouvrir** (01/12/2026) : l'éditeur se nomme désormais sur la seule page des mentions légales, hors des moteurs ; un compte data.gouv.fr publierait son nom bien plus largement : la question revient au propriétaire, au point d'ouverture ;
 - aucune création de liens par Claude Code : le propriétaire partagera le lien s'il le veut (presse, associations, communs numériques), jamais de liens achetés ;
 - relire les règles anti-spam de Google, et cette page.
