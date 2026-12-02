@@ -10,7 +10,7 @@ export declare function cliNonVerifiee(vc: string, plateforme?: string): string 
 export declare const ID_REGLE_PERMANENTE: string;
 export declare function cibleRefusee(deploiement: unknown, projectId: unknown): string | null;
 export declare function argumentsRefuses(args: string[], contexte?: { ouverture?: boolean }): string | null;
-export declare function environnementCli<T extends Record<string, string | undefined>>(env: T): T;
+export declare function environnementCli(env: Record<string, string | undefined>): Record<string, string | undefined>;
 export declare function argumentsPreversion(jeton: string, sha: string, mode: string): string[];
 export declare function adresseDeLaSortie(sortie: string): string | null;
 export declare function etatVariable(texte: string, nom: string): EtatPorte;

@@ -293,25 +293,26 @@ export function argumentsRefuses(args, { ouverture = false } = {}) {
 }
 
 /**
- * The system's variables a CLI needs on Windows (its paths, its user's folders, its temporary folder), and CLAUDECODE,
- * by which the CLI knows an agent runs it (it then asks the digest of a firewall's publication). Every other variable is
- * left out (the third fresh review of PR 22: a list of the secrets' names would miss a name it does not know):
- * .env.local's secrets, NODE_OPTIONS (which could load code into the CLI), the token.
+ * The system's variables a CLI needs on Windows (its paths, its user's folders, its temporary folder). Every other
+ * variable is left out (the third fresh review of PR 22: a list of the secrets' names would miss a name it does not
+ * know): .env.local's secrets, NODE_OPTIONS (which could load code into the CLI), the token, and CLAUDECODE, with which
+ * the CLI writes a hint that suggests installing a third-party plugin (the fourth review): AI_AGENT says instead that an
+ * agent runs it (the CLI reads it first; it then still asks the digest of a firewall's publication).
  */
 const VARIABLES_DU_SYSTEME =
-  /^(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|USERNAME|USERDOMAIN|COMPUTERNAME|APPDATA|LOCALAPPDATA|PROGRAMDATA|ALLUSERSPROFILE|PUBLIC|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMW6432|COMMONPROGRAMFILES|COMMONPROGRAMFILES\(X86\)|COMMONPROGRAMW6432|OS|PROCESSOR_ARCHITECTURE|NUMBER_OF_PROCESSORS|TERM|LANG|CLAUDECODE)$/i;
+  /^(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|USERNAME|USERDOMAIN|COMPUTERNAME|APPDATA|LOCALAPPDATA|PROGRAMDATA|ALLUSERSPROFILE|PUBLIC|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMW6432|COMMONPROGRAMFILES|COMMONPROGRAMFILES\(X86\)|COMMONPROGRAMW6432|OS|PROCESSOR_ARCHITECTURE|NUMBER_OF_PROCESSORS|TERM|LANG)$/i;
 
 /**
  * The CLI's environment: the system's variables only (VARIABLES_DU_SYSTEME), never a binary downloaded (the switch of
- * the deployment's workflow), no telemetry. Never the token: preversion.mjs and pare-feu.ts give it as the CLI's option,
- * vercel.mjs in the CLI's own environment, after this.
+ * the deployment's workflow), no telemetry, an agent said by AI_AGENT. Never the token: preversion.mjs gives it as the
+ * CLI's option, vercel.mjs in the CLI's own environment, after this; pare-feu.ts uses the owner's CLI session.
  * @param {Record<string, string | undefined>} env
  */
 export function environnementCli(env) {
   /** @type {Record<string, string | undefined>} */
   const e = {};
   for (const [cle, valeur] of Object.entries(env)) if (VARIABLES_DU_SYSTEME.test(cle)) e[cle] = valeur;
-  return { ...e, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0" };
+  return { ...e, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0", AI_AGENT: "sovermap-entretien" };
 }
 
 /**

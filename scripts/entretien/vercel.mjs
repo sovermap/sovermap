@@ -12,7 +12,8 @@
 // .env.local (environnementCli). « --ouverture », first, is the tool's own: the door may then be set to « open », after
 // the owner's « ouvre » only. Its output is the CLI's own, on this screen only: never copied into a file.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import {
   argumentsRefuses,
   cheminCli,
@@ -50,6 +51,18 @@ const cli = cliNonVerifiee(vc);
 if (cli !== null) refuse(`${cli} ; d'abord : ${INSTALLER_CLI}`);
 const jeton = process.env.VERCEL_TOKEN ?? "";
 if (jeton === "") refuse("VERCEL_TOKEN absent (node --env-file=.env.local …)", 1);
+// Without --api, the CLI reads the API's address in its own configuration (config.api of com.vercel.cli): one there
+// would send the token elsewhere (the fourth fresh review of PR 22). Its keys only are read, never a value shown.
+const configuration = path.join(process.env.APPDATA ?? "", "com.vercel.cli", "Data", "config.json");
+if (existsSync(configuration)) {
+  let cles = [];
+  try {
+    cles = Object.keys(JSON.parse(readFileSync(configuration, "utf8")) ?? {});
+  } catch {
+    refuse("la configuration de la CLI ne se lit pas");
+  }
+  if (cles.includes("api")) refuse("la configuration de la CLI donne une autre adresse à son API (config.api)");
+}
 
 /** One read of Vercel's API, for this team: its status and its JSON (never shown). */
 async function lire(chemin) {
@@ -76,9 +89,6 @@ const env = {
   VERCEL_ORG_ID: orgId,
   VERCEL_PROJECT_ID: projectId,
 };
-// The CLI refuses NOW_* beside VERCEL_* (its old names): never a second project's identifiers.
-delete env.NOW_ORG_ID;
-delete env.NOW_PROJECT_ID;
 // Never the standard input: « env update » reads it before « --value », so a value piped in would open the door without
 // « --ouverture » (the third fresh review of PR 22). No emergency's command reads it.
 const r = spawnSync(process.execPath, [vc, ...args], { stdio: ["ignore", "inherit", "inherit"], env });

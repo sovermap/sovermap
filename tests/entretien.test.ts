@@ -284,8 +284,14 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       ALERTE_DESTINATION: "e",
       EDITEUR_NOM: "f",
     });
-    expect(Object.keys(env).sort()).toEqual(["PATH", "VERCEL_TELEMETRY_DISABLED", "__VERCEL_NATIVE_DOWNLOAD"]);
-    // A list of the system's variables, never of the secrets' names: a name it does not know stays out, NODE_OPTIONS too.
+    expect(Object.keys(env).sort()).toEqual([
+      "AI_AGENT",
+      "PATH",
+      "VERCEL_TELEMETRY_DISABLED",
+      "__VERCEL_NATIVE_DOWNLOAD",
+    ]);
+    // A list of the system's variables, never of the secrets' names: a name it does not know stays out, NODE_OPTIONS too,
+    // and CLAUDECODE (the CLI would suggest a third-party plugin): AI_AGENT says that an agent runs it (the fourth review).
     const systeme = environnementCli({
       APPDATA: "a",
       Path: "b",
@@ -295,8 +301,8 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       NODE_OPTIONS: "e",
     });
     expect(Object.keys(systeme).sort()).toEqual([
+      "AI_AGENT",
       "APPDATA",
-      "CLAUDECODE",
       "Path",
       "VERCEL_TELEMETRY_DISABLED",
       "__VERCEL_NATIVE_DOWNLOAD",
