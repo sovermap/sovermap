@@ -100,8 +100,13 @@ export const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiogra
 
 /** What a value of an emergency's command may be: a pattern, or a test. */
 const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
-/** @param {string} v an emergency rule, (a) or (b): never the permanent one */
-const regleUrgence = (v) => /^rule_[A-Za-z0-9_]{1,80}$/.test(v) && v !== ID_REGLE_PERMANENTE;
+/**
+ * An emergency rule, (a) or (b), by the start of its identifier (« rule_urgence_a_… », « rule_urgence_b_… », read on
+ * 30/11/2026): the CLI finds a rule by its exact identifier, then its name, then any piece of either, whatever the case
+ * (its resolveRule), so a piece of the permanent rule's identifier would reach it (the third fresh review of PR 22).
+ * @param {string} v
+ */
+const regleUrgence = (v) => /^rule_urgence_[ab]_[A-Za-z0-9_]{1,80}$/.test(v) && v !== ID_REGLE_PERMANENTE;
 const DEPLOIEMENT = /^dpl_[A-Za-z0-9]{10,40}$/;
 const PROJET_SEUL = /^sovermap$/;
 /** The effects' digest: never a leading dash, which the CLI would read as an option (the second fresh review of PR 22). */
@@ -175,7 +180,7 @@ const regleQuiRefuse = (v) => {
  * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ». The rules: the
  * emergency ones only, never the permanent one. The deployments of « rollback » and « promote »: read from Vercel by
  * the tool before the CLI runs (cibleRefusee).
- * @type {{ mots: string[], valeurs?: (RegExp | ((v: string) => boolean))[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[] }[]}
+ * @type {{ mots: string[], valeurs?: (RegExp | ((v: string) => boolean))[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[], ensemble?: string[] }[]}
  */
 const FORMES_URGENCE = [
   { mots: ["env", "ls"], options: {} },
@@ -208,6 +213,8 @@ const FORMES_URGENCE = [
     mots: ["firewall", "publish"],
     options: { "--project": PROJET_SEUL, "--confirm-name": PROJET_SEUL, "--effects-digest": EMPREINTE },
     requises: ["--project"],
+    // The publication itself takes both, or neither (a look at the draft): the CLI asks the digest only of an agent.
+    ensemble: ["--confirm-name", "--effects-digest"],
   },
   { mots: ["rollback"], valeurs: [DEPLOIEMENT], options: { "--yes": null } },
   { mots: ["promote"], valeurs: [DEPLOIEMENT], options: {} },
@@ -278,22 +285,33 @@ export function argumentsRefuses(args, { ouverture = false } = {}) {
     return `les valeurs de « ${forme.mots.join(" ")} » ne sont pas celles des urgences`;
   }
   for (const r of forme.requises ?? []) if (!vues.has(r)) return `${r} est requis pour « ${forme.mots.join(" ")} »`;
+  const ensemble = forme.ensemble ?? [];
+  if (ensemble.some((o) => vues.has(o)) && !ensemble.every((o) => vues.has(o))) {
+    return `${ensemble.join(" et ")} vont ensemble pour « ${forme.mots.join(" ")} »`;
+  }
   return null;
 }
 
 /**
- * The CLI's environment: never a binary downloaded (the switch of the deployment's workflow), no telemetry, and none of
- * the secrets that .env.local gives the tools (the second fresh review of PR 22: the Brevo key, the Cloudflare tokens,
- * the alerts' address), nor the token: preversion.mjs and pare-feu.ts give it as the CLI's option, vercel.mjs in the
- * CLI's own environment, after this.
+ * The system's variables a CLI needs on Windows (its paths, its user's folders, its temporary folder), and CLAUDECODE,
+ * by which the CLI knows an agent runs it (it then asks the digest of a firewall's publication). Every other variable is
+ * left out (the third fresh review of PR 22: a list of the secrets' names would miss a name it does not know):
+ * .env.local's secrets, NODE_OPTIONS (which could load code into the CLI), the token.
+ */
+const VARIABLES_DU_SYSTEME =
+  /^(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|USERNAME|USERDOMAIN|COMPUTERNAME|APPDATA|LOCALAPPDATA|PROGRAMDATA|ALLUSERSPROFILE|PUBLIC|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMW6432|COMMONPROGRAMFILES|COMMONPROGRAMFILES\(X86\)|COMMONPROGRAMW6432|OS|PROCESSOR_ARCHITECTURE|NUMBER_OF_PROCESSORS|TERM|LANG|CLAUDECODE)$/i;
+
+/**
+ * The CLI's environment: the system's variables only (VARIABLES_DU_SYSTEME), never a binary downloaded (the switch of
+ * the deployment's workflow), no telemetry. Never the token: preversion.mjs and pare-feu.ts give it as the CLI's option,
+ * vercel.mjs in the CLI's own environment, after this.
  * @param {Record<string, string | undefined>} env
  */
 export function environnementCli(env) {
-  const e = { ...env, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0" };
-  for (const cle of Object.keys(e)) {
-    if (/TOKEN|SECRET|PASSWORD|PASSWD|_KEY|PRIVATE|DESTINATION|EDITEUR/i.test(cle)) delete e[cle];
-  }
-  return e;
+  /** @type {Record<string, string | undefined>} */
+  const e = {};
+  for (const [cle, valeur] of Object.entries(env)) if (VARIABLES_DU_SYSTEME.test(cle)) e[cle] = valeur;
+  return { ...e, VERCEL_TELEMETRY_DISABLED: "1", __VERCEL_NATIVE_DOWNLOAD: "0" };
 }
 
 /**

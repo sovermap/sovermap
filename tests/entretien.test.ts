@@ -107,9 +107,9 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "closed", "--yes"],
       ["env", "update", "SITE_INDEXING", "--environment=production", "--value=closed", "--yes"],
       ["firewall", "rules", "list", "--project", "sovermap"],
-      ["firewall", "rules", "enable", "rule_exemple_a", "--project", "sovermap", "--yes"],
-      ["firewall", "rules", "disable", "rule_exemple_a", "--project", "sovermap", "--yes"],
-      ["firewall", "rules", "update", "rule_exemple_b", "--project", "sovermap", "--condition", json, "--yes"],
+      ["firewall", "rules", "enable", "rule_urgence_a_exemple", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "disable", "rule_urgence_a_exemple", "--project", "sovermap", "--yes"],
+      ["firewall", "rules", "update", "rule_urgence_b_exemple", "--project", "sovermap", "--condition", json, "--yes"],
       ["firewall", "publish", "--project", "sovermap"],
       [
         "firewall",
@@ -157,12 +157,12 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       ["env", "update", "SITE_PUBLIC", "--value", "closed"],
       ["firewall", "rules", "list", "--project", "autre"],
       ["firewall", "rules", "list"],
-      ["firewall", "rules", "remove", "rule_exemple_a", "--project", "sovermap"],
+      ["firewall", "rules", "remove", "rule_urgence_a_exemple", "--project", "sovermap"],
       ["firewall", "system-mitigations", "--project", "sovermap"],
       ["firewall", "attack-mode", "--project", "sovermap"],
       ["firewall", "rules", "list", "--project", "sovermap", "--team-level"],
-      ["firewall", "rules", "update", "rule_exemple_b", "--project", "sovermap", "--condition", "pas du json"],
-      ["firewall", "rules", "enable", "rule_exemple_a", "rule_exemple_b", "--project", "sovermap"],
+      ["firewall", "rules", "update", "rule_urgence_b_exemple", "--project", "sovermap", "--condition", "pas du json"],
+      ["firewall", "rules", "enable", "rule_urgence_a_exemple", "rule_urgence_b_exemple", "--project", "sovermap"],
       ["rollback", "https://exemple.vercel.app", "--yes"],
       ["promote", "dpl_ExempleDe1Deploiement", "--yes"],
       ["promote", "dpl_ExempleDe1Deploiement", "-y"],
@@ -211,9 +211,11 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       conditionGroup: [{ conditions: [{ type: "path", op: "re", value: "^/(?!attente)", neg: true }] }],
       action: { mitigate: { action: "deny" } },
     };
-    expect(argumentsRefuses(mettre("rule_exemple_b", "--data", JSON.stringify(refuse)))).toBeNull();
+    expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(refuse)))).toBeNull();
     expect(
-      argumentsRefuses(mettre("rule_exemple_b", "--condition", '{ "value": "/", "op": "pre", "type": "path" }')),
+      argumentsRefuses(
+        mettre("rule_urgence_b_exemple", "--condition", '{ "value": "/", "op": "pre", "type": "path" }'),
+      ),
     ).toBeNull();
     for (const autre of [
       { ...refuse, action: { mitigate: { action: "redirect", redirect: { location: "https://exemple.invalid" } } } },
@@ -223,24 +225,44 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       { ...refuse, conditionGroup: [{ conditions: [{ type: "header", op: "eq", key: "x", value: "y" }] }] },
       { ...refuse, conditionGroup: [] },
     ]) {
-      expect(argumentsRefuses(mettre("rule_exemple_b", "--data", JSON.stringify(autre)))).not.toBeNull();
+      expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(autre)))).not.toBeNull();
     }
     for (const condition of [
       '{"type":"path","op":"pre","value":"/radiographie"}',
       '{"type":"host","op":"pre","value":"/"}',
       "[]",
     ]) {
-      expect(argumentsRefuses(mettre("rule_exemple_b", "--condition", condition)), condition).not.toBeNull();
+      expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--condition", condition)), condition).not.toBeNull();
     }
     for (const commande of ["enable", "disable"]) {
       const permanente = ["firewall", "rules", commande, ID_REGLE_PERMANENTE, "--project", "sovermap", "--yes"];
       expect(argumentsRefuses(permanente), commande).not.toBeNull();
     }
     expect(argumentsRefuses(mettre(ID_REGLE_PERMANENTE, "--data", JSON.stringify(refuse)))).not.toBeNull();
+    // The CLI finds a rule by any piece of its identifier or its name, whatever the case: only « rule_urgence_a_… » and
+    // « rule_urgence_b_… » pass (the third fresh review of PR 22).
+    for (const morceau of [
+      "rule_robots_d",
+      "RULE_URGENCE_A_EXEMPLE",
+      "rule_urgence_c_exemple",
+      "rule_exemple",
+      "Urgence (b)",
+    ]) {
+      const commande = ["firewall", "rules", "disable", morceau, "--project", "sovermap", "--yes"];
+      expect(argumentsRefuses(commande), morceau).not.toBeNull();
+    }
     // The effects' digest never starts with a dash, which the CLI would read as an option.
     const publier = ["firewall", "publish", "--project", "sovermap", "--confirm-name", "sovermap", "--effects-digest"];
     expect(argumentsRefuses([...publier, "abc123def456"])).toBeNull();
     expect(argumentsRefuses([...publier, "--global-config"])).not.toBeNull();
+    // The publication takes its confirmation and its digest together, or neither (a look at the draft).
+    expect(argumentsRefuses(["firewall", "publish", "--project", "sovermap"])).toBeNull();
+    expect(
+      argumentsRefuses(["firewall", "publish", "--project", "sovermap", "--confirm-name", "sovermap"]),
+    ).not.toBeNull();
+    expect(
+      argumentsRefuses(["firewall", "publish", "--project", "sovermap", "--effects-digest", "abc123def456"]),
+    ).not.toBeNull();
   });
 
   it("rolls back or promotes only a production deployment of the linked project, read from Vercel", () => {
@@ -263,6 +285,22 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       EDITEUR_NOM: "f",
     });
     expect(Object.keys(env).sort()).toEqual(["PATH", "VERCEL_TELEMETRY_DISABLED", "__VERCEL_NATIVE_DOWNLOAD"]);
+    // A list of the system's variables, never of the secrets' names: a name it does not know stays out, NODE_OPTIONS too.
+    const systeme = environnementCli({
+      APPDATA: "a",
+      Path: "b",
+      CLAUDECODE: "1",
+      BREVO_CLE: "c",
+      ALERTE_ADRESSE: "d",
+      NODE_OPTIONS: "e",
+    });
+    expect(Object.keys(systeme).sort()).toEqual([
+      "APPDATA",
+      "CLAUDECODE",
+      "Path",
+      "VERCEL_TELEMETRY_DISABLED",
+      "__VERCEL_NATIVE_DOWNLOAD",
+    ]);
   });
 
   it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
@@ -502,6 +540,8 @@ describe("the tools use those checks", () => {
     expect(urgence).toContain("projet?.projectName !== PROJET");
     expect(urgence).toContain("cibleRefusee(");
     expect(urgence).toContain("VERCEL_PROJECT_ID: projectId");
+    // Never the standard input: « env update » reads it before « --value ».
+    expect(urgence).toContain('stdio: ["ignore", "inherit", "inherit"]');
     for (const outil of [preversion, pareFeu, urgence]) {
       expect(outil).toContain("cheminCli()");
       expect(outil).not.toMatch(/process\.env\.?\[?["']?(?:LOCALAPPDATA|SOVERMAP_CLI_VERCEL)/);

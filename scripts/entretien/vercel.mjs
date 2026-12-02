@@ -79,5 +79,7 @@ const env = {
 // The CLI refuses NOW_* beside VERCEL_* (its old names): never a second project's identifiers.
 delete env.NOW_ORG_ID;
 delete env.NOW_PROJECT_ID;
-const r = spawnSync(process.execPath, [vc, ...args], { stdio: "inherit", env });
+// Never the standard input: « env update » reads it before « --value », so a value piped in would open the door without
+// « --ouverture » (the third fresh review of PR 22). No emergency's command reads it.
+const r = spawnSync(process.execPath, [vc, ...args], { stdio: ["ignore", "inherit", "inherit"], env });
 process.exit(r.status ?? 1);
