@@ -30,9 +30,16 @@ describe("the automatic merge of Dependabot", () => {
 
   it("reads the update with a token that cannot write, by an action pinned by the full hash of its commit", () => {
     const lire = travail("lire");
+    // The whole condition, word for word: an « && » turned into « || » would let anyone's pull request through.
     expect(lire).toContain(
-      "if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'",
+      [
+        "    if: >-",
+        "      github.event.pull_request.user.login == 'dependabot[bot]' &&",
+        "      github.repository == 'sovermap/sovermap' &&",
+        "      github.event.pull_request.base.ref == 'main'",
+      ].join("\n"),
     );
+    expect(lire).toContain("pull-requests: read");
     expect(lire).toMatch(/uses: dependabot\/fetch-metadata@[0-9a-f]{40}\n/);
     // With its version in a comment, as every pinned action (.claude/rules/securite.md).
     expect(texte).toMatch(/uses: dependabot\/fetch-metadata@[0-9a-f]{40} # v\d+\.\d+\.\d+\n/);
@@ -43,11 +50,19 @@ describe("the automatic merge of Dependabot", () => {
   it("only turns the automatic merge on, in squash, for npm's patch and minor versions, with a fixed message", () => {
     const activer = travail("activer");
     expect(activer).toContain("needs: lire");
-    expect(activer).toContain("needs.lire.outputs.ecosysteme == 'npm_and_yarn'");
-    expect(activer).toContain("needs.lire.outputs.genre == 'version-update:semver-patch'");
-    expect(activer).toContain("needs.lire.outputs.genre == 'version-update:semver-minor'");
+    // The whole condition, word for word: an « && » turned into « || » would merge a major version of npm alone.
+    expect(activer).toContain(
+      [
+        "    if: >-",
+        "      needs.lire.outputs.ecosysteme == 'npm_and_yarn' &&",
+        "      (needs.lire.outputs.genre == 'version-update:semver-patch' ||",
+        "      needs.lire.outputs.genre == 'version-update:semver-minor')",
+      ].join("\n"),
+    );
     expect(workflow).not.toContain("semver-major");
     expect(activer).not.toContain("uses:");
+    // One command only, the one with the fixed message.
+    expect(workflow.match(/gh pr merge/g)).toHaveLength(1);
     expect(activer).toContain('run: gh pr merge --auto --squash --body "$MESSAGE" "$PR"');
     // The pull request's address goes through a variable, never into the command itself; the message is fixed.
     expect(activer).toContain("PR: ${{ github.event.pull_request.html_url }}");

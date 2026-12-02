@@ -12,9 +12,9 @@ name: Fusion automatique de Dependabot
 # is fixed here, never the pull request's text (its release notes could name anyone): what enters main is package.json,
 # package-lock.json and the pull request's title (« Bump … from … to … »). The delay of 7 days is Dependabot's own
 # (.github/dependabot.yml); a security update is never delayed. Its merge starts no workflow (an event of
-# GITHUB_TOKEN): the daily run of the deployment ships it (deploiement.yml), and the daily check says what waits and
-# warns if this file is missing (scripts/controle/controle.mjs). Never « pull_request_target »; no checkout; no code of
-# the pull request runs.
+# GITHUB_TOKEN): the daily run of the deployment ships it (deploiement.yml), and the daily check says what waits (a
+# pull request of Dependabot whose automatic merge is off while this file exists, or open for more than 14 days:
+# scripts/controle/controle.mjs). Never « pull_request_target »; no checkout; no code of the pull request runs.
 
 on:
   pull_request:
@@ -27,14 +27,17 @@ concurrency:
 
 jobs:
   # What Dependabot updates, read with a token that cannot write: the action never holds the right to merge (the fresh
-  # review of PR 26). The pull request's author and this repository only, never « github.actor » (spoofable, zizmor).
+  # review of PR 26). The pull request's author, this repository and a pull request into main only, never
+  # « github.actor » (spoofable, zizmor).
   lire:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'sovermap/sovermap' &&
+      github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: read # the action checks that the pull request's commits are Dependabot's, signed by GitHub
-      pull-requests: read # and reads the pull request
+      pull-requests: read # the action reads the pull request and its first commit (Dependabot's, signed by GitHub)
     outputs:
       ecosysteme: ${{ steps.metadonnees.outputs.package-ecosystem }}
       genre: ${{ steps.metadonnees.outputs.update-type }}
