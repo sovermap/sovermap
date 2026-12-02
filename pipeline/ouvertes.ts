@@ -129,7 +129,7 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     name: "ministries",
     type: "string",
     description:
-      "Les identifiants des ministères du Référentiel de la DILA qui rattachent le domaine, séparés par « ; ».",
+      "Les identifiants des ministères ou services du Référentiel de la DILA qui rattachent le domaine, séparés par « ; ».",
   },
   { name: "last_change", type: "date", description: "Le jour du dernier changement de sa page sur le site." },
 ];
@@ -166,8 +166,12 @@ const CHAMPS_SOCIETES: readonly Champ[] = [
 ];
 
 const CHAMPS_MINISTERES: readonly Champ[] = [
-  { name: "ministry", type: "string", description: "L'identifiant du ministère dans le Référentiel de la DILA." },
-  { name: "name", type: "string", description: "Le nom du ministère." },
+  {
+    name: "ministry",
+    type: "string",
+    description: "L'identifiant du ministère ou du service dans le Référentiel de la DILA.",
+  },
+  { name: "name", type: "string", description: "Le nom du ministère ou du service." },
   { name: "domains", type: "integer", description: "Le nombre de domaines qui lui sont rattachés." },
   {
     name: "answering",
@@ -391,7 +395,7 @@ export function fichiersOuverts(
     ],
     [
       "ministries",
-      "Chaque ministère qui rattache des domaines, avec ses parts du jour.",
+      "Chaque ministère ou service qui rattache des domaines, avec ses parts du jour.",
       CHAMPS_MINISTERES,
       lignesMinisteres(etat, refs),
     ],
