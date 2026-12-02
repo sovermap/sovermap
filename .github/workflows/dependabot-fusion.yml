@@ -16,7 +16,9 @@ permissions: {}
 
 jobs:
   activer:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'
+    # The pull request's author, as GitHub's own example does (never « github.actor », which zizmor finds spoofable); and
+    # fetch-metadata checks that its commits are Dependabot's, signed by GitHub, before anything is turned on.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'sovermap/sovermap'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
