@@ -70,29 +70,41 @@ const ROBOTS: [string, string][] = [
 
 // The publisher's name (the owner's point 05, (2)(c)): the made-up one of playwright.site.config.ts, on the legal
 // notices and nowhere else: not in another page, nor in the sitemaps, the Atom feed or llms.txt.
-test("le nom de l'éditeur n'est que sur les mentions légales", async ({ page, request }) => {
+test("le nom de l'éditeur n'est que sur les mentions légales, en français et en anglais", async ({ page, request }) => {
+  // Every page of the list, in both languages since plan K: more than the default 30 seconds.
+  test.setTimeout(120_000);
   const nom = ["Camille", "Exemple"].join(" ");
   const NBSP = " ";
-  const reponse = await page.goto("/mentions-legales");
-  expect(await page.locator("main").innerText()).toContain(
-    `Éditeur et directeur de la publication${NBSP}: ${nom}, particulier, à titre non professionnel.`,
-  );
-  // Out of the indexes by its header too (the fresh review of PR 16), indexing open.
-  expect(reponse?.headers()["x-robots-tag"]).toBe("noindex, follow");
-  // Never in its metadata, wherever Next.js streams them (in the head or the body): title, description, social cards,
-  // canonical address, structured data.
-  const metadonnees = await page.evaluate(() =>
+  const mentions = [
     [
-      document.title,
-      ...[...document.querySelectorAll("meta")].map((m) => m.getAttribute("content") ?? ""),
-      ...[...document.querySelectorAll("link")].map((l) => l.getAttribute("href") ?? ""),
-      ...[...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent ?? ""),
-    ].join("\n"),
-  );
-  expect(metadonnees).not.toContain(nom);
+      "/mentions-legales",
+      `Éditeur et directeur de la publication${NBSP}: ${nom}, particulier, à titre non professionnel.`,
+    ],
+    [
+      "/en/mentions-legales",
+      `Publisher and director of the publication: ${nom}, private individual, in a non-professional capacity.`,
+    ],
+  ] as const;
+  for (const [chemin, ligne] of mentions) {
+    const reponse = await page.goto(chemin);
+    expect(await page.locator("main").innerText(), chemin).toContain(ligne);
+    // Out of the indexes by its header too (the fresh review of PR 16), indexing open.
+    expect(reponse?.headers()["x-robots-tag"], chemin).toBe("noindex, follow");
+    // Never in its metadata, wherever Next.js streams them (in the head or the body): title, description, social cards,
+    // canonical address, structured data.
+    const metadonnees = await page.evaluate(() =>
+      [
+        document.title,
+        ...[...document.querySelectorAll("meta")].map((m) => m.getAttribute("content") ?? ""),
+        ...[...document.querySelectorAll("link")].map((l) => l.getAttribute("href") ?? ""),
+        ...[...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent ?? ""),
+      ].join("\n"),
+    );
+    expect(metadonnees, chemin).not.toContain(nom);
+  }
   // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt.
   const ailleurs = [
-    ...PAGES.map(([adresse]) => adresse).filter((adresse) => adresse !== "/mentions-legales"),
+    ...PAGES.map(([adresse]) => adresse).filter((adresse) => !adresse.endsWith("/mentions-legales")),
     "/plans/pages.xml",
     "/journal/flux.xml",
     "/llms.txt",
