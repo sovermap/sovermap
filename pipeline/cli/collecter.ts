@@ -22,6 +22,7 @@ import {
   type ReferentielTemoins,
   verifierTemoins,
 } from "../controle";
+import { donneesPubliees, referenceACiter, statutDe } from "../citer";
 import { coucheAdresses, type ContexteV1, coucheReseauPubliable } from "../couches";
 import { CompteurServeurs, type DebitServeurs } from "../debit-serveurs";
 import { cheminDiagnostic, diagnosticDesEchecs } from "../diagnostic";
@@ -1075,7 +1076,10 @@ async function principal(): Promise<number> {
   // communes and groups of communes (pipeline/territoires-index.ts).
   const cog = (fichier: string) => readFileSync(path.join(RACINE, "referentiels", "cog", fichier), "utf8");
   const nomsCog = lireNomsCog(cog("regions-2026.csv"), cog("departements-2026.csv"), cog("comer-2026.csv"));
-  const figures = chiffres(b.etat, METHODE);
+  // Published, with the reference to cite, once the door of the site is open (the variable PORTE), never for a trial;
+  // « en préparation » until then (pipeline/citer.ts).
+  const publiees = donneesPubliees(process.env, o.essai);
+  const figures = chiffres(b.etat, METHODE, date, publiees);
   // The day of each domain's last change on the site (D.7, the sitemaps' lastmod).
   const jours = joursDeChangement(
     b.etat,
@@ -1153,6 +1157,7 @@ async function principal(): Promise<number> {
       heure: new Date().toISOString(),
       methode: METHODE,
       sources: sources.map((s) => ({ id: s.id, fiche: s.fiche, etat: s.etat, date: s.date })),
+      publiees,
     },
   );
   const erreursOuvertes = verifierOuvertes(ouvertes);
@@ -1254,8 +1259,11 @@ async function principal(): Promise<number> {
   const fin = new Date();
   const hier = new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
   const etatJson = {
-    statut: "preparation",
-    avertissement: "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
+    ...statutDe(
+      publiees,
+      referenceACiter(date),
+      "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.",
+    ),
     schema: VERSION_SCHEMA,
     date,
     essai: o.essai,

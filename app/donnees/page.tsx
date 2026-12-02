@@ -51,6 +51,8 @@ export default async function DonneesPage({ searchParams }: { searchParams: Requ
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
         <p>{t.fichiersDate(dateFr(d.date))}</p>
+        {/* The reference to cite, word for word the one of etat.json (pipeline/citer.ts), once the day is published. */}
+        {d.citer === null ? null : <p>{t.citer(d.citer)}</p>}
         {fichiers.every(({ adresse }) => adresse === null) ? <p>{t.sansLiens}</p> : null}
         <ul>
           {fichiers.map(({ fichier, adresse }) => (

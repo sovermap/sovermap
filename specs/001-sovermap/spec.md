@@ -135,6 +135,9 @@ Ce qui distingue Sovermap :
   - la recherche, sur l'Atlas (point 10) : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
   - les plans du site (D.7) : `/sitemap.xml` (l'index), `/plans/pages.xml` et `/plans/radiographies.xml` ;
   - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie).
+- **EX-27** Les robots d'entraînement des IA ne lisent pas les radiographies (décision C3-2 du propriétaire) : un groupe de `robots.txt` qui les nomme, avec `Disallow: /radiographie/`, et une règle du pare-feu de Vercel pour les agents qu'ils déclarent ; les moteurs de recherche et les assistants qui lisent une page pour une personne restent permis (`docs/referencement.md`). La même règle refuse quelques demandes que le site ne fait jamais lui-même (I.0 bis, `lib/robots-ia.ts`).
+- **EX-28** L'anonymat de l'éditeur (décision C3-1) : le dépôt public `sovermap/sovermap`, dans l'organisation « sovermap », a pour seul auteur public le robot `sovermap[bot]`, avec les robots de GitHub ; aucun nom de personne, aucune adresse e-mail personnelle, aucun chemin d'un dossier d'utilisateur dans un fichier, un commit, une PR, une issue ou une page (`scan:prive`, la garde d'envoi, le contrôle des mots interdits de la CI).
+- **EX-29** L'ouverture seulement sur le feu vert du propriétaire (décision C3-3) : la porte (`SITE_PUBLIC`) et l'indexation (`SITE_INDEXING`) ne s'ouvrent en production que sur son message « ouvre » ; la variable des Actions `PORTE`, le troisième interrupteur, avec elles (elle décide de ce que la collecte dit « publié », et de ce qu'attend le contrôle quotidien), et elle se referme avec la porte (`docs/urgence.md`).
 
 ## 5. Critères de succès mesurables
 

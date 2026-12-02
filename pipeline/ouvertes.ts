@@ -4,6 +4,7 @@
 // « donnees-courant » release, next to the backup file, never into the history of the « donnees » branch.
 // Nothing here comes from a source kept for control only (RIS, RIPEstat, RDAP, Team Cymru): the records hold none.
 import { createHash } from "node:crypto";
+import { referenceACiter } from "./citer";
 import type { EnregistrementDomaine, EnregistrementNom, Etat, Organisme, Societe } from "./publication";
 import type { Categorie, Niveau } from "./types";
 
@@ -361,6 +362,9 @@ export type SourceDuJour = { id: string; fiche: number; etat: string; date: stri
 
 /** The cards of the sources the collection reads for control only (RIS, card 19): nothing of them is in these files. */
 const FICHES_CONTROLE = new Set([19]);
+/** The open files' word for the published state (their keys are in English, as the data package's standard). */
+const PUBLIE = "published";
+/** Until the door of the site opens (pipeline/citer.ts): the words the open files used until the opening. */
 const AVERTISSEMENT = "En préparation : le site n'est pas ouvert ; ne pas citer avant l'ouverture.";
 
 /**
@@ -370,8 +374,12 @@ const AVERTISSEMENT = "En préparation : le site n'est pas ouvert ; ne pas citer
 export function fichiersOuverts(
   etat: Etat,
   refs: Referentiels,
-  jour: { date: string; heure: string; methode: string; sources: readonly SourceDuJour[] },
+  jour: { date: string; heure: string; methode: string; sources: readonly SourceDuJour[]; publiees: boolean },
 ): Map<string, string> {
+  // Published, with the reference to cite, once the door of the site is open; « en préparation » until then.
+  const statut = jour.publiees
+    ? { status: PUBLIE, cite: referenceACiter(jour.date) }
+    : { status: "preparation", warning: AVERTISSEMENT };
   const domaines = lignesDomaines(etat, refs);
   const tables: [string, string, readonly Champ[], Ligne[]][] = [
     ["domains", "Chaque domaine enregistré mesuré ce jour-là, couche par couche.", CHAMPS_DOMAINES, domaines],
@@ -394,7 +402,7 @@ export function fichiersOuverts(
     fichiers.set(`sovermap-${nom}.csv`, csv(champs, lignes));
     fichiers.set(
       `sovermap-${nom}.json`,
-      `${JSON.stringify({ status: "preparation", warning: AVERTISSEMENT, date: jour.date, method: jour.methode, rows: lignes })}\n`,
+      `${JSON.stringify({ ...statut, date: jour.date, method: jour.methode, rows: lignes })}\n`,
     );
   }
   const paquet = {
@@ -403,7 +411,7 @@ export function fichiersOuverts(
     description: `L'état publié du ${jour.date} : pour chaque site public mesuré, l'exploitant qui le sert, et les pays de son siège et de celui de sa maison mère.`,
     version: jour.date,
     created: jour.heure,
-    sovermap: { method: jour.methode, status: "preparation", warning: AVERTISSEMENT },
+    sovermap: { method: jour.methode, ...statut },
     licenses: [
       {
         name: "etalab-2.0",

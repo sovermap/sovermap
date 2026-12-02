@@ -106,7 +106,8 @@ const etat: Etat = {
   ]),
 };
 
-const figures = chiffres(etat, "0.2.1");
+// Made-up data: never « published », as their etat.json says (pipeline/citer.ts).
+const figures = chiffres(etat, "0.2.1", DATE_ESSAI, false);
 // The figures' history (agregats/historique.json, its real format): a made-up day before and the day, so that the
 // Atlas's time slider shows (it appears from two published days); the day brings new rules.
 const veille = { perimetre: "État", domaines: 2, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 1 };

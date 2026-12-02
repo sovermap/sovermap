@@ -907,7 +907,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 30/11/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 01/12/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
           ],
         },
         {
@@ -1002,7 +1002,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 30/11/2026.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 01/12/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -1017,7 +1017,8 @@ export const confidentialite: PageDeTexte = soignee({
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
   // privacy policy; none gives a retention period; the two reviews of PR 11), and the firewall's rule that also
-  // refuses the requests of I.0 bis. 01/12/2026: the publisher named on the legal notices; Brevo, read that day.
+  // refuses the requests of I.0 bis. 01/12/2026: the publisher named on the legal notices; Brevo, read that day; the
+  // rule's state read again, once it refused the other methods too (PR 13).
   revision: REVISION_POINT_05,
   ia: false,
 });

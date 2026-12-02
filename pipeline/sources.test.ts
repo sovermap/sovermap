@@ -168,8 +168,14 @@ describe("the polite downloader", () => {
 });
 
 describe("the agent string", () => {
-  it("names the project and its organization's repository, never a person's account nor an e-mail (MEGA C3, § 0.2)", () => {
-    expect(agentUtilisateur("0.2.0")).toBe("Sovermap-bot/0.2.0 (+https://github.com/sovermap/sovermap)");
-    expect(agentUtilisateur("0.2.0")).not.toMatch(/@/);
+  it("names the project and its repository, then its method page once the door is open, never a person's account nor an e-mail (MEGA C3, § 0.2 and I.3)", () => {
+    expect(agentUtilisateur("0.2.0", {})).toBe("Sovermap-bot/0.2.0 (+https://github.com/sovermap/sovermap)");
+    expect(agentUtilisateur("0.2.0", { PORTE: "fermee" })).toBe(
+      "Sovermap-bot/0.2.0 (+https://github.com/sovermap/sovermap)",
+    );
+    expect(agentUtilisateur("0.2.0", { PORTE: "ouverte-indexee" })).toBe(
+      "Sovermap-bot/0.2.0 (+https://sovermap.com/methode)",
+    );
+    for (const porte of ["", "fermee", "ouverte"]) expect(agentUtilisateur("0.2.0", { PORTE: porte })).not.toMatch(/@/);
   });
 });

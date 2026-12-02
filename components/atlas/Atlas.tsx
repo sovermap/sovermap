@@ -31,7 +31,6 @@ function ChiffreTitre({ c }: { c: Chiffres }) {
         <li>{t.probable(pc(titre.probablePourcent))}</li>
         <li>{t.nonDetermine(pc(titre.nonDeterminePourcent))}</li>
       </ul>
-      {c.avertissement === null ? null : <p className="releve-note">{c.avertissement}</p>}
       <ul className="atlas-sous-chiffres" aria-label={t.sousChiffres}>
         {c.sousChiffreGouvFr === null ? null : (
           <li>{t.gouvFr(pc(c.sousChiffreGouvFr.auMoinsPourcent), nombre(c.sousChiffreGouvFr.domaines))}</li>

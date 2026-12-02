@@ -1,6 +1,7 @@
 // Tests of the open data's page (F.1, D.7): what it reads of the published state, the files' addresses, and its
 // Dataset structured data. A made-up account name and state, no network.
 import { describe, expect, it } from "vitest";
+import { referenceACiter } from "../pipeline/citer";
 import { adresseFichierOuvert, donneesOuvertesDe } from "@/lib/donnees/ouvertes";
 import type { EtatPublie } from "@/lib/donnees/lecture";
 import { jsonLdDataset } from "@/lib/referencement";
@@ -29,12 +30,24 @@ describe("the open data's page (F.1)", () => {
     expect(d).toEqual({
       date: "2026-11-22",
       methode: "0.2.3",
+      citer: null,
       sources: [
         { id: "dila", fiche: 4, etat: "du jour", date: "2026-11-22" },
         { id: "iptoasn", fiche: 18, etat: "relevé manuel", date: null },
       ],
     });
     expect(donneesOuvertesDe(etat({ versions: { regles: { methode: "dernière" } } })).methode).toBeNull();
+  });
+
+  it("gives the reference to cite only for a published day, word for word the collection's (pipeline/citer.ts)", () => {
+    const publie = (brut: Record<string, unknown>): EtatPublie => ({ ...etat(brut), statut: "publie" });
+    const reference = referenceACiter("2026-11-22");
+    expect(donneesOuvertesDe(publie({ citer: reference })).citer).toBe(reference);
+    // A day « en préparation » cites nothing, whatever its file holds; nor does a value of another form.
+    expect(donneesOuvertesDe(etat({ citer: reference })).citer).toBeNull();
+    expect(donneesOuvertesDe(publie({})).citer).toBeNull();
+    expect(donneesOuvertesDe(publie({ citer: `${reference}<script>` })).citer).toBeNull();
+    expect(donneesOuvertesDe(publie({ citer: reference.replace("sovermap.com", "exemple.test") })).citer).toBeNull();
   });
 
   it("links a file of the release only from the project's organization, never a personal account", () => {
