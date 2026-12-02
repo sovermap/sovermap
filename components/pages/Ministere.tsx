@@ -5,6 +5,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
@@ -80,7 +81,10 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         ]}
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
-      <h1 className="titre-page">{m.nom}</h1>
+      {/* The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7). */}
+      <h1 className="titre-page" lang={langueDesDonnees(langue)}>
+        {m.nom}
+      </h1>
       <p className="releve-note">
         <Link href={chemin(langue, `/ministeres/comparer?a=${m.slug}`)} prefetch={false}>
           {t.comparer.lienDepuis}

@@ -410,3 +410,11 @@ test("anglais : rien n'est écrit dans le navigateur, sur aucune page anglaise",
   await page.waitForURL("**/en/radiographie/service.example");
   await rienEcrit("après la recherche anglaise");
 });
+
+test("anglais : le nom officiel d'un ministère, en français, porte sa langue (RGAA 8.7)", async ({ page }) => {
+  await page.goto("/en/ministeres/ministere-de-l-exemple");
+  await expect(page.locator("h1")).toHaveAttribute("lang", "fr");
+  // On the French page, the title is in the page's own language: no attribute of its own.
+  await page.goto("/ministeres/ministere-de-l-exemple");
+  expect(await page.locator("h1").getAttribute("lang")).toBeNull();
+});
