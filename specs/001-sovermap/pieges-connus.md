@@ -309,3 +309,6 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 104. **GitHub peut lancer un départ planifié du mois avec seize heures de retard** (01/12/2026) : l'archive de 00:13 est partie à 15:58, après la collecte du jour ; l'état publié était déjà du mois suivant, l'archiviste l'a refusé (à juste titre) et le départ était rouge, alors que l'archive du mois existait déjà.
     - Parade : `archives.yml` s'arrête en vert quand la Release du mois existe (sauf « refaire », à la main) ; l'horloge relance l'archive avant la collecte du 1er.
+
+105. **IndexNow refuse d'abord une clé neuve** (02/12/2026) : six minutes après l'ouverture, l'envoi de toutes les adresses a reçu HTTP 403 (« clé non valide »), alors que le fichier de la clé répondait 200, en `text/plain`, avec le bon texte, et que le pare-feu ne l'avait ni refusé ni défié.
+    - Parade : attendre ; essayer une seule adresse par GET (`https://api.indexnow.org/indexnow?url=…&key=…`) : un 200 dit que la clé est reconnue ; puis relancer l'envoi complet (`indexnow.yml`, `tout`) : 2 247 adresses, HTTP 200, 52 minutes après le refus.
