@@ -1,15 +1,28 @@
-import Link from "next/link";
+import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import type { DomaineTerritoire } from "@/lib/donnees/territoires";
-import { fr } from "@/lib/i18n/fr";
-
-const t = fr.territoires;
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import type { Langue } from "@/lib/i18n/langue";
+import { lienRadiographie } from "@/lib/liens";
 
 /**
  * The sites of a territory (D.2): each domain, linked to its Radiographie, with the category of its retained seat, in
- * the order of their names; « aucun » when there is none that day.
+ * the order of their names; « aucun » when there is none that day. In English, a domain outside the « État » perimeter
+ * leads to its French Radiographie (`etat`: the day's « État » domains; plan K).
  */
-export function Domaines({ domaines, titre }: { domaines: readonly DomaineTerritoire[]; titre: string }) {
+export function Domaines({
+  domaines,
+  titre,
+  langue,
+  etat,
+}: {
+  domaines: readonly DomaineTerritoire[];
+  titre: string;
+  langue: Langue;
+  etat: ReadonlySet<string>;
+}) {
+  const d = dictionnaire(langue);
+  const t = d.territoires;
   if (domaines.length === 0) return <p>{t.aucun}</p>;
   return (
     <table className="releve-table liste-releve" aria-labelledby={titre}>
@@ -22,14 +35,14 @@ export function Domaines({ domaines, titre }: { domaines: readonly DomaineTerrit
       <tbody>
         {[...domaines]
           .sort((a, b) => (a.domaine < b.domaine ? -1 : a.domaine > b.domaine ? 1 : 0))
-          .map((d) => (
-            <tr key={d.domaine}>
+          .map((x) => (
+            <tr key={x.domaine}>
               <th scope="row">
-                <Link href={`/radiographie/${d.domaine}`} prefetch={false}>
-                  <Valeur texte={d.domaine} />
-                </Link>
+                <LienDuSite lien={lienRadiographie(langue, x.domaine, etat)}>
+                  <Valeur texte={x.domaine} />
+                </LienDuSite>
               </th>
-              <td className={d.horsUE === true ? "hors-ue" : undefined}>{fr.radiographie.categories[d.categorie]}</td>
+              <td className={x.horsUE === true ? "hors-ue" : undefined}>{d.radiographie.categories[x.categorie]}</td>
             </tr>
           ))}
       </tbody>

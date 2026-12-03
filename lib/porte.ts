@@ -77,9 +77,15 @@ export const REECRITURE_ENCODEE: Reecriture = {
   destination: CHEMIN_FERME,
 };
 
-/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments'. */
+/** The same for the English pages (plan K): the same families, after /en. */
+export const REECRITURE_ENCODEE_ANGLAISE: Reecriture = {
+  source: `/en/:famille(${FAMILLES_A_VALEUR.join("|")})/:valeur(.*%.*)`,
+  destination: CHEMIN_FERME,
+};
+
+/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments', in both languages. */
 export function reecritures(env: Env = process.env): Reecriture[] {
-  return [...reecrituresPorte(env), REECRITURE_ENCODEE];
+  return [...reecrituresPorte(env), REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE];
 }
 
 /**
@@ -152,6 +158,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/donnees", famille: "page des données ouvertes", attendu: "introuvable" },
   { chemin: "/sources", famille: "page des sources", attendu: "introuvable" },
   { chemin: "/partage/radiographie.png", famille: "images de partage des pages", attendu: "introuvable" },
+  { chemin: "/partage/en/radiographie.png", famille: "images de partage des pages anglaises", attendu: "introuvable" },
   { chemin: "/pays/etats-unis", famille: "pages des pays", attendu: "introuvable" },
   { chemin: "/pays/etats-unis", famille: "page d'un pays, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/journal/2026-11-21", famille: "jours du journal", attendu: "introuvable" },
@@ -174,6 +181,42 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/societes/celeste", famille: "pages des sociétés", attendu: "introuvable" },
   { chemin: "/societes/celeste", famille: "page d'une société, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/radiographie/impots.gouv.fr", famille: "fiche d'un domaine, navigation interne", attendu: "introuvable", entetes: RSC },
+  // The English pages (plan K): one real address of each English family, behind a closed door as every other.
+  { chemin: "/en", famille: "accueil anglais", attendu: "introuvable" },
+  { chemin: "/en", famille: "accueil anglais, navigation interne", attendu: "introuvable", entetes: RSC },
+  { chemin: "/en/radiographie/impots.gouv.fr", famille: "fiches anglaises des domaines", attendu: "introuvable" },
+  {
+    chemin: "/en/radiographie/impots.gouv.fr",
+    famille: "fiche anglaise d'un domaine, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
+  { chemin: "/en/ministeres", famille: "pages anglaises de données", attendu: "introuvable" },
+  { chemin: "/en/pays/etats-unis", famille: "pages anglaises des pays", attendu: "introuvable" },
+  { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
+  // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
+  // notices, whose French twins have their own address above (the fresh reviews of PR 23): one real address each. The
+  // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
+  { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
+  { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
+  { chemin: "/en/regions/53-bretagne", famille: "pages anglaises des régions", attendu: "introuvable" },
+  { chemin: "/en/departements/35-ille-et-vilaine", famille: "pages anglaises des départements", attendu: "introuvable" },
+  {
+    chemin: "/en/groupements/243500139-rennes-metropole",
+    famille: "pages anglaises des groupements de communes",
+    attendu: "introuvable",
+  },
+  { chemin: "/en/journal/2026-11-21", famille: "jours anglais du journal", attendu: "introuvable" },
+  { chemin: "/en/communes/35238-rennes", famille: "pages anglaises des communes", attendu: "introuvable" },
+  {
+    chemin: "/en/ministeres/comparer?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    famille: "comparaison anglaise de deux ministères",
+    attendu: "introuvable",
+  },
+  { chemin: "/en/mentions-legales", famille: "mentions légales anglaises", attendu: "introuvable" },
+  { chemin: "/en/recherche/index.json", famille: "index anglais de recherche", attendu: "introuvable" },
+  { chemin: "/en/journal/flux.xml", famille: "flux Atom anglais du journal", attendu: "introuvable" },
+  { chemin: "/en/page-qui-n-existe-pas", famille: "pages anglaises inconnues", attendu: "introuvable" },
   { chemin: "/page-qui-n-existe-pas", famille: "navigation interne de Next.js", attendu: "introuvable", entetes: RSC },
   { chemin: "/page-qui-n-existe-pas", famille: "préchargement", attendu: "introuvable", entetes: PRECHARGEMENT },
   {

@@ -10,8 +10,9 @@ import { type AdressePlan, CACHE_PLANS, plan } from "@/lib/referencement";
 import { indexingOpen, origineDuSite } from "@/lib/site";
 
 // The sitemap of the site's pages (D.7): the Atlas, the lists, every ministry and company, and the countries that
-// serve at least one domain; never a page the indexing policy keeps out (docs/referencement.md). Absent until indexing
-// opens (behind a closed door, the door already answers 404); read from the day's data and shared an hour.
+// serve at least one domain; never a page the indexing policy keeps out (docs/referencement.md). Each in French and in
+// English, with their alternates (plan K). Absent until indexing opens (behind a closed door, the door already answers
+// 404); read from the day's data and shared an hour.
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
 
@@ -66,7 +67,7 @@ export async function GET(requete: Request): Promise<Response> {
     // Never the legal notices, which name the publisher (the owner's point 05): out of the indexes (lib/textes.ts).
     ...PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true).map((p) => ({ chemin: p.chemin })),
   ];
-  return new Response(plan(origineDuSite(), adresses), {
+  return new Response(plan(origineDuSite(), adresses, true), {
     headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": CACHE_PLANS },
   });
 }

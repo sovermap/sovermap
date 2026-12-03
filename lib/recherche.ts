@@ -2,8 +2,10 @@
 // use (never piecemeal, which would tell what is typed), searched in the browser. The beginnings of words first, then,
 // from 3 characters only, the inside of words; each result with its real category (a public body is never « Société »:
 // its category is its nature, which the index gives: D.3, correction 1). Pure: shared by the server, which builds the
-// index, and the browser.
+// index, and the browser. Each result leads to its page in the search's language (plan K: the English index, at
+// /en/recherche/index.json, lists only the domains that have an English Radiographie).
 import { type Nature, NATURES } from "./donnees/nature";
+import { chemin, type Langue } from "./i18n/langue";
 
 /**
  * d: a registered domain (« 1 »: of the « État » perimeter); s: an operator, with its nature when it is a public body;
@@ -27,7 +29,7 @@ export function comparable(texte: string): string {
     .replace(/æ/g, "ae");
 }
 
-const adresseDe = (e: Entree): string => {
+const adresseFrancaise = (e: Entree): string => {
   switch (e[0]) {
     case "d":
       return `/radiographie/${e[1]}`;
@@ -76,7 +78,7 @@ function debutDeMot(texte: string, saisie: string): boolean {
  * that contain it. Within each group, ministries, companies and countries before domains, the « État » domains before
  * the others, then the alphabetical order. At most `limite` results.
  */
-export function chercher(entrees: readonly Entree[], brute: string, limite = 20): Resultat[] {
+export function chercher(entrees: readonly Entree[], brute: string, limite = 20, langue: Langue = "fr"): Resultat[] {
   const saisie = comparable(brute.trim());
   if (saisie.length === 0) return [];
   const rang = (e: Entree) => (e[0] === "d" ? (e[2] === 1 ? 3 : 4) : e[0] === "m" ? 0 : e[0] === "s" ? 1 : 2);
@@ -91,7 +93,7 @@ export function chercher(entrees: readonly Entree[], brute: string, limite = 20)
   return [...debuts.sort(ordre), ...dedans.sort(ordre)].slice(0, limite).map((e) => ({
     type: e[0],
     libelle: e[1],
-    adresse: adresseDe(e),
+    adresse: chemin(langue, adresseFrancaise(e)),
     etat: e[0] === "d" && e[2] === 1,
     nature: e[0] === "s" ? (e[3] ?? null) : null,
   }));

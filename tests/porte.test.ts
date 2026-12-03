@@ -10,6 +10,7 @@ import {
   CHEMIN_FERME,
   FAMILLES_A_VALEUR,
   REECRITURE_ENCODEE,
+  REECRITURE_ENCODEE_ANGLAISE,
   reecritures,
   reecrituresPorte,
 } from "../lib/porte";
@@ -64,8 +65,8 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     }
     const config = (await import("../next.config")).default;
     expect(await config.rewrites?.()).toEqual({ beforeFiles: reecritures(), afterFiles: [], fallback: [] });
-    expect(reecritures({})).toEqual([...reecrituresPorte({}), REECRITURE_ENCODEE]);
-    expect(reecritures({ SITE_PUBLIC: "open" })).toEqual([REECRITURE_ENCODEE]);
+    expect(reecritures({})).toEqual([...reecrituresPorte({}), REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE]);
+    expect(reecritures({ SITE_PUBLIC: "open" })).toEqual([REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE]);
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as Record<string, unknown>;
     expect(Object.keys(vercel).filter((cle) => ["rewrites", "routes"].includes(cle))).toEqual([]);
   });
@@ -192,23 +193,39 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/plain", sansContact))).toEqual([
       "/x : le contact manque",
     ]);
-    expect(ecartsPorte(adresse("security-txt"), reponse(200, "text/html", `<h1>${fr.notFound.title}</h1>`))).toHaveLength(4);
+    expect(
+      ecartsPorte(adresse("security-txt"), reponse(200, "text/html", `<h1>${fr.notFound.title}</h1>`)),
+    ).toHaveLength(4);
   });
 
-  it("keeps every sign of data out of the dictionary the browser receives (scan:build, 22/11/2026)", () => {
-    // The globe, the atlas and the search import lib/i18n/fr.ts in the browser: its whole text is in their files,
-    // served whatever the door. Words that name the data live in modules only the server reads (fr-donnees.ts).
-    const texte = readFileSync("lib/i18n/fr.ts", "utf8");
-    for (const signe of SIGNES_DE_DONNEES) expect(texte, signe.source).not.toMatch(signe);
+  it("keeps every sign of data out of the dictionaries the browser receives (scan:build, 22/11/2026)", () => {
+    // The browser's components import lib/i18n/navigateur.ts (with format.ts; plan K), which takes its words from
+    // lib/i18n/fr.ts and lib/i18n/en.ts: their whole text is in the files served whatever the door. Words that name the
+    // data live in modules only the server reads (fr-donnees.ts, en-donnees.ts; the fresh review of PR 23).
+    for (const fichier of [
+      "lib/i18n/fr.ts",
+      "lib/i18n/en.ts",
+      "lib/i18n/langue.ts",
+      "lib/i18n/dictionnaire.ts",
+      "lib/i18n/navigateur.ts",
+      "lib/i18n/format.ts",
+    ]) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const signe of SIGNES_DE_DONNEES) expect(texte, `${fichier} : ${signe.source}`).not.toMatch(signe);
+    }
   });
 });
 
 describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
-  const encodee = getPathMatch(REECRITURE_ENCODEE.source, { strict: true, removeUnnamedParams: true });
-  const prise = (chemin: string) => encodee(chemin) !== false;
+  // The French rule and the English one (plan K): the same families, after /en.
+  const regles = [REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE].map((r) =>
+    getPathMatch(r.source, { strict: true, removeUnnamedParams: true }),
+  );
+  const prise = (chemin: string) => regles.some((encodee) => encodee(chemin) !== false);
 
   it("never reaches a page whose segment is a value: it goes to the door's target", () => {
     expect(REECRITURE_ENCODEE.destination).toBe(CHEMIN_FERME);
+    expect(REECRITURE_ENCODEE_ANGLAISE.destination).toBe(CHEMIN_FERME);
     for (const chemin of [
       "/pays/%65tats-unis",
       "/radiographie/nuage%2Eexample",
@@ -218,6 +235,7 @@ describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
       "/journal/2026-11-2%31",
     ]) {
       expect(prise(chemin), chemin).toBe(true);
+      expect(prise(`/en${chemin}`), `/en${chemin}`).toBe(true);
     }
   });
 
@@ -233,13 +251,20 @@ describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
       "/",
       "/_next/static/chunks/a.js",
       "/recherche/index.json",
+      "/en",
+      "/en/pays/etats-unis",
+      "/en/radiographie/nuage.example",
+      "/en/recherche/index.json",
     ]) {
       expect(prise(chemin), chemin).toBe(false);
     }
-    const familles = readdirSync("app", { withFileTypes: true })
-      .filter((e) => e.isDirectory() && readdirSync(join("app", e.name)).some((n) => n.startsWith("[")))
-      .map((e) => e.name)
-      .sort();
-    expect(familles).toEqual([...FAMILLES_A_VALEUR].sort());
+    // The French pages (app/(fr)/, whose addresses are the site's own), and the English ones, the same after /en.
+    for (const racine of [join("app", "(fr)"), join("app", "(en)", "en")]) {
+      const familles = readdirSync(racine, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && readdirSync(join(racine, e.name)).some((n) => n.startsWith("[")))
+        .map((e) => e.name)
+        .sort();
+      expect(familles, racine).toEqual([...FAMILLES_A_VALEUR].sort());
+    }
   });
 });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import { Chaine, type Etape } from "./Chaine";
 import { CoucheLue } from "./CoucheLue";
@@ -16,31 +17,42 @@ import {
 } from "@/lib/donnees/radiographie";
 import { slugMinistere } from "@/lib/donnees/ministeres";
 import { slugDuCode } from "@/lib/donnees/pays";
-import { dateFr } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import { chemin, type Dictionnaire, type Langue } from "@/lib/i18n/langue";
 
-const t = fr.radiographie;
 export type Mode = "simple" | "expert";
 
-const pays = (code: string | null) => (code === null ? t.nonDetermine : (nomPays(code) ?? code));
-const categorie = (c: Categorie) => t.categories[c];
-const niveau = (n: Niveau) => t.niveaux[n];
+/** The words of a language for the Radiographie, and its names: a country by its code, a category, a level, a date. */
+function motsDe(langue: Langue) {
+  const t = dictionnaire(langue).radiographie;
+  return {
+    t,
+    langue,
+    pays: (code: string | null) => (code === null ? t.nonDetermine : (nomPays(code, langue) ?? code)),
+    categorie: (c: Categorie) => t.categories[c],
+    niveau: (n: Niveau) => t.niveaux[n],
+    date: formats(langue).date,
+  };
+}
+type Mots = ReturnType<typeof motsDe>;
+
 /** A company's name leading to its page (every company of the day's index has one). */
-function LienSociete({ cle, children }: { cle: string; children: ReactNode }) {
+function LienSociete({ cle, langue, children }: { cle: string; langue: Langue; children: ReactNode }) {
   return (
-    <Link href={`/societes/${cle}`} prefetch={false}>
+    <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
       {children}
     </Link>
   );
 }
 
 /** A country's name leading to its page, when the countries' table knows it. */
-function LienPays({ code, children }: { code: string | null; children: ReactNode }) {
+function LienPays({ code, langue, children }: { code: string | null; langue: Langue; children: ReactNode }) {
   const slug = code === null ? null : slugDuCode(code);
   return slug === null ? (
     <>{children}</>
   ) : (
-    <Link href={`/pays/${slug}`} prefetch={false}>
+    <Link href={chemin(langue, `/pays/${slug}`)} prefetch={false}>
       {children}
     </Link>
   );
@@ -65,7 +77,7 @@ function provenances(liste: readonly Provenance[], dila: string | null): Map<Pro
   return parSource;
 }
 /** « 23.1.244.0-23.2.9.255 » → « 23.1.244.0 à 23.2.9.255 », which may wrap between its two ends. */
-const plage = (brute: string) => {
+const plage = (brute: string, t: Dictionnaire["radiographie"]) => {
   const [debut, fin] = brute.split("-");
   return debut !== undefined && fin !== undefined ? t.adresses.plage(debut, fin) : brute;
 };
@@ -78,7 +90,9 @@ function Couche(props: {
   source: string;
   date: string | null;
   niveau: Niveau | null;
+  m: Mots;
 }) {
+  const { t, date, niveau } = props.m;
   return (
     <li className="couche" id={`couche-${props.numero}`}>
       <h3 className="couche-titre">
@@ -88,7 +102,7 @@ function Couche(props: {
       <div className="couche-valeur">{props.children}</div>
       <div className="couche-meta">
         <p>{t.champ(t.source, props.source)}</p>
-        {props.date === null ? null : <p>{t.champ(t.date, dateFr(props.date))}</p>}
+        {props.date === null ? null : <p>{t.champ(t.date, date(props.date))}</p>}
         {props.niveau === null ? null : <p>{t.champ(t.niveau, niveau(props.niveau))}</p>}
       </div>
     </li>
@@ -108,7 +122,8 @@ function Valeurs({ valeurs }: { valeurs: readonly string[] }) {
   );
 }
 
-function Societes({ liste }: { liste: readonly SocieteVue[] }) {
+function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
+  const { t, pays } = m;
   return liste.length === 0 ? (
     <p>{t.nonDetermine}</p>
   ) : (
@@ -120,7 +135,7 @@ function Societes({ liste }: { liste: readonly SocieteVue[] }) {
   );
 }
 
-function etatAdresses(r: NonNullable<Radiographie["web"]>): string {
+function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"]): string {
   switch (r.etat) {
     case "ok":
       return t.adresses.ok;
@@ -149,6 +164,7 @@ export function VueRadiographie({
   dates,
   slugs,
   mode,
+  langue,
 }: {
   r: Radiographie;
   s: SourcesRadiographie;
@@ -157,7 +173,10 @@ export function VueRadiographie({
   /** Each ministry's address, by its name, as its page has it (lib/donnees/ministeres.ts). */
   slugs: ReadonlyMap<string, string>;
   mode: Mode;
+  langue: Langue;
 }) {
+  const mots = motsDe(langue);
+  const { t, pays, categorie, niveau, date } = mots;
   const web = r.web;
   const expert = mode === "expert";
   const exploitants = web?.exploitants ?? [];
@@ -221,7 +240,7 @@ export function VueRadiographie({
       <nav className="radiographie-modes" aria-label={t.modes.libelle}>
         {/* The page's two clean addresses (G.9): the simple view has no query, any other would answer a 308. */}
         <Link
-          href={`/radiographie/${r.domaine}`}
+          href={chemin(langue, `/radiographie/${r.domaine}`)}
           aria-current={expert ? undefined : "page"}
           prefetch={false}
           scroll={false}
@@ -229,7 +248,7 @@ export function VueRadiographie({
           {t.modes.simple}
         </Link>
         <Link
-          href={`/radiographie/${r.domaine}?mode=expert`}
+          href={chemin(langue, `/radiographie/${r.domaine}?mode=expert`)}
           aria-current={expert ? "page" : undefined}
           prefetch={false}
           scroll={false}
@@ -245,11 +264,12 @@ export function VueRadiographie({
           {web?.partiel ? <p className="releve-note">{t.partiel}</p> : null}
           <ol className="couches">
             <Couche
+              m={mots}
               numero={1}
               titre={t.domaine.titre}
               source={t.listeLongue(
                 [...provenances(web?.provenances ?? [], s.dila)].map(([source, dates]) =>
-                  t.domaine.copies(t.domaine.provenances[source], dates.map(dateFr)),
+                  t.domaine.copies(t.domaine.provenances[source], dates.map(date)),
                 ),
               )}
               date={null}
@@ -273,7 +293,7 @@ export function VueRadiographie({
                       {/^[0-9a-f-]{36}$/.test(m) ? (
                         m
                       ) : (
-                        <Link href={`/ministeres/${slugs.get(m) ?? slugMinistere(m)}`} prefetch={false}>
+                        <Link href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)} prefetch={false}>
                           {m}
                         </Link>
                       )}
@@ -285,6 +305,7 @@ export function VueRadiographie({
               {expert && r.autresNoms > 0 ? <p>{t.domaine.autresNoms(r.autresNoms)}</p> : null}
             </Couche>
             <Couche
+              m={mots}
               numero={2}
               titre={t.serveurs.titre}
               source={t.serveurs.source}
@@ -292,13 +313,14 @@ export function VueRadiographie({
               niveau={r.serveurs.niveau}
             >
               <p>{t.serveurs.valeur(r.serveurs.ns.length)}</p>
-              <Societes liste={societesDesHotes(r.serveurs.hotes)} />
+              <Societes liste={societesDesHotes(r.serveurs.hotes)} m={mots} />
               {expert ? <Valeurs valeurs={r.serveurs.ns} /> : null}
               {r.serveurs.dnssec === null ? null : (
                 <p>{t.liste([t.serveurs.dnssec, r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon])}</p>
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={3}
               titre={t.adresses.titre}
               source={t.adresses.source}
@@ -309,7 +331,7 @@ export function VueRadiographie({
                 <p>{t.nonDetermine}</p>
               ) : (
                 <>
-                  <p>{etatAdresses(web)}</p>
+                  <p>{etatAdresses(web, t)}</p>
                   {web.familleEnEchec === null ? null : <p>{t.adresses.familleEnEchec(web.familleEnEchec)}</p>}
                   {web.controle === null ? null : (
                     <p>
@@ -330,16 +352,17 @@ export function VueRadiographie({
                   {expert && web.reseaux.some((x) => x.plage !== null) ? (
                     <>
                       <p>{t.adresses.plages}</p>
-                      <Valeurs valeurs={web.reseaux.flatMap((x) => (x.plage === null ? [] : [plage(x.plage)]))} />
+                      <Valeurs valeurs={web.reseaux.flatMap((x) => (x.plage === null ? [] : [plage(x.plage, t)]))} />
                     </>
                   ) : null}
                 </>
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={4}
               titre={t.reseau.titre}
-              source={t.reseau.source(dateFr(s.iptoasn ?? ""), dateFr(s.ris ?? ""))}
+              source={t.reseau.source(date(s.iptoasn ?? ""), date(s.ris ?? ""))}
               date={s.ris}
               niveau={null}
             >
@@ -359,6 +382,7 @@ export function VueRadiographie({
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={5}
               titre={t.exploitant.titre}
               source={t.exploitant.source(versionAs)}
@@ -376,19 +400,29 @@ export function VueRadiographie({
                         {e.societe === null ? (
                           <span>{t.nonDetermine}</span>
                         ) : (
-                          <LienSociete cle={e.societe.cle}>
+                          <LienSociete langue={langue} cle={e.societe.cle}>
                             {t.societe(e.societe.nom, pays(e.societe.pays))}
                           </LienSociete>
                         )}
                       </p>
                       <p className="releve-note">{t.champ(t.niveau, niveau(e.niveau))}</p>
-                      {expert ? <p className="releve-note">{t.champ(t.exploitant.preuve, e.preuve)}</p> : null}
+                      {/* The evidence is the collection's own words (« plage … de la liste officielle »). */}
+                      {expert ? (
+                        <p className="releve-note">
+                          <AvecValeurFrancaise
+                            langue={langue}
+                            phrase={(preuve) => t.champ(t.exploitant.preuve, preuve)}
+                            valeur={e.preuve}
+                          />
+                        </p>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={6}
               titre={t.mere.titre}
               source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
@@ -404,9 +438,13 @@ export function VueRadiographie({
                       {mere === null ? (
                         t.nonDetermine
                       ) : mere === "sommet" ? (
-                        <LienSociete cle={so.cle}>{t.mere.sommet(so.nom)}</LienSociete>
+                        <LienSociete langue={langue} cle={so.cle}>
+                          {t.mere.sommet(so.nom)}
+                        </LienSociete>
                       ) : mere.page && mere.nom !== null ? (
-                        <LienSociete cle={mere.cle}>{t.societe(mere.nom, pays(mere.pays))}</LienSociete>
+                        <LienSociete langue={langue} cle={mere.cle}>
+                          {t.societe(mere.nom, pays(mere.pays))}
+                        </LienSociete>
                       ) : (
                         t.societe(mere.nom ?? t.mere.nomNonPublie, pays(mere.pays))
                       )}
@@ -419,6 +457,7 @@ export function VueRadiographie({
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={7}
               titre={t.pays.titre}
               source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
@@ -438,7 +477,7 @@ export function VueRadiographie({
                       ) : so.paysRetenu === null ? (
                         categorie(so.categorie)
                       ) : (
-                        <LienPays code={so.paysRetenu}>
+                        <LienPays langue={langue} code={so.paysRetenu}>
                           {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}
                         </LienPays>
                       )}
@@ -455,6 +494,7 @@ export function VueRadiographie({
               )}
             </Couche>
             <Couche
+              m={mots}
               numero={8}
               titre={t.cdn.titre}
               source={t.cdn.source(s.referentiels.cdn ?? t.nonDetermine)}
@@ -470,7 +510,14 @@ export function VueRadiographie({
                   : t.cdn.aucun}
               </p>
             </Couche>
-            <Couche numero={9} titre={t.secnumcloud.titre} source={t.secnumcloud.source} date={null} niveau={null}>
+            <Couche
+              m={mots}
+              numero={9}
+              titre={t.secnumcloud.titre}
+              source={t.secnumcloud.source}
+              date={null}
+              niveau={null}
+            >
               <p>{t.secnumcloud.valeur}</p>
             </Couche>
           </ol>
@@ -493,7 +540,7 @@ export function VueRadiographie({
           <p>{t.messagerie.echec}</p>
         ) : (
           <>
-            <Societes liste={societesDesHotes(r.messagerie.hotes)} />
+            <Societes liste={societesDesHotes(r.messagerie.hotes)} m={mots} />
             {expert ? <Valeurs valeurs={r.messagerie.mx.map((m) => m.hote)} /> : null}
             <p className="releve-note">
               {t.liste([t.champ(t.niveau, niveau(r.messagerie.niveau)), categorie(r.messagerie.categorie)])}

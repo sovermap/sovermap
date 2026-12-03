@@ -7,8 +7,9 @@ import { type Chiffres, filsDe, lireChiffres, origineDe } from "@/lib/donnees/at
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, slugDuCode } from "@/lib/donnees/pays";
-import { nombre, pourcent } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import { chemin, type Langue } from "@/lib/i18n/langue";
 import { Recherche } from "@/components/recherche/Recherche";
 import { lireHistorique } from "@/lib/donnees/historique";
 import { jsonLdSite } from "@/lib/referencement";
@@ -16,10 +17,10 @@ import { origineDuSite } from "@/lib/site";
 import { CurseurTemps } from "./CurseurTemps";
 import { GlobeAtlas } from "./GlobeAtlas";
 
-const t = fr.atlas;
-const pc = (n: number) => pourcent(n, 1);
-
-function ChiffreTitre({ c }: { c: Chiffres }) {
+function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
+  const t = dictionnaire(langue).atlas;
+  const { nombre, pourcent } = formats(langue);
+  const pc = (n: number) => pourcent(n, 1);
   const titre = c.chiffreTitre;
   return (
     <section className="atlas-chiffre" aria-labelledby="atlas-chiffre">
@@ -49,12 +50,15 @@ function ChiffreTitre({ c }: { c: Chiffres }) {
 /**
  * The Atlas (D.2), behind an open door only: the question, the headline figure « at least X % » with the probable and
  * undetermined shares beside it, its perimeter, date and definition; the figures of .gouv.fr, of the name servers and of
- * the mail; the globe with the day's threads; the countries in a table, the globe's text alternative. First version:
- * the search and the time slider come next.
+ * the mail; the globe with the day's threads; the countries in a table, the globe's text alternative. In its language
+ * (plan K): the countries' names, the figures' formats, the links.
  */
-export async function Atlas() {
+export async function Atlas({ langue }: { langue: Langue }) {
   // Rendered on demand with the day's data, never frozen at build time (its caching: D.4).
   await connection();
+  const d = dictionnaire(langue);
+  const t = d.atlas;
+  const { nombre } = formats(langue);
   const etat = await lecteur.etat();
   const [luChiffres, luPays, luHistorique] =
     etat.statut === "ok"
@@ -68,28 +72,28 @@ export async function Atlas() {
   const chiffres = luChiffres.statut === "ok" ? lireChiffres(luChiffres.donnees) : null;
   const index = luPays.statut === "ok" ? lireIndexPays(luPays.donnees) : null;
   if (etat.statut !== "ok" || chiffres === null || index === null) indisponible();
-  const fils = filsDe(index);
+  const fils = filsDe(index, langue);
   const liens: Record<string, string> = {};
   for (const f of fils) {
     const slug = slugDuCode(f.code);
-    if (slug !== null) liens[f.code] = slug;
+    if (slug !== null) liens[f.code] = chemin(langue, `/pays/${slug}`);
   }
   return (
-    <Coque large>
+    <Coque langue={langue} traduction="/" large>
       <div className="atlas-haut">
         <div className="atlas-texte">
-          <h1 className="question">{fr.site.question}</h1>
+          <h1 className="question">{d.site.question}</h1>
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite()) }} />
-          <ChiffreTitre c={chiffres} />
-          <CurseurTemps jours={jours} />
+          <ChiffreTitre c={chiffres} langue={langue} />
+          <CurseurTemps jours={jours} langue={langue} />
         </div>
         <div className="atlas-globe-bloc">
-          <GlobeAtlas fils={fils} origine={origineDe(index)} liens={liens} />
-          <p className="releve-note">{fr.globe.honnetete}</p>
+          <GlobeAtlas fils={fils} origine={origineDe(index, langue)} liens={liens} langue={langue} />
+          <p className="releve-note">{d.globe.honnetete}</p>
         </div>
         <div className="atlas-recherche">
-          <Recherche />
+          <Recherche langue={langue} />
         </div>
       </div>
       <section className="releve" aria-labelledby="atlas-tableau">
@@ -103,26 +107,33 @@ export async function Atlas() {
             </tr>
           </thead>
           <tbody>
-            {fils.map((f) => (
-              <tr key={f.code}>
-                <th scope="row">
-                  {liens[f.code] === undefined ? (
-                    <Valeur texte={f.nom} />
-                  ) : (
-                    // The country's name flies into its page's title (DESIGN.md § 7), on this link only (type « vole »).
-                    <Link href={`/pays/${liens[f.code]}`} prefetch={false} transitionTypes={["vole"]}>
-                      <ViewTransition name={`pays-${f.code}`} share={{ vole: "vole", default: "none" }} default="none">
-                        <span>
-                          <Valeur texte={f.nom} />
-                        </span>
-                      </ViewTransition>
-                    </Link>
-                  )}
-                </th>
-                <td className="valeur">{nombre(f.sites)}</td>
-                <td className={f.horsUE ? "hors-ue" : undefined}>{f.horsUE ? t.horsUE : t.dansUE}</td>
-              </tr>
-            ))}
+            {fils.map((f) => {
+              const lien = liens[f.code];
+              return (
+                <tr key={f.code}>
+                  <th scope="row">
+                    {lien === undefined ? (
+                      <Valeur texte={f.nom} />
+                    ) : (
+                      // The country's name flies into its page's title (DESIGN.md § 7), on this link only (« vole »).
+                      <Link href={lien} prefetch={false} transitionTypes={["vole"]}>
+                        <ViewTransition
+                          name={`pays-${f.code}`}
+                          share={{ vole: "vole", default: "none" }}
+                          default="none"
+                        >
+                          <span>
+                            <Valeur texte={f.nom} />
+                          </span>
+                        </ViewTransition>
+                      </Link>
+                    )}
+                  </th>
+                  <td className="valeur">{nombre(f.sites)}</td>
+                  <td className={f.horsUE ? "hors-ue" : undefined}>{f.horsUE ? t.horsUE : t.dansUE}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </section>
@@ -131,7 +142,7 @@ export async function Atlas() {
         <p>{t.limites.montre}</p>
         <p>
           {t.limites.neMontrePas}
-          <Link href="/methode#ce-que-sovermap-montre" prefetch={false}>
+          <Link href={chemin(langue, "/methode#ce-que-sovermap-montre")} prefetch={false}>
             {t.limites.lien}
           </Link>
           {t.limites.fin}

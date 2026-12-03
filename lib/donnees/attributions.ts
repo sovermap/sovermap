@@ -2,8 +2,10 @@
 // the real date of what the day's state was made from: the day's downloads and the dated copies, from etat.json; the
 // countries and the companies, from the referentials the site is built with. Files or readings of several days give
 // their period. A source whose date is not given is left out, never dated wrong. Pure.
-import { dateFr } from "@/lib/i18n/format";
-import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
+import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
+import { formats } from "@/lib/i18n/format";
+import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
+import type { Langue } from "@/lib/i18n/langue";
 import pays from "@/referentiels/pays.json";
 import societes from "@/referentiels/societes.json";
 import type { EtatPublie } from "./lecture";
@@ -17,13 +19,14 @@ const jour = (v: unknown): string | null =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}(?:$|[T_])/.test(v) ? v.slice(0, 10) : null;
 const presente = (v: string | null): v is string => v !== null;
 
-/** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 », from some days; null without any. */
-function periode(jours: readonly (string | null)[]): string | null {
+/** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 », from some days, in a language; null without any. */
+function periode(jours: readonly (string | null)[], langue: Langue): string | null {
   const tries = jours.filter(presente).sort();
   const premier = tries[0];
   const dernier = tries.at(-1);
   if (premier === undefined || dernier === undefined) return null;
-  return donneesOuvertes.attributions.periode(dateFr(premier), dateFr(dernier));
+  const { date } = formats(langue);
+  return (langue === "en" ? anglais : francais).attributions.periode(date(premier), date(dernier));
 }
 
 /** The days the companies' table read a producer's records, among its sources whose title starts with its name. */
@@ -37,13 +40,18 @@ function lectures(producteur: string): (string | null)[] {
   return lus;
 }
 
-/** The attributions of the day's state, those the licences or the conditions require first, then by courtesy. */
+/**
+ * The attributions of the day's state, those the licences or the conditions require first, then by courtesy, in a
+ * language (plan K): their words and their dates; the sources' own names stay as they are.
+ */
 export function attributionsDe(
   etat: EtatPublie,
   /** The démarches' edition and its period (index/demarches.json), when their page is published (card 55). */
   demarches: { edition: number; periode: string } | null = null,
+  langue: Langue = "fr",
 ): Attributions {
-  const t = donneesOuvertes.attributions;
+  const t = (langue === "en" ? anglais : francais).attributions;
+  const { date } = formats(langue);
   const versions = objet(etat.brut["versions"]);
   const regles = objet(versions?.["regles"]);
   const telecharges = new Map<string, string>();
@@ -67,10 +75,13 @@ export function attributionsDe(
   const fichierDila = versions?.["dila"];
   const dila = telecharges.get("dila");
   const ripe = telecharges.get("ripe-organisation");
-  const sirene = periode(lectures("Sirene"));
-  const rir = periode([...telecharges].filter(([id]) => id.startsWith("rir-")).map(([, j]) => j));
+  const sirene = periode(lectures("Sirene"), langue);
+  const rir = periode(
+    [...telecharges].filter(([id]) => id.startsWith("rir-")).map(([, j]) => j),
+    langue,
+  );
   const iptoasn = telecharges.get("iptoasn") ?? jour(regles?.["iptoasn"]);
-  const gleif = periode(lectures("GLEIF"));
+  const gleif = periode(lectures("GLEIF"), langue);
   const psl = jour(regles?.["psl"]);
   const premiere = listes[0];
   const courante = listes.length > 1 ? listes.at(-1) : undefined;
@@ -78,25 +89,25 @@ export function attributionsDe(
   const mesr = copies.get("mesr");
   return {
     exigees: [
-      premiere === undefined ? null : t.dinumArchive(dateFr(premiere)),
-      courante === undefined ? null : t.dinum(dateFr(courante)),
+      premiere === undefined ? null : t.dinumArchive(date(premiere)),
+      courante === undefined ? null : t.dinum(date(courante)),
       typeof fichierDila === "string" && /^dila_refOrga_admin_Etat_fr_\d{8}\.json$/.test(fichierDila) && dila
-        ? t.dila(fichierDila, dateFr(dila))
+        ? t.dila(fichierDila, date(dila))
         : null,
-      sig === undefined ? null : t.sig(dateFr(sig)),
-      mesr === undefined ? null : t.mesr(dateFr(mesr)),
+      sig === undefined ? null : t.sig(date(sig)),
+      mesr === undefined ? null : t.mesr(date(mesr)),
       demarches === null ? null : t.observatoire(String(demarches.edition), demarches.periode),
       sirene === null ? null : t.sirene(sirene),
-      ripe === undefined ? null : t.ripe(dateFr(ripe)),
-      t.ue(dateFr(pays.version)),
+      ripe === undefined ? null : t.ripe(date(ripe)),
+      t.ue(date(pays.version)),
       t.ueCcBy(pays.version.slice(0, 4)),
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
-      iptoasn === null ? null : t.iptoasn(dateFr(iptoasn)),
+      iptoasn === null ? null : t.iptoasn(date(iptoasn)),
       gleif === null ? null : t.gleif(gleif),
       t.naturalEarth,
-      psl === null ? null : t.psl(dateFr(psl)),
+      psl === null ? null : t.psl(date(psl)),
       t.cellar,
     ].filter(presente),
   };

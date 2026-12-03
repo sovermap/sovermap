@@ -43,9 +43,15 @@ for (const chemin of PAGES) {
     for (const region of ["banner", `navigation, ${fr.coque.navigation.libelle}`, "main", "contentinfo"]) {
       expect(phrases, `${chemin} : ${region}`).toContain(region);
     }
-    // The menu is read as a list of its seven links, each with its place (« 1 of 7 »).
+    // The menu is read as a list of its seven links, then « FR · EN » (plan K), each with its place (« 1 of 8 »): the
+    // page's language as the current item, the other a link with its name.
     expect(phrases.join("\n"), chemin).toContain(
-      "navigation, Navigation principale\nlist\nlistitem, level 1, position 1, set size 7\nlink, Atlas",
+      "navigation, Navigation principale\nlist\nlistitem, level 1, position 1, set size 8\nlink, Atlas",
+    );
+    const { fr: francais, en: anglais } = fr.coque.langues;
+    expect(phrases.join("\n"), chemin).toContain(
+      `listitem, level 1, position 8, set size 8\ncurrent item\n${francais.code}\nend, current item\n` +
+        `link, ${anglais.code}, ${anglais.nom}\nend of listitem, level 1, position 8, set size 8`,
     );
     expect(
       phrases.filter((p) => /^heading, .*, level 1$/.test(p)),

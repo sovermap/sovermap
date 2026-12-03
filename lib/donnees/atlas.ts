@@ -3,6 +3,7 @@
 // names and Union membership from the repository's countries' table. Server only, pure.
 import "server-only";
 import type { Fil } from "@/components/globe/geo";
+import type { Langue } from "@/lib/i18n/langue";
 import monde from "@/public/globe/monde.json";
 import pays from "@/referentiels/pays.json";
 
@@ -54,30 +55,30 @@ export function lireChiffres(valeur: unknown): Chiffres | null {
 }
 
 const POSITIONS = new Map(monde.pays.map((p) => [p.c, { lat: p.ly, lon: p.lx }]));
-const PAYS = new Map(pays.pays.map((p) => [p.a2, { nom: p.fr, ue: p.ue }]));
+const PAYS = new Map(pays.pays.map((p) => [p.a2, { fr: p.fr, en: p.en, ue: p.ue }]));
 
 /**
  * The threads of the globe: from France to each country of a seat of the « État » perimeter's domains, thicker with
  * more domains; a country without a position on the map or a name is left out (said by the table that follows the
- * globe). France itself is the origin, never a thread.
+ * globe). France itself is the origin, never a thread. Each country is named in the page's language (plan K).
  */
-export function filsDe(index: ReadonlyMap<string, { domainesEtat: number }>): Fil[] {
+export function filsDe(index: ReadonlyMap<string, { domainesEtat: number }>, langue: Langue = "fr"): Fil[] {
   return [...index]
     .flatMap(([code, v]): Fil[] => {
       const position = POSITIONS.get(code);
       const p = PAYS.get(code);
       if (code === "FR" || v.domainesEtat <= 0 || position === undefined || p === undefined) return [];
-      return [{ code, nom: p.nom, lat: position.lat, lon: position.lon, sites: v.domainesEtat, horsUE: !p.ue }];
+      return [{ code, nom: p[langue], lat: position.lat, lon: position.lon, sites: v.domainesEtat, horsUE: !p.ue }];
     })
     .sort((a, b) => b.sites - a.sites || (a.code < b.code ? -1 : 1));
 }
 
 /** France, the origin of the threads, with its « État » domains. */
-export function origineDe(index: ReadonlyMap<string, { domainesEtat: number }>): Fil {
+export function origineDe(index: ReadonlyMap<string, { domainesEtat: number }>, langue: Langue = "fr"): Fil {
   const position = POSITIONS.get("FR") ?? { lat: 46.7, lon: 2.55 };
   return {
     code: "FR",
-    nom: PAYS.get("FR")?.nom ?? "France",
+    nom: PAYS.get("FR")?.[langue] ?? "France",
     ...position,
     sites: index.get("FR")?.domainesEtat ?? 0,
     horsUE: false,

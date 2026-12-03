@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CACHE_AGREGAT, CACHE_FICHE, enTetesDeCache } from "@/lib/cache";
+import { PAGES_DE_TEXTE as PAGES_ANGLAISES } from "@/lib/i18n/en-textes";
 import { PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
 
 const valeurDe = (regles: ReturnType<typeof enTetesDeCache>, source: string) =>
@@ -36,8 +37,13 @@ describe("the data pages' shared cache (D.4)", () => {
     // A rule's source without its parameters' constraints (« /journal/:date(…) » reads « /journal/:date »).
     const sources = regles.map((r) => r.source.replace(/\(.*?\)(?=\/|$)/g, ""));
     const fichiers = readdirSync("app", { recursive: true, encoding: "utf8" }).map((f) => f.split(path.sep).join("/"));
+    // A route group « (fr) » adds no segment to the address.
     const adresse = (fichier: string) =>
-      `/${fichier.split("/").slice(0, -1).join("/")}`.replace(/\[(\w+)\]/g, ":$1");
+      `/${fichier
+        .split("/")
+        .slice(0, -1)
+        .filter((s) => !/^\(.*\)$/.test(s))
+        .join("/")}`.replace(/\[(\w+)\]/g, ":$1");
     const pages = fichiers.filter((f) => /(^|\/)page\.tsx$/.test(f)).map(adresse);
     expect(pages.length).toBeGreaterThan(25);
     for (const page of pages) expect(sources, page).toContain(page === "" ? "/" : page);
@@ -46,7 +52,12 @@ describe("the data pages' shared cache (D.4)", () => {
     const routes = fichiers.filter((f) => /(^|\/)route\.ts$/.test(f));
     expect(routes.length).toBeGreaterThan(3);
     for (const route of routes) {
-      const code = readFileSync(path.join("app", route), "utf8");
+      // A route of each language may answer through a module of lib/donnees/ (the search's index, the feed: plan K).
+      const propre = readFileSync(path.join("app", route), "utf8");
+      const modules = [...propre.matchAll(/from "@\/lib\/donnees\/([\w-]+)"/g)].map((m) =>
+        readFileSync(path.join("lib", "donnees", `${m[1] ?? ""}.ts`), "utf8"),
+      );
+      const code = [propre, ...modules].join("\n");
       expect(/"Cache-Control"/.test(code) || /dynamic = "force-static"/.test(code), route).toBe(true);
       expect(sources, route).not.toContain(adresse(route));
     }
@@ -59,10 +70,24 @@ describe("the data pages' shared cache (D.4)", () => {
 
   it("keeps every text page an hour too: they carry the date of the last collection (the review of PR 22)", () => {
     const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
-    for (const page of PAGES_DE_TEXTE) {
+    for (const page of [...PAGES_DE_TEXTE, ...PAGES_ANGLAISES]) {
       expect(valeurDe(regles, page.chemin), page.chemin).toEqual([
         { key: "Vercel-CDN-Cache-Control", value: CACHE_AGREGAT },
       ]);
     }
+  });
+
+  it("keeps each English page as its French one (plan K)", () => {
+    const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
+    expect(valeurDe(regles, "/en/radiographie/:domaine")).toEqual([
+      { key: "Vercel-CDN-Cache-Control", value: CACHE_FICHE },
+    ]);
+    expect(valeurDe(regles, "/en/journal/:date(\\d{4}-\\d{2}-\\d{2})")).toEqual([
+      { key: "Vercel-CDN-Cache-Control", value: CACHE_FICHE },
+    ]);
+    for (const source of ["/en", "/en/societes/:cle", "/en/ministeres/:slug", "/en/pays/:slug", "/en/qualite"]) {
+      expect(valeurDe(regles, source), source).toEqual([{ key: "Vercel-CDN-Cache-Control", value: CACHE_AGREGAT }]);
+    }
+    expect(regles.filter((r) => r.source.startsWith("/en")).length * 2).toBe(regles.length);
   });
 });

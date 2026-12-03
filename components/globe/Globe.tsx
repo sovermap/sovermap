@@ -4,14 +4,15 @@
 // come first; the scene loads after the first paint and fades in; a static fallback shows the same scene.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { JETONS } from "@/lib/design/tokens";
-import { fr } from "@/lib/i18n/fr";
+import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import type { Langue } from "@/lib/i18n/langue";
 import type { Etiquette, Scene } from "./commun";
 import { estMonde, type Fil } from "./geo";
 import { nouvelleMemoire, placerEtiquettes, type Ancre, type Place, type Point } from "./etiquettes";
 import placesRepli from "./repli-etiquettes.json";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
-type Props = { fils: Fil[]; origine: Fil; choisi: string | null; onChoisir: (code: string) => void };
+type Props = { fils: Fil[]; origine: Fil; choisi: string | null; onChoisir: (code: string) => void; langue: Langue };
 
 /** Where the labels of the static fallback go, in units of its image (0 to 1000): computed by scripts/design/replis.ts
  * with the same rule as the live scene. */
@@ -109,7 +110,8 @@ function afficher(suivi: Suivi, sortie: Etiquette[], fils: Point[][], poses: Map
 }
 
 /** The one 3D scene of the site: after the first paint, paused off screen, never a trap for scrolling on a phone. */
-export function Globe({ fils, origine, choisi, onChoisir }: Props) {
+export function Globe({ fils, origine, choisi, onChoisir, langue }: Props) {
+  const mots = NAVIGATEUR[langue].globe;
   const boite = useRef<HTMLDivElement>(null);
   const toile = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);
@@ -338,7 +340,7 @@ export function Globe({ fils, origine, choisi, onChoisir }: Props) {
   return (
     <>
       <div ref={boite} className="scene" data-actif={actif ? "oui" : "non"}>
-        <p className="cache">{fr.globe.descriptionScene}</p>
+        <p className="cache">{mots.descriptionScene}</p>
         {etat === "repli" ? (
           <div className="repli-cadre">
             {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG of the same scene, served as is */}
@@ -364,7 +366,7 @@ export function Globe({ fils, origine, choisi, onChoisir }: Props) {
           </div>
         ) : (
           <>
-            {etat === "attente" ? <p className="scene-attente">{fr.globe.chargement}</p> : null}
+            {etat === "attente" ? <p className="scene-attente">{mots.chargement}</p> : null}
             <canvas
               ref={toile}
               aria-hidden="true"
@@ -391,17 +393,17 @@ export function Globe({ fils, origine, choisi, onChoisir }: Props) {
           <div className="scene-outils">
             {tactile ? (
               <button type="button" className="bouton bouton-explorer" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
-                {actif ? fr.globe.terminer : fr.globe.explorer}
+                {actif ? mots.terminer : mots.explorer}
               </button>
             ) : null}
             <button type="button" className="bouton" onClick={() => scene.current?.recentrer()}>
-              {fr.globe.recentrer}
+              {mots.recentrer}
             </button>
           </div>
         ) : null}
       </div>
-      {etat === "repli" ? <p className="scene-aide">{fr.globe.repli}</p> : null}
-      {etat === "pret" && tactile && actif ? <p className="scene-aide">{fr.globe.aideTactile}</p> : null}
+      {etat === "repli" ? <p className="scene-aide">{mots.repli}</p> : null}
+      {etat === "pret" && tactile && actif ? <p className="scene-aide">{mots.aideTactile}</p> : null}
     </>
   );
 }

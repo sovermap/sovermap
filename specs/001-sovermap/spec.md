@@ -73,7 +73,7 @@ Ce qui distingue Sovermap :
 
 ### P3 — plus tard
 
-- **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11).
+- **R12.** L'anglais complet, après l'ouverture (décision D5 : chantier T11) : **construit au chantier 3** (K), aux adresses de l'EX-26, les radiographies anglaises pour le périmètre « État » seulement.
 - **R13.** « Comparer deux ministères » : **faite au chantier 3** (E.3), à l'adresse `/ministeres/comparer` (EX-26), son coût tenant dans la cible (`plan.md` § 11).
 - **R14.** Les archives citables avec un DOI.
 - **R15.** La messagerie (MX) comme couche affichée : **avancée au chantier 2** (C2-1, D3 modifiée le 20/11/2026), avec son propre chiffre (R1, R2, EX-02).
@@ -134,7 +134,8 @@ Ce qui distingue Sovermap :
   - `/journal` et `/journal/<AAAA-MM-JJ>` ; `/qualite` ;
   - la recherche, sur l'Atlas (point 10) : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
   - les plans du site (D.7) : `/sitemap.xml` (l'index), `/plans/pages.xml` et `/plans/radiographies.xml` ;
-  - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie).
+  - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie) ;
+  - les pages anglaises (R12, chantier 3, K) : les mêmes adresses après `/en`, avec les mêmes segments (`/en`, `/en/radiographie/<domaine>`, `/en/ministeres/<nom>`, `/en/pays/etats-unis`, `/en/methode`…), et l'index de recherche anglais `/en/recherche/index.json` ; les radiographies anglaises n'existent que pour le périmètre « État » (au-delà, 404, hors du plan du site : plan § 11).
 - **EX-27** Les robots d'entraînement des IA ne lisent pas les radiographies (décision C3-2 du propriétaire) : un groupe de `robots.txt` qui les nomme, avec `Disallow: /radiographie/`, et une règle du pare-feu de Vercel pour les agents qu'ils déclarent ; les moteurs de recherche et les assistants qui lisent une page pour une personne restent permis (`docs/referencement.md`). La même règle refuse quelques demandes que le site ne fait jamais lui-même (I.0 bis, `lib/robots-ia.ts`).
 - **EX-28** L'anonymat de l'éditeur (décision C3-1) : le dépôt public `sovermap/sovermap`, dans l'organisation « sovermap », a pour seul auteur public le robot `sovermap[bot]`, avec les robots de GitHub ; aucun nom de personne, aucune adresse e-mail personnelle, aucun chemin d'un dossier d'utilisateur dans un fichier, un commit, une PR, une issue ou une page (`scan:prive`, la garde d'envoi, le contrôle des mots interdits de la CI).
 - **EX-29** L'ouverture seulement sur le feu vert du propriétaire (décision C3-3) : la porte (`SITE_PUBLIC`) et l'indexation (`SITE_INDEXING`) ne s'ouvrent en production que sur son message « ouvre » ; la variable des Actions `PORTE`, le troisième interrupteur, avec elles (elle décide de ce que la collecte dit « publié », et de ce qu'attend le contrôle quotidien), et elle se referme avec la porte (`docs/urgence.md`). Le feu vert est donné le 02/12/2026 (réponse au point 10 : une version 1.0 complète) : `SITE_PUBLIC` et `SITE_INDEXING` à `open`, puis `PORTE` à « ouverte-indexee », après `probe:prod` vert porte ouverte.

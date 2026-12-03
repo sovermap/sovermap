@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { chemin, type Langue } from "@/lib/i18n/langue";
 import { origineDuSite } from "@/lib/site";
 
 export type Miette = { nom: string; chemin: string };
@@ -24,10 +25,12 @@ export function jsonLdFilAriane(tout: readonly Miette[], origine: string): strin
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
 
-export function FilAriane({ miettes }: { miettes: readonly Miette[] }) {
-  const tout: Miette[] = [{ nom: fr.coque.navigation.atlas, chemin: "/" }, ...miettes];
+/** The breadcrumb of a page in `langue`: the Atlas of that language first, then the page's own crumbs, at their addresses. */
+export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readonly Miette[] }) {
+  const d = dictionnaire(langue);
+  const tout: Miette[] = [{ nom: d.coque.navigation.atlas, chemin: chemin(langue, "/") }, ...miettes];
   return (
-    <nav className="fil-ariane" aria-label={fr.coque.filAriane}>
+    <nav className="fil-ariane" aria-label={d.coque.filAriane}>
       <ol>
         {tout.map((m, i) => (
           <li key={m.chemin}>

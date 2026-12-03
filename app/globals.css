@@ -263,6 +263,14 @@
     text-decoration: underline;
   }
 
+  /* The language switch (plan K; DESIGN.md §9): « FR · EN », the navigation's last item, in the bar and in the compact
+     menu; the page's language in text, the other a link like the navigation's. Its item keeps its pieces together. */
+  .liste-liens > li.langues {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
   /* The compact menu (DESIGN.md § 9): more than five items, on a phone, behind « Menu »; a native disclosure, no
      script. Its sign is drawn, never written: a plus that becomes a minus (DESIGN.md § 5, signs of action). */
   .navigation-compacte {
@@ -302,7 +310,9 @@
     margin-left: 0;
   }
 
-  @media (max-width: 47.99rem) {
+  /* Under 51 rem (816 px), the compact menu: the bar of the seven items and « FR · EN » needs 812 px in French (786 in
+     English), measured in Edge on 29/11/2026; under that, it would wrap (DESIGN.md § 9). */
+  @media (max-width: 50.99rem) {
     /* The wordmark stays at the top when the menu opens below « Menu ». */
     .entete {
       align-items: flex-start;

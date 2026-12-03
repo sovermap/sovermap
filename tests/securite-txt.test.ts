@@ -53,6 +53,8 @@ describe("llms.txt", () => {
     }
     for (const page of ["methode", "sources", "donnees"]) expect(texte).toContain(`(https://sovermap.com/${page})`);
     expect(texte).toContain("(https://github.com/sovermap/sovermap)");
+    // One llms.txt for the site; the English version, one link away.
+    expect(texte).toContain("[English](https://sovermap.com/en)");
   });
 });
 

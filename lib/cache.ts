@@ -4,6 +4,7 @@
 // never reaches the browser (vercel.com/docs/caching/cache-control-headers, read on 22/11/2026); whether the CDN really
 // keeps these pages is checked in the preview (x-vercel-cache: MISS, then HIT). Behind a closed door, nothing: every
 // data address answers the door's 404. next.config.ts imports this module: no "@/" alias here.
+import { chemin, LANGUES } from "./i18n/langue";
 import { sitePublic } from "./site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -61,12 +62,18 @@ export const TEXTES = [
   "/plan-du-site",
 ];
 
-/** The cache rules of next.config.ts's headers(): none behind a closed door. */
+/**
+ * The cache rules of next.config.ts's headers(): none behind a closed door. Each page has them in both languages, its
+ * English address the French one after /en (plan K).
+ */
 export function enTetesDeCache(env: Env = process.env): RegleEnTetes[] {
   if (!sitePublic(env)) return [];
   const regle = (source: string, valeur: string): RegleEnTetes => ({
     source,
     headers: [{ key: "Vercel-CDN-Cache-Control", value: valeur }],
   });
-  return [...FICHES.map((s) => regle(s, CACHE_FICHE)), ...[...AGREGATS, ...TEXTES].map((s) => regle(s, CACHE_AGREGAT))];
+  return LANGUES.flatMap((langue) => [
+    ...FICHES.map((s) => regle(chemin(langue, s), CACHE_FICHE)),
+    ...[...AGREGATS, ...TEXTES].map((s) => regle(chemin(langue, s), CACHE_AGREGAT)),
+  ]);
 }
