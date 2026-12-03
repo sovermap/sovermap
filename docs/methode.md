@@ -362,7 +362,7 @@ Vérifiés le 18/11/2026. Ces travaux sont cités pour situer Sovermap, pas copi
 
 | Version | Date | Changement |
 |---------|------|------------|
-| 0.1 | 18/11/2026 | Première rédaction, éprouvée sur 21 noms réels. Provisoire. |
+| 0.1 | 18/11/2026 | Première rédaction. Provisoire. |
 | 0.2 | 19/11/2026 | Décisions D1 et corrections de l'ARRÊT 1 : noms internes exclus (§ 3), unité et périmètre (§ 3), contrôle de tous les domaines de l'État (§ 5), règle d'IPtoASN (§ 5), catégorie la plus éloignée (§ 6), agent utilisateur (§ 7). |
 | 0.2 (collecte v1) | 20/11/2026 | Sans changement de la règle du chiffre : couche 10 mesurée (C2-1) ; domaine enregistré par la Public Suffix List ; un nom hébergé sur une plateforme tierce (créateur de sites, réseau social) est sa propre unité ; le nom web d'un domaine (www. s'il est dans la liste, sinon l'apex) est ajouté aux noms mesurés s'il n'y est pas ; périmètre « État » provisoire : .gouv.fr et les sites du Référentiel de la DILA (C.5 le complètera) ; témoins et échecs DNS parmi les garde-fous (§ 7). |
 | 0.2.1 | 21/11/2026 | Quatrième règle des noms internes, « sous-zone interne », avec ses deux garde-fous (§ 3, décision du propriétaire au point 04) ; un nom exclu ne compte qu'une fois. Ordre et rythme de la mesure, à la source (§ 7) ; tolérance du débit (§ 7, B.3) et ses deux chiffres publiés chaque jour ; DNSSEC lu sur la validation du résolveur ; codes `ZONE_MUETTE` et `SOUS_ZONE_MUETTE` ; un domaine qui n'existe pas n'est plus interrogé, ni ses noms (§ 7) ; rythme par adresse de serveur, et poids d'une question selon ce que le résolveur y ajoute (§ 7). |

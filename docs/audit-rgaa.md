@@ -4,7 +4,7 @@ Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur a
 
 **Résultat : 69 critères applicables, 69 respectés (100 %) ; 37 sans objet ; aucune non-conformité, aucune dérogation.** L’état est donc « totalement conforme », au sens du RGAA.
 
-**Limites, dites franchement** : aucun auditeur indépendant n’a refait cet audit ; aucun lecteur d’écran réel n’a servi (un lecteur d’écran virtuel, dans les tests) ; le téléphone réel du propriétaire vérifie le site au point d’ouverture. Un défaut qui aurait échappé à l’audit se signale par la page Corrections.
+**Limites, dites franchement** : aucun auditeur indépendant n’a refait cet audit ; aucun lecteur d’écran réel n’a servi (un lecteur d’écran virtuel, dans les tests) ; aucun essai sur un téléphone réel n’a été fait à cette date. Un défaut qui aurait échappé à l’audit se signale par la page Corrections.
 
 ## Échantillon
 
