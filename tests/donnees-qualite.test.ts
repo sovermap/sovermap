@@ -2,7 +2,7 @@
 // collection writes etat.json, and malformed fields.
 import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "@/lib/donnees/lecture";
-import { qualiteDe } from "@/lib/donnees/qualite";
+import { qualiteDe, trenteDerniersJours } from "@/lib/donnees/qualite";
 
 const ETAT = {
   statut: "preparation",
@@ -83,5 +83,40 @@ describe("the Quality page's figures (part D)", () => {
     expect(q.temoinsConcordants).toBeNull();
     expect(q.sources).toEqual([]);
     expect(q.methode).toBeNull();
+    // No list of days in the state: none, never an error.
+    expect(q.collectes).toEqual([]);
+  });
+
+  it("reads the days the collection published, leaves out a malformed entry, and shows the last 30 days (B.4)", () => {
+    const jour = (date: string, heureFin: string, duree: number) => ({
+      date,
+      debut: `${date}T04:00:00.000Z`,
+      fin: `${date}T${heureFin}:00.000Z`,
+      dureeMinutes: duree,
+    });
+    const etat = lireEtatPublie({
+      statut: "preparation",
+      date: "2026-12-04",
+      sommes: {},
+      collectes: [
+        jour("2026-12-02", "08:07", 245),
+        { date: "2026-12-03", debut: "hier", fin: "2026-12-03T08:00:00.000Z", dureeMinutes: 240 },
+        jour("2026-12-04", "08:15", 250),
+        "pas un jour",
+      ],
+    });
+    const q = qualiteDe(etat!);
+    expect(q.collectes.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
+    const jours = trenteDerniersJours(q);
+    expect(jours).toHaveLength(30);
+    // The most recent first, ending on the published day; the days without a collection are there, marked null.
+    expect(jours.slice(0, 4).map((j) => [j.date, j.jour === null ? null : j.jour.dureeMinutes])).toEqual([
+      ["2026-12-04", 250],
+      ["2026-12-03", null],
+      ["2026-12-02", 245],
+      ["2026-12-01", null],
+    ]);
+    expect(jours.at(-1)?.date).toBe("2026-11-05");
+    expect(trenteDerniersJours({ date: "pas une date", collectes: [] })).toEqual([]);
   });
 });

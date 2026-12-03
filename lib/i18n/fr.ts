@@ -135,6 +135,18 @@ export const fr = {
       gardeFous: "Les garde-fous",
       debit: "La politesse envers les serveurs",
       sources: "Les sources",
+      jours30: "Les 30 derniers jours",
+    },
+    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours30: {
+      intro:
+        "Une ligne par jour : la collecte publiée ce jour-là, son heure de fin et sa durée. Un jour sans collecte publiée est marqué comme tel.",
+      jour: "Jour",
+      etat: "État",
+      fin: "Fin de la collecte",
+      duree: "Durée",
+      publiee: "publiée",
+      nonPublie: "non publiée",
     },
     collecte: {
       debut: "Début",

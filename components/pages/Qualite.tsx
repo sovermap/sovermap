@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { EnTete, Sources } from "@/components/qualite/Commun";
+import { EnTete, Jours30, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
@@ -55,6 +55,7 @@ export async function PageQualite({ langue, searchParams }: PropsPage) {
           <EnTete q={q} f={f} langue={langue} />
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
+          <Jours30 q={q} langue={langue} />
           <Sources q={q} langue={langue} />
         </>
       )}
