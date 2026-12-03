@@ -23,6 +23,7 @@ import {
   alertesDependabot,
   alertesEcheances,
   bulletin,
+  bulletinDejaEnvoye,
   CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
   dateFr,
@@ -35,6 +36,8 @@ import {
   prochaineEcheance,
   TITRES,
   WORKFLOWS_PLANIFIES,
+  workflowsEnEchec,
+  workflowsFragiles,
 } from "./regles.mjs";
 
 const MODE = process.argv[2];
@@ -476,23 +479,34 @@ async function mensuel() {
       );
     }
   });
-  // The runs of the month that ended in red, outside the pull requests' trials: a check failing every day would
-  // otherwise let the bulletin say that all is well (the fresh review of PR 5).
+  // The runs of main of the month, outside the pull requests' trials: a workflow failing every day must never let the
+  // bulletin say that all is well (the fresh review of PR 5). C.3 of chantier 4: a red run that a later run of the same
+  // workflow repaired (a day lost, explained, then published) no longer rings for a month; a workflow whose last run is
+  // red does, and so does one that keeps failing and recovering (three red runs or more), repaired or not.
   await controle("exécutions", async () => {
-    // The runs of main only (a pull request's trial is never counted), each way a run can end in red: failed, timed
-    // out, or never started (the second review of PR 5).
     const depuis = new Date(maintenant.getTime() - CADENCE_MENSUELLE_JOURS * 86_400_000).toISOString().slice(0, 10);
-    let rouges = 0;
-    for (const statut of ["failure", "timed_out", "startup_failure"]) {
+    const runs = [];
+    for (let page = 1; page <= 10; page += 1) {
       const reponse = await api(
-        `repos/${DEPOT}/actions/runs?branch=main&status=${statut}&created=%3E%3D${depuis}&per_page=100`,
+        `repos/${DEPOT}/actions/runs?branch=main&status=completed&created=%3E%3D${depuis}&per_page=100&page=${page}`,
       );
-      rouges += Number(reponse.total_count ?? (reponse.workflow_runs ?? []).length);
+      const lot = reponse.workflow_runs ?? [];
+      runs.push(...lot);
+      if (lot.length < 100) break;
     }
-    note(`exécutions en échec depuis le ${depuis} (main) : ${rouges}`);
-    if (rouges > 0) {
+    const rouges = workflowsEnEchec(runs);
+    const fragiles = workflowsFragiles(runs).filter((f) => !rouges.some((r) => r.nom === f.nom));
+    note(
+      `exécutions de main depuis le ${depuis} : ${runs.length} ; workflows dont la dernière exécution est en échec : ${rouges.length} ; réparés mais en échec trois fois ou plus : ${fragiles.length}`,
+    );
+    if (rouges.length > 0) {
       points.push(
-        `${rouges} exécution(s) de workflow en échec depuis un mois : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
+        `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}) : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
+      );
+    }
+    for (const f of fragiles) {
+      points.push(
+        `« ${f.nom} » a échoué ${f.echecs} fois depuis le ${depuis} (réparé chaque fois) : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
       );
     }
   });
@@ -611,6 +625,16 @@ switch (MODE) {
   case "mensuel":
     await controle("workflows", entretien);
     message = await mensuel();
+    // One bulletin a month (C.3 of chantier 4): a start by the clock after a skipped run, then GitHub's own late run
+    // (02/12 and 03/12/2026), must not send the same points twice. The checks above ran all the same.
+    await controle("bulletin du mois", async () => {
+      const reponse = await api(`repos/${DEPOT}/actions/workflows/controle-mensuel.yml/runs?status=success&per_page=20`);
+      const autres = (reponse.workflow_runs ?? []).filter((r) => String(r.id) !== String(process.env.GITHUB_RUN_ID ?? ""));
+      if (bulletinDejaEnvoye(autres, maintenant)) {
+        message = null;
+        note("le bulletin de ce mois est déjà parti : aucun second e-mail (les points restent dans leurs issues)");
+      }
+    });
     break;
   case "entretien":
     await controle("workflows", entretien);
