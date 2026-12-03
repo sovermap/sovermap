@@ -2,7 +2,7 @@
 
 **Citer.** Chaque jour, `etat.json` dit lui-même s'il est publié (son champ `statut`). Publié, son champ `citer` donne la référence toute prête, « Sovermap, état publié du AAAA-MM-JJ, https://sovermap.com/donnees, Licence Ouverte 2.0. » ; « en préparation » (`preparation`, avant l'ouverture du site), il ne se cite pas. Chaque jour remplace le précédent ; chaque mois a son archive (Releases `donnees-AAAA-MM`), qui cite sa propre Release. La méthode et ses versions : https://sovermap.com/methode une fois le site ouvert, et toujours `docs/methode.md` du dépôt (https://github.com/sovermap/sovermap).
 
-Cette branche est écrite par les workflows de Sovermap sur GitHub Actions : chaque jour par la collecte automatique (workflow « Collecte »), et chaque semaine (ou lors d'une relance à la main), pour `territoires/annuaire/` seulement, par le workflow « Annuaire local ». Personne ne la modifie à la main. Son historique a été réécrit deux fois, jamais plus ensuite : le 25/11/2026, pour retirer une donnée personnelle publiée par erreur les deux premiers jours ; puis reconstruit le 29/11/2026, quand le projet a déménagé dans l'organisation GitHub « sovermap » (mêmes contenus, mêmes dates d'auteur, seules les empreintes des commits changent).
+Cette branche est écrite par les workflows de Sovermap sur GitHub Actions : chaque jour par la collecte automatique (workflow « Collecte »), et chaque semaine (ou lors d'une relance à la main), pour `territoires/annuaire/` seulement, par le workflow « Annuaire local ». Personne ne la modifie à la main. Son historique a été réécrit le 29/11/2026 : mêmes contenus, seules les empreintes des commits changent.
 
 ## Ce qu'elle contient
 

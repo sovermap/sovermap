@@ -94,7 +94,7 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     name: "retained_countries",
     type: "string",
     description:
-      "Les pays de leurs sièges retenus (pour chacun, le plus éloigné de son propre siège et de celui de sa maison mère ultime : décision de l'ARRÊT 2, méthode 0.3), dans le même ordre, séparés par « ; » ; un élément vide quand il n'est pas établi (maison mère inconnue).",
+      "Les pays de leurs sièges retenus (pour chacun, le plus éloigné de son propre siège et de celui de sa maison mère ultime : règle de la méthode 0.3), dans le même ordre, séparés par « ; » ; un élément vide quand il n'est pas établi (maison mère inconnue).",
   },
   {
     name: "unknown_networks",
@@ -105,13 +105,13 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     name: "category",
     type: "string",
     description:
-      "La catégorie de la couche web, selon la règle du chiffre (D1 modifiée par C2-4, méthode 0.3) : la plus lointaine parmi les sièges retenus de ses exploitants (pour chacun, le plus éloigné de son propre siège et de celui de sa maison mère ultime) : france, eu_outside_france (Union européenne hors France), europe_outside_eu, outside_europe ou undetermined.",
+      "La catégorie de la couche web, selon la règle du chiffre de la méthode 0.3 : la plus lointaine parmi les sièges retenus de ses exploitants (pour chacun, le plus éloigné de son propre siège et de celui de sa maison mère ultime) : france, eu_outside_france (Union européenne hors France), europe_outside_eu, outside_europe ou undetermined.",
   },
   {
     name: "outside_eu",
     type: "boolean",
     description:
-      "Vrai si au moins un exploitant de la couche web a son siège, ou sa maison mère ultime le sien, hors de l'Union européenne (règle C2-4, méthode 0.3) ; vide si ce n'est pas déterminé.",
+      "Vrai si au moins un exploitant de la couche web a son siège, ou sa maison mère ultime le sien, hors de l'Union européenne (règle de la méthode 0.3) ; vide si ce n'est pas déterminé.",
   },
   {
     name: "level",
@@ -148,7 +148,7 @@ const CHAMPS_SOCIETES: readonly Champ[] = [
     name: "retained_country",
     type: "string",
     description:
-      "Le pays de son siège retenu : le plus éloigné du sien et de celui de sa maison mère ultime (décision de l'ARRÊT 2) ; vide quand il n'est pas établi (maison mère inconnue).",
+      "Le pays de son siège retenu : le plus éloigné du sien et de celui de sa maison mère ultime (règle de la méthode 0.3) ; vide quand il n'est pas établi (maison mère inconnue).",
   },
   {
     name: "category",
