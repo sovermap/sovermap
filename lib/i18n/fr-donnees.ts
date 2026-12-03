@@ -10,7 +10,7 @@ export const donneesOuvertes = {
   chapo: `Tout ce que Sovermap publie se réutilise librement. Voici l’état du jour, en fichiers ouverts.`,
   fichiers: "Les fichiers du jour",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
-  sansLiens: "Leurs liens de téléchargement seront donnés ici à l’ouverture du site.",
+  sansLiens: "Les liens de téléchargement ne sont pas disponibles pour le moment.",
   fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
   /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word (pipeline/citer.ts). */
   citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,

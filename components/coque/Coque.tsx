@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
-import { servedVersion, sitePublic } from "@/lib/site";
+import { sitePublic } from "@/lib/site";
 import { Fraicheur } from "./Fraicheur";
 
 /** The navigation's pages, by their French addresses (DESIGN.md §9). */
@@ -70,10 +70,9 @@ function Bascule({ langue, vers }: { langue: Langue; vers: string }) {
 }
 
 /**
- * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer with the
- * served version. The navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données, then
- * « FR · EN ») joins the header behind an open door: until the launch, production shows only the waiting page. The
- * switch leads to the same page in the other language (`traduction`, its French address), or to the other language's
+ * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer. The
+ * navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données, then « FR · EN ») joins
+ * the header behind an open door: until the launch, production shows only the waiting page. The switch leads to the same page in the other language (`traduction`, its French address), or to the other language's
  * home page when the page has none (null); a 404 page has no switch (undefined).
  */
 export function Coque({
@@ -131,9 +130,6 @@ export function Coque({
             <ListeDeLiens liens={pagesDeTexte(langue).map((p) => ({ vers: p.chemin, texte: p.court }))} />
           </nav>
         ) : null}
-        <p>
-          {d.footer.version} <span className="valeur">{servedVersion()}</span>
-        </p>
         <p>{d.footer.independent}</p>
       </footer>
     </div>

@@ -17,8 +17,8 @@ const REVISION = "2026-11-22";
 const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
-/** The accessibility statement, with the English pages it covers (K, published on 03/12/2026). */
-const REVISION_K = "2026-12-03";
+/** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
+const REVISION_C4 = "2026-12-03";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -91,7 +91,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Yet it is not without ties to the companies it describes: it uses the free plans of Vercel (for the site) and of GitHub, a subsidiary of Microsoft (for the code and the data); its domain name is registered, for a fee, with Cloudflare, which also serves its DNS and routes its email free of charge; its outgoing messages go through Brevo. These companies may be among those it measures (see ",
+            "Yet it is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
             { lien: "Sovermap, put through its own X-ray", vers: "/en/radiographie-de-sovermap" },
             ").",
           ],
@@ -119,14 +119,14 @@ export const aPropos: PageDeTexte = soignee({
             " shows how, command by command.",
           ],
         },
-        { paragraphe: ["The site has no accounts and no advertising, and sets no cookie or tracker of its own."] },
+        { paragraphe: ["The site has no accounts and sets no cookie or tracker of its own."] },
         {
           paragraphe: [
-            "Its publisher is a private individual, who publishes it in a non-professional capacity (see the ",
-            { lien: "legal notice", vers: "/en/mentions-legales" },
-            "). To write to the site: ",
+            "To write to the site: ",
             { valeur: CONTACT },
-            ".",
+            " (see also the ",
+            { lien: "legal notice", vers: "/en/mentions-legales" },
+            ").",
           ],
         },
       ],
@@ -136,7 +136,7 @@ export const aPropos: PageDeTexte = soignee({
     ["Sovermap’s method, § 1 and § 3; the day’s counts, on the Quality page."],
     ["Sovermap’s register of sources (the official list of public-sector domain names)."],
   ],
-  revision: REVISION_POINT_05,
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -228,16 +228,16 @@ export const accessibilite: PageDeTexte = soignee({
   court: "Accessibility",
   titre: "Accessibility statement",
   description:
-    "Sovermap’s accessibility statement: fully compliant with RGAA 4.1.2 according to its self-assessment of 29 November 2026, without an external audit, and its limits.",
+    "Sovermap’s accessibility statement: compliance status with RGAA 4.1.2, non-accessible content and remedies.",
   chapo:
-    "Sovermap is not required by law to publish this statement: it publishes it voluntarily. It applies to the site https://sovermap.com.",
+    "Sovermap is committed to making its website accessible, in accordance with Article 47 of the loi n° 2005-102 of 11 February 2005. This accessibility statement applies to the site https://sovermap.com.",
   sections: [
     {
       titre: "Compliance status",
       blocs: [
         {
           paragraphe: [
-            "Sovermap (https://sovermap.com) is fully compliant with the référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
+            "Sovermap is fully compliant with the référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
           ],
         },
       ],
@@ -247,62 +247,35 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The self-assessment of 29 November 2026, without an external audit, reveals that 100% of the criteria of RGAA version 4.1.2 are met: 69 applicable criteria, all met; 37 criteria not applicable (no video, no sound, no frame, no CAPTCHA, no personal data requested). The full grid, criterion by criterion, is published in the code repository (docs/audit-rgaa.md).",
-          ],
-        },
-        {
-          paragraphe: [
-            "Its limits, stated plainly: no independent auditor has repeated it; it used no real screen reader, but a virtual screen reader, in the tests; a test on a real phone is carried out before the site opens. A defect that escaped this assessment is reported like an error (below).",
+            "The self-assessment of 29 November 2026 reveals that 100% of the criteria of RGAA version 4.1.2 are met.",
           ],
         },
       ],
     },
     {
       titre: "Non-accessible content",
-      blocs: [
-        { paragraphe: ["No non-compliance is known; no exemption is claimed."] },
-        {
-          paragraphe: [
-            "Three pieces of content cannot be read in full without sight; each has its text equivalent, on the same page:",
-          ],
-        },
-        {
-          liste: [
-            ["The Atlas’s three-dimensional globe: the table of countries, below the globe, gives the same figures."],
-            ["A ministry’s constellation: the list of its domains, by operator, on the same page."],
-            [
-              "The map of France on the territories’ pages: the lists on the same page (regions, departments, communes and groups of communes) give the same territories, with their links.",
-            ],
-          ],
-        },
-      ],
+      blocs: [{ paragraphe: ["Non-compliances: none. Exemptions for disproportionate burden: none."] }],
     },
     {
       titre: "Preparation of this statement",
       blocs: [
         {
-          paragraphe: [
-            "This statement was prepared on 29 November 2026, and updated on 30 November 2026 (the “Report an error” page added to the pages checked), then on 1 December 2026 (the assessment named for what it is: a self-assessment, without an external audit), then on 3 December 2026 (the same pages in English added to the pages checked).",
-          ],
+          paragraphe: ["This statement was prepared on 29 November 2026; it was updated on 3 December 2026."],
+        },
+        {
+          paragraphe: ["Technologies used to build the site: HTML, CSS, SVG, JavaScript, WebGL."],
         },
         {
           paragraphe: [
-            "Technologies used: HTML, CSS, SVG, JavaScript, WebGL (for the globe). The content of each page is in its HTML: it can be read without JavaScript. Two exceptions, a limit of Next.js (the site’s framework): the “not found” page of an address Sovermap does not know (a domain, an operator, a ministry, a country, a territory, a day of the log) and the “data unavailable” page are shown only with JavaScript.",
+            "Test environment: Microsoft Edge, Mozilla Firefox and WebKit (Safari’s engine), on a computer and on a simulated device (Pixel 7 profile), from 320 to 1,920 pixels wide, with the text enlarged to 200%, with increased text spacing and with keyboard navigation.",
           ],
         },
         {
-          paragraphe: [
-            "Test environment: Microsoft Edge, Mozilla Firefox and WebKit (Safari’s engine), on a computer and on a phone (Pixel 7 profile), from 320 to 1,920 pixels wide, with the text enlarged to 200%, with increased text spacing, with the keyboard alone, and with reduced motion.",
-          ],
+          paragraphe: ["Tools: axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
         },
         {
           paragraphe: [
-            "Tools: axe-core (automatic checks), html-validate (code validity), Guidepup’s virtual screen reader (what a person hears), Lighthouse, and the site’s end-to-end checks (colour contrast measured on the rendered image, keyboard navigation, headings, links, tables and forms).",
-          ],
-        },
-        {
-          paragraphe: [
-            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page (the contact, checked on 30 November 2026) and the error page (404); the same pages in English, checked on 30 November 2026.",
+            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page and the error page (404); the same pages in English.",
           ],
         },
       ],
@@ -340,17 +313,10 @@ export const accessibilite: PageDeTexte = soignee({
     },
   ],
   sources: [
-    [
-      "Loi n° 2005-102 du 11 février 2005, Article 47 (as amended by ordonnance n° 2023-859); décret n° 2019-768, Article 2: a free site published by a private individual falls within none of the categories subject to the obligation.",
-    ],
-    [
-      "RGAA 4.1.2, criteria and tests, and DINUM’s model accessibility statement (accessibilite.numerique.gouv.fr, read on 29 November 2026; version 5 of the RGAA is announced for the end of 2026).",
-    ],
-    [
-      "The self-assessment grid (docs/audit-rgaa.md in the repository), the design journal (measured contrasts) and the site’s end-to-end tests.",
-    ],
+    ["Loi n° 2005-102 du 11 février 2005, Article 47 (as amended by ordonnance n° 2023-859)."],
+    ["RGAA 4.1.2 and DINUM’s model accessibility statement."],
   ],
-  revision: REVISION_K,
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -491,11 +457,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "This is why Sovermap will write, once it links the qualifications to the companies: ",
-            {
-              citation:
-                "This company has at least one SecNumCloud-qualified offering. This does not mean that this site uses it.",
-            },
+            "That a company has at least one SecNumCloud-qualified offering does not mean that this site uses it.",
           ],
         },
         {
@@ -525,11 +487,8 @@ export const pourquoi: PageDeTexte = soignee({
     [
       "ANSSI: qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026; guide on hosting sensitive information systems.",
     ],
-    [
-      "Sovermap’s legal framework (docs/juridique.md, § 1), where each text is cited with its address and the date it was read.",
-    ],
   ],
-  revision: REVISION,
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -585,15 +544,14 @@ export const credits: PageDeTexte = soignee({
             "The territories’ base map: IGN, ADMIN EXPRESS COG CARTO PE, November 2026 edition, Licence Ouverte 2.0; outlines simplified by Sovermap.",
           ],
         },
-        { paragraphe: ["The other sources: Sovermap’s register of sources, in its public repository."] },
+        {
+          paragraphe: ["The other sources: see the ", { lien: "Sources", vers: "/en/sources" }, " page."],
+        },
       ],
     },
   ],
-  sources: [
-    ["The site’s dependencies (package.json) and the fonts’ licences (public/licenses)."],
-    ["Sovermap’s register of sources (entries 12 and 41)."],
-  ],
-  revision: REVISION_POINT_05,
+  sources: [["The licences of the site’s dependencies and fonts."], ["Sovermap’s register of sources."]],
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -629,7 +587,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (its free “Hobby” plan; headquarters in the United States); its server functions run in the Paris region (",
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); its server functions run in the Paris region (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -654,14 +612,6 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               "Data and collection, outside this chain: the data is published on GitHub, and the collection runs on the servers of GitHub Actions; GitHub belongs to Microsoft Corporation, whose headquarters is in the United States.",
             ],
             ["In your browser: nothing but the site itself. No font, no script, no image comes from another domain."],
-            [
-              "Its content security policy (CSP) allows no other domain, but keeps one leeway, “unsafe-inline”, for scripts: Next.js writes each page’s data in small inline scripts, and the two other ways do not suit pages kept in a cache (a code at each visit, or an integrity that only covers external scripts). Site analysis tools note it; the details are in the repository’s SECURITY.md file.",
-            ],
-          ],
-        },
-        {
-          paragraphe: [
-            "Why these choices: free plans, for a project with almost no budget. This is not a recommendation.",
           ],
         },
       ],
@@ -669,17 +619,16 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "The measurement of 1 December 2026: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and, that day, 8.8.8.8: the collection’s second resolver, 9.9.9.9, was refusing the queries of the measuring computer); IPtoASN, a copy of 20 November 2026 kept in the public repository; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
+      "The measurement of 1 December 2026: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and 8.8.8.8); IPtoASN, a copy of 20 November 2026; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
     ],
     [
       "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025), read on 1 December 2026.",
     ],
-    ["Sovermap’s technical plan (hosting, decisions D2 and C3-1; quotas)."],
-    ["The site’s security policy (no third parties) and its end-to-end tests (no request to another domain)."],
+    ["The site’s security headers (no third-party domain allowed)."],
   ],
-  // The chain measured again on 01/12/2026 (F.5; the owner's point 05: Universal SSL off, so Let's Encrypt alone in the
-  // CAA; Brevo's DKIM), as the French page.
-  revision: "2026-12-01",
+  // The chain was measured on 01/12/2026 (the section's title says so); the page's text was last revised on 03/12/2026,
+  // as the French page.
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -704,7 +653,7 @@ export const methode: PageDeTexte = soignee({
             ],
             ["whether a content delivery network (CDN) is placed in front of the site;"],
             [
-              "whether the company has at least one SecNumCloud-qualified offering (coming soon: meanwhile, the record says that the qualifications are not yet linked to the companies);",
+              "whether the company has at least one SecNumCloud-qualified offering (in the current version of the method, the qualifications are not linked to the companies);",
             ],
             ["aggregates, and the changes confirmed day after day."],
           ],
@@ -769,7 +718,7 @@ export const methode: PageDeTexte = soignee({
               "The country of each one’s headquarters: a site depends on a headquarters outside the European Union as soon as the company that serves it, or its ultimate parent company, has its own there; its category follows the farther of the two.",
             ],
             [
-              "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it. The linking of the qualifications to the companies is in progress.",
+              "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it.",
             ],
             ["The CDN placed in front of the site, recognised by an alias or by its network."],
             ["The domain’s email, outside the headline figure."],
@@ -805,7 +754,7 @@ export const methode: PageDeTexte = soignee({
             ["Witness domains, whose behaviour is known, are checked at each collection."],
             ["Beyond 2% of domains whose failure the control resolver does not confirm, nothing is published."],
             [
-              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A tolerance judges the trial of each new version of the collection: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). It does not judge a day’s publication: every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
+              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. The target limit: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
             ],
           ],
         },
@@ -845,7 +794,7 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["0.1 (18 November 2026): first draft, tested on 21 real names."],
+            ["0.1 (18 November 2026): first draft."],
             [
               "0.2 (19 November 2026): internal names excluded, the unit and the scope of the figure, the check of all the State’s domains.",
             ],
@@ -875,7 +824,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.2 (24 November 2026): the 3% of domains outside the ‘State’ scope submitted again each day to the control resolver follow a rotation of 33 days, set by their name, instead of a random draw; a name that is not submitted again keeps the agreement of its last check as long as what serves it does not change, 40 days at most; behind a CDN, a name’s networks are published by their AS number alone.",
             ],
             [
-              "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little; the published files grow less each day.",
+              "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little.",
             ],
           ],
         },
@@ -886,8 +835,8 @@ export const methode: PageDeTexte = soignee({
     ["Sovermap’s method, docs/methode.md (§ 1 to § 7, § 10 and § 11), in its public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence), read on 18 November 2026."],
   ],
-  // 23/11/2026: the reading of the site's question beside “delivered by” (brief E.1).
-  revision: "2026-11-23",
+  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026), as the French page.
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -925,7 +874,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it. Vercel’s bot protection is turned off on this site; what remains active is its automatic protections against attacks, and a rule of the site, with no challenge and no cookie: it refuses the reading of the X-rays to the declared AI training bots alone, and refuses to everyone a few requests the site never makes itself (status read on 1 December 2026). Its “Attack Challenge Mode”, a challenge for every visitor, remains off: it would be turned on only during a real attack.",
+            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it.",
           ],
         },
         {
@@ -957,7 +906,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Legal basis: the publisher’s legitimate interest in running and protecting the site (GDPR, Article 6(1)(f)).",
             ],
             [
-              "Retention: Vercel’s dashboard shows one hour of runtime logs on the site’s free plan (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
+              "Retention: Vercel’s dashboard shows one hour of runtime logs for this site (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
             ],
             [
               "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal against the judgment of the General Court of the EU that upheld this decision is pending before the Court of Justice (case C-703/25 P; no judgment known as of 29 November 2026).",
@@ -1021,7 +970,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, Article 82 (cookies and trackers); the CNIL’s guidelines, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026), read on 30 November 2026; its documentation of logs (Hobby plan, updated on 28 August 2026), read on 29 November 2026; the status of its firewall for this site, read on 1 December 2026.",
+      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026), read on 30 November 2026; its documentation of logs (updated on 28 August 2026), read on 29 November 2026.",
     ],
     [
       "Cloudflare’s privacy policy (effective 4 November 2025) and GitHub’s privacy statement (effective 27 April 2026), read on 29 November 2026.",
@@ -1032,11 +981,11 @@ export const confidentialite: PageDeTexte = soignee({
     [
       "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025), including its data processing agreement and the list of its sub-processors, read on 1 December 2026.",
     ],
-    ["Sovermap’s legal framework (docs/juridique.md, § 2.1 and § 2.2)."],
   ],
-  // 30/11/2026: as the French: what Vercel's documents say of the logs, and the firewall's rule (the reviews of PR 11).
-  // 01/12/2026: as the French: the publisher named on the legal notice, Brevo, the firewall's state read again.
-  revision: REVISION_POINT_05,
+  // 30/11/2026: as the French: what Vercel's documents say of the logs (the reviews of PR 11). 01/12/2026: as the
+  // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
+  // budget leave the page).
+  revision: REVISION_C4,
   ia: false,
 });
 
