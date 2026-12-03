@@ -486,11 +486,14 @@ async function mensuel() {
   await controle("exécutions", async () => {
     const depuis = new Date(maintenant.getTime() - CADENCE_MENSUELLE_JOURS * 86_400_000).toISOString().slice(0, 10);
     const runs = [];
+    let lues = 0;
+    let coupee = false;
     for (let page = 1; page <= 10; page += 1) {
       const reponse = await api(
         `repos/${DEPOT}/actions/runs?branch=main&status=completed&created=%3E%3D${depuis}&per_page=100&page=${page}`,
       );
       const lot = reponse.workflow_runs ?? [];
+      lues += lot.length;
       // The repository's own runs only: a pull request from a fork, from a branch it named « main », is a run of
       // « main » for the API's filter, and its green run would repair a workflow that is red (the security review of
       // this change).
@@ -500,12 +503,19 @@ async function mensuel() {
         ),
       );
       if (lot.length < 100) break;
+      // The API gives 1 000 runs at most: a full tenth page may hide the oldest ones (never silently: a point says it).
+      if (page === 10) coupee = true;
     }
     const rouges = workflowsEnEchec(runs);
     const fragiles = workflowsFragiles(runs).filter((f) => !rouges.some((r) => r.nom === f.nom));
     note(
-      `exécutions de main depuis le ${depuis} : ${runs.length} ; workflows dont la dernière exécution est en échec : ${rouges.length} ; réparés mais en échec trois fois ou plus : ${fragiles.length}`,
+      `exécutions de main depuis le ${depuis} : ${runs.length} retenues sur ${lues} lues (${lues - runs.length} écartées : essais de PR, autres dépôts, origine illisible) ; workflows dont la dernière exécution est en échec : ${rouges.length} ; réparés mais en échec trois fois ou plus : ${fragiles.length}`,
     );
+    if (coupee) {
+      points.push(
+        "plus de 1 000 exécutions depuis un mois : la liste lue par l'API est coupée, les plus anciennes ne sont pas vues : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.",
+      );
+    }
     if (rouges.length > 0) {
       points.push(
         `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}) : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
@@ -518,6 +528,9 @@ async function mensuel() {
     }
   });
   if (illisible) points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › ${WORKFLOW}).`);
+  // The points that no issue carries (a workflow in red, one that keeps failing, a visitor's report, a control that could
+  // not finish): a second bulletin in the month is sent when any exists, never silenced (the review of this change).
+  pointsSansIssue = points.filter((p) => !p.startsWith("l'issue n° ")).length;
   return bulletin({
     derniereCollecte,
     dernierDeploiement,
@@ -623,6 +636,8 @@ async function deploiement() {
 }
 
 let message = null;
+/** The monthly bulletin's points that no issue carries (see mensuel()). */
+let pointsSansIssue = 0;
 switch (MODE) {
   case "quotidien":
     await controle("workflows", entretien);
@@ -635,11 +650,14 @@ switch (MODE) {
     // One bulletin a month (C.3 of chantier 4): a start by the clock after a skipped run, then GitHub's own late run
     // (02/12 and 03/12/2026), must not send the same points twice. The checks above ran all the same.
     await controle("bulletin du mois", async () => {
-      const reponse = await api(`repos/${DEPOT}/actions/workflows/controle-mensuel.yml/runs?status=success&per_page=20`);
+      const reponse = await api(
+        `repos/${DEPOT}/actions/workflows/controle-mensuel.yml/runs?branch=main&status=success&per_page=20`,
+      );
       const autres = (reponse.workflow_runs ?? []).filter((r) => String(r.id) !== String(process.env.GITHUB_RUN_ID ?? ""));
-      if (bulletinDejaEnvoye(autres, maintenant)) {
+      // Silent only when nothing is new: no issue opened by this run, and no point that no issue carries.
+      if (bulletinDejaEnvoye(autres, maintenant) && nouvelles.length === 0 && pointsSansIssue === 0) {
         message = null;
-        note("le bulletin de ce mois est déjà parti : aucun second e-mail (les points restent dans leurs issues)");
+        note("le bulletin de ce mois est déjà parti : aucun second e-mail (rien de nouveau : les points restent dans leurs issues)");
       }
     });
     break;

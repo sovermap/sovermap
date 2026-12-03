@@ -57,7 +57,9 @@ globalThis.fetch = async (adresse, init = {}) => {
         (u.searchParams.get("status") === null ||
           (u.searchParams.get("status") === "completed" ? r.conclusion != null : r.conclusion === u.searchParams.get("status"))),
     );
-    return reponse(200, { total_count: runs.length, workflow_runs: u.searchParams.get("page") === "1" || u.searchParams.get("page") === null ? runs : [] });
+    // A hundred a page, like the API (the script reads up to ten pages).
+    const page = Number(u.searchParams.get("page") ?? 1);
+    return reponse(200, { total_count: runs.length, workflow_runs: runs.slice((page - 1) * 100, page * 100) });
   }
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/workflows/controle-mensuel.yml/runs") {
     return reponse(200, { workflow_runs: scenario.mensuels ?? [] });
@@ -380,6 +382,76 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.code, r.erreurs).toBe(0);
     expect(r.sortie).toContain("alerte=false");
     expect(r.sortie).not.toContain("objet=Sovermap");
+  });
+
+  it("« mensuel » still writes a second bulletin of the month when a point no issue carries exists (the review)", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+      mensuels: [{ id: 1, created_at: new Date(Date.now() - 1000).toISOString() }],
+      // A workflow of main whose last run is red: a point no issue carries.
+      executions: [
+        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-02T10:00:00Z" },
+      ],
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.sortie).toContain("alerte=true");
+    expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
+  });
+
+  it("« mensuel » counts this run's own earlier bulletin out: a run is never its own « second » (GITHUB_RUN_ID)", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer(
+      "mensuel",
+      {
+        workflows: ACTIFS,
+        securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+        releases: [`donnees-${moisArchive(new Date())}`],
+        etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+        mensuels: [{ id: 77, created_at: new Date(Date.now() - 1000).toISOString() }],
+      },
+      { GITHUB_RUN_ID: "77" },
+    );
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« mensuel » reads past the first page of runs, ignores a fork's and a run of unknown origin, and says a cut list", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const depot = { full_name: "exemple/depot" };
+    const vert = (i: number) => ({ workflow_id: 1000 + i, name: `W${i}`, event: "push", head_branch: "main", head_repository: depot, conclusion: "success", created_at: "2026-12-01T10:00:00Z" });
+    // 150 green runs of 150 workflows, then, on the SECOND page, a workflow whose last run is red; a fork's run and a run
+    // without origin both « repair » it later, and must repair nothing.
+    const executions = [
+      ...Array.from({ length: 100 }, (_, i) => vert(i)),
+      { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: depot, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
+      { workflow_id: 2, name: "CI", event: "pull_request_target", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
+      { workflow_id: 2, name: "CI", event: "dynamic", head_branch: "main", conclusion: "success", created_at: "2026-12-06T10:00:00Z" },
+    ];
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+      executions,
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
+    expect(r.sortie).not.toContain("1 000 exécutions");
+    // A tenth page that is full: the list is cut, and a point says it.
+    const mille = Array.from({ length: 1000 }, (_, i) => vert(i));
+    const coupee = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+      executions: mille,
+    });
+    expect(coupee.code, coupee.erreurs).toBe(0);
+    expect(coupee.sortie).toContain("plus de 1 000 exécutions depuis un mois");
   });
 
   it("« mensuel » starts a deployment after 25 days, closes an archive's issue once it exists, counts the red runs", () => {

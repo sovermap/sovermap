@@ -5,7 +5,7 @@ name: Contrôle mensuel
 # end of life of Node.js 90: said at the last monthly check before that time, 31 days more); security.txt of the
 # production, whose Expires date gives the last deployment (none for 25 days:
 # a deployment is started, so that the date is never passed); the major versions waiting; the size of the repository;
-# the month's archive. Then the bulletin, ALWAYS sent by e-mail, even when all is well: without it a given month,
+# the month's archive. Then the bulletin, sent by e-mail once a month, even when all is well (a second run of the same month sends none unless something new came up): without it a given month,
 # something no longer runs (the guide d'entretien).
 
 on:
