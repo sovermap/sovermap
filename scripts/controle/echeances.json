@@ -1,5 +1,5 @@
 {
-  "lu": "2026-11-29",
+  "lu": "2026-12-02",
   "echeances": [
     {
       "genre": "jeton",
@@ -26,6 +26,12 @@
       "note": "sans date de fin"
     },
     {
+      "genre": "jeton",
+      "nom": "le jeton Cloudflare des Workers (l'horloge, sur le PC)",
+      "fin": "2027-03-01",
+      "note": "valable jusqu'au 01/03/2027 à 22:59 UTC (sa vérification du 02/12/2026) ; l'horloge continue de tourner sans lui, seul son redéploiement l'attend"
+    },
+    {
       "genre": "domaine",
       "nom": "le renouvellement de sovermap.com (la carte bancaire chez Cloudflare)",
       "fin": "2027-10-19",
@@ -36,6 +42,12 @@
       "nom": "la fin de vie de Node.js 26 (Lithium)",
       "fin": "2029-04-30",
       "note": "calendrier officiel du projet Node.js (nodejs/Release, schedule.json), lu le 29/11/2026"
+    },
+    {
+      "genre": "source",
+      "nom": "la copie d'IPtoASN relevée à la main (Release sources-iptoasn)",
+      "fin": "2027-02-08",
+      "note": "relevée le 20/11/2026, à refaire tous les 80 jours environ (registre, fiche 18) : le propriétaire télécharge le fichier du jour sur iptoasn.com, le dépose dans Téléchargements, puis écrit à Claude Code « verse la copie d'IPtoASN »"
     }
   ]
 }

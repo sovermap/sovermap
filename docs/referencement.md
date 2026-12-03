@@ -187,7 +187,13 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 
 **IndexNow** (H.5) : la clé est publique par nature, dans son fichier (`lib/indexnow.ts`, `public/`) ; porte fermée, 404. L'envoi des adresses commence à l'ouverture : chaque soir à 23:47 UTC, le workflow « IndexNow » (`.github/workflows/indexnow.yml`, `scripts/indexnow/`) envoie au point d'entrée commun (`api.indexnow.org`, que Bing, Yandex, Seznam et Naver partagent) les adresses du plan du site changées depuis la veille (leur `lastmod`), 10 000 au plus par envoi (documentation d'indexnow.org, lue le 29/11/2026) ; tant que le plan du site est vide (indexation fermée), il n'envoie rien. À l'ouverture, Claude Code le lance une fois, en robot, avec « tout » : toutes les adresses du plan. Aucun jeton, aucun paquet ; un refus d'IndexNow (400, 403, 422) rend l'exécution rouge, un « trop de requêtes » (429) attend le lendemain.
 
-## 7. Ce qui reste
+## 7. L'ouverture (02/12/2026) et ce qui reste
+
+**Fait à l'ouverture** (le site ouvert à 15:22 UTC, l'indexation avec lui) :
+- Google Search Console (propriété de domaine `sovermap.com`) : `https://sovermap.com/sitemap.xml` envoyé et lu le jour même (« Opération effectuée », 2 247 pages découvertes) ; l'accueil inspecté (« Cette URL n'a pas été indexée par Google ») et son indexation demandée (« ajoutée à une file d'attente d'exploration ») ;
+- Bing Webmaster Tools : le même plan du site envoyé (« Envoyé », en traitement) ;
+- IndexNow : les 2 247 adresses envoyées à 16:20 UTC (HTTP 200), après un premier refus à 15:28 (HTTP 403 : la clé pas encore vérifiée, `specs/001-sovermap/pieges-connus.md`, 105) ; ensuite, chaque soir, les adresses changées ;
+- les pages anglaises en ligne le 03/12/2026 (K) : `hreflang` (fr, en, x-default), les plans du site avec leurs alternatives, et les robots d'entraînement écartés aussi de `/en/radiographie/` (robots.txt et pare-feu).
 
 **Avant l'ouverture (chantier 2) :**
 - la préversion, porte ouverte : les plans du site, les images de partage, le cache du CDN et les données `Dataset` de la page Données, vérifiés dans Edge.
@@ -195,6 +201,6 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 **Au chantier 3 (l'ouverture) :**
 - `NEXT_PUBLIC_SITE_URL=https://sovermap.com` (fait : la PR de la mise à l'adresse sovermap.com, 30/11/2026) ; puis `SITE_INDEXING=open`, sur décision du propriétaire ;
 - Google Search Console (propriété de domaine, envoi de `/sitemap.xml`) et Bing Webmaster Tools ;
-- **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. **À rouvrir** (01/12/2026) : l'éditeur se nomme désormais sur la seule page des mentions légales, hors des moteurs ; un compte data.gouv.fr publierait son nom bien plus largement : la question revient au propriétaire, au point d'ouverture ;
+- **data.gouv.fr : non, tant que l'éditeur est anonyme** (décision 7 du conseiller du propriétaire, 25/11/2026) : la plateforme publie les noms et prénoms des membres de chaque organisation (son API publique), et ses modalités d'utilisation demandent nom et prénom au compte. Les données restent ouvertes sur le site et dans les Releases. **À rouvrir** (01/12/2026) : l'éditeur se nomme désormais sur la seule page des mentions légales, hors des moteurs ; un compte data.gouv.fr publierait son nom bien plus largement : la question revient au propriétaire, au point d'ouverture ; **réponse du point 10 (02/12/2026) : non** ;
 - aucune création de liens par Claude Code : le propriétaire partagera le lien s'il le veut (presse, associations, communs numériques), jamais de liens achetés ;
 - relire les règles anti-spam de Google, et cette page.

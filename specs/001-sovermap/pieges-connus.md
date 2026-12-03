@@ -297,3 +297,18 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 
 100. **La CLI vérifiée de Vercel peut disparaître du dossier temporaire** (30/11/2026) : trouvée absente à 16:20, sans qu'aucun code du dépôt ne l'efface. Cause probable : l'Assistant Stockage de Windows, réglé pour vider les fichiers temporaires quand le disque manque de place (5 % libres ce jour-là), et les fichiers d'un paquet npm datés du 26/10/1985.
     - Parade : les outils d'entretien vérifient la CLI avant de s'en servir et refusent sans elle ; la refaire par `bash scripts/entretien/cli-vercel-pc.sh <dossier>` (deux minutes, empreintes vérifiées) ; la chercher avant une suite d'étapes (préversion, pare-feu), pas au milieu.
+
+101. **Le déclencheur planifié d'un Worker Cloudflare exige le sous-domaine `workers.dev` du compte** (02/12/2026) : sans lui, la pose du `cron` répond HTTP 403, erreur 10063 (« You need a workers.dev subdomain »), même quand le Worker n'a ni route ni adresse `workers.dev`. Ce sous-domaine est un réglage du compte entier.
+    - Parade : le créer une fois, avec un nom neutre, sur autorisation du propriétaire (autorisation 20), par l'API ; garder ensuite `workers_dev` et `preview_urls` à `false` sur le Worker (`scripts/horloge/deployer.mjs` les éteint à chaque déploiement).
+
+102. **Le crochet `garde-identite` refuse toute commande qui écrit le nom du Worker de l'horloge** (02/12/2026) : ce nom désigne aussi le dossier de sa clé, que le crochet protège ; même un `sed` sur un en-tête est refusé.
+    - Parade : les outils construisent ce nom à partir de ses parties (une constante) ; un texte qui le contient se change avec l'outil d'édition, jamais par une commande du shell ; ne jamais affaiblir le crochet.
+
+103. **Le premier e-mail d'un expéditeur nouveau est souvent « différé »** (02/12/2026, messages de l'annexe 1) : le serveur qui reçoit refuse d'abord, pour un temps (`deferred` dans les événements de Brevo), puis accepte au nouvel essai de Brevo.
+    - Parade : ne jamais renvoyer (chaque message une fois : le registre local de l'outil d'envoi, hors du dépôt, refuse un second envoi) ; relire les événements du message (l'API de Brevo, `smtp/statistics/events`, par son identifiant) une heure plus tard.
+
+104. **GitHub peut lancer un départ planifié du mois avec seize heures de retard** (01/12/2026) : l'archive de 00:13 est partie à 15:58, après la collecte du jour ; l'état publié était déjà du mois suivant, l'archiviste l'a refusé (à juste titre) et le départ était rouge, alors que l'archive du mois existait déjà.
+    - Parade : `archives.yml` s'arrête en vert quand la Release du mois existe (sauf « refaire », à la main) ; l'horloge relance l'archive avant la collecte du 1er.
+
+105. **IndexNow refuse d'abord une clé neuve** (02/12/2026) : six minutes après l'ouverture, l'envoi de toutes les adresses a reçu HTTP 403 (« clé non valide »), alors que le fichier de la clé répondait 200, en `text/plain`, avec le bon texte, et que le pare-feu ne l'avait ni refusé ni défié.
+    - Parade : attendre ; essayer une seule adresse par GET (`https://api.indexnow.org/indexnow?url=…&key=…`) : un 200 dit que la clé est reconnue ; puis relancer l'envoi complet (`indexnow.yml`, `tout`) : 2 247 adresses, HTTP 200, 52 minutes après le refus.

@@ -8,7 +8,7 @@ Sovermap est un instrument de mesure public. Pour chaque site public français, 
 - dans quel pays sont les sièges ;
 - quelle part de l’État dépend de sociétés qui ont leur siège, ou dont la maison mère a le sien, hors de l’Union européenne.
 
-**État du projet** : en construction (chantier 3, la mise en ligne). Le site n’est pas ouvert : la production ne montre qu’une page d’attente, derrière une porte fermée (`SITE_PUBLIC`, [`lib/porte.ts`](lib/porte.ts)). Les données brutes de la collecte quotidienne sont publiées dans la branche `donnees`, marquées « en préparation » : à ne pas citer avant l’ouverture. Le serveur du site les lira ([`lib/donnees/lecture.ts`](lib/donnees/lecture.ts)) à l’ouverture ; porte fermée, il n’en lit rien.
+**État du projet** : ouvert depuis le 02/12/2026, sur https://sovermap.com. Les données brutes de la collecte quotidienne sont publiées dans la branche `donnees` et dans les Releases du dépôt, avec la référence à citer (page [Données](https://sovermap.com/donnees)) ; celles publiées avant l’ouverture restent marquées « en préparation ». Le serveur du site les lit ([`lib/donnees/lecture.ts`](lib/donnees/lecture.ts)) tant que la porte est ouverte (`SITE_PUBLIC`, [`lib/porte.ts`](lib/porte.ts)) ; porte fermée, il n’en lit rien.
 
 ## Principes
 

@@ -1,6 +1,6 @@
 # Cadre juridique de Sovermap
 
-**Ce n'est pas un avis juridique.** C'est un relevé de textes primaires, lus et datés, à faire relire par un juriste avant l'ouverture du site.
+**Ce n'est pas un avis juridique.** C'est un relevé de textes primaires, lus et datés, à faire relire par un juriste. Le site est ouvert au public depuis le 02/12/2026.
 
 Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lues le **18/11/2026**. Ce qui n'a pas pu être lu à la source est marqué **non vérifié**, avec la raison.
 
@@ -259,7 +259,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Parades** :
   - ne republier que ce qu'une licence explicite permet (`docs/sources.md`), ou des faits obtenus par notre propre mesure (les réponses DNS), ou des extraits non substantiels ;
   - les conditions contractuelles des sources s'appliquent en plus. Exemples : l'art. 3.3 de RIPEstat interdit toute redistribution ; l'art. 4.5 de la base du RIPE n'admet qu'une « insubstantial part ».
-  - **Une relecture juridique de ces deux points est conseillée avant l'ouverture.**
+  - **Une relecture juridique de ces deux points est conseillée.**
 
 ### 3.5 Mesure DNS et « accès frauduleux » à un système
 - **Code pénal, art. 323-1** : « Le fait d'accéder ou de se maintenir, frauduleusement, dans tout ou partie d'un système de traitement automatisé de données est puni de trois ans d'emprisonnement et de 100 000 € d'amende. »

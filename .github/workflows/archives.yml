@@ -6,11 +6,22 @@ name: Archives
 # « en préparation »).
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
 # again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
+# Once a month only: a start that finds the month's Release already made stops there, green (on 01/12/2026, GitHub started
+# the 00:13 run sixteen hours late, after the robot had made the archive by hand at 00:58 and after the day's collection:
+# the archiver refused the state of December, rightly, and the run was red; since 02/12/2026, the clock relaunches a
+# skipped run before the 1st's collection). To make an archive again (a fix of its code), start it by hand with
+# « refaire », on the 1st before that day's collection only: afterwards, the published state is the next month's, which
+# the archiver refuses.
 
 on:
   schedule:
     - cron: "13 0 1 * *"
   workflow_dispatch:
+    inputs:
+      refaire:
+        description: "Refaire l'archive du mois, même si sa Release existe"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,16 +37,44 @@ env:
   PORTE: ${{ vars.PORTE }}
 
 jobs:
+  # The month the archive holds (the month that ended), and whether its Release is still to make: no checkout, no npm.
+  verifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      mois: ${{ steps.mois.outputs.mois }}
+      faire: ${{ steps.faire.outputs.faire }}
+    steps:
+      - id: mois
+        run: echo "mois=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - id: faire
+        env:
+          MOIS: ${{ steps.mois.outputs.mois }}
+          REFAIRE: ${{ github.event_name == 'workflow_dispatch' && inputs.refaire }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$REFAIRE" != "true" ] && gh release view "donnees-$MOIS" > /dev/null 2>&1; then
+            echo "Archives : la Release donnees-$MOIS existe déjà ; rien à refaire."
+            echo "faire=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "faire=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # The month's archive, built with npm's packages but without any right to write: a package that ran its own code here
   # could change nothing (the fresh audit of the whole site, G.9). Its two files go to the next job as this run's
   # artifact, kept a day.
   preparer:
+    needs: verifier
+    if: needs.verifier.outputs.faire == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
     outputs:
-      mois: ${{ steps.mois.outputs.mois }}
+      mois: ${{ needs.verifier.outputs.mois }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,10 +93,8 @@ jobs:
       - run: |
           git fetch --depth=1 origin donnees
           git worktree add --detach publie FETCH_HEAD
-      - id: mois
-        run: echo "mois=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)" >> "$GITHUB_OUTPUT"
       - env:
-          MOIS: ${{ steps.mois.outputs.mois }}
+          MOIS: ${{ needs.verifier.outputs.mois }}
         run: npx tsx pipeline/cli/archiver.ts --donnees publie --veille veille --mois "$MOIS" --sortie archives
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
