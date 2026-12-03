@@ -774,4 +774,15 @@ Le titulaire s'écrit toujours « Les contributeurs de Sovermap ».
 - **T5** : faits, chaque page datée, chaque fait sourcé, la déclaration d'accessibilité écrite (`/accessibilite`, derrière la porte). Reste : la relecture du propriétaire (E.5), au chantier 3, sa décision.
 - **T6** : fait, les fichiers valides selon leur schéma (garde-fou de la collecte, F.3). Reste : la première archive mensuelle (F.2, F.4 : le 01/12/2026, ou au chantier 3).
 
+**Les preuves de fin à la fin du chantier 3 (03/12/2026)** :
+- **T2** : faits ; la collecte du dépôt public publiée chaque jour depuis le 30/11/2026 (le jour 6 et le jour 9 perdus, au déménagement) ; échecs non confirmés de 0,05 % (jour 10) à 0,26 % (jour 12) des domaines ; l'horloge relance les départs que GitHub saute. Restent : 14 jours de suite (le 13/12/2026, si aucun jour ne manque) ; une collecte complète en moins de 3 h (256 min au jour 10, 245 min au jour 12).
+- **T3** : faits, les référentiels 0.6 (des documents annuels et les annexes 21 de la SEC comme seconds producteurs) ; la contre-vérification du 30/11/2026 : 129 concordances sur 129. Reste : 95 % « confirmé » (52,0 % au jour 12 ; les maillons à un seul producteur : `tasks.md`, C.1).
+- **T4** : faits, en production depuis le 02/12/2026 ; Lighthouse sur le site public (médiane de 5) : accueil 91 à 97, 100, 100, 100 ; axe sans violation sérieuse ni critique. Restent : les quotas de Vercel mesurés sur 30 jours d'usage public (vers le 01/01/2027) ; la vitesse de l'accueil depuis les pages anglaises (`journal-design.md`).
+- **T5** : faits ; la relecture du propriétaire remplacée par sa liste de relecture de la version 1.0 (point 10), pour une 1.1.
+- **T6** : faits ; la première archive mensuelle (novembre, faite avant l'ouverture : « en préparation ») ; la première publiée sera celle de décembre, le 01/01/2027.
+- **T8** : fait (sovermap.com, HSTS de deux ans, CAA, DNSSEC, `contact@` et `security@`, DMARC à `p=reject`, la surveillance par les contrôles).
+- **T9** : faits, l'audit neuf du site entier, l'attaque simulée, le lecteur d'écran virtuel ; pas de vrai téléphone avant l'ouverture (décision du propriétaire : la liste de relecture).
+- **T10** : fait le 02/12/2026 : la porte et l'indexation ouvertes, les plans du site envoyés (Google, Bing, IndexNow), les robots d'IA écartés des radiographies (C3-2) ; pas de data.gouv.fr (décision du propriétaire). Reste : 30 jours d'usage sous les cibles.
+- **T11** : fait le 03/12/2026 : toutes les pages en anglais sous `/en`, relues par deux relectures neuves.
+
 **Organisation** (décision de l'ARRÊT 2 bis, 19/11/2026, § 15) : après T1, les chantiers T2 à T11 se font, dans cet ordre, en deux grands chantiers de plusieurs jours, avec un point toutes les deux ou trois heures ; le découpage est proposé dans le rapport final de T1. À ces points, les propositions de design se montrent en planches d'images, et en vidéo seulement quand il faut juger un mouvement (retouche de l'ARRÊT 2 ter, § 15).
