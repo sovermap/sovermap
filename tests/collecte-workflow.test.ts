@@ -319,21 +319,22 @@ describe("the collection's workflow", () => {
     expect(vues.some((v) => /^ {4}options:\n {6}minimize: false$/m.test(v))).toBe(true);
   });
 
-  it("measures a day once: the mark « measurement started » is saved and read back before the collection", () => {
+  it("measures a day at most three times: the mark « measurement started » is saved and read back before the collection", () => {
     // In the first half's job, before its first question; the second half and the assembly run only after it.
     const mesurer = tache("mesurer-1");
-    // The assembly asks nothing: it may be re-run. The second half has its own mark: a re-run of it refuses.
+    // The assembly asks nothing: it may be re-run. The second half has its own mark, this run's: a re-run of it refuses.
     expect(tache("assembler")).not.toContain("collecte-commencee");
     const seconde = tache("mesurer-2");
     const marque = seconde.indexOf(
       "key: collecte-commencee-${{ needs.jour.outputs.date }}-moitie2-${{ github.run_id }}",
     );
-    expect(seconde.indexOf('--key "collecte-commencee-$DATE-moitie2-"')).toBeGreaterThan(-1);
-    expect(seconde.indexOf('--key "collecte-commencee-$DATE-moitie2-"')).toBeLessThan(marque);
+    expect(seconde.indexOf('--key "collecte-commencee-$DATE-moitie2-$EXECUTION"')).toBeGreaterThan(-1);
+    expect(seconde.indexOf('--key "collecte-commencee-$DATE-moitie2-$EXECUTION"')).toBeLessThan(marque);
+    expect(seconde).toContain("EXECUTION: ${{ github.run_id }}");
     expect(marque).toBeLessThan(seconde.indexOf('--ref refs/heads/main --key "$CLE"'));
     expect(seconde.indexOf('--ref refs/heads/main --key "$CLE"')).toBeLessThan(seconde.indexOf("- id: collecte"));
     expect(seconde).toMatch(/permissions:\n {6}contents: read\n {6}actions: read/);
-    const debut = mesurer.indexOf("# A day is measured once");
+    const debut = mesurer.indexOf("# A day is measured at most three times");
     const collecte = mesurer.indexOf("- id: collecte");
     expect(debut).toBeGreaterThan(-1);
     const temoin = mesurer.slice(debut, collecte);
@@ -350,23 +351,42 @@ describe("the collection's workflow", () => {
     expect([refus, enregistrement, relecture].every((i) => i > -1)).toBe(true);
     expect(refus < enregistrement && enregistrement < relecture).toBe(true);
     expect(temoin).toContain('if [ "$(date -u +%H%M)" -ge 1830 ]; then');
+    // The starts of the day, without the second halves' marks: three at most, and never within 150 minutes (9 000 s)
+    // of the last one.
     expect(temoin).toContain('--ref refs/heads/main --key "collecte-commencee-$DATE-"');
-    expect(temoin).toContain('if [ "$commencees" != "0" ]; then');
+    expect(temoin).toContain('contains("-moitie2-") | not');
+    expect(temoin).toContain('if [ "$commencees" -ge 3 ]; then');
+    expect(temoin).toContain('-lt 9000 ]');
+    // A re-run of the same run's jobs (the same run number) is refused: the mark's key exists and is never renewed.
+    expect(temoin).toContain('propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list');
+    expect(temoin).toContain('if [ "$propre" != "0" ]; then');
+    // The age is computed alone, so that a date that cannot be read fails the step instead of opening the door.
+    expect(temoin).toContain('age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))');
     // Each refusal ends the step in red, the last one too (an « exit 0 » there would measure without a mark).
     expect(temoin).toMatch(/une relance après minuit\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/);
     expect(temoin).toMatch(
       /croiser celle du lendemain ; rien n'est mesuré\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
     );
     expect(temoin).toMatch(
-      /une seule interrogation des serveurs par jour\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
+      /trois départs par jour au plus\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
+    );
+    expect(temoin).toMatch(
+      /jamais deux mesures de suite sans attendre\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
     );
     expect(temoin).toMatch(/\} \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/);
     // Never an error swallowed in these steps, but the read-back, which reads an error as « not yet » and refuses at
     // the end (the wait above swallows them on purpose: a pattern easy to copy).
     expect(temoin).not.toMatch(/\|\| true|2> \/dev\/null/);
     expect(temoin.match(/\|\| trouvee=""/g)).toHaveLength(1);
-    // The run of 09:47 (« jour ») sees a day started, and a reply that is not « 0 » counts as one.
-    expect(tache("jour")).toContain('--ref refs/heads/main --key "collecte-commencee-$DATE-"');
-    expect(tache("jour")).toContain('[ "$commencees" != "0" ]');
+    // The « jour » job reads the same marks with the same rule: a published day, a measurement kept for tomorrow, three
+    // starts, or a start less than 150 minutes ago, make the day « done » (nothing is measured); an earlier start that
+    // published nothing does not (the runs of 09:47 and 15:17 measure again).
+    const jour = tache("jour");
+    expect(jour).toContain('--ref refs/heads/main --key "collecte-commencee-$DATE-"');
+    expect(jour).toContain('contains("-moitie2-") | not');
+    expect(jour).toContain('if [ "${commencees:-0}" -ge 3 ]; then nouvelle=false; fi');
+    expect(jour).toContain('if [ "$age" -lt 9000 ]; then nouvelle=false; fi');
+    expect(jour).toContain('if [ "${propre:-0}" != "0" ]; then nouvelle=false; fi');
+    expect(jour).toContain('[ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]');
   });
 });
