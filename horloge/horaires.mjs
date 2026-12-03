@@ -155,6 +155,41 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
   return duJour(runs).some((r) => r.cree >= jour && (r.conclusion === "success" || EN_COURS.has(r.statut)));
 }
 
+/** The collection's first start of the day, in minutes after 00:00 UTC (04:00: the best days started between 04:02 and 05:46). */
+export const COLLECTE_DEBUT_MINUTES = 4 * 60;
+/** No start after this time (the workflow refuses a measurement that could cross midnight: 18:30 UTC). */
+export const COLLECTE_FIN_MINUTES = 18 * 60 + 30;
+/** The clock starts the collection again no sooner than this after the last run of the day was created (the workflow's own rule). */
+export const COLLECTE_ECART_MINUTES = 150;
+/** At most this many runs of the collection a day (GitHub's, the clock's and the workflow's own): a loop never runs away. */
+export const COLLECTE_DEPARTS_MAX = 8;
+
+/**
+ * The collection's own rule (brief of chantier 4, B.3): the clock is its main starter, and GitHub's scheduler (3 times a
+ * day, never on time: 4 h 42 late on average, never before the 03:17 it was written for) the second. It starts the
+ * collection when the day is not published, from 04:00 to 18:30 UTC, when no run of it runs or waits, when the last run
+ * of the day was created at least 150 minutes ago (never a second measurement on the heels of the first: the workflow
+ * says the same), and while less than COLLECTE_DEPARTS_MAX runs were made that day. The workflow decides what is left to
+ * measure (a day, or its second half only) and may refuse (« jour »); a refused run is short and counts. Never when the
+ * published day is unknown (the caller then keeps the old reading by scheduled times).
+ * @param {number} maintenant
+ * @param {Execution[]} runs the collection's runs of the last day and a half
+ * @param {string | null} jourPublie the published day (« AAAA-MM-JJ », state.json's date), or null if unread
+ */
+export function collecteARelancer(maintenant, runs, jourPublie) {
+  if (jourPublie === null) return false;
+  const d = new Date(maintenant);
+  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (minutes < COLLECTE_DEBUT_MINUTES || minutes >= COLLECTE_FIN_MINUTES) return false;
+  if (jourPublie === d.toISOString().slice(0, 10)) return false;
+  const siens = duJour(runs);
+  if (siens.some((r) => EN_COURS.has(r.statut))) return false;
+  const aujourdhui = siens.filter((r) => r.cree >= debutDuJour(maintenant));
+  if (aujourdhui.length >= COLLECTE_DEPARTS_MAX) return false;
+  const derniere = Math.max(0, ...siens.map((r) => r.cree));
+  return maintenant - derniere >= COLLECTE_ECART_MINUTES * MINUTE;
+}
+
 /**
  * The runs to start again, now: for each workflow the clock may start, its last scheduled time between
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
@@ -163,15 +198,26 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
  * fresh review of PR 17); the archive, only on the 1st, only before that day's collection has started (it archives
  * the month that ends with the last published state: after the 1st's collection, that state is the new month's), and
  * never while a collection runs (a late run of the month's last day would publish after it: the second fresh review).
+ * The collection follows its own rule (collecteARelancer) when the published day is known (`jourPublie`); without it, the
+ * scheduled times above.
  * @param {number} maintenant
  * @param {Map<string, Execution[]>} executions the runs of the last day and a half, by workflow file
+ * @param {string | null} [jourPublie] the published day (« AAAA-MM-JJ »), or null when the state could not be read
  * @returns {{ fichier: string, depart: number, entrees: Record<string, string> }[]}
  */
-export function aRelancer(maintenant, executions) {
+export function aRelancer(maintenant, executions, jourPublie = null) {
   const relances = [];
   const collecte = executions.get("collecte.yml") ?? [];
   for (const h of HORAIRES) {
     if (!h.relance || !executions.has(h.fichier)) continue;
+    if (h.fichier === "collecte.yml" && jourPublie !== null) {
+      // Never while a pull request's trial measures (two measurements would double the questions to the servers).
+      if (collecte.some((r) => r.evenement === "pull_request" && EN_COURS.has(r.statut))) continue;
+      if (collecteARelancer(maintenant, collecte, jourPublie)) {
+        relances.push({ fichier: h.fichier, depart: maintenant, entrees: { ...(h.entrees ?? {}) } });
+      }
+      continue;
+    }
     const depart = dernierDepart(h.crons, maintenant - RETARD_MINUTES * MINUTE);
     if (depart === null || depart < maintenant - FENETRE_MINUTES * MINUTE) continue;
     const tous = executions.get(h.fichier) ?? [];
@@ -215,7 +261,9 @@ export function aAnnuler(executions) {
           r.parHorloge &&
           r.evenement === "workflow_dispatch" &&
           r.cree < tardif.cree &&
-          (r.conclusion === null || r.conclusion === "success") &&
+          // The collection: only while the clock's run still runs (the first review of chantier 4: a run that ended well
+          // may have measured nothing, a refused or a degraded start; GitHub's late run is then the day's second chance).
+          (r.conclusion === null || (r.conclusion === "success" && h.fichier !== "collecte.yml")) &&
           dernierDepart(h.crons, r.cree) === depart,
       );
       if (relance !== undefined) annulations.push({ fichier: h.fichier, id: tardif.id });
@@ -225,17 +273,19 @@ export function aAnnuler(executions) {
 }
 
 /**
- * Should the clock write to the owner now about the data's age? Once a day for as long as the last published
- * collection is older than VIEILLE_HEURES: in the clock's first turn after that age, then every 24 hours (no state:
- * the time alone decides, one turn of TOUR_MINUTES a day).
+ * Should the clock write to the owner now about the data's age? Once per outage (brief of chantier 4, B.3: an outage
+ * that is known and under repair must not write every day): in the clock's first turn after VIEILLE_HEURES (36 h), and
+ * once more after 72 hours, if the outage lasts (no state: the time alone decides, one turn of TOUR_MINUTES each).
  * @param {number} maintenant
  * @param {number | null} finDeLaCollecte when the last published collection ended (milliseconds), or null if unread
  */
 export function alerteVieille(maintenant, finDeLaCollecte) {
   if (finDeLaCollecte === null) return false;
-  const depuis = maintenant - (finDeLaCollecte + VIEILLE_HEURES * HEURE);
-  if (depuis < 0) return false;
-  return depuis % (24 * HEURE) < TOUR_MINUTES * MINUTE;
+  // Once per outage (brief of chantier 4, B.3): in the first turn after 36 hours, and once more after 72 hours.
+  return [VIEILLE_HEURES, 2 * VIEILLE_HEURES].some((heures) => {
+    const depuis = maintenant - (finDeLaCollecte + heures * HEURE);
+    return depuis >= 0 && depuis < TOUR_MINUTES * MINUTE;
+  });
 }
 
 /**

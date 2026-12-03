@@ -20,6 +20,10 @@ export const AVANCE_MINUTES: number;
 export const TOUR_MINUTES: number;
 export const VIEILLE_HEURES: number;
 export const HEURE_ALERTE: number;
+export const COLLECTE_DEBUT_MINUTES: number;
+export const COLLECTE_FIN_MINUTES: number;
+export const COLLECTE_ECART_MINUTES: number;
+export const COLLECTE_DEPARTS_MAX: number;
 export type LigneCron = {
   minute: number;
   heures: Set<number> | null;
@@ -31,9 +35,11 @@ export function lire(cron: string): LigneCron;
 export function tombe(cron: string, instant: number): boolean;
 export function dernierDepart(crons: string[], instant: number): number | null;
 export function collecteDuJourFaiteOuEnCours(runs: Execution[], maintenant: number): boolean;
+export function collecteARelancer(maintenant: number, runs: Execution[], jourPublie: string | null): boolean;
 export function aRelancer(
   maintenant: number,
   executions: Map<string, Execution[]>,
+  jourPublie?: string | null,
 ): { fichier: string; depart: number; entrees: Record<string, string> }[];
 export function aAnnuler(executions: Map<string, Execution[]>): { fichier: string; id: number }[];
 export function alerteVieille(maintenant: number, finDeLaCollecte: number | null): boolean;

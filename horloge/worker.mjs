@@ -131,7 +131,7 @@ async function lireGithub(env, maintenant, essais) {
 }
 
 /** The cancellations, then the new starts: each sent once, its failure written to the log, never sent again here. */
-async function agir(jeton, maintenant, executions) {
+async function agir(jeton, maintenant, executions, jourPublie) {
   for (const { fichier, id } of aAnnuler(executions)) {
     try {
       const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
@@ -143,7 +143,7 @@ async function agir(jeton, maintenant, executions) {
       console.log(`annulation : échec (${fichier}), rien n'est refait dans ce tour`);
     }
   }
-  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
+  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions, jourPublie)) {
     const heure = new Date(depart).toISOString().slice(11, 16);
     try {
       const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
@@ -172,8 +172,11 @@ async function lireEtat() {
         cf: { cacheTtlByStatus: { "200-299": 60, "300-599": -1 } },
       });
       if (r.status === 200) {
-        const fin = Date.parse((await r.json())?.collecte?.fin ?? "");
-        if (Number.isFinite(fin)) return { fin, cause: null };
+        const etat = await r.json();
+        const fin = Date.parse(etat?.collecte?.fin ?? "");
+        // The published day (« AAAA-MM-JJ »): the collection's own rule starts it again while it is not today (horaires.mjs).
+        const date = typeof etat?.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(etat.date) ? etat.date : null;
+        if (Number.isFinite(fin)) return { fin, date, cause: null };
         cause = "sans date de fin de collecte";
       } else cause = `HTTP ${r.status}`;
     } catch (e) {
@@ -182,7 +185,7 @@ async function lireEtat() {
     console.log(`état publié illisible (essai ${essai}) : ${cause}`);
     if (essai < 2) await pause();
   }
-  return { fin: null, cause };
+  return { fin: null, date: null, cause };
 }
 
 /** The morning's e-mail: what the clock cannot read (GitHub, the published state, or both), in one message. */
@@ -225,7 +228,7 @@ async function ecrire(env, sujet, texte) {
  * e-mail to the next day (docs/robot.md).
  */
 export async function tour(maintenant, env) {
-  const { fin, cause } = await lireEtat();
+  const { fin, date, cause } = await lireEtat();
   if (alerteVieille(maintenant, fin)) {
     const heures = Math.floor((maintenant - fin) / HEURE);
     await ecrire(
@@ -252,7 +255,7 @@ export async function tour(maintenant, env) {
   if (env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION) {
     const lu = await lireGithub(env, maintenant, matin ? 2 : 1);
     if (lu === null) pannes.github = true;
-    else await agir(lu.jeton, maintenant, lu.executions);
+    else await agir(lu.jeton, maintenant, lu.executions, date);
   } else {
     console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
   }

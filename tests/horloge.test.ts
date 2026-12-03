@@ -10,6 +10,7 @@ import {
   alerteDuMatin,
   alerteVieille,
   aRelancer,
+  collecteARelancer,
   dernierDepart,
   type Execution,
   HORAIRES,
@@ -31,6 +32,7 @@ const run = (r: Partial<Execution> & { cree: number }): Execution => ({
   ...r,
 });
 const executions = (o: Record<string, Execution[]>) => new Map(Object.entries(o));
+const fichiersDe = (r: { fichier: string }[]) => r.map((x) => x.fichier);
 /** Every workflow the clock may start, read without a run, then the given runs over them (a workflow left unread is
  * never started: the fresh review of PR 17). */
 const lus = (o: Record<string, Execution[]> = {}) =>
@@ -93,8 +95,67 @@ describe("the clock's table", () => {
   });
 });
 
+describe("the collection's own rule: the clock starts it while the day is not published (B.3)", () => {
+  const AUJOURDHUI = "2026-12-02";
+  const HIER = "2026-12-01";
+
+  it("starts the day from 04:00 UTC, when it is not published and nothing ran", () => {
+    expect(collecteARelancer(jour(2, 3, 59), [], HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 4, 0), [], HIER)).toBe(true);
+    expect(collecteARelancer(jour(2, 4, 12), [run({ cree: jour(1, 4, 5) })], HIER)).toBe(true);
+    // Through aRelancer too, from « main », as the schedule would (the same dispatch).
+    expect(aRelancer(jour(2, 4, 12), lus({ "collecte.yml": [] }), HIER)).toContainEqual({
+      fichier: "collecte.yml",
+      depart: jour(2, 4, 12),
+      entrees: {},
+    });
+  });
+
+  it("never starts a published day, nor one it cannot read", () => {
+    expect(collecteARelancer(jour(2, 9, 0), [], AUJOURDHUI)).toBe(false);
+    expect(collecteARelancer(jour(2, 9, 0), [], null)).toBe(false);
+  });
+
+  it("never starts one while one runs or waits, nor one on the heels of the last (150 minutes)", () => {
+    for (const statut of ["in_progress", "queued"]) {
+      const enCours = [run({ cree: jour(2, 2, 16), statut, conclusion: null })];
+      expect(collecteARelancer(jour(2, 9, 0), enCours, HIER), statut).toBe(false);
+    }
+    // A run that failed 2 h ago: too soon; 150 minutes later: the day starts again, a failed or a refused run alike.
+    const echec = [run({ cree: jour(2, 4, 10), conclusion: "failure" })];
+    expect(collecteARelancer(jour(2, 6, 39), echec, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 6, 40), echec, HIER)).toBe(true);
+    // A run that ended well but published nothing (a refused start, a degraded path) is no « done » day.
+    const refusee = [run({ cree: jour(2, 4, 10), conclusion: "success" })];
+    expect(collecteARelancer(jour(2, 7, 0), refusee, HIER)).toBe(true);
+  });
+
+  it("starts nothing after 18:30 UTC, and at most eight runs a day", () => {
+    expect(collecteARelancer(jour(2, 18, 29), [], HIER)).toBe(true);
+    expect(collecteARelancer(jour(2, 18, 30), [], HIER)).toBe(false);
+    const huit = Array.from({ length: 8 }, (_, i) => run({ cree: jour(2, 4, 0) + i * 10 * M }));
+    expect(collecteARelancer(jour(2, 17, 0), huit, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 17, 0), huit.slice(0, 7), HIER)).toBe(true);
+  });
+
+  it("never counts a pull request's trial as a run of the day, and never starts one while a trial measures", () => {
+    const essaiFini = [run({ cree: jour(2, 6, 0), evenement: "pull_request" })];
+    expect(collecteARelancer(jour(2, 6, 30), essaiFini, HIER)).toBe(true);
+    for (const statut of ["in_progress", "queued"]) {
+      const essai = lus({
+        "collecte.yml": [run({ cree: jour(2, 5, 20), evenement: "pull_request", statut, conclusion: null })],
+      });
+      expect(fichiersDe(aRelancer(jour(2, 5, 45), essai, HIER)), statut).not.toContain("collecte.yml");
+    }
+  });
+
+  it("keeps the old reading by scheduled times when the published day is unknown", () => {
+    const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }), null);
+    expect(r).toContainEqual({ fichier: "collecte.yml", depart: jour(2, 3, 17), entrees: {} });
+  });
+});
+
 describe("the runs it starts again", () => {
-  const fichiersDe = (r: { fichier: string }[]) => r.map((x) => x.fichier);
 
   it("starts the collection GitHub skipped, 45 minutes after its time, from « main », as the schedule would", () => {
     const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }));
@@ -221,8 +282,18 @@ describe("the late runs it cancels", () => {
     for (const conclusion of ["startup_failure", "timed_out", "cancelled", "failure", "action_required"]) {
       expect(aAnnuler(executions({ "collecte.yml": [tardif, { ...relance, conclusion }] })), conclusion).toEqual([]);
     }
-    expect(aAnnuler(executions({ "collecte.yml": [tardif, relance] }))).toEqual([
+    // The collection: GitHub's late run is cancelled only while the clock's run still runs; a clock's run that ended
+    // well may have measured nothing (a refused or a degraded start), and GitHub's run is then the day's second chance.
+    const enCours = { ...relance, statut: "in_progress", conclusion: null };
+    expect(aAnnuler(executions({ "collecte.yml": [tardif, enCours] }))).toEqual([
       { fichier: "collecte.yml", id: tardif.id },
+    ]);
+    expect(aAnnuler(executions({ "collecte.yml": [tardif, relance] }))).toEqual([]);
+    // Any other workflow keeps the old rule: the clock's run ended well, the late run goes.
+    const autreTardif = run({ cree: jour(2, 20, 15), statut: "queued", conclusion: null });
+    const autreRelance = run({ cree: jour(2, 19, 25), evenement: "workflow_dispatch", parHorloge: true });
+    expect(aAnnuler(executions({ "deploiement.yml": [autreTardif, autreRelance] }))).toEqual([
+      { fichier: "deploiement.yml", id: autreTardif.id },
     ]);
   });
 });
@@ -230,17 +301,20 @@ describe("the late runs it cancels", () => {
 describe("its e-mails", () => {
   const fin = jour(1, 10, 2);
 
-  it("say the data's age once a day, from 36 hours on", () => {
+  it("say the data's age once per outage: after 36 hours, and once more after 72 hours", () => {
     expect(alerteVieille(fin + 35 * H, fin)).toBe(false);
     expect(alerteVieille(fin + 36 * H, fin)).toBe(true);
     expect(alerteVieille(fin + 36 * H + 15 * M, fin)).toBe(false);
-    expect(alerteVieille(fin + 60 * H + 5 * M, fin)).toBe(true);
-    expect(alerteVieille(fin + 60 * H + 20 * M, fin)).toBe(false);
+    // Not every day: an outage that is known and under repair must not write each morning (C.3).
+    expect(alerteVieille(fin + 60 * H + 5 * M, fin)).toBe(false);
+    expect(alerteVieille(fin + 72 * H + 5 * M, fin)).toBe(true);
+    expect(alerteVieille(fin + 72 * H + 20 * M, fin)).toBe(false);
+    expect(alerteVieille(fin + 96 * H, fin)).toBe(false);
     expect(alerteVieille(fin + 40 * H, null)).toBe(false);
-    // Exactly one turn of 15 minutes a day writes.
+    // Exactly two turns of 15 minutes in all, over a week.
     let ecrits = 0;
-    for (let t = fin + 36 * H; t < fin + 60 * H; t += 15 * M) if (alerteVieille(t, fin)) ecrits += 1;
-    expect(ecrits).toBe(1);
+    for (let t = fin + 36 * H; t < fin + 7 * 24 * H; t += 15 * M) if (alerteVieille(t, fin)) ecrits += 1;
+    expect(ecrits).toBe(2);
   });
 
   it("say what cannot be read (GitHub, the published state) once a day, at 07:00 UTC", () => {
@@ -259,7 +333,14 @@ describe("one turn against a made-up GitHub", () => {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const cle = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   /** The made-up GitHub's failures: all of its API, the published state's status, the first token requests, a start. */
-  type Pannes = { enPanne?: boolean; etatStatut?: number; jetonsRefuses?: number; relanceJette?: boolean };
+  type Pannes = {
+    enPanne?: boolean;
+    etatStatut?: number;
+    jetonsRefuses?: number;
+    relanceJette?: boolean;
+    /** The published day (« AAAA-MM-JJ »), as etat.json says it: absent, the clock keeps the old reading. */
+    etatDate?: string;
+  };
   const dates: number[] = [];
 
   function github(runs: Record<string, unknown[]>, finCollecte: string, pannes: Pannes = {}) {
@@ -293,7 +374,7 @@ describe("one turn against a made-up GitHub", () => {
         if (adresse.startsWith("https://raw.githubusercontent.com/")) {
           const statut = pannes.etatStatut ?? 200;
           if (statut !== 200) return new Response("{}", { status: statut });
-          return new Response(JSON.stringify({ collecte: { fin: finCollecte } }), { status: 200 });
+          return new Response(JSON.stringify({ date: pannes.etatDate, collecte: { fin: finCollecte } }), { status: 200 });
         }
         expect(entetes.get("Authorization")).toBe("Bearer jeton-exemple");
         const liste = /\/actions\/workflows\/([a-z-]+\.yml)\/runs\?/.exec(adresse);
@@ -354,6 +435,22 @@ describe("one turn against a made-up GitHub", () => {
     for (const a of appels.filter((x) => x.adresse.includes("/runs?"))) expect(a.adresse).toContain("per_page=100");
     expect(appels.length).toBeLessThanOrEqual(50);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("starts the collection at the first turn after 04:00 when the day is not published, and not when it is (B.3)", async () => {
+    const sans = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
+    await tour(jour(2, 3, 50), env());
+    const collecte = (appels: { adresse: string; corps?: unknown }[]) => appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"));
+    expect(collecte(sans)).toHaveLength(0);
+    const premier = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
+    await tour(jour(2, 4, 5), env());
+    const relances = collecte(premier);
+    expect(relances).toHaveLength(1);
+    expect(relances[0]?.corps).toEqual({ ref: "main", inputs: {} });
+    // Published today: nothing, whatever the hour.
+    const publie = github({ "collecte.yml": [] }, "2026-12-02T08:07:00Z", { etatDate: "2026-12-02" });
+    await tour(jour(2, 9, 20), env());
+    expect(collecte(publie)).toHaveLength(0);
   });
 
   it("cancels GitHub's late run that it already replaced", async () => {
