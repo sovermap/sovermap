@@ -396,10 +396,12 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       ],
       executions: [
         // « Collecte » failed, then was repaired by a later run: no point. « CI » timed out and was never repaired.
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", conclusion: "failure", created_at: "2026-12-03T02:16:00Z" },
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", conclusion: "success", created_at: "2026-12-04T04:17:00Z" },
-        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
-        { workflow_id: 3, name: "Essai", event: "pull_request", head_branch: "feat/essai", conclusion: "failure", created_at: "2026-12-04T10:00:00Z" },
+        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-03T02:16:00Z" },
+        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "success", created_at: "2026-12-04T04:17:00Z" },
+        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
+        // A fork's pull request from a branch it named « main » (a green run of the same workflow, later): it repairs nothing.
+        { workflow_id: 2, name: "CI", event: "pull_request", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
+        { workflow_id: 3, name: "Essai", event: "pull_request", head_branch: "feat/essai", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-04T10:00:00Z" },
       ],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
     });

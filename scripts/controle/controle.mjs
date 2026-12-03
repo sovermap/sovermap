@@ -491,7 +491,14 @@ async function mensuel() {
         `repos/${DEPOT}/actions/runs?branch=main&status=completed&created=%3E%3D${depuis}&per_page=100&page=${page}`,
       );
       const lot = reponse.workflow_runs ?? [];
-      runs.push(...lot);
+      // The repository's own runs only: a pull request from a fork, from a branch it named « main », is a run of
+      // « main » for the API's filter, and its green run would repair a workflow that is red (the security review of
+      // this change).
+      runs.push(
+        ...lot.filter(
+          (r) => r.event !== "pull_request" && r.event !== "pull_request_target" && r.head_repository?.full_name === DEPOT,
+        ),
+      );
       if (lot.length < 100) break;
     }
     const rouges = workflowsEnEchec(runs);
