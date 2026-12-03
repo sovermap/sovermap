@@ -449,4 +449,23 @@ describe("the collection's workflow", () => {
     expect(premiere.indexOf("tranche-1-complete")).toBeGreaterThan(premiere.indexOf("n'a pas pu être gardée pour la suite"));
     expect(premiere).toContain("if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'");
   });
+
+  it("starts the collection again, on another machine, after a probe that found the path degraded (B.3)", () => {
+    const relance = tache("relancer");
+    // Only after a degraded verdict of either half, never for a trial.
+    expect(relance).toContain("needs: [jour, mesurer-1, mesurer-2]");
+    expect(relance).toContain("needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee'");
+    expect(relance).toContain("github.event_name != 'pull_request'");
+    // The one right it holds: to start this workflow again, with its own token; nothing else, no secret.
+    expect(relance).toContain("permissions:\n      actions: write");
+    expect(relance).not.toMatch(/contents: write|issues: write|secrets\./);
+    // Five minutes later, never after 18:00 UTC, at most eight runs a day, from « main ».
+    expect(relance).toContain("sleep 300");
+    expect(relance).toContain('if [ "$(date -u +%H%M)" -ge 1800 ]; then');
+    expect(relance).toContain('if [ "$faites" -ge 8 ]; then');
+    expect(relance).toContain('gh workflow run collecte.yml --repo "$REPO" --ref main');
+    // No untrusted value in the script: the day and the repository come through the environment.
+    expect(relance).toContain("JOUR: ${{ needs.jour.outputs.date }}");
+    expect(relance.slice(relance.indexOf("run: |"))).not.toContain("${{");
+  });
 });

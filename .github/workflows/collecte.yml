@@ -889,6 +889,36 @@ jobs:
             verrouiller "$n"
           fi
 
+  # A probe that found a machine's path degraded measured nothing (brief of chantier 4, B.3): the collection starts again
+  # in five minutes, on another machine (every job of a new run gets a fresh one), and the day's first half, if it ended
+  # well, is kept for it. The clock is the safety net (it starts the collection again 15 minutes after a short success:
+  # horloge/horaires.mjs). At most eight runs of the collection a day, none after 18:00 UTC. Never for a trial.
+  relancer:
+    needs: [jour, mesurer-1, mesurer-2]
+    if: always() && github.event_name != 'pull_request' && (needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: write # starts this workflow again (workflow_dispatch from « main », with the workflow's own token)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      JOUR: ${{ needs.jour.outputs.date }}
+    steps:
+      - run: |
+          sleep 300
+          if [ "$(date -u +%H%M)" -ge 1800 ]; then
+            echo "relancer : après 18:00 UTC, le départ n'est pas relancé ; le jour attend le lendemain." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 0
+          fi
+          faites=$(gh run list --repo "$REPO" --workflow collecte.yml --limit 100 --json createdAt,event --jq '[.[] | select(.event != "pull_request" and (.createdAt | startswith(env.JOUR)))] | length')
+          if [ "$faites" -ge 8 ]; then
+            echo "relancer : huit exécutions de la collecte ce jour ; rien n'est relancé." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 0
+          fi
+          gh workflow run collecte.yml --repo "$REPO" --ref main
+          echo "relancer : la collecte repart sur une autre machine." | tee -a "$GITHUB_STEP_SUMMARY"
+
   alerter:
     needs: [jour, mesurer-1, mesurer-2, assembler, publier]
     if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
