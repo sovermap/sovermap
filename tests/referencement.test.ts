@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { CHEMINS_HORS_INDEX, enTetesHorsIndex } from "@/lib/hors-index";
 import { numeroDePage } from "@/lib/donnees/societes";
+import { PAGES_DE_TEXTE as PAGES_DE_TEXTE_EN } from "@/lib/i18n/en-textes";
 import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
 import {
   ADRESSES_PAR_PLAN,
@@ -58,6 +59,25 @@ describe("the sitemaps (D.7)", () => {
   it("never lists more than 50,000 addresses in one sitemap", () => {
     const adresses = Array.from({ length: ADRESSES_PAR_PLAN + 1 }, (_, i) => ({ chemin: `/radiographie/d${i}.fr` }));
     expect(plan("https://sovermap.com", adresses).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
+    expect(plan("https://sovermap.com", adresses, true).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
+  });
+
+  it("lists each page in both languages, each with the alternates of both, the French one by default (plan K)", () => {
+    const xml = plan("https://sovermap.com", [{ chemin: "/", date: "2026-11-21" }, { chemin: "/ministeres" }], true);
+    expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
+    expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
+      "https://sovermap.com/",
+      "https://sovermap.com/en",
+      "https://sovermap.com/ministeres",
+      "https://sovermap.com/en/ministeres",
+    ]);
+    const alternatives =
+      '<xhtml:link rel="alternate" hreflang="fr" href="https://sovermap.com/ministeres"/>' +
+      '<xhtml:link rel="alternate" hreflang="en" href="https://sovermap.com/en/ministeres"/>' +
+      '<xhtml:link rel="alternate" hreflang="x-default" href="https://sovermap.com/ministeres"/>';
+    expect(xml).toContain(`<url><loc>https://sovermap.com/ministeres</loc>${alternatives}</url>`);
+    expect(xml).toContain(`<url><loc>https://sovermap.com/en/ministeres</loc>${alternatives}</url>`);
+    expect(xml).toContain("<url><loc>https://sovermap.com/en</loc><lastmod>2026-11-21</lastmod>");
   });
 });
 
@@ -110,15 +130,19 @@ describe("the legal notices, out of the indexes (the owner's point 05)", () => {
     }
   });
 
-  it("are the only page kept out, and the header's list says the same", () => {
-    expect(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin)).toEqual(["/mentions-legales"]);
-    expect([...CHEMINS_HORS_INDEX]).toEqual(PAGES_DE_TEXTE.filter((p) => p.horsIndex === true).map((p) => p.chemin));
+  it("are the only pages kept out, in both languages, and the header's list says the same (plan K)", () => {
+    const horsIndex = [...PAGES_DE_TEXTE, ...PAGES_DE_TEXTE_EN]
+      .filter((p) => p.horsIndex === true)
+      .map((p) => p.chemin);
+    expect(horsIndex).toEqual(["/mentions-legales", "/en/mentions-legales"]);
+    expect([...CHEMINS_HORS_INDEX]).toEqual(horsIndex);
   });
 
   it("get their « noindex, follow » header once indexing opens, after the site's own headers (the fresh review of PR 16)", async () => {
     expect(enTetesHorsIndex(false)).toEqual([]);
     expect(enTetesHorsIndex(true)).toEqual([
       { source: "/mentions-legales", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
+      { source: "/en/mentions-legales", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
     ]);
     const anciens = { indexation: process.env["SITE_INDEXING"], porte: process.env["SITE_PUBLIC"] };
     process.env["SITE_INDEXING"] = "open";

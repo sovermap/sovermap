@@ -11,6 +11,8 @@ const REVISION = "2026-11-22";
 const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
+/** The accessibility statement, with the English pages it covers (K, published on 03/12/2026). */
+const REVISION_K = "2026-12-03";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -260,7 +262,7 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe).",
+            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe), puis le 3 décembre 2026 (les mêmes pages en anglais ajoutées aux pages vérifiées).",
           ],
         },
         {
@@ -280,7 +282,7 @@ export const accessibilite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » (le contact, vérifiée le 30 novembre 2026) et la page d’erreur (404).",
+            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » (le contact, vérifiée le 30 novembre 2026) et la page d’erreur (404) ; les mêmes pages en anglais, vérifiées le 30 novembre 2026.",
           ],
         },
       ],
@@ -328,7 +330,7 @@ export const accessibilite: PageDeTexte = soignee({
       "La grille de l’auto-évaluation (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
     ],
   ],
-  revision: REVISION_POINT_05,
+  revision: REVISION_K,
   ia: false,
 });
 
@@ -1074,8 +1076,8 @@ export const sources: PageDeTexte = soignee({
 /**
  * The legal notices (brief of chantier 3, F.1; the owner's point 05, (2)(c)): the publisher and director of the
  * publication, a private individual publishing as a non-professional, named here only (the name comes from the server's
- * environment, lib/editeur-nom.ts, never from the repository); his address and telephone private (LCEN, article 1-1,
- * II), his identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
+ * environment, lib/editeur-nom.ts, never from the repository); their address and telephone private (LCEN, article 1-1,
+ * II), their identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
  * page says « un particulier »: the lists of pages (footer, plan, sitemap) use that version, which names no one.
  */
 export function mentionsLegalesAvec(nom: string | null): PageDeTexte {

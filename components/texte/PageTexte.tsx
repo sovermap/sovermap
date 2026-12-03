@@ -1,14 +1,13 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
-import { dateFr } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
 import type { PageDeTexte, Segment } from "@/lib/textes";
-
-const t = fr.textes;
 
 function Segments({ segments }: { segments: readonly Segment[] }) {
   return (
@@ -25,9 +24,11 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
             <Texte texte={s.citation} />
           </q>
         ) : (
-          <Link key={i} href={s.vers} prefetch={false}>
+          // A link to a page in another language says that language (an English legal page's French version); its
+          // words stay in the page's language.
+          <LienDuSite key={i} lien={s.langue === undefined ? { href: s.vers } : { href: s.vers, hrefLang: s.langue }}>
             {s.lien}
-          </Link>
+          </LienDuSite>
         ),
       )}
     </>
@@ -38,13 +39,21 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
  * A text page of the site (part E): its title, the AI's line under it on the pages that need it (AI Act, article 50,
  * § 4: from the first reading, with the text; lib/textes.ts), its sections, its sources and the day of its last
  * revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
+ * In its language (plan K), with the same page in the other one.
  */
-export function PageTexte({ page, children }: { page: PageDeTexte; children?: ReactNode }) {
+export function PageTexte({ page, langue, children }: { page: PageDeTexte; langue: Langue; children?: ReactNode }) {
+  const t = dictionnaire(langue).textes;
   return (
-    <Coque>
-      <FilAriane miettes={[{ nom: page.titre, chemin: page.chemin }]} />
+    <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
+      <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
       <h1 className="titre-page">{page.titre}</h1>
       {page.ia ? <p className="releve-note texte-ia">{t.ia}</p> : null}
+      {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
+      {page.avis === undefined ? null : (
+        <p className="note texte-avis">
+          <Segments segments={page.avis} />
+        </p>
+      )}
       <p className="chapo">{page.chapo}</p>
       {page.sections.map((s, i) => (
         <section
@@ -81,7 +90,7 @@ export function PageTexte({ page, children }: { page: PageDeTexte; children?: Re
             </li>
           ))}
         </ul>
-        <p className="releve-note texte-revision">{t.revision(dateFr(page.revision))}</p>
+        <p className="releve-note texte-revision">{t.revision(formats(langue).date(page.revision))}</p>
       </section>
     </Coque>
   );

@@ -1,9 +1,10 @@
 // The clean address of a page (G.9): a made-up key, a value a page does not use, a repeated key, each answers a 308 to
 // the page's one address, so that the CDN keeps one entry per page and view, never one per made-up address.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { adressePropre, requetePropre, type Regles } from "@/lib/adresse-propre";
+import { codeDeLaPage, codeDesMetadonnees, fichiers, pageDeLaRoute } from "./pages-du-site";
 
 const MODE: Regles = { mode: (v) => (v === "expert" ? v : null) };
 
@@ -72,26 +73,17 @@ describe("requetePropre", () => {
   });
 });
 
-/** The page files and the route files of the app. */
-function fichiers(nom: string, dossier = "app"): string[] {
-  return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
-    const chemin = path.join(dossier, e.name);
-    if (e.isDirectory()) return fichiers(nom, chemin);
-    return e.name === nom ? [chemin] : [];
-  });
-}
-
 /** The first read of the day's data in a file's code. */
 const LECTURE =
   /\b(?:lecteur\.\w+\(|listeMinisteres\(|ministereDe\(|domainesServis\(|indexTerritoiresDuJour\(|communeDe\(|groupementDe\()/;
 
 describe("every page and every route rendered on demand", () => {
+  // A page's code is its component's (components/pages/), which both its routes render, each with its language.
   it("answers an address that is not clean before its first read", () => {
     const pages = fichiers("page.tsx");
-    expect(pages.length).toBeGreaterThanOrEqual(30);
+    expect(pages.length).toBeGreaterThanOrEqual(60);
     for (const fichier of pages) {
-      const code = readFileSync(fichier, "utf8");
-      const page = code.slice(code.indexOf("export default"));
+      const page = codeDeLaPage(fichier);
       const controle = page.search(/exigerAdressePropre\(|adressePropre\(/);
       expect(controle, fichier).toBeGreaterThan(0);
       const lecture = page.search(LECTURE);
@@ -101,15 +93,24 @@ describe("every page and every route rendered on demand", () => {
 
   it("does the same in its metadata, when they read the day's data", () => {
     for (const fichier of fichiers("page.tsx")) {
-      const code = readFileSync(fichier, "utf8");
-      const debut = code.indexOf("export async function generateMetadata");
-      if (debut < 0) continue;
-      const metadonnees = code.slice(debut, code.indexOf("\n}\n", debut));
+      const metadonnees = codeDesMetadonnees(fichier);
       const lecture = metadonnees.search(LECTURE);
       if (lecture < 0) continue;
       const controle = metadonnees.search(/adressePropre\(/);
       expect(controle, fichier).toBeGreaterThan(0);
       expect(controle, fichier).toBeLessThan(lecture);
+    }
+  });
+
+  it("gives each page's component its route's language, and nothing more", () => {
+    for (const fichier of fichiers("page.tsx")) {
+      const langue = fichier.split(path.sep).includes("(en)") ? "en" : "fr";
+      const code = readFileSync(fichier, "utf8");
+      expect(pageDeLaRoute(fichier), fichier).not.toBeNull();
+      expect(code, fichier).toContain(`langue="${langue}"`);
+      expect(code, fichier).not.toContain(`langue="${langue === "fr" ? "en" : "fr"}"`);
+      // A text page takes its words from its language's texts.
+      expect(code, fichier).not.toContain(`@/lib/i18n/${langue === "fr" ? "en" : "fr"}-textes`);
     }
   });
 

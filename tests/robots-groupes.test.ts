@@ -4,10 +4,13 @@ import { ecartsPolitiqueRobots, groupesRobots } from "../scripts/lib/robots-grou
 
 const JETONS = ROBOTS_ENTRAINEMENT.map((r) => r.jeton);
 
-/** robots.txt as Next.js writes it from app/robots.ts, indexing open (read on the build of 29/11/2026). */
+/**
+ * robots.txt as Next.js writes it from app/robots.ts, indexing open (read on the build of 29/11/2026): one Disallow
+ * per path of the radiographies, the English ones included (plan K).
+ */
 const ATTENDU = [
   ...JETONS.map((j) => `User-Agent: ${j}`),
-  "Disallow: /radiographie/",
+  ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => `Disallow: ${chemin}`),
   "",
   "User-Agent: *",
   "Allow: /",

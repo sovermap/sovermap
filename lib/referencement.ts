@@ -1,12 +1,40 @@
 // The foundations of search-engine indexing (D.7; docs/referencement.md): the robots rule of a page, the sitemaps and
 // the site's structured data. Pure: the pages, the sitemap routes and the tests share it.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
+import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
+import { chemin, cheminFrancais, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
-import { indexingOpen } from "@/lib/site";
+import { indexingOpen, origineDuSite, servedVersion, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
+
+/**
+ * The metadata every page of a language shares: its root layout's, and the global 404 page's, which has no layout. The
+ * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end), the robots
+ * rule of a page the indexing policy lists, the logo (lib/design/logo.ts, drawn by scripts/design/icones.ts, served from
+ * public/ at stable addresses) and the version frozen at build time (next.config.ts), else read now (tests, tools).
+ */
+export function metadonneesDuSite(langue: Langue): Metadata {
+  const d = dictionnaire(langue);
+  return {
+    metadataBase: new URL(origineDuSite()),
+    title: { default: d.meta.accueil, template: d.meta.titre("%s") },
+    description: d.site.description,
+    robots: robotsDe(true),
+    twitter: { card: "summary_large_image" },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    other: { "sovermap-version": process.env.SOVERMAP_VERSION ?? servedVersion() },
+  };
+}
+
+/** The viewport of every page: the whole screen, its safe areas included (DESIGN.md § 10). */
+export const VIEWPORT: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 /**
  * The robots rule of a page: closed to every engine until indexing opens (SITE_INDEXING=open behind an open door);
@@ -49,47 +77,111 @@ export function indexDesPlans(origine: string): string {
 /** A page of a sitemap: its path, and the day of its last confirmed change when the data give it (YYYY-MM-DD). */
 export type AdressePlan = { chemin: string; date?: string };
 
-/** A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). */
-export function plan(origine: string, adresses: readonly AdressePlan[]): string {
-  const lignes = adresses.slice(0, ADRESSES_PAR_PLAN).map(({ chemin, date }) => {
+/** The namespace of the alternates of a page in a sitemap (Google's documentation, « Localized versions »). */
+const ESPACE_XHTML = "http://www.w3.org/1999/xhtml";
+
+/**
+ * A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). Bilingual
+ * (plan K): each page in French and in English, both listed, each with the alternates of both and the French one by
+ * default (hreflang fr, en and x-default), as the pages themselves name them (alternatesDe).
+ */
+export function plan(origine: string, adresses: readonly AdressePlan[], bilingue = false): string {
+  const absolue = (chemin: string) => echapper(`${origine}${chemin}`);
+  const entrees = adresses.flatMap((a) =>
+    bilingue ? LANGUES.map((langue) => ({ ...a, loc: chemin(langue, a.chemin) })) : [{ ...a, loc: a.chemin }],
+  );
+  const lignes = entrees.slice(0, ADRESSES_PAR_PLAN).map(({ chemin: cheminFr, loc, date }) => {
     const jour = date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `<lastmod>${date}</lastmod>` : "";
-    return `<url><loc>${echapper(`${origine}${chemin}`)}</loc>${jour}</url>`;
+    const alternatives = bilingue
+      ? [
+          ...LANGUES.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${absolue(chemin(l, cheminFr))}"/>`),
+          `<xhtml:link rel="alternate" hreflang="x-default" href="${absolue(cheminFr)}"/>`,
+        ].join("")
+      : "";
+    return `<url><loc>${absolue(loc)}</loc>${jour}${alternatives}</url>`;
   });
-  return `${ENTETE}\n<urlset xmlns="${ESPACE}">\n${lignes.join("\n")}\n</urlset>\n`;
+  const espaces = bilingue ? `xmlns="${ESPACE}" xmlns:xhtml="${ESPACE_XHTML}"` : `xmlns="${ESPACE}"`;
+  return `${ENTETE}\n<urlset ${espaces}>\n${lignes.join("\n")}\n</urlset>\n`;
 }
 
-/** The kinds of page that have a share image (public/partage/<type>.png, drawn by scripts/design/partage.ts). */
+/**
+ * The kinds of page that have a share image (public/partage/<type>.png, and public/partage/en/<type>.png in English:
+ * drawn by scripts/design/partage.ts).
+ */
 export const TYPES_PARTAGE = ["accueil", "radiographie", "ministere", "societe", "pays"] as const;
 export type TypePartage = (typeof TYPES_PARTAGE)[number];
 
-/** A page's Open Graph data (D.7): its title and description, and the share image of its kind, a fixed file. */
-export function partageDe(type: TypePartage, titre: string, description: string): NonNullable<Metadata["openGraph"]> {
-  const t = fr.partage[type];
+/** The locale of each language's Open Graph data. */
+const LOCALES: Readonly<Record<Langue, string>> = { fr: "fr_FR", en: "en_GB" };
+
+/** The folder of a language's share images, under public/ (scripts/design/partage.ts): « /partage », « /partage/en ». */
+export const dossierPartage = (langue: Langue): string => (langue === "fr" ? "/partage" : `/partage/${langue}`);
+
+/**
+ * A page's Open Graph data (D.7): its title and description, and the share image of its kind, a fixed file; in the
+ * page's language (plan K).
+ */
+export function partageDe(
+  type: TypePartage,
+  titre: string,
+  description: string,
+  langue: Langue = "fr",
+): NonNullable<Metadata["openGraph"]> {
+  const d = dictionnaire(langue);
+  const t = d.partage[type];
   return {
     type: "website",
-    siteName: fr.site.name,
-    locale: "fr_FR",
+    siteName: d.site.name,
+    locale: LOCALES[langue],
     title: titre,
     description,
-    images: [{ url: `/partage/${type}.png`, width: 1200, height: 630, alt: fr.partage.alt(t.etiquette, t.question) }],
+    images: [
+      {
+        url: `${dossierPartage(langue)}/${type}.png`,
+        width: 1200,
+        height: 630,
+        alt: d.partage.alt(t.etiquette, t.question),
+      },
+    ],
   };
 }
 
 /**
+ * A page's addresses (D.7; plan K): its canonical address, in its language, from its French address; and, when it has
+ * a version in the other language (`traduite`: an English Radiographie exists for the « État » perimeter only), its
+ * alternates in both languages, the French one by default (hreflang fr, en and x-default), the same on both sides.
+ * Behind a closed door, no alternate: the English pages answer 404 there (lib/porte.ts).
+ */
+export function alternatesDe(
+  langue: Langue,
+  cheminFr: string,
+  traduite = true,
+  env: Env = process.env,
+): NonNullable<Metadata["alternates"]> {
+  const canonical = chemin(langue, cheminFr);
+  return traduite && sitePublic(env)
+    ? { canonical, languages: { fr: cheminFr, en: chemin("en", cheminFr), "x-default": cheminFr } }
+    : { canonical };
+}
+
+/**
  * The open data's structured data (schema.org Dataset, for Google Dataset Search; D.7): its name, its description, its
- * page, its licence, the day it was last published and its CSV files, as the text of a script that is never executed.
+ * page, its licence, the day it was last published and its CSV files, as the text of a script that is never executed;
+ * in the page's language (plan K).
  */
 export function jsonLdDataset(
   origine: string,
   date: string,
   fichiers: readonly { fichier: string; adresse: string }[],
+  langue: Langue = "fr",
 ): string {
+  const mots = langue === "en" ? donneesOuvertesEn : donneesOuvertes;
   const donnees = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: donneesOuvertes.jeu,
-    description: donneesOuvertes.description,
-    url: `${origine}/donnees`,
+    name: mots.jeu,
+    description: mots.description,
+    url: `${origine}${chemin(langue, "/donnees")}`,
     license: "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
     isAccessibleForFree: true,
     creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
@@ -107,21 +199,20 @@ export function jsonLdDataset(
 }
 
 /**
- * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image; for a
- * page kept out of the indexes (the legal notices, which name the publisher: the owner's point 05), « noindex, follow »
- * once indexing opens. Never the publisher's name: it is in the page's body only.
+ * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image, in
+ * its language (its address is already the one of its language: lib/i18n/en-textes.ts); for a page kept out of the
+ * indexes (the legal notices, which name the publisher: the owner's point 05), « noindex, follow » once indexing opens.
+ * Never the publisher's name: it is in the page's body only.
  */
-export function metadonneesTexte(page: {
-  chemin: string;
-  titre: string;
-  description: string;
-  horsIndex?: true;
-}): Metadata {
+export function metadonneesTexte(
+  page: { chemin: string; titre: string; description: string; horsIndex?: true },
+  langue: Langue = "fr",
+): Metadata {
   return {
     title: page.titre,
     description: page.description,
-    alternates: { canonical: page.chemin },
-    openGraph: partageDe("accueil", fr.meta.titre(page.titre), page.description),
+    alternates: alternatesDe(langue, cheminFrancais(page.chemin)),
+    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(page.titre), page.description, langue),
     ...(page.horsIndex === true ? { robots: robotsDe(false) } : {}),
   };
 }

@@ -31,6 +31,8 @@ export function llmsTxt(origine: string, indexationOuverte: boolean): string {
         [llms.liens.sources, `${origine}/sources`],
         [llms.liens.donnees, `${origine}/donnees`],
         [llms.liens.code, DEPOT],
+        // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
+        [llms.liens.anglais, `${origine}/en`],
       ] as const
     ).map(([[nom, description], adresse]) => `- [${nom}](${adresse}) : ${description}`),
     "",

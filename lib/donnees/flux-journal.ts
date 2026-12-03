@@ -1,0 +1,35 @@
+// The Journal's Atom feed (point 13, § 10), for its route in each language (app/(fr)/journal/flux.xml, its English twin
+// under /en): the latest published days, read from the day's data and shared an hour, like the sitemaps. The route
+// checks its address first; this module reads. Behind a closed door, the door answers 404 before the route.
+import "server-only";
+import { cheminJour, joursPublies, lireJour, type Jour } from "@/lib/donnees/journal";
+import { lecteur } from "@/lib/donnees/lecture";
+import type { Langue } from "@/lib/i18n/langue";
+import { fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
+import { CACHE_PLANS } from "@/lib/referencement";
+import { origineDuSite } from "@/lib/site";
+
+const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
+
+/** The answer of the feed's route in a language, once its address is checked. */
+export async function fluxDuJournal(langue: Langue): Promise<Response> {
+  const etat = await lecteur.etat();
+  if (etat.statut !== "ok") return etat.statut === "indisponible" ? INDISPONIBLE() : ABSENT();
+  const dates = joursPublies(etat.donnees).slice(0, JOURS_DU_FLUX);
+  const lus = await Promise.all(dates.map((date) => lecteur.fichier(cheminJour(date))));
+  // A day published but unreadable is an error, never a day left out silently.
+  const jours: Jour[] = [];
+  for (const lu of lus) {
+    const jour = lu.statut === "ok" ? lireJour(lu.donnees) : null;
+    if (jour === null) return INDISPONIBLE();
+    jours.push(jour);
+  }
+  return new Response(fluxAtom(origineDuSite(), jours, langue), {
+    headers: {
+      "Content-Type": "application/atom+xml; charset=utf-8",
+      "Cache-Control": CACHE_PLANS,
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}

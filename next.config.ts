@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     // Every build starts cold: a restored build cache once served a stale stylesheet in another project of the owner
     // (specs/001-sovermap/pieges-connus.md).
     turbopackFileSystemCacheForBuild: false,
+    // Two root layouts, one per language (app/(fr)/, app/(en)/en/): an address no route serves, the closed door's
+    // target included (lib/porte.ts), gets app/global-not-found.tsx, a whole document of its own (not-found.md).
+    globalNotFound: true,
   },
   async headers() {
     return [

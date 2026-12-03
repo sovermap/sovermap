@@ -2,8 +2,9 @@
 // and C. A value not published gives null, and no verdict.
 import { type Fraicheur, RETARD_HEURES } from "@/lib/donnees/fraicheur";
 import type { Qualite } from "@/lib/donnees/qualite";
-import { nombre, pourcent } from "@/lib/i18n/format";
-import { fr } from "@/lib/i18n/fr";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
+import type { Langue } from "@/lib/i18n/langue";
 
 export type GardeFou = {
   cle: "echecs" | "pannes" | "debitPart" | "debitMax" | "fraicheur";
@@ -21,8 +22,9 @@ export type GardeFou = {
   tenu: boolean | null;
 };
 
-export function gardeFous(q: Qualite, f: Fraicheur): GardeFou[] {
-  const g = fr.qualite.gardeFous;
+export function gardeFous(q: Qualite, f: Fraicheur, langue: Langue = "fr"): GardeFou[] {
+  const { nombre, pourcent } = formats(langue);
+  const g = dictionnaire(langue).qualite.gardeFous;
   const garde = (
     cle: GardeFou["cle"],
     libelle: string,
