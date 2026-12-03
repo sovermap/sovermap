@@ -12,13 +12,12 @@ import { LOGICIELS } from "@/lib/credits";
 import type { PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-const REVISION = "2026-11-22";
-/** The pages revised in chantier 3 (F). */
-const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
 /** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
 const REVISION_C4 = "2026-12-03";
+/** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
+const REVISION_30_11 = "2026-11-30";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -287,7 +286,7 @@ export const accessibilite: PageDeTexte = soignee({
           paragraphe: [
             "If you cannot access a piece of content or a service, write to contact@sovermap.com, or use the ",
             { lien: "Report an error", vers: "/en/corrections" },
-            " page: we will tell you another way to access it, and the defect will be corrected.",
+            " page: we will tell you another way to access it.",
           ],
         },
       ],
@@ -389,7 +388,7 @@ export const glossaire: PageDeTexte = soignee({
     },
   ],
   sources: [["Sovermap’s method (§ 2, vocabulary; § 3, scope; § 5, confidence levels; layer 8, SecNumCloud)."]],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: true,
 });
 
@@ -653,7 +652,7 @@ export const methode: PageDeTexte = soignee({
             ],
             ["whether a content delivery network (CDN) is placed in front of the site;"],
             [
-              "whether the company has at least one SecNumCloud-qualified offering (in the current version of the method, the qualifications are not linked to the companies);",
+              "whether the company has at least one SecNumCloud-qualified offering (in the published data, the qualifications are not linked to the companies);",
             ],
             ["aggregates, and the changes confirmed day after day."],
           ],
@@ -754,7 +753,7 @@ export const methode: PageDeTexte = soignee({
             ["Witness domains, whose behaviour is known, are checked at each collection."],
             ["Beyond 2% of domains whose failure the control resolver does not confirm, nothing is published."],
             [
-              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. The target limit: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
+              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
             ],
           ],
         },
@@ -1032,7 +1031,7 @@ export const sources: PageDeTexte = soignee({
     },
   ],
   sources: [["Sovermap’s register of sources (docs/sources.md): its rules and its possible decisions."]],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: false,
 });
 
@@ -1206,7 +1205,7 @@ export const planDuSite: PageDeTexte = soignee({
     },
   ],
   sources: [["The site’s pages, and criterion 12.1 of RGAA 4.1.2 (DINUM): a menu and a site map."]],
-  revision: REVISION_C3,
+  revision: REVISION_30_11,
   ia: false,
 });
 

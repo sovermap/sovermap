@@ -6,13 +6,12 @@ import { LOGICIELS } from "@/lib/credits";
 import type { PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-const REVISION = "2026-11-22";
-/** The pages revised in chantier 3 (F). */
-const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
 /** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
 const REVISION_C4 = "2026-12-03";
+/** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
+const REVISION_30_11 = "2026-11-30";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -270,7 +269,7 @@ export const accessibilite: PageDeTexte = soignee({
           paragraphe: [
             "Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à contact@sovermap.com, ou passez par la page ",
             { lien: "Signaler une erreur", vers: "/corrections" },
-            " : nous vous indiquerons une autre façon d’y accéder, et le défaut sera corrigé.",
+            " : nous vous indiquerons une autre façon d’y accéder.",
           ],
         },
       ],
@@ -371,7 +370,7 @@ export const glossaire: PageDeTexte = soignee({
       `La méthode de Sovermap (§${NBSP}2, vocabulaire ; §${NBSP}3, périmètre ; §${NBSP}5, niveaux de confiance ; couche 8, SecNumCloud).`,
     ],
   ],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: true,
 });
 
@@ -636,7 +635,7 @@ export const methode: PageDeTexte = soignee({
             ],
             ["si un réseau de diffusion (CDN) est placé devant le site ;"],
             [
-              "si la société a au moins une offre qualifiée SecNumCloud (les qualifications ne sont pas reliées aux sociétés dans la version actuelle de la méthode) ;",
+              "si la société a au moins une offre qualifiée SecNumCloud (les qualifications ne sont pas reliées aux sociétés dans les données publiées) ;",
             ],
             ["des agrégats, et les changements confirmés jour après jour."],
           ],
@@ -737,7 +736,7 @@ export const methode: PageDeTexte = soignee({
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
             ["Au-delà de 2 % de domaines dont le résolveur de contrôle ne confirme pas l’échec, rien n’est publié."],
             [
-              "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. La limite visée : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
+              "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une limite plus large est publiée : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
             ],
           ],
         },
@@ -1017,7 +1016,7 @@ export const sources: PageDeTexte = soignee({
     },
   ],
   sources: [["Le registre des sources de Sovermap (docs/sources.md) : ses règles et ses décisions possibles."]],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: false,
 });
 
@@ -1190,7 +1189,7 @@ export const planDuSite: PageDeTexte = soignee({
     },
   ],
   sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
-  revision: REVISION_C3,
+  revision: REVISION_30_11,
   ia: false,
 });
 

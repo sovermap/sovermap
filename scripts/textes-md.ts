@@ -42,7 +42,7 @@ for (const p of PAGES_DE_TEXTE) {
   }
   lignes.push("**Sources**", "", ...p.sources.map((s) => `- ${phrase(s)}`), "");
   lignes.push(
-    `Révisé le ${p.revision} · ${p.ia ? "mention de l’IA sous le titre" : "sans mention de l’IA"}`,
+    `Dernière modification : ${p.revision} · ${p.ia ? "mention de l’IA sous le titre" : "sans mention de l’IA"}`,
     "",
     "---",
     "",

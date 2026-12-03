@@ -331,7 +331,7 @@ export const fr = {
     },
     secnumcloud: {
       titre: "Les offres SecNumCloud",
-      valeur: "Les qualifications ne sont pas reliées aux sociétés dans la version actuelle de la méthode.",
+      valeur: "Les qualifications ne sont pas reliées aux sociétés dans les données publiées.",
       source: "Catalogue des services qualifiés de l’ANSSI",
     },
     messagerie: {

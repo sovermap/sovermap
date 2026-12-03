@@ -342,7 +342,7 @@ export const en = {
     },
     secnumcloud: {
       titre: "SecNumCloud offerings",
-      valeur: "In the current version of the method, the qualifications are not linked to the companies.",
+      valeur: "In the published data, the qualifications are not linked to the companies.",
       source: "ANSSI’s catalogue of qualified services",
     },
     messagerie: {

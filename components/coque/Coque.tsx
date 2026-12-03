@@ -72,8 +72,9 @@ function Bascule({ langue, vers }: { langue: Langue; vers: string }) {
 /**
  * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer. The
  * navigation of the site (Atlas, Ministères, Sociétés, Territoires, Journal, Méthode, Données, then « FR · EN ») joins
- * the header behind an open door: until the launch, production shows only the waiting page. The switch leads to the same page in the other language (`traduction`, its French address), or to the other language's
- * home page when the page has none (null); a 404 page has no switch (undefined).
+ * the header behind an open door: until the launch, production shows only the waiting page. The switch leads to the
+ * same page in the other language (`traduction`, its French address), or to the other language's home page when the
+ * page has none (null); a 404 page has no switch (undefined).
  */
 export function Coque({
   children,
