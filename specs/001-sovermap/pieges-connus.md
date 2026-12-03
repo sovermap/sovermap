@@ -305,7 +305,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : les outils construisent ce nom à partir de ses parties (une constante) ; un texte qui le contient se change avec l'outil d'édition, jamais par une commande du shell ; ne jamais affaiblir le crochet.
 
 103. **Le premier e-mail d'un expéditeur nouveau est souvent « différé »** (02/12/2026, messages de l'annexe 1) : le serveur qui reçoit refuse d'abord, pour un temps (`deferred` dans les événements de Brevo), puis accepte au nouvel essai de Brevo.
-    - Parade : ne jamais renvoyer (chaque message une fois : le registre local de l'outil refuse un second envoi) ; relire les événements (`brevo.mjs etat <identifiant>`) une heure plus tard.
+    - Parade : ne jamais renvoyer (chaque message une fois : le registre local de l'outil d'envoi, hors du dépôt, refuse un second envoi) ; relire les événements du message (l'API de Brevo, `smtp/statistics/events`, par son identifiant) une heure plus tard.
 
 104. **GitHub peut lancer un départ planifié du mois avec seize heures de retard** (01/12/2026) : l'archive de 00:13 est partie à 15:58, après la collecte du jour ; l'état publié était déjà du mois suivant, l'archiviste l'a refusé (à juste titre) et le départ était rouge, alors que l'archive du mois existait déjà.
     - Parade : `archives.yml` s'arrête en vert quand la Release du mois existe (sauf « refaire », à la main) ; l'horloge relance l'archive avant la collecte du 1er.

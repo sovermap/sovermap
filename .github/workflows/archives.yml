@@ -7,9 +7,11 @@ name: Archives
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
 # again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
 # Once a month only: a start that finds the month's Release already made stops there, green (on 01/12/2026, GitHub started
-# the 00:13 run sixteen hours late, after the clock's relaunch had made the archive and after the day's collection: the
-# archiver refused the state of December, rightly, and the run was red). To make an archive again (a fix of its code),
-# start it by hand with « refaire ».
+# the 00:13 run sixteen hours late, after the robot had made the archive by hand at 00:58 and after the day's collection:
+# the archiver refused the state of December, rightly, and the run was red; since 02/12/2026, the clock relaunches a
+# skipped run before the 1st's collection). To make an archive again (a fix of its code), start it by hand with
+# « refaire », on the 1st before that day's collection only: afterwards, the published state is the next month's, which
+# the archiver refuses.
 
 on:
   schedule:
