@@ -12,6 +12,8 @@ export type Execution = {
   conclusion: string | null;
   cree: number;
   parHorloge: boolean;
+  /** How long the run lasted (ms), null or absent when unknown. */
+  dureeMs?: number | null;
 };
 export const HORAIRES: Horaire[];
 export const RETARD_MINUTES: number;
@@ -23,6 +25,10 @@ export const HEURE_ALERTE: number;
 export const COLLECTE_DEBUT_MINUTES: number;
 export const COLLECTE_FIN_MINUTES: number;
 export const COLLECTE_ECART_MINUTES: number;
+export const COLLECTE_REFUS_MINUTES: number;
+export const COLLECTE_SONDE_MINUTES: number;
+export const COLLECTE_ECART_APRES_REFUS_MINUTES: number;
+export const COLLECTE_ECART_APRES_SONDE_MINUTES: number;
 export const COLLECTE_DEPARTS_MAX: number;
 export type LigneCron = {
   minute: number;

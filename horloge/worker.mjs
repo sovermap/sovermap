@@ -2,7 +2,7 @@
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
 // owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
-// read (an outage of GitHub Actions included): once a day at most for each. Its rules: horloge/horaires.mjs, proved by
+// read (an outage of GitHub Actions included): once per outage for the data's age (after 36 hours, once more after 72), once a day at most for the rest. Its rules: horloge/horaires.mjs, proved by
 // tests/horloge.test.ts.
 // It acts as the GitHub App « sovermap-horloge » (Actions: read and write; Metadata: read), installed on this
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
@@ -106,6 +106,11 @@ async function lireExecutions(jeton, maintenant) {
         conclusion: run.conclusion ?? null,
         cree: Date.parse(run.created_at),
         parHorloge: run.triggering_actor?.login === ROBOT || run.actor?.login === ROBOT,
+        // How long the run lasted (a refused start or a degraded probe ends in seconds or minutes), null if unreadable.
+        dureeMs:
+          Number.isFinite(Date.parse(run.updated_at)) && Number.isFinite(Date.parse(run.created_at))
+            ? Math.max(0, Date.parse(run.updated_at) - Date.parse(run.created_at))
+            : null,
       })),
     );
   }
@@ -224,8 +229,8 @@ async function ecrire(env, sujet, texte) {
 /**
  * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail
  * (the fresh review of PR 17). At the morning's alert, GitHub is read twice before writing; the published state is
- * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail moves that
- * e-mail to the next day (docs/robot.md).
+ * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail loses that
+ * e-mail of 36 hours (the one of 72 hours stays; docs/robot.md).
  */
 export async function tour(maintenant, env) {
   const { fin, date, cause } = await lireEtat();

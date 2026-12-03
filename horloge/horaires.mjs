@@ -157,21 +157,40 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
 
 /** The collection's first start of the day, in minutes after 00:00 UTC (04:00: the best days started between 04:02 and 05:46). */
 export const COLLECTE_DEBUT_MINUTES = 4 * 60;
-/** No start after this time (the workflow refuses a measurement that could cross midnight: 18:30 UTC). */
-export const COLLECTE_FIN_MINUTES = 18 * 60 + 30;
-/** The clock starts the collection again no sooner than this after the last run of the day was created (the workflow's own rule). */
-export const COLLECTE_ECART_MINUTES = 150;
+/**
+ * No start after this time. The workflow refuses a measurement whose mark is written after 18:30 UTC (it could cross
+ * midnight); a start at 18:15 may write it after 18:30 (queue, install, the probe): the last turn of the clock is 17:45.
+ */
+export const COLLECTE_FIN_MINUTES = 18 * 60;
+/**
+ * The clock starts the collection again no sooner than this after the last run of the day was created. The workflow
+ * counts 150 minutes from its mark « measurement started », written some minutes after the run is created (a queue, the
+ * install, a wait for a trial of up to 15 minutes, the probe): 30 minutes more, so that the clock never asks for a start
+ * the workflow still refuses (the review of this change).
+ */
+export const COLLECTE_ECART_MINUTES = 180;
+/** After a run the workflow refused at once (a success of less than this long): the day is probably done or capped. */
+export const COLLECTE_REFUS_MINUTES = 3;
+/** A success between that long and this one is a probe that found the machine degraded (no measure: it ends in minutes). */
+export const COLLECTE_SONDE_MINUTES = 12;
+/** The wait after a refused run, and after a degraded probe. */
+export const COLLECTE_ECART_APRES_REFUS_MINUTES = 360;
+export const COLLECTE_ECART_APRES_SONDE_MINUTES = 15;
 /** At most this many runs of the collection a day (GitHub's, the clock's and the workflow's own): a loop never runs away. */
 export const COLLECTE_DEPARTS_MAX = 8;
 
 /**
  * The collection's own rule (brief of chantier 4, B.3): the clock is its main starter, and GitHub's scheduler (3 times a
  * day, never on time: 4 h 42 late on average, never before the 03:17 it was written for) the second. It starts the
- * collection when the day is not published, from 04:00 to 18:30 UTC, when no run of it runs or waits, when the last run
- * of the day was created at least 150 minutes ago (never a second measurement on the heels of the first: the workflow
- * says the same), and while less than COLLECTE_DEPARTS_MAX runs were made that day. The workflow decides what is left to
- * measure (a day, or its second half only) and may refuse (« jour »); a refused run is short and counts. Never when the
- * published day is unknown (the caller then keeps the old reading by scheduled times).
+ * collection when the day is not published, from 04:00 to 18:00 UTC, when no run of it runs or waits, and COLLECTE_ECART_MINUTES
+ * after the last run of the day was created (never a second measurement on the heels of the first: the workflow counts
+ * 150 minutes from its mark), while less than COLLECTE_DEPARTS_MAX runs were made that day. The workflow decides what is
+ * left to measure (a day, or its second half only) and may refuse (« jour »). A refused run lasts seconds: the clock then
+ * waits 6 hours (the day is probably done or capped: no more refused runs all day). A run that ended well after a few
+ * minutes is a probe that found the machine's path degraded: the day starts again on another machine, 15 minutes later
+ * (the workflow also starts itself again at once: this is its safety net). Never when the published day is unknown (the
+ * caller then keeps the old reading by scheduled times). A published day in the future or impossible blocks nothing: only
+ * today's day does (a corrupted value must never switch the clock off).
  * @param {number} maintenant
  * @param {Execution[]} runs the collection's runs of the last day and a half
  * @param {string | null} jourPublie the published day (« AAAA-MM-JJ », state.json's date), or null if unread
@@ -186,8 +205,15 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
   if (siens.some((r) => EN_COURS.has(r.statut))) return false;
   const aujourdhui = siens.filter((r) => r.cree >= debutDuJour(maintenant));
   if (aujourdhui.length >= COLLECTE_DEPARTS_MAX) return false;
-  const derniere = Math.max(0, ...siens.map((r) => r.cree));
-  return maintenant - derniere >= COLLECTE_ECART_MINUTES * MINUTE;
+  const derniere = siens.reduce((a, r) => (a === null || r.cree > a.cree ? r : a), null);
+  if (derniere === null) return true;
+  let attente = COLLECTE_ECART_MINUTES;
+  if (derniere.conclusion === "success" && derniere.dureeMs !== null && derniere.dureeMs !== undefined) {
+    const minutesDeDuree = derniere.dureeMs / MINUTE;
+    if (minutesDeDuree < COLLECTE_REFUS_MINUTES) attente = COLLECTE_ECART_APRES_REFUS_MINUTES;
+    else if (minutesDeDuree < COLLECTE_SONDE_MINUTES) attente = COLLECTE_ECART_APRES_SONDE_MINUTES;
+  }
+  return maintenant - derniere.cree >= attente * MINUTE;
 }
 
 /**

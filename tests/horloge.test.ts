@@ -1,6 +1,6 @@
 // The clock (the owner's point 05, (4)): its table equals the « cron » lines of the workflows; its guards never start a
 // second measurement in a day, never an archive after the 1st's collection; it cancels only a late scheduled run it
-// already replaced; it writes once a day at most; and one turn, against a made-up GitHub, signs its token and starts
+// already replaced; it writes once per outage (the data's age) and once a day at most (what it cannot read); and one turn, against a made-up GitHub, signs its token and starts
 // what GitHub skipped. No network: fetch is replaced.
 import { generateKeyPairSync, verify } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -78,6 +78,8 @@ describe("the clock's table", () => {
     const debut = performance.now();
     for (let i = 0; i < 200; i += 1) {
       aRelancer(jour(2, 6, 0) + i * M, ensemble);
+      // The collection's own rule too: a published day that is not today, as the Worker reads it.
+      aRelancer(jour(2, 6, 0) + i * M, ensemble, "2026-12-01");
       aAnnuler(ensemble);
     }
     // Far below a millisecond a turn on this machine; the bound leaves room for a slow runner.
@@ -111,31 +113,50 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     });
   });
 
-  it("never starts a published day, nor one it cannot read", () => {
+  it("never starts a published day, nor one it cannot read, and a day in the future switches nothing off", () => {
     expect(collecteARelancer(jour(2, 9, 0), [], AUJOURDHUI)).toBe(false);
     expect(collecteARelancer(jour(2, 9, 0), [], null)).toBe(false);
+    // A corrupted or future date must never switch the clock off: only today's day blocks.
+    expect(collecteARelancer(jour(2, 9, 0), [], "2099-01-01")).toBe(true);
+    expect(collecteARelancer(jour(2, 9, 0), [], "2026-02-30")).toBe(true);
   });
 
-  it("never starts one while one runs or waits, nor one on the heels of the last (150 minutes)", () => {
-    for (const statut of ["in_progress", "queued"]) {
+  it("never starts one while one runs or waits, nor one on the heels of the last (180 minutes)", () => {
+    for (const statut of ["in_progress", "queued", "waiting", "pending", "requested"]) {
       const enCours = [run({ cree: jour(2, 2, 16), statut, conclusion: null })];
       expect(collecteARelancer(jour(2, 9, 0), enCours, HIER), statut).toBe(false);
     }
-    // A run that failed 2 h ago: too soon; 150 minutes later: the day starts again, a failed or a refused run alike.
+    // A run that failed 2 h ago: too soon; 180 minutes later (the workflow counts 150 from its mark, written some
+    // minutes after the run is created): the day starts again.
     const echec = [run({ cree: jour(2, 4, 10), conclusion: "failure" })];
-    expect(collecteARelancer(jour(2, 6, 39), echec, HIER)).toBe(false);
-    expect(collecteARelancer(jour(2, 6, 40), echec, HIER)).toBe(true);
-    // A run that ended well but published nothing (a refused start, a degraded path) is no « done » day.
-    const refusee = [run({ cree: jour(2, 4, 10), conclusion: "success" })];
-    expect(collecteARelancer(jour(2, 7, 0), refusee, HIER)).toBe(true);
+    expect(collecteARelancer(jour(2, 7, 9), echec, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 7, 10), echec, HIER)).toBe(true);
+    // A run that ended well but published nothing (a long run: it measured, a guard stopped it, a later check kept it
+    // out of the day) is no « done » day either.
+    const longue = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 90 * M })];
+    expect(collecteARelancer(jour(2, 7, 10), longue, HIER)).toBe(true);
+    // A run the workflow refused at once (a success of seconds): the day is probably done or capped: 6 hours.
+    const refusee = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 40_000 })];
+    expect(collecteARelancer(jour(2, 9, 0), refusee, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 10, 10), refusee, HIER)).toBe(true);
+    // A success of a few minutes: a probe that found the machine degraded: the day starts again 15 minutes later.
+    const sonde = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 7 * M })];
+    expect(collecteARelancer(jour(2, 4, 24), sonde, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 4, 25), sonde, HIER)).toBe(true);
+    // An unreadable duration keeps the common wait.
+    const inconnue = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: null })];
+    expect(collecteARelancer(jour(2, 4, 25), inconnue, HIER)).toBe(false);
   });
 
-  it("starts nothing after 18:30 UTC, and at most eight runs a day", () => {
-    expect(collecteARelancer(jour(2, 18, 29), [], HIER)).toBe(true);
-    expect(collecteARelancer(jour(2, 18, 30), [], HIER)).toBe(false);
+  it("starts nothing after 17:45 UTC (the workflow refuses a mark written after 18:30), and at most eight runs a day", () => {
+    expect(collecteARelancer(jour(2, 17, 59), [], HIER)).toBe(true);
+    expect(collecteARelancer(jour(2, 18, 0), [], HIER)).toBe(false);
     const huit = Array.from({ length: 8 }, (_, i) => run({ cree: jour(2, 4, 0) + i * 10 * M }));
     expect(collecteARelancer(jour(2, 17, 0), huit, HIER)).toBe(false);
     expect(collecteARelancer(jour(2, 17, 0), huit.slice(0, 7), HIER)).toBe(true);
+    // The runs of yesterday are not today's: eight of them stop nothing.
+    const hier = Array.from({ length: 8 }, (_, i) => run({ cree: jour(1, 5, 0) + i * 10 * M }));
+    expect(collecteARelancer(jour(2, 9, 0), hier, HIER)).toBe(true);
   });
 
   it("never counts a pull request's trial as a run of the day, and never starts one while a trial measures", () => {
@@ -151,6 +172,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
 
   it("keeps the old reading by scheduled times when the published day is unknown", () => {
     const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }), null);
+    // (the first start of the day: 04:00 UTC; the last: 17:45)
     expect(r).toContainEqual({ fichier: "collecte.yml", depart: jour(2, 3, 17), entrees: {} });
   });
 });
