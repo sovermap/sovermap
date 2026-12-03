@@ -357,6 +357,11 @@ describe("the collection's workflow", () => {
     expect(temoin).toContain('contains("-moitie2-") | not');
     expect(temoin).toContain('if [ "$commencees" -ge 3 ]; then');
     expect(temoin).toContain('-lt 9000 ]');
+    // A re-run of the same run's jobs (the same run number) is refused: the mark's key exists and is never renewed.
+    expect(temoin).toContain('propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list');
+    expect(temoin).toContain('if [ "$propre" != "0" ]; then');
+    // The age is computed alone, so that a date that cannot be read fails the step instead of opening the door.
+    expect(temoin).toContain('age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))');
     // Each refusal ends the step in red, the last one too (an « exit 0 » there would measure without a mark).
     expect(temoin).toMatch(/une relance après minuit\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/);
     expect(temoin).toMatch(
@@ -380,7 +385,8 @@ describe("the collection's workflow", () => {
     expect(jour).toContain('--ref refs/heads/main --key "collecte-commencee-$DATE-"');
     expect(jour).toContain('contains("-moitie2-") | not');
     expect(jour).toContain('if [ "${commencees:-0}" -ge 3 ]; then nouvelle=false; fi');
-    expect(jour).toContain("-lt 9000 ]; then nouvelle=false; fi");
+    expect(jour).toContain('if [ "$age" -lt 9000 ]; then nouvelle=false; fi');
+    expect(jour).toContain('if [ "${propre:-0}" != "0" ]; then nouvelle=false; fi');
     expect(jour).toContain('[ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]');
   });
 });

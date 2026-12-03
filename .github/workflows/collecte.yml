@@ -105,7 +105,15 @@ jobs:
           echo "Mesures du jour commencées : ${commencees:-0} (la dernière : ${derniere:-aucune})"
           nouvelle=true
           if [ "${commencees:-0}" -ge 3 ]; then nouvelle=false; fi
-          if [ -n "$derniere" ] && [ $(( $(date -u +%s) - $(date -u -d "$derniere" +%s) )) -lt 9000 ]; then nouvelle=false; fi
+          # A start of the day that this very run already made (a re-run of its jobs keeps the run number) is never
+          # measured again: the mark is saved once, its cache key is never renewed.
+          propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-$GITHUB_RUN_ID" --json key --jq 'map(select(.key == env.CLE)) | length')
+          if [ "${propre:-0}" != "0" ]; then nouvelle=false; fi
+          # A date that cannot be read stops the step in red (the arithmetic fails under bash -e): never an open door.
+          if [ -n "$derniere" ]; then
+            age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))
+            if [ "$age" -lt 9000 ]; then nouvelle=false; fi
+          fi
           if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
   # The measurement, in jobs of one run that follow one another (brief B.8: a collection that approaches 3 hours is
@@ -225,11 +233,11 @@ jobs:
         run: gh release download sources-iptoasn --repo "$GITHUB_REPOSITORY" --pattern 'ip2asn-combined-*.tsv.gz' --dir releves || true
       # A day is measured at most three times (brief of chantier 4, B.3, which replaces the rule « once », point 13, § 8):
       # the mark « measurement started » is saved before the first question, so that no run asks the servers again
-      # within 150 minutes of the last start, nor a fourth time that day (the « jour » job reads the same marks). An
-      # error of GitHub's API stops here; so does
-      # a re-run after midnight (the day of « jour » must be the clock's), so does a measurement that could come close
-      # to the next day's (it starts after 18:30 UTC, and its jobs may last 410 minutes: 180 for each half, 30 for the
-      # assembly, 20 for the publication), and so does a run outside « main ».
+      # within 150 minutes of the last start, nor a fourth time that day (the « jour » job reads the same marks), nor a
+      # second time in the same run (a re-run of its jobs). An error of GitHub's API stops here; so does a re-run after
+      # midnight (the day of « jour » must be the clock's), so does a measurement that could come close to the next
+      # day's (it starts after 18:30 UTC, and its jobs may last 410 minutes: 180 for each half, 30 for the assembly, 20
+      # for the publication), and so does a run outside « main ».
       - if: env.ESSAI != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -250,9 +258,20 @@ jobs:
             echo "mesurer : la mesure du $DATE a déjà commencé trois fois ; rien n'est remesuré (trois départs par jour au plus)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
-          if [ -n "$derniere" ] && [ $(( $(date -u +%s) - $(date -u -d "$derniere" +%s) )) -lt 9000 ]; then
-            echo "mesurer : la mesure du $DATE a commencé il y a moins de 150 minutes ; rien n'est remesuré (jamais deux mesures de suite sans attendre)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          # This very run's own mark (a re-run of its jobs keeps its run number; a cache entry is never renewed, so a
+          # re-run would measure again without a new mark, and the counts above would not move).
+          propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-$GITHUB_RUN_ID" --json key --jq 'map(select(.key == env.CLE)) | length')
+          if [ "$propre" != "0" ]; then
+            echo "mesurer : cette exécution a déjà commencé la mesure du $DATE ; rien n'est remesuré (une relance de ses tâches ne repose jamais les mêmes questions : un nouveau départ est une nouvelle exécution)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
+          fi
+          # A date that cannot be read stops the step in red (the arithmetic fails under bash -e): never an open door.
+          if [ -n "$derniere" ]; then
+            age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))
+            if [ "$age" -lt 9000 ]; then
+              echo "mesurer : la mesure du $DATE a commencé il y a moins de 150 minutes ; rien n'est remesuré (jamais deux mesures de suite sans attendre)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+              exit 1
+            fi
           fi
           mkdir -p commencee
           echo "$DATE" > commencee/date
@@ -414,8 +433,9 @@ jobs:
           key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ github.run_id }}
           fail-on-cache-miss: true
       # The second half of a run is measured once (a start of the day measures both halves, once): its own mark is saved
-      # before its first question and read back, so that a re-run of this job never asks its servers again. The assembly asks nothing; a
-      # re-run of it never compares the day with itself (collecter.ts refuses a « yesterday » of the same day).
+      # before its first question and read back, so that a re-run of this job never asks its servers again. The
+      # assembly asks nothing; a re-run of it never compares the day with itself (collecter.ts refuses a « yesterday »
+      # of the same day).
       - if: env.ESSAI != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -805,7 +825,7 @@ jobs:
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi
             if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
             if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
-            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse une seconde mesure du même jour)."; fi
+            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
             echo
             if [ "$publication_ratee" = true ]; then echo "Voir dans l'exécution ce qui a été envoyé. Exécution n° $RUN (Actions › Collecte)."; else echo "L'état de la veille reste publié. Exécution n° $RUN (Actions › Collecte)."; fi
           } > corps.md
