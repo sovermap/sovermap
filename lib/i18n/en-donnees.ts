@@ -14,7 +14,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   chapo: "Everything Sovermap publishes may be reused freely. Here is the day’s state, as open files.",
   fichiers: "The day’s files",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
-  sansLiens: "Their download links will be given here when the site opens.",
+  sansLiens: "The download links are not available at the moment.",
   fichiersDate: (date: string) => `The state published on ${date}, replaced every day.`,
   /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word, in French (pipeline/citer.ts). */
   citer: (reference: string) => `To cite: “${reference}”`,

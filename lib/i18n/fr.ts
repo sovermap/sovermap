@@ -84,12 +84,11 @@ export const fr = {
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     sources: "Les sources",
-    revision: (date: string) => `Révisé le ${date}.`,
+    revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
     /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
     ia: "Texte rédigé par une intelligence artificielle, à partir des sources citées.",
   },
   footer: {
-    version: `Version servie${NBSP}:`,
     independent: "Site indépendant, sans lien avec l’État.",
     /** The links to the text pages, behind an open door. */
     liens: "Pages du site",
@@ -168,7 +167,6 @@ export const fr = {
       maximum: "Le plus de questions en une seconde vers un même serveur",
       auDela: "Secondes au-delà de 10 questions",
       surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
-      tolerance: `La tolérance juge l’essai de chaque nouvelle version de la collecte${NBSP}: jamais plus de 15${NBSP}questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1${NBSP}% des secondes, si c’est plus). Ces chiffres comptent toutes les questions du jour, celles du résolveur comprises (sa validation DNSSEC, par exemple)${NBSP}; un dépassement n’empêche pas la publication du jour${NBSP}: il est publié ici, et étudié.`,
     },
     sources: {
       fiche: "Fiche",
@@ -187,10 +185,9 @@ export const fr = {
       limite: (s: string) => `limite${NBSP}: ${s}`,
       tenu: "dans la limite",
       depasse: "au-delà de la limite",
-      /** The pace's limits judge the trial of a new version of the collection, never the day's publication. */
-      toleranceEssais: (s: string) => `tolérance des essais${NBSP}: ${s}`,
-      dansTolerance: "dans la tolérance",
-      auDelaTolerance: "au-delà de la tolérance, étudié",
+      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
+      limiteVisee: (s: string) => `limite visée${NBSP}: ${s}`,
+      depasseEtudie: "au-delà de la limite, étudié",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}${NBSP}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Contrôle", valeur: "Valeur", limite: "Limite", resultat: "Résultat" },
     },
@@ -334,7 +331,7 @@ export const fr = {
     },
     secnumcloud: {
       titre: "Les offres SecNumCloud",
-      valeur: "Pas encore reliées aux sociétés (chantier en cours)",
+      valeur: "Les qualifications ne sont pas reliées aux sociétés dans les données publiées.",
       source: "Catalogue des services qualifiés de l’ANSSI",
     },
     messagerie: {
@@ -540,7 +537,7 @@ export const fr = {
     },
     aucun: "Aucun site rattaché à ce territoire ce jour-là.",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
-    attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi. Les territoires se rempliront à la collecte qui suivra le premier rattachement.`,
+    attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; chaque rattachement est «${NBSP}probable${NBSP}» (une seule source).`,
     fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,

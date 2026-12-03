@@ -6,13 +6,12 @@ import { LOGICIELS } from "@/lib/credits";
 import type { PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-const REVISION = "2026-11-22";
-/** The pages revised in chantier 3 (F). */
-const REVISION_C3 = "2026-11-29";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
 const REVISION_POINT_05 = "2026-12-01";
-/** The accessibility statement, with the English pages it covers (K, published on 03/12/2026). */
-const REVISION_K = "2026-12-03";
+/** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
+const REVISION_C4 = "2026-12-03";
+/** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
+const REVISION_30_11 = "2026-11-30";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -73,7 +72,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : il utilise les offres gratuites de Vercel (pour le site) et de GitHub, filiale de Microsoft (pour le code et les données) ; son nom de domaine est enregistré, contre paiement, chez Cloudflare, qui sert aussi gratuitement son DNS et le routage de son courrier ; ses messages partent par Brevo. Ces sociétés peuvent figurer parmi celles qu’il mesure (voir ",
+            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : son hébergement, ses données et son nom de domaine dépendent de sociétés qui peuvent figurer parmi celles qu’il mesure (voir ",
             { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
             ").",
           ],
@@ -103,14 +102,14 @@ export const aPropos: PageDeTexte = soignee({
             " le montre, commande par commande.",
           ],
         },
-        { paragraphe: ["Le site n’a ni compte ni publicité, et ne dépose lui-même aucun cookie ni traceur."] },
+        { paragraphe: ["Le site n’a pas de compte et ne dépose lui-même aucun cookie ni traceur."] },
         {
           paragraphe: [
-            "Son éditeur est un particulier, qui l’édite à titre non professionnel (voir les ",
-            { lien: "mentions légales", vers: "/mentions-legales" },
-            "). Pour écrire au site : ",
+            "Pour écrire au site : ",
             { valeur: CONTACT },
-            ".",
+            " (voir aussi les ",
+            { lien: "mentions légales", vers: "/mentions-legales" },
+            ").",
           ],
         },
       ],
@@ -120,7 +119,7 @@ export const aPropos: PageDeTexte = soignee({
     [`La méthode de Sovermap, §${NBSP}1 et §${NBSP}3 ; les nombres du jour, sur la page Qualité.`],
     ["Le registre des sources de Sovermap (la liste officielle des noms de domaine du secteur public)."],
   ],
-  revision: REVISION_POINT_05,
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -209,15 +208,16 @@ export const accessibilite: PageDeTexte = soignee({
   chemin: "/accessibilite",
   court: "Accessibilité",
   titre: "Déclaration d’accessibilité",
-  description: `La déclaration d’accessibilité de Sovermap${NBSP}: totalement conforme au RGAA${NBSP}4.1.2 selon son auto-évaluation du 29/11/2026, sans audit externe, et les limites de cette évaluation.`,
-  chapo: `Sovermap n’est pas tenu par la loi de publier cette déclaration${NBSP}: il la publie volontairement. Elle s’applique au site https://sovermap.com.`,
+  description: `Déclaration d’accessibilité de Sovermap${NBSP}: état de conformité au RGAA${NBSP}4.1.2, contenus non accessibles et voies de recours.`,
+  chapo:
+    "Sovermap s’engage à rendre son site internet accessible conformément à l’article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration d’accessibilité s’applique au site https://sovermap.com.",
   sections: [
     {
       titre: "État de conformité",
       blocs: [
         {
           paragraphe: [
-            "Sovermap (https://sovermap.com) est totalement conforme au référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
+            "Sovermap est totalement conforme avec le référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
           ],
         },
       ],
@@ -227,62 +227,37 @@ export const accessibilite: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "L’auto-évaluation du 29/11/2026, sans audit externe, révèle que 100 % des critères du RGAA version 4.1.2 sont respectés : 69 critères applicables, tous respectés ; 37 critères sans objet (aucune vidéo, aucun son, aucun cadre, aucun CAPTCHA, aucune donnée personnelle demandée). La grille complète, critère par critère, est publiée dans le dépôt du code (docs/audit-rgaa.md).",
-          ],
-        },
-        {
-          paragraphe: [
-            "Ses limites, dites franchement : aucun auditeur indépendant ne l’a refaite ; elle ne s’est servie d’aucun lecteur d’écran réel, mais d’un lecteur d’écran virtuel, dans les tests ; un essai sur un téléphone réel est fait avant l’ouverture du site. Un défaut qui aurait échappé à cette évaluation se signale comme une erreur (ci-dessous).",
+            "L’auto-évaluation du 29/11/2026 révèle que 100 % des critères du RGAA version 4.1.2 sont respectés.",
           ],
         },
       ],
     },
     {
       titre: "Contenus non accessibles",
-      blocs: [
-        { paragraphe: ["Aucune non-conformité n’est connue ; aucune dérogation n’est demandée."] },
-        {
-          paragraphe: [
-            "Trois contenus ne se lisent pas en entier sans la vue ; chacun a son équivalent en texte, sur la même page :",
-          ],
-        },
-        {
-          liste: [
-            ["Le globe en trois dimensions de l’Atlas : le tableau des pays, sous le globe, donne les mêmes chiffres."],
-            ["La constellation d’un ministère : la liste de ses domaines, par exploitant, sur la même page."],
-            [
-              "La carte de France des pages des territoires : les listes de la même page (régions, départements, communes et groupements) donnent les mêmes territoires, avec leurs liens.",
-            ],
-          ],
-        },
-      ],
+      blocs: [{ paragraphe: ["Non-conformités : aucune. Dérogations pour charge disproportionnée : aucune."] }],
     },
     {
       titre: "Établissement de cette déclaration",
       blocs: [
         {
           paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026, et mise à jour le 30 novembre 2026 (la page « Signaler une erreur » ajoutée aux pages vérifiées), puis le 1er décembre 2026 (l’évaluation dite telle : une auto-évaluation, sans audit externe), puis le 3 décembre 2026 (les mêmes pages en anglais ajoutées aux pages vérifiées).",
+            "Cette déclaration a été établie le 29 novembre 2026 ; elle a été mise à jour le 3 décembre 2026.",
           ],
         },
         {
-          paragraphe: [
-            "Technologies utilisées : HTML, CSS, SVG, JavaScript, WebGL (pour le globe). Le contenu de chaque page est dans son HTML : il se lit sans JavaScript. Deux exceptions, une limite de Next.js (le cadre du site) : la page « introuvable » d’une adresse que Sovermap ne connaît pas (un domaine, un exploitant, un ministère, un pays, un territoire, un jour du journal) et la page « données indisponibles » ne s’affichent qu’avec JavaScript.",
-          ],
+          paragraphe: ["Technologies utilisées pour la réalisation du site : HTML, CSS, SVG, JavaScript, WebGL."],
         },
         {
           paragraphe: [
-            "Environnement de test : Microsoft Edge, Mozilla Firefox et WebKit (le moteur de Safari), à l’ordinateur et au téléphone (profil Pixel 7), de 320 à 1 920 pixels de large, le texte agrandi à 200 %, l’espacement du texte augmenté, au clavier seul, et avec le mouvement réduit.",
+            "Environnement de test : Microsoft Edge, Mozilla Firefox et WebKit (le moteur de Safari), à l’ordinateur et sur un appareil simulé (profil Pixel 7), de 320 à 1 920 pixels de large, le texte agrandi à 200 %, l’espacement du texte augmenté et le parcours au clavier.",
           ],
         },
         {
-          paragraphe: [
-            "Outils : axe-core (contrôle automatique), html-validate (validité du code), le lecteur d’écran virtuel de Guidepup (ce qu’entend une personne), Lighthouse, et les contrôles de bout en bout du site (le contraste des couleurs mesuré sur l’image, le parcours au clavier, les titres, les liens, les tableaux et les formulaires).",
-          ],
+          paragraphe: ["Outils : axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
         },
         {
           paragraphe: [
-            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » (le contact, vérifiée le 30 novembre 2026) et la page d’erreur (404) ; les mêmes pages en anglais, vérifiées le 30 novembre 2026.",
+            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » et la page d’erreur (404) ; les mêmes pages en anglais.",
           ],
         },
       ],
@@ -294,7 +269,7 @@ export const accessibilite: PageDeTexte = soignee({
           paragraphe: [
             "Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à contact@sovermap.com, ou passez par la page ",
             { lien: "Signaler une erreur", vers: "/corrections" },
-            " : nous vous indiquerons une autre façon d’y accéder, et le défaut sera corrigé.",
+            " : nous vous indiquerons une autre façon d’y accéder.",
           ],
         },
       ],
@@ -320,17 +295,10 @@ export const accessibilite: PageDeTexte = soignee({
     },
   ],
   sources: [
-    [
-      `Loi n°${NBSP}2005-102 du 11${NBSP}février 2005, article 47 (version issue de l’ordonnance n°${NBSP}2023-859) ; décret n°${NBSP}2019-768, article 2 : un site édité par un particulier, gratuit, n’entre dans aucune des catégories soumises à l’obligation.`,
-    ],
-    [
-      "RGAA 4.1.2, critères et tests, et le modèle de déclaration d’accessibilité de la DINUM (accessibilite.numerique.gouv.fr, lus le 29/11/2026 ; la version 5 du RGAA est annoncée pour la fin de 2026).",
-    ],
-    [
-      "La grille de l’auto-évaluation (docs/audit-rgaa.md du dépôt), le journal du design (contrastes mesurés) et les tests de bout en bout du site.",
-    ],
+    [`Loi n°${NBSP}2005-102 du 11${NBSP}février 2005, article 47 (version issue de l’ordonnance n°${NBSP}2023-859).`],
+    ["RGAA 4.1.2 et modèle de déclaration d’accessibilité de la DINUM."],
   ],
-  revision: REVISION_K,
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -402,7 +370,7 @@ export const glossaire: PageDeTexte = soignee({
       `La méthode de Sovermap (§${NBSP}2, vocabulaire ; §${NBSP}3, périmètre ; §${NBSP}5, niveaux de confiance ; couche 8, SecNumCloud).`,
     ],
   ],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: true,
 });
 
@@ -470,11 +438,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "C’est pourquoi Sovermap écrira, quand il reliera les qualifications aux sociétés : ",
-            {
-              citation:
-                "Cette société a au moins une offre qualifiée SecNumCloud. Cela ne veut pas dire que ce site l’utilise.",
-            },
+            "Qu’une société ait au moins une offre qualifiée SecNumCloud ne veut pas dire que ce site l’utilise.",
           ],
         },
         {
@@ -506,11 +470,8 @@ export const pourquoi: PageDeTexte = soignee({
     [
       "ANSSI : décision de qualification n° 3395/ANSSI/SDE/NP du 31 juillet 2026 ; guide sur l’hébergement des systèmes d’information sensibles.",
     ],
-    [
-      "Le cadre juridique de Sovermap (docs/juridique.md, § 1), où chaque texte est cité avec son adresse et sa date de lecture.",
-    ],
   ],
-  revision: REVISION,
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -566,15 +527,14 @@ export const credits: PageDeTexte = soignee({
             "Le fond de carte des territoires : IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0 ; contours simplifiés par Sovermap.",
           ],
         },
-        { paragraphe: ["Les autres sources : le registre des sources de Sovermap, dans son dépôt public."] },
+        {
+          paragraphe: ["Les autres sources : voir la page ", { lien: "Sources", vers: "/sources" }, "."],
+        },
       ],
     },
   ],
-  sources: [
-    ["Les dépendances du site (package.json) et les licences des polices (public/licenses)."],
-    ["Le registre des sources de Sovermap (fiches 12 et 41)."],
-  ],
-  revision: REVISION_POINT_05,
+  sources: [["Les licences des dépendances et des polices du site."], ["Le registre des sources de Sovermap."]],
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -610,7 +570,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (son offre gratuite « Hobby » ; siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -637,14 +597,6 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
             [
               "Dans votre navigateur : rien d’autre que le site lui-même. Aucune police, aucun script, aucune image ne vient d’un autre domaine.",
             ],
-            [
-              "Sa politique de sécurité du contenu (CSP) n’autorise aucun autre domaine, mais garde une souplesse, « unsafe-inline », pour les scripts : Next.js écrit les données de chaque page dans de petits scripts en ligne, et les deux autres voies ne conviennent pas à des pages gardées en cache (un code à chaque visite, ou une intégrité qui ne couvre que les scripts externes). Les outils d’analyse des sites le notent ; le détail est dans le fichier SECURITY.md du dépôt.",
-            ],
-          ],
-        },
-        {
-          paragraphe: [
-            "Pourquoi ces choix : des offres gratuites, pour un projet presque sans budget. Ce n’est pas une recommandation.",
           ],
         },
       ],
@@ -652,17 +604,13 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "La mesure du 1er décembre 2026 : les réponses DNS de deux résolveurs, validées par DNSSEC (1.1.1.1 et, ce jour-là, 8.8.8.8 : le second résolveur de la collecte, 9.9.9.9, refusait les requêtes du poste de mesure) ; IPtoASN, copie du 20 novembre 2026 gardée dans le dépôt public ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
+      "La mesure du 1er décembre 2026 : les réponses DNS de deux résolveurs, validées par DNSSEC (1.1.1.1 et 8.8.8.8) ; IPtoASN, copie du 20 novembre 2026 ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
     ],
     ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025), lues le 01/12/2026."],
-    ["Le plan technique de Sovermap (hébergement, décisions D2 et C3-1 ; quotas)."],
-    [
-      "La politique de sécurité du site (aucun tiers) et ses tests de bout en bout (aucune requête vers un autre domaine).",
-    ],
+    ["En-têtes de sécurité du site (aucun domaine tiers autorisé)."],
   ],
-  // The chain measured again on 01/12/2026 (F.5; the owner's point 05: Universal SSL off, so Let's Encrypt alone in the
-  // CAA; Brevo's DKIM): the page says the day of its measure (the review of PR 10).
-  revision: "2026-12-01",
+  // The chain was measured on 01/12/2026 (the section's title says so); the page's text was last revised on 03/12/2026.
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -687,7 +635,7 @@ export const methode: PageDeTexte = soignee({
             ],
             ["si un réseau de diffusion (CDN) est placé devant le site ;"],
             [
-              "si la société a au moins une offre qualifiée SecNumCloud (bientôt : la fiche dit, en attendant, que les qualifications ne sont pas encore reliées aux sociétés) ;",
+              "si la société a au moins une offre qualifiée SecNumCloud (les qualifications ne sont pas reliées aux sociétés dans les données publiées) ;",
             ],
             ["des agrégats, et les changements confirmés jour après jour."],
           ],
@@ -752,7 +700,7 @@ export const methode: PageDeTexte = soignee({
               "Le pays du siège de chacun : un site dépend d’un siège hors de l’Union européenne dès que la société qui le sert, ou sa maison mère ultime, y a le sien ; sa catégorie suit le plus éloigné des deux.",
             ],
             [
-              "SecNumCloud : la société a-t-elle au moins une offre qualifiée ? Cela ne veut pas dire que le site l’utilise. La liaison des qualifications aux sociétés est en cours.",
+              "SecNumCloud : la société a-t-elle au moins une offre qualifiée ? Cela ne veut pas dire que le site l’utilise.",
             ],
             ["Le CDN placé devant le site, reconnu par un alias ou par son réseau."],
             ["La messagerie du domaine, hors du chiffre-titre."],
@@ -788,7 +736,7 @@ export const methode: PageDeTexte = soignee({
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
             ["Au-delà de 2 % de domaines dont le résolveur de contrôle ne confirme pas l’échec, rien n’est publié."],
             [
-              "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une tolérance juge l’essai de chaque nouvelle version de la collecte : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Elle ne juge pas la publication d’un jour : chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
+              "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une limite plus large est publiée : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
             ],
           ],
         },
@@ -828,7 +776,7 @@ export const methode: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["0.1 (18/11/2026) : première rédaction, éprouvée sur 21 noms réels."],
+            ["0.1 (18/11/2026) : première rédaction."],
             [
               "0.2 (19/11/2026) : les noms internes exclus, l’unité et le périmètre du chiffre, le contrôle de tous les domaines de l’État.",
             ],
@@ -860,7 +808,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.2 (24/11/2026) : les 3 % de domaines hors du périmètre « État » soumis de nouveau chaque jour au résolveur de contrôle suivent un tour de 33 jours, fixé par leur nom, et non plus un tirage au hasard ; un nom qui n’est pas soumis de nouveau garde l’accord de son dernier contrôle tant que ce qui le sert ne change pas, 40 jours au plus ; derrière un CDN, les réseaux d’un nom se publient par leur seul numéro d’AS.",
             ],
             [
-              "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu ; les fichiers publiés grossissent moins chaque jour.",
+              "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu.",
             ],
           ],
         },
@@ -871,8 +819,8 @@ export const methode: PageDeTexte = soignee({
     ["La méthode de Sovermap, docs/methode.md (§ 1 à § 7, § 10 et § 11), dans son dépôt public."],
     ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0), lu le 18/11/2026."],
   ],
-  // 23/11/2026: the reading of the site's question beside « diffusé par » (brief E.1).
-  revision: "2026-11-23",
+  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026).
+  revision: REVISION_C4,
   ia: true,
 });
 
@@ -909,7 +857,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas. La protection de Vercel contre les robots est éteinte sur ce site ; restent actives ses protections automatiques contre les attaques, et une règle du site, sans vérification ni cookie : elle refuse la lecture des radiographies aux seuls robots d’entraînement déclarés des IA, et refuse à tous quelques demandes que le site ne fait jamais lui-même (état lu le 01/12/2026). Son « mode d’attaque », une vérification pour tous les visiteurs, reste éteint : il ne s’allumerait que pendant une attaque réelle.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas.",
           ],
         },
         {
@@ -940,7 +888,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Base juridique : l’intérêt légitime de l’éditeur à faire fonctionner et à protéger le site (RGPD, article 6, paragraphe 1, f).",
             ],
             [
-              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution sur l’offre gratuite du site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
+              "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution pour ce site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
             ],
             [
               "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
@@ -1004,7 +952,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (offre Hobby, mise à jour le 28/08/2026), lue le 29/11/2026 ; l’état de son pare-feu pour ce site, lu le 01/12/2026.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (mise à jour le 28/08/2026), lue le 29/11/2026.",
     ],
     [
       "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
@@ -1015,13 +963,12 @@ export const confidentialite: PageDeTexte = soignee({
     [
       "Brevo : ses mentions légales, sa politique de confidentialité et ses conditions générales (version du 1er octobre 2025), dont son accord de traitement des données et la liste de ses sous-traitants, lues le 01/12/2026.",
     ],
-    ["Le cadre juridique de Sovermap (docs/juridique.md, § 2.1 et § 2.2)."],
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
-  // privacy policy; none gives a retention period; the two reviews of PR 11), and the firewall's rule that also
-  // refuses the requests of I.0 bis. 01/12/2026: the publisher named on the legal notices; Brevo, read that day; the
-  // rule's state read again, once it refused the other methods too (PR 13).
-  revision: REVISION_POINT_05,
+  // privacy policy; none gives a retention period; the two reviews of PR 11). 01/12/2026: the publisher named on the
+  // legal notices; Brevo, read that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the
+  // page).
+  revision: REVISION_C4,
   ia: false,
 });
 
@@ -1069,7 +1016,7 @@ export const sources: PageDeTexte = soignee({
     },
   ],
   sources: [["Le registre des sources de Sovermap (docs/sources.md) : ses règles et ses décisions possibles."]],
-  revision: REVISION,
+  revision: REVISION_30_11,
   ia: false,
 });
 
@@ -1242,7 +1189,7 @@ export const planDuSite: PageDeTexte = soignee({
     },
   ],
   sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
-  revision: REVISION_C3,
+  revision: REVISION_30_11,
   ia: false,
 });
 

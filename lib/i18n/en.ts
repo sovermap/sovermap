@@ -91,12 +91,11 @@ export const en = {
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     sources: "Sources",
-    revision: (date: string) => `Revised on ${date}.`,
+    revision: (date: string) => `Last updated: ${date}.`,
     /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
     ia: "Text written by artificial intelligence, from the sources cited.",
   },
   footer: {
-    version: "Version served:",
     independent: "Independent site, with no connection to the French State.",
     /** The links to the text pages, behind an open door. */
     liens: "Site pages",
@@ -176,8 +175,6 @@ export const en = {
       maximum: "Most queries in one second to any one server",
       auDela: "Seconds above 10 queries",
       surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
-      tolerance:
-        "The tolerance judges the trial of each new version of the collection: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). These figures count all the day’s queries, the resolver’s own included (its DNSSEC validation, for example); an overrun does not prevent the day’s publication: it is published here, and examined.",
     },
     sources: {
       fiche: "Entry",
@@ -196,10 +193,9 @@ export const en = {
       limite: (s: string) => `limit: ${s}`,
       tenu: "within the limit",
       depasse: "beyond the limit",
-      /** The pace's limits judge the trial of a new version of the collection, never the day's publication. */
-      toleranceEssais: (s: string) => `trial tolerance: ${s}`,
-      dansTolerance: "within the tolerance",
-      auDelaTolerance: "beyond the tolerance, examined",
+      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
+      limiteVisee: (s: string) => `target limit: ${s}`,
+      depasseEtudie: "beyond the limit, examined",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Check", valeur: "Value", limite: "Limit", resultat: "Result" },
     },
@@ -346,7 +342,7 @@ export const en = {
     },
     secnumcloud: {
       titre: "SecNumCloud offerings",
-      valeur: "Not yet linked to the companies (work in progress)",
+      valeur: "In the published data, the qualifications are not linked to the companies.",
       source: "ANSSI’s catalogue of qualified services",
     },
     messagerie: {
@@ -558,7 +554,7 @@ export const en = {
     aucun: "No site attached to this territory that day.",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire:
-      "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday. The territories will fill up with the collection that follows the first link.",
+      "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday.",
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
     source:
       "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE); each link is “probable” (a single source).",
