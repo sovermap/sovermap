@@ -1,7 +1,9 @@
 name: Collecte
 
 # The daily collection (brief B of chantier 2, plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
-# which do nothing once the day has started. The measurement runs in three jobs that follow one another (brief B.8):
+# which do nothing once the day is published, nor within 150 minutes of a start, and measure again when the earlier
+# start published nothing (brief of chantier 4, B.3: three starts a day at most). The measurement runs in three jobs
+# that follow one another (brief B.8):
 # the first half of the list, the second half, then the assembly of the day; they have read-only rights; only the
 # publishing job may write (the « donnees » branch and the « donnees-courant » release), and only the alerting job may
 # open or comment an issue. A pull request that touches the collection runs the three measuring jobs alone, on a sample
@@ -15,7 +17,7 @@ on:
     - cron: "17 3 * * *"
     - cron: "47 9 * * *"
     # A third chance (GitHub skipped the run of 03:17 on 22/11/2026 and started the one of 09:47 1 h 38 late); like
-    # 09:47, it does nothing once the day has started, so the servers are never asked twice the same day.
+    # 09:47, it does nothing once the day is published, and measures again only after a start that published nothing.
     - cron: "17 15 * * *"
   workflow_dispatch:
     inputs:
@@ -91,11 +93,20 @@ jobs:
           # measurement, never by the run of 09:47 (brief B.7). A failed publication is redone by « Re-run failed jobs ».
           gardees=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-veille-$DATE-" --json key --jq 'length')
           echo "Mesures du jour gardées pour demain : ${gardees:-0}"
-          # A day is measured once (the owner's rule, point 13, § 8): a measurement that started today, even one a guard
-          # stopped or a time limit cut, also ends the day.
-          commencees=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key --jq 'length')
-          echo "Mesures du jour commencées : ${commencees:-0}"
-          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$commencees" != "0" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
+          # A day is measured at most three times (brief of chantier 4, B.3; it replaces the owner's rule of point 13, § 8,
+          # « a day is measured once », which lost the whole day to a single network incident on days 6, 9 and 13 and on
+          # 03/12/2026): a measurement that a guard stopped, or a time limit cut, without publishing does not end the
+          # day; the next departure measures again, once the last one started at least 150 minutes before (never a
+          # second measurement on the heels of the first), up to three starts a day (the schedule's three departures).
+          # The marks of the second halves (« moitie2 ») are not starts of the day.
+          debuts=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-moitie2-") | not))')
+          commencees=$(printf '%s' "$debuts" | jq 'length')
+          derniere=$(printf '%s' "$debuts" | jq -r 'map(.createdAt) | max // ""')
+          echo "Mesures du jour commencées : ${commencees:-0} (la dernière : ${derniere:-aucune})"
+          nouvelle=true
+          if [ "${commencees:-0}" -ge 3 ]; then nouvelle=false; fi
+          if [ -n "$derniere" ] && [ $(( $(date -u +%s) - $(date -u -d "$derniere" +%s) )) -lt 9000 ]; then nouvelle=false; fi
+          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
   # The measurement, in jobs of one run that follow one another (brief B.8: a collection that approaches 3 hours is
   # split; day 3 took 216 minutes): each half of the list is measured in its own job, never two at once (the load on
@@ -212,9 +223,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download sources-iptoasn --repo "$GITHUB_REPOSITORY" --pattern 'ip2asn-combined-*.tsv.gz' --dir releves || true
-      # A day is measured once (the owner's rule, point 13, § 8): the mark « measurement started » is saved before the
-      # first question, so that neither the run of 09:47 nor a re-run of this job asks the servers again that day, even
-      # after a guard blocked the publication or a time limit cut the job. An error of GitHub's API stops here; so does
+      # A day is measured at most three times (brief of chantier 4, B.3, which replaces the rule « once », point 13, § 8):
+      # the mark « measurement started » is saved before the first question, so that no run asks the servers again
+      # within 150 minutes of the last start, nor a fourth time that day (the « jour » job reads the same marks). An
+      # error of GitHub's API stops here; so does
       # a re-run after midnight (the day of « jour » must be the clock's), so does a measurement that could come close
       # to the next day's (it starts after 18:30 UTC, and its jobs may last 410 minutes: 180 for each half, 30 for the
       # assembly, 20 for the publication), and so does a run outside « main ».
@@ -231,9 +243,15 @@ jobs:
             echo "mesurer : après 18:30 UTC, une mesure du jour pourrait finir après minuit et croiser celle du lendemain ; rien n'est mesuré." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
-          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key --jq 'length')
-          if [ "$commencees" != "0" ]; then
-            echo "mesurer : la mesure du $DATE a déjà commencé une fois ; rien n'est remesuré (une seule interrogation des serveurs par jour)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          debuts=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-moitie2-") | not))')
+          commencees=$(printf '%s' "$debuts" | jq 'length')
+          derniere=$(printf '%s' "$debuts" | jq -r 'map(.createdAt) | max // ""')
+          if [ "$commencees" -ge 3 ]; then
+            echo "mesurer : la mesure du $DATE a déjà commencé trois fois ; rien n'est remesuré (trois départs par jour au plus)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 1
+          fi
+          if [ -n "$derniere" ] && [ $(( $(date -u +%s) - $(date -u -d "$derniere" +%s) )) -lt 9000 ]; then
+            echo "mesurer : la mesure du $DATE a commencé il y a moins de 150 minutes ; rien n'est remesuré (jamais deux mesures de suite sans attendre)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
           mkdir -p commencee
@@ -395,17 +413,19 @@ jobs:
             travail/resume-tranche-1.md
           key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ github.run_id }}
           fail-on-cache-miss: true
-      # The second half is measured once too (the owner's rule, point 13, § 8): its own mark is saved before its first
-      # question and read back, so that a re-run of this job never asks its servers again. The assembly asks nothing; a
+      # The second half of a run is measured once (a start of the day measures both halves, once): its own mark is saved
+      # before its first question and read back, so that a re-run of this job never asks its servers again. The assembly asks nothing; a
       # re-run of it never compares the day with itself (collecter.ts refuses a « yesterday » of the same day).
       - if: env.ESSAI != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DATE: ${{ needs.jour.outputs.date }}
+          EXECUTION: ${{ github.run_id }}
         run: |
-          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-" --json key --jq 'length')
+          # This run's own second half only: an earlier start of the day (another run) has its own marks.
+          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-$EXECUTION" --json key --jq 'length')
           if [ "$commencees" != "0" ]; then
-            echo "mesurer-2 : la seconde moitié du $DATE a déjà commencé une fois ; rien n'est remesuré (une seule interrogation des serveurs par jour)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "mesurer-2 : la seconde moitié de cette exécution a déjà commencé une fois ; rien n'est remesuré (une relance de la seconde moitié ne repose jamais les mêmes questions)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
           mkdir -p commencee

@@ -155,7 +155,7 @@ Calcul d'origine (19/11/2026, sans la messagerie) :
 
 - La documentation de GitHub prévient : une tâche planifiée peut être retardée, et en cas de forte charge, « some queued jobs may be dropped » (lu le 18/11/2026).
 - **Parades** :
-  1. **Deux déclenchements** : 03:17 UTC, puis 09:47 UTC. Le second ne fait rien si la mesure du jour a commencé (le témoin « mesure commencée », depuis le 22/11/2026).
+  1. **Deux déclenchements** : 03:17 UTC, puis 09:47 UTC. Le second ne fait rien si le jour est publié, ni dans les 150 minutes d'un début ; il mesure de nouveau si le départ d'avant n'a rien publié (le témoin « mesure commencée », depuis le 22/11/2026 ; trois départs par jour au plus, depuis le 03/12/2026 : décision du chantier 4, § 15).
   2. **Contrôle de fraîcheur dans le site.** Si `etat.json` a plus de 36 h :
      - chaque page affiche bien en vue la date de la dernière collecte et la mention « données en retard » ;
      - la page d'état passe au rouge.
@@ -741,6 +741,10 @@ Le titulaire s'écrit toujours « Les contributeurs de Sovermap ».
 - **Les données suivent la porte** (01/12/2026, relecture neuve de la branche d'ouverture) : ce que publie la collecte (l'état du jour, ses chiffres, ses fichiers ouverts, l'archive du mois, leurs Releases) ne se dit « publié », avec sa référence à citer, qu'une fois la variable `PORTE` des Actions posée à l'ouverture ; « en préparation » jusque-là (`pipeline/citer.ts`). La branche d'ouverture peut donc être fusionnée avant que la porte s'ouvre, sans qu'aucun fichier cite une adresse qui ne répond pas encore. L'accueil ne montre plus l'avertissement « en préparation » ; la page Données ne donne la référence que d'un état publié, celle d'`etat.json` mot pour mot. Se défait en revenant à l'état publié sans condition.
 - **Le pare-feu refuse toute méthode autre que GET et HEAD** (`GROUPES_METHODES`, PR n° 13, 30/11/2026) : le CDN ne garde que ces deux méthodes, une autre rendrait la page à chaque demande et atteindrait le traitement des Server Actions (l'attaque simulée, sur un build local) ; le site n'en reçoit aucune (un test le lit dans le code). Se défait en retirant le groupe de la règle.
 - **La question du point 05 (Brevo)** : tranchée par le propriétaire au point 05 (Brevo, avec son compte), ci-dessus ; les messages 1, 3, 4 et 5 de l'annexe partis le 02/12/2026 (point 10, ci-dessus).
+
+### Décisions prises seul au chantier 4 (annoncées au journal du chantier ; chacune se défait)
+
+- **Une mesure arrêtée ne ferme plus la journée** (03/12/2026, partie B.1 et B.3 du chantier 4 ; remplace la règle « un jour ne se mesure qu'une fois » du point 13, § 8, du propriétaire, qui avait perdu les jours 6, 9 et 13 et la journée du 03/12 à un seul accroc de réseau, les départs de 09:47 et de 15:17 lisant « jour commencé ») : trois départs par jour au plus, jamais moins de 150 minutes après le dernier début ; une journée publiée, ou une mesure gardée pour demain, ferme toujours le jour. Ce n'est que la première étape de B.3 : la reprise par points de reprise, les nouveaux essais, la pause du disjoncteur et la publication partielle suivent.
 
 ## 16. Questions pour plus tard (listées seulement)
 
