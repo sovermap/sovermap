@@ -1,6 +1,7 @@
 // The figures of the Quality page (part D, D.2; plan § 15, point 05): what etat.json publishes about the day's
 // collection, checked at the border. A field that is missing or malformed gives null (the page says « non publié »),
 // never an error, and every text is bounded: etat.json is an outside input.
+import { type JourCollecte, lireJoursCollecte } from "@/pipeline/collectes";
 import type { EtatPublie } from "./lecture";
 
 export type SourceDuJour = {
@@ -42,7 +43,23 @@ export type Qualite = {
   } | null;
   debit: { secondes: number | null; secondesAuDela: number | null; pourcent: number | null; max: number | null } | null;
   sources: SourceDuJour[];
+  /** The days the collection published (B.4: the page shows the last 30, the others marked as not published). */
+  collectes: JourCollecte[];
 };
+
+/**
+ * The last 30 days of the page, the most recent first, ending on the published day: each with its collection when it
+ * was published, null otherwise (a day the collection did not publish is shown as such, never left out).
+ */
+export function trenteDerniersJours(q: Pick<Qualite, "date" | "collectes">): { date: string; jour: JourCollecte | null }[] {
+  const fin = Date.parse(`${q.date}T00:00:00Z`);
+  if (Number.isNaN(fin)) return [];
+  const parDate = new Map(q.collectes.map((j) => [j.date, j] as const));
+  return Array.from({ length: 30 }, (_, i) => {
+    const date = new Date(fin - i * 86_400_000).toISOString().slice(0, 10);
+    return { date, jour: parDate.get(date) ?? null };
+  });
+}
 
 const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -125,6 +142,7 @@ export function qualiteDe(etat: EtatPublie): Qualite {
             pourcent: nombre(champ(debit, "partAuDelaPourcent")),
             max: nombre(champ(debit, "max")),
           },
+    collectes: lireJoursCollecte(champ(brut, "collectes")).slice(-60),
     sources: (Array.isArray(sources) ? sources : []).slice(0, 50).flatMap((s): SourceDuJour[] => {
       const o = objet(s);
       const id = texte(champ(o, "id"), 60);
