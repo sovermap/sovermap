@@ -95,6 +95,7 @@ import {
 import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
 import { type EtatSource, releverManuel, telechargerSources } from "../telechargements";
+import { joursDeCollecte } from "../collectes";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
 import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
@@ -409,6 +410,8 @@ type EtatJson = {
   jours: number;
   versions: { regles: Record<string, unknown> };
   qualite?: { pannesConfirmeesPourcent?: number; regleSousZoneInterne?: unknown };
+  /** The days published so far (pipeline/collectes.ts): read back with care, never trusted. */
+  collectes?: unknown;
 };
 
 function lirePublie(dossier: string | undefined): { etat: Etat; meta: EtatJson } | null {
@@ -1274,6 +1277,14 @@ async function principal(): Promise<number> {
       pointDeMesure: "serveur de GitHub Actions (ubuntu-24.04)",
       resolveur: "Knot Resolver 6.5.1, validation DNSSEC",
     },
+    // The days published, the last 60 (the Quality page shows the last 30): this day joins the list the published state
+    // holds, or the days of the data branch's history when it holds none yet (pipeline/collectes.ts).
+    collectes: joursDeCollecte(publie?.meta.collectes, {
+      date,
+      debut: heure,
+      fin: fin.toISOString(),
+      dureeMinutes: Math.round((fin.getTime() - maintenant.getTime()) / 60_000),
+    }),
     versions: { regles: reglesPubliees, dila: dila?.fichier ?? null, schema: VERSION_SCHEMA },
     sources: sources.map((s) => ({
       id: s.id,
