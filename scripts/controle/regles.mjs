@@ -90,6 +90,56 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
 /** Days between two monthly checks, at most: a warning given at the last check before its time, never after it. */
 export const CADENCE_MENSUELLE_JOURS = 31;
 
+/** How a run of a workflow ends in red (a run cancelled or skipped gives no verdict at all). */
+const ROUGES = new Set(["failure", "timed_out", "startup_failure"]);
+const VERDICTS = new Set(["success", ...ROUGES]);
+
+/**
+ * The workflows still red (C.3 of chantier 4): those whose latest run with a verdict ended in red. A red run that a
+ * later run of the same workflow repaired (a day lost, explained, then published) is no point of the bulletin: it
+ * rang for a month. A workflow whose last verdict is red always counts. `runs`: the runs of « main » read from the
+ * API (`workflow_id`, `name`, `conclusion`, `created_at`).
+ */
+export function workflowsEnEchec(runs) {
+  const derniere = new Map();
+  for (const r of runs) {
+    if (!VERDICTS.has(r.conclusion)) continue;
+    const vue = derniere.get(r.workflow_id);
+    if (vue === undefined || Date.parse(r.created_at) > Date.parse(vue.created_at)) derniere.set(r.workflow_id, r);
+  }
+  return [...derniere.values()]
+    .filter((r) => ROUGES.has(r.conclusion))
+    .map((r) => ({ nom: String(r.name), date: String(r.created_at) }))
+    .sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0));
+}
+
+/**
+ * The workflows that failed again and again, even repaired each time (a check that fails every other day): at least
+ * `seuil` red runs in the window. Nothing is hidden by the repair of the last one: the monthly bulletin says it.
+ */
+export function workflowsFragiles(runs, seuil = 3) {
+  const comptes = new Map();
+  for (const r of runs) {
+    if (!ROUGES.has(r.conclusion)) continue;
+    const nom = String(r.name);
+    comptes.set(nom, (comptes.get(nom) ?? 0) + 1);
+  }
+  return [...comptes.entries()]
+    .filter(([, echecs]) => echecs >= seuil)
+    .map(([nom, echecs]) => ({ nom, echecs }))
+    .sort((a, b) => b.echecs - a.echecs || (a.nom < b.nom ? -1 : 1));
+}
+
+/**
+ * Has the monthly bulletin already gone this month (a start by the clock after a skipped one, then GitHub's own late
+ * run, as on 02/12 and 03/12/2026)? `autres`: the other runs of the monthly check that ended well, with their creation
+ * date; the current run is not among them. A second bulletin in a month says nothing new: only the first goes.
+ */
+export function bulletinDejaEnvoye(autres, maintenant) {
+  const mois = maintenant.toISOString().slice(0, 7);
+  return autres.some((r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime());
+}
+
 /**
  * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
  * before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30 days. The check runs once a month: a deadline is

@@ -5,6 +5,7 @@ import {
   alertesDependabot,
   alertesEcheances,
   bulletin,
+  bulletinDejaEnvoye,
   certificatAlerte,
   decisionEntretien,
   deploiementDe,
@@ -15,6 +16,8 @@ import {
   moisArchive,
   prochaineEcheance,
   WORKFLOWS_PLANIFIES,
+  workflowsEnEchec,
+  workflowsFragiles,
 } from "../scripts/controle/regles.mjs";
 
 // The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone, which deadline
@@ -171,5 +174,70 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(mal.objet).toBe("1 point à regarder");
     expect(mal.corps).toContain("Ouvre Claude Code dans sovermap et écris : regarde l'issue n° 7.");
     expect(mal.corps).toContain("Dernière collecte : aucune publiée.");
+  });
+});
+
+// C.3 of chantier 4: a failure explained and repaired no longer rings for a month, and none is ever hidden.
+const execution = (workflow: number, nom: string, conclusion: string | null, creee: string) => ({
+  workflow_id: workflow,
+  name: nom,
+  conclusion,
+  created_at: creee,
+});
+
+describe("the red runs of the month (C.3)", () => {
+  it("counts a workflow whose latest run with a verdict is red, and only it", () => {
+    const runs = [
+      execution(1, "Collecte", "failure", "2026-12-03T02:16:00Z"),
+      execution(1, "Collecte", "success", "2026-12-03T17:16:00Z"),
+      execution(2, "CI", "success", "2026-12-01T10:00:00Z"),
+      execution(2, "CI", "failure", "2026-12-02T10:00:00Z"),
+      execution(3, "Archives", "failure", "2026-12-01T15:58:00Z"),
+      execution(3, "Archives", "cancelled", "2026-12-02T08:00:00Z"),
+    ];
+    // « Collecte » was repaired by the later run; « CI » is red; « Archives »: the later run was cancelled (no verdict),
+    // so its red run still stands.
+    expect(workflowsEnEchec(runs).map((r) => r.nom)).toEqual(["Archives", "CI"]);
+  });
+
+  it("reads the latest run by its date, not by its place in the list", () => {
+    const runs = [
+      execution(1, "Collecte", "success", "2026-12-03T17:16:00Z"),
+      execution(1, "Collecte", "failure", "2026-12-03T02:16:00Z"),
+    ];
+    expect(workflowsEnEchec(runs)).toEqual([]);
+  });
+
+  it("counts every way a run ends in red, and ignores the runs without a verdict", () => {
+    const runs = [
+      execution(1, "A", "timed_out", "2026-12-01T00:00:00Z"),
+      execution(2, "B", "startup_failure", "2026-12-01T00:00:00Z"),
+      execution(3, "C", null, "2026-12-01T00:00:00Z"),
+      execution(4, "D", "skipped", "2026-12-01T00:00:00Z"),
+    ];
+    expect(workflowsEnEchec(runs).map((r) => r.nom)).toEqual(["A", "B"]);
+  });
+
+  it("tells the workflows that fail again and again, repaired each time", () => {
+    const runs = [
+      ...["01", "03", "05"].map((j) => execution(1, "Collecte", "failure", `2026-12-${j}T02:00:00Z`)),
+      ...["02", "04", "06"].map((j) => execution(1, "Collecte", "success", `2026-12-${j}T02:00:00Z`)),
+      execution(2, "CI", "failure", "2026-12-02T10:00:00Z"),
+      execution(2, "CI", "failure", "2026-12-03T10:00:00Z"),
+    ];
+    // « Collecte » is green at its last run; « CI » is red at its last run (it counts there, not as « fragile »).
+    expect(workflowsEnEchec(runs).map((r) => r.nom)).toEqual(["CI"]);
+    expect(workflowsFragiles(runs)).toEqual([{ nom: "Collecte", echecs: 3 }]);
+    expect(workflowsFragiles(runs, 2).map((f) => f.nom)).toEqual(["Collecte", "CI"]);
+  });
+
+  it("sends one bulletin a month: the second run of a month, whoever started it, says nothing", () => {
+    const decembre = new Date("2026-12-03T20:37:00Z");
+    // The start by the clock on 02/12 (21:15 UTC) ended well; the late run of GitHub, the next day, must not repeat it.
+    expect(bulletinDejaEnvoye([{ created_at: "2026-12-02T21:15:09Z" }], decembre)).toBe(true);
+    // The last month's bulletin never silences this month's, and a run that began after this one does not either.
+    expect(bulletinDejaEnvoye([{ created_at: "2026-11-02T20:23:00Z" }], decembre)).toBe(false);
+    expect(bulletinDejaEnvoye([{ created_at: "2026-12-03T21:00:00Z" }], decembre)).toBe(false);
+    expect(bulletinDejaEnvoye([], decembre)).toBe(false);
   });
 });
