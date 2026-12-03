@@ -1,6 +1,6 @@
 # Constitution de Sovermap
 
-Version 1.0.0 — proposée le 18/11/2026, validée par le propriétaire le 19/11/2026 (ARRÊT 1 du chantier T1).
+Version 1.1.0 — proposée le 03/12/2026 (chantier 4, règle 0.7), à valider par le propriétaire ; la version 1.0.0 a été proposée le 18/11/2026 et validée par le propriétaire le 19/11/2026 (ARRÊT 1 du chantier T1).
 
 Sovermap répond à une question : de quels pays dépend l'État pour ses sites publics ? C'est un instrument de mesure public. Il doit être exact, sobre et beau. En cas de doute, on choisit la version la plus retenue, la plus vérifiable et la plus simple.
 
@@ -30,8 +30,8 @@ Sovermap répond à une question : de quels pays dépend l'État pour ses sites 
 8. **Sécurité.** La surface est minimale : un site essentiellement statique ou mis en cache. Aucune saisie libre ne déclenche de requête côté serveur. Les dépendances sont peu nombreuses, verrouillées et à jour. Les secrets ne s'affichent jamais.
    *Contrôle :* CI (audit, CodeQL, secret scanning) ; `/security-review` avant chaque fusion importante.
 
-9. **Vérifiabilité.** Le code et les données sont ouverts. N'importe qui peut refaire la méthode à la main. La version servie est affichée.
-   *Contrôle :* `docs/methode.md` et ses commandes ; numéro de version dans le pied de page.
+9. **Vérifiabilité.** Le code et les données sont ouverts. N'importe qui peut refaire la méthode à la main. La version servie se vérifie.
+   *Contrôle :* `docs/methode.md` et ses commandes ; la balise `sovermap-version` de chaque page (le commit court), que `probe:prod` et le déploiement lisent ; le pied de page ne l'affiche plus (règle 0.7 du chantier 4, PR n° 34).
 
 ## Gouvernance
 
