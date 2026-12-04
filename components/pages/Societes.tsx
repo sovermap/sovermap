@@ -20,10 +20,10 @@ import type { PropsPage } from "./proprietes";
 export function metadonneesSocietes(langue: Langue): Metadata {
   const d = dictionnaire(langue);
   return {
-    title: d.societes.titre,
+    title: d.societes.titreMeta,
     description: d.societes.description,
     alternates: alternatesDe(langue, "/societes"),
-    openGraph: partageDe("societe", d.meta.titre(d.societes.titre), d.societes.description, langue),
+    openGraph: partageDe("societe", d.meta.titre(d.societes.titreMeta), d.societes.description, langue),
   };
 }
 

@@ -213,6 +213,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   | Méthode | oui | Le même but : comment la dépendance des sites publics est mesurée, et comment refaire la mesure. |
   | Pourquoi ça compte | oui | Le même but : les textes de droit et ce qu'ils changent pour les services publics. |
   | Glossaire | non | Une liste de définitions de mots (DNS, réseau, maison mère, catégories…) : elle explique le vocabulaire du site, elle n'informe pas elle-même sur une question d'intérêt public ; chaque définition est courte (point 131, ii). La mention y était jusqu'au 03/12/2026 par prudence. |
+  | Questions fréquentes | oui | Des réponses rédigées sur l'hébergement des sites publics, l'administration et les services publics (point 130) ; les chiffres du jour qu'elles citent sont lus dans les données, mais les phrases sont de l'IA, et le propriétaire ne les relit pas (chantier 4, G.2, 04/12/2026). |
+  | Citer Sovermap | non | Comment citer le site lui-même (une référence, un modèle de phrase) : une procédure du site, pas une question d'intérêt public ; la référence des données est celle du fichier d'état, mot pour mot. |
   | Mentions légales, Confidentialité, Accessibilité, Crédits | non | Ils parlent du site lui-même (son éditeur, ses données personnelles, son accessibilité, ses outils), pas d'une question d'intérêt public ; ce sont aussi des textes que la loi ou l'usage demandent au site. |
   | Signaler une erreur, Sources | non | La procédure du site, et l'origine de ses propres données (les attributions que demandent les licences). |
   | Sovermap, passé à sa propre radiographie | non | La chaîne d'un site privé : pas une question d'intérêt public. |
@@ -293,7 +295,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 | Droit de réponse non inséré sous 3 jours | Moyenne (3 750 €) | Moyenne | Procédure écrite, adresse dédiée |
 | Mentions légales incomplètes | Haute (pénal) | Faible | LCEN, art. 1-1 : l'éditeur nommé, son adresse et son téléphone non publiés selon l'option du II (son identité complète chez l'hébergeur) ; `probe:prod` vérifie, porte ouverte, que la page nomme l'éditeur |
 | Base tierce republiée sans droit | Moyenne | Moyenne | Registre des sources, extraits non substantiels, relecture juridique |
-| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des deux pages du § 2.6 (Méthode, Pourquoi ça compte), vérifiée par les tests |
+| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des trois pages du § 2.6 (Méthode, Pourquoi ça compte, Questions fréquentes), vérifiée par les tests |
 | Conditions d'une offre gratuite | Moyenne | Faible | Usage non commercial ; plan de migration (D2) |
 | Marque (logo, confusion) | Faible | Faible | Noms seuls, sans logo |
 | Accès « frauduleux » à un système | Faible | Très faible | DNS seul, sans AXFR, débit limité |

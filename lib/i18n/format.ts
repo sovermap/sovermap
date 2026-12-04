@@ -76,3 +76,14 @@ const FORMATS: Readonly<Record<Langue, Formats>> = {
 
 /** The formats of a language: the French ones above, or the English ones. */
 export const formats = (langue: Langue): Formats => FORMATS[langue];
+
+/**
+ * A name shortened for a description (the engines show about 155 characters): cut at a space, « … » added, never in the
+ * middle of a word; unchanged when it fits.
+ */
+export function abrege(texte: string, max: number): string {
+  if (texte.length <= max) return texte;
+  const coupe = texte.slice(0, max - 1);
+  const espace = coupe.lastIndexOf(" ");
+  return `${(espace > max / 2 ? coupe.slice(0, espace) : coupe).trimEnd()}…`;
+}

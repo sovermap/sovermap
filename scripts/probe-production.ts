@@ -26,6 +26,7 @@ import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
 import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
+import { ecartsReponses, PAGES_DE_REPONSES } from "./lib/reponses-controle";
 import { ecartsPolitiqueRobotsIA } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
@@ -219,6 +220,14 @@ async function main() {
       problems.push(`/llms.txt répond ${llms.status}, pas le texte de Sovermap`);
     } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
       problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);
+    } else if (indexationOuverte && !llms.text.includes("## Le chiffre du jour")) {
+      // Chantier 4, G.4: the day's figure is read from the data; without it the file is served and never kept.
+      problems.push("/llms.txt ne donne pas le chiffre du jour");
+    }
+    // The pages of answers (chantier 4, G.2): the questions and « Citer », in both languages.
+    for (const page of PAGES_DE_REPONSES) {
+      const reponses = await get(`${origin}${page.chemin}`);
+      problems.push(...ecartsReponses({ status: reponses.status, texte: reponses.text }, page, indexationOuverte));
     }
   }
 

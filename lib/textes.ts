@@ -4,12 +4,34 @@
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
+ * The figures of the day that a sentence names (a « donnee » segment): never written by hand, read from the day's data
+ * when the page is rendered (lib/donnees/reponses.ts, components/pages/Reponses.tsx), in the page's language.
+ */
+export const CLES_DONNEES = [
+  "jour",
+  "domaines",
+  "auMoins",
+  "probable",
+  "nonDetermine",
+  "ministeres",
+  "exploitants",
+  "etatsUnis",
+  "reference",
+] as const;
+export type CleDonnee = (typeof CLES_DONNEES)[number];
+
+/**
  * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site (with the
- * language of the page it leads to when that is not the page's own: hreflang), or a short quotation of
- * someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks).
+ * language of the page it leads to when that is not the page's own: hreflang), a short quotation of
+ * someone's words (RGAA 4.1.2, criterion 9.4: shown in « » by a <q>, never typed with its marks), or a figure of the
+ * day (CleDonnee), read from the data and written into the sentence when the page is rendered.
  */
 export type Segment =
-  string | { valeur: string } | { lien: string; vers: string; langue?: Langue } | { citation: string };
+  | string
+  | { valeur: string }
+  | { lien: string; vers: string; langue?: Langue }
+  | { citation: string }
+  | { donnee: CleDonnee };
 
 export type Bloc = { paragraphe: readonly Segment[] } | { liste: readonly (readonly Segment[])[] };
 
@@ -55,4 +77,14 @@ export function liensDe(page: PageDeTexte): string[] {
     ...page.sources.flat(),
   ];
   return segments.flatMap((s) => (typeof s === "object" && "vers" in s ? [s.vers] : []));
+}
+
+/** Every figure of the day a text names, in order: the page that reads them and the tests share it. */
+export function donneesDe(page: PageDeTexte): CleDonnee[] {
+  const segments = [
+    ...(page.avis ?? []),
+    ...page.sections.flatMap((s) => s.blocs.flatMap((b) => ("paragraphe" in b ? b.paragraphe : b.liste.flat()))),
+    ...page.sources.flat(),
+  ];
+  return segments.flatMap((s) => (typeof s === "object" && "donnee" in s ? [s.donnee] : []));
 }
