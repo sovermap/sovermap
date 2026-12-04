@@ -135,7 +135,6 @@ const sansMereLot6 = [
   "afribone-mali-sa",
   "automattic-inc",
   "bc-partners-llp",
-  "cogent-communications-llc",
   "fbw-networks",
   "gva-cote-d-ivoire-sas",
   "i3d-net-bv",
@@ -244,6 +243,8 @@ const sansMereLot7 = [
   "team-blue-denmark",
   "woodynet-inc",
 ];
+// The company added after the lot 8 (version 0.12, 04/12/2026): the parent of Cogent Communications, LLC, read at the SEC.
+const apresLot8 = ["cogent-communications-holdings"];
 // The companies written by the lot 8 of the research (version 0.11), in the order of the file: 208 before them.
 const nouvellesLot8 = [
   "red-es",
@@ -513,7 +514,7 @@ const cles = (cle: string) => maillonsDe(cle, societes).map((m) => m.cle);
 describe("the companies' referential, version 0.7", () => {
   it("adds 17 companies (lots 1 to 3; 116 with the lot 4, then the lots 5 and 6), read on 04/12/2026, with their sources and no person's name", () => {
     expect(Object.keys(societes.societes)).toHaveLength(
-      116 + nouvellesLot5.length + nouvellesLot6.length + nouvellesLot7.length + nouvellesLot8.length,
+      116 + nouvellesLot5.length + nouvellesLot6.length + nouvellesLot7.length + nouvellesLot8.length + apresLot8.length,
     );
     for (const cle of nouvelles) {
       const s = societes.societes[cle];
@@ -812,6 +813,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         "sewan",
         "thoma-bravo",
         "tiggee-llc",
+        // Cogent Communications Holdings, Inc. (0.12): the link of Cogent Communications, LLC is written, its top is not.
+        "cogent-communications-holdings",
         ...sansMereLot6,
         ...sansMereLot7,
         ...sansMereLot8,
@@ -850,7 +853,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         nouvellesLot5.length +
         nouvellesLot6.length +
         nouvellesLot7.length +
-        nouvellesLot8.length,
+        nouvellesLot8.length +
+        apresLot8.length,
     );
   });
 });
@@ -921,7 +925,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
   it("adds 27 companies after the 116, in the order of the file, read on 04/12/2026, with their sources", () => {
     expect(Object.keys(societes.societes).slice(116, 143)).toEqual(nouvellesLot5);
     expect(Object.keys(societes.societes)).toHaveLength(
-      143 + nouvellesLot6.length + nouvellesLot7.length + nouvellesLot8.length,
+      143 + nouvellesLot6.length + nouvellesLot7.length + nouvellesLot8.length + apresLot8.length,
     );
     for (const cle of nouvellesLot5) {
       const s = societes.societes[cle];
@@ -1393,7 +1397,7 @@ const sirenValide = (siren: string): boolean =>
 describe("the companies' referential, version 0.9, lot 6", () => {
   it("adds 26 companies after the 143, in the order of the file, read on 04/12/2026, with their sources", () => {
     expect(Object.keys(societes.societes).slice(143, 169)).toEqual(nouvellesLot6);
-    expect(Object.keys(societes.societes)).toHaveLength(169 + nouvellesLot7.length + nouvellesLot8.length);
+    expect(Object.keys(societes.societes)).toHaveLength(169 + nouvellesLot7.length + nouvellesLot8.length + apresLot8.length);
     for (const cle of nouvellesLot6) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
       expect(new Set(dateDe(cle)), cle).toEqual(new Set(["2026-12-04"]));
@@ -1420,13 +1424,18 @@ describe("the companies' referential, version 0.9, lot 6", () => {
       "namecheap.com",
       "staticctf.ubisoft.com",
       "www.cea.fr",
-      "www.sec.gov",
       "rdap.arin.net",
       "rdap.afrinic.net",
       "icodia.com",
       "icodia.fr",
     ])
       expect(noms, refuse).not.toContain(refuse);
+    // The SEC is read only under /Archives/edgar/data/, one exact address at a time, never /cgi-bin (card 36; Cogent, 0.12).
+    const adressesSec = nouvellesLot6
+      .flatMap((cle) => sourcesDe(cle).map((x) => new URL(x.url)))
+      .filter((u) => u.hostname === "www.sec.gov");
+    expect(adressesSec.length).toBeGreaterThan(0);
+    for (const u of adressesSec) expect(u.pathname.startsWith("/Archives/edgar/data/"), u.href).toBe(true);
     // A press, an aggregator or a broadcaster of regulated news is a control, never a source (cards 58, 59, 63 to 66).
     for (const presse of ["www.investegate.co.uk", "next.ink", "united.group", "www.solutions-numeriques.com"])
       expect(noms, presse).not.toContain(presse);
@@ -1559,21 +1568,43 @@ describe("the companies' referential, version 0.9, lot 6", () => {
     expect(nova?.note).toContain("n'est pas compté comme second producteur du lien");
   });
 
-  it("leaves Cogent Communications, LLC without a link to a parent: the number of the filing came from a feed that the robots.txt closes", () => {
+  it("takes Cogent Communications, LLC to Cogent Communications Holdings, Inc. by the exhibit 21.1 and the 10-K read under /Archives/: « probable », no top (0.12)", () => {
     const cogent = societes.societes["cogent-communications-llc"] as AvecRecherche | undefined;
-    expect(cogent).toMatchObject({ pays: "US", mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-04", sources_mere: [] });
-    expect(cles("cogent-communications-llc")).toEqual([]);
-    expect(Object.keys(societes.societes).filter((cle) => /holdings/.test(cle) && /cogent/.test(cle))).toEqual([]);
+    expect(cogent).toMatchObject({ pays: "US", mere: "cogent-communications-holdings" });
+    expect(cogent?.mere_cherchee_le).toBeUndefined();
+    // Two addresses of the same filing, on the same host: the group's own declaration, one producer.
+    expect(cogent?.sources_mere.map((x) => x.url)).toEqual([
+      "https://www.sec.gov/Archives/edgar/data/1158324/000110465926017968/ccoi-20251231xex21d1.htm",
+      "https://www.sec.gov/Archives/edgar/data/1158324/000110465926017968/ccoi-20251231x10k.htm",
+    ]);
+    expect(niveauSources(cogent?.sources_mere ?? [])).toBe("probable");
+    expect(cogent?.sources_mere[0]?.titre).toContain("« COGENT COMMUNICATIONS, LLC Delaware »");
+    expect(cogent?.sources_mere[1]?.titre).toContain("is wholly owned by Group");
+    // The intermediate holding company named by the 10-K is a word of the note, not a link of the chain.
+    expect(cogent?.note).toContain("Cogent Communications Group, LLC");
+    expect(cogent?.note).toContain("n'est pas un maillon de la chaîne");
+    expect(Object.keys(societes.societes).filter((cle) => /cogent/.test(cle))).toEqual([
+      "cogent-communications-llc",
+      "cogent-communications-holdings",
+    ]);
+    const holdings = societes.societes["cogent-communications-holdings"] as AvecRecherche | undefined;
+    expect(holdings).toMatchObject({ pays: "US", mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-04", sources_mere: [] });
+    expect(holdings?.lei).toBeUndefined();
+    // The 10-K sends its Item 12 to the proxy statement: no division of the capital is read, so no top (§ 9.14).
+    expect(holdings?.note).toContain("renvoie à la procuration de l'assemblée de 2026");
+    expect(holdings?.note).toMatch(/^Maison mère non trouvée au 04\/12\/2026\. Essayé :/);
+    expect(cles("cogent-communications-llc")).toEqual(["cogent-communications-holdings"]);
+    expect(chaineDepuisSociete("cogent-communications-llc", societes)).toMatchObject({ mere: null, niveau: "non déterminé" });
+    // AS174 keeps its line (IPtoASN) and its levels; the SEC is the group's declaration, never the seat's second producer.
     expect(chaineDepuisAs(174, tableAs, societes).mere).toBeNull();
-    expect(cogent?.note).toContain("sous /cgi-bin/");
-    expect(cogent?.note).toContain("le lien vers une maison mère n'est pas écrit");
-    expect(cogent?.note).toContain("fiche 36");
-    // Nothing of the SEC is cited: neither the feed, nor the 10-K, nor the exhibit 21.
-    expect(nouvellesLot6.flatMap((cle) => sourcesDe(cle).map((x) => x.url)).filter((u) => /sec\.gov/.test(u))).toEqual([]);
     expect(tableAs.as["174"]?.sources).toHaveLength(1);
     expect(chaineDepuisAs(174, tableAs, societes)).toMatchObject({ niveauAs: "probable", niveauSociete: "probable" });
     // The category does not depend on it: a company outside Europe stays « hors d'Europe » (§ 5).
     expect(siegeRetenu("US", null)).toEqual({ pays: null, categorie: "hors d'Europe" });
+    // Only addresses under /Archives/edgar/data/ of the SEC, never /cgi-bin.
+    for (const x of [...(cogent?.sources_mere ?? []), ...(holdings?.sources ?? [])])
+      expect(new URL(x.url).pathname.startsWith("/Archives/edgar/data/1158324/"), x.url).toBe(true);
+    expect(JSON.stringify([cogent, holdings])).not.toMatch(/cgi-bin\/browse|cgi-bin\/viewer/);
   });
 
   it("takes GTT Communications to funds at the top, on a communiqué of nearly four years that says its age", () => {
@@ -1861,7 +1892,7 @@ const hotesNonCitesLot7 = [
 describe("the companies' referential, version 0.10, lot 7", () => {
   it("adds 39 companies after the 169, in the order of the file, read on 04/12/2026, with their sources", () => {
     expect(Object.keys(societes.societes).slice(169, 208)).toEqual(nouvellesLot7);
-    expect(Object.keys(societes.societes)).toHaveLength(208 + nouvellesLot8.length);
+    expect(Object.keys(societes.societes)).toHaveLength(208 + nouvellesLot8.length + apresLot8.length);
     for (const cle of nouvellesLot7) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
       expect(new Set(dateDe(cle)), cle).toEqual(new Set(["2026-12-04"]));
@@ -2266,8 +2297,9 @@ describe("the AS table, version 0.8", () => {
 // Version 0.11 / 0.9, lot 8 of the research (04/12/2026): forty-six AS of the State with no company linked.
 describe("the companies' referential, version 0.11, lot 8", () => {
   it("adds 51 companies after the 208, in the order of the file, read on 04/12/2026, with their sources", () => {
-    expect(Object.keys(societes.societes).slice(208)).toEqual(nouvellesLot8);
-    expect(Object.keys(societes.societes)).toHaveLength(259);
+    expect(Object.keys(societes.societes).slice(208, 259)).toEqual(nouvellesLot8);
+    expect(Object.keys(societes.societes).slice(259)).toEqual(apresLot8);
+    expect(Object.keys(societes.societes)).toHaveLength(260);
     for (const cle of nouvellesLot8) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
       expect(new Set(dateDe(cle)), cle).toEqual(new Set(["2026-12-04"]));
@@ -2842,6 +2874,18 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
   it("is said by the method, the plan and the registry: the 33 become 0, the owner's decision of 04/12/2026", () => {
     const methode = readFileSync("docs/methode.md", "utf8");
     expect(methode).toContain("17. **Les référentiels 0.12**");
+    // The points follow one another, each after the whole block of the one before (the sub-lines of the point 16 first).
+    const rang = (debut: string) => methode.indexOf(debut);
+    expect(rang("16. **Les référentiels 0.11 et 0.9**")).toBeLessThan(rang("    **Règles** : (1) une présidence ou une gérance"));
+    expect(rang("    **Règles** : (1) une présidence ou une gérance")).toBeLessThan(rang("17. **Les référentiels 0.12**"));
+    expect(rang("17. **Les référentiels 0.12**")).toBeLessThan(rang("18. **Cogent, la version 0.12 encore**"));
+    expect(rang("18. **Cogent, la version 0.12 encore**")).toBeLessThan(rang("## 10. Travaux voisins"));
+    expect(methode).toContain("**Le lien d'AS174 vers Holdings est écrit, « probable »**");
+    expect(methode).toContain("Holdings s'écrit « maison mère non trouvée au 04/12/2026 »");
+    expect(readFileSync("docs/sources.md", "utf8")).toContain("**Lecture de Cogent, tour suivant**");
+    expect(readFileSync("docs/sources.md", "utf8")).toContain("`Sovermap-bot/0.1.0 (+https://sovermap.com/methode; contact@sovermap.com)`");
+    expect(readFileSync("docs/sources.md", "utf8")).toContain("**l'écart du flux `/cgi-bin/browse-edgar` du lot 6 reste dit**");
+    expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**L'écart de la fiche 36 est levé**");
     expect(methode).toContain("**jamais un second producteur**");
     expect(methode).toContain("Le nombre de liens qui comptent GLEIF comme second producteur passe de 33 à 0.");
     expect(methode).toContain("deux producteurs sans lien avec la société doivent concorder");
