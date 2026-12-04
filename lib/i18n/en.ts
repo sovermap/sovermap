@@ -345,6 +345,8 @@ export const en = {
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Headquarters of the company: ${paysSociete}; of its parent company: ${paysMere}.`,
       sansMere: "Parent company undetermined.",
+      /** The chain's summary: the company's country, its parent company not found. */
+      valeurSansMere: (pays: string) => `${pays} (parent company not found)`,
       /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
       societeSeule: (paysSociete: string, date: string | null) =>
         `Headquarters of the company: ${paysSociete}; parent company not found${date === null ? "" : ` on ${date}`}.`,

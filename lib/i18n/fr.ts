@@ -338,6 +338,8 @@ export const fr = {
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Siège de la société${NBSP}: ${paysSociete}${NBSP}; de sa maison mère${NBSP}: ${paysMere}.`,
       sansMere: "Maison mère non déterminée.",
+      /** The chain's summary: the company's country, its parent company not found. */
+      valeurSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
       /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
       societeSeule: (paysSociete: string, date: string | null) =>
         `Siège de la société${NBSP}: ${paysSociete}${NBSP}; maison mère non trouvée${date === null ? "" : ` au ${date}`}.`,

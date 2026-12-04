@@ -194,6 +194,10 @@ export function VueRadiographie({
   // The chain, from the site to the country of a seat (its forms: Chaine.tsx): each company's retained seat, the farther
   // of its own and its ultimate parent's (ARRÊT 2), as the collection published it.
   const paysRetenus = [...new Set(lesSocietes.flatMap((so) => (so.paysRetenu === null ? [] : [pays(so.paysRetenu)])))];
+  // The countries of the companies whose parent was not found: shown, never ranked (D.7, method 0.4).
+  const paysSansMere = [
+    ...new Set(lesSocietes.flatMap((so) => (so.categorie === "non déterminé" ? [pays(so.pays)] : []))),
+  ];
   const etapes: Etape[] = [
     { couche: 1, libelle: t.site, valeur: r.nomWeb, brute: true, horsUE: null },
     {
@@ -237,11 +241,13 @@ export function VueRadiographie({
       couche: 7,
       libelle: t.pays.titre,
       valeur:
-        web === null || paysRetenus.length === 0
-          ? web === null
-            ? t.nonDetermine
-            : categorie(web.categorie)
-          : t.pays.valeur(t.liste(paysRetenus), categorie(web.categorie)),
+        web === null
+          ? t.nonDetermine
+          : paysRetenus.length > 0
+            ? t.pays.valeur(t.liste(paysRetenus), categorie(web.categorie))
+            : paysSansMere.length > 0
+              ? t.pays.valeurSansMere(t.liste(paysSansMere))
+              : categorie(web.categorie),
       brute: false,
       // The collection's verdict (rule C2-4): the company that serves the site, or its parent, outside the EU.
       horsUE: web === null ? null : web.horsUE,
