@@ -36,7 +36,20 @@ export function groupesRobots(texte: string): GroupeRobots[] {
 }
 
 /**
- * What a robots.txt, indexing open, gets wrong against the robots policy (C3-2): the group of each training token keeps
+ * What a robots.txt, indexing open, gets wrong against the robots policy, group by group (C3-2 and G.4): the group of
+ * each token of a policy keeps it out of each of its paths; the « * » group keeps no robot out of anything; nothing
+ * forbids the whole site. In French, each message once.
+ */
+export function ecartsPolitiqueRobotsIA(
+  texte: string,
+  politique: readonly { jetons: readonly string[]; chemins: readonly string[] }[],
+): string[] {
+  const ecarts = politique.flatMap((p) => ecartsPolitiqueRobots(texte, p.jetons, p.chemins));
+  return [...new Set(ecarts)];
+}
+
+/**
+ * What a robots.txt, indexing open, gets wrong against one group of the robots policy: the group of each token keeps
  * it out of each path; the « * » group keeps no robot out of anything; nothing forbids the whole site. In French.
  */
 export function ecartsPolitiqueRobots(texte: string, jetons: readonly string[], chemins: readonly string[]): string[] {

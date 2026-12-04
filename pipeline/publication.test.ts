@@ -394,6 +394,130 @@ describe("the figures", () => {
     });
     expect(avant).not.toHaveProperty("citer");
   });
+
+  it("reads « every host silent » from the layer's reason, not from its list of hosts, which may be cut (D.2)", () => {
+    const e = etat(4, 0);
+    const hote = (etatHote: "ok" | "echec") =>
+      ({
+        hote: "ns1.x.example",
+        etat: etatHote,
+        as: [],
+        exploitants: [],
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+      }) as never;
+    const indetermine = { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const };
+    const dom = (d: string) => e.domaines.get(d) as EnregistrementDomaine;
+    // d0: the reason says every host was silent, whatever the list shows (it was cut): out of the figures.
+    e.domaines.set("d0.example", {
+      ...dom("d0.example"),
+      serveursDeNoms: { hotes: [hote("ok")], ...indetermine, raison: "hotes-muets" },
+    });
+    // d1: the first hosts, the only ones kept, are silent, but a later one answered: the reason is its own, it stays in.
+    e.domaines.set("d1.example", {
+      ...dom("d1.example"),
+      serveursDeNoms: { hotes: [hote("echec"), hote("echec")], ...indetermine, raison: "exploitant-inconnu" },
+    });
+    // d2: no reason (a record before the method 0.4) and every host silent in its list: out, as before.
+    e.domaines.set("d2.example", { ...dom("d2.example"), serveursDeNoms: { hotes: [hote("echec")], ...indetermine } });
+    // d3: a layer with a verdict, no reason (determined), whose bounded list shows only silent hosts: it answered.
+    e.domaines.set("d3.example", {
+      ...dom("d3.example"),
+      serveursDeNoms: { hotes: [hote("echec")], categorie: "France", horsUE: false, niveau: "confirmé" },
+    });
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      serveursDeNoms: { domaines: number; neRepondentPas: number };
+    };
+    expect(c.serveursDeNoms).toMatchObject({ domaines: 2, neRepondentPas: 2 });
+  });
+
+  it("counts apart the domains whose company is known and whose parent was not found, in every layer (D.2)", () => {
+    const e = etat(4, 0);
+    const indetermine = (
+      n: EnregistrementNom,
+      raison: "mere-non-trouvee" | "exploitant-inconnu",
+    ): EnregistrementNom => ({
+      ...n,
+      categorie: "non déterminé",
+      horsUE: null,
+      niveau: "non déterminé",
+      raison,
+    });
+    const nomDe = (d: string) => e.noms.get("www." + d) as EnregistrementNom;
+    e.noms.set("www.d0.example", indetermine(nomDe("d0.example"), "mere-non-trouvee"));
+    e.noms.set("www.d1.example", indetermine(nomDe("d1.example"), "mere-non-trouvee"));
+    e.noms.set("www.d2.example", indetermine(nomDe("d2.example"), "exploitant-inconnu"));
+    const d0 = e.domaines.get("d0.example") as EnregistrementDomaine;
+    e.domaines.set("d0.example", {
+      ...d0,
+      serveursDeNoms: {
+        ...d0.serveursDeNoms,
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+        raison: "mere-non-trouvee",
+      },
+    });
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      chiffreTitre: {
+        domaines: number;
+        nonDetermine: number;
+        mereNonTrouvee: number;
+        mereNonTrouveePourcent: number;
+        nonDeterminePourcent: number;
+      };
+      serveursDeNoms: { nonDetermine: number; mereNonTrouvee: number };
+    };
+    // Two domains of four: parent not found; one: network without a company; the sum is the old « undetermined » count.
+    expect(c.chiffreTitre).toMatchObject({
+      domaines: 4,
+      nonDetermine: 1,
+      mereNonTrouvee: 2,
+      mereNonTrouveePourcent: 50,
+      nonDeterminePourcent: 25,
+    });
+    expect(c.serveursDeNoms).toMatchObject({ nonDetermine: 0, mereNonTrouvee: 1 });
+  });
+
+  it("counts apart the domains whose name servers (or mail hosts) all stay silent, out of the denominator (D.2)", () => {
+    const e = etat(4, 0);
+    const hote = (nomHote: string, etatHote: "ok" | "echec") =>
+      ({
+        hote: nomHote,
+        etat: etatHote,
+        as: [],
+        exploitants: [],
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+      }) as never;
+    const indetermine = { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const };
+    const [d0, d1, d2, d3] = ["d0.example", "d1.example", "d2.example", "d3.example"].map((d) => e.domaines.get(d));
+    // d0: its two name servers are silent: out of the figures, counted apart. d1: one silent, one answered (undetermined
+    // here: it stays in). d2: no host at all: it stays in, undetermined, as before. d3: the answering hosts, France.
+    e.domaines.set("d0.example", {
+      ...d0!,
+      serveursDeNoms: { hotes: [hote("ns1.d0.example", "echec"), hote("ns2.d0.example", "echec")], ...indetermine },
+      messagerie: { ...d0!.messagerie, etat: "ok", hotes: [hote("mx.d0.example", "echec")], ...indetermine },
+    });
+    e.domaines.set("d1.example", {
+      ...d1!,
+      serveursDeNoms: { hotes: [hote("ns1.d1.example", "echec"), hote("ns2.d1.example", "ok")], ...indetermine },
+    });
+    e.domaines.set("d2.example", { ...d2!, serveursDeNoms: { hotes: [], ...indetermine } });
+    e.domaines.set("d3.example", d3!);
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      serveursDeNoms: { domaines: number; nonDetermine: number; neRepondentPas: number };
+      messagerie: { domaines: number; neRepondentPas: number };
+      chiffreTitre: { neRepondentPas: number };
+    };
+    expect(c.serveursDeNoms).toMatchObject({ domaines: 3, nonDetermine: 2, neRepondentPas: 1 });
+    // The mail figure: only d0 has an « ok » mail layer, and all its hosts are silent: apart, none in the figure.
+    expect(c.messagerie).toMatchObject({ domaines: 0, neRepondentPas: 1 });
+    // Every web name of the test answers: none apart in the headline.
+    expect(c.chiffreTitre.neRepondentPas).toBe(0);
+  });
 });
 
 describe("the indexes", () => {

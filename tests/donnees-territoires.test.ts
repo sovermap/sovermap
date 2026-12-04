@@ -74,6 +74,45 @@ describe("the territories' index, read at the border (D.2)", () => {
     };
     expect(lireFichierDepartement(autreCategorie, "35")).toBeNull();
   });
+
+  it("reads « repond »: absent (an older file) means it answered, false means it did not, anything else is refused (D.2)", () => {
+    const avec = (repond: unknown) => ({
+      departement: "35",
+      conseil: [
+        {
+          domaine: "departement.example",
+          categorie: "non déterminé",
+          horsUE: null,
+          ...(repond === undefined ? {} : { repond }),
+        },
+      ],
+      communes: [],
+      groupements: [],
+    });
+    expect(lireFichierDepartement(avec(undefined), "35")?.conseil[0]?.repond).toBe(true);
+    expect(lireFichierDepartement(avec(true), "35")?.conseil[0]?.repond).toBe(true);
+    expect(lireFichierDepartement(avec(false), "35")?.conseil[0]?.repond).toBe(false);
+    expect(lireFichierDepartement(avec("non"), "35")).toBeNull();
+  });
+
+  it("reads « raison »: absent means none, a known reason is kept, any other is refused (D.7)", () => {
+    const avec = (raison: unknown) => ({
+      departement: "35",
+      conseil: [
+        {
+          domaine: "departement.example",
+          categorie: "non déterminé",
+          horsUE: null,
+          ...(raison === undefined ? {} : { raison }),
+        },
+      ],
+      communes: [],
+      groupements: [],
+    });
+    expect(lireFichierDepartement(avec(undefined), "35")?.conseil[0]?.raison).toBeNull();
+    expect(lireFichierDepartement(avec("mere-non-trouvee"), "35")?.conseil[0]?.raison).toBe("mere-non-trouvee");
+    expect(lireFichierDepartement(avec("parce que"), "35")).toBeNull();
+  });
 });
 
 describe("the territories' addresses (spec EX-26)", () => {

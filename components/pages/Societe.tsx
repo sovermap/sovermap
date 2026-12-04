@@ -66,7 +66,7 @@ export async function metadonneesSociete(
 export async function PageSociete({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
   const t = d.societes;
-  const { nombre } = formats(langue);
+  const { nombre, date } = formats(langue);
   const { cle } = await params;
   if (!estCleSociete(cle)) notFound();
   const valeurs = await exigerAdressePropre(chemin(langue, `/societes/${cle}`), searchParams, REGLES);
@@ -106,7 +106,10 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
         <h2 id="titre-chaine">{t.chaine}</h2>
         <p>{t.pays(nomPays(s.pays, langue) ?? s.pays)}</p>
         {s.mere === null ? (
-          <p>{t.mereInconnue}</p>
+          <>
+            <p>{t.mereInconnue}</p>
+            {s.mereCherchee === null ? null : <p className="releve-note">{t.mereCherchee(date(s.mereCherchee))}</p>}
+          </>
         ) : s.mere === cle ? (
           <p>{t.sommet}</p>
         ) : s.maillons.length === 0 ? (
@@ -127,12 +130,22 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             ))}
           </ol>
         )}
-        {s.categorie === "non déterminé" ? null : (
+        {s.categorie === "non déterminé" ? null : s.paysRetenu === null ? (
+          // A seat not established (its parent not found; a company outside Europe by its own seat): its own country and
+          // its category, with the parent company said not found: no « retained seat », nothing to explain.
+          <p>
+            {t.siegeSansMere(
+              t.siegeCourt(
+                nomPays(s.pays, langue) ?? d.radiographie.categories[s.categorie],
+                d.radiographie.categories[s.categorie],
+              ),
+            )}
+          </p>
+        ) : (
           <>
             <p>
               {t.siege(
-                (s.paysRetenu === null ? null : nomPays(s.paysRetenu, langue)) ??
-                  d.radiographie.categories[s.categorie],
+                nomPays(s.paysRetenu, langue) ?? d.radiographie.categories[s.categorie],
                 d.radiographie.categories[s.categorie],
               )}
             </p>

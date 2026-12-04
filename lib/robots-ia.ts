@@ -27,6 +27,43 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
 ];
 
 /**
+ * The robots of the AI assistants: they index for an assistant's search or read a page because a person asked
+ * (« OAI-SearchBot », « ChatGPT-User »…). Welcome everywhere but on the legal notices (G.4 of chantier 4). Each token
+ * is written as its company writes it: OpenAI (https://developers.openai.com/api/docs/bots), Anthropic (support.claude.com,
+ * « Does Anthropic crawl data from the web »), Perplexity (https://docs.perplexity.ai/guides/bots), all three read on
+ * 04/12/2026; Amazon, Meta and Mistral AI, read on 29/11/2026 (docs/referencement.md, « Les robots »).
+ */
+export const ROBOTS_ASSISTANTS: readonly string[] = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Amzn-SearchBot",
+  "Amzn-User",
+  "meta-webindexer",
+  "meta-externalfetcher",
+  "MistralAI-User",
+  "MistralAI-Index",
+];
+
+/**
+ * The legal notices, in French and in English: no AI robot reads them (the owner's decision, G.4 of chantier 4: they
+ * carry his name, and these robots do not all respect a « noindex »). Search engines are not concerned.
+ */
+export const CHEMINS_SANS_IA: readonly string[] = ["/mentions-legales", "/en/mentions-legales"];
+
+/** The policy of robots.txt, group by group: the tokens of a group, and the paths its robots never read. */
+export const POLITIQUE_ROBOTS: readonly { jetons: readonly string[]; chemins: readonly string[] }[] = [
+  {
+    jetons: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
+    chemins: ["/radiographie/", "/en/radiographie/", ...CHEMINS_SANS_IA],
+  },
+  { jetons: ROBOTS_ASSISTANTS, chemins: CHEMINS_SANS_IA },
+];
+
+/**
  * The pages training robots never read: the radiographies, in French and in English (plan K);
  * « /radiographie-de-sovermap » is another page.
  */

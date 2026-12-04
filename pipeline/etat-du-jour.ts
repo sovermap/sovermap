@@ -231,6 +231,7 @@ export function construireEtat(
         categorie: c.categorie,
         horsUE: c.horsUE,
         niveau: c.niveau,
+        ...(c.raison === null ? {} : { raison: c.raison }),
         controle,
       });
     };
@@ -297,7 +298,13 @@ export function construireEtat(
           ds: z.etat === "ok" ? z.ad : z.etat === "echec" ? null : false,
           caa: z.echecs.includes("CAA") ? null : z.caa,
         },
-        serveursDeNoms: { hotes: ns.hotes.map(hoteDe), categorie: ns.categorie, horsUE: ns.horsUE, niveau: ns.niveau },
+        serveursDeNoms: {
+          hotes: ns.hotes.map(hoteDe),
+          categorie: ns.categorie,
+          horsUE: ns.horsUE,
+          niveau: ns.niveau,
+          ...(ns.raison === null ? {} : { raison: ns.raison }),
+        },
         messagerie: {
           etat: z.mxEtat,
           mx: z.mx,
@@ -305,6 +312,13 @@ export function construireEtat(
           categorie: mx.categorie,
           horsUE: mx.horsUE,
           niveau: desaccordMx ? "non déterminé" : mx.niveau,
+          // A disagreement of the control resolver gives its reason only to a layer that was determined: a layer that
+          // stayed undetermined, or silent, keeps its own.
+          ...(mx.raison !== null
+            ? { raison: mx.raison }
+            : desaccordMx && mx.horsUE !== null
+              ? { raison: "desaccord" as const }
+              : {}),
           spf: z.echecs.includes("TXT")
             ? { statut: "echec", inclus: [], reseaux: [], reseauxTotal: 0, nonEvalues: 0 }
             : spf === undefined

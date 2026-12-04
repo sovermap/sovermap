@@ -13,7 +13,15 @@ import type { PageDeTexte, Segment } from "@/lib/textes";
 /** The whole text of a page, its spaces made plain. */
 const texteDe = (p: PageDeTexte): string => {
   const texte = (s: Segment) =>
-    typeof s === "string" ? s : "valeur" in s ? s.valeur : "citation" in s ? s.citation : s.lien;
+    typeof s === "string"
+      ? s
+      : "valeur" in s
+        ? s.valeur
+        : "citation" in s
+          ? s.citation
+          : "donnee" in s
+            ? s.donnee
+            : s.lien;
   const blocs = p.sections.flatMap((section) =>
     section.blocs.flatMap((b) =>
       "paragraphe" in b ? [b.paragraphe.map(texte).join("")] : b.liste.map((l) => l.map(texte).join("")),

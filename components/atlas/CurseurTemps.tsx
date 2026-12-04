@@ -38,9 +38,18 @@ export function CurseurTemps({ jours, langue }: { jours: readonly JourPublie[]; 
           pc(jour.chiffreTitre.auMoinsPourcent),
           pc(jour.chiffreTitre.probablePourcent),
           pc(jour.chiffreTitre.nonDeterminePourcent),
+          jour.chiffreTitre.mereNonTrouveePourcent > 0 ? pc(jour.chiffreTitre.mereNonTrouveePourcent) : null,
         )}
       </p>
-      {jour.reglesChangees ? <p className="releve-note">{t.reglesChangees(jour.methode)}</p> : null}
+      {/* The place of the note is reserved whatever the day (no jump of the page when the slider moves, F.12); the
+          method's number is named only on the day it changed: the rules also move with the referentials and sources. */}
+      <p className="releve-note curseur-regles" aria-hidden={jour.reglesChangees ? undefined : true}>
+        {jour.reglesChangees
+          ? jours[i - 1]?.methode !== jour.methode
+            ? t.reglesChangees(jour.methode)
+            : t.reglesChangeesAutres
+          : null}
+      </p>
     </div>
   );
 }

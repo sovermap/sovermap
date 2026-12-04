@@ -14,9 +14,10 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   chapo: "Everything Sovermap publishes may be reused freely. Here is the day’s state, as open files.",
   fichiers: "The day’s files",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
-  sansLiens: "Their download links will be given here when the site opens.",
+  sansLiens: "The download links are not available at the moment.",
   fichiersDate: (date: string) => `The state published on ${date}, replaced every day.`,
   /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word, in French (pipeline/citer.ts). */
+  sansReference: "The reference to write appears once the day’s state is published.",
   citer: (reference: string) => `To cite: “${reference}”`,
   noms: {
     "sovermap-domains.csv": "the domains, layer by layer (CSV)",
@@ -27,7 +28,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "sovermap-ministries.json": "the ministries and services (JSON)",
     "sovermap-countries.csv": "the countries of the headquarters (CSV)",
     "sovermap-countries.json": "the countries of the headquarters (JSON)",
-    "datapackage.json": "the schema of each file, its fields described in French, its licence and its sources",
+    "datapackage.json":
+      "the schema of each file, its fields described in French and in English, its licence and its sources",
     SHA256SUMS: "the checksums",
     "donnees-courant.tar.gz": "the day’s complete state, as the site reads it",
   },
@@ -102,14 +104,31 @@ export const llms: typeof Francais.llms = {
   resume:
     "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument: it measures through the DNS alone, then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
+  chiffres: "The day’s headline figure",
+  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
+    `On ${jour}: at least ${auMoins} of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union (confirmed by two independent sources); ${probable} more at a “probable” level; ${nonDetermine} “undetermined”. The country of the headquarters, never where the servers are.`,
+  citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",
+  pages: "The pages that answer",
   liens: {
     methode: ["Method", "the method, which anyone can redo by hand"],
     sources: ["Sources", "the register of the sources, with their licences"],
     donnees: ["Data", "the open files, their licences and their checksums"],
     code: ["Code", "the code and the history of the data"],
     anglais: ["English", "the same pages in English (the X-rays of the ‘State’ scope only)"],
+    questions: [
+      "Frequently asked questions",
+      "who hosts the French State’s websites, what share depends on a headquarters outside the EU, “undetermined”, the CLOUD Act, SecNumCloud, with the day’s figures",
+    ],
+    citer: ["Cite Sovermap", "the reference to write for the data, the site, a page or a figure"],
+    atlas: ["The Atlas", "the day’s headline figure, the countries of the headquarters and the search for a domain"],
+    ministeres: ["The ministries", "the sites of each ministry and State service, and who serves them"],
+    societes: [
+      "The companies and organisations",
+      "those that serve the measured sites, their chain of ownership, the country of their headquarters",
+    ],
+    territoires: ["The territories", "the sites of the regions, departments, communes and groups of communes"],
   },
   ferme: "Sovermap is not yet open to robots.",
 };

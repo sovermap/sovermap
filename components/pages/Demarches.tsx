@@ -158,7 +158,9 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
                 <td className={d.mesure?.etat === "ok" && d.mesure.horsUE === true ? "hors-ue" : undefined}>
                   {d.mesure === null || d.mesure.etat !== "ok"
                     ? null
-                    : mots.radiographie.categories[d.mesure.categorie]}
+                    : d.mesure.categorie === "non déterminé" && d.mesure.raison !== null
+                      ? mots.radiographie.raisonsCourtes[d.mesure.raison]
+                      : mots.radiographie.categories[d.mesure.categorie]}
                 </td>
               </tr>
             ))}

@@ -87,6 +87,7 @@ import { fichiersSchemas, schemaDe, valider } from "../schemas";
 import {
   chaineDepuisSociete,
   maillonsDe,
+  mereCherchee,
   type ReferentielAs,
   type ReferentielSocietes,
   siegeRetenu,
@@ -95,6 +96,8 @@ import {
 import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
 import { type EtatSource, releverManuel, telechargerSources } from "../telechargements";
+import { joursDeCollecte } from "../collectes";
+import { ligneEchecsParRegistre } from "../echecs-par-registre";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
 import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
@@ -111,7 +114,7 @@ const VERSION_CLASSEMENT = 1;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.2 until the rule C2-4 of chantier 2 (part C). */
-const METHODE = "0.3.3";
+const METHODE = "0.4";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
@@ -409,6 +412,8 @@ type EtatJson = {
   jours: number;
   versions: { regles: Record<string, unknown> };
   qualite?: { pannesConfirmeesPourcent?: number; regleSousZoneInterne?: unknown };
+  /** The days published so far (pipeline/collectes.ts): read back with care, never trusted. */
+  collectes?: unknown;
 };
 
 function lirePublie(dossier: string | undefined): { etat: Etat; meta: EtatJson } | null {
@@ -860,6 +865,8 @@ async function principal(): Promise<number> {
       path.join(travail, `resume-tranche-${TRANCHE}.md`),
       `- Tranche ${TRANCHE} : ${r.domaines.length} domaines et ${r.noms.length} noms mesurés en ${r.minutes} min${arret}.\n`,
     );
+    // Where the failures are, by registry: an unexplained day of 15 % of failed domains was undiagnosable without it.
+    console.log(ligneEchecsParRegistre(r.domaines));
     console.log(`collecte : tranche ${TRANCHE} écrite (${r.minutes} min)`);
     // Exit 2: the half stopped (the emergency stop); the next half does not run, the assembly keeps the diagnosis.
     return r.arret === null ? 0 : 2;
@@ -1068,6 +1075,8 @@ async function principal(): Promise<number> {
           ),
           maillons: maillonsDe(cle, ref.societes),
           controle: chaine.mere?.controle ?? null,
+          // The day the parent was searched for without result (« maison mère non trouvée au JJ/MM »; D.2, method 0.4).
+          mereCherchee: chaine.mere === null ? mereCherchee(cle, ref.societes) : null,
         },
       ] as const;
     }),
@@ -1274,6 +1283,14 @@ async function principal(): Promise<number> {
       pointDeMesure: "serveur de GitHub Actions (ubuntu-24.04)",
       resolveur: "Knot Resolver 6.5.1, validation DNSSEC",
     },
+    // The days published, the last 60 (the Quality page shows the last 30): this day joins the list the published state
+    // holds, or the days of the data branch's history when it holds none yet (pipeline/collectes.ts).
+    collectes: joursDeCollecte(publie?.meta.collectes, {
+      date,
+      debut: heure,
+      fin: fin.toISOString(),
+      dureeMinutes: Math.round((fin.getTime() - maintenant.getTime()) / 60_000),
+    }),
     versions: { regles: reglesPubliees, dila: dila?.fichier ?? null, schema: VERSION_SCHEMA },
     sources: sources.map((s) => ({
       id: s.id,

@@ -3,6 +3,7 @@
 // follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
 // before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6). The three sections that the browser
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
+import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
 
 const NBSP = " ";
@@ -84,12 +85,13 @@ export const fr = {
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     sources: "Les sources",
-    revision: (date: string) => `Révisé le ${date}.`,
+    /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
+    sommaire: "Sommaire",
+    revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
     /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
     ia: "Texte rédigé par une intelligence artificielle, à partir des sources citées.",
   },
   footer: {
-    version: `Version servie${NBSP}:`,
     independent: "Site indépendant, sans lien avec l’État.",
     /** The links to the text pages, behind an open door. */
     liens: "Pages du site",
@@ -136,6 +138,17 @@ export const fr = {
       gardeFous: "Les garde-fous",
       debit: "La politesse envers les serveurs",
       sources: "Les sources",
+      jours30: `Les 30${NBSP}derniers jours`,
+    },
+    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours30: {
+      intro: `Une ligne par jour${NBSP}: la collecte publiée ce jour-là, son heure de fin et sa durée. Un jour sans collecte publiée est marqué comme tel. La durée va du début de la collecte à la publication, les attentes entre deux départs comprises.`,
+      jour: "Jour",
+      etat: "État",
+      fin: "Fin de la collecte",
+      duree: "Durée",
+      publiee: "publiée",
+      nonPublie: "non publiée",
     },
     collecte: {
       debut: "Début",
@@ -168,7 +181,6 @@ export const fr = {
       maximum: "Le plus de questions en une seconde vers un même serveur",
       auDela: "Secondes au-delà de 10 questions",
       surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
-      tolerance: `La tolérance juge l’essai de chaque nouvelle version de la collecte${NBSP}: jamais plus de 15${NBSP}questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1${NBSP}% des secondes, si c’est plus). Ces chiffres comptent toutes les questions du jour, celles du résolveur comprises (sa validation DNSSEC, par exemple)${NBSP}; un dépassement n’empêche pas la publication du jour${NBSP}: il est publié ici, et étudié.`,
     },
     sources: {
       fiche: "Fiche",
@@ -187,10 +199,9 @@ export const fr = {
       limite: (s: string) => `limite${NBSP}: ${s}`,
       tenu: "dans la limite",
       depasse: "au-delà de la limite",
-      /** The pace's limits judge the trial of a new version of the collection, never the day's publication. */
-      toleranceEssais: (s: string) => `tolérance des essais${NBSP}: ${s}`,
-      dansTolerance: "dans la tolérance",
-      auDelaTolerance: "au-delà de la tolérance, étudié",
+      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
+      limiteVisee: (s: string) => `limite visée${NBSP}: ${s}`,
+      depasseEtudie: "au-delà de la limite, étudié",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}${NBSP}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Contrôle", valeur: "Valeur", limite: "Limite", resultat: "Résultat" },
     },
@@ -199,7 +210,7 @@ export const fr = {
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
     description: (domaine: string) =>
-      `Radiographie de ${domaine}${NBSP}: serveurs de noms, adresses, réseau, société, maison mère et pays du siège, chacun avec sa source et sa date.`,
+      `Qui héberge ${domaine}${NBSP}? Son réseau, sa société, sa maison mère et leurs pays de siège${NBSP}: chaque couche avec sa source et sa date.`,
     surtitre: "Radiographie",
     chapo:
       "Les couches du site, de son nom au pays du siège de la société qui le sert. Chaque couche donne sa source, sa date et son niveau de confiance.",
@@ -272,9 +283,11 @@ export const fr = {
     serveurs: {
       titre: "Les serveurs de noms",
       valeur: (n: number) => (n === 1 ? "1 serveur de noms" : `${n}${NBSP}serveurs de noms`),
-      dnssec: "DNSSEC",
-      dnssecOui: "réponses validées",
-      dnssecNon: "réponses non validées",
+      /** D.7: a sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
+      dnssecOui: "DNSSEC : le résolveur a pu vérifier les réponses de la zone.",
+      dnssecNon:
+        "DNSSEC : le résolveur n’a pas pu vérifier les réponses de la zone (pas de signature publiée, ou signature non vérifiable). Sovermap ne juge pas ce point, il le décrit.",
+      dnssecLien: "Qu’est-ce que DNSSEC ?",
       source: "DNS, résolveur de la collecte",
     },
     adresses: {
@@ -301,11 +314,36 @@ export const fr = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
     },
+    /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
+    raisonsCourtes: {
+      "mere-non-trouvee": "maison mère non trouvée",
+      "exploitant-inconnu": "réseau sans société reliée",
+      "adresse-incomplete": "adresses incomplètes",
+      "hotes-muets": "aucun serveur ne répond",
+      "sans-adresse": "aucune adresse",
+      desaccord: "résolveurs en désaccord",
+      "sources-insuffisantes": "sources insuffisantes",
+    },
+    /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
+    raisonTitre: "Pourquoi « non déterminé »",
+    raisons: {
+      "mere-non-trouvee":
+        "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
+      "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
+      "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
+      "hotes-muets":
+        "Aucun des serveurs n’a répondu ce jour-là : le domaine est compté à part dans le chiffre de cette couche.",
+      "sans-adresse": "Aucune adresse à examiner.",
+      desaccord: "Le résolveur de contrôle ne voit pas les mêmes sociétés : le niveau reste non déterminé.",
+      "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",
+    },
     exploitant: {
       titre: "L’exploitant",
       role: { "hébergé par": "Hébergé par", "diffusé par": "Diffusé par" },
       preuve: "Preuve",
       aucune: "Aucun exploitant établi",
+      /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      sansSociete: "Aucune société reliée à ce réseau",
       source: (version: string) =>
         `Référentiels de Sovermap, version ${version} (sources de chaque ligne dans le registre)`,
     },
@@ -313,6 +351,8 @@ export const fr = {
       titre: "La maison mère",
       sommet: (nom: string) => `${nom}, au sommet de sa chaîne`,
       nomNonPublie: "nom non publié ce jour-là",
+      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      nonTrouvee: (date: string | null) => (date === null ? "non trouvée" : `non trouvée au ${date}`),
       /** « qui possède qui »: « OVH SAS → OVH Groupe ». */
       chaine: (noms: readonly string[]) => noms.join(" → "),
     },
@@ -323,7 +363,12 @@ export const fr = {
       /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Siège de la société${NBSP}: ${paysSociete}${NBSP}; de sa maison mère${NBSP}: ${paysMere}.`,
-      sansMere: "Maison mère non déterminée.",
+      sansMere: "Maison mère non trouvée.",
+      /** The chain's summary: the company's country, its parent company not found. */
+      valeurSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
+      /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
+      societeSeule: (paysSociete: string, date: string | null) =>
+        `Siège de la société${NBSP}: ${paysSociete}${NBSP}; maison mère non trouvée${date === null ? "" : ` au ${date}`}.`,
     },
     cdn: {
       titre: "Le CDN",
@@ -334,7 +379,7 @@ export const fr = {
     },
     secnumcloud: {
       titre: "Les offres SecNumCloud",
-      valeur: "Pas encore reliées aux sociétés (chantier en cours)",
+      valeur: "Les qualifications ne sont pas reliées aux sociétés dans les données publiées.",
       source: "Catalogue des services qualifiés de l’ANSSI",
     },
     messagerie: {
@@ -356,6 +401,8 @@ export const fr = {
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: "Les sociétés et organismes",
+    /** The title of the list's page for the engines; its heading stays « Les sociétés et organismes ». */
+    titreMeta: "Les sociétés et organismes qui servent les sites publics",
     /** The breadcrumb of the list and of each operator's page (the navigation keeps « Sociétés », DESIGN.md §8). */
     miette: "Sociétés et organismes",
     description: `Les sociétés et organismes publics qui hébergent ou diffusent les sites publics mesurés par Sovermap${NBSP}: qui possède qui, et les pays de leur siège et de celui de leur maison mère.`,
@@ -366,7 +413,8 @@ export const fr = {
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
-    siegeInconnu: "Maison mère non déterminée",
+    /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
+    siegeSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
@@ -378,11 +426,12 @@ export const fr = {
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
     descriptionPage: (nom: string) =>
-      `${nom}${NBSP}: les domaines des sites publics servis, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
+      `Les sites publics servis par ${abrege(nom, 45)}${NBSP}: les domaines, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
     chaine: "Qui possède qui",
     sommet: "Au sommet de sa chaîne.",
-    mereInconnue: `Maison mère non déterminée${NBSP}: aucune source permise ne l’établit.`,
+    mereInconnue: `Maison mère non trouvée${NBSP}: aucune source permise ne l’établit.`,
+    mereCherchee: (date: string) => `Maison mère cherchée sans résultat au ${date}.`,
     chaineNonPubliee: "Chaîne de propriété non publiée ce jour-là.",
     listeDomaines: "Les domaines servis",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
@@ -432,6 +481,8 @@ export const fr = {
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: "Les ministères",
+    /** The title of the list's page for the engines, which takes the words searched; its heading stays « Les ministères ». */
+    titreMeta: `Les ministères${NBSP}: qui héberge leurs sites${NBSP}?`,
     description: `Les ministères et les services de l’État auxquels le Référentiel de la DILA rattache des sites${NBSP}: qui les héberge ou les diffuse, et le pays de son siège ou de sa maison mère.`,
     chapo:
       "Les ministères et les services de l’État auxquels le Référentiel de l’organisation administrative de l’État (DILA) rattache des sites mesurés, dans l’ordre alphabétique.",
@@ -447,7 +498,7 @@ export const fr = {
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
-      `${nom}${NBSP}: ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
+      `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
       "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge).",
@@ -539,8 +590,10 @@ export const fr = {
       domaines: "Domaines",
     },
     aucun: "Aucun site rattaché à ce territoire ce jour-là.",
+    /** A site whose web name did not answer that day: counted apart, never « non déterminé » (D.2). */
+    neRepondPas: "ne répond pas ce jour-là",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
-    attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi. Les territoires se rempliront à la collecte qui suivra le premier rattachement.`,
+    attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; chaque rattachement est «${NBSP}probable${NBSP}» (une seule source).`,
     fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,

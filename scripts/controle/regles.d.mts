@@ -39,6 +39,13 @@ export function alertesDependabot(
 
 export type Echeance = { genre: string; nom: string; fin: string | null; note?: string };
 export const CADENCE_MENSUELLE_JOURS: number;
+export type ExecutionDeWorkflow = { workflow_id: number; name: string; conclusion: string | null; created_at: string };
+export function workflowsEnEchec(runs: readonly ExecutionDeWorkflow[]): { nom: string; date: string }[];
+export function workflowsFragiles(
+  runs: readonly ExecutionDeWorkflow[],
+  seuil?: number,
+): { nom: string; echecs: number }[];
+export function bulletinDejaEnvoye(autres: readonly { created_at: string }[], maintenant: Date): boolean;
 export function alertesEcheances(
   echeances: readonly Echeance[],
   maintenant: Date,

@@ -42,16 +42,17 @@ export type DonneesOuvertes = { date: string; methode: string | null; citer: str
 const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
+/** The form of the reference to cite (pipeline/citer.ts, referenceACiter): the one thing a published state's `citer` is. */
+export const MOTIF_REFERENCE =
+  /^Sovermap, état publié du \d{4}-\d{2}-\d{2}, https:\/\/sovermap\.com\/donnees, Licence Ouverte 2\.0\.$/;
+
 /**
  * The reference to cite, word for word the one of etat.json (pipeline/citer.ts): only when the day's state says it is
  * published, and when it has the reference's form; null otherwise (a day « en préparation » cites nothing).
  */
 function citerDe(etat: EtatPublie): string | null {
   const citer = etat.brut["citer"];
-  return etat.statut === "publie" &&
-    typeof citer === "string" &&
-    citer.length <= 300 &&
-    /^Sovermap, état publié du \d{4}-\d{2}-\d{2}, https:\/\/sovermap\.com\/donnees, Licence Ouverte 2\.0\.$/.test(citer)
+  return etat.statut === "publie" && typeof citer === "string" && citer.length <= 300 && MOTIF_REFERENCE.test(citer)
     ? citer
     : null;
 }

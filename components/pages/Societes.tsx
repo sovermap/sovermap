@@ -20,22 +20,25 @@ import type { PropsPage } from "./proprietes";
 export function metadonneesSocietes(langue: Langue): Metadata {
   const d = dictionnaire(langue);
   return {
-    title: d.societes.titre,
+    title: d.societes.titreMeta,
     description: d.societes.description,
     alternates: alternatesDe(langue, "/societes"),
-    openGraph: partageDe("societe", d.meta.titre(d.societes.titre), d.societes.description, langue),
+    openGraph: partageDe("societe", d.meta.titre(d.societes.titreMeta), d.societes.description, langue),
   };
 }
 
 /** The retained seat (the farther of the company's and its ultimate parent's), as the table says it. */
 function siegeDe(s: SocieteIndex, langue: Langue): string {
   const d = dictionnaire(langue);
-  return s.categorie === "non déterminé"
-    ? d.societes.siegeInconnu
-    : d.societes.siegeCourt(
-        (s.paysRetenu === null ? null : nomPays(s.paysRetenu, langue)) ?? d.radiographie.categories[s.categorie],
-        d.radiographie.categories[s.categorie],
-      );
+  // Always a country: the retained seat's, else the company's own (a company outside Europe whose parent was not
+  // found); a company whose parent was not found, and whose category stays undetermined, says so (D.7).
+  const sonPays = nomPays(s.pays, langue) ?? s.pays;
+  const categorie = d.radiographie.categories[s.categorie];
+  if (s.categorie === "non déterminé") return d.societes.siegeSansMere(sonPays);
+  // A seat not established (its parent not found; a company outside Europe by its own seat): its own country and its
+  // category, with the parent company said not found, never « retained seat » (siegeRetenu, pipeline/societes.ts).
+  if (s.paysRetenu === null) return d.societes.siegeSansMere(d.societes.siegeCourt(sonPays, categorie));
+  return d.societes.siegeCourt(nomPays(s.paysRetenu, langue) ?? categorie, categorie);
 }
 
 // The companies (D.2, R9): those that host or deliver the measured sites that day, in alphabetical order (a list,

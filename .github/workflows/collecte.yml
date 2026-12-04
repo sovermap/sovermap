@@ -1,7 +1,9 @@
 name: Collecte
 
 # The daily collection (brief B of chantier 2, plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
-# which do nothing once the day has started. The measurement runs in three jobs that follow one another (brief B.8):
+# which do nothing once the day is published, nor within 150 minutes of a start, and measure again when the earlier
+# start published nothing (brief of chantier 4, B.3: three starts a day at most). The measurement runs in three jobs
+# that follow one another (brief B.8):
 # the first half of the list, the second half, then the assembly of the day; they have read-only rights; only the
 # publishing job may write (the « donnees » branch and the « donnees-courant » release), and only the alerting job may
 # open or comment an issue. A pull request that touches the collection runs the three measuring jobs alone, on a sample
@@ -15,7 +17,7 @@ on:
     - cron: "17 3 * * *"
     - cron: "47 9 * * *"
     # A third chance (GitHub skipped the run of 03:17 on 22/11/2026 and started the one of 09:47 1 h 38 late); like
-    # 09:47, it does nothing once the day has started, so the servers are never asked twice the same day.
+    # 09:47, it does nothing once the day is published, and measures again only after a start that published nothing.
     - cron: "17 15 * * *"
   workflow_dispatch:
     inputs:
@@ -38,7 +40,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  RESOLVEUR: docker.io/cznic/knot-resolver@sha256:a72a60a9b64d4c050df0c0435ca5cb34171e5c458555b30b4c37c530e2189824 # v6.5.1-20261117
+  RESOLVEUR: docker.io/cznic/knot-resolver@sha256:4dc5df4259115da4ec317de1a7435badf43520087f0fb805e0916da6df515e6d # v6.5.1-20261201
   ESSAI: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun') }}
   ESSAI_DISJONCTEUR: ${{ github.event_name == 'workflow_dispatch' && inputs.essai == 'disjoncteur' }}
   # The size of a trial: a sample of the list, drawn at random (the limit of 200 names holds outside Actions only).
@@ -62,6 +64,7 @@ jobs:
     outputs:
       date: ${{ steps.date.outputs.date }}
       faite: ${{ steps.publie.outputs.faite }}
+      reprise1: ${{ steps.publie.outputs.reprise1 }}
     steps:
       - id: date
         run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
@@ -70,6 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           DATE: ${{ steps.date.outputs.date }}
+          SHA: ${{ github.sha }}
         run: |
           # The published day. Not found (HTTP 404: no data branch yet, the first day) reads as none; any other error
           # stops here: it is never read as « not done », which would measure the day twice and replace its journal.
@@ -91,11 +95,62 @@ jobs:
           # measurement, never by the run of 09:47 (brief B.7). A failed publication is redone by « Re-run failed jobs ».
           gardees=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-veille-$DATE-" --json key --jq 'length')
           echo "Mesures du jour gardées pour demain : ${gardees:-0}"
-          # A day is measured once (the owner's rule, point 13, § 8): a measurement that started today, even one a guard
-          # stopped or a time limit cut, also ends the day.
-          commencees=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key --jq 'length')
-          echo "Mesures du jour commencées : ${commencees:-0}"
-          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$commencees" != "0" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
+          # A day is measured at most three times (brief of chantier 4, B.3; it replaces the owner's rule of point 13, § 8,
+          # « a day is measured once », which lost the whole day to a single network incident on days 6, 9 and 13 and on
+          # 03/12/2026): a measurement that a guard stopped, or a time limit cut, without publishing does not end the
+          # day; the next departure measures again, once the last one started at least 150 minutes before (never a
+          # second measurement on the heels of the first), up to three starts a day (the schedule's three departures).
+          # The marks of the second halves (« moitie2 ») are not starts of the day.
+          debuts=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-moitie2-") | not))')
+          commencees=$(printf '%s' "$debuts" | jq 'length')
+          derniere=$(printf '%s' "$debuts" | jq -r 'map(.createdAt) | max // ""')
+          echo "Mesures du jour commencées : ${commencees:-0} (la dernière : ${derniere:-aucune})"
+          nouvelle=true
+          if [ "${commencees:-0}" -ge 3 ]; then nouvelle=false; fi
+          # A start of the day that this very run already made (a re-run of its jobs keeps the run number) is never
+          # measured again: the mark is saved once, its cache key is never renewed.
+          propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-$GITHUB_RUN_ID" --json key --jq 'map(select(.key == env.CLE)) | length')
+          if [ "${propre:-0}" != "0" ]; then nouvelle=false; fi
+          # A date that cannot be read stops the step in red (the arithmetic fails under bash -e): never an open door.
+          if [ -n "$derniere" ]; then
+            age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))
+            if [ "$age" -lt 9000 ]; then nouvelle=false; fi
+          fi
+          # The first half of the day, kept (brief of chantier 4, B.3, the resumption): an earlier start whose first half
+          # ended well left its mark « complete »; the next start measures the second half only, on another machine
+          # (the first half is never measured twice). The mark is trusted only while that start's half still exists
+          # (the Actions cache may have dropped it). A trial never resumes.
+          reprise1=""
+          if [ "$ESSAI" != "true" ]; then
+            # Only a first half measured by the same commit of « main » is kept: the list, the rules and the second half of
+            # the new start come from this commit, and a half from another one would not fit them.
+            cle=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-tranche-1-complete-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-" + env.SHA + "-"))) | sort_by(.createdAt) | map(.key) | last // ""')
+            if [ -n "$cle" ]; then
+              numero="${cle##*-}"
+              presente=$(CLE="collecte-tranche-1-$DATE-$numero" gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-tranche-1-$DATE-$numero" --json key --jq 'map(select(.key == env.CLE)) | length')
+              if [ "$presente" = "1" ]; then reprise1="$numero"; fi
+            fi
+          fi
+          echo "Première moitié gardée du jour : ${reprise1:-aucune}"
+          if [ -n "$reprise1" ]; then
+            # Only the second half is left: its own starts decide (three at most, 40 minutes apart, none after 18:30 UTC). A
+            # second half lasts up to two hours and the clock starts again three hours after a run began: a gap of 150
+            # minutes counted from the mark of the second half (laid about 130 minutes into its run) refused the very start
+            # the clock gives (the fresh review of the pull request 37). Two halves never run at once (the group below).
+            moities=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-" --json key,createdAt --jq '.')
+            commencees2=$(printf '%s' "$moities" | jq 'length')
+            derniere2=$(printf '%s' "$moities" | jq -r 'map(.createdAt) | max // ""')
+            echo "Secondes moitiés du jour commencées : ${commencees2:-0} (la dernière : ${derniere2:-aucune})"
+            nouvelle=true
+            if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi
+            if [ -n "$derniere2" ]; then
+              age2=$(( $(date -u +%s) - $(date -u -d "$derniere2" +%s) ))
+              if [ "$age2" -lt 2400 ]; then nouvelle=false; fi
+            fi
+            if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi
+          fi
+          echo "reprise1=$reprise1" >> "$GITHUB_OUTPUT"
+          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
   # The measurement, in jobs of one run that follow one another (brief B.8: a collection that approaches 3 hours is
   # split; day 3 took 216 minutes): each half of the list is measured in its own job, never two at once (the load on
@@ -104,7 +159,8 @@ jobs:
   # half downloads the sources and checks the fourth rule once a day, and hands them on (never downloaded twice).
   mesurer-1:
     needs: jour
-    if: needs.jour.outputs.faite != 'true'
+    # Not when an earlier start of the day kept its first half (« jour »: reprise1): only the second half is left.
+    if: needs.jour.outputs.faite != 'true' && needs.jour.outputs.reprise1 == ''
     runs-on: ubuntu-24.04
     # A day's half counts its time limits from its job's start (DEBUT_TACHE, below: the wait for a trial and the
     # preparation included), and its job keeps 30 minutes past them for the domains still open and the files (the
@@ -125,6 +181,7 @@ jobs:
       actions: read # lists the runs: a trial waits for the day's collection
     outputs:
       arret: ${{ steps.collecte.outputs.arret }}
+      sonde: ${{ steps.sonde.outputs.sonde }}
     steps:
       # The job's start: its time limits count from here, the wait for a trial and the preparation included.
       - run: echo "DEBUT_TACHE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
@@ -181,14 +238,39 @@ jobs:
             -v "$PWD/pipeline/knot/config.yaml:/etc/knot-resolver/config.yaml:ro" knot-resolver:epingle
           npx tsx pipeline/cli/attendre-resolveur.ts 127.0.0.1:5300
 
+      # The health probe of this machine (brief of chantier 4, B.3; pipeline/sonde.ts): 4 of the 29 measuring jobs ran on a
+      # machine whose path to the DNS servers lost 19 to 27 % of the questions (the others 1.6 to 9.3 %), and each of them
+      # lost its day. 300 domains drawn at random are measured at a gentle pace; above 12 % of them in failure, nothing
+      # of the day starts on this machine: no mark « measurement started » (a probe that failed is no start of the day),
+      # no question, the job ends well and the next job does not start; the clock starts the collection again, on
+      # another machine. A probe that cannot give a verdict (an error) never stops the collection. A trial ends in red
+      # on a degraded machine: it has measured nothing and must be started again.
+      - id: sonde
+        run: |
+          set +e
+          npx tsx pipeline/cli/sonder.ts | tee sonde.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          { echo "### Sonde de la machine"; echo; cat sonde.txt; echo; } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0) echo "sonde=saine" >> "$GITHUB_OUTPUT" ;;
+            2) echo "sonde=degradee" >> "$GITHUB_OUTPUT" ;;
+            *) echo "sonde=sans-verdict" >> "$GITHUB_OUTPUT" ;;
+          esac
+          if [ "$code" = "2" ] && [ "$ESSAI" = "true" ]; then
+            echo "sonde : le chemin de cette machine est dégradé : l'essai ne mesure rien ; à relancer." >&2
+            exit 1
+          fi
+
       # Yesterday: its sources and observations (the Actions cache, never published), and the published state.
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      - run: |
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        run: |
           # Exit code 2: the data branch does not exist yet (the first day). Any other error stops here: it is never read
           # as « no data yet », which would publish a first state over the published one.
           set +e
@@ -209,16 +291,18 @@ jobs:
 
       # IPtoASN is surveyed by hand (its files are closed to robots, docs/sources.md card 18): the latest copy comes
       # from the release « sources-iptoasn » of this repository, never from iptoasn.com.
-      - env:
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download sources-iptoasn --repo "$GITHUB_REPOSITORY" --pattern 'ip2asn-combined-*.tsv.gz' --dir releves || true
-      # A day is measured once (the owner's rule, point 13, § 8): the mark « measurement started » is saved before the
-      # first question, so that neither the run of 09:47 nor a re-run of this job asks the servers again that day, even
-      # after a guard blocked the publication or a time limit cut the job. An error of GitHub's API stops here; so does
-      # a re-run after midnight (the day of « jour » must be the clock's), so does a measurement that could come close
-      # to the next day's (it starts after 18:30 UTC, and its jobs may last 410 minutes: 180 for each half, 30 for the
-      # assembly, 20 for the publication), and so does a run outside « main ».
-      - if: env.ESSAI != 'true'
+      # A day is measured at most three times (brief of chantier 4, B.3, which replaces the rule « once », point 13, § 8):
+      # the mark « measurement started » is saved before the first question, so that no run asks the servers again
+      # within 150 minutes of the last start, nor a fourth time that day (the « jour » job reads the same marks), nor a
+      # second time in the same run (a re-run of its jobs). An error of GitHub's API stops here; so does a re-run after
+      # midnight (the day of « jour » must be the clock's), so does a measurement that could come close to the next
+      # day's (it starts after 18:30 UTC, and its jobs may last 410 minutes: 180 for each half, 30 for the assembly, 20
+      # for the publication), and so does a run outside « main ».
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         env:
           GH_TOKEN: ${{ github.token }}
           DATE: ${{ needs.jour.outputs.date }}
@@ -231,21 +315,38 @@ jobs:
             echo "mesurer : après 18:30 UTC, une mesure du jour pourrait finir après minuit et croiser celle du lendemain ; rien n'est mesuré." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
-          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key --jq 'length')
-          if [ "$commencees" != "0" ]; then
-            echo "mesurer : la mesure du $DATE a déjà commencé une fois ; rien n'est remesuré (une seule interrogation des serveurs par jour)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+          debuts=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-moitie2-") | not))')
+          commencees=$(printf '%s' "$debuts" | jq 'length')
+          derniere=$(printf '%s' "$debuts" | jq -r 'map(.createdAt) | max // ""')
+          if [ "$commencees" -ge 3 ]; then
+            echo "mesurer : la mesure du $DATE a déjà commencé trois fois ; rien n'est remesuré (trois départs par jour au plus)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
+          fi
+          # This very run's own mark (a re-run of its jobs keeps its run number; a cache entry is never renewed, so a
+          # re-run would measure again without a new mark, and the counts above would not move).
+          propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-$GITHUB_RUN_ID" --json key --jq 'map(select(.key == env.CLE)) | length')
+          if [ "$propre" != "0" ]; then
+            echo "mesurer : cette exécution a déjà commencé la mesure du $DATE ; rien n'est remesuré (une relance de ses tâches ne repose jamais les mêmes questions : un nouveau départ est une nouvelle exécution)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 1
+          fi
+          # A date that cannot be read stops the step in red (the arithmetic fails under bash -e): never an open door.
+          if [ -n "$derniere" ]; then
+            age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))
+            if [ "$age" -lt 9000 ]; then
+              echo "mesurer : la mesure du $DATE a commencé il y a moins de 150 minutes ; rien n'est remesuré (jamais deux mesures de suite sans attendre)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+              exit 1
+            fi
           fi
           mkdir -p commencee
           echo "$DATE" > commencee/date
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: commencee
           key: collecte-commencee-${{ needs.jour.outputs.date }}-${{ github.run_id }}
       # actions/cache/save never fails its step: the mark is read back under « main », or nothing is measured. An error
       # of the API is read as « not yet », six times, 20 seconds apart.
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         env:
           GH_TOKEN: ${{ github.token }}
           CLE: collecte-commencee-${{ needs.jour.outputs.date }}-${{ github.run_id }}
@@ -264,6 +365,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
       - id: collecte
+        if: steps.sonde.outputs.sonde != 'degradee'
         env:
           # The day the « jour » job checked, never the clock's (a day's measurement re-run after midnight is refused
           # above; a trial's is measured on the same day).
@@ -322,12 +424,27 @@ jobs:
           done
           echo "mesurer : la première moitié n'a pas pu être gardée pour la suite ; la seconde ne part pas." | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
+      # The mark « first half complete » (brief of chantier 4, B.3, the resumption), only for a half that ended well
+      # (no emergency stop) and was kept above: a later start of the day, after a second half that failed, measures the
+      # second half only, from this half (« jour » reads the mark and checks that the half itself is still there).
+      - if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'
+        run: |
+          mkdir -p complete
+          date -u +%F > complete/date
+      - if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: complete
+          key: collecte-tranche-1-complete-${{ needs.jour.outputs.date }}-${{ github.sha }}-${{ github.run_id }}
 
   # The second half, after the first (never at the same time), from the first's sources and context; never after an
   # emergency stop (the day is lost: the assembly keeps its diagnosis).
   mesurer-2:
     needs: [jour, mesurer-1]
-    if: needs.mesurer-1.outputs.arret == 'false'
+    # After a first half that ended well (its job in success: a job that failed after its measurement, or was cancelled,
+    # keeps its outputs, and the second half would then be measured for nothing), or after an earlier start's kept first
+    # half (the first half's job is then skipped, which needs a status function to let this one run).
+    if: "!cancelled() && needs.jour.result == 'success' && needs.jour.outputs.faite != 'true' && ((needs.mesurer-1.result == 'success' && needs.mesurer-1.outputs.arret == 'false') || (needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != ''))"
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
     # The first half's queue (the review of B.8): another trial's first half never measures at the same time as this one.
@@ -339,6 +456,7 @@ jobs:
       actions: read # lists the runs: a trial waits for the day's collection
     outputs:
       arret: ${{ steps.collecte.outputs.arret }}
+      sonde: ${{ steps.sonde.outputs.sonde }}
     steps:
       - run: echo "DEBUT_TACHE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -385,7 +503,27 @@ jobs:
           docker run -d --name knot --network host --log-opt max-size=200m --log-opt max-file=5 \
             -v "$PWD/pipeline/knot/config.yaml:/etc/knot-resolver/config.yaml:ro" knot-resolver:epingle
           npx tsx pipeline/cli/attendre-resolveur.ts 127.0.0.1:5300
-      # The first half: its sources, the day's context and its measurement (the Actions cache, this run's key).
+      # The health probe of this machine, as the first half's (above): a degraded path starts nothing; the half is
+      # measured on another machine, by the next start of the collection (the first half's result is kept for it).
+      - id: sonde
+        run: |
+          set +e
+          npx tsx pipeline/cli/sonder.ts | tee sonde.txt
+          code=${PIPESTATUS[0]}
+          set -e
+          { echo "### Sonde de la machine"; echo; cat sonde.txt; echo; } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0) echo "sonde=saine" >> "$GITHUB_OUTPUT" ;;
+            2) echo "sonde=degradee" >> "$GITHUB_OUTPUT" ;;
+            *) echo "sonde=sans-verdict" >> "$GITHUB_OUTPUT" ;;
+          esac
+          if [ "$code" = "2" ] && [ "$ESSAI" = "true" ]; then
+            echo "sonde : le chemin de cette machine est dégradé : l'essai ne mesure rien ; à relancer." >&2
+            exit 1
+          fi
+      # The first half: its sources, the day's context and its measurement (the Actions cache): this run's key, or the
+      # key of an earlier run of the day whose first half ended well (« jour » reads it: the first half is never
+      # measured twice).
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -393,29 +531,32 @@ jobs:
             travail/jour.json
             travail/tranche-1.json.gz
             travail/resume-tranche-1.md
-          key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ github.run_id }}
+          key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ needs.jour.outputs.reprise1 != '' && needs.jour.outputs.reprise1 || github.run_id }}
           fail-on-cache-miss: true
-      # The second half is measured once too (the owner's rule, point 13, § 8): its own mark is saved before its first
-      # question and read back, so that a re-run of this job never asks its servers again. The assembly asks nothing; a
-      # re-run of it never compares the day with itself (collecter.ts refuses a « yesterday » of the same day).
-      - if: env.ESSAI != 'true'
+      # The second half of a run is measured once (a start of the day measures both halves, once): its own mark is saved
+      # before its first question and read back, so that a re-run of this job never asks its servers again. The
+      # assembly asks nothing; a re-run of it never compares the day with itself (collecter.ts refuses a « yesterday »
+      # of the same day).
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         env:
           GH_TOKEN: ${{ github.token }}
           DATE: ${{ needs.jour.outputs.date }}
+          EXECUTION: ${{ github.run_id }}
         run: |
-          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-" --json key --jq 'length')
+          # This run's own second half only: an earlier start of the day (another run) has its own marks.
+          commencees=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-$EXECUTION" --json key --jq 'length')
           if [ "$commencees" != "0" ]; then
-            echo "mesurer-2 : la seconde moitié du $DATE a déjà commencé une fois ; rien n'est remesuré (une seule interrogation des serveurs par jour)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "mesurer-2 : la seconde moitié de cette exécution a déjà commencé une fois ; rien n'est remesuré (une relance de la seconde moitié ne repose jamais les mêmes questions)." | tee -a "$GITHUB_STEP_SUMMARY" >&2
             exit 1
           fi
           mkdir -p commencee
           echo "$DATE" > commencee/date
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: commencee
           key: collecte-commencee-${{ needs.jour.outputs.date }}-moitie2-${{ github.run_id }}
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         env:
           GH_TOKEN: ${{ github.token }}
           CLE: collecte-commencee-${{ needs.jour.outputs.date }}-moitie2-${{ github.run_id }}
@@ -431,6 +572,7 @@ jobs:
           echo "mesurer-2 : le témoin « seconde moitié commencée » n'a pas pu être relu ; rien n'est mesuré." | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
       - id: collecte
+        if: steps.sonde.outputs.sonde != 'degradee'
         env:
           DATE: ${{ needs.jour.outputs.date }}
         run: |
@@ -480,7 +622,9 @@ jobs:
   # the whole day, the files, tomorrow's yesterday. No DNS question is asked here.
   assembler:
     needs: [jour, mesurer-1, mesurer-2]
-    if: always() && needs.mesurer-1.result == 'success' && (needs.mesurer-2.result == 'success' || (needs.mesurer-2.result == 'skipped' && needs.mesurer-1.outputs.arret == 'true'))
+    # Not after a probe that found a machine's path degraded (nothing was measured there), and with a first half kept by an
+    # earlier start when this run's own first half was skipped.
+    if: always() && needs.jour.outputs.faite != 'true' && (needs.mesurer-1.result == 'success' || (needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != '')) && needs.mesurer-1.outputs.sonde != 'degradee' && needs.mesurer-2.outputs.sonde != 'degradee' && (needs.mesurer-2.result == 'success' || (needs.mesurer-2.result == 'skipped' && needs.mesurer-1.outputs.arret == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
     permissions:
@@ -505,7 +649,7 @@ jobs:
             travail/jour.json
             travail/tranche-1.json.gz
             travail/resume-tranche-1.md
-          key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ github.run_id }}
+          key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ needs.jour.outputs.reprise1 != '' && needs.jour.outputs.reprise1 || github.run_id }}
           fail-on-cache-miss: true
       - if: needs.mesurer-2.result == 'success'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -522,7 +666,8 @@ jobs:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      - run: |
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        run: |
           # Exit code 2: the data branch does not exist yet (the first day). Any other error stops here: it is never read
           # as « no data yet », which would publish a first state over the published one.
           set +e
@@ -754,9 +899,48 @@ jobs:
             verrouiller "$n"
           fi
 
+  # A probe that found a machine's path degraded measured nothing (brief of chantier 4, B.3): the collection starts again
+  # in five minutes, on another machine (every job of a new run gets a fresh one), and the day's first half, if it ended
+  # well, is kept for it. The clock is the safety net (it starts the collection again 15 minutes after a short success:
+  # horloge/horaires.mjs). At most eight runs of the collection a day, none after 18:00 UTC. Never for a trial.
+  relancer:
+    needs: [jour, mesurer-1, mesurer-2]
+    # Never for a trial: neither a pull request's nor a manual one (« essai » other than « aucun »: the input is an
+    # input of the run, `env.ESSAI` does not exist in a job's condition).
+    if: always() && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun') && (needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: write # starts this workflow again (workflow_dispatch from « main », with the workflow's own token)
+    # « true » when the collection is no longer started again today: the job « alerter » then says it (the day is lost
+    # but for the next day's collection), not only the clock's e-mail after 36 hours.
+    outputs:
+      abandon: ${{ steps.relance.outputs.abandon }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      JOUR: ${{ needs.jour.outputs.date }}
+    steps:
+      - id: relance
+        run: |
+          sleep 300
+          if [ "$(date -u +%H%M)" -ge 1800 ]; then
+            echo "relancer : après 18:00 UTC, le départ n'est pas relancé ; le jour attend le lendemain." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "abandon=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          faites=$(gh run list --repo "$REPO" --workflow collecte.yml --created ">=$JOUR" --limit 100 --json createdAt,event --jq '[.[] | select(.event != "pull_request" and (.createdAt | startswith(env.JOUR)))] | length')
+          if [ "$faites" -ge 8 ]; then
+            echo "relancer : huit exécutions de la collecte ce jour ; rien n'est relancé." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "abandon=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh workflow run collecte.yml --repo "$REPO" --ref main
+          echo "relancer : la collecte repart sur une autre machine." | tee -a "$GITHUB_STEP_SUMMARY"
+
   alerter:
-    needs: [jour, mesurer-1, mesurer-2, assembler, publier]
-    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
+    needs: [jour, mesurer-1, mesurer-2, relancer, assembler, publier]
+    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.relancer.outputs.abandon == 'true' || needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled' || needs.relancer.result == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -770,6 +954,7 @@ jobs:
       RUN: ${{ github.run_number }}
       PUBLICATION: ${{ needs.publier.result }}
       JOUR: ${{ needs.jour.result }}
+      ABANDON: ${{ needs.relancer.outputs.abandon }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
@@ -785,7 +970,8 @@ jobs:
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi
             if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
             if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
-            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse une seconde mesure du même jour)."; fi
+            if [ "$ABANDON" = "true" ]; then echo "**La collecte ne repart plus aujourd'hui** : les sondes ont jugé dégradé le chemin DNS des machines tirées, et la limite des relances est atteinte (18:00 UTC, ou huit exécutions dans le jour). Rien n'a été mesuré sur une machine dégradée ; le jour attend le lendemain."; fi
+            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ] && [ "$ABANDON" != "true" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
             echo
             if [ "$publication_ratee" = true ]; then echo "Voir dans l'exécution ce qui a été envoyé. Exécution n° $RUN (Actions › Collecte)."; else echo "L'état de la veille reste publié. Exécution n° $RUN (Actions › Collecte)."; fi
           } > corps.md

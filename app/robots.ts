@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "@/lib/robots-ia";
+import { POLITIQUE_ROBOTS } from "@/lib/robots-ia";
 import { indexingOpen, origineConfiguree } from "@/lib/site";
 
 // Closed to every robot until the launch (SITE_INDEXING=open, on the owner's decision). Once open (C3-2): the robots
@@ -9,7 +9,9 @@ import { indexingOpen, origineConfiguree } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   if (!indexingOpen()) return { rules: { userAgent: "*", disallow: "/" } };
   const rules: MetadataRoute.Robots["rules"] = [
-    { userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton), disallow: [...CHEMINS_SANS_ENTRAINEMENT] },
+    // The training robots: out of the radiographies and of the legal notices; the assistants' robots: out of the legal
+    // notices only (G.4); any other robot: everywhere.
+    ...POLITIQUE_ROBOTS.map((p) => ({ userAgent: [...p.jetons], disallow: [...p.chemins] })),
     { userAgent: "*", allow: "/" },
   ];
   const origine = origineConfiguree();

@@ -3,6 +3,7 @@
 // inputs too) and two referentials of the repository (the countries' names, the CDN's names). Pure: the page
 // reads the files, this module assembles them.
 import type { EnregistrementDomaine, EnregistrementNom, Hote } from "@/pipeline/publication";
+import type { Raison } from "@/pipeline/types";
 import cdn from "@/referentiels/cdn.json";
 import pays from "@/referentiels/pays.json";
 import type { Langue } from "@/lib/i18n/langue";
@@ -28,6 +29,8 @@ export type SocieteIndex = {
   maillons: Maillon[];
   /** Who controls the top of its chain, as the referential writes it (published from 23/11/2026; null before). */
   controle: string | null;
+  /** The day its parent was searched for without result (« maison mère non trouvée au JJ/MM »); null when none is written. */
+  mereCherchee: string | null;
   /** How many registered domains it serves that day. */
   domaines: number;
 };
@@ -50,6 +53,7 @@ const objet = (v: unknown): Record<string, unknown> | null =>
 const texte = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.trim() !== "" && v.length <= max ? v.trim() : null;
 const codePays = (v: unknown): string | null => (typeof v === "string" && /^[A-Z]{2}$/.test(v) ? v : null);
+const jourIso = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
 /** index/exploitants.json, checked entry by entry: an entry that is not one is left out. */
 export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
@@ -83,6 +87,7 @@ export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
       categorie,
       maillons,
       controle: texte(e["controle"], 300),
+      mereCherchee: jourIso(e["mereCherchee"]),
       domaines: typeof domaines === "number" && Number.isSafeInteger(domaines) && domaines >= 0 ? domaines : 0,
     });
   }
@@ -136,6 +141,8 @@ export type SocieteVue = {
   mere: MereVue;
   categorie: Categorie;
   maillons: Maillon[];
+  /** The day its parent was searched for without result; null when none is written. */
+  mereCherchee: string | null;
 };
 export type ExploitantVu = {
   role: "hébergé par" | "diffusé par";
@@ -177,16 +184,26 @@ export type Radiographie = {
     horsUE: boolean | null;
     niveau: Niveau;
     controle: { resolveur: string; accord: boolean } | null;
+    /** Why the verdict is « non déterminé »; null when determined, and in the records of earlier days. */
+    raison: Raison | null;
     /** Its lists were shortened to stay within its size, or it could not be built that day (identity only). */
     partiel: boolean;
   } | null;
-  serveurs: { ns: string[]; hotes: HoteVu[]; categorie: Categorie; niveau: Niveau; dnssec: boolean | null };
+  serveurs: {
+    ns: string[];
+    hotes: HoteVu[];
+    categorie: Categorie;
+    niveau: Niveau;
+    raison: Raison | null;
+    dnssec: boolean | null;
+  };
   messagerie: {
     etat: string;
     mx: { preference: number; hote: string }[];
     hotes: HoteVu[];
     categorie: Categorie;
     niveau: Niveau;
+    raison: Raison | null;
   };
 };
 
@@ -255,6 +272,7 @@ export function societeVue(cle: string | null, societes: IndexSocietes): Societe
     mere,
     categorie: s.categorie,
     maillons: s.maillons,
+    mereCherchee: s.mereCherchee,
   };
 }
 
@@ -325,6 +343,7 @@ export function radiographieDe(
             horsUE: web.horsUE === true ? true : web.horsUE === false ? false : null,
             niveau: niveauDe(web.niveau),
             controle: web.controle,
+            raison: web.raison ?? null,
             partiel: web.tronque === true || web.reduit === true,
           },
     serveurs: {
@@ -332,6 +351,7 @@ export function radiographieDe(
       hotes: hotesVus(domaine.serveursDeNoms.hotes, index.societes),
       categorie: categorieDe(domaine.serveursDeNoms.categorie),
       niveau: niveauDe(domaine.serveursDeNoms.niveau),
+      raison: domaine.serveursDeNoms.raison ?? null,
       dnssec: domaine.zone.ds,
     },
     messagerie: {
@@ -340,6 +360,7 @@ export function radiographieDe(
       hotes: hotesVus(domaine.messagerie.hotes, index.societes),
       categorie: categorieDe(domaine.messagerie.categorie),
       niveau: niveauDe(domaine.messagerie.niveau),
+      raison: domaine.messagerie.raison ?? null,
     },
   };
 }

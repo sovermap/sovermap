@@ -98,7 +98,15 @@ describe("the English words of the open data and of the error page", () => {
 const LEGALES = ["/corrections", "/accessibilite", "/confidentialite", "/mentions-legales"];
 
 const sorteSegment = (s: Segment) =>
-  typeof s === "string" ? "texte" : "valeur" in s ? "valeur" : "citation" in s ? "citation" : "lien";
+  typeof s === "string"
+    ? "texte"
+    : "valeur" in s
+      ? "valeur"
+      : "citation" in s
+        ? "citation"
+        : "donnee" in s
+          ? "donnee"
+          : "lien";
 
 function ecartsSegments(francais: readonly Segment[], anglais: readonly Segment[], ou: string): string[] {
   const [a, b] = [francais.map(sorteSegment).join(" "), anglais.map(sorteSegment).join(" ")];
@@ -107,6 +115,8 @@ function ecartsSegments(francais: readonly Segment[], anglais: readonly Segment[
     const t = anglais[i];
     if (typeof s === "object" && "valeur" in s && typeof t === "object" && "valeur" in t && s.valeur !== t.valeur)
       return [`${ou}[${i}] : la valeur « ${s.valeur} » devient « ${t.valeur} »`];
+    if (typeof s === "object" && "donnee" in s && typeof t === "object" && "donnee" in t && s.donnee !== t.donnee)
+      return [`${ou}[${i}] : la donnée « ${s.donnee} » devient « ${t.donnee} »`];
     if (typeof s === "object" && "vers" in s && typeof t === "object" && "vers" in t && t.vers !== chemin("en", s.vers))
       return [`${ou}[${i}] : le lien vers ${s.vers} mène à ${t.vers}`];
     return [];

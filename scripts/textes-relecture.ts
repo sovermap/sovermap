@@ -7,7 +7,15 @@ import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
 import type { Bloc, Segment } from "../lib/textes";
 
 const segment = (s: Segment): string =>
-  typeof s === "string" ? s : "lien" in s ? `[${s.lien}](${s.vers})` : "citation" in s ? `« ${s.citation} »` : s.valeur;
+  typeof s === "string"
+    ? s
+    : "lien" in s
+      ? `[${s.lien}](${s.vers})`
+      : "citation" in s
+        ? `« ${s.citation} »`
+        : "donnee" in s
+          ? `{${s.donnee}}`
+          : s.valeur;
 const texte = (segments: readonly Segment[]) => segments.map(segment).join("");
 const bloc = (b: Bloc): string =>
   "paragraphe" in b ? texte(b.paragraphe) : b.liste.map((item) => `- ${texte(item)}`).join("\n");
@@ -29,7 +37,7 @@ for (const page of PAGES_DE_TEXTE) {
   }
   parties.push("**Sources**", page.sources.map((s) => `- ${texte(s)}`).join("\n"));
   parties.push(
-    `*Révisé le ${dateFr(page.revision)}* ; ${page.ia ? "mention de l'IA sous le titre" : "sans mention de l'IA"}.`,
+    `*Dernière modification : ${dateFr(page.revision)}* ; ${page.ia ? "mention de l'IA sous le titre" : "sans mention de l'IA"}.`,
   );
 }
 process.stdout.write(`${parties.join("\n\n")}\n`);

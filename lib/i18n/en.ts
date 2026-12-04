@@ -5,6 +5,7 @@
 // zone and a number with its unit symbol, and compound names are never split (DESIGN.md §6). Its shape is checked
 // against the French one (Dictionnaire, lib/i18n/langue.ts) and by tests/i18n-parite.test.ts: the same keys, in the
 // same order, with the same parameters.
+import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
 
@@ -91,12 +92,13 @@ export const en = {
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     sources: "Sources",
-    revision: (date: string) => `Revised on ${date}.`,
+    /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
+    sommaire: "Contents",
+    revision: (date: string) => `Last updated: ${date}.`,
     /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
     ia: "Text written by artificial intelligence, from the sources cited.",
   },
   footer: {
-    version: "Version served:",
     independent: "Independent site, with no connection to the French State.",
     /** The links to the text pages, behind an open door. */
     liens: "Site pages",
@@ -144,6 +146,18 @@ export const en = {
       gardeFous: "Safeguards",
       debit: "Politeness towards servers",
       sources: "Sources",
+      jours30: "The last 30 days",
+    },
+    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours30: {
+      intro:
+        "One row a day: the collection published that day, the time it ended and how long it took. A day with no collection published is marked as such. The duration runs from the start of the collection to its publication, the waits between two starts included.",
+      jour: "Day",
+      etat: "Status",
+      fin: "Collection ended",
+      duree: "Duration",
+      publiee: "published",
+      nonPublie: "not published",
     },
     collecte: {
       debut: "Start",
@@ -176,8 +190,6 @@ export const en = {
       maximum: "Most queries in one second to any one server",
       auDela: "Seconds above 10 queries",
       surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
-      tolerance:
-        "The tolerance judges the trial of each new version of the collection: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). These figures count all the day’s queries, the resolver’s own included (its DNSSEC validation, for example); an overrun does not prevent the day’s publication: it is published here, and examined.",
     },
     sources: {
       fiche: "Entry",
@@ -196,10 +208,9 @@ export const en = {
       limite: (s: string) => `limit: ${s}`,
       tenu: "within the limit",
       depasse: "beyond the limit",
-      /** The pace's limits judge the trial of a new version of the collection, never the day's publication. */
-      toleranceEssais: (s: string) => `trial tolerance: ${s}`,
-      dansTolerance: "within the tolerance",
-      auDelaTolerance: "beyond the tolerance, examined",
+      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
+      limiteVisee: (s: string) => `target limit: ${s}`,
+      depasseEtudie: "beyond the limit, examined",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Check", valeur: "Value", limite: "Limit", resultat: "Result" },
     },
@@ -208,7 +219,7 @@ export const en = {
   radiographie: {
     titre: (domaine: string) => `${domaine}: who hosts this site?`,
     description: (domaine: string) =>
-      `X-ray of ${domaine}: name servers, addresses, network, company, parent company and country of headquarters, each with its source and its date.`,
+      `Who hosts ${domaine}? Network, company, parent company and countries of headquarters: each layer with its source and date.`,
     surtitre: "X-ray",
     chapo:
       "The site’s layers, from its name to the country of the headquarters of the company that serves it. Each layer gives its source, its date and its confidence level.",
@@ -282,9 +293,11 @@ export const en = {
     serveurs: {
       titre: "Name servers",
       valeur: (n: number) => (n === 1 ? "1 name server" : `${n} name servers`),
-      dnssec: "DNSSEC",
-      dnssecOui: "answers validated",
-      dnssecNon: "answers not validated",
+      /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
+      dnssecOui: "DNSSEC: the resolver could verify the zone’s answers.",
+      dnssecNon:
+        "DNSSEC: the resolver could not verify the zone’s answers (no signature published, or a signature that cannot be checked). Sovermap does not judge this point, it describes it.",
+      dnssecLien: "What is DNSSEC?",
       source: "DNS, the collection’s resolver",
     },
     adresses: {
@@ -309,11 +322,35 @@ export const en = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
     },
+    /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
+    raisonsCourtes: {
+      "mere-non-trouvee": "parent company not found",
+      "exploitant-inconnu": "network with no company linked",
+      "adresse-incomplete": "addresses incomplete",
+      "hotes-muets": "no server answers",
+      "sans-adresse": "no address",
+      desaccord: "resolvers disagree",
+      "sources-insuffisantes": "too few sources",
+    },
+    /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
+    raisonTitre: "Why “undetermined”",
+    raisons: {
+      "mere-non-trouvee":
+        "The company is known, but its parent company was not found: the country to retain is not guessed.",
+      "exploitant-inconnu": "A network is linked to no company: who operates it is not yet known.",
+      "adresse-incomplete": "One family of addresses (IPv4 or IPv6) did not answer that day: nothing is concluded.",
+      "hotes-muets": "None of the servers answered that day: the domain is counted apart in that layer's figure.",
+      "sans-adresse": "No address to examine.",
+      desaccord: "The control resolver does not see the same companies: the level stays undetermined.",
+      "sources-insuffisantes": "A link of the chain does not have enough sources.",
+    },
     exploitant: {
       titre: "Operator",
       role: { "hébergé par": "Hosted by", "diffusé par": "Delivered by" },
       preuve: "Evidence",
       aucune: "No operator established",
+      /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      sansSociete: "No company linked to this network",
       source: (version: string) =>
         `Sovermap’s reference data, version ${version} (each line’s sources in the register)`,
     },
@@ -321,6 +358,8 @@ export const en = {
       titre: "Parent company",
       sommet: (nom: string) => `${nom}, at the top of its chain`,
       nomNonPublie: "name not published that day",
+      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      nonTrouvee: (date: string | null) => (date === null ? "not found" : `not found on ${date}`),
       /** “who owns whom”: “OVH SAS → OVH Groupe”. */
       chaine: (noms: readonly string[]) => noms.join(" → "),
     },
@@ -331,7 +370,12 @@ export const en = {
       /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Headquarters of the company: ${paysSociete}; of its parent company: ${paysMere}.`,
-      sansMere: "Parent company undetermined.",
+      sansMere: "Parent company not found.",
+      /** The chain's summary: the company's country, its parent company not found. */
+      valeurSansMere: (pays: string) => `${pays} (parent company not found)`,
+      /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
+      societeSeule: (paysSociete: string, date: string | null) =>
+        `Headquarters of the company: ${paysSociete}; parent company not found${date === null ? "" : ` on ${date}`}.`,
     },
     cdn: {
       titre: "CDN",
@@ -346,7 +390,7 @@ export const en = {
     },
     secnumcloud: {
       titre: "SecNumCloud offerings",
-      valeur: "Not yet linked to the companies (work in progress)",
+      valeur: "In the published data, the qualifications are not linked to the companies.",
       source: "ANSSI’s catalogue of qualified services",
     },
     messagerie: {
@@ -368,6 +412,8 @@ export const en = {
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: "Companies and organisations",
+    /** The title of the list's page for the engines; its heading stays “Companies and organisations”. */
+    titreMeta: "The companies and organisations that serve public websites",
     /** The breadcrumb of the list and of each operator's page (the navigation keeps “Companies”, DESIGN.md §8). */
     miette: "Companies and organisations",
     description:
@@ -380,7 +426,8 @@ export const en = {
       `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication:
       "The retained headquarters is the farther of the two, the company’s or its parent company’s, by its category (outside the European Union before the Union, the Union before France): it is the one that sets the category, and the thread on the Atlas.",
-    siegeInconnu: "Parent company undetermined",
+    /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
+    siegeSansMere: (pays: string) => `${pays} (parent company not found)`,
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
@@ -392,11 +439,12 @@ export const en = {
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
     descriptionPage: (nom: string) =>
-      `${nom}: the domains of the public websites served, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
+      `The public websites served by ${abrege(nom, 45)}: the domains, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
     pays: (pays: string) => `Country: ${pays}`,
     chaine: "Who owns whom",
     sommet: "At the top of its chain.",
-    mereInconnue: "Parent company undetermined: no permitted source establishes it.",
+    mereInconnue: "Parent company not found: no permitted source establishes it.",
+    mereCherchee: (date: string) => `Parent company searched for without result on ${date}.`,
     chaineNonPubliee: "Chain of ownership not published that day.",
     listeDomaines: "Domains served",
     page: (p: number, n: number) => `Page ${p} of ${n}`,
@@ -447,6 +495,8 @@ export const en = {
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: "Ministries",
+    /** The title of the list's page for the engines, which takes the words searched; its heading stays “Ministries”. */
+    titreMeta: "The ministries: who hosts their websites?",
     description:
       "The ministries and State services to which DILA’s Référentiel links sites: who hosts or delivers them, and the country of its headquarters or of its parent company.",
     chapo:
@@ -463,7 +513,7 @@ export const en = {
     surtitreService: "Central administration",
     titrePage: (nom: string) => `${nom}: who hosts its sites?`,
     descriptionPage: (nom: string) =>
-      `${nom}: its sites, the company or organisation that serves each of them, and the country of its headquarters or of its parent company’s.`,
+      `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
     repartition: "Country of retained headquarters",
     repartitionNote:
       "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it).",
@@ -556,9 +606,11 @@ export const en = {
       domaines: "Domains",
     },
     aucun: "No site attached to this territory that day.",
+    /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
+    neRepondPas: "does not answer that day",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire:
-      "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday. The territories will fill up with the collection that follows the first link.",
+      "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday.",
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
     source:
       "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE); each link is “probable” (a single source).",
