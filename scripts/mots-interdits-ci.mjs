@@ -41,6 +41,13 @@ if (liste.mots.length === 0 || liste.empreintes.length === 0) {
 }
 const compilee = compiler(liste);
 
+// A pull request of Dependabot carries third parties' words (the release notes of the packages it updates, in its text and in
+// its commit's message): compared with the list, where the verdict is public, they would let a maintainer learn which of
+// his guesses is a word of the list. Its free texts (title, text, branch, commit messages) are not read; its files, its
+// identities and its commit hashes are (the fresh security review of the PR 50).
+const deDependabot =
+  (process.env.EVENEMENT ?? "") === "pull_request" && (process.env.AUTEUR ?? "") === "dependabot[bot]";
+
 /** @param {string[]} args */
 const git = (...args) =>
   execFileSync("git", args, { encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
@@ -75,23 +82,26 @@ let identites = 0;
 let anciens = 0;
 for (const sha of commits) {
   if (estCommitAncien(sha, compilee)) anciens += 1;
-  const [an = "", ae = "", cn = "", ce = "", ...message] = git("show", "-s", "--format=%an%x00%ae%x00%cn%x00%ce%x00%B", sha).split(
-    "\0",
-  );
+  const [an = "", ae = "", cn = "", ce = "", ...message] = git(
+    "show",
+    "-s",
+    "--format=%an%x00%ae%x00%cn%x00%ce%x00%B",
+    sha,
+  ).split("\0");
   if (!identitePermise(an, ae) || !identitePermise(cn, ce)) identites += 1;
-  if (touche(chercher(message.join("\n"), compilee))) commitsTouches += 1;
+  if (!deDependabot && touche(chercher(message.join("\n"), compilee))) commitsTouches += 1;
 }
 
 // The pull request's title, text and branch.
 let textes = 0;
 for (const nom of ["TITRE", "TEXTE", "BRANCHE"]) {
-  if (touche(chercher(process.env[nom] ?? "", compilee))) textes += 1;
+  if (!deDependabot && touche(chercher(process.env[nom] ?? "", compilee))) textes += 1;
 }
 
 const trouves = fichiersTouches + commitsTouches + identites + anciens + textes;
 console.log(
   `mots-interdits : ${trouves === 0 ? "OK" : "ÉCHEC"} ; liste : ${liste.mots.length} mots, ${liste.empreintes.length} empreintes ; ` +
-    `relus : ${fichiers.length} fichiers, ${commits.length} commit(s), le titre, le texte et la branche ; ` +
+    `relus : ${fichiers.length} fichiers, ${commits.length} commit(s), ${deDependabot ? "ni le titre, ni le texte, ni la branche, ni les messages (PR de Dependabot : textes de tiers)" : "le titre, le texte et la branche"} ; ` +
     `trouvés : ${fichiersTouches} fichier(s), ${commitsTouches} message(s) de commit, ${identites} identité(s) non permise(s), ` +
     `${anciens} commit(s) de l'ancien dépôt, ${textes} texte(s) de la PR.`,
 );

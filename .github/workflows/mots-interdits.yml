@@ -7,7 +7,9 @@ name: Mots interdits
 # « main » has none. Untrusted fields reach the script through the environment only. It prints numbers only.
 # Never « pull_request_target »: a fork would then get the secret, and the job's verdict on words it chose would tell it,
 # one guess at a time, what the list holds. A run started by Dependabot gets Dependabot's secrets only: the same list is
-# written there (scripts/entretien/secret-dependabot.mjs), so the job reads it on a pull request of Dependabot too.
+# written there (scripts/entretien/secret-dependabot.mjs), so the job reads its files, identities and hashes on a pull
+# request of Dependabot too; its texts (title, text, branch, commit messages) are third parties' and are never compared with
+# the list: the verdict is public, and would tell a package's maintainer which of his guesses is a word of the list.
 # Without the secret (a fork), the job says so and passes.
 
 on:
@@ -35,6 +37,7 @@ jobs:
       NUMERO: ${{ github.event.pull_request.number }}
       BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       TETE: ${{ github.event.pull_request.head.sha || github.sha }}
+      AUTEUR: ${{ github.event.pull_request.user.login }}
       TITRE: ${{ github.event.pull_request.title }}
       TEXTE: ${{ github.event.pull_request.body }}
       BRANCHE: ${{ github.head_ref || github.ref_name }}

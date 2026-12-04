@@ -63,7 +63,12 @@ function depot() {
 }
 
 const garde = (d: string, args: string[], lignes: string, env: Record<string, string> = {}) =>
-  spawnSync(process.execPath, [GARDE, ...args], { cwd: d, input: lignes, encoding: "utf8", env: { ...process.env, ...env } });
+  spawnSync(process.execPath, [GARDE, ...args], {
+    cwd: d,
+    input: lignes,
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+  });
 const ligne = (sha: string, ref = "refs/heads/main") => `${ref} ${sha} ${ref} ${ZERO}\n`;
 const LOCAL = ["", "un-dossier-local"];
 
@@ -210,6 +215,7 @@ const ci = (d: string, env: Record<string, string>) =>
       EVENEMENT: "pull_request",
       BASE: "",
       TETE: "HEAD",
+      AUTEUR: "",
       TITRE: "",
       TEXTE: "",
       BRANCHE: "",
@@ -238,6 +244,27 @@ describe("mots-interdits-ci (the CI's job)", () => {
     const message = depot();
     message.commit("a.md", "x\n", "chore: Exemplaire");
     expect(ci(message.d, { PRIVE_MOTS: SECRET }).stdout).toContain("1 message(s) de commit");
+  });
+  it("never compares the texts of a pull request of Dependabot with the list (a third party's words, a public verdict), and still reads its files", () => {
+    const textes = depot();
+    textes.commit("a.md", "x\n", "chore: Exemplaire");
+    const dependabot = {
+      PRIVE_MOTS: SECRET,
+      AUTEUR: "dependabot[bot]",
+      TITRE: "Bump Exemplaire",
+      TEXTE: "Exemplaire",
+      BRANCHE: "dependabot/npm_and_yarn/Exemplaire",
+    };
+    const r = ci(textes.d, dependabot);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("PR de Dependabot");
+    // The same texts from anyone else are still refused, and so are the files of a Dependabot pull request.
+    expect(ci(textes.d, { ...dependabot, AUTEUR: "sovermap[bot]" }).status).toBe(1);
+    const fichier = depot();
+    fichier.commit("a.md", "vu Exemplaire\n");
+    expect(ci(fichier.d, dependabot).status).toBe(1);
+    // Only a pull request: a push by that name is read in full.
+    expect(ci(textes.d, { ...dependabot, EVENEMENT: "push" }).status).toBe(1);
   });
   it("reads a new branch's whole history, its identities and its old hashes, never its head alone", () => {
     const a = depot();
