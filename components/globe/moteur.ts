@@ -47,7 +47,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
   let vLat = 0;
   let tenu = false;
   // At rest the globe swings gently around its resting view (never a full turn: every country stays in sight).
-  let derive = !o.reduit;
+  let derive = !o.reduit && o.reprise === null;
   let phase = 0;
   let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;
   let maintenant = 0;

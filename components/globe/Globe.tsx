@@ -10,6 +10,7 @@ import { JETONS } from "@/lib/design/tokens";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { enregistrer, lire, memoriser } from "@/lib/etat-page";
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
@@ -28,31 +29,17 @@ declare global {
   }
 }
 
-const CLE_SESSION = "sovermap-globe";
+/** What the page keeps for the next one (lib/etat-page.ts): the view, and, for the history entry, a small image of the globe. */
 type Reprise = Etat & { image: string | null };
-function lireReprise(): Reprise | null {
-  try {
-    const brut = window.sessionStorage.getItem(CLE_SESSION);
-    if (!brut) return null;
-    const v: unknown = JSON.parse(brut);
-    if (typeof v !== "object" || v === null) return null;
-    const o = v as Record<string, unknown>;
-    const nombre = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
-    const lat = nombre(o["lat"]);
-    const lon = nombre(o["lon"]);
-    const zoom = nombre(o["zoom"]);
-    if (lat === null || lon === null || zoom === null) return null;
-    return { lat, lon, zoom, image: typeof o["image"] === "string" && o["image"].startsWith("data:image/") ? o["image"] : null };
-  } catch {
-    return null;
-  }
-}
-function ecrireReprise(v: Reprise): void {
-  try {
-    window.sessionStorage.setItem(CLE_SESSION, JSON.stringify(v));
-  } catch {
-    // Storage may be refused (private window): the next page simply starts from the resting view.
-  }
+function validerReprise(v: unknown): Reprise | null {
+  if (typeof v !== "object" || v === null) return null;
+  const o = v as Record<string, unknown>;
+  const nombre = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const lat = nombre(o["lat"]);
+  const lon = nombre(o["lon"]);
+  const zoom = nombre(o["zoom"]);
+  if (lat === null || lon === null || zoom === null) return null;
+  return { lat, lon, zoom, image: typeof o["image"] === "string" && o["image"].startsWith("data:image/") ? o["image"] : null };
 }
 
 /** The static scene (the poster): drawn from the geometry of the live one, at the resting view. */
@@ -151,7 +138,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const distanceRepos = useMemo(() => distanceDeRepos(origine, fils), [origine, fils]);
   const ouvrir = (code: string) => {
     const lien = liens[code];
-    if (lien !== undefined) routeur.push(lien);
+    if (lien === undefined) return;
+    // The page is still the history entry's: what it keeps goes into it before it is left.
+    memoriser();
+    routeur.push(lien);
   };
   const ouvrirRef = useRef(ouvrir);
   useEffect(() => {
@@ -169,7 +159,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     } catch {
       webgl = false;
     }
-    const reprise = lireReprise();
+    const reprise = lire("globe", validerReprise);
     let annule = false;
     let nettoyer = () => {};
     const conteneur = boite.current;
@@ -264,13 +254,6 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       poses = new Map();
       mettreAJour(true);
     });
-
-    const surFermeture = () => {
-      const s = scene.current;
-      if (!s) return;
-      const e = s.etat();
-      ecrireReprise({ lat: e.lat, lon: e.lon, zoom: e.zoom, image: s.instantane(640) });
-    };
 
     async function demarrer() {
       // After the first paint and the load of the page, when the main thread is free.
@@ -370,17 +353,20 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       );
       io.observe(conteneur);
       document.addEventListener("visibilitychange", relancer);
-      window.addEventListener("pagehide", surFermeture);
+      // What the page keeps for the next one, asked when it leaves or when the language switch is used.
+      const arreter = enregistrer("globe", (plein) => {
+        const e = s.etat();
+        return plein ? { lat: e.lat, lon: e.lon, zoom: e.zoom, image: s.instantane(640) } : { lat: e.lat, lon: e.lon, zoom: e.zoom };
+      });
       relancer();
       canvas.dataset.pret = "oui";
       mesure.pret = true;
       setEtat("pret");
       nettoyer = () => {
-        surFermeture();
+        arreter();
         ro.disconnect();
         io.disconnect();
         document.removeEventListener("visibilitychange", relancer);
-        window.removeEventListener("pagehide", surFermeture);
         cancelAnimationFrame(image);
         s.liberer();
         scene.current = null;

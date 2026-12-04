@@ -1339,6 +1339,9 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   isolation: isolate;
+  /* A double click zooms the globe: it never selects the words of a plate. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .scene canvas {
   position: absolute;
@@ -1353,7 +1356,9 @@
 .scene canvas[data-pret="oui"] {
   opacity: 1;
 }
-.scene[data-actif="oui"] canvas {
+.scene[data-actif="oui"] canvas,
+.scene[data-actif="oui"] .etiquette-pays {
+  /* Exploring: a finger that lands on a plate turns or pinches the globe, it does not scroll or zoom the page. */
   touch-action: none;
 }
 /* The static first image of the scene (the poster), drawn by the server: the sphere, the land and the threads at the
