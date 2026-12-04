@@ -21,9 +21,9 @@ export const NAVIGATEUR_FR = {
     zoomMoins: "Zoom arrière",
     explorer: "Explorer le globe",
     terminer: "Terminer l’exploration",
-    aideClavier: `Flèches${NBSP}: tourner. Plus et moins${NBSP}: zoomer. Début${NBSP}: recentrer.`,
+    aideClavier: `Flèches${NBSP}: tourner. Plus et moins${NBSP}: zoomer. Début${NBSP}: recentrer. Tabulation, puis Entrée${NBSP}: ouvrir la page d’un pays.`,
     aideTactile: `Glissez pour tourner, pincez pour zoomer. Touchez «${NBSP}Terminer l’exploration${NBSP}» pour reprendre le défilement.`,
-    repli: `Carte fixe${NBSP}: économie de données ou WebGL indisponible.`,
+    repli: `Image fixe${NBSP}: la 3D n’est pas affichée (économie de données, appareil modeste ou navigateur trop ancien).`,
   },
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
@@ -104,9 +104,9 @@ export const NAVIGATEUR_EN = {
     zoomMoins: "Zoom out",
     explorer: "Explore the globe",
     terminer: "Stop exploring",
-    aideClavier: "Arrow keys: rotate. Plus and minus: zoom. Home: recentre.",
+    aideClavier: "Arrow keys: rotate. Plus and minus: zoom. Home: recentre. Tab, then Enter: open a country’s page.",
     aideTactile: "Swipe to rotate, pinch to zoom. Tap “Stop exploring” to resume scrolling.",
-    repli: "Static map: data saver or WebGL unavailable.",
+    repli: "Still image: the 3D view is not shown (data saver, modest device or older browser).",
   },
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
