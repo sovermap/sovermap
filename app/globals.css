@@ -1281,6 +1281,71 @@
     min-height: 44px;
   }
 
+  /* The views and the search of a long list of domains (F.5): the same rhythm as the pagination, 44 px targets. */
+  .filtres-perimetre ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .filtres-perimetre a,
+  .filtres-perimetre span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .filtres-perimetre [aria-current] {
+    font-weight: 600;
+    border-bottom: 2px solid var(--color-encre);
+  }
+
+  /* The ministries of a company's « État » perimeter domains (F.5): one line each, its name a 44 px target, its count
+     with its unit beside it. */
+  .liste-par-ministere {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .liste-par-ministere li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .liste-par-ministere a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .filtre-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-block: 0.75rem;
+    max-width: 24rem;
+  }
+
+  .filtre-liste input {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-controle);
+    border-radius: var(--radius-trait);
+    background: var(--color-surface);
+    font: inherit;
+  }
+
+  .filtre-liste p {
+    margin: 0;
+  }
+
   .commande {
     margin: 0;
     padding: 0.75rem;
