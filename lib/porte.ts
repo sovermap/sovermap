@@ -155,6 +155,16 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/recherche/index.json", famille: "index de recherche", attendu: "introuvable" },
   { chemin: "/plans/pages.xml", famille: "sous-plans du site", attendu: "introuvable" },
   { chemin: "/a-propos", famille: "pages de textes", attendu: "introuvable" },
+  // The pages of answers (chantier 4, G.2): text pages that read the day's figures; one real address of each, and the
+  // English ones below.
+  { chemin: "/questions-frequentes", famille: "pages de réponses (questions fréquentes)", attendu: "introuvable" },
+  {
+    chemin: "/questions-frequentes",
+    famille: "page de réponses, navigation interne",
+    attendu: "introuvable",
+    entetes: RSC,
+  },
+  { chemin: "/citer", famille: "pages de réponses (citer Sovermap)", attendu: "introuvable" },
   { chemin: "/donnees", famille: "page des données ouvertes", attendu: "introuvable" },
   { chemin: "/sources", famille: "page des sources", attendu: "introuvable" },
   { chemin: "/partage/radiographie.png", famille: "images de partage des pages", attendu: "introuvable" },
@@ -194,6 +204,8 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/ministeres", famille: "pages anglaises de données", attendu: "introuvable" },
   { chemin: "/en/pays/etats-unis", famille: "pages anglaises des pays", attendu: "introuvable" },
   { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
+  { chemin: "/en/questions-frequentes", famille: "pages anglaises de réponses (questions)", attendu: "introuvable" },
+  { chemin: "/en/citer", famille: "pages anglaises de réponses (citer)", attendu: "introuvable" },
   // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
   // notices, whose French twins have their own address above (the fresh reviews of PR 23): one real address each. The
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».

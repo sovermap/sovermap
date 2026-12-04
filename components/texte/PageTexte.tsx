@@ -7,9 +7,20 @@ import { Valeur } from "@/components/texte/Valeur";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
-import type { PageDeTexte, Segment } from "@/lib/textes";
+import type { CleDonnee, PageDeTexte, Segment } from "@/lib/textes";
 
-function Segments({ segments }: { segments: readonly Segment[] }) {
+/** The figures of the day a page of answers writes into its sentences (lib/donnees/reponses.ts), by their keys. */
+export type Donnees = Readonly<Partial<Record<CleDonnee, string>>>;
+
+function Segments({
+  segments,
+  donnees,
+  langue,
+}: {
+  segments: readonly Segment[];
+  donnees?: Donnees | undefined;
+  langue: Langue;
+}) {
   return (
     <>
       {segments.map((s, i) =>
@@ -23,6 +34,16 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
           <q key={i}>
             <Texte texte={s.citation} />
           </q>
+        ) : "donnee" in s ? (
+          // A figure of the day, in the sentence's own type (proportional digits: a figure inside a sentence). The
+          // reference to cite is etat.json's own, in French: marked as such on an English page (WCAG 3.1.2).
+          s.donnee === "reference" && langue !== "fr" ? (
+            <span key={i} lang="fr">
+              <Texte texte={chiffre(donnees, s.donnee)} />
+            </span>
+          ) : (
+            <Texte key={i} texte={chiffre(donnees, s.donnee)} />
+          )
         ) : (
           // A link to a page in another language says that language (an English legal page's French version); its
           // words stay in the page's language.
@@ -35,13 +56,31 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
   );
 }
 
+/** A figure of the day: a page that names one reads them all (lib/donnees/reponses.ts); a missing one is a mistake. */
+function chiffre(donnees: Donnees | undefined, cle: CleDonnee): string {
+  const valeur = donnees?.[cle];
+  if (valeur === undefined) throw new Error(`Sovermap : la donnée « ${cle} » manque à la page`);
+  return valeur;
+}
+
 /**
  * A text page of the site (part E): its title, the AI's line under it on the pages that need it (AI Act, article 50,
  * § 4: from the first reading, with the text; lib/textes.ts), its sections, its sources and the day of its last
  * revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
  * In its language (plan K), with the same page in the other one.
  */
-export function PageTexte({ page, langue, children }: { page: PageDeTexte; langue: Langue; children?: ReactNode }) {
+export function PageTexte({
+  page,
+  langue,
+  donnees,
+  children,
+}: {
+  page: PageDeTexte;
+  langue: Langue;
+  /** The day's figures, for a page whose sentences name some (the pages of answers). */
+  donnees?: Donnees;
+  children?: ReactNode;
+}) {
   const t = dictionnaire(langue).textes;
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
@@ -51,7 +90,7 @@ export function PageTexte({ page, langue, children }: { page: PageDeTexte; langu
       {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
       {page.avis === undefined ? null : (
         <p className="note texte-avis">
-          <Segments segments={page.avis} />
+          <Segments segments={page.avis} donnees={donnees} langue={langue} />
         </p>
       )}
       <p className="chapo">{page.chapo}</p>
@@ -66,13 +105,13 @@ export function PageTexte({ page, langue, children }: { page: PageDeTexte; langu
           {s.blocs.map((b, j) =>
             "paragraphe" in b ? (
               <p key={j}>
-                <Segments segments={b.paragraphe} />
+                <Segments segments={b.paragraphe} donnees={donnees} langue={langue} />
               </p>
             ) : (
               <ul key={j}>
                 {b.liste.map((e, k) => (
                   <li key={k}>
-                    <Segments segments={e} />
+                    <Segments segments={e} donnees={donnees} langue={langue} />
                   </li>
                 ))}
               </ul>
@@ -86,7 +125,7 @@ export function PageTexte({ page, langue, children }: { page: PageDeTexte; langu
         <ul>
           {page.sources.map((s, i) => (
             <li key={i}>
-              <Segments segments={s} />
+              <Segments segments={s} donnees={donnees} langue={langue} />
             </li>
           ))}
         </ul>

@@ -207,7 +207,7 @@ export const fr = {
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
     description: (domaine: string) =>
-      `Radiographie de ${domaine}${NBSP}: serveurs de noms, adresses, réseau, société, maison mère et pays du siège, chacun avec sa source et sa date.`,
+      `Qui héberge ${domaine}${NBSP}? Son réseau, la société qui le sert, sa maison mère et le pays de leurs sièges${NBSP}: chaque couche avec sa source et sa date.`,
     surtitre: "Radiographie",
     chapo:
       "Les couches du site, de son nom au pays du siège de la société qui le sert. Chaque couche donne sa source, sa date et son niveau de confiance.",
@@ -364,6 +364,8 @@ export const fr = {
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: "Les sociétés et organismes",
+    /** The title of the list's page for the engines; its heading stays « Les sociétés et organismes ». */
+    titreMeta: "Les sociétés et organismes qui hébergent les sites publics",
     /** The breadcrumb of the list and of each operator's page (the navigation keeps « Sociétés », DESIGN.md §8). */
     miette: "Sociétés et organismes",
     description: `Les sociétés et organismes publics qui hébergent ou diffusent les sites publics mesurés par Sovermap${NBSP}: qui possède qui, et les pays de leur siège et de celui de leur maison mère.`,
@@ -386,7 +388,7 @@ export const fr = {
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
     descriptionPage: (nom: string) =>
-      `${nom}${NBSP}: les domaines des sites publics servis, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
+      `Les sites publics hébergés ou diffusés par ${nom}${NBSP}: les domaines servis, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
     chaine: "Qui possède qui",
     sommet: "Au sommet de sa chaîne.",
@@ -440,6 +442,8 @@ export const fr = {
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: "Les ministères",
+    /** The title of the list's page for the engines, which takes the words searched; its heading stays « Les ministères ». */
+    titreMeta: `Les ministères${NBSP}: qui héberge leurs sites${NBSP}?`,
     description: `Les ministères et les services de l’État auxquels le Référentiel de la DILA rattache des sites${NBSP}: qui les héberge ou les diffuse, et le pays de son siège ou de sa maison mère.`,
     chapo:
       "Les ministères et les services de l’État auxquels le Référentiel de l’organisation administrative de l’État (DILA) rattache des sites mesurés, dans l’ordre alphabétique.",
@@ -455,7 +459,7 @@ export const fr = {
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
-      `${nom}${NBSP}: ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
+      `${nom}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
       "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge).",

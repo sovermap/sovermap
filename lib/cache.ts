@@ -60,6 +60,9 @@ export const TEXTES = [
   "/confidentialite",
   "/mentions-legales",
   "/plan-du-site",
+  // The pages of answers: they read the day's figures (chantier 4, G.2).
+  "/questions-frequentes",
+  "/citer",
 ];
 
 /**

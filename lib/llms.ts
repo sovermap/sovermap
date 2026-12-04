@@ -1,17 +1,34 @@
-// /llms.txt (the llms.txt convention, https://llmstxt.org; brief of chantier 3, E.4): what Sovermap is and where an AI
-// finds the day's whole files, in Markdown. Only with indexing open; before, one sentence. Pure: the route and the
-// tests share it.
+// /llms.txt (the llms.txt convention, https://llmstxt.org; brief of chantier 3, E.4, and of chantier 4, G.4): what Sovermap
+// is, the day's headline figure, where an AI finds the day's whole files, and the pages that answer the questions it is
+// asked, in Markdown. Only with indexing open; before, one sentence. Pure: the route and the tests share it.
 import { FICHIERS_OUVERTS, ORGANISATION } from "@/lib/donnees/ouvertes";
+import { llms as llmsEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes, llms } from "@/lib/i18n/fr-donnees";
 
 const DEPOT = `https://github.com/${ORGANISATION}/sovermap`;
 
-/** The content of /llms.txt for a site at `origine`, indexing open or not. */
-export function llmsTxt(origine: string, indexationOuverte: boolean): string {
+/**
+ * The day's headline figure and the reference to cite, as the route reads them from the day's data (never written by
+ * hand): the figures are text in French (lib/donnees/reponses.ts); the reference is etat.json's own, null when the day's
+ * state does not give one.
+ */
+export type JourLlms = {
+  jour: string;
+  domaines: string;
+  auMoins: string;
+  probable: string;
+  nonDetermine: string;
+  reference: string | null;
+};
+
+/** The content of /llms.txt for a site at `origine`, indexing open or not, with the day's figure when it was read. */
+export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourLlms | null = null): string {
   if (!indexationOuverte) return `# ${llms.titre}\n\n${llms.ferme}\n`;
   const fichiers = FICHIERS_OUVERTS.map(
     (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f}) : ${donneesOuvertes.noms[f]}`,
   );
+  const lien = ([nom = "", description = ""]: readonly string[], adresse: string) =>
+    `- [${nom}](${adresse}) : ${description}`;
   return [
     `# ${llms.titre}`,
     "",
@@ -19,22 +36,46 @@ export function llmsTxt(origine: string, indexationOuverte: boolean): string {
     "",
     llms.invitation,
     "",
+    ...(jour === null
+      ? []
+      : [
+          `## ${llms.chiffres}`,
+          "",
+          llms.chiffre(jour.jour, jour.auMoins, jour.domaines, jour.probable, jour.nonDetermine),
+          ...(jour.reference === null ? [] : ["", llms.citer(jour.reference)]),
+          "",
+        ]),
     `## ${llms.fichiers}`,
     "",
     ...fichiers,
     "",
+    `## ${llms.pages}`,
+    "",
+    lien(llms.liens.questions, `${origine}/questions-frequentes`),
+    lien(llms.liens.citer, `${origine}/citer`),
+    lien(llms.liens.atlas, `${origine}/`),
+    lien(llms.liens.ministeres, `${origine}/ministeres`),
+    lien(llms.liens.societes, `${origine}/societes`),
+    lien(llms.liens.territoires, `${origine}/territoires`),
+    "",
     `## ${llms.reference}`,
     "",
-    ...(
-      [
-        [llms.liens.methode, `${origine}/methode`],
-        [llms.liens.sources, `${origine}/sources`],
-        [llms.liens.donnees, `${origine}/donnees`],
-        [llms.liens.code, DEPOT],
-        // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
-        [llms.liens.anglais, `${origine}/en`],
-      ] as const
-    ).map(([[nom, description], adresse]) => `- [${nom}](${adresse}) : ${description}`),
+    lien(llms.liens.methode, `${origine}/methode`),
+    lien(llms.liens.sources, `${origine}/sources`),
+    lien(llms.liens.donnees, `${origine}/donnees`),
+    lien(llms.liens.code, DEPOT),
+    // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
+    lien(llms.liens.anglais, `${origine}/en`),
+    "",
+    // The English pages' own summary and entry points, for an assistant asked in English (chantier 4, G.4).
+    `## ${llmsEn.liens.anglais[0] ?? "English"}`,
+    "",
+    `> ${llmsEn.resume}`,
+    "",
+    lien(llmsEn.liens.questions, `${origine}/en/questions-frequentes`),
+    lien(llmsEn.liens.citer, `${origine}/en/citer`),
+    lien(llmsEn.liens.atlas, `${origine}/en`),
+    lien(llmsEn.liens.ministeres, `${origine}/en/ministeres`),
     "",
   ].join("\n");
 }

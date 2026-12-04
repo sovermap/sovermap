@@ -211,6 +211,8 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   | Méthode | oui | Le même but : comment la dépendance des sites publics est mesurée, et comment refaire la mesure. |
   | Pourquoi ça compte | oui | Le même but : les textes de droit et ce qu'ils changent pour les services publics. |
   | Glossaire | oui | Pris dans son ensemble, un texte substantiel qui sert à lire la mesure (« Hors UE », « SecNumCloud », « Périmètre État ») ; chaque définition seule serait courte : lecture prudente. |
+  | Questions fréquentes | oui | Des réponses rédigées sur l'hébergement des sites publics, l'administration et les services publics (point 130) ; les chiffres du jour qu'elles citent sont lus dans les données, mais les phrases sont de l'IA, et le propriétaire ne les relit pas (chantier 4, G.2, 04/12/2026). |
+  | Citer Sovermap | non | Comment citer le site lui-même (une référence, un modèle de phrase) : une procédure du site, pas une question d'intérêt public ; la référence des données est celle du fichier d'état, mot pour mot. |
   | Mentions légales, Confidentialité, Accessibilité, Crédits | non | Ils parlent du site lui-même (son éditeur, ses données personnelles, son accessibilité, ses outils), pas d'une question d'intérêt public ; ce sont aussi des textes que la loi ou l'usage demandent au site. |
   | Signaler une erreur, Sources | non | La procédure du site, et l'origine de ses propres données (les attributions que demandent les licences). |
   | Sovermap, passé à sa propre radiographie | non | La chaîne d'un site privé : pas une question d'intérêt public. |
@@ -218,7 +220,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   | Pages de données (Atlas, radiographies, ministères, exploitants, pays, territoires, démarches, Qualité, Données, Journal) | non | Leur contenu est produit par le code à partir des données, sans système d'IA (point 130, i) ; leurs phrases fixes sont courtes (point 131, ii). |
   | Pied de page | non | Une mention de tout le site ne remplace pas celle de chaque texte (points 142 et 143) ; il est retiré. |
 
-  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes quatre pages (point 138).
+  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes pages (point 138).
   - L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée : un site ouvert à tous, sur une question d'intérêt public, sous le nom de son éditeur.
   - Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
   - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.
@@ -291,7 +293,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 | Droit de réponse non inséré sous 3 jours | Moyenne (3 750 €) | Moyenne | Procédure écrite, adresse dédiée |
 | Mentions légales incomplètes | Haute (pénal) | Faible | LCEN, art. 1-1 : l'éditeur nommé, son adresse et son téléphone non publiés selon l'option du II (son identité complète chez l'hébergeur) ; `probe:prod` vérifie, porte ouverte, que la page nomme l'éditeur |
 | Base tierce republiée sans droit | Moyenne | Moyenne | Registre des sources, extraits non substantiels, relecture juridique |
-| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des quatre pages du § 2.6, vérifiée par les tests |
+| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des pages du § 2.6 (cinq depuis les questions fréquentes), vérifiée par les tests |
 | Conditions d'une offre gratuite | Moyenne | Faible | Usage non commercial ; plan de migration (D2) |
 | Marque (logo, confusion) | Faible | Faible | Noms seuls, sans logo |
 | Accès « frauduleux » à un système | Faible | Très faible | DNS seul, sans AXFR, débit limité |

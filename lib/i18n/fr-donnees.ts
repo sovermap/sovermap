@@ -97,14 +97,32 @@ export const llms = {
   titre: "Sovermap",
   resume: `Qui héberge l’État${NBSP}? Pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour. Un instrument de mesure public et indépendant${NBSP}: il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
+  /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
+  chiffres: "Le chiffre du jour",
+  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
+    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne (confirmé par deux sources indépendantes)${NBSP}; ${probable} de plus au niveau «${NBSP}probable${NBSP}»${NBSP}; ${nonDetermine} «${NBSP}non déterminé${NBSP}». Le pays du siège, jamais l’emplacement des serveurs.`,
+  citer: (reference: string) => `À citer${NBSP}: ${reference}`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",
+  pages: "Les pages qui répondent",
   liens: {
     methode: ["Méthode", "la méthode, refaisable à la main"],
     sources: ["Sources", "le registre des sources, avec leurs licences"],
     donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
     code: ["Code", "le code et l’historique des données"],
     anglais: ["English", "les mêmes pages en anglais (les radiographies du périmètre « État » seulement)"],
+    questions: [
+      "Questions fréquentes",
+      `qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’Union européenne, «${NBSP}non déterminé${NBSP}», CLOUD Act, SecNumCloud, avec les chiffres du jour`,
+    ],
+    citer: ["Citer Sovermap", "la référence à écrire pour les données, le site, une page ou un chiffre"],
+    atlas: ["L’Atlas", "le chiffre du jour, les pays des sièges et la recherche d’un domaine"],
+    ministeres: ["Les ministères", "les sites de chaque ministère et de chaque service de l’État, et qui les sert"],
+    societes: [
+      "Les sociétés et organismes",
+      "ceux qui servent les sites mesurés, leur chaîne de propriété, le pays de leur siège",
+    ],
+    territoires: ["Les territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
 };
