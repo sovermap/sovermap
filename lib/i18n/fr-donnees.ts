@@ -12,6 +12,8 @@ export const donneesOuvertes = {
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Les liens de téléchargement ne sont pas disponibles pour le moment.",
   fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
+  /** « Citer Sovermap » on a day whose state is not published (a trial, a day « en préparation »): no reference to give. */
+  sansReference: "La référence à écrire paraît quand l’état du jour est publié.",
   /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word (pipeline/citer.ts). */
   citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
   noms: {

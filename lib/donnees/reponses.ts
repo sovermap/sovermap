@@ -5,7 +5,9 @@ import type { Chiffres } from "@/lib/donnees/atlas";
 import type { Ministere } from "@/lib/donnees/ministeres";
 import type { DonneesOuvertes } from "@/lib/donnees/ouvertes";
 import type { IndexSocietes } from "@/lib/donnees/radiographie";
+import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
+import { donneesOuvertes as donneesOuvertesFr } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 import type { CleDonnee } from "@/lib/textes";
 
@@ -47,15 +49,16 @@ export type LuDuJour = {
  * The figures a page names, as text in a language: the day of the state, the headline figure's three parts and its
  * domains, the number of ministries and of operators, the domains of the « État » perimeter whose seat is in the United
  * States (the same count as the country's page), and the reference to cite the day's files (etat.json's own, word for
- * word). Null when a file a figure needs is missing or does not read: the page is then an error, never a page
- * cached without its figures.
+ * word, or a sentence that says there is none yet). Null when a file a figure needs is missing or does not read: the
+ * page is then an error, never a page cached without its figures.
  */
 export function reponsesDe(langue: Langue, jour: LuDuJour, cles: readonly CleDonnee[]): Reponses | null {
   const f = formats(langue);
   const titre = jour.chiffres?.chiffreTitre;
   const valeurs: Readonly<Record<CleDonnee, string | null>> = {
     jour: f.date(jour.date),
-    reference: jour.ouvertes.citer,
+    // A state not published (a trial, a day « en préparation ») gives none: the page says so, in its language.
+    reference: jour.ouvertes.citer ?? (langue === "en" ? donneesOuvertesEn : donneesOuvertesFr).sansReference,
     domaines: titre === undefined ? null : f.nombre(titre.domaines),
     auMoins: titre === undefined ? null : f.pourcent(titre.auMoinsPourcent, 1),
     probable: titre === undefined ? null : f.pourcent(titre.probablePourcent, 1),

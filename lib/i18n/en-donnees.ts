@@ -17,6 +17,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   sansLiens: "The download links are not available at the moment.",
   fichiersDate: (date: string) => `The state published on ${date}, replaced every day.`,
   /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word, in French (pipeline/citer.ts). */
+  sansReference: "The reference to write appears once the day’s state is published.",
   citer: (reference: string) => `To cite: “${reference}”`,
   noms: {
     "sovermap-domains.csv": "the domains, layer by layer (CSV)",

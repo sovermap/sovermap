@@ -4,6 +4,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Texte } from "@/components/texte/Texte";
 import { Valeur } from "@/components/texte/Valeur";
+import { MOTIF_REFERENCE } from "@/lib/donnees/ouvertes";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
@@ -37,7 +38,7 @@ function Segments({
         ) : "donnee" in s ? (
           // A figure of the day, in the sentence's own type (proportional digits: a figure inside a sentence). The
           // reference to cite is etat.json's own, in French: marked as such on an English page (WCAG 3.1.2).
-          s.donnee === "reference" && langue !== "fr" ? (
+          s.donnee === "reference" && langue !== "fr" && MOTIF_REFERENCE.test(chiffre(donnees, s.donnee)) ? (
             <span key={i} lang="fr">
               <Texte texte={chiffre(donnees, s.donnee)} />
             </span>

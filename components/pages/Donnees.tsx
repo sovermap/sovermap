@@ -118,6 +118,7 @@ export async function PageDonnees({ langue, searchParams }: PropsPage) {
               adresse !== null && fichier.startsWith("sovermap-") ? [{ fichier, adresse }] : [],
             ),
             langue,
+            d.citer,
           ),
         }}
       />

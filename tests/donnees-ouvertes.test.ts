@@ -74,6 +74,12 @@ describe("the open data's page (F.1)", () => {
     expect(donnees["creator"]).toEqual({ "@type": "Organization", name: "Sovermap", url: "https://sovermap.com/" });
     expect(donnees["temporalCoverage"]).toBe("2026-11-22");
     expect(donnees["isAccessibleForFree"]).toBe(true);
+    // No reference to cite when the day's state gives none; the state's own, word for word, when it does (G.4).
+    expect(donnees).not.toHaveProperty("citation");
+    const reference = "Sovermap, état publié du 2026-11-22, https://sovermap.com/donnees, Licence Ouverte 2.0.";
+    expect(JSON.parse(jsonLdDataset("https://sovermap.com", "2026-11-22", [], "fr", reference))).toMatchObject({
+      citation: reference,
+    });
     expect(donnees["distribution"]).toEqual([
       {
         "@type": "DataDownload",

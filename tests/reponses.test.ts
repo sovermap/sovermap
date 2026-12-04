@@ -10,6 +10,7 @@ import { FICHIER_DE, fichiersDe, reponsesDe } from "@/lib/donnees/reponses";
 import * as en from "@/lib/i18n/en-textes";
 import * as fr from "@/lib/i18n/fr-textes";
 import { ADRESSES_PORTE } from "@/lib/porte";
+import { ecartsReponses, PAGES_DE_REPONSES } from "../scripts/lib/reponses-controle";
 import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, type Segment } from "@/lib/textes";
 
 const chiffres: Chiffres = {
@@ -86,7 +87,14 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
     expect(reponsesDe("fr", { ...jour, ministeres: null }, ["ministeres"])).toBeNull();
     expect(reponsesDe("fr", { ...jour, exploitants: null }, ["exploitants"])).toBeNull();
     expect(reponsesDe("fr", { ...jour, pays: null }, ["etatsUnis"])).toBeNull();
-    expect(reponsesDe("fr", { ...jour, ouvertes: { ...ouvertes, citer: null } }, ["reference"])).toBeNull();
+    // A state that is not published gives no reference: the page says so, in its language, never an error.
+    const sans = { ...jour, ouvertes: { ...ouvertes, citer: null } };
+    expect(reponsesDe("fr", sans, ["reference"])).toEqual({
+      reference: "La référence à écrire paraît quand l’état du jour est publié.",
+    });
+    expect(reponsesDe("en", sans, ["reference"])).toEqual({
+      reference: "The reference to write appears once the day’s state is published.",
+    });
     // A figure the page does not name is not needed.
     expect(reponsesDe("fr", { date: "2026-12-04", ouvertes }, ["jour"])).toEqual({ jour: "04/12/2026" });
   });
@@ -231,5 +239,50 @@ describe("the pages of answers (chantier 4, G.2)", () => {
     // A page that reads data answers the door's 404 behind a closed door, in a navigation of Next.js too.
     const interne = ADRESSES_PORTE.filter((a) => a.chemin === "/questions-frequentes" && a.entetes !== undefined);
     expect(interne.map((a) => a.attendu)).toEqual(["introuvable"]);
+  });
+
+  it("are checked by probe:prod, each with its address, its language and its title as the pages have them", () => {
+    expect(PAGES_DE_REPONSES.map((p) => [p.chemin, p.langue, p.titre])).toEqual(
+      [fr.questionsFrequentes, fr.citer, en.questionsFrequentes, en.citer].map((p) => [
+        p.chemin,
+        p.chemin.startsWith("/en/") ? "en" : "fr",
+        p.titre,
+      ]),
+    );
+  });
+});
+
+describe("the check of the pages of answers (scripts/lib/reponses-controle.ts)", () => {
+  const [faq, , faqEn] = PAGES_DE_REPONSES;
+  const page = (langue: string, titre: string, plus = "") =>
+    `<html lang="${langue}"><head>${plus}</head><body><h1>${titre}</h1></body></html>`;
+
+  it("finds nothing wrong with a page that answers in its language with its title and one H1", () => {
+    if (faq === undefined || faqEn === undefined) throw new Error("pages");
+    expect(ecartsReponses({ status: 200, texte: page("fr", faq.titre) }, faq, true)).toEqual([]);
+    expect(ecartsReponses({ status: 200, texte: page("en", faqEn.titre) }, faqEn, true)).toEqual([]);
+    // The title's no-break spaces may reach the page as entities.
+    expect(ecartsReponses({ status: 200, texte: page("fr", faq.titre.replaceAll(" ", "&nbsp;")) }, faq, false)).toEqual(
+      [],
+    );
+  });
+
+  it("says what is wrong: a status, a language, a title, a second H1, a « noindex » once indexing is open", () => {
+    if (faq === undefined) throw new Error("pages");
+    expect(ecartsReponses({ status: 404, texte: "" }, faq, true)).toEqual(["/questions-frequentes répond 404"]);
+    expect(ecartsReponses({ status: 200, texte: page("en", faq.titre) }, faq, true)).toEqual([
+      "/questions-frequentes : pas en fr",
+    ]);
+    expect(ecartsReponses({ status: 200, texte: page("fr", "Autre") }, faq, true)).toEqual([
+      "/questions-frequentes : son titre manque",
+    ]);
+    expect(ecartsReponses({ status: 200, texte: page("fr", faq.titre, "<h1>deux</h1>") }, faq, true)).toEqual([
+      "/questions-frequentes : pas exactement un H1",
+    ]);
+    const ferme = '<meta name="robots" content="noindex, nofollow"/>';
+    expect(ecartsReponses({ status: 200, texte: page("fr", faq.titre, ferme) }, faq, true)).toEqual([
+      "/questions-frequentes : « noindex », alors que l'indexation est ouverte",
+    ]);
+    expect(ecartsReponses({ status: 200, texte: page("fr", faq.titre, ferme) }, faq, false)).toEqual([]);
   });
 });

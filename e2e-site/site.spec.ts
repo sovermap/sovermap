@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { dateFr, nombre } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
+import { donneesOuvertes as donneesOuvertesEn } from "../lib/i18n/en-donnees";
 import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { erreur } from "../lib/i18n/fr-erreur";
-import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
+import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 
@@ -697,4 +698,73 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
   await page.waitForURL(/mode=expert/);
   await rienEcrit("après le menu, le globe, le curseur du temps, la recherche et le mode Expert");
+});
+
+// The pages of answers (chantier 4, G.2): the frequently asked questions and « Citer Sovermap » name figures of the day
+// by key; each is read from the day's data, so it is the one the Atlas shows, in each language; and each question has its
+// anchor and its answer.
+test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas, lus dans les données", async ({
+  page,
+}) => {
+  const langues = [
+    { prefixe: "", debut: /^Au moins (.+)$/, ia: fr.textes.ia, sans: donneesOuvertes.sansReference },
+    {
+      prefixe: "/en",
+      debut: /^At least (.+)$/,
+      ia: "Text written by artificial intelligence, from the sources cited.",
+      sans: donneesOuvertesEn.sansReference,
+    },
+  ];
+  for (const { prefixe, debut, ia, sans } of langues) {
+    await page.goto(prefixe === "" ? "/" : prefixe);
+    const chiffre = ((await page.locator("#atlas-chiffre").innerText()).trim().match(debut) ?? [])[1] ?? "";
+    expect(chiffre, `chiffre de l'Atlas ${prefixe}`).toMatch(/\d/);
+    await page.goto(`${prefixe}/questions-frequentes`);
+    const principal = page.locator("main");
+    await expect(principal).toContainText(chiffre);
+    // The AI's line under the title, a list of the questions first, then each question as a section of its own.
+    await expect(page.locator(".texte-ia")).toHaveText(ia);
+    const questions = await page.locator(".texte-section h2").allInnerTexts();
+    expect(questions.length).toBeGreaterThan(10);
+    const liste = page.locator("#questions li a");
+    expect(await liste.count()).toBe(questions.length - 1);
+    for (const href of await liste.evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
+      const ancre = href.split("#")[1] ?? "";
+      expect(await page.locator(`section[id="${ancre}"] h2`).count(), href).toBe(1);
+    }
+    // No figure is a placeholder, and the page names the day of its figures.
+    await expect(principal).not.toContainText(/undefined|NaN|\{\w+\}/);
+    // « Citer » gives the same figure as an example; the made-up state is never published, so it has no reference to
+    // give, and says so (the reference itself: tests/reponses.test.ts).
+    await page.goto(`${prefixe}/citer`);
+    await expect(page.locator("main")).toContainText(sans);
+    await expect(page.locator("main")).toContainText(chiffre);
+  }
+});
+
+test("llms.txt : le chiffre du jour, la référence à citer et les pages qui répondent, lus dans les données", async ({
+  request,
+}) => {
+  const texte = await (await request.get("/llms.txt")).text();
+  expect(texte).toContain("## Le chiffre du jour");
+  expect(texte).toMatch(/au moins \d[\d,\s\u00a0\u202f]*%/);
+  // The made-up state is never published: no reference to cite (the reference itself: tests/llms.test.ts).
+  expect(texte).not.toContain("À citer");
+  expect(texte).toContain("/questions-frequentes");
+  expect(texte).toContain("/en/questions-frequentes");
+  expect(texte).not.toContain("mentions-legales");
+});
+
+test("plans du site : les pages qui répondent y sont, en français et en anglais, avec le jour de leur texte", async ({
+  request,
+}) => {
+  const xml = await (await request.get("/plans/pages.xml")).text();
+  for (const page of [questionsFrequentes, citer]) {
+    const entree = xml.split("<url>").find((u) => u.includes(`/${page.chemin.slice(1)}</loc>`)) ?? "";
+    expect(entree, page.chemin).toContain(`<lastmod>${page.revision}</lastmod>`);
+    expect(entree, page.chemin).toContain(`hreflang="en" href="http://localhost:3101/en${page.chemin}"`);
+    expect(entree, page.chemin).toContain(`hreflang="x-default" href="http://localhost:3101${page.chemin}"`);
+  }
+  // The legal notices stay out (the owner's point 05).
+  expect(xml).not.toContain("mentions-legales");
 });

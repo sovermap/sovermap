@@ -383,10 +383,10 @@ export const fr = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     surtitre: "Exploitant",
-    titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
+    titrePage: (nom: string) => `${nom}${NBSP}: les sites publics hébergés ou diffusés`,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
-      `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
+      `${nom}${NBSP}: les sites publics hébergés ou diffusés, page${NBSP}${p} sur${NBSP}${n}`,
     descriptionPage: (nom: string) =>
       `Les sites publics hébergés ou diffusés par ${nom}${NBSP}: les domaines servis, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,

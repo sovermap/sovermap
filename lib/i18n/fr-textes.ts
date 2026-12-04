@@ -1527,7 +1527,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
 export const citer: PageDeTexte = soignee({
   chemin: "/citer",
   court: "Citer Sovermap",
-  titre: "Citer Sovermap",
+  titre: "Citer le site, ses chiffres et ses données",
   description:
     "Comment citer Sovermap : la référence des données du jour, du site, d’une page ou d’un chiffre, avec la licence et la date à indiquer.",
   chapo:
