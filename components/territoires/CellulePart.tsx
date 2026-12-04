@@ -18,7 +18,7 @@ export function CellulePart({ r, langue }: { r: Repartition | undefined; langue:
       title={classe === "peu" ? d.commun.peu(f.nombre(SEUIL_PEU_DE_DOMAINES)) : undefined}
     >
       <span className={`pastille part-${classe}`} aria-hidden="true" />
-      {f.pourcent(pourcentEntier(r) ?? 0, 0)}
+      {classe === "peu" ? d.a.sansChiffre : f.pourcent(pourcentEntier(r) ?? 0, 0)}
     </td>
   );
 }
