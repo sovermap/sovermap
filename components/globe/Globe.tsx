@@ -11,10 +11,11 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { enregistrer, lire, memoriser } from "@/lib/etat-page";
+import { IMAGE_MAX, longitudeRamenee, validerReprise } from "./reprise";
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
-import { arc, cachePar, distanceDeRepos, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; terre: string; langue: Langue };
@@ -27,19 +28,6 @@ declare global {
     /** Set by the filming script only: a steady quality, whatever the frame rate. */
     __sovermapQualiteFixe?: boolean;
   }
-}
-
-/** What the page keeps for the next one (lib/etat-page.ts): the view, and, for the history entry, a small image of the globe. */
-type Reprise = Etat & { image: string | null };
-function validerReprise(v: unknown): Reprise | null {
-  if (typeof v !== "object" || v === null) return null;
-  const o = v as Record<string, unknown>;
-  const nombre = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
-  const lat = nombre(o["lat"]);
-  const lon = nombre(o["lon"]);
-  const zoom = nombre(o["zoom"]);
-  if (lat === null || lon === null || zoom === null) return null;
-  return { lat, lon, zoom, image: typeof o["image"] === "string" && o["image"].startsWith("data:image/") ? o["image"] : null };
 }
 
 /** The static scene (the poster): drawn from the geometry of the live one, at the resting view. */
@@ -159,7 +147,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     } catch {
       webgl = false;
     }
-    const reprise = lire("globe", validerReprise);
+    const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
     const conteneur = boite.current;
@@ -356,7 +344,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       // What the page keeps for the next one, asked when it leaves or when the language switch is used.
       const arreter = enregistrer("globe", (plein) => {
         const e = s.etat();
-        return plein ? { lat: e.lat, lon: e.lon, zoom: e.zoom, image: s.instantane(640) } : { lat: e.lat, lon: e.lon, zoom: e.zoom };
+        const vue = { lat: e.lat, lon: longitudeRamenee(e.lon), zoom: e.zoom };
+        if (!plein) return vue;
+        const image = s.instantane(640);
+        return image !== null && image.length <= IMAGE_MAX ? { ...vue, image } : vue;
       });
       relancer();
       canvas.dataset.pret = "oui";

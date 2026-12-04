@@ -17,6 +17,12 @@ describe("the state in a fragment", () => {
     expect(fragment.slice(3)).not.toMatch(/[#?&=\s]/);
   });
 
+  it("reads nothing from a fragment that is too long: what the language switch writes is short", () => {
+    const long = coderFragment({ globe: { image: `data:image/png;base64,${"A".repeat(5000)}` } });
+    expect(long.length).toBeGreaterThan(2000);
+    expect(decoderFragment(long)).toBeNull();
+  });
+
   it("reads nothing from a fragment that is not its own, or is damaged", () => {
     expect(decoderFragment("")).toBeNull();
     expect(decoderFragment("#section")).toBeNull();

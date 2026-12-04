@@ -12,6 +12,9 @@ export const tangente = (aspect: number): number => (aspect < 1 ? TAN / aspect :
 export type Pose = { lat: number; lon: number };
 export type V3 = [number, number, number];
 
+/** The zoom's limit: the closest the camera comes to the centre of the globe, in radii (1.7: a window on one region). */
+export const DISTANCE_MIN = 1.7;
+
 /** A thread rises like a trajectory with its length: a short one lies on the map, the longest ones reach 0.26 radius. */
 export const hauteurArc = (omega: number): number => 0.26 * Math.sin(omega / 2) ** 1.1;
 

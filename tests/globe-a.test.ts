@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
 import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, rayonFil } from "../components/globe/vue";
 import type { Fil } from "../components/globe/geo";
+import { IMAGE_MAX, imageValide, longitudeRamenee, validerReprise } from "../components/globe/reprise";
+import { decoderFragment, coderFragment } from "../lib/etat-page";
 
 const FRANCE = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1345, horsUE: false };
 const pays = (code: string, lat: number, lon: number, sites: number, horsUE: boolean): Fil => ({ code, nom: code, lat, lon, sites, horsUE });
@@ -157,5 +159,62 @@ describe("placement of the labels", () => {
     const places = placer(foule, [], cadre, nouvelleMemoire(), centre);
     for (let i = 0; i < places.length; i += 1)
       for (let j = i + 1; j < places.length; j += 1) expect(croise(places[i] as Place, places[j] as Place)).toBe(false);
+  });
+});
+
+describe("what the globe takes back from the previous page (checked, wherever it comes from)", () => {
+  const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAHnOcQAAAAABJRU5ErkJggg==";
+  const vue = { lat: 34, lon: -51.3, zoom: 1.8 };
+
+  it("takes a real view, and its image from the history only", () => {
+    expect(validerReprise({ ...vue, image: PNG }, "histoire", 2.4)).toEqual({ ...vue, image: PNG });
+    expect(validerReprise({ ...vue, image: "data:image/jpeg;base64,/9j/4AAQSkZJRg==" }, "histoire", 2.4)?.image).toContain("image/jpeg");
+  });
+
+  it("never takes an image from a fragment: the view is kept, the image is not", () => {
+    const reprise = validerReprise({ ...vue, image: PNG }, "fragment", 2.4);
+    expect(reprise).toEqual({ ...vue, image: null });
+    // And a fragment that carries an image is too long to be read at all.
+    const fragment = coderFragment({ globe: { ...vue, image: `data:image/png;base64,${"A".repeat(3000)}` } });
+    expect(decoderFragment(fragment)).toBeNull();
+  });
+
+  it("refuses an image that is not a PNG or a JPEG in base64: an SVG, a page, a script, another kind", () => {
+    expect(imageValide("data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+")).toBeNull();
+    expect(imageValide("data:image/svg+xml;utf8,<svg onload=alert(1)>")).toBeNull();
+    expect(imageValide("data:text/html;base64,PHNjcmlwdD4=")).toBeNull();
+    expect(imageValide("data:image/webp;base64,UklGRg==")).toBeNull();
+    expect(imageValide("data:image/png;base64,AAAA\"><script>alert(1)</script>")).toBeNull();
+    expect(imageValide("https://exemple.example/image.png")).toBeNull();
+    expect(imageValide("javascript:alert(1)")).toBeNull();
+    expect(imageValide(42)).toBeNull();
+    expect(validerReprise({ ...vue, image: "data:image/svg+xml;base64,PHN2Zz4=" }, "histoire", 2.4)).toEqual({ ...vue, image: null });
+  });
+
+  it("refuses an image that is too large", () => {
+    expect(imageValide(`data:image/png;base64,${"A".repeat(IMAGE_MAX)}`)).toBeNull();
+    expect(imageValide(`data:image/png;base64,${"A".repeat(1000)}`)).not.toBeNull();
+  });
+
+  it("ignores a view that is not one: latitude, longitude and zoom out of their bounds, or not numbers", () => {
+    expect(validerReprise({ ...vue, lat: 91 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, lat: -90.5 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, lon: 181 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, lon: -1e9 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, zoom: 0.5 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, zoom: 2.5 }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, zoom: 1e6 }, "fragment", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, lat: "12" }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, lon: Number.NaN }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise({ ...vue, zoom: Number.POSITIVE_INFINITY }, "histoire", 2.4)).toBeNull();
+    expect(validerReprise(null, "histoire", 2.4)).toBeNull();
+    expect(validerReprise([1, 2, 3], "histoire", 2.4)).toBeNull();
+    expect(validerReprise("globe", "fragment", 2.4)).toBeNull();
+  });
+
+  it("a longitude that went round the globe is brought back into the bounds the check holds", () => {
+    expect(longitudeRamenee(190)).toBeCloseTo(-170, 9);
+    expect(longitudeRamenee(-541)).toBeCloseTo(179, 9);
+    expect(longitudeRamenee(12.5)).toBeCloseTo(12.5, 9);
   });
 });

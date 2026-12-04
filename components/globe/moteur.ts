@@ -4,10 +4,8 @@
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
 import { adoucir, type Options, type Scene } from "./commun";
 import { indexPays, surSphere, versLatLon } from "./geo";
-import { arc, cachePar, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, type Pose } from "./vue";
 
-/** The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera 1.7 radii from its centre. */
-const DISTANCE_MIN = 1.7;
 
 /** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
 export type Regard = { face(local: Vector3): number; /** The zoom now (1: the whole globe). */ zoom: number };
@@ -222,6 +220,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
       const c = o.canvas;
       if (c.width < 2 || c.height < 2) return null;
+      // The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera DISTANCE_MIN radii from its centre.
       try {
         rendu.render(scene, camera);
         const k = Math.min(1, largeurMax / c.width);
@@ -231,7 +230,8 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
         const ctx = copie.getContext("2d");
         if (!ctx) return null;
         ctx.drawImage(c, 0, 0, copie.width, copie.height);
-        return copie.toDataURL("image/webp", 0.82);
+        // A PNG: the globe stands on a transparent ground, which a JPEG would paint black.
+        return copie.toDataURL("image/png");
       } catch {
         return null;
       }

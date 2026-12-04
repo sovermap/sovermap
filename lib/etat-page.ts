@@ -4,13 +4,21 @@
 //   - the state of the history entry, which the browser gives back with the page when it is shown again (back and forward);
 //   - the fragment of the language switch's link (« /en#e=… »): a fragment never leaves the browser and no server reads it,
 //     so the page keeps its clean address (lib/adresse-propre.ts); it is read once and removed from the address.
-// Each component of the page says what it keeps (`enregistrer`) and asks what it was given (`lire`).
+// Each component of the page says what it keeps (`enregistrer`) and asks what it was given (`lire`), and is told where the
+// value comes from: a fragment can be written by anyone (a link made up by a third party), so a component never trusts
+// it more than a number or a word it checks; it takes an image from the history entry only (`Origine`).
 
 /** What one component keeps: `plein` is true for the history entry (which may carry an image), false for the fragment. */
 type Fournisseur = (plein: boolean) => unknown;
 const fournisseurs = new Map<string, Fournisseur>();
-let recu: Record<string, unknown> | null = null;
+let recu: { fragment: Record<string, unknown> | null; histoire: Record<string, unknown> | null } | null = null;
 let liensInstalles = false;
+
+/** Where a value comes from: the fragment of the address (anyone may have written it), or the history entry (the page itself did). */
+export type Origine = "fragment" | "histoire";
+
+/** The longest fragment read: what the language switch writes is a few hundred characters. */
+const FRAGMENT_MAX = 2000;
 
 const PREFIXE = "#e=";
 
@@ -19,7 +27,7 @@ const objet = (v: unknown): Record<string, unknown> | null => (typeof v === "obj
 
 /** The state written in a fragment (« #e=… »), or null. */
 export function decoderFragment(fragment: string): Record<string, unknown> | null {
-  if (!fragment.startsWith(PREFIXE)) return null;
+  if (!fragment.startsWith(PREFIXE) || fragment.length > FRAGMENT_MAX) return null;
   try {
     return objet(JSON.parse(decodeURIComponent(fragment.slice(PREFIXE.length))));
   } catch {
@@ -29,16 +37,17 @@ export function decoderFragment(fragment: string): Record<string, unknown> | nul
 /** A state as a fragment. */
 export const coderFragment = (etat: Record<string, unknown>): string => `${PREFIXE}${encodeURIComponent(JSON.stringify(etat))}`;
 
-/** What the page was given, read once: the fragment first (the page of the other language), else the history entry's state. */
-function charger(): Record<string, unknown> {
+/** What the page was given, read once: the fragment (the page of the other language) and the history entry's state. */
+function charger(): { fragment: Record<string, unknown> | null; histoire: Record<string, unknown> | null } {
   if (recu !== null) return recu;
-  const dufragment = decoderFragment(window.location.hash);
+  const fragment = decoderFragment(window.location.hash);
   const histoire = objet(objet(window.history.state)?.["etat"]);
-  recu = dufragment ?? histoire ?? {};
-  if (dufragment !== null) {
-    // The address is clean again, and the state is now the entry's own (a reload or a back keeps it).
+  recu = { fragment, histoire };
+  if (window.location.hash.startsWith(PREFIXE)) {
+    // The address is clean again. The fragment's content is not copied into the history: what the components keep, once
+    // they have checked it, is written by `memoriser`.
     try {
-      window.history.replaceState({ ...objet(window.history.state), etat: dufragment }, "", `${window.location.pathname}${window.location.search}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
     } catch {
       // The history may refuse (a sandbox): the state still serves this page.
     }
@@ -46,9 +55,14 @@ function charger(): Record<string, unknown> {
   return recu;
 }
 
-/** What a component was given under its key, checked by `valider` (null: nothing, or not what it keeps). */
-export function lire<T>(cle: string, valider: (v: unknown) => T | null): T | null {
-  return valider(charger()[cle]);
+/**
+ * What a component was given under its key, checked by `valider`, which is told where it comes from (null: nothing, or not
+ * what it keeps). The fragment comes first (the other language's page), then the history entry.
+ */
+export function lire<T>(cle: string, valider: (v: unknown, origine: Origine) => T | null): T | null {
+  const { fragment, histoire } = charger();
+  if (fragment !== null && cle in fragment) return valider(fragment[cle], "fragment");
+  return valider(histoire?.[cle], "histoire");
 }
 
 /** A component says what it keeps; the function it gets back stops that. */
@@ -73,7 +87,6 @@ function recolter(plein: boolean): Record<string, unknown> {
 export function memoriser(): void {
   try {
     const etat = recolter(true);
-    recu = { ...etat };
     window.history.replaceState({ ...objet(window.history.state), etat }, "");
   } catch {
     // The history may refuse, or the image be too large for it: the page simply comes back at its resting view.
