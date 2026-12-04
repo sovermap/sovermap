@@ -61,6 +61,9 @@ export const NAVIGATEUR_FR = {
         }non déterminé${NBSP}: ${nonDetermine}.`,
       reglesChangees: (methode: string) =>
         `Règles nouvelles ce jour-là (méthode ${methode})${NBSP}: un écart avec la veille vient des règles, jamais d’un déménagement.`,
+      // The method's number is the one of the day only when it changed that day: the rules also move with the
+      // referentials and the sources' copies (the figure of the day before a change, F.12).
+      reglesChangeesAutres: `Référentiels ou sources mis à jour ce jour-là${NBSP}: un écart avec la veille vient d’eux, jamais d’un déménagement.`,
     },
   },
   recherche: {
@@ -138,6 +141,10 @@ export const NAVIGATEUR_EN = {
         }undetermined: ${nonDetermine}.`,
       reglesChangees: (methode: string) =>
         `New rules that day (method ${methode}): a difference from the previous day comes from the rules, never from a move.`,
+      // The method's number is the one of the day only when it changed that day: the rules also move with the
+      // referentials and the sources' copies (the figure of the day before a change, F.12).
+      reglesChangeesAutres:
+        "Referentials or sources updated that day: a difference from the previous day comes from them, never from a move.",
     },
   },
   recherche: {

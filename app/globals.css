@@ -992,6 +992,12 @@
     margin: 0;
   }
 
+  /* The note of a day of new rules keeps its place on every day (three lines of a phone, two of a computer): the
+     page never jumps when the slider moves (F.12). */
+  .curseur-regles {
+    min-block-size: calc(3 * 1.5em);
+  }
+
   /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). */
   @media (min-width: 62rem) {
     .atlas-haut {
