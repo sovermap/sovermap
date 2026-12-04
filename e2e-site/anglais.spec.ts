@@ -108,7 +108,7 @@ for (const p of PAGES_DE_TEXTE) {
 }
 
 test("anglais : chaque page légale dit que la version française fait foi, et mène à elle", async ({ page }) => {
-  for (const chemin of ["/en/corrections", "/en/accessibilite", "/en/confidentialite", "/en/mentions-legales"]) {
+  for (const chemin of ["/en/corrections", "/en/confidentialite", "/en/mentions-legales"]) {
     await page.goto(chemin);
     const avis = page.locator("main p", { hasText: "the French version is authoritative" });
     await expect(avis, chemin).toHaveCount(1);

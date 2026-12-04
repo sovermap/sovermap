@@ -1,6 +1,6 @@
 # Audit d’accessibilité de Sovermap · RGAA 4.1.2
 
-Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur avec l’outil d’intelligence artificielle qui a écrit le site, sur le build de production local, porte ouverte, avec les vraies données du jour 8 (28/11/2026). Référentiel : RGAA 4.1.2, critères et tests lus le 29/11/2026 sur accessibilite.numerique.gouv.fr (la version 5 y est annoncée pour la fin de 2026). La déclaration qui en découle est la page `/accessibilite`.
+Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur avec l’outil d’intelligence artificielle qui a écrit le site, sur le build de production local, porte ouverte, avec les vraies données du jour 8 (28/11/2026). Référentiel : RGAA 4.1.2, critères et tests lus le 29/11/2026 sur accessibilite.numerique.gouv.fr (la version 5 y est annoncée pour la fin de 2026). La déclaration qui en découlait (la page `/accessibilite`) est retirée depuis le 04/12/2026 (`docs/juridique.md` § 2.4) ; l’audit et les tests restent.
 
 **Résultat : 69 critères applicables, 69 respectés (100 %) ; 37 sans objet ; aucune non-conformité, aucune dérogation.** L’état est donc « totalement conforme », au sens du RGAA.
 
@@ -8,7 +8,7 @@ Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur a
 
 ## Échantillon
 
-`/` (l’Atlas et sa recherche), `/radiographie/economie.gouv.fr` (« Simple ») et `?mode=expert`, `/ministeres`, `/ministeres/ministere-de-la-culture`, `/ministeres/comparer?a=…&b=…`, `/societes/akamai-international-bv`, `/pays/etats-unis`, `/territoires`, `/qualite`, `/donnees`, `/methode`, `/mentions-legales`, `/accessibilite`, `/plan-du-site`, `/corrections` (« Signaler une erreur », la page de contact ; ajoutée le 30/11/2026, après la relecture neuve de la PR n° 9 : la méthode du RGAA la demande quand elle existe), une page 404.
+`/` (l’Atlas et sa recherche), `/radiographie/economie.gouv.fr` (« Simple ») et `?mode=expert`, `/ministeres`, `/ministeres/ministere-de-la-culture`, `/ministeres/comparer?a=…&b=…`, `/societes/akamai-international-bv`, `/pays/etats-unis`, `/territoires`, `/qualite`, `/donnees`, `/methode`, `/mentions-legales`, `/plan-du-site`, `/corrections` (« Signaler une erreur », la page de contact ; ajoutée le 30/11/2026, après la relecture neuve de la PR n° 9 : la méthode du RGAA la demande quand elle existe), une page 404.
 
 **Les pages anglaises** (plan K, 30/11/2026) : les mêmes 17 pages sous `/en`, sur le build local porte ouverte de la branche de l'anglais, vraies données du jour 8 : langue anglaise déclarée (`lang="en"`, les mots français des données en `lang="fr"`), titres, repères, lien d’évitement, clavier sans piège ni contour manquant, 320 px, texte à 200 % : rien à signaler (l’outil compte comme « coupé », à l’espacement agrandi, le texte du globe masqué à l’écran pour les lecteurs d’écran, classe `.cache` : voulu) ; html-validate : 0 message sur 17 pages ; 814 liens : aucun intitulé générique ni ambigu.
 
