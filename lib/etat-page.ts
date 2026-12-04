@@ -11,7 +11,8 @@
 /** What one component keeps: `plein` is true for the history entry (which may carry an image), false for the fragment. */
 type Fournisseur = (plein: boolean) => unknown;
 const fournisseurs = new Map<string, Fournisseur>();
-let recu: { fragment: Record<string, unknown> | null; histoire: Record<string, unknown> | null } | null = null;
+/** The fragment this page was loaded with, kept for the few moments its components take to ask for what they keep. */
+let fragmentRecu: Record<string, unknown> | null = null;
 let liensInstalles = false;
 
 /** Where a value comes from: the fragment of the address (anyone may have written it), or the history entry (the page itself did). */
@@ -37,13 +38,14 @@ export function decoderFragment(fragment: string): Record<string, unknown> | nul
 /** A state as a fragment. */
 export const coderFragment = (etat: Record<string, unknown>): string => `${PREFIXE}${encodeURIComponent(JSON.stringify(etat))}`;
 
-/** What the page was given, read once: the fragment (the page of the other language) and the history entry's state. */
+/**
+ * What the page was given: the fragment of the address (read when the page was loaded, then removed from the address, and
+ * kept only for the moments its components take to ask) and the history entry's state (read each time: the page may be
+ * shown again, in the same visit, by the back button, and the entry then holds what it kept when it was left).
+ */
 function charger(): { fragment: Record<string, unknown> | null; histoire: Record<string, unknown> | null } {
-  if (recu !== null) return recu;
-  const fragment = decoderFragment(window.location.hash);
-  const histoire = objet(objet(window.history.state)?.["etat"]);
-  recu = { fragment, histoire };
   if (window.location.hash.startsWith(PREFIXE)) {
+    fragmentRecu = decoderFragment(window.location.hash);
     // The address is clean again. The fragment's content is not copied into the history: what the components keep, once
     // they have checked it, is written by `memoriser`.
     try {
@@ -51,8 +53,11 @@ function charger(): { fragment: Record<string, unknown> | null; histoire: Record
     } catch {
       // The history may refuse (a sandbox): the state still serves this page.
     }
+    window.setTimeout(() => {
+      fragmentRecu = null;
+    }, 1500);
   }
-  return recu;
+  return { fragment: fragmentRecu, histoire: objet(objet(window.history.state)?.["etat"]) };
 }
 
 /**
