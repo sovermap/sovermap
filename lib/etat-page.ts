@@ -76,6 +76,9 @@ export function enregistrer(cle: string, fournisseur: Fournisseur): () => void {
   installerLiens();
   return () => {
     if (fournisseurs.get(cle) === fournisseur) fournisseurs.delete(cle);
+    // No page keeps anything any more (the Atlas is gone): its listeners go too, so that no other page of the same document
+    // gets a state it never asked for.
+    if (fournisseurs.size === 0) desinstallerLiens();
   };
 }
 
@@ -98,19 +101,39 @@ export function memoriser(): void {
   }
 }
 
-/** The language switch's link carries the state of the page in its fragment, at the moment it is used. */
+/**
+ * The address of the language switch's link with the state in its fragment: the address as the page gave it, without any
+ * fragment of an earlier use, and with the state only when there is one (a page that keeps nothing leaves the link as it is).
+ */
+export function lienAvecEtat(href: string, etat: Record<string, unknown>): string {
+  const base = href.split("#")[0] ?? href;
+  return Object.keys(etat).length === 0 ? base : `${base}${coderFragment(etat)}`;
+}
+
+const TYPES_DU_LIEN = ["pointerdown", "keydown", "click", "focusin"] as const;
+let pourLien: ((e: Event) => void) | null = null;
+
+/**
+ * The language switch's link carries the view of the page in its fragment, at the moment it is used. Only the view: the
+ * image of the globe is written in the history entry when the page goes (pagehide), never at each press or key.
+ */
 function installerLiens(): void {
   if (liensInstalles) return;
   liensInstalles = true;
-  const pourLien = (e: Event) => {
+  pourLien = (e: Event) => {
     const lien = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>(".langues a[hreflang]") : null;
     if (!lien) return;
-    const base = lien.dataset["base"] ?? lien.getAttribute("href") ?? "";
-    lien.dataset["base"] = base;
-    lien.setAttribute("href", `${base.split("#")[0] ?? base}${coderFragment(recolter(false))}`);
-    memoriser();
+    lien.setAttribute("href", lienAvecEtat(lien.getAttribute("href") ?? "", recolter(false)));
   };
   // Before the click acts (a press, a key) and at the click itself: the link is right whichever way it is used.
-  for (const type of ["pointerdown", "keydown", "click", "focusin"]) document.addEventListener(type, pourLien, true);
+  for (const type of TYPES_DU_LIEN) document.addEventListener(type, pourLien, true);
   window.addEventListener("pagehide", memoriser);
+}
+
+function desinstallerLiens(): void {
+  if (!liensInstalles) return;
+  liensInstalles = false;
+  if (pourLien !== null) for (const type of TYPES_DU_LIEN) document.removeEventListener(type, pourLien, true);
+  pourLien = null;
+  window.removeEventListener("pagehide", memoriser);
 }
