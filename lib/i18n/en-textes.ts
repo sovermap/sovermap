@@ -1227,7 +1227,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "It depends on the site. Each French public website is served by a company or a public body, a host or a content delivery network (CDN) placed in front of it, and it is not the same from one site to the next. Every day Sovermap looks for who serves each measured site, through the DNS only, and writes it only when its sources establish it.",
+          "It depends on the site. Each French public website is served by a company or a public body, a host or a content delivery network (CDN) placed in front of it, and it is not the same from one site to the next. Every day Sovermap looks for who serves each measured site, through the DNS only, and writes only what its sources establish: “confirmed” when two independent sources agree, “probable” when only one says so, “undetermined” otherwise.",
         ],
       },
       {
@@ -1347,7 +1347,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "The “Cloud au centre” doctrine (rule R9) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and when the published data do not link the qualification to the company, the layer says so. The texts are in ",
+          "The “Cloud au centre” doctrine (rule R9) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and today the published data do not link the qualification to the company: the layer says so. The texts are in ",
           { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
           ".",
         ],
@@ -1356,7 +1356,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "societes",
-    question: "Which companies serve the State’s websites?",
+    question: "Which companies or public bodies serve the State’s websites?",
     blocs: [
       {
         paragraphe: [
@@ -1364,7 +1364,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "exploitants" },
-          " companies and public bodies host or deliver domains that Sovermap measures, not only those in the ‘State’ scope. The page ",
+          " companies and public bodies serve domains that Sovermap measures, not only those in the ‘State’ scope. The page ",
           { lien: "The companies and organisations", vers: "/en/societes" },
           " gives, for each, the domains it serves, its chain of ownership and the country of its headquarters. Sovermap does not rank them and does not recommend any.",
         ],
@@ -1409,7 +1409,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Each measured domain has its X-ray. The search of ",
+          "Each domain in the ‘State’ scope has its X-ray in English (the others, in French only). The search of ",
           { lien: "the Atlas", vers: "/en" },
           " finds it by the domain’s name, for example ",
           { valeur: "impots.gouv.fr" },
@@ -1609,7 +1609,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap gives the country of the headquarters of the company that serves a site, and that of its parent company, never where the servers are. Write “served by a company whose headquarters is in such a country”, not “hosted in such a country”.",
+            "Sovermap gives the country of the headquarters of the company that serves a site, and that of its parent company, never where the servers are. Write “served by a company or a body whose headquarters is in such a country”, not “hosted in such a country”.",
           ],
         },
       ],

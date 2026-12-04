@@ -13,7 +13,7 @@ import type { CleDonnee, PageDeTexte, Segment } from "@/lib/textes";
 /** The figures of the day a page of answers writes into its sentences (lib/donnees/reponses.ts), by their keys. */
 export type Donnees = Readonly<Partial<Record<CleDonnee, string>>>;
 
-function Segments({
+export function Segments({
   segments,
   donnees,
   langue,

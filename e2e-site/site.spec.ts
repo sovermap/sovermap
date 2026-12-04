@@ -728,6 +728,8 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     expect(questions.length).toBeGreaterThan(10);
     const liste = page.locator("#questions li a");
     expect(await liste.count()).toBe(questions.length - 1);
+    // Each link of the list is a target of 44 px at least (DESIGN.md § 10), on a phone as on a computer.
+    for (const lien of await liste.all()) expect((await lien.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
     for (const href of await liste.evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
       const ancre = href.split("#")[1] ?? "";
       expect(await page.locator(`section[id="${ancre}"] h2`).count(), href).toBe(1);

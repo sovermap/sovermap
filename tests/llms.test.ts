@@ -1,8 +1,7 @@
 // Tests of /llms.txt (brief of chantier 3, E.4, and of chantier 4, G.4): one sentence while indexing is closed; then what
 // Sovermap is, the day's headline figure when the route read it, the day's whole files, the pages that answer and the
-// English entry points; never the legal notices, which name the publisher; and a route that reads the figure from the
-// data, never from the text.
-import { readFileSync } from "node:fs";
+// English entry points; never the legal notices, which name the publisher. The route itself, run against a made-up
+// reader of the data: tests/reponses-routes.test.ts.
 import { describe, expect, it } from "vitest";
 import { llmsTxt } from "@/lib/llms";
 import { PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
@@ -74,14 +73,5 @@ describe("llms.txt", () => {
     expect(ouvert).not.toContain("mentions-legales");
     expect(ouvert).not.toMatch(/mentions légales|legal notice/i);
     for (const page of PAGES_DE_TEXTE.filter((p) => p.horsIndex === true)) expect(ouvert).not.toContain(page.chemin);
-  });
-
-  it("has a route that reads the figure from the data, shares it an hour and never keeps a file without it", () => {
-    const route = readFileSync("app/llms.txt/route.ts", "utf8");
-    expect(route).toContain("reponsesDe(");
-    expect(route).toContain("CACHE_PLANS");
-    expect(route).toContain('"Cache-Control": "no-store"');
-    expect(route).toContain("requetePropre(requete)");
-    expect(route).not.toContain("force-static");
   });
 });

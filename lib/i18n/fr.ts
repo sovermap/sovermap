@@ -3,6 +3,7 @@
 // follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
 // before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6). The three sections that the browser
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
+import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
 
 const NBSP = " ";
@@ -207,7 +208,7 @@ export const fr = {
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
     description: (domaine: string) =>
-      `Qui héberge ${domaine}${NBSP}? Son réseau, la société qui le sert, sa maison mère et le pays de leurs sièges${NBSP}: chaque couche avec sa source et sa date.`,
+      `Qui héberge ${domaine}${NBSP}? Son réseau, sa société, sa maison mère et leurs pays de siège${NBSP}: chaque couche avec sa source et sa date.`,
     surtitre: "Radiographie",
     chapo:
       "Les couches du site, de son nom au pays du siège de la société qui le sert. Chaque couche donne sa source, sa date et son niveau de confiance.",
@@ -365,7 +366,7 @@ export const fr = {
   societes: {
     titre: "Les sociétés et organismes",
     /** The title of the list's page for the engines; its heading stays « Les sociétés et organismes ». */
-    titreMeta: "Les sociétés et organismes qui hébergent les sites publics",
+    titreMeta: "Les sociétés et organismes qui servent les sites publics",
     /** The breadcrumb of the list and of each operator's page (the navigation keeps « Sociétés », DESIGN.md §8). */
     miette: "Sociétés et organismes",
     description: `Les sociétés et organismes publics qui hébergent ou diffusent les sites publics mesurés par Sovermap${NBSP}: qui possède qui, et les pays de leur siège et de celui de leur maison mère.`,
@@ -383,12 +384,12 @@ export const fr = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     surtitre: "Exploitant",
-    titrePage: (nom: string) => `${nom}${NBSP}: les sites publics hébergés ou diffusés`,
+    titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
-      `${nom}${NBSP}: les sites publics hébergés ou diffusés, page${NBSP}${p} sur${NBSP}${n}`,
+      `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
     descriptionPage: (nom: string) =>
-      `Les sites publics hébergés ou diffusés par ${nom}${NBSP}: les domaines servis, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
+      `Les sites publics servis par ${abrege(nom, 45)}${NBSP}: les domaines, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
     chaine: "Qui possède qui",
     sommet: "Au sommet de sa chaîne.",
@@ -459,7 +460,7 @@ export const fr = {
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
-      `${nom}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
+      `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
       "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge).",

@@ -1214,7 +1214,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Cela dépend du site. Chaque site public français est servi par une société ou un organisme public, un hébergeur ou un réseau de diffusion (CDN) placé devant lui, qui n’est pas le même d’un site à l’autre. Sovermap cherche chaque jour qui sert chaque site mesuré, par le DNS seulement, et ne l’écrit que lorsque ses sources l’établissent.",
+          "Cela dépend du site. Chaque site public français est servi par une société ou un organisme public, un hébergeur ou un réseau de diffusion (CDN) placé devant lui, qui n’est pas le même d’un site à l’autre. Sovermap cherche chaque jour qui sert chaque site mesuré, par le DNS seulement, et n’écrit que ce que ses sources établissent : « confirmé » quand deux sources indépendantes concordent, « probable » quand une seule le dit, « non déterminé » sinon.",
         ],
       },
       {
@@ -1334,7 +1334,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "La doctrine « Cloud au centre » (règle R9) demande une offre qualifiée SecNumCloud pour les données d’une sensibilité particulière, que Sovermap ne voit pas. Une radiographie a sa couche SecNumCloud : qu’une société ait au moins une offre qualifiée ne veut pas dire que le site qu’elle sert l’utilise, et quand les données publiées ne relient pas la qualification à la société, la couche le dit. Les textes sont dans ",
+          "La doctrine « Cloud au centre » (règle R9) demande une offre qualifiée SecNumCloud pour les données d’une sensibilité particulière, que Sovermap ne voit pas. Une radiographie a sa couche SecNumCloud : qu’une société ait au moins une offre qualifiée ne veut pas dire que le site qu’elle sert l’utilise, et aujourd’hui, les données publiées ne relient pas la qualification à la société : la couche le dit. Les textes sont dans ",
           { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" },
           ".",
         ],
@@ -1343,7 +1343,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "societes",
-    question: "Quelles sociétés servent les sites de l’État ?",
+    question: "Quelles sociétés ou quels organismes servent les sites de l’État ?",
     blocs: [
       {
         paragraphe: [
@@ -1351,7 +1351,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "exploitants" },
-          `${NBSP}sociétés et organismes publics hébergent ou diffusent des domaines mesurés par Sovermap, pas seulement ceux du périmètre « État ». La page `,
+          `${NBSP}sociétés et organismes publics servent des domaines mesurés par Sovermap, pas seulement ceux du périmètre « État ». La page `,
           { lien: "Les sociétés et organismes", vers: "/societes" },
           " donne, pour chacun, les domaines qu’il sert, sa chaîne de propriété et le pays de son siège. Sovermap ne les classe pas et n’en recommande aucun.",
         ],
@@ -1488,7 +1488,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
   court: "Questions fréquentes",
   titre: "Questions fréquentes : qui héberge les sites de l’État ?",
   description:
-    "Qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’Union européenne, que veut dire « non déterminé » : les réponses, avec les chiffres du jour.",
+    "Qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’UE, que veut dire « non déterminé » : les réponses, avec les chiffres du jour.",
   chapo:
     "Les réponses aux questions les plus posées sur l’hébergement des sites publics français. Chaque chiffre est celui du jour, lu dans les données, avec la page qui le montre.",
   sections: [
@@ -1598,7 +1598,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap donne le pays du siège de la société qui sert un site, et celui de sa maison mère, jamais l’emplacement des serveurs. Écrivez « servi par une société dont le siège est dans tel pays », pas « hébergé dans tel pays ».",
+            "Sovermap donne le pays du siège de la société qui sert un site, et celui de sa maison mère, jamais l’emplacement des serveurs. Écrivez « servi par une société ou un organisme dont le siège est dans tel pays », pas « hébergé dans tel pays ».",
           ],
         },
       ],

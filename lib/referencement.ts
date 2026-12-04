@@ -167,15 +167,13 @@ export function alternatesDe(
 /**
  * The open data's structured data (schema.org Dataset, for Google Dataset Search; D.7): its name, its description, its
  * page, its licence, the day it was last published and its CSV files, as the text of a script that is never executed;
- * in the page's language (plan K). The reference to cite (etat.json's own, chantier 4, G.4) is its `citation` when the
- * day's state gives one.
+ * in the page's language (plan K).
  */
 export function jsonLdDataset(
   origine: string,
   date: string,
   fichiers: readonly { fichier: string; adresse: string }[],
   langue: Langue = "fr",
-  citation: string | null = null,
 ): string {
   const mots = langue === "en" ? donneesOuvertesEn : donneesOuvertes;
   const donnees = {
@@ -186,7 +184,6 @@ export function jsonLdDataset(
     url: `${origine}${chemin(langue, "/donnees")}`,
     license: "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
     isAccessibleForFree: true,
-    ...(citation === null ? {} : { citation }),
     creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
     dateModified: date,
     // The day the listed files describe (H.3): each is the state of that day, replaced every day; the series of the days

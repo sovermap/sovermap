@@ -1,6 +1,8 @@
 // Tests of the pages of answers (chantier 4, G.2): the questions and « Citer Sovermap » name the day's figures by key
 // (never by hand), the figures are read from the day's files by the functions of lib/donnees/ and written in the page's
 // language, each question has its anchor, and the two languages follow each other.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Chiffres } from "@/lib/donnees/atlas";
 import type { Ministere } from "@/lib/donnees/ministeres";
@@ -9,6 +11,7 @@ import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
 import { FICHIER_DE, fichiersDe, reponsesDe } from "@/lib/donnees/reponses";
 import * as en from "@/lib/i18n/en-textes";
 import * as fr from "@/lib/i18n/fr-textes";
+import { Segments } from "@/components/texte/PageTexte";
 import { ADRESSES_PORTE } from "@/lib/porte";
 import { ecartsReponses, PAGES_DE_REPONSES } from "../scripts/lib/reponses-controle";
 import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, type Segment } from "@/lib/textes";
@@ -150,7 +153,9 @@ describe("the pages of answers (chantier 4, G.2)", () => {
   it("never write a figure of the day by hand: a percentage or a count of domains, companies or ministries", () => {
     for (const [nom, page] of PAGES) {
       const tout = [page.titre, page.description, page.chapo, ...phrases(page)].join("\n");
-      expect(tout, nom).not.toMatch(/\d[\d\s  .,]*(?:%|\s*(?:domaines|domains|ministères|ministries|sociétés))/i);
+      expect(tout, nom).not.toMatch(
+        /\d[\d\s\u00a0\u202f.,]*(?:%|\s*(?:domaines|domains|ministères|ministries|sociétés|companies|bodies|organismes|organisations))/i,
+      );
     }
   });
 
@@ -194,6 +199,35 @@ describe("the pages of answers (chantier 4, G.2)", () => {
       }
       expect(tout, nom).not.toMatch(/organisme public[^.]*\bsociété\b/i);
     }
+  });
+
+  it("name a company or a public body, never a company alone, wherever the operators are meant", () => {
+    for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
+      const titre = page.sections.map((x) => x.titre ?? "").find((t) => /sociétés|companies/.test(t)) ?? "";
+      expect(titre, page.chemin).toMatch(/organismes|public bodies/);
+    }
+    // The advice on how to write a citation names both too.
+    expect(phrases(fr.citer).join("\n")).toContain("une société ou un organisme dont le siège");
+    expect(phrases(en.citer).join("\n")).toContain("a company or a body whose headquarters");
+  });
+
+  it("keep their descriptions at about 155 characters, and say the truth about the English X-rays", () => {
+    for (const page of [fr.questionsFrequentes, en.questionsFrequentes, fr.citer, en.citer]) {
+      expect(page.description.length, page.chemin).toBeGreaterThanOrEqual(110);
+      expect(page.description.length, page.chemin).toBeLessThanOrEqual(160);
+    }
+    // In English, the X-ray exists for the « État » scope only (components/pages/Radiographie.tsx): the answer says so.
+    const anglaise = phrases(en.questionsFrequentes).find((p) => p.startsWith("Each domain in the")) ?? "";
+    expect(anglaise).toContain("in the ‘State’ scope has its X-ray in English (the others, in French only)");
+  });
+
+  it("say that the SecNumCloud layer today never links a qualification to a company, and that « probable » is written too", () => {
+    expect(phrases(fr.questionsFrequentes).join("\n")).toContain("aujourd’hui, les données publiées ne relient pas");
+    expect(phrases(en.questionsFrequentes).join("\n")).toContain("today the published data do not link");
+    expect(phrases(fr.questionsFrequentes).join("\n").replaceAll("\u00a0", " ")).toContain(
+      "« probable » quand une seule le dit",
+    );
+    expect(phrases(en.questionsFrequentes).join("\n")).toContain("“probable” when only one says so");
   });
 
   it("carry the AI's line for the questions, which inform the public on the administration, and not for « Citer »", () => {
@@ -249,6 +283,20 @@ describe("the pages of answers (chantier 4, G.2)", () => {
         p.titre,
       ]),
     );
+  });
+
+  it("mark the reference to cite as French on an English page (WCAG 3.1.2), and only the reference of a published state", () => {
+    const rendu = (langue: "fr" | "en", reference: string) =>
+      renderToStaticMarkup(
+        createElement(Segments, { segments: [{ donnee: "reference" }], donnees: { reference }, langue }),
+      );
+    const reference = ouvertes.citer ?? "";
+    expect(rendu("en", reference)).toBe(`<span lang="fr">${reference}</span>`);
+    expect(rendu("fr", reference)).toBe(reference);
+    // A state not published gives a sentence, in the page's language: no mark.
+    const sans =
+      reponsesDe("en", { ...jour, ouvertes: { ...ouvertes, citer: null } }, ["reference"])?.["reference"] ?? "";
+    expect(rendu("en", sans)).toBe(sans);
   });
 });
 
