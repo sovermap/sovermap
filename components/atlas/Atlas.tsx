@@ -30,6 +30,7 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
       <p className="atlas-definition">{t.definition(nombre(titre.domaines))}</p>
       <ul className="atlas-voisins">
         <li>{t.probable(pc(titre.probablePourcent))}</li>
+        {titre.mereNonTrouveePourcent > 0 ? <li>{t.mereNonTrouvee(pc(titre.mereNonTrouveePourcent))}</li> : null}
         <li>{t.nonDetermine(pc(titre.nonDeterminePourcent))}</li>
       </ul>
       <ul className="atlas-sous-chiffres" aria-label={t.sousChiffres}>

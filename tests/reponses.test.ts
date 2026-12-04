@@ -17,7 +17,13 @@ import { ecartsReponses, PAGES_DE_REPONSES } from "../scripts/lib/reponses-contr
 import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, type Segment } from "@/lib/textes";
 
 const chiffres: Chiffres = {
-  chiffreTitre: { auMoinsPourcent: 10.7, domaines: 1435, probablePourcent: 6.3, nonDeterminePourcent: 22 },
+  chiffreTitre: {
+    auMoinsPourcent: 10.7,
+    domaines: 1435,
+    probablePourcent: 6.3,
+    nonDeterminePourcent: 22,
+    mereNonTrouveePourcent: 0,
+  },
   sousChiffreGouvFr: null,
   serveursDeNoms: null,
   messagerie: null,
@@ -35,6 +41,7 @@ const societe = (): SocieteIndex => ({
   categorie: "non déterminé",
   maillons: [],
   controle: null,
+  mereCherchee: null,
   domaines: 1,
 });
 const exploitants: IndexSocietes = new Map([

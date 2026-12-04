@@ -5,6 +5,7 @@ import robots from "../app/robots";
 import {
   agentEntrainement,
   CHEMINS_SANS_ENTRAINEMENT,
+  CHEMINS_SANS_IA,
   GROUPES_ADRESSES_NETTOYEES,
   GROUPES_METHODES,
   MOTIF_AGENTS_ENTRAINEMENT,
@@ -12,6 +13,7 @@ import {
   REFUS_DU_PARE_FEU,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
+  ROBOTS_ASSISTANTS,
   ROBOTS_ENTRAINEMENT,
 } from "../lib/robots-ia";
 
@@ -215,17 +217,39 @@ describe("robots.txt (app/robots.ts)", () => {
     expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
   });
 
-  it("keeps the training robots out of the radiographies once indexing is open, and lets every other robot in", () => {
+  it("keeps the training robots out of the radiographies and of the legal notices, the assistants' robots out of the legal notices only, and lets every other robot in (G.4)", () => {
     vi.stubEnv("SITE_PUBLIC", "open");
     vi.stubEnv("SITE_INDEXING", "open");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sovermap.com");
     expect(robots()).toEqual({
       rules: [
-        { userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton), disallow: [...CHEMINS_SANS_ENTRAINEMENT] },
+        {
+          userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
+          disallow: [...CHEMINS_SANS_ENTRAINEMENT, "/mentions-legales", "/en/mentions-legales"],
+        },
+        { userAgent: [...ROBOTS_ASSISTANTS], disallow: ["/mentions-legales", "/en/mentions-legales"] },
         { userAgent: "*", allow: "/" },
       ],
       sitemap: "https://sovermap.com/sitemap.xml",
     });
     expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/", "/en/radiographie/"]);
+    expect(CHEMINS_SANS_IA).toEqual(["/mentions-legales", "/en/mentions-legales"]);
+    // An assistant's token is never a training token (the group that names a robot is the only one it reads), and the
+    // tokens are bounded: « Claude-User » is not « ClaudeBot ».
+    const entrainement = new Set(ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase()));
+    for (const jeton of ROBOTS_ASSISTANTS) expect(entrainement.has(jeton.toLowerCase())).toBe(false);
+    expect(ROBOTS_ASSISTANTS).toContain("OAI-SearchBot");
+    expect(ROBOTS_ASSISTANTS).toContain("Claude-SearchBot");
+  });
+
+  it("names the legal notices nowhere in llms.txt (G.4)", async () => {
+    const { llmsTxt } = await import("../lib/llms");
+    const texte = llmsTxt("https://sovermap.com", true);
+    expect(texte).not.toMatch(/mentions-legales|legal-notice|mentions l[ée]gales/i);
+  });
+
+  it("is never read as a refusal of the firewall: the legal notices are not radiographies", () => {
+    expect(refuseeParLePareFeu("/mentions-legales", "Mozilla/5.0 (compatible; GPTBot/1.1)")).toBe(false);
+    expect(refuseeParLePareFeu("/radiographie/x.gouv.fr", "Mozilla/5.0 (compatible; GPTBot/1.1)")).toBe(true);
   });
 });

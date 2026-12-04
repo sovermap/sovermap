@@ -12,6 +12,8 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
+/** The method page and the glossary: the method 0.4 (the end of « non déterminé », D.2 of chantier 4; 04/12/2026). The « À propos » page lost the AI's line the same day (H.2). */
+const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, « Citer Sovermap »; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
 
@@ -121,8 +123,8 @@ export const aPropos: PageDeTexte = soignee({
     [`La méthode de Sovermap, §${NBSP}1 et §${NBSP}3 ; les nombres du jour, sur la page Qualité.`],
     ["Le registre des sources de Sovermap (la liste officielle des noms de domaine du secteur public)."],
   ],
-  revision: REVISION_C4,
-  ia: true,
+  revision: REVISION_D2,
+  ia: false,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -325,6 +327,9 @@ export const glossaire: PageDeTexte = soignee({
               " suivi du domaine.",
             ],
             ["Serveurs de noms : les serveurs qui répondent pour un domaine dans le DNS."],
+            [
+              "DNSSEC : une signature qui permet de vérifier que les réponses du DNS d’une zone n’ont pas été modifiées en route. Sovermap ne juge pas l’absence de signature : il indique si le résolveur a pu vérifier les réponses de la zone.",
+            ],
             ["CNAME : un alias. Un nom renvoie vers un autre nom."],
             ["Adresse : une adresse IPv4 ou IPv6, où le nom mène."],
             [
@@ -334,6 +339,15 @@ export const glossaire: PageDeTexte = soignee({
             ],
             ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
             ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
+            [
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait supposer sa maison mère dans le même pays : il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE, comme avant.",
+            ],
+            [
+              "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
+            ],
+            [
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
+            ],
             [
               "Pays du siège : le pays où la société qui sert le site a son siège, et celui de sa maison mère ; le plus éloigné des deux, le siège retenu, fait la catégorie. Ce n’est jamais l’emplacement des serveurs.",
             ],
@@ -348,6 +362,9 @@ export const glossaire: PageDeTexte = soignee({
             ["Probable : une seule source, cohérente."],
             [
               "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Sovermap ne devine jamais.",
+            ],
+            [
+              "Catégorie : le pays du siège, rangé en quatre catégories, de la plus proche à la plus éloignée. « France » ; « UE hors France » ; « Europe hors UE » (le Royaume-Uni, la Suisse, la Norvège…) ; « hors d’Europe ». Quand le pays est connu, il est toujours écrit avec elle (« États-Unis · hors d’Europe »). Pour un site, c’est la plus éloignée des catégories de la société qui le sert et de sa maison mère.",
             ],
             ["Hors UE : la société qui sert le site, ou sa maison mère, a son siège hors de l’Union européenne."],
             [
@@ -372,8 +389,8 @@ export const glossaire: PageDeTexte = soignee({
       `La méthode de Sovermap (§${NBSP}2, vocabulaire ; §${NBSP}3, périmètre ; §${NBSP}5, niveaux de confiance ; couche 8, SecNumCloud).`,
     ],
   ],
-  revision: REVISION_30_11,
-  ia: true,
+  revision: REVISION_D2,
+  ia: false,
 });
 
 export const pourquoi: PageDeTexte = soignee({
@@ -720,7 +737,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable : une seule source, cohérente."],
             [
-              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. La part du « non déterminé » est publiée chaque jour.",
+              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Un « non déterminé » dit sa raison quand la collecte la connaît. La part du « non déterminé » est publiée chaque jour.",
+            ],
+            [
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le pays de la société est montré, avec la date de la recherche quand elle est connue ; le site n’est jamais rangé dans la catégorie du siège de cette société, et cette part est comptée à part du « non déterminé » : la somme des deux est l’ancienne part « non déterminé ». Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE (règle C2-4), comme avant.",
+            ],
+            [
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé ». Un nom web muet est compté à part, hors du dénominateur du chiffre-titre ; un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
             ],
           ],
         },
@@ -812,6 +835,9 @@ export const methode: PageDeTexte = soignee({
             [
               "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu.",
             ],
+            [
+              "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part dans le chiffre de cette couche. Un « non déterminé » dit sa raison quand la collecte la connaît. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et, quand il est connu, le jour de la recherche, jamais rangée dans la catégorie de son propre siège (sauf si ce siège est lui-même hors de l’Union européenne : le site est alors compté hors UE, comme avant).",
+            ],
           ],
         },
       ],
@@ -821,8 +847,8 @@ export const methode: PageDeTexte = soignee({
     ["La méthode de Sovermap, docs/methode.md (§ 1 à § 7, § 10 et § 11), dans son dépôt public."],
     ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0), lu le 18/11/2026."],
   ],
-  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026).
-  revision: REVISION_C4,
+  // 04/12/2026: the page's last change (the method 0.4, the end of « non déterminé »).
+  revision: REVISION_D2,
   ia: true,
 });
 

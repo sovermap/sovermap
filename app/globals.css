@@ -853,6 +853,39 @@
     margin-top: 2rem;
   }
 
+  /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
+  .texte-sommaire {
+    margin-top: 1.5rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--color-filet);
+  }
+
+  .texte-sommaire h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-discret);
+  }
+
+  .texte-sommaire ol {
+    margin: 0;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+
+  .texte-sommaire li {
+    max-width: 68ch;
+    padding-block: 0.125rem;
+    font-size: var(--text-lecture);
+  }
+
+  .texte-sommaire a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
   .texte-section h2,
   .texte-sources h2 {
     margin: 0 0 0.75rem;
@@ -997,6 +1030,12 @@
 
   .curseur-temps p {
     margin: 0;
+  }
+
+  /* The note of a day of new rules keeps its place on every day (three lines of a phone, two of a computer): the
+     page never jumps when the slider moves (F.12). */
+  .curseur-regles {
+    min-block-size: calc(3 * 1.55em);
   }
 
   /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). */

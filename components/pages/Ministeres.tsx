@@ -7,7 +7,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { lireMinisteres } from "@/lib/donnees/ministeres";
+import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -84,6 +84,8 @@ export async function PageMinisteres({ langue, searchParams }: PropsPage) {
                 <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false}>
                   {m.nom}
                 </Link>
+                {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
+                {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
               </th>
               <td className="nombre valeur">{nombre(m.domaines.length)}</td>
             </tr>

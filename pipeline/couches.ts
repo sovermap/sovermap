@@ -15,7 +15,7 @@ import type { ObservationDns } from "./dns";
 import type { MesureNom } from "./mesure";
 import { adresseEnEntier, type CoucheReseau, type TableIpToAsn, type TableRis } from "./reseau";
 import type { ResultatSpf } from "./spf";
-import { type Categorie, type DnsStatus, type Niveau, niveauMin } from "./types";
+import { type Categorie, type DnsStatus, type Niveau, niveauMin, type Raison } from "./types";
 
 export type ContexteV1 = Contexte & {
   /** Country of registration of each AS (the five RIRs' delegation files): a registration, never a location. */
@@ -55,6 +55,8 @@ export type CoucheAdresses = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  /** Why the verdict is « non déterminé »; null when it is determined (D.2, method 0.4). */
+  raison: Raison | null;
   controle: { resolveur: string; accord: boolean } | null;
 };
 
@@ -193,22 +195,72 @@ export function coucheAdresses(
     // One family of addresses unknown (its question failed while the other answered): the facts that came stay, but
     // no conclusion is drawn on the name's hosting (methode § 7).
     ...(m.echecFamille === undefined
-      ? { categorie: c.categorie, horsUE: c.horsUE, niveau: c.niveau }
-      : { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const }),
+      ? { categorie: c.categorie, horsUE: c.horsUE, niveau: c.niveau, raison: c.raison }
+      : {
+          categorie: "non déterminé" as const,
+          horsUE: null,
+          niveau: "non déterminé" as const,
+          raison: "adresse-incomplete" as const,
+        }),
     controle: c.controle,
   };
 }
 
 export type CoucheHotes = {
   hotes: { hote: string; couche: CoucheAdresses }[];
+  /**
+   * The hosts whose address question failed (they did not answer): they are left out of the verdict and never count as
+   * « undetermined » (D.2 of chantier 4, method 0.4: a name that does not answer is « does not answer », counted apart).
+   * They stay in `hotes`, each with its state, so that the page says it.
+   */
+  muets: string[];
   categorie: Categorie;
   /** At least one host depends on a company whose own seat, or whose ultimate parent's, is outside the EU (C2-4); null
    * when undetermined. */
   horsUE: boolean | null;
   niveau: Niveau;
+  /**
+   * Why the layer is « non déterminé »: the reason of the hosts that stay undetermined, a network without a company
+   * first; null when it is determined, and when every host stayed silent (counted apart, not undetermined).
+   */
+  raison: Raison | null;
 };
 
 const ORDRE: Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
+
+/** The order in which the reasons of several hosts give the reason of their layer: the hardest to cure first. */
+const PRIORITE_RAISONS: readonly Raison[] = [
+  "exploitant-inconnu",
+  "mere-non-trouvee",
+  "adresse-incomplete",
+  "desaccord",
+  "sans-adresse",
+  "sources-insuffisantes",
+];
+const parPriorite = (raisons: readonly (Raison | null)[]): Raison | null =>
+  PRIORITE_RAISONS.find((r) => raisons.includes(r)) ?? null;
+
+/**
+ * A layer determined (outside the EU or not) but with an undetermined level: the reason its hosts give (a
+ * disagreement…), read among the hosts that carry the verdict, whatever their order. A layer determined outside the EU
+ * whose category stays undetermined (the farther seat unknown) gives the reason of its hosts that stay undetermined.
+ */
+function raisonDuNiveau(
+  niveau: Niveau,
+  hotes: readonly { couche: CoucheAdresses }[],
+  categorieIndeterminee: boolean,
+): Raison | null {
+  if (niveau === "non déterminé") {
+    return (
+      parPriorite(hotes.filter((h) => h.couche.niveau === "non déterminé").map((h) => h.couche.raison)) ??
+      "sources-insuffisantes"
+    );
+  }
+  return categorieIndeterminee
+    ? (parPriorite(hotes.map((h) => (h.couche.categorie === "non déterminé" ? h.couche.raison : null))) ??
+        "mere-non-trouvee")
+    : null;
+}
 
 /** A domain's name servers or mail exchangers: each host classified, then the farthest category wins (methode § 6). */
 export function coucheHotes(
@@ -225,8 +277,11 @@ export function coucheHotes(
       ? []
       : [{ hote, couche: coucheAdresses(m, controles.get(hote) ?? null, perimetre, contexte, heure) }];
   });
-  const determines = liste.filter((h) => h.couche.categorie !== "non déterminé");
-  const horsUE = liste.filter((h) => h.couche.horsUE === true);
+  // A host that did not answer says nothing of the domain's dependencies: the verdict reads the hosts that answered.
+  const muets = liste.filter((h) => h.couche.etat === "echec").map((h) => h.hote);
+  const repondants = liste.filter((h) => h.couche.etat !== "echec");
+  const determines = repondants.filter((h) => h.couche.categorie !== "non déterminé");
+  const horsUE = repondants.filter((h) => h.couche.horsUE === true);
   const categorie =
     determines.length === 0
       ? "non déterminé"
@@ -237,12 +292,40 @@ export function coucheHotes(
       : horsUE.some((h) => h.couche.niveau === "probable")
         ? "probable"
         : "non déterminé";
-    return { hotes: liste, categorie, horsUE: true, niveau };
+    return {
+      hotes: liste,
+      muets,
+      categorie,
+      horsUE: true,
+      niveau,
+      raison: raisonDuNiveau(niveau, horsUE, categorie === "non déterminé"),
+    };
   }
-  if (liste.length > 0 && liste.every((h) => h.couche.horsUE === false)) {
-    return { hotes: liste, categorie, horsUE: false, niveau: niveauMin(...liste.map((h) => h.couche.niveau)) };
+  if (repondants.length > 0 && repondants.every((h) => h.couche.horsUE === false)) {
+    const niveau = niveauMin(...repondants.map((h) => h.couche.niveau));
+    return {
+      hotes: liste,
+      muets,
+      categorie,
+      horsUE: false,
+      niveau,
+      raison: raisonDuNiveau(niveau, repondants, false),
+    };
   }
-  return { hotes: liste, categorie, horsUE: null, niveau: "non déterminé" };
+  // Undetermined: the reason of the hosts that answered and stayed undetermined (a network without a company first, then
+  // a company whose parent was not found); « sans-adresse » when no host was measured at all; « hotes-muets » when all are silent (counted apart).
+  // A host that answered without an address (« no such name », « no data ») is an undetermined host with no address to
+  // read: « sans-adresse ».
+  const raisons = repondants.flatMap((h) =>
+    h.couche.horsUE === null ? [h.couche.raison ?? (h.couche.etat === "ok" ? null : ("sans-adresse" as const))] : [],
+  );
+  const raison: Raison | null =
+    liste.length === 0
+      ? "sans-adresse"
+      : repondants.length === 0
+        ? "hotes-muets"
+        : (parPriorite(raisons) ?? "sources-insuffisantes");
+  return { hotes: liste, muets, categorie, horsUE: null, niveau: "non déterminé", raison };
 }
 
 export type CoucheSpf = {

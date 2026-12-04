@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHEMINS_SANS_ENTRAINEMENT, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
-import { ecartsPolitiqueRobots, groupesRobots } from "../scripts/lib/robots-groupes";
+import { CHEMINS_SANS_ENTRAINEMENT, POLITIQUE_ROBOTS, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { ecartsPolitiqueRobots, ecartsPolitiqueRobotsIA, groupesRobots } from "../scripts/lib/robots-groupes";
 
 const JETONS = ROBOTS_ENTRAINEMENT.map((r) => r.jeton);
 
@@ -28,6 +28,38 @@ describe("the groups of robots.txt (RFC 9309)", () => {
       { agents: ["a", "b"], regles: ["Disallow: /x/"] },
       { agents: ["*"], regles: ["Allow: /"] },
     ]);
+  });
+});
+
+describe("the whole robots policy read by probe:prod, group by group (G.4)", () => {
+  const COMPLET = [
+    ...POLITIQUE_ROBOTS.flatMap((p) => [
+      ...p.jetons.map((j) => `User-Agent: ${j}`),
+      ...p.chemins.map((c) => `Disallow: ${c}`),
+      "",
+    ]),
+    "User-Agent: *",
+    "Allow: /",
+    "",
+  ].join("\n");
+
+  it("finds nothing to say on a robots.txt that follows it", () => {
+    expect(ecartsPolitiqueRobotsIA(COMPLET, POLITIQUE_ROBOTS)).toEqual([]);
+  });
+
+  it("sees an assistant's robot let into the legal notices, and says each thing once", () => {
+    const ouvert = COMPLET.replace(
+      /(User-Agent: MistralAI-Index\n)Disallow: \/mentions-legales\nDisallow: \/en\/mentions-legales\n/,
+      "$1Allow: /\n",
+    );
+    const ecarts = ecartsPolitiqueRobotsIA(ouvert, POLITIQUE_ROBOTS);
+    expect(ecarts).toContain("robots.txt n'écarte pas OAI-SearchBot de /mentions-legales");
+    expect(new Set(ecarts).size).toBe(ecarts.length);
+    // A training robot kept out of the radiographies only is a gap of its own group.
+    const sansLegal = COMPLET.replace(/Disallow: \/mentions-legales\n/, "");
+    expect(ecartsPolitiqueRobotsIA(sansLegal, POLITIQUE_ROBOTS).some((e) => e.includes("/mentions-legales"))).toBe(
+      true,
+    );
   });
 });
 

@@ -2,6 +2,7 @@
 // volume its edition gives), each with the name of its address and what serves it that day. From the day's index
 // (index/demarches.json, checked here, entry by entry). Pure.
 import type { Etat } from "@/pipeline/mesure";
+import { RAISONS, type Raison } from "@/pipeline/types";
 import type { Lecture } from "./lecture";
 import type { Categorie, Niveau } from "./radiographie";
 
@@ -16,6 +17,8 @@ export type MesureDemarche = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  /** Why the category is « non déterminé » (D.7); null when determined and in the files of earlier days. */
+  raison: Raison | null;
   /** The keys of the companies that serve its web name, as index/exploitants.json names them. */
   societes: string[];
   cdn: string | null;
@@ -64,6 +67,7 @@ function mesureDe(v: unknown): MesureDemarche | null {
   const niveau = NIVEAUX.find((n) => n === m["niveau"]);
   const etat = ETATS.find((e) => e === m["etat"]);
   if (categorie === undefined || niveau === undefined || etat === undefined) return null;
+  const raison = RAISONS.find((r) => r === m["raison"]) ?? null;
   const societes = Array.isArray(m["societes"])
     ? (m["societes"] as unknown[]).filter((s): s is string => typeof s === "string" && CLE.test(s)).slice(0, 20)
     : [];
@@ -72,6 +76,7 @@ function mesureDe(v: unknown): MesureDemarche | null {
     categorie,
     horsUE: typeof m["horsUE"] === "boolean" ? m["horsUE"] : null,
     niveau,
+    raison,
     societes,
     cdn: typeof m["cdn"] === "string" && CLE.test(m["cdn"]) ? m["cdn"] : null,
     partiel: m["partiel"] === true,

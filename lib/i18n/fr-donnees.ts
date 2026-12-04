@@ -25,7 +25,8 @@ export const donneesOuvertes = {
     "sovermap-ministries.json": "les ministères et services (JSON)",
     "sovermap-countries.csv": "les pays des sièges (CSV)",
     "sovermap-countries.json": "les pays des sièges (JSON)",
-    "datapackage.json": "le schéma de chaque fichier, ses champs décrits en français, sa licence et ses sources",
+    "datapackage.json":
+      "le schéma de chaque fichier, ses champs décrits en français et en anglais, sa licence et ses sources",
     SHA256SUMS: "les sommes de contrôle",
     "donnees-courant.tar.gz": "l’état complet du jour, tel que le site le lit",
   },

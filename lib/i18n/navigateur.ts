@@ -23,6 +23,7 @@ export const NAVIGATEUR_FR = {
     definition: (domaines: string) =>
       `des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne${NBSP}; chaque étape est établie par deux sources indépendantes («${NBSP}confirmé${NBSP}»).`,
     probable: (pourcent: string) => `Probable${NBSP}: ${pourcent} de plus`,
+    mereNonTrouvee: (pourcent: string) => `Maison mère non trouvée${NBSP}: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
     collecte: (date: string) => `Collecte du ${date}`,
     sousChiffres: "À côté",
@@ -54,10 +55,15 @@ export const NAVIGATEUR_FR = {
     /** The time slider (D.2), from two published days. */
     temps: {
       libelle: "Le chiffre, jour après jour",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string) =>
-        `Le ${date}${NBSP}: au moins ${auMoins}${NBSP}; probable${NBSP}: ${probable} de plus${NBSP}; non déterminé${NBSP}: ${nonDetermine}.`,
+      jour: (date: string, auMoins: string, probable: string, nonDetermine: string, mere: string | null) =>
+        `Le ${date}${NBSP}: au moins ${auMoins}${NBSP}; probable${NBSP}: ${probable} de plus${NBSP}; ${
+          mere === null ? "" : `maison mère non trouvée${NBSP}: ${mere}${NBSP}; `
+        }non déterminé${NBSP}: ${nonDetermine}.`,
       reglesChangees: (methode: string) =>
         `Règles nouvelles ce jour-là (méthode ${methode})${NBSP}: un écart avec la veille vient des règles, jamais d’un déménagement.`,
+      // The method's number is the one of the day only when it changed that day: the rules also move with the
+      // referentials and the sources' copies (the figure of the day before a change, F.12).
+      reglesChangeesAutres: `Référentiels ou sources mis à jour ce jour-là${NBSP}: un écart avec la veille vient d’eux, jamais d’un déménagement.`,
     },
   },
   recherche: {
@@ -97,6 +103,7 @@ export const NAVIGATEUR_EN = {
     definition: (domaines: string) =>
       `of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union; each step is established by two independent sources (“confirmed”).`,
     probable: (pourcent: string) => `Probable: ${pourcent} more`,
+    mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
     collecte: (date: string) => `Collection of ${date}`,
     sousChiffres: "Alongside",
@@ -128,10 +135,16 @@ export const NAVIGATEUR_EN = {
     /** The time slider (D.2), from two published days. */
     temps: {
       libelle: "The figure, day after day",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string) =>
-        `On ${date}: at least ${auMoins}; probable: ${probable} more; undetermined: ${nonDetermine}.`,
+      jour: (date: string, auMoins: string, probable: string, nonDetermine: string, mere: string | null) =>
+        `On ${date}: at least ${auMoins}; probable: ${probable} more; ${
+          mere === null ? "" : `parent company not found: ${mere}; `
+        }undetermined: ${nonDetermine}.`,
       reglesChangees: (methode: string) =>
         `New rules that day (method ${methode}): a difference from the previous day comes from the rules, never from a move.`,
+      // The method's number is the one of the day only when it changed that day: the rules also move with the
+      // referentials and the sources' copies (the figure of the day before a change, F.12).
+      reglesChangeesAutres:
+        "Referentials or sources updated that day: a difference from the previous day comes from them, never from a move.",
     },
   },
   recherche: {
