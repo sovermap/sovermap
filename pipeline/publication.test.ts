@@ -395,6 +395,38 @@ describe("the figures", () => {
     expect(avant).not.toHaveProperty("citer");
   });
 
+  it("reads « every host silent » from the layer's reason, not from its list of hosts, which may be cut (D.2)", () => {
+    const e = etat(3, 0);
+    const hote = (etatHote: "ok" | "echec") =>
+      ({
+        hote: "ns1.x.example",
+        etat: etatHote,
+        as: [],
+        exploitants: [],
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+      }) as never;
+    const indetermine = { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const };
+    const dom = (d: string) => e.domaines.get(d) as EnregistrementDomaine;
+    // d0: the reason says every host was silent, whatever the list shows (it was cut): out of the figures.
+    e.domaines.set("d0.example", {
+      ...dom("d0.example"),
+      serveursDeNoms: { hotes: [hote("ok")], ...indetermine, raison: "hotes-muets" },
+    });
+    // d1: the first hosts, the only ones kept, are silent, but a later one answered: the reason is its own, it stays in.
+    e.domaines.set("d1.example", {
+      ...dom("d1.example"),
+      serveursDeNoms: { hotes: [hote("echec"), hote("echec")], ...indetermine, raison: "exploitant-inconnu" },
+    });
+    // d2: no reason (a record before the method 0.4) and every host silent in its list: out, as before.
+    e.domaines.set("d2.example", { ...dom("d2.example"), serveursDeNoms: { hotes: [hote("echec")], ...indetermine } });
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      serveursDeNoms: { domaines: number; neRepondentPas: number };
+    };
+    expect(c.serveursDeNoms).toMatchObject({ domaines: 1, neRepondentPas: 2 });
+  });
+
   it("counts apart the domains whose company is known and whose parent was not found, in every layer (D.2)", () => {
     const e = etat(4, 0);
     const indetermine = (

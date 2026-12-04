@@ -314,6 +314,7 @@ export const en = {
         "The company is known, but its parent company was not found: the country to retain is not guessed.",
       "exploitant-inconnu": "A network is linked to no company: who operates it is not yet known.",
       "adresse-incomplete": "One family of addresses (IPv4 or IPv6) did not answer that day: nothing is concluded.",
+      "hotes-muets": "None of the servers answered that day: the domain is counted apart, outside the figures.",
       "sans-adresse": "No address to examine.",
       desaccord: "The control resolver does not see the same companies: the level stays undetermined.",
       "sources-insuffisantes": "A link of the chain does not have enough sources.",

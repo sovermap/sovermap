@@ -271,7 +271,7 @@ export function coucheHotes(
     return { hotes: liste, muets, categorie, horsUE: false, niveau, raison: raisonDuNiveau(niveau, repondants) };
   }
   // Undetermined: the reason of the hosts that answered and stayed undetermined (a network without a company first, then
-  // a company whose parent was not found); « sans-adresse » when no host was measured at all; none when all are silent.
+  // a company whose parent was not found); « sans-adresse » when no host was measured at all; « hotes-muets » when all are silent (counted apart).
   const raisons = repondants.flatMap((h) =>
     h.couche.horsUE === null && h.couche.raison !== null ? [h.couche.raison] : [],
   );
@@ -279,7 +279,7 @@ export function coucheHotes(
     liste.length === 0
       ? "sans-adresse"
       : repondants.length === 0
-        ? null
+        ? "hotes-muets"
         : ((["exploitant-inconnu", "mere-non-trouvee", "adresse-incomplete", "sans-adresse"] as const).find((r) =>
             raisons.includes(r),
           ) ?? "sources-insuffisantes");

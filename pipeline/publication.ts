@@ -634,7 +634,12 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
   // A domain none of whose hosts answered (name servers, mail exchangers) is « does not answer », counted apart: out of
   // the denominator, like a web name that does not answer (D.2 of chantier 4, method 0.4). A domain with no host at all
   // stays in (undetermined, as before).
-  const hotesRepondent = (c: { hotes: Hote[] }) => c.hotes.length === 0 || c.hotes.some((h) => h.etat !== "echec");
+  // The reason is written before the hosts' lists are bounded (borner.ts): a list cut to its first hosts never says
+  // « silent » for a layer whose later hosts answered. Without it (a record before the method 0.4), the list decides.
+  const hotesRepondent = (c: { hotes: Hote[]; raison?: Raison }) =>
+    c.raison === undefined
+      ? c.hotes.length === 0 || c.hotes.some((h) => h.etat !== "echec")
+      : c.raison !== "hotes-muets";
   const nsMesures = domainesEtat.filter((d) => d.zone.etat === "ok");
   const mxMesures = domainesEtat.filter((d) => d.messagerie.etat === "ok");
   return {

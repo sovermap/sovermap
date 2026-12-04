@@ -307,6 +307,7 @@ export const fr = {
         "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
       "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
       "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
+      "hotes-muets": "Aucun des serveurs n’a répondu ce jour-là : le domaine est compté à part, hors des chiffres.",
       "sans-adresse": "Aucune adresse à examiner.",
       desaccord: "Le résolveur de contrôle ne voit pas les mêmes sociétés : le niveau reste non déterminé.",
       "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",

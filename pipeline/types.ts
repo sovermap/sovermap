@@ -22,7 +22,8 @@ export type Categorie = "France" | "UE hors France" | "Europe hors UE" | "hors d
  * Why a verdict is « non déterminé » (D.2 and D.7 of chantier 4, method 0.4): one reason for every undetermined verdict,
  * so that none is read as a guess. « mere-non-trouvee »: the serving company is known, its parent was searched and not
  * found (counted apart, never ranked in the category of the company's own seat); « exploitant-inconnu »: a network (AS)
- * with no company linked in the table; « adresse-incomplete »: one family of addresses did not answer; « sans-adresse »:
+ * with no company linked in the table; « adresse-incomplete »: one family of addresses did not answer; « hotes-muets »:
+ * every host of the layer stayed silent (counted apart as « does not answer », out of the figures); « sans-adresse »:
  * no address (or no host) to read; « desaccord »: the control resolver does not see the same companies;
  * « sources-insuffisantes »: a link of the chain without enough sources.
  */
@@ -30,6 +31,7 @@ export const RAISONS = [
   "mere-non-trouvee",
   "exploitant-inconnu",
   "adresse-incomplete",
+  "hotes-muets",
   "sans-adresse",
   "desaccord",
   "sources-insuffisantes",

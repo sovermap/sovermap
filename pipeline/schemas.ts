@@ -37,6 +37,7 @@ const raison: Schema = {
     "mere-non-trouvee",
     "exploitant-inconnu",
     "adresse-incomplete",
+    "hotes-muets",
     "sans-adresse",
     "desaccord",
     "sources-insuffisantes",

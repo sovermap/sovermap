@@ -312,7 +312,13 @@ export function construireEtat(
           categorie: mx.categorie,
           horsUE: mx.horsUE,
           niveau: desaccordMx ? "non déterminé" : mx.niveau,
-          ...(desaccordMx ? { raison: mx.raison ?? "desaccord" } : mx.raison === null ? {} : { raison: mx.raison }),
+          // A disagreement of the control resolver gives its reason only to a layer that was determined: a layer that
+          // stayed undetermined, or silent, keeps its own.
+          ...(mx.raison !== null
+            ? { raison: mx.raison }
+            : desaccordMx && mx.horsUE !== null
+              ? { raison: "desaccord" as const }
+              : {}),
           spf: z.echecs.includes("TXT")
             ? { statut: "echec", inclus: [], reseaux: [], reseauxTotal: 0, nonEvalues: 0 }
             : spf === undefined

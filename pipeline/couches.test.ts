@@ -89,13 +89,13 @@ describe("the layers v1", () => {
     });
     // No host measured at all: nothing to read.
     expect(lire([])).toMatchObject({ horsUE: null, raison: "sans-adresse" });
-    // Every host silent: counted apart (« does not answer »), no reason of undetermination.
+    // Every host silent: counted apart (« does not answer »), written as such in the record (before any bounding of the hosts).
     const muet = new Map([
       ["ns3.muet.example", { ...mesure("ns3.muet.example", []), etat: "echec", echec: "TIMEOUT" } as MesureNom],
     ]);
     expect(coucheHotes(["ns3.muet.example"], muet, new Map(), "État", ctx, "t")).toMatchObject({
       horsUE: null,
-      raison: null,
+      raison: "hotes-muets",
     });
     // A name with one family of addresses in failure: the address layer says so, whatever it saw of the other.
     const famille = coucheAdresses(
