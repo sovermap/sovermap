@@ -96,4 +96,13 @@ function installerLiens(): void {
   };
   for (const type of ["pointerdown", "keydown", "click", "focusin"]) document.addEventListener(type, pourLien, true);
   window.addEventListener("pagehide", memoriser);
+  // A link of the site does not unload the page (the router swaps it): the state is written when one is used, so that the
+  // back button finds the page as it was left.
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target instanceof Element && e.target.closest("a[href]")) memoriser();
+    },
+    true,
+  );
 }

@@ -10,6 +10,7 @@ import { useId, useRef, useState } from "react";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { memoriser } from "./etat-vue";
 import {
   adresseDeCommune,
   chercherCommunes,
@@ -68,7 +69,10 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
   const tape = saisie.trim().length >= 2;
   const choisir = (c: CommuneRecherche) => {
     if (onChoisir !== undefined) onChoisir(c);
-    else routeur.push(chemin(langue, adresseDeCommune(c)));
+    else {
+      memoriser();
+      routeur.push(chemin(langue, adresseDeCommune(c)));
+    }
   };
   return (
     <div className="recherche recherche-commune" role="search">
