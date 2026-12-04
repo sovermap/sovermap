@@ -78,7 +78,7 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
-          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`) },
+          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`), francais: true },
         ]}
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>

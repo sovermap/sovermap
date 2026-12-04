@@ -1,5 +1,5 @@
 // The English words of the ministries and services' names (F.15 of chantier 4): a short DESCRIPTIVE translation, shown on
-// the English pages beside the official French name, which stays in French. It is never presented as an official name: no
+// the English pages under the official French name, which stays in French. It is never presented as an official name: no
 // source gives one (the DILA's Référentiel names them in French only), the page says so. A name that is not here has no
 // translation shown: the French name stands alone. Keyed by the name's address slug (accents, apostrophes and spaces
 // do not matter). Pure.
@@ -39,7 +39,9 @@ const NOMS: readonly (readonly [string, string])[] = [
     "Secrétariat du Conseil de défense et de sécurité nationale",
     "Secretariat of the Defence and National Security Council",
   ],
-  ["Centre national de contre-terrorisme (CNCT)", "National Counter-Terrorism Centre (CNCT)"],
+  // No acronym in the translation: the French name carries its own in brackets, and the charter forbids two brackets
+  // in a row, or one inside another (DESIGN.md § 6).
+  ["Centre national de contre-terrorisme (CNCT)", "National Counter-Terrorism Centre"],
   [
     "Ministère de l'Économie, des Finances et de la Souveraineté industrielle, énergétique et numérique",
     "Ministry of the Economy, Finance and Industrial, Energy and Digital Sovereignty",

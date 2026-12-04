@@ -88,11 +88,12 @@ export async function PageMinisteres({ langue, searchParams }: PropsPage) {
                 <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false} lang={langueDesDonnees(langue)}>
                   {m.nom}
                 </Link>
-                {langue === "en" && traductionMinistere(m.nom) !== null ? (
-                  <span className="releve-note"> ({traductionMinistere(m.nom)})</span>
-                ) : null}
                 {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
                 {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
+                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}
+                {langue === "en" && traductionMinistere(m.nom) !== null ? (
+                  <span className="liste-controle">{traductionMinistere(m.nom)}</span>
+                ) : null}
               </th>
               <td className="nombre valeur">{nombre(m.domaines.length)}</td>
             </tr>

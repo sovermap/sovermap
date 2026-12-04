@@ -41,12 +41,27 @@ describe("the ministries' descriptive translations (F.15)", () => {
       "Ministère de l'Intérieur",
     ];
     expect(noms).toHaveLength(24);
+    const traductions = new Set<string>();
     for (const nom of noms) {
       const en = traductionMinistere(nom);
       expect(en, nom).not.toBeNull();
       // English words only: none of the French words that the names are made of.
       expect(en, nom).not.toMatch(/\b(de|des|du|la|le|les|et)\b/);
-      expect(slugMinistere(nom)).not.toBe("");
+      // No bracket in a translation: the French name may carry its own acronym, and the charter forbids two brackets in
+      // a row or one inside another (DESIGN.md § 6): « National Counter-Terrorism Centre », not « … (CNCT) ».
+      expect(en, nom).not.toMatch(/[()]/);
+      // Each name is an address of its own, which is what the translation is found by.
+      expect(slugMinistere(nom), nom).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      traductions.add(en ?? "");
     }
+    // Two names never share an address (one translation would hide the other), nor one translation.
+    expect(new Set(noms.map(slugMinistere)).size).toBe(24);
+    expect(traductions.size).toBe(24);
+  });
+
+  it("gives the CNCT's name its translation without a second acronym", () => {
+    expect(traductionMinistere("Centre national de contre-terrorisme (CNCT)")).toBe(
+      "National Counter-Terrorism Centre",
+    );
   });
 });
