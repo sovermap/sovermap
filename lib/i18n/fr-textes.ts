@@ -681,6 +681,11 @@ export const methode: PageDeTexte = soignee({
             ").",
           ],
         },
+        {
+          paragraphe: [
+            "Les signes du site. Dans les données, le bleu ne veut dire qu’une chose : « hors de l’Union européenne ». Un fil, un chiffre, un disque ou une barre en bleu parle d’une société dont le siège retenu est hors de l’Union. Le petit signe qui précède le titre de chaque page suit la même règle : son arc devient bleu quand la page parle d’un fil hors de l’Union (l’Atlas, un pays, une société ou une radiographie dont le siège retenu est hors de l’Union), et une ligne en toutes lettres le redit : la couleur n’est jamais seule. Dans l’en-tête, au pied de page et sur la page introuvable, le signe garde la couleur du texte.",
+          ],
+        },
       ],
     },
     {
