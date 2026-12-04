@@ -1,6 +1,6 @@
 # Constitution de Sovermap
 
-Version 1.1.0 — proposée le 03/12/2026 (chantier 4, règle 0.7), à valider par le propriétaire ; la version 1.0.0 a été proposée le 18/11/2026 et validée par le propriétaire le 19/11/2026 (ARRÊT 1 du chantier T1).
+Version 1.1.0 — proposée le 03/12/2026 (chantier 4, règle 0.7), validée par le propriétaire le 04/12/2026 (sa réponse aux points 11 et 12 : la fusionner si elle ne fait que reprendre des règles déjà données, ce qu’elle fait : la règle 0.7 et F.1 retirent la ligne de version du pied de page) ; la version 1.0.0 a été proposée le 18/11/2026 et validée par le propriétaire le 19/11/2026 (ARRÊT 1 du chantier T1).
 
 Sovermap répond à une question : de quels pays dépend l'État pour ses sites publics ? C'est un instrument de mesure public. Il doit être exact, sobre et beau. En cas de doute, on choisit la version la plus retenue, la plus vérifiable et la plus simple.
 
