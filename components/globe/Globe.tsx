@@ -15,7 +15,7 @@ import { IMAGE_MAX, longitudeRamenee, validerReprise } from "./reprise";
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; terre: string; langue: Langue };
@@ -151,20 +151,25 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
+    // The scene as soon as it is built: freed if something fails before it is ready (the static scene then takes over).
+    let creee: Scene | null = null;
     const conteneur = boite.current;
 
     // The plates: placed from the view (the live one, or the resting one on the static scene), written on the page.
     const memoire = nouvelleMemoire();
     let poses = new Map<string, { el: HTMLElement; filets: SVGLineElement[] }>();
     let derniere = "";
-    let source: () => { pose: Pose; distance: number; aspect: number } = () => ({ pose: repos, distance: distanceRepos, aspect: 1 });
+    // The static scene is the poster, a square drawn whole in the middle of the box (« meet »): the box may not be square
+    // (a computer's screen limits its height), and the plates follow the box as the live scene does.
+    const sourceStatique = (w: number, h: number) => ({ pose: repos, distance: distanceRepos, aspect: w / h });
+    let source: (w: number, h: number) => { pose: Pose; distance: number; aspect: number } = sourceStatique;
     const echantillons = fils.map((f) => ({ code: f.code, points: arc(origine, f, 48, 1.006) }));
     const mettreAJour = (force = false) => {
       if (!conteneur) return;
       const w = conteneur.clientWidth;
       const h = conteneur.clientHeight;
       if (w === 0 || h === 0) return;
-      const { pose, distance, aspect } = source();
+      const { pose, distance, aspect } = source(w, h);
       const cle = `${pose.lat.toFixed(2)}|${pose.lon.toFixed(2)}|${distance.toFixed(3)}|${w}|${h}`;
       if (!force && cle === derniere) return;
       derniere = cle;
@@ -263,6 +268,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       if (annule || !canvas || !conteneur) return;
       const s = module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, intro: reprise === null });
       scene.current = s;
+      creee = s;
       // The main thread breathes between the scene's construction, the compilation of its shaders and its first frame.
       await new Promise<void>((fin) => setTimeout(fin, 0));
       await s.preparer();
@@ -354,6 +360,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       canvas.dataset.pret = "oui";
       mesure.pret = true;
       setEtat("pret");
+      creee = null;
+      // The image the previous page left (the kept view) goes once the live scene has drawn over it: kept longer, it would
+      // stay under the transparent canvas and show round the sphere, a second globe, as soon as the view changes.
+      requestAnimationFrame(() => requestAnimationFrame(() => setInstantane(null)));
       nettoyer = () => {
         arreter();
         ro.disconnect();
@@ -370,42 +380,52 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       if (reprise?.image) setInstantane(reprise.image);
       if (reprise) setRepris(true);
       if (economie || faible || !webgl) {
+        setInstantane(null);
         setEtat("repli");
         return;
       }
       setTactile(window.matchMedia("(pointer: coarse)").matches);
-      void demarrer().catch(() => setEtat("repli"));
+      void demarrer().catch(() => {
+        // Whatever failed (the map, the shaders, the context), the scene already built is given back, and the static one stays.
+        creee?.liberer();
+        creee = null;
+        scene.current = null;
+        source = sourceStatique;
+        setInstantane(null);
+        setEtat("repli");
+      });
     }, 0);
-    let ro: ResizeObserver | null = null;
-    if (conteneur && (economie || faible || !webgl)) {
-      ro = new ResizeObserver(() => mettreAJour(true));
-      ro.observe(conteneur);
-    }
     return () => {
       annule = true;
       window.clearTimeout(id);
-      ro?.disconnect();
       nettoyer();
     };
   }, [fils, origine, tous, repos, distanceRepos]);
 
-  // The plates of the static scene are placed as soon as they are on the page.
+  // The plates of the static scene are placed as soon as it is the one on the page (whatever made it so, at once or after
+  // a failure of the 3D), and again when its box is resized.
   useEffect(() => {
-    if (etat === "repli") majRef.current(true);
+    if (etat !== "repli") return;
+    majRef.current(true);
+    const conteneur = boite.current;
+    if (!conteneur) return;
+    const ro = new ResizeObserver(() => majRef.current(true));
+    ro.observe(conteneur);
+    return () => ro.disconnect();
   }, [etat]);
 
   useEffect(() => () => window.clearTimeout(minuterieClic), []);
 
-  // The wheel zooms the globe; a turn that cannot zoom further (the whole globe is in view and the wheel goes down) is
-  // left to the page, which keeps its scroll: the globe never traps it. Pinching on the pad (ctrl + wheel) zooms the page.
+  // The wheel zooms the globe; a turn that cannot zoom further (the whole globe is in view and the wheel goes down, or the
+  // globe is at its nearest and the wheel goes up) is left to the page, which keeps its scroll in both directions: the
+  // globe never traps it. Pinching on the pad (ctrl + wheel) zooms the page.
   useEffect(() => {
     const t = boite.current;
     if (!t) return;
     const roue = (e: WheelEvent) => {
       const s = scene.current;
       if (!s || e.ctrlKey) return;
-      const reculer = e.deltaY > 0;
-      if (reculer && s.etat().zoom <= 1.001) return;
+      if (molettePourLaPage(e.deltaY, s.etat().zoom, s.zoomMax)) return;
       e.preventDefault();
       const r = t.getBoundingClientRect();
       s.calme();
@@ -617,7 +637,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
               const lien = liens[f.code];
               const contenu = (
                 <>
-                  {f.nom}&nbsp;· <b>{nombre(f.sites)}</b>
+                  {f.nom}
+                  {mots.separateurPlaque}
+                  <b>{nombre(f.sites)}</b>
                 </>
               );
               const commun = {
@@ -659,10 +681,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
               </button>
             ) : null}
             <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
-              −
+              {mots.signeZoomMoins}
             </button>
             <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomPlus} onClick={() => scene.current?.zoomer(1.5)}>
-              +
+              {mots.signeZoomPlus}
             </button>
             <button type="button" className="bouton" onClick={() => scene.current?.recentrer()}>
               {mots.recentrer}

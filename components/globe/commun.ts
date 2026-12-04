@@ -43,6 +43,8 @@ export type Scene = {
   zoomer(facteur: number, nx?: number, ny?: number): void;
   /** The view (the zoom is its target) and what the labels need to place themselves. */
   etat(): Etat & { distance: number; aspect: number };
+  /** The greatest zoom: the camera at its nearest (the round window on a region). */
+  zoomMax: number;
   /** Is the globe at rest, swinging by itself? */
   enRepos(): boolean;
   /** A small image of the globe as drawn now (a data address), for the next page to show at once. */

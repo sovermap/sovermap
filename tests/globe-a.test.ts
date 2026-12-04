@@ -1,7 +1,7 @@
 // Proposal A of the globe (rule 0.4): the labels' placement and the camera's geometry, pure and measured.
 import { describe, expect, it } from "vitest";
 import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
-import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";
+import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, molettePourLaPage, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";
 import type { Fil } from "../components/globe/geo";
 import { IMAGE_MAX, imageValide, longitudeRamenee, validerReprise } from "../components/globe/reprise";
 import { decoderFragment, coderFragment } from "../lib/etat-page";
@@ -108,6 +108,29 @@ describe("a hidden plate that gets the focus brings its country back on the scre
   it("after it, France and the country are both in the round window, at every zoom the globe allows", () => {
     for (const f of FILS)
       for (let zoom = 1; zoom <= zoomMax; zoom += 0.25) expect(dansLaFenetre(f, zoomPourFil(FRANCE, f, d, zoom)), `${f.code} at ${zoom}`).toBe(true);
+  });
+});
+
+describe("the wheel is left to the page when the globe cannot zoom the way it turns (never a trap for the scroll)", () => {
+  const zoomMax = distanceDeRepos(FRANCE, FILS) / 1.7;
+  it("lets the page scroll down from the whole globe, and up from the nearest zoom", () => {
+    expect(molettePourLaPage(120, 1, zoomMax)).toBe(true);
+    expect(molettePourLaPage(120, 1.0005, zoomMax)).toBe(true);
+    expect(molettePourLaPage(-120, zoomMax, zoomMax)).toBe(true);
+    expect(molettePourLaPage(-120, zoomMax - 0.0005, zoomMax)).toBe(true);
+  });
+  it("keeps the wheel for the globe where it can still zoom", () => {
+    // Whole globe in view, the wheel going up: it zooms in. Nearest zoom, the wheel going down: it zooms out.
+    expect(molettePourLaPage(-120, 1, zoomMax)).toBe(false);
+    expect(molettePourLaPage(120, zoomMax, zoomMax)).toBe(false);
+    for (const zoom of [1.2, 2, zoomMax / 2, zoomMax - 0.2]) {
+      expect(molettePourLaPage(120, zoom, zoomMax), `down at ${zoom}`).toBe(false);
+      expect(molettePourLaPage(-120, zoom, zoomMax), `up at ${zoom}`).toBe(false);
+    }
+  });
+  it("never holds back a turn that is not a vertical one", () => {
+    expect(molettePourLaPage(0, 1, zoomMax)).toBe(true);
+    expect(molettePourLaPage(0, 2, zoomMax)).toBe(true);
   });
 });
 

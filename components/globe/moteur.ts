@@ -119,6 +119,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
   }
 
   return {
+    zoomMax,
     dessiner(t, dt) {
       maintenant = t;
       if (cible) {

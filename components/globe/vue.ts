@@ -88,6 +88,16 @@ export function distanceDeRepos(origine: { lat: number; lon: number }, fils: rea
 }
 
 /**
+ * Is a turn of the wheel left to the page? Never trapped: the whole globe is in view and the wheel goes down, or the
+ * globe is at its nearest and the wheel goes up (the page is read upwards from the globe too), or the turn is not a
+ * vertical one. What can still zoom is the globe's.
+ */
+export function molettePourLaPage(deltaY: number, zoom: number, zoomMax: number): boolean {
+  if (deltaY === 0) return true;
+  return deltaY > 0 ? zoom <= 1.001 : zoom >= zoomMax - 0.001;
+}
+
+/**
  * How far from the centre of the view a place can be (an angle on the sphere, radians) and still be inside the round
  * window of the scene, the camera `distance` radii from the centre of the globe (the plates' rule: within 0.97 of the half-width).
  */
