@@ -2928,4 +2928,22 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
     expect(methode).toContain("19. **La licence du dossier de l'AMF et Ubisoft**");
     expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**La licence du dossier de l'AMF, et Ubisoft**");
   });
+
+  it("decides RouteViews on the registry first: its conditions are read, kept for control only, nothing downloaded or cited (C.5, 0.12)", () => {
+    const registre = readFileSync("docs/sources.md", "utf8");
+    const fiche26 = registre.slice(registre.indexOf("### 26. "), registre.indexOf("### 27. "));
+    expect(fiche26).toContain("**Décision du 04/12/2026 (conditions lues) : retenue en contrôle seulement, accès automatique fermé**");
+    expect(fiche26).toContain("« Commercial Terms of Use for RouteViews BGP Data Services »");
+    expect(fiche26).toContain("« Use of the data created and owned by RouteViews (“RouteViews Data”) is licensed under a Creative Commons Attribution 4.0 International License ( CC BY 4.0 ). »");
+    expect(fiche26).toContain("« Include the RouteViews logo on the product, website, published customer reports, etc. »");
+    expect(fiche26).toContain("**ni signature, ni compte, ni paiement**");
+    expect(fiche26).toContain("**Décision (C.5) : retenue en contrôle seulement.**");
+    expect(fiche26).toContain("**Rien n'est téléchargé, aucun code ni aucune donnée ne change**");
+    expect(fiche26).toContain("`Disallow: /`");
+    expect(registre).toContain("RouteViews : **contrôle seulement** (04/12/2026)");
+    expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**RouteViews, C.5**");
+    expect(readFileSync("specs/001-sovermap/tasks.md", "utf8")).toContain("- [x] C.5 RouteViews");
+    // No source of the referentials, no line of the AS table cites RouteViews: nothing was read.
+    expect(JSON.stringify([societes, tableAs])).not.toMatch(/routeviews/i);
+  });
 });
