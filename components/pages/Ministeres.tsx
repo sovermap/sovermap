@@ -16,6 +16,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export function metadonneesMinisteres(langue: Langue): Metadata {
   const d = dictionnaire(langue);
@@ -51,7 +52,10 @@ export async function PageMinisteres({ langue, searchParams }: PropsPage) {
         langue={langue}
         miettes={[{ nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") }]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titre}
+      </h1>
       <p className="chapo">{t.chapo}</p>
       {/* The démarches' page (C.8, D.2) is reached from here, not from the navigation, which keeps its seven items; only
           once their index is published, so that the link never leads to « not found ». */}

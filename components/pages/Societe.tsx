@@ -34,6 +34,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export async function metadonneesSociete(
   langue: Langue,
@@ -135,6 +136,8 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   // The addresses of a view are pages to follow, never to index: the engines are told not to follow them (a page of
   // the whole list is followed as before).
   const relVue = filtre === "tout" ? undefined : "nofollow";
+  // The accent arc of the logo: the retained headquarters is outside the European Union (said in words under the title).
+  const horsUE = s.categorie === "Europe hors UE" || s.categorie === "hors d'Europe";
   return (
     <Coque langue={langue} traduction={adresseSociete(cle, p.page, filtre)}>
       <FilAriane
@@ -145,7 +148,11 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
         ]}
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page">{s.nom}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre horsUE={horsUE} />
+        {s.nom}
+      </h1>
+      {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>
         <p>{t.pays(nomPays(s.pays, langue) ?? s.pays)}</p>

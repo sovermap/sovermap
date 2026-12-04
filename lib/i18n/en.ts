@@ -26,6 +26,8 @@ export const en = {
   coque: {
     evitement: "Skip to content",
     logo: "Sovermap, home",
+    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
+    filHorsUE: "Retained headquarters outside the European Union",
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Main navigation",

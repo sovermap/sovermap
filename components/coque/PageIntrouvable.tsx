@@ -16,7 +16,7 @@ export function PageIntrouvable({ langue, global = false }: { langue: Langue; gl
   const t = dictionnaire(langue).notFound;
   return (
     <Coque langue={langue} fraicheur={false}>
-      <Logo taille={72} forme="fidele" className="signe-introuvable" />
+      <Logo taille={72} className="signe-introuvable" />
       <p className="etiquette-capitales valeur">{t.code}</p>
       <h1 className="titre-page">{t.title}</h1>
       <p className="chapo">{t.lead}</p>

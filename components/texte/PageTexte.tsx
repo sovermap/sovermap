@@ -9,6 +9,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
 import type { CleDonnee, PageDeTexte, Segment } from "@/lib/textes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The number of titled sections from which a text page opens with its contents (F.9). */
 const SECTIONS_POUR_SOMMAIRE = 5;
@@ -92,7 +93,10 @@ export function PageTexte({
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
       <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
-      <h1 className="titre-page">{page.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        {cheminFrancais(page.chemin) === "/methode" ? <MarqueDeTitre /> : null}
+        {page.titre}
+      </h1>
       {page.ia ? <p className="releve-note texte-ia">{t.ia}</p> : null}
       {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
       {page.avis === undefined ? null : (
