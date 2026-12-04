@@ -399,6 +399,22 @@ type ScenarioDepart = {
 
 const SCENARIOS_DEPART: ScenarioDepart[] = [
   {
+    nom: "120 caches of past days with the same words come first in the list: the day's three marks are still read, the alert goes",
+    heure: "15:06",
+    caches: [
+      ...Array.from({ length: 120 }, (_, i) => ({
+        key: `collecte-commencee-2026-12-03-${i}`,
+        createdAt: "2026-12-03T05:00:00Z",
+      })),
+      cache(`collecte-commencee-${JOUR}-1`, "04:12"),
+      cache(`collecte-commencee-${JOUR}-2`, "07:40"),
+      cache(`collecte-commencee-${JOUR}-3`, "10:56"),
+    ],
+    executions: [{ cree: "04:00" }, { cree: "07:30" }, { cree: "10:45" }],
+    possible: false,
+    mot: /trois départs/,
+  },
+  {
     nom: "04/12, 06:11 : the first start was stopped at 06:08, its mark laid at 04:12: the clock starts again at 07:00, no alert",
     heure: "06:11",
     caches: [cache(`collecte-commencee-${JOUR}-1`, "04:12")],
@@ -477,7 +493,7 @@ describe(
     let dossier = "";
     const script = scriptDe(
       "  alerter:",
-      'gh cache list --repo "$REPO" --ref refs/heads/main --key collecte- --limit 100 --json key,createdAt > caches.json',
+      "for genre in collecte-veille collecte-commencee collecte-tranche-1-complete collecte-tranche-1; do",
     ).replace(
       "scripts/controle/depart-possible.mjs",
       path.join(DEPOT, "scripts", "controle", "depart-possible.mjs").replace(/\\/g, "/"),

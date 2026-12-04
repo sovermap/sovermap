@@ -512,6 +512,27 @@ describe("the collection's workflow", () => {
     );
     // A step that fails gives no answer, and the alert goes: the step may fail without stopping the job.
     const depart = alerte.slice(alerte.indexOf("- id: depart"));
+    // Never asked when the job « jour » failed (the clock starts nothing while the published day is unknown: the alert
+    // always goes) nor for a trial (its alert follows no day).
+    expect(depart.slice(0, depart.indexOf("continue-on-error"))).toContain(
+      "if: needs.jour.result != 'failure' && env.ESSAI != 'true'",
+    );
+    // The day's four kinds of marks are listed by their own prefix (past days' caches share « collecte- »).
+    for (const genre of [
+      "collecte-veille",
+      "collecte-commencee",
+      "collecte-tranche-1-complete",
+      "collecte-tranche-1",
+    ]) {
+      expect(depart).toContain(genre);
+    }
+    expect(depart).toContain('--key "$genre-$DATE-"');
+    expect(depart).not.toContain("--key collecte- ");
+    // The failure of the check of the day keeps its neutral sentence: the real reason is in the prefix « DEPART ».
+    expect(alerte).toContain("Le départ suivant du jour (09:47, puis 15:17) réessaie");
+    const ligneJour = alerte.split("\n").find((l) => l.includes('"$JOUR" = "failure"')) ?? "";
+    expect(ligneJour).toContain("Le départ suivant du jour");
+    expect(ligneJour).not.toContain("ne reste possible");
     expect(depart.slice(0, depart.indexOf("\n      - if:"))).toContain("continue-on-error: true");
     // While a start remains: nothing opened or sent, the run only says so in its own summary, and still ends in red.
     const reste = alerte.slice(alerte.indexOf("- if: steps.depart.outputs.possible == 'true'"));

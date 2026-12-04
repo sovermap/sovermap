@@ -23,7 +23,8 @@ if (args[0] === "api") {
 } else if (args[0] === "cache" && args[1] === "list") {
   const prefixe = valeur("--key") ?? "";
   const jq = valeur("--jq") ?? "";
-  const liste = scenario.caches.filter((c) => c.key.startsWith(prefixe));
+  // `--limit` cuts the list as the real one does (30 by default): a prefix shared with past days would push the day's marks out.
+  const liste = scenario.caches.filter((c) => c.key.startsWith(prefixe)).slice(0, Number(valeur("--limit") ?? "30"));
   const env = process.env;
   // Without `--jq`, the raw list (« --json key,createdAt »): the step « depart » of the job « alerter » reads it.
   if (jq === "") console.log(JSON.stringify(liste));
