@@ -7,19 +7,19 @@
   --*: initial;
 
   /* A soft, even grey (OKLCH L 0.887), its blue hue (248°) much softened: neither beige nor violet. */
-  --color-fond: #D7DADD;
-  --color-surface: #DEE0E2;
-  --color-surface-2: #CED1D4;
-  --color-encre: #20252C;
-  --color-discret: #4D555D;
+  --color-fond: #d7dadd;
+  --color-surface: #dee0e2;
+  --color-surface-2: #ced1d4;
+  --color-encre: #20252c;
+  --color-discret: #4d555d;
   /* The one accent: deep cobalt. In the data it always means « outside the European Union ». */
-  --color-accent: #1F45B0;
-  --color-sur-accent: #EEF2F6;
+  --color-accent: #1f45b0;
+  --color-sur-accent: #eef2f6;
   --color-trait: rgb(32 37 44 / 0.14);
   --color-trait-fort: rgb(32 37 44 / 0.32);
   /* Leader lines of the labels of the globe: the colour of its coasts, which stands out against it. */
-  --color-filet: #C0CCD8;
-  --color-controle: #4D555D;
+  --color-filet: #c0ccd8;
+  --color-controle: #4d555d;
 
   --font-titre: var(--police-titre), "Segoe UI", sans-serif;
   --font-texte: var(--police-texte), "Segoe UI", sans-serif;
@@ -851,6 +851,38 @@
   /* The text pages (part E): a reading column, its sources and the day of its revision at the end. */
   .texte-section {
     margin-top: 2rem;
+  }
+
+  /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
+  .texte-sommaire {
+    margin-top: 1.5rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--color-filet);
+  }
+
+  .texte-sommaire h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-discret);
+  }
+
+  .texte-sommaire ol {
+    margin: 0;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+
+  .texte-sommaire li {
+    max-width: 68ch;
+    padding-block: 0.125rem;
+    font-size: var(--text-lecture);
+  }
+
+  .texte-sommaire a {
+    display: inline-block;
+    min-block-size: 24px;
   }
 
   .texte-section h2,

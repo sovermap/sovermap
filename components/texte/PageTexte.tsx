@@ -9,6 +9,9 @@ import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
 import type { PageDeTexte, Segment } from "@/lib/textes";
 
+/** The number of titled sections from which a text page opens with its contents (F.9). */
+const SECTIONS_POUR_SOMMAIRE = 5;
+
 function Segments({ segments }: { segments: readonly Segment[] }) {
   return (
     <>
@@ -43,6 +46,9 @@ function Segments({ segments }: { segments: readonly Segment[] }) {
  */
 export function PageTexte({ page, langue, children }: { page: PageDeTexte; langue: Langue; children?: ReactNode }) {
   const t = dictionnaire(langue).textes;
+  // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9).
+  const titres = page.sections.flatMap((s, i) => (s.titre === undefined ? [] : [{ i, titre: s.titre }]));
+  const sommaire = titres.length >= SECTIONS_POUR_SOMMAIRE;
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
       <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
@@ -55,6 +61,18 @@ export function PageTexte({ page, langue, children }: { page: PageDeTexte; langu
         </p>
       )}
       <p className="chapo">{page.chapo}</p>
+      {sommaire ? (
+        <nav className="texte-sommaire" aria-labelledby="texte-sommaire">
+          <h2 id="texte-sommaire">{t.sommaire}</h2>
+          <ol>
+            {titres.map(({ i, titre }) => (
+              <li key={i}>
+                <a href={`#section-${i}`}>{titre}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : null}
       {page.sections.map((s, i) => (
         <section
           key={i}

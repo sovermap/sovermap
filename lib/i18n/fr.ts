@@ -84,6 +84,8 @@ export const fr = {
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
     sources: "Les sources",
+    /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
+    sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
     /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
     ia: "Texte rédigé par une intelligence artificielle, à partir des sources citées.",
