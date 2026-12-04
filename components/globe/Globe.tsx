@@ -5,7 +5,7 @@
 // and its figure placed so that they never overlap, the zoom (wheel, pinch, buttons, double click), the click that opens
 // the country's page. The view of the session is kept for the next page (the language switch): the same globe, at once.
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { JETONS } from "@/lib/design/tokens";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -30,8 +30,8 @@ declare global {
   }
 }
 
-/** The static scene (the poster): drawn from the geometry of the live one, at the resting view. */
-function Poster({ fils, origine, terre, pose, distance }: { fils: Fil[]; origine: Fil; terre: string; pose: Pose; distance: number }) {
+/** The static scene (the poster): drawn from the geometry of the live one, at the resting view. Never drawn again by a tap on a button. */
+const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { fils: Fil[]; origine: Fil; terre: string; pose: Pose; distance: number }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const c = JETONS.scene;
   // The silhouette of the sphere in the 1000-unit square.
@@ -93,7 +93,7 @@ function Poster({ fils, origine, terre, pose, distance }: { fils: Fil[]; origine
       <circle cx={france.x * 1000} cy={france.y * 1000} r={11} fill="none" stroke={c.filUE} strokeWidth={1.5} opacity={0.85} />
     </svg>
   );
-}
+});
 
 /** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
 let minuterieClic = 0;
