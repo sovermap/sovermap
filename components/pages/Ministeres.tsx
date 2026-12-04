@@ -7,7 +7,9 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
+import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -68,6 +70,8 @@ export async function PageMinisteres({ langue, searchParams }: PropsPage) {
       <p className="releve-note" id="ministeres-liste">
         {t.entete(nombre(ministeres.length))}
       </p>
+      {/* On the English page the official names stay in French, each with a short descriptive translation (F.15). */}
+      {langue === "en" ? <p className="releve-note">{t.traductionNote}</p> : null}
       <table className="releve-table liste-releve" aria-labelledby="ministeres-liste">
         <thead>
           <tr>
@@ -81,11 +85,15 @@ export async function PageMinisteres({ langue, searchParams }: PropsPage) {
           {ministeres.map((m) => (
             <tr key={m.id}>
               <th scope="row">
-                <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false}>
+                <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false} lang={langueDesDonnees(langue)}>
                   {m.nom}
                 </Link>
                 {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
                 {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
+                {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}
+                {langue === "en" && traductionMinistere(m.nom) !== null ? (
+                  <span className="liste-controle">{traductionMinistere(m.nom)}</span>
+                ) : null}
               </th>
               <td className="nombre valeur">{nombre(m.domaines.length)}</td>
             </tr>
