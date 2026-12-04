@@ -49,7 +49,8 @@ type DomaineListe = {
  * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4). The
  * five counts add up to the territory's number of domains: a domain whose web name did not answer is counted apart
  * (« does not answer », never « not determined », method 0.4), then by the category of its seat. The site reads them; it
- * never counts them (lib/donnees/territoires.ts, `Repartition`).
+ * never counts them. « Outside the EU » is the verdict (true at the confirmed level as at the probable one: the home
+ * page's headline figure alone keeps to the confirmed).
  */
 export type Repartition = {
   horsUE: number;
