@@ -296,3 +296,121 @@ test("globe : le passage en anglais garde la vue, sans rien écrire dans le navi
   await attendreScene(page, "pret");
   await rienEcrit(page, "le retour à l'accueil");
 });
+
+for (const { code, accueil, mots } of LANGUES) {
+  test(`globe (${code}) : au retour d'une page, la vue gardée est reprise et l'ancienne image ne reste pas : un seul globe`, async ({
+    page,
+  }) => {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    // Zoomed in by three steps, then to a country's page (the view and a small image of the globe go into the history).
+    await page.locator(".scene").focus();
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press("+");
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+    await page.waitForTimeout(600);
+    const { href } = await premierPays(page);
+    await page.goto(href);
+    await page.goBack();
+    await attendreScene(page, "pret");
+    // The view is the one that was kept ...
+    expect((await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+    // ... and once the live scene has drawn over it, the image of the previous page is gone: zoomed out, nothing is left
+    // round the sphere, no second globe.
+    await expect(page.locator(".scene-instantane")).toHaveCount(0);
+    await expect(page.locator(".scene")).toHaveAttribute("data-reprise", "non");
+    await page.getByRole("button", { name: mots.recentrer }).click();
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.0005);
+    await page.waitForTimeout(400);
+    await expect(page.locator(".scene-instantane")).toHaveCount(0);
+    await expect(page.locator(".scene-poster")).toHaveCSS("opacity", "0");
+    await expect(page.locator(".scene canvas")).toHaveAttribute("data-pret", "oui");
+  });
+}
+
+test("globe : à son zoom maximal, la molette qui monte rend la page, comme celle qui descend du globe entier", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press("+");
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(1.5);
+  const maximum = (await lireVue(page))?.zoom ?? 0;
+  // Two more presses change nothing: it is the nearest zoom.
+  await page.keyboard.press("+");
+  await page.waitForTimeout(300);
+  expect((await lireVue(page))?.zoom).toBeCloseTo(maximum, 3);
+  // The page is scrolled down a little, the mouse is still over the globe: the wheel that goes up scrolls the page up.
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const boite = await page.locator(".scene").boundingBox();
+  if (!boite) throw new Error("pas de scène");
+  await page.mouse.move(boite.x + boite.width / 2, Math.max(boite.y + 40, 120));
+  const avant = await page.evaluate(() => window.scrollY);
+  expect(avant).toBeGreaterThan(100);
+  await page.mouse.wheel(0, -150);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(avant);
+  expect((await lireVue(page))?.zoom).toBeCloseTo(maximum, 3);
+  // Between the two limits the wheel is the globe's: it zooms out and the page keeps its place.
+  const entre = await page.evaluate(() => window.scrollY);
+  const sous = await page.locator(".scene").boundingBox();
+  if (!sous) throw new Error("pas de scène");
+  await page.mouse.move(sous.x + sous.width / 2, sous.y + sous.height / 2);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 99).toBeLessThan(maximum);
+  expect(await page.evaluate(() => window.scrollY)).toBe(entre);
+});
+
+test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée, et quand la 3D échoue après coup", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la hauteur de la boîte se règle à l'ordinateur");
+  // A wide, short window: the box of the scene is limited by the height of the screen and is no longer a square.
+  await page.setViewportSize({ width: 1500, height: 520 });
+  // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
+  await page.route("**/globe/monde.json", (route) => route.abort());
+  await page.goto("/");
+  await attendreScene(page, "repli");
+  const plaquesDansLaBoite = async () => {
+    const boite = await page.locator(".scene").boundingBox();
+    const plaques = await page
+      .locator(".scene a.etiquette-pays[data-visible='oui']")
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })),
+      );
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    for (const p of plaques) {
+      expect(p.x).toBeGreaterThanOrEqual((boite?.x ?? 0) - 1);
+      expect(p.y).toBeGreaterThanOrEqual((boite?.y ?? 0) - 1);
+      expect(p.x + p.w).toBeLessThanOrEqual((boite?.x ?? 0) + (boite?.width ?? 0) + 1);
+      expect(p.y + p.h).toBeLessThanOrEqual((boite?.y ?? 0) + (boite?.height ?? 0) + 1);
+    }
+    return boite;
+  };
+  const avant = await plaquesDansLaBoite();
+  expect(Math.abs((avant?.width ?? 0) - (avant?.height ?? 0))).toBeGreaterThan(20);
+  await expect(page.locator(".scene-aide")).toHaveText(fr.globe.repli);
+  // The box changes: the plates follow it (the observer exists since the scene is the static one, however it came to be).
+  await page.setViewportSize({ width: 1100, height: 640 });
+  await expect
+    .poll(async () => Math.round((await page.locator(".scene").boundingBox())?.height ?? 0))
+    .not.toBe(Math.round(avant?.height ?? 0));
+  await plaquesDansLaBoite();
+});
+
+test("globe : le texte des plaques et des boutons de zoom vient du dictionnaire, dans les deux langues", async ({
+  page,
+}) => {
+  for (const { accueil, mots } of LANGUES) {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    const plaque = page.locator("a.etiquette-pays").first();
+    const texte = (await plaque.innerText()).replace(/\s+/g, " ");
+    expect(texte).toContain(mots.separateurPlaque.replace(/\s+/g, " ").trim());
+    expect(await plaque.getAttribute("aria-label")).toContain(
+      texte.split(mots.separateurPlaque.trim())[0]?.trim() ?? "?",
+    );
+    await expect(page.getByRole("button", { name: mots.zoomPlus })).toHaveText(mots.signeZoomPlus);
+    await expect(page.getByRole("button", { name: mots.zoomMoins })).toHaveText(mots.signeZoomMoins);
+  }
+});
