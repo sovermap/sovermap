@@ -11,7 +11,6 @@ import {
   lireIndexTerritoires,
 } from "./territoires";
 import { sitePublic } from "@/lib/site";
-import { partsDe, type PartsDuJour } from "./territoires-parts";
 
 /** index/territoires.json of the day, checked. */
 export async function indexTerritoiresDuJour(): Promise<IndexTerritoires> {
@@ -44,12 +43,13 @@ export async function fichierDepartementDuJour(code: string): Promise<FichierDep
 }
 
 /**
- * Every répartition of the day (lib/donnees/territoires-parts.ts), from the 101 département files: the proposals of the
- * map count the share of each territory themselves. At the choice, the collection writes the shares into
- * index/territoires.json, and this function reads them there instead.
+ * The département files of the day, all of them: what the index of the communes is made from (the territories' pages
+ * need only their own file, and the shares are in the index).
  */
-export async function partsDuJour(index: IndexTerritoires): Promise<PartsDuJour> {
+export async function fichiersDepartementsDuJour(index: IndexTerritoires): Promise<Map<string, FichierDepartement>> {
   const fichiers = new Map<string, FichierDepartement>();
-  await Promise.all([...index.departements.keys()].map(async (code) => fichiers.set(code, await fichierDepartementDuJour(code))));
-  return partsDe(index, fichiers);
+  await Promise.all(
+    [...index.departements.keys()].map(async (code) => fichiers.set(code, await fichierDepartementDuJour(code))),
+  );
+  return fichiers;
 }

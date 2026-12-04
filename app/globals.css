@@ -1304,31 +1304,8 @@
     }
   }
 
-  /* The map of the territories (components/carte/CarteFrance.tsx): never the accent, which means « outside the EU »
-     in the data; the strokes keep their width whatever the frame. */
-  .carte-france {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 34rem;
-  }
-
-  .carte-departement {
-    fill: var(--color-surface-2);
-    stroke: var(--color-fond);
-    stroke-width: 1px;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .carte-surligne {
-    fill: var(--color-discret);
-  }
-
-  /* Around a framed région: lighter, so that the région stands out. */
-  .carte-autour {
-    fill: var(--color-surface);
-  }
-
+  /* The régions' borders and the overseas insets of the territories' map (components/territoires/CarteDescente.tsx);
+     the strokes keep their width whatever the zoom. */
   .carte-regions {
     fill: none;
     stroke: var(--color-discret);
@@ -1636,6 +1613,19 @@
 .recherche-commune {
   max-width: 28rem;
 }
+.carte-lire h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-base);
+}
+.carte-lire ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
 
 /* Proposal A of the territories' map: the map that descends (components/territoires/CarteDescente*.tsx). */
 .carte-descente {
@@ -1884,6 +1874,9 @@
 }
 .repartition-nonDetermine {
   background: var(--color-surface) var(--hachure);
+}
+.repartition-neRepondPas {
+  background: var(--color-trait-fort);
 }
 .repartition-liste {
   display: grid;

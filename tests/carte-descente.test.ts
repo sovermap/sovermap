@@ -1,4 +1,4 @@
-// Proposal A of the territories' map (rule 0.4 of chantier 4): the arithmetic of the view (wheel, pinch, framing) and the
+// The territories' map that descends (chantier 4, 04/12/2026): the arithmetic of the view (wheel, pinch, framing) and the
 // boxes of the territories on the base map.
 import { describe, expect, it } from "vitest";
 import {
@@ -14,7 +14,6 @@ import {
 } from "@/components/territoires/vue-carte";
 import { boiteDeChemins, territoiresCarte } from "@/lib/donnees/carte-territoires";
 import { lireIndexTerritoires } from "@/lib/donnees/territoires";
-import { repartitionDe } from "@/lib/donnees/territoires-parts";
 
 const PLAN = { l: 2000, h: 1567 };
 
@@ -83,13 +82,7 @@ describe("the territories on the base map", () => {
   });
 
   it("gives each département its box (an overseas one its inset) and each région the union of theirs", () => {
-    const parts = {
-      france: repartitionDe([]),
-      regions: new Map(),
-      departements: new Map(),
-      communes: new Map(),
-    };
-    const { regions, departements } = territoiresCarte(index!, parts);
+    const { regions, departements } = territoiresCarte(index!, { regions: new Map(), departements: new Map() });
     expect(departements.map((d) => d.code).sort()).toEqual(["22", "35", "971"]);
     const guadeloupe = departements.find((d) => d.code === "971");
     expect(guadeloupe?.boite[2]).toBe(300);

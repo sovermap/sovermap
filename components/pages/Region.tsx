@@ -5,6 +5,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
+import { CommentLire } from "@/components/territoires/CommentLire";
 import { Legende } from "@/components/territoires/Legende";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
@@ -12,7 +13,8 @@ import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
-import { indexTerritoiresDuJour, partsDuJour } from "@/lib/donnees/territoires-lecture";
+import { indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -60,7 +62,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && region.conseil.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
-  const parts = await partsDuJour(territoires);
+  const parts = partsDe(territoires);
   const departements = [...territoires.departements.values()]
     .filter((x) => x.region === code)
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
@@ -75,14 +77,17 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
       <h1 className="titre-page">{t.titrePage(region.nom)}</h1>
-      <section className="releve" aria-labelledby="region-carte">
-        <h2 id="region-carte">{d.carteTerritoires.a.section}</h2>
-        <Legende langue={langue} />
-        <figure className="releve" role="group" aria-label={t.fond}>
-          <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
-          <figcaption className="releve-note">{t.fond}</figcaption>
-        </figure>
-      </section>
+      {parts === null ? null : (
+        <section className="releve" aria-labelledby="region-carte">
+          <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
+          <Legende langue={langue} />
+          <figure className="releve" role="group" aria-label={t.fond}>
+            <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
+            <figcaption className="releve-note">{t.fond}</figcaption>
+          </figure>
+          <CommentLire langue={langue} />
+        </section>
+      )}
       <section className="releve" aria-labelledby="region-conseil">
         <h2 id="region-conseil">{t.conseilRegional}</h2>
         {region.conseil.length === 0 ? (
@@ -108,9 +113,11 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
               <th scope="col" className="nombre">
                 {t.colonnes.domaines}
               </th>
-              <th scope="col" className="nombre colonne-part">
-                {d.carteTerritoires.a.colonnePart}
-              </th>
+              {parts === null ? null : (
+                <th scope="col" className="nombre colonne-part">
+                  {d.carteTerritoires.carte.colonnePart}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -122,7 +129,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
                   </Link>
                 </th>
                 <td className="nombre valeur">{nombre(x.domaines)}</td>
-                <CellulePart r={parts.departements.get(x.code)} langue={langue} />
+                {parts === null ? null : <CellulePart r={parts.departements.get(x.code)} langue={langue} />}
               </tr>
             ))}
           </tbody>

@@ -1,10 +1,14 @@
-// The search of a commune (proposals of the territories' map, rule 0.4): an index of the day's communes, sent whole at the
+// The search of a commune (the territories' map, chantier 4): an index of the day's communes, sent whole at the
 // first use (never piecemeal, which would tell what is typed: lib/recherche.ts) and searched in the browser. Pure: the
 // server writes it (`communesEnJson`), the browser reads it (`lireIndexCommunes`) and searches it (`chercherCommunes`).
 // In the file, a commune is [its code without its département's, its name, its domains, its domains outside the EU],
 // under its département's [code, name, list], so that no code is written twice.
-import { adresseCommune, adresseDepartement } from "./donnees/territoires";
-import type { PartsDuJour } from "./donnees/territoires-parts";
+import {
+  adresseCommune,
+  adresseDepartement,
+  type FichierDepartement,
+  type IndexTerritoires,
+} from "./donnees/territoires";
 import { comparable } from "./recherche";
 
 export type CommuneRecherche = {
@@ -26,14 +30,27 @@ export type IndexCommunes = { communes: CommuneRecherche[] };
 /** The file the browser loads: [version, [département's code, name, [[suffix, name, n, h], …]], …]. */
 export type CommunesJson = { v: 1; d: [string, string, [string, string, number, number][]][] };
 
-/** The index as the server writes it, from the day's répartitions and the départements' names. */
-export function communesEnJson(parts: PartsDuJour, noms: ReadonlyMap<string, string>): CommunesJson {
+/**
+ * The index as the server writes it, from the day's département files (their communes) and the index (their names and
+ * their order, the codes'). A commune's figures: its domains, each once, and those whose retained seat is outside the EU.
+ */
+export function communesEnJson(
+  index: IndexTerritoires,
+  fichiers: ReadonlyMap<string, FichierDepartement>,
+): CommunesJson {
   const d: CommunesJson["d"] = [];
-  for (const [dep, liste] of parts.communes) {
+  for (const [dep, departement] of index.departements) {
+    const f = fichiers.get(dep);
+    if (f === undefined) continue;
     d.push([
       dep,
-      noms.get(dep) ?? dep,
-      liste.map((c): [string, string, number, number] => [c.code.slice(dep.length), c.nom, c.n, c.h]),
+      departement.nom,
+      f.communes.map((c): [string, string, number, number] => [
+        c.code.slice(dep.length),
+        c.nom,
+        c.domaines.length,
+        c.domaines.filter((x) => x.horsUE === true).length,
+      ]),
     ]);
   }
   return { v: 1, d };
@@ -52,11 +69,13 @@ export function lireIndexCommunes(valeur: unknown): IndexCommunes | null {
   for (const brut of liste) {
     if (!Array.isArray(brut) || brut.length !== 3) return null;
     const [dep, depNom, suivantes] = brut as unknown[];
-    if (typeof dep !== "string" || !CODE_DEP.test(dep) || typeof depNom !== "string" || !Array.isArray(suivantes)) return null;
+    if (typeof dep !== "string" || !CODE_DEP.test(dep) || typeof depNom !== "string" || !Array.isArray(suivantes))
+      return null;
     for (const c of suivantes) {
       if (!Array.isArray(c) || c.length !== 4) return null;
       const [suffixe, nom, n, h] = c as unknown[];
-      if (typeof suffixe !== "string" || !SUFFIXE.test(suffixe) || typeof nom !== "string" || nom.length > 120) return null;
+      if (typeof suffixe !== "string" || !SUFFIXE.test(suffixe) || typeof nom !== "string" || nom.length > 120)
+        return null;
       if (!entier(n) || !entier(h) || h > n) return null;
       communes.push({ code: `${dep}${suffixe}`, nom, dep, depNom, n, h, cle: comparable(nom) });
     }
@@ -81,7 +100,8 @@ export function chercherCommunes(index: IndexCommunes, saisie: string, max = 8):
     else if (/[^a-z0-9]/.test(c.cle.charAt(pos - 1))) rangs[1]?.push(c);
     else if (q.length >= 3) rangs[2]?.push(c);
   }
-  const parNom = (a: CommuneRecherche, b: CommuneRecherche) => a.nom.localeCompare(b.nom, "fr") || a.code.localeCompare(b.code);
+  const parNom = (a: CommuneRecherche, b: CommuneRecherche) =>
+    a.nom.localeCompare(b.nom, "fr") || a.code.localeCompare(b.code);
   return rangs.flatMap((r) => r.sort(parNom)).slice(0, max);
 }
 

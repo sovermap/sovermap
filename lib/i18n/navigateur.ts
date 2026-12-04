@@ -85,19 +85,13 @@ export const NAVIGATEUR_FR = {
     },
     categorieEtat: `Domaine, périmètre «${NBSP}État${NBSP}»`,
   },
-  /** The map of the territories, in its proposals (rule 0.4 of chantier 4): what the pages and the browser's parts say. */
+  /** The map of the territories (chantier 4, 04/12/2026): what the pages and the browser's parts say. */
   carteTerritoires: {
     commun: {
       mesure: "Part des domaines servis hors de l’Union européenne",
-      definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne. Les domaines dont le siège n’est pas déterminé comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
+      definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
       legende: "Légende",
-      paliers: [
-        `moins de 5${FINE}%`,
-        `5 à 10${FINE}%`,
-        `10 à 15${FINE}%`,
-        `15 à 20${FINE}%`,
-        `20${FINE}% ou plus`,
-      ],
+      paliers: [`moins de 5${FINE}%`, `5 à 10${FINE}%`, `10 à 15${FINE}%`, `15 à 20${FINE}%`, `20${FINE}% ou plus`],
       peu: (seuil: string) => `moins de ${seuil}${NBSP}domaines${NBSP}: part trop fragile pour se comparer`,
       domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
       chiffre: (nom: string, domaines: string, pourcent: string) =>
@@ -112,6 +106,7 @@ export const NAVIGATEUR_FR = {
         ueHorsFrance: "UE hors France",
         horsUE: "hors UE",
         nonDetermine: "non déterminé",
+        neRepondPas: "ne répond pas",
       },
       recherche: {
         libelle: "Chercher une commune",
@@ -122,11 +117,13 @@ export const NAVIGATEUR_FR = {
         detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
       },
     },
-    a: {
+    carte: {
       section: "La carte des territoires",
-      titre: "Carte de France colorée par la part des domaines servis hors de l’Union européenne, avec ses départements et les encarts de l’outre-mer",
+      titre:
+        "Carte de France colorée par la part des domaines servis hors de l’Union européenne, avec ses départements et les encarts de l’outre-mer",
       aide: "Cliquez une région pour voir ses départements, puis un département pour voir ses communes. Molette ou boutons pour zoomer, glisser pour déplacer, double clic pour s’approcher.",
-      aideTactile: "Touchez un territoire pour voir ses chiffres et descendre. Pincez avec deux doigts pour zoomer et déplacer la carte.",
+      aideTactile:
+        "Touchez un territoire pour voir ses chiffres et descendre. Pincez avec deux doigts pour zoomer et déplacer la carte.",
       zoomer: "Zoomer",
       dezoomer: "Dézoomer",
       recentrer: "Recentrer",
@@ -140,6 +137,14 @@ export const NAVIGATEUR_FR = {
       pageDepartement: "Ouvrir la page du département",
       colonnePart: "Part hors UE",
       sansChiffre: "—",
+    },
+    lire: {
+      titre: "Comment lire cette carte",
+      couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+      jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
+      hachures: `Un territoire hachuré a moins de 20${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
+      clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
+      telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
     },
   },
 } as const;
@@ -223,12 +228,12 @@ export const NAVIGATEUR_EN = {
     },
     categorieEtat: "Domain, ‘State’ scope",
   },
-  /** The map of the territories, in its proposals (rule 0.4 of chantier 4): what the pages and the browser's parts say. */
+  /** The map of the territories (chantier 4, 04/12/2026): what the pages and the browser's parts say. */
   carteTerritoires: {
     commun: {
       mesure: "Share of domains served outside the European Union",
       definition:
-        "For each territory, the share of its domains whose retained headquarters is outside the European Union. Domains whose headquarters is not determined count in the total, never in the share: it is a minimum.",
+        "For each territory, the share of its domains whose retained headquarters is outside the European Union. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share: it is a minimum.",
       legende: "Legend",
       paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
       peu: (seuil: string) => `fewer than ${seuil} domains: too fragile a share to compare`,
@@ -244,6 +249,7 @@ export const NAVIGATEUR_EN = {
         ueHorsFrance: "EU outside France",
         horsUE: "outside the EU",
         nonDetermine: "not determined",
+        neRepondPas: "does not answer",
       },
       recherche: {
         libelle: "Find a commune",
@@ -254,9 +260,10 @@ export const NAVIGATEUR_EN = {
         detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
       },
     },
-    a: {
+    carte: {
       section: "The map of the territories",
-      titre: "Map of France coloured by the share of domains served outside the European Union, with its departments and the overseas insets",
+      titre:
+        "Map of France coloured by the share of domains served outside the European Union, with its departments and the overseas insets",
       aide: "Click a region to see its departments, then a department to see its communes. Wheel or buttons to zoom, drag to move, double click to get closer.",
       aideTactile: "Tap a territory to see its figures and go down. Pinch with two fingers to zoom and move the map.",
       zoomer: "Zoom in",
@@ -272,6 +279,19 @@ export const NAVIGATEUR_EN = {
       pageDepartement: "Open the department’s page",
       colonnePart: "Share outside the EU",
       sansChiffre: "—",
+    },
+    lire: {
+      titre: "How to read this map",
+      couleur:
+        "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union. It is a minimum, rounded down: “at least 11%” means from 11% to under 12%.",
+      jamaisSeule:
+        "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
+      hachures:
+        "A hatched territory has fewer than 20 domains: a single site would move its share by several points, so no share is given.",
+      clavier:
+        "By keyboard, the shapes of the map do not take focus: the list beside it does the same. One button per region, then per department, the trail to go back up, the links of the communes and the field to find a commune.",
+      telephone:
+        "On a phone, one finger scrolls the page, two fingers zoom and move the map. Tap a territory to see its figures and go down; the overseas territories have their buttons under the map.",
     },
   },
 } as const;

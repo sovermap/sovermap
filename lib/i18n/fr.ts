@@ -566,11 +566,6 @@ export const fr = {
     titreGroupement: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
       `${nom}${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
-    carte: "Carte de France des régions et des départements, avec les départements d’outre-mer en encarts",
-    carteRegion: (nom: string) => `Carte de la région ${nom} et de ses départements`,
-    // The map frames the whole region (app/departements/[cle]/page.tsx): not « its neighbours » (the review of PR 9).
-    carteDepartement: (nom: string) => `Carte${NBSP}: ${nom} dans sa région`,
-    carteCollectivite: (nom: string) => `Carte${NBSP}: ${nom}`,
     regions: "Les régions",
     departements: "Les départements",
     outreMer: "Les collectivités d’outre-mer",

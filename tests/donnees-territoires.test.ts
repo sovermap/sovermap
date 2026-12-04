@@ -1,6 +1,7 @@
 // Tests of the territories' indexes as the site reads them (D.2): made-up indexes, documentation names (RFC 2606).
 import { describe, expect, it } from "vitest";
-import { departementsDeLaRegion } from "@/components/carte/CarteFrance";
+import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
+import fond from "@/lib/carte/fond-de-carte.json";
 import {
   adresseCommune,
   adresseDepartement,
@@ -25,7 +26,13 @@ const INDEX = {
 describe("the territories' index, read at the border (D.2)", () => {
   it("reads the régions, the départements and each group's département", () => {
     const lu = lireIndexTerritoires(INDEX);
-    expect(lu?.regions.get("53")).toEqual({ code: "53", nom: "Bretagne", domaines: 3, conseil: ["region.example"] });
+    expect(lu?.regions.get("53")).toEqual({
+      code: "53",
+      nom: "Bretagne",
+      domaines: 3,
+      conseil: ["region.example"],
+      repartition: null,
+    });
     expect(lu?.departements.get("977")?.region).toBeNull();
     expect(lu?.groupements.get("200000001")).toBe("35");
   });
@@ -135,9 +142,16 @@ describe("the territories' addresses (spec EX-26)", () => {
     expect(departementDeCommune("2A004")).toBe("2A");
   });
 
-  it("frames a région's map on all its départements, as the base map gives them, with or without data", () => {
-    expect([...departementsDeLaRegion("53")].sort()).toEqual(["22", "29", "35", "56"]);
-    expect([...departementsDeLaRegion("01")]).toEqual(["971"]);
-    expect(departementsDeLaRegion("99").size).toBe(0);
+  it("draws a région on all its départements, as the base map gives them, with or without data", () => {
+    const deLaRegion = (region: string) =>
+      fond.departements
+        .filter((d) => d.region === region)
+        .map((d) => d.code)
+        .sort();
+    expect(deLaRegion("53")).toEqual(["22", "29", "35", "56"]);
+    expect(deLaRegion("01")).toEqual(["971"]);
+    expect(deLaRegion("99")).toEqual([]);
+    expect(dansLeFondDeCarte("35")).toBe(true);
+    expect(dansLeFondDeCarte("977")).toBe(false);
   });
 });

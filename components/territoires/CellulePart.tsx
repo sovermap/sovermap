@@ -1,4 +1,5 @@
-import { classeDe, pourcentEntier, SEUIL_PEU_DE_DOMAINES, type Repartition } from "@/lib/donnees/territoires-parts";
+import type { Repartition } from "@/lib/donnees/territoires";
+import { classeDe, pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -9,7 +10,7 @@ import type { Langue } from "@/lib/i18n/langue";
  */
 export function CellulePart({ r, langue }: { r: Repartition | undefined; langue: Langue }) {
   const d = dictionnaire(langue).carteTerritoires;
-  if (r === undefined || r.total === 0) return <td className="nombre valeur">{d.a.sansChiffre}</td>;
+  if (r === undefined || r.total === 0) return <td className="nombre valeur">{d.carte.sansChiffre}</td>;
   const classe = classeDe(r);
   const f = formats(langue);
   return (
@@ -18,7 +19,7 @@ export function CellulePart({ r, langue }: { r: Repartition | undefined; langue:
       title={classe === "peu" ? d.commun.peu(f.nombre(SEUIL_PEU_DE_DOMAINES)) : undefined}
     >
       <span className={`pastille part-${classe}`} aria-hidden="true" />
-      {classe === "peu" ? d.a.sansChiffre : f.pourcent(pourcentEntier(r) ?? 0, 0)}
+      {classe === "peu" ? d.carte.sansChiffre : f.pourcent(pourcentEntier(r) ?? 0, 0)}
     </td>
   );
 }

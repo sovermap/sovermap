@@ -583,10 +583,6 @@ export const en = {
     titreGroupement: (nom: string) => `${nom}: who hosts its sites?`,
     descriptionPage: (nom: string) =>
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
-    carte: "Map of France’s regions and departments, with the overseas departments as insets",
-    carteRegion: (nom: string) => `Map of the ${nom} region and its departments`,
-    carteDepartement: (nom: string) => `Map: ${nom} in its region`,
-    carteCollectivite: (nom: string) => `Map: ${nom}`,
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",

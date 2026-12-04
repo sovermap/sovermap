@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { dansLeFondDeCarte } from "@/components/carte/CarteFrance";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
+import { CommentLire } from "@/components/territoires/CommentLire";
 import { Domaines } from "@/components/territoires/Domaines";
 import { Legende } from "@/components/territoires/Legende";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
+import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import {
@@ -17,7 +18,8 @@ import {
   adresseRegion,
   codeDeAdresse,
 } from "@/lib/donnees/territoires";
-import { fichierDepartementDuJour, indexTerritoiresDuJour, partsDuJour } from "@/lib/donnees/territoires-lecture";
+import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -71,12 +73,12 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && fichier.conseil.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
-  // Its whole région on the map, as the base map gives it; an overseas collectivity without a région, alone, and only
-  // when the base map draws it (the lists stay the page's text): never all of France with nothing marked (the review
-  // of PR 22). Such a collectivity is named as one, never « département ».
+  // The map is the territories' one, framed on the département (and its région chosen); an overseas collectivity is
+  // drawn only when the base map has it (the lists stay the page's text). Such a collectivity is named as one, never
+  // « département ».
   const collectivite = departement.region === null;
   const surLaCarte = dansLeFondDeCarte(code);
-  const parts = await partsDuJour(territoires);
+  const parts = partsDe(territoires);
   const parNom = <T extends { nom: string }>(a: T, b: T) => a.nom.localeCompare(b.nom, "fr");
   return (
     <Coque langue={langue} traduction={adresse} large>
@@ -92,9 +94,9 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
       <h1 className="titre-page">{t.titrePage(departement.nom)}</h1>
-      {surLaCarte ? (
+      {surLaCarte && parts !== null ? (
         <section className="releve" aria-labelledby="departement-carte">
-          <h2 id="departement-carte">{d.carteTerritoires.a.section}</h2>
+          <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
           <Legende langue={langue} />
           <figure className="releve" role="group" aria-label={t.fond}>
             <CarteDescente
@@ -105,6 +107,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
             />
             <figcaption className="releve-note">{t.fond}</figcaption>
           </figure>
+          <CommentLire langue={langue} />
         </section>
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">

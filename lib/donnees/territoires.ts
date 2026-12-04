@@ -5,13 +5,38 @@
 import type { Categorie } from "./radiographie";
 import { RAISONS, type Raison } from "@/pipeline/types";
 
-export type RegionIndex = { code: string; nom: string; domaines: number; conseil: string[] };
+/**
+ * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4): counted
+ * by the collection and written into index/territoires.json (`repartition`), never counted by the site. `total` is the
+ * territory's number of domains, each counted once.
+ */
+export type Repartition = {
+  total: number;
+  /** « hors d'Europe » and « Europe hors UE »: what the accent of the charter means. */
+  horsUE: number;
+  france: number;
+  ueHorsFrance: number;
+  /** The retained seat is not determined (the reason is on the domain's page). */
+  nonDetermine: number;
+  /** The web name did not answer that day: counted apart, never « not determined » (method 0.4). */
+  neRepondPas: number;
+};
+
+export type RegionIndex = {
+  code: string;
+  nom: string;
+  domaines: number;
+  conseil: string[];
+  /** Null in an index written before the collection counted them. */
+  repartition: Repartition | null;
+};
 export type DepartementIndex = {
   code: string;
   nom: string;
   region: string | null;
   domaines: number;
   conseil: string[];
+  repartition: Repartition | null;
 };
 export type IndexTerritoires = {
   regions: Map<string, RegionIndex>;
@@ -61,6 +86,26 @@ const domaines = (v: unknown): string[] | null =>
     ? (v as string[])
     : null;
 
+/**
+ * The `repartition` of a territory, checked: five whole numbers that add up to its `domaines`. Null when the index does
+ * not give it (written before the collection counted them), « invalide » when it gives something else.
+ */
+function lireRepartition(v: unknown, total: number): Repartition | null | "invalide" {
+  if (v === undefined) return null;
+  const o = objet(v);
+  if (o === null || Object.keys(o).length !== 5) return "invalide";
+  const horsUE = entier(o["horsUE"]);
+  const france = entier(o["france"]);
+  const ueHorsFrance = entier(o["ueHorsFrance"]);
+  const nonDetermine = entier(o["nonDetermine"]);
+  const neRepondPas = entier(o["neRepondPas"]);
+  if (horsUE === null || france === null || ueHorsFrance === null || nonDetermine === null || neRepondPas === null) {
+    return "invalide";
+  }
+  if (horsUE + france + ueHorsFrance + nonDetermine + neRepondPas !== total) return "invalide";
+  return { total, horsUE, france, ueHorsFrance, nonDetermine, neRepondPas };
+}
+
 /** index/territoires.json, checked: null when it is not the index (an error, never an empty page kept by the CDN). */
 export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
   const o = objet(valeur);
@@ -75,7 +120,9 @@ export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
     const n = entier(e?.["domaines"]);
     const conseil = domaines(e?.["conseil"]);
     if (!CODE_REGION.test(code) || nom === null || n === null || conseil === null) return null;
-    regions.set(code, { code, nom, domaines: n, conseil });
+    const repartition = lireRepartition(e?.["repartition"], n);
+    if (repartition === "invalide") return null;
+    regions.set(code, { code, nom, domaines: n, conseil, repartition });
   }
   const departements = new Map<string, DepartementIndex>();
   for (const [code, brut] of Object.entries(d)) {
@@ -86,7 +133,9 @@ export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
     const conseil = domaines(e?.["conseil"]);
     if (!CODE_DEPARTEMENT.test(code) || nom === null || n === null || conseil === null) return null;
     if (region !== null && (typeof region !== "string" || !CODE_REGION.test(region))) return null;
-    departements.set(code, { code, nom, region, domaines: n, conseil });
+    const repartition = lireRepartition(e?.["repartition"], n);
+    if (repartition === "invalide") return null;
+    departements.set(code, { code, nom, region, domaines: n, conseil, repartition });
   }
   const groupements = new Map<string, string>();
   for (const [siren, code] of Object.entries(g)) {

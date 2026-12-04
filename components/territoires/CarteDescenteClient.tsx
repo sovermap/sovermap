@@ -472,23 +472,23 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
           <div className="carte-bulle" ref={bulle} aria-hidden="true" hidden />
         </div>
         <div className="carte-outils">
-          <button type="button" className="bouton" aria-label={t.a.zoomer} onClick={() => api.current?.zoomer(1.7)}>
+          <button type="button" className="bouton" aria-label={t.carte.zoomer} onClick={() => api.current?.zoomer(1.7)}>
             +
           </button>
           <button
             type="button"
             className="bouton"
-            aria-label={t.a.dezoomer}
+            aria-label={t.carte.dezoomer}
             onClick={() => api.current?.zoomer(1 / 1.7)}
           >
             −
           </button>
           <button type="button" className="bouton" onClick={() => setChoix({ region: null, dep: null })}>
-            {t.a.recentrer}
+            {t.carte.recentrer}
           </button>
         </div>
-        <div className="carte-outre-mer" role="group" aria-label={t.a.outreMer}>
-          <span>{t.a.outreMer}</span>
+        <div className="carte-outre-mer" role="group" aria-label={t.carte.outreMer}>
+          <span>{t.carte.outreMer}</span>
           {outreMer.map((d) => (
             <button
               key={d.code}
@@ -500,20 +500,20 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
             </button>
           ))}
         </div>
-        <p className="releve-note">{tactile ? t.a.aideTactile : t.a.aide}</p>
+        <p className="releve-note">{tactile ? t.carte.aideTactile : t.carte.aide}</p>
       </div>
       <div className="carte-panneau">
         <p className="cache" role="status">
-          {courant === undefined ? t.a.racine : texteDe(courant)}
+          {courant === undefined ? t.carte.racine : texteDe(courant)}
         </p>
-        <nav className="carte-fil" aria-label={t.a.fil}>
+        <nav className="carte-fil" aria-label={t.carte.fil}>
           <button
             type="button"
             className="carte-fil-lien"
             onClick={() => setChoix({ region: null, dep: null })}
             aria-current={courant === undefined ? "location" : undefined}
           >
-            {t.a.racine}
+            {t.carte.racine}
           </button>
           {region === undefined ? null : (
             <>
@@ -537,7 +537,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
         </nav>
         {courant === undefined ? (
           <>
-            <h3>{t.a.regions}</h3>
+            <h3>{t.carte.regions}</h3>
             <ul className="carte-liste">
               {listeRegions.map((r) => ligne(r, () => choisirRegion(r.code), formes(r, departements)))}
             </ul>
@@ -549,7 +549,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
             <Repartition x={courant} langue={langue} />
             {enfants.length > 0 ? (
               <>
-                <h4>{t.a.departements}</h4>
+                <h4>{t.carte.departements}</h4>
                 <ul className="carte-liste">
                   {enfants.map((d) => ligne(d, () => setChoix({ region: d.region, dep: d.code }), [d.code]))}
                 </ul>
@@ -562,14 +562,14 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
                     ? t.commun.recherche.chargement
                     : communes === "erreur"
                       ? t.commun.recherche.erreur
-                      : t.a.communes(nombre(communesDuDep.length))}
+                      : t.carte.communes(nombre(communesDuDep.length))}
                 </h4>
                 {communesDuDep.length > 0 ? (
                   <ul
                     className="carte-communes"
                     tabIndex={0}
                     ref={liste}
-                    aria-label={t.a.communes(nombre(communesDuDep.length))}
+                    aria-label={t.carte.communes(nombre(communesDuDep.length))}
                   >
                     {communesDuDep.map((c) => (
                       <li key={c.code} data-commune={c.code} className={c.code === commune ? "choisie" : undefined}>
@@ -585,7 +585,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
             )}
             <p className="carte-liens">
               <Link href={chemin(langue, courant.adresse)} prefetch={false}>
-                {depChoisi === undefined ? t.a.pageRegion : t.a.pageDepartement}
+                {depChoisi === undefined ? t.carte.pageRegion : t.carte.pageDepartement}
               </Link>
             </p>
           </>
@@ -618,6 +618,7 @@ function Repartition({ x, langue }: { x: TerritoireCarte; langue: Langue }) {
     ["ueHorsFrance", x.ueHorsFrance],
     ["france", x.france],
     ["nonDetermine", x.nonDetermine],
+    ["neRepondPas", x.neRepondPas],
   ];
   if (x.total === 0) return null;
   return (

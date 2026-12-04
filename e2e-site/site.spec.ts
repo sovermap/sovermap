@@ -438,6 +438,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     ["/pays/etats-unis?x=1", "/pays/etats-unis"],
     ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
     ["/recherche/index.json?n=1", "/recherche/index.json"],
+    ["/territoires/communes.json?n=1", "/territoires/communes.json"],
     ["/journal/flux.xml?n=1", "/journal/flux.xml"],
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });

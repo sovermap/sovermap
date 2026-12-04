@@ -1,44 +1,17 @@
-// The share of a territory's domains served from outside the EU (the proposals of the territories' map, rule 0.4 of
-// chantier 4): counted from the département files of the day (index/territoires/<département>.json), never written back
-// into them. A domain counts once in a territory, whatever the number of its offices (a group of communes reaches several
-// communes). The share is a minimum: the domains whose retained seat is not determined are in the total, never in the
-// share. Pure, but for `partsDuJour`, which reads the day's files.
-import type { DomaineTerritoire, FichierDepartement, IndexTerritoires } from "./territoires";
+// The share of a territory's domains served from outside the EU (the territories' map, chantier 4): read from the
+// `repartition` that the collection writes into index/territoires.json (lib/donnees/territoires.ts), never counted by the
+// site. The share is a minimum: the domains whose retained seat is not determined, and those whose web name did not
+// answer, are in the total and never in the share. Pure.
+import type { IndexTerritoires, Repartition } from "./territoires";
 
-/** What the domains of a territory are, by the category of their retained seat; `total` is their sum. */
-export type Repartition = {
-  total: number;
-  /** « hors d'Europe » and « Europe hors UE »: the accent of the charter. */
-  horsUE: number;
-  france: number;
-  ueHorsFrance: number;
-  nonDetermine: number;
+export const REPARTITION_VIDE: Repartition = {
+  total: 0,
+  horsUE: 0,
+  france: 0,
+  ueHorsFrance: 0,
+  nonDetermine: 0,
+  neRepondPas: 0,
 };
-
-export const REPARTITION_VIDE: Repartition = { total: 0, horsUE: 0, france: 0, ueHorsFrance: 0, nonDetermine: 0 };
-
-/** The domains of a département file: its council's, its communes' and its groups', each once. */
-export function domainesDuFichier(f: FichierDepartement): DomaineTerritoire[] {
-  return [...f.conseil, ...f.communes.flatMap((c) => c.domaines), ...f.groupements.flatMap((g) => g.domaines)];
-}
-
-/** The répartition of some domains, each domain counted once (the first occurrence gives its category). */
-export function repartitionDe(domaines: Iterable<DomaineTerritoire>): Repartition {
-  const vus = new Set<string>();
-  let [horsUE, france, ueHorsFrance, nonDetermine] = [0, 0, 0, 0];
-  for (const d of domaines) {
-    if (vus.has(d.domaine)) continue;
-    vus.add(d.domaine);
-    if (d.horsUE === true) horsUE += 1;
-    else if (d.horsUE === null) nonDetermine += 1;
-    else if (d.categorie === "UE hors France") ueHorsFrance += 1;
-    else france += 1;
-  }
-  return { total: vus.size, horsUE, france, ueHorsFrance, nonDetermine };
-}
-
-/** Whether a share is told with the words « au moins »: always, the undetermined domains being in the total only. */
-export const partHorsUE = (r: Repartition): number | null => (r.total === 0 ? null : r.horsUE / r.total);
 
 /** The share in whole percent, rounded DOWN: « at least X % » never says more than the data show. */
 export const pourcentEntier = (r: Repartition): number | null =>
@@ -62,36 +35,24 @@ export function classeDe(r: Repartition): Classe {
 }
 
 export type PartsDuJour = {
-  france: Repartition;
-  regions: Map<string, Repartition>;
-  departements: Map<string, Repartition>;
-  /** Each département's communes, for the lists (the same file): code, name, domains, domains outside the EU. */
-  communes: Map<string, { code: string; nom: string; n: number; h: number }[]>;
+  regions: ReadonlyMap<string, Repartition>;
+  departements: ReadonlyMap<string, Repartition>;
 };
 
-/** Every répartition of the day, from the département files `fichiers` (by code): the régions' from their départements. */
-export function partsDe(index: IndexTerritoires, fichiers: ReadonlyMap<string, FichierDepartement>): PartsDuJour {
+/**
+ * The répartitions of the day, from the index: null when it does not carry them (an index written before the collection
+ * counted them, or a territory without): the map and the share column are then left out, never half drawn.
+ */
+export function partsDe(index: IndexTerritoires): PartsDuJour | null {
+  const regions = new Map<string, Repartition>();
   const departements = new Map<string, Repartition>();
-  const communes: PartsDuJour["communes"] = new Map();
-  const parRegion = new Map<string, DomaineTerritoire[]>();
-  const tous: DomaineTerritoire[] = [];
-  for (const [code, d] of index.departements) {
-    const f = fichiers.get(code);
-    if (f === undefined) continue;
-    const domaines = domainesDuFichier(f);
-    departements.set(code, repartitionDe(domaines));
-    communes.set(
-      code,
-      f.communes.map((c) => ({
-        code: c.code,
-        nom: c.nom,
-        n: c.domaines.length,
-        h: c.domaines.filter((x) => x.horsUE === true).length,
-      })),
-    );
-    tous.push(...domaines);
-    if (d.region !== null) parRegion.set(d.region, [...(parRegion.get(d.region) ?? []), ...domaines]);
+  for (const r of index.regions.values()) {
+    if (r.repartition === null) return null;
+    regions.set(r.code, r.repartition);
   }
-  const regions = new Map([...parRegion].map(([code, domaines]) => [code, repartitionDe(domaines)] as const));
-  return { france: repartitionDe(tous), regions, departements, communes };
+  for (const d of index.departements.values()) {
+    if (d.repartition === null) return null;
+    departements.set(d.code, d.repartition);
+  }
+  return { regions, departements };
 }

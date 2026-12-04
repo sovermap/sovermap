@@ -3,8 +3,8 @@
 // (lib/carte/fond-de-carte.json: IGN ADMIN EXPRESS COG CARTO PE, fiche 53 of the register). The overseas collectivities
 // are framed by their inset, the others by their outline. Pure.
 import fond from "@/lib/carte/fond-de-carte.json";
-import { adresseDepartement, adresseRegion, type IndexTerritoires } from "./territoires";
-import { type Classe, classeDe, type PartsDuJour, REPARTITION_VIDE, type Repartition } from "./territoires-parts";
+import { adresseDepartement, adresseRegion, type IndexTerritoires, type Repartition } from "./territoires";
+import { type Classe, classeDe, type PartsDuJour, REPARTITION_VIDE } from "./territoires-parts";
 
 /** A box of the base map's plane: x, y, width, height. */
 export type BoiteCarte = readonly [number, number, number, number];
@@ -44,6 +44,9 @@ const reunion = (boites: readonly BoiteCarte[]): BoiteCarte | null => {
   const y1 = Math.max(...boites.map((b) => b[1] + b[3]));
   return [x0, y0, x1 - x0, y1 - y0];
 };
+
+/** Whether the base map draws a territory: an overseas collectivity outside the IGN's layer has no shape on it. */
+export const dansLeFondDeCarte = (code: string): boolean => fond.departements.some((d) => d.code === code);
 
 /** The box a département is framed by: its inset when it is overseas, its outline otherwise; null when the map has none. */
 function boiteDuDepartement(code: string): BoiteCarte | null {

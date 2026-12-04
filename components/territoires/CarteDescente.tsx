@@ -27,7 +27,7 @@ export function CarteDescente({
   /** What is chosen when the page opens: nothing (France), a région, or a département (and its région). */
   depart?: { region: string | null; dep: string | null };
 }) {
-  const t = dictionnaire(langue).carteTerritoires.a;
+  const t = dictionnaire(langue).carteTerritoires.carte;
   const { regions, departements } = territoiresCarte(index, parts);
   const parCode = new Map(departements.map((d) => [d.code, d]));
   const boiteDepart =

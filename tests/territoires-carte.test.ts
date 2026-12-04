@@ -1,79 +1,92 @@
-// What the proposals of the territories' map share (rule 0.4 of chantier 4): the shares counted from the département
-// files, the classes of the colour scale, the search of a commune, and the state a page keeps for its other language.
+// What the territories' map is made of (chantier 4, 04/12/2026): the shares read from the index, the classes of the colour
+// scale, the search of a commune, and the state a page keeps for its other language.
 import { describe, expect, it } from "vitest";
-import { decoderFragment, coderFragment, FRAGMENT_MAX } from "@/components/territoires/etat-vue";
-import { type DomaineTerritoire, lireFichierDepartement, lireIndexTerritoires } from "@/lib/donnees/territoires";
+import { coderFragment, decoderFragment, FRAGMENT_MAX } from "@/components/territoires/etat-vue";
 import {
-  classeDe,
-  partsDe,
-  partHorsUE,
-  pourcentEntier,
-  repartitionDe,
-  SEUIL_PEU_DE_DOMAINES,
-} from "@/lib/donnees/territoires-parts";
+  type FichierDepartement,
+  lireFichierDepartement,
+  lireIndexTerritoires,
+  type Repartition,
+} from "@/lib/donnees/territoires";
+import { classeDe, partsDe, pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { chercherCommunes, communesEnJson, lireIndexCommunes } from "@/lib/territoires-recherche";
 
-const d = (domaine: string, categorie: DomaineTerritoire["categorie"]): DomaineTerritoire => ({
-  domaine,
-  categorie,
-  horsUE: categorie === "non déterminé" ? null : categorie === "hors d'Europe" || categorie === "Europe hors UE",
-});
+const rep = (r: Partial<Repartition>): Repartition => {
+  const base = { total: 0, horsUE: 0, france: 0, ueHorsFrance: 0, nonDetermine: 0, neRepondPas: 0, ...r };
+  return { ...base, total: base.horsUE + base.france + base.ueHorsFrance + base.nonDetermine + base.neRepondPas };
+};
+/** The five counts as the collection writes them (no `total`: it is the territory's `domaines`). */
+const ecrit = (r: Partial<Repartition>) => {
+  const { total: _total, ...cinq } = rep(r);
+  return cinq;
+};
 
 describe("the share outside the EU", () => {
-  it("counts each domain once, by the category of its retained seat", () => {
-    const r = repartitionDe([
-      d("a.fr", "France"),
-      d("b.fr", "UE hors France"),
-      d("c.fr", "hors d'Europe"),
-      d("c.fr", "hors d'Europe"),
-      d("e.fr", "Europe hors UE"),
-      d("f.fr", "non déterminé"),
-    ]);
-    expect(r).toEqual({ total: 5, horsUE: 2, france: 1, ueHorsFrance: 1, nonDetermine: 1 });
-    expect(partHorsUE(r)).toBeCloseTo(0.4);
-    expect(partHorsUE(repartitionDe([]))).toBeNull();
+  it("is told by its floor, so that « at least » never says more than the data show", () => {
     // 2 of 17: 11.76 %, told « at least 11 % », never 12.
-    expect(pourcentEntier({ total: 17, horsUE: 2, france: 15, ueHorsFrance: 0, nonDetermine: 0 })).toBe(11);
-    expect(pourcentEntier(repartitionDe([]))).toBeNull();
+    expect(pourcentEntier(rep({ horsUE: 2, france: 15 }))).toBe(11);
+    expect(pourcentEntier(rep({ horsUE: 1, nonDetermine: 2 }))).toBe(33);
+    expect(pourcentEntier(rep({}))).toBeNull();
   });
 
   it("puts a territory on the scale by its share, and hatches the one with too few domains", () => {
-    const de = (horsUE: number, total: number) => classeDe({ total, horsUE, france: total - horsUE, ueHorsFrance: 0, nonDetermine: 0 });
+    const de = (horsUE: number, total: number) => classeDe(rep({ horsUE, france: total - horsUE }));
     expect(de(0, 100)).toBe(0);
     expect(de(4, 100)).toBe(0);
     expect(de(5, 100)).toBe(1);
     expect(de(10, 100)).toBe(2);
     expect(de(15, 100)).toBe(3);
     expect(de(20, 100)).toBe(4);
-    expect(de(100, SEUIL_PEU_DE_DOMAINES - 1)).toBe("peu");
+    expect(de(SEUIL_PEU_DE_DOMAINES - 1, SEUIL_PEU_DE_DOMAINES - 1)).toBe("peu");
+    expect(de(SEUIL_PEU_DE_DOMAINES, SEUIL_PEU_DE_DOMAINES)).toBe(4);
   });
 
-  it("adds the départements into their région, a domain shared by two of them once", () => {
-    const index = lireIndexTerritoires({
-      regions: { "53": { nom: "Bretagne", domaines: 3, conseil: [] } },
-      departements: {
-        "22": { nom: "Côtes-d’Armor", region: "53", domaines: 2, conseil: [] },
-        "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 2, conseil: [] },
-      },
+  it("counts the domains that do not decide in the total, never in the share", () => {
+    const r = rep({ horsUE: 1, france: 1, nonDetermine: 6, neRepondPas: 12 });
+    expect(r.total).toBe(20);
+    expect(pourcentEntier(r)).toBe(5);
+    expect(classeDe(r)).toBe(1);
+  });
+});
+
+describe("the index that carries the shares", () => {
+  const index = (extra: Record<string, unknown>, domaines = 3) =>
+    lireIndexTerritoires({
+      regions: { "53": { nom: "Bretagne", domaines, conseil: [], ...extra } },
+      departements: { "35": { nom: "Ille-et-Vilaine", region: "53", domaines, conseil: [], ...extra } },
     });
-    expect(index).not.toBeNull();
-    const fichier = (code: string, communes: [string, string, DomaineTerritoire[]][]) =>
-      lireFichierDepartement(
-        {
-          departement: code,
-          conseil: [],
-          communes: communes.map(([c, nom, domaines]) => ({ code: c, nom, domaines })),
-          groupements: [],
-        },
-        code,
-      );
-    const a = fichier("22", [["22001", "Une", [d("x.fr", "hors d'Europe"), d("y.fr", "France")]]]);
-    const b = fichier("35", [["35001", "Autre", [d("x.fr", "hors d'Europe"), d("z.fr", "France")]]]);
-    const parts = partsDe(index!, new Map([["22", a!], ["35", b!]]));
-    expect(parts.departements.get("22")?.total).toBe(2);
-    expect(parts.regions.get("53")).toEqual({ total: 3, horsUE: 1, france: 2, ueHorsFrance: 0, nonDetermine: 0 });
-    expect(parts.france.total).toBe(3);
-    expect(parts.communes.get("35")).toEqual([{ code: "35001", nom: "Autre", n: 2, h: 1 }]);
+
+  it("reads the répartition of each région and département, whose counts add up to its domains", () => {
+    const lu = index({ repartition: ecrit({ horsUE: 1, france: 1, neRepondPas: 1 }) });
+    expect(lu?.regions.get("53")?.repartition).toEqual(rep({ horsUE: 1, france: 1, neRepondPas: 1 }));
+    const parts = partsDe(lu!);
+    expect(parts?.departements.get("35")?.total).toBe(3);
+    expect(parts?.regions.get("53")?.horsUE).toBe(1);
+  });
+
+  it("reads an index written before the shares were counted, and gives no share for it", () => {
+    const lu = index({});
+    expect(lu).not.toBeNull();
+    expect(lu?.regions.get("53")?.repartition).toBeNull();
+    expect(partsDe(lu!)).toBeNull();
+  });
+
+  it("refuses a répartition that is not five whole numbers adding up to the domains", () => {
+    expect(index({ repartition: ecrit({ horsUE: 1, france: 1 }) })).toBeNull();
+    expect(index({ repartition: { ...ecrit({ horsUE: 3 }), france: -1 } })).toBeNull();
+    expect(index({ repartition: { ...ecrit({ horsUE: 3 }), france: 0.5 } })).toBeNull();
+    expect(index({ repartition: { horsUE: 3, france: 0, ueHorsFrance: 0, nonDetermine: 0 } })).toBeNull();
+    expect(index({ repartition: { ...ecrit({ horsUE: 3 }), autre: 0 } })).toBeNull();
+    expect(index({ repartition: "3" })).toBeNull();
+  });
+
+  it("gives no shares when one territory lacks its own", () => {
+    const lu = lireIndexTerritoires({
+      regions: { "53": { nom: "Bretagne", domaines: 1, conseil: [], repartition: ecrit({ france: 1 }) } },
+      departements: { "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 1, conseil: [] } },
+    });
+    expect(lu).not.toBeNull();
+    expect(partsDe(lu!)).toBeNull();
   });
 });
 
@@ -81,7 +94,15 @@ describe("the search of a commune", () => {
   const json = {
     v: 1,
     d: [
-      ["35", "Ille-et-Vilaine", [["238", "Rennes", 12, 1], ["001", "Acigné", 1, 0], ["024", "Saint-Aubin-d’Aubigné", 2, 0]]],
+      [
+        "35",
+        "Ille-et-Vilaine",
+        [
+          ["238", "Rennes", 12, 1],
+          ["001", "Acigné", 1, 0],
+          ["024", "Saint-Aubin-d’Aubigné", 2, 0],
+        ],
+      ],
       ["2A", "Corse-du-Sud", [["004", "Ajaccio", 3, 1]]],
       ["974", "La Réunion", [["11", "Saint-Denis", 5, 2]]],
     ],
@@ -105,16 +126,33 @@ describe("the search of a commune", () => {
     expect(chercherCommunes(index!, "zzz")).toEqual([]);
   });
 
-  it("is written from the day's communes, a code without its département's", () => {
-    const parts = {
-      france: repartitionDe([]),
-      regions: new Map(),
-      departements: new Map(),
-      communes: new Map([["35", [{ code: "35238", nom: "Rennes", n: 12, h: 1 }]]]),
-    };
-    expect(communesEnJson(parts, new Map([["35", "Ille-et-Vilaine"]]))).toEqual({
+  it("is written from the day's département files, a code without its département's, in the index's order", () => {
+    const territoires = lireIndexTerritoires({
+      regions: {},
+      departements: {
+        "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 2, conseil: [] },
+        "22": { nom: "Côtes-d’Armor", region: "53", domaines: 0, conseil: [] },
+      },
+    });
+    const domaine = (d: string, horsUE: boolean) => ({
+      domaine: d,
+      categorie: horsUE ? ("hors d'Europe" as const) : ("France" as const),
+      horsUE,
+      repond: true,
+    });
+    const fichier = lireFichierDepartement(
+      {
+        departement: "35",
+        conseil: [],
+        communes: [{ code: "35238", nom: "Rennes", domaines: [domaine("a.fr", true), domaine("b.fr", false)] }],
+        groupements: [],
+      },
+      "35",
+    ) as FichierDepartement;
+    // The file of the département 22 is missing: it is left out, never an empty entry.
+    expect(communesEnJson(territoires!, new Map([["35", fichier]]))).toEqual({
       v: 1,
-      d: [["35", "Ille-et-Vilaine", [["238", "Rennes", 12, 1]]]],
+      d: [["35", "Ille-et-Vilaine", [["238", "Rennes", 2, 1]]]],
     });
   });
 });

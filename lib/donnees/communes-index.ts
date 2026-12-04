@@ -5,7 +5,7 @@ import "server-only";
 import { communesEnJson } from "@/lib/territoires-recherche";
 import { lecteur } from "./lecture";
 import { lireIndexTerritoires } from "./territoires";
-import { partsDuJour } from "./territoires-lecture";
+import { fichiersDepartementsDuJour } from "./territoires-lecture";
 
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
@@ -18,9 +18,7 @@ export async function indexDesCommunes(): Promise<Response> {
   const index = lu.statut === "ok" ? lireIndexTerritoires(lu.donnees) : null;
   if (index === null) return INDISPONIBLE();
   try {
-    const parts = await partsDuJour(index);
-    const noms = new Map([...index.departements].map(([code, d]) => [code, d.nom] as const));
-    return Response.json(communesEnJson(parts, noms), {
+    return Response.json(communesEnJson(index, await fichiersDepartementsDuJour(index)), {
       headers: { "Cache-Control": "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400" },
     });
   } catch {
