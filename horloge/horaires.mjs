@@ -232,6 +232,9 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
  *    quarter of an hour at or after `maintenant`, and after COLLECTE_ECART_MINUTES from the creation of the day's last
  *    run. A start of GitHub's scheduler (03:17, 09:47, 15:17) could not come earlier than that: it needs 150 minutes
  *    after the last mark, which is laid after the run is created.
+ * Two limits, assumed (docs/robot.md): the question is asked only when a run fails, and a « possible » is never reviewed
+ * afterwards (the clock's 36-hour e-mail on the data's age stays the last net); and a kept first half belongs to the failed
+ * run's commit, while the next start takes the head of « main »: if « main » moved, that start measures the whole day.
  * @param {{ maintenant: number, jour: string, sha: string, caches: { key: string, createdAt: string }[], creations: number[] }} etat
  *   the instant (milliseconds), the day (« AAAA-MM-JJ »), the commit of the run, the Actions caches of the collection (every
  *   key starting with « collecte- »), and the creation instants of the day's runs of the collection, a pull request's trial
