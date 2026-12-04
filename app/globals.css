@@ -1382,6 +1382,11 @@
 .scene[data-reprise="oui"] canvas {
   transition: none;
 }
+/* Zoomed in, the globe fills the scene: it is seen through a round window, never as a dark rectangle. */
+.scene canvas,
+.scene-instantane {
+  clip-path: circle(closest-side at 50% 50%);
+}
 .scene:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;

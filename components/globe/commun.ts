@@ -90,11 +90,14 @@ export function tube(points: [number, number, number][], rayon: number): TubeGeo
  * graticule never show through it), and the ghost one, which shows only what the globe hides, in transparency: a thread
  * that goes behind the Earth is never cut, it is seen through it.
  */
-export const uniformesFil = (couleur: string) => ({
+export const uniformesFil = (couleur: string, rayon: number) => ({
   couleur: { value: new Color(couleur) },
   progres: { value: 0 },
   pointe: { value: 0 },
   eclat: { value: 0 },
+  // The tube's radius, and the share of it that is drawn: zoomed in, a thread slims down instead of swelling over the globe.
+  rayon: { value: rayon },
+  echelle: { value: 1 },
 });
 type UniformesFil = ReturnType<typeof uniformesFil>;
 
@@ -107,10 +110,14 @@ export function materiauFil(u: UniformesFil, fantome: boolean): ShaderMaterial {
     blending: NormalBlending,
     uniforms: { ...u, opacite: { value: fantome ? 0.34 : 1 } },
     vertexShader: /* glsl */ `
+      uniform float rayon;
+      uniform float echelle;
       varying vec2 vUv;
       void main() {
         vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        // The tube's own normal points away from its axis: pulling the vertex back along it slims the tube.
+        vec3 p = position - normal * rayon * (1.0 - echelle);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 couleur;

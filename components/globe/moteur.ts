@@ -10,7 +10,7 @@ import { arc, cachePar, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangen
 const DISTANCE_MIN = 1.7;
 
 /** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
-export type Regard = { face(local: Vector3): number };
+export type Regard = { face(local: Vector3): number; /** The zoom now (1: the whole globe). */ zoom: number };
 export type Habit = {
   globe: Material;
   animer?: (t: number, dt: number, regard: Regard) => void;
@@ -65,6 +65,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
   const monde = new Vector3();
   const versCamera = new Vector3();
   const regard: Regard = {
+    zoom: 1,
     face(local) {
       monde.copy(local).applyMatrix4(groupe.matrixWorld);
       versCamera.copy(camera.position).sub(monde).normalize();
@@ -148,6 +149,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
       }
       orienter();
       groupe.updateMatrixWorld(true);
+      regard.zoom = zoom;
       habit.animer?.(t, dt, regard);
       rendu.render(scene, camera);
     },
@@ -208,7 +210,7 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
           let dLon = p.lon - lon;
           if (dLon > 180) dLon -= 360;
           if (dLon < -180) dLon += 360;
-          const part = Math.min(0.8, (1 - avant / zoomCible) * 0.9);
+          const part = Math.min(0.95, (1 - avant / zoomCible) * 1.8);
           lon += dLon * part;
           lat = Math.max(-60, Math.min(70, lat + (p.lat - lat) * part));
         }
@@ -218,16 +220,21 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
     enRepos: () => derive && !cible,
     instantane(largeurMax) {
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
-      rendu.render(scene, camera);
       const c = o.canvas;
-      const k = Math.min(1, largeurMax / c.width);
-      const copie = document.createElement("canvas");
-      copie.width = Math.max(1, Math.round(c.width * k));
-      copie.height = Math.max(1, Math.round(c.height * k));
-      const ctx = copie.getContext("2d");
-      if (!ctx) return null;
-      ctx.drawImage(c, 0, 0, copie.width, copie.height);
-      return copie.toDataURL("image/webp", 0.82);
+      if (c.width < 2 || c.height < 2) return null;
+      try {
+        rendu.render(scene, camera);
+        const k = Math.min(1, largeurMax / c.width);
+        const copie = document.createElement("canvas");
+        copie.width = Math.max(1, Math.round(c.width * k));
+        copie.height = Math.max(1, Math.round(c.height * k));
+        const ctx = copie.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(c, 0, 0, copie.width, copie.height);
+        return copie.toDataURL("image/webp", 0.82);
+      } catch {
+        return null;
+      }
     },
     calme() {
       derive = false;

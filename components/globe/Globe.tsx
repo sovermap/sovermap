@@ -19,7 +19,7 @@ import { arc, cachePar, distanceDeRepos, poseDeRepos, projeter, rayonFil, tangen
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; terre: string; langue: Langue };
 
 /** Exposed for the measures (scripts/design): frame rate, pixel density, the plates as placed. */
-type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][] };
+type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number } };
 declare global {
   interface Window {
     __sovermap3d?: Mesure;
@@ -120,6 +120,9 @@ function Poster({ fils, origine, terre, pose, distance }: { fils: Fil[]; origine
   );
 }
 
+/** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
+let minuterieClic = 0;
+
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
 
@@ -200,7 +203,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const visibilite = new Map<string, number>();
       for (const f of tous) {
         const q = projeter(surSphere(f.lat, f.lon, 1.004), pose, distance, aspect);
-        const v = Math.min(1, Math.max(0, (q.face - 0.06) / 0.2));
+        // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
+        const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
+        const v = dedans ? Math.min(1, Math.max(0, (q.face - 0.06) / 0.2)) : 0;
         visibilite.set(f.code, v);
         const p = poses.get(f.code);
         const t = p ? tailles.get(p.el) : undefined;
@@ -297,6 +302,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const plafond = Math.min(2, window.devicePixelRatio || 1);
       let dpr = plafond;
       const mesure: Mesure = { fps: [], dpr, pret: false };
+      mesure.etat = () => s.etat();
       window.__sovermap3d = mesure;
       const redimensionner = () => {
         s.taille(conteneur.clientWidth, conteneur.clientHeight, dpr);
@@ -409,10 +415,12 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     if (etat === "repli") majRef.current(true);
   }, [etat]);
 
+  useEffect(() => () => window.clearTimeout(minuterieClic), []);
+
   // The wheel zooms the globe; a turn that cannot zoom further (the whole globe is in view and the wheel goes down) is
   // left to the page, which keeps its scroll: the globe never traps it. Pinching on the pad (ctrl + wheel) zooms the page.
   useEffect(() => {
-    const t = toile.current;
+    const t = boite.current;
     if (!t) return;
     const roue = (e: WheelEvent) => {
       const s = scene.current;
@@ -430,6 +438,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
 
   // The pointers on the globe: a drag turns it, two fingers zoom it, a short touch chooses a country, hovering says its figure.
   const pointeurs = useRef(new Map<number, { x: number; y: number }>());
+
   const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number } | null>(null);
   const position = (e: { clientX: number; clientY: number }) => {
     const r = boite.current?.getBoundingClientRect();
@@ -516,7 +525,13 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       // A finger is less exact than a mouse: a wider reach.
       const code = scene.current?.trouver(nx, ny, g.type === "touch" ? 30 : 14) ?? null;
       if (g.type === "touch" && !actifRef.current) setActif(true);
-      else if (code) ouvrirRef.current(code);
+      else if (code) {
+        if (g.type === "touch") ouvrirRef.current(code);
+        else {
+          window.clearTimeout(minuterieClic);
+          minuterieClic = window.setTimeout(() => ouvrirRef.current(code), 260);
+        }
+      }
     }
   };
   const surAnnulation = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -525,6 +540,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     scene.current?.lacher();
   };
   const surDoubleClic = (e: ReactMouseEvent<HTMLCanvasElement>) => {
+    window.clearTimeout(minuterieClic);
     const s = scene.current;
     if (!s) return;
     const { nx, ny } = position(e);

@@ -154,8 +154,8 @@ export const creer: Fabrique = (o) =>
     const fils = [...o.fils].sort((x, y) => y.sites - x.sites);
     const traces = fils.map((f) => {
       const couleur = f.horsUE ? c.arc : c.filUE;
-      const u = uniformesFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE));
       const epaisseur = rayonFil(f.sites);
+      const u = uniformesFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE), epaisseur);
       // The ends of the tube sit just above the surface: a short thread lies flat on the map, never sinks into it.
       const geometrie = tube(arc(o.origine, f, 140, 1 + epaisseur + 0.0015), epaisseur);
       const devantLaTerre = new Mesh(geometrie, materiauFil(u, false));
@@ -185,6 +185,7 @@ export const creer: Fabrique = (o) =>
           // The light runs along the thread while it traces itself, then goes out: once.
           u.pointe.value = o.intro && !o.reduit ? (avance < 1 ? Math.min(1, avance * 6) : Math.max(0, 1 - (t - debut - 2.2 - i * 0.35) * 2)) : 0;
           u.eclat.value += (tr.eclat - u.eclat.value) * Math.min(1, dt * 14);
+          u.echelle.value = 1 / Math.pow(Math.max(1, regard.zoom), 1.2);
           const anneauMateriau = tr.rond.material as MeshBasicMaterial;
           anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee)) * Math.min(1, Math.max(0, (avance - 0.9) / 0.1));
         });
