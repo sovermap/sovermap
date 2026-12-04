@@ -15,7 +15,7 @@ import {
 const COMPTE = "compte-exemple";
 const OUVERT = { SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: COMPTE };
 const RACINE = `https://raw.githubusercontent.com/${COMPTE}/sovermap/donnees/`;
-const HEURE = DUREE_ETAT_S * 1000;
+const DUREE_ETAT_MS = DUREE_ETAT_S * 1000;
 const DEBUT = Date.UTC(2026, 10, 22, 6);
 const sha = (texte: string) => createHash("sha256").update(texte, "utf8").digest("hex");
 
@@ -168,18 +168,45 @@ describe("the site's reading of the data (B.9)", () => {
     expect(cles[0]?.at(-1)).not.toBe(cles[3]?.at(-1));
   });
 
-  it("reads etat.json at most once an hour, as Sovermap-bot", async () => {
+  it("reads etat.json at most every five minutes, as Sovermap-bot", async () => {
     const g = github();
     publier(g, "2026-11-22");
     const { l, horloge } = lecteur(g);
     expect(await l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
-    horloge.t += HEURE - 60_000;
+    horloge.t += DUREE_ETAT_MS - 60_000;
     await l.etat();
     expect(g.combien("etat.json")).toBe(1);
     horloge.t += 60_000;
     await l.etat();
     expect(g.combien("etat.json")).toBe(2);
     expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/sovermap\.com\/methode\)$/);
+  });
+
+  // The owner's report of 04/12/2026: a page rendered after a publication carried the day before's collection, because the
+  // shared cache serves an entry past its lifetime once more while it reads it again, and the CDN kept that page.
+  it("serves the new day to the first page rendered after the shared copy's lifetime, with no later visit needed", async () => {
+    const g = github();
+    publier(g, "2026-11-21");
+    const horloge = { t: DEBUT };
+    const { entrees, memoriser } = partage(horloge);
+    // The reader of one function instance, then another one, which has nothing in memory: both go through the shared cache.
+    const premier = lecteur(g, { memoriser, horloge });
+    expect(await premier.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-21" });
+    // The publication of the next day; two hours without a single visit, the shared copy is far past its lifetime.
+    publier(g, "2026-11-22");
+    horloge.t += 2 * 3600 * 1000;
+    const autre = lecteur(g, { memoriser, horloge });
+    expect(entrees.size).toBeGreaterThan(0);
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
+    // And the same instance, five minutes after the first read of that day, reads it again for the next day.
+    publier(g, "2026-11-23");
+    horloge.t += DUREE_ETAT_MS;
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-23" });
+    // A failing GitHub leaves the copy that was read well, asked again a minute later (nothing else changes).
+    g.fichiers.set("etat.json", 503);
+    horloge.t += DUREE_ETAT_MS;
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-23" });
+    expect(autre.journal.length).toBeGreaterThan(0);
   });
 
   it("serves the last state read well, with its date, when a read fails, and logs every failure", async () => {
@@ -196,7 +223,7 @@ describe("the site's reading of the data (B.9)", () => {
       const { l, journal, horloge } = lecteur(g);
       await l.etat();
       g.fichiers.set("etat.json", panne);
-      horloge.t += HEURE;
+      horloge.t += DUREE_ETAT_MS;
       expect(await l.etat()).toMatchObject({ statut: "ok", date: "2026-11-21" });
       expect(journal).toEqual([`donnees : lecture en échec (etat.json : ${raison})`]);
       // Asked again a minute later at most, then the new state is served.
@@ -293,13 +320,13 @@ describe("the site's reading of the data (B.9)", () => {
     await l.fichier("noms/ab/cd.json");
     // The next day, the same content: only etat.json is read.
     publier(g, "2026-11-22", { nom: "a" });
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "ok", donnees: [{ nom: "a" }], date: "2026-11-22" });
     expect(g.lus).toEqual(["etat.json", "noms/ab/sommes.json", "noms/ab/cd.json", "etat.json"]);
     // A new content that cannot be read: yesterday's version, with yesterday's day.
     publier(g, "2026-11-23", { nom: "b" });
     g.fichiers.set("noms/ab/cd.json", 503);
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "ok", donnees: [{ nom: "a" }], date: "2026-11-22" });
     // Once it can be read (a minute later): the new content, with its day.
     publier(g, "2026-11-23", { nom: "b" });
@@ -320,7 +347,7 @@ describe("the site's reading of the data (B.9)", () => {
     expect(await froid.l.fichier("noms/ab/cd.json")).toMatchObject({ statut: "ok", date: "2026-11-22" });
     expect(g.lus).toHaveLength(3);
     // An hour later: the shared copy is served while GitHub is asked again (once, failing, logged), then not for a minute.
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await froid.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
     expect(g.combien("etat.json")).toBe(2);
     expect(froid.journal).toEqual(["donnees : lecture en échec (etat.json : HTTP 429)"]);
@@ -340,7 +367,7 @@ describe("the site's reading of the data (B.9)", () => {
     publier(g, "2026-11-23", { nom: "b" }, { jours: 2 });
     g.fichiers.set("noms/ab/sommes.json", 429);
     g.fichiers.set("noms/ab/cd.json", 429);
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await chaud.l.fichier("noms/ab/cd.json")).toEqual({
       statut: "ok",
       donnees: [{ nom: "a" }],
@@ -376,7 +403,7 @@ describe("the site's reading of the data (B.9)", () => {
     publier(g, "2026-11-23", { nom: "b" }, { jours: 2 });
     g.fichiers.set("noms/ab/sommes.json", 429);
     g.fichiers.set("noms/ab/cd.json", 429);
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     await chaud.l.etat();
     horloge.t += 1000;
     // A new function serves the 23rd and falls back on the 22nd five times: it asks the shared cache for the 23rd
@@ -400,7 +427,7 @@ describe("the site's reading of the data (B.9)", () => {
     await l.fichier("noms/ab/cd.json");
     // On the 23rd, the name leaves the list: its folder no longer lists the fragment.
     publier(g, "2026-11-23", { nom: "a" }, { jours: 2, sansFragment: true });
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "absent" });
     expect(g.lus).toEqual(["etat.json", "noms/ab/sommes.json", "noms/ab/cd.json", "etat.json", "noms/ab/sommes.json"]);
     expect(journal).toEqual([]);
@@ -415,7 +442,7 @@ describe("the site's reading of the data (B.9)", () => {
     // yesterday's files were never read by anyone, and GitHub only has today's: the folder is not asked again.
     publier(g, "2026-11-23", { nom: "b" }, { jours: 2 });
     g.fichiers.set("noms/ab/cd.json", JSON.stringify([{ nom: "a" }]));
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     expect(await l.fichier("noms/ab/cd.json")).toEqual({ statut: "indisponible" });
     expect(g.lus).toEqual(["etat.json", "etat.json", "noms/ab/sommes.json", "noms/ab/cd.json"]);
     expect(journal).toEqual(["donnees : lecture en échec (noms/ab/cd.json : somme différente)"]);
@@ -430,7 +457,7 @@ describe("the site's reading of the data (B.9)", () => {
     await l.etat();
     // An edge of raw.githubusercontent.com serves the 22nd again, and the shared cache takes it.
     publier(g, "2026-11-22");
-    horloge.t += HEURE;
+    horloge.t += DUREE_ETAT_MS;
     await l.etat();
     horloge.t += ATTENTE_MS;
     expect(await l.etat()).toMatchObject({ statut: "ok", date: "2026-11-23" });

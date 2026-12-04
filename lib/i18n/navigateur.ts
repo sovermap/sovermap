@@ -85,6 +85,15 @@ export const NAVIGATEUR_FR = {
     },
     categorieEtat: `Domaine, périmètre «${NBSP}État${NBSP}»`,
   },
+  /** The field that narrows the domains of a company's page (F.5). */
+  filtreListe: {
+    libelle: "Chercher dans cette page",
+    aide: `Cherche parmi les domaines de la page affichée, sans rien envoyer${NBSP}: les autres pages de la liste ne sont pas fouillées.`,
+    sansScript: `Cette recherche demande JavaScript${NBSP}: sans lui, tous les domaines de la page restent affichés.`,
+    affiches: (n: number, total: number) =>
+      `${n === 1 ? "1 domaine affiché" : `${n}${NBSP}domaines affichés`} sur${NBSP}${total}`,
+    aucun: (texte: string) => `Aucun domaine ne contient «${NBSP}${texte}${NBSP}» sur cette page.`,
+  },
 } as const;
 
 export const NAVIGATEUR_EN = {
@@ -169,10 +178,18 @@ export const NAVIGATEUR_EN = {
     },
     categorieEtat: "Domain, ‘State’ scope",
   },
+  /** The field that narrows the domains of a company's page (F.5). */
+  filtreListe: {
+    libelle: "Search this page",
+    aide: "Searches among the domains of the page shown, without sending anything: the other pages of the list are not searched.",
+    sansScript: "This search needs JavaScript: without it, every domain of the page stays shown.",
+    affiches: (n: number, total: number) => `${n === 1 ? "1 domain shown" : `${n} domains shown`} of ${total}`,
+    aucun: (texte: string) => `No domain contains “${texte}” on this page.`,
+  },
 } as const;
 
 /** The browser's sections of a language. */
-export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche">;
+export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche" | "filtreListe">;
 
 /** The browser's sections, by language. */
 export const NAVIGATEUR: Readonly<Record<Langue, TextesNavigateur>> = { fr: NAVIGATEUR_FR, en: NAVIGATEUR_EN };

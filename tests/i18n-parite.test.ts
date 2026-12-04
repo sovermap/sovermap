@@ -1,6 +1,6 @@
 // The English dictionaries follow the French ones key for key (plan K, step 2): the same keys, in the same order, with
 // the same parameters; the text pages page for page, section for section, block for block and segment for segment,
-// each link of the site leading to the same page in English. The four legal pages open on one more block, which leads
+// each link of the site leading to the same page in English. The three legal pages open on one more block, which leads
 // to their French version, the one that counts.
 import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/en";
@@ -94,8 +94,8 @@ describe("the English words of the open data and of the error page", () => {
   });
 });
 
-/** The four legal pages, which open in English on the notice that leads to their French version. */
-const LEGALES = ["/corrections", "/accessibilite", "/confidentialite", "/mentions-legales"];
+/** The three legal pages, which open in English on the notice that leads to their French version. */
+const LEGALES = ["/corrections", "/confidentialite", "/mentions-legales"];
 
 const sorteSegment = (s: Segment) =>
   typeof s === "string"
