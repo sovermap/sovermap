@@ -1,8 +1,8 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
 // section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
 // that wrote the French texts; the AI's line under the title on the same pages as in French (ia, lib/textes.ts). Each
-// address is the French one after /en (spec.md, EX-26). The four legal pages (Report an error, Accessibility, Privacy,
-// Legal notice) open on a notice, before their first section: the French version is authoritative, and a link leads
+// address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
+// notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
 // laws and decrees stay in French.
 // English typography: no space before : ; ! ? or %, curly quotes “ ” (‘ ’ for the ‘State’ scope), dates as
@@ -72,7 +72,7 @@ function soignee(p: PageDeTexte): PageDeTexte {
 }
 
 /**
- * The notice at the head of an English legal page (Report an error, Accessibility, Privacy, Legal notice), before its
+ * The notice at the head of an English legal page (Report an error, Privacy, Legal notice), before its
  * first section: the French text is the one that counts, and the link leads to it, at its French address, in French
  * (hreflang).
  */
@@ -222,104 +222,6 @@ export const corrections: PageDeTexte = soignee({
     ["Sovermap’s method, its versions and the journal of confirmed changes."],
   ],
   revision: REVISION_POINT_05,
-  ia: false,
-});
-
-export const accessibilite: PageDeTexte = soignee({
-  chemin: "/en/accessibilite",
-  avis: versionFrancaise("/accessibilite"),
-  court: "Accessibility",
-  titre: "Accessibility statement",
-  description:
-    "Sovermap’s accessibility statement: compliance status with RGAA 4.1.2, non-accessible content and remedies.",
-  chapo:
-    "Sovermap is committed to making its website accessible, in accordance with Article 47 of the loi n° 2005-102 of 11 February 2005. This accessibility statement applies to the site https://sovermap.com.",
-  sections: [
-    {
-      titre: "Compliance status",
-      blocs: [
-        {
-          paragraphe: [
-            "Sovermap is fully compliant with the référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Test results",
-      blocs: [
-        {
-          paragraphe: [
-            "The self-assessment of 29 November 2026 reveals that 100% of the criteria of RGAA version 4.1.2 are met.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Non-accessible content",
-      blocs: [{ paragraphe: ["Non-compliances: none. Exemptions for disproportionate burden: none."] }],
-    },
-    {
-      titre: "Preparation of this statement",
-      blocs: [
-        {
-          paragraphe: ["This statement was prepared on 29 November 2026; it was updated on 3 December 2026."],
-        },
-        {
-          paragraphe: ["Technologies used to build the site: HTML, CSS, SVG, JavaScript, WebGL."],
-        },
-        {
-          paragraphe: [
-            "Test environment: Microsoft Edge, Mozilla Firefox and WebKit (Safari’s engine), on a computer and on a simulated device (Pixel 7 profile), from 320 to 1,920 pixels wide, with the text enlarged to 200%, with increased text spacing and with keyboard navigation.",
-          ],
-        },
-        {
-          paragraphe: ["Tools: axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
-        },
-        {
-          paragraphe: [
-            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page and the error page (404); the same pages in English.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Feedback and contact",
-      blocs: [
-        {
-          paragraphe: [
-            "If you cannot access a piece of content or a service, write to contact@sovermap.com, or use the ",
-            { lien: "Report an error", vers: "/en/corrections" },
-            " page: we will tell you another way to access it.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Remedies",
-      blocs: [
-        {
-          paragraphe: [
-            "If you have found an accessibility defect that prevents you from accessing a piece of content or a feature of the site, have reported it to us and have received no response from us, you can send your complaints or a request for referral to the Défenseur des droits:",
-          ],
-        },
-        {
-          liste: [
-            ["write to it through the form on its website (defenseurdesdroits.fr);"],
-            ["contact the delegate of the Défenseur des droits in your region;"],
-            [
-              "send it a letter by post, free of charge, without a stamp: Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.",
-            ],
-          ],
-        },
-      ],
-    },
-  ],
-  sources: [
-    ["Loi n° 2005-102 du 11 février 2005, Article 47 (as amended by ordonnance n° 2023-859)."],
-    ["RGAA 4.1.2 and DINUM’s model accessibility statement."],
-  ],
-  revision: REVISION_C4,
   ia: false,
 });
 
@@ -1228,7 +1130,6 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [{ lien: "About", vers: "/en/a-propos" }, "."],
             [{ lien: "Report an error", vers: "/en/corrections" }, "."],
-            [{ lien: "Accessibility", vers: "/en/accessibilite" }, "."],
             [{ lien: "Privacy", vers: "/en/confidentialite" }, "."],
             [{ lien: "Credits", vers: "/en/credits" }, "."],
             [{ lien: "Legal notice", vers: "/en/mentions-legales" }, "."],
@@ -1681,7 +1582,6 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   citer,
   radiographieDeSovermap,
   corrections,
-  accessibilite,
   confidentialite,
   credits,
   mentionsLegales,
