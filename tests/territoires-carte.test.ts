@@ -17,8 +17,8 @@ const rep = (r: Partial<Repartition>): Repartition => {
 };
 /** The five counts as the collection writes them (no `total`: it is the territory's `domaines`). */
 const ecrit = (r: Partial<Repartition>) => {
-  const { total: _total, ...cinq } = rep(r);
-  return cinq;
+  const { horsUE, france, ueHorsFrance, nonDetermine, neRepondPas } = rep(r);
+  return { horsUE, france, ueHorsFrance, nonDetermine, neRepondPas };
 };
 
 describe("the share outside the EU", () => {
