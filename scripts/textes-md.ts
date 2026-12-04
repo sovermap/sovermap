@@ -20,7 +20,9 @@ const phrase = (segments: readonly Segment[]) =>
           ? `\`${s.valeur}\``
           : "citation" in s
             ? `« ${s.citation} »`
-            : `[${s.lien}](${s.vers})`,
+            : "donnee" in s
+              ? `{${s.donnee}}`
+              : `[${s.lien}](${s.vers})`,
     )
     .join("");
 

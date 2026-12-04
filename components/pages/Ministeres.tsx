@@ -18,10 +18,10 @@ import type { PropsPage } from "./proprietes";
 export function metadonneesMinisteres(langue: Langue): Metadata {
   const d = dictionnaire(langue);
   return {
-    title: d.ministeres.titre,
+    title: d.ministeres.titreMeta,
     description: d.ministeres.description,
     alternates: alternatesDe(langue, "/ministeres"),
-    openGraph: partageDe("ministere", d.meta.titre(d.ministeres.titre), d.ministeres.description, langue),
+    openGraph: partageDe("ministere", d.meta.titre(d.ministeres.titreMeta), d.ministeres.description, langue),
   };
 }
 

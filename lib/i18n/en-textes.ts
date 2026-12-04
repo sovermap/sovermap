@@ -9,7 +9,7 @@
 // 29 November 2026, numbers as 1,920 and 37.2%.
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
-import type { PageDeTexte, Segment } from "@/lib/textes";
+import type { Bloc, PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
 /** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
@@ -18,6 +18,8 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
+/** The pages of answers (the frequently asked questions, “Cite Sovermap”; chantier 4, G.2) and the site map that lists them. */
+const REVISION_G = "2026-12-04";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -42,7 +44,7 @@ export function typographie(texte: string): string {
 const segment = (s: Segment): Segment =>
   typeof s === "string"
     ? typographie(s)
-    : "valeur" in s
+    : "valeur" in s || "donnee" in s
       ? s
       : "citation" in s
         ? { citation: typographie(s.citation) }
@@ -1181,8 +1183,13 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [{ lien: "The method", vers: "/en/methode" }, ", which can be redone by hand."],
             [{ lien: "The sources", vers: "/en/sources" }, ", their licences and their limits."],
+            [
+              { lien: "Frequently asked questions", vers: "/en/questions-frequentes" },
+              ": who hosts the State’s websites, in the day’s figures.",
+            ],
             [{ lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, "."],
             [{ lien: "The glossary", vers: "/en/glossaire" }, "."],
+            [{ lien: "Cite Sovermap", vers: "/en/citer" }, ": the reference to write, with the date."],
             [{ lien: "Sovermap put through its own X-ray", vers: "/en/radiographie-de-sovermap" }, "."],
           ],
         },
@@ -1205,7 +1212,435 @@ export const planDuSite: PageDeTexte = soignee({
     },
   ],
   sources: [["The site’s pages, and criterion 12.1 of RGAA 4.1.2 (DINUM): a menu and a site map."]],
-  revision: REVISION_30_11,
+  revision: REVISION_G,
+  ia: false,
+});
+
+/**
+ * The frequently asked questions in English (chantier 4, G.2): the French ones (lib/i18n/fr-textes.ts), question for
+ * question, block for block and segment for segment; the day's figures are « donnee » segments read from the data.
+ */
+const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
+  {
+    ancre: "qui-heberge",
+    question: "Who hosts the French State’s websites?",
+    blocs: [
+      {
+        paragraphe: [
+          "It depends on the site. Each French public website is served by a company or a public body, a host or a content delivery network (CDN) placed in front of it, and it is not the same from one site to the next. Every day Sovermap looks for who serves each measured site, through the DNS only, and writes only what its sources establish: “confirmed” when two independent sources agree, “probable” when only one says so, “undetermined” otherwise.",
+        ],
+      },
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", the headline figure covers ",
+          { donnee: "domaines" },
+          " domains in the ‘State’ scope. ",
+          { lien: "The Atlas", vers: "/en" },
+          " gives that figure and searches for a domain; the page ",
+          { lien: "The companies and organisations", vers: "/en/societes" },
+          " lists those that serve the sites, each with its domains.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "en-france",
+    question: "Are the State’s websites hosted in France?",
+    blocs: [
+      {
+        paragraphe: [
+          "Sovermap does not say where the servers are: it does not geolocate any address. It gives the country of the headquarters of the company that serves each site, and that of its parent company’s headquarters. A site can therefore be served from France by a company whose headquarters is in another country, and the other way round.",
+        ],
+      },
+      {
+        paragraphe: [
+          "The day’s countries are in the table of ",
+          { lien: "the Atlas", vers: "/en" },
+          ", and each country has its page, including the one for ",
+          { lien: "France", vers: "/en/pays/france" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "hors-ue",
+    question: "What share of the State’s websites depends on a headquarters outside the European Union?",
+    blocs: [
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", at least ",
+          { donnee: "auMoins" },
+          " of the ",
+          { donnee: "domaines" },
+          " domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union, each step being established by two independent sources (“confirmed”). ",
+          { donnee: "probable" },
+          " more are so at a “probable” level (a single, consistent source); for ",
+          { donnee: "nonDetermine" },
+          ", the measurement cannot conclude (“undetermined”).",
+        ],
+      },
+      {
+        paragraphe: [
+          "These shares are thresholds, not a judgement: a dependency is not a fault. The full definition is in ",
+          { lien: "the method", vers: "/en/methode" },
+          ", and each country of headquarters has its page, for example the one for the ",
+          { lien: "United States", vers: "/en/pays/etats-unis" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "non-determine",
+    question: "What does “undetermined” mean?",
+    blocs: [
+      {
+        paragraphe: [
+          "A layer is “undetermined” when the sources are missing or contradict each other: Sovermap never guesses, and shows the disagreement. On ",
+          { donnee: "jour" },
+          ", for ",
+          { donnee: "nonDetermine" },
+          " of the domains in the headline figure, the measurement cannot conclude. It says nothing about the site itself: it is a limit of what can be established from outside. The other words of the measurement are in the ",
+          { lien: "glossary", vers: "/en/glossaire" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "cloud-act",
+    question: "What does the CLOUD Act say about public websites served by a company of the United States?",
+    blocs: [
+      {
+        paragraphe: [
+          "A United States law provides that the providers subject to United States law disclose, on lawful request, the data they hold, even when it is stored outside the United States (18 U.S.C. § 2713, added by the CLOUD Act of 2018). Sovermap sees neither a site’s data nor how sensitive it is: it therefore never says that a site is subject to it, or at fault.",
+        ],
+      },
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", ",
+          { donnee: "etatsUnis" },
+          " domains in the ‘State’ scope are served by operators whose retained headquarters is in the United States; the page for the ",
+          { lien: "United States", vers: "/en/pays/etats-unis" },
+          " lists them. The texts, cited and dated, are in ",
+          { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "secnumcloud",
+    question: "What does SecNumCloud mean for a public website?",
+    blocs: [
+      {
+        paragraphe: [
+          "SecNumCloud is an ANSSI qualification for cloud offerings. It covers a named service, not a company; it attests in particular that the service offers protection against non-European law.",
+        ],
+      },
+      {
+        paragraphe: [
+          "The “Cloud au centre” doctrine (rule R9) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and today the published data do not link the qualification to the company: the layer says so. The texts are in ",
+          { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "societes",
+    question: "Which companies or public bodies serve the State’s websites?",
+    blocs: [
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", ",
+          { donnee: "exploitants" },
+          " companies and public bodies serve domains that Sovermap measures, not only those in the ‘State’ scope. The page ",
+          { lien: "The companies and organisations", vers: "/en/societes" },
+          " gives, for each, the domains it serves, its chain of ownership and the country of its headquarters. Sovermap does not rank them and does not recommend any.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "ministere",
+    question: "How can I find out who hosts a ministry’s websites?",
+    blocs: [
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", ",
+          { donnee: "ministeres" },
+          " ministries and State services have their page in ",
+          { lien: "The ministries", vers: "/en/ministeres" },
+          ": for each, its sites, the company or the body that serves each of them, and the country of its headquarters or of its parent company’s. ",
+          { lien: "Compare two ministries", vers: "/en/ministeres/comparer" },
+          " sets two side by side.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "commune",
+    question: "How can I find out who hosts a municipality’s or a department’s website?",
+    blocs: [
+      {
+        paragraphe: [
+          "The page ",
+          { lien: "The territories", vers: "/en/territoires" },
+          " gives, by region, department, commune and group of communes, who serves their sites and the countries of the headquarters.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "site-precis",
+    question: "How can I find out who hosts a given website?",
+    blocs: [
+      {
+        paragraphe: [
+          "Each domain in the ‘State’ scope has its X-ray in English (the others, in French only). The search of ",
+          { lien: "the Atlas", vers: "/en" },
+          " finds it by the domain’s name, for example ",
+          { valeur: "impots.gouv.fr" },
+          ". It shows, layer by layer, from the name to the country of the headquarters, the source, the date and the confidence level of each layer, and what you need to redo the measurement by hand. A site that is not on the official list of public-sector domain names, nor in Sovermap’s other open sources, has no X-ray.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "mesure",
+    question: "How does Sovermap measure, and does it visit the sites?",
+    blocs: [
+      {
+        paragraphe: [
+          "Sovermap measures only the DNS, the Internet’s directory: it never visits the measured sites (no page is downloaded, no connection is opened to them) and does not geolocate any address. It then links each network to its company and its country through open registers. For a layer to be “confirmed”, two independent sources must agree.",
+        ],
+      },
+      {
+        paragraphe: [
+          "The ",
+          { lien: "method", vers: "/en/methode" },
+          " can be redone by hand, command by command, and the code is public.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "juge",
+    question: "Does Sovermap judge a host or a site?",
+    blocs: [
+      {
+        paragraphe: [
+          "No. Sovermap describes dependencies, sourced and dated: it never says that a site is “compliant” or “non-compliant”, or that a host is “sovereign” or is not. It sees neither a site’s data, nor how sensitive it is, nor the contracts of its publisher: a dependency is not a fault. See ",
+          { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "a-jour",
+    question: "Are the figures up to date?",
+    blocs: [
+      {
+        paragraphe: [
+          "Those on this page are the figures of the collection of ",
+          { donnee: "jour" },
+          ". The measurement is redone every day, and each day replaces the one before. The page ",
+          { lien: "Quality", vers: "/en/qualite" },
+          " gives the age of each source and the checks that validated the collection, and ",
+          { lien: "the journal", vers: "/en/journal" },
+          " the confirmed changes of hosting.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "donnees",
+    question: "Is the data free to use, and how do I cite it?",
+    blocs: [
+      {
+        paragraphe: [
+          "Yes: the data can be reused freely (Licence Ouverte 2.0, except the organisation names taken from the RIPE database, which stay under its terms) and the code is under the EUPL 1.2 licence. The page ",
+          { lien: "The open data", vers: "/en/donnees" },
+          " gives the day’s files in CSV and JSON, with their checksums. The page ",
+          { lien: "Cite Sovermap", vers: "/en/citer" },
+          " gives the reference to write, for the site, for a figure and for the data.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "officiel",
+    question: "Is Sovermap a State website?",
+    blocs: [
+      {
+        paragraphe: [
+          "No. Sovermap is an independent site with no link to the State: it measures public websites from outside, through the DNS, with open sources. See ",
+          { lien: "About", vers: "/en/a-propos" },
+          ".",
+        ],
+      },
+    ],
+  },
+];
+
+export const questionsFrequentes: PageDeTexte = soignee({
+  chemin: "/en/questions-frequentes",
+  court: "FAQ",
+  titre: "Frequently asked questions: who hosts the French State’s websites?",
+  description:
+    "Who hosts the French State’s websites, what share depends on a headquarters outside the EU, what “undetermined” means: the answers, with the day’s figures.",
+  chapo:
+    "The answers to the questions most often asked about the hosting of French public websites. Each figure is the day’s, read from the data, with the page that shows it.",
+  sections: [
+    {
+      titre: "The questions",
+      ancre: "questions",
+      blocs: [{ liste: QUESTIONS.map((q) => [{ lien: q.question, vers: `/en/questions-frequentes#${q.ancre}` }]) }],
+    },
+    ...QUESTIONS.map((q) => ({ titre: q.question, ancre: q.ancre, blocs: q.blocs })),
+  ],
+  sources: [
+    [
+      "Sovermap’s published data, state of ",
+      { donnee: "jour" },
+      " (",
+      { lien: "The open data", vers: "/en/donnees" },
+      ").",
+    ],
+    ["Sovermap’s ", { lien: "method", vers: "/en/methode" }, " and ", { lien: "glossary", vers: "/en/glossaire" }, "."],
+    ["For the legal texts: ", { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, " and its sources."],
+  ],
+  revision: REVISION_G,
+  ia: true,
+});
+
+/**
+ * “Cite Sovermap” in English (chantier 4, G.4): the French page (lib/i18n/fr-textes.ts), segment for segment. The
+ * reference of the day’s state is etat.json’s own, in French, marked as such on the page (WCAG 3.1.2).
+ */
+export const citer: PageDeTexte = soignee({
+  chemin: "/en/citer",
+  court: "Cite Sovermap",
+  titre: "Cite the site, its figures and its data",
+  description:
+    "How to cite Sovermap: the reference for the day’s data, the site, a page or a figure, with the licence and the date to give.",
+  chapo:
+    "How to cite the site, a figure or the data, with the date to give. Each day replaces the one before: the date matters.",
+  sections: [
+    {
+      titre: "Cite the day’s data",
+      ancre: "donnees",
+      blocs: [
+        {
+          paragraphe: [
+            "The reference to write is the one in the day’s state file, word for word (it is in French, whatever the language of your text):",
+          ],
+        },
+        { liste: [[{ donnee: "reference" }]] },
+        {
+          paragraphe: [
+            "It gives the source, the date of the published state and the licence, as the Licence Ouverte 2.0 asks. It must not suggest that Sovermap, or the producers of its sources, endorse your work. The files themselves are on the page ",
+            { lien: "The open data", vers: "/en/donnees" },
+            ".",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Cite the site or a page",
+      ancre: "site",
+      blocs: [
+        {
+          paragraphe: [
+            "The site: Sovermap, “Who hosts the French State?”, ",
+            { valeur: "https://sovermap.com" },
+            ", then the date you consulted it.",
+          ],
+        },
+        {
+          paragraphe: [
+            "A page: its title, “Sovermap”, the date of the data it shows and its address. At the foot of each data page, “Cite this page” gives that form ready-made.",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Cite a figure",
+      ancre: "chiffre",
+      blocs: [
+        {
+          paragraphe: [
+            "A figure changes every day: give it with its date and its scope. For example: on ",
+            { donnee: "jour" },
+            ", at least ",
+            { donnee: "auMoins" },
+            " of the ",
+            { donnee: "domaines" },
+            " domains in the ‘State’ scope are served by at least one company whose headquarters, or whose parent company’s, is outside the European Union (confirmed by two independent sources).",
+          ],
+        },
+        {
+          paragraphe: [
+            "“At least” is the confirmed figure: “probable” and “undetermined” are cited separately. The full definition is in ",
+            { lien: "the method", vers: "/en/methode" },
+            ", and the answers to the questions most often asked are in the ",
+            { lien: "frequently asked questions", vers: "/en/questions-frequentes" },
+            ".",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Say the country of the headquarters, not that of the servers",
+      ancre: "siege",
+      blocs: [
+        {
+          paragraphe: [
+            "Sovermap gives the country of the headquarters of the company that serves a site, and that of its parent company, never where the servers are. Write “served by a company or a body whose headquarters is in such a country”, not “hosted in such a country”.",
+          ],
+        },
+      ],
+    },
+    {
+      titre: "For assistants and robots",
+      ancre: "robots",
+      blocs: [
+        {
+          paragraphe: [
+            "The file ",
+            { valeur: "/llms.txt" },
+            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one.",
+          ],
+        },
+      ],
+    },
+  ],
+  sources: [
+    ["The Licence Ouverte 2.0 (Etalab): the source and the date of last update of the information reused."],
+    [
+      "The day’s state file, ",
+      { valeur: "etat.json" },
+      ", field ",
+      { valeur: "citer" },
+      ", and the page ",
+      { lien: "The open data", vers: "/en/donnees" },
+      ".",
+    ],
+  ],
+  revision: REVISION_G,
   ia: false,
 });
 
@@ -1214,8 +1649,10 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   aPropos,
   methode,
   pourquoi,
+  questionsFrequentes,
   glossaire,
   sources,
+  citer,
   radiographieDeSovermap,
   corrections,
   accessibilite,

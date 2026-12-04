@@ -74,6 +74,9 @@ describe("the open data's page (F.1)", () => {
     expect(donnees["creator"]).toEqual({ "@type": "Organization", name: "Sovermap", url: "https://sovermap.com/" });
     expect(donnees["temporalCoverage"]).toBe("2026-11-22");
     expect(donnees["isAccessibleForFree"]).toBe(true);
+    // Never a `citation`: Google reads it as the related academic articles, not the dataset itself (the reference to
+    // cite stays in clear on the data page and on « Citer Sovermap »).
+    expect(donnees).not.toHaveProperty("citation");
     expect(donnees["distribution"]).toEqual([
       {
         "@type": "DataDownload",

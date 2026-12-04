@@ -5,6 +5,7 @@
 // zone and a number with its unit symbol, and compound names are never split (DESIGN.md §6). Its shape is checked
 // against the French one (Dictionnaire, lib/i18n/langue.ts) and by tests/i18n-parite.test.ts: the same keys, in the
 // same order, with the same parameters.
+import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
 
@@ -216,7 +217,7 @@ export const en = {
   radiographie: {
     titre: (domaine: string) => `${domaine}: who hosts this site?`,
     description: (domaine: string) =>
-      `X-ray of ${domaine}: name servers, addresses, network, company, parent company and country of headquarters, each with its source and its date.`,
+      `Who hosts ${domaine}? Network, company, parent company and countries of headquarters: each layer with its source and date.`,
     surtitre: "X-ray",
     chapo:
       "The site’s layers, from its name to the country of the headquarters of the company that serves it. Each layer gives its source, its date and its confidence level.",
@@ -376,6 +377,8 @@ export const en = {
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
     titre: "Companies and organisations",
+    /** The title of the list's page for the engines; its heading stays “Companies and organisations”. */
+    titreMeta: "The companies and organisations that serve public websites",
     /** The breadcrumb of the list and of each operator's page (the navigation keeps “Companies”, DESIGN.md §8). */
     miette: "Companies and organisations",
     description:
@@ -400,7 +403,7 @@ export const en = {
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
     descriptionPage: (nom: string) =>
-      `${nom}: the domains of the public websites served, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
+      `The public websites served by ${abrege(nom, 45)}: the domains, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
     pays: (pays: string) => `Country: ${pays}`,
     chaine: "Who owns whom",
     sommet: "At the top of its chain.",
@@ -455,6 +458,8 @@ export const en = {
   /** The ministries (D.2, R8): the sites the DILA's Référentiel links to each ministry, and who serves them. */
   ministeres: {
     titre: "Ministries",
+    /** The title of the list's page for the engines, which takes the words searched; its heading stays “Ministries”. */
+    titreMeta: "The ministries: who hosts their websites?",
     description:
       "The ministries and State services to which DILA’s Référentiel links sites: who hosts or delivers them, and the country of its headquarters or of its parent company.",
     chapo:
@@ -471,7 +476,7 @@ export const en = {
     surtitreService: "Central administration",
     titrePage: (nom: string) => `${nom}: who hosts its sites?`,
     descriptionPage: (nom: string) =>
-      `${nom}: its sites, the company or organisation that serves each of them, and the country of its headquarters or of its parent company’s.`,
+      `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
     repartition: "Country of retained headquarters",
     repartitionNote:
       "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it).",
