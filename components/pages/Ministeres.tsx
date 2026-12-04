@@ -9,7 +9,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
-import { traductionMinistere } from "@/lib/donnees/ministeres-en";
+import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";

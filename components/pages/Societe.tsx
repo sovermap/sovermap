@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { FiltreListe } from "@/components/societes/FiltreListe";
@@ -106,19 +106,15 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   if (index !== null && s === undefined) notFound();
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
   if (s === undefined || domaines === null) indisponible();
-  const etatLu = luEtat !== "indisponible";
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
   const nombreEtat = deLEtatServis.length;
   const vues = aDesVues(domaines.length, nombreEtat);
   const filtre = filtreDe(valeurs);
-  // A view that holds nothing (no « État » domain, or all of them): the address without a view. A 308 when the day's
-  // set was read and says so; a 307 when it could not be read, which says nothing about the page.
-  if (filtre !== "tout" && !vues) {
-    const sansVue = chemin(langue, adresseSociete(cle, 1));
-    if (etatLu) permanentRedirect(sansVue);
-    redirect(sansVue);
-  }
+  // A view that holds nothing (no « État » domain, or all of them): the address without a view. A 307, never a 308:
+  // tomorrow's list may give that company an « État » domain, and a search engine reads a 308 as final (the fresh review
+  // of PR 47; trap 94).
+  if (filtre !== "tout" && !vues) redirect(chemin(langue, adresseSociete(cle, 1)));
   const retenues = filtrerPerimetre(domaines, deLEtat, filtre);
   const demandee = Number(valeurs.page ?? "1");
   const p = pageDe(retenues, demandee);
@@ -241,7 +237,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
       )}
       <section className="releve" aria-labelledby="titre-domaines">
         <h2 id="titre-domaines">{t.listeDomaines}</h2>
-        <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>
+        <p>{t.domaines(retenues.length, nombre(retenues.length))}</p>
         {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. */}
         {vues ? (
           <nav className="filtres-perimetre" aria-label={t.filtre.titre}>
@@ -249,7 +245,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
               {choix.map(({ valeur, libelle }) => (
                 <li key={valeur}>
                   {valeur === filtre ? (
-                    <span aria-current="true">{libelle}</span>
+                    <span aria-current="page">{libelle}</span>
                   ) : (
                     <Link
                       href={chemin(langue, adresseSociete(cle, 1, valeur))}

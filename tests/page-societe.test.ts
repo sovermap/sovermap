@@ -34,9 +34,6 @@ vi.mock("next/navigation", () => ({
   redirect: (adresse: string) => {
     throw new Error(`REDIRECT 307 ${adresse}`);
   },
-  permanentRedirect: (adresse: string) => {
-    throw new Error(`REDIRECT 308 ${adresse}`);
-  },
 }));
 vi.mock("next/link", async () => {
   const { createElement: element } = await import("react");
@@ -196,7 +193,7 @@ describe("the views of a long list (F.5)", () => {
     const nav = html.slice(debutNav, html.indexOf("</nav>", debutNav));
     expect(nav).toContain("<ul>");
     expect([...nav.matchAll(/<li>/g)]).toHaveLength(3);
-    expect(nav).toContain(`<span aria-current="true">Périmètre «${NBSP}État${NBSP}» (3)</span>`);
+    expect(nav).toContain(`<span aria-current="page">Périmètre «${NBSP}État${NBSP}» (3)</span>`);
     const liens = [...nav.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
     expect(liens).toHaveLength(2);
     expect(liens.find((l) => l.includes('href="/societes/exemple"'))).not.toContain("nofollow");
@@ -211,10 +208,10 @@ describe("the views of a long list (F.5)", () => {
     expect(await page("sansetat", "fr")).not.toContain("filtres-perimetre");
   });
 
-  it("answer a redirect to the address without a view when they hold nothing: a 308 once the day's set was read", async () => {
-    expect(await echec("toutetat", { perimetre: "etat" })).toBe("REDIRECT 308 /societes/toutetat");
-    expect(await echec("toutetat", { perimetre: "autres" })).toBe("REDIRECT 308 /societes/toutetat");
-    expect(await echec("sansetat", { perimetre: "etat" })).toBe("REDIRECT 308 /societes/sansetat");
+  it("answer a 307 to the address without a view when they hold nothing: tomorrow's list may have one (the fresh review of PR 47)", async () => {
+    expect(await echec("toutetat", { perimetre: "etat" })).toBe("REDIRECT 307 /societes/toutetat");
+    expect(await echec("toutetat", { perimetre: "autres" })).toBe("REDIRECT 307 /societes/toutetat");
+    expect(await echec("sansetat", { perimetre: "etat" })).toBe("REDIRECT 307 /societes/sansetat");
     // A view that holds something is a page.
     expect(await echec("exemple", { perimetre: "etat" })).toBe("aucun échec");
     expect(await echec("exemple", { perimetre: "autres" })).toBe("aucun échec");

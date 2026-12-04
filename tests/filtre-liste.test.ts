@@ -1,7 +1,7 @@
 // The search of a long list's page (F.5): which items stay, and the status line that says how many (WCAG 4.1.3). The
 // field itself runs in the browser; its logic is here, in the two languages.
 import { describe, expect, it } from "vitest";
-import { messageFiltre, visibles } from "@/lib/filtre-liste";
+import { messageFiltre, reafficher, visibles } from "@/lib/filtre-liste";
 import { NAVIGATEUR_EN, NAVIGATEUR_FR } from "@/lib/i18n/navigateur";
 
 const NBSP = " ";
@@ -59,5 +59,14 @@ describe("the status line of the search (F.5)", () => {
     expect(fr.aide).toContain(`${NBSP}:`);
     expect(fr.sansScript).toContain(`${NBSP}:`);
     expect(fr.aide).not.toMatch(/\S :/);
+  });
+});
+
+describe("the items shown again when the list changes (the fresh review of PR 47)", () => {
+  it("clears every hidden item, those that stay shown included", () => {
+    const elements = liste.map((_, i) => ({ hidden: i % 2 === 0 }));
+    reafficher(elements);
+    expect(elements.map((e) => e.hidden)).toEqual([false, false, false, false]);
+    expect(() => reafficher([])).not.toThrow();
   });
 });

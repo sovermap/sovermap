@@ -25,3 +25,12 @@ export function messageFiltre(t: TextesFiltre, saisie: string, affiches: number,
   }
   return t.affiches(affiches, total);
 }
+
+/**
+ * Shows every item again. The field hides items on the server-rendered elements themselves; when the list changes (a view,
+ * a page), React may keep an item that both lists hold and never clears an attribute it did not set (the fresh review of
+ * PR 47).
+ */
+export function reafficher(elements: Iterable<{ hidden: boolean | "until-found" }>): void {
+  for (const e of elements) e.hidden = false;
+}

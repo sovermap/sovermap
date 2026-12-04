@@ -3,7 +3,7 @@
 // source gives one (the DILA's Référentiel names them in French only), the page says so. A name that is not here has no
 // translation shown: the French name stands alone. Keyed by the name's address slug (accents, apostrophes and spaces
 // do not matter). Pure.
-import { slugMinistere } from "./ministeres";
+import { slugMinistere } from "@/lib/donnees/ministeres";
 
 const NOMS: readonly (readonly [string, string])[] = [
   ["Ministère de la Ville et du Logement", "Ministry of Urban Affairs and Housing"],
