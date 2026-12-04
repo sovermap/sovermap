@@ -97,6 +97,7 @@ import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
 import { type EtatSource, releverManuel, telechargerSources } from "../telechargements";
 import { joursDeCollecte } from "../collectes";
+import { ligneEchecsParRegistre } from "../echecs-par-registre";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
 import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
@@ -864,6 +865,8 @@ async function principal(): Promise<number> {
       path.join(travail, `resume-tranche-${TRANCHE}.md`),
       `- Tranche ${TRANCHE} : ${r.domaines.length} domaines et ${r.noms.length} noms mesurés en ${r.minutes} min${arret}.\n`,
     );
+    // Where the failures are, by registry: an unexplained day of 15 % of failed domains was undiagnosable without it.
+    console.log(ligneEchecsParRegistre(r.domaines));
     console.log(`collecte : tranche ${TRANCHE} écrite (${r.minutes} min)`);
     // Exit 2: the half stopped (the emergency stop); the next half does not run, the assembly keeps the diagnosis.
     return r.arret === null ? 0 : 2;
