@@ -699,6 +699,15 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
   await page.waitForURL(/mode=expert/);
   await rienEcrit("après le menu, le globe, le curseur du temps, la recherche et le mode Expert");
+  // The territories' map (chantier 4): the descent from the région to the département and the search of a commune write
+  // nothing either (its state lives in the history entry and the language link's fragment, never in the browser's storage).
+  await page.goto("/territoires");
+  await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
+  await page.locator("#t-35").click();
+  await page.getByRole("button", { name: /^Ille-et-Vilaine/ }).click();
+  await page.getByLabel(fr.carteTerritoires.commun.recherche.libelle).fill("renn");
+  await expect(page.locator(".recherche-commune .recherche-resultats")).toContainText("Rennes");
+  await rienEcrit("après la descente de la carte des territoires et la recherche d'une commune");
 });
 
 // The pages of answers (chantier 4, G.2): the frequently asked questions and « Citer Sovermap » name figures of the day
