@@ -1384,7 +1384,10 @@
   height: 100%;
   object-fit: contain;
 }
-.scene[data-reprise="oui"] canvas {
+.scene[data-reprise="oui"] canvas,
+.scene[data-repris="oui"] canvas,
+.scene[data-repris="oui"] .scene-poster {
+  /* The view of the previous page is back: the live scene takes over at once, with no fade through a paler globe. */
   transition: none;
 }
 /* Zoomed in, the globe fills the scene: it is seen through a round window, never as a dark rectangle. */

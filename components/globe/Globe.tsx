@@ -115,6 +115,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const [tactile, setTactile] = useState(false);
   const [actif, setActif] = useState(false);
   const [instantane, setInstantane] = useState<string | null>(null);
+  const [repris, setRepris] = useState(false);
   const actifRef = useRef(false);
   const majRef = useRef<(force?: boolean) => void>(() => {});
   useEffect(() => {
@@ -367,6 +368,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     // The static scene: no WebGL, or the visitor asked for a light page. Its plates are placed once, and again when it is resized.
     const id = window.setTimeout(() => {
       if (reprise?.image) setInstantane(reprise.image);
+      if (reprise) setRepris(true);
       if (economie || faible || !webgl) {
         setEtat("repli");
         return;
@@ -575,6 +577,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         data-actif={actif ? "oui" : "non"}
         data-etat={etat}
         data-reprise={instantane ? "oui" : "non"}
+        data-repris={repris ? "oui" : "non"}
         role="group"
         aria-label={mots.titre}
         aria-describedby="scene-aide-clavier"
