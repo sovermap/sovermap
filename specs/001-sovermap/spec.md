@@ -133,6 +133,7 @@ Ce qui distingue Sovermap :
   - `/demarches` : les démarches en ligne de l'Observatoire de la DINUM (C.8), sur une seule page ;
   - `/journal` et `/journal/<AAAA-MM-JJ>` ; `/qualite` ;
   - la recherche, sur l'Atlas (point 10) : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
+  - la carte des territoires (chantier 4, 04/12/2026) : sur `/territoires` et sur les pages d’une région et d’un département ; la recherche d’une commune y charge, au premier usage, l’index des communes du jour, qui a son adresse : `/territoires/communes.json` (fait à la demande à partir des fichiers de département publiés, mis en cache 6 heures par le CDN) ;
   - les plans du site (D.7) : `/sitemap.xml` (l'index), `/plans/pages.xml` et `/plans/radiographies.xml` ;
   - les pages de textes (E) : `/methode`, `/donnees`, `/sources`, `/glossaire`, `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/accessibilite`, `/credits`, `/a-propos`, et `/radiographie-de-sovermap` (Sovermap passé à sa propre radiographie) ;
   - les pages anglaises (R12, chantier 3, K) : les mêmes adresses après `/en`, avec les mêmes segments (`/en`, `/en/radiographie/<domaine>`, `/en/ministeres/<nom>`, `/en/pays/etats-unis`, `/en/methode`…), et l'index de recherche anglais `/en/recherche/index.json` ; les radiographies anglaises n'existent que pour le périmètre « État » (au-delà, 404, hors du plan du site : plan § 11).
