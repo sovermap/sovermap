@@ -133,7 +133,7 @@ jobs:
           fi
           echo "Première moitié gardée du jour : ${reprise1:-aucune}"
           if [ -n "$reprise1" ]; then
-            # Only the second half is left: its own starts decide (three at most, an hour apart, none after 18:30 UTC). A
+            # Only the second half is left: its own starts decide (three at most, 40 minutes apart, none after 18:30 UTC). A
             # second half lasts up to two hours and the clock starts again three hours after a run began: a gap of 150
             # minutes counted from the mark of the second half (laid about 130 minutes into its run) refused the very start
             # the clock gives (the fresh review of the pull request 37). Two halves never run at once (the group below).
@@ -145,7 +145,7 @@ jobs:
             if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi
             if [ -n "$derniere2" ]; then
               age2=$(( $(date -u +%s) - $(date -u -d "$derniere2" +%s) ))
-              if [ "$age2" -lt 3600 ]; then nouvelle=false; fi
+              if [ "$age2" -lt 2400 ]; then nouvelle=false; fi
             fi
             if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi
           fi
@@ -940,7 +940,7 @@ jobs:
 
   alerter:
     needs: [jour, mesurer-1, mesurer-2, relancer, assembler, publier]
-    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.relancer.outputs.abandon == 'true' || needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
+    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.relancer.outputs.abandon == 'true' || needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled' || needs.relancer.result == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

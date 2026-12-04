@@ -436,11 +436,13 @@ describe("the collection's workflow", () => {
     // from the new start's commit).
     expect(jour).toContain('contains("-" + env.SHA + "-")');
     expect(jour).toContain("SHA: ${{ github.sha }}");
-    // Only the second half is then left: its own starts decide (three at most, an hour apart, none after 18:30): the
+    // Only the second half is then left: its own starts decide (three at most, 40 minutes apart, none after 18:30): the
     // clock starts again three hours after a run began, the mark of a second half is laid about 130 minutes into it.
     expect(jour).toContain('--key "collecte-commencee-$DATE-moitie2-"');
+    // 40 minutes, not an hour: the clock's restart 180 minutes into a run, the mark of a second half laid about 133 minutes
+    // into it, must never be refused (the review of 04/12/2026).
+    expect(jour).toContain('if [ "$age2" -lt 2400 ]; then nouvelle=false; fi');
     expect(jour).toContain('if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi');
-    expect(jour).toContain('if [ "$age2" -lt 3600 ]; then nouvelle=false; fi');
     expect(jour).toContain('if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi');
     // A trial never resumes.
     expect(jour).toMatch(/reprise1=""\n\s+if \[ "\$ESSAI" != "true" \]; then\n(\s+#.*\n)*\s+cle=/);
@@ -492,5 +494,9 @@ describe("the collection's workflow", () => {
     // No untrusted value in the script: the day and the repository come through the environment.
     expect(relance).toContain("JOUR: ${{ needs.jour.outputs.date }}");
     expect(relance.slice(relance.indexOf("run: |"))).not.toContain("${{");
+  });
+
+  it("tells the owner when the relaunch itself fails (the review of 04/12/2026): no silent red run", () => {
+    expect(tache("alerter")).toContain("needs.relancer.result == 'failure'");
   });
 });

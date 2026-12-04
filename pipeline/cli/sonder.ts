@@ -12,6 +12,7 @@ import { parseArgs } from "node:util";
 import { verifierLimite } from "../garde";
 import { ClientUdp } from "../dns-bas";
 import { lignesCsv, nomValide } from "../liste";
+import { raisonExclusion } from "../noms";
 import { domaineEnregistrable, lireListeSuffixes } from "../psl";
 import { ECHANTILLON_SONDE, choisirEchantillon, SEUIL_SONDE, sonder } from "../sonde";
 
@@ -50,7 +51,8 @@ async function principal(): Promise<number> {
     }
     const nom = nomValide(ligne[0] ?? "");
     const domaine = nom === null ? null : domaineEnregistrable(nom, psl);
-    if (domaine !== null) domaines.add(domaine);
+    // The collection does not measure the internal zones (rie.gouv.fr: « ni mesurés », methode.md § 3): nor does the probe.
+    if (nom !== null && domaine !== null && raisonExclusion(nom, domaine) === null) domaines.add(domaine);
   }
   const [hote, port] = o.resolveur.split(":");
   const client = new ClientUdp("knot", hote ?? o.resolveur, port === undefined ? 53 : Number(port), 12_000);
