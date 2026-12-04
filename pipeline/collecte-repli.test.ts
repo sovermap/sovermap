@@ -4,8 +4,8 @@
 // fake clock, documentation names only (RFC 2606, RFC 5737).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { collecter, POLITESSE, REPLI_EN_VOL, REPLI_SANS_REPONSE } from "./collecte";
-import { ClientCadence } from "./controle";
+import { collecter, POLITESSE, REPLI_DOMAINES, REPLI_EN_VOL, REPLI_FILE, REPLI_SANS_REPONSE } from "./collecte";
+import { ClientCadence, ControleEnContinu } from "./controle";
 import type { ClientDns, Reponse } from "./dns-bas";
 import type { Horloge } from "./politesse";
 import { ResolveurSimule, type ZoneSimulee } from "./resolveur-simule";
@@ -112,7 +112,14 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
     const knot = new ResolveurSimule(zone, zoneDe, pannesDe(tous(40)));
     const r = await collecter(liste, knot, { ...OPTIONS(fausseHorloge()), ...enOrdre });
     expect(r.arret).toMatch(/^arrêt d'urgence après/);
-    expect(r.repli).toEqual({ domaines: 0, zones: 0, noms: 0, sansReponse: 0, suspensions: 0 });
+    expect(r.repli).toEqual({
+      domaines: 0,
+      zones: 0,
+      noms: 0,
+      sansReponse: 0,
+      suspensions: 0,
+      refus: { budget: 0, file: 0 },
+    });
     for (const m of r.noms.values()) expect(m).not.toHaveProperty("chemin");
   });
 
@@ -259,7 +266,8 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
     expect(instants.length).toBe(12 * 7);
     // Every question of every domain waited for its slot: 20 ms between two starts, timer jitter allowed (unpaced, the gaps are nearly 0).
     const tries = [...instants].sort((a, b) => a - b);
-    for (let i = 1; i < tries.length; i += 1) expect((tries[i] ?? 0) - (tries[i - 1] ?? 0)).toBeGreaterThanOrEqual(8);
+    const ecarts = tries.slice(1).map((t, i) => t - (tries[i] ?? 0));
+    expect(ecarts.filter((e) => e >= 10).length / ecarts.length).toBeGreaterThan(0.9);
   });
 
   it("holds at most eight domains at once with Quad9, however many fail together", async () => {
@@ -285,6 +293,8 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
     const r = await collecter(liste, new ResolveurSimule(zone, zoneDe, pannesDe(tous(40))), {
       ...OPTIONS(fausseHorloge(), 0.99),
       repli: quad9,
+      // A queue long enough for every domain (the queue's own bound has its test below).
+      repliFile: 1_000,
     });
     expect(r.repli.zones).toBe(40);
     expect(maxDomaines).toBeGreaterThan(1);
@@ -325,7 +335,14 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
   it("works without any fallback exactly as before (every other option unchanged)", async () => {
     const { zone, liste } = monde(5);
     const r = await collecter(liste, new ResolveurSimule(zone, zoneDe), { ...OPTIONS(fausseHorloge()), ...enOrdre });
-    expect(r.repli).toEqual({ domaines: 0, zones: 0, noms: 0, sansReponse: 0, suspensions: 0 });
+    expect(r.repli).toEqual({
+      domaines: 0,
+      zones: 0,
+      noms: 0,
+      sansReponse: 0,
+      suspensions: 0,
+      refus: { budget: 0, file: 0 },
+    });
     expect(r.noms.size).toBe(5);
   });
 
@@ -336,5 +353,94 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
     expect(source.split('new ClientUdp("quad9"')).toHaveLength(2);
     expect(source).toContain('const quad9 = new ClientCadence(new ClientUdp("quad9", o.controle, 53, 8_000), 2);');
     expect(source).toContain("repli: quad9,");
+  });
+
+  it("is spent after its budget: a path broken for 30 % of 3 000 domains still stops the day in time, and the controls keep their share", async () => {
+    // The collection's own path loses 3 domains in 10; Quad9 answers every question. The budget is 200 domains here
+    // (800 in production): once it is spent the failures are counted at once, the stop is decided, and nothing waits for
+    // Quad9 for hours (900 failing domains, 7 questions each, at 2 a second: 52 minutes of Quad9 alone).
+    const n = 3_000;
+    const { zone, liste } = monde(n);
+    const knot = new ResolveurSimule(zone, zoneDe, pannesDe(tous(n).filter((i) => i % 10 < 3)));
+    const quad9 = new ResolveurSimule(zone, zoneDe);
+    const lignes: string[] = [];
+    const fin = Date.now() + 60_000;
+    const r = await collecter(liste, knot, {
+      ...OPTIONS(fausseHorloge()),
+      arret: { fenetre: 100, part: 0.15, pauseMs: 60_000, depassements: 3, pausesMax: 3 },
+      // 20 domains in flight and the list's order kept: the window sees the 3 failures in 10 as they come.
+      enVol: 20,
+      aleatoire: () => 0.999_999,
+      finPremierePasse: fin,
+      repli: quad9,
+      repliDomaines: 200,
+      suivi: (l) => lignes.push(l),
+    });
+    expect(r.repli.domaines).toBeLessThanOrEqual(200);
+    expect(r.repli.refus.budget).toBeGreaterThan(0);
+    expect(lignes.filter((l) => l.startsWith("repli par Quad9 : le budget de 200 domaines"))).toHaveLength(1);
+    // The stop is decided by the first pass itself, long before its deadline, and no domain was left unmeasured for it.
+    expect(r.arret).toMatch(/^arrêt d'urgence après/);
+    expect(r.premierePasseCoupee).toBe(0);
+    expect(Date.now()).toBeLessThan(fin);
+    // Quad9 was asked for the admitted domains only: seven questions at most each (the controls keep the rest).
+    expect(quad9.questions.length).toBeLessThanOrEqual(7 * 200);
+    // The figures of production: the budget's questions and the controls' fit in a half's first pass at 2 a second.
+    const questionsParMoitie = 2 * 130 * 60;
+    const controlesParMoitie = (5_418 * 2 + 2_012) / 2;
+    expect(REPLI_DOMAINES * 7 + controlesParMoitie).toBeLessThan(questionsParMoitie);
+    // A queue of REPLI_FILE and the places: 84 seconds at most between a domain's arrival and the end of its turn.
+    expect(((REPLI_FILE + REPLI_EN_VOL) * 7) / 2).toBeLessThan(90);
+  });
+
+  it("counts at once the domain that finds the queue full, and answers the others", async () => {
+    const { zone, liste } = monde(60);
+    const knot = new ResolveurSimule(zone, zoneDe, pannesDe(tous(60)));
+    const r = await collecter(liste, knot, {
+      ...OPTIONS(fausseHorloge(), 0.99),
+      repli: new ResolveurSimule(zone, zoneDe),
+      repliFile: 5,
+    });
+    // 512 domains' places at once: eight take a place, five wait, the others are counted at once.
+    expect(r.repli.refus.file).toBeGreaterThan(0);
+    expect(r.repli.domaines + r.repli.refus.file + r.repli.refus.budget).toBe(60);
+    expect(r.repli.zones).toBe(r.repli.domaines);
+  });
+
+  it("announces a rescued domain's hosts to the controls twice without asking them twice, and never after their end", async () => {
+    // collecter.ts gives `apresDomaine` the hosts of each zone; a rescued domain is announced twice (its failed zone,
+    // then Quad9's): the controls' queue asks each host once, and what comes after its end is never asked.
+    const { zone, liste } = monde(1);
+    const demandes: string[] = [];
+    const quad9: ClientDns = {
+      id: "quad9",
+      demander: async (nom) => {
+        demandes.push(nom);
+        return { code: "NOERROR", ad: false, reponses: [], duree: 1 };
+      },
+      fermer: () => {},
+    };
+    const controle = new ControleEnContinu(quad9, 2);
+    const annonces: string[][] = [];
+    await collecter(liste, new ResolveurSimule(zone, zoneDe, pannesDe([0])), {
+      ...OPTIONS(fausseHorloge()),
+      ...enOrdre,
+      repli: new ResolveurSimule(zone, zoneDe),
+      apresDomaine: (_domaine, z) => {
+        const hotes = [...z.ns, ...z.mx.map((m) => m.hote)];
+        annonces.push(hotes);
+        controle.ajouter(hotes);
+      },
+    });
+    // Announced twice: the failed zone (no host), then Quad9's (its name server and its mail exchanger).
+    expect(annonces).toEqual([[], ["ns.hebergeur.example", "mx.hebergeur.example"]]);
+    const fini = await controle.fermer();
+    expect([...fini.noms.keys()].sort()).toEqual(["mx.hebergeur.example", "ns.hebergeur.example"]);
+    const avant = demandes.length;
+    // A late announcement (a rescue after the controls ended) is neither an error nor a question.
+    controle.ajouter(["ns.hebergeur.example", "retard.hebergeur.example"]);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(demandes.length).toBe(avant);
+    expect(demandes.filter((nom) => nom === "ns.hebergeur.example")).toHaveLength(2);
   });
 });

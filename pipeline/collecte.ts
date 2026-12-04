@@ -116,8 +116,14 @@ export type OptionsCollecte = {
    * asked to it, before it is counted: what it answers is kept as the domain's answer, marked « quad9 » (`chemin`);
    * what it does not answer stays a failure, asked again by the attempts as before. The stop's threshold is therefore
    * counted over the domains that still fail after the fallback. Without it, a domain that fails is counted at once.
+   * It has a budget (`repliDomaines`) and a queue of its own (`repliFile`): past them a domain that fails is counted
+   * at once, as without it, so that the stop is decided in time when the path is broken for many domains.
    */
   repli?: ClientDns;
+  /** The most domains asked to the fallback in one first pass (one half of the day): REPLI_DOMAINES by default. */
+  repliDomaines?: number;
+  /** The most domains waiting for a place of the fallback at once: REPLI_FILE by default. */
+  repliFile?: number;
   /** Called once, when the emergency stop is decided, with its reason (the controls stop too). */
   surArret?: (raison: string) => void;
   reprises: number;
@@ -170,10 +176,18 @@ export type ResultatCollecte = {
   premierePasseCoupee: number;
   /**
    * The fallback's work in the first pass (all 0 without `repli`): the domains asked to it, the zones and the web names
-   * it answered (kept, marked « quad9 »), the domains it did not answer (still failing), and the times it was taken for
-   * unreachable.
+   * it answered (kept, marked « quad9 »), the domains it did not answer (still failing), the times it was taken for
+   * unreachable, and the domains it was not asked about, counted at once: `budget` (the first pass's budget was spent),
+   * `file` (its queue was full, or the domain waited too long for a place).
    */
-  repli: { domaines: number; zones: number; noms: number; sansReponse: number; suspensions: number };
+  repli: {
+    domaines: number;
+    zones: number;
+    noms: number;
+    sansReponse: number;
+    suspensions: number;
+    refus: { budget: number; file: number };
+  };
 };
 
 /** The pace at which the questions held by an emergency pause go out again, by default: the names' (POLITESSE). */
@@ -191,6 +205,25 @@ export const REPLI_EN_VOL = 8;
  */
 export const REPLI_SANS_REPONSE = 10;
 export const REPLI_SUSPENSION_MS = 10 * 60 * 1000;
+/**
+ * The budget of the fallback: the domains asked to it in one first pass, that is in one half of the day (the second
+ * half has its own). A domain that fails past it is counted at once, as without the fallback, so that the emergency stop
+ * is decided in time when the collection's own path is broken for many domains (04/12/2026: 15 to 17 % of the domains
+ * failed at both departures; asked one by one at 2 questions a second, about 7 questions each, 12 000 domains would take
+ * 11 hours). The figure leaves their share to the controls: Quad9 answers 2 questions a second for everything, that is
+ * about 15 600 in a half's first pass (130 minutes); the controls asked it 5 418 names (two questions each) and 2 012
+ * MX in the day of 04/12/2026, 6 400 per half; 800 domains at 7 questions at most are 5 600: 12 000 of 15 600, and a
+ * healthy day (3 to 4 % of a half's 20 900 domains, 630 to 840) fits.
+ */
+export const REPLI_DOMAINES = 800;
+/**
+ * The domains waiting for one of the REPLI_EN_VOL places at once: a domain that finds the queue full is counted at
+ * once. With the places taken, at most 16 + 8 domains stand between a domain and the end of its turn: 24 x 7
+ * questions at 2 a second, 84 seconds, never the hours a queue of every failing domain would take.
+ */
+export const REPLI_FILE = 16;
+/** A domain that waited longer than this for its place is counted at once: its turn would hold it a minute more. */
+export const REPLI_ATTENTE_MAX_MS = 120_000;
 
 /** The client, with the per-zone limit on every question. */
 
@@ -774,7 +807,7 @@ export async function collecter(
     arret: null,
     inacheves: new Set(),
     premierePasseCoupee: 0,
-    repli: { domaines: 0, zones: 0, noms: 0, sansReponse: 0, suspensions: 0 },
+    repli: { domaines: 0, zones: 0, noms: 0, sansReponse: 0, suspensions: 0, refus: { budget: 0, file: 0 } },
   };
   /** The first pass's domains opened and not yet counted: those still under way at a stop are « inachevés ». */
   const ouverts = new Set<string>();
@@ -907,6 +940,9 @@ export async function collecter(
   /** The domains in a row whose every question to the fallback timed out, and until when it is left alone. */
   let repliSansReponse = 0;
   let repliSuspenduJusqua = 0;
+  /** The domains admitted to the fallback in this pass (the budget), and those waiting for a place now. */
+  let repliAdmis = 0;
+  let repliEnAttente = 0;
   const repassable = (m: { echec: MesureNom["echec"] }) => m.echec !== "ERREUR";
   const rattraper = async (unite: string): Promise<void> => {
     const repli = options.repli;
@@ -920,10 +956,34 @@ export async function collecter(
       return m !== undefined && m.etat === "echec" && repassable(m);
     });
     if (zoneAReposer === null && nomsAReposer.length === 0) return;
+    // The budget and the queue (REPLI_DOMAINES, REPLI_FILE): past them the domain is counted at once, as without it.
+    if (repliAdmis >= (options.repliDomaines ?? REPLI_DOMAINES)) {
+      if (resultat.repli.refus.budget === 0) {
+        options.suivi?.(
+          `repli par Quad9 : le budget de ${options.repliDomaines ?? REPLI_DOMAINES} domaines de cette passe est épuisé ; ` +
+            `les échecs suivants se comptent aussitôt`,
+        );
+      }
+      resultat.repli.refus.budget += 1;
+      return;
+    }
+    if (repliEnAttente >= (options.repliFile ?? REPLI_FILE)) {
+      resultat.repli.refus.file += 1;
+      return;
+    }
+    repliAdmis += 1;
+    repliEnAttente += 1;
+    const arrivee = horloge.maintenant();
     await repliEnVol.prendre("quad9");
+    repliEnAttente -= 1;
     try {
-      // The stop, or the fallback's suspension, may have come while the domain waited for its place.
+      // The stop, or the fallback's suspension, may have come while the domain waited for its place; a domain that waited
+      // too long is counted at once.
       if (resultat.arret !== null || horloge.maintenant() < repliSuspenduJusqua) return;
+      if (horloge.maintenant() - arrivee > REPLI_ATTENTE_MAX_MS) {
+        resultat.repli.refus.file += 1;
+        return;
+      }
       resultat.repli.domaines += 1;
       let repondu = false;
       let silence = true;
@@ -1074,7 +1134,8 @@ export async function collecter(
     options.suivi?.(
       `repli par Quad9, première passe : ${r.domaines} domaines reposés, ${r.zones} zones et ${r.noms} noms web ` +
         `répondus (gardés, marqués « quad9 »), ${r.sansReponse} sans réponse utile (encore en échec), ` +
-        `${r.suspensions} suspension(s)`,
+        `${r.suspensions} suspension(s) ; comptés aussitôt, sans repli : ${r.refus.budget} faute de budget, ` +
+        `${r.refus.file} file pleine ou attente trop longue`,
     );
   }
   client.leverPlafondParents();
