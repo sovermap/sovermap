@@ -48,7 +48,7 @@ describe("the whole robots policy read by probe:prod, group by group (G.4)", () 
   });
 
   it("sees an assistant's robot let into the legal notices, and says each thing once", () => {
-    const ouvert = COMPLET.replace("User-Agent: ClaudeBot\n", "User-Agent: ClaudeBot\n").replace(
+    const ouvert = COMPLET.replace(
       /(User-Agent: MistralAI-Index\n)Disallow: \/mentions-legales\nDisallow: \/en\/mentions-legales\n/,
       "$1Allow: /\n",
     );
