@@ -1625,6 +1625,19 @@
 .etiquette-pays[data-visible="oui"] {
   pointer-events: auto;
 }
+/* Where no live scene can bring a plate back (without script, while the 3D loads, on the static scene a plate that found no
+   place), an unplaced plate is out of the tab order: a link nobody sees would take the focus with no ring to show it. The
+   table of countries under the scene is the way by keyboard. Once the live scene is ready, a hidden plate stays reachable: the
+   focus brings its country back into view. */
+.scene:not([data-etat="pret"]) .etiquette-pays:not([data-visible="oui"]) {
+  visibility: hidden;
+}
+/* The plate is about 22 px tall: the sensitive area of a link is 44 px, without changing what is seen. */
+a.etiquette-pays::before {
+  content: "";
+  position: absolute;
+  inset: -11px 0;
+}
 a.etiquette-pays:hover,
 a.etiquette-pays:focus-visible {
   border-color: var(--color-accent);
