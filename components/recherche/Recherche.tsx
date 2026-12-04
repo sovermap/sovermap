@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, ViewTransition } from "react";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
@@ -70,6 +71,8 @@ export function Recherche({ langue }: { langue: Langue }) {
                 prefetch={false}
                 className={r.type === "d" ? "valeur" : undefined}
                 transitionTypes={r.type === "d" ? ["vole"] : []}
+                // A ministry's official name stays in French on an English page (F.15; WCAG 3.1.2).
+                lang={r.type === "m" ? langueDesDonnees(langue) : undefined}
               >
                 {r.type === "d" ? (
                   // The domain's name flies into the Radiographie's title (DESIGN.md § 7).

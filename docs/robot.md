@@ -27,7 +27,7 @@ fi
 exit 0
 ```
 
-- La liste locale des mots interdits (les noms et identifiants personnels, et les empreintes de l'ancien dépôt) ne se trouve que sur le PC du propriétaire, dans un dossier ignoré par Git, et dans le secret `PRIVE_MOTS` des Actions. Sur un PC neuf, Claude Code la refait avec le propriétaire, sans jamais l'afficher.
+- La liste locale des mots interdits (les noms et identifiants personnels, et les empreintes de l'ancien dépôt) ne se trouve que sur le PC du propriétaire, dans un dossier ignoré par Git, et dans le secret `PRIVE_MOTS` des Actions. Sur un PC neuf, Claude Code la refait avec le propriétaire, sans jamais l'afficher. Quand la liste change, le secret de Dependabot se récrit par la commande `node scripts/entretien/secret-dependabot.mjs` (un tube, aucun mot affiché).
 
 ## 2. Le dossier de l'application
 
