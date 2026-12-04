@@ -204,6 +204,39 @@ describe("the open data of the day (F.1)", () => {
     expect(lignes[4]).toMatchObject({ web_status: "nxdomain" });
   });
 
+  it("says in every row the path of the web name's answer and of the zone's: « knot-local » unless Quad9 answered", () => {
+    const lignes = lignesDomaines(etat, refs);
+    for (const l of lignes)
+      expect(l).toMatchObject({ web_resolution_path: "knot-local", zone_resolution_path: "knot-local" });
+    // Records answered by the fallback (methode § 7, 0.4.1): only the name's, only the zone's, and the open files stay valid.
+    const repli: Etat = {
+      noms: new Map(
+        [...etat.noms].map(([n, e]) => [n, n === "www.d0.example" ? { ...e, chemin: "quad9" as const } : e]),
+      ),
+      domaines: new Map(
+        [...etat.domaines].map(([d, e]) => [
+          d,
+          d === "d1.example" ? { ...e, zone: { ...e.zone, chemin: "quad9" as const } } : e,
+        ]),
+      ),
+    };
+    const rangees = lignesDomaines(repli, refs);
+    expect(rangees[0]).toMatchObject({ web_resolution_path: "quad9", zone_resolution_path: "knot-local" });
+    expect(rangees[1]).toMatchObject({ web_resolution_path: "knot-local", zone_resolution_path: "quad9" });
+    const fichiers = fichiersOuverts(repli, refs, { ...JOUR, methode: "0.4.1" });
+    expect(verifierOuvertes(fichiers)).toEqual([]);
+    const paquet = JSON.parse(fichiers.get("datapackage.json") ?? "{}") as {
+      resources: { name: string; schema: { fields: { name: string; description: string }[] } }[];
+    };
+    const champs = paquet.resources.find((r) => r.name === "domains")?.schema.fields ?? [];
+    for (const nom of ["web_resolution_path", "zone_resolution_path"]) {
+      expect(champs.find((c) => c.name === nom)?.description).toMatch(/knot-local.*quad9/);
+    }
+    expect(fichiers.get("sovermap-domains.csv")?.split("\r\n")[0]).toMatch(
+      /,web_resolution_path,zone_resolution_path$/,
+    );
+  });
+
   it("counts each company and each country once a domain, and a ministry's shares among the domains that answer", () => {
     const domaines = lignesDomaines(etat, refs);
     expect(lignesSocietes(domaines, refs).map((l) => [l["operator"], l["domains"], l["state_domains"]])).toEqual([

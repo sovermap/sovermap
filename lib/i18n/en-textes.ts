@@ -22,6 +22,8 @@ const REVISION_30_11 = "2026-11-30";
 const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, “Cite Sovermap”; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
+/** The method page, after the fallback by Quad9 (version 0.4.1 of the method; point 12 of chantier 4, 04/12/2026). */
+const REVISION_REPLI = "2026-12-04";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -652,7 +654,7 @@ export const methode: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9).",
+              "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
             ],
             ["Probable: a single source, consistent."],
             [
@@ -679,6 +681,9 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Witness domains, whose behaviour is known, are checked at each collection."],
             ["Beyond 2% of domains whose failure the control resolver does not confirm, nothing is published."],
+            [
+              "When the collection’s resolver does not answer for a domain, the collection asks Quad9, a public resolver, the same questions before counting the domain as failed: its answer is kept and says its path (“quad9”, on the record and in the open data, instead of “knot-local”, the collection’s own resolver). A “the name does not exist” answer from Quad9 is never kept (it blocks some domains that way). The collection stops only if 15% of the domains still fail after this fallback. The fallback is limited: at most 800 are asked to Quad9 per half of the collection, and it is suspended for ten minutes when ten domains in a row get no answer; beyond that, a failing domain is counted as failed at once.",
+            ],
             [
               "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
             ],
@@ -754,6 +759,7 @@ export const methode: PageDeTexte = soignee({
             ],
             [
               "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart in that layer’s figure. An “undetermined” gives its reason when the collection knows it. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and, when it is known, the day of the search, never placed in the category of its own headquarters (unless that headquarters is itself outside the European Union: the site is then counted as outside the EU, as before).",
+              "0.4.1 (4 December 2026): the fallback by Quad9. In the first pass, a domain that the collection’s resolver could not answer is asked again to Quad9 before it is counted as failed; its answer is kept and says its path (“quad9” or “knot-local”), on the record and in the open data; never a “the name does not exist” from Quad9. The emergency stop and the failure guard count what still fails after the fallback. The rule of the figure does not change; the domains rescued enter the figure, and a name answered by Quad9 stays “probable” if it had no earlier agreement. The pace is reduced: at most 3 zone openings a second towards one registry (6 before), 4 questions a second towards a name server (5 before).",
             ],
           ],
         },
@@ -764,8 +770,8 @@ export const methode: PageDeTexte = soignee({
     ["Sovermap’s method, docs/methode.md (§ 1 to § 7, § 10 and § 11), in its public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence), read on 18 November 2026."],
   ],
-  // 04/12/2026: the page's last change (the method 0.4, the end of “undetermined”), as the French page.
-  revision: REVISION_D2,
+  // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
+  revision: REVISION_REPLI,
   ia: true,
 });
 
