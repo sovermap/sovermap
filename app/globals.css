@@ -1636,3 +1636,287 @@
 .recherche-commune {
   max-width: 28rem;
 }
+
+/* Proposal A of the territories' map: the map that descends (components/territoires/CarteDescente*.tsx). */
+.carte-descente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+}
+@media (min-width: 62rem) {
+  .carte-descente {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.carte-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.carte-cadre {
+  position: relative;
+}
+.carte-terr {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-zoom="oui"] .carte-terr {
+  cursor: grab;
+}
+.carte-terr-forme {
+  fill: var(--color-surface-2);
+  stroke: var(--color-fond);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="0"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="0"] {
+  fill: var(--part-0);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="1"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="1"] {
+  fill: var(--part-1);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="2"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="2"] {
+  fill: var(--part-2);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="3"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="3"] {
+  fill: var(--part-3);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="4"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="4"] {
+  fill: var(--part-4);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="peu"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="peu"] {
+  fill: url(#hachure-terr);
+}
+/* The régions around the one that is open: pale, still there to be chosen. */
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="non"] {
+  fill: var(--color-surface);
+}
+.hachure-fond {
+  fill: var(--color-surface);
+}
+.hachure-trait {
+  stroke: var(--color-discret);
+  stroke-width: 4px;
+}
+.carte-contour path {
+  fill: none;
+  stroke: var(--color-encre);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.carte-choix path {
+  fill: none;
+  stroke: var(--color-encre);
+  stroke-width: 3.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.carte-bulle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 20rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-trait);
+  background: var(--color-encre);
+  color: var(--color-sur-accent);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.carte-bulle[hidden] {
+  display: none;
+}
+.carte-outils,
+.carte-outre-mer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.carte-outre-mer {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
+.bouton-petit {
+  font-size: var(--text-sm);
+}
+.carte-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.carte-panneau h3 {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.carte-panneau h4 {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.carte-fil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  font-size: var(--text-sm);
+}
+.carte-fil-lien {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.carte-fil-lien[aria-current] {
+  font-weight: 600;
+  text-decoration: none;
+}
+.carte-chiffre {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.carte-liste,
+.carte-communes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-trait);
+}
+.carte-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-trait);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-ligne:hover .carte-ligne-nom {
+  text-decoration: underline;
+}
+.carte-ligne-chiffre {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.carte-communes {
+  max-height: 20rem;
+  overflow: auto;
+}
+.carte-communes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--color-trait);
+}
+.carte-communes li span {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.carte-communes li.choisie {
+  background: var(--color-surface-2);
+  font-weight: 600;
+}
+.carte-liens {
+  margin: 0.5rem 0 0;
+}
+.carte-outils .bouton {
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+.repartition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.repartition-barre {
+  display: flex;
+  height: 0.75rem;
+  border: 1px solid var(--color-trait-fort);
+}
+.repartition-barre span {
+  min-width: 2px;
+}
+.repartition-horsUE {
+  background: var(--color-accent);
+}
+.repartition-france {
+  background: var(--color-encre);
+}
+.repartition-ueHorsFrance {
+  background: var(--color-surface-2);
+}
+.repartition-nonDetermine {
+  background: var(--color-surface) var(--hachure);
+}
+.repartition-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.repartition-liste li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.repartition-liste b {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pastille-r {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--color-trait-fort);
+}
+.cellule-part {
+  white-space: nowrap;
+}
+.cellule-part .pastille {
+  margin-right: 0.5rem;
+  vertical-align: -0.1rem;
+}
+[data-zoom="oui"] .carte-encart {
+  stroke: none;
+}

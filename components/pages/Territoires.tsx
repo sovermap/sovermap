@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { CarteFrance } from "@/components/carte/CarteFrance";
+import { CarteDescente } from "@/components/territoires/CarteDescente";
+import { CellulePart } from "@/components/territoires/CellulePart";
+import { Legende } from "@/components/territoires/Legende";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { adresseDepartement, adresseRegion, lireIndexTerritoires, territoiresVides } from "@/lib/donnees/territoires";
+import { partsDuJour } from "@/lib/donnees/territoires-lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -49,6 +52,7 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
   const sansRegion = [...index.departements.values()].filter((x) => x.region === null).sort(parNom);
   // No office of the local directory yet: the page says why, and when it will come, rather than a list of zeros (E.1).
   const vide = territoiresVides(index);
+  const parts = vide ? null : await partsDuJour(index);
   return (
     <Coque langue={langue} traduction="/territoires" large>
       <FilAriane
@@ -57,10 +61,16 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
       />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
-      <figure className="releve" role="group" aria-label={t.fond}>
-        <CarteFrance titre={t.carte} />
-        <figcaption className="releve-note">{t.fond}</figcaption>
-      </figure>
+      {parts === null ? null : (
+        <section className="releve" aria-labelledby="territoires-carte">
+          <h2 id="territoires-carte">{d.carteTerritoires.a.section}</h2>
+          <Legende langue={langue} />
+          <figure className="releve" role="group" aria-label={t.fond}>
+            <CarteDescente langue={langue} index={index} parts={parts} />
+            <figcaption className="releve-note">{t.fond}</figcaption>
+          </figure>
+        </section>
+      )}
       {vide ? (
         <p className="releve">{t.attenteAnnuaire}</p>
       ) : (
@@ -73,6 +83,9 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
                 <th scope="col" className="nombre">
                   {t.colonnes.domaines}
                 </th>
+                <th scope="col" className="nombre">
+                  {d.carteTerritoires.a.colonnePart}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -84,6 +97,7 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
                     </Link>
                   </th>
                   <td className="nombre valeur">{nombre(r.domaines)}</td>
+                  <CellulePart r={parts?.regions.get(r.code)} langue={langue} />
                 </tr>
               ))}
             </tbody>

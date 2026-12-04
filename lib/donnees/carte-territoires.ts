@@ -1,0 +1,96 @@
+// The territories of the map (rule 0.4 of chantier 4): what the page tells the browser about each région and each
+// département, from the day's répartitions (lib/donnees/territoires-parts.ts) and the base map's geometry
+// (lib/carte/fond-de-carte.json: IGN ADMIN EXPRESS COG CARTO PE, fiche 53 of the register). The overseas collectivities
+// are framed by their inset, the others by their outline. Pure.
+import fond from "@/lib/carte/fond-de-carte.json";
+import { adresseDepartement, adresseRegion, type IndexTerritoires } from "./territoires";
+import { type Classe, classeDe, type PartsDuJour, REPARTITION_VIDE, type Repartition } from "./territoires-parts";
+
+/** A box of the base map's plane: x, y, width, height. */
+export type BoiteCarte = readonly [number, number, number, number];
+
+export type TerritoireCarte = Repartition & {
+  code: string;
+  nom: string;
+  /** A département's région (null for a région). */
+  region: string | null;
+  classe: Classe;
+  boite: BoiteCarte;
+  /** The French address of its page (`chemin(langue, …)` gives the English one). */
+  adresse: string;
+};
+
+/** The box of some outlines, from their points (« M12 34 56 78Z »): null when there is none. */
+export function boiteDeChemins(chemins: readonly string[]): BoiteCarte | null {
+  let [xMin, yMin, xMax, yMax] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const d of chemins) {
+    const nombres = d.match(/-?[0-9]+(?:\.[0-9]+)?/g) ?? [];
+    for (let i = 0; i + 1 < nombres.length; i += 2) {
+      const [x, y] = [Number(nombres[i]), Number(nombres[i + 1])];
+      if (x < xMin) xMin = x;
+      if (x > xMax) xMax = x;
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
+    }
+  }
+  return Number.isFinite(xMin) ? [xMin, yMin, xMax - xMin, yMax - yMin] : null;
+}
+
+const reunion = (boites: readonly BoiteCarte[]): BoiteCarte | null => {
+  if (boites.length === 0) return null;
+  const x0 = Math.min(...boites.map((b) => b[0]));
+  const y0 = Math.min(...boites.map((b) => b[1]));
+  const x1 = Math.max(...boites.map((b) => b[0] + b[2]));
+  const y1 = Math.max(...boites.map((b) => b[1] + b[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
+};
+
+/** The box a département is framed by: its inset when it is overseas, its outline otherwise; null when the map has none. */
+function boiteDuDepartement(code: string): BoiteCarte | null {
+  const encart = fond.encarts.find((e) => e.code === code);
+  if (encart !== undefined) return [encart.x, encart.y, encart.largeur, encart.hauteur];
+  const d = fond.departements.find((x) => x.code === code);
+  return d === undefined ? null : boiteDeChemins([d.d]);
+}
+
+/** Every région and every département of the index, with its figures and its box on the map (those the map draws). */
+export function territoiresCarte(
+  index: IndexTerritoires,
+  parts: PartsDuJour,
+): { regions: TerritoireCarte[]; departements: TerritoireCarte[] } {
+  const departements: TerritoireCarte[] = [];
+  for (const d of index.departements.values()) {
+    const boite = boiteDuDepartement(d.code);
+    if (boite === null) continue;
+    const r = parts.departements.get(d.code) ?? REPARTITION_VIDE;
+    departements.push({
+      ...r,
+      code: d.code,
+      nom: d.nom,
+      region: d.region,
+      classe: classeDe(r),
+      boite,
+      adresse: adresseDepartement(d.code, d.nom),
+    });
+  }
+  const regions: TerritoireCarte[] = [];
+  for (const g of index.regions.values()) {
+    const boite = reunion(departements.filter((d) => d.region === g.code).map((d) => d.boite));
+    if (boite === null) continue;
+    const r = parts.regions.get(g.code) ?? REPARTITION_VIDE;
+    regions.push({
+      ...r,
+      code: g.code,
+      nom: g.nom,
+      region: null,
+      classe: classeDe(r),
+      boite,
+      adresse: adresseRegion(g.code, g.nom),
+    });
+  }
+  return { regions, departements };
+}
+
+/** The base map's size, and the part of its height in its width. */
+export const LARGEUR_CARTE: number = fond.largeur;
+export const HAUTEUR_CARTE: number = fond.hauteur;
