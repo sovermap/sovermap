@@ -404,22 +404,24 @@ const hotesNonCitesLot8 = [
 ];
 
 describe("the companies' referential", () => {
-  it("is version 0.11, with the AS table in version 0.9, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.11");
+  it("is version 0.12, with the AS table in version 0.9, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.12");
     expect(tableAs.version).toBe("0.9");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
-  it("confirms the tops of Thales, Worldline and Bouygues by their own annual documents, with GLEIF (D.5, 0.6)", () => {
+  it("takes the tops of Thales, Worldline and Bouygues from their own annual documents: « probable », GLEIF's exception is their own declaration (D.5, 0.12)", () => {
     for (const cle of ["thales", "worldline", "bouygues", "bouygues-telecom"]) {
       const chaine = chaineDepuisSociete(cle, societes);
-      expect(chaine.niveau, cle).toBe("confirmé");
+      expect(chaine.niveau, cle).toBe("probable");
     }
     expect(chaineDepuisSociete("bouygues-telecom", societes).mere?.cle).toBe("bouygues");
     // Who controls a top is said by its nature, never by a person's name.
     expect(societes.societes["thales"]?.controle).toContain("de concert par TSA, que l'État détient en entier");
     expect(societes.societes["bouygues"]?.controle).toContain("personnes physiques");
-    expect(societes.societes["worldline"]?.note).toBeUndefined();
+    // Worldline has no free note of its own: its note is the alignment of 0.12, and nothing else.
+    expect(societes.societes["worldline"]?.note?.startsWith("Alignement du 04/12/2026 ")).toBe(true);
+    expect(societes.societes["worldline"]?.note?.includes("Alignement", 1)).toBe(false);
   });
 
   it("confirms F5's French company by Sirene and the SEC's exhibit, never its link by two statements of F5 itself (0.6)", () => {
@@ -443,7 +445,7 @@ describe("the companies' referential", () => {
 
   it("keeps Incapsula's own seat on one source: its names stay « probable », whatever Thales's top", () => {
     expect(chaineDepuisSociete("incapsula-inc", societes).niveauSociete).toBe("probable");
-    expect(chaineDepuisSociete("thales", societes).niveau).toBe("confirmé");
+    expect(chaineDepuisSociete("thales", societes).niveau).toBe("probable");
   });
 
   it("names Akamai International B.V.'s parent on one source only: « probable », outside Europe (0.6)", () => {
@@ -468,10 +470,10 @@ describe("the companies' referential", () => {
     expect(textes).not.toMatch(/\bM\.\s|\bMme\s|\bMM\.\s/);
   });
 
-  it("confirms Outscale's chain up to its top, GIMD, by GLEIF and Dassault Systèmes' 2025 registration document (D.2)", () => {
+  it("takes Outscale's chain up to its top, GIMD, by Dassault Systèmes' 2025 registration document: « probable », GLEIF being the group's own declaration (D.2, 0.12)", () => {
     const chaine = chaineDepuisSociete("outscale", societes);
     expect(chaine.mere?.cle).toBe("groupe-industriel-marcel-dassault");
-    expect(chaine.niveau).toBe("confirmé");
+    expect(chaine.niveau).toBe("probable");
     expect(maillonsDe("outscale", societes).map((m) => m.cle)).toEqual([
       "dassault-systemes",
       "groupe-industriel-marcel-dassault",
@@ -530,7 +532,7 @@ describe("the companies' referential, version 0.7", () => {
     expect(textes).not.toMatch(/societe\.com|northdata|moneyhouse|peeringdb|pappers/i);
   });
 
-  it("takes Nameshield to the top of its chain: owned by its employees, a French company, confirmed by two producers", () => {
+  it("takes Nameshield to the top of its chain: owned by its employees, a French company, « probable » (its own pages; GLEIF's exception is its own declaration)", () => {
     const nameshield = societes.societes["nameshield"];
     expect(nameshield?.mere).toBeNull();
     expect(nameshield?.controle).toContain("salariés");
@@ -538,7 +540,7 @@ describe("the companies' referential, version 0.7", () => {
     const chaine = chaineDepuisSociete("nameshield", societes);
     expect(chaine.mere).toMatchObject({ cle: "nameshield", pays: "FR" });
     expect(chaine.categorie).toBe("France");
-    expect(chaine.niveau).toBe("confirmé");
+    expect(chaine.niveau).toBe("probable");
   });
 
   it("takes Gandi and O2switch to Strikwerda Investments B.V. (Netherlands) by Total Webhosting Solutions, « probable »", () => {
@@ -558,8 +560,8 @@ describe("the companies' referential, version 0.7", () => {
       expect(chaine.niveau, cle).toBe("probable");
       expect(niveauSources(societes.societes[cle]?.sources_mere ?? []), cle).toBe("probable");
     }
-    // The top is confirmed by two producers (GLEIF and the group's own page), the links by GLEIF alone.
-    expect(chaineDepuisSociete("strikwerda-investments-bv", societes).niveau).toBe("confirmé");
+    // The top has the group's own page; GLEIF's exception is its own declaration (0.12): « probable », like the links.
+    expect(chaineDepuisSociete("strikwerda-investments-bv", societes).niveau).toBe("probable");
     expect(chaineDepuisSociete("total-webhosting-solutions-bv", societes).niveau).toBe("probable");
   });
 
@@ -704,8 +706,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
     // GLEIF cites Neurones's document for the link to Host Développement: one producer in substance, so « probable ».
     expect(hotes("neurones", "sources_mere")).toEqual(["www.neurones.net"]);
     expect(chaine.niveau).toBe("probable");
-    // The top itself has two producers: the same document and Host Développement's own declaration to GLEIF.
-    expect(chaineDepuisSociete("host-developpement", societes).niveau).toBe("confirmé");
+    // The top itself has one producer in substance: Neurones's document, and Host Développement's own declaration to GLEIF.
+    expect(chaineDepuisSociete("host-developpement", societes).niveau).toBe("probable");
   });
 
   it("takes Alfa-Safety to BBQASF (natural persons) by Clever Age and Clever Aircraft, « probable »: the SAS under its Sirene name", () => {
@@ -1739,7 +1741,8 @@ describe("the AS table, version 0.7", () => {
     const dejaLa = ["789", "1303", "1942", "2088", "2199", "2471", "8399", "12566", "12844"];
     for (const n of dejaLa) expect(nouvellesLot6, n).not.toContain(tableAs.as[n]?.societe);
     expect(chaineDepuisAs(1942, tableAs, societes)).toMatchObject({ niveau: "confirmé", niveauAs: "confirmé" });
-    expect(chaineDepuisAs(12844, tableAs, societes)).toMatchObject({ niveau: "confirmé", niveauAs: "confirmé" });
+    // Bouygues Telecom's link to Bouygues is « probable » since 0.12 (GLEIF is the group's own declaration).
+    expect(chaineDepuisAs(12844, tableAs, societes)).toMatchObject({ niveau: "probable", niveauAs: "confirmé" });
     // AS8399 has no top: Sewan's parent is not found (the search of the lot 4 stands).
     expect(chaineDepuisAs(8399, tableAs, societes).mere).toBeNull();
   });
@@ -2728,5 +2731,130 @@ describe("the AS table, version 0.9", () => {
     expect(registre).toContain("SRR vers SFR est donc écrit « probable »");
     for (const hote of hotesNonCitesLot8.concat(["report.swisscom.ch", "www.teliacompany.com", "group.ntt", "groupe.opt.pf", "bet.hu", "www.boe.es", "1111systems.com", "www.red.es", "www.lu.lv", "www.sfr.re"]))
       expect(registre, hote).toContain(hote);
+  });
+});
+
+// Version 0.12 (04/12/2026): the owner's decision « GLEIF comme second producteur : aligne les 33 liens des lots 1 à 5 ».
+// A relation or an exception of GLEIF is the entity's own declaration, or the accounts of its group: never a second producer.
+const alignesGleif = [
+  // Twelve links, each to its parent.
+  "imperva-inc",
+  "ovh-sas",
+  "sfr",
+  "orange-business-services",
+  "cegedim-cloud",
+  "cegedim",
+  "outscale",
+  "dassault-systemes",
+  "iliad-holding",
+  "bouygues-telecom",
+  "ionos-se",
+  "google-llc",
+  // Twenty tops.
+  "cloudflare-inc",
+  "thales",
+  "claranet-group-limited",
+  "f5-inc",
+  "ovh-groupe",
+  "orange",
+  "fcb",
+  "worldline",
+  "nameshield",
+  "next-alt",
+  "groupe-industriel-marcel-dassault",
+  "amazon-com-inc",
+  "maya",
+  "bouygues",
+  "microsoft-corporation",
+  "united-internet",
+  "host-developpement",
+  "strikwerda-investments-bv",
+  "antin-elephant-bidco-bv",
+  "oditop",
+];
+const estGleif = (x: { url: string }) => /(^|\.)gleif\.org$/.test(new URL(x.url).hostname);
+const hotesDuLien = (s: Societe) => new Set(s.sources_mere.map((x) => new URL(x.url).hostname.replace(/^www\./, "")));
+
+describe("the companies' referential, version 0.12: GLEIF is never the second producer of a link", () => {
+  it("has no link that counts a source of GLEIF together with another producer, Radware aside (no link: its parent stays undetermined)", () => {
+    const fautives = Object.entries(societes.societes)
+      .filter(([, s]) => s.sources_mere.some(estGleif) && hotesDuLien(s).size >= 2)
+      .map(([cle]) => cle);
+    expect(fautives).toEqual(["radware-ltd"]);
+    const radware = societes.societes["radware-ltd"];
+    expect(radware?.mere).toBe(MERE_INCONNUE);
+    expect(radware?.note).toContain("se contredisent");
+    // The disagreement is shown, and no chain is published from it.
+    expect(chaineDepuisSociete("radware-ltd", societes).niveau).toBe("non déterminé");
+  });
+
+  it("aligns thirty-two links and tops: one producer, « probable », GLEIF kept in the note with its status", () => {
+    expect(alignesGleif).toHaveLength(32);
+    expect(new Set(alignesGleif).size).toBe(32);
+    for (const cle of alignesGleif) {
+      const s = societes.societes[cle];
+      expect(s, cle).toBeDefined();
+      if (s === undefined) continue;
+      expect(s.sources_mere.some(estGleif), cle).toBe(false);
+      expect(hotesDuLien(s).size, cle).toBe(1);
+      expect(niveauSources(s.sources_mere), cle).toBe("probable");
+      const note = s.note ?? "";
+      expect(note, cle).toContain("Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31)");
+      expect(note, cle).toContain("GLEIF, lu le ");
+      expect(note, cle).toMatch(/n'est pas un second producteur du (lien|sommet)/);
+      // The status of the relation is said (a link), or the exception itself (a top, or the parent of its companies).
+      if (s.mere === null) {
+        expect(note, cle).toContain("le sommet est « probable »");
+        expect(note, cle).toMatch(/exception|parent ultime/);
+      } else {
+        expect(note, cle).toContain("le lien est « probable »");
+        expect(note, cle).toMatch(/« (FULLY_CORROBORATED|ENTITY_SUPPLIED_ONLY|PARTIALLY_CORROBORATED) »/);
+      }
+      // The seat and the identity keep their own sources (GLEIF may stay there: a register of identity).
+      expect(s.sources.length, cle).toBeGreaterThan(0);
+    }
+  });
+
+  it("moves the second source of Antin Elephant Bidco B.V. (a law firm) and of Oditop (its shareholder) to the note, with its address", () => {
+    const antin = societes.societes["antin-elephant-bidco-bv"];
+    expect([...hotesDuLien(antin as Societe)]).toEqual(["antin-ip.com"]);
+    expect(antin?.note).toContain("cliffordchance.com");
+    expect(antin?.note).toContain("un conseil n'est ni un registre de détention");
+    const oditop = societes.societes["oditop"];
+    expect([...hotesDuLien(oditop as Societe)]).toEqual(["odigo.com"]);
+    expect(oditop?.note).toContain("seven2.eu");
+    expect(oditop?.note).toContain("un seul groupe");
+  });
+
+  it("lowers the published level of the chains that rested on them, and only the level", () => {
+    // The chain of Outscale up to GIMD, of Cloud Temple up to its family, of Bouygues Telecom: same companies, « probable ».
+    expect(chaineDepuisSociete("outscale", societes)).toMatchObject({
+      mere: { cle: "groupe-industriel-marcel-dassault", pays: "FR" },
+      niveau: "probable",
+      niveauSociete: "confirmé",
+    });
+    expect(chaineDepuisSociete("ovh-sas", societes)).toMatchObject({ mere: { cle: "ovh-groupe" }, niveau: "probable" });
+    expect(chaineDepuisSociete("google-llc", societes)).toMatchObject({ mere: { cle: "alphabet-inc" }, niveau: "probable" });
+    // The identity and the seat keep their two producers (Sirene or a register, GLEIF, the company's own page).
+    expect(chaineDepuisSociete("ovh-sas", societes).niveauSociete).toBe("confirmé");
+  });
+
+  it("is said by the method, the plan and the registry: the 33 become 0, the owner's decision of 04/12/2026", () => {
+    const methode = readFileSync("docs/methode.md", "utf8");
+    expect(methode).toContain("17. **Les référentiels 0.12**");
+    expect(methode).toContain("**jamais un second producteur**");
+    expect(methode).toContain("Le nombre de liens qui comptent GLEIF comme second producteur passe de 33 à 0.");
+    expect(methode).toContain("deux producteurs sans lien avec la société doivent concorder");
+    expect(methode).toContain("GLEIF et le rapport annuel du groupe sont un seul producteur");
+    expect(methode).not.toContain("est donc confirmé par un rapport annuel ou un registre");
+    expect(methode).not.toContain("GLEIF et un registre officiel, ou un rapport annuel, doivent concorder");
+    expect(methode).not.toContain("à revoir si le propriétaire veut la règle partout");
+    const plan = readFileSync("specs/001-sovermap/plan.md", "utf8");
+    expect(plan).toContain("**aligné le 04/12/2026 par décision du propriétaire**, ce qui change le chiffre « 33 » en « 0 »");
+    expect(plan).not.toContain("à revoir si le propriétaire veut la règle partout");
+    const registre = readFileSync("docs/sources.md", "utf8");
+    expect(registre).toContain("**Aligné le 04/12/2026 par décision du propriétaire**");
+    expect(registre).toContain("elle n'est jamais elle-même le second producteur d'un lien");
+    expect(registre).not.toContain("à revoir si le propriétaire veut la règle partout");
   });
 });

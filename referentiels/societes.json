@@ -1,8 +1,8 @@
 {
-  "version": "0.11",
+  "version": "0.12",
   "date": "2026-12-04",
-  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues et le lien de Bouygues Telecom confirmés par leurs documents annuels (avec GLEIF) ; l'identité de F5 Networks SARL, de Google LLC et d'Akamai International B.V. confirmée par les annexes 21 déposées à la SEC (lues à la main), mais pas leur lien vers leur maison mère quand l'annexe est la déclaration du même groupe que l'autre source (F5) ; la maison mère d'Akamai International B.V. nommée, sur une seule source ; version 0.7 (04/12/2026) : la fin du « non déterminé », chantier 4, trois lots de recherche : le sommet de Nameshield (détenue par ses salariés) et de DRI ; la chaîne de Gandi et d'O2switch jusqu'à Strikwerda Investments B.V. (Pays-Bas) par Total Webhosting Solutions B.V. et ses deux sociétés de tête ; celle d'ipcom GmbH (RcodeZero) jusqu'à une fondation privée autrichienne, d'Eurofiber France jusqu'à Antin Elephant Bidco B.V., d'Actimage Consulting jusqu'à Imagina International (Luxembourg), d'Odigo jusqu'à Oditop (fonds de Seven2) et, sans sommet encore établi, de NFrance Conseil (Ontolia) et d'Owentis (OzInvest) ; IP-Max SA (Suisse) et MK Netzdienste GmbH (Allemagne). Une présidence relevée à Sirene ne donne qu'un lien « probable », jamais « confirmé ». Le lot 4 (04/12/2026) : Cloud Temple jusqu'à Host Développement (une famille) par Neurones ; Alfa-Safety jusqu'à BBQASF (personnes physiques) par Clever Age et Clever Aircraft ; Axess Online jusqu'à une SAS de Valence par Axess Groupe ; Octopuce et Boscop au sommet de leur chaîne ; Ikoula Net jusqu'à Sewan, dont la maison mère n'est pas trouvée ; Alwaysdata, Evolix, Eyona et Over-Link : identité établie, maison mère non trouvée, avec la date de la recherche (« mere_cherchee_le »). Version 0.8 (04/12/2026) : le lot 5 de la recherche (dix-huit AS de l'État sans société reliée) : vingt-sept sociétés de plus (143 en tout), d'après leur titulaire au registre (RIPE ; IPtoASN pour trois AS hors RIPE), Sirene, GLEIF et des pages de sociétés. Chaînes jusqu'à un sommet : ITS Integra jusqu'à ITS Participations (personnes physiques et un investisseur minoritaire) par ITS Group ; Linkt jusqu'à Altitude (une famille) ; Key-Systems jusqu'à Team Internet Group plc (Royaume-Uni) ; Fasthosts Internet Limited jusqu'à United Internet AG ; Vercara jusqu'à DigiCert, Inc. ; Cisco Systems, Inc. et l'Afnic (une association, jamais une « société ») au sommet de leur chaîne ; Nordnet jusqu'à Orange ; Register S.p.A. jusqu'à Combell NV ; Etix Everywhere Ouest jusqu'à la holding d'Etix ; Koesio Networks jusqu'à Koesio Groupe ; Proofpoint jusqu'à Thoma Bravo. Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Adista, Tiggee LLC, SDV6TM, Mimecast Services Limited, Scalair, Koesio Groupe, Combell NV, Thoma Bravo et la holding d'Etix. Des documents de plus de deux ans ne soutiennent qu'un lien « probable » (ITS, Altitude, Nordnet, Proofpoint) ; la presse et un cabinet ne soutiennent rien seuls (Adista). Version 0.9 (04/12/2026) : le lot 6 de la recherche (vingt-neuf AS de l'État sans société reliée, dont six de Renater) : vingt-six sociétés de plus (169 en tout), d'après leur titulaire au registre (le RIPE ; IPtoASN pour les AS d'ARIN et d'AFRINIC), Sirene, GLEIF, des pages de sociétés et des documents annuels. Chaînes jusqu'à un sommet : Makedonski Telekom AD-Skopje jusqu'à Deutsche Telekom AG par Stonebridge Communications AD Skopje et Magyar Telekom Plc. ; Tele2 Sverige AB jusqu'à Tele2 AB ; Nova Telecommunications & Media jusqu'à United Group B.V. puis BC Partners LLP (Royaume-Uni, dont le sommet n'est pas écrit). Au sommet de leur chaîne : The Constant Company, LLC et Groupe LWS (personnes physiques), Luminess (une famille), noris network AG, GTT Communications, Inc. (des fonds d'investissement), le Consortium GARR (une association) et le Conseil de l'Europe (une organisation internationale), jamais des « sociétés ». Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : i3D.net, FBW Networks, ICODIA, Namecheap, Afribone Mali, GVA Côte d'Ivoire, Oderland Webbhotell, Automattic, nazwa.pl, BC Partners LLP et Cogent Communications, LLC (dont le lien vers une maison mère est retiré : un numéro de dépôt trouvé par un flux que le robots.txt de la SEC ferme, fiche 36). Les sommets de Deutsche Telekom AG, de Tele2 AB, de noris network AG et de GTT Communications, Inc. sont à confirmer par le propriétaire. Le lien d'i3D.net vers Ubisoft n'est pas écrit (la lecture du document d'Ubisoft n'est pas retenue : fiche 39). L'AS777 (CEA) n'est pas écrit. Version 0.10 (04/12/2026) : le lot 7 de la recherche (trente et un AS de l'État sans société reliée, dont l'AS21342 relié à Akamai International B.V.) : trente-neuf sociétés de plus (208 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les quatre AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Agarik jusqu'à Atos ; WIIT AG, par WIIT S.p.A., jusqu'à WIIT Fin S.r.l. (une personne physique, d'après la déclaration de la société) ; Proton AG jusqu'à la Proton Foundation (une fondation) ; Comlink et Hosteur jusqu'à Nubevia, puis Evolem Plateforme II et une SAS de Lyon (une famille) . Chaînes qui s'arrêtent sur une maison mère sans sommet : LeaseWeb Netherlands B.V. vers Ocom B.V., Host Europe GmbH vers GoDaddy Inc., Web4U vers Meralm Bidco AB, Webtasy vers DHH S.p.A. Au sommet par leur nature, jamais des « sociétés » : l'INRS (une association), la Cnaf (un établissement public), IMT Atlantique (une école d'un établissement public) et la Commission européenne (une institution de l'Union). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : OrdiPat, Heart Internet, IMS Networks, Alpilink Cloud, ITinSell Cloud, Claranet SAS, Hangzhou Alibaba Advertising, Oxeva, Meralm Bidco AB, ON-LINE Ltd, DHH S.p.A., GoDaddy Inc., team.blue Denmark, Datacampus, Ocom B.V., Beget, Cloud DNS, Orange Tunisie, Gulfsat Madagascar et WoodyNet, Inc. Ne sont pas écrits : l'AS777 ; le lien de Heart Internet vers Your.Online (aucun document ne dit que la société titulaire est détenue par ce groupe) ; celui d'Orange Tunisie vers Orange (49 %, sans contrôle) ; celui de Meralm Bidco AB vers Perwyn (un conseil de 2022) ; celui de WoodyNet, Inc. vers Packet Clearing House ; le sommet d'Oxeva (la frise de la société ne dit pas qu'aucune société n'est au-dessus). Une relation de GLEIF corroborée sur les comptes du groupe n'est pas un second producteur : WIIT AG et LeaseWeb Netherlands B.V. sont « probable ». Version 0.11 (04/12/2026) : le lot 8 de la recherche (quarante-huit AS de l'État sans société reliée, dont deux sans organisation au RIPE, non écrits, et six reliés à des sociétés déjà au référentiel : trois à renater, un à vercara-llc, un à combell-nv et un à mimecast-services-limited) : cinquante et une sociétés de plus (259 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les seize AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Telia Finland Oyj jusqu'à Telia Company AB (société cotée sans actionnaire majoritaire : l'État suédois en est le premier actionnaire, 41,06 %) ; NTT DOCOMO BUSINESS, Inc. jusqu'à NTT (même règle : l'État japonais, 35,83 %) ; One Hungary Ltd. par trois holdings jusqu'à 4iG Plc (une personne physique, 52,7 %, que le référentiel ne nomme pas) ; Swisscom (Schweiz) AG jusqu'à Swisscom AG (la Confédération suisse, 50,95 % : un contrôle d'État) ; ONATi jusqu'à l'Office des postes et télécommunications de la Polynésie française (un établissement public). Au sommet par leur nature, jamais des « sociétés » : Red.es (une entité publique d'entreprise espagnole), l'institut de mathématiques et d'informatique de l'Université de Lettonie (un institut scientifique de l'Université) et VNPT (une entreprise d'État). Chaînes qui s'arrêtent sur une maison mère sans sommet : Level 3 Parent, LLC vers Lumen Technologies, Inc. ; N-able Technologies, Inc. vers N-able, Inc. ; Aliénor.net vers Aquitem, puis FIDUCIAL Informatique ; České Radiokomunikace a.s. vers Communications Investments Holdings s.r.o. ; Plus Hosting Grupa d.o.o. et Seeweb S.r.l. vers DHH S.p.A. ; Orange Romania S.A. vers Orange, déjà au référentiel (l'État roumain est actionnaire minoritaire à 20 %) ; la Société réunionnaise du radiotéléphone vers SFR, déjà au référentiel (« probable » : une gérance inscrite à Sirene). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Lumen Technologies, Inc., Ntirety, Inc., CYBERCON, INC., Zayo Infrastructure France, Neuronnexion SCOP, FIDUCIAL Informatique, Iron Mountain Data Center, N-able, Inc., Canal + Telecom, LION RESOURCES, INC., kyberio GmbH, ACTIVE 24, s.r.o., Communications Investments Holdings s.r.o., Team Blue Carrier Limited, APX Intégration, Handy Networks, LLC, Aruba S.p.A., Oracle Corporation, Paratus Telecommunications Limited, IDLINE, IBM Cloud, PT Graha Multimedia Nusantara, Fortinet, Inc., DinaHosting S.L., Glesys Sweden AB, BLUE, Artefact. Ne sont pas écrits : l'AS777 et l'AS1273 (aucune organisation au RIPE) ; les liens de Lion Resources vers un groupe (un nom d'hôte), de Ntirety, Inc. vers 11:11 Systems (le seul nom), de Canal + Telecom vers Canal+ Antilles et Bolloré Participations SE (une déclaration seule, peut-être périmée), d'APX Intégration vers VINCI Energies (un accord de 2015 soumis à approbation), de Zayo Infrastructure France, d'ACTIVE 24 et de Team Blue Carrier vers leurs groupes (une appartenance sans détention écrite), d'IBM Cloud vers International Business Machines Corporation, d'Iron Mountain Data Center vers Iron Mountain, de BLUE vers Adrenaline Holding ou Lucent Holding SAS (deux déclarations qui divergent), et de Communications Investments Holdings s.r.o. vers Cordiant Digital Holdings Two Limited (aucun pays écrit). La table complète est établie en T3.",
-  "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues et le lien de Bouygues Telecom confirmés par leurs documents annuels (avec GLEIF) ; l'identité de F5 Networks SARL, de Google LLC et d'Akamai International B.V. confirmée par les annexes 21 déposées à la SEC (lues à la main), mais pas leur lien vers leur maison mère quand l'annexe est la déclaration du même groupe que l'autre source (F5) ; la maison mère d'Akamai International B.V. nommée, sur une seule source ; version 0.7 (04/12/2026) : la fin du « non déterminé », chantier 4, trois lots de recherche : le sommet de Nameshield (détenue par ses salariés) et de DRI ; la chaîne de Gandi et d'O2switch jusqu'à Strikwerda Investments B.V. (Pays-Bas) par Total Webhosting Solutions B.V. et ses deux sociétés de tête ; celle d'ipcom GmbH (RcodeZero) jusqu'à une fondation privée autrichienne, d'Eurofiber France jusqu'à Antin Elephant Bidco B.V., d'Actimage Consulting jusqu'à Imagina International (Luxembourg), d'Odigo jusqu'à Oditop (fonds de Seven2) et, sans sommet encore établi, de NFrance Conseil (Ontolia) et d'Owentis (OzInvest) ; IP-Max SA (Suisse) et MK Netzdienste GmbH (Allemagne). Une présidence relevée à Sirene ne donne qu'un lien « probable », jamais « confirmé ». Le lot 4 (04/12/2026) : Cloud Temple jusqu'à Host Développement (une famille) par Neurones ; Alfa-Safety jusqu'à BBQASF (personnes physiques) par Clever Age et Clever Aircraft ; Axess Online jusqu'à une SAS de Valence par Axess Groupe ; Octopuce et Boscop au sommet de leur chaîne ; Ikoula Net jusqu'à Sewan, dont la maison mère n'est pas trouvée ; Alwaysdata, Evolix, Eyona et Over-Link : identité établie, maison mère non trouvée, avec la date de la recherche (« mere_cherchee_le »). Version 0.8 (04/12/2026) : le lot 5 de la recherche (dix-huit AS de l'État sans société reliée) : vingt-sept sociétés de plus (143 en tout), d'après leur titulaire au registre (RIPE ; IPtoASN pour trois AS hors RIPE), Sirene, GLEIF et des pages de sociétés. Chaînes jusqu'à un sommet : ITS Integra jusqu'à ITS Participations (personnes physiques et un investisseur minoritaire) par ITS Group ; Linkt jusqu'à Altitude (une famille) ; Key-Systems jusqu'à Team Internet Group plc (Royaume-Uni) ; Fasthosts Internet Limited jusqu'à United Internet AG ; Vercara jusqu'à DigiCert, Inc. ; Cisco Systems, Inc. et l'Afnic (une association, jamais une « société ») au sommet de leur chaîne ; Nordnet jusqu'à Orange ; Register S.p.A. jusqu'à Combell NV ; Etix Everywhere Ouest jusqu'à la holding d'Etix ; Koesio Networks jusqu'à Koesio Groupe ; Proofpoint jusqu'à Thoma Bravo. Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Adista, Tiggee LLC, SDV6TM, Mimecast Services Limited, Scalair, Koesio Groupe, Combell NV, Thoma Bravo et la holding d'Etix. Des documents de plus de deux ans ne soutiennent qu'un lien « probable » (ITS, Altitude, Nordnet, Proofpoint) ; la presse et un cabinet ne soutiennent rien seuls (Adista). Version 0.9 (04/12/2026) : le lot 6 de la recherche (vingt-neuf AS de l'État sans société reliée, dont six de Renater) : vingt-six sociétés de plus (169 en tout), d'après leur titulaire au registre (le RIPE ; IPtoASN pour les AS d'ARIN et d'AFRINIC), Sirene, GLEIF, des pages de sociétés et des documents annuels. Chaînes jusqu'à un sommet : Makedonski Telekom AD-Skopje jusqu'à Deutsche Telekom AG par Stonebridge Communications AD Skopje et Magyar Telekom Plc. ; Tele2 Sverige AB jusqu'à Tele2 AB ; Nova Telecommunications & Media jusqu'à United Group B.V. puis BC Partners LLP (Royaume-Uni, dont le sommet n'est pas écrit). Au sommet de leur chaîne : The Constant Company, LLC et Groupe LWS (personnes physiques), Luminess (une famille), noris network AG, GTT Communications, Inc. (des fonds d'investissement), le Consortium GARR (une association) et le Conseil de l'Europe (une organisation internationale), jamais des « sociétés ». Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : i3D.net, FBW Networks, ICODIA, Namecheap, Afribone Mali, GVA Côte d'Ivoire, Oderland Webbhotell, Automattic, nazwa.pl, BC Partners LLP et Cogent Communications, LLC (dont le lien vers une maison mère est retiré : un numéro de dépôt trouvé par un flux que le robots.txt de la SEC ferme, fiche 36). Les sommets de Deutsche Telekom AG, de Tele2 AB, de noris network AG et de GTT Communications, Inc. sont à confirmer par le propriétaire. Le lien d'i3D.net vers Ubisoft n'est pas écrit (la lecture du document d'Ubisoft n'est pas retenue : fiche 39). L'AS777 (CEA) n'est pas écrit. Version 0.10 (04/12/2026) : le lot 7 de la recherche (trente et un AS de l'État sans société reliée, dont l'AS21342 relié à Akamai International B.V.) : trente-neuf sociétés de plus (208 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les quatre AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Agarik jusqu'à Atos ; WIIT AG, par WIIT S.p.A., jusqu'à WIIT Fin S.r.l. (une personne physique, d'après la déclaration de la société) ; Proton AG jusqu'à la Proton Foundation (une fondation) ; Comlink et Hosteur jusqu'à Nubevia, puis Evolem Plateforme II et une SAS de Lyon (une famille) . Chaînes qui s'arrêtent sur une maison mère sans sommet : LeaseWeb Netherlands B.V. vers Ocom B.V., Host Europe GmbH vers GoDaddy Inc., Web4U vers Meralm Bidco AB, Webtasy vers DHH S.p.A. Au sommet par leur nature, jamais des « sociétés » : l'INRS (une association), la Cnaf (un établissement public), IMT Atlantique (une école d'un établissement public) et la Commission européenne (une institution de l'Union). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : OrdiPat, Heart Internet, IMS Networks, Alpilink Cloud, ITinSell Cloud, Claranet SAS, Hangzhou Alibaba Advertising, Oxeva, Meralm Bidco AB, ON-LINE Ltd, DHH S.p.A., GoDaddy Inc., team.blue Denmark, Datacampus, Ocom B.V., Beget, Cloud DNS, Orange Tunisie, Gulfsat Madagascar et WoodyNet, Inc. Ne sont pas écrits : l'AS777 ; le lien de Heart Internet vers Your.Online (aucun document ne dit que la société titulaire est détenue par ce groupe) ; celui d'Orange Tunisie vers Orange (49 %, sans contrôle) ; celui de Meralm Bidco AB vers Perwyn (un conseil de 2022) ; celui de WoodyNet, Inc. vers Packet Clearing House ; le sommet d'Oxeva (la frise de la société ne dit pas qu'aucune société n'est au-dessus). Une relation de GLEIF corroborée sur les comptes du groupe n'est pas un second producteur : WIIT AG et LeaseWeb Netherlands B.V. sont « probable ». Version 0.11 (04/12/2026) : le lot 8 de la recherche (quarante-huit AS de l'État sans société reliée, dont deux sans organisation au RIPE, non écrits, et six reliés à des sociétés déjà au référentiel : trois à renater, un à vercara-llc, un à combell-nv et un à mimecast-services-limited) : cinquante et une sociétés de plus (259 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les seize AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Telia Finland Oyj jusqu'à Telia Company AB (société cotée sans actionnaire majoritaire : l'État suédois en est le premier actionnaire, 41,06 %) ; NTT DOCOMO BUSINESS, Inc. jusqu'à NTT (même règle : l'État japonais, 35,83 %) ; One Hungary Ltd. par trois holdings jusqu'à 4iG Plc (une personne physique, 52,7 %, que le référentiel ne nomme pas) ; Swisscom (Schweiz) AG jusqu'à Swisscom AG (la Confédération suisse, 50,95 % : un contrôle d'État) ; ONATi jusqu'à l'Office des postes et télécommunications de la Polynésie française (un établissement public). Au sommet par leur nature, jamais des « sociétés » : Red.es (une entité publique d'entreprise espagnole), l'institut de mathématiques et d'informatique de l'Université de Lettonie (un institut scientifique de l'Université) et VNPT (une entreprise d'État). Chaînes qui s'arrêtent sur une maison mère sans sommet : Level 3 Parent, LLC vers Lumen Technologies, Inc. ; N-able Technologies, Inc. vers N-able, Inc. ; Aliénor.net vers Aquitem, puis FIDUCIAL Informatique ; České Radiokomunikace a.s. vers Communications Investments Holdings s.r.o. ; Plus Hosting Grupa d.o.o. et Seeweb S.r.l. vers DHH S.p.A. ; Orange Romania S.A. vers Orange, déjà au référentiel (l'État roumain est actionnaire minoritaire à 20 %) ; la Société réunionnaise du radiotéléphone vers SFR, déjà au référentiel (« probable » : une gérance inscrite à Sirene). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Lumen Technologies, Inc., Ntirety, Inc., CYBERCON, INC., Zayo Infrastructure France, Neuronnexion SCOP, FIDUCIAL Informatique, Iron Mountain Data Center, N-able, Inc., Canal + Telecom, LION RESOURCES, INC., kyberio GmbH, ACTIVE 24, s.r.o., Communications Investments Holdings s.r.o., Team Blue Carrier Limited, APX Intégration, Handy Networks, LLC, Aruba S.p.A., Oracle Corporation, Paratus Telecommunications Limited, IDLINE, IBM Cloud, PT Graha Multimedia Nusantara, Fortinet, Inc., DinaHosting S.L., Glesys Sweden AB, BLUE, Artefact. Ne sont pas écrits : l'AS777 et l'AS1273 (aucune organisation au RIPE) ; les liens de Lion Resources vers un groupe (un nom d'hôte), de Ntirety, Inc. vers 11:11 Systems (le seul nom), de Canal + Telecom vers Canal+ Antilles et Bolloré Participations SE (une déclaration seule, peut-être périmée), d'APX Intégration vers VINCI Energies (un accord de 2015 soumis à approbation), de Zayo Infrastructure France, d'ACTIVE 24 et de Team Blue Carrier vers leurs groupes (une appartenance sans détention écrite), d'IBM Cloud vers International Business Machines Corporation, d'Iron Mountain Data Center vers Iron Mountain, de BLUE vers Adrenaline Holding ou Lucent Holding SAS (deux déclarations qui divergent), et de Communications Investments Holdings s.r.o. vers Cordiant Digital Holdings Two Limited (aucun pays écrit). La table complète est établie en T3. Version 0.12 (04/12/2026, décision du propriétaire) : GLEIF n'est plus compté comme second producteur d'un lien : les 33 liens des lots 1 à 5 qui le comptaient avec une page ou un document du groupe passent à « probable » (32 liens ; le 33e, celui de Radware, n'en est pas un : sa maison mère reste « non déterminée »), la source de GLEIF allant à la note avec son statut.",
+  "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » (une relation ou une exception de GLEIF n'est jamais un second producteur d'un lien : règle du 04/12/2026) ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "societes": {
     "cloudflare-inc": {
       "nom": "Cloudflare, Inc.",
@@ -24,16 +24,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/5493007DY18BGNLDWU14",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Cloudflare, formulaire 10-K de l'exercice 2024 (20/02/2025) : comptes de la société et de ses filiales à 100 % ; aucune société au-dessus",
           "url": "https://cloudflare.net/files/doc_financials/2024/q4/2c5ce18c-bb02-4031-89cb-59ff64f22eaf.pdf",
           "lu_le": "2026-11-19"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "fastly-inc": {
       "nom": "Fastly, Inc.",
@@ -139,16 +135,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime THALES (LEI 529900FNDVTQJOVVPZ19)",
-          "url": "https://search.gleif.org/#/record/549300204GJIBLPF1S81",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Communiqué de Thales, repris par Imperva (04/12/2023) : Thales a finalisé l'acquisition d'Imperva",
           "url": "https://www.imperva.com/company/press_releases/thales-completes-acquisition-of-imperva/",
           "lu_le": "2026-11-19"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 19/11/2026 : parent direct et parent ultime THALES (LEI 529900FNDVTQJOVVPZ19) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur des comptes déposés (mise à jour du 22/06/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "thales": {
       "nom": "Thales",
@@ -169,17 +161,13 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/529900FNDVTQJOVVPZ19",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Thales, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026) : au 31/12/2025, le secteur public (TSA, société détenue à 100 % par l'État, et l'État en direct) a 26,60 % du capital et 36,35 % des droits de vote, Dassault Aviation 26,59 % et 29,91 % (§ 6.2.1.2, page 238 du PDF) ; TSA et Dassault Aviation agissent de concert, TSA majoritaire dans le concert (§ 6.2.3.2.1 et 6.2.3.3, pages 239 et 240) ; Thales est la société mère du groupe (note 15 des comptes consolidés, page 300)",
           "url": "https://www.thalesgroup.com/fr/relations-investisseurs/information-reglementee",
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation (§ 6.2.3.3) ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » du § 6.2.1.2 totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)"
+      "controle": "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation (§ 6.2.3.3) ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » du § 6.2.1.2 totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)",
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "radware-ltd": {
       "nom": "Radware Ltd.",
@@ -246,16 +234,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/213800UV357CYV31AQ61",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Claranet, page « Private Equity » (non datée) : groupe détenu de façon privée, avec l'investissement de croissance de trois fonds",
           "url": "https://www.claranet.com/uk/private-equity/",
           "lu_le": "2026-11-19"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "f5-networks-sarl": {
       "nom": "F5 Networks SARL",
@@ -301,16 +285,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/54930015FPK9KT966303",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "F5, rapport sur l'impôt sur les bénéfices : F5, Inc. est la société mère ultime du groupe",
           "url": "https://www.f5.com/fr_fr/company/report-on-corporate-income-tax-information",
           "lu_le": "2026-11-19"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "dinum": {
       "nom": "Direction interministérielle du numérique (DINUM)",
@@ -381,16 +361,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime OVH GROUPE (LEI 9695001J8OSOVX4TP939)",
-          "url": "https://search.gleif.org/#/record/9695007586GCAKPYJ703",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "OVH Groupe, document d'enregistrement universel 2025, § 1.7.2 « Filiales et participations » (déposé à l'AMF le 07/11/2025) : détient directement 100 % d'OVH SAS",
           "url": "https://corporate.ovhcloud.com/sites/default/files/2025-11/ovh_urd_2025_fr_mel_bis_25_11_12.pdf",
           "lu_le": "2026-11-18"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 19/11/2026 : parent direct et parent ultime OVH GROUPE (LEI 9695001J8OSOVX4TP939) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur d'autres documents officiels (mise à jour du 20/03/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "ovh-groupe": {
       "nom": "OVH Groupe",
@@ -412,16 +388,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON » (relevée le 18/11/2026)",
-          "url": "https://search.gleif.org/#/record/9695001J8OSOVX4TP939",
-          "lu_le": "2026-11-18"
-        },
-        {
           "titre": "OVH Groupe, document d'enregistrement universel 2025 : société mère du groupe, cotée",
           "url": "https://corporate.ovhcloud.com/sites/default/files/2025-11/ovh_urd_2025_fr_mel_bis_25_11_12.pdf",
           "lu_le": "2026-11-18"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 18/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON » (relevée le 18/11/2026). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "renater": {
       "nom": "RENATER (groupement d'intérêt public)",
@@ -499,17 +471,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct ALTICE FRANCE (LEI 5493001ZMCICV4N02J21)",
-          "url": "https://search.gleif.org/#/record/549300WESL03YASJ5X58",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Altice France, comptes consolidés de l'exercice 2025 (rapport des commissaires aux comptes du 28/04/2026), note 35 : SFR SA (France), intérêt du groupe 100 %, intégration globale, sous Altice France SAS, société mère du périmètre",
           "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
           "lu_le": "2026-11-21"
         }
       ],
-      "note": "Les comptes 2025 d'Altice France (note 37) signalent un accord d'exclusivité du 16/04/2026 pour la vente des activités de télécommunications d'Altice France en métropole à un consortium (Bouygues Telecom, Iliad, Orange). Au 21/11/2026, GLEIF donne toujours ALTICE FRANCE comme parent direct de SFR."
+      "note": "Les comptes 2025 d'Altice France (note 37) signalent un accord d'exclusivité du 16/04/2026 pour la vente des activités de télécommunications d'Altice France en métropole à un consortium (Bouygues Telecom, Iliad, Orange). Au 21/11/2026, GLEIF donne toujours ALTICE FRANCE comme parent direct de SFR. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 21/11/2026 : parent direct ALTICE FRANCE (LEI 5493001ZMCICV4N02J21) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des pièces justificatives (mise à jour du 05/11/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "altice-france": {
       "nom": "Altice France",
@@ -556,16 +523,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime ORANGE (LEI 969500MCOONR8990S771)",
-          "url": "https://search.gleif.org/#/record/969500XIASJ73LZKU285",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Orange, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), note 20 des comptes consolidés « Liste des principales sociétés consolidées », p. 283 : Orange Business Services SA et ses filiales, 100 % d'intérêt, sous Orange SA",
           "url": "https://assets.orange.com/medias/domain12751/media101746/523986-yvts1td99t-75.pdf",
           "lu_le": "2026-11-23"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 19/11/2026 : parent direct et parent ultime ORANGE (LEI 969500MCOONR8990S771) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des comptes déposés (mise à jour du 17/12/2025). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "orange": {
       "nom": "Orange",
@@ -587,16 +550,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/969500MCOONR8990S771",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Orange, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), p. 155 et 532 : son premier actionnaire, l'État (directement ou de concert avec Bpifrance Participations), détient au 31/12/2025 22,95 % du capital et 29,04 % des droits de vote, une part qui ne lui donne pas le contrôle de la société ; aucune société ne consolide Orange",
           "url": "https://assets.orange.com/medias/domain12751/media101746/523986-yvts1td99t-75.pdf",
           "lu_le": "2026-11-22"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "eurofiber-france": {
       "nom": "Eurofiber France",
@@ -637,16 +596,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct CEGEDIM (LEI 9695002XQWX9TKCOZT86)",
-          "url": "https://search.gleif.org/#/record/969500N65CFEG84VPE23",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Cegedim, rapport financier semestriel 2026 (attestation du 08/10/2026), engagements hors bilan : Cegedim SA a nanti les titres de ses filiales, dont une partie de ceux de cegedim.cloud",
           "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_RFS_2026_FR_OPTI.pdf",
           "lu_le": "2026-11-21"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 19/11/2026 : parent direct CEGEDIM (LEI 9695002XQWX9TKCOZT86) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des comptes déposés (mise à jour du 02/03/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "cegedim": {
       "nom": "Cegedim",
@@ -667,17 +622,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime FCB (LEI 9695008A28UP3TB2XW95)",
-          "url": "https://search.gleif.org/#/record/9695002XQWX9TKCOZT86",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Cegedim, document d'enregistrement universel 2025 (déposé à l'AMF le 17/04/2026), p. 20, 342 et 362 : Cegedim SA est une filiale de FCB, qui détient au 31/12/2025 58,56 % de son capital et 72,92 % des droits de vote, et la contrôle",
           "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf",
           "lu_le": "2026-11-22"
         }
       ],
-      "note": "La part de FCB (58,56 % du capital, 72,92 % des droits de vote au 31/12/2025) vient du document d'enregistrement universel 2025, lu le 22/11/2026 (robots.txt de www.cegedim.fr lu d'abord : /Docs_Communiques/ est permis)."
+      "note": "La part de FCB (58,56 % du capital, 72,92 % des droits de vote au 31/12/2025) vient du document d'enregistrement universel 2025, lu le 22/11/2026 (robots.txt de www.cegedim.fr lu d'abord : /Docs_Communiques/ est permis). Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 19/11/2026 : parent direct et parent ultime FCB (LEI 9695008A28UP3TB2XW95) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur des comptes déposés (mise à jour du 25/08/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "fcb": {
       "nom": "FCB",
@@ -699,16 +649,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : déclaré parent ultime de CEGEDIM et de CEGEDIM.CLOUD",
-          "url": "https://search.gleif.org/#/record/9695008A28UP3TB2XW95",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Cegedim, document d'enregistrement universel 2025 (déposé à l'AMF le 17/04/2026), p. 41 et 342 : FCB est détenue par les membres d'une famille, des personnes physiques ; la chaîne s'arrête à FCB (méthode, § 4)",
           "url": "https://www.cegedim.fr/Docs_Communiques/CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf",
           "lu_le": "2026-11-22"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : déclaré parent ultime de CEGEDIM et de CEGEDIM.CLOUD. Cette déclaration de GLEIF n'est pas un second producteur du sommet : c'est celle d'entités du groupe, le même producteur que la page ou le document cité."
     },
     "worldline-igsa": {
       "nom": "Worldline IGSA",
@@ -755,16 +701,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/549300CJMQNCA0U4TS33",
-          "lu_le": "2026-11-19"
-        },
-        {
           "titre": "Worldline, rapport financier semestriel 2026 (comptes arrêtés le 30/07/2026) : Worldline S.A., société mère du groupe et seule société cotée (page 31) ; actionnariat au 30/06/2026, après les augmentations de capital de mars 2026 : Bpifrance 10,3 % du capital et 10,7 % des droits de vote, Crédit Agricole S.A. 10,2 % et 10,0 %, BNP Paribas 8,5 % et 8,3 %, Banque Fédérative du Crédit Mutuel 7,9 % et 7,7 %, flottant 61,3 % ; aucun pacte mentionné (§ E.3.1.2, page 81)",
           "url": "https://investors.worldline.com/content/dam/investors-worldline-com/assets/documents/regulated-information/worldline-rapport-financier-s1-2026-fr.pdf",
           "lu_le": "2026-12-01"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "france-travail": {
       "nom": "France Travail",
@@ -946,14 +888,9 @@
           "titre": "Nameshield, brochure de 2026 (PDF) : « détenue à 100 % par ses salariés et par le fonds de dotation Esperancia » ; ses pages « About us » et « Actionnariat » le disent aussi",
           "url": "https://www.nameshield.com/partage/Nameshield_FR.pdf",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NON_CONSOLIDATING » (aucune société ne consolide Nameshield)",
-          "url": "https://api.gleif.org/api/v1/lei-records/96950004X64I13JQDH86/ultimate-parent-reporting-exception",
-          "lu_le": "2026-12-04"
         }
       ],
-      "note": "Au sommet de sa chaîne (04/12/2026) : détenue à 100 % par ses salariés et par un fonds de dotation, minoritaire, sans société, groupe ni fonds d'investissement au-dessus ; la page « Actionnariat » de Nameshield donne salariés 90 % et fonds de dotation 10 %. La presse dit la même chose (Aleteia, 03/02/2021 : le fondateur a cédé l'entreprise à ses salariés plutôt qu'à des fonds, le fonds de dotation avait reçu 15 % des parts) : la presse est une source de contrôle, citée ici, non comptée (fiche 59). La liste des dirigeants de Sirene donne, pour la présidence de la SAS, une société, LADN (SAS, Paris, SIREN 891353294) : une présidence n'est pas une détention ; c'est probablement le véhicule de reprise des salariés, aucun document lu ne le dit. Le référentiel disait « aucun LEI » : GLEIF a un LEI pour Nameshield depuis le 14/12/2017."
+      "note": "Au sommet de sa chaîne (04/12/2026) : détenue à 100 % par ses salariés et par un fonds de dotation, minoritaire, sans société, groupe ni fonds d'investissement au-dessus ; la page « Actionnariat » de Nameshield donne salariés 90 % et fonds de dotation 10 %. La presse dit la même chose (Aleteia, 03/02/2021 : le fondateur a cédé l'entreprise à ses salariés plutôt qu'à des fonds, le fonds de dotation avait reçu 15 % des parts) : la presse est une source de contrôle, citée ici, non comptée (fiche 59). La liste des dirigeants de Sirene donne, pour la présidence de la SAS, une société, LADN (SAS, Paris, SIREN 891353294) : une présidence n'est pas une détention ; c'est probablement le véhicule de reprise des salariés, aucun document lu ne le dit. Le référentiel disait « aucun LEI » : GLEIF a un LEI pour Nameshield depuis le 14/12/2017. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 04/12/2026 : exceptions de déclaration du parent direct et du parent ultime « NON_CONSOLIDATING » (aucune société ne consolide Nameshield). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "next-alt": {
       "nom": "Next Alt S.à r.l.",
@@ -975,16 +912,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/222100RICL1VD5NZGN65",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Altice France, comptes consolidés de l'exercice 2025 (28/04/2026), note 1 : Next Alt est contrôlée par une personne physique ; aucune société au-dessus",
           "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
           "lu_le": "2026-11-21"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 21/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "gandi": {
       "nom": "Gandi",
@@ -1031,22 +964,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
-          "url": "https://search.gleif.org/#/record/969500J8NAAJIUFQUC34",
-          "lu_le": "2026-11-21"
-        },
-        {
-          "titre": "GLEIF : DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894), parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86)",
-          "url": "https://search.gleif.org/#/record/969500JQZ0UZ9CIV4894",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Dassault Systèmes, document d'enregistrement universel 2025 (déposé à l'AMF le 31/03/2026), note 28 « Principales sociétés consolidées », page 272 : Outscale SAS (France), filiale de Dassault Systèmes SE à 100 % d'intérêt au 31/12/2025",
           "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
           "lu_le": "2026-11-28"
         }
       ],
-      "note": "Dassault Systèmes International (SIREN 490096484), la société de détention par laquelle Dassault Systèmes détient Outscale (GLEIF), n'est pas un maillon de la chaîne : son pays (la France) et son groupe sont ceux de Dassault Systèmes. Le document d'enregistrement universel 2025 a été téléchargé à la main (le site investisseurs de Dassault Systèmes répond « Access Denied » aux robots, même pour robots.txt) et lu le 28/11/2026."
+      "note": "Dassault Systèmes International (SIREN 490096484), la société de détention par laquelle Dassault Systèmes détient Outscale (GLEIF), n'est pas un maillon de la chaîne : son pays (la France) et son groupe sont ceux de Dassault Systèmes. Le document d'enregistrement universel 2025 a été téléchargé à la main (le site investisseurs de Dassault Systèmes répond « Access Denied » aux robots, même pour robots.txt) et lu le 28/11/2026. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 21/11/2026 : parent direct DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894) ; parent ultime GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur d'autres documents officiels (mise à jour du 21/10/2026). GLEIF, lu le 21/11/2026 : DASSAULT SYSTEMES INTERNATIONAL (LEI 969500JQZ0UZ9CIV4894), parent direct DASSAULT SYSTEMES (LEI 96950065LBWY0APQIM86) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur des comptes déposés (mise à jour du 15/12/2025). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "dassault-systemes": {
       "nom": "Dassault Systèmes",
@@ -1067,16 +990,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47)",
-          "url": "https://search.gleif.org/#/record/96950065LBWY0APQIM86",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Dassault Systèmes, document d'enregistrement universel 2025 (déposé à l'AMF le 31/03/2026), § 6.3.2 « Contrôle », page 399 : au 31/12/2025, Groupe Industriel Marcel Dassault SAS (GIMD) détient 39,91 % du capital et 53,75 % des droits de vote exerçables de Dassault Systèmes, donc plus de la moitié des droits de vote",
           "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
           "lu_le": "2026-11-28"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 21/11/2026 : parent direct GROUPE INDUSTRIEL MARCEL DASSAULT (LEI 9695004A07O308YSRV47) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des comptes déposés (mise à jour du 11/08/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "groupe-industriel-marcel-dassault": {
       "nom": "Groupe industriel Marcel Dassault (GIMD)",
@@ -1098,16 +1017,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
-          "url": "https://search.gleif.org/#/record/9695004A07O308YSRV47",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Dassault Systèmes, document d'enregistrement universel 2025, § 6.3.2 « Contrôle », page 399 : GIMD appartient à des personnes physiques ; aucune société au-dessus",
           "url": "https://investor.3ds.com/news-releases/news-release-details/dassault-systemes-filing-2025-universal-registration-document",
           "lu_le": "2026-11-28"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 21/11/2026 : exception de déclaration du parent ultime « NON_CONSOLIDATING ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "amazon-com-inc": {
       "nom": "Amazon.com, Inc.",
@@ -1129,16 +1044,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
-          "url": "https://search.gleif.org/#/record/ZXTILKJKG63JELOEG630",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "Amazon, rapport annuel 2025 (formulaire 10-K) : actions ordinaires cotées au Nasdaq (AMZN) ; comptes d'Amazon.com, Inc. et de ses filiales ; aucune société au-dessus",
           "url": "https://s2.q4cdn.com/299287126/files/doc_financials/2026/ar/Amazon-2025-Annual-Report.pdf",
           "lu_le": "2026-11-21"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 21/11/2026 : exception de déclaration du parent ultime « NON_CONSOLIDATING ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "scaleway": {
       "nom": "Scaleway",
@@ -1210,16 +1121,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime MAYA (LEI 9695009PXA7OI9NXN582)",
-          "url": "https://search.gleif.org/#/record/9695009BGMXB527HV965",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "iliad Holding, rapport financier annuel 2025 (comptes consolidés arrêtés le 23/03/2026), note 32.7, p. 74 : Maya, société de tête du groupe iliad Holding, en exerce le contrôle",
           "url": "https://www.iliad.fr/media/iliad_Holding_2025_Annual_Financial_Report_bc9ea07ccc.pdf",
           "lu_le": "2026-11-22"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 21/11/2026 : parent direct et parent ultime MAYA (LEI 9695009PXA7OI9NXN582) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur d'autres documents officiels (mise à jour du 21/09/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "maya": {
       "nom": "Maya",
@@ -1241,16 +1148,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
-          "url": "https://search.gleif.org/#/record/9695009PXA7OI9NXN582",
-          "lu_le": "2026-11-21"
-        },
-        {
           "titre": "iliad Holding, rapport financier annuel 2025 (comptes consolidés arrêtés le 23/03/2026), note 32.7, p. 74 : Maya est la société de détention personnelle d'une famille, des personnes physiques ; la chaîne s'arrête à Maya (méthode, § 4)",
           "url": "https://www.iliad.fr/media/iliad_Holding_2025_Annual_Financial_Report_bc9ea07ccc.pdf",
           "lu_le": "2026-11-22"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 21/11/2026 : exception de déclaration du parent ultime « NATURAL_PERSONS ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "hetzner-online": {
       "nom": "Hetzner Online GmbH",
@@ -1488,16 +1391,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime BOUYGUES (LEI 969500MOCLNQFNZN0D63)",
-          "url": "https://search.gleif.org/#/record/9695007Q9M1S87XUJV47",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "Bouygues, document d'enregistrement universel 2025, dans sa traduction anglaise, note 25 des comptes consolidés : Bouygues Telecom, société contrôlée, 90,53 % d'intérêt au 31/12/2025 ; Bouygues SA en détient directement 90,16 % (comptes de la société mère, note 21)",
           "url": "https://www.bouygues.com/publications/",
           "lu_le": "2026-12-01"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 22/11/2026 : parent direct et parent ultime BOUYGUES (LEI 969500MOCLNQFNZN0D63) ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur des comptes déposés (mise à jour du 15/04/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "bouygues": {
       "nom": "Bouygues",
@@ -1518,17 +1417,13 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/969500MOCLNQFNZN0D63",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "Bouygues, document d'enregistrement universel 2025 (déposé à l'AMF le 19/03/2026), dans sa traduction anglaise : aucun actionnaire ne contrôle Bouygues au sens de l'article L. 233-3 du code de commerce, et aucun pacte d'actionnaires à la connaissance de la société (§ 5.3.3 et 5.3.4, page 406 du PDF) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 28,3 % du capital et 29,3 % des droits de vote (§ 5.3.1, pages 405 et 406)",
           "url": "https://www.bouygues.com/publications/",
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée ; aucun actionnaire ne la contrôle au sens de l'article L. 233-3 du code de commerce (§ 5.3.3) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote, et les cinq fonds d'épargne salariale, ensemble, 29,3 % aussi (§ 5.3.1 ; document d'enregistrement universel 2025)"
+      "controle": "société cotée ; aucun actionnaire ne la contrôle au sens de l'article L. 233-3 du code de commerce (§ 5.3.3) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote, et les cinq fonds d'épargne salariale, ensemble, 29,3 % aussi (§ 5.3.1 ; document d'enregistrement universel 2025)",
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 22/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "microsoft-corporation": {
       "nom": "Microsoft Corporation",
@@ -1550,16 +1445,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING »",
-          "url": "https://search.gleif.org/#/record/INR2EJN1ERAN0W5ZP974",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "Microsoft, rapport annuel 2026 : actions ordinaires cotées au Nasdaq (MSFT) ; comptes de Microsoft Corporation et de ses filiales ; aucune société au-dessus",
           "url": "https://www.microsoft.com/investor/reports/ar26/index.html",
           "lu_le": "2026-11-22"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 22/11/2026 : exception de déclaration du parent ultime « NON_CONSOLIDATING ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "ecritel": {
       "nom": "Ecritel",
@@ -1703,17 +1594,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime United Internet AG (LEI 3VEKWPJHTD4NKMBVG947), relation déclarée depuis le 23/06/2026",
-          "url": "https://search.gleif.org/#/record/54930038KPLOYRDHV375",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "United Internet, comptes consolidés de l'exercice 2025, note 49 (filiales dont United Internet AG détient directement ou indirectement la majorité, au 31/12/2025) : IONOS SE, Montabaur, à 100 % dans le sous-groupe d'IONOS Group SE, elle-même détenue à 63,84 %",
           "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
           "lu_le": "2026-11-22"
         }
       ],
-      "note": "Les holdings intermédiaires IONOS Holding SE (LEI 391200QJ00EAEOKU9J47) et IONOS Group SE (LEI 391200NQNTF0AP2MP438, cotée) ne sont pas des maillons : GLEIF relie IONOS SE directement à United Internet AG."
+      "note": "Les holdings intermédiaires IONOS Holding SE (LEI 391200QJ00EAEOKU9J47) et IONOS Group SE (LEI 391200NQNTF0AP2MP438, cotée) ne sont pas des maillons : GLEIF relie IONOS SE directement à United Internet AG. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 22/11/2026 : parent direct et parent ultime United Internet AG (LEI 3VEKWPJHTD4NKMBVG947), relation déclarée depuis le 23/06/2026 ; validation relevée le 04/12/2026 : « FULLY_CORROBORATED » sur des comptes déposés (mise à jour du 28/08/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "united-internet": {
       "nom": "United Internet AG",
@@ -1735,17 +1621,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_KNOWN_PERSON »",
-          "url": "https://search.gleif.org/#/record/3VEKWPJHTD4NKMBVG947",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "United Internet, comptes consolidés de l'exercice 2025 : société mère du groupe ; actionnariat au 31/12/2025 : des sociétés contrôlées par une personne physique détiennent 54,37 % des droits de vote",
           "url": "https://www.united-internet.de/fileadmin/user_upload/Konzernabschluss_2025_ENG.pdf",
           "lu_le": "2026-11-22"
         }
       ],
-      "note": "Sommet du groupe. GLEIF déclare l'exception « NO_KNOWN_PERSON » (aucune personne connue ne la contrôle) ; les comptes consolidés 2025 disent qu'une personne physique détient la majorité des droits de vote par des sociétés de détention. Les deux sources diffèrent sur la personne, pas sur ce qui compte ici : aucune société ne consolide United Internet AG, qui est donc le sommet de la chaîne. La personne n'est pas nommée, et ses sociétés de détention, qui portent son nom, ne sont pas des maillons."
+      "note": "Sommet du groupe. GLEIF déclare l'exception « NO_KNOWN_PERSON » (aucune personne connue ne la contrôle) ; les comptes consolidés 2025 disent qu'une personne physique détient la majorité des droits de vote par des sociétés de détention. Les deux sources diffèrent sur la personne, pas sur ce qui compte ici : aucune société ne consolide United Internet AG, qui est donc le sommet de la chaîne. La personne n'est pas nommée, et ses sociétés de détention, qui portent son nom, ne sont pas des maillons. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 22/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "eyona": {
       "nom": "Eyona SAS",
@@ -1831,16 +1712,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18)",
-          "url": "https://search.gleif.org/#/record/7ZW8QJWVPR4P1J1KQY45",
-          "lu_le": "2026-11-22"
-        },
-        {
           "titre": "SEC EDGAR, formulaire 10-K 2025 d'Alphabet Inc., annexe 21.01 : « The following is a list of subsidiaries of Alphabet Inc. » ; Google LLC, Delaware (États-Unis) ; lue à la main (la SEC refuse l'agent du projet)",
           "url": "https://www.sec.gov/edgar/browse/?CIK=1652044",
           "lu_le": "2026-12-01"
         }
-      ]
+      ],
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 22/11/2026 : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur d'autres documents officiels (mise à jour du 05/05/2025). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
     },
     "alphabet-inc": {
       "nom": "Alphabet Inc.",
@@ -2571,14 +2448,9 @@
           "titre": "Neurones, document d'enregistrement universel 2025 (PDF), § 5.4, page 104 : Host Développement, « détenue à 100 % par la famille » (le nom de famille figure au document : non repris), qui agit de concert avec elle",
           "url": "https://www.neurones.net/sites/default/files/documents/NEURONES-rapport-annuel-document-d-enregistrement-universel-2025.pdf",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NATURAL_PERSONS » (le sommet est constitué de personnes physiques, non nommées)",
-          "url": "https://api.gleif.org/api/v1/lei-records/969500RSMDKG0HN92504/ultimate-parent-reporting-exception",
-          "lu_le": "2026-12-04"
         }
       ],
-      "note": "Au sommet de la chaîne de Cloud Temple : détenue à 100 % par une famille, deux producteurs (le document de Neurones et la déclaration de Host Développement à GLEIF) : « confirmé » pour ce sommet. La présidence et la direction de la SAS sont tenues par des personnes physiques d'après Sirene, non reprises."
+      "note": "Au sommet de la chaîne de Cloud Temple : détenue à 100 % par une famille, un seul producteur en substance (le document de Neurones, société que Host Développement contrôle ; la déclaration de Host Développement à GLEIF est la sienne) : « probable » pour ce sommet (alignement du 04/12/2026, plus bas). La présidence et la direction de la SAS sont tenues par des personnes physiques d'après Sirene, non reprises. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 04/12/2026 : exceptions de déclaration du parent direct et du parent ultime « NATURAL_PERSONS » (le sommet est constitué de personnes physiques, non nommées). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "senat": {
       "nom": "Sénat",
@@ -2625,17 +2497,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NATURAL_PERSONS » (le sommet est constitué de personnes physiques)",
-          "url": "https://api.gleif.org/api/v1/lei-records/724500Y8WPVDRKHP0Q11/ultimate-parent-reporting-exception",
-          "lu_le": "2026-12-04"
-        },
-        {
           "titre": "Your.Online, page « About us » : « a Dutch family office specializing in IT investments »",
           "url": "https://your.online/about-us/",
           "lu_le": "2026-12-04"
         }
       ],
-      "note": "Parent ultime de Total Webhosting Solutions B.V. d'après GLEIF (relation « IS_ULTIMATELY_CONSOLIDATED_BY », comptes de l'exercice 2025). Le 28/01/2025, des fonds d'Ares Management Credit et Carlyle ont apporté 800 M€ de « preferred equity » à Your.World, que Strikwerda Investments a fondé en 2016 : la page qui l'annonce ne dit pas si le contrôle a changé ; GLEIF (mises à jour des 29 et 30/09/2026) continue de donner Strikwerda Investments B.V. comme parent ultime."
+      "note": "Parent ultime de Total Webhosting Solutions B.V. d'après GLEIF (relation « IS_ULTIMATELY_CONSOLIDATED_BY », comptes de l'exercice 2025). Le 28/01/2025, des fonds d'Ares Management Credit et Carlyle ont apporté 800 M€ de « preferred equity » à Your.World, que Strikwerda Investments a fondé en 2016 : la page qui l'annonce ne dit pas si le contrôle a changé ; GLEIF (mises à jour des 29 et 30/09/2026) continue de donner Strikwerda Investments B.V. comme parent ultime. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 04/12/2026 : exceptions de déclaration du parent direct et du parent ultime « NATURAL_PERSONS » (le sommet est constitué de personnes physiques). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "your-world-finco-i-bv": {
       "nom": "Your.World FinCo I B.V.",
@@ -2776,22 +2643,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NON_CONSOLIDATING » (aucune société ne la consolide)",
-          "url": "https://api.gleif.org/api/v1/lei-records/213800G9QN7P1DCM3137/ultimate-parent-reporting-exception",
-          "lu_le": "2026-12-04"
-        },
-        {
           "titre": "Antin Infrastructure Partners, page « Eurofiber » de ses participations (2026) : fonds « Flagship Fund IV »",
           "url": "https://www.antin-ip.com/investments/eurofiber",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "Clifford Chance, 02/06/2026 : Eurofiber, « backed by Antin Infrastructure Partners and PGGM »",
-          "url": "https://www.cliffordchance.com/news/news/2026/06/clifford-chance-advised-eurofiber-on-the-sale-of-its-stake-in-unifiber-to-proximus.html",
-          "lu_le": "2026-12-04"
         }
       ],
-      "note": "Sommet comptable de la chaîne du groupe Eurofiber (parent direct d'Eurofiber Holding B.V., d'Eurofiber Nederland B.V. et d'Eurofiber Cloud Infra B.V. d'après GLEIF). Le groupe est contrôlé par des fonds d'Antin, majoritaires (Antin, 28/09/2020 : « renewed its commitment in Eurofiber as majority shareholder »), et par PGGM, minoritaire, devenu actionnaire à cette date. Les véhicules d'Antin vus dans GLEIF sont dans l'Union européenne (un fonds professionnel de capital investissement à Paris, trois sociétés en commandite spéciale au Luxembourg) ; PGGM est néerlandais : aucun maillon de la chaîne n'est hors de l'Union. Quel véhicule détient exactement Antin Elephant Bidco n'est écrit dans aucun document lu."
+      "note": "Sommet comptable de la chaîne du groupe Eurofiber (parent direct d'Eurofiber Holding B.V., d'Eurofiber Nederland B.V. et d'Eurofiber Cloud Infra B.V. d'après GLEIF). Le groupe est contrôlé par des fonds d'Antin, majoritaires (Antin, 28/09/2020 : « renewed its commitment in Eurofiber as majority shareholder »), et par PGGM, minoritaire, devenu actionnaire à cette date. Les véhicules d'Antin vus dans GLEIF sont dans l'Union européenne (un fonds professionnel de capital investissement à Paris, trois sociétés en commandite spéciale au Luxembourg) ; PGGM est néerlandais : aucun maillon de la chaîne n'est hors de l'Union. Quel véhicule détient exactement Antin Elephant Bidco n'est écrit dans aucun document lu. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 04/12/2026 : exceptions de déclaration du parent direct et du parent ultime « NON_CONSOLIDATING » (aucune société ne la consolide). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité. Source sortie des sources : Clifford Chance, 02/06/2026 : Eurofiber, « backed by Antin Infrastructure Partners and PGGM » (lu le 04/12/2026, https://www.cliffordchance.com/news/news/2026/06/clifford-chance-advised-eurofiber-on-the-sale-of-its-stake-in-unifiber-to-proximus.html) ; communiqué d'un cabinet d'avocats : un conseil n'est ni un registre de détention, ni une décision d'une autorité, ni les comptes d'un autre groupe (règle 3 du point 9.15 de la méthode)."
     },
     "eurofiber-holding-bv": {
       "nom": "Eurofiber Holding B.V.",
@@ -2861,22 +2718,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NO_KNOWN_PERSON » (aucun consolidateur connu)",
-          "url": "https://api.gleif.org/api/v1/lei-records/894500GDVG9YKFMG7H72/ultimate-parent-reporting-exception",
-          "lu_le": "2026-12-04"
-        },
-        {
           "titre": "Odigo, communiqué du 12/11/2025 : « Seven2, Odigo's majority shareholder since 2020 »",
           "url": "https://odigo.com/news/odigo-finalises-the-acquisition-of-akio-and-strengthens-its-ambition-building-a-major-european-sovereign-alternative-in-the-ccaas-and-cxaas-markets/",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "Seven2, page « Odigo Group » de ses participations : France, « Majority », investissement de 2020",
-          "url": "https://www.seven2.eu/en/entrepreneur/odigo-group/",
-          "lu_le": "2026-12-04"
         }
       ],
-      "note": "Tête du groupe Odigo (Odigo ← Odilink ← Oditop, par les présidences inscrites à Sirene), contrôlée par des fonds gérés par Seven2 : Apax Partners (Paris) a changé son nom en Seven2 le 16/03/2023 (communiqué de Seven2), société distincte de la société britannique Apax ; Apax Partners était entrée en négociations exclusives avec Capgemini, le vendeur, le 22/09/2020 (communiqué de Capgemini). Le fonds précis qui détient Oditop n'est écrit dans aucun document lu (le rapport annuel 2021 de Seven2, qui le dirait, est un PDF fermé aux robots). Les minoritaires (dirigeants, co-investisseurs) ne sont pas connus. Tout est en France."
+      "note": "Tête du groupe Odigo (Odigo ← Odilink ← Oditop, par les présidences inscrites à Sirene), contrôlée par des fonds gérés par Seven2 : Apax Partners (Paris) a changé son nom en Seven2 le 16/03/2023 (communiqué de Seven2), société distincte de la société britannique Apax ; Apax Partners était entrée en négociations exclusives avec Capgemini, le vendeur, le 22/09/2020 (communiqué de Capgemini). Le fonds précis qui détient Oditop n'est écrit dans aucun document lu (le rapport annuel 2021 de Seven2, qui le dirait, est un PDF fermé aux robots). Les minoritaires (dirigeants, co-investisseurs) ne sont pas connus. Tout est en France. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 04/12/2026 : exceptions de déclaration du parent direct et du parent ultime « NO_KNOWN_PERSON » (aucun consolidateur connu). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité. Source sortie des sources : Seven2, page « Odigo Group » de ses participations : France, « Majority », investissement de 2020 (lu le 04/12/2026, https://www.seven2.eu/en/entrepreneur/odigo-group/) ; page de l'actionnaire lui-même, Seven2 : la société et son actionnaire sont un seul groupe, comme un groupe et ses pages (un seul producteur)."
     },
     "odilink": {
       "nom": "Odilink",
