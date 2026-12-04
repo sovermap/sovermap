@@ -12,7 +12,7 @@ import type { TerritoireCarte } from "@/lib/donnees/carte-territoires";
 import { pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 import { adresseCommune } from "@/lib/donnees/territoires";
 import type { IndexCommunes } from "@/lib/territoires-recherche";
 import { enregistrer, lire } from "./etat-vue";
@@ -62,7 +62,7 @@ function validerEtat(
 }
 
 export function CarteDescenteClient({ langue, regions, departements, plan, depart, children }: Props) {
-  const t = NAVIGATEUR[langue].carteTerritoires;
+  const t = CARTE_TERRITOIRES[langue];
   const { nombre } = formats(langue);
   const racine = useRef<HTMLDivElement>(null);
   const bulle = useRef<HTMLDivElement>(null);
@@ -611,7 +611,7 @@ function formes(r: TerritoireCarte, departements: readonly TerritoireCarte[]): s
 
 /** The breakdown of a territory's domains: a bar in four parts, and the same in words (the colour is never alone). */
 function Repartition({ x, langue }: { x: TerritoireCarte; langue: Langue }) {
-  const t = NAVIGATEUR[langue].carteTerritoires.commun;
+  const t = CARTE_TERRITOIRES[langue].commun;
   const { nombre } = formats(langue);
   const morceaux: [keyof typeof t.categories, number][] = [
     ["horsUE", x.horsUE],

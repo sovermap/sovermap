@@ -8,6 +8,7 @@
 import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
+import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -652,5 +653,18 @@ export const en = {
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_EN.recherche,
   /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
-  carteTerritoires: NAVIGATEUR_EN.carteTerritoires,
+  carteTerritoires: CARTE_TERRITOIRES_EN,
+  carteLire: {
+    titre: "How to read this map",
+    couleur:
+      "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union. It is a minimum, rounded down: “at least 11%” means from 11% to under 12%.",
+    jamaisSeule:
+      "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
+    hachures:
+      "A hatched territory has fewer than 20 domains: a single site would move its share by several points, so no share is given.",
+    clavier:
+      "By keyboard, the shapes of the map do not take focus: the list beside it does the same. One button per region, then per department, the trail to go back up, the links of the communes and the field to find a commune.",
+    telephone:
+      "On a phone, one finger scrolls the page, two fingers zoom and move the map. Tap a territory to see its figures and go down; the overseas territories have their buttons under the map.",
+  },
 } as const satisfies Dictionnaire;

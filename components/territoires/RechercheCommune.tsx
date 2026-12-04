@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 import { memoriser } from "./etat-vue";
 import {
   adresseDeCommune,
@@ -43,7 +43,7 @@ type Props = {
 };
 
 export function RechercheCommune({ langue, onChoisir }: Props) {
-  const t = NAVIGATEUR[langue].carteTerritoires.commun;
+  const t = CARTE_TERRITOIRES[langue].commun;
   const { nombre } = formats(langue);
   const routeur = useRouter();
   const id = useId();

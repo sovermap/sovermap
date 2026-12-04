@@ -7,7 +7,7 @@ import type { Langue } from "@/lib/i18n/langue";
  * phone. Rendered by the server: it reads without a script, like the legend.
  */
 export function CommentLire({ langue }: { langue: Langue }) {
-  const t = dictionnaire(langue).carteTerritoires.lire;
+  const t = dictionnaire(langue).carteLire;
   return (
     <div className="carte-lire">
       <h3>{t.titre}</h3>

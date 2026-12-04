@@ -5,8 +5,11 @@
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
+import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
+/** The narrow no-break space of French percentages (lib/i18n/format.ts). */
+const FINE = String.fromCharCode(0x202f);
 
 export const fr = {
   site: {
@@ -637,8 +640,17 @@ export const fr = {
   atlas: NAVIGATEUR_FR.atlas,
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_FR.recherche,
-  /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
-  carteTerritoires: NAVIGATEUR_FR.carteTerritoires,
+  /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
+  carteTerritoires: CARTE_TERRITOIRES_FR,
+  /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
+  carteLire: {
+    titre: "Comment lire cette carte",
+    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+    jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
+    hachures: `Un territoire hachuré a moins de 20${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
+    clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
+    telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
+  },
 } as const;
 
 export type Dictionary = typeof fr;
