@@ -73,6 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           DATE: ${{ steps.date.outputs.date }}
+          SHA: ${{ github.sha }}
         run: |
           # The published day. Not found (HTTP 404: no data branch yet, the first day) reads as none; any other error
           # stops here: it is never read as « not done », which would measure the day twice and replace its journal.
@@ -121,7 +122,9 @@ jobs:
           # (the Actions cache may have dropped it). A trial never resumes.
           reprise1=""
           if [ "$ESSAI" != "true" ]; then
-            cle=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-tranche-1-complete-$DATE-" --json key,createdAt --jq 'sort_by(.createdAt) | map(.key) | last // ""')
+            # Only a first half measured by the same commit of « main » is kept: the list, the rules and the second half of
+            # the new start come from this commit, and a half from another one would not fit them.
+            cle=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-tranche-1-complete-$DATE-" --json key,createdAt --jq 'map(select(.key | contains("-" + env.SHA + "-"))) | sort_by(.createdAt) | map(.key) | last // ""')
             if [ -n "$cle" ]; then
               numero="${cle##*-}"
               presente=$(CLE="collecte-tranche-1-$DATE-$numero" gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-tranche-1-$DATE-$numero" --json key --jq 'map(select(.key == env.CLE)) | length')
@@ -130,7 +133,10 @@ jobs:
           fi
           echo "Première moitié gardée du jour : ${reprise1:-aucune}"
           if [ -n "$reprise1" ]; then
-            # Only the second half is left: its own starts decide (three at most, 150 minutes apart, none after 18:30 UTC).
+            # Only the second half is left: its own starts decide (three at most, an hour apart, none after 18:30 UTC). A
+            # second half lasts up to two hours and the clock starts again three hours after a run began: a gap of 150
+            # minutes counted from the mark of the second half (laid about 130 minutes into its run) refused the very start
+            # the clock gives (the fresh review of the pull request 37). Two halves never run at once (the group below).
             moities=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-" --json key,createdAt --jq '.')
             commencees2=$(printf '%s' "$moities" | jq 'length')
             derniere2=$(printf '%s' "$moities" | jq -r 'map(.createdAt) | max // ""')
@@ -139,7 +145,7 @@ jobs:
             if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi
             if [ -n "$derniere2" ]; then
               age2=$(( $(date -u +%s) - $(date -u -d "$derniere2" +%s) ))
-              if [ "$age2" -lt 9000 ]; then nouvelle=false; fi
+              if [ "$age2" -lt 3600 ]; then nouvelle=false; fi
             fi
             if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi
           fi
@@ -257,13 +263,14 @@ jobs:
           fi
 
       # Yesterday: its sources and observations (the Actions cache, never published), and the published state.
-      - if: env.ESSAI != 'true'
+      - if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      - run: |
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        run: |
           # Exit code 2: the data branch does not exist yet (the first day). Any other error stops here: it is never read
           # as « no data yet », which would publish a first state over the published one.
           set +e
@@ -284,7 +291,8 @@ jobs:
 
       # IPtoASN is surveyed by hand (its files are closed to robots, docs/sources.md card 18): the latest copy comes
       # from the release « sources-iptoasn » of this repository, never from iptoasn.com.
-      - env:
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download sources-iptoasn --repo "$GITHUB_REPOSITORY" --pattern 'ip2asn-combined-*.tsv.gz' --dir releves || true
       # A day is measured at most three times (brief of chantier 4, B.3, which replaces the rule « once », point 13, § 8):
@@ -427,15 +435,16 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: complete
-          key: collecte-tranche-1-complete-${{ needs.jour.outputs.date }}-${{ github.run_id }}
+          key: collecte-tranche-1-complete-${{ needs.jour.outputs.date }}-${{ github.sha }}-${{ github.run_id }}
 
   # The second half, after the first (never at the same time), from the first's sources and context; never after an
   # emergency stop (the day is lost: the assembly keeps its diagnosis).
   mesurer-2:
     needs: [jour, mesurer-1]
-    # After a first half that ended well, or after an earlier start's kept first half (the first half's job is then
-    # skipped, which needs always() to let this one run).
-    if: always() && needs.jour.result == 'success' && needs.jour.outputs.faite != 'true' && (needs.mesurer-1.outputs.arret == 'false' || (needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != ''))
+    # After a first half that ended well (its job in success: a job that failed after its measurement, or was cancelled,
+    # keeps its outputs, and the second half would then be measured for nothing), or after an earlier start's kept first
+    # half (the first half's job is then skipped, which needs a status function to let this one run).
+    if: "!cancelled() && needs.jour.result == 'success' && needs.jour.outputs.faite != 'true' && ((needs.mesurer-1.result == 'success' && needs.mesurer-1.outputs.arret == 'false') || (needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != ''))"
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
     # The first half's queue (the review of B.8): another trial's first half never measures at the same time as this one.
@@ -657,7 +666,8 @@ jobs:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      - run: |
+      - if: steps.sonde.outputs.sonde != 'degradee'
+        run: |
           # Exit code 2: the data branch does not exist yet (the first day). Any other error stops here: it is never read
           # as « no data yet », which would publish a first state over the published one.
           set +e
@@ -895,33 +905,42 @@ jobs:
   # horloge/horaires.mjs). At most eight runs of the collection a day, none after 18:00 UTC. Never for a trial.
   relancer:
     needs: [jour, mesurer-1, mesurer-2]
-    if: always() && github.event_name != 'pull_request' && (needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee')
+    # Never for a trial: neither a pull request's nor a manual one (« essai » other than « aucun »: the input is an
+    # input of the run, `env.ESSAI` does not exist in a job's condition).
+    if: always() && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun') && (needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       actions: write # starts this workflow again (workflow_dispatch from « main », with the workflow's own token)
+    # « true » when the collection is no longer started again today: the job « alerter » then says it (the day is lost
+    # but for the next day's collection), not only the clock's e-mail after 36 hours.
+    outputs:
+      abandon: ${{ steps.relance.outputs.abandon }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       JOUR: ${{ needs.jour.outputs.date }}
     steps:
-      - run: |
+      - id: relance
+        run: |
           sleep 300
           if [ "$(date -u +%H%M)" -ge 1800 ]; then
             echo "relancer : après 18:00 UTC, le départ n'est pas relancé ; le jour attend le lendemain." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "abandon=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          faites=$(gh run list --repo "$REPO" --workflow collecte.yml --limit 100 --json createdAt,event --jq '[.[] | select(.event != "pull_request" and (.createdAt | startswith(env.JOUR)))] | length')
+          faites=$(gh run list --repo "$REPO" --workflow collecte.yml --created ">=$JOUR" --limit 100 --json createdAt,event --jq '[.[] | select(.event != "pull_request" and (.createdAt | startswith(env.JOUR)))] | length')
           if [ "$faites" -ge 8 ]; then
             echo "relancer : huit exécutions de la collecte ce jour ; rien n'est relancé." | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            echo "abandon=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           gh workflow run collecte.yml --repo "$REPO" --ref main
           echo "relancer : la collecte repart sur une autre machine." | tee -a "$GITHUB_STEP_SUMMARY"
 
   alerter:
-    needs: [jour, mesurer-1, mesurer-2, assembler, publier]
-    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
+    needs: [jour, mesurer-1, mesurer-2, relancer, assembler, publier]
+    if: always() && github.event_name != 'pull_request' && needs.jour.outputs.faite != 'true' && (needs.relancer.outputs.abandon == 'true' || needs.jour.result == 'failure' || needs.mesurer-1.result == 'failure' || needs.mesurer-1.result == 'cancelled' || needs.mesurer-2.result == 'failure' || needs.mesurer-2.result == 'cancelled' || needs.assembler.result == 'failure' || needs.assembler.result == 'cancelled' || needs.assembler.outputs.publiable == 'false' || needs.publier.result == 'failure' || needs.publier.result == 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -935,6 +954,7 @@ jobs:
       RUN: ${{ github.run_number }}
       PUBLICATION: ${{ needs.publier.result }}
       JOUR: ${{ needs.jour.result }}
+      ABANDON: ${{ needs.relancer.outputs.abandon }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
@@ -950,7 +970,8 @@ jobs:
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi
             if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
             if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
-            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
+            if [ "$ABANDON" = "true" ]; then echo "**La collecte ne repart plus aujourd'hui** : les sondes ont jugé dégradé le chemin DNS des machines tirées, et la limite des relances est atteinte (18:00 UTC, ou huit exécutions dans le jour). Rien n'a été mesuré sur une machine dégradée ; le jour attend le lendemain."; fi
+            if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ] && [ "$ABANDON" != "true" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
             echo
             if [ "$publication_ratee" = true ]; then echo "Voir dans l'exécution ce qui a été envoyé. Exécution n° $RUN (Actions › Collecte)."; else echo "L'état de la veille reste publié. Exécution n° $RUN (Actions › Collecte)."; fi
           } > corps.md

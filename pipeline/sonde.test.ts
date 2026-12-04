@@ -100,9 +100,9 @@ describe("the probe", () => {
     expect(Math.max(...parQuestion.values())).toBeLessThanOrEqual(2);
   });
 
-  it("counts a domain never measured as a failure: a probe that measured nothing is never « healthy »", async () => {
+  it("gives no verdict of its own on an empty sample: the command refuses it (exit 1, « no verdict »), never « healthy »", async () => {
     const verdict = await sonder([], new ResolveurSimule({}, zoneDe), zoneDe, { horloge: fausseHorloge() });
-    // An empty sample is no evidence: the CLI never gives one (the list has thousands of domains).
+    // The function measures nothing and says nothing worse; the command checks the sample before (pipeline/cli/sonder.ts).
     expect(verdict).toMatchObject({ echantillon: 0, enEchec: 0, degradee: false });
   });
 });

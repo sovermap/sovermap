@@ -55,6 +55,8 @@ async function principal(): Promise<number> {
   const [hote, port] = o.resolveur.split(":");
   const client = new ClientUdp("knot", hote ?? o.resolveur, port === undefined ? 53 : Number(port), 12_000);
   const echantillon = choisirEchantillon([...domaines], nombre, Date.now());
+  // A sample of nothing proves nothing: an error (exit 1, « no verdict »), never a healthy path.
+  if (echantillon.length === 0) throw new Error("la liste ne donne aucun domaine à sonder");
   const debut = Date.now();
   try {
     const verdict = await sonder(echantillon, client, (nom) => domaineEnregistrable(nom, psl) ?? nom, { seuil });

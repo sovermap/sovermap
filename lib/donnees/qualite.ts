@@ -49,16 +49,21 @@ export type Qualite = {
 
 /**
  * The last 30 days of the page, the most recent first, ending on the published day: each with its collection when it
- * was published, null otherwise (a day the collection did not publish is shown as such, never left out).
+ * was published, null otherwise (a day the collection did not publish is shown as such, never left out). A day before
+ * the oldest one the state knows is not shown (its history is not published: never « not published » by default), and
+ * none when the state publishes no history yet.
  */
-export function trenteDerniersJours(q: Pick<Qualite, "date" | "collectes">): { date: string; jour: JourCollecte | null }[] {
+export function trenteDerniersJours(
+  q: Pick<Qualite, "date" | "collectes">,
+): { date: string; jour: JourCollecte | null }[] {
   const fin = Date.parse(`${q.date}T00:00:00Z`);
-  if (Number.isNaN(fin)) return [];
+  if (Number.isNaN(fin) || q.collectes.length === 0) return [];
+  const plusAncien = q.collectes.map((j) => j.date).reduce((a, b) => (a < b ? a : b));
   const parDate = new Map(q.collectes.map((j) => [j.date, j] as const));
   return Array.from({ length: 30 }, (_, i) => {
     const date = new Date(fin - i * 86_400_000).toISOString().slice(0, 10);
     return { date, jour: parDate.get(date) ?? null };
-  });
+  }).filter((j) => j.date >= plusAncien);
 }
 
 const objet = (v: unknown): Record<string, unknown> | null =>

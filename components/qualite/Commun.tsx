@@ -29,6 +29,10 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
 export function Jours30({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
   const { date, heureUtc, minutes } = formats(langue);
+  const jours = trenteDerniersJours(q);
+  // No history published yet (the state of a day before the first collection of the new code): no section, never a
+  // « not published » for days the page knows nothing about.
+  if (jours.length === 0) return null;
   return (
     <section className="releve" aria-labelledby="q-jours30">
       <h2 id="q-jours30">{t.sections.jours30}</h2>
@@ -43,12 +47,14 @@ export function Jours30({ q, langue }: { q: Qualite; langue: Langue }) {
           </tr>
         </thead>
         <tbody>
-          {trenteDerniersJours(q).map(({ date: jour, jour: collecte }) => (
+          {jours.map(({ date: jour, jour: collecte }) => (
             <tr key={jour}>
-              <td className="valeur">{date(`${jour}T00:00:00Z`)}</td>
+              <th scope="row" className="valeur">
+                {date(`${jour}T00:00:00Z`)}
+              </th>
               <td>{collecte === null ? t.jours30.nonPublie : t.jours30.publiee}</td>
-              <td className="valeur">{collecte === null ? "" : t.heureUtc(heureUtc(collecte.fin))}</td>
-              <td className="valeur">{collecte === null ? "" : minutes(collecte.dureeMinutes)}</td>
+              <td className="valeur">{collecte === null ? "—" : t.heureUtc(heureUtc(collecte.fin))}</td>
+              <td className="valeur">{collecte === null ? "—" : minutes(collecte.dureeMinutes)}</td>
             </tr>
           ))}
         </tbody>

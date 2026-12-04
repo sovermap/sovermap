@@ -108,15 +108,27 @@ describe("the Quality page's figures (part D)", () => {
     const q = qualiteDe(etat!);
     expect(q.collectes.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
     const jours = trenteDerniersJours(q);
-    expect(jours).toHaveLength(30);
-    // The most recent first, ending on the published day; the days without a collection are there, marked null.
-    expect(jours.slice(0, 4).map((j) => [j.date, j.jour === null ? null : j.jour.dureeMinutes])).toEqual([
+    // The most recent first, ending on the published day; a day without a collection, after the oldest one known, is
+    // there, marked null; the days before the oldest one known are not (their history is not published).
+    expect(jours.map((j) => [j.date, j.jour === null ? null : j.jour.dureeMinutes])).toEqual([
       ["2026-12-04", 250],
       ["2026-12-03", null],
       ["2026-12-02", 245],
-      ["2026-12-01", null],
     ]);
-    expect(jours.at(-1)?.date).toBe("2026-11-05");
+    // A long history is cut at 30 days, the oldest day known inside them.
+    const longue = Array.from({ length: 40 }, (_, i) =>
+      jour(new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), "08:00", 240),
+    );
+    const trente = trenteDerniersJours({
+      date: "2026-12-10",
+      collectes: qualiteDe(
+        lireEtatPublie({ statut: "preparation", date: "2026-12-10", sommes: {}, collectes: longue })!,
+      ).collectes,
+    });
+    expect(trente).toHaveLength(30);
+    expect(trente.at(-1)?.date).toBe("2026-11-11");
+    // No history published yet (the state of a day before the first collection of the new code): nothing to show.
+    expect(trenteDerniersJours({ date: "2026-12-02", collectes: [] })).toEqual([]);
     expect(trenteDerniersJours({ date: "pas une date", collectes: [] })).toEqual([]);
   });
 });

@@ -538,13 +538,15 @@ export class ClientParZone implements ClientDns {
       for (const n of intermediaires) this.#intermediairesVus.add(n);
       // A costly zone whose questions keep failing is put down for the attempt (asked again at the next one): each
       // failed question costs the servers what a good one costs, and the resolver asks again on every server.
-      if (cout >= COUT_TRES_LOURD) {
-        if (CODES_EN_ECHEC.has(r.code)) {
-          const de_suite = (this.#echecsLourds.get(zone) ?? 0) + 1;
-          this.#echecsLourds.set(zone, de_suite);
-          if (de_suite >= ECHECS_ZONE_LOURDE) this.#mortes.set(zone, ZONE_MORTE);
-        } else this.#echecsLourds.delete(zone);
-      }
+      // The count is of failures in a row: any good answer resets it, whatever the cost the journal gives at that moment
+      // (a moving average of one minute that may fall under the threshold between two failures).
+      if (CODES_EN_ECHEC.has(r.code)) {
+        if (cout >= COUT_TRES_LOURD) {
+          const deSuite = (this.#echecsLourds.get(zone) ?? 0) + 1;
+          this.#echecsLourds.set(zone, deSuite);
+          if (deSuite >= ECHECS_ZONE_LOURDE) this.#mortes.set(zone, ZONE_MORTE);
+        }
+      } else this.#echecsLourds.delete(zone);
       if (CODES_EN_ECHEC.has(r.code)) {
         if (nom === zone) this.#apexEnPanne.add(zone);
         else {
