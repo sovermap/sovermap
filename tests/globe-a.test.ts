@@ -1,0 +1,161 @@
+// Proposal A of the globe (rule 0.4): the labels' placement and the camera's geometry, pure and measured.
+import { describe, expect, it } from "vitest";
+import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
+import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, rayonFil } from "../components/globe/vue";
+import type { Fil } from "../components/globe/geo";
+
+const FRANCE = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1345, horsUE: false };
+const pays = (code: string, lat: number, lon: number, sites: number, horsUE: boolean): Fil => ({ code, nom: code, lat, lon, sites, horsUE });
+const FILS: Fil[] = [
+  pays("US", 39.5, -98.5, 408, true),
+  pays("LU", 49.7, 6.1, 237, false),
+  pays("CH", 46.8, 8.2, 32, true),
+  pays("DE", 51.1, 10.4, 18, false),
+  pays("GB", 54, -2.5, 9, true),
+  pays("LT", 55.3, 23.9, 4, false),
+];
+
+describe("vue (the camera as numbers)", () => {
+  it("a short thread lies flat, a long one rises, and the highest never passes 0.26 radius", () => {
+    expect(hauteurArc(0.05)).toBeLessThan(0.01);
+    expect(hauteurArc(1.17)).toBeGreaterThan(0.1);
+    expect(hauteurArc(Math.PI)).toBeLessThanOrEqual(0.26 + 1e-9);
+    expect(rayonFil(408)).toBeGreaterThan(rayonFil(4) * 3);
+  });
+
+  it("an arc keeps its ends just above the surface and rises in the middle", () => {
+    const points = arc(FRANCE, FILS[0] as Fil, 40, 1.002);
+    const norme = (p: number[]) => Math.hypot(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
+    expect(norme(points[0] as number[])).toBeCloseTo(1.002, 3);
+    expect(norme(points[40] as number[])).toBeCloseTo(1.002, 3);
+    expect(norme(points[20] as number[])).toBeGreaterThan(1.08);
+  });
+
+  it("the resting view faces France and every country of arrival, and the camera holds the highest thread", () => {
+    const pose = poseDeRepos(FRANCE, FILS);
+    const d = distanceDeRepos(FRANCE, FILS);
+    for (const f of [FRANCE, ...FILS]) {
+      const q = projeter([Math.cos(f.lat * (Math.PI / 180)) * Math.sin(f.lon * (Math.PI / 180)), Math.sin(f.lat * (Math.PI / 180)), Math.cos(f.lat * (Math.PI / 180)) * Math.cos(f.lon * (Math.PI / 180))], pose, d, 1);
+      expect(q.face).toBeGreaterThan(0.25);
+      expect(q.x).toBeGreaterThan(0.05);
+      expect(q.x).toBeLessThan(0.95);
+    }
+    // No point of any thread leaves the frame, at the resting view.
+    for (const f of FILS)
+      for (const p of arc(FRANCE, f, 60, 1.003)) {
+        const q = projeter(p, pose, d, 1);
+        expect(q.x).toBeGreaterThan(0.02);
+        expect(q.x).toBeLessThan(0.98);
+        expect(q.y).toBeGreaterThan(0.02);
+        expect(q.y).toBeLessThan(0.98);
+      }
+  });
+
+  it("a thread is never cut whatever the view: its points stay inside the envelope the camera frames", () => {
+    const d = distanceDeRepos(FRANCE, FILS);
+    for (const lat of [-40, 0, 45, 60])
+      for (let lon = -180; lon < 180; lon += 30)
+        for (const f of FILS)
+          for (const p of arc(FRANCE, f, 30, 1.003)) {
+            const q = projeter(p, { lat, lon }, d, 1);
+            expect(q.x).toBeGreaterThan(0);
+            expect(q.x).toBeLessThan(1);
+            expect(q.y).toBeGreaterThan(0);
+            expect(q.y).toBeLessThan(1);
+          }
+  });
+
+  it("the sphere hides what is behind it, and only that", () => {
+    const d = distanceDeRepos(FRANCE, FILS);
+    expect(cachePar([0, 0, 1.01], { lat: 0, lon: 0 }, d)).toBe(false);
+    expect(cachePar([0, 0, -1.01], { lat: 0, lon: 0 }, d)).toBe(true);
+    // Just above the limb, sideways: seen.
+    expect(cachePar([1.05, 0, 0], { lat: 0, lon: 0 }, d)).toBe(false);
+  });
+});
+
+const croise = (a: Place, b: Place) => !(a.x + a.l + 2 < b.x || b.x + b.l + 2 < a.x || a.y + a.h + 2 < b.y || b.y + b.h + 2 < a.y);
+
+describe("placement of the labels", () => {
+  const cadre = { largeur: 520, hauteur: 520, basLibre: 56 };
+  const centre = { x: 260, y: 260 };
+  /** Six crowded points, each plate 90 × 22. */
+  const serrees: Ancre[] = [
+    { code: "FR", x: 300, y: 210, l: 80, h: 22 },
+    { code: "LU", x: 306, y: 204, l: 70, h: 22 },
+    { code: "CH", x: 308, y: 216, l: 70, h: 22 },
+    { code: "DE", x: 314, y: 206, l: 70, h: 22 },
+    { code: "GB", x: 292, y: 196, l: 70, h: 22 },
+    { code: "US", x: 120, y: 240, l: 110, h: 22 },
+  ];
+
+  it("never two plates overlap, never a plate covers a point, even with crowded points", () => {
+    const places = placer(serrees, [], cadre, nouvelleMemoire(), centre);
+    expect(places.length).toBe(serrees.length);
+    for (let i = 0; i < places.length; i += 1)
+      for (let j = i + 1; j < places.length; j += 1) expect(croise(places[i] as Place, places[j] as Place)).toBe(false);
+    for (const p of places)
+      for (const a of serrees) {
+        const dedans = a.x > p.x - 3 && a.x < p.x + p.l + 3 && a.y > p.y - 3 && a.y < p.y + p.h + 3;
+        expect(dedans, `${p.code} covers the point of ${a.code}`).toBe(false);
+      }
+  });
+
+  it("a leader line never crosses another leader line nor a plate", () => {
+    const places = placer(serrees, [], cadre, nouvelleMemoire(), centre);
+    for (const p of places) {
+      if (!p.ligne) continue;
+      for (const q of places) {
+        if (q === p) continue;
+        if (q.ligne) expect(seCroisent(p.ligne, q.ligne)).toBe(false);
+        expect(toucheBoite(p.ligne.x1, p.ligne.y1, p.ligne.x2, p.ligne.y2, q, 2)).toBe(false);
+      }
+    }
+  });
+
+  it("a plate keeps off the threads and stays inside the frame", () => {
+    const fil = [
+      [
+        { x: 100, y: 300 },
+        { x: 200, y: 240 },
+        { x: 300, y: 215 },
+      ],
+    ];
+    const places = placer(serrees, fil, cadre, nouvelleMemoire(), centre);
+    for (const p of places) {
+      expect(p.x).toBeGreaterThanOrEqual(4);
+      expect(p.x + p.l).toBeLessThanOrEqual(cadre.largeur - 4);
+      expect(p.y).toBeGreaterThanOrEqual(4);
+      expect(p.y + p.h).toBeLessThanOrEqual(cadre.hauteur - cadre.basLibre);
+      for (let k = 1; k < (fil[0]?.length ?? 0); k += 1) {
+        const a = fil[0]?.[k - 1];
+        const b = fil[0]?.[k];
+        if (a && b) expect(toucheBoite(a.x, a.y, b.x, b.y, p, 3), `${p.code} covers the thread`).toBe(false);
+      }
+    }
+  });
+
+  it("the plates follow their points without any jump while nothing is in their way", () => {
+    const memoire = nouvelleMemoire();
+    let avant = placer(serrees, [], cadre, memoire, centre);
+    for (let pas = 1; pas <= 40; pas += 1) {
+      // The whole cluster drifts by one pixel and a half per frame.
+      const bouge = serrees.map((a) => ({ ...a, x: a.x - 1.5 * pas, y: a.y + 0.4 * pas }));
+      const apres = placer(bouge, [], cadre, memoire, centre);
+      for (const p of apres) {
+        const q = avant.find((x) => x.code === p.code);
+        if (!q || q.essai !== p.essai) continue;
+        // Same candidate: the plate moved by the point's own step, nothing more.
+        expect(Math.hypot(p.x - q.x, p.y - q.y)).toBeLessThan(4);
+      }
+      avant = apres;
+    }
+  });
+
+  it("a plate that finds no room at all is left out, never drawn over another", () => {
+    const foule: Ancre[] = Array.from({ length: 60 }, (_, i) => ({ code: `P${i}`, x: 200 + (i % 8) * 12, y: 150 + Math.floor(i / 8) * 12, l: 90, h: 22 }));
+    const places = placer(foule, [], cadre, nouvelleMemoire(), centre);
+    for (let i = 0; i < places.length; i += 1)
+      for (let j = i + 1; j < places.length; j += 1) expect(croise(places[i] as Place, places[j] as Place)).toBe(false);
+  });
+});

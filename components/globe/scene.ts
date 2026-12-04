@@ -20,8 +20,9 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { adoucir, anneau, devant, materiauFil, segments, textureTerre, tube, type Fabrique } from "./commun";
-import { arcGrandCercle, graticule, surSphere } from "./geo";
+import { adoucir, anneau, devant, materiauFil, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
+import { graticule, surSphere } from "./geo";
+import { arc, rayonFil } from "./vue";
 import { creerGlobe } from "./moteur";
 
 /** The light, in view space: from the upper left, slightly in front. */
@@ -147,40 +148,45 @@ export const creer: Fabrique = (o) =>
     groupe.add(point);
     groupe.add(anneau(normaleFrance, 0.026, 0.0035, c.filUE, 0.85));
 
-    // Threads, thicker with more sites, traced one after another, opaque above the map; a thin ring at each country of
-    // arrival. The accent only for the countries outside the EU, the luminous neutral for the others.
-    const fils = [...o.fils].sort((a, b) => b.sites - a.sites);
-    const departs = new Vector3(...surSphere(o.origine.lat, o.origine.lon, 1));
+    // Threads, thicker with more sites, raised above the map like a trajectory, opaque in front, seen through the globe
+    // (in transparency) where it hides them; a thin ring at each country of arrival. The accent only for the countries
+    // outside the EU, the luminous neutral for the others.
+    const fils = [...o.fils].sort((x, y) => y.sites - x.sites);
     const traces = fils.map((f) => {
       const couleur = f.horsUE ? c.arc : c.filUE;
-      const materiau = materiauFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE));
-      const epaisseur = 0.0024 + 0.0021 * Math.sqrt(f.sites);
+      const u = uniformesFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE));
+      const epaisseur = rayonFil(f.sites);
       // The ends of the tube sit just above the surface: a short thread lies flat on the map, never sinks into it.
-      const fil = new Mesh(tube(arcGrandCercle(o.origine, f, 140, 1 + epaisseur + 0.0015), epaisseur), materiau);
-      fil.renderOrder = 2;
-      groupe.add(fil);
+      const geometrie = tube(arc(o.origine, f, 140, 1 + epaisseur + 0.0015), epaisseur);
+      const devantLaTerre = new Mesh(geometrie, materiauFil(u, false));
+      devantLaTerre.renderOrder = 2;
+      const derriere = new Mesh(geometrie, materiauFil(u, true));
+      derriere.renderOrder = 3;
+      groupe.add(devantLaTerre, derriere);
       const arrivee = new Vector3(...surSphere(f.lat, f.lon, 1));
       const rond = anneau(arrivee, 0.012 + 0.004 * Math.sqrt(f.sites), 0.003, couleur, 0.9);
       groupe.add(rond);
-      return { materiau, arrivee, rond };
+      return { code: f.code, u, arrivee, rond, eclat: 0 };
     });
 
     let debut = -1;
     return {
       globe,
-      animer(t, _dt, regard) {
+      eclat(code) {
+        for (const tr of traces) tr.eclat = tr.code === code ? 1 : 0;
+      },
+      animer(t, dt, regard) {
         if (debut < 0) debut = t;
-        const origineVisible = devant(regard.face(departs));
         traces.forEach((tr, i) => {
-          const u = tr.materiau.uniforms;
-          const avance = o.reduit ? 1 : adoucir((t - debut - 0.5 - i * 0.35) / 1.7);
-          if (u["progres"]) u["progres"].value = avance;
+          const u = tr.u;
+          // The threads trace themselves once, the first time of the session; afterwards they are simply there.
+          const avance = o.intro && !o.reduit ? adoucir((t - debut - 0.5 - i * 0.35) / 1.7) : 1;
+          u.progres.value = avance;
           // The light runs along the thread while it traces itself, then goes out: once.
-          if (u["pointe"]) u["pointe"].value = o.reduit ? 0 : avance < 1 ? Math.min(1, avance * 6) : Math.max(0, 1 - (t - debut - 2.2 - i * 0.35) * 2);
-          const visible = Math.min(origineVisible, devant(regard.face(tr.arrivee)));
-          if (u["visibilite"]) u["visibilite"].value = visible;
+          u.pointe.value = o.intro && !o.reduit ? (avance < 1 ? Math.min(1, avance * 6) : Math.max(0, 1 - (t - debut - 2.2 - i * 0.35) * 2)) : 0;
+          u.eclat.value += (tr.eclat - u.eclat.value) * Math.min(1, dt * 14);
           const anneauMateriau = tr.rond.material as MeshBasicMaterial;
-          anneauMateriau.opacity = 0.9 * visible * Math.min(1, Math.max(0, (avance - 0.9) / 0.1));
+          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee)) * Math.min(1, Math.max(0, (avance - 0.9) / 0.1));
         });
       },
       redimensionner(diametre, dpr) {

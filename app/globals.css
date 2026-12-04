@@ -1087,49 +1087,42 @@
     color: var(--color-discret);
   }
 
-  /* A country's panel (DESIGN.md §9): on the side at the computer, the whole height under the header on a phone. The
-     globe's labels, which it would cover, fade while it is open: its edge never cuts a word. */
-  .atlas-panneau {
-    position: fixed;
-    z-index: 20;
-    top: 3.5rem;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    width: min(24rem, 100%);
-    padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) 1.5rem;
-    overflow-y: auto;
-    background: var(--color-surface);
-    border-left: 1px solid var(--color-trait-fort);
+  /* How to read the globe: a native disclosure under the scene's one sentence. */
+  .atlas-lire {
+    font-size: var(--text-sm);
+    color: var(--color-discret);
   }
 
-  .atlas-panneau h2 {
-    margin: 0;
-    font-family: var(--font-titre);
-    font-size: var(--text-2xl);
+  .atlas-lire summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
   }
 
-  .atlas-panneau p {
-    margin: 0;
+  .atlas-lire summary::-webkit-details-marker {
+    display: none;
   }
 
-  .atlas-globe[data-panneau="ouvert"] .etiquettes,
-  .atlas-globe[data-panneau="ouvert"] .filets,
-  .atlas-globe[data-panneau="ouvert"] .scene-outils,
-  .atlas-globe-bloc:has(.atlas-globe[data-panneau="ouvert"]) > .releve-note {
-    visibility: hidden;
+  /* The sign of what opens in place: a plus that becomes a minus (DESIGN.md § 5). */
+  .atlas-lire summary::after {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
   }
 
-  @media (max-width: 61.99rem) {
-    .atlas-panneau {
-      left: 0;
-      width: auto;
-      border-left: none;
-      border-top: 1px solid var(--color-trait-fort);
-    }
+  .atlas-lire[open] summary::after {
+    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  }
+
+  .atlas-lire p {
+    margin: 0 0 0.5rem;
+    max-width: 42rem;
   }
 
   /* The accent says « outside the European Union », everywhere (DESIGN.md §1). */
@@ -1363,47 +1356,35 @@
 .scene[data-actif="oui"] canvas {
   touch-action: none;
 }
-.scene-attente {
+/* The static first image of the scene (the poster), drawn by the server: the sphere, the land and the threads at the
+   resting view. It stays until the live scene (or the previous page's image of it) takes over. */
+.scene-poster {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--color-discret);
-  font-size: 0.875rem;
-}
-.scene-attente::before {
-  content: "";
-  position: absolute;
-  width: 72%;
-  aspect-ratio: 1;
-  border: 1px solid var(--color-trait);
-  border-radius: 50%;
-}
-/* The static fallback: a square image of the globe, centred, with the labels in HTML over it. */
-.repli-cadre {
-  position: absolute;
-  inset: 0;
-  margin: auto;
+  width: 100%;
   height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1 / 1;
+  transition: opacity 900ms var(--ease-courbe);
 }
-.scene-repli {
+.scene[data-etat="pret"] .scene-poster,
+.scene[data-reprise="oui"] .scene-poster {
+  opacity: 0;
+}
+.scene[data-reprise="oui"] .scene-poster {
+  transition: none;
+}
+.scene-instantane {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.repli-cadre .filets line {
-  vector-effect: non-scaling-stroke;
+.scene[data-reprise="oui"] canvas {
+  transition: none;
 }
-.etiquette-repli {
-  transform: translate(0, -50%);
-}
-.etiquette-repli[data-cote="gauche"] {
-  transform: translate(-100%, -50%);
+.scene:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 .filets {
   position: absolute;
@@ -1413,7 +1394,7 @@
   pointer-events: none;
   overflow: visible;
 }
-/* The labels of the live scene arrive with the globe, while the threads start to trace themselves. */
+/* The labels of the live scene arrive with the globe. */
 .scene > .filets,
 .scene > .etiquettes {
   animation: apparaitre 900ms 400ms var(--ease-courbe) backwards;
@@ -1423,32 +1404,60 @@
     opacity: 0;
   }
 }
-/* The leader lines run over the globe: the colour of its coasts, which stands out against it in every direction. */
+/* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
 .filets line {
-  stroke: var(--color-filet);
+  stroke: var(--color-encre);
   stroke-width: 1;
   transition: opacity 200ms linear;
+}
+.filets .filet-halo {
+  stroke: var(--color-fond);
+  stroke-width: 3;
 }
 .etiquettes {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+.etiquettes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etiquettes li {
+  display: contents;
+}
+/* A plate has a solid ground: it stays readable over the page as over the globe. It is a link to the country's page. */
 .etiquette-pays {
   position: absolute;
   left: 0;
   top: 0;
+  display: block;
+  min-height: 1.375rem;
   padding: 0.125rem 0.4rem;
   font-family: var(--font-texte);
   font-size: 0.75rem;
   line-height: 1.3;
   white-space: nowrap;
   color: var(--color-encre);
+  text-decoration: none;
   background: var(--color-fond);
-  border: 1px solid var(--color-trait);
+  border: 1px solid var(--color-trait-fort);
   border-radius: var(--radius-trait);
+  pointer-events: none;
   transition: opacity 200ms linear;
   will-change: transform;
+}
+.etiquette-pays[data-visible="oui"] {
+  pointer-events: auto;
+}
+a.etiquette-pays:hover,
+a.etiquette-pays:focus-visible {
+  border-color: var(--color-accent);
+}
+a.etiquette-pays:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 .etiquette-pays b {
   font-weight: 600;
@@ -1457,6 +1466,28 @@
 }
 .etiquette-pays[data-hors-ue="oui"] b {
   color: var(--color-accent);
+}
+/* What the pointer is over: the country, its figure, its side of the European border. */
+.scene-bulle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 16rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--color-encre);
+  background: var(--color-surface);
+  border: 1px solid var(--color-trait-fort);
+  border-radius: var(--radius-trait);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.scene-bulle[data-visible="non"] {
+  display: none;
+}
+.scene-bulle[data-hors="oui"] {
+  border-color: var(--color-accent);
 }
 /* The buttons sit in the bottom corners, outside the disc of the globe; the space between them lets the globe through. */
 .scene-outils {
@@ -1474,6 +1505,10 @@
 }
 .bouton-explorer {
   margin-right: auto;
+}
+.bouton-zoom {
+  font-size: 1.25rem;
+  line-height: 1;
 }
 @media (max-width: 61.99rem) {
   .scene-outils {

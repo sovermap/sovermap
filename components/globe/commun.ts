@@ -5,7 +5,9 @@ import {
   CatmullRomCurve3,
   Color,
   DoubleSide,
+  GreaterDepth,
   Float32BufferAttribute,
+  LessEqualDepth,
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
@@ -21,7 +23,7 @@ import type { Jetons } from "@/lib/design/tokens";
 import type { Fil, Monde } from "./geo";
 
 export type { Jetons };
-export type Etiquette = { code: string; x: number; y: number; visible: boolean };
+export type Etat = { lat: number; lon: number; zoom: number };
 
 /** What the page asks of a scene; the page owns the loop, the pointer and the labels. */
 export type Scene = {
@@ -31,16 +33,35 @@ export type Scene = {
   taille(largeur: number, hauteur: number, dpr: number): void;
   glisser(dx: number, dy: number): void;
   lacher(): void;
-  survoler(nx: number, ny: number): void;
-  choisir(nx: number, ny: number): string | null;
+  /** The country under a pointer position (normalised, -1 to 1): a point or a thread within `tolerance` pixels first, then the land. */
+  trouver(nx: number, ny: number, tolerance?: number): string | null;
+  /** Lights the thread of a country (null: none). */
+  survoler(code: string | null): void;
   centrer(code: string | null): void;
   recentrer(): void;
-  /** Where the labels point to, and (optional) the visible threads as screen polylines, which the labels keep clear of. */
-  etiquettes(largeur: number, hauteur: number, sortie: Etiquette[], fils?: { x: number; y: number }[][]): void;
+  /** Zooms by a factor (more than 1 comes closer), towards a pointer position when given. */
+  zoomer(facteur: number, nx?: number, ny?: number): void;
+  /** The view (the zoom is its target) and what the labels need to place themselves. */
+  etat(): Etat & { distance: number; aspect: number };
+  /** Is the globe at rest, swinging by itself? */
+  enRepos(): boolean;
+  /** A small image of the globe as drawn now (a data address), for the next page to show at once. */
+  instantane(largeurMax: number): string | null;
   calme(): void;
   liberer(): void;
 };
-export type Options = { canvas: HTMLCanvasElement; monde: Monde; fils: Fil[]; origine: Fil; jetons: Jetons; reduit: boolean };
+export type Options = {
+  canvas: HTMLCanvasElement;
+  monde: Monde;
+  fils: Fil[];
+  origine: Fil;
+  jetons: Jetons;
+  reduit: boolean;
+  /** The view of the previous page of the session (the language switch keeps it), or null. */
+  reprise: Etat | null;
+  /** Do the threads trace themselves (the first time of the session)? */
+  intro: boolean;
+};
 export type Fabrique = (o: Options) => Scene;
 
 /** Polylines of [lon, lat, lon, lat…] turned into the vertex pairs of LineSegments. */
@@ -65,23 +86,26 @@ export function tube(points: [number, number, number][], rayon: number): TubeGeo
 }
 
 /**
- * A thread that draws itself on arrival (progres), with a light at its tip that runs along it once (pointe), and
- * that fades out when its country goes behind the globe (visibilite). It is opaque and passes above the map: the
- * coasts and the graticule never show through it.
+ * The uniforms of a thread, shared by its two drawings: the front one, opaque and above the map (the coasts and the
+ * graticule never show through it), and the ghost one, which shows only what the globe hides, in transparency: a thread
+ * that goes behind the Earth is never cut, it is seen through it.
  */
-/** The colour shows as written (conversion to the screen); the light at the tip mixes it towards white on screen. */
-export function materiauFil(couleur: string, opacite = 1): ShaderMaterial {
+export const uniformesFil = (couleur: string) => ({
+  couleur: { value: new Color(couleur) },
+  progres: { value: 0 },
+  pointe: { value: 0 },
+  eclat: { value: 0 },
+});
+type UniformesFil = ReturnType<typeof uniformesFil>;
+
+/** The colour shows as written (conversion to the screen); the light at the tip and the glow mix it towards white on screen. */
+export function materiauFil(u: UniformesFil, fantome: boolean): ShaderMaterial {
   return new ShaderMaterial({
-    transparent: true,
-    depthWrite: true,
+    transparent: fantome,
+    depthWrite: !fantome,
+    depthFunc: fantome ? GreaterDepth : LessEqualDepth,
     blending: NormalBlending,
-    uniforms: {
-      couleur: { value: new Color(couleur) },
-      opacite: { value: opacite },
-      progres: { value: 0 },
-      pointe: { value: 0 },
-      visibilite: { value: 1 },
-    },
+    uniforms: { ...u, opacite: { value: fantome ? 0.34 : 1 } },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
@@ -93,13 +117,13 @@ export function materiauFil(couleur: string, opacite = 1): ShaderMaterial {
       uniform float opacite;
       uniform float progres;
       uniform float pointe;
-      uniform float visibilite;
+      uniform float eclat;
       varying vec2 vUv;
       void main() {
-        if (vUv.x > progres || visibilite < 0.01) discard;
+        if (vUv.x > progres) discard;
         float lueur = pointe * exp(-pow((progres - vUv.x) * 14.0, 2.0));
-        vec3 vu = mix(sRGBTransferOETF(vec4(couleur, 1.0)).rgb, vec3(1.0), lueur * 0.75);
-        gl_FragColor = vec4(sRGBTransferEOTF(vec4(vu, 1.0)).rgb, min(1.0, opacite * visibilite));
+        vec3 vu = mix(sRGBTransferOETF(vec4(couleur, 1.0)).rgb, vec3(1.0), min(1.0, lueur * 0.75 + eclat * 0.4));
+        gl_FragColor = vec4(sRGBTransferEOTF(vec4(vu, 1.0)).rgb, opacite);
         #include <colorspace_fragment>
       }`,
   });

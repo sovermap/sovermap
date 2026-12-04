@@ -1,0 +1,123 @@
+// The camera of the globe, as numbers: no three.js here, so that the server draws the static first image of the scene
+// (the poster) and the browser draws the live one with the very same geometry. Proposal A of the globe (rule 0.4).
+import { surSphere, versLatLon, type Fil } from "./geo";
+
+export const RAD = Math.PI / 180;
+/** The vertical field of view of the camera (degrees). */
+export const FOV = 35;
+const TAN = Math.tan((FOV / 2) * RAD);
+/** The tangent of half the vertical field of view: wider on a portrait scene, so that the whole globe stays in its width. */
+export const tangente = (aspect: number): number => (aspect < 1 ? TAN / aspect : TAN);
+
+export type Pose = { lat: number; lon: number };
+export type V3 = [number, number, number];
+
+/** A thread rises like a trajectory with its length: a short one lies on the map, the longest ones reach 0.26 radius. */
+export const hauteurArc = (omega: number): number => 0.26 * Math.sin(omega / 2) ** 1.1;
+
+/** The radius of the tube of a thread: its thickness says the number of domains (a few pixels to about twelve). */
+export const rayonFil = (sites: number): number => 0.0028 + 0.00062 * Math.sqrt(Math.max(0, sites));
+
+/** The angle between two places (radians). */
+export function angle(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const va = surSphere(a.lat, a.lon);
+  const vb = surSphere(b.lat, b.lon);
+  return Math.acos(Math.min(1, Math.max(-1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2])));
+}
+
+/**
+ * Points of a thread: a great-circle arc raised above the sphere, highest in the middle, its ends at `rayonBout` (just
+ * above the surface, so that the tube never sinks into it). Same curve for the tube, the poster and the labels' clear zones.
+ */
+export function arc(a: { lat: number; lon: number }, b: { lat: number; lon: number }, n: number, rayonBout: number): V3[] {
+  const va = surSphere(a.lat, a.lon);
+  const vb = surSphere(b.lat, b.lon);
+  const omega = angle(a, b);
+  const s = Math.sin(omega) || 1;
+  const h = hauteurArc(omega);
+  const points: V3[] = [];
+  for (let i = 0; i <= n; i += 1) {
+    const t = i / n;
+    const k1 = Math.sin((1 - t) * omega) / s;
+    const k2 = Math.sin(t * omega) / s;
+    const r = rayonBout + h * Math.sin(Math.PI * t);
+    points.push([(k1 * va[0] + k2 * vb[0]) * r, (k1 * va[1] + k2 * vb[1]) * r, (k1 * va[2] + k2 * vb[2]) * r]);
+  }
+  return points;
+}
+
+/** The view that holds France and every country of arrival: the centre of (about) the smallest cap that contains them. */
+export function poseDeRepos(origine: { lat: number; lon: number }, fils: readonly Fil[]): Pose {
+  const pts = [origine, ...fils].map((f) => surSphere(f.lat, f.lon));
+  if (fils.length === 0) return { lat: origine.lat, lon: origine.lon };
+  // The weighted mean first (France and the heaviest countries count most), then pushed towards the farthest point
+  // until no point is farther than the others can be: all of them stay well in front of the camera.
+  let c: V3 = [0, 0, 0];
+  const poids = [Math.sqrt(fils.reduce((s, f) => s + f.sites, 0)), ...fils.map((f) => Math.sqrt(f.sites))];
+  pts.forEach((p, i) => {
+    const w = poids[i] ?? 1;
+    c = [c[0] + p[0] * w, c[1] + p[1] * w, c[2] + p[2] * w];
+  });
+  const norme = (v: V3): V3 => {
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  };
+  c = norme(c);
+  for (let i = 0; i < 60; i += 1) {
+    let loin = pts[0] ?? c;
+    let dmin = 2;
+    for (const p of pts) {
+      const d = c[0] * p[0] + c[1] * p[1] + c[2] * p[2];
+      if (d < dmin) [dmin, loin] = [d, p];
+    }
+    c = norme([c[0] + (loin[0] - c[0]) * 0.06, c[1] + (loin[1] - c[1]) * 0.06, c[2] + (loin[2] - c[2]) * 0.06]);
+  }
+  const { lat, lon } = versLatLon(c[0], c[1], c[2]);
+  // Never seen from too high: the threads must rise above the globe, not lie flat against it.
+  return { lat: Math.max(-30, Math.min(34, lat)), lon };
+}
+
+/** The camera's distance that keeps the sphere and the highest thread in the frame (the radius of their envelope). */
+export function distanceDeRepos(origine: { lat: number; lon: number }, fils: readonly Fil[]): number {
+  const h = Math.max(0.03, ...fils.map((f) => hauteurArc(angle(origine, f)) + rayonFil(f.sites)));
+  const enveloppe = 1 + h + 0.05;
+  return enveloppe / Math.sin((FOV / 2) * RAD);
+}
+
+/** Where a point of the scene (a sphere of radius 1, turned to `pose`) appears: unit square, y down; and how much it faces the camera. */
+export function projeter(p: V3, pose: Pose, distance: number, aspect = 1): { x: number; y: number; z: number; face: number; profondeur: number } {
+  const b = -pose.lon * RAD;
+  const a = pose.lat * RAD;
+  const x1 = p[0] * Math.cos(b) + p[2] * Math.sin(b);
+  const z1 = -p[0] * Math.sin(b) + p[2] * Math.cos(b);
+  const y2 = p[1] * Math.cos(a) - z1 * Math.sin(a);
+  const z2 = p[1] * Math.sin(a) + z1 * Math.cos(a);
+  const profondeur = distance - z2;
+  const longueur = Math.hypot(x1, y2, z2) || 1;
+  // How much the point faces the camera: the dot of its direction with the direction to the camera.
+  const vx = -x1;
+  const vy = -y2;
+  const vz = distance - z2;
+  const lv = Math.hypot(vx, vy, vz) || 1;
+  const face = (x1 * vx + y2 * vy + z2 * vz) / (longueur * lv);
+  const t = tangente(aspect);
+  return { x: (x1 / (profondeur * t * aspect) + 1) / 2, y: (1 - y2 / (profondeur * t)) / 2, z: z2, face, profondeur };
+}
+
+/** A point is hidden by the sphere when the segment from the camera to it crosses the unit sphere. */
+export function cachePar(p: V3, pose: Pose, distance: number): boolean {
+  const b = -pose.lon * RAD;
+  const a = pose.lat * RAD;
+  const x1 = p[0] * Math.cos(b) + p[2] * Math.sin(b);
+  const z1 = -p[0] * Math.sin(b) + p[2] * Math.cos(b);
+  const y2 = p[1] * Math.cos(a) - z1 * Math.sin(a);
+  const z2 = p[1] * Math.sin(a) + z1 * Math.cos(a);
+  // The segment from the camera C = (0, 0, d) to the point Q; its point nearest to the origin, P = C + s (Q - C).
+  const dz = z2 - distance;
+  const l2 = x1 * x1 + y2 * y2 + dz * dz || 1;
+  const s = Math.max(0, Math.min(1, (-distance * dz) / l2));
+  const px = x1 * s;
+  const py = y2 * s;
+  const pz = distance + dz * s;
+  return px * px + py * py + pz * pz < 0.9995;
+}
