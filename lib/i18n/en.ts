@@ -516,6 +516,9 @@ export const en = {
     chapo:
       "The ministries and State services to which the Référentiel de l’organisation administrative de l’État (DILA) links measured sites, in alphabetical order.",
     entete: (n: string) => `${n} ministries and services`,
+    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    traductionNote: "Official names stay in French; the translation in brackets is descriptive, not an official name.",
+    traduction: (en: string) => `In English, descriptively: ${en}. Not an official name.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
     /** The table's columns (point 11, Q2 A). */
     colonnes: { ministere: "Ministry or service", domaines: "Domains" },

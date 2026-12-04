@@ -6,6 +6,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
 import { langueDesDonnees } from "@/components/texte/Francais";
+import { traductionMinistere } from "@/lib/donnees/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
@@ -85,6 +86,10 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
       <h1 className="titre-page" lang={langueDesDonnees(langue)}>
         {m.nom}
       </h1>
+      {/* A short descriptive translation, never an official name (F.15). */}
+      {langue === "en" && traductionMinistere(m.nom) !== null ? (
+        <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
+      ) : null}
       <p className="releve-note">
         <Link href={chemin(langue, `/ministeres/comparer?a=${m.slug}`)} prefetch={false}>
           {t.comparer.lienDepuis}

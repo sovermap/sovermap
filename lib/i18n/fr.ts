@@ -501,6 +501,10 @@ export const fr = {
     chapo:
       "Les ministères et les services de l’État auxquels le Référentiel de l’organisation administrative de l’État (DILA) rattache des sites mesurés, dans l’ordre alphabétique.",
     entete: (n: string) => `${n}${NBSP}ministères et services`,
+    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    traductionNote:
+      "Les noms officiels restent en français ; la traduction entre parenthèses est descriptive, ce n’est pas un nom officiel.",
+    traduction: (en: string) => `En anglais, description : ${en}`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
     /** The table's columns (point 11, Q2 A). */
     colonnes: { ministere: "Ministère ou service", domaines: "Domaines" },

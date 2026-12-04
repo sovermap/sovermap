@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
-import { AvecValeurFrancaise } from "@/components/texte/Francais";
+import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-propre";
@@ -259,7 +259,11 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
           <ul className="liste-releve">
             {parMinisteres.map(({ ministere, nombre: n }) => (
               <li key={ministere.id}>
-                <Link href={chemin(langue, `/ministeres/${ministere.slug}`)} prefetch={false}>
+                <Link
+                  href={chemin(langue, `/ministeres/${ministere.slug}`)}
+                  prefetch={false}
+                  lang={langueDesDonnees(langue)}
+                >
                   {ministere.nom}
                 </Link>{" "}
                 <span className="valeur">{nombre(n)}</span>

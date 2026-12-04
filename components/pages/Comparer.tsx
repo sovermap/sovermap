@@ -12,6 +12,7 @@ import { CATEGORIES, domainesServis, estSlug, listeMinisteres } from "@/lib/donn
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
@@ -89,7 +90,7 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           {t.choixVide}
         </option>
         {liste.map((m) => (
-          <option key={m.id} value={m.slug}>
+          <option key={m.id} value={m.slug} lang={langueDesDonnees(langue)}>
             {m.nom}
           </option>
         ))}
