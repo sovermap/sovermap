@@ -5,6 +5,7 @@
 // Nothing here comes from a source kept for control only (RIS, RIPEstat, RDAP, Team Cymru): the records hold none.
 import { createHash } from "node:crypto";
 import { referenceACiter } from "./citer";
+import { DESCRIPTIONS_EN, RAISONS_OUVERTES, RESSOURCES_EN } from "./ouvertes-en";
 import type { EnregistrementDomaine, EnregistrementNom, Etat, Organisme, Societe } from "./publication";
 import type { Categorie, Niveau } from "./types";
 
@@ -118,6 +119,12 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     type: "string",
     description: "Le niveau de confiance : confirmed (deux sources par couche), probable (une source) ou undetermined.",
   },
+  {
+    name: "undetermined_reason",
+    type: "string",
+    description:
+      "Pourquoi la catégorie de la couche web est non déterminée (méthode 0.4) : parent_not_found (la société est connue, sa maison mère a été cherchée et non trouvée), operator_unknown (un réseau n'est relié à aucune société), addresses_incomplete, no_address, resolvers_disagree ou too_few_sources ; vide quand elle est déterminée ou que le nom web ne répond pas.",
+  },
   { name: "cdn", type: "string", description: "Le réseau de diffusion placé devant le site, s'il y en a un." },
   {
     name: "nameservers_category",
@@ -180,7 +187,12 @@ const CHAMPS_MINISTERES: readonly Champ[] = [
   },
   { name: "outside_eu_confirmed", type: "integer", description: "Dont servis hors de l'UE, « confirmé »." },
   { name: "outside_eu_probable", type: "integer", description: "Dont servis hors de l'UE, « probable »." },
-  { name: "undetermined", type: "integer", description: "Dont « non déterminé »." },
+  {
+    name: "undetermined",
+    type: "integer",
+    description:
+      "Dont « non déterminé », quelle qu'en soit la raison (le chiffre-titre compte à part ceux dont la société est connue et la maison mère non trouvée).",
+  },
 ];
 
 const CHAMPS_PAYS: readonly Champ[] = [
@@ -263,6 +275,7 @@ export function lignesDomaines(etat: Etat, refs: Referentiels): Ligne[] {
         category: web === undefined ? CATEGORIES_EN["non déterminé"] : CATEGORIES_EN[web.categorie],
         outside_eu: web?.horsUE ?? null,
         level: web === undefined ? NIVEAUX_EN["non déterminé"] : NIVEAUX_EN[web.niveau],
+        undetermined_reason: web?.raison === undefined ? null : (RAISONS_OUVERTES[web.raison] ?? null),
         cdn: web?.cdn?.id ?? null,
         nameservers_category: CATEGORIES_EN[d.serveursDeNoms.categorie],
         mail_category: CATEGORIES_EN[d.messagerie.categorie],
@@ -413,6 +426,8 @@ export function fichiersOuverts(
     name: "sovermap",
     title: "Sovermap : qui héberge les sites publics français",
     description: `L'état publié du ${jour.date} : pour chaque site public mesuré, l'exploitant qui le sert, et les pays de son siège et de celui de sa maison mère.`,
+    title_en: "Sovermap: who hosts the French public websites",
+    description_en: `The state published on ${jour.date}: for each public website measured, the operator that serves it, and the countries of its headquarters and of its parent company's.`,
     version: jour.date,
     created: jour.heure,
     sovermap: { method: jour.methode, ...statut },
@@ -443,7 +458,14 @@ export function fichiersOuverts(
       mediatype: "text/csv",
       encoding: "utf-8",
       description,
-      schema: { fields: champs },
+      description_en: RESSOURCES_EN[nom as keyof typeof RESSOURCES_EN],
+      // The fields are described in French (description) and in English (description_en), F.15.
+      schema: {
+        fields: champs.map((c) => ({
+          ...c,
+          description_en: DESCRIPTIONS_EN[nom as keyof typeof DESCRIPTIONS_EN][c.name] ?? "",
+        })),
+      },
     })),
   };
   fichiers.set("datapackage.json", `${JSON.stringify(paquet, null, 2)}\n`);

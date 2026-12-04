@@ -27,7 +27,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "sovermap-ministries.json": "the ministries and services (JSON)",
     "sovermap-countries.csv": "the countries of the headquarters (CSV)",
     "sovermap-countries.json": "the countries of the headquarters (JSON)",
-    "datapackage.json": "the schema of each file, its fields described in French, its licence and its sources",
+    "datapackage.json":
+      "the schema of each file, its fields described in French and in English, its licence and its sources",
     SHA256SUMS: "the checksums",
     "donnees-courant.tar.gz": "the day’s complete state, as the site reads it",
   },
