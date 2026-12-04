@@ -11,23 +11,32 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const DEPOT = process.cwd();
 const FIXTURES = path.join(DEPOT, "tests", "fixtures", "jour");
 
-/** The script of the step « publie » of the job « jour », dedented, as bash runs it. */
-function scriptDuJour(): string {
+/**
+ * The script of a step, dedented, as bash runs it: the `run: |` block that follows the line `premiere` (the first line of
+ * its script) after the line `entete` (the job's own line, or a step's: where to start looking).
+ */
+function scriptDe(entete: string, premiere: string): string {
   const texte = readFileSync(path.join(DEPOT, ".github", "workflows", "collecte.yml"), "utf8");
   const lignes = texte.split("\n");
-  const debutJob = lignes.findIndex((l) => l === "  jour:");
-  const etape = lignes.findIndex((l, i) => i > debutJob && l === "      - id: publie");
-  const run = lignes.findIndex((l, i) => i > etape && l === "        run: |");
-  expect(debutJob).toBeGreaterThan(0);
-  expect(etape).toBeGreaterThan(debutJob);
-  expect(run).toBeGreaterThan(etape);
+  const debut = lignes.findIndex((l) => l === entete);
+  const ligne = lignes.findIndex((l, i) => i > debut && l.trim() === premiere);
+  expect(debut, entete).toBeGreaterThan(0);
+  expect(ligne, premiere).toBeGreaterThan(debut);
   const corps: string[] = [];
-  for (let i = run + 1; i < lignes.length; i += 1) {
+  for (let i = ligne; i < lignes.length; i += 1) {
     const l = lignes[i] ?? "";
     if (l !== "" && !l.startsWith("          ")) break;
     corps.push(l.slice(10));
   }
   return `#!/usr/bin/env bash\nset -eo pipefail\n${corps.join("\n")}\n`;
+}
+
+/** The script of the step « publie » of the job « jour », dedented, as bash runs it. */
+function scriptDuJour(): string {
+  return scriptDe(
+    "  jour:",
+    "# The published day. Not found (HTTP 404: no data branch yet, the first day) reads as none; any other error",
+  );
 }
 
 const SHA = "aaaa1111bbbb2222cccc3333dddd4444eeee5555";
@@ -245,5 +254,109 @@ describe("the « jour » step of the collection, run (B.3 of chantier 4)", () =>
   it("keeps its error path: a published state that cannot be read stops the step in error (never « not done »)", () => {
     expect(script).toContain("echo \"jour : l'état publié n'a pas pu être lu ; rien n'est mesuré.\" >&2");
     expect(script).toMatch(/pas pu être lu[^\n]*\n\s+exit 1/);
+  });
+});
+
+// The step that lays the mark « measurement started » of the first half: it refuses, in red, what the « jour » step lets
+// through when its clock has moved (a re-run after midnight, after 18:30 UTC), and what two starts could race for.
+type ScenarioTemoin = {
+  nom: string;
+  heure: string;
+  jour?: string;
+  caches: { key: string; createdAt: string }[];
+  execution?: string;
+  accepte: boolean;
+};
+const SCENARIOS_TEMOIN: ScenarioTemoin[] = [
+  { nom: "a new day: the mark may be laid", heure: "04:05", caches: [], accepte: true },
+  {
+    nom: "a re-run after midnight: the day to measure is no longer the clock's, refused",
+    heure: "00:30",
+    jour: "2026-12-03",
+    caches: [],
+    accepte: false,
+  },
+  {
+    nom: "after 18:30 UTC: refused (a measurement that could cross midnight)",
+    heure: "18:40",
+    caches: [],
+    accepte: false,
+  },
+  {
+    nom: "three starts already made: refused",
+    heure: "15:20",
+    caches: [
+      cache(`collecte-commencee-${JOUR}-1`, "04:02"),
+      cache(`collecte-commencee-${JOUR}-2`, "07:30"),
+      cache(`collecte-commencee-${JOUR}-3`, "11:00"),
+    ],
+    accepte: false,
+  },
+  {
+    nom: "this very run's own mark exists (a re-run of its jobs): refused",
+    heure: "04:20",
+    execution: "555",
+    caches: [cache(`collecte-commencee-${JOUR}-555`, "04:05")],
+    accepte: false,
+  },
+  {
+    nom: "a start 60 minutes ago: refused",
+    heure: "09:50",
+    caches: [cache(`collecte-commencee-${JOUR}-1`, "08:50")],
+    accepte: false,
+  },
+  {
+    nom: "a start 160 minutes ago: the mark may be laid",
+    heure: "09:50",
+    caches: [cache(`collecte-commencee-${JOUR}-1`, "07:10")],
+    accepte: true,
+  },
+  {
+    nom: "the marks of the second halves are not starts: the mark may be laid",
+    heure: "09:50",
+    caches: [
+      cache(`collecte-commencee-${JOUR}-1`, "04:02"),
+      cache(`collecte-commencee-${JOUR}-moitie2-1`, "09:00"),
+    ].map((c, i) => (i === 0 ? { ...c, createdAt: "2026-12-04T05:00:00Z" } : c)),
+    accepte: true,
+  },
+];
+
+describe("the marker step of the first half, run (B.3 of chantier 4)", () => {
+  let dossier = "";
+  const script = scriptDe("  mesurer-1:", 'if [ "$(date -u +%F)" != "$DATE" ]; then');
+
+  beforeAll(() => {
+    dossier = mkdtempSync(path.join(tmpdir(), "temoin-"));
+    for (const nom of ["gh", "jq", "date"]) {
+      const lanceur = path.join(dossier, nom);
+      writeFileSync(
+        lanceur,
+        `#!/usr/bin/env bash\nexec node "${path.join(FIXTURES, `${nom}.mjs`).replace(/\\/g, "/")}" "$@"\n`,
+      );
+      chmodSync(lanceur, 0o755);
+    }
+    writeFileSync(path.join(dossier, "temoin.sh"), script);
+  });
+  afterAll(() => rmSync(dossier, { recursive: true, force: true }));
+
+  it.each(SCENARIOS_TEMOIN)("$nom", (s) => {
+    writeFileSync(path.join(dossier, "scenario.json"), JSON.stringify({ publie: "2026-12-03", caches: s.caches }));
+    writeFileSync(path.join(dossier, "resume.md"), "");
+    const r = spawnSync("bash", [path.join(dossier, "temoin.sh").replace(/\\/g, "/")], {
+      cwd: dossier,
+      env: {
+        ...process.env,
+        PATH: `${dossier.replace(/\\/g, "/")}${path.delimiter}${process.env["PATH"] ?? ""}`,
+        SCENARIO: path.join(dossier, "scenario.json"),
+        MAINTENANT: `${JOUR}T${s.heure}:00Z`,
+        GITHUB_REPOSITORY: "sovermap/sovermap",
+        GITHUB_RUN_ID: s.execution ?? "999",
+        GITHUB_STEP_SUMMARY: path.join(dossier, "resume.md").replace(/\\/g, "/"),
+        DATE: s.jour ?? JOUR,
+      },
+      encoding: "utf8",
+    });
+    expect(r.status === 0, `${r.stdout}${r.stderr}`).toBe(s.accepte);
   });
 });
