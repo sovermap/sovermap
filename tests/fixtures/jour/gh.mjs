@@ -25,7 +25,9 @@ if (args[0] === "api") {
   const jq = valeur("--jq") ?? "";
   const liste = scenario.caches.filter((c) => c.key.startsWith(prefixe));
   const env = process.env;
-  if (jq === "length") console.log(String(liste.length));
+  // Without `--jq`, the raw list (« --json key,createdAt »): the step « depart » of the job « alerter » reads it.
+  if (jq === "") console.log(JSON.stringify(liste));
+  else if (jq === "length") console.log(String(liste.length));
   else if (jq === ".") console.log(JSON.stringify(liste));
   else if (jq.startsWith('map(select(.key | contains("-moitie2-") | not))'))
     console.log(JSON.stringify(liste.filter((c) => !c.key.includes("-moitie2-"))));
@@ -40,4 +42,7 @@ if (args[0] === "api") {
     console.error(`filtre jq inconnu : ${jq}`);
     process.exit(9);
   }
+} else if (args[0] === "run" && args[1] === "list") {
+  // The runs of the collection, as the scenario gives them (« gh run list --json createdAt,event »).
+  console.log(JSON.stringify(scenario.executions ?? []));
 } else inconnu();

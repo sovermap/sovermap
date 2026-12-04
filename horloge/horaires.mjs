@@ -217,6 +217,71 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
 }
 
 /**
+ * Does a start of the collection remain possible today? The alert « Collecte bloquée » (issue and e-mail) is sent only
+ * when none does (the owner's answer to point 12, 04/12/2026: on 04/12 it went at 07:11 and 10:58, Paris time, then the
+ * day was published at 15:04); a run that failed while a start remains writes to its own summary only. The same rules as
+ * the workflow's « jour » step and the clock's:
+ *  - the day is not closed: no measurement of it is kept for tomorrow (a trustworthy measurement that no guard let
+ *    through ends the day, `collecte-veille-<jour>-`);
+ *  - a start remains in the kind of start the next run will be: when a first half that ended well is kept (a complete
+ *    mark of this commit, and the half itself still in the cache), only a second half is left, with its own count of
+ *    three; otherwise a whole start, three a day at most (the marks `collecte-commencee-<jour>-`, those of the second
+ *    halves, `-moitie2-`, left out of the count);
+ *  - fewer than COLLECTE_DEPARTS_MAX runs of the collection were created today (a trial aside);
+ *  - the clock still has a turn before COLLECTE_FIN_MINUTES (18:00 UTC; its last turn is 17:45): its first turn is the first
+ *    quarter of an hour at or after `maintenant`, and after COLLECTE_ECART_MINUTES from the creation of the day's last
+ *    run. A start of GitHub's scheduler (03:17, 09:47, 15:17) could not come earlier than that: it needs 150 minutes
+ *    after the last mark, which is laid after the run is created.
+ * @param {{ maintenant: number, jour: string, sha: string, caches: { key: string, createdAt: string }[], creations: number[] }} etat
+ *   the instant (milliseconds), the day (« AAAA-MM-JJ »), the commit of the run, the Actions caches of the collection (every
+ *   key starting with « collecte- »), and the creation instants of the day's runs of the collection, a pull request's trial
+ *   left out
+ * @returns {{ possible: boolean, raison: string }} a sentence for the run's summary and the issue
+ */
+export function departRestePossible({ maintenant, jour, sha, caches, creations }) {
+  const cles = caches.map((c) => c.key);
+  if (cles.some((k) => k.startsWith(`collecte-veille-${jour}-`))) {
+    return { possible: false, raison: "Une mesure fiable du jour est gardée pour demain : le jour est clos." };
+  }
+  // The first half kept, as the « jour » step reads it: a mark « complete » of this commit, and the half itself.
+  const completes = caches
+    .filter((c) => c.key.startsWith(`collecte-tranche-1-complete-${jour}-`) && c.key.includes(`-${sha}-`))
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  const numero = completes.at(-1)?.key.split("-").at(-1) ?? "";
+  const moitieGardee = numero !== "" && cles.includes(`collecte-tranche-1-${jour}-${numero}`);
+  const secondes = cles.filter((k) => k.startsWith(`collecte-commencee-${jour}-moitie2-`)).length;
+  const entiers = cles.filter((k) => k.startsWith(`collecte-commencee-${jour}-`) && !k.includes("-moitie2-")).length;
+  if (moitieGardee && secondes >= 3) {
+    return { possible: false, raison: "Les trois secondes moitiés du jour ont déjà commencé." };
+  }
+  if (!moitieGardee && entiers >= 3) {
+    return { possible: false, raison: "Les trois départs du jour ont déjà commencé." };
+  }
+  if (creations.length >= COLLECTE_DEPARTS_MAX) {
+    return {
+      possible: false,
+      raison: `${COLLECTE_DEPARTS_MAX} exécutions de la collecte ont déjà été créées aujourd'hui.`,
+    };
+  }
+  const derniere = creations.length === 0 ? maintenant : Math.max(...creations);
+  const tourMs = TOUR_MINUTES * MINUTE;
+  const tour = Math.ceil(Math.max(maintenant, derniere + COLLECTE_ECART_MINUTES * MINUTE) / tourMs) * tourMs;
+  const d = new Date(tour);
+  const minutes = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (d.toISOString().slice(0, 10) !== jour || minutes >= COLLECTE_FIN_MINUTES) {
+    return {
+      possible: false,
+      raison: `L'horloge ne peut plus lancer de départ avant ${String(COLLECTE_FIN_MINUTES / 60)}:00 UTC (son prochain tour possible serait à ${d.toISOString().slice(11, 16)} UTC).`,
+    };
+  }
+  const quand = d.toISOString().slice(11, 16);
+  return {
+    possible: true,
+    raison: `${moitieGardee ? "La seconde moitié du jour peut encore être lancée" : "Un départ du jour peut encore être lancé"} par l'horloge à ${quand} UTC au plus tôt (avant ${String(COLLECTE_FIN_MINUTES / 60)}:00 UTC).`,
+  };
+}
+
+/**
  * The runs to start again, now: for each workflow the clock may start, its last scheduled time between
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
  * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never

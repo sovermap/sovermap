@@ -499,4 +499,38 @@ describe("the collection's workflow", () => {
   it("tells the owner when the relaunch itself fails (the review of 04/12/2026): no silent red run", () => {
     expect(tache("alerter")).toContain("needs.relancer.result == 'failure'");
   });
+
+  it("opens the issue and sends the e-mail only when no start of the day remains possible (point 12, 04/12/2026)", () => {
+    const alerte = tache("alerter");
+    // The rule is the clock's, in one place (horloge/horaires.mjs), read by a plain Node.js script: no npm ci, no secret.
+    expect(alerte).toContain("node scripts/controle/depart-possible.mjs");
+    expect(alerte).not.toMatch(/run: npm ci/);
+    expect(readFileSync("scripts/controle/depart-possible.mjs", "utf8")).toContain("departRestePossible");
+    // Its rights: the issue, the day's marks and runs (read), the checkout of the rule; nothing else.
+    expect(alerte).toMatch(
+      /permissions:\n {6}issues: write[^\n]*\n {6}actions: read[^\n]*\n {6}contents: read[^\n]*\n/,
+    );
+    // A step that fails gives no answer, and the alert goes: the step may fail without stopping the job.
+    const depart = alerte.slice(alerte.indexOf("- id: depart"));
+    expect(depart.slice(0, depart.indexOf("\n      - if:"))).toContain("continue-on-error: true");
+    // While a start remains: nothing opened or sent, the run only says so in its own summary, and still ends in red.
+    const reste = alerte.slice(alerte.indexOf("- if: steps.depart.outputs.possible == 'true'"));
+    expect(reste.slice(0, reste.indexOf("\n      - if:", 10))).toContain("exit 1");
+    expect(reste.slice(0, reste.indexOf("\n      - if:", 10))).toContain('tee -a "$GITHUB_STEP_SUMMARY"');
+    // The issue (and so its e-mail, which follows the issue's number) only when none remains or the rule gave no answer.
+    expect(alerte).toMatch(
+      /- name: Ouvrir ou commenter l'issue « Collecte bloquée »\n {8}if: steps\.depart\.outputs\.possible != 'true'/,
+    );
+    expect(alerte).toContain("- if: steps.depart.outputs.possible != 'true'\n        uses: actions/download-artifact");
+    expect(workflow).toMatch(
+      /alerte:\n {4}needs: alerter\n {4}if: always\(\) && needs\.alerter\.outputs\.nouvelle != ''/,
+    );
+    // No expression in the scripts: the rule's sentence reaches the shell through the environment.
+    for (const [nom, script] of [
+      ["depart", depart.slice(depart.indexOf("run: |"), depart.indexOf("\n      - if:"))],
+      ["issue", alerte.slice(alerte.indexOf("id: issue"))],
+    ] as const) {
+      expect(script.slice(script.indexOf("run: |")), nom).not.toContain("${{");
+    }
+  });
 });
