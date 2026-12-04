@@ -302,7 +302,6 @@ export const fr = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
     },
-    /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
       "mere-non-trouvee": "maison mère non trouvée",
@@ -313,13 +312,15 @@ export const fr = {
       desaccord: "résolveurs en désaccord",
       "sources-insuffisantes": "sources insuffisantes",
     },
+    /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
     raisonTitre: "Pourquoi « non déterminé »",
     raisons: {
       "mere-non-trouvee":
         "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
       "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
       "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
-      "hotes-muets": "Aucun des serveurs n’a répondu ce jour-là : le domaine est compté à part, hors des chiffres.",
+      "hotes-muets":
+        "Aucun des serveurs n’a répondu ce jour-là : le domaine est compté à part dans le chiffre de cette couche.",
       "sans-adresse": "Aucune adresse à examiner.",
       desaccord: "Le résolveur de contrôle ne voit pas les mêmes sociétés : le niveau reste non déterminé.",
       "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",
@@ -350,7 +351,7 @@ export const fr = {
       /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Siège de la société${NBSP}: ${paysSociete}${NBSP}; de sa maison mère${NBSP}: ${paysMere}.`,
-      sansMere: "Maison mère non déterminée.",
+      sansMere: "Maison mère non trouvée.",
       /** The chain's summary: the company's country, its parent company not found. */
       valeurSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
       /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */

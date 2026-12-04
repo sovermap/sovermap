@@ -33,12 +33,12 @@ function siegeDe(s: SocieteIndex, langue: Langue): string {
   // Always a country: the retained seat's, else the company's own (a company outside Europe whose parent was not
   // found); a company whose parent was not found, and whose category stays undetermined, says so (D.7).
   const sonPays = nomPays(s.pays, langue) ?? s.pays;
-  return s.categorie === "non déterminé"
-    ? d.societes.siegeSansMere(sonPays)
-    : d.societes.siegeCourt(
-        nomPays(s.paysRetenu ?? s.pays, langue) ?? d.radiographie.categories[s.categorie],
-        d.radiographie.categories[s.categorie],
-      );
+  const categorie = d.radiographie.categories[s.categorie];
+  if (s.categorie === "non déterminé") return d.societes.siegeSansMere(sonPays);
+  // A seat not established (its parent not found; a company outside Europe by its own seat): its own country and its
+  // category, with the parent company said not found, never « retained seat » (siegeRetenu, pipeline/societes.ts).
+  if (s.paysRetenu === null) return d.societes.siegeSansMere(d.societes.siegeCourt(sonPays, categorie));
+  return d.societes.siegeCourt(nomPays(s.paysRetenu, langue) ?? categorie, categorie);
 }
 
 // The companies (D.2, R9): those that host or deliver the measured sites that day, in alphabetical order (a list,

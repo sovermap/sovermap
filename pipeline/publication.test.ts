@@ -396,7 +396,7 @@ describe("the figures", () => {
   });
 
   it("reads « every host silent » from the layer's reason, not from its list of hosts, which may be cut (D.2)", () => {
-    const e = etat(3, 0);
+    const e = etat(4, 0);
     const hote = (etatHote: "ok" | "echec") =>
       ({
         hote: "ns1.x.example",
@@ -421,10 +421,15 @@ describe("the figures", () => {
     });
     // d2: no reason (a record before the method 0.4) and every host silent in its list: out, as before.
     e.domaines.set("d2.example", { ...dom("d2.example"), serveursDeNoms: { hotes: [hote("echec")], ...indetermine } });
+    // d3: a layer with a verdict, no reason (determined), whose bounded list shows only silent hosts: it answered.
+    e.domaines.set("d3.example", {
+      ...dom("d3.example"),
+      serveursDeNoms: { hotes: [hote("echec")], categorie: "France", horsUE: false, niveau: "confirmé" },
+    });
     const c = chiffres(e, "0.4", "2026-12-04", true) as {
       serveursDeNoms: { domaines: number; neRepondentPas: number };
     };
-    expect(c.serveursDeNoms).toMatchObject({ domaines: 1, neRepondentPas: 2 });
+    expect(c.serveursDeNoms).toMatchObject({ domaines: 2, neRepondentPas: 2 });
   });
 
   it("counts apart the domains whose company is known and whose parent was not found, in every layer (D.2)", () => {

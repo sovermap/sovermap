@@ -173,7 +173,7 @@ for (const d of domaines) {
 }
 const f = sortie.chiffre;
 console.log(
-  `\nChiffre-titre (échantillon : ne pas citer) : au moins ${f.auMoinsPourcent} % des ${f.domaines} domaines « État » dépendent d'une société qui a son siège, ou dont la maison mère a le sien, hors de l'UE (${f.horsUEConfirme} confirmés) ; probable : ${f.probablePourcent} % (${f.horsUEProbable}) ; non déterminé : ${f.nonDeterminePourcent} % (${f.nonDetermine}).`,
+  `\nChiffre-titre (échantillon : ne pas citer) : au moins ${f.auMoinsPourcent} % des ${f.domaines} domaines « État » dépendent d'une société qui a son siège, ou dont la maison mère a le sien, hors de l'UE (${f.horsUEConfirme} confirmés) ; probable : ${f.probablePourcent} % (${f.horsUEProbable}) ; maison mère non trouvée (à part) : ${f.mereNonTrouveePourcent} % (${f.mereNonTrouvee}) ; non déterminé : ${f.nonDeterminePourcent} % (${f.nonDetermine}).`,
 );
 const g = sortie.sous_chiffre_gouv_fr;
 console.log(

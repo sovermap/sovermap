@@ -338,13 +338,13 @@ export const glossaire: PageDeTexte = soignee({
             ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
             ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
             [
-              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait deviner : il est compté à part, avec le pays de la société et la date de la recherche.",
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait supposer sa maison mère dans le même pays : il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE, comme avant.",
             ],
             [
               "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
             ],
             [
-              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : il est compté à part.",
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
             ],
             [
               "Pays du siège : le pays où la société qui sert le site a son siège, et celui de sa maison mère ; le plus éloigné des deux, le siège retenu, fait la catégorie. Ce n’est jamais l’emplacement des serveurs.",
@@ -735,13 +735,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable : une seule source, cohérente."],
             [
-              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Chaque « non déterminé » dit sa raison. La part du « non déterminé » est publiée chaque jour.",
+              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Un « non déterminé » dit sa raison quand la collecte la connaît. La part du « non déterminé » est publiée chaque jour.",
             ],
             [
-              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le pays de la société est montré, avec la date de la recherche ; le site n’est jamais rangé dans la catégorie du siège de cette société, et cette part est comptée à part du « non déterminé » : la somme des deux est l’ancienne part « non déterminé ».",
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le pays de la société est montré, avec la date de la recherche quand elle est connue ; le site n’est jamais rangé dans la catégorie du siège de cette société, et cette part est comptée à part du « non déterminé » : la somme des deux est l’ancienne part « non déterminé ». Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE (règle C2-4), comme avant.",
             ],
             [
-              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé » : il est compté à part, hors du dénominateur des chiffres.",
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé ». Un nom web muet est compté à part, hors du dénominateur du chiffre-titre ; un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
             ],
           ],
         },
@@ -834,7 +834,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu.",
             ],
             [
-              "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part, comme un nom web. Chaque « non déterminé » dit sa raison. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et le jour de la recherche, jamais rangée dans la catégorie de son propre siège.",
+              "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part dans le chiffre de cette couche. Un « non déterminé » dit sa raison quand la collecte la connaît. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et, quand il est connu, le jour de la recherche, jamais rangée dans la catégorie de son propre siège (sauf si ce siège est lui-même hors de l’Union européenne : le site est alors compté hors UE, comme avant).",
             ],
           ],
         },

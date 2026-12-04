@@ -130,11 +130,22 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             ))}
           </ol>
         )}
-        {s.categorie === "non déterminé" ? null : (
+        {s.categorie === "non déterminé" ? null : s.paysRetenu === null ? (
+          // A seat not established (its parent not found; a company outside Europe by its own seat): its own country and
+          // its category, with the parent company said not found: no « retained seat », nothing to explain.
+          <p>
+            {t.siegeSansMere(
+              t.siegeCourt(
+                nomPays(s.pays, langue) ?? d.radiographie.categories[s.categorie],
+                d.radiographie.categories[s.categorie],
+              ),
+            )}
+          </p>
+        ) : (
           <>
             <p>
               {t.siege(
-                nomPays(s.paysRetenu ?? s.pays, langue) ?? d.radiographie.categories[s.categorie],
+                nomPays(s.paysRetenu, langue) ?? d.radiographie.categories[s.categorie],
                 d.radiographie.categories[s.categorie],
               )}
             </p>

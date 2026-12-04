@@ -203,22 +203,25 @@ export function classer(
     categorie: categorieFinale,
     horsUE: estHorsUE,
     niveau,
-    raison: raisonDe(liste, estHorsUE, niveau, accord),
+    raison: raisonDe(liste, estHorsUE, niveau, accord, categorieFinale === "non déterminé"),
   };
 }
 
 /**
  * The reason of an undetermined verdict (the verdict counts as undetermined when `horsUE` is null or the level is; the
  * same test as the headline's). A network without a company comes first (nothing can be searched above it); then a
- * known company whose parent was not found; a disagreement of the control resolver; otherwise too few sources.
+ * known company whose parent was not found; a disagreement of the control resolver; otherwise too few sources. A
+ * verdict determined as outside the EU whose category stays undetermined (a company outside the EU by its own seat
+ * whose farther seat is not known) says why too: the parent was not found.
  */
 function raisonDe(
   liste: readonly Servant[],
   estHorsUE: boolean | null,
   niveau: Niveau,
   accord: { accord: boolean } | null,
+  categorieIndeterminee: boolean,
 ): Raison | null {
-  if (estHorsUE !== null && niveau !== "non déterminé") return null;
+  if (estHorsUE !== null && niveau !== "non déterminé") return categorieIndeterminee ? "mere-non-trouvee" : null;
   if (estHorsUE === null) {
     if (liste.length === 0) return "sans-adresse";
     const indetermines = liste.filter((s) => categorieDuServant(s) === "non déterminé");

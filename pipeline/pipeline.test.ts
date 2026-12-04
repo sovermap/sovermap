@@ -712,6 +712,11 @@ describe("observation et classement", () => {
       },
     });
     expect([c.servants.length, c.horsUE, c.categorie]).toEqual([2, true, "non déterminé"]);
+    // Outside the EU, determined, but the category stays undetermined: the reason says why (the parent was not found).
+    expect(c.raison).toBe("mere-non-trouvee");
+    // That verdict is a determined one: the headline counts it outside the EU, never in the share counted apart.
+    const titre = chiffreTitre([c]);
+    expect([titre.horsUEConfirme + titre.horsUEProbable, titre.mereNonTrouvee, titre.nonDetermine]).toEqual([1, 0, 0]);
   });
 
   it("says why a verdict is undetermined, and counts a known company whose parent was not found apart (D.2, D.7)", async () => {

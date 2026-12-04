@@ -358,13 +358,13 @@ export const glossaire: PageDeTexte = soignee({
               "Ultimate parent company: the company that controls the operating company, at the top of the chain of ownership.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would be a guess: it is counted apart, with the company’s country and the date of the search.",
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would suppose its parent company in the same country: it is counted apart, with the company’s country and, when it is known, the date of the search. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU, as before.",
             ],
             [
               "At the top of its chain: a company that no other company controls (it belongs to people, to its employees, to a family, to a foundation…). Its country is then the one retained. Sovermap writes it only when a source says so explicitly, and never writes the names of the people.",
             ],
             [
-              "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: it is counted apart.",
+              "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
             ],
             [
               "Country of headquarters: the country where the company that serves the site has its headquarters, and that of its parent company; the farther of the two, the retained headquarters, sets the category. It is never the location of the servers.",
@@ -752,13 +752,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable: a single source, consistent."],
             [
-              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Each “undetermined” gives its reason. The share of “undetermined” is published every day.",
+              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. An “undetermined” gives its reason when the collection knows it. The share of “undetermined” is published every day.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share.",
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU (rule C2-4), as before.",
             ],
             [
-              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”: it is counted apart, outside the denominator of the figures.",
+              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A silent web name is counted apart, outside the denominator of the headline figure; a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
             ],
           ],
         },
@@ -849,7 +849,7 @@ export const methode: PageDeTexte = soignee({
               "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little.",
             ],
             [
-              "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart, like a web name. Each “undetermined” gives its reason. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and the day of the search, never placed in the category of its own headquarters.",
+              "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart in that layer’s figure. An “undetermined” gives its reason when the collection knows it. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and, when it is known, the day of the search, never placed in the category of its own headquarters (unless that headquarters is itself outside the European Union: the site is then counted as outside the EU, as before).",
             ],
           ],
         },

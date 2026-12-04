@@ -108,6 +108,45 @@ describe("the layers v1", () => {
     expect(famille).toMatchObject({ horsUE: null, raison: "adresse-incomplete" });
   });
 
+  it("reads the reason of a layer among the hosts that carry its verdict, whatever their order, and never calls a host without address « too few sources » (review of PR 41)", () => {
+    // 64999: a network that no company is linked to; 64502: a company outside the EU by its own seat whose parent is unknown.
+    const ctx = {
+      ...contexte,
+      iptoasn: new TableIpToAsn(
+        [
+          "192.0.2.0\t192.0.2.63\t64496\tFR\tEXEMPLE-HEBERGEUR",
+          "198.51.100.0\t198.51.100.255\t64999\tDE\tEXEMPLE-INCONNU",
+          "203.0.113.0\t203.0.113.255\t64501\tUS\tEXEMPLE-CLOUD",
+        ].join("\n"),
+      ),
+      ris: new TableRis([
+        ["64496\t192.0.2.0/26\t300", "64999\t198.51.100.0/24\t300", "64501\t203.0.113.0/24\t300"].join("\n"),
+      ]),
+    };
+    const sans = (nom: string, etat: "nxdomain" | "nodata") => ({ ...mesure(nom, []), etat }) as MesureNom;
+    const mesures = new Map<string, MesureNom>([
+      ["ns1.fr.example", mesure("ns1.fr.example", ["192.0.2.10"])],
+      ["ns2.fr.example", mesure("ns2.fr.example", ["192.0.2.11"])],
+      ["ns3.nxdomain.example", sans("ns3.nxdomain.example", "nxdomain")],
+      ["ns4.nodata.example", sans("ns4.nodata.example", "nodata")],
+      ["ns5.inconnu.example", mesure("ns5.inconnu.example", ["198.51.100.5"])],
+      ["ns6.nuage.example", mesure("ns6.nuage.example", ["203.0.113.5"])],
+    ]);
+    const lire = (hotes: string[]) => coucheHotes(hotes, mesures, new Map(), "État", ctx, "t");
+    // Two French hosts and one that answered « no such name »: undetermined, with no address to read for that host.
+    expect(lire(["ns1.fr.example", "ns2.fr.example", "ns3.nxdomain.example"])).toMatchObject({
+      horsUE: null,
+      raison: "sans-adresse",
+    });
+    expect(lire(["ns4.nodata.example"])).toMatchObject({ horsUE: null, raison: "sans-adresse" });
+    // The reason does not depend on the order of the hosts: a network without a company comes before a host without address.
+    const a = lire(["ns3.nxdomain.example", "ns5.inconnu.example", "ns1.fr.example"]);
+    const b = lire(["ns1.fr.example", "ns5.inconnu.example", "ns3.nxdomain.example"]);
+    expect([a.raison, b.raison]).toEqual(["exploitant-inconnu", "exploitant-inconnu"]);
+    // A layer determined outside the EU says nothing of the hosts that are not outside it.
+    expect(lire(["ns6.nuage.example", "ns5.inconnu.example"])).toMatchObject({ horsUE: true });
+  });
+
   it("leaves a host that did not answer out of the verdict, and says so (D.2, method 0.4)", () => {
     const muet: MesureNom = { ...mesure("ns2.muet.example", []), etat: "echec", echec: "TIMEOUT" };
     const mesures = new Map([

@@ -121,14 +121,20 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
             </h3>
             {g.societe === null ? null : (
               <p className="releve-note">
-                {g.categorie !== "non déterminé"
+                {g.categorie !== "non déterminé" && societes.get(g.societe)?.paysRetenu != null
                   ? d.radiographie.pays.valeur(
-                      nomPays(societes.get(g.societe)?.paysRetenu ?? societes.get(g.societe)?.pays ?? null, langue) ??
+                      nomPays(societes.get(g.societe)?.paysRetenu ?? null, langue) ??
                         d.radiographie.categories[g.categorie],
                       d.radiographie.categories[g.categorie],
                     )
                   : d.societes.siegeSansMere(
-                      nomPays(societes.get(g.societe)?.pays ?? null, langue) ?? d.radiographie.nonDetermine,
+                      g.categorie === "non déterminé"
+                        ? (nomPays(societes.get(g.societe)?.pays ?? null, langue) ?? d.radiographie.nonDetermine)
+                        : d.societes.siegeCourt(
+                            nomPays(societes.get(g.societe)?.pays ?? null, langue) ??
+                              d.radiographie.categories[g.categorie],
+                            d.radiographie.categories[g.categorie],
+                          ),
                     )}
               </p>
             )}

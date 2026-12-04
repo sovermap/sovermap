@@ -309,7 +309,6 @@ export const en = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
     },
-    /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
       "mere-non-trouvee": "parent company not found",
@@ -320,13 +319,14 @@ export const en = {
       desaccord: "resolvers disagree",
       "sources-insuffisantes": "too few sources",
     },
+    /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
     raisonTitre: "Why “undetermined”",
     raisons: {
       "mere-non-trouvee":
         "The company is known, but its parent company was not found: the country to retain is not guessed.",
       "exploitant-inconnu": "A network is linked to no company: who operates it is not yet known.",
       "adresse-incomplete": "One family of addresses (IPv4 or IPv6) did not answer that day: nothing is concluded.",
-      "hotes-muets": "None of the servers answered that day: the domain is counted apart, outside the figures.",
+      "hotes-muets": "None of the servers answered that day: the domain is counted apart in that layer's figure.",
       "sans-adresse": "No address to examine.",
       desaccord: "The control resolver does not see the same companies: the level stays undetermined.",
       "sources-insuffisantes": "A link of the chain does not have enough sources.",
@@ -357,7 +357,7 @@ export const en = {
       /** Both seats, when the company's and its ultimate parent's differ (rule C2-4: the farther one is retained). */
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Headquarters of the company: ${paysSociete}; of its parent company: ${paysMere}.`,
-      sansMere: "Parent company undetermined.",
+      sansMere: "Parent company not found.",
       /** The chain's summary: the company's country, its parent company not found. */
       valeurSansMere: (pays: string) => `${pays} (parent company not found)`,
       /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */

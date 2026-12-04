@@ -637,9 +637,10 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
   // stays in (undetermined, as before).
   // The reason is written before the hosts' lists are bounded (borner.ts): a list cut to its first hosts never says
   // « silent » for a layer whose later hosts answered. Without it (a record before the method 0.4), the list decides.
-  const hotesRepondent = (c: { hotes: Hote[]; raison?: Raison }) =>
+  // A layer with a verdict (outside the EU or not) has answered, whatever its bounded list shows.
+  const hotesRepondent = (c: { hotes: Hote[]; raison?: Raison; horsUE?: boolean | null }) =>
     c.raison === undefined
-      ? c.hotes.length === 0 || c.hotes.some((h) => h.etat !== "echec")
+      ? c.horsUE === true || c.horsUE === false || c.hotes.length === 0 || c.hotes.some((h) => h.etat !== "echec")
       : c.raison !== "hotes-muets";
   const nsMesures = domainesEtat.filter((d) => d.zone.etat === "ok");
   const mxMesures = domainesEtat.filter((d) => d.messagerie.etat === "ok");
