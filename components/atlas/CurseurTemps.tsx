@@ -38,6 +38,7 @@ export function CurseurTemps({ jours, langue }: { jours: readonly JourPublie[]; 
           pc(jour.chiffreTitre.auMoinsPourcent),
           pc(jour.chiffreTitre.probablePourcent),
           pc(jour.chiffreTitre.nonDeterminePourcent),
+          jour.chiffreTitre.mereNonTrouveePourcent > 0 ? pc(jour.chiffreTitre.mereNonTrouveePourcent) : null,
         )}
       </p>
       {jour.reglesChangees ? <p className="releve-note">{t.reglesChangees(jour.methode)}</p> : null}

@@ -15,7 +15,7 @@ import type { ObservationDns } from "./dns";
 import type { MesureNom } from "./mesure";
 import { adresseEnEntier, type CoucheReseau, type TableIpToAsn, type TableRis } from "./reseau";
 import type { ResultatSpf } from "./spf";
-import { type Categorie, type DnsStatus, type Niveau, niveauMin } from "./types";
+import { type Categorie, type DnsStatus, type Niveau, niveauMin, type Raison } from "./types";
 
 export type ContexteV1 = Contexte & {
   /** Country of registration of each AS (the five RIRs' delegation files): a registration, never a location. */
@@ -55,6 +55,8 @@ export type CoucheAdresses = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  /** Why the verdict is « non déterminé »; null when it is determined (D.2, method 0.4). */
+  raison: Raison | null;
   controle: { resolveur: string; accord: boolean } | null;
 };
 
@@ -193,8 +195,13 @@ export function coucheAdresses(
     // One family of addresses unknown (its question failed while the other answered): the facts that came stay, but
     // no conclusion is drawn on the name's hosting (methode § 7).
     ...(m.echecFamille === undefined
-      ? { categorie: c.categorie, horsUE: c.horsUE, niveau: c.niveau }
-      : { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const }),
+      ? { categorie: c.categorie, horsUE: c.horsUE, niveau: c.niveau, raison: c.raison }
+      : {
+          categorie: "non déterminé" as const,
+          horsUE: null,
+          niveau: "non déterminé" as const,
+          raison: "adresse-incomplete" as const,
+        }),
     controle: c.controle,
   };
 }
@@ -212,9 +219,20 @@ export type CoucheHotes = {
    * when undetermined. */
   horsUE: boolean | null;
   niveau: Niveau;
+  /**
+   * Why the layer is « non déterminé »: the reason of the hosts that stay undetermined, a network without a company
+   * first; null when it is determined, and when every host stayed silent (counted apart, not undetermined).
+   */
+  raison: Raison | null;
 };
 
 const ORDRE: Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
+
+/** A layer determined (outside the EU or not) but with an undetermined level: the reason its hosts give (a disagreement…). */
+function raisonDuNiveau(niveau: Niveau, repondants: readonly { couche: CoucheAdresses }[]): Raison | null {
+  if (niveau !== "non déterminé") return null;
+  return repondants.map((h) => h.couche.raison).find((r): r is Raison => r !== null) ?? "sources-insuffisantes";
+}
 
 /** A domain's name servers or mail exchangers: each host classified, then the farthest category wins (methode § 6). */
 export function coucheHotes(
@@ -246,18 +264,26 @@ export function coucheHotes(
       : horsUE.some((h) => h.couche.niveau === "probable")
         ? "probable"
         : "non déterminé";
-    return { hotes: liste, muets, categorie, horsUE: true, niveau };
+    return { hotes: liste, muets, categorie, horsUE: true, niveau, raison: raisonDuNiveau(niveau, repondants) };
   }
   if (repondants.length > 0 && repondants.every((h) => h.couche.horsUE === false)) {
-    return {
-      hotes: liste,
-      muets,
-      categorie,
-      horsUE: false,
-      niveau: niveauMin(...repondants.map((h) => h.couche.niveau)),
-    };
+    const niveau = niveauMin(...repondants.map((h) => h.couche.niveau));
+    return { hotes: liste, muets, categorie, horsUE: false, niveau, raison: raisonDuNiveau(niveau, repondants) };
   }
-  return { hotes: liste, muets, categorie, horsUE: null, niveau: "non déterminé" };
+  // Undetermined: the reason of the hosts that answered and stayed undetermined (a network without a company first, then
+  // a company whose parent was not found); « sans-adresse » when no host was measured at all; none when all are silent.
+  const raisons = repondants.flatMap((h) =>
+    h.couche.horsUE === null && h.couche.raison !== null ? [h.couche.raison] : [],
+  );
+  const raison: Raison | null =
+    liste.length === 0
+      ? "sans-adresse"
+      : repondants.length === 0
+        ? null
+        : ((["exploitant-inconnu", "mere-non-trouvee", "adresse-incomplete", "sans-adresse"] as const).find((r) =>
+            raisons.includes(r),
+          ) ?? "sources-insuffisantes");
+  return { hotes: liste, muets, categorie, horsUE: null, niveau: "non déterminé", raison };
 }
 
 export type CoucheSpf = {

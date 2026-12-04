@@ -87,6 +87,7 @@ import { fichiersSchemas, schemaDe, valider } from "../schemas";
 import {
   chaineDepuisSociete,
   maillonsDe,
+  mereCherchee,
   type ReferentielAs,
   type ReferentielSocietes,
   siegeRetenu,
@@ -111,7 +112,7 @@ const VERSION_CLASSEMENT = 1;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.2 until the rule C2-4 of chantier 2 (part C). */
-const METHODE = "0.3.3";
+const METHODE = "0.4";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
@@ -1068,6 +1069,8 @@ async function principal(): Promise<number> {
           ),
           maillons: maillonsDe(cle, ref.societes),
           controle: chaine.mere?.controle ?? null,
+          // The day the parent was searched for without result (« maison mère non trouvée au JJ/MM »; D.2, method 0.4).
+          mereCherchee: chaine.mere === null ? mereCherchee(cle, ref.societes) : null,
         },
       ] as const;
     }),

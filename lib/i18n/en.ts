@@ -305,11 +305,24 @@ export const en = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
     },
+    /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
+    raisonTitre: "Why “undetermined”",
+    raisons: {
+      "mere-non-trouvee":
+        "The company is known, but its parent company was not found: the country to retain is not guessed.",
+      "exploitant-inconnu": "A network is linked to no company: who operates it is not yet known.",
+      "adresse-incomplete": "One family of addresses (IPv4 or IPv6) did not answer that day: nothing is concluded.",
+      "sans-adresse": "No address to examine.",
+      desaccord: "The control resolver does not see the same companies: the level stays undetermined.",
+      "sources-insuffisantes": "A link of the chain does not have enough sources.",
+    },
     exploitant: {
       titre: "Operator",
       role: { "hébergé par": "Hosted by", "diffusé par": "Delivered by" },
       preuve: "Evidence",
       aucune: "No operator established",
+      /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      sansSociete: "No company linked to this network",
       source: (version: string) =>
         `Sovermap’s reference data, version ${version} (each line’s sources in the register)`,
     },
@@ -317,6 +330,8 @@ export const en = {
       titre: "Parent company",
       sommet: (nom: string) => `${nom}, at the top of its chain`,
       nomNonPublie: "name not published that day",
+      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      nonTrouvee: (date: string | null) => (date === null ? "not found" : `not found on ${date}`),
       /** “who owns whom”: “OVH SAS → OVH Groupe”. */
       chaine: (noms: readonly string[]) => noms.join(" → "),
     },
@@ -328,6 +343,9 @@ export const en = {
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Headquarters of the company: ${paysSociete}; of its parent company: ${paysMere}.`,
       sansMere: "Parent company undetermined.",
+      /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
+      societeSeule: (paysSociete: string, date: string | null) =>
+        `Headquarters of the company: ${paysSociete}; parent company not found${date === null ? "" : ` on ${date}`}.`,
     },
     cdn: {
       titre: "CDN",
@@ -392,7 +410,8 @@ export const en = {
     pays: (pays: string) => `Country: ${pays}`,
     chaine: "Who owns whom",
     sommet: "At the top of its chain.",
-    mereInconnue: "Parent company undetermined: no permitted source establishes it.",
+    mereInconnue: "Parent company not found: no permitted source establishes it.",
+    mereCherchee: (date: string) => `Parent company searched for without result on ${date}.`,
     chaineNonPubliee: "Chain of ownership not published that day.",
     listeDomaines: "Domains served",
     page: (p: number, n: number) => `Page ${p} of ${n}`,

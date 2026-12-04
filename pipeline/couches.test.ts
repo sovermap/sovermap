@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { coucheAdresses, coucheHotes, coucheReseauPubliable, coucheSpf } from "./couches";
 import { contexteEssai } from "./essai-contexte";
 import type { MesureNom } from "./mesure";
-import { TableRis } from "./reseau";
+import { TableIpToAsn, TableRis } from "./reseau";
 
 const contexte = contexteEssai();
 const mesure = (nom: string, adresses: string[], cname: string[] = []): MesureNom => ({
@@ -62,6 +62,50 @@ describe("the layers v1", () => {
     expect(c.hotes.map((h) => h.hote)).toEqual(["ns1.hebergeur.example", "ns2.nuage.example"]);
     const fr = coucheHotes(["ns1.hebergeur.example"], mesures, new Map(), "État", contexte, "t");
     expect(fr).toMatchObject({ categorie: "France", horsUE: false });
+  });
+
+  it("gives the reason of an undetermined layer, a network without a company first (D.2, D.7)", () => {
+    // 64999: a network in IPtoASN that no company of the table is linked to.
+    const ctx = {
+      ...contexte,
+      iptoasn: new TableIpToAsn(
+        [
+          "192.0.2.0\t192.0.2.255\t64496\tFR\tEXEMPLE-HEBERGEUR",
+          "198.51.100.0\t198.51.100.255\t64999\tDE\tEXEMPLE-INCONNU",
+        ].join("\n"),
+      ),
+      ris: new TableRis([["64496\t192.0.2.0/24\t300", "64999\t198.51.100.0/24\t300"].join("\n")]),
+    };
+    const mesures = new Map([
+      ["ns1.hebergeur.example", mesure("ns1.hebergeur.example", ["192.0.2.53"])],
+      ["ns2.inconnu.example", mesure("ns2.inconnu.example", ["198.51.100.53"])],
+    ]);
+    const lire = (hotes: string[]) => coucheHotes(hotes, mesures, new Map(), "État", ctx, "t");
+    expect(lire(["ns1.hebergeur.example"])).toMatchObject({ horsUE: false, raison: null });
+    expect(lire(["ns2.inconnu.example"])).toMatchObject({ horsUE: null, raison: "exploitant-inconnu" });
+    expect(lire(["ns1.hebergeur.example", "ns2.inconnu.example"])).toMatchObject({
+      horsUE: null,
+      raison: "exploitant-inconnu",
+    });
+    // No host measured at all: nothing to read.
+    expect(lire([])).toMatchObject({ horsUE: null, raison: "sans-adresse" });
+    // Every host silent: counted apart (« does not answer »), no reason of undetermination.
+    const muet = new Map([
+      ["ns3.muet.example", { ...mesure("ns3.muet.example", []), etat: "echec", echec: "TIMEOUT" } as MesureNom],
+    ]);
+    expect(coucheHotes(["ns3.muet.example"], muet, new Map(), "État", ctx, "t")).toMatchObject({
+      horsUE: null,
+      raison: null,
+    });
+    // A name with one family of addresses in failure: the address layer says so, whatever it saw of the other.
+    const famille = coucheAdresses(
+      { ...mesure("www.x.example", ["192.0.2.10"]), echecFamille: { famille: "AAAA", code: "SERVFAIL" } } as MesureNom,
+      null,
+      "État",
+      ctx,
+      "t",
+    );
+    expect(famille).toMatchObject({ horsUE: null, raison: "adresse-incomplete" });
   });
 
   it("leaves a host that did not answer out of the verdict, and says so (D.2, method 0.4)", () => {

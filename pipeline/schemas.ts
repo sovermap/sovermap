@@ -32,6 +32,16 @@ const nomDns: Schema = {
 const niveau: Schema = { enum: ["confirmé", "probable", "non déterminé"] };
 const categorie: Schema = { enum: ["France", "UE hors France", "Europe hors UE", "hors d'Europe", "non déterminé"] };
 const horsUE: Schema = { type: ["boolean", "null"] };
+const raison: Schema = {
+  enum: [
+    "mere-non-trouvee",
+    "exploitant-inconnu",
+    "adresse-incomplete",
+    "sans-adresse",
+    "desaccord",
+    "sources-insuffisantes",
+  ],
+};
 const etatNom: Schema = { enum: ["ok", "nxdomain", "nodata", "echec"] };
 const echec: Schema = {
   type: ["object", "null"],
@@ -55,15 +65,19 @@ const exploitant = objet({
   niveauSociete: niveau,
 });
 
-const hote = objet({
-  hote: nomDns,
-  etat: etatNom,
-  as: liste({ type: "integer", minimum: 0 }, 100),
-  exploitants: liste(exploitant, 100),
-  categorie,
-  horsUE,
-  niveau,
-});
+const hote = objet(
+  {
+    hote: nomDns,
+    etat: etatNom,
+    as: liste({ type: "integer", minimum: 0 }, 100),
+    exploitants: liste(exploitant, 100),
+    categorie,
+    horsUE,
+    niveau,
+    raison,
+  },
+  ["raison"],
+);
 
 export const NOM: Schema = objet(
   {
@@ -85,11 +99,12 @@ export const NOM: Schema = objet(
     categorie,
     horsUE,
     niveau,
+    raison,
     controle: { ...objet({ resolveur: texte(60), accord: { type: "boolean" } }), type: ["object", "null"] },
     tronque: { enum: [true] },
     reduit: { enum: [true] },
   },
-  ["tronque", "reduit"],
+  ["tronque", "reduit", "raison"],
 );
 
 export const DOMAINE: Schema = objet(
@@ -113,25 +128,29 @@ export const DOMAINE: Schema = objet(
         type: ["array", "null"],
       },
     }),
-    serveursDeNoms: objet({ hotes: liste(hote, 50), categorie, horsUE, niveau }),
-    messagerie: objet({
-      etat: { enum: ["ok", "aucun", "nul", "echec"] },
-      mx: liste(objet({ preference: { type: "integer", minimum: 0 }, hote: nomDns }), 50),
-      hotes: liste(hote, 50),
-      categorie,
-      horsUE,
-      niveau,
-      spf: {
-        ...objet({
-          statut: { enum: ["absent", "lu", "limite dépassée", "boucle", "echec"] },
-          inclus: liste(nomDns, 50),
-          reseaux: liste(objet({ as: { type: "integer", minimum: 0 } }), 50),
-          reseauxTotal: { type: "integer", minimum: 0 },
-          nonEvalues: { type: "integer", minimum: 0 },
-        }),
-        type: ["object", "null"],
+    serveursDeNoms: objet({ hotes: liste(hote, 50), categorie, horsUE, niveau, raison }, ["raison"]),
+    messagerie: objet(
+      {
+        etat: { enum: ["ok", "aucun", "nul", "echec"] },
+        mx: liste(objet({ preference: { type: "integer", minimum: 0 }, hote: nomDns }), 50),
+        hotes: liste(hote, 50),
+        categorie,
+        horsUE,
+        niveau,
+        raison,
+        spf: {
+          ...objet({
+            statut: { enum: ["absent", "lu", "limite dépassée", "boucle", "echec"] },
+            inclus: liste(nomDns, 50),
+            reseaux: liste(objet({ as: { type: "integer", minimum: 0 } }), 50),
+            reseauxTotal: { type: "integer", minimum: 0 },
+            nonEvalues: { type: "integer", minimum: 0 },
+          }),
+          type: ["object", "null"],
+        },
       },
-    }),
+      ["raison"],
+    ),
     territoire: objet({
       commune: {
         ...objet({ code: { type: "string", pattern: "^[0-9][0-9AB][0-9]{3}$" }, nom: texte(120) }),

@@ -129,7 +129,7 @@ const domaines = obs.resultats.map(({ entree, principale, controle }) => {
   return {
     ...c,
     groupe: entree.groupe,
-    raison: entree.raison,
+    motifEchantillon: entree.raison,
     heure: principale.heure,
     resolveur: principale.resolveur,
     chaineCname: principale.chaineCname,

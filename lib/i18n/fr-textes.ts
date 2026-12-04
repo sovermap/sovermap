@@ -12,6 +12,8 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
+/** The method page and the glossary: the method 0.4 (the end of « non déterminé », D.2 of chantier 4; 04/12/2026). */
+const REVISION_D2 = "2026-12-04";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -333,6 +335,12 @@ export const glossaire: PageDeTexte = soignee({
             ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
             ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
             [
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait deviner : il est compté à part, avec le pays de la société et la date de la recherche.",
+            ],
+            [
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : il est compté à part.",
+            ],
+            [
               "Pays du siège : le pays où la société qui sert le site a son siège, et celui de sa maison mère ; le plus éloigné des deux, le siège retenu, fait la catégorie. Ce n’est jamais l’emplacement des serveurs.",
             ],
             [
@@ -370,7 +378,7 @@ export const glossaire: PageDeTexte = soignee({
       `La méthode de Sovermap (§${NBSP}2, vocabulaire ; §${NBSP}3, périmètre ; §${NBSP}5, niveaux de confiance ; couche 8, SecNumCloud).`,
     ],
   ],
-  revision: REVISION_30_11,
+  revision: REVISION_D2,
   ia: true,
 });
 
@@ -718,7 +726,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable : une seule source, cohérente."],
             [
-              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. La part du « non déterminé » est publiée chaque jour.",
+              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Chaque « non déterminé » dit sa raison. La part du « non déterminé » est publiée chaque jour.",
+            ],
+            [
+              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le pays de la société est montré, avec la date de la recherche ; le site n’est jamais rangé dans la catégorie du siège de cette société, et cette part est comptée à part du « non déterminé » : la somme des deux est l’ancienne part « non déterminé ».",
+            ],
+            [
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé » : il est compté à part, hors du dénominateur des chiffres.",
             ],
           ],
         },
@@ -810,6 +824,9 @@ export const methode: PageDeTexte = soignee({
             [
               "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu.",
             ],
+            [
+              "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part, comme un nom web. Chaque « non déterminé » dit sa raison. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et le jour de la recherche, jamais rangée dans la catégorie de son propre siège.",
+            ],
           ],
         },
       ],
@@ -819,8 +836,8 @@ export const methode: PageDeTexte = soignee({
     ["La méthode de Sovermap, docs/methode.md (§ 1 à § 7, § 10 et § 11), dans son dépôt public."],
     ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0), lu le 18/11/2026."],
   ],
-  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026).
-  revision: REVISION_C4,
+  // 04/12/2026: the page's last change (the method 0.4, the end of « non déterminé »).
+  revision: REVISION_D2,
   ia: true,
 });
 

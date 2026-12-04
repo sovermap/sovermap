@@ -10,7 +10,7 @@ import type { CoucheAdresses, CoucheHotes, CoucheSpf } from "./couches";
 import { raisonExclusion } from "./noms";
 import type { ReferentielDemarches } from "./observatoire";
 import type { Territoire } from "./territoires";
-import type { Categorie, Niveau } from "./types";
+import type { Categorie, Niveau, Raison } from "./types";
 
 /**
  * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr » (brief C.5). 3 with
@@ -52,6 +52,8 @@ export type EnregistrementNom = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  /** Why the verdict is « non déterminé » (D.2 and D.7, method 0.4); absent when determined, and in older records. */
+  raison?: Raison;
   /**
    * The control resolver's agreement: the day's, or the last one carried while what serves the name is the same (B.6;
    * the day of that control stays in the day's observations, never published: it would change the record at each
@@ -75,6 +77,7 @@ export type Hote = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  raison?: Raison;
 };
 
 export type EnregistrementDomaine = {
@@ -100,7 +103,7 @@ export type EnregistrementDomaine = {
     /** null: the CAA question failed. */
     caa: { propriete: string; valeur: string }[] | null;
   };
-  serveursDeNoms: { hotes: Hote[]; categorie: Categorie; horsUE: boolean | null; niveau: Niveau };
+  serveursDeNoms: { hotes: Hote[]; categorie: Categorie; horsUE: boolean | null; niveau: Niveau; raison?: Raison };
   messagerie: {
     etat: string;
     mx: { preference: number; hote: string }[];
@@ -108,6 +111,7 @@ export type EnregistrementDomaine = {
     categorie: Categorie;
     horsUE: boolean | null;
     niveau: Niveau;
+    raison?: Raison;
     spf: CoucheSpf | null;
   };
   /**
@@ -190,6 +194,7 @@ export function hoteDe(h: CoucheHotes["hotes"][number]): Hote {
     categorie: h.couche.categorie,
     horsUE: h.couche.horsUE,
     niveau: h.couche.niveau,
+    ...(h.couche.raison === null ? {} : { raison: h.couche.raison }),
   };
 }
 
@@ -419,6 +424,8 @@ export type Societe = {
    * a person's name; for a public body, its nature): null when the referential says nothing or the top is unknown.
    */
   controle: string | null;
+  /** The day its parent was searched for without result; null when the parent is known or no day is written. */
+  mereCherchee?: string | null;
 };
 export type Organisme = { nom: string; sigle: string | null; ministere: string | null };
 
@@ -584,26 +591,34 @@ export type Part = {
   domaines: number;
   horsUEConfirme: number;
   horsUEProbable: number;
+  /** Undetermined for any reason but « mere-non-trouvee » (counted apart just below). */
   nonDetermine: number;
+  mereNonTrouvee: number;
   auMoinsPourcent: number;
   probablePourcent: number;
   nonDeterminePourcent: number;
+  mereNonTrouveePourcent: number;
 };
 
-function part(couches: { horsUE: boolean | null; niveau: Niveau }[]): Part {
+function part(couches: { horsUE: boolean | null; niveau: Niveau; raison?: Raison }[]): Part {
   const n = couches.length;
   const confirme = couches.filter((c) => c.horsUE === true && c.niveau === "confirmé").length;
   const probable = couches.filter((c) => c.horsUE === true && c.niveau === "probable").length;
-  const nonDetermine = couches.filter((c) => c.horsUE === null || c.niveau === "non déterminé").length;
+  const indetermines = couches.filter((c) => c.horsUE === null || c.niveau === "non déterminé");
+  // The company is known and its parent was searched without result: counted apart, never ranked (D.2, method 0.4).
+  const mereNonTrouvee = indetermines.filter((c) => c.raison === "mere-non-trouvee").length;
+  const nonDetermine = indetermines.length - mereNonTrouvee;
   const pourcent = (x: number) => (n === 0 ? 0 : Math.round((1000 * x) / n) / 10);
   return {
     domaines: n,
     horsUEConfirme: confirme,
     horsUEProbable: probable,
     nonDetermine,
+    mereNonTrouvee,
     auMoinsPourcent: pourcent(confirme),
     probablePourcent: pourcent(probable),
     nonDeterminePourcent: pourcent(nonDetermine),
+    mereNonTrouveePourcent: pourcent(mereNonTrouvee),
   };
 }
 
@@ -629,7 +644,11 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
       "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
     ),
     methode,
-    chiffreTitre: { perimetre: "État", ...part(repondent.map(couche)), neRepondentPas: domainesEtat.length - repondent.length },
+    chiffreTitre: {
+      perimetre: "État",
+      ...part(repondent.map(couche)),
+      neRepondentPas: domainesEtat.length - repondent.length,
+    },
     sousChiffreGouvFr: {
       perimetre: "État, .gouv.fr",
       ...part(repondent.filter((d) => d.raisons.includes("gouv.fr")).map(couche)),

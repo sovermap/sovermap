@@ -298,11 +298,23 @@ export const fr = {
       source: (iptoasn: string, ris: string) =>
         `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
     },
+    /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
+    raisonTitre: "Pourquoi « non déterminé »",
+    raisons: {
+      "mere-non-trouvee": "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
+      "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
+      "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
+      "sans-adresse": "Aucune adresse à examiner.",
+      desaccord: "Le résolveur de contrôle ne voit pas les mêmes sociétés : le niveau reste non déterminé.",
+      "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",
+    },
     exploitant: {
       titre: "L’exploitant",
       role: { "hébergé par": "Hébergé par", "diffusé par": "Diffusé par" },
       preuve: "Preuve",
       aucune: "Aucun exploitant établi",
+      /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
+      sansSociete: "Aucune société reliée à ce réseau",
       source: (version: string) =>
         `Référentiels de Sovermap, version ${version} (sources de chaque ligne dans le registre)`,
     },
@@ -310,6 +322,8 @@ export const fr = {
       titre: "La maison mère",
       sommet: (nom: string) => `${nom}, au sommet de sa chaîne`,
       nomNonPublie: "nom non publié ce jour-là",
+      /** The company is known, its parent was searched for and not found (D.2, method 0.4). */
+      nonTrouvee: (date: string | null) => (date === null ? "non trouvée" : `non trouvée au ${date}`),
       /** « qui possède qui »: « OVH SAS → OVH Groupe ». */
       chaine: (noms: readonly string[]) => noms.join(" → "),
     },
@@ -321,6 +335,9 @@ export const fr = {
       deuxSieges: (paysSociete: string, paysMere: string) =>
         `Siège de la société${NBSP}: ${paysSociete}${NBSP}; de sa maison mère${NBSP}: ${paysMere}.`,
       sansMere: "Maison mère non déterminée.",
+      /** A company whose parent was not found: its own country is shown, never ranked as the retained seat. */
+      societeSeule: (paysSociete: string, date: string | null) =>
+        `Siège de la société${NBSP}: ${paysSociete}${NBSP}; maison mère non trouvée${date === null ? "" : ` au ${date}`}.`,
     },
     cdn: {
       titre: "Le CDN",
@@ -379,7 +396,8 @@ export const fr = {
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
     chaine: "Qui possède qui",
     sommet: "Au sommet de sa chaîne.",
-    mereInconnue: `Maison mère non déterminée${NBSP}: aucune source permise ne l’établit.`,
+    mereInconnue: `Maison mère non trouvée${NBSP}: aucune source permise ne l’établit.`,
+    mereCherchee: (date: string) => `Maison mère cherchée sans résultat au ${date}.`,
     chaineNonPubliee: "Chaîne de propriété non publiée ce jour-là.",
     listeDomaines: "Les domaines servis",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,

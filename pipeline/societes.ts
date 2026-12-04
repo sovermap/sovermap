@@ -19,6 +19,11 @@ export type Societe = {
   controle?: string;
   lei?: string;
   note?: string;
+  /**
+   * The day the parent company was last searched for and not found (« maison mère non trouvée au JJ/MM », D.2 of
+   * chantier 4); meaningful when `mere` is MERE_INCONNUE.
+   */
+  mere_cherchee_le?: string;
   /** Identity and country of the headquarters. */
   sources: Source[];
   /** The link to the parent, or the fact that there is none above. */
@@ -168,6 +173,19 @@ export function chaineDepuisSociete(cle: string | null, societes: ReferentielSoc
 }
 
 /**
+ * The day the parent was last searched for without result, along the chain of a company: the date of the first company
+ * whose parent is unknown (MERE_INCONNUE), or null when none says so (or the chain has a missing link).
+ */
+export function mereCherchee(cle: string, societes: ReferentielSocietes): string | null {
+  let s = societes.societes[cle];
+  for (let i = 0; i < 10 && s !== undefined && s.mere !== null; i += 1) {
+    if (s.mere === MERE_INCONNUE) return s.mere_cherchee_le ?? null;
+    s = societes.societes[s.mere];
+  }
+  return null;
+}
+
+/**
  * The companies above a company, from its direct parent up to its ultimate parent (10 at most), as far as the
  * referential knows them: none at the top of a chain; the known part when a parent is not established. What the pages
  * show as « qui possède qui » (D.2, R9).
@@ -232,6 +250,8 @@ export function validerReferentiels(
     verifierSources(s.sources, `société ${cle}`, erreurs, 1);
     // The link to the parent, or the fact that there is none above, needs a source; an unknown parent, none.
     verifierSources(s.sources_mere, `société ${cle} (maison mère)`, erreurs, s.mere === MERE_INCONNUE ? 0 : 1);
+    if (s.mere_cherchee_le !== undefined && (typeof s.mere_cherchee_le !== "string" || !DATE.test(s.mere_cherchee_le)))
+      erreurs.push(`société ${cle} : mere_cherchee_le n'est pas une date AAAA-MM-JJ`);
     let courante: Societe | undefined = s;
     let pas = 0;
     while (courante && courante.mere !== null && courante.mere !== MERE_INCONNUE && pas <= 10) {

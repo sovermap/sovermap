@@ -395,6 +395,54 @@ describe("the figures", () => {
     expect(avant).not.toHaveProperty("citer");
   });
 
+  it("counts apart the domains whose company is known and whose parent was not found, in every layer (D.2)", () => {
+    const e = etat(4, 0);
+    const indetermine = (
+      n: EnregistrementNom,
+      raison: "mere-non-trouvee" | "exploitant-inconnu",
+    ): EnregistrementNom => ({
+      ...n,
+      categorie: "non déterminé",
+      horsUE: null,
+      niveau: "non déterminé",
+      raison,
+    });
+    const nomDe = (d: string) => e.noms.get("www." + d) as EnregistrementNom;
+    e.noms.set("www.d0.example", indetermine(nomDe("d0.example"), "mere-non-trouvee"));
+    e.noms.set("www.d1.example", indetermine(nomDe("d1.example"), "mere-non-trouvee"));
+    e.noms.set("www.d2.example", indetermine(nomDe("d2.example"), "exploitant-inconnu"));
+    const d0 = e.domaines.get("d0.example") as EnregistrementDomaine;
+    e.domaines.set("d0.example", {
+      ...d0,
+      serveursDeNoms: {
+        ...d0.serveursDeNoms,
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+        raison: "mere-non-trouvee",
+      },
+    });
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      chiffreTitre: {
+        domaines: number;
+        nonDetermine: number;
+        mereNonTrouvee: number;
+        mereNonTrouveePourcent: number;
+        nonDeterminePourcent: number;
+      };
+      serveursDeNoms: { nonDetermine: number; mereNonTrouvee: number };
+    };
+    // Two domains of four: parent not found; one: network without a company; the sum is the old « undetermined » count.
+    expect(c.chiffreTitre).toMatchObject({
+      domaines: 4,
+      nonDetermine: 1,
+      mereNonTrouvee: 2,
+      mereNonTrouveePourcent: 50,
+      nonDeterminePourcent: 25,
+    });
+    expect(c.serveursDeNoms).toMatchObject({ nonDetermine: 0, mereNonTrouvee: 1 });
+  });
+
   it("counts apart the domains whose name servers (or mail hosts) all stay silent, out of the denominator (D.2)", () => {
     const e = etat(4, 0);
     const hote = (nomHote: string, etatHote: "ok" | "echec") =>

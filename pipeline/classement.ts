@@ -13,7 +13,7 @@ import {
   type ReferentielAs,
   type ReferentielSocietes,
 } from "./societes";
-import { type Categorie, type DnsStatus, type Niveau, niveauMin, ORDRE_NIVEAU } from "./types";
+import { type Categorie, type DnsStatus, type Niveau, niveauMin, ORDRE_NIVEAU, type Raison } from "./types";
 
 export type Perimetre = "État" | "hors État";
 
@@ -54,6 +54,8 @@ export type Classement = {
   categorie: Categorie;
   horsUE: boolean | null;
   niveau: Niveau;
+  /** Why the verdict is « non déterminé » (null when it is determined; the same test as the headline's count). */
+  raison: Raison | null;
 };
 
 const ORDRE_CATEGORIE: readonly Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
@@ -138,6 +140,7 @@ export function classer(
     categorie: "non déterminé",
     horsUE: null,
     niveau: "non déterminé",
+    raison: null,
   };
   if (principale.statut !== "NOERROR") return vide;
   const base = servants(principale, contexte);
@@ -200,18 +203,43 @@ export function classer(
     categorie: categorieFinale,
     horsUE: estHorsUE,
     niveau,
+    raison: raisonDe(liste, estHorsUE, niveau, accord),
   };
+}
+
+/**
+ * The reason of an undetermined verdict (the verdict counts as undetermined when `horsUE` is null or the level is; the
+ * same test as the headline's). A network without a company comes first (nothing can be searched above it); then a
+ * known company whose parent was not found; a disagreement of the control resolver; otherwise too few sources.
+ */
+function raisonDe(
+  liste: readonly Servant[],
+  estHorsUE: boolean | null,
+  niveau: Niveau,
+  accord: { accord: boolean } | null,
+): Raison | null {
+  if (estHorsUE !== null && niveau !== "non déterminé") return null;
+  if (estHorsUE === null) {
+    if (liste.length === 0) return "sans-adresse";
+    const indetermines = liste.filter((s) => categorieDuServant(s) === "non déterminé");
+    return indetermines.some((s) => s.chaine.societe === null) ? "exploitant-inconnu" : "mere-non-trouvee";
+  }
+  return accord?.accord === false ? "desaccord" : "sources-insuffisantes";
 }
 
 export type ChiffreTitre = {
   domaines: number;
   horsUEConfirme: number;
   horsUEProbable: number;
+  /** Undetermined for any reason but the one below. */
   nonDetermine: number;
+  /** The company is known, its parent was searched and not found: counted apart (D.2, method 0.4). */
+  mereNonTrouvee: number;
   /** « au moins X % » : only the « confirmé » counts. */
   auMoinsPourcent: number;
   probablePourcent: number;
   nonDeterminePourcent: number;
+  mereNonTrouveePourcent: number;
 };
 
 /** The headline figure (decision D1) over the domains of the « État » perimeter that answer. */
@@ -223,15 +251,19 @@ export function chiffreTitre(
   const n = repondent.length;
   const horsUEConfirme = repondent.filter((r) => r.horsUE === true && r.niveau === "confirmé").length;
   const horsUEProbable = repondent.filter((r) => r.horsUE === true && r.niveau === "probable").length;
-  const nonDetermine = repondent.filter((r) => r.horsUE === null || r.niveau === "non déterminé").length;
+  const indetermines = repondent.filter((r) => r.horsUE === null || r.niveau === "non déterminé");
+  const mereNonTrouvee = indetermines.filter((r) => r.raison === "mere-non-trouvee").length;
+  const nonDetermine = indetermines.length - mereNonTrouvee;
   const pourcent = (x: number) => (n === 0 ? 0 : Math.round((1000 * x) / n) / 10);
   return {
     domaines: n,
     horsUEConfirme,
     horsUEProbable,
     nonDetermine,
+    mereNonTrouvee,
     auMoinsPourcent: pourcent(horsUEConfirme),
     probablePourcent: pourcent(horsUEProbable),
     nonDeterminePourcent: pourcent(nonDetermine),
+    mereNonTrouveePourcent: pourcent(mereNonTrouvee),
   };
 }

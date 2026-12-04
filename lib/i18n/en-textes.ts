@@ -18,6 +18,8 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
+/** The method page and the glossary: the method 0.4 (the end of “undetermined”, D.2 of chantier 4; 04/12/2026). */
+const REVISION_D2 = "2026-12-04";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -353,6 +355,12 @@ export const glossaire: PageDeTexte = soignee({
               "Ultimate parent company: the company that controls the operating company, at the top of the chain of ownership.",
             ],
             [
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would be a guess: it is counted apart, with the company’s country and the date of the search.",
+            ],
+            [
+              "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: it is counted apart.",
+            ],
+            [
               "Country of headquarters: the country where the company that serves the site has its headquarters, and that of its parent company; the farther of the two, the retained headquarters, sets the category. It is never the location of the servers.",
             ],
             [
@@ -388,7 +396,7 @@ export const glossaire: PageDeTexte = soignee({
     },
   ],
   sources: [["Sovermap’s method (§ 2, vocabulary; § 3, scope; § 5, confidence levels; layer 8, SecNumCloud)."]],
-  revision: REVISION_30_11,
+  revision: REVISION_D2,
   ia: true,
 });
 
@@ -735,7 +743,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable: a single source, consistent."],
             [
-              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. The share of “undetermined” is published every day.",
+              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Each “undetermined” gives its reason. The share of “undetermined” is published every day.",
+            ],
+            [
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share.",
+            ],
+            [
+              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”: it is counted apart, outside the denominator of the figures.",
             ],
           ],
         },
@@ -825,6 +839,9 @@ export const methode: PageDeTexte = soignee({
             [
               "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little.",
             ],
+            [
+              "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart, like a web name. Each “undetermined” gives its reason. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and the day of the search, never placed in the category of its own headquarters.",
+            ],
           ],
         },
       ],
@@ -834,8 +851,8 @@ export const methode: PageDeTexte = soignee({
     ["Sovermap’s method, docs/methode.md (§ 1 to § 7, § 10 and § 11), in its public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence), read on 18 November 2026."],
   ],
-  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026), as the French page.
-  revision: REVISION_C4,
+  // 04/12/2026: the page's last change (the method 0.4, the end of “undetermined”), as the French page.
+  revision: REVISION_D2,
   ia: true,
 });
 

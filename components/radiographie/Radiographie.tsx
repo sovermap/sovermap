@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
+import type { Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
 import { CoucheLue } from "./CoucheLue";
 import {
@@ -36,6 +37,14 @@ function motsDe(langue: Langue) {
   };
 }
 type Mots = ReturnType<typeof motsDe>;
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/** Why a verdict is « non déterminé » (D.7): one line, never a guess; nothing when the verdict is determined. */
+function RaisonNote({ raison, m }: { raison: Raison | null; m: Mots }) {
+  if (raison === null) return null;
+  const { t } = m;
+  return <p className="releve-note">{t.champ(t.raisonTitre, t.raisons[raison])}</p>;
+}
 
 /** A company's name leading to its page (every company of the day's index has one). */
 function LienSociete({ cle, langue, children }: { cle: string; langue: Langue; children: ReactNode }) {
@@ -214,7 +223,11 @@ export function VueRadiographie({
       valeur:
         t.liste(
           meres.map(({ so, mere }) =>
-            mere === null ? t.nonDetermine : mere === "sommet" ? so.nom : (mere.nom ?? t.mere.nomNonPublie),
+            mere === null
+              ? t.mere.nonTrouvee(so.mereCherchee === null ? null : date(so.mereCherchee))
+              : mere === "sommet"
+                ? so.nom
+                : (mere.nom ?? t.mere.nomNonPublie),
           ),
         ) || t.nonDetermine,
       brute: false,
@@ -315,6 +328,7 @@ export function VueRadiographie({
               <p>{t.serveurs.valeur(r.serveurs.ns.length)}</p>
               <Societes liste={societesDesHotes(r.serveurs.hotes)} m={mots} />
               {expert ? <Valeurs valeurs={r.serveurs.ns} /> : null}
+              <RaisonNote raison={r.serveurs.raison} m={mots} />
               {r.serveurs.dnssec === null ? null : (
                 <p>{t.liste([t.serveurs.dnssec, r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon])}</p>
               )}
@@ -398,7 +412,7 @@ export function VueRadiographie({
                       <p className="ligne-role">
                         <span>{t.exploitant.role[e.role]}</span>
                         {e.societe === null ? (
-                          <span>{t.nonDetermine}</span>
+                          <span>{t.exploitant.sansSociete}</span>
                         ) : (
                           <LienSociete langue={langue} cle={e.societe.cle}>
                             {t.societe(e.societe.nom, pays(e.societe.pays))}
@@ -436,7 +450,7 @@ export function VueRadiographie({
                   {meres.map(({ so, mere }) => (
                     <li key={so.cle}>
                       {mere === null ? (
-                        t.nonDetermine
+                        majuscule(t.mere.nonTrouvee(so.mereCherchee === null ? null : date(so.mereCherchee)))
                       ) : mere === "sommet" ? (
                         <LienSociete langue={langue} cle={so.cle}>
                           {t.mere.sommet(so.nom)}
@@ -464,34 +478,37 @@ export function VueRadiographie({
               date={null}
               niveau={web?.niveau ?? null}
             >
-              {meres.length === 0 ? (
-                <p>{web === null ? t.nonDetermine : categorie(web.categorie)}</p>
-              ) : (
-                <ul className="couche-liste">
-                  {meres.map(({ so, mere }) => (
-                    <li key={so.cle}>
-                      {/* The retained seat (the farther of the company's and its parent's: ARRÊT 2), then both seats
+              <>
+                {meres.length === 0 ? (
+                  <p>{web === null ? t.nonDetermine : categorie(web.categorie)}</p>
+                ) : (
+                  <ul className="couche-liste">
+                    {meres.map(({ so, mere }) => (
+                      <li key={so.cle}>
+                        {/* The retained seat (the farther of the company's and its parent's: ARRÊT 2), then both seats
                           when they differ, or the parent left undetermined. */}
-                      {so.categorie === "non déterminé" ? (
-                        t.nonDetermine
-                      ) : so.paysRetenu === null ? (
-                        categorie(so.categorie)
-                      ) : (
-                        <LienPays langue={langue} code={so.paysRetenu}>
-                          {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}
-                        </LienPays>
-                      )}
-                      {mere === null ? (
-                        so.categorie === "non déterminé" ? null : (
-                          <p className="releve-note">{t.pays.sansMere}</p>
-                        )
-                      ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
-                        <p className="releve-note">{t.pays.deuxSieges(pays(so.pays), pays(mere.pays))}</p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        {so.categorie === "non déterminé" ? (
+                          t.pays.societeSeule(pays(so.pays), so.mereCherchee === null ? null : date(so.mereCherchee))
+                        ) : so.paysRetenu === null ? (
+                          categorie(so.categorie)
+                        ) : (
+                          <LienPays langue={langue} code={so.paysRetenu}>
+                            {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}
+                          </LienPays>
+                        )}
+                        {mere === null ? (
+                          so.categorie === "non déterminé" ? null : (
+                            <p className="releve-note">{t.pays.sansMere}</p>
+                          )
+                        ) : mere !== "sommet" && mere.pays !== null && mere.pays !== so.pays ? (
+                          <p className="releve-note">{t.pays.deuxSieges(pays(so.pays), pays(mere.pays))}</p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <RaisonNote raison={web?.raison ?? null} m={mots} />
+              </>
             </Couche>
             <Couche
               m={mots}
@@ -545,6 +562,7 @@ export function VueRadiographie({
             <p className="releve-note">
               {t.liste([t.champ(t.niveau, niveau(r.messagerie.niveau)), categorie(r.messagerie.categorie)])}
             </p>
+            <RaisonNote raison={r.messagerie.raison} m={mots} />
           </>
         )}
       </section>

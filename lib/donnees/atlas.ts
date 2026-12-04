@@ -12,7 +12,10 @@ export type Chiffre = {
   auMoinsPourcent: number;
   domaines: number;
   probablePourcent: number;
+  /** Undetermined for any reason but the one below (D.2, method 0.4). */
   nonDeterminePourcent: number;
+  /** The company is known, its parent was searched and not found: counted apart; 0 in the files of earlier days. */
+  mereNonTrouveePourcent: number;
 };
 /**
  * The day's figures. Their « en préparation » warning is never shown: once the site is open, it would be false; behind
@@ -35,10 +38,13 @@ function chiffreDe(v: unknown): Chiffre | null {
   const auMoinsPourcent = part(o?.["auMoinsPourcent"]);
   const probablePourcent = part(o?.["probablePourcent"]);
   const nonDeterminePourcent = part(o?.["nonDeterminePourcent"]);
+  const mere = o?.["mereNonTrouveePourcent"];
+  const mereNonTrouveePourcent = mere === undefined ? 0 : part(mere);
   const domaines = o?.["domaines"];
   if (auMoinsPourcent === null || probablePourcent === null || nonDeterminePourcent === null) return null;
+  if (mereNonTrouveePourcent === null) return null;
   if (typeof domaines !== "number" || !Number.isSafeInteger(domaines) || domaines < 0) return null;
-  return { auMoinsPourcent, domaines, probablePourcent, nonDeterminePourcent };
+  return { auMoinsPourcent, domaines, probablePourcent, nonDeterminePourcent, mereNonTrouveePourcent };
 }
 
 /** agregats/chiffres.json, checked: null when the headline figure is not one. */

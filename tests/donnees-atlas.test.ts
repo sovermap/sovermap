@@ -11,11 +11,19 @@ describe("the Atlas (D.2)", () => {
     expect(
       lireChiffres({ avertissement: "Provisoire.", chiffreTitre: chiffre, messagerie: { ...chiffre, domaines: -1 } }),
     ).toEqual({
-      chiffreTitre: chiffre,
+      // The file of a day before the method 0.4 has no share of « parent company not found »: 0.
+      chiffreTitre: { ...chiffre, mereNonTrouveePourcent: 0 },
       sousChiffreGouvFr: null,
       serveursDeNoms: null,
       messagerie: null,
     });
+    // From the method 0.4 the share counted apart is read, checked like the others.
+    expect(lireChiffres({ chiffreTitre: { ...chiffre, mereNonTrouveePourcent: 12.5 } })?.chiffreTitre).toEqual({
+      ...chiffre,
+      mereNonTrouveePourcent: 12.5,
+    });
+    expect(lireChiffres({ chiffreTitre: { ...chiffre, mereNonTrouveePourcent: 140 } })).toBeNull();
+    expect(lireChiffres({ chiffreTitre: { ...chiffre, mereNonTrouveePourcent: "beaucoup" } })).toBeNull();
     expect(lireChiffres({ chiffreTitre: { ...chiffre, auMoinsPourcent: 140 } })).toBeNull();
     expect(lireChiffres([])).toBeNull();
   });
