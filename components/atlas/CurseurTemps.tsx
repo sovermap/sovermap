@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { enregistrer, lire } from "@/lib/etat-page";
 import type { JourPublie } from "@/lib/donnees/historique";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { formats } from "@/lib/i18n/format";
@@ -14,6 +15,22 @@ import type { Langue } from "@/lib/i18n/langue";
 export function CurseurTemps({ jours, langue }: { jours: readonly JourPublie[]; langue: Langue }) {
   const [i, setI] = useState(jours.length - 1);
   const id = useId();
+  // The chosen day is kept for the next page (the other language, a page left and come back to): lib/etat-page.ts.
+  const courant = useRef(i);
+  useEffect(() => {
+    courant.current = i;
+  });
+  useEffect(() => {
+    const garde = lire("jour", (v) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < jours.length ? v : null));
+    const id = window.setTimeout(() => {
+      if (garde !== null) setI(garde);
+    }, 0);
+    const arreter = enregistrer("jour", () => courant.current);
+    return () => {
+      window.clearTimeout(id);
+      arreter();
+    };
+  }, [jours.length]);
   const jour = jours[i];
   if (jours.length < 2 || jour === undefined) return null;
   const t = NAVIGATEUR[langue].atlas.temps;
