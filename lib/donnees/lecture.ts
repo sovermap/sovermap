@@ -312,8 +312,8 @@ export class LecteurDonnees {
     try {
       let lu = await this.#etatPartage();
       // A shared copy past its lifetime is served once more while Next reads it again: a page rendered now would carry
-      // the day before's collection, and the CDN would keep it. So GitHub is read for this very request (the failure,
-      // logged by the read, leaves the stale copy, asked again a minute later).
+      // the day before's collection, and the CDN would keep it. So GitHub is read for this very request (a failure, logged
+      // by the read, or a read in pause, which logged its own failure, leaves the stale copy, asked again a minute later).
       if (maintenant - lu.luA >= DUREE_ETAT_S * 1000) lu = await this.#lireEtat().catch(() => lu);
       // A new day for this function: its state is kept in the shared cache under its date, for the days after.
       if (this.#retenir(lu) && this.#etat !== null)
