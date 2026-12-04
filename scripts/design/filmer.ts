@@ -17,7 +17,19 @@
 //   { "glisser": <cible>, "depart": [0.32, 0.55], "longueur": 0.3, "images": 54 }   a horizontal drag at a regular
 //                                          step (the mouse; a finger on a phone), from a point of the target (fractions
 //                                          of its box), over a fraction of its width
-//   { "toucher": <cible> }                 a click (a tap on a phone)
+//   { "toucher": <cible> }                 a click (a tap on a phone); with "depart": [x, y] (fractions of the target's box),
+//                                          the click lands on that point of it (a country on a map, a place on the globe)
+//   { "survoler": <cible>, "depart": [0.4, 0.5], "vers": [0.6, 0.5], "images": 20 }   the mouse moves from a point of the
+//                                          target to another (hover; the computer only), one step per image ("vers" absent:
+//                                          it goes to the first point and stays)
+//   { "molette": -300, "cible": <cible>, "depart": [0.5, 0.5], "images": 36 }   the wheel turns by that many pixels in all
+//                                          (negative: away from the user, which zooms in on a globe or a map), spread over the
+//                                          images, the mouse at that point of the target (the computer only)
+//   { "pincer": <cible>, "depart": [0.5, 0.5], "de": 0.1, "a": 0.38, "images": 40 }   two fingers on that point, apart by
+//                                          "de" of the target's width, then by "a" (a pinch that opens zooms in; "de" bigger than "a":
+//                                          closing) (the phone only)
+//   { "doubleclic": <cible>, "depart": [0.5, 0.5] }   a double click at that point (the computer only)
+//   { "retour": true }                     the browser's back button
 //   { "defiler": 900, "duree": 2.4, "nom": "…" }   scroll at a constant speed, never past either end of the page
 //   { "amener": <cible>, "hauteur": 360, "duree": 1.6, "nom": "…" }   scroll until the target stands at that height
 //   { "haut": true }                       back to the top at once
@@ -46,6 +58,14 @@ type Etape = {
   depart?: [Valeur, Valeur];
   longueur?: Valeur;
   toucher?: Cible;
+  survoler?: Cible;
+  vers?: [Valeur, Valeur];
+  molette?: Valeur;
+  pincer?: Cible;
+  de?: Valeur;
+  a?: Valeur;
+  doubleclic?: Cible;
+  retour?: boolean;
   defiler?: Valeur;
   duree?: number;
   nom?: string;
@@ -58,7 +78,7 @@ type Etape = {
   vider?: boolean;
 };
 // The kind of a step is its first key in this list: "images" also sets the length of a drag, so the pauses come last.
-const GENRES = ["aller", "globe", "glisser", "toucher", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
+const GENRES = ["aller", "globe", "glisser", "toucher", "survoler", "molette", "pincer", "doubleclic", "retour", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
 
 const [fichierParcours = "", appareilDemande = "ordinateur", sortie = "film.mp4"] = process.argv.slice(2);
 if (appareilDemande !== "ordinateur" && appareilDemande !== "telephone") throw new Error("appareil : ordinateur ou telephone");
@@ -133,6 +153,12 @@ function localiser(c: Cible): Locator {
   if ("libelle" in c) return page.getByLabel(c.libelle);
   return (c.texte === undefined ? page.locator(c.css) : page.locator(c.css, { hasText: c.texte })).first();
 }
+/** A point of a target's box, from fractions of its width and height. */
+async function pointDe(l: Locator, fraction: [Valeur, Valeur], n: number): Promise<[number, number]> {
+  const b = await l.boundingBox();
+  if (!b) throw new Error(`étape ${n + 1} : cible introuvable`);
+  return [b.x + b.width * choisir(fraction[0]), b.y + b.height * choisir(fraction[1])];
+}
 const toucher = (l: Locator) => (tel ? l.tap() : l.click());
 function exiger<T>(v: T | undefined, n: number): T {
   if (v === undefined) throw new Error(`étape ${n + 1} incomplète`);
@@ -184,9 +210,66 @@ for (const [n, e] of parcours.etapes.entries()) {
       }
       break;
     }
-    case "toucher":
-      await toucher(localiser(exiger(e.toucher, n)));
+    case "toucher": {
+      const cible = localiser(exiger(e.toucher, n));
+      if (e.depart === undefined) {
+        await toucher(cible);
+        break;
+      }
+      // A point of the target (a country on a map): a click, or a tap, exactly there.
+      const [x, y] = await pointDe(cible, e.depart, n);
+      if (tel) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
       break;
+    }
+    case "survoler": {
+      const cible = localiser(exiger(e.survoler, n));
+      const [x0, y0] = await pointDe(cible, e.depart ?? [0.5, 0.5], n);
+      if (e.vers === undefined) {
+        await bouger(() => page.mouse.move(x0, y0));
+        await plusieurs(e.images ?? 12);
+        break;
+      }
+      const [x1, y1] = await pointDe(cible, e.vers, n);
+      const pas = e.images ?? 20;
+      await mouvement(e.nom ?? "survol", pas, (i) => bouger(() => page.mouse.move(x0 + ((x1 - x0) * (i + 1)) / pas, y0 + ((y1 - y0) * (i + 1)) / pas)), true);
+      break;
+    }
+    case "molette": {
+      const [x, y] = await pointDe(localiser(exiger(e.cible, n)), e.depart ?? [0.5, 0.5], n);
+      await bouger(() => page.mouse.move(x, y));
+      const pas = e.images ?? 36;
+      const total = choisir(exiger(e.molette, n));
+      // Each image takes its share of the wheel's turn: the page eases towards it by itself.
+      await mouvement(e.nom ?? "molette", pas, () => page.mouse.wheel(0, total / pas));
+      break;
+    }
+    case "pincer": {
+      const b = await localiser(exiger(e.pincer, n)).boundingBox();
+      if (!b) throw new Error(`étape ${n + 1} : cible introuvable`);
+      const [fx = 0.5, fy = 0.5] = (e.depart ?? []).map(choisir);
+      const cx = b.x + b.width * fx;
+      const cy = b.y + b.height * fy;
+      const de = (b.width * choisir(e.de ?? 0.1)) / 2;
+      const jusqua = (b.width * choisir(e.a ?? 0.38)) / 2;
+      const pas = e.images ?? 40;
+      const doigts = (r: number) => [
+        { x: cx - r, y: cy },
+        { x: cx + r, y: cy },
+      ];
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: doigts(de) });
+      await mouvement(e.nom ?? "pincement", pas, (i) => bouger(() => cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: doigts(de + ((jusqua - de) * (i + 1)) / pas) })), true);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      break;
+    }
+    case "retour":
+      await page.goBack({ waitUntil: "load" });
+      break;
+    case "doubleclic": {
+      const [x, y] = await pointDe(localiser(exiger(e.doubleclic, n)), e.depart ?? [0.5, 0.5], n);
+      await page.mouse.dblclick(x, y);
+      break;
+    }
     case "defiler":
       await defiler(e.nom ?? "défilement", choisir(exiger(e.defiler, n)), e.duree ?? 2);
       break;
