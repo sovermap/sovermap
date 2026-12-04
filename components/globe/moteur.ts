@@ -1,30 +1,31 @@
-// The globe: camera, rotation with inertia, slow drift, centring, picking, labels. The direction dresses it (matter,
-// lines, threads) through `habiller`.
+// The globe: camera that frames the threads, rotation with inertia, a gentle swing at rest, zoom (wheel, pinch, buttons),
+// centring, picking (the threads and the points first, then the land). The direction dresses it (matter, lines, threads)
+// through `habiller`. Proposal A of the globe (rule 0.4).
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
 import { adoucir, type Options, type Scene } from "./commun";
-import { arcGrandCercle, FRANCE, indexPays, surSphere, versLatLon } from "./geo";
+import { indexPays, surSphere, versLatLon } from "./geo";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
 
-const RAD = Math.PI / 180;
-/** The view at rest: France on the right, the Atlantic and North America on the left. */
-const VUE = { lat: 28, lon: -38 };
 
 /** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
-export type Regard = { face(local: Vector3): number };
+export type Regard = { face(local: Vector3): number; /** The zoom now (1: the whole globe). */ zoom: number };
 export type Habit = {
   globe: Material;
   animer?: (t: number, dt: number, regard: Regard) => void;
   /** The globe's diameter on screen, in CSS pixels, and the pixel ratio: fine details follow the size of the globe. */
   redimensionner?: (diametre: number, dpr: number) => void;
+  /** Lights the thread of a country (null: none). */
+  eclat?: (code: string | null) => void;
   liberer?: () => void;
 };
 
 export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) => Habit): Scene {
-  const rendu = new WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  const rendu = new WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
   rendu.setClearColor(0x000000, 0);
   const scene = new Scene3();
-  const camera = new PerspectiveCamera(35, 1, 0.1, 50);
-  // Close enough for a large globe, far enough for the highest thread (about 1.16 radii) to stay in view.
-  camera.position.set(0, 0, 3.7);
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
+  const distanceRepos = distanceDeRepos(o.origine, o.fils);
+  const zoomMax = distanceRepos / DISTANCE_MIN;
   const groupe = new Group();
   scene.add(groupe);
   const habit = habiller(groupe, scene);
@@ -35,75 +36,140 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
   const trouverPays = indexPays(o.monde);
   const rayon = new Raycaster();
   const ndc = new Vector2();
-  let lat = VUE.lat;
-  let lon = VUE.lon;
+  const repos: Pose = poseDeRepos(o.origine, o.fils);
+  let lat = o.reprise?.lat ?? repos.lat;
+  let lon = o.reprise?.lon ?? repos.lon;
+  let zoom = Math.min(zoomMax, Math.max(1, o.reprise?.zoom ?? 1));
+  let zoomCible = zoom;
   let vLon = 0;
   let vLat = 0;
   let tenu = false;
-  let derive = !o.reduit;
-  let cible: { lat: number; lon: number; t0: number; de: { lat: number; lon: number } } | null = null;
+  // At rest the globe swings gently around its resting view (never a full turn: every country stays in sight).
+  let derive = !o.reduit && o.reprise === null;
+  let phase = 0;
+  let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;
   let maintenant = 0;
+  let largeur = 1;
+  let hauteur = 1;
+  let aspect = 1;
 
-  const orienter = () => groupe.rotation.set(lat * RAD, -lon * RAD, 0);
+  const distance = () => distanceRepos / zoom;
+  const orienter = () => {
+    groupe.rotation.set(lat * RAD, -lon * RAD, 0);
+    camera.position.set(0, 0, distance());
+  };
   orienter();
 
   const monde = new Vector3();
   const versCamera = new Vector3();
   const regard: Regard = {
+    zoom: 1,
     face(local) {
       monde.copy(local).applyMatrix4(groupe.matrixWorld);
       versCamera.copy(camera.position).sub(monde).normalize();
       return monde.normalize().dot(versCamera);
     },
   };
-  const ordre = [o.origine, ...[...o.fils].sort((x, y) => y.sites - x.sites)];
-  const pointsEtiquettes = ordre.map((f) => ({ code: f.code, local: new Vector3(...surSphere(f.lat, f.lon, 1.01)) }));
-  const projete = new Vector3();
-  // Points along each thread (the same curve as the drawn one), so that no label sits on a thread.
-  const departFils = new Vector3(...surSphere(o.origine.lat, o.origine.lon, 1));
-  const echantillonsFils = o.fils.map((f) => ({
-    arrivee: new Vector3(...surSphere(f.lat, f.lon, 1)),
-    points: arcGrandCercle(o.origine, f, 48, 1.006).map((p) => new Vector3(...p)),
-  }));
+  // The points a click may choose (France and the countries of arrival) and the samples of each thread, for the picking.
+  const cibles = [o.origine, ...o.fils].map((f) => ({ code: f.code, p: surSphere(f.lat, f.lon, 1) }));
+  const echantillons = o.fils.map((f) => ({ code: f.code, points: arc(o.origine, f, 40, 1.006) }));
+  const pose = (): Pose => ({ lat, lon });
+  /** The picking: the nearest point or thread within a few pixels (more for a finger), otherwise the country under the pointer. */
+  function trouver(nx: number, ny: number, tolerance: number): string | null {
+    const px = ((nx + 1) / 2) * largeur;
+    const py = ((1 - ny) / 2) * hauteur;
+    const d = distance();
+    const sx = (p: [number, number, number]) => {
+      const q = projeter(p, pose(), d, aspect);
+      return { x: q.x * largeur, y: q.y * hauteur, face: q.face };
+    };
+    let meilleur: string | null = null;
+    let dmin = tolerance;
+    for (const c of cibles) {
+      const q = sx(c.p);
+      if (q.face < 0.1) continue;
+      const l = Math.hypot(q.x - px, q.y - py);
+      if (l < dmin) [dmin, meilleur] = [l, c.code];
+    }
+    for (const e of echantillons) {
+      let a: { x: number; y: number } | null = null;
+      for (const p of e.points) {
+        const q = projeter(p, pose(), d, aspect);
+        const b = cachePar(p, pose(), d) ? null : { x: q.x * largeur, y: q.y * hauteur };
+        if (a && b) {
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const l2 = dx * dx + dy * dy || 1;
+          const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2));
+          const l = Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+          if (l < dmin) [dmin, meilleur] = [l, e.code];
+        }
+        a = b;
+      }
+    }
+    if (meilleur) return meilleur;
+    ndc.set(nx, ny);
+    rayon.setFromCamera(ndc, camera);
+    const touche = rayon.intersectObject(sphere, false)[0];
+    if (!touche) return null;
+    const local = groupe.worldToLocal(touche.point.clone());
+    const p = versLatLon(local.x, local.y, local.z);
+    const code = trouverPays(p.lat, p.lon);
+    return code !== null && cibles.some((c) => c.code === code) ? code : null;
+  }
 
   return {
+    zoomMax,
     dessiner(t, dt) {
       maintenant = t;
       if (cible) {
-        const k = adoucir((t - cible.t0) / 1.2);
+        const k = o.reduit ? 1 : adoucir((t - cible.t0) / 1.2);
         let dLon = cible.lon - cible.de.lon;
         if (dLon > 180) dLon -= 360;
         if (dLon < -180) dLon += 360;
         lon = cible.de.lon + dLon * k;
         lat = cible.de.lat + (cible.lat - cible.de.lat) * k;
+        zoom = cible.de.zoom + (cible.zoom - cible.de.zoom) * k;
+        zoomCible = zoom;
         if (k >= 1) cible = null;
-      } else if (!tenu) {
-        lon += vLon;
-        lat = Math.max(-60, Math.min(70, lat + vLat));
-        vLon *= 0.92;
-        vLat *= 0.92;
-        if (derive) lon += 2.2 * dt;
+      } else {
+        // The zoom eases towards its target: a wheel turn or a pinch never jumps.
+        zoom += (zoomCible - zoom) * (o.reduit ? 1 : 1 - Math.exp(-dt * 12));
+        if (!tenu) {
+          lon += vLon;
+          lat = Math.max(-60, Math.min(70, lat + vLat));
+          vLon *= 0.92;
+          vLat *= 0.92;
+          if (derive) {
+            phase += dt;
+            lon += 14 * 0.0898 * Math.cos(phase * 0.0898) * dt;
+          }
+        }
       }
       orienter();
       groupe.updateMatrixWorld(true);
+      regard.zoom = zoom;
       habit.animer?.(t, dt, regard);
       rendu.render(scene, camera);
     },
-    taille(largeur, hauteur, dpr) {
+    taille(w, h, dpr) {
+      largeur = w;
+      hauteur = h;
+      aspect = w / h;
       rendu.setPixelRatio(dpr);
-      rendu.setSize(largeur, hauteur, false);
-      camera.aspect = largeur / hauteur;
+      rendu.setSize(w, h, false);
+      camera.aspect = aspect;
       // Keep the whole globe and its threads in view on narrow screens.
-      camera.fov = camera.aspect < 1 ? 2 * Math.atan(Math.tan(17.5 * RAD) / camera.aspect) / RAD : 35;
+      camera.fov = 2 * Math.atan(tangente(aspect)) / RAD;
       camera.updateProjectionMatrix();
-      // The globe fills 0.89 of the smaller side (camera at 3.7 radii, 35 degrees).
-      habit.redimensionner?.(0.89 * Math.min(largeur, hauteur), dpr);
+      habit.redimensionner?.(Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)), dpr);
     },
     glisser(dx, dy) {
       derive = false;
       cible = null;
       tenu = true;
-      const k = 0.25;
+      // Slower when the globe is larger on the screen: a finger covers the same stretch of ground at any zoom.
+      const k = 0.25 / Math.pow(zoom, 0.9);
       vLon = -dx * k;
       vLat = dy * k;
       lon += vLon;
@@ -112,46 +178,65 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
     lacher() {
       tenu = false;
     },
-    survoler() {},
-    choisir(nx, ny) {
-      ndc.set(nx, ny);
-      rayon.setFromCamera(ndc, camera);
-      const touche = rayon.intersectObject(sphere, false)[0];
-      if (!touche) return null;
-      const local = groupe.worldToLocal(touche.point.clone());
-      const p = versLatLon(local.x, local.y, local.z);
-      return trouverPays(p.lat, p.lon);
+    trouver: (nx, ny, tolerance = 14) => trouver(nx, ny, tolerance),
+    survoler(code) {
+      habit.eclat?.(code);
     },
     centrer(code) {
-      const f = code === FRANCE.code ? o.origine : o.fils.find((x) => x.code === code);
+      const f = code === o.origine.code ? o.origine : o.fils.find((x) => x.code === code);
       if (!f) return;
       derive = false;
-      // Between France and the country, so that the thread stays in view.
-      const milieu = { lat: (f.lat + FRANCE.lat) / 2, lon: f.code === FRANCE.code ? FRANCE.lon : (f.lon + FRANCE.lon) / 2 };
-      cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, t0: maintenant, de: { lat, lon } };
+      // Between France and the country, so that the thread stays in view; the zoom comes down only as far as it must
+      // for both ends to stay in the round window (a hidden plate that gets the focus is back on the screen).
+      const milieu = { lat: (f.lat + o.origine.lat) / 2, lon: f.code === o.origine.code ? o.origine.lon : (f.lon + o.origine.lon) / 2 };
+      const zoomVoulu = f.code === o.origine.code ? Math.max(zoomCible, 1) : zoomPourFil(o.origine, f, distanceRepos, zoomCible);
+      cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, zoom: zoomVoulu, t0: maintenant, de: { lat, lon, zoom } };
     },
     recentrer() {
-      cible = { ...VUE, t0: maintenant, de: { lat, lon } };
+      derive = false;
+      cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom } };
     },
-    etiquettes(largeur, hauteur, sortie, fils) {
-      sortie.length = 0;
-      for (const p of pointsEtiquettes) {
-        const face = regard.face(p.local);
-        projete.copy(p.local).applyMatrix4(groupe.matrixWorld).project(camera);
-        sortie.push({ code: p.code, x: ((projete.x + 1) / 2) * largeur, y: ((1 - projete.y) / 2) * hauteur, visible: face > 0.12 });
+    zoomer(facteur, nx, ny) {
+      derive = false;
+      const avant = zoomCible;
+      zoomCible = Math.min(zoomMax, Math.max(1, zoomCible * facteur));
+      // Zooming in brings the spot under the pointer a little nearer to the centre of the view.
+      if (nx !== undefined && ny !== undefined && zoomCible > avant && !cible) {
+        ndc.set(nx, ny);
+        rayon.setFromCamera(ndc, camera);
+        const touche = rayon.intersectObject(sphere, false)[0];
+        if (touche) {
+          const l = groupe.worldToLocal(touche.point.clone());
+          const p = versLatLon(l.x, l.y, l.z);
+          let dLon = p.lon - lon;
+          if (dLon > 180) dLon -= 360;
+          if (dLon < -180) dLon += 360;
+          const part = Math.min(0.95, (1 - avant / zoomCible) * 1.8);
+          lon += dLon * part;
+          lat = Math.max(-60, Math.min(70, lat + (p.lat - lat) * part));
+        }
       }
-      if (!fils) return;
-      fils.length = 0;
-      // A thread is drawn only while both its ends face the camera (it fades out otherwise).
-      if (regard.face(departFils) < 0.1) return;
-      for (const fil of echantillonsFils) {
-        if (regard.face(fil.arrivee) < 0.1) continue;
-        fils.push(
-          fil.points.map((p) => {
-            projete.copy(p).applyMatrix4(groupe.matrixWorld).project(camera);
-            return { x: ((projete.x + 1) / 2) * largeur, y: ((1 - projete.y) / 2) * hauteur };
-          }),
-        );
+    },
+    etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
+    enRepos: () => derive && !cible,
+    instantane(largeurMax) {
+      // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
+      const c = o.canvas;
+      if (c.width < 2 || c.height < 2) return null;
+      // The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera DISTANCE_MIN radii from its centre.
+      try {
+        rendu.render(scene, camera);
+        const k = Math.min(1, largeurMax / c.width);
+        const copie = document.createElement("canvas");
+        copie.width = Math.max(1, Math.round(c.width * k));
+        copie.height = Math.max(1, Math.round(c.height * k));
+        const ctx = copie.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(c, 0, 0, copie.width, copie.height);
+        // A PNG: the globe stands on a transparent ground, which a JPEG would paint black.
+        return copie.toDataURL("image/png");
+      } catch {
+        return null;
       }
     },
     calme() {

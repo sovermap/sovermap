@@ -1,0 +1,516 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test, type TestInfo } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { projeter } from "../components/globe/vue";
+import { surSphere } from "../components/globe/geo";
+import { en } from "../lib/i18n/en";
+import { fr } from "../lib/i18n/fr";
+
+// The globe of the Atlas (proposal A, chosen on 04/12/2026), door and indexing open, on the made-up published state of
+// scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
+// the page before any script; a plate is a real link; a click on a country opens its page (a double click zooms, it never
+// opens a page); the keyboard does what the pointer does; the view is kept from one language to the other without
+// writing anything in the browser; without WebGL the static scene stays, its plates placed; axe finds nothing on it.
+const LANGUES = [
+  { code: "fr", accueil: "/", mots: fr.globe },
+  { code: "en", accueil: "/en", mots: en.globe },
+] as const;
+
+type Mesure = { etat?: () => { lat: number; lon: number; zoom: number; distance: number; aspect: number } };
+
+/** The scene is settled: its state is no longer « attente » (the live scene is ready, or the static one stays). */
+async function attendreScene(page: Page, attendu: "pret" | "repli") {
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", attendu, { timeout: 20_000 });
+}
+
+/** The plates have arrived (their fade is over): what axe measures is what a person sees. */
+async function attendrePlaques(page: Page) {
+  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toHaveCSS("opacity", "1");
+}
+
+/** The view of the live scene, as « lat|lon|zoom ». */
+const lireVue = (page: Page) =>
+  page.evaluate(() => {
+    const e = (window as unknown as { __sovermap3d?: Mesure }).__sovermap3d?.etat?.();
+    return e ? { lat: e.lat, lon: e.lon, zoom: e.zoom } : null;
+  });
+
+/** « Recentrer » stops the globe's swing and brings it back to its resting view; then the plates stand still. */
+async function immobiliser(page: Page, recentrer: string) {
+  await page.getByRole("button", { name: recentrer }).click();
+  let avant = "";
+  for (let i = 0; i < 30; i += 1) {
+    const v = JSON.stringify(await lireVue(page));
+    if (v === avant) return;
+    avant = v;
+    await page.waitForTimeout(400);
+  }
+  throw new Error("le globe ne s'immobilise pas");
+}
+
+/** What the page writes in the browser: nothing (the Confidentiality page's promise). */
+async function rienEcrit(page: Page, ou: string) {
+  expect(await page.context().cookies(), `cookies : ${ou}`).toEqual([]);
+  const stockage = await page.evaluate(async () => ({
+    local: window.localStorage.length,
+    session: window.sessionStorage.length,
+    bases: (await window.indexedDB.databases()).map((b) => b.name ?? "?"),
+  }));
+  expect(stockage, `stockage : ${ou}`).toEqual({ local: 0, session: 0, bases: [] });
+}
+
+/** The link to the other language, in the bar on a computer, in the compact menu on a phone. */
+async function lienAutreLangue(page: Page, info: TestInfo) {
+  if (info.project.name === "pixel-7") await page.locator(".navigation-compacte > summary").click();
+  return page.locator(".langues a[hreflang]").filter({ visible: true });
+}
+
+/** The country of the first row of the table: its address, and the plate that carries it. */
+async function premierPays(page: Page) {
+  const lien = page.locator(".releve-table tbody tr").first().locator("a");
+  const href = (await lien.getAttribute("href")) ?? "";
+  expect(href).toMatch(/\/pays\/[a-z-]+$/);
+  return { href, plaque: page.locator(`a.etiquette-pays[href="${href}"]`) };
+}
+
+/** A browser without WebGL 2: the static scene must stay. */
+async function sansWebgl(page: Page) {
+  await page.addInitScript(() => {
+    const natif = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...reste: unknown[]) {
+      return type === "webgl2" ? null : (natif as (...a: unknown[]) => unknown).call(this, type, ...reste);
+    } as unknown as typeof natif;
+  });
+}
+
+for (const { code, accueil, mots } of LANGUES) {
+  test(`globe (${code}) : l'image fixe, les plaques-liens et « Comment lire » sont dans la page, sans script`, async ({
+    request,
+  }) => {
+    const html = await (await request.get(accueil)).text();
+    // The poster is drawn by the server: the sphere, the land and the threads, hidden from the readers (the table is the
+    // text equivalent); never an empty circle, never a loading message.
+    expect(html).toContain('class="scene-poster"');
+    expect(html).toMatch(/<svg class="scene-poster"[^>]*aria-hidden="true"/);
+    expect(html).toContain(`<summary>${mots.lireTitre}</summary>`);
+    expect(html).toContain(mots.lire);
+    // Each country is a plate, and a plate is a link to the country's page, in the page's language.
+    const plaques = [...html.matchAll(/<a[^>]*class="etiquette-pays"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    for (const href of plaques) expect(href).toMatch(code === "en" ? /^\/en\/pays\/[a-z-]+$/ : /^\/pays\/[a-z-]+$/);
+    expect(html).not.toMatch(/Chargement de la carte/i);
+  });
+
+  test(`globe (${code}) : un clic sur la plaque d'un pays ouvre sa page, le retour ramène l'accueil`, async ({
+    page,
+  }) => {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    await immobiliser(page, mots.recentrer);
+    const { href, plaque } = await premierPays(page);
+    await expect(plaque).toHaveAttribute("data-visible", "oui");
+    await plaque.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.goBack();
+    await page.waitForURL(`**${accueil === "/" ? "/" : accueil}`);
+    await attendreScene(page, "pret");
+    await expect(page.locator(`a.etiquette-pays[href="${href}"]`)).toHaveCount(1);
+  });
+
+  test(`globe (${code}) : les plaques se lisent au clavier, une plaque cachée ramène sa vue, Entrée ouvre la page`, async ({
+    page,
+  }) => {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    const zone = page.locator(".scene");
+    // The zone itself answers the arrows, plus and minus, Home.
+    await zone.focus();
+    const depart = await lireVue(page);
+    await page.keyboard.press("+");
+    await page.keyboard.press("+");
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan((depart?.zoom ?? 1) * 1.5);
+    const zoome = await lireVue(page);
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => (await lireVue(page))?.lon ?? 0).not.toBe(zoome?.lon);
+    await page.keyboard.press("Home");
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.05);
+    // A plate gets the focus by Tab, shows its focus, and Enter opens the page of its country.
+    await zone.focus();
+    await page.keyboard.press("Tab");
+    const focus = page.locator("a.etiquette-pays:focus");
+    await expect(focus).toHaveCount(1);
+    await expect(focus).toHaveCSS("outline-style", "solid");
+    const href = (await focus.getAttribute("href")) ?? "";
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${href}`);
+    // A plate that is hidden (zoomed in, its country left the round window) takes the view back to it when it gets the focus.
+    await page.goBack();
+    await attendreScene(page, "pret");
+    await page.locator(".scene").focus();
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press("+");
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+    const dernier = page.locator("a.etiquette-pays").last();
+    await dernier.focus();
+    await expect(dernier).toHaveAttribute("data-visible", "oui", { timeout: 5000 });
+  });
+
+  test(`globe (${code}) : sans WebGL, la scène fixe reste, ses plaques sont placées et mènent à la page du pays`, async ({
+    page,
+  }) => {
+    await sansWebgl(page);
+    await page.goto(accueil);
+    await attendreScene(page, "repli");
+    await expect(page.locator(".scene canvas")).toHaveCount(0);
+    await expect(page.locator(".scene-poster")).toBeVisible();
+    await expect(page.locator(".scene-outils")).toHaveCount(0);
+    await expect(page.locator(".scene-aide")).toHaveText(mots.repli);
+    const { href, plaque } = await premierPays(page);
+    await expect(plaque).toHaveAttribute("data-visible", "oui");
+    // Every visible plate inside the scene, none over another.
+    const boites = await page
+      .locator(".scene a.etiquette-pays[data-visible='oui']")
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })),
+      );
+    const scene = await page.locator(".scene").boundingBox();
+    expect(boites.length).toBeGreaterThanOrEqual(2);
+    for (const [i, a] of boites.entries()) {
+      expect(a.x).toBeGreaterThanOrEqual((scene?.x ?? 0) - 1);
+      expect(a.x + a.w).toBeLessThanOrEqual((scene?.x ?? 0) + (scene?.width ?? 0) + 1);
+      for (const b of boites.slice(i + 1)) {
+        const separees = a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+        expect(separees).toBe(true);
+      }
+    }
+    await plaque.click();
+    await page.waitForURL(`**${href}`);
+    const resultats = await new AxeBuilder({ page }).analyze();
+    expect(resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+
+  test(`globe (${code}) : axe ne trouve rien sur la scène, la 3D prête comme la scène fixe`, async ({ page }) => {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    await attendrePlaques(page);
+    await page.locator(".scene").focus();
+    // Every rule of WCAG 2.2 AA, the size of the targets (2.5.8) and the contrasts (1.4.3, 1.4.11) among them.
+    const regles = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+    const sur3D = await new AxeBuilder({ page }).include(".atlas-globe-bloc").withTags(regles).analyze();
+    expect(sur3D.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+    // The scene is named, described, and says how to use it with the keyboard.
+    const zone = page.locator(".scene");
+    await expect(zone).toHaveAttribute("role", "group");
+    await expect(zone).toHaveAttribute("aria-label", mots.titre);
+    await expect(zone).toHaveAttribute("aria-describedby", "scene-aide-clavier");
+    await expect(page.locator("#scene-aide-clavier")).toHaveText(mots.aideClavier);
+  });
+}
+
+test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la page défiler", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await immobiliser(page, fr.globe.recentrer);
+  const boite = await page.locator(".scene").boundingBox();
+  if (!boite) throw new Error("pas de scène");
+  await page.mouse.move(boite.x + boite.width / 2, boite.y + boite.height / 2);
+  await page.mouse.wheel(0, -400);
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.3);
+  // Back to the whole globe: the wheel that goes down is the page's.
+  await page.getByRole("button", { name: fr.globe.recentrer }).click();
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.0005);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const enHaut = await page.locator(".scene").boundingBox();
+  if (!enHaut) throw new Error("pas de scène");
+  await page.mouse.move(enHaut.x + enHaut.width / 2, enHaut.y + enHaut.height / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la souris est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await immobiliser(page, fr.globe.recentrer);
+  const { href } = await premierPays(page);
+  const code = (await page.locator(`a.etiquette-pays[href="${href}"]`).getAttribute("data-code")) ?? "";
+  // Where the country's point is on the screen, from the view (the same geometry as the scene's).
+  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+    pays: { c: string; lx: number; ly: number }[];
+  };
+  const pays = monde.pays.find((p) => p.c === code);
+  if (!pays) throw new Error(`pays absent de la carte : ${code}`);
+  const boite = await page.locator(".scene").boundingBox();
+  const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
+  if (!boite || !vue) throw new Error("pas de scène");
+  const q = projeter(surSphere(pays.ly, pays.lx, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
+  const x = boite.x + q.x * boite.width;
+  const y = boite.y + q.y * boite.height;
+  // A double click on it: the globe comes closer, no page opens.
+  await page.mouse.dblclick(x, y);
+  await page.waitForTimeout(700);
+  expect(new URL(page.url()).pathname).toBe("/");
+  expect((await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.5);
+  await immobiliser(page, fr.globe.recentrer);
+  // A single click: the country's page, after the short wait that tells it from a double click.
+  await page.mouse.click(x, y);
+  await page.waitForURL(`**${href}`);
+});
+
+test("globe : le passage en anglais garde la vue, sans rien écrire dans le navigateur ni laisser de trace dans l'adresse", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await rienEcrit(page, "l'accueil français");
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("+");
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+  await page.waitForTimeout(500);
+  const avant = await lireVue(page);
+  await (await lienAutreLangue(page, info)).click();
+  await page.waitForURL("**/en");
+  await attendreScene(page, "pret");
+  // The state travelled in the fragment, read once and removed: the address is clean again, nothing is stored.
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
+  const apres = await lireVue(page);
+  expect(apres?.zoom).toBeCloseTo(avant?.zoom ?? 0, 1);
+  expect(apres?.lat).toBeCloseTo(avant?.lat ?? 0, 0);
+  expect(Math.abs(((apres?.lon ?? 0) - (avant?.lon ?? 0) + 540) % 360) - 180).toBeLessThan(1);
+  await rienEcrit(page, "l'accueil anglais, la vue reprise");
+  // A country's page and back, then the globe is as it was left.
+  await immobiliser(page, en.globe.recentrer);
+  const { href, plaque } = await premierPays(page);
+  await expect(plaque).toHaveAttribute("data-visible", "oui");
+  await plaque.click();
+  await page.waitForURL(`**${href}`);
+  await rienEcrit(page, "la page d'un pays");
+  await page.goBack();
+  await attendreScene(page, "pret");
+  await rienEcrit(page, "le retour à l'accueil");
+});
+
+for (const { code, accueil, mots } of LANGUES) {
+  test(`globe (${code}) : au retour d'une page, la vue gardée est reprise et l'ancienne image ne reste pas : un seul globe`, async ({
+    page,
+  }) => {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    // Zoomed in by three steps, then to a country's page (the view and a small image of the globe go into the history).
+    await page.locator(".scene").focus();
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press("+");
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+    await page.waitForTimeout(600);
+    const { href } = await premierPays(page);
+    await page.goto(href);
+    await page.goBack();
+    await attendreScene(page, "pret");
+    // The view is the one that was kept ...
+    expect((await lireVue(page))?.zoom ?? 0).toBeGreaterThan(2);
+    // ... and once the live scene has drawn over it, the image of the previous page is gone: zoomed out, nothing is left
+    // round the sphere, no second globe.
+    await expect(page.locator(".scene-instantane")).toHaveCount(0);
+    await expect(page.locator(".scene")).toHaveAttribute("data-reprise", "non");
+    await page.getByRole("button", { name: mots.recentrer }).click();
+    await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.0005);
+    await page.waitForTimeout(400);
+    await expect(page.locator(".scene-instantane")).toHaveCount(0);
+    await expect(page.locator(".scene-poster")).toHaveCSS("opacity", "0");
+    await expect(page.locator(".scene canvas")).toHaveAttribute("data-pret", "oui");
+  });
+}
+
+test("globe : à son zoom maximal, la molette qui monte rend la page, comme celle qui descend du globe entier", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 12; i += 1) await page.keyboard.press("+");
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 0).toBeGreaterThan(1.5);
+  const maximum = (await lireVue(page))?.zoom ?? 0;
+  // Two more presses change nothing: it is the nearest zoom.
+  await page.keyboard.press("+");
+  await page.waitForTimeout(300);
+  expect((await lireVue(page))?.zoom).toBeCloseTo(maximum, 3);
+  // The page is scrolled down a little, the mouse is still over the globe: the wheel that goes up scrolls the page up.
+  await page.evaluate(() => window.scrollTo(0, 200));
+  const boite = await page.locator(".scene").boundingBox();
+  if (!boite) throw new Error("pas de scène");
+  await page.mouse.move(boite.x + boite.width / 2, Math.max(boite.y + 40, 120));
+  const avant = await page.evaluate(() => window.scrollY);
+  expect(avant).toBeGreaterThan(100);
+  await page.mouse.wheel(0, -150);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(avant);
+  expect((await lireVue(page))?.zoom).toBeCloseTo(maximum, 3);
+  // Between the two limits the wheel is the globe's: it zooms out and the page keeps its place.
+  const entre = await page.evaluate(() => window.scrollY);
+  const sous = await page.locator(".scene").boundingBox();
+  if (!sous) throw new Error("pas de scène");
+  await page.mouse.move(sous.x + sous.width / 2, sous.y + sous.height / 2);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 99).toBeLessThan(maximum);
+  expect(await page.evaluate(() => window.scrollY)).toBe(entre);
+});
+
+test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée, et quand la 3D échoue après coup", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la hauteur de la boîte se règle à l'ordinateur");
+  // A wide, short window: the box of the scene is limited by the height of the screen and is no longer a square.
+  await page.setViewportSize({ width: 1500, height: 520 });
+  // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
+  await page.route("**/globe/monde.json", (route) => route.abort());
+  await page.goto("/");
+  await attendreScene(page, "repli");
+  const plaquesDansLaBoite = async () => {
+    const boite = await page.locator(".scene").boundingBox();
+    const plaques = await page
+      .locator(".scene a.etiquette-pays[data-visible='oui']")
+      .evaluateAll((els) =>
+        els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })),
+      );
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    for (const p of plaques) {
+      expect(p.x).toBeGreaterThanOrEqual((boite?.x ?? 0) - 1);
+      expect(p.y).toBeGreaterThanOrEqual((boite?.y ?? 0) - 1);
+      expect(p.x + p.w).toBeLessThanOrEqual((boite?.x ?? 0) + (boite?.width ?? 0) + 1);
+      expect(p.y + p.h).toBeLessThanOrEqual((boite?.y ?? 0) + (boite?.height ?? 0) + 1);
+    }
+    return boite;
+  };
+  const avant = await plaquesDansLaBoite();
+  expect(Math.abs((avant?.width ?? 0) - (avant?.height ?? 0))).toBeGreaterThan(20);
+  await expect(page.locator(".scene-aide")).toHaveText(fr.globe.repli);
+  // The box changes: the plates follow it (the observer exists since the scene is the static one, however it came to be).
+  await page.setViewportSize({ width: 1100, height: 640 });
+  await expect
+    .poll(async () => Math.round((await page.locator(".scene").boundingBox())?.height ?? 0))
+    .not.toBe(Math.round(avant?.height ?? 0));
+  await plaquesDansLaBoite();
+});
+
+test("globe : le texte des plaques et des boutons de zoom vient du dictionnaire, dans les deux langues", async ({
+  page,
+}) => {
+  for (const { accueil, mots } of LANGUES) {
+    await page.goto(accueil);
+    await attendreScene(page, "pret");
+    const plaque = page.locator("a.etiquette-pays").first();
+    const texte = (await plaque.innerText()).replace(/\s+/g, " ");
+    expect(texte).toContain(mots.separateurPlaque.replace(/\s+/g, " ").trim());
+    expect(await plaque.getAttribute("aria-label")).toContain(
+      texte.split(mots.separateurPlaque.trim())[0]?.trim() ?? "?",
+    );
+    await expect(page.getByRole("button", { name: mots.zoomPlus })).toHaveText(mots.signeZoomPlus);
+    await expect(page.getByRole("button", { name: mots.zoomMoins })).toHaveText(mots.signeZoomMoins);
+  }
+});
+
+/** The plates: where they are, whether they can be seen, whether they take the focus. */
+const relever = (page: Page) =>
+  page.locator("a.etiquette-pays").evaluateAll((els) =>
+    els.map((e) => ({
+      visible: (e as HTMLElement).dataset["visible"] ?? null,
+      visibilite: getComputedStyle(e).visibility,
+      opacite: Number(getComputedStyle(e).opacity),
+    })),
+  );
+
+test.describe("a plate that nothing can bring back takes no focus", () => {
+  test("sans WebGL, Tab ne s'arrête sur aucune plaque invisible, et une plaque non placée est hors de la tabulation", async ({
+    page,
+  }) => {
+    await sansWebgl(page);
+    await page.goto("/");
+    await attendreScene(page, "repli");
+    const plaques = await relever(page);
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    // Placed and seen, or hidden (out of the tab order): never a link that is there and cannot be seen.
+    for (const p of plaques) expect(p.visible === "oui" || p.visibilite === "hidden").toBe(true);
+    for (let i = 0; i < 40; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        const s = getComputedStyle(e);
+        return { visible: e.dataset["visible"], visibilite: s.visibility, opacite: Number(s.opacity) };
+      });
+      if (actif !== null) expect(actif).toEqual({ visible: "oui", visibilite: "visible", opacite: 1 });
+    }
+  });
+
+  test("pendant que la 3D se charge, une plaque est placée et vue, ou cachée : jamais un lien que l'on atteint sans le voir", async ({
+    page,
+  }) => {
+    // The map of the globe takes its time: the scene stays « attente » (the poster, its plates placed on it as soon as the fonts are there).
+    await page.route("**/globe/monde.json", async (route) => {
+      await new Promise((fin) => setTimeout(fin, 3000));
+      await route.continue();
+    });
+    await page.goto("/");
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    const plaques = await relever(page);
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    for (const p of plaques) expect(p.visible === "oui" || p.visibilite === "hidden").toBe(true);
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        return { visible: e.dataset["visible"], visibilite: getComputedStyle(e).visibility };
+      });
+      if (actif !== null) expect(actif).toEqual({ visible: "oui", visibilite: "visible" });
+    }
+    // Once the live scene is there, a hidden plate is reachable again: its focus brings its country back (tested above).
+    await attendreScene(page, "pret");
+  });
+
+  test.describe("sans JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+    test("les plaques sont des liens cachés et hors de la tabulation : le tableau des pays est le chemin au clavier", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const plaques = page.locator("a.etiquette-pays");
+      expect(await plaques.count()).toBeGreaterThanOrEqual(2);
+      for (const plaque of await plaques.all()) await expect(plaque).toBeHidden();
+      for (let i = 0; i < 40; i += 1) {
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => document.activeElement?.classList.contains("etiquette-pays") ?? false)).toBe(
+          false,
+        );
+      }
+      // The table of countries is there, with its links.
+      expect(await page.locator(".releve-table tbody a").count()).toBeGreaterThanOrEqual(1);
+    });
+  });
+});
+
+test("globe : la zone sensible d'une plaque fait 44 px de haut sans changer ce qu'on voit", async ({ page }) => {
+  await sansWebgl(page);
+  await page.goto("/");
+  await attendreScene(page, "repli");
+  const { plaque } = await premierPays(page);
+  await plaque.scrollIntoViewIfNeeded();
+  const boite = await plaque.boundingBox();
+  if (!boite) throw new Error("pas de plaque");
+  expect(boite.height).toBeLessThan(30);
+  // Ten pixels under and over the visible plate, the pointer still lands on the link.
+  const touche = (dy: number) =>
+    plaque.evaluate(
+      (el, [x, y]) => document.elementFromPoint(x as number, y as number)?.closest("a.etiquette-pays") === el,
+      [boite.x + boite.width / 2, dy],
+    );
+  expect(await touche(boite.y + boite.height + 9)).toBe(true);
+  expect(await touche(boite.y - 9)).toBe(true);
+  expect(await touche(boite.y + boite.height + 30)).toBe(false);
+});

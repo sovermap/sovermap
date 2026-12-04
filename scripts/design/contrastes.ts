@@ -1,7 +1,8 @@
 // WCAG 2.2 contrasts of the design tokens: text 4.5:1, controls and graphical objects 3:1. The text and controls on the
 // tokens of app/globals.css (checked on the image by contrastes-image.ts); the 3D on its rendered colours: the globe as
 // measured on the image by rendu-globe.ts (--globe <couleur>, or its last measure; else the token, said so), the
-// threads in their own colours (every shader converts to the screen), the coasts blended at their opacity over it.
+// threads in their own colours (every shader converts to the screen), the coasts blended at their opacity over it, the
+// leader lines of the plates (ink on a halo of the page's colour, which stands out against the globe).
 //   npx tsx scripts/design/contrastes.ts [--globe #05080B]
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -42,7 +43,8 @@ const paires: [string, string, string, string, number][] = [
   [`fil hors UE ${s.fils.horsUE} / globe`, s.fils.horsUE, globe, "objet graphique, rendu", 3],
   [`fil UE ${s.fils.ue} / globe`, s.fils.ue, globe, "objet graphique, rendu", 3],
   [`côtes ${melange(s.cote, globe, 0.8)} / globe`, melange(s.cote, globe, 0.8), globe, "objet graphique, rendu", 3],
-  [`filets ${jeton("filet")} / globe`, jeton("filet"), globe, "objet graphique, rendu", 3],
+  ["filet de rappel (encre) / son halo (fond de page)", jeton("encre"), jeton("fond"), "objet graphique", 3],
+  ["halo du filet (fond de page) / globe", jeton("fond"), globe, "objet graphique, rendu", 3],
 ];
 const lignes = [`fond ${jeton("fond")}, clarté OKLCH ${fr(clarte(depuisHex(jeton("fond"))), 3)} · globe ${globe}, clarté ${fr(clarte(depuisHex(globe)), 3)} (${origineGlobe})`];
 const resultats: Record<string, number> = {};

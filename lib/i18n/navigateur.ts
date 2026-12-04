@@ -9,14 +9,25 @@ const NBSP = " ";
 export const NAVIGATEUR_FR = {
   globe: {
     titre: "Les fils de la France vers les pays des sièges",
-    honnetete: `Les fils vont vers le pays du siège retenu, le plus éloigné des deux${NBSP}: celui de la société ou celui de sa maison mère${NBSP}; pas vers l’emplacement d’un serveur.`,
+    honnetete: `Chaque fil va de la France vers le pays où est le siège de la société qui sert des sites de l’État${NBSP}; plus il est épais, plus il y a de domaines.`,
+    lireTitre: "Comment lire ce globe",
+    lire: `Si la société et sa maison mère n’ont pas leur siège dans le même pays, on retient le pays du siège le plus éloigné de la France. Le globe montre des pays de sièges, pas l’emplacement des serveurs.`,
     descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des sociétés. La liste des pays suit.`,
-    chargement: "Chargement de la carte en relief",
+    etiquettes: "Les pays du globe",
+    etiquette: (nom: string, n: string) => `${nom}${NBSP}· ${n}${NBSP}domaines`,
+    survol: (nom: string, n: string, ue: string) => `${nom}${NBSP}: ${n}${NBSP}domaines, ${ue}`,
     recentrer: "Recentrer",
+    zoomPlus: "Zoom avant",
+    zoomMoins: "Zoom arrière",
+    /** What the zoom buttons show (their names are above); what separates a country from its figure on a plate. */
+    signeZoomPlus: "+",
+    signeZoomMoins: "−",
+    separateurPlaque: `${NBSP}· `,
     explorer: "Explorer le globe",
     terminer: "Terminer l’exploration",
-    aideTactile: `Glissez pour tourner. Touchez «${NBSP}Terminer l’exploration${NBSP}» pour reprendre le défilement.`,
-    repli: `Carte fixe${NBSP}: animations réduites, économie de données ou WebGL indisponible.`,
+    aideClavier: `Flèches${NBSP}: tourner. Plus et moins${NBSP}: zoomer. Début${NBSP}: recentrer. Tabulation, puis Entrée${NBSP}: ouvrir la page d’un pays.`,
+    aideTactile: `Glissez pour tourner, pincez pour zoomer. Touchez «${NBSP}Terminer l’exploration${NBSP}» pour reprendre le défilement.`,
+    repli: `Image fixe${NBSP}: la 3D n’est pas affichée (économie de données, appareil modeste ou navigateur trop ancien).`,
   },
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
@@ -40,10 +51,6 @@ export const NAVIGATEUR_FR = {
     },
     horsUE: "hors UE",
     dansUE: "dans l’UE",
-    panneau: (n: string) =>
-      `${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis par des exploitants dont le siège retenu est dans ce pays`,
-    voirPays: "Voir la page du pays",
-    fermer: "Fermer",
     /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
     limites: {
       titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
@@ -97,15 +104,25 @@ export const NAVIGATEUR_EN = {
   globe: {
     titre: "Threads from France to the countries of headquarters",
     honnetete:
-      "The threads go to the country of the retained headquarters, the farther of the two: the company’s or its parent company’s; not to the location of a server.",
+      "Each thread runs from France to the country where the company that serves State websites has its headquarters; the thicker it is, the more domains it carries.",
+    lireTitre: "How to read this globe",
+    lire: "When a company and its parent company are headquartered in different countries, the one farther from France is retained. The globe shows countries of headquarters, not the location of servers.",
     descriptionScene:
       "Globe: threads run from France to the countries of the companies’ retained headquarters. The list of countries follows.",
-    chargement: "Loading the 3D map",
+    etiquettes: "Countries of the globe",
+    etiquette: (nom: string, n: string) => `${nom} · ${n} domains`,
+    survol: (nom: string, n: string, ue: string) => `${nom}: ${n} domains, ${ue}`,
     recentrer: "Recentre",
+    zoomPlus: "Zoom in",
+    zoomMoins: "Zoom out",
+    signeZoomPlus: "+",
+    signeZoomMoins: "−",
+    separateurPlaque: " · ",
     explorer: "Explore the globe",
     terminer: "Stop exploring",
-    aideTactile: "Swipe to rotate. Tap “Stop exploring” to resume scrolling.",
-    repli: "Static map: reduced motion, data saver or WebGL unavailable.",
+    aideClavier: "Arrow keys: rotate. Plus and minus: zoom. Home: recentre. Tab, then Enter: open a country’s page.",
+    aideTactile: "Swipe to rotate, pinch to zoom. Tap “Stop exploring” to resume scrolling.",
+    repli: "Still image: the 3D view is not shown (data saver, modest device or older browser).",
   },
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
@@ -127,10 +144,6 @@ export const NAVIGATEUR_EN = {
     },
     horsUE: "outside the EU",
     dansUE: "in the EU",
-    panneau: (n: string) =>
-      `${n} domains in the ‘State’ scope served by operators whose retained headquarters is in this country`,
-    voirPays: "See the country’s page",
-    fermer: "Close",
     /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
     limites: {
       titre: "What Sovermap shows, and what it does not show",

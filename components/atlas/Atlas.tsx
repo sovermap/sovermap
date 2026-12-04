@@ -15,7 +15,9 @@ import { lireHistorique } from "@/lib/donnees/historique";
 import { jsonLdSite } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
 import { CurseurTemps } from "./CurseurTemps";
-import { GlobeAtlas } from "./GlobeAtlas";
+import { Globe } from "@/components/globe/Globe";
+import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
+import { terreDuPoster } from "@/lib/donnees/poster-globe";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
@@ -76,8 +78,11 @@ export async function Atlas({ langue }: { langue: Langue }) {
   const index = luPays.statut === "ok" ? lireIndexPays(luPays.donnees) : null;
   if (etat.statut !== "ok" || chiffres === null || index === null) indisponible();
   const fils = filsDe(index, langue);
+  const origine = origineDe(index, langue);
+  // The land of the globe's static first image, seen from the resting view (the live scene takes over from it).
+  const terre = terreDuPoster(poseDeRepos(origine, fils), distanceDeRepos(origine, fils));
   const liens: Record<string, string> = {};
-  for (const f of fils) {
+  for (const f of [origine, ...fils]) {
     const slug = slugDuCode(f.code);
     if (slug !== null) liens[f.code] = chemin(langue, `/pays/${slug}`);
   }
@@ -92,8 +97,14 @@ export async function Atlas({ langue }: { langue: Langue }) {
           <CurseurTemps jours={jours} langue={langue} />
         </div>
         <div className="atlas-globe-bloc">
-          <GlobeAtlas fils={fils} origine={origineDe(index, langue)} liens={liens} langue={langue} />
+          <div className="atlas-globe">
+            <Globe fils={fils} origine={origine} liens={liens} terre={terre} langue={langue} />
+          </div>
           <p className="releve-note">{d.globe.honnetete}</p>
+          <details className="atlas-lire">
+            <summary>{d.globe.lireTitre}</summary>
+            <p>{d.globe.lire}</p>
+          </details>
         </div>
         <div className="atlas-recherche">
           <Recherche langue={langue} />
