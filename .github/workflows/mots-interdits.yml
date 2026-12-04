@@ -6,7 +6,9 @@ name: Mots interdits
 # secret is « main »'s own (a pull request's script cannot weaken the check of itself), or the pull request's while
 # « main » has none. Untrusted fields reach the script through the environment only. It prints numbers only.
 # Never « pull_request_target »: a fork would then get the secret, and the job's verdict on words it chose would tell it,
-# one guess at a time, what the list holds. Without the secret (Dependabot, a fork), the job says so and passes.
+# one guess at a time, what the list holds. A run started by Dependabot gets Dependabot's secrets only: the same list is
+# written there (scripts/entretien/secret-dependabot.mjs), so the job reads it on a pull request of Dependabot too.
+# Without the secret (a fork), the job says so and passes.
 
 on:
   push:

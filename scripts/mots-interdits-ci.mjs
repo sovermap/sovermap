@@ -1,7 +1,7 @@
 // The CI's job « mots-interdits » (MEGA C3, B.1 point 3): the forbidden words and the old repository's hashes, read
 // from the secret PRIVE_MOTS, are searched in the tree, in the new commits (their hash, author, committer, message) and
 // in the pull request's title, text and branch. No dependency, no token: it prints numbers only, never a value nor a
-// place (the log of a public repository is public). Without the secret (a pull request of Dependabot or of a fork), it
+// place (the log of a public repository is public). Without the secret (a pull request of a fork), it
 // says so and passes. Run from the root of a working tree: node mots-interdits-ci.mjs
 // Environment: PRIVE_MOTS, EVENEMENT (« pull_request » or « push »), BASE (the base commit of a pull request, or the
 // previous head of a push; empty or zeros for a new branch, whose whole history is then read), TETE (the head), TITRE,
@@ -21,10 +21,10 @@ import {
 
 const secret = process.env.PRIVE_MOTS ?? "";
 if (secret.trim() === "") {
-  // Skipping is only for a pull request (Dependabot's, or a fork's, get no secret); a push to « main » without the
+  // Skipping is only for a pull request (a fork's gets no secret; Dependabot's gets its own copy of it); a push to « main » without the
   // secret has checked nothing, and says so in red.
   if ((process.env.EVENEMENT ?? "") === "pull_request") {
-    console.log("mots-interdits : sauté, sans secret (une PR de Dependabot ou d'une copie du dépôt) ; rien n'est vérifié ici.");
+    console.log("mots-interdits : sauté, sans secret (une PR d'une copie du dépôt) ; rien n'est vérifié ici.");
     process.exit(0);
   }
   console.log("mots-interdits : ÉCHEC, le secret PRIVE_MOTS manque : rien n'a été vérifié.");
