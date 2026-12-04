@@ -125,7 +125,7 @@ const SCENARIOS: Scenario[] = [
     reprise1: "111",
   },
   {
-    nom: "resumption: the second half started 30 minutes ago, less than an hour: refused",
+    nom: "resumption: the second half started 30 minutes ago, less than 40 minutes: refused",
     heure: "12:00",
     caches: [
       cache(`collecte-tranche-1-${JOUR}-111`, "06:10"),
@@ -136,12 +136,34 @@ const SCENARIOS: Scenario[] = [
     reprise1: "111",
   },
   {
-    nom: "resumption: the second half started 70 minutes ago, an hour passed: permitted (not the 150 minutes of a start)",
+    nom: "resumption: the second half started 70 minutes ago, 40 minutes passed: permitted (not the 150 minutes of a start)",
     heure: "12:00",
     caches: [
       cache(`collecte-tranche-1-${JOUR}-111`, "06:10"),
       cache(`collecte-tranche-1-complete-${JOUR}-${SHA}-111`, "06:12"),
       cache(`collecte-commencee-${JOUR}-moitie2-111`, "10:50"),
+    ],
+    faite: false,
+    reprise1: "111",
+  },
+  {
+    nom: "resumption: the second half started 39 minutes ago, one minute short of the limit: refused",
+    heure: "12:00",
+    caches: [
+      cache(`collecte-tranche-1-${JOUR}-111`, "06:10"),
+      cache(`collecte-tranche-1-complete-${JOUR}-${SHA}-111`, "06:12"),
+      cache(`collecte-commencee-${JOUR}-moitie2-111`, "11:21"),
+    ],
+    faite: true,
+    reprise1: "111",
+  },
+  {
+    nom: "resumption: the second half started 41 minutes ago, past the limit: permitted (the clock's restart 47 minutes after a failed mark)",
+    heure: "12:00",
+    caches: [
+      cache(`collecte-tranche-1-${JOUR}-111`, "06:10"),
+      cache(`collecte-tranche-1-complete-${JOUR}-${SHA}-111`, "06:12"),
+      cache(`collecte-commencee-${JOUR}-moitie2-111`, "11:19"),
     ],
     faite: false,
     reprise1: "111",
