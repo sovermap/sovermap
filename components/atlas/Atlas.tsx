@@ -26,7 +26,7 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   return (
     <section className="atlas-chiffre" aria-labelledby="atlas-chiffre">
       <p id="atlas-chiffre" className="chiffre-titre titre-marque">
-        <MarqueDeTitre horsUE />
+        <MarqueDeTitre horsUE={titre.auMoinsPourcent > 0} />
         {t.auMoins(pc(titre.auMoinsPourcent))}
       </p>
       <p className="atlas-definition">{t.definition(nombre(titre.domaines))}</p>

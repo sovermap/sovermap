@@ -93,7 +93,7 @@ export function PageTexte({
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
       <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
-      <h1 className="titre-page titre-marque">
+      <h1 className={cheminFrancais(page.chemin) === "/methode" ? "titre-page titre-marque" : "titre-page"}>
         {cheminFrancais(page.chemin) === "/methode" ? <MarqueDeTitre /> : null}
         {page.titre}
       </h1>
