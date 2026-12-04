@@ -1,4 +1,4 @@
-// The index of the communes for the search of the territories' map (rule 0.4 of chantier 4), the same for both languages
+// The index of the communes for the search of the territories' map (chantier 4), the same for both languages
 // (the names are French names): built on demand from the day's département files, served with a shared cache, loaded
 // whole by the browser at the search's first use (lib/territoires-recherche.ts). Behind a closed door, the door's rewrite
 // answers « not found » before this route; it checks the door again, and reads nothing.

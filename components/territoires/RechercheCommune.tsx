@@ -1,8 +1,8 @@
 "use client";
 
-// The search of a commune (rule 0.4 of chantier 4, the map of the territories): a field, its state said aloud, its results,
+// The search of a commune (chantier 4, the map of the territories): a field, its state said aloud, its results,
 // each a link to the commune's page. The index of the communes is loaded whole at the first use (never piecemeal, which
-// would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. A proposal may
+// would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. The map may
 // take the choice itself (`onChoisir`: centre the map on the commune's département); the link stays a real link.
 import Link from "next/link";
 import { useRouter } from "next/navigation";

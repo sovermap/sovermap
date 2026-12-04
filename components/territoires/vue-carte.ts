@@ -1,4 +1,4 @@
-// The view of a map that is moved and zoomed (rule 0.4 of chantier 4): the part of the plane the SVG shows, written in its
+// The view of a map that is moved and zoomed (chantier 4): the part of the plane the SVG shows, written in its
 // `viewBox`. A view is its left, its top and its width; its height follows the box's shape. Pure: the arithmetic of the
 // wheel, the pinch, the buttons and the framing of a territory, tested apart from the browser.
 import type { BoiteCarte } from "@/lib/donnees/carte-territoires";

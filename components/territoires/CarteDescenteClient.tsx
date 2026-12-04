@@ -1,6 +1,6 @@
 "use client";
 
-// The interactive layer of proposal A of the territories' map (rule 0.4 of chantier 4). The map itself is an SVG drawn by
+// The interactive layer of the territories' map that descends (chantier 4). The map itself is an SVG drawn by
 // the server (children: it is there, coloured, without a script); here it is moved (drag), zoomed (wheel, two fingers,
 // buttons, double click) by changing its `viewBox`, its territories are pointed at (a bubble with the figure) and chosen
 // (a click or a tap descends: région, département, then the list of its communes). Nothing navigates by itself: the

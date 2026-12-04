@@ -4,7 +4,7 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * The legend of the colour scale (rule 0.4 of chantier 4, the map of the territories): what the colour measures in one
+ * The legend of the colour scale (chantier 4, the map of the territories): what the colour measures in one
  * sentence, the five classes with their words, and the hatched class of a territory with too few domains to say. The
  * colour is never alone: every class has its words here, and every territory its figures (hover, list, table).
  */

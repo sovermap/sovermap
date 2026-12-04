@@ -1,4 +1,4 @@
-// The territories of the map (rule 0.4 of chantier 4): what the page tells the browser about each région and each
+// The territories of the map (chantier 4): what the page tells the browser about each région and each
 // département, from the day's répartitions (lib/donnees/territoires-parts.ts) and the base map's geometry
 // (lib/carte/fond-de-carte.json: IGN ADMIN EXPRESS COG CARTO PE, fiche 53 of the register). The overseas collectivities
 // are framed by their inset, the others by their outline. Pure.

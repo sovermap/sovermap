@@ -1539,9 +1539,9 @@
   color: var(--color-discret);
 }
 
-/* The map of the territories, in its proposals (rule 0.4 of chantier 4). The colour scale is the accent, which means
+/* The map of the territories (chantier 4, DESIGN.md § 5). The colour scale is the accent, which means
    « outside the EU », in five steps mixed into the surface in OKLab; the text on a step is the charter's own: its
-   contrast is 4.9 or more (steps 0 to 2, text colour) and 4.8 or more (steps 3 and 4, text on the accent). A territory
+   contrast is 4.94 or more (steps 0 to 2, text colour) and 4.79 or more (steps 3 and 4, text on the accent). A territory
    with too few domains is hatched, never coloured: its share would say little. */
 :root {
   --part-0: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface-2));
@@ -1627,7 +1627,7 @@
   color: var(--color-discret);
 }
 
-/* Proposal A of the territories' map: the map that descends (components/territoires/CarteDescente*.tsx). */
+/* The territories' map that descends (components/territoires/CarteDescente*.tsx). */
 .carte-descente {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

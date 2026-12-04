@@ -10,7 +10,7 @@ import { cadrer, type Plan } from "./vue-carte";
 const PLAN: Plan = { l: LARGEUR_CARTE, h: HAUTEUR_CARTE };
 
 /**
- * Proposal A of the territories' map (rule 0.4 of chantier 4): the map of France, drawn by the server from the IGN's
+ * The territories' map that descends (chantier 4, choice of 04/12/2026): the map of France, drawn by the server from the IGN's
  * outlines (the base map, never changed), coloured by the share of each territory's domains served outside the EU;
  * the browser adds the zoom, the move and the descent (région, département, communes). The same widget stands on the
  * page of a région (framed on it) and on that of a département, so that the three pages share one logic.
