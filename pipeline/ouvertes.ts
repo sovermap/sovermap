@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { referenceACiter } from "./citer";
 import { DESCRIPTIONS_EN, RAISONS_OUVERTES, RESSOURCES_EN } from "./ouvertes-en";
+import { CHEMIN_PAR_DEFAUT } from "./mesure";
 import type { EnregistrementDomaine, EnregistrementNom, Etat, Organisme, Societe } from "./publication";
 import type { Categorie, Niveau } from "./types";
 
@@ -139,6 +140,18 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
       "Les identifiants des ministères ou services du Référentiel de la DILA qui rattachent le domaine, séparés par « ; ».",
   },
   { name: "last_change", type: "date", description: "Le jour du dernier changement de sa page sur le site." },
+  {
+    name: "web_resolution_path",
+    type: "string",
+    description:
+      "Le chemin par lequel la réponse du nom web est arrivée : knot-local (le résolveur de la collecte, qui interroge lui-même les serveurs faisant autorité) ou quad9 (le résolveur public Quad9, interrogé quand le premier a échoué pour ce domaine, à la place d'un arrêt de la collecte). Une réponse de quad9 n'a pas de second producteur ce jour-là : le niveau « confirmed » ne lui vient que d'un accord antérieur.",
+  },
+  {
+    name: "zone_resolution_path",
+    type: "string",
+    description:
+      "Le chemin par lequel les réponses de la zone du domaine (serveurs de noms, SOA, CAA, messagerie, enregistrement SPF) sont arrivées : knot-local ou quad9 (voir web_resolution_path). Les adresses des serveurs de noms et de messagerie et le développement de l'enregistrement SPF sont toujours mesurés par le résolveur de la collecte.",
+  },
 ];
 
 const CHAMPS_SOCIETES: readonly Champ[] = [
@@ -281,6 +294,9 @@ export function lignesDomaines(etat: Etat, refs: Referentiels): Ligne[] {
         mail_category: CATEGORIES_EN[d.messagerie.categorie],
         ministries: [...d.ministeres].sort().join(";"),
         last_change: refs.jours.get(d.domaine) ?? null,
+        // Written in every row (the state's records say only the other path): « knot-local » unless the fallback answered.
+        web_resolution_path: web?.chemin ?? CHEMIN_PAR_DEFAUT,
+        zone_resolution_path: d.zone.chemin ?? CHEMIN_PAR_DEFAUT,
       };
     });
 }

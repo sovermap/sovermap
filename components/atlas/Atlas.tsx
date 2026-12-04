@@ -18,6 +18,7 @@ import { CurseurTemps } from "./CurseurTemps";
 import { Globe } from "@/components/globe/Globe";
 import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
 import { terreDuPoster } from "@/lib/donnees/poster-globe";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   const t = dictionnaire(langue).atlas;
@@ -26,7 +27,8 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   const titre = c.chiffreTitre;
   return (
     <section className="atlas-chiffre" aria-labelledby="atlas-chiffre">
-      <p id="atlas-chiffre" className="chiffre-titre">
+      <p id="atlas-chiffre" className="chiffre-titre titre-marque">
+        <MarqueDeTitre horsUE={titre.auMoinsPourcent > 0} />
         {t.auMoins(pc(titre.auMoinsPourcent))}
       </p>
       <p className="atlas-definition">{t.definition(nombre(titre.domaines))}</p>

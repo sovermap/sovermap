@@ -945,6 +945,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       issues: write # opens or updates the issue « Collecte bloquée »
+      actions: read # reads the day's marks (the caches) and runs: does a start of the day remain possible?
+      contents: read # checks out the rule of the departures (horloge/horaires.mjs)
     outputs:
       nouvelle: ${{ steps.issue.outputs.nouvelle }}
     env:
@@ -956,15 +958,63 @@ jobs:
       JOUR: ${{ needs.jour.result }}
       ABANDON: ${{ needs.relancer.outputs.abandon }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # The alert goes only when no start of the day remains possible (the owner's answer to point 12, 04/12/2026: on
+      # 04/12 it went at 07:11 and 10:58, Paris time, and the day was published at 15:04). The rule is the clock's and the
+      # workflow's own (horloge/horaires.mjs, `departRestePossible`): the day is not closed, fewer than three starts (or three
+      # second halves, when a first half is kept), fewer than eight runs, and a turn of the clock before 18:00 UTC. Plain
+      # Node.js, without npm ci: the token never meets a package. A step that fails gives no answer: the alert goes. Never
+      # asked when the job « jour » itself failed (the published day could not be read: the clock starts nothing when it
+      # does not know the published day, so no start is to be counted on: the alert always goes), nor for a trial (a trial's
+      # alert follows no day: it always goes). The day's four kinds of marks are listed by their own prefix, as the job
+      # « jour » does: past days' caches share the prefix « collecte- », and past 100 of them the day's would fall out.
+      - id: depart
+        if: needs.jour.result != 'failure' && env.ESSAI != 'true'
+        continue-on-error: true
+        env:
+          DATE: ${{ needs.jour.outputs.date }}
+          SHA: ${{ github.sha }}
+        run: |
+          for genre in collecte-veille collecte-commencee collecte-tranche-1-complete collecte-tranche-1; do
+            gh cache list --repo "$REPO" --ref refs/heads/main --key "$genre-$DATE-" --limit 100 --json key,createdAt > "caches-$genre.json"
+          done
+          gh run list --repo "$REPO" --workflow collecte.yml --created ">=$DATE" --limit 100 --json createdAt,event > executions.json
+          node scripts/controle/depart-possible.mjs "$DATE" "$SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" executions.json caches-*.json > depart.txt
+          cat depart.txt
+          { echo "### Départ du jour"; echo; cat depart.txt; echo; } >> "$GITHUB_STEP_SUMMARY"
+          rm -f caches-*.json executions.json
+      # A start remains: nothing is opened or sent, the run only says so in its own summary, and still ends in red (nothing
+      # was published: the clock reads a run that ended well as a day done when the published day is unknown).
+      - if: steps.depart.outputs.possible == 'true'
+        env:
+          RAISON: ${{ steps.depart.outputs.raison }}
+        run: |
+          {
+            echo "**Rien n'a été publié par cette exécution, mais un départ du jour reste possible : ni issue ni e-mail.**"
+            echo
+            echo "$RAISON"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Rien n'a été publié : l'exécution finit en rouge, sans alerte." >&2
+          exit 1
+      - if: steps.depart.outputs.possible != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
           name: collecte
           path: collecte
       - name: Ouvrir ou commenter l'issue « Collecte bloquée »
+        if: steps.depart.outputs.possible != 'true'
         id: issue
+        env:
+          DEPART: ${{ steps.depart.outputs.raison }}
         run: |
           {
+            if [ -n "$DEPART" ]; then echo "**Plus aucun départ du jour ne reste possible.** $DEPART"; echo; fi
             if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès, rien n'a été publié, la série des jours n'est pas cassée)."; echo; fi
             publication_ratee=false
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi

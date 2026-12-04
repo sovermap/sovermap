@@ -15,6 +15,7 @@ export function slugPays(nom: string): string {
 }
 
 const PAR_SLUG = new Map(pays.pays.map((p) => [slugPays(p.fr), { code: p.a2, nom: p.fr, en: p.en }]));
+const HORS_UE = new Set(pays.pays.filter((p) => !p.ue).map((p) => p.a2));
 const PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { slug: slugPays(p.fr), nom: p.fr }]));
 
 /** The country an address names, with its name in a language (plan K), or null. */
@@ -22,6 +23,8 @@ export function paysDuSlug(slug: string, langue: Langue = "fr"): { code: string;
   const p = PAR_SLUG.get(slug);
   return p === undefined ? null : { code: p.code, nom: langue === "en" ? p.en : p.nom };
 }
+/** Is the country outside the European Union (the referential of countries)? */
+export const paysHorsUE = (code: string): boolean => HORS_UE.has(code);
 /** A country's address, from its ISO code, or null. */
 export const slugDuCode = (code: string): string | null => PAR_CODE.get(code)?.slug ?? null;
 

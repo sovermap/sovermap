@@ -12,6 +12,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The group an address names, by its SIREN: the day's index gives the département whose file lists it. */
 async function groupementDe(cle: string) {
@@ -79,7 +80,10 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.groupement}</p>
-      <h1 className="titre-page">{t.titreGroupement(groupement.nom)}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titreGroupement(groupement.nom)}
+      </h1>
       <section className="releve" aria-labelledby="groupement-sites">
         <h2 id="groupement-sites">{t.sites}</h2>
         <Domaines domaines={groupement.domaines} titre="groupement-sites" langue={langue} etat={deLEtat} />

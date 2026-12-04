@@ -7,7 +7,18 @@ import type { ClientDns, Code, Enregistrement, Reponse } from "./dns-bas";
 export type Etat = "ok" | "nxdomain" | "nodata" | "echec";
 export type AdresseTtl = { adresse: string; ttl: number };
 
+/**
+ * The path an answer came by (the owner's answer to point 12, 04/12/2026): « knot-local », the collection's own
+ * resolver, which asks the authoritative servers itself; « quad9 », the public resolver the collection asks for a
+ * domain that failed in the first pass, in place of the emergency stop (collecte.ts, `repli`). A measurement that
+ * carries no path was made by « knot-local »: only the other path is written down.
+ */
+export type Chemin = "knot-local" | "quad9";
+export const CHEMIN_PAR_DEFAUT: Chemin = "knot-local";
+
 export type MesureNom = {
+  /** Set to « quad9 » when the answer came from the fallback; absent otherwise (« knot-local »). */
+  chemin?: "quad9";
   nom: string;
   etat: Etat;
   /** The failing answer code, when etat is « echec ». */
@@ -92,6 +103,8 @@ export async function mesurerNom(nom: string, client: ClientDns): Promise<Mesure
 }
 
 export type MesureZone = {
+  /** Set to « quad9 » when the zone's questions were answered by the fallback; absent otherwise (« knot-local »). */
+  chemin?: "quad9";
   domaine: string;
   etat: Etat;
   echec: Code | null;

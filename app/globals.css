@@ -343,6 +343,56 @@
     white-space: nowrap;
   }
 
+  /* The logo (components/coque/Logo.tsx): a drawing of fixed size, in the colour of the text around it, that never
+     moves the page. Beside the wordmark, it keeps the gap of one letter space and a half. Beside a title, it is a
+     landmark: the family of the page. Its arc takes the accent when the page speaks of a thread that leaves the
+     European Union, with the words next to it (never the colour alone). */
+  .signe {
+    display: block;
+    flex: none;
+  }
+
+  .logo {
+    gap: 0.75rem;
+  }
+
+  .pied-marque {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-titre);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-encre);
+  }
+
+  .signe-introuvable {
+    margin-bottom: 0.5rem;
+  }
+
+  .titre-marque {
+    display: flex;
+    gap: 0.4em;
+    align-items: flex-start;
+  }
+
+  .titre-marque > .signe {
+    width: 0.8em;
+    height: 0.8em;
+    margin-top: 0.16em;
+  }
+
+  .signe[data-fil="hors-ue"] .signe-arc {
+    stroke: var(--color-accent);
+  }
+
+  .marque-fil {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
   .contenu {
     display: flex;
     flex: 1;

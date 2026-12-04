@@ -16,6 +16,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export function metadonneesSocietes(langue: Langue): Metadata {
   const d = dictionnaire(langue);
@@ -64,7 +65,10 @@ export async function PageSocietes({ langue, searchParams }: PropsPage) {
   return (
     <Coque langue={langue} traduction="/societes" large>
       <FilAriane langue={langue} miettes={[{ nom: t.miette, chemin: chemin(langue, "/societes") }]} />
-      <h1 className="titre-page">{t.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titre}
+      </h1>
       <p className="chapo">{t.chapo}</p>
       <p className="releve-note" id="societes-liste">
         {t.entete(nombre(societes.length))}

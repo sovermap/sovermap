@@ -37,6 +37,13 @@ describe("the schemas", () => {
     expect(valider({ ...nomValide, nom: "<script>.example" }, NOM)[0]?.chemin).toBe("$.nom");
   });
 
+  it("accept the path « quad9 » of a name, optional, and no other (methode § 7, 0.4.1)", () => {
+    expect(valider({ ...nomValide, chemin: "quad9" }, NOM)).toEqual([]);
+    // « knot-local » is never written: a record without a path is the collection's own resolver's.
+    expect(valider({ ...nomValide, chemin: "knot-local" }, NOM)[0]?.chemin).toBe("$.chemin");
+    expect(valider({ ...nomValide, chemin: "cloudflare" }, NOM)[0]?.chemin).toBe("$.chemin");
+  });
+
   it("know which file each schema checks, and are published", () => {
     expect(schemaDe("noms/ab/cd.json")).not.toBeNull();
     expect(schemaDe("domaines/00/ff.json")).not.toBeNull();

@@ -999,7 +999,9 @@ describe("the scheduling of a collection", () => {
       suivi: (ligne) => lignes.push(ligne),
     });
     expect(lignes.find((l) => l.startsWith("questions par les serveurs parents"))).toMatch(
-      /^questions par les serveurs parents, première passe : [1-9][0-9]*, dont [0-9]+ en échec ; 0 ont attendu une place \(0 s en tout ; 8 au plus en attente par registre\) ; reprises sans plafond$/,
+      new RegExp(
+        `^questions par les serveurs parents, première passe : [1-9][0-9]*, dont [0-9]+ en échec ; 0 ont attendu une place \\(0 s en tout ; ${PARENT_EN_VOL} au plus en attente par registre\\) ; reprises sans plafond$`,
+      ),
     );
   });
 
