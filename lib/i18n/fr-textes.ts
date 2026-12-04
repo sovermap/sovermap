@@ -341,6 +341,9 @@ export const glossaire: PageDeTexte = soignee({
               "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait deviner : il est compté à part, avec le pays de la société et la date de la recherche.",
             ],
             [
+              "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
+            ],
+            [
               "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : il est compté à part.",
             ],
             [
@@ -357,6 +360,9 @@ export const glossaire: PageDeTexte = soignee({
             ["Probable : une seule source, cohérente."],
             [
               "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Sovermap ne devine jamais.",
+            ],
+            [
+              "Catégorie : le pays du siège, rangé en quatre catégories, de la plus proche à la plus éloignée. « France » ; « UE hors France » ; « Europe hors UE » (le Royaume-Uni, la Suisse, la Norvège…) ; « hors d’Europe ». Quand le pays est connu, il est toujours écrit avec elle (« États-Unis · hors d’Europe »). Pour un site, c’est la plus éloignée des catégories de la société qui le sert et de sa maison mère.",
             ],
             ["Hors UE : la société qui sert le site, ou sa maison mère, a son siège hors de l’Union européenne."],
             [

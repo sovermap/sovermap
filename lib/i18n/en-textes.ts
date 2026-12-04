@@ -361,6 +361,9 @@ export const glossaire: PageDeTexte = soignee({
               "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would be a guess: it is counted apart, with the company’s country and the date of the search.",
             ],
             [
+              "At the top of its chain: a company that no other company controls (it belongs to people, to its employees, to a family, to a foundation…). Its country is then the one retained. Sovermap writes it only when a source says so explicitly, and never writes the names of the people.",
+            ],
+            [
               "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: it is counted apart.",
             ],
             [
@@ -377,6 +380,9 @@ export const glossaire: PageDeTexte = soignee({
             ["Probable: a single source, consistent."],
             [
               "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Sovermap never guesses.",
+            ],
+            [
+              "Category: the country of the headquarters, sorted into four categories, from the nearest to the farthest: “France”; “EU outside France”; “Europe outside the EU” (the United Kingdom, Switzerland, Norway…); “outside Europe”. When the country is known, it is always written with it (“United States · outside Europe”). For a site, it is the farthest of the categories of the company that serves it and of its parent company.",
             ],
             [
               "Outside the EU: the company that serves the site, or its parent company, has its headquarters outside the European Union.",

@@ -7,19 +7,19 @@
   --*: initial;
 
   /* A soft, even grey (OKLCH L 0.887), its blue hue (248°) much softened: neither beige nor violet. */
-  --color-fond: #d7dadd;
-  --color-surface: #dee0e2;
-  --color-surface-2: #ced1d4;
-  --color-encre: #20252c;
-  --color-discret: #4d555d;
+  --color-fond: #D7DADD;
+  --color-surface: #DEE0E2;
+  --color-surface-2: #CED1D4;
+  --color-encre: #20252C;
+  --color-discret: #4D555D;
   /* The one accent: deep cobalt. In the data it always means « outside the European Union ». */
-  --color-accent: #1f45b0;
-  --color-sur-accent: #eef2f6;
+  --color-accent: #1F45B0;
+  --color-sur-accent: #EEF2F6;
   --color-trait: rgb(32 37 44 / 0.14);
   --color-trait-fort: rgb(32 37 44 / 0.32);
   /* Leader lines of the labels of the globe: the colour of its coasts, which stands out against it. */
-  --color-filet: #c0ccd8;
-  --color-controle: #4d555d;
+  --color-filet: #C0CCD8;
+  --color-controle: #4D555D;
 
   --font-titre: var(--police-titre), "Segoe UI", sans-serif;
   --font-texte: var(--police-texte), "Segoe UI", sans-serif;
