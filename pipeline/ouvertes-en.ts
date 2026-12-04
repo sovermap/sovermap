@@ -37,6 +37,10 @@ export const DESCRIPTIONS_EN: Record<"domains" | "operators" | "ministries" | "c
     ministries:
       "The identifiers of the ministries or services of the DILA's Référentiel that link the domain, separated by “;”.",
     last_change: "The day of the last change of its page on the site.",
+    web_resolution_path:
+      "The path by which the answer of the web name arrived: knot-local (the collection's own resolver, which queries the authoritative servers itself) or quad9 (the public resolver Quad9, queried when the first one failed for this domain, instead of stopping the collection). An answer from quad9 has no second producer that day: the level “confirmed” only comes to it from an earlier agreement.",
+    zone_resolution_path:
+      "The path by which the answers of the domain's zone (name servers, SOA, CAA, mail, SPF record) arrived: knot-local or quad9 (see web_resolution_path). The addresses of the name and mail servers and the expansion of the SPF record are always measured by the collection's resolver.",
   },
   operators: {
     operator: "The key of the operator, a company or a public body, in Sovermap's referentials.",
