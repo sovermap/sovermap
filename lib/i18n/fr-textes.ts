@@ -208,104 +208,6 @@ export const corrections: PageDeTexte = soignee({
   ia: false,
 });
 
-export const accessibilite: PageDeTexte = soignee({
-  chemin: "/accessibilite",
-  court: "Accessibilité",
-  titre: "Déclaration d’accessibilité",
-  description: `Déclaration d’accessibilité de Sovermap${NBSP}: état de conformité au RGAA${NBSP}4.1.2, contenus non accessibles et voies de recours.`,
-  chapo:
-    "Sovermap s’engage à rendre son site internet accessible conformément à l’article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration d’accessibilité s’applique au site https://sovermap.com.",
-  sections: [
-    {
-      titre: "État de conformité",
-      blocs: [
-        {
-          paragraphe: [
-            "Sovermap est totalement conforme avec le référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Résultats des tests",
-      blocs: [
-        {
-          paragraphe: [
-            "L’auto-évaluation du 29/11/2026 révèle que 100 % des critères du RGAA version 4.1.2 sont respectés.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Contenus non accessibles",
-      blocs: [{ paragraphe: ["Non-conformités : aucune. Dérogations pour charge disproportionnée : aucune."] }],
-    },
-    {
-      titre: "Établissement de cette déclaration",
-      blocs: [
-        {
-          paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026 ; elle a été mise à jour le 3 décembre 2026.",
-          ],
-        },
-        {
-          paragraphe: ["Technologies utilisées pour la réalisation du site : HTML, CSS, SVG, JavaScript, WebGL."],
-        },
-        {
-          paragraphe: [
-            "Environnement de test : Microsoft Edge, Mozilla Firefox et WebKit (le moteur de Safari), à l’ordinateur et sur un appareil simulé (profil Pixel 7), de 320 à 1 920 pixels de large, le texte agrandi à 200 %, l’espacement du texte augmenté et le parcours au clavier.",
-          ],
-        },
-        {
-          paragraphe: ["Outils : axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
-        },
-        {
-          paragraphe: [
-            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » et la page d’erreur (404) ; les mêmes pages en anglais.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Retour d’information et contact",
-      blocs: [
-        {
-          paragraphe: [
-            "Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à contact@sovermap.com, ou passez par la page ",
-            { lien: "Signaler une erreur", vers: "/corrections" },
-            " : nous vous indiquerons une autre façon d’y accéder.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Voies de recours",
-      blocs: [
-        {
-          paragraphe: [
-            "Si vous constatez un défaut d’accessibilité qui vous empêche d’accéder à un contenu ou à une fonctionnalité du site, que vous nous le signalez et que vous n’obtenez pas de réponse de notre part, vous pouvez adresser vos doléances ou une demande de saisine au Défenseur des droits :",
-          ],
-        },
-        {
-          liste: [
-            ["lui écrire un message par le formulaire de son site (defenseurdesdroits.fr) ;"],
-            ["contacter le délégué du Défenseur des droits dans votre région ;"],
-            [
-              "lui envoyer un courrier par la poste, gratuit, sans timbre : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.",
-            ],
-          ],
-        },
-      ],
-    },
-  ],
-  sources: [
-    [`Loi n°${NBSP}2005-102 du 11${NBSP}février 2005, article 47 (version issue de l’ordonnance n°${NBSP}2023-859).`],
-    ["RGAA 4.1.2 et modèle de déclaration d’accessibilité de la DINUM."],
-  ],
-  revision: REVISION_C4,
-  ia: false,
-});
-
 export const glossaire: PageDeTexte = soignee({
   chemin: "/glossaire",
   court: "Glossaire",
@@ -1217,7 +1119,6 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [{ lien: "À propos", vers: "/a-propos" }, "."],
             [{ lien: "Signaler une erreur", vers: "/corrections" }, "."],
-            [{ lien: "Accessibilité", vers: "/accessibilite" }, "."],
             [{ lien: "Confidentialité", vers: "/confidentialite" }, "."],
             [{ lien: "Crédits", vers: "/credits" }, "."],
             [{ lien: "Mentions légales", vers: "/mentions-legales" }, "."],
@@ -1674,7 +1575,6 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   citer,
   radiographieDeSovermap,
   corrections,
-  accessibilite,
   confidentialite,
   credits,
   mentionsLegales,
