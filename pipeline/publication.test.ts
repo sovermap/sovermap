@@ -394,6 +394,45 @@ describe("the figures", () => {
     });
     expect(avant).not.toHaveProperty("citer");
   });
+
+  it("counts apart the domains whose name servers (or mail hosts) all stay silent, out of the denominator (D.2)", () => {
+    const e = etat(4, 0);
+    const hote = (nomHote: string, etatHote: "ok" | "echec") =>
+      ({
+        hote: nomHote,
+        etat: etatHote,
+        as: [],
+        exploitants: [],
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+      }) as never;
+    const indetermine = { categorie: "non déterminé" as const, horsUE: null, niveau: "non déterminé" as const };
+    const [d0, d1, d2, d3] = ["d0.example", "d1.example", "d2.example", "d3.example"].map((d) => e.domaines.get(d));
+    // d0: its two name servers are silent: out of the figures, counted apart. d1: one silent, one answered (undetermined
+    // here: it stays in). d2: no host at all: it stays in, undetermined, as before. d3: the answering hosts, France.
+    e.domaines.set("d0.example", {
+      ...d0!,
+      serveursDeNoms: { hotes: [hote("ns1.d0.example", "echec"), hote("ns2.d0.example", "echec")], ...indetermine },
+      messagerie: { ...d0!.messagerie, etat: "ok", hotes: [hote("mx.d0.example", "echec")], ...indetermine },
+    });
+    e.domaines.set("d1.example", {
+      ...d1!,
+      serveursDeNoms: { hotes: [hote("ns1.d1.example", "echec"), hote("ns2.d1.example", "ok")], ...indetermine },
+    });
+    e.domaines.set("d2.example", { ...d2!, serveursDeNoms: { hotes: [], ...indetermine } });
+    e.domaines.set("d3.example", d3!);
+    const c = chiffres(e, "0.4", "2026-12-04", true) as {
+      serveursDeNoms: { domaines: number; nonDetermine: number; neRepondentPas: number };
+      messagerie: { domaines: number; neRepondentPas: number };
+      chiffreTitre: { neRepondentPas: number };
+    };
+    expect(c.serveursDeNoms).toMatchObject({ domaines: 3, nonDetermine: 2, neRepondentPas: 1 });
+    // The mail figure: only d0 has an « ok » mail layer, and all its hosts are silent: apart, none in the figure.
+    expect(c.messagerie).toMatchObject({ domaines: 0, neRepondentPas: 1 });
+    // Every web name of the test answers: none apart in the headline.
+    expect(c.chiffreTitre.neRepondentPas).toBe(0);
+  });
 });
 
 describe("the indexes", () => {

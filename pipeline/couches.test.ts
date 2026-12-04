@@ -64,6 +64,38 @@ describe("the layers v1", () => {
     expect(fr).toMatchObject({ categorie: "France", horsUE: false });
   });
 
+  it("leaves a host that did not answer out of the verdict, and says so (D.2, method 0.4)", () => {
+    const muet: MesureNom = { ...mesure("ns2.muet.example", []), etat: "echec", echec: "TIMEOUT" };
+    const mesures = new Map([
+      ["ns1.hebergeur.example", mesure("ns1.hebergeur.example", ["192.0.2.53"])],
+      ["ns2.muet.example", muet],
+    ]);
+    // One host answers and is in France; the other does not answer: the verdict reads the host that answered.
+    const c = coucheHotes(["ns1.hebergeur.example", "ns2.muet.example"], mesures, new Map(), "État", contexte, "t");
+    expect(c).toMatchObject({ categorie: "France", horsUE: false, muets: ["ns2.muet.example"] });
+    // Both hosts stay listed, each with its state: the page says which one did not answer.
+    expect(c.hotes.map((h) => [h.hote, h.couche.etat])).toEqual([
+      ["ns1.hebergeur.example", "ok"],
+      ["ns2.muet.example", "echec"],
+    ]);
+    // A host outside the EU that answered is still enough, whatever the silent ones.
+    const dehors = new Map([...mesures, ["ns3.nuage.example", mesure("ns3.nuage.example", ["203.0.113.53"])]]);
+    expect(
+      coucheHotes(["ns2.muet.example", "ns3.nuage.example"], dehors, new Map(), "État", contexte, "t"),
+    ).toMatchObject({ horsUE: true, muets: ["ns2.muet.example"] });
+    // Every host silent: undetermined, none counted as determined by the silent ones; they are all listed apart.
+    const tousMuets = coucheHotes(["ns2.muet.example"], mesures, new Map(), "État", contexte, "t");
+    expect(tousMuets).toMatchObject({ horsUE: null, niveau: "non déterminé", muets: ["ns2.muet.example"] });
+    // A host that answered without an address (no such name) is not « silent »: it is undetermined, as before.
+    const sansAdresse = new Map([
+      ["ns1.hebergeur.example", mesure("ns1.hebergeur.example", ["192.0.2.53"])],
+      ["ns4.inconnu.example", { ...mesure("ns4.inconnu.example", []), etat: "nxdomain" as const }],
+    ]);
+    expect(
+      coucheHotes(["ns1.hebergeur.example", "ns4.inconnu.example"], sansAdresse, new Map(), "État", contexte, "t"),
+    ).toMatchObject({ horsUE: null, muets: [] });
+  });
+
   it("never keeps a value of RIS: no AS without IPtoASN, IPtoASN's AS when RIS disagrees", () => {
     const ris = new TableRis([["64511\t192.0.2.0/24\t300", "64499\t198.18.0.0/15\t300"].join("\n")]);
     const desaccord = coucheReseauPubliable("192.0.2.10", contexte.iptoasn, ris);

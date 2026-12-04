@@ -201,6 +201,12 @@ export function coucheAdresses(
 
 export type CoucheHotes = {
   hotes: { hote: string; couche: CoucheAdresses }[];
+  /**
+   * The hosts whose address question failed (they did not answer): they are left out of the verdict and never count as
+   * « undetermined » (D.2 of chantier 4, method 0.4: a name that does not answer is « does not answer », counted apart).
+   * They stay in `hotes`, each with its state, so that the page says it.
+   */
+  muets: string[];
   categorie: Categorie;
   /** At least one host depends on a company whose own seat, or whose ultimate parent's, is outside the EU (C2-4); null
    * when undetermined. */
@@ -225,8 +231,11 @@ export function coucheHotes(
       ? []
       : [{ hote, couche: coucheAdresses(m, controles.get(hote) ?? null, perimetre, contexte, heure) }];
   });
-  const determines = liste.filter((h) => h.couche.categorie !== "non déterminé");
-  const horsUE = liste.filter((h) => h.couche.horsUE === true);
+  // A host that did not answer says nothing of the domain's dependencies: the verdict reads the hosts that answered.
+  const muets = liste.filter((h) => h.couche.etat === "echec").map((h) => h.hote);
+  const repondants = liste.filter((h) => h.couche.etat !== "echec");
+  const determines = repondants.filter((h) => h.couche.categorie !== "non déterminé");
+  const horsUE = repondants.filter((h) => h.couche.horsUE === true);
   const categorie =
     determines.length === 0
       ? "non déterminé"
@@ -237,12 +246,18 @@ export function coucheHotes(
       : horsUE.some((h) => h.couche.niveau === "probable")
         ? "probable"
         : "non déterminé";
-    return { hotes: liste, categorie, horsUE: true, niveau };
+    return { hotes: liste, muets, categorie, horsUE: true, niveau };
   }
-  if (liste.length > 0 && liste.every((h) => h.couche.horsUE === false)) {
-    return { hotes: liste, categorie, horsUE: false, niveau: niveauMin(...liste.map((h) => h.couche.niveau)) };
+  if (repondants.length > 0 && repondants.every((h) => h.couche.horsUE === false)) {
+    return {
+      hotes: liste,
+      muets,
+      categorie,
+      horsUE: false,
+      niveau: niveauMin(...repondants.map((h) => h.couche.niveau)),
+    };
   }
-  return { hotes: liste, categorie, horsUE: null, niveau: "non déterminé" };
+  return { hotes: liste, muets, categorie, horsUE: null, niveau: "non déterminé" };
 }
 
 export type CoucheSpf = {

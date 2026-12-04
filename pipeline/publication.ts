@@ -616,6 +616,12 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
   const web = (d: EnregistrementDomaine) => etat.noms.get(d.nomWeb);
   const repondent = domainesEtat.filter((d) => web(d)?.etat === "ok");
   const couche = (d: EnregistrementDomaine) => web(d) as EnregistrementNom;
+  // A domain none of whose hosts answered (name servers, mail exchangers) is « does not answer », counted apart: out of
+  // the denominator, like a web name that does not answer (D.2 of chantier 4, method 0.4). A domain with no host at all
+  // stays in (undetermined, as before).
+  const hotesRepondent = (c: { hotes: Hote[] }) => c.hotes.length === 0 || c.hotes.some((h) => h.etat !== "echec");
+  const nsMesures = domainesEtat.filter((d) => d.zone.etat === "ok");
+  const mxMesures = domainesEtat.filter((d) => d.messagerie.etat === "ok");
   return {
     ...statutDe(
       publiees,
@@ -623,18 +629,20 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
       "En préparation : provisoire, à ne pas citer avant l'ouverture du site.",
     ),
     methode,
-    chiffreTitre: { perimetre: "État", ...part(repondent.map(couche)) },
+    chiffreTitre: { perimetre: "État", ...part(repondent.map(couche)), neRepondentPas: domainesEtat.length - repondent.length },
     sousChiffreGouvFr: {
       perimetre: "État, .gouv.fr",
       ...part(repondent.filter((d) => d.raisons.includes("gouv.fr")).map(couche)),
     },
     serveursDeNoms: {
       perimetre: "État",
-      ...part(domainesEtat.filter((d) => d.zone.etat === "ok").map((d) => d.serveursDeNoms)),
+      ...part(nsMesures.filter((d) => hotesRepondent(d.serveursDeNoms)).map((d) => d.serveursDeNoms)),
+      neRepondentPas: nsMesures.filter((d) => !hotesRepondent(d.serveursDeNoms)).length,
     },
     messagerie: {
       perimetre: "État",
-      ...part(domainesEtat.filter((d) => d.messagerie.etat === "ok").map((d) => d.messagerie)),
+      ...part(mxMesures.filter((d) => hotesRepondent(d.messagerie)).map((d) => d.messagerie)),
+      neRepondentPas: mxMesures.filter((d) => !hotesRepondent(d.messagerie)).length,
     },
   };
 }
