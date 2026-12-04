@@ -1920,3 +1920,12 @@
 [data-zoom="oui"] .carte-encart {
   stroke: none;
 }
+/* On a phone a row of the lists is a small grid (name, count): the share goes under the name, never over the count. */
+@media (max-width: 40rem) {
+  .liste-releve .cellule-part,
+  .liste-releve th.colonne-part {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+  }
+}

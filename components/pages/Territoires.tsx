@@ -83,7 +83,7 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
                 <th scope="col" className="nombre">
                   {t.colonnes.domaines}
                 </th>
-                <th scope="col" className="nombre">
+                <th scope="col" className="nombre colonne-part">
                   {d.carteTerritoires.a.colonnePart}
                 </th>
               </tr>

@@ -502,7 +502,10 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
         </div>
         <p className="releve-note">{tactile ? t.a.aideTactile : t.a.aide}</p>
       </div>
-      <div className="carte-panneau" aria-live="polite">
+      <div className="carte-panneau">
+        <p className="cache" role="status">
+          {courant === undefined ? t.a.racine : texteDe(courant)}
+        </p>
         <nav className="carte-fil" aria-label={t.a.fil}>
           <button
             type="button"

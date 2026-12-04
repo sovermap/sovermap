@@ -108,7 +108,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
               <th scope="col" className="nombre">
                 {t.colonnes.domaines}
               </th>
-              <th scope="col" className="nombre">
+              <th scope="col" className="nombre colonne-part">
                 {d.carteTerritoires.a.colonnePart}
               </th>
             </tr>
