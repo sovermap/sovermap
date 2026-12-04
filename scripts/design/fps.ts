@@ -24,6 +24,8 @@ for (const chemin of PAGES) {
         return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "inconnu";
       });
     await attendreGlobe(page);
+    // The scene stops drawing off screen (on a phone it starts below the first screen): bring it into view first.
+    await page.locator(".scene").scrollIntoViewIfNeeded();
     await page.waitForTimeout(12000);
     const m = await page.evaluate(() => (window as unknown as { __sovermap3d: { fps: number[]; dpr: number } }).__sovermap3d);
     // The first second includes the start of the scene: left out.
