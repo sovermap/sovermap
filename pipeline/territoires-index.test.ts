@@ -36,7 +36,7 @@ function jour(domaines: [string, Territoire | undefined, EnregistrementNom["cate
     noms: new Map(
       domaines.map(([d, , categorie, horsUE]) => [
         `www.${d}`,
-        { nom: `www.${d}`, domaine: d, categorie, horsUE } as unknown as EnregistrementNom,
+        { nom: `www.${d}`, domaine: d, categorie, horsUE, etat: "ok" } as unknown as EnregistrementNom,
       ]),
     ),
   };
@@ -97,24 +97,24 @@ describe("the territories' index (C.6, D.2)", () => {
   it("lists a département's communes and groups by their codes, never by a share, each domain with its category", () => {
     expect(lire("index/territoires/01.json")).toEqual({
       departement: "01",
-      conseil: [{ domaine: "departement.example", categorie: "UE hors France", horsUE: false }],
+      conseil: [{ domaine: "departement.example", categorie: "UE hors France", horsUE: false, repond: true }],
       communes: [
         {
           code: "01004",
           nom: "Ambérieu",
-          domaines: [{ domaine: "mairie-a.example", categorie: "hors d'Europe", horsUE: true }],
+          domaines: [{ domaine: "mairie-a.example", categorie: "hors d'Europe", horsUE: true, repond: true }],
         },
         {
           code: "01053",
           nom: "Bourg",
-          domaines: [{ domaine: "mairie-b.example", categorie: "France", horsUE: false }],
+          domaines: [{ domaine: "mairie-b.example", categorie: "France", horsUE: false, repond: true }],
         },
       ],
       groupements: [
         {
           nom: "Agglo Exemple",
           siren: "200000001",
-          domaines: [{ domaine: "agglo.example", categorie: "France", horsUE: false }],
+          domaines: [{ domaine: "agglo.example", categorie: "France", horsUE: false, repond: true }],
         },
       ],
     });
@@ -124,6 +124,19 @@ describe("the territories' index (C.6, D.2)", () => {
       "index/territoires/69.json",
       "index/territoires/977.json",
     ]);
+  });
+
+  it("says a domain whose web name did not answer: « repond » false, never counted as a determined category (D.2)", () => {
+    const etat = jour([
+      ["mairie-muette.example", territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }), "non déterminé", null],
+    ]);
+    // The web name's measure failed that day.
+    const nomMuet = etat.noms.get("www.mairie-muette.example") as unknown as { etat: string };
+    nomMuet.etat = "echec";
+    const f = indexTerritoires(etat, NOMS).get("index/territoires/01.json");
+    expect(JSON.parse(f ?? "{}")).toMatchObject({
+      communes: [{ code: "01004", domaines: [{ domaine: "mairie-muette.example", categorie: "non déterminé", horsUE: null, repond: false }] }],
+    });
   });
 
   it("names each file in lower case, so that the site reads them all, Corsica's too (the review of PR 18)", () => {

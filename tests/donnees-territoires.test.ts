@@ -74,6 +74,19 @@ describe("the territories' index, read at the border (D.2)", () => {
     };
     expect(lireFichierDepartement(autreCategorie, "35")).toBeNull();
   });
+
+  it("reads « repond »: absent (an older file) means it answered, false means it did not, anything else is refused (D.2)", () => {
+    const avec = (repond: unknown) => ({
+      departement: "35",
+      conseil: [{ domaine: "departement.example", categorie: "non déterminé", horsUE: null, ...(repond === undefined ? {} : { repond }) }],
+      communes: [],
+      groupements: [],
+    });
+    expect(lireFichierDepartement(avec(undefined), "35")?.conseil[0]?.repond).toBe(true);
+    expect(lireFichierDepartement(avec(true), "35")?.conseil[0]?.repond).toBe(true);
+    expect(lireFichierDepartement(avec(false), "35")?.conseil[0]?.repond).toBe(false);
+    expect(lireFichierDepartement(avec("non"), "35")).toBeNull();
+  });
 });
 
 describe("the territories' addresses (spec EX-26)", () => {

@@ -19,7 +19,13 @@ export type IndexTerritoires = {
   groupements: Map<string, string>;
 };
 
-export type DomaineTerritoire = { domaine: string; categorie: Categorie; horsUE: boolean | null };
+export type DomaineTerritoire = {
+  domaine: string;
+  categorie: Categorie;
+  horsUE: boolean | null;
+  /** false: the web name did not answer that day (shown as such, never as « undetermined »); absent in older files: true. */
+  repond: boolean;
+};
 export type CommuneIndex = { code: string; nom: string; domaines: DomaineTerritoire[] };
 export type GroupementIndex = { nom: string; siren: string | null; domaines: DomaineTerritoire[] };
 export type FichierDepartement = {
@@ -98,7 +104,9 @@ function lireDomaines(v: unknown): DomaineTerritoire[] | null {
     if (typeof domaine !== "string" || domaine.length > 253 || !DOMAINE.test(domaine)) return null;
     if (!CATEGORIES.includes(categorie as Categorie)) return null;
     if (horsUE !== null && typeof horsUE !== "boolean") return null;
-    liste.push({ domaine, categorie: categorie as Categorie, horsUE });
+    const repond = e?.["repond"];
+    if (repond !== undefined && typeof repond !== "boolean") return null;
+    liste.push({ domaine, categorie: categorie as Categorie, horsUE, repond: repond !== false });
   }
   return liste;
 }

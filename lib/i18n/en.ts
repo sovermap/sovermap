@@ -552,6 +552,8 @@ export const en = {
       domaines: "Domains",
     },
     aucun: "No site attached to this territory that day.",
+    /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
+    neRepondPas: "does not answer that day",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire:
       "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday.",

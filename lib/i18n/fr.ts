@@ -536,6 +536,8 @@ export const fr = {
       domaines: "Domaines",
     },
     aucun: "Aucun site rattaché à ce territoire ce jour-là.",
+    /** A site whose web name did not answer that day: counted apart, never « non déterminé » (D.2). */
+    neRepondPas: "ne répond pas ce jour-là",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
     attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,

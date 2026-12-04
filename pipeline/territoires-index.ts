@@ -35,7 +35,8 @@ export function lireNomsCog(regionsCsv: string, departementsCsv: string, comerCs
 }
 
 /** A domain as the pages list it: its name, the category of its web name and whether it depends outside the EU. */
-type DomaineListe = { domaine: string; categorie: Categorie; horsUE: boolean | null };
+/** `repond`: the web name answered that day; false: « does not answer », counted apart, never « undetermined » (D.2). */
+type DomaineListe = { domaine: string; categorie: Categorie; horsUE: boolean | null; repond: boolean };
 
 const par = <T>(m: Map<string, T>, cle: string, neuf: () => T): T => {
   const connu = m.get(cle);
@@ -95,7 +96,12 @@ export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
   const liste = (domaines: Set<string>): DomaineListe[] =>
     [...domaines].sort().map((domaine) => {
       const web = etat.noms.get(etat.domaines.get(domaine)?.nomWeb ?? "");
-      return { domaine, categorie: web?.categorie ?? "non déterminé", horsUE: web?.horsUE ?? null };
+      return {
+        domaine,
+        categorie: web?.categorie ?? "non déterminé",
+        horsUE: web?.horsUE ?? null,
+        repond: web?.etat === "ok",
+      };
     });
   const nomRegion = (code: string) => noms.regions.get(code);
   const nomDepartement = (code: string) => noms.departements.get(code)?.nom;
