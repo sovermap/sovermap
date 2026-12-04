@@ -125,6 +125,14 @@ for (const [code, mots, versLaPage] of [
       const chemin = versLaPage(famille);
       await page.goto(chemin);
       const m = await releverMarque(page);
+      // The Atlas's arc follows its own figure (« at least N % »): the accent only above zero.
+      if (famille === "/") {
+        const pourcent = Number((await page.locator("#atlas-chiffre").innerText()).match(/\d+/)?.[0] ?? "0");
+        if (pourcent === 0) {
+          expect(m.fil, chemin).toBeNull();
+          continue;
+        }
+      }
       expect(m.fil, chemin).toBe("hors-ue");
       expect(m.trait, chemin).toBe(accent);
       // WCAG 2.2, 1.4.11: a graphical object needs 3:1 against its ground.
