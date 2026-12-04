@@ -414,3 +414,103 @@ test("globe : le texte des plaques et des boutons de zoom vient du dictionnaire,
     await expect(page.getByRole("button", { name: mots.zoomMoins })).toHaveText(mots.signeZoomMoins);
   }
 });
+
+/** The plates: where they are, whether they can be seen, whether they take the focus. */
+const relever = (page: Page) =>
+  page.locator("a.etiquette-pays").evaluateAll((els) =>
+    els.map((e) => ({
+      visible: (e as HTMLElement).dataset["visible"] ?? null,
+      visibilite: getComputedStyle(e).visibility,
+      opacite: Number(getComputedStyle(e).opacity),
+    })),
+  );
+
+test.describe("a plate that nothing can bring back takes no focus", () => {
+  test("sans WebGL, Tab ne s'arrête sur aucune plaque invisible, et une plaque non placée est hors de la tabulation", async ({
+    page,
+  }) => {
+    await sansWebgl(page);
+    await page.goto("/");
+    await attendreScene(page, "repli");
+    const plaques = await relever(page);
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    // Placed and seen, or hidden (out of the tab order): never a link that is there and cannot be seen.
+    for (const p of plaques) expect(p.visible === "oui" || p.visibilite === "hidden").toBe(true);
+    for (let i = 0; i < 40; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        const s = getComputedStyle(e);
+        return { visible: e.dataset["visible"], visibilite: s.visibility, opacite: Number(s.opacity) };
+      });
+      if (actif !== null) expect(actif).toEqual({ visible: "oui", visibilite: "visible", opacite: 1 });
+    }
+  });
+
+  test("pendant que la 3D se charge, une plaque est placée et vue, ou cachée : jamais un lien que l'on atteint sans le voir", async ({
+    page,
+  }) => {
+    // The map of the globe takes its time: the scene stays « attente » (the poster, its plates placed on it as soon as the fonts are there).
+    await page.route("**/globe/monde.json", async (route) => {
+      await new Promise((fin) => setTimeout(fin, 3000));
+      await route.continue();
+    });
+    await page.goto("/");
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    const plaques = await relever(page);
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    for (const p of plaques) expect(p.visible === "oui" || p.visibilite === "hidden").toBe(true);
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        return { visible: e.dataset["visible"], visibilite: getComputedStyle(e).visibility };
+      });
+      if (actif !== null) expect(actif).toEqual({ visible: "oui", visibilite: "visible" });
+    }
+    // Once the live scene is there, a hidden plate is reachable again: its focus brings its country back (tested above).
+    await attendreScene(page, "pret");
+  });
+
+  test.describe("sans JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+    test("les plaques sont des liens cachés et hors de la tabulation : le tableau des pays est le chemin au clavier", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const plaques = page.locator("a.etiquette-pays");
+      expect(await plaques.count()).toBeGreaterThanOrEqual(2);
+      for (const plaque of await plaques.all()) await expect(plaque).toBeHidden();
+      for (let i = 0; i < 40; i += 1) {
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => document.activeElement?.classList.contains("etiquette-pays") ?? false)).toBe(
+          false,
+        );
+      }
+      // The table of countries is there, with its links.
+      expect(await page.locator(".releve-table tbody a").count()).toBeGreaterThanOrEqual(1);
+    });
+  });
+});
+
+test("globe : la zone sensible d'une plaque fait 44 px de haut sans changer ce qu'on voit", async ({ page }) => {
+  await sansWebgl(page);
+  await page.goto("/");
+  await attendreScene(page, "repli");
+  const { plaque } = await premierPays(page);
+  await plaque.scrollIntoViewIfNeeded();
+  const boite = await plaque.boundingBox();
+  if (!boite) throw new Error("pas de plaque");
+  expect(boite.height).toBeLessThan(30);
+  // Ten pixels under and over the visible plate, the pointer still lands on the link.
+  const touche = (dy: number) =>
+    plaque.evaluate(
+      (el, [x, y]) => document.elementFromPoint(x as number, y as number)?.closest("a.etiquette-pays") === el,
+      [boite.x + boite.width / 2, dy],
+    );
+  expect(await touche(boite.y + boite.height + 9)).toBe(true);
+  expect(await touche(boite.y - 9)).toBe(true);
+  expect(await touche(boite.y + boite.height + 30)).toBe(false);
+});
