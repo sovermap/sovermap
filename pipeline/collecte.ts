@@ -220,7 +220,17 @@ export const PARENT_EN_VOL = 8;
  * whose questions cost more takes several instants per question (4 at most).
  */
 const AMPLIFICATION_PERMISE = 1.6;
-const POIDS_MAX = 6;
+/**
+ * The most instants of a server's pace one of our questions may take (chantier 4, B.2: the cap was 6, and a zone whose
+ * resolver asks 12 DNSKEY questions for each of ours was held to ten a second on average, with bursts of 24 to 32 when
+ * its two questions in flight met). 16 instants at 5 a second keep a question that costs 12 under 10 a second.
+ */
+const POIDS_MAX = 16;
+/** From this cost per question of ours (what the logs measured for the zone), a zone has one question in flight at a time. */
+const COUT_LOURD = 4;
+/** From this cost, five failed questions in a row put the zone down for the attempt, whatever they asked: it is hammered otherwise. */
+const COUT_TRES_LOURD = 8;
+const ECHECS_ZONE_LOURDE = 5;
 /** Zones a zone's CNAMEs may lead to, whose servers its questions also respect (the first ones seen). */
 const SUITES_MAX = 4;
 
@@ -231,6 +241,10 @@ export class ClientParZone implements ClientDns {
   readonly #premieres = new Map<string, Promise<void>>();
   /** The questions in flight to each group of parent servers (PARENT_EN_VOL at most). */
   readonly #parentsEnVol = new ParZone(PARENT_EN_VOL);
+  /** A zone that costs the servers COUT_LOURD questions or more per question of ours has one question in flight at a time. */
+  readonly #lourdes = new ParZone(1);
+  /** The failures in a row of the questions of each zone that costs COUT_TRES_LOURD or more (any name of the zone). */
+  readonly #echecsLourds = new Map<string, number>();
   /**
    * The questions that took a place (total), those that failed, those that waited for a place, and how long in all
    * (milliseconds of the clock; the wait for the parent's pace counts, since the place is taken before it).
@@ -294,6 +308,7 @@ export class ClientParZone implements ClientDns {
    */
   oublierZonesMortes(): void {
     this.#mortes.clear();
+    this.#echecsLourds.clear();
     this.#sousEchecs.clear();
     this.#sousMortes.clear();
     this.#premieres.clear();
@@ -452,6 +467,8 @@ export class ClientParZone implements ClientDns {
     let auParent: string | null = null;
     /** How long it waited for that place (null: not at all); counted once, when the question goes out. */
     let attenteAuParent: number | null = null;
+    /** Whether the question holds its zone's single place for a costly zone (released with the others). */
+    let lourde = false;
     try {
       // The zone may have gone down while the question waited for its turn.
       const pendant = this.#sansQuestion(nom, zone, ouverture);
@@ -487,6 +504,15 @@ export class ClientParZone implements ClientDns {
           ? this.#apexEnPanne.has(zone)
           : ClientParZone.sousZones(nom, zone).some((s) => this.#sousEnPanne.has(s));
       const cout = Math.max(...[zone, ...(this.#suites.get(zone) ?? [])].map((z) => this.journal?.cout(z) ?? 1));
+      // A costly zone: one question at a time, whoever asks (two in flight met their bursts: 24 to 32 questions in a
+      // second to one server on 01/12/2026, for a limit of 10).
+      if (cout >= COUT_LOURD) {
+        await this.#lourdes.prendre(zone);
+        lourde = true;
+        // The zone may have been put down while the question waited for its place.
+        const apres = this.#sansQuestion(nom, zone, ouverture);
+        if (apres !== null) return apres;
+      }
       const poids = Math.min(
         POIDS_MAX,
         Math.max(enPanne ? 4 : 1, Math.ceil(cout / AMPLIFICATION_PERMISE), 1 + intermediaires.length),
@@ -510,6 +536,17 @@ export class ClientParZone implements ClientDns {
       const r = await this.base.demander(nom, type);
       if (auParent !== null && CODES_EN_ECHEC.has(r.code)) this.#attenteParents.echecs += 1;
       for (const n of intermediaires) this.#intermediairesVus.add(n);
+      // A costly zone whose questions keep failing is put down for the attempt (asked again at the next one): each
+      // failed question costs the servers what a good one costs, and the resolver asks again on every server.
+      // The count is of failures in a row: any good answer resets it, whatever the cost the journal gives at that moment
+      // (a moving average of one minute that may fall under the threshold between two failures).
+      if (CODES_EN_ECHEC.has(r.code)) {
+        if (cout >= COUT_TRES_LOURD) {
+          const deSuite = (this.#echecsLourds.get(zone) ?? 0) + 1;
+          this.#echecsLourds.set(zone, deSuite);
+          if (deSuite >= ECHECS_ZONE_LOURDE) this.#mortes.set(zone, ZONE_MORTE);
+        }
+      } else this.#echecsLourds.delete(zone);
       if (CODES_EN_ECHEC.has(r.code)) {
         if (nom === zone) this.#apexEnPanne.add(zone);
         else {
@@ -559,6 +596,7 @@ export class ClientParZone implements ClientDns {
       }
       return r;
     } finally {
+      if (lourde) this.#lourdes.rendre(zone);
       if (auParent !== null) this.#parentsEnVol.rendre(auParent);
       this.#zones.rendre(zone);
     }

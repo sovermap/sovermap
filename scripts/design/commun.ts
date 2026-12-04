@@ -18,11 +18,17 @@ export function adresse(chemin: string): string {
 
 /** The two devices of every design point: the owner's screen (1707 × 799 CSS px at scale 1.5) and a phone (Pixel 9). */
 export type Appareil = "ordinateur" | "telephone";
-export const APPAREILS: Record<Appareil, BrowserContextOptions> = {
-  ordinateur: { viewport: { width: 1707, height: 799 }, deviceScaleFactor: 1.5 },
-  telephone: { ...devices["Pixel 9"] },
-};
-export const ECHELLE: Record<Appareil, number> = { ordinateur: 1.5, telephone: devices["Pixel 9"]?.deviceScaleFactor ?? 3 };
+/**
+ * With PROFIL_FILM=proposition (scripts/design/proposition.ts: the four proposals of a visual change, rule 0.4 of
+ * chantier 4), the two devices are a 1920 × 1080 screen at scale 1 and a Pixel 7.
+ */
+const PROPOSITION = process.env["PROFIL_FILM"] === "proposition";
+export const APPAREILS: Record<Appareil, BrowserContextOptions> = PROPOSITION
+  ? { ordinateur: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }, telephone: { ...devices["Pixel 7"] } }
+  : { ordinateur: { viewport: { width: 1707, height: 799 }, deviceScaleFactor: 1.5 }, telephone: { ...devices["Pixel 9"] } };
+export const ECHELLE: Record<Appareil, number> = PROPOSITION
+  ? { ordinateur: 1, telephone: devices["Pixel 7"]?.deviceScaleFactor ?? 2.625 }
+  : { ordinateur: 1.5, telephone: devices["Pixel 9"]?.deviceScaleFactor ?? 3 };
 
 /** Edge without any window, with its GPU (Direct3D 11): the 3D is drawn as for a visitor. */
 export const lancerEdge = () => chromium.launch({ channel: "msedge", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"] });
