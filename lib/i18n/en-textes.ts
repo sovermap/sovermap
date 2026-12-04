@@ -18,7 +18,7 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
-/** The method page and the glossary: the method 0.4 (the end of “undetermined”, D.2 of chantier 4; 04/12/2026). */
+/** The method page and the glossary: the method 0.4 (the end of “undetermined”, D.2 of chantier 4; 04/12/2026). The « À propos » page lost the AI's line the same day (H.2). */
 const REVISION_D2 = "2026-12-04";
 
 /**
@@ -137,8 +137,8 @@ export const aPropos: PageDeTexte = soignee({
     ["Sovermap’s method, § 1 and § 3; the day’s counts, on the Quality page."],
     ["Sovermap’s register of sources (the official list of public-sector domain names)."],
   ],
-  revision: REVISION_C4,
-  ia: true,
+  revision: REVISION_D2,
+  ia: false,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -406,7 +406,7 @@ export const glossaire: PageDeTexte = soignee({
   ],
   sources: [["Sovermap’s method (§ 2, vocabulary; § 3, scope; § 5, confidence levels; layer 8, SecNumCloud)."]],
   revision: REVISION_D2,
-  ia: true,
+  ia: false,
 });
 
 export const pourquoi: PageDeTexte = soignee({

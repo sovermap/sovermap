@@ -27,12 +27,16 @@ describe("the AI's line (AI Act, article 50, § 4; the owner's point 05; docs/ju
     expect(fr.textes.ia).toBe("Texte rédigé par une intelligence artificielle, à partir des sources citées.");
   });
 
-  it("goes under the title of the four pages of the list only, and the list in docs/juridique.md says so", () => {
+  it("goes under the title of the pages of the list only, and the list in docs/juridique.md says so (H.2, 04/12/2026)", () => {
     const avec = PAGES_DE_TEXTE.filter((p) => p.ia).map((p) => p.chemin);
-    expect(avec.sort()).toEqual(["/a-propos", "/glossaire", "/methode", "/pourquoi-ca-compte"]);
+    expect(avec.sort()).toEqual(["/methode", "/pourquoi-ca-compte"]);
     const juridique = readFileSync("docs/juridique.md", "utf8");
-    for (const titre of ["À propos", "Méthode", "Pourquoi ça compte", "Glossaire"]) {
+    for (const titre of ["Méthode", "Pourquoi ça compte"]) {
       expect(juridique).toContain(`| ${titre} | oui |`);
+    }
+    // The other two texts that carried it: left out by the reading of 04/12/2026, and the document says why.
+    for (const titre of ["À propos", "Glossaire"]) {
+      expect(juridique).toContain(`| ${titre} | non |`);
     }
   });
 

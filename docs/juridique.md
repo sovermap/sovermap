@@ -10,7 +10,9 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 
 **Mise à jour du 01/12/2026** (chantier 3, point 05 du propriétaire) : le § 2.6 relu sur les lignes directrices publiées au Journal officiel (texte français, par un agent de recherche) et récrit, page par page ; le § 2.3 et le § 3.2 suivent le choix du propriétaire de se nommer sur la seule page des mentions légales.
 
-**Accès aux sources** (18/11/2026)
+**Mise à jour du 04/12/2026** (chantier 4, H.2) : l'article 50 relu le jour même, sur les pages de la Commission lues ce jour-là (leur `robots.txt` lu avant) : le texte du § 4 sur la page « Article 50 » du service d'aide au règlement sur l'IA (https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50), à l'identique de la version consolidée du § 2.6 ; la FAQ de la Commission « Transparency obligations under Article 50 of the AI Act » (dernière mise à jour affichée : 24/07/2026), qui dit que l'article 50 s'applique depuis le 2 août 2026, que le texte visé doit être publié, informatif et sur une question d'intérêt public (elle nomme « public administration and services »), que l'examen humain est un examen délibéré du fond par des personnes compétentes ou un contrôle éditorial exercé par une entité éditoriale responsable (une correction d'orthographe ou une vérification de forme ne suffit pas) et que la responsabilité éditoriale est la responsabilité juridique ultime ; la page des lignes directrices (« Guidelines on transparency obligations for providers and deployers of AI systems », publiée le 20/07/2026, dernière mise à jour affichée : 1/12/2026), dont le contenu n'annonce aucun changement de portée ni de date. Aucun texte plus récent que ceux du § 2.6 n'a été trouvé qui change la portée ou la date du § 4 ; la lecture page par page a été resserrée : la mention n'est plus sur « À propos » ni sur « Glossaire » (voir le tableau).
+
+**Accès aux sources** (18/11/2026 ; Légifrance a ensuite répondu, voir la mise à jour du 29/11/2026)
 - **Légifrance** a refusé les robots (protection Cloudflare). Les textes français ont donc été lus dans les bases officielles de la DILA qui l'alimentent (LEGI, JORF, CNIL, sur echanges.dila.gouv.fr), dans leur version applicable au 18/11/2026. Les liens Légifrance donnés ci-dessous reprennent les identifiants officiels, mais n'ont pas pu être ouverts.
 - **cyber.gouv.fr** (ANSSI) et **congress.gov** ont refusé les robots. **cnil.fr** était en maintenance.
 - **Replis** : messervices.cyber.gouv.fr (ANSSI), govinfo.gov et uscode.house.gov (textes américains), EUR-Lex (droit et arrêts européens).
@@ -207,10 +209,10 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 
   | Page | Mention | Raison |
   |---|---|---|
-  | À propos | oui | Un texte substantiel, rédigé par l'IA, qui informe le public sur la mesure des sites publics : l'administration et les services publics (point 130). |
+  | À propos | non | La présentation du site lui-même (qui il est, son indépendance, ce qu'il mesure en gros, ses licences, son contact) : elle ne vise pas à informer le public sur une question d'intérêt public mais à dire ce qu'est le service (points 130 et 131 ; relu le 04/12/2026, sans lien avec les pages qui, elles, portent la question). La mention y était jusqu'au 03/12/2026 par prudence. |
   | Méthode | oui | Le même but : comment la dépendance des sites publics est mesurée, et comment refaire la mesure. |
   | Pourquoi ça compte | oui | Le même but : les textes de droit et ce qu'ils changent pour les services publics. |
-  | Glossaire | oui | Pris dans son ensemble, un texte substantiel qui sert à lire la mesure (« Hors UE », « SecNumCloud », « Périmètre État ») ; chaque définition seule serait courte : lecture prudente. |
+  | Glossaire | non | Une liste de définitions de mots (DNS, réseau, maison mère, catégories…) : elle explique le vocabulaire du site, elle n'informe pas elle-même sur une question d'intérêt public ; chaque définition est courte (point 131, ii). La mention y était jusqu'au 03/12/2026 par prudence. |
   | Mentions légales, Confidentialité, Accessibilité, Crédits | non | Ils parlent du site lui-même (son éditeur, ses données personnelles, son accessibilité, ses outils), pas d'une question d'intérêt public ; ce sont aussi des textes que la loi ou l'usage demandent au site. |
   | Signaler une erreur, Sources | non | La procédure du site, et l'origine de ses propres données (les attributions que demandent les licences). |
   | Sovermap, passé à sa propre radiographie | non | La chaîne d'un site privé : pas une question d'intérêt public. |
@@ -218,7 +220,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   | Pages de données (Atlas, radiographies, ministères, exploitants, pays, territoires, démarches, Qualité, Données, Journal) | non | Leur contenu est produit par le code à partir des données, sans système d'IA (point 130, i) ; leurs phrases fixes sont courtes (point 131, ii). |
   | Pied de page | non | Une mention de tout le site ne remplace pas celle de chaque texte (points 142 et 143) ; il est retiré. |
 
-  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes quatre pages (point 138).
+  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes pages que le français (point 138) : la Méthode et « Pourquoi ça compte ».
   - L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée : un site ouvert à tous, sur une question d'intérêt public, sous le nom de son éditeur.
   - Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
   - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.
@@ -291,7 +293,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 | Droit de réponse non inséré sous 3 jours | Moyenne (3 750 €) | Moyenne | Procédure écrite, adresse dédiée |
 | Mentions légales incomplètes | Haute (pénal) | Faible | LCEN, art. 1-1 : l'éditeur nommé, son adresse et son téléphone non publiés selon l'option du II (son identité complète chez l'hébergeur) ; `probe:prod` vérifie, porte ouverte, que la page nomme l'éditeur |
 | Base tierce republiée sans droit | Moyenne | Moyenne | Registre des sources, extraits non substantiels, relecture juridique |
-| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des quatre pages du § 2.6, vérifiée par les tests |
+| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des deux pages du § 2.6 (Méthode, Pourquoi ça compte), vérifiée par les tests |
 | Conditions d'une offre gratuite | Moyenne | Faible | Usage non commercial ; plan de migration (D2) |
 | Marque (logo, confusion) | Faible | Faible | Noms seuls, sans logo |
 | Accès « frauduleux » à un système | Faible | Très faible | DNS seul, sans AXFR, débit limité |
