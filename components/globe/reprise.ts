@@ -10,6 +10,8 @@ export type Reprise = Etat & { image: string | null };
 /** The longest data address of an image taken: a 640-pixel PNG of the globe is far below it. */
 export const IMAGE_MAX = 400_000;
 const PREFIXES = ["data:image/png;base64,", "data:image/jpeg;base64,"] as const;
+/** The first bytes of a PNG and of a JPEG. */
+const MAGIQUES: Record<string, readonly number[]> = { "image/png": [0x89, 0x50, 0x4e, 0x47], "image/jpeg": [0xff, 0xd8, 0xff] };
 
 /** An image given back by the history, or null: a PNG or a JPEG data address, in base64, not too large. */
 export function imageValide(v: unknown): string | null {
@@ -17,6 +19,29 @@ export function imageValide(v: unknown): string | null {
   const prefixe = PREFIXES.find((p) => v.startsWith(p));
   if (prefixe === undefined) return null;
   return /^[A-Za-z0-9+/]+={0,2}$/.test(v.slice(prefixe.length)) ? v : null;
+}
+
+/**
+ * The image of the previous page as an address the page can show without trusting any string: the base64 of a PNG or a JPEG
+ * decoded, its first bytes checked (the magic numbers of the two formats), and a `blob:` address made of those bytes and
+ * of the type the checks found, never the text that came in. Null for anything else. The address is the caller's to free
+ * (`URL.revokeObjectURL`).
+ */
+export function urlDeImage(valide: string): string | null {
+  if (valide.length > IMAGE_MAX) return null;
+  const prefixe = PREFIXES.find((p) => valide.startsWith(p));
+  if (prefixe === undefined) return null;
+  let binaire: string;
+  try {
+    binaire = atob(valide.slice(prefixe.length));
+  } catch {
+    return null;
+  }
+  const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+  const type = [...Object.entries(MAGIQUES)].find(([, magiques]) => magiques.every((m, i) => octets[i] === m))?.[0];
+  // The type the bytes show must be the one the prefix said: a JPEG under a PNG's name is nothing.
+  if (type === undefined || prefixe !== `data:${type};base64,`) return null;
+  return URL.createObjectURL(new Blob([octets], { type }));
 }
 
 /**

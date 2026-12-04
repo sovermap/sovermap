@@ -11,7 +11,7 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { enregistrer, lire, memoriser } from "@/lib/etat-page";
-import { IMAGE_MAX, longitudeRamenee, validerReprise } from "./reprise";
+import { IMAGE_MAX, longitudeRamenee, urlDeImage, validerReprise } from "./reprise";
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
@@ -97,6 +97,8 @@ const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { 
 
 /** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
 let minuterieClic = 0;
+/** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
+const DELAI_DOUBLE_CLIC = 350;
 
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
@@ -114,7 +116,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const [etat, setEtat] = useState<"attente" | "pret" | "repli">("attente");
   const [tactile, setTactile] = useState(false);
   const [actif, setActif] = useState(false);
-  const [instantane, setInstantane] = useState<string | null>(null);
+  // The image of the previous page, as a blob: address made of its checked bytes (reprise.ts): no string that came from the
+  // history goes into the page.
+  const [imageReprise, setImageReprise] = useState<string | null>(null);
   const [repris, setRepris] = useState(false);
   const actifRef = useRef(false);
   const majRef = useRef<(force?: boolean) => void>(() => {});
@@ -153,6 +157,13 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     let nettoyer = () => {};
     // The scene as soon as it is built: freed if something fails before it is ready (the static scene then takes over).
     let creee: Scene | null = null;
+    // The blob: address of the previous page's image, given back whenever it is replaced or dropped.
+    let adresseImage: string | null = null;
+    const poserImage = (adresse: string | null) => {
+      if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
+      adresseImage = adresse;
+      setImageReprise(adresse);
+    };
     const conteneur = boite.current;
 
     // The plates: placed from the view (the live one, or the resting one on the static scene), written on the page.
@@ -363,7 +374,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       creee = null;
       // The image the previous page left (the kept view) goes once the live scene has drawn over it: kept longer, it would
       // stay under the transparent canvas and show round the sphere, a second globe, as soon as the view changes.
-      requestAnimationFrame(() => requestAnimationFrame(() => setInstantane(null)));
+      requestAnimationFrame(() => requestAnimationFrame(() => poserImage(null)));
       nettoyer = () => {
         arreter();
         ro.disconnect();
@@ -377,21 +388,23 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
 
     // The static scene: no WebGL, or the visitor asked for a light page. Its plates are placed once, and again when it is resized.
     const id = window.setTimeout(() => {
-      if (reprise?.image) setInstantane(reprise.image);
+      poserImage(reprise?.image ? urlDeImage(reprise.image) : null);
       if (reprise) setRepris(true);
       if (economie || faible || !webgl) {
-        setInstantane(null);
+        poserImage(null);
         setEtat("repli");
         return;
       }
       setTactile(window.matchMedia("(pointer: coarse)").matches);
       void demarrer().catch(() => {
-        // Whatever failed (the map, the shaders, the context), the scene already built is given back, and the static one stays.
+        // Whatever failed (the map, the shaders, the context), the scene already built is given back ...
         creee?.liberer();
+        if (scene.current === creee) scene.current = null;
         creee = null;
-        scene.current = null;
+        // ... and the static one stays, unless this run was cancelled (the page went, or the effect runs again: the next run decides).
+        if (annule) return;
         source = sourceStatique;
-        setInstantane(null);
+        poserImage(null);
         setEtat("repli");
       });
     }, 0);
@@ -399,6 +412,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       annule = true;
       window.clearTimeout(id);
       nettoyer();
+      if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
     };
   }, [fils, origine, tous, repos, distanceRepos]);
 
@@ -528,7 +542,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         if (g.type === "touch") ouvrirRef.current(code);
         else {
           window.clearTimeout(minuterieClic);
-          minuterieClic = window.setTimeout(() => ouvrirRef.current(code), 260);
+          minuterieClic = window.setTimeout(() => ouvrirRef.current(code), DELAI_DOUBLE_CLIC);
         }
       }
     }
@@ -596,7 +610,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         className="scene"
         data-actif={actif ? "oui" : "non"}
         data-etat={etat}
-        data-reprise={instantane ? "oui" : "non"}
+        data-reprise={imageReprise ? "oui" : "non"}
         data-repris={repris ? "oui" : "non"}
         role="group"
         aria-label={mots.titre}
@@ -609,8 +623,8 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
           {mots.aideClavier}
         </p>
         <Poster fils={fils} origine={origine} terre={terre} pose={repos} distance={distanceRepos} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- the globe as the previous page left it, a data address */}
-        {instantane ? <img className="scene-instantane" src={instantane} alt="" /> : null}
+        {/* eslint-disable-next-line @next/next/no-img-element -- the globe as the previous page left it, a blob address */}
+        {imageReprise ? <img className="scene-instantane" src={imageReprise} alt="" /> : null}
         {repli ? null : (
           <canvas
             ref={toile}

@@ -1,9 +1,10 @@
 // Proposal A of the globe (rule 0.4): the labels' placement and the camera's geometry, pure and measured.
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
 import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, molettePourLaPage, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";
 import type { Fil } from "../components/globe/geo";
-import { IMAGE_MAX, imageValide, longitudeRamenee, validerReprise } from "../components/globe/reprise";
+import { resolveObjectURL } from "node:buffer";
+import { IMAGE_MAX, imageValide, longitudeRamenee, urlDeImage, validerReprise } from "../components/globe/reprise";
 import { decoderFragment, coderFragment } from "../lib/etat-page";
 
 const FRANCE = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1345, horsUE: false };
@@ -217,6 +218,53 @@ describe("placement of the labels", () => {
     const places = placer(foule, [], cadre, nouvelleMemoire(), centre);
     for (let i = 0; i < places.length; i += 1)
       for (let j = i + 1; j < places.length; j += 1) expect(croise(places[i] as Place, places[j] as Place)).toBe(false);
+  });
+});
+
+describe("the image of the previous page becomes a blob: address, never a string that came in", () => {
+  const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]);
+  const png = (octets: Buffer) => `data:image/png;base64,${octets.toString("base64")}`;
+  const jpeg = (octets: Buffer) => `data:image/jpeg;base64,${octets.toString("base64")}`;
+  const adresses: string[] = [];
+  const garder = (a: string | null) => {
+    if (a !== null) adresses.push(a);
+    return a;
+  };
+  afterAll(() => {
+    for (const a of adresses) URL.revokeObjectURL(a);
+  });
+
+  it("makes a blob: address of the bytes of a PNG and of a JPEG, with the type the bytes show", async () => {
+    const a = garder(urlDeImage(png(PNG)));
+    expect(a).toMatch(/^blob:/);
+    const blob = resolveObjectURL(a as string);
+    expect(blob?.type).toBe("image/png");
+    expect(Buffer.from((await blob?.arrayBuffer()) ?? new ArrayBuffer(0)).equals(PNG)).toBe(true);
+    const b = garder(urlDeImage(jpeg(JPEG)));
+    expect(b).toMatch(/^blob:/);
+    expect(resolveObjectURL(b as string)?.type).toBe("image/jpeg");
+    // Nothing of the text that came in is in the address.
+    expect(a).not.toContain("image/");
+    expect(a).not.toContain(PNG.toString("base64"));
+  });
+
+  it("refuses bytes that are not the image the address says: a JPEG under the name of a PNG, a PNG under that of a JPEG, anything else", () => {
+    expect(urlDeImage(png(JPEG))).toBeNull();
+    expect(urlDeImage(jpeg(PNG))).toBeNull();
+    expect(urlDeImage(png(Buffer.from("<svg onload=alert(1)></svg>")))).toBeNull();
+    expect(urlDeImage(jpeg(Buffer.from("<html><script>alert(1)</script>")))).toBeNull();
+    expect(urlDeImage(png(Buffer.alloc(0)))).toBeNull();
+  });
+
+  it("refuses what is not base64, what is not a data address of those two types, and what is too long", () => {
+    expect(urlDeImage("data:image/png;base64,@@@@")).toBeNull();
+    expect(urlDeImage("data:image/png;base64,iVBOR")).toBeNull();
+    expect(urlDeImage("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=")).toBeNull();
+    expect(urlDeImage("https://exemple.test/x.png")).toBeNull();
+    expect(urlDeImage("javascript:alert(1)")).toBeNull();
+    expect(urlDeImage("")).toBeNull();
+    expect(urlDeImage(`data:image/png;base64,${"A".repeat(IMAGE_MAX)}`)).toBeNull();
   });
 });
 
