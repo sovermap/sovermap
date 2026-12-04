@@ -443,4 +443,40 @@ describe("the fallback by Quad9 in the first pass", { timeout: 60_000 }, () => {
     expect(demandes.length).toBe(avant);
     expect(demandes.filter((nom) => nom === "ns.hebergeur.example")).toHaveLength(2);
   });
+
+  it("gives its place back before measuring a rescued domain's hosts by the collection's own resolver, however slow", async () => {
+    // The path of the collection's resolver just failed: its answers about the hosts take seconds (a second here). The
+    // domains Quad9 rescued measure them after giving their place back: the next failing domain never waits for them.
+    const { zone, liste } = monde(12);
+    const base = new ResolveurSimule(zone, zoneDe, pannesDe(tous(12)));
+    const lent: ClientDns = {
+      id: "knot",
+      demander: async (nom, type) => {
+        if (/^(ns|mx).hebergeur.example$/.test(nom)) await new Promise((fin) => setTimeout(fin, 1_000));
+        return base.demander(nom, type);
+      },
+      fermer: () => {},
+    };
+    const rapide = new ResolveurSimule(zone, zoneDe);
+    const premieres = new Map<string, number>();
+    const quad9: ClientDns = {
+      id: "quad9",
+      demander: async (nom, type) => {
+        const domaine = zoneDe(nom);
+        if (!premieres.has(domaine)) premieres.set(domaine, performance.now());
+        return rapide.demander(nom, type);
+      },
+      fermer: () => {},
+    };
+    // Twelve domains fail at once, and only eight places: with a place held during the hosts' measurement (two seconds),
+    // the last four would wait for it.
+    const r = await collecter(liste, lent, { ...OPTIONS(fausseHorloge(), 0.99), repli: quad9 });
+    expect(r.repli.zones).toBe(12);
+    expect(r.repli.refus).toEqual({ budget: 0, file: 0 });
+    const instants = [...premieres.values()];
+    expect(instants).toHaveLength(12);
+    expect(Math.max(...instants) - Math.min(...instants)).toBeLessThan(600);
+    // The hosts were measured all the same, by the collection's own resolver, after the places were given back.
+    expect(r.hotes.get("ns.hebergeur.example")).toMatchObject({ etat: "ok" });
+  });
 });

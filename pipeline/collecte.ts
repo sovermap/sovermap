@@ -940,8 +940,7 @@ export async function collecter(
   /** The domains in a row whose every question to the fallback timed out, and until when it is left alone. */
   let repliSansReponse = 0;
   let repliSuspenduJusqua = 0;
-  /** The domains admitted to the fallback in this pass (the budget), and those waiting for a place now. */
-  let repliAdmis = 0;
+  /** The domains waiting for a place of the fallback now (the queue); those that took one are `resultat.repli.domaines`. */
   let repliEnAttente = 0;
   const repassable = (m: { echec: MesureNom["echec"] }) => m.echec !== "ERREUR";
   const rattraper = async (unite: string): Promise<void> => {
@@ -956,8 +955,10 @@ export async function collecter(
       return m !== undefined && m.etat === "echec" && repassable(m);
     });
     if (zoneAReposer === null && nomsAReposer.length === 0) return;
-    // The budget and the queue (REPLI_DOMAINES, REPLI_FILE): past them the domain is counted at once, as without it.
-    if (repliAdmis >= (options.repliDomaines ?? REPLI_DOMAINES)) {
+    // The budget and the queue (REPLI_DOMAINES, REPLI_FILE): past them the domain is counted at once, as without it. The
+    // budget is the domains that took a place and those waiting for one (a domain that leaves without asking anything, at
+    // a stop, a suspension or a wait too long, spends none of it).
+    if (resultat.repli.domaines + repliEnAttente >= (options.repliDomaines ?? REPLI_DOMAINES)) {
       if (resultat.repli.refus.budget === 0) {
         options.suivi?.(
           `repli par Quad9 : le budget de ${options.repliDomaines ?? REPLI_DOMAINES} domaines de cette passe est épuisé ; ` +
@@ -971,11 +972,12 @@ export async function collecter(
       resultat.repli.refus.file += 1;
       return;
     }
-    repliAdmis += 1;
     repliEnAttente += 1;
     const arrivee = horloge.maintenant();
     await repliEnVol.prendre("quad9");
     repliEnAttente -= 1;
+    /** The zone Quad9 answered: finished once the place is given back (below). */
+    let zoneRepondue: MesureZone | null = null;
     try {
       // The stop, or the fallback's suspension, may have come while the domain waited for its place; a domain that waited
       // too long is counted at once.
@@ -990,13 +992,11 @@ export async function collecter(
       if (zoneAReposer !== null) {
         const z = await mesurerZone(unite, repli);
         if (!(z.etat === "echec" && z.echec === "TIMEOUT")) silence = false;
-        if (z.etat === "ok" && z.mxEtat !== "echec" && z.echecs.length === 0) {
-          // Another domain's stop may have come while the zone was asked: the day is lost, nothing more is kept.
-          if (resultat.arret === null) {
-            await acheverDomaine(unite, { ...z, chemin: "quad9" });
-            resultat.repli.zones += 1;
-            repondu = true;
-          }
+        // Another domain's stop may have come while the zone was asked: the day is lost, nothing more is kept.
+        if (z.etat === "ok" && z.mxEtat !== "echec" && z.echecs.length === 0 && resultat.arret === null) {
+          zoneRepondue = { ...z, chemin: "quad9" };
+          resultat.repli.zones += 1;
+          repondu = true;
         }
       }
       for (const nom of nomsAReposer) {
@@ -1022,6 +1022,10 @@ export async function collecter(
     } finally {
       repliEnVol.rendre("quad9");
     }
+    // The hosts and the SPF record of the zone Quad9 answered are measured by the collection's own resolver, the path that
+    // just failed (timeouts of seconds): never while the place is held, or the next domains would wait for it, or find the
+    // queue full and be counted as failed when Quad9 could have rescued them.
+    if (zoneRepondue !== null) await acheverDomaine(unite, zoneRepondue);
   };
 
   /** Runs the tasks `enVol` at a time; returns how many were left untaken at its end time (0 when none was). */
