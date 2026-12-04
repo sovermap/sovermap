@@ -3,6 +3,7 @@
 // collection: pipeline/territoires-index.ts), checked here at the border. Facts, never a ranking: lists in the order of
 // their codes or names, never by a share outside the EU. Pure.
 import type { Categorie } from "./radiographie";
+import { RAISONS, type Raison } from "@/pipeline/types";
 
 export type RegionIndex = { code: string; nom: string; domaines: number; conseil: string[] };
 export type DepartementIndex = {
@@ -25,6 +26,8 @@ export type DomaineTerritoire = {
   horsUE: boolean | null;
   /** false: the web name did not answer that day (shown as such, never as « undetermined »); absent in older files: true. */
   repond: boolean;
+  /** Why the category is « non déterminé » (D.7); absent in older files, when determined, or when it did not answer. */
+  raison: Raison | null;
 };
 export type CommuneIndex = { code: string; nom: string; domaines: DomaineTerritoire[] };
 export type GroupementIndex = { nom: string; siren: string | null; domaines: DomaineTerritoire[] };
@@ -106,7 +109,15 @@ function lireDomaines(v: unknown): DomaineTerritoire[] | null {
     if (horsUE !== null && typeof horsUE !== "boolean") return null;
     const repond = e?.["repond"];
     if (repond !== undefined && typeof repond !== "boolean") return null;
-    liste.push({ domaine, categorie: categorie as Categorie, horsUE, repond: repond !== false });
+    const raison = e?.["raison"];
+    if (raison !== undefined && !RAISONS.includes(raison as Raison)) return null;
+    liste.push({
+      domaine,
+      categorie: categorie as Categorie,
+      horsUE,
+      repond: repond !== false,
+      raison: raison === undefined ? null : (raison as Raison),
+    });
   }
   return liste;
 }

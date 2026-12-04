@@ -128,15 +128,53 @@ describe("the territories' index (C.6, D.2)", () => {
 
   it("says a domain whose web name did not answer: « repond » false, never counted as a determined category (D.2)", () => {
     const etat = jour([
-      ["mairie-muette.example", territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }), "non déterminé", null],
+      [
+        "mairie-muette.example",
+        territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }),
+        "non déterminé",
+        null,
+      ],
     ]);
     // The web name's measure failed that day.
     const nomMuet = etat.noms.get("www.mairie-muette.example") as unknown as { etat: string };
     nomMuet.etat = "echec";
     const f = indexTerritoires(etat, NOMS).get("index/territoires/01.json");
     expect(JSON.parse(f ?? "{}")).toMatchObject({
-      communes: [{ code: "01004", domaines: [{ domaine: "mairie-muette.example", categorie: "non déterminé", horsUE: null, repond: false }] }],
+      communes: [
+        {
+          code: "01004",
+          domaines: [{ domaine: "mairie-muette.example", categorie: "non déterminé", horsUE: null, repond: false }],
+        },
+      ],
     });
+  });
+
+  it("carries the reason of an undetermined category, only for a name that answered (D.7)", () => {
+    const etat = jour([
+      [
+        "mairie-a.example",
+        territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }),
+        "non déterminé",
+        null,
+      ],
+      [
+        "mairie-b.example",
+        territoire({ commune: { code: "01053", nom: "Bourg" }, departement: "01", region: "84" }),
+        "non déterminé",
+        null,
+      ],
+    ]);
+    (etat.noms.get("www.mairie-a.example") as unknown as { raison: string }).raison = "exploitant-inconnu";
+    const b = etat.noms.get("www.mairie-b.example") as unknown as { raison: string; etat: string };
+    b.raison = "mere-non-trouvee";
+    b.etat = "echec";
+    const f = JSON.parse(indexTerritoires(etat, NOMS).get("index/territoires/01.json") ?? "{}") as {
+      communes: { code: string; domaines: { raison?: string; repond: boolean }[] }[];
+    };
+    expect(f.communes.map((c) => [c.code, c.domaines[0]?.repond, c.domaines[0]?.raison])).toEqual([
+      ["01004", true, "exploitant-inconnu"],
+      ["01053", false, undefined],
+    ]);
   });
 
   it("names each file in lower case, so that the site reads them all, Corsica's too (the review of PR 18)", () => {

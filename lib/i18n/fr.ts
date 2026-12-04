@@ -301,6 +301,16 @@ export const fr = {
         `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
     },
     /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
+    /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
+    raisonsCourtes: {
+      "mere-non-trouvee": "maison mère non trouvée",
+      "exploitant-inconnu": "réseau sans société reliée",
+      "adresse-incomplete": "adresses incomplètes",
+      "hotes-muets": "aucun serveur ne répond",
+      "sans-adresse": "aucune adresse",
+      desaccord: "résolveurs en désaccord",
+      "sources-insuffisantes": "sources insuffisantes",
+    },
     raisonTitre: "Pourquoi « non déterminé »",
     raisons: {
       "mere-non-trouvee":

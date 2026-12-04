@@ -573,6 +573,7 @@ export function indexDemarches(
               categorie: web.categorie,
               horsUE: web.horsUE,
               niveau: web.niveau,
+              ...(web.raison === undefined ? {} : { raison: web.raison }),
               societes: [...new Set(web.exploitants.flatMap((e) => (e.societe === null ? [] : [e.societe])))].sort(),
               cdn: web.cdn?.id ?? null,
               // A record reduced or shortened that day: what it says is partial, as its Radiographie says (the review of

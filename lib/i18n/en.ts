@@ -308,6 +308,16 @@ export const en = {
         `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
     },
     /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
+    /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
+    raisonsCourtes: {
+      "mere-non-trouvee": "parent company not found",
+      "exploitant-inconnu": "network with no company linked",
+      "adresse-incomplete": "addresses incomplete",
+      "hotes-muets": "no server answers",
+      "sans-adresse": "no address",
+      desaccord: "resolvers disagree",
+      "sources-insuffisantes": "too few sources",
+    },
     raisonTitre: "Why “undetermined”",
     raisons: {
       "mere-non-trouvee":
