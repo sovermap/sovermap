@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "../lib/donnees/lecture";
 import type { EnregistrementDomaine, EnregistrementNom, Etat } from "./publication";
 import type { Territoire } from "./territoires";
-import { indexTerritoires, lireNomsCog } from "./territoires-index";
+import { indexTerritoires, lireNomsCog, type Repartition } from "./territoires-index";
 
 const NOMS = lireNomsCog(
   "reg,cheflieu,libelle\n84,69123,Auvergne-Rhône-Alpes\n",
@@ -81,13 +81,40 @@ describe("the territories' index (C.6, D.2)", () => {
   const fichiers = indexTerritoires(etat, NOMS);
   const lire = (chemin: string) => JSON.parse(fichiers.get(chemin) ?? "null") as Record<string, unknown>;
 
-  it("counts each région's and département's domains, and gives their councils' domains, with the COG's names", () => {
+  it("counts each région's and département's domains, by category of seat, and gives their councils' domains, with the COG's names", () => {
+    const repartition = (r: Partial<Repartition>): Repartition => ({
+      horsUE: 0,
+      france: 0,
+      ueHorsFrance: 0,
+      nonDetermine: 0,
+      neRepondPas: 0,
+      ...r,
+    });
     expect(lire("index/territoires.json")).toEqual({
-      regions: { "84": { nom: "Auvergne-Rhône-Alpes", domaines: 6, conseil: ["region.example"] } },
+      regions: {
+        "84": {
+          nom: "Auvergne-Rhône-Alpes",
+          domaines: 6,
+          repartition: repartition({ horsUE: 1, france: 3, ueHorsFrance: 1, nonDetermine: 1 }),
+          conseil: ["region.example"],
+        },
+      },
       departements: {
-        "01": { nom: "Ain", region: "84", domaines: 4, conseil: ["departement.example"] },
-        "69": { nom: "Rhône", region: "84", domaines: 1, conseil: [] },
-        "977": { nom: "Saint-Barthélemy", region: null, domaines: 1, conseil: [] },
+        "01": {
+          nom: "Ain",
+          region: "84",
+          domaines: 4,
+          repartition: repartition({ horsUE: 1, france: 2, ueHorsFrance: 1 }),
+          conseil: ["departement.example"],
+        },
+        "69": { nom: "Rhône", region: "84", domaines: 1, repartition: repartition({ france: 1 }), conseil: [] },
+        "977": {
+          nom: "Saint-Barthélemy",
+          region: null,
+          domaines: 1,
+          repartition: repartition({ france: 1 }),
+          conseil: [],
+        },
       },
       // A group's page finds its département by its SIREN.
       groupements: { "200000001": "01" },
@@ -149,6 +176,75 @@ describe("the territories' index (C.6, D.2)", () => {
     });
   });
 
+  it("counts a domain that does not answer apart, so that the five counts add up to the domains (method 0.4)", () => {
+    const etat = jour([
+      [
+        "mairie-a.example",
+        territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }),
+        "hors d'Europe",
+        true,
+      ],
+      [
+        "mairie-b.example",
+        territoire({ commune: { code: "01053", nom: "Bourg" }, departement: "01", region: "84" }),
+        "non déterminé",
+        null,
+      ],
+      [
+        "mairie-c.example",
+        territoire({ commune: { code: "01001", nom: "Un" }, departement: "01", region: "84" }),
+        "non déterminé",
+        null,
+      ],
+    ]);
+    (etat.noms.get("www.mairie-c.example") as unknown as { etat: string }).etat = "echec";
+    const index = JSON.parse(indexTerritoires(etat, NOMS).get("index/territoires.json") ?? "{}") as {
+      departements: Record<string, { domaines: number; repartition: Repartition }>;
+    };
+    expect(index.departements["01"]).toMatchObject({
+      domaines: 3,
+      repartition: { horsUE: 1, france: 0, ueHorsFrance: 0, nonDetermine: 1, neRepondPas: 1 },
+    });
+  });
+
+  it("counts the verdict « outside the EU » whatever the category (C2-4), a name absent from the day as not answering, and adds up everywhere", () => {
+    const etat = jour([
+      [
+        "mairie-a.example",
+        territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }),
+        "non déterminé",
+        true,
+      ],
+      [
+        "mairie-b.example",
+        territoire({ commune: { code: "69123", nom: "Lyon" }, departement: "69", region: "84" }),
+        "France",
+        false,
+      ],
+      [
+        "mairie-c.example",
+        territoire({ commune: { code: "01001", nom: "Un" }, departement: "01", region: "84" }),
+        "France",
+        false,
+      ],
+    ]);
+    etat.noms.delete("www.mairie-c.example");
+    const index = JSON.parse(indexTerritoires(etat, NOMS).get("index/territoires.json") ?? "{}") as {
+      regions: Record<string, { domaines: number; repartition: Repartition }>;
+      departements: Record<string, { domaines: number; repartition: Repartition }>;
+    };
+    expect(index.departements["01"]?.repartition).toEqual({
+      horsUE: 1,
+      france: 0,
+      ueHorsFrance: 0,
+      nonDetermine: 0,
+      neRepondPas: 1,
+    });
+    for (const territoire of [...Object.values(index.regions), ...Object.values(index.departements)]) {
+      const somme = Object.values(territoire.repartition).reduce((a, b) => a + b, 0);
+      expect(somme).toBe(territoire.domaines);
+    }
+  });
   it("carries the reason of an undetermined category, only for a name that answered (D.7)", () => {
     const etat = jour([
       [
@@ -209,8 +305,25 @@ describe("the territories' index (C.6, D.2)", () => {
       NOMS,
     );
     expect(JSON.parse(inconnu.get("index/territoires.json") ?? "null")).toEqual({
-      regions: { "99": { nom: "99", nomInconnu: true, domaines: 1, conseil: [] } },
-      departements: { "99": { nom: "99", nomInconnu: true, region: null, domaines: 1, conseil: ["x.example"] } },
+      regions: {
+        "99": {
+          nom: "99",
+          nomInconnu: true,
+          domaines: 1,
+          repartition: { horsUE: 0, france: 1, ueHorsFrance: 0, nonDetermine: 0, neRepondPas: 0 },
+          conseil: [],
+        },
+      },
+      departements: {
+        "99": {
+          nom: "99",
+          nomInconnu: true,
+          region: null,
+          domaines: 1,
+          repartition: { horsUE: 0, france: 1, ueHorsFrance: 0, nonDetermine: 0, neRepondPas: 0 },
+          conseil: ["x.example"],
+        },
+      },
       groupements: {},
     });
   });
