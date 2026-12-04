@@ -18,7 +18,7 @@ Des outils qui resservent, lancés à la main depuis la racine du dépôt. Aucun
 2. Dans Edge, ouvrir cette adresse, puis lancer le script de `npm run porte:navigateur -- --arriere-plan` dans l'onglet ; lire `window.__porte` une minute plus tard.
 3. `supprimer-deploiement.mjs <dpl_…>`.
 
-Au plus 10 déploiements par jour (UTC), préversions comprises ; chaque fusion dans `main` en fait un.
+Au plus 30 déploiements par jour (UTC), préversions comprises, dont toujours 2 gardés pour une urgence (autorisation 33) ; chaque fusion dans `main` en fait un.
 
 ## Le pare-feu, quand la règle change
 

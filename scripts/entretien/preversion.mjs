@@ -12,7 +12,7 @@
 //   node --env-file=.env.local scripts/entretien/preversion.mjs <branch or commit> [fermee|ouverte]
 // The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in %LOCALAPPDATA%\sovermap\cli-vercel. Then: the
 // door's list in Edge (npm run porte:navigateur -- --arriere-plan), and the preview deleted once checked
-// (scripts/entretien/supprimer-deploiement.mjs). At most 10 deployments a day (UTC), previews included.
+// (scripts/entretien/supprimer-deploiement.mjs). At most 30 deployments a day (UTC), previews included, 2 of them kept for an emergency.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
