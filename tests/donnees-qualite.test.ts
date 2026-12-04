@@ -2,7 +2,7 @@
 // collection writes etat.json, and malformed fields.
 import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "@/lib/donnees/lecture";
-import { qualiteDe } from "@/lib/donnees/qualite";
+import { qualiteDe, trenteDerniersJours } from "@/lib/donnees/qualite";
 
 const ETAT = {
   statut: "preparation",
@@ -83,5 +83,52 @@ describe("the Quality page's figures (part D)", () => {
     expect(q.temoinsConcordants).toBeNull();
     expect(q.sources).toEqual([]);
     expect(q.methode).toBeNull();
+    // No list of days in the state: none, never an error.
+    expect(q.collectes).toEqual([]);
+  });
+
+  it("reads the days the collection published, leaves out a malformed entry, and shows the last 30 days (B.4)", () => {
+    const jour = (date: string, heureFin: string, duree: number) => ({
+      date,
+      debut: `${date}T04:00:00.000Z`,
+      fin: `${date}T${heureFin}:00.000Z`,
+      dureeMinutes: duree,
+    });
+    const etat = lireEtatPublie({
+      statut: "preparation",
+      date: "2026-12-04",
+      sommes: {},
+      collectes: [
+        jour("2026-12-02", "08:07", 245),
+        { date: "2026-12-03", debut: "hier", fin: "2026-12-03T08:00:00.000Z", dureeMinutes: 240 },
+        jour("2026-12-04", "08:15", 250),
+        "pas un jour",
+      ],
+    });
+    const q = qualiteDe(etat!);
+    expect(q.collectes.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
+    const jours = trenteDerniersJours(q);
+    // The most recent first, ending on the published day; a day without a collection, after the oldest one known, is
+    // there, marked null; the days before the oldest one known are not (their history is not published).
+    expect(jours.map((j) => [j.date, j.jour === null ? null : j.jour.dureeMinutes])).toEqual([
+      ["2026-12-04", 250],
+      ["2026-12-03", null],
+      ["2026-12-02", 245],
+    ]);
+    // A long history is cut at 30 days, the oldest day known inside them.
+    const longue = Array.from({ length: 40 }, (_, i) =>
+      jour(new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), "08:00", 240),
+    );
+    const trente = trenteDerniersJours({
+      date: "2026-12-10",
+      collectes: qualiteDe(
+        lireEtatPublie({ statut: "preparation", date: "2026-12-10", sommes: {}, collectes: longue })!,
+      ).collectes,
+    });
+    expect(trente).toHaveLength(30);
+    expect(trente.at(-1)?.date).toBe("2026-11-11");
+    // No history published yet (the state of a day before the first collection of the new code): nothing to show.
+    expect(trenteDerniersJours({ date: "2026-12-02", collectes: [] })).toEqual([]);
+    expect(trenteDerniersJours({ date: "pas une date", collectes: [] })).toEqual([]);
   });
 });

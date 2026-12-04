@@ -78,7 +78,8 @@ describe("the collection's workflow", () => {
     expect(assemblage).toContain("args=(--assembler ");
     // Never two measurements at once: the second half after the first, never after an emergency stop.
     expect(seconde).toContain("needs: [jour, mesurer-1]");
-    expect(seconde).toContain("if: needs.mesurer-1.outputs.arret == 'false'");
+    // After a first half that ended well (always() lets it run after a first half skipped for a kept one: below).
+    expect(seconde).toContain("needs.mesurer-1.outputs.arret == 'false'");
     expect(assemblage).toContain("needs: [jour, mesurer-1, mesurer-2]");
     expect(assemblage).toContain("needs.mesurer-1.outputs.arret == 'true'");
     // What a half hands on (the sources, downloaded once a day; the day's context; its measurement) goes through the
@@ -88,14 +89,18 @@ describe("the collection's workflow", () => {
     for (const texte of [premiere, seconde]) expect(texte).not.toContain("actions/upload-artifact@");
     expect(assemblage).not.toContain("name: tranche-");
     const premiereCle = "key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ github.run_id }}";
+    // The second half and the assembly read the first half under this run's key, or under the key of an earlier start
+    // of the day whose first half was kept (`reprise1`): the first half is never measured twice.
+    const premiereCleReprise =
+      "key: collecte-tranche-1-${{ needs.jour.outputs.date }}-${{ needs.jour.outputs.reprise1 != '' && needs.jour.outputs.reprise1 || github.run_id }}";
     const secondeCle = "key: collecte-tranche-2-${{ needs.jour.outputs.date }}-${{ github.run_id }}";
     const relecture = "--key \"$CLE\" --json key --jq 'map(select(.key == env.CLE)) | length'";
     expect(premiere).toContain(premiereCle);
     expect(premiere).toContain(relecture);
-    expect(seconde).toContain(premiereCle);
+    expect(seconde).toContain(premiereCleReprise);
     expect(seconde).toContain(secondeCle);
     expect(seconde).toContain(relecture);
-    expect(assemblage).toContain(premiereCle);
+    expect(assemblage).toContain(premiereCleReprise);
     expect(assemblage).toContain(secondeCle);
     for (const texte of [seconde, assemblage]) expect(texte).toContain("fail-on-cache-miss: true");
     expect(seconde).not.toContain("--veille");
@@ -111,7 +116,7 @@ describe("the collection's workflow", () => {
     // The publication and the alarm follow the assembly.
     expect(tache("publier")).toContain("needs: [jour, assembler]");
     expect(tache("publier")).toContain("needs.assembler.outputs.publiable == 'true'");
-    expect(tache("alerter")).toContain("needs: [jour, mesurer-1, mesurer-2, assembler, publier]");
+    expect(tache("alerter")).toContain("needs: [jour, mesurer-1, mesurer-2, relancer, assembler, publier]");
     for (const nom of MESURE) expect(tache("alerter")).toContain(`needs.${nom}.result == 'failure'`);
     expect(workflow).not.toContain("needs.mesurer.");
   });
@@ -222,7 +227,10 @@ describe("the collection's workflow", () => {
         const suite = lignes.slice(i + 1);
         const fin = suite.findIndex((x) => x.startsWith("- "));
         const etape = fin === -1 ? suite : suite.slice(0, fin);
-        expect(etape.some((x) => /^verrouiller "\$n"(?: \|\| true)?$/.test(x)), `${fichier} : ${l}`).toBe(true);
+        expect(
+          etape.some((x) => /^verrouiller "\$n"(?: \|\| true)?$/.test(x)),
+          `${fichier} : ${l}`,
+        ).toBe(true);
       });
       // Every lock goes through « verrouiller », which reads the issue back: a lock that fails twice is said, in red.
       expect(
@@ -356,7 +364,7 @@ describe("the collection's workflow", () => {
     expect(temoin).toContain('--ref refs/heads/main --key "collecte-commencee-$DATE-"');
     expect(temoin).toContain('contains("-moitie2-") | not');
     expect(temoin).toContain('if [ "$commencees" -ge 3 ]; then');
-    expect(temoin).toContain('-lt 9000 ]');
+    expect(temoin).toContain("-lt 9000 ]");
     // A re-run of the same run's jobs (the same run number) is refused: the mark's key exists and is never renewed.
     expect(temoin).toContain('propre=$(CLE="collecte-commencee-$DATE-$GITHUB_RUN_ID" gh cache list');
     expect(temoin).toContain('if [ "$propre" != "0" ]; then');
@@ -367,9 +375,7 @@ describe("the collection's workflow", () => {
     expect(temoin).toMatch(
       /croiser celle du lendemain ; rien n'est mesuré\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
     );
-    expect(temoin).toMatch(
-      /trois départs par jour au plus\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
-    );
+    expect(temoin).toMatch(/trois départs par jour au plus\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/);
     expect(temoin).toMatch(
       /jamais deux mesures de suite sans attendre\)\." \| tee -a "\$GITHUB_STEP_SUMMARY" >&2\n\s*exit 1/,
     );
@@ -388,5 +394,103 @@ describe("the collection's workflow", () => {
     expect(jour).toContain('if [ "$age" -lt 9000 ]; then nouvelle=false; fi');
     expect(jour).toContain('if [ "${propre:-0}" != "0" ]; then nouvelle=false; fi');
     expect(jour).toContain('[ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]');
+  });
+
+  it("probes each machine before its first question, and starts nothing on a degraded path (B.3, the probe)", () => {
+    for (const nom of ["mesurer-1", "mesurer-2"]) {
+      const t = tache(nom);
+      // The probe, after the resolver is up and before any mark or question; its verdict is the job's output.
+      const sonde = t.indexOf("- id: sonde");
+      expect(sonde, nom).toBeGreaterThan(t.indexOf("attendre-resolveur"));
+      expect(t).toContain("npx tsx pipeline/cli/sonder.ts");
+      expect(t).toContain("sonde: ${{ steps.sonde.outputs.sonde }}");
+      // Code 2 is « degraded », any other failure « no verdict »: a probe that breaks never stops the collection.
+      expect(t).toContain('2) echo "sonde=degradee" >> "$GITHUB_OUTPUT" ;;');
+      expect(t).toContain('*) echo "sonde=sans-verdict" >> "$GITHUB_OUTPUT" ;;');
+      // A trial on a degraded machine ends in red: it measured nothing.
+      expect(t).toContain('if [ "$code" = "2" ] && [ "$ESSAI" = "true" ]; then');
+      // On a degraded path, no mark « started » is written, and the measurement does not run.
+      const collecte = t.indexOf("- id: collecte");
+      expect(t.slice(collecte, collecte + 120)).toContain("if: steps.sonde.outputs.sonde != 'degradee'");
+      const marques = t.match(/- if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'/g) ?? [];
+      expect(marques.length, nom).toBeGreaterThanOrEqual(3);
+      expect(t.indexOf("- if: env.ESSAI != 'true' && steps.sonde.outputs.sonde != 'degradee'")).toBeGreaterThan(sonde);
+    }
+    // The assembly never starts after a degraded half (nothing was measured there).
+    const assemblage = tache("assembler");
+    expect(assemblage).toContain("needs.mesurer-1.outputs.sonde != 'degradee'");
+    expect(assemblage).toContain("needs.mesurer-2.outputs.sonde != 'degradee'");
+    // The probe is the collection's own code at its own gentle pace.
+    const sonde = readFileSync("pipeline/sonde.ts", "utf8");
+    expect(sonde).toContain("export const SEUIL_SONDE = 0.12;");
+    expect(sonde).toContain("reprises: 0,");
+  });
+
+  it("resumes a day at its second half: the first half kept by an earlier start is never measured again (B.3)", () => {
+    const jour = tache("jour");
+    // The mark « complete » of a first half that ended well, and the half itself, still there (the cache may drop it).
+    expect(jour).toContain('--key "collecte-tranche-1-complete-$DATE-"');
+    expect(jour).toContain('if [ "$presente" = "1" ]; then reprise1="$numero"; fi');
+    expect(jour).toContain("reprise1: ${{ steps.publie.outputs.reprise1 }}");
+    // Only the first half measured by the same commit of « main » is kept (the list, the rules and the second half come
+    // from the new start's commit).
+    expect(jour).toContain('contains("-" + env.SHA + "-")');
+    expect(jour).toContain("SHA: ${{ github.sha }}");
+    // Only the second half is then left: its own starts decide (three at most, an hour apart, none after 18:30): the
+    // clock starts again three hours after a run began, the mark of a second half is laid about 130 minutes into it.
+    expect(jour).toContain('--key "collecte-commencee-$DATE-moitie2-"');
+    expect(jour).toContain('if [ "${commencees2:-0}" -ge 3 ]; then nouvelle=false; fi');
+    expect(jour).toContain('if [ "$age2" -lt 3600 ]; then nouvelle=false; fi');
+    expect(jour).toContain('if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi');
+    // A trial never resumes.
+    expect(jour).toMatch(/reprise1=""\n\s+if \[ "\$ESSAI" != "true" \]; then\n(\s+#.*\n)*\s+cle=/);
+    // The first half's job is skipped for a kept half; the second half then runs after it (a status function, never
+    // always(): a first half that failed after its measurement keeps its outputs and must not start the second half).
+    expect(tache("mesurer-1")).toContain("if: needs.jour.outputs.faite != 'true' && needs.jour.outputs.reprise1 == ''");
+    const seconde = tache("mesurer-2");
+    expect(seconde).toContain(
+      "if: \"!cancelled() && needs.jour.result == 'success' && needs.jour.outputs.faite != 'true'",
+    );
+    expect(seconde).not.toMatch(/\n    if: always\(\)/);
+    expect(seconde).toContain("(needs.mesurer-1.result == 'success' && needs.mesurer-1.outputs.arret == 'false')");
+    expect(seconde).toContain("needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != ''");
+    // The first half's mark « complete » is saved only for a half that ended well (no emergency stop), after its
+    // measurement was kept and read back.
+    const premiere = tache("mesurer-1");
+    expect(premiere).toContain(
+      "key: collecte-tranche-1-complete-${{ needs.jour.outputs.date }}-${{ github.sha }}-${{ github.run_id }}",
+    );
+    expect(premiere.indexOf("tranche-1-complete")).toBeGreaterThan(
+      premiere.indexOf("n'a pas pu être gardée pour la suite"),
+    );
+    expect(premiere).toContain("if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'");
+  });
+
+  it("starts the collection again, on another machine, after a probe that found the path degraded (B.3)", () => {
+    const relance = tache("relancer");
+    // Only after a degraded verdict of either half, never for a trial.
+    expect(relance).toContain("needs: [jour, mesurer-1, mesurer-2]");
+    expect(relance).toContain(
+      "needs.mesurer-1.outputs.sonde == 'degradee' || needs.mesurer-2.outputs.sonde == 'degradee'",
+    );
+    expect(relance).toContain("github.event_name != 'pull_request'");
+    // Never for a manual trial either: `env.ESSAI` does not exist in a job's condition, the input does.
+    expect(relance).toContain("!(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')");
+    // The runs of the day are counted from today, and giving up is said out loud (the job « alerter »).
+    expect(relance).toContain('--created ">=$JOUR"');
+    expect(relance).toContain("abandon: ${{ steps.relance.outputs.abandon }}");
+    expect(relance.match(/abandon=true/g)).toHaveLength(2);
+    expect(tache("alerter")).toContain("needs.relancer.outputs.abandon == 'true'");
+    // The one right it holds: to start this workflow again, with its own token; nothing else, no secret.
+    expect(relance).toContain("permissions:\n      actions: write");
+    expect(relance).not.toMatch(/contents: write|issues: write|secrets\./);
+    // Five minutes later, never after 18:00 UTC, at most eight runs a day, from « main ».
+    expect(relance).toContain("sleep 300");
+    expect(relance).toContain('if [ "$(date -u +%H%M)" -ge 1800 ]; then');
+    expect(relance).toContain('if [ "$faites" -ge 8 ]; then');
+    expect(relance).toContain('gh workflow run collecte.yml --repo "$REPO" --ref main');
+    // No untrusted value in the script: the day and the repository come through the environment.
+    expect(relance).toContain("JOUR: ${{ needs.jour.outputs.date }}");
+    expect(relance.slice(relance.indexOf("run: |"))).not.toContain("${{");
   });
 });

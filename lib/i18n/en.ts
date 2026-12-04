@@ -143,6 +143,18 @@ export const en = {
       gardeFous: "Safeguards",
       debit: "Politeness towards servers",
       sources: "Sources",
+      jours30: "The last 30 days",
+    },
+    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours30: {
+      intro:
+        "One row a day: the collection published that day, the time it ended and how long it took. A day with no collection published is marked as such. The duration runs from the start of the collection to its publication, the waits between two starts included.",
+      jour: "Day",
+      etat: "Status",
+      fin: "Collection ended",
+      duree: "Duration",
+      publiee: "published",
+      nonPublie: "not published",
     },
     collecte: {
       debut: "Start",
