@@ -12,6 +12,7 @@ import {
   aRelancer,
   collecteARelancer,
   dernierDepart,
+  departRestePossible,
   type Execution,
   HORAIRES,
   lire,
@@ -177,8 +178,142 @@ describe("the collection's own rule: the clock starts it while the day is not pu
   });
 });
 
-describe("the runs it starts again", () => {
+describe("a start of the day that remains possible: the alert « Collecte bloquée » waits for none (point 12, 04/12/2026)", () => {
+  const J = "2026-12-04";
+  const SHA = "a".repeat(40);
+  const cache = (cle: string, h: number, m = 0) => ({
+    key: cle,
+    createdAt: new Date(Date.UTC(2026, 11, 4, h, m)).toISOString(),
+  });
+  const depart = (n: number, h: number, m = 0) => cache(`collecte-commencee-${J}-${n}`, h, m);
+  const seconde = (n: number, h: number, m = 0) => cache(`collecte-commencee-${J}-moitie2-${n}`, h, m);
+  const evaluer = (maintenant: number, caches: { key: string; createdAt: string }[], creations: number[], sha = SHA) =>
+    departRestePossible({ maintenant, jour: J, sha, caches, creations });
 
+  it("is possible after the first start's emergency stop of 04/12 (06:11): the clock starts again at 07:00", () => {
+    // The run was created at 04:00:10 and stopped at about 06:08; its mark was laid at 04:12.
+    const r = evaluer(jour(4, 6, 11), [depart(1, 4, 12)], [jour(4, 4, 0)]);
+    expect(r.possible).toBe(true);
+    expect(r.raison).toMatch(/Un départ du jour peut encore être lancé par l'horloge à 07:00 UTC/);
+  });
+
+  it("is possible after the second start's stop of 04/12 (09:58): the clock's turn is the first quarter of an hour after 180 minutes", () => {
+    // Created at 07:30, ended 09:58: 180 minutes after its creation is 10:30, a turn of the clock.
+    const r = evaluer(jour(4, 9, 58), [depart(1, 4, 12), depart(2, 7, 40)], [jour(4, 4, 0), jour(4, 7, 30)]);
+    expect(r.possible).toBe(true);
+    expect(r.raison).toMatch(/à 10:30 UTC/);
+    // Created at 07:31, the same stop: the turn after 10:31 is 10:45.
+    expect(
+      evaluer(jour(4, 9, 58), [depart(1, 4, 12), depart(2, 7, 40)], [jour(4, 4, 0), jour(4, 7, 31)]).raison,
+    ).toMatch(/à 10:45 UTC/);
+  });
+
+  it("is no longer possible after the third start: three starts a day at most", () => {
+    const caches = [depart(1, 4, 12), depart(2, 7, 40), depart(3, 10, 56)];
+    const r = evaluer(jour(4, 15, 6), caches, [jour(4, 4, 0), jour(4, 7, 30), jour(4, 10, 45)]);
+    expect(r).toEqual({ possible: false, raison: "Les trois départs du jour ont déjà commencé." });
+  });
+
+  it("is no longer possible once the clock has no turn before 18:00 UTC (its last turn is 17:45)", () => {
+    // A run that failed at 17:50: its next turn would be 18:00.
+    const tard = evaluer(jour(4, 17, 50), [depart(1, 7, 0)], [jour(4, 7, 0)]);
+    expect(tard.possible).toBe(false);
+    expect(tard.raison).toMatch(
+      /ne peut plus lancer de départ avant 18:00 UTC \(son prochain tour possible serait à 18:00 UTC\)/,
+    );
+    // At 17:30 the 17:45 turn is still there (more than 180 minutes after the run's creation).
+    expect(evaluer(jour(4, 17, 30), [depart(1, 7, 0)], [jour(4, 7, 0)]).possible).toBe(true);
+    // A run created at 15:20 and failed at 15:40: 180 minutes after its creation is 18:20: no turn left.
+    const trop = evaluer(jour(4, 15, 40), [depart(1, 4, 12), depart(2, 15, 30)], [jour(4, 4, 0), jour(4, 15, 20)]);
+    expect(trop.possible).toBe(false);
+    expect(trop.raison).toMatch(/son prochain tour possible serait à 18:30 UTC/);
+  });
+
+  it("is no longer possible once a measurement of the day is kept for tomorrow, nor when eight runs were created", () => {
+    const veille = evaluer(
+      jour(4, 9, 0),
+      [depart(1, 4, 12), cache(`collecte-veille-${J}-777`, 8, 30)],
+      [jour(4, 4, 0)],
+    );
+    expect(veille).toEqual({
+      possible: false,
+      raison: "Une mesure fiable du jour est gardée pour demain : le jour est clos.",
+    });
+    const huit = Array.from({ length: 8 }, (_, i) => jour(4, 4, 0) + i * 5 * M);
+    const r = evaluer(jour(4, 9, 0), [depart(1, 4, 12)], huit);
+    expect(r.possible).toBe(false);
+    expect(r.raison).toMatch(/8 exécutions de la collecte/);
+    expect(evaluer(jour(4, 9, 0), [depart(1, 4, 12)], huit.slice(0, 7)).possible).toBe(true);
+  });
+
+  it("counts a first half that ended well and is kept: only the second halves count then, three at most", () => {
+    const gardee = [
+      depart(1, 4, 12),
+      cache(`collecte-tranche-1-${J}-111`, 6, 10),
+      cache(`collecte-tranche-1-complete-${J}-${SHA}-111`, 6, 12),
+    ];
+    // Three starts made but a first half kept: a second half may start, as the « jour » step lets it.
+    const trois = [...gardee, depart(2, 7, 0), depart(3, 9, 0)];
+    const r = evaluer(jour(4, 11, 0), [...trois, seconde(1, 8, 40)], [jour(4, 4, 0), jour(4, 6, 50), jour(4, 8, 30)]);
+    expect(r.possible).toBe(true);
+    expect(r.raison).toMatch(/^La seconde moitié du jour peut encore être lancée/);
+    // Three second halves made: no fourth.
+    const fin = evaluer(
+      jour(4, 14, 0),
+      [...gardee, seconde(1, 8, 40), seconde(2, 11, 40), seconde(3, 12, 50)],
+      [jour(4, 4, 0), jour(4, 8, 30), jour(4, 11, 30), jour(4, 12, 40)],
+    );
+    expect(fin).toEqual({ possible: false, raison: "Les trois secondes moitiés du jour ont déjà commencé." });
+    // The half kept by another commit of main, or gone from the cache, is no first half: whole starts count again.
+    const autre = [
+      depart(1, 4, 12),
+      depart(2, 7, 0),
+      depart(3, 9, 0),
+      cache(`collecte-tranche-1-${J}-111`, 6, 10),
+      cache(`collecte-tranche-1-complete-${J}-${"b".repeat(40)}-111`, 6, 12),
+    ];
+    expect(evaluer(jour(4, 11, 0), autre, [jour(4, 4, 0)]).raison).toBe("Les trois départs du jour ont déjà commencé.");
+    const perdue = [
+      depart(1, 4, 12),
+      depart(2, 7, 0),
+      depart(3, 9, 0),
+      gardee[2] as { key: string; createdAt: string },
+    ];
+    expect(evaluer(jour(4, 11, 0), perdue, [jour(4, 4, 0)]).raison).toBe(
+      "Les trois départs du jour ont déjà commencé.",
+    );
+  });
+
+  it("never reads the marks of another day, and counts no mark of a second half as a start of the day", () => {
+    const hier = { key: "collecte-commencee-2026-12-03-9", createdAt: "2026-12-03T05:00:00.000Z" };
+    const r = evaluer(
+      jour(4, 9, 0),
+      [hier, hier, hier, depart(1, 4, 12), seconde(1, 6, 0), seconde(2, 8, 0)],
+      [jour(4, 4, 0)],
+    );
+    expect(r.possible).toBe(true);
+  });
+
+  it("is the same rule as the clock's: a start the clock would make is a start that remains possible", () => {
+    // From 04:00 to 17:45, with the last run 180 minutes behind and no mark: the clock starts, and the rule says possible.
+    for (const [h, m] of [
+      [7, 0],
+      [12, 15],
+      [17, 45],
+    ] as const) {
+      const maintenant = jour(4, h, m);
+      const runs = [run({ cree: maintenant - 180 * M })];
+      expect(collecteARelancer(maintenant, runs, "2026-12-03")).toBe(true);
+      expect(evaluer(maintenant, [depart(1, h - 2, 50)], [maintenant - 180 * M]).possible).toBe(true);
+    }
+    // After 17:45, neither.
+    const maintenant = jour(4, 18, 0);
+    expect(collecteARelancer(maintenant, [run({ cree: maintenant - 180 * M })], "2026-12-03")).toBe(false);
+    expect(evaluer(maintenant, [depart(1, 15, 0)], [maintenant - 180 * M]).possible).toBe(false);
+  });
+});
+
+describe("the runs it starts again", () => {
   it("starts the collection GitHub skipped, 45 minutes after its time, from « main », as the schedule would", () => {
     const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }));
     expect(r).toContainEqual({ fichier: "collecte.yml", depart: jour(2, 3, 17), entrees: {} });
@@ -396,7 +531,9 @@ describe("one turn against a made-up GitHub", () => {
         if (adresse.startsWith("https://raw.githubusercontent.com/")) {
           const statut = pannes.etatStatut ?? 200;
           if (statut !== 200) return new Response("{}", { status: statut });
-          return new Response(JSON.stringify({ date: pannes.etatDate, collecte: { fin: finCollecte } }), { status: 200 });
+          return new Response(JSON.stringify({ date: pannes.etatDate, collecte: { fin: finCollecte } }), {
+            status: 200,
+          });
         }
         expect(entetes.get("Authorization")).toBe("Bearer jeton-exemple");
         const liste = /\/actions\/workflows\/([a-z-]+\.yml)\/runs\?/.exec(adresse);
@@ -462,7 +599,8 @@ describe("one turn against a made-up GitHub", () => {
   it("starts the collection at the first turn after 04:00 when the day is not published, and not when it is (B.3)", async () => {
     const sans = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 3, 50), env());
-    const collecte = (appels: { adresse: string; corps?: unknown }[]) => appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"));
+    const collecte = (appels: { adresse: string; corps?: unknown }[]) =>
+      appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"));
     expect(collecte(sans)).toHaveLength(0);
     const premier = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 4, 5), env());
