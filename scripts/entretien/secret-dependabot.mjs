@@ -38,7 +38,14 @@ const envoi = spawnSync("bash", [ghs, "secret", "set", "PRIVE_MOTS", "--app", "d
   input: texte,
   encoding: "utf8",
 });
-// Nothing of the tool's output is printed: it could echo what it was given; the code is enough.
+// Nothing of the tool's output is printed: it could echo what it was given; the code is enough (or the reason the tool
+// itself could not start: a missing bash or helper).
+if (envoi.error !== undefined) {
+  console.error(
+    `secret-dependabot : ÉCHEC, l'outil n'a pas pu partir (${String(/** @type {{ code?: string }} */ (envoi.error).code ?? "erreur")}).`,
+  );
+  process.exit(1);
+}
 if (envoi.status !== 0) {
   console.error(
     `secret-dependabot : ÉCHEC, l'envoi a rendu le code ${String(envoi.status)} (rien de la sortie n'est montré).`,

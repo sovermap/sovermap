@@ -16,6 +16,7 @@ const SCAN = path.join(racine, "scripts", "scan-prive.ts");
 const TSX = path.join(racine, "node_modules", "tsx", "dist", "cli.mjs");
 const at = "@";
 const ROBOT = { nom: "sovermap[bot]", adresse: `362490283+sovermap[bot]${at}users.noreply.github.com` };
+const DEPENDABOT = { nom: "dependabot[bot]", adresse: `49699333+dependabot[bot]${at}users.noreply.github.com` };
 const PERSONNE = { nom: "Quelqu Un", adresse: `quelqu-un${at}example.com` };
 const ZERO = "0".repeat(40);
 const FICTIVE = "f".repeat(40);
@@ -247,7 +248,7 @@ describe("mots-interdits-ci (the CI's job)", () => {
   });
   it("never compares the texts of a pull request of Dependabot with the list (a third party's words, a public verdict), and still reads its files", () => {
     const textes = depot();
-    textes.commit("a.md", "x\n", "chore: Exemplaire");
+    textes.commit("a.md", "x\n", "chore: Exemplaire", DEPENDABOT);
     const dependabot = {
       PRIVE_MOTS: SECRET,
       AUTEUR: "dependabot[bot]",
@@ -258,7 +259,11 @@ describe("mots-interdits-ci (the CI's job)", () => {
     const r = ci(textes.d, dependabot);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("PR de Dependabot");
-    // The same texts from anyone else are still refused, and so are the files of a Dependabot pull request.
+    // The same texts from anyone else are still refused (a commit of another author on its branch included), and so are
+    // the files of a Dependabot pull request.
+    const autre = depot();
+    autre.commit("a.md", "x\n", "chore: Exemplaire");
+    expect(ci(autre.d, dependabot).status).toBe(1);
     expect(ci(textes.d, { ...dependabot, AUTEUR: "sovermap[bot]" }).status).toBe(1);
     const fichier = depot();
     fichier.commit("a.md", "vu Exemplaire\n");
