@@ -17,6 +17,7 @@ import {
   seau,
   sha256,
 } from "../pipeline/publication";
+import { repartitionDe } from "../pipeline/territoires-index";
 
 const [dossier] = process.argv.slice(2);
 if (dossier === undefined) throw new Error("usage : npx tsx scripts/donnees-essai.ts <dossier>");
@@ -260,30 +261,77 @@ if (!fichiers.has("index/domaines.json")) {
     .sort(([a], [b]) => (a < b ? -1 : 1));
   fichiers.set("index/domaines.json", `${jsonStable({ domaines })}\n`);
 }
-// The territories' index (D.2), until the collection's own writes it (pipeline/territoires-index.ts, branch of the
-// territories), in its published format: a commune with the town hall's site, and a made-up group of communes.
-const listeTerritoire = (d: string) => {
-  const web = etat.noms.get(`www.${d}`);
-  return [{ domaine: d, categorie: web?.categorie ?? "non déterminé", horsUE: web?.horsUE ?? null }];
+// The territories' index (D.2), until the collection's own writes it (pipeline/territoires-index.ts), in its published
+// format, with the répartition of each territory's domains counted by the collection's own function. Ille-et-Vilaine has
+// enough domains to be coloured (a commune with the town hall's site, 22 made-up communes, a made-up group of communes);
+// Morbihan (Bretagne) and Guadeloupe (an overseas département, its own région) have too few: hatched on the map.
+type DomaineEssai = {
+  domaine: string;
+  categorie: EnregistrementNom["categorie"];
+  horsUE: boolean | null;
+  repond: boolean;
 };
+const listeTerritoire = (d: string): DomaineEssai[] => {
+  const web = etat.noms.get(`www.${d}`);
+  return [{ domaine: d, categorie: web?.categorie ?? "non déterminé", horsUE: web?.horsUE ?? null, repond: true }];
+};
+const domaineEssai = (domaine: string, horsUE: boolean): DomaineEssai => ({
+  domaine,
+  categorie: horsUE ? "hors d'Europe" : "France",
+  horsUE,
+  repond: true,
+});
+const communeEssai = (code: string, nom: string, domaines: DomaineEssai[]) => ({ code, nom, domaines });
+// Five of the 22 communes are served from outside the EU.
+const communesDu35 = [
+  communeEssai("35238", "Rennes", listeTerritoire("mairie.example")),
+  ...Array.from({ length: 22 }, (_, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    return communeEssai(`359${n}`, `Commune Exemple ${n}`, [domaineEssai(`commune-${n}.example`, i < 5)]);
+  }),
+];
+const groupementsDu35 = [{ nom: "Métropole Exemple", siren: "200000001", domaines: listeTerritoire("nuage.example") }];
+const communesDu56 = [communeEssai("56260", "Vannes", [domaineEssai("vannes.example", false)])];
+const communesDu971 = [communeEssai("97105", "Basse-Terre", [domaineEssai("basse-terre.example", true)])];
+const domainesDe = (communes: { domaines: DomaineEssai[] }[], groupements: { domaines: DomaineEssai[] }[] = []) => [
+  ...communes.flatMap((c) => c.domaines),
+  ...groupements.flatMap((g) => g.domaines),
+];
+const territoireEssai = (domaines: DomaineEssai[]) => ({
+  domaines: domaines.length,
+  repartition: repartitionDe(domaines),
+});
+const domainesDu35 = domainesDe(communesDu35, groupementsDu35);
+const domainesDu56 = domainesDe(communesDu56);
+const domainesDu971 = domainesDe(communesDu971);
 if (!fichiers.has("index/territoires.json")) {
   fichiers.set(
     "index/territoires.json",
     `${jsonStable({
-      regions: { "53": { nom: "Bretagne", domaines: 2, conseil: [] } },
-      departements: { "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 2, conseil: [] } },
+      regions: {
+        "01": { nom: "Guadeloupe", ...territoireEssai(domainesDu971), conseil: [] },
+        "53": { nom: "Bretagne", ...territoireEssai([...domainesDu35, ...domainesDu56]), conseil: [] },
+      },
+      departements: {
+        "35": { nom: "Ille-et-Vilaine", region: "53", ...territoireEssai(domainesDu35), conseil: [] },
+        "56": { nom: "Morbihan", region: "53", ...territoireEssai(domainesDu56), conseil: [] },
+        "971": { nom: "Guadeloupe", region: "01", ...territoireEssai(domainesDu971), conseil: [] },
+      },
       groupements: { "200000001": "35" },
-    })}\n`,
+    })}
+`,
   );
-  fichiers.set(
-    "index/territoires/35.json",
-    `${jsonStable({
-      departement: "35",
-      conseil: [],
-      communes: [{ code: "35238", nom: "Rennes", domaines: listeTerritoire("mairie.example") }],
-      groupements: [{ nom: "Métropole Exemple", siren: "200000001", domaines: listeTerritoire("nuage.example") }],
-    })}\n`,
-  );
+  for (const [code, communes, groupements] of [
+    ["35", communesDu35, groupementsDu35],
+    ["56", communesDu56, []],
+    ["971", communesDu971, []],
+  ] as const) {
+    fichiers.set(
+      `index/territoires/${code}.json`,
+      `${jsonStable({ departement: code, conseil: [], communes, groupements })}
+`,
+    );
+  }
 }
 // A domain whose record cannot be read: its file is altered after its checksum was taken, so that the reader finds
 // it unreadable, with no copy of the day before. Its Radiographie must answer an error, never a page that Vercel's
