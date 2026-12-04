@@ -87,6 +87,35 @@ export function distanceDeRepos(origine: { lat: number; lon: number }, fils: rea
   return enveloppe / Math.sin((FOV / 2) * RAD);
 }
 
+/**
+ * How far from the centre of the view a place can be (an angle on the sphere, radians) and still be inside the round
+ * window of the scene, the camera `distance` radii from the centre of the globe (the plates' rule: within 0.97 of the half-width).
+ */
+export function rayonFenetre(distance: number): number {
+  const horizon = Math.acos(Math.min(1, 1 / distance));
+  const exces = (t: number) => Math.sin(t) / ((distance - Math.cos(t)) * tangente(1)) - 0.97;
+  if (exces(horizon) <= 0) return horizon;
+  let bas = 0;
+  let haut = horizon;
+  for (let i = 0; i < 40; i += 1) {
+    const milieu = (bas + haut) / 2;
+    if (exces(milieu) > 0) haut = milieu;
+    else bas = milieu;
+  }
+  return bas;
+}
+
+/**
+ * The zoom to go to when the view is centred between France and a country (a plate that is hidden asks for it): the
+ * zoom of the moment, brought down only as far as both ends of the thread stay in the round window, with a margin for the plate.
+ */
+export function zoomPourFil(origine: { lat: number; lon: number }, pays: { lat: number; lon: number }, distanceRepos: number, zoom: number): number {
+  const demi = angle(origine, pays) / 2 + 0.12;
+  let z = Math.max(1, zoom);
+  while (z > 1 && demi > rayonFenetre(distanceRepos / z)) z = Math.max(1, z - 0.05);
+  return z;
+}
+
 /** Where a point of the scene (a sphere of radius 1, turned to `pose`) appears: unit square, y down; and how much it faces the camera. */
 export function projeter(p: V3, pose: Pose, distance: number, aspect = 1): { x: number; y: number; z: number; face: number; profondeur: number } {
   const b = -pose.lon * RAD;

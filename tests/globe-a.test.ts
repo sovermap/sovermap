@@ -1,7 +1,7 @@
 // Proposal A of the globe (rule 0.4): the labels' placement and the camera's geometry, pure and measured.
 import { describe, expect, it } from "vitest";
 import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
-import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, rayonFil } from "../components/globe/vue";
+import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";
 import type { Fil } from "../components/globe/geo";
 import { IMAGE_MAX, imageValide, longitudeRamenee, validerReprise } from "../components/globe/reprise";
 import { decoderFragment, coderFragment } from "../lib/etat-page";
@@ -73,6 +73,41 @@ describe("vue (the camera as numbers)", () => {
     expect(cachePar([0, 0, -1.01], { lat: 0, lon: 0 }, d)).toBe(true);
     // Just above the limb, sideways: seen.
     expect(cachePar([1.05, 0, 0], { lat: 0, lon: 0 }, d)).toBe(false);
+  });
+});
+
+describe("a hidden plate that gets the focus brings its country back on the screen", () => {
+  const d = distanceDeRepos(FRANCE, FILS);
+  const zoomMax = d / 1.7;
+  const surSphereDe = (p: { lat: number; lon: number }): [number, number, number] => {
+    const phi = (p.lat * Math.PI) / 180;
+    const lam = (p.lon * Math.PI) / 180;
+    return [Math.cos(phi) * Math.sin(lam), Math.sin(phi), Math.cos(phi) * Math.cos(lam)];
+  };
+  /** Whether France and a country are in the round window of the scene when the view is centred between them, at a zoom. */
+  const dansLaFenetre = (f: Fil, zoom: number) => {
+    const milieu = { lat: (f.lat + FRANCE.lat) / 2, lon: (f.lon + FRANCE.lon) / 2 };
+    return [FRANCE, f].every((p) => {
+      const q = projeter(surSphereDe(p), milieu, d / zoom, 1);
+      return Math.hypot(q.x - 0.5, q.y - 0.5) * 2 < 0.97 && q.face > 0.06;
+    });
+  };
+  it("the window is wider seen from afar, and never wider than the horizon", () => {
+    expect(rayonFenetre(1.7)).toBeLessThan(rayonFenetre(4));
+    expect(rayonFenetre(4)).toBeLessThanOrEqual(Math.acos(1 / 4) + 1e-9);
+  });
+  it("keeps the zoom when both ends fit, and brings it down only as far as they need, never below 1", () => {
+    const lu = FILS.find((f) => f.code === "LU") as Fil;
+    const us = FILS.find((f) => f.code === "US") as Fil;
+    expect(zoomPourFil(FRANCE, lu, d, 1.5)).toBe(1.5);
+    const zoom = zoomPourFil(FRANCE, us, d, zoomMax);
+    expect(zoom).toBeLessThan(zoomMax);
+    expect(zoom).toBeGreaterThanOrEqual(1);
+    expect(zoomPourFil(FRANCE, us, d, 1)).toBe(1);
+  });
+  it("after it, France and the country are both in the round window, at every zoom the globe allows", () => {
+    for (const f of FILS)
+      for (let zoom = 1; zoom <= zoomMax; zoom += 0.25) expect(dansLaFenetre(f, zoomPourFil(FRANCE, f, d, zoom)), `${f.code} at ${zoom}`).toBe(true);
   });
 });
 

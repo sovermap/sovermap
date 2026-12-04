@@ -4,7 +4,7 @@
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
 import { adoucir, type Options, type Scene } from "./commun";
 import { indexPays, surSphere, versLatLon } from "./geo";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
 
 
 /** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
@@ -185,9 +185,11 @@ export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) 
       const f = code === o.origine.code ? o.origine : o.fils.find((x) => x.code === code);
       if (!f) return;
       derive = false;
-      // Between France and the country, so that the thread stays in view.
+      // Between France and the country, so that the thread stays in view; the zoom comes down only as far as it must
+      // for both ends to stay in the round window (a hidden plate that gets the focus is back on the screen).
       const milieu = { lat: (f.lat + o.origine.lat) / 2, lon: f.code === o.origine.code ? o.origine.lon : (f.lon + o.origine.lon) / 2 };
-      cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, zoom: Math.max(zoomCible, 1), t0: maintenant, de: { lat, lon, zoom } };
+      const zoomVoulu = f.code === o.origine.code ? Math.max(zoomCible, 1) : zoomPourFil(o.origine, f, distanceRepos, zoomCible);
+      cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, zoom: zoomVoulu, t0: maintenant, de: { lat, lon, zoom } };
     },
     recentrer() {
       derive = false;
