@@ -2,7 +2,7 @@
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
 // owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
-// read (an outage of GitHub Actions included): once a day at most for each. Its rules: horloge/horaires.mjs, proved by
+// read (an outage of GitHub Actions included): once per outage for the data's age (after 36 hours, once more after 72), once a day at most for the rest. Its rules: horloge/horaires.mjs, proved by
 // tests/horloge.test.ts.
 // It acts as the GitHub App « sovermap-horloge » (Actions: read and write; Metadata: read), installed on this
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
@@ -106,6 +106,11 @@ async function lireExecutions(jeton, maintenant) {
         conclusion: run.conclusion ?? null,
         cree: Date.parse(run.created_at),
         parHorloge: run.triggering_actor?.login === ROBOT || run.actor?.login === ROBOT,
+        // How long the run lasted (a refused start or a degraded probe ends in seconds or minutes), null if unreadable.
+        dureeMs:
+          Number.isFinite(Date.parse(run.updated_at)) && Number.isFinite(Date.parse(run.created_at))
+            ? Math.max(0, Date.parse(run.updated_at) - Date.parse(run.created_at))
+            : null,
       })),
     );
   }
@@ -131,7 +136,7 @@ async function lireGithub(env, maintenant, essais) {
 }
 
 /** The cancellations, then the new starts: each sent once, its failure written to the log, never sent again here. */
-async function agir(jeton, maintenant, executions) {
+async function agir(jeton, maintenant, executions, jourPublie) {
   for (const { fichier, id } of aAnnuler(executions)) {
     try {
       const r = await fetch(`${API}/repos/${DEPOT}/actions/runs/${id}/cancel`, {
@@ -143,7 +148,7 @@ async function agir(jeton, maintenant, executions) {
       console.log(`annulation : échec (${fichier}), rien n'est refait dans ce tour`);
     }
   }
-  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions)) {
+  for (const { fichier, depart, entrees } of aRelancer(maintenant, executions, jourPublie)) {
     const heure = new Date(depart).toISOString().slice(11, 16);
     try {
       const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/${fichier}/dispatches`, {
@@ -172,8 +177,11 @@ async function lireEtat() {
         cf: { cacheTtlByStatus: { "200-299": 60, "300-599": -1 } },
       });
       if (r.status === 200) {
-        const fin = Date.parse((await r.json())?.collecte?.fin ?? "");
-        if (Number.isFinite(fin)) return { fin, cause: null };
+        const etat = await r.json();
+        const fin = Date.parse(etat?.collecte?.fin ?? "");
+        // The published day (« AAAA-MM-JJ »): the collection's own rule starts it again while it is not today (horaires.mjs).
+        const date = typeof etat?.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(etat.date) ? etat.date : null;
+        if (Number.isFinite(fin)) return { fin, date, cause: null };
         cause = "sans date de fin de collecte";
       } else cause = `HTTP ${r.status}`;
     } catch (e) {
@@ -182,7 +190,7 @@ async function lireEtat() {
     console.log(`état publié illisible (essai ${essai}) : ${cause}`);
     if (essai < 2) await pause();
   }
-  return { fin: null, cause };
+  return { fin: null, date: null, cause };
 }
 
 /** The morning's e-mail: what the clock cannot read (GitHub, the published state, or both), in one message. */
@@ -221,11 +229,11 @@ async function ecrire(env, sujet, texte) {
 /**
  * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail
  * (the fresh review of PR 17). At the morning's alert, GitHub is read twice before writing; the published state is
- * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail moves that
- * e-mail to the next day (docs/robot.md).
+ * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail loses that
+ * e-mail of 36 hours (the one of 72 hours stays; docs/robot.md).
  */
 export async function tour(maintenant, env) {
-  const { fin, cause } = await lireEtat();
+  const { fin, date, cause } = await lireEtat();
   if (alerteVieille(maintenant, fin)) {
     const heures = Math.floor((maintenant - fin) / HEURE);
     await ecrire(
@@ -252,7 +260,7 @@ export async function tour(maintenant, env) {
   if (env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION) {
     const lu = await lireGithub(env, maintenant, matin ? 2 : 1);
     if (lu === null) pannes.github = true;
-    else await agir(lu.jeton, maintenant, lu.executions);
+    else await agir(lu.jeton, maintenant, lu.executions, date);
   } else {
     console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
   }
