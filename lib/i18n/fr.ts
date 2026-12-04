@@ -670,6 +670,16 @@ export const fr = {
   recherche: NAVIGATEUR_FR.recherche,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
+  /** The figure's history (04/12/2026, rule 0.4): only days measured with the same method and the same referentials. */
+  historique: {
+    titre: "Le chiffre dans le temps",
+    /** What the series compares, in one sentence; `ecartes`: the days before the first one are left out, and it says so. */
+    compare: (methode: string, premier: string, ecartes: boolean) =>
+      `Jours mesurés avec la même méthode (${methode}) et les mêmes référentiels${
+        ecartes ? `${NBSP}; ceux d’avant le ${premier} ne sont pas comparables et ne sont pas montrés` : ""
+      }.`,
+    valeur: (pourcent: string, date: string) => `Au moins ${pourcent} le ${date}`,
+  },
 } as const;
 
 export type Dictionary = typeof fr;

@@ -54,3 +54,48 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .slice(-4000);
 }
+
+/**
+ * The days a history may show side by side (owner's decision of 04/12/2026): only days measured with the same method and
+ * the same referentials. A day marked « rules changed » starts a new run (the days before it were measured otherwise), and
+ * so does a change of the method's number; the days before the last start are left out, never filled in. A history
+ * recalculated with the rules of today (scripts/historique/recalculer.ts) marks no day: all its days are comparable, and
+ * its `exclus` list says that days before it were left out.
+ */
+export type Serie = {
+  /** The comparable days, in date order. */
+  jours: JourPublie[];
+  /** Days before the first one are left out: a sentence says so. */
+  ecartes: boolean;
+};
+
+export function lireSerie(valeur: unknown): Serie {
+  const lus = lireHistorique(valeur);
+  let debut = 0;
+  lus.forEach((j, i) => {
+    if (j.reglesChangees || (i > 0 && j.methode !== lus[i - 1]?.methode)) debut = i;
+  });
+  const exclus = (valeur as { exclus?: unknown } | null)?.exclus;
+  return { jours: lus.slice(debut), ecartes: debut > 0 || (Array.isArray(exclus) && exclus.length > 0) };
+}
+
+/** The days from one day to another (YYYY-MM-DD, UTC); NaN when one of them is not a day. */
+export const joursEntre = (de: string, a: string): number =>
+  Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+
+/** First and last day of a series, and what moved between them (a number of points, to a tenth). */
+export type Ecart = { depart: JourPublie; arrivee: JourPublie; points: number; jours: number; nombre: number };
+
+/** The gap between the first and the last comparable day; null before two days. */
+export function ecartDe(jours: readonly JourPublie[]): Ecart | null {
+  const depart = jours[0];
+  const arrivee = jours[jours.length - 1];
+  if (depart === undefined || arrivee === undefined || jours.length < 2) return null;
+  return {
+    depart,
+    arrivee,
+    points: Math.round((arrivee.chiffreTitre.auMoinsPourcent - depart.chiffreTitre.auMoinsPourcent) * 10) / 10,
+    jours: joursEntre(depart.date, arrivee.date),
+    nombre: jours.length,
+  };
+}

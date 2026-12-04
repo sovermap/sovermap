@@ -684,4 +684,13 @@ export const en = {
   recherche: NAVIGATEUR_EN.recherche,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
+  /** The figure's history (04/12/2026, rule 0.4): only days measured with the same method and the same referentials. */
+  historique: {
+    titre: "The figure over time",
+    compare: (methode: string, premier: string, ecartes: boolean) =>
+      `Days measured with the same method (${methode}) and the same referentials${
+        ecartes ? `; those before ${premier} are not comparable and are not shown` : ""
+      }.`,
+    valeur: (pourcent: string, date: string) => `At least ${pourcent} on ${date}`,
+  },
 } as const satisfies Dictionnaire;
