@@ -2901,4 +2901,31 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
     expect(registre).toContain("elle n'est jamais elle-même le second producteur d'un lien");
     expect(registre).not.toContain("à revoir si le propriétaire veut la règle partout");
   });
+
+  it("lifts the reserve of the card 67 on the licence read at data.gouv.fr, and leaves Ubisoft's document to the owner (0.12)", () => {
+    const registre = readFileSync("docs/sources.md", "utf8");
+    const fiche67 = registre.slice(registre.indexOf("### 67. "), registre.indexOf("### 68. "));
+    expect(fiche67).toContain("**Licence ou conditions, lues le 04/12/2026 au soir** (la réserve de la fiche est levée)");
+    expect(fiche67).toContain("**INFO-FINANCIERE**");
+    expect(fiche67).toContain("« Licence Ouverte / Open Licence » (identifiant `fr-lo`");
+    expect(fiche67).toContain("**Décision : la licence couvre les fichiers du dossier `OPENDATA/AMF/`**");
+    expect(fiche67).toContain("**Décision : retenue, sans réserve**");
+    expect(fiche67).toContain("mentionner la paternité de l’«Information» : sa source (a minima le nom du « Concédant »)");
+    expect(fiche67).toContain("**la page Données ne l'affiche pas encore**");
+    expect(fiche67).toContain("**Le document n'est pas diffusé par la DILA**");
+    expect(fiche67).toContain("**jamais un nom de personne**");
+    expect(fiche67).not.toContain("retenue sous réserve de la lecture de la licence");
+    expect(fiche67).not.toContain("aucun index du dossier n'a été parcouru");
+    // The row of the table says it too.
+    expect(registre).toContain("| Licence Ouverte (jeu « INFO-FINANCIERE » de data.gouv.fr, lue le 04/12/2026) : paternité à mentionner |");
+    // Ubisoft: no link written, the search said in the note of i3D.net.
+    const i3d = societes.societes["i3d-net-bv"] as AvecRecherche | undefined;
+    expect(i3d).toMatchObject({ mere: MERE_INCONNUE, sources_mere: [] });
+    expect(i3d?.note).toContain("n'y est pas (aucun fichier de plus de 1,2 Mo");
+    expect(Object.keys(societes.societes).filter((cle) => /ubisoft/.test(cle))).toEqual([]);
+    expect(JSON.stringify(societes.societes)).not.toContain("echanges.dila.gouv.fr/OPENDATA/AMF/ACT/2026");
+    const methode = readFileSync("docs/methode.md", "utf8");
+    expect(methode).toContain("19. **La licence du dossier de l'AMF et Ubisoft**");
+    expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**La licence du dossier de l'AMF, et Ubisoft**");
+  });
 });
