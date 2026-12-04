@@ -113,7 +113,6 @@ describe("the production door (brief of chantier 2, A.6)", () => {
   it("closes every other address", () => {
     for (const chemin of [
       "/globe/monde.json",
-      "/globe/repli.svg",
       "/site/www.impots.gouv.fr",
       "/ministeres",
       "/api/etat",

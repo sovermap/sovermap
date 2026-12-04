@@ -27,7 +27,6 @@ export function estMonde(v: unknown): v is Monde {
  */
 export type Fil = { code: string; nom: string; lat: number; lon: number; sites: number; horsUE: boolean };
 
-export const FRANCE = { code: "FR", lat: 46.7, lon: 2.55 };
 const RAD = Math.PI / 180;
 
 /** Position on a sphere: longitude 0 faces +z, east is +x, north is +y. */
@@ -40,64 +39,6 @@ export function surSphere(lat: number, lon: number, r = 1): [number, number, num
 export function versLatLon(x: number, y: number, z: number): { lat: number; lon: number } {
   const r = Math.hypot(x, y, z) || 1;
   return { lat: Math.asin(y / r) / RAD, lon: Math.atan2(x, z) / RAD };
-}
-
-/**
- * Points of a great-circle arc above the sphere, highest in the middle. Its height follows its length: a long thread
- * rises like a trajectory, a short one (France to Luxembourg or to the United Kingdom) lies almost flat on the map, so
- * that no thread ever looks like a hook, from any angle. `rayon` is the radius of its ends: just above the surface,
- * so that the tube never sinks into the globe.
- */
-export function arcGrandCercle(a: { lat: number; lon: number }, b: { lat: number; lon: number }, n = 96, rayon = 1): [number, number, number][] {
-  const va = surSphere(a.lat, a.lon);
-  const vb = surSphere(b.lat, b.lon);
-  const cos = Math.min(1, Math.max(-1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]));
-  const omega = Math.acos(cos);
-  // 0.13 radius for France to the United States (about 0.94 rad), 0.0014 for France to Luxembourg.
-  const hauteur = 0.13 * Math.pow(omega / 0.94, 1.6);
-  const points: [number, number, number][] = [];
-  for (let i = 0; i <= n; i += 1) {
-    const t = i / n;
-    const s = Math.sin(omega) || 1;
-    const k1 = Math.sin((1 - t) * omega) / s;
-    const k2 = Math.sin(t * omega) / s;
-    const r = rayon + hauteur * Math.sin(Math.PI * t);
-    points.push([(k1 * va[0] + k2 * vb[0]) * r, (k1 * va[1] + k2 * vb[1]) * r, (k1 * va[2] + k2 * vb[2]) * r]);
-  }
-  return points;
-}
-
-// Equal Earth projection (Šavrič, Patterson, Jenny, 2018), in units where the map is about 5.4 wide.
-const A1 = 1.340264;
-const A2 = -0.081106;
-const A3 = 0.000893;
-const A4 = 0.003796;
-const M = Math.sqrt(3) / 2;
-export function equalEarth(lat: number, lon: number): [number, number] {
-  const theta = Math.asin(M * Math.sin(lat * RAD));
-  const t2 = theta * theta;
-  const t6 = t2 * t2 * t2;
-  const x = (2 * Math.sqrt(3) * (lon * RAD) * Math.cos(theta)) / (3 * (9 * A4 * t6 * t2 + 7 * A3 * t6 + 3 * A2 * t2 + A1));
-  const y = theta * (A1 + A2 * t2 + t6 * (A3 + A4 * t2));
-  return [x, y];
-}
-export function equalEarthInverse(x: number, y: number): { lat: number; lon: number } | null {
-  let theta = y;
-  for (let i = 0; i < 12; i += 1) {
-    const t2 = theta * theta;
-    const t6 = t2 * t2 * t2;
-    const f = theta * (A1 + A2 * t2 + t6 * (A3 + A4 * t2)) - y;
-    const df = A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2);
-    const d = f / df;
-    theta -= d;
-    if (Math.abs(d) < 1e-9) break;
-  }
-  const t2 = theta * theta;
-  const t6 = t2 * t2 * t2;
-  const lon = (M * x * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))) / Math.cos(theta) / RAD;
-  const s = Math.sin(theta) / M;
-  if (Math.abs(s) > 1 || Math.abs(lon) > 180) return null;
-  return { lat: Math.asin(s) / RAD, lon };
 }
 
 type Boite = { code: string; minX: number; maxX: number; minY: number; maxY: number; anneaux: number[][] };

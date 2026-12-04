@@ -2,15 +2,14 @@ import { readFileSync } from "node:fs";
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { nouvelleMemoire, placerEtiquettes, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/etiquettes";
-import { arcGrandCercle, estMonde, FRANCE } from "../components/globe/geo";
+import { estMonde } from "../components/globe/geo";
 import { texteAvecAppels } from "../components/texte/Texte";
 import { morceaux } from "../components/texte/Valeur";
 import { JETONS } from "../lib/design/tokens";
 import { findHardcodedTexts } from "../scripts/lib/texte-en-dur";
 
-// The design rules of DESIGN.md that code can check: one source of tokens, no text in a component, the labels of the
-// globe, the height of the threads, the line breaks of raw values.
+// The design rules of DESIGN.md that code can check: one source of tokens, no text in a component, the line breaks of
+// raw values, the map of the globe. The globe's own rules (threads, plates, view) are tested in tests/globe-a.test.ts.
 
 describe("jetons (DESIGN.md §3)", () => {
   it("le miroir en JavaScript reprend les couleurs de app/globals.css", () => {
@@ -38,83 +37,6 @@ describe("aucun texte en dur (DESIGN.md §9)", () => {
   it("accepte le dictionnaire, la ponctuation, les chiffres et les entités", () => {
     expect(textes(`export const A = () => <p>{fr.site.name} · {n}&nbsp;: 404</p>;`)).toEqual([]);
     expect(textes(`export const A = () => <a className="logo" href="/" aria-label={fr.coque.logo} />;`)).toEqual([]);
-  });
-});
-
-describe("étiquettes du globe (ARRÊT 2 bis, défaut a)", () => {
-  // Three points close together west of a fourth one, as France, Luxembourg, the United Kingdom and the United States.
-  const ancres: Ancre[] = [
-    { code: "FR", x: 600, y: 420, l: 80, h: 22 },
-    { code: "LU", x: 640, y: 380, l: 100, h: 22 },
-    { code: "GB", x: 580, y: 330, l: 110, h: 22 },
-    { code: "US", x: 200, y: 400, l: 100, h: 22 },
-  ];
-  const fils = [
-    [
-      { x: 600, y: 420 },
-      { x: 400, y: 250 },
-      { x: 200, y: 400 },
-    ],
-  ];
-  const places = placerEtiquettes(ancres, fils, 1000, 800, 56, nouvelleMemoire());
-  const parCote = (cote: Place["cote"]) => places.filter((p) => p.cote === cote);
-  it("place chaque étiquette visible", () => {
-    expect(places.map((p) => p.code).sort()).toEqual(["FR", "GB", "LU", "US"]);
-  });
-  it("garde dans chaque colonne l'ordre nord-sud des points", () => {
-    for (const cote of ["gauche", "droite"] as const) {
-      const colonne = parCote(cote);
-      const ordre = [...colonne].sort((a, b) => a.y - b.y).map((p) => p.code);
-      const points = [...colonne].sort((a, b) => (ancres.find((x) => x.code === a.code)?.y ?? 0) - (ancres.find((x) => x.code === b.code)?.y ?? 0)).map((p) => p.code);
-      expect(ordre).toEqual(points);
-    }
-  });
-  it("ne croise jamais deux filets et n'en fait passer aucun sur une autre étiquette", () => {
-    for (const a of places)
-      for (const b of places) {
-        if (a === b) continue;
-        expect(seCroisent(a.ligne, b.ligne)).toBe(false);
-        expect(toucheBoite(a.ligne, b, 2)).toBe(false);
-      }
-  });
-});
-
-describe("étiquettes du globe avec des dizaines de pays (D.3, correction 3)", () => {
-  // Forty points on the western half, given in order of priority (France first, then by number of sites): a column
-  // cannot hold them all. The labels kept are the first ones; the others stay in the list of countries.
-  const ancres: Ancre[] = Array.from({ length: 40 }, (_, i) => ({
-    code: `P${String(i).padStart(2, "0")}`,
-    x: 250 + ((i * 37) % 120),
-    y: 90 + ((i * 53) % 600),
-    l: 96,
-    h: 22,
-  }));
-  const places = placerEtiquettes(ancres, [], 1000, 800, 56, nouvelleMemoire());
-  const rang = (code: string) => ancres.findIndex((a) => a.code === code);
-  it("garde les étiquettes des pays qui ont le plus de sites, jamais une colonne vide", () => {
-    expect(places.length).toBeGreaterThanOrEqual(10);
-    expect(places.length).toBeLessThan(40);
-    const gardes = places.map((p) => rang(p.code));
-    const caches = ancres.map((_, i) => i).filter((i) => !gardes.includes(i));
-    expect(Math.max(...gardes)).toBeLessThan(Math.min(...caches));
-  });
-  it("ne pose jamais une étiquette sur une autre", () => {
-    for (const a of places)
-      for (const b of places) {
-        if (a === b) continue;
-        const separees = a.x + a.l <= b.x || b.x + b.l <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
-        expect(separees, `${a.code} et ${b.code}`).toBe(true);
-      }
-  });
-});
-
-describe("hauteur des fils (ARRÊT 2 bis, défaut b)", () => {
-  const hauteurMax = (arc: [number, number, number][]) => Math.max(...arc.map(([x, y, z]) => Math.hypot(x, y, z))) - 1;
-  it("un lien court reste presque à plat, un lien long monte plus haut", () => {
-    const court = hauteurMax(arcGrandCercle(FRANCE, { lat: 49.6, lon: 6.1 }));
-    const long = hauteurMax(arcGrandCercle(FRANCE, { lat: 38.9, lon: -77 }));
-    expect(court).toBeLessThan(0.005);
-    expect(long).toBeGreaterThan(court * 20);
   });
 });
 
