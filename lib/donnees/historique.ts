@@ -5,6 +5,8 @@ export type FigureJour = {
   auMoinsPourcent: number;
   probablePourcent: number;
   nonDeterminePourcent: number;
+  /** Counted apart from the day the method 0.4 applies; 0 before. */
+  mereNonTrouveePourcent: number;
   domaines: number;
 };
 export type JourPublie = { date: string; methode: string; reglesChangees: boolean; chiffreTitre: FigureJour };
@@ -21,9 +23,12 @@ function figureDe(v: unknown): FigureJour | null {
     part(o["nonDeterminePourcent"]),
   ];
   const domaines = o["domaines"];
+  const mere = o["mereNonTrouveePourcent"];
+  const mereNonTrouveePourcent = mere === undefined ? 0 : part(mere);
   if (auMoinsPourcent === null || probablePourcent === null || nonDeterminePourcent === null) return null;
+  if (mereNonTrouveePourcent === null) return null;
   if (typeof domaines !== "number" || !Number.isSafeInteger(domaines) || domaines < 0) return null;
-  return { auMoinsPourcent, probablePourcent, nonDeterminePourcent, domaines };
+  return { auMoinsPourcent, probablePourcent, nonDeterminePourcent, mereNonTrouveePourcent, domaines };
 }
 
 /** agregats/historique.json, checked: the published days, in date order, each with its headline figure. */

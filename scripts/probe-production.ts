@@ -20,19 +20,14 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
-import {
-  CHEMINS_SANS_ENTRAINEMENT,
-  PASSAGES_DU_PARE_FEU,
-  REFUS_DU_PARE_FEU,
-  ROBOTS_ENTRAINEMENT,
-} from "../lib/robots-ia";
+import { PASSAGES_DU_PARE_FEU, POLITIQUE_ROBOTS, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartRedirection } from "./lib/redirections";
 import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
 import { ecartsReponses, PAGES_DE_REPONSES } from "./lib/reponses-controle";
-import { ecartsPolitiqueRobots } from "./lib/robots-groupes";
+import { ecartsPolitiqueRobotsIA } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
   options: {
@@ -165,13 +160,7 @@ async function main() {
     // reads only the group that names it: each rule is checked in its own group.
     const robots = await get(`${origin}/robots.txt`);
     if (robots.status !== 200) problems.push(`robots.txt répond ${robots.status}`);
-    problems.push(
-      ...ecartsPolitiqueRobots(
-        robots.text,
-        ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
-        CHEMINS_SANS_ENTRAINEMENT,
-      ),
-    );
+    problems.push(...ecartsPolitiqueRobotsIA(robots.text, POLITIQUE_ROBOTS));
   }
 
   // 4. The closed production door, at every address of its list.

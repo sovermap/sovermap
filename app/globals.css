@@ -853,6 +853,39 @@
     margin-top: 2rem;
   }
 
+  /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
+  .texte-sommaire {
+    margin-top: 1.5rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--color-filet);
+  }
+
+  .texte-sommaire h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-discret);
+  }
+
+  .texte-sommaire ol {
+    margin: 0;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+
+  .texte-sommaire li {
+    max-width: 68ch;
+    padding-block: 0.125rem;
+    font-size: var(--text-lecture);
+  }
+
+  .texte-sommaire a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
   .texte-section h2,
   .texte-sources h2 {
     margin: 0 0 0.75rem;
@@ -997,6 +1030,12 @@
 
   .curseur-temps p {
     margin: 0;
+  }
+
+  /* The note of a day of new rules keeps its place on every day (three lines of a phone, two of a computer): the
+     page never jumps when the slider moves (F.12). */
+  .curseur-regles {
+    min-block-size: calc(3 * 1.55em);
   }
 
   /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). */
@@ -1240,6 +1279,71 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  /* The views and the search of a long list of domains (F.5): the same rhythm as the pagination, 44 px targets. */
+  .filtres-perimetre ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .filtres-perimetre a,
+  .filtres-perimetre span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .filtres-perimetre [aria-current] {
+    font-weight: 600;
+    border-bottom: 2px solid var(--color-encre);
+  }
+
+  /* The ministries of a company's « État » perimeter domains (F.5): one line each, its name a 44 px target, its count
+     with its unit beside it. */
+  .liste-par-ministere {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .liste-par-ministere li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .liste-par-ministere a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .filtre-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-block: 0.75rem;
+    max-width: 24rem;
+  }
+
+  .filtre-liste input {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-controle);
+    border-radius: var(--radius-trait);
+    background: var(--color-surface);
+    font: inherit;
+  }
+
+  .filtre-liste p {
+    margin: 0;
   }
 
   .commande {

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-propre";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -89,7 +90,7 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           {t.choixVide}
         </option>
         {liste.map((m) => (
-          <option key={m.id} value={m.slug}>
+          <option key={m.id} value={m.slug} lang={langueDesDonnees(langue)}>
             {m.nom}
           </option>
         ))}
@@ -128,7 +129,11 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
                   <th scope="col">{t.categorie}</th>
                   {cotes.map((c) => (
                     <th key={c.ministere.id} scope="col" className="nombre">
-                      <Link href={chemin(langue, `/ministeres/${c.ministere.slug}`)} prefetch={false}>
+                      <Link
+                        href={chemin(langue, `/ministeres/${c.ministere.slug}`)}
+                        prefetch={false}
+                        lang={langueDesDonnees(langue)}
+                      >
                         {c.ministere.nom}
                       </Link>
                     </th>
@@ -162,7 +167,10 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           </section>
           {cotes.map((c) => (
             <section key={c.ministere.id} className="releve" aria-labelledby={`comparer-${c.ministere.slug}`}>
-              <h2 id={`comparer-${c.ministere.slug}`}>{t.exploitants(c.ministere.nom)}</h2>
+              <h2 id={`comparer-${c.ministere.slug}`}>
+                {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
+                <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
+              </h2>
               <ul className="couche-liste">
                 {c.societes.map((s) => (
                   <li key={s.societe ?? "aucune"}>

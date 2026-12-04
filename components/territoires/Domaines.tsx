@@ -42,7 +42,13 @@ export function Domaines({
                   <Valeur texte={x.domaine} />
                 </LienDuSite>
               </th>
-              <td className={x.horsUE === true ? "hors-ue" : undefined}>{d.radiographie.categories[x.categorie]}</td>
+              <td className={x.horsUE === true ? "hors-ue" : undefined}>
+                {!x.repond
+                  ? t.neRepondPas
+                  : x.categorie === "non déterminé" && x.raison !== null
+                    ? d.radiographie.raisonsCourtes[x.raison]
+                    : d.radiographie.categories[x.categorie]}
+              </td>
             </tr>
           ))}
       </tbody>

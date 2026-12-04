@@ -6,6 +6,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
 import { langueDesDonnees } from "@/components/texte/Francais";
+import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
@@ -77,7 +78,7 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
-          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`) },
+          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`), francais: true },
         ]}
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
@@ -85,6 +86,10 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
       <h1 className="titre-page" lang={langueDesDonnees(langue)}>
         {m.nom}
       </h1>
+      {/* A short descriptive translation, never an official name (F.15). */}
+      {langue === "en" && traductionMinistere(m.nom) !== null ? (
+        <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
+      ) : null}
       <p className="releve-note">
         <Link href={chemin(langue, `/ministeres/comparer?a=${m.slug}`)} prefetch={false}>
           {t.comparer.lienDepuis}
@@ -121,13 +126,21 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
             </h3>
             {g.societe === null ? null : (
               <p className="releve-note">
-                {g.categorie !== "non déterminé"
+                {g.categorie !== "non déterminé" && societes.get(g.societe)?.paysRetenu != null
                   ? d.radiographie.pays.valeur(
                       nomPays(societes.get(g.societe)?.paysRetenu ?? null, langue) ??
                         d.radiographie.categories[g.categorie],
                       d.radiographie.categories[g.categorie],
                     )
-                  : d.societes.siegeInconnu}
+                  : d.societes.siegeSansMere(
+                      g.categorie === "non déterminé"
+                        ? (nomPays(societes.get(g.societe)?.pays ?? null, langue) ?? d.radiographie.nonDetermine)
+                        : d.societes.siegeCourt(
+                            nomPays(societes.get(g.societe)?.pays ?? null, langue) ??
+                              d.radiographie.categories[g.categorie],
+                            d.radiographie.categories[g.categorie],
+                          ),
+                    )}
               </p>
             )}
             <ul className="liste-domaines">

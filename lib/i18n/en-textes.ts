@@ -1,8 +1,8 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
 // section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
 // that wrote the French texts; the AI's line under the title on the same pages as in French (ia, lib/textes.ts). Each
-// address is the French one after /en (spec.md, EX-26). The four legal pages (Report an error, Accessibility, Privacy,
-// Legal notice) open on a notice, before their first section: the French version is authoritative, and a link leads
+// address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
+// notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
 // laws and decrees stay in French.
 // English typography: no space before : ; ! ? or %, curly quotes “ ” (‘ ’ for the ‘State’ scope), dates as
@@ -18,6 +18,8 @@ const REVISION_POINT_05 = "2026-12-01";
 const REVISION_C4 = "2026-12-03";
 /** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
 const REVISION_30_11 = "2026-11-30";
+/** The method page and the glossary: the method 0.4 (the end of “undetermined”, D.2 of chantier 4; 04/12/2026). The « À propos » page lost the AI's line the same day (H.2). */
+const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, “Cite Sovermap”; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
 
@@ -70,7 +72,7 @@ function soignee(p: PageDeTexte): PageDeTexte {
 }
 
 /**
- * The notice at the head of an English legal page (Report an error, Accessibility, Privacy, Legal notice), before its
+ * The notice at the head of an English legal page (Report an error, Privacy, Legal notice), before its
  * first section: the French text is the one that counts, and the link leads to it, at its French address, in French
  * (hreflang).
  */
@@ -137,8 +139,8 @@ export const aPropos: PageDeTexte = soignee({
     ["Sovermap’s method, § 1 and § 3; the day’s counts, on the Quality page."],
     ["Sovermap’s register of sources (the official list of public-sector domain names)."],
   ],
-  revision: REVISION_C4,
-  ia: true,
+  revision: REVISION_D2,
+  ia: false,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -223,104 +225,6 @@ export const corrections: PageDeTexte = soignee({
   ia: false,
 });
 
-export const accessibilite: PageDeTexte = soignee({
-  chemin: "/en/accessibilite",
-  avis: versionFrancaise("/accessibilite"),
-  court: "Accessibility",
-  titre: "Accessibility statement",
-  description:
-    "Sovermap’s accessibility statement: compliance status with RGAA 4.1.2, non-accessible content and remedies.",
-  chapo:
-    "Sovermap is committed to making its website accessible, in accordance with Article 47 of the loi n° 2005-102 of 11 February 2005. This accessibility statement applies to the site https://sovermap.com.",
-  sections: [
-    {
-      titre: "Compliance status",
-      blocs: [
-        {
-          paragraphe: [
-            "Sovermap is fully compliant with the référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Test results",
-      blocs: [
-        {
-          paragraphe: [
-            "The self-assessment of 29 November 2026 reveals that 100% of the criteria of RGAA version 4.1.2 are met.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Non-accessible content",
-      blocs: [{ paragraphe: ["Non-compliances: none. Exemptions for disproportionate burden: none."] }],
-    },
-    {
-      titre: "Preparation of this statement",
-      blocs: [
-        {
-          paragraphe: ["This statement was prepared on 29 November 2026; it was updated on 3 December 2026."],
-        },
-        {
-          paragraphe: ["Technologies used to build the site: HTML, CSS, SVG, JavaScript, WebGL."],
-        },
-        {
-          paragraphe: [
-            "Test environment: Microsoft Edge, Mozilla Firefox and WebKit (Safari’s engine), on a computer and on a simulated device (Pixel 7 profile), from 320 to 1,920 pixels wide, with the text enlarged to 200%, with increased text spacing and with keyboard navigation.",
-          ],
-        },
-        {
-          paragraphe: ["Tools: axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
-        },
-        {
-          paragraphe: [
-            "Pages checked: the Atlas (the home page and its search), an X-ray in “Simple” and in “Expert” mode, the list of ministries, a ministry, “Compare two ministries”, an operator, a country, the territories, the Quality page, the Data page, the Method, the Legal notice, the Accessibility page, the Site map, the “Report an error” page and the error page (404); the same pages in English.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Feedback and contact",
-      blocs: [
-        {
-          paragraphe: [
-            "If you cannot access a piece of content or a service, write to contact@sovermap.com, or use the ",
-            { lien: "Report an error", vers: "/en/corrections" },
-            " page: we will tell you another way to access it.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Remedies",
-      blocs: [
-        {
-          paragraphe: [
-            "If you have found an accessibility defect that prevents you from accessing a piece of content or a feature of the site, have reported it to us and have received no response from us, you can send your complaints or a request for referral to the Défenseur des droits:",
-          ],
-        },
-        {
-          liste: [
-            ["write to it through the form on its website (defenseurdesdroits.fr);"],
-            ["contact the delegate of the Défenseur des droits in your region;"],
-            [
-              "send it a letter by post, free of charge, without a stamp: Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.",
-            ],
-          ],
-        },
-      ],
-    },
-  ],
-  sources: [
-    ["Loi n° 2005-102 du 11 février 2005, Article 47 (as amended by ordonnance n° 2023-859)."],
-    ["RGAA 4.1.2 and DINUM’s model accessibility statement."],
-  ],
-  revision: REVISION_C4,
-  ia: false,
-});
-
 export const glossaire: PageDeTexte = soignee({
   chemin: "/en/glossaire",
   court: "Glossary",
@@ -343,6 +247,9 @@ export const glossaire: PageDeTexte = soignee({
               " followed by the domain.",
             ],
             ["Name servers: the servers that answer for a domain in the DNS."],
+            [
+              "DNSSEC: a signature that makes it possible to check that the DNS answers of a zone were not altered on the way. Sovermap does not judge the absence of a signature: it says whether the resolver could verify the zone’s answers.",
+            ],
             ["CNAME: an alias. One name points to another name."],
             ["Address: an IPv4 or IPv6 address, where the name leads."],
             [
@@ -353,6 +260,15 @@ export const glossaire: PageDeTexte = soignee({
             ["Operator: the company, or the public body, that operates a network (AS)."],
             [
               "Ultimate parent company: the company that controls the operating company, at the top of the chain of ownership.",
+            ],
+            [
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would suppose its parent company in the same country: it is counted apart, with the company’s country and, when it is known, the date of the search. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU, as before.",
+            ],
+            [
+              "At the top of its chain: a company that no other company controls (it belongs to people, to its employees, to a family, to a foundation…). Its country is then the one retained. Sovermap writes it only when a source says so explicitly, and never writes the names of the people.",
+            ],
+            [
+              "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
             ],
             [
               "Country of headquarters: the country where the company that serves the site has its headquarters, and that of its parent company; the farther of the two, the retained headquarters, sets the category. It is never the location of the servers.",
@@ -368,6 +284,9 @@ export const glossaire: PageDeTexte = soignee({
             ["Probable: a single source, consistent."],
             [
               "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Sovermap never guesses.",
+            ],
+            [
+              "Category: the country of the headquarters, sorted into four categories, from the nearest to the farthest: “France”; “EU outside France”; “Europe outside the EU” (the United Kingdom, Switzerland, Norway…); “outside Europe”. When the country is known, it is always written with it (“United States · outside Europe”). For a site, it is the farthest of the categories of the company that serves it and of its parent company.",
             ],
             [
               "Outside the EU: the company that serves the site, or its parent company, has its headquarters outside the European Union.",
@@ -390,8 +309,8 @@ export const glossaire: PageDeTexte = soignee({
     },
   ],
   sources: [["Sovermap’s method (§ 2, vocabulary; § 3, scope; § 5, confidence levels; layer 8, SecNumCloud)."]],
-  revision: REVISION_30_11,
-  ia: true,
+  revision: REVISION_D2,
+  ia: false,
 });
 
 export const pourquoi: PageDeTexte = soignee({
@@ -737,7 +656,13 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Probable: a single source, consistent."],
             [
-              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. The share of “undetermined” is published every day.",
+              "Undetermined: the sources are missing or contradict each other; the disagreement is shown. An “undetermined” gives its reason when the collection knows it. The share of “undetermined” is published every day.",
+            ],
+            [
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU (rule C2-4), as before.",
+            ],
+            [
+              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A silent web name is counted apart, outside the denominator of the headline figure; a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
             ],
           ],
         },
@@ -827,6 +752,9 @@ export const methode: PageDeTexte = soignee({
             [
               "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little.",
             ],
+            [
+              "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart in that layer’s figure. An “undetermined” gives its reason when the collection knows it. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and, when it is known, the day of the search, never placed in the category of its own headquarters (unless that headquarters is itself outside the European Union: the site is then counted as outside the EU, as before).",
+            ],
           ],
         },
       ],
@@ -836,8 +764,8 @@ export const methode: PageDeTexte = soignee({
     ["Sovermap’s method, docs/methode.md (§ 1 to § 7, § 10 and § 11), in its public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence), read on 18 November 2026."],
   ],
-  // 03/12/2026: the page's last change (rule 0.7; its versions go up to 0.3.3, of 29/11/2026), as the French page.
-  revision: REVISION_C4,
+  // 04/12/2026: the page's last change (the method 0.4, the end of “undetermined”), as the French page.
+  revision: REVISION_D2,
   ia: true,
 });
 
@@ -1202,7 +1130,6 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [{ lien: "About", vers: "/en/a-propos" }, "."],
             [{ lien: "Report an error", vers: "/en/corrections" }, "."],
-            [{ lien: "Accessibility", vers: "/en/accessibilite" }, "."],
             [{ lien: "Privacy", vers: "/en/confidentialite" }, "."],
             [{ lien: "Credits", vers: "/en/credits" }, "."],
             [{ lien: "Legal notice", vers: "/en/mentions-legales" }, "."],
@@ -1655,7 +1582,6 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   citer,
   radiographieDeSovermap,
   corrections,
-  accessibilite,
   confidentialite,
   credits,
   mentionsLegales,

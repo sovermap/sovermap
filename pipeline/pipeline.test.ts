@@ -12,6 +12,7 @@ import {
   categorie,
   chaineDepuisAs,
   maillonsDe,
+  mereCherchee,
   MERE_INCONNUE,
   siegeRetenu,
   niveauSources,
@@ -197,6 +198,40 @@ describe("sociétés et pays", () => {
     expect(chaine.categorie).toBe("non déterminé");
     expect(chaine.niveau).toBe("non déterminé");
   });
+  it("gives the day a parent was searched for without result, along the chain; refuses a date that is not one (D.2)", () => {
+    const datee: ReferentielSocietes = {
+      version: "test",
+      societes: {
+        ...societes.societes,
+        "filiale-inconnue": { ...societes.societes["filiale-inconnue"]!, mere_cherchee_le: "2026-12-04" },
+        "sous-filiale": {
+          nom: "Sous-filiale Exemple SAS",
+          pays: "FR",
+          mere: "filiale-inconnue",
+          sources: deux,
+          sources_mere: deux,
+        },
+      },
+    };
+    expect(mereCherchee("filiale-inconnue", datee)).toBe("2026-12-04");
+    // The date is the one of the first company of the chain whose parent is unknown.
+    expect(mereCherchee("sous-filiale", datee)).toBe("2026-12-04");
+    // A company at the top, or whose chain says no day: none.
+    expect(mereCherchee("hebergeur-fr", datee)).toBeNull();
+    expect(mereCherchee("filiale-inconnue", societes)).toBeNull();
+    expect(mereCherchee("absente", datee)).toBeNull();
+    const mauvaise = {
+      version: "test",
+      societes: {
+        ...datee.societes,
+        "filiale-inconnue": { ...datee.societes["filiale-inconnue"]!, mere_cherchee_le: "4 décembre" },
+      },
+    };
+    expect(validerReferentiels(cdn, tableAs, mauvaise)).toEqual(
+      expect.arrayContaining([expect.stringContaining("mere_cherchee_le")]),
+    );
+  });
+
   it("validates the hand-kept tables, and the tables of the repository are valid", () => {
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
     const casse: ReferentielAs = {
@@ -677,6 +712,46 @@ describe("observation et classement", () => {
       },
     });
     expect([c.servants.length, c.horsUE, c.categorie]).toEqual([2, true, "non déterminé"]);
+    // Outside the EU, determined, but the category stays undetermined: the reason says why (the parent was not found).
+    expect(c.raison).toBe("mere-non-trouvee");
+    // That verdict is a determined one: the headline counts it outside the EU, never in the share counted apart.
+    const titre = chiffreTitre([c]);
+    expect([titre.horsUEConfirme + titre.horsUEProbable, titre.mereNonTrouvee, titre.nonDetermine]).toEqual([1, 0, 0]);
+  });
+
+  it("says why a verdict is undetermined, and counts a known company whose parent was not found apart (D.2, D.7)", async () => {
+    const base = await observer("www.ministere.example", resolveur, fixe);
+    const ctx: Contexte = {
+      ...contexte,
+      iptoasn: new TableIpToAsn(
+        [
+          "192.0.2.0\t192.0.2.63\t64496\tFR\tEXEMPLE-HEBERGEUR",
+          "192.0.2.64\t192.0.2.127\t64502\tFR\tEXEMPLE-FILIALE",
+          "192.0.2.128\t192.0.2.191\t64999\tDE\tEXEMPLE-INCONNU",
+        ].join("\n"),
+      ),
+      ris: new TableRis([
+        ["64496\t192.0.2.0/26\t300", "64502\t192.0.2.64/26\t300", "64999\t192.0.2.128/26\t300"].join("\n"),
+      ]),
+    };
+    const avec = (adresses: string[]) =>
+      classer({ ...base, a: adresses, aaaa: [] }, { ...base, a: adresses, aaaa: [] }, "État", ctx);
+    // A French company whose parent was searched for and not found: no country is guessed, the reason says so.
+    const sansMere = avec(["192.0.2.70"]);
+    expect([sansMere.categorie, sansMere.horsUE, sansMere.raison]).toEqual(["non déterminé", null, "mere-non-trouvee"]);
+    // A network that no company of the table is linked to: nothing can be searched above it.
+    const inconnu = avec(["192.0.2.130"]);
+    expect([inconnu.horsUE, inconnu.raison]).toEqual([null, "exploitant-inconnu"]);
+    // Both at once: the network without a company comes first.
+    expect(avec(["192.0.2.70", "192.0.2.130"]).raison).toBe("exploitant-inconnu");
+    // A determined verdict has no reason; a name that does not answer has none either (it is counted apart).
+    const connu = avec(["192.0.2.10"]);
+    expect([connu.horsUE, connu.niveau, connu.raison]).toEqual([false, "confirmé", null]);
+    expect(classer({ ...base, statut: "NXDOMAIN", a: [], aaaa: [] }, null, "État", ctx).raison).toBeNull();
+    // The headline counts the first apart from the others, and the sum is the old « non déterminé ».
+    const chiffre = chiffreTitre([connu, sansMere, inconnu]);
+    expect([chiffre.domaines, chiffre.nonDetermine, chiffre.mereNonTrouvee]).toEqual([3, 1, 1]);
+    expect([chiffre.nonDeterminePourcent, chiffre.mereNonTrouveePourcent]).toEqual([33.3, 33.3]);
   });
 
   it("reads the headline figure as « au moins X % », with the probable and undetermined shares beside it", async () => {

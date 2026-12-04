@@ -19,7 +19,14 @@ const societes = lireIndexSocietes({
   "hebergeur-fr": { nom: "Hébergeur Exemple", pays: "FR", mere: "hebergeur-fr", paysMere: "FR", categorie: "France" },
   "filiale-us": { nom: "Filiale Exemple", pays: "IE", mere: "groupe-us", paysMere: "US", categorie: "hors d'Europe" },
   "groupe-us": { nom: "Groupe Exemple", pays: "US", mere: "groupe-us", paysMere: "US", categorie: "hors d'Europe" },
-  "sans-mere": { nom: "Société Exemple", pays: "FR", mere: null, paysMere: null, categorie: "non déterminé" },
+  "sans-mere": {
+    nom: "Société Exemple",
+    pays: "FR",
+    mere: null,
+    paysMere: null,
+    categorie: "non déterminé",
+    mereCherchee: "2026-12-04",
+  },
   // A parent that serves no site: named by the published chain (from 23/11/2026), or not at all before.
   "filiale-groupe": {
     nom: "Filiale de Groupe",
@@ -32,6 +39,14 @@ const societes = lireIndexSocietes({
       { cle: "groupe-fr", nom: "Groupe Français Exemple", pays: "FR" },
       { cle: "MAUVAISE", nom: 3, pays: "FR" },
     ],
+  },
+  "date-illisible": {
+    nom: "Société Datée",
+    pays: "FR",
+    mere: null,
+    paysMere: null,
+    categorie: "non déterminé",
+    mereCherchee: "4 décembre",
   },
   "filiale-ancienne": { nom: "Filiale Ancienne", pays: "FR", mere: "groupe-fr", paysMere: "FR", categorie: "France" },
   "MAUVAISE CLE": { nom: "x", pays: "FR", mere: null, paysMere: null, categorie: "France" },
@@ -130,6 +145,7 @@ describe("the Radiographie of a domain (D.2)", () => {
       "groupe-us",
       "sans-mere",
       "filiale-groupe",
+      "date-illisible",
       "filiale-ancienne",
     ]);
     expect(as?.get(64496)).toEqual({ titulaire: "Hébergeur Exemple SAS", pays: "FR" });
@@ -245,6 +261,26 @@ describe("the Radiographie of a domain (D.2)", () => {
     ]);
     expect(r.serveurs).toMatchObject({ ns: ["ns1.service.example", "ns2.service.example"], dnssec: true });
     expect(r.messagerie.hotes[0]?.exploitants[0]?.societe?.mere).toBeNull();
+    // The day a parent was searched for without result is read (D.2): a date, or nothing.
+    expect(r.messagerie.hotes[0]?.exploitants[0]?.societe?.mereCherchee).toBe("2026-12-04");
+    expect(societeVue("date-illisible", societes ?? new Map())?.mereCherchee).toBeNull();
+    expect(societeVue("hebergeur-fr", societes ?? new Map())?.mereCherchee).toBeNull();
+    // The reason of an undetermined verdict is carried from the records (absent: null), in each layer.
+    expect([r.web?.raison, r.serveurs.raison, r.messagerie.raison]).toEqual([null, null, null]);
+    const motive = radiographieDe(
+      {
+        ...domaine,
+        serveursDeNoms: { ...domaine.serveursDeNoms, raison: "exploitant-inconnu" },
+        messagerie: { ...domaine.messagerie, raison: "mere-non-trouvee" },
+      },
+      { ...web, categorie: "non déterminé", horsUE: null, niveau: "non déterminé", raison: "mere-non-trouvee" },
+      { societes: societes ?? new Map(), as: as ?? new Map(), ministeres: ministeres ?? new Map() },
+    );
+    expect([motive.web?.raison, motive.serveurs.raison, motive.messagerie.raison]).toEqual([
+      "mere-non-trouvee",
+      "exploitant-inconnu",
+      "mere-non-trouvee",
+    ]);
     // Without the web name's record, its layers are « not determined »; the domain's stay.
     expect(radiographieDe(domaine, null, { societes: new Map(), as: new Map(), ministeres: new Map() }).web).toBeNull();
   });

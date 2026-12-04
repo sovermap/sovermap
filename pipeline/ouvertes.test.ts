@@ -339,6 +339,36 @@ describe("the open data of the day (F.1)", () => {
     }
   });
 
+  it("describes every field in French and in English, and gives the reason of an undetermined web name (F.15, D.7)", () => {
+    const fichiers = fichiersOuverts(etat, refs, JOUR);
+    const paquet = JSON.parse(fichiers.get("datapackage.json") ?? "{}") as {
+      title_en: string;
+      description_en: string;
+      resources: {
+        name: string;
+        description_en: string;
+        schema: { fields: { name: string; description: string; description_en: string }[] };
+      }[];
+    };
+    expect(paquet.title_en).not.toBe("");
+    expect(paquet.description_en).toContain("2026-11-22");
+    expect(paquet.resources).toHaveLength(4);
+    for (const r of paquet.resources) {
+      expect(r.description_en.length).toBeGreaterThan(10);
+      // No field without its English description, and none left in French (the words « le », « la », « les » …).
+      for (const f of r.schema.fields) {
+        expect(f.description.length, `${r.name}.${f.name}`).toBeGreaterThan(0);
+        expect(f.description_en.length, `${r.name}.${f.name} (English)`).toBeGreaterThan(5);
+        expect(f.description_en, `${r.name}.${f.name} (English)`).not.toMatch(/\b(Le|La|Les|Dont|Vrai)\b/);
+      }
+    }
+    const champs = paquet.resources.find((r) => r.name === "domains")?.schema.fields.map((f) => f.name) ?? [];
+    expect(champs).toContain("undetermined_reason");
+    // The column is in the CSV header too, and empty when the verdict is determined.
+    const entete = (fichiers.get("sovermap-domains.csv") ?? "").split("\r\n")[0] ?? "";
+    expect(entete.split(",")).toContain("undetermined_reason");
+  });
+
   it("checks the open files against their own data package, and finds a value of the wrong type", () => {
     const fichiers = fichiersOuverts(etat, refs, JOUR);
     expect(verifierOuvertes(fichiers)).toEqual([]);
