@@ -102,12 +102,12 @@ export function memoriser(): void {
 }
 
 /**
- * The address of the language switch's link with the state in its fragment: the address as the page gave it, without any
- * fragment of an earlier use, and with the state only when there is one (a page that keeps nothing leaves the link as it is).
+ * The fragment of the language switch's link: the state, or none at all (a page that keeps nothing leaves the link as the page
+ * gave it, without even the fragment of an earlier use). Set as the link's `hash`, never written into its address: nothing of
+ * what a page holds can change where the link goes, only what follows the `#`.
  */
-export function lienAvecEtat(href: string, etat: Record<string, unknown>): string {
-  const base = href.split("#")[0] ?? href;
-  return Object.keys(etat).length === 0 ? base : `${base}${coderFragment(etat)}`;
+export function fragmentDuLien(etat: Record<string, unknown>): string {
+  return Object.keys(etat).length === 0 ? "" : coderFragment(etat);
 }
 
 const TYPES_DU_LIEN = ["pointerdown", "keydown", "click", "focusin"] as const;
@@ -123,7 +123,7 @@ function installerLiens(): void {
   pourLien = (e: Event) => {
     const lien = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>(".langues a[hreflang]") : null;
     if (!lien) return;
-    lien.setAttribute("href", lienAvecEtat(lien.getAttribute("href") ?? "", recolter(false)));
+    lien.hash = fragmentDuLien(recolter(false));
   };
   // Before the click acts (a press, a key) and at the click itself: the link is right whichever way it is used.
   for (const type of TYPES_DU_LIEN) document.addEventListener(type, pourLien, true);

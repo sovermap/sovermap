@@ -2,7 +2,7 @@
 // language switch's link, written and read back; anything else in a fragment is nothing.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { coderFragment, decoderFragment, lienAvecEtat } from "../lib/etat-page";
+import { coderFragment, decoderFragment, fragmentDuLien } from "../lib/etat-page";
 
 describe("the state in a fragment", () => {
   it("is written and read back as it was", () => {
@@ -40,14 +40,11 @@ describe("the promise of the Confidentiality page", () => {
 });
 
 describe("the language switch's link", () => {
-  it("carries a state only when there is one, and never two fragments", () => {
-    expect(lienAvecEtat("/en", {})).toBe("/en");
-    // The address as the page gave it, whatever an earlier use left in it.
-    expect(lienAvecEtat("/en/pays/etats-unis#e=%7B%7D", {})).toBe("/en/pays/etats-unis");
-    const avec = lienAvecEtat("/en#e=ancien", { globe: { lat: 1, lon: 2, zoom: 3 } });
-    expect(avec.startsWith("/en#e=")).toBe(true);
-    expect(avec.split("#")).toHaveLength(2);
-    expect(decoderFragment(`#${avec.split("#")[1]}`)).toEqual({ globe: { lat: 1, lon: 2, zoom: 3 } });
+  it("is a fragment only when there is a state to carry, and none at all otherwise", () => {
+    expect(fragmentDuLien({})).toBe("");
+    const etat = { globe: { lat: 1, lon: 2, zoom: 3 } };
+    expect(fragmentDuLien(etat)).toBe(coderFragment(etat));
+    expect(decoderFragment(fragmentDuLien(etat))).toEqual(etat);
   });
 
   describe("its listeners", () => {
@@ -75,13 +72,21 @@ describe("the language switch's link", () => {
       return { journal, module: await import("../lib/etat-page") };
     }
 
-    /** What the link becomes when it is used (a press on it) while a page keeps what its components say. */
-    function usage(pourLien: ((e: Event) => void) | null, href: string): string {
-      let adresse = href;
-      const lien = { getAttribute: () => adresse, setAttribute: (_nom: string, valeur: string) => (adresse = valeur) };
+    /** What the link's fragment becomes when it is used (a press on it) while a page keeps what its components say. */
+    function usage(pourLien: ((e: Event) => void) | null, hash: string): { hash: string; aTouche: string[] } {
+      // The link is only given a fragment: its address is not something the handler reads or writes.
+      const touches: string[] = [];
+      const lien = {
+        hash,
+        getAttribute: () => {
+          touches.push("getAttribute");
+          return "/en";
+        },
+        setAttribute: () => touches.push("setAttribute"),
+      };
       const cible = Object.assign(new (globalThis.Element as unknown as new () => object)(), { closest: () => lien });
       pourLien?.({ target: cible } as unknown as Event);
-      return adresse;
+      return { hash: lien.hash, aTouche: touches };
     }
 
     it("are installed once, and taken away when the last component stops keeping anything", async () => {
@@ -101,8 +106,8 @@ describe("the language switch's link", () => {
     it("leave the link as the page gave it when no component gives a state (any other page of the same document)", async () => {
       const { journal, module } = await pageSansNavigateur();
       module.enregistrer("a", () => null);
-      expect(usage(journal.pourLien, "/en/pays/x")).toBe("/en/pays/x");
-      expect(usage(journal.pourLien, "/en/pays/x#e=%7B%7D")).toBe("/en/pays/x");
+      expect(usage(journal.pourLien, "").hash).toBe("");
+      expect(usage(journal.pourLien, "#e=%7B%7D").hash).toBe("");
     });
 
     it("put the view in the link while a component gives it, and nothing else (no image, no write in the history)", async () => {
@@ -113,8 +118,10 @@ describe("the language switch's link", () => {
         demandes.push(plein);
         return vue;
       });
-      const adresse = usage(journal.pourLien, "/en");
-      expect(decoderFragment(`#${adresse.split("#")[1]}`)).toEqual({ globe: vue });
+      const resultat = usage(journal.pourLien, "");
+      expect(decoderFragment(resultat.hash)).toEqual({ globe: vue });
+      // Never the link's address: only its fragment is set.
+      expect(resultat.aTouche).toEqual([]);
       // Only the view was asked for, never the full state with its image: that is for the page that goes.
       expect(demandes).toEqual([false]);
     });
