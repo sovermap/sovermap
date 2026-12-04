@@ -22,6 +22,30 @@ export function terreDuPoster(pose: Pose, distance: number): string {
   return trace;
 }
 
+/**
+ * One ring as a path: the first point whole, the next ones as steps from the previous one (whole units: half a unit is a
+ * quarter of a pixel at the poster's largest). The path comes twice in the page (its markup and the data the browser
+ * takes to hydrate it): the steps are short, and it weighs a third of the same ring written in absolute coordinates.
+ */
+function chemin(points: { x: number; y: number }[]): string {
+  const entiers = points.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+  const premier = entiers[0];
+  if (!premier) return "";
+  let sortie = `M${premier.x} ${premier.y}l`;
+  let { x, y } = premier;
+  let debut = true;
+  for (const p of entiers.slice(1)) {
+    const dx = p.x - x;
+    const dy = p.y - y;
+    if (dx === 0 && dy === 0) continue;
+    sortie += `${debut || dx < 0 ? "" : " "}${dx}${dy < 0 ? "" : " "}${dy}`;
+    debut = false;
+    x = p.x;
+    y = p.y;
+  }
+  return `${sortie}Z`;
+}
+
 function tracer(pose: Pose, distance: number): string {
   const morceaux: string[] = [];
   // The silhouette of the sphere: a ring cut by the horizon follows it, so that no straight line crosses the globe.
@@ -64,7 +88,7 @@ function tracer(pose: Pose, distance: number): string {
                 for (let k = 1; k < n; k += 1) garde.push({ x: COTE / 2 + limbe * Math.cos(a0 + (delta * k) / n), y: COTE / 2 + limbe * Math.sin(a0 + (delta * k) / n) });
               }
             }
-            if (garde.length >= 3) morceaux.push(`M${garde.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}Z`);
+            if (garde.length >= 3) morceaux.push(chemin(garde));
           }
         }
         course = [];
