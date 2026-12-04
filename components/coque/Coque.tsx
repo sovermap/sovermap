@@ -5,6 +5,7 @@ import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
 import { sitePublic } from "@/lib/site";
 import { Fraicheur } from "./Fraicheur";
+import { Logo } from "./Logo";
 
 /** The navigation's pages, by their French addresses (DESIGN.md §9). */
 const NAVIGATION = ["/", "/ministeres", "/societes", "/territoires", "/journal", "/methode", "/donnees"] as const;
@@ -103,6 +104,7 @@ export function Coque({
       </a>
       <header className="entete">
         <Link className="logo" href={chemin(langue, "/")} aria-label={d.coque.logo} prefetch={false}>
+          <Logo taille={26} />
           {d.site.name}
         </Link>
         {sitePublic() ? (
@@ -126,6 +128,10 @@ export function Coque({
         {children}
       </main>
       <footer className="pied">
+        <p className="pied-marque">
+          <Logo taille={22} />
+          {d.site.name}
+        </p>
         {sitePublic() ? (
           <nav className="pied-liens" aria-label={d.footer.liens}>
             <ListeDeLiens liens={pagesDeTexte(langue).map((p) => ({ vers: p.chemin, texte: p.court }))} />

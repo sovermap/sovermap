@@ -66,6 +66,23 @@ export function demiCote(p: Proportions): number {
   return Math.max(1 + p.trait / 2, px + p.point) + 0.02;
 }
 
+/**
+ * The numbers of the drawing, for an inline SVG in a page (components/coque/Logo.tsx): the same shapes as svgLogo, the
+ * colours left to the page.
+ */
+export function formesDuLogo(p: Proportions) {
+  const { rx, ry, px, py } = ellipseDeLArc(ELEVATION_DES_POINTS, p.sommet ?? SOMMET_DE_L_ARC);
+  const d = demiCote(p);
+  return {
+    vue: `${nombre(-d)} ${nombre(-d)} ${nombre(2 * d)} ${nombre(2 * d)}`,
+    arc: `M${nombre(-px)} ${nombre(py)}A${nombre(rx)} ${nombre(ry)} 0 0 1 ${nombre(px)} ${nombre(py)}`,
+    px: Number(nombre(px)),
+    py: Number(nombre(py)),
+    trait: p.trait,
+    point: p.point,
+  };
+}
+
 export type OptionsSvg = Proportions & {
   /** The light colour, under prefers-color-scheme: dark (the tab icon only). */
   claire?: string;

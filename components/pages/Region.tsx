@@ -17,6 +17,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export async function metadonneesRegion(
   langue: Langue,
@@ -71,7 +72,10 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
-      <h1 className="titre-page">{t.titrePage(region.nom)}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titrePage(region.nom)}
+      </h1>
       <figure className="releve" role="group" aria-label={t.fond}>
         <CarteFrance titre={t.carteRegion(region.nom)} cadrer={departementsDeLaRegion(code)} />
         <figcaption className="releve-note">{t.fond}</figcaption>

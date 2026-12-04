@@ -602,6 +602,11 @@ export const methode: PageDeTexte = soignee({
             ").",
           ],
         },
+        {
+          paragraphe: [
+            "The signs of the site. In the data, blue means one thing only: “outside the European Union”. A thread, a figure, a disc or a bar in blue speaks of a company whose retained headquarters is outside the Union. The small mark before the title of each page follows the same rule: its arc turns blue when the page speaks of a thread outside the Union (the Atlas, a country, a company or a radiograph whose retained headquarters is outside the Union), and a line in words says it again: the colour is never alone. In the header, in the footer and on the not-found page, the mark keeps the colour of the text.",
+          ],
+        },
       ],
     },
     {

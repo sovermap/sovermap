@@ -25,6 +25,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
 const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
@@ -131,6 +132,8 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
     ministeres: indexMinisteres,
   });
   const s = sourcesDe(etat.donnees);
+  // The accent arc of the logo: the collection's verdict, a company serving the domain (or its parent) outside the EU.
+  const horsUE = r.web?.horsUE === true;
   // Each layer is dated by the record it was read from: the day before's, when today's could not be read.
   const dates = { domaine: lu.date, nom: web.statut === "ok" ? web.date : lu.date };
   const cheminFr = `/radiographie/${r.domaine}${vue === "expert" ? "?mode=expert" : ""}`;
@@ -139,7 +142,8 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
     <Coque langue={langue} traduction={deLEtat(enregistrement) ? cheminFr : null} large>
       <FilAriane langue={langue} miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page radiographie-titre titre-vole">
+      <h1 className="titre-page radiographie-titre titre-vole titre-marque">
+        <MarqueDeTitre horsUE={horsUE} />
         {/* The name that flew from the search (DESIGN.md § 7). */}
         <ViewTransition name={`domaine-${r.domaine}`} share="vole" default="none">
           <span>
@@ -147,6 +151,7 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
           </span>
         </ViewTransition>
       </h1>
+      {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filHorsUE}</p> : null}
       <p className="chapo">{t.chapo}</p>
       <p className="releve-note">
         {t.limites}

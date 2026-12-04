@@ -35,6 +35,8 @@ const paires: [string, string, string, string, number][] = [
   ["discret / surface-2", jeton("discret"), jeton("surface-2"), "texte", 4.5],
   ["accent / surface", jeton("accent"), jeton("surface"), "texte", 4.5],
   ["sur-accent / accent", jeton("sur-accent"), jeton("accent"), "texte", 4.5],
+  ["arc du repère des titres (accent) / fond", jeton("accent"), jeton("fond"), "objet graphique", 3],
+  ["arc du repère des titres (accent) / surface", jeton("accent"), jeton("surface"), "objet graphique", 3],
   ["controle / fond", jeton("controle"), jeton("fond"), "contrôle", 3],
   ["controle / surface", jeton("controle"), jeton("surface"), "contrôle", 3],
   [`fil hors UE ${s.fils.horsUE} / globe`, s.fils.horsUE, globe, "objet graphique, rendu", 3],

@@ -21,6 +21,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export async function metadonneesDepartement(
   langue: Langue,
@@ -89,7 +90,10 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
         ]}
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
-      <h1 className="titre-page">{t.titrePage(departement.nom)}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titrePage(departement.nom)}
+      </h1>
       {surLaCarte ? (
         <figure className="releve" role="group" aria-label={t.fond}>
           <CarteFrance

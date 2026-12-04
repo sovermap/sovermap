@@ -17,6 +17,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** Its two keys, each the address of a ministry (G.9); one the day's list does not have is dropped once it is read. */
 const REGLES: Regles = { a: (v) => (estSlug(v) ? v : null), b: (v) => (estSlug(v) ? v : null) };
@@ -106,7 +107,10 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           { nom: t.titre, chemin: adresse },
         ]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titre}
+      </h1>
       <p className="chapo">{t.chapo}</p>
       <form className="releve comparer" method="get" action={adresse}>
         {choix("a", a, t.premier)}

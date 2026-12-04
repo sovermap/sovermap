@@ -180,7 +180,9 @@ describe("a ministry's page", () => {
       }),
     );
     expect(html).toContain(`<span aria-current="page" lang="fr">${CULTURE}</span>`);
-    expect(html).toContain(`<h1 class="titre-page" lang="fr">${CULTURE}</h1>`);
+    // The landmark of the title (an aria-hidden drawing) comes first in the heading, and the name stays marked French.
+    expect(html).toMatch(/<h1 class="titre-page titre-marque" lang="fr"><svg [^>]*aria-hidden="true"/);
+    expect(html).toContain(`</svg>${CULTURE}</h1>`);
     expect(html).toContain("In English, descriptively: Ministry of Culture. Not an official name.");
     const fr = rendre(
       await PageMinistere({
