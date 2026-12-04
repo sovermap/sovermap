@@ -410,6 +410,20 @@ export const fr = {
       "Les sociétés et les organismes publics qui hébergent ou diffusent les sites mesurés, dans l’ordre alphabétique. Un organisme public n’y est jamais appelé société.",
     entete: (n: string) => `${n}${NBSP}sociétés et organismes`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine servi" : `${texte}${NBSP}domaines servis`),
+    /** The views and the search of a long list of domains (F.5). */
+    filtre: {
+      titre: "Voir les domaines",
+      tout: (n: string) => `Tous (${n})`,
+      etat: (n: string) => `Périmètre «${NBSP}État${NBSP}» (${n})`,
+      autres: (n: string) => `Hors périmètre «${NBSP}État${NBSP}» (${n})`,
+      cherche: "Chercher dans cette page",
+      aide: "Cherche parmi les domaines de la page affichée, sans rien envoyer : les autres pages de la liste ne sont pas fouillées.",
+    },
+    parMinistere: {
+      titre: "Les domaines de l’État, par ministère",
+      note: (n: string) =>
+        `Parmi les ${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dix au plus. Un domaine peut compter pour plusieurs.`,
+    },
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,

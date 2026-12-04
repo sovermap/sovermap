@@ -422,6 +422,20 @@ export const en = {
       "The companies and public bodies that host or deliver the measured sites, in alphabetical order. A public body is never called a company here.",
     entete: (n: string) => `${n} companies and organisations`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain served" : `${texte} domains served`),
+    /** The views and the search of a long list of domains (F.5). */
+    filtre: {
+      titre: "View the domains",
+      tout: (n: string) => `All (${n})`,
+      etat: (n: string) => `‘State’ scope (${n})`,
+      autres: (n: string) => `Outside the ‘State’ scope (${n})`,
+      cherche: "Search this page",
+      aide: "Searches among the domains of the page shown, without sending anything: the other pages of the list are not searched.",
+    },
+    parMinistere: {
+      titre: "The State's domains, by ministry",
+      note: (n: string) =>
+        `Among the ${n} domains of the ‘State’ scope that it serves, the ministries or services that the DILA's Référentiel links them to, ten at most. A domain may count under several.`,
+    },
     siege: (pays: string, categorie: string) =>
       `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication:

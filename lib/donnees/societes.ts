@@ -1,6 +1,7 @@
 // The companies' pages (D.2, R9): the list of the companies that host or deliver the measured sites, and each company's
 // page, from the day's indexes (index/exploitants.json, read by lib/donnees/radiographie.ts; index/exploitants/<key>.json,
 // read here), checked at the border. Pure.
+import type { Ministere } from "./ministeres";
 import type { SocieteIndex } from "./radiographie";
 
 /** A key of the referentials: what a company's address carries (/societes/<key>). */
@@ -14,6 +15,35 @@ export function lireDomainesSociete(valeur: unknown, cle: string): string[] | nu
   return (o["domaines"] as unknown[])
     .filter((d): d is string => typeof d === "string" && d.length <= 253 && /^[a-z0-9_.-]+$/.test(d))
     .slice(0, 100_000);
+}
+
+/** The views of a long list (F.5): every domain, the « État » perimeter's, or the others. */
+export type FiltrePerimetre = "tout" | "etat" | "autres";
+
+/** The domains of a list that belong to a view: the « État » ones are those of the day's set. */
+export function filtrerPerimetre(
+  domaines: readonly string[],
+  etat: ReadonlySet<string>,
+  filtre: FiltrePerimetre,
+): string[] {
+  if (filtre === "tout") return [...domaines];
+  return domaines.filter((d) => etat.has(d) === (filtre === "etat"));
+}
+
+/**
+ * The ministries to which the domains of a list are linked, with how many each: the most first, then by name (the
+ * Référentiel links a domain to the ministries of its offices: a domain may count under several). Ten at most.
+ */
+export function parMinistere(
+  domaines: readonly string[],
+  ministeres: readonly Ministere[],
+): { ministere: Ministere; nombre: number }[] {
+  const voulus = new Set(domaines);
+  return ministeres
+    .map((ministere) => ({ ministere, nombre: ministere.domaines.filter((d) => voulus.has(d)).length }))
+    .filter((x) => x.nombre > 0)
+    .sort((a, b) => b.nombre - a.nombre || a.ministere.nom.localeCompare(b.ministere.nom, "fr"))
+    .slice(0, 10);
 }
 
 /** The companies in alphabetical order of their names (French collation): a list, never a ranking. */

@@ -1,7 +1,15 @@
 // Tests of the companies' pages' data (D.2): made-up indexes, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
-import { estCleSociete, lireDomainesSociete, PAR_PAGE, pageDe, societesTriees } from "@/lib/donnees/societes";
+import {
+  estCleSociete,
+  filtrerPerimetre,
+  lireDomainesSociete,
+  PAR_PAGE,
+  pageDe,
+  parMinistere,
+  societesTriees,
+} from "@/lib/donnees/societes";
 
 describe("the companies' pages (D.2)", () => {
   it("accepts a referential key only, as the address of a company", () => {
@@ -41,5 +49,32 @@ describe("the companies' pages (D.2)", () => {
     expect(pageDe(liste, 9).page).toBe(1);
     expect(pageDe(liste, Number.NaN).page).toBe(1);
     expect(pageDe([], 1)).toEqual({ elements: [], page: 1, pages: 1 });
+  });
+
+  it("narrows a long list to the « État » perimeter's domains or to the others, keeping the order (F.5)", () => {
+    const liste = ["a.gouv.example", "b.example", "c.gouv.example", "d.example"];
+    const etat = new Set(["a.gouv.example", "c.gouv.example", "z.gouv.example"]);
+    expect(filtrerPerimetre(liste, etat, "tout")).toEqual(liste);
+    expect(filtrerPerimetre(liste, etat, "etat")).toEqual(["a.gouv.example", "c.gouv.example"]);
+    expect(filtrerPerimetre(liste, etat, "autres")).toEqual(["b.example", "d.example"]);
+    expect(filtrerPerimetre([], etat, "etat")).toEqual([]);
+  });
+
+  it("counts a list's domains by ministry: the most first, then by name, ten at most, none without a domain (F.5)", () => {
+    const ministere = (nom: string, domaines: string[]) => ({ id: nom, nom, slug: nom.toLowerCase(), domaines });
+    const ministeres = [
+      ministere("Ministère B", ["a.example", "b.example"]),
+      ministere("Ministère A", ["a.example", "b.example", "x.example"]),
+      ministere("Ministère C", ["x.example"]),
+      ministere("Ministère D", ["c.example"]),
+    ];
+    const compte = parMinistere(["a.example", "b.example", "c.example"], ministeres);
+    expect(compte.map((x) => [x.ministere.nom, x.nombre])).toEqual([
+      ["Ministère A", 2],
+      ["Ministère B", 2],
+      ["Ministère D", 1],
+    ]);
+    const nombreux = Array.from({ length: 14 }, (_, i) => ministere(`M${String(i).padStart(2, "0")}`, ["a.example"]));
+    expect(parMinistere(["a.example"], nombreux)).toHaveLength(10);
   });
 });

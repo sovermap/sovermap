@@ -12,7 +12,18 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { lireIndexSocietes, nomPays, sourcesDe } from "@/lib/donnees/radiographie";
-import { estCleSociete, lireDomainesSociete, numeroDePage, PAR_PAGE, pageDe } from "@/lib/donnees/societes";
+import { FiltreListe } from "@/components/societes/FiltreListe";
+import { lireMinisteres } from "@/lib/donnees/ministeres";
+import {
+  estCleSociete,
+  filtrerPerimetre,
+  type FiltrePerimetre,
+  lireDomainesSociete,
+  numeroDePage,
+  PAR_PAGE,
+  pageDe,
+  parMinistere,
+} from "@/lib/donnees/societes";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -20,11 +31,22 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 
-/** The one key of a company's address: the page of its list past the first, written as a number (G.9). */
-const REGLES: Regles = { page: (valeur) => (/^[1-9]\d{0,5}$/.test(valeur) && valeur !== "1" ? valeur : null) };
+/**
+ * The keys of a company's address, in this order (G.9): the view of its list (the « État » perimeter's domains, or the
+ * others; every domain has no key), then the page of the list past the first, written as a number.
+ */
+const REGLES: Regles = {
+  perimetre: (valeur) => (valeur === "etat" || valeur === "autres" ? valeur : null),
+  page: (valeur) => (/^[1-9]\d{0,5}$/.test(valeur) && valeur !== "1" ? valeur : null),
+};
 
-/** A page of the list by its own French address: the first has no query. */
-const adressePage = (cle: string, page: number) => (page === 1 ? `/societes/${cle}` : `/societes/${cle}?page=${page}`);
+/** A page of the list by its own French address: the first page of every domain has no query. */
+function adressePage(cle: string, page: number, filtre: FiltrePerimetre = "tout"): string {
+  const requete = new URLSearchParams();
+  if (filtre !== "tout") requete.append("perimetre", filtre);
+  if (page !== 1) requete.append("page", String(page));
+  return requete.size === 0 ? `/societes/${cle}` : `/societes/${cle}?${requete.toString()}`;
+}
 
 export async function metadonneesSociete(
   langue: Langue,
@@ -47,14 +69,17 @@ export async function metadonneesSociete(
   // engines' index while they follow its links to the radiographies: one page per company is offered to a search
   // (docs/referencement.md; the walk of the real day found the first page's title on each of them). A page that is not
   // one answers a 308 (the page).
-  const p = numeroDePage(s.domaines, Number(valeurs.page ?? "1"));
+  // A view of the list (the « État » perimeter's domains, or the others) is a page to follow, never to index: its
+  // address leads to the whole list's first page as canonical (F.5).
+  const vue = valeurs.perimetre !== undefined;
+  const p = vue ? 1 : numeroDePage(s.domaines, Number(valeurs.page ?? "1"));
   const pages = Math.max(1, Math.ceil(s.domaines / PAR_PAGE));
   const titre = p === 1 ? t.titrePage(s.nom) : t.titrePageSuite(s.nom, p, pages);
   return {
     title: titre,
     description: t.descriptionPage(s.nom),
     alternates: alternatesDe(langue, adressePage(cle, p)),
-    robots: robotsDe(p === 1),
+    robots: robotsDe(p === 1 && !vue),
     openGraph: partageDe("societe", d.meta.titre(titre), t.descriptionPage(s.nom), langue),
   };
 }
@@ -82,17 +107,32 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   if (index !== null && s === undefined) notFound();
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
   if (s === undefined || domaines === null) indisponible();
+  // The domains of the « État » perimeter of the day: the views of the list (F.5), and, in English, the domains that
+  // have an English Radiographie.
+  const deLEtat = await domainesDeLEtat();
+  if (deLEtat === "indisponible") indisponible();
+  const filtre: FiltrePerimetre =
+    valeurs.perimetre === "etat" || valeurs.perimetre === "autres" ? valeurs.perimetre : "tout";
+  const nombreEtat = domaines.filter((x) => deLEtat.has(x)).length;
+  const retenues = filtrerPerimetre(domaines, deLEtat, filtre);
   const demandee = Number(valeurs.page ?? "1");
-  const p = pageDe(domaines, demandee);
+  const p = pageDe(retenues, demandee);
   // A page past the end of the day's list: its first page, at its own address (G.9). A 307, not a 308: tomorrow's list
   // may have that page, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
-  if (p.page !== demandee) redirect(chemin(langue, adressePage(cle, p.page)));
-  // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
-  const deLEtat = langue === "en" ? await domainesDeLEtat() : new Set<string>();
-  if (deLEtat === "indisponible") indisponible();
+  if (p.page !== demandee) redirect(chemin(langue, adressePage(cle, p.page, filtre)));
+  // The ministries that the State's domains served by this company are linked to (F.5): read only when there are some.
+  const luMinisteres = nombreEtat > 0 ? await lecteur.fichier("index/ministeres.json") : null;
+  const ministeres = luMinisteres?.statut === "ok" ? lireMinisteres(luMinisteres.donnees) : null;
+  const parMinisteres =
+    ministeres === null
+      ? []
+      : parMinistere(
+          domaines.filter((x) => deLEtat.has(x)),
+          ministeres,
+        );
   const sources = sourcesDe(etat.donnees);
   return (
-    <Coque langue={langue} traduction={adressePage(cle, p.page)}>
+    <Coque langue={langue} traduction={adressePage(cle, p.page, filtre)}>
       <FilAriane
         langue={langue}
         miettes={[
@@ -162,7 +202,32 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
       <section className="releve" aria-labelledby="titre-domaines">
         <h2 id="titre-domaines">{t.listeDomaines}</h2>
         <p>{t.domaines(domaines.length, nombre(domaines.length))}</p>
-        <ul className="liste-domaines">
+        {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. */}
+        {nombreEtat === 0 || nombreEtat === domaines.length ? null : (
+          <nav className="filtres-perimetre" aria-label={t.filtre.titre}>
+            {(
+              [
+                ["tout", t.filtre.tout(nombre(domaines.length)), domaines.length],
+                ["etat", t.filtre.etat(nombre(nombreEtat)), nombreEtat],
+                ["autres", t.filtre.autres(nombre(domaines.length - nombreEtat)), domaines.length - nombreEtat],
+              ] as const
+            ).map(([valeur, libelle]) =>
+              valeur === filtre ? (
+                <span key={valeur} aria-current="true">
+                  {libelle}
+                </span>
+              ) : (
+                <Link key={valeur} href={chemin(langue, adressePage(cle, 1, valeur))} prefetch={false}>
+                  {libelle}
+                </Link>
+              ),
+            )}
+          </nav>
+        )}
+        {p.elements.length > 20 ? (
+          <FiltreListe liste="liste-domaines" libelle={t.filtre.cherche} aide={t.filtre.aide} />
+        ) : null}
+        <ul className="liste-domaines" id="liste-domaines">
           {p.elements.map((x) => (
             <li key={x}>
               <LienDuSite lien={lienRadiographie(langue, x, deLEtat)} className="valeur">
@@ -174,19 +239,35 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
         {p.pages > 1 ? (
           <nav className="pagination" aria-label={t.pagination}>
             {p.page > 1 ? (
-              <Link href={chemin(langue, adressePage(cle, p.page - 1))} prefetch={false}>
+              <Link href={chemin(langue, adressePage(cle, p.page - 1, filtre))} prefetch={false}>
                 {t.precedente}
               </Link>
             ) : null}
             <span>{t.page(p.page, p.pages)}</span>
             {p.page < p.pages ? (
-              <Link href={chemin(langue, adressePage(cle, p.page + 1))} prefetch={false}>
+              <Link href={chemin(langue, adressePage(cle, p.page + 1, filtre))} prefetch={false}>
                 {t.suivante}
               </Link>
             ) : null}
           </nav>
         ) : null}
       </section>
+      {parMinisteres.length === 0 ? null : (
+        <section className="releve" aria-labelledby="titre-ministeres">
+          <h2 id="titre-ministeres">{t.parMinistere.titre}</h2>
+          <p className="releve-note">{t.parMinistere.note(nombre(nombreEtat))}</p>
+          <ul className="liste-releve">
+            {parMinisteres.map(({ ministere, nombre: n }) => (
+              <li key={ministere.id}>
+                <Link href={chemin(langue, `/ministeres/${ministere.slug}`)} prefetch={false}>
+                  {ministere.nom}
+                </Link>{" "}
+                <span className="valeur">{nombre(n)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {etat.statut === "ok" ? (
         <Citer
           titre={t.titrePage(s.nom)}
