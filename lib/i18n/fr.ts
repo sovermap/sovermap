@@ -269,9 +269,11 @@ export const fr = {
     serveurs: {
       titre: "Les serveurs de noms",
       valeur: (n: number) => (n === 1 ? "1 serveur de noms" : `${n}${NBSP}serveurs de noms`),
-      dnssec: "DNSSEC",
-      dnssecOui: "réponses validées",
-      dnssecNon: "réponses non validées",
+      /** D.7: a sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
+      dnssecOui: "DNSSEC : le résolveur a pu vérifier les réponses de la zone.",
+      dnssecNon:
+        "DNSSEC : le résolveur n’a pas pu vérifier les réponses de la zone (pas de signature publiée, ou signature non vérifiable). Sovermap ne juge pas ce point, il le décrit.",
+      dnssecLien: "Qu’est-ce que DNSSEC ?",
       source: "DNS, résolveur de la collecte",
     },
     adresses: {
@@ -301,7 +303,8 @@ export const fr = {
     /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
     raisonTitre: "Pourquoi « non déterminé »",
     raisons: {
-      "mere-non-trouvee": "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
+      "mere-non-trouvee":
+        "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
       "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
       "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
       "sans-adresse": "Aucune adresse à examiner.",
@@ -380,7 +383,8 @@ export const fr = {
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
-    siegeInconnu: "Maison mère non déterminée",
+    /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
+    siegeSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */

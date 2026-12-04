@@ -343,6 +343,9 @@ export const glossaire: PageDeTexte = soignee({
               " followed by the domain.",
             ],
             ["Name servers: the servers that answer for a domain in the DNS."],
+            [
+              "DNSSEC: a signature that makes it possible to check that the DNS answers of a zone were not altered on the way. Sovermap does not judge the absence of a signature: it says whether the resolver could verify the zone’s answers.",
+            ],
             ["CNAME: an alias. One name points to another name."],
             ["Address: an IPv4 or IPv6 address, where the name leads."],
             [

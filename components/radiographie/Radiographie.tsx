@@ -330,7 +330,12 @@ export function VueRadiographie({
               {expert ? <Valeurs valeurs={r.serveurs.ns} /> : null}
               <RaisonNote raison={r.serveurs.raison} m={mots} />
               {r.serveurs.dnssec === null ? null : (
-                <p>{t.liste([t.serveurs.dnssec, r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon])}</p>
+                <p>
+                  {r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon}{" "}
+                  <Link href={chemin(langue, "/glossaire")} prefetch={false}>
+                    {t.serveurs.dnssecLien}
+                  </Link>
+                </p>
               )}
             </Couche>
             <Couche
@@ -490,7 +495,7 @@ export function VueRadiographie({
                         {so.categorie === "non déterminé" ? (
                           t.pays.societeSeule(pays(so.pays), so.mereCherchee === null ? null : date(so.mereCherchee))
                         ) : so.paysRetenu === null ? (
-                          categorie(so.categorie)
+                          t.pays.valeur(pays(so.pays), categorie(so.categorie))
                         ) : (
                           <LienPays langue={langue} code={so.paysRetenu}>
                             {t.pays.valeur(pays(so.paysRetenu), categorie(so.categorie))}

@@ -123,11 +123,13 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
               <p className="releve-note">
                 {g.categorie !== "non déterminé"
                   ? d.radiographie.pays.valeur(
-                      nomPays(societes.get(g.societe)?.paysRetenu ?? null, langue) ??
+                      nomPays(societes.get(g.societe)?.paysRetenu ?? societes.get(g.societe)?.pays ?? null, langue) ??
                         d.radiographie.categories[g.categorie],
                       d.radiographie.categories[g.categorie],
                     )
-                  : d.societes.siegeInconnu}
+                  : d.societes.siegeSansMere(
+                      nomPays(societes.get(g.societe)?.pays ?? null, langue) ?? d.radiographie.nonDetermine,
+                    )}
               </p>
             )}
             <ul className="liste-domaines">

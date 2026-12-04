@@ -278,9 +278,11 @@ export const en = {
     serveurs: {
       titre: "Name servers",
       valeur: (n: number) => (n === 1 ? "1 name server" : `${n} name servers`),
-      dnssec: "DNSSEC",
-      dnssecOui: "answers validated",
-      dnssecNon: "answers not validated",
+      /** D.7: a sentence that explains, never a bare “answers not validated” (the glossary says what DNSSEC is). */
+      dnssecOui: "DNSSEC: the resolver could verify the zone’s answers.",
+      dnssecNon:
+        "DNSSEC: the resolver could not verify the zone’s answers (no signature published, or a signature that cannot be checked). Sovermap does not judge this point, it describes it.",
+      dnssecLien: "What is DNSSEC?",
       source: "DNS, the collection’s resolver",
     },
     adresses: {
@@ -394,7 +396,8 @@ export const en = {
       `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication:
       "The retained headquarters is the farther of the two, the company’s or its parent company’s, by its category (outside the European Union before the Union, the Union before France): it is the one that sets the category, and the thread on the Atlas.",
-    siegeInconnu: "Parent company undetermined",
+    /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
+    siegeSansMere: (pays: string) => `${pays} (parent company not found)`,
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */

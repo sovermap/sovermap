@@ -30,10 +30,13 @@ export function metadonneesSocietes(langue: Langue): Metadata {
 /** The retained seat (the farther of the company's and its ultimate parent's), as the table says it. */
 function siegeDe(s: SocieteIndex, langue: Langue): string {
   const d = dictionnaire(langue);
+  // Always a country: the retained seat's, else the company's own (a company outside Europe whose parent was not
+  // found); a company whose parent was not found, and whose category stays undetermined, says so (D.7).
+  const sonPays = nomPays(s.pays, langue) ?? s.pays;
   return s.categorie === "non déterminé"
-    ? d.societes.siegeInconnu
+    ? d.societes.siegeSansMere(sonPays)
     : d.societes.siegeCourt(
-        (s.paysRetenu === null ? null : nomPays(s.paysRetenu, langue)) ?? d.radiographie.categories[s.categorie],
+        nomPays(s.paysRetenu ?? s.pays, langue) ?? d.radiographie.categories[s.categorie],
         d.radiographie.categories[s.categorie],
       );
 }

@@ -134,8 +134,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
           <>
             <p>
               {t.siege(
-                (s.paysRetenu === null ? null : nomPays(s.paysRetenu, langue)) ??
-                  d.radiographie.categories[s.categorie],
+                nomPays(s.paysRetenu ?? s.pays, langue) ?? d.radiographie.categories[s.categorie],
                 d.radiographie.categories[s.categorie],
               )}
             </p>

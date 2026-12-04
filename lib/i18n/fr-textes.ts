@@ -325,6 +325,9 @@ export const glossaire: PageDeTexte = soignee({
               " suivi du domaine.",
             ],
             ["Serveurs de noms : les serveurs qui répondent pour un domaine dans le DNS."],
+            [
+              "DNSSEC : une signature qui permet de vérifier que les réponses du DNS d’une zone n’ont pas été modifiées en route. Sovermap ne juge pas l’absence de signature : il indique si le résolveur a pu vérifier les réponses de la zone.",
+            ],
             ["CNAME : un alias. Un nom renvoie vers un autre nom."],
             ["Adresse : une adresse IPv4 ou IPv6, où le nom mène."],
             [
