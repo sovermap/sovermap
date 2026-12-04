@@ -1,5 +1,5 @@
-// Tests of the data pages' shared cache (D.4): nothing behind a closed door; behind an open door, a day for a record and
-// an hour for an aggregated page, on Vercel's CDN only.
+// Tests of the data pages' shared cache (D.4): nothing behind a closed door; behind an open door, half an hour for a
+// record and five minutes for an aggregated page, on Vercel's CDN only, so that a new day reaches every page soon.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ describe("the data pages' shared cache (D.4)", () => {
     expect(enTetesDeCache({ SITE_PUBLIC: "closed" })).toEqual([]);
   });
 
-  it("keeps a record a day and an aggregated page an hour, through Vercel's CDN header only", () => {
+  it("keeps a record half an hour and an aggregated page five minutes, through Vercel's CDN header only", () => {
     const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
     expect(valeurDe(regles, "/radiographie/:domaine")).toEqual([
       { key: "Vercel-CDN-Cache-Control", value: CACHE_FICHE },
@@ -28,8 +28,23 @@ describe("the data pages' shared cache (D.4)", () => {
       expect(valeurDe(regles, source)).toEqual([{ key: "Vercel-CDN-Cache-Control", value: CACHE_AGREGAT }]);
     }
     expect(regles.flatMap((r) => r.headers.map((h) => h.key))).not.toContain("Cache-Control");
-    expect(CACHE_FICHE).toBe("max-age=86400, stale-while-revalidate=604800");
-    expect(CACHE_AGREGAT).toBe("max-age=3600, stale-while-revalidate=86400");
+    expect(CACHE_FICHE).toBe("max-age=1800, stale-while-revalidate=1800");
+    expect(CACHE_AGREGAT).toBe("max-age=300, stale-while-revalidate=300");
+  });
+
+  // The owner's report of 04/12/2026: three minutes after the publication, the French home page still said « Dernière
+  // collecte : 02/12/2026 ». Every page carries that date (Coque): the whole life of a page in the CDN, fresh then
+  // stale, is bounded, and the state it is rendered from is at most five minutes old (tests/donnees-lecture.test.ts).
+  it("never keeps a page, fresh then stale, longer than an hour: every page carries the date of the last collection", () => {
+    const duree = (valeur: string) =>
+      [...valeur.matchAll(/(?:max-age|stale-while-revalidate)=(\d+)/g)].reduce((somme, m) => somme + Number(m[1]), 0);
+    expect(duree(CACHE_AGREGAT)).toBeLessThanOrEqual(600);
+    expect(duree(CACHE_FICHE)).toBeLessThanOrEqual(3600);
+    const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
+    expect(regles.length).toBeGreaterThan(40);
+    for (const regle of regles) {
+      for (const entete of regle.headers) expect(duree(entete.value), regle.source).toBeLessThanOrEqual(3600);
+    }
   });
 
   it("gives every page of app/ a rule, and leaves every route its own Cache-Control (the review of PR 22)", () => {
@@ -68,7 +83,7 @@ describe("the data pages' shared cache (D.4)", () => {
     expect(contrainte.test("flux.xml")).toBe(false);
   });
 
-  it("keeps every text page an hour too: they carry the date of the last collection (the review of PR 22)", () => {
+  it("keeps every text page like an aggregated page too: they carry the date of the last collection (the review of PR 22)", () => {
     const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
     for (const page of [...PAGES_DE_TEXTE, ...PAGES_ANGLAISES]) {
       expect(valeurDe(regles, page.chemin), page.chemin).toEqual([

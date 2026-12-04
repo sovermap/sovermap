@@ -168,7 +168,7 @@ describe("the site's reading of the data (B.9)", () => {
     expect(cles[0]?.at(-1)).not.toBe(cles[3]?.at(-1));
   });
 
-  it("reads etat.json at most once an hour, as Sovermap-bot", async () => {
+  it("reads etat.json at most every five minutes, as Sovermap-bot", async () => {
     const g = github();
     publier(g, "2026-11-22");
     const { l, horloge } = lecteur(g);
@@ -180,6 +180,33 @@ describe("the site's reading of the data (B.9)", () => {
     await l.etat();
     expect(g.combien("etat.json")).toBe(2);
     expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/sovermap\.com\/methode\)$/);
+  });
+
+  // The owner's report of 04/12/2026: a page rendered after a publication carried the day before's collection, because the
+  // shared cache serves an entry past its lifetime once more while it reads it again, and the CDN kept that page.
+  it("serves the new day to the first page rendered after the shared copy's lifetime, with no later visit needed", async () => {
+    const g = github();
+    publier(g, "2026-11-21");
+    const horloge = { t: DEBUT };
+    const { entrees, memoriser } = partage(horloge);
+    // The reader of one function instance, then another one, which has nothing in memory: both go through the shared cache.
+    const premier = lecteur(g, { memoriser, horloge });
+    expect(await premier.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-21" });
+    // The publication of the next day; two hours without a single visit, the shared copy is far past its lifetime.
+    publier(g, "2026-11-22");
+    horloge.t += 2 * 3600 * 1000;
+    const autre = lecteur(g, { memoriser, horloge });
+    expect(entrees.size).toBeGreaterThan(0);
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-22" });
+    // And the same instance, five minutes after the first read of that day, reads it again for the next day.
+    publier(g, "2026-11-23");
+    horloge.t += HEURE;
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-23" });
+    // A failing GitHub leaves the copy that was read well, asked again a minute later (nothing else changes).
+    g.fichiers.set("etat.json", 503);
+    horloge.t += HEURE;
+    expect(await autre.l.etat()).toMatchObject({ statut: "ok", date: "2026-11-23" });
+    expect(autre.journal.length).toBeGreaterThan(0);
   });
 
   it("serves the last state read well, with its date, when a read fails, and logs every failure", async () => {

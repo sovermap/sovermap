@@ -1,7 +1,7 @@
 // The site reads Sovermap's data (brief B.9, plan § 4 and § 11): by the server only, from the published branch
 // « donnees » on raw.githubusercontent.com, never from the browser. Two caches, and both keep only what was read well:
 // - Next's data cache (`unstable_cache`: on Vercel, shared by the functions and kept across deployments): etat.json is
-//   read from GitHub at most once an hour, every other file once per checksum, and the state of each day is kept under
+//   read from GitHub at most every five minutes, every other file once per checksum, and the state of each day is kept under
 //   its date; when a read fails, the last state read well keeps being served (Next keeps a stale entry when its
 //   revalidation fails);
 // - a copy in the function's memory in front of it, so that a page does not read the shared cache for etat.json and the
@@ -69,8 +69,11 @@ export type Dependances = {
   fichiersEnMemoire?: number;
 };
 
-/** etat.json is read from GitHub at most once an hour. */
-export const DUREE_ETAT_S = 3600;
+/**
+ * etat.json is read from GitHub at most every five minutes (a new day must reach the pages soon: lib/cache.ts; raw.githubusercontent.com
+ * keeps a file five minutes itself).
+ */
+export const DUREE_ETAT_S = 300;
 /** After a failed read, GitHub is left alone for a minute; so is the shared cache, when its etat.json is old. */
 export const ATTENTE_MS = 60_000;
 export const FICHIERS_EN_MEMOIRE = 2000;
@@ -307,12 +310,15 @@ export class LecteurDonnees {
 
   async #rafraichir(maintenant: number): Promise<void> {
     try {
-      const lu = await this.#etatPartage();
+      let lu = await this.#etatPartage();
+      // A shared copy past its lifetime is served once more while Next reads it again: a page rendered now would carry
+      // the day before's collection, and the CDN would keep it. So GitHub is read for this very request (the failure,
+      // logged by the read, leaves the stale copy, asked again a minute later).
+      if (maintenant - lu.luA >= DUREE_ETAT_S * 1000) lu = await this.#lireEtat().catch(() => lu);
       // A new day for this function: its state is kept in the shared cache under its date, for the days after.
       if (this.#retenir(lu) && this.#etat !== null)
         await this.#etatDuJourPartage(this.#etat.etat.date).catch(() => null);
-      // A shared copy older than an hour: GitHub is being read again, or failing; the shared cache is asked a minute
-      // later.
+      // A copy still older than its lifetime: GitHub is failing; the shared cache is asked a minute later.
       if (maintenant - lu.luA >= DUREE_ETAT_S * 1000) this.#essaiSuivant = maintenant + ATTENTE_MS;
     } catch {
       // No shared copy, and GitHub failed (logged by the read): the copy in memory, if any.
@@ -320,7 +326,7 @@ export class LecteurDonnees {
     }
   }
 
-  /** The published state, or the last one read well; read from GitHub at most once an hour. */
+  /** The published state, or the last one read well; read from GitHub at most every five minutes. */
   async etat(): Promise<Lecture<EtatPublie>> {
     if (!sitePublic(this.#deps.env)) return { statut: "porte fermée" };
     const maintenant = this.#deps.maintenant();
