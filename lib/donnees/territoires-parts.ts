@@ -40,6 +40,10 @@ export function repartitionDe(domaines: Iterable<DomaineTerritoire>): Repartitio
 /** Whether a share is told with the words « au moins »: always, the undetermined domains being in the total only. */
 export const partHorsUE = (r: Repartition): number | null => (r.total === 0 ? null : r.horsUE / r.total);
 
+/** The share in whole percent, rounded DOWN: « at least X % » never says more than the data show. */
+export const pourcentEntier = (r: Repartition): number | null =>
+  r.total === 0 ? null : Math.floor((100 * r.horsUE) / r.total);
+
 /** Under this number of domains a share says little (a single site moves it by several points): the map says so. */
 export const SEUIL_PEU_DE_DOMAINES = 20;
 /** The lower bounds, in percent, of the classes 1 to 4 of the colour scale (class 0: under the first). */

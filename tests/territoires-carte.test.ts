@@ -7,6 +7,7 @@ import {
   classeDe,
   partsDe,
   partHorsUE,
+  pourcentEntier,
   repartitionDe,
   SEUIL_PEU_DE_DOMAINES,
 } from "@/lib/donnees/territoires-parts";
@@ -31,6 +32,9 @@ describe("the share outside the EU", () => {
     expect(r).toEqual({ total: 5, horsUE: 2, france: 1, ueHorsFrance: 1, nonDetermine: 1 });
     expect(partHorsUE(r)).toBeCloseTo(0.4);
     expect(partHorsUE(repartitionDe([]))).toBeNull();
+    // 2 of 17: 11.76 %, told « at least 11 % », never 12.
+    expect(pourcentEntier({ total: 17, horsUE: 2, france: 15, ueHorsFrance: 0, nonDetermine: 0 })).toBe(11);
+    expect(pourcentEntier(repartitionDe([]))).toBeNull();
   });
 
   it("puts a territory on the scale by its share, and hatches the one with too few domains", () => {
