@@ -19,15 +19,20 @@ export type OptionsCollecte = {
   parZone: number;
   /**
    * New zones per second under one parent (a top-level domain, a public suffix): the first question of a zone asks
-   * its parent for the delegation, and the resolver sends most of them to one of the parent's servers. 6 keeps that
-   * server under the limit of 10 questions per second, whatever the logs say (brief B.3).
+   * its parent for the delegation, and the resolver sends most of them to one of the parent's servers. Each opening
+   * costs that server about 2.5 questions (its NS, its DS, the addresses of its glueless name servers: 6 zones, 9 questions
+   * to the parent and 6 more in one second on 04/12/2026): 3 openings a second keep it near 7.5 questions a second, 6 gave
+   * 15 (brief B.3; the owner's answer to point 12, F.6, 04/12/2026).
    */
   parentParSeconde: number;
   /**
    * Questions per second to one name server (a host named in a zone's NS records), counted over every zone it serves:
    * a question of a delegated zone takes the same instant at each of its zone's name servers, so that no server, shared
    * by hundreds of domains or not, gets more of our questions than this in a second, whichever one the resolver picks
-   * (brief B.3). A zone whose servers are not known keeps a pace of its own.
+   * (brief B.3). A zone whose servers are not known keeps a pace of its own. 4 since 04/12/2026 (5 before; F.6): a server kept
+   * saturated at 5 questions of ours a second, each costing it up to 1.6 (AMPLIFICATION_PERMISE), is asked 8 a second on
+   * average, and the chance of a second above 10 is then near one in five (a Poisson count of mean 8); at 4, 6.4 on
+   * average: one in sixteen (the chance falls to a third; below 5 on average it is one in seventy).
    */
   serveurParSeconde: number;
   /**
@@ -104,6 +109,15 @@ export type OptionsCollecte = {
   hotesConnus?: ReadonlyMap<string, MesureNom>;
   /** The web name of a domain, for the emergency stop's count. */
   nomWebDe?: (domaine: string) => string | undefined;
+  /**
+   * The fallback (the owner's answer to point 12, 04/12/2026; docs/methode.md § 7): the public resolver Quad9, already
+   * held to its own pace by the caller (2 questions a second for everything the collection asks it). In the first pass,
+   * a domain that fails (its zone, its mail exchangers' question or its web name, as the emergency stop counts it) is
+   * asked to it, before it is counted: what it answers is kept as the domain's answer, marked « quad9 » (`chemin`);
+   * what it does not answer stays a failure, asked again by the attempts as before. The stop's threshold is therefore
+   * counted over the domains that still fail after the fallback. Without it, a domain that fails is counted at once.
+   */
+  repli?: ClientDns;
   /** Called once, when the emergency stop is decided, with its reason (the controls stop too). */
   surArret?: (raison: string) => void;
   reprises: number;
@@ -120,8 +134,8 @@ export const POLITESSE: Omit<OptionsCollecte, "zoneDe"> = {
   nomsParSeconde: 25,
   domainesParSeconde: 8,
   parZone: 2,
-  parentParSeconde: 6,
-  serveurParSeconde: 5,
+  parentParSeconde: 3,
+  serveurParSeconde: 4,
   enVol: 512,
   nomsParDomaine: 4,
   montee: { depart: 1, dureeMs: 10 * 60 * 1000 },
@@ -154,10 +168,29 @@ export type ResultatCollecte = {
   inacheves: Set<string>;
   /** The domains of the first pass left unmeasured at a trial's deadline (`finPremierePasse`); 0 otherwise. */
   premierePasseCoupee: number;
+  /**
+   * The fallback's work in the first pass (all 0 without `repli`): the domains asked to it, the zones and the web names
+   * it answered (kept, marked « quad9 »), the domains it did not answer (still failing), and the times it was taken for
+   * unreachable.
+   */
+  repli: { domaines: number; zones: number; noms: number; sansReponse: number; suspensions: number };
 };
 
 /** The pace at which the questions held by an emergency pause go out again, by default: the names' (POLITESSE). */
 const REPRISE_PAR_SECONDE = 25;
+
+/**
+ * Domains asked to the fallback resolver at once (`OptionsCollecte.repli`): the questions themselves keep the pace of
+ * the fallback's client (2 a second for everything asked to Quad9); this bounds the domains that wait on it.
+ */
+export const REPLI_EN_VOL = 8;
+/**
+ * Domains in a row whose every question to the fallback timed out: it is taken for unreachable, and left alone for
+ * REPLI_SUSPENSION_MS (the failures are then counted at once, as without it), so that a Quad9 that does not answer
+ * never slows the first pass: each such domain would wait up to 16 seconds.
+ */
+export const REPLI_SANS_REPONSE = 10;
+export const REPLI_SUSPENSION_MS = 10 * 60 * 1000;
 
 /** The client, with the per-zone limit on every question. */
 
@@ -215,6 +248,9 @@ const CRENEAUX_MAX = 5;
  * reviews of 22/11/2026).
  */
 export const PARENT_EN_VOL = 8;
+// (Kept at 8 on 04/12/2026, F.6: with a mean hold of about 2.8 s a place (the answer of the child zone's servers, and the
+// tail of the zones that never answer), 8 places give the 2.9 openings a second the published days reached, 2.4 for the
+// « fr » alone; 4 would have halved the first pass's speed. The openings' pace, not the places, spaces their questions.)
 /**
  * Upstream questions one of ours may cost and still keep a server, at our full pace (5 per second), under 8: a zone
  * whose questions cost more takes several instants per question (4 at most).
@@ -738,6 +774,7 @@ export async function collecter(
     arret: null,
     inacheves: new Set(),
     premierePasseCoupee: 0,
+    repli: { domaines: 0, zones: 0, noms: 0, sansReponse: 0, suspensions: 0 },
   };
   /** The first pass's domains opened and not yet counted: those still under way at a stop are « inachevés ». */
   const ouverts = new Set<string>();
@@ -824,21 +861,107 @@ export async function collecter(
     options.suivi?.(`${resultat.arret} ; plus aucune question, le jour ne sera pas publié`);
   };
 
-  const mesurerDomaine = async (domaine: string): Promise<void> => {
-    essai(domaine);
-    const zone = await mesurerZone(domaine, client);
+  /** A domain's zone is read (by the collection's resolver, or by the fallback): its hosts and its SPF record follow. */
+  const acheverDomaine = async (domaine: string, zone: MesureZone): Promise<void> => {
     resultat.domaines.set(domaine, zone);
     options.apresDomaine?.(domaine, zone);
     // At most 13 name servers and 10 mail exchangers per domain are asked: a domain that names hundreds of slow hosts
     // can never hold the collection (the records keep as many).
     await Promise.all([...zone.ns.slice(0, 13), ...zone.mx.slice(0, 10).map((m) => m.hote)].map(mesurerHote));
-    if (zone.spf !== null) resultat.spf.set(domaine, await etendreSpf(domaine, spfClient));
+    // The SPF record and the mail exchangers of a zone the fallback answered are known: the expansion does not ask the
+    // collection's resolver again for them (it failed for this very domain); every other lookup goes to it.
+    const resolveurDeLaZone: ResolveurSpf =
+      zone.chemin === "quad9"
+        ? {
+            ...spfClient,
+            spf: (d) => (d === domaine ? Promise.resolve(zone.spf) : spfClient.spf(d)),
+            mx: (d) => (d === domaine ? Promise.resolve(zone.mx.map((m) => m.hote)) : spfClient.mx(d)),
+          }
+        : spfClient;
+    if (zone.spf !== null) resultat.spf.set(domaine, await etendreSpf(domaine, resolveurDeLaZone));
     else resultat.spf.delete(domaine);
+  };
+
+  const mesurerDomaine = async (domaine: string): Promise<void> => {
+    essai(domaine);
+    const zone = await mesurerZone(domaine, client);
+    // An attempt (a domain whose SPF list failed, or whose CAA or TXT question did) never replaces the fallback's whole
+    // answer with a failure of the collection's resolver; one of its own that succeeds does (its path is the first's).
+    const actuelle = resultat.domaines.get(domaine);
+    await acheverDomaine(domaine, actuelle?.chemin === "quad9" && domaineEnEchec(zone) ? actuelle : zone);
   };
 
   const mesurerUnNom = async (nom: string): Promise<void> => {
     essai(nom);
     resultat.noms.set(nom, await mesurerNom(nom, client));
+  };
+
+  // The fallback (OptionsCollecte.repli): a domain of the first pass that fails is asked to it before the stop counts
+  // it. What a measurement of the fallback must show to be kept: for a zone, its name servers or its SOA (state « ok »),
+  // its mail exchangers' question answered, and none of its other questions failed (a zone left half-failed would be
+  // asked again by an attempt, whose own failure never replaces it, but it is simpler never to mix them); for a web
+  // name, an answer, with or without addresses (« ok » or « nodata »). Never a NXDOMAIN: Quad9 blocks the domains it
+  // takes for malicious by answering NXDOMAIN (docs/sources.md, card 13), and that is no proof that a name does not
+  // exist; a name or a zone that Quad9 does not answer with a record stays a failure of the collection.
+  const repliEnVol = new ParZone(REPLI_EN_VOL);
+  /** The domains in a row whose every question to the fallback timed out, and until when it is left alone. */
+  let repliSansReponse = 0;
+  let repliSuspenduJusqua = 0;
+  const repassable = (m: { echec: MesureNom["echec"] }) => m.echec !== "ERREUR";
+  const rattraper = async (unite: string): Promise<void> => {
+    const repli = options.repli;
+    if (repli === undefined || resultat.arret !== null || horloge.maintenant() < repliSuspenduJusqua) return;
+    const zone = resultat.domaines.get(unite);
+    const web = options.nomWebDe?.(unite);
+    const zoneAReposer =
+      zone !== undefined && (zone.etat === "echec" || zone.mxEtat === "echec") && repassable(zone) ? zone : null;
+    const nomsAReposer = (web === undefined ? (parUnite.get(unite) ?? []) : [web]).filter((n) => {
+      const m = resultat.noms.get(n);
+      return m !== undefined && m.etat === "echec" && repassable(m);
+    });
+    if (zoneAReposer === null && nomsAReposer.length === 0) return;
+    await repliEnVol.prendre("quad9");
+    try {
+      // The stop, or the fallback's suspension, may have come while the domain waited for its place.
+      if (resultat.arret !== null || horloge.maintenant() < repliSuspenduJusqua) return;
+      resultat.repli.domaines += 1;
+      let repondu = false;
+      let silence = true;
+      if (zoneAReposer !== null) {
+        const z = await mesurerZone(unite, repli);
+        if (!(z.etat === "echec" && z.echec === "TIMEOUT")) silence = false;
+        if (z.etat === "ok" && z.mxEtat !== "echec" && z.echecs.length === 0) {
+          // Another domain's stop may have come while the zone was asked: the day is lost, nothing more is kept.
+          if (resultat.arret === null) {
+            await acheverDomaine(unite, { ...z, chemin: "quad9" });
+            resultat.repli.zones += 1;
+            repondu = true;
+          }
+        }
+      }
+      for (const nom of nomsAReposer) {
+        const m = await mesurerNom(nom, repli);
+        if (!(m.etat === "echec" && m.echec === "TIMEOUT")) silence = false;
+        if ((m.etat === "ok" || m.etat === "nodata") && resultat.arret === null) {
+          resultat.noms.set(nom, { ...m, chemin: "quad9" });
+          resultat.repli.noms += 1;
+          repondu = true;
+        }
+      }
+      if (!repondu) resultat.repli.sansReponse += 1;
+      repliSansReponse = silence ? repliSansReponse + 1 : 0;
+      if (repliSansReponse >= REPLI_SANS_REPONSE) {
+        repliSansReponse = 0;
+        repliSuspenduJusqua = horloge.maintenant() + REPLI_SUSPENSION_MS;
+        resultat.repli.suspensions += 1;
+        options.suivi?.(
+          `repli par Quad9 suspendu ${REPLI_SUSPENSION_MS / 60_000} min : ${REPLI_SANS_REPONSE} domaines de suite sans ` +
+            `aucune réponse (délais d'attente) ; leurs échecs se comptent aussitôt`,
+        );
+      }
+    } finally {
+      repliEnVol.rendre("quad9");
+    }
   };
 
   /** Runs the tasks `enVol` at a time; returns how many were left untaken at its end time (0 when none was). */
@@ -929,6 +1052,8 @@ export async function collecter(
           await mesurerUnNom(nom);
         }),
       ]);
+      // A domain that failed is asked to the fallback first: the stop counts what still fails after it.
+      await rattraper(unite);
       noterUnite(unite, sonEpoque);
       ouverts.delete(unite);
     }),
@@ -944,6 +1069,14 @@ export async function collecter(
       `${attente.questions} ont attendu une place (${Math.round(attente.ms / 1000)} s en tout ; ${PARENT_EN_VOL} au ` +
       `plus en attente par registre) ; reprises sans plafond`,
   );
+  if (options.repli !== undefined) {
+    const r = resultat.repli;
+    options.suivi?.(
+      `repli par Quad9, première passe : ${r.domaines} domaines reposés, ${r.zones} zones et ${r.noms} noms web ` +
+        `répondus (gardés, marqués « quad9 »), ${r.sansReponse} sans réponse utile (encore en échec), ` +
+        `${r.suspensions} suspension(s)`,
+    );
+  }
   client.leverPlafondParents();
   options.apresPremierePasse?.(resultat);
 

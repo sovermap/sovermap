@@ -102,10 +102,12 @@ export const NOM: Schema = objet(
     niveau,
     raison,
     controle: { ...objet({ resolveur: texte(60), accord: { type: "boolean" } }), type: ["object", "null"] },
+    // Written only when the answer came from the fallback resolver (Quad9); absent: the collection's own (knot-local).
+    chemin: { enum: ["quad9"] },
     tronque: { enum: [true] },
     reduit: { enum: [true] },
   },
-  ["tronque", "reduit", "raison"],
+  ["chemin", "tronque", "reduit", "raison"],
 );
 
 export const DOMAINE: Schema = objet(
@@ -118,17 +120,22 @@ export const DOMAINE: Schema = objet(
     organismes: { type: "integer", minimum: 0 },
     ministeres: liste(texte(80), 50),
     noms: { type: "integer", minimum: 1 },
-    zone: objet({
-      etat: etatNom,
-      echec,
-      ns: liste(nomDns, 50),
-      soa: { ...nomDns, type: ["string", "null"] },
-      ds: { type: ["boolean", "null"] },
-      caa: {
-        ...liste(objet({ propriete: { enum: ["issue", "issuewild"] }, valeur: texte(255) }), 50),
-        type: ["array", "null"],
+    zone: objet(
+      {
+        etat: etatNom,
+        echec,
+        ns: liste(nomDns, 50),
+        soa: { ...nomDns, type: ["string", "null"] },
+        ds: { type: ["boolean", "null"] },
+        caa: {
+          ...liste(objet({ propriete: { enum: ["issue", "issuewild"] }, valeur: texte(255) }), 50),
+          type: ["array", "null"],
+        },
+        // Written only when the zone's questions were answered by the fallback resolver (Quad9).
+        chemin: { enum: ["quad9"] },
       },
-    }),
+      ["chemin"],
+    ),
     serveursDeNoms: objet({ hotes: liste(hote, 50), categorie, horsUE, niveau, raison }, ["raison"]),
     messagerie: objet(
       {

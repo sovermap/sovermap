@@ -113,8 +113,8 @@ const VERSION_CLASSEMENT = 1;
 /** After an emergency stop, the failures asked again to Quad9, for the diagnosis only (the day is never published). */
 const CONFIRMATIONS_APRES_ARRET = 50;
 
-/** The method's version (docs/methode.md § 11): 0.2 until the rule C2-4 of chantier 2 (part C). */
-const METHODE = "0.4";
+/** The method's version (docs/methode.md § 11): 0.4.1, the fallback by Quad9 of the first pass (§ 7), after the 0.4 of the end of « non déterminé ». */
+const METHODE = "0.4.1";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
@@ -723,6 +723,9 @@ async function principal(): Promise<number> {
         zoneDe,
         suivi,
         nomWebDe: (domaine) => nomsWeb.get(domaine),
+        // The fallback: a domain that fails in the first pass is asked to Quad9 before the stop counts it (methode § 7).
+        // The same client as the controls: everything the collection asks Quad9 shares its 2 questions a second.
+        repli: quad9,
         surArret: () => {
           finControles = Date.now();
         },
@@ -963,6 +966,12 @@ async function principal(): Promise<number> {
   for (const m of mesures.noms.values())
     if (m.etat === "echec") echecsParCode[m.echec ?? "ERREUR"] = (echecsParCode[m.echec ?? "ERREUR"] ?? 0) + 1;
   const tauxEchec = mesuresNoms.length === 0 ? 1 : echecs / mesuresNoms.length;
+  // What the fallback (Quad9) answered in place of a failure of the collection's resolver (methode § 7): the zones and
+  // the names whose answer carries the path « quad9 ». The guards below count the failures that remain after it.
+  const cheminQuad9 = {
+    domaines: [...mesures.domaines.values()].filter((z) => z.chemin === "quad9").length,
+    noms: [...mesures.noms.values()].filter((m) => m.chemin === "quad9").length,
+  };
   // The guard counts the units (the domains of decision D1): a domain fails when its zone, its mail exchangers' question
   // or its web name fails. One
   // broken zone that holds hundreds of names of the list does not block the publication by itself.
@@ -1197,7 +1206,8 @@ async function principal(): Promise<number> {
       ok: tauxEchecDomaines < SEUIL_ECHECS,
       detail:
         `domaines : ${echecsNonConfirmes} sur ${jour.domaines.size} (${(100 * tauxEchecDomaines).toFixed(2)} %) ; ` +
-        `noms en échec : ${echecs} sur ${mesuresNoms.length}`,
+        `noms en échec : ${echecs} sur ${mesuresNoms.length} ; comptés après le repli par Quad9 ` +
+        `(${cheminQuad9.domaines} zones et ${cheminQuad9.noms} noms répondus par lui)`,
     },
     {
       nom: "pannes confirmées sous 8 %",
@@ -1320,6 +1330,8 @@ async function principal(): Promise<number> {
       tauxEchecNonConfirmesPourcent: Math.round(10000 * tauxEchecDomaines) / 100,
       pannesConfirmees,
       pannesConfirmeesPourcent: Math.round(10000 * tauxPannes) / 100,
+      // The zones and the names answered by Quad9, the fallback, in place of a failure of the collection's resolver.
+      cheminQuad9,
       domaines: b.etat.domaines.size,
       domainesEtat: [...b.etat.domaines.values()].filter((d) => d.perimetre === "État").length,
       exclus: Object.fromEntries(liste.exclus),
@@ -1406,6 +1418,11 @@ async function principal(): Promise<number> {
         ]
       : []),
     `- Noms mesurés : ${mesuresNoms.length} sur ${liste.noms.size} ; domaines : ${b.etat.domaines.size} ; durée : ${etatJson.collecte.dureeMinutes} min.`,
+    `- Repli par Quad9 (méthode § 7) : ${cheminQuad9.domaines} zones et ${cheminQuad9.noms} noms web répondus par Quad9, gardés et marqués « quad9 », là où le résolveur de la collecte avait échoué en première passe (${
+      b.etat.domaines.size === 0
+        ? "0"
+        : String(Math.round((1000 * cheminQuad9.domaines) / b.etat.domaines.size) / 10).replace(".", ",")
+    } % des domaines) ; les échecs et les gardes-fous qui suivent comptent ce qui échoue encore après lui.`,
     `- Règle « sous-zone interne » (méthode § 3) : ${
       regleInterne.etat === "appliquée"
         ? `${liste.exclus.get("sous-zone interne") ?? 0} noms écartés`

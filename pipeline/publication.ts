@@ -60,6 +60,12 @@ export type EnregistrementNom = {
    * control).
    */
   controle: { resolveur: string; accord: boolean } | null;
+  /**
+   * « quad9 » when the name's answer came from the fallback resolver (methode § 7, 0.4.1), written only then: a record
+   * without it was measured by the collection's own resolver (« knot-local »). The control resolver's agreement is then
+   * not an independent one: today's control, which is the same resolver, is never counted (etat-du-jour.ts).
+   */
+  chemin?: "quad9";
   /** The record was shortened to stay within its size (borner.ts): its lists are partial. */
   tronque?: true;
   /**
@@ -102,6 +108,12 @@ export type EnregistrementDomaine = {
     ds: boolean | null;
     /** null: the CAA question failed. */
     caa: { propriete: string; valeur: string }[] | null;
+    /**
+     * « quad9 » when the zone's questions (name servers, SOA, CAA, mail exchangers, SPF record) were answered by the
+     * fallback resolver (methode § 7, 0.4.1), written only then; the addresses of its hosts and the expansion of its
+     * SPF record are measured by the collection's own resolver in any case.
+     */
+    chemin?: "quad9";
   };
   serveursDeNoms: { hotes: Hote[]; categorie: Categorie; horsUE: boolean | null; niveau: Niveau; raison?: Raison };
   messagerie: {
