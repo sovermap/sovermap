@@ -11,6 +11,7 @@ import {
   lireIndexTerritoires,
 } from "./territoires";
 import { sitePublic } from "@/lib/site";
+import { partsDe, type PartsDuJour } from "./territoires-parts";
 
 /** index/territoires.json of the day, checked. */
 export async function indexTerritoiresDuJour(): Promise<IndexTerritoires> {
@@ -40,4 +41,15 @@ export async function fichierDepartementDuJour(code: string): Promise<FichierDep
   // never cached (the review of PR 22; fiche() treats a record of another day the same way).
   if (lu.statut === "ok" && etat.statut === "ok" && lu.date !== etat.date) indisponible();
   return fichier;
+}
+
+/**
+ * Every répartition of the day (lib/donnees/territoires-parts.ts), from the 101 département files: the proposals of the
+ * map count the share of each territory themselves. At the choice, the collection writes the shares into
+ * index/territoires.json, and this function reads them there instead.
+ */
+export async function partsDuJour(index: IndexTerritoires): Promise<PartsDuJour> {
+  const fichiers = new Map<string, FichierDepartement>();
+  await Promise.all([...index.departements.keys()].map(async (code) => fichiers.set(code, await fichierDepartementDuJour(code))));
+  return partsDe(index, fichiers);
 }

@@ -655,4 +655,6 @@ export const en = {
   atlas: NAVIGATEUR_EN.atlas,
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_EN.recherche,
+  /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
+  carteTerritoires: NAVIGATEUR_EN.carteTerritoires,
 } as const satisfies Dictionnaire;

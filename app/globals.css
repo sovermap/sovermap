@@ -1561,3 +1561,78 @@
   font-size: 0.875rem;
   color: var(--color-discret);
 }
+
+/* The map of the territories, in its proposals (rule 0.4 of chantier 4). The colour scale is the accent, which means
+   « outside the EU », in five steps mixed into the surface in OKLab; the text on a step is the charter's own: its
+   contrast is 4.9 or more (steps 0 to 2, text colour) and 4.8 or more (steps 3 and 4, text on the accent). A territory
+   with too few domains is hatched, never coloured: its share would say little. */
+:root {
+  --part-0: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface-2));
+  --part-1: color-mix(in oklab, var(--color-accent) 30%, var(--color-surface-2));
+  --part-2: color-mix(in oklab, var(--color-accent) 47%, var(--color-surface-2));
+  --part-3: color-mix(in oklab, var(--color-accent) 78%, var(--color-surface-2));
+  --part-4: var(--color-accent);
+  --hachure: repeating-linear-gradient(135deg, var(--color-discret) 0 1px, transparent 1px 5px);
+}
+.part-0 {
+  --part: var(--part-0);
+  --sur-part: var(--color-encre);
+}
+.part-1 {
+  --part: var(--part-1);
+  --sur-part: var(--color-encre);
+}
+.part-2 {
+  --part: var(--part-2);
+  --sur-part: var(--color-encre);
+}
+.part-3 {
+  --part: var(--part-3);
+  --sur-part: var(--color-sur-accent);
+}
+.part-4 {
+  --part: var(--part-4);
+  --sur-part: var(--color-sur-accent);
+}
+.part-peu {
+  --part: var(--color-surface);
+  --sur-part: var(--color-encre);
+}
+.pastille {
+  display: inline-block;
+  flex: none;
+  width: 1.5rem;
+  height: 1rem;
+  border: 1px solid var(--color-trait-fort);
+  background-color: var(--part);
+}
+.pastille.part-peu {
+  background-image: var(--hachure);
+}
+.legende-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.legende-mesure {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.legende-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.legende-classes li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.recherche-commune {
+  max-width: 28rem;
+}

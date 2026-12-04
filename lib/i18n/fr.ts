@@ -642,6 +642,8 @@ export const fr = {
   atlas: NAVIGATEUR_FR.atlas,
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_FR.recherche,
+  /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
+  carteTerritoires: NAVIGATEUR_FR.carteTerritoires,
 } as const;
 
 export type Dictionary = typeof fr;

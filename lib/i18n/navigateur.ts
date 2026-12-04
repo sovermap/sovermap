@@ -4,6 +4,9 @@
 // from here, in their own place, so that each text keeps one source and tests/i18n-parite.test.ts still compares them.
 import type { Dictionnaire, Langue } from "./langue";
 
+/** The narrow no-break space of French percentages (lib/i18n/format.ts). */
+const FINE = String.fromCharCode(0x202f);
+
 const NBSP = " ";
 
 export const NAVIGATEUR_FR = {
@@ -81,6 +84,44 @@ export const NAVIGATEUR_FR = {
       securiteSociale: "Organisme de sécurité sociale",
     },
     categorieEtat: `Domaine, périmètre «${NBSP}État${NBSP}»`,
+  },
+  /** The map of the territories, in its proposals (rule 0.4 of chantier 4): what the pages and the browser's parts say. */
+  carteTerritoires: {
+    commun: {
+      mesure: "Part des domaines servis hors de l’Union européenne",
+      definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne. Les domaines dont le siège n’est pas déterminé comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
+      legende: "Légende",
+      paliers: [
+        `moins de 5${FINE}%`,
+        `5 à 10${FINE}%`,
+        `10 à 15${FINE}%`,
+        `15 à 20${FINE}%`,
+        `20${FINE}% ou plus`,
+      ],
+      peu: (seuil: string) => `moins de ${seuil}${NBSP}domaines${NBSP}: part trop fragile pour se comparer`,
+      domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
+      chiffre: (nom: string, domaines: string, pourcent: string) =>
+        `${nom}${NBSP}: ${domaines}, dont au moins ${pourcent} hors UE`,
+      chiffrePeu: (nom: string, domaines: string) =>
+        `${nom}${NBSP}: ${domaines} seulement, la part n’est pas significative`,
+      horsUE: "hors UE",
+      nonDetermine: "non déterminé",
+      repartition: "Répartition des domaines",
+      categories: {
+        france: "France",
+        ueHorsFrance: "UE hors France",
+        horsUE: "hors UE",
+        nonDetermine: "non déterminé",
+      },
+      recherche: {
+        libelle: "Chercher une commune",
+        exemple: "Rennes, Acigné, Saint-Denis…",
+        chargement: "Chargement de la liste des communes…",
+        erreur: "La recherche n’a pas pu se charger. Réessayez plus tard.",
+        nombre: (n: number) => (n === 0 ? "Aucune commune" : n === 1 ? "1 commune" : `${n}${NBSP}communes`),
+        detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
+      },
+    },
   },
 } as const;
 
@@ -163,10 +204,42 @@ export const NAVIGATEUR_EN = {
     },
     categorieEtat: "Domain, ‘State’ scope",
   },
+  /** The map of the territories, in its proposals (rule 0.4 of chantier 4): what the pages and the browser's parts say. */
+  carteTerritoires: {
+    commun: {
+      mesure: "Share of domains served outside the European Union",
+      definition:
+        "For each territory, the share of its domains whose retained headquarters is outside the European Union. Domains whose headquarters is not determined count in the total, never in the share: it is a minimum.",
+      legende: "Legend",
+      paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
+      peu: (seuil: string) => `fewer than ${seuil} domains: too fragile a share to compare`,
+      domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
+      chiffre: (nom: string, domaines: string, pourcent: string) =>
+        `${nom}: ${domaines}, at least ${pourcent} outside the EU`,
+      chiffrePeu: (nom: string, domaines: string) => `${nom}: only ${domaines}, the share is not significant`,
+      horsUE: "outside the EU",
+      nonDetermine: "not determined",
+      repartition: "Breakdown of the domains",
+      categories: {
+        france: "France",
+        ueHorsFrance: "EU outside France",
+        horsUE: "outside the EU",
+        nonDetermine: "not determined",
+      },
+      recherche: {
+        libelle: "Find a commune",
+        exemple: "Rennes, Acigné, Saint-Denis…",
+        chargement: "Loading the list of communes…",
+        erreur: "The search could not load. Try again later.",
+        nombre: (n: number) => (n === 0 ? "No commune" : n === 1 ? "1 commune" : `${n} communes`),
+        detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
+      },
+    },
+  },
 } as const;
 
 /** The browser's sections of a language. */
-export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche">;
+export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche" | "carteTerritoires">;
 
 /** The browser's sections, by language. */
 export const NAVIGATEUR: Readonly<Record<Langue, TextesNavigateur>> = { fr: NAVIGATEUR_FR, en: NAVIGATEUR_EN };

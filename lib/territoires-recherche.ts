@@ -1,0 +1,90 @@
+// The search of a commune (proposals of the territories' map, rule 0.4): an index of the day's communes, sent whole at the
+// first use (never piecemeal, which would tell what is typed: lib/recherche.ts) and searched in the browser. Pure: the
+// server writes it (`communesEnJson`), the browser reads it (`lireIndexCommunes`) and searches it (`chercherCommunes`).
+// In the file, a commune is [its code without its département's, its name, its domains, its domains outside the EU],
+// under its département's [code, name, list], so that no code is written twice.
+import { adresseCommune, adresseDepartement } from "./donnees/territoires";
+import type { PartsDuJour } from "./donnees/territoires-parts";
+import { comparable } from "./recherche";
+
+export type CommuneRecherche = {
+  /** The official code, five characters (« 35238 », « 2A004 », « 97411 »). */
+  code: string;
+  nom: string;
+  /** Its département's code, and its name. */
+  dep: string;
+  depNom: string;
+  /** Domains attached to the commune, and those among them whose retained seat is outside the EU. */
+  n: number;
+  h: number;
+  /** The name as the search compares it (no accents, no case). */
+  cle: string;
+};
+
+export type IndexCommunes = { communes: CommuneRecherche[] };
+
+/** The file the browser loads: [version, [département's code, name, [[suffix, name, n, h], …]], …]. */
+export type CommunesJson = { v: 1; d: [string, string, [string, string, number, number][]][] };
+
+/** The index as the server writes it, from the day's répartitions and the départements' names. */
+export function communesEnJson(parts: PartsDuJour, noms: ReadonlyMap<string, string>): CommunesJson {
+  const d: CommunesJson["d"] = [];
+  for (const [dep, liste] of parts.communes) {
+    d.push([
+      dep,
+      noms.get(dep) ?? dep,
+      liste.map((c): [string, string, number, number] => [c.code.slice(dep.length), c.nom, c.n, c.h]),
+    ]);
+  }
+  return { v: 1, d };
+}
+
+const CODE_DEP = /^(?:[0-9]{2}|2[AB]|9[78][0-9])$/;
+const SUFFIXE = /^[0-9A-B]{2,3}$/;
+const entier = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+
+/** The index read from its file, checked at the border: null when the file is not what the server writes. */
+export function lireIndexCommunes(valeur: unknown): IndexCommunes | null {
+  if (typeof valeur !== "object" || valeur === null || (valeur as { v?: unknown }).v !== 1) return null;
+  const liste = (valeur as { d?: unknown }).d;
+  if (!Array.isArray(liste) || liste.length > 200) return null;
+  const communes: CommuneRecherche[] = [];
+  for (const brut of liste) {
+    if (!Array.isArray(brut) || brut.length !== 3) return null;
+    const [dep, depNom, suivantes] = brut as unknown[];
+    if (typeof dep !== "string" || !CODE_DEP.test(dep) || typeof depNom !== "string" || !Array.isArray(suivantes)) return null;
+    for (const c of suivantes) {
+      if (!Array.isArray(c) || c.length !== 4) return null;
+      const [suffixe, nom, n, h] = c as unknown[];
+      if (typeof suffixe !== "string" || !SUFFIXE.test(suffixe) || typeof nom !== "string" || nom.length > 120) return null;
+      if (!entier(n) || !entier(h) || h > n) return null;
+      communes.push({ code: `${dep}${suffixe}`, nom, dep, depNom, n, h, cle: comparable(nom) });
+    }
+    if (communes.length > 40000) return null;
+  }
+  return { communes };
+}
+
+/**
+ * The communes that match what is typed, at most `max`, in the order of the names within each rank: those whose name
+ * begins with it, then those with a word that begins with it, then (from three characters) those that contain it. Never
+ * ranked by what they hold.
+ */
+export function chercherCommunes(index: IndexCommunes, saisie: string, max = 8): CommuneRecherche[] {
+  const q = comparable(saisie).trim().replace(/\s+/g, " ");
+  if (q.length < 2) return [];
+  const rangs: CommuneRecherche[][] = [[], [], []];
+  for (const c of index.communes) {
+    const pos = c.cle.indexOf(q);
+    if (pos < 0) continue;
+    if (pos === 0) rangs[0]?.push(c);
+    else if (/[^a-z0-9]/.test(c.cle.charAt(pos - 1))) rangs[1]?.push(c);
+    else if (q.length >= 3) rangs[2]?.push(c);
+  }
+  const parNom = (a: CommuneRecherche, b: CommuneRecherche) => a.nom.localeCompare(b.nom, "fr") || a.code.localeCompare(b.code);
+  return rangs.flatMap((r) => r.sort(parNom)).slice(0, max);
+}
+
+/** The addresses of the commune's page and of its département's, in French (`chemin(langue, …)` makes the English one). */
+export const adresseDeCommune = (c: CommuneRecherche) => adresseCommune(c.code, c.nom);
+export const adresseDuDepartement = (c: CommuneRecherche) => adresseDepartement(c.dep, c.depNom);
