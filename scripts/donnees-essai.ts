@@ -108,18 +108,25 @@ const etat: Etat = {
 
 // Made-up data: never « published », as their etat.json says (pipeline/citer.ts).
 const figures = chiffres(etat, "0.2.1", DATE_ESSAI, false);
-// The figures' history (agregats/historique.json, its real format): a made-up day before and the day, so that the
-// Atlas's time slider shows (it appears from two published days); the day brings new rules.
-const veille = { perimetre: "État", domaines: 2, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 1 };
+// The figures' history (agregats/historique.json, its real format), for the Quality page's section: a day measured with
+// other rules (never shown), the day the new rules began, and the day: two comparable days, the first of them the
+// 20/11/2026, and a sentence that says the days before are left out.
+const veille = { perimetre: "État", domaines: 3, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 1 };
 const historique = {
   jours: [
     {
-      date: "2026-11-20",
+      date: "2026-11-19",
       methode: "0.2.0",
       reglesChangees: false,
-      chiffreTitre: { ...veille, auMoinsPourcent: 0, probablePourcent: 0, nonDeterminePourcent: 50 },
+      chiffreTitre: { ...veille, auMoinsPourcent: 0, probablePourcent: 0, nonDeterminePourcent: 33.3 },
     },
-    { date: DATE_ESSAI, methode: "0.2.1", reglesChangees: true, chiffreTitre: figures["chiffreTitre"] },
+    {
+      date: "2026-11-20",
+      methode: "0.2.1",
+      reglesChangees: true,
+      chiffreTitre: { ...veille, horsUEConfirme: 1, auMoinsPourcent: 33.3, probablePourcent: 0, nonDeterminePourcent: 33.3 },
+    },
+    { date: DATE_ESSAI, methode: "0.2.1", reglesChangees: false, chiffreTitre: figures["chiffreTitre"] },
   ],
 };
 

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { dateFr, nombre } from "../lib/i18n/format";
+import { dateEn, dateFr, nombre, pourcent, pourcentEn } from "../lib/i18n/format";
+import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { donneesOuvertes as donneesOuvertesEn } from "../lib/i18n/en-donnees";
 import { donneesOuvertes } from "../lib/i18n/fr-donnees";
@@ -480,17 +481,43 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
   await expect(lien).toHaveAttribute("href", "/territoires");
 });
 
-test("site complet : le curseur du temps montre chaque jour publié, au clavier", async ({ page }) => {
-  await page.goto("/");
-  const curseur = page.getByLabel(fr.atlas.temps.libelle);
-  const zone = page.locator(".curseur-temps");
-  await expect(curseur).toHaveAttribute("aria-valuetext", dateFr("2026-11-21"));
-  await expect(zone).toContainText(fr.atlas.temps.reglesChangees("0.2.1"));
-  await curseur.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(curseur).toHaveAttribute("aria-valuetext", dateFr("2026-11-20"));
-  await expect(zone.locator("p[aria-live]")).toContainText(dateFr("2026-11-20"));
-  await expect(zone).not.toContainText(fr.atlas.temps.reglesChangees("0.2.1"));
+// The figure's history is on the Quality page only (owner's decision of 04/12/2026: nothing on the home page).
+test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en français et en anglais", async ({ page }) => {
+  for (const [chemin, titre] of [
+    ["/", fr.historique.titre],
+    ["/en", en.historique.titre],
+  ] as const) {
+    await page.goto(chemin);
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator(".curseur-temps")).toHaveCount(0);
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: titre })).toHaveCount(0);
+    await expect(page.locator(".hist-d")).toHaveCount(0);
+  }
+});
+
+test("site complet : la page Qualité montre l'historique du chiffre, des barres depuis zéro et une phrase, en français et en anglais", async ({
+  page,
+}) => {
+  // The made-up history has three days: the first was measured with other rules, the second is the day the new rules
+  // began, the third is the day: two comparable days, from 20/11/2026.
+  const langues = [
+    { chemin: "/qualite", t: fr.historique, date: dateFr, pc: pourcent },
+    { chemin: "/en/qualite", t: en.historique, date: dateEn, pc: pourcentEn },
+  ] as const;
+  for (const { chemin, t, date, pc } of langues) {
+    await page.goto(chemin);
+    const section = page.locator("section.hist-d");
+    await expect(section.getByRole("heading", { name: t.titre })).toBeVisible();
+    await expect(section).toContainText(t.compare("0.2.1", date("2026-11-20"), true));
+    await expect(section.locator(".hist-barres rect")).toHaveCount(2);
+    const valeurs = section.locator("ul.cache li");
+    await expect(valeurs).toHaveCount(2);
+    await expect(valeurs.nth(0)).toHaveText(t.barres.jour(date("2026-11-20"), pc(33.3, 1)));
+    await expect(valeurs.nth(1)).toContainText(date("2026-11-21"));
+    // Nothing is stored, nothing is hatched, no table, no legend.
+    await expect(section.locator("table, legend, pattern")).toHaveCount(0);
+  }
 });
 
 test("site complet : la recherche charge son index une fois et trouve un domaine par le début d'un mot", async ({
@@ -663,7 +690,7 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: no cookie, nothing in localStorage,
 // sessionStorage or IndexedDB. Proved on every kind of page, then after what a visitor does: the menu (on a phone), the
-// globe, the time slider, the search and its result, the Expert mode (the owner's correction 7 at point 17).
+// globe, the search and its result, the Expert mode (the owner's correction 7 at point 17).
 test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de page", async ({
   page,
   context,
@@ -690,14 +717,12 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
     await page.getByRole("button", { name: fr.globe.terminer }).click();
   }
   await page.getByRole("button", { name: fr.globe.recentrer }).click();
-  await page.getByLabel(fr.atlas.temps.libelle).focus();
-  await page.keyboard.press("ArrowLeft");
   await page.getByLabel(fr.recherche.libelle).fill("serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
   await page.waitForURL("**/radiographie/service.example");
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
   await page.waitForURL(/mode=expert/);
-  await rienEcrit("après le menu, le globe, le curseur du temps, la recherche et le mode Expert");
+  await rienEcrit("après le menu, le globe, la recherche et le mode Expert");
 });
 
 // The pages of answers (chantier 4, G.2): the frequently asked questions and « Citer Sovermap » name figures of the day
