@@ -1419,6 +1419,8 @@
     stroke: var(--color-discret);
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
+    /* Drawn above the shapes: a click or a hover on a border reaches the territory under it, never a path without a code. */
+    pointer-events: none;
   }
 
   .carte-encart {
@@ -2022,6 +2024,16 @@ a.etiquette-pays:focus-visible {
 .carte-communes li.choisie {
   background: var(--color-surface-2);
   font-weight: 600;
+}
+/* A commune's link is a touch target of 44 px at least (.claude/rules/ui.md): the row's own padding gives way to it. */
+.carte-communes li {
+  align-items: center;
+  padding-block: 0;
+}
+.carte-communes li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .carte-liens {
   margin: 0.5rem 0 0;

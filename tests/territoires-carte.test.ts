@@ -126,6 +126,31 @@ describe("the search of a commune", () => {
     expect(chercherCommunes(index!, "zzz")).toEqual([]);
   });
 
+  // The fresh review of PR 55: only the first place where the text occurs was looked at.
+  it("finds a word that begins with the text even when the text first occurs inside an earlier word", () => {
+    const autre = lireIndexCommunes({
+      v: 1,
+      d: [
+        [
+          "01",
+          "Ain",
+          [
+            ["001", "Saint-Genest-en-Bresse", 1, 0],
+            ["002", "Bourg", 1, 0],
+            ["003", "Enchenne", 1, 0],
+          ],
+        ],
+      ],
+    });
+    // « en » begins « Enchenne » (the first rank: its name), and is the word « en » of « Saint-Genest-en-Bresse » (the second
+    // rank: a word), after having been found inside « Genest », which alone would drop it (two characters never reach the
+    // third rank, what a name contains).
+    expect(chercherCommunes(autre!, "en").map((c) => c.nom)).toEqual(["Enchenne", "Saint-Genest-en-Bresse"]);
+    // Three characters: what a name contains (the third rank) and a word that begins with it (the second).
+    expect(chercherCommunes(autre!, "nes").map((c) => c.nom)).toEqual(["Saint-Genest-en-Bresse"]);
+    expect(chercherCommunes(autre!, "bres").map((c) => c.nom)).toEqual(["Saint-Genest-en-Bresse"]);
+  });
+
   it("is written from the day's département files, a code without its département's, in the index's order", () => {
     const territoires = lireIndexTerritoires({
       regions: {},

@@ -689,8 +689,9 @@ export const en = {
       "This “at least” is not the home page’s: that figure counts only the headquarters confirmed by two sources, while a territory’s share also counts the probable ones.",
     jamaisSeule:
       "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
-    hachures:
-      "A hatched territory has fewer than 20 domains: a single site would move its share by several points, so no share is given.",
+    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
+    hachures: (seuil: string) =>
+      `A hatched territory has fewer than ${seuil} domains: a single site would move its share by several points, so no share is given.`,
     clavier:
       "By keyboard, the shapes of the map do not take focus: the list beside it does the same. One button per region, then per department, the trail to go back up, the links of the communes and the field to find a commune.",
     telephone:

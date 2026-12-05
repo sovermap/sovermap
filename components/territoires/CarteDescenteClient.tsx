@@ -365,6 +365,9 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
       setChoix(seul ? { region: suivant.region, dep: dep.code } : suivant);
     };
     let clicEnAttente = 0;
+    // The tap's bubble is hidden by a timer of its own: the previous one is cancelled before a new tap sets another, so that a
+    // second tap's bubble is never hidden early by the first tap's timer (the fresh review of PR 55).
+    let bulleEnAttente = 0;
     const surClic = (e: MouseEvent) => {
       // The second click of a double click chooses nothing: the double click zooms.
       if (ignorerClic || e.detail > 1) return;
@@ -383,7 +386,8 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
         const info = cible === null ? null : territoireDe(cible);
         if (info !== null) {
           montrerBulle(info.x, e as PointerEvent);
-          window.setTimeout(cacherBulle, 2600);
+          window.clearTimeout(bulleEnAttente);
+          bulleEnAttente = window.setTimeout(cacherBulle, 2600);
         }
       }
     };
@@ -450,6 +454,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
       svg.removeEventListener("touchstart", surDeuxDoigts);
       svg.removeEventListener("touchmove", surDeuxDoigts);
       window.clearTimeout(clicEnAttente);
+      window.clearTimeout(bulleEnAttente);
       arreter();
       api.current = null;
     };

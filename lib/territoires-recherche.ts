@@ -49,7 +49,8 @@ export function communesEnJson(
         c.code.slice(dep.length),
         c.nom,
         c.domaines.length,
-        c.domaines.filter((x) => x.horsUE === true).length,
+        // As the collection counts it (`repartitionDe`): a domain that does not answer is never « outside the EU ».
+        c.domaines.filter((x) => x.repond && x.horsUE === true).length,
       ]),
     ]);
   }
@@ -103,11 +104,16 @@ export function chercherCommunes(index: IndexCommunes, saisie: string, max = 8):
   if (q.length < 2) return [];
   const rangs: CommuneRecherche[][] = [[], [], []];
   for (const c of index.communes) {
-    const pos = c.cle.indexOf(q);
-    if (pos < 0) continue;
-    if (pos === 0) rangs[0]?.push(c);
-    else if (/[^a-z0-9]/.test(c.cle.charAt(pos - 1))) rangs[1]?.push(c);
-    else if (q.length >= 3) rangs[2]?.push(c);
+    // Every place where the text occurs is looked at, not the first one only: « en » opens the word « en » of
+    // « Saint-Genest-en-Bresse », after having been found inside « Genest » (the fresh review of PR 55).
+    let rang = -1;
+    for (let pos = c.cle.indexOf(q); pos >= 0 && rang !== 0; pos = c.cle.indexOf(q, pos + 1)) {
+      if (pos === 0) rang = 0;
+      else if (/[^a-z0-9]/.test(c.cle.charAt(pos - 1))) rang = 1;
+      else if (q.length >= 3 && rang < 0) rang = 2;
+      if (rang === 1) break;
+    }
+    if (rang >= 0) rangs[rang]?.push(c);
   }
   const parNom = (a: CommuneRecherche, b: CommuneRecherche) =>
     a.nom.localeCompare(b.nom, "fr") || a.code.localeCompare(b.code);

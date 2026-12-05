@@ -68,12 +68,13 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
       <p className="chapo">{t.chapo}</p>
       <section className="releve" aria-labelledby="territoires-carte">
         <h2 id="territoires-carte">{d.carteTerritoires.carte.section}</h2>
-        <Legende langue={langue} sansPart={parts === null} />
+        {/* Without the local directory (« vide »), the page below says what is awaited: the legend would promise shares that depend on it. */}
+        {vide ? null : <Legende langue={langue} sansPart={parts === null} />}
         <figure className="releve" role="group" aria-label={t.fond}>
           <CarteDescente langue={langue} index={index} parts={parts} />
           <figcaption className="releve-note">{t.fond}</figcaption>
         </figure>
-        <CommentLire langue={langue} sansPart={parts === null} />
+        {vide ? null : <CommentLire langue={langue} sansPart={parts === null} />}
       </section>
       {vide ? (
         <p className="releve">{t.attenteAnnuaire}</p>

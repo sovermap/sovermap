@@ -50,11 +50,24 @@ export const dansLeFondDeCarte = (code: string): boolean => fond.departements.so
 
 /** The box a département is framed by: its inset when it is overseas, its outline otherwise; null when the map has none. */
 function boiteDuDepartement(code: string): BoiteCarte | null {
+  const connue = BOITES.get(code);
+  if (connue !== undefined) return connue;
   const encart = fond.encarts.find((e) => e.code === code);
-  if (encart !== undefined) return [encart.x, encart.y, encart.largeur, encart.hauteur];
-  const d = fond.departements.find((x) => x.code === code);
-  return d === undefined ? null : boiteDeChemins([d.d]);
+  let boite: BoiteCarte | null = null;
+  if (encart !== undefined) boite = [encart.x, encart.y, encart.largeur, encart.hauteur];
+  else {
+    const d = fond.departements.find((x) => x.code === code);
+    boite = d === undefined ? null : boiteDeChemins([d.d]);
+  }
+  BOITES.set(code, boite);
+  return boite;
 }
+
+/**
+ * The boxes already worked out: the base map is a static file, so a département's box never changes, and parsing its
+ * path (thousands of numbers) is done once by process, not at each render (the fresh review of PR 55).
+ */
+const BOITES = new Map<string, BoiteCarte | null>();
 
 /** A territory whose shares are not known yet (the index does not carry them): its number of domains alone. */
 const sansPart = (domaines: number): Repartition => ({ ...REPARTITION_VIDE, total: domaines });

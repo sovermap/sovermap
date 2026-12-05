@@ -61,7 +61,7 @@ export const CARTE_TERRITOIRES_FR = {
     communes: (n: string) => `Ses ${n}${NBSP}communes`,
     pageRegion: "Ouvrir la page de la région",
     pageDepartement: "Ouvrir la page du département",
-    colonnePart: "Part hors UE",
+    colonnePart: "Part hors UE (au moins)",
     sansChiffre: "—",
   },
 } as const;
@@ -118,7 +118,7 @@ export const CARTE_TERRITOIRES_EN = {
     communes: (n: string) => `Its ${n} communes`,
     pageRegion: "Open the region’s page",
     pageDepartement: "Open the department’s page",
-    colonnePart: "Share outside the EU",
+    colonnePart: "Share outside the EU (at least)",
     sansChiffre: "—",
   },
 } as const;
