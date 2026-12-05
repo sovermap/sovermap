@@ -104,8 +104,8 @@ const DELAI_DOUBLE_CLIC = 350;
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
 
 /**
- * The one 3D scene of the site: begun at the first gesture on the globe, or a few seconds after the load of the page (the
- * static scene is the same image until then), paused off screen, never a trap for scrolling on a phone.
+ * The one 3D scene of the site: begun as soon as the page is loaded and idle (the static scene is the same image until
+ * then), the threads whole from its first image, paused off screen, never a trap for scrolling on a phone.
  */
 export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const mots = NAVIGATEUR[langue].globe;
@@ -259,6 +259,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       poses = new Map();
       mettreAJour(true);
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
+      // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
+      // lines are then already at their opacity when the globe shows, none fades in.
+      void conteneur.offsetWidth;
       conteneur.dataset["pose"] = "oui";
     });
 
