@@ -78,6 +78,8 @@ export const donneesOuvertes = {
       `Noms des organisations de la région du RIPE${NBSP}: RIPE Database (RIPE NCC), copie du ${date}, soumise aux RIPE Database Terms and Conditions.`,
     ue: (date: string) =>
       `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6), lus le ${date}.`,
+    /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
+    amf: `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>

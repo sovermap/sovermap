@@ -68,7 +68,11 @@ describe("the sources' attributions (F.1)", () => {
     const tout = [...a.exigees, ...a.courtoisie].join("\n");
     expect(tout).toContain("copie archivée du 11/12/2024");
     expect(tout).not.toContain("version du 11/12/2024");
-    expect(tout).not.toMatch(/DILA|SIG|RIPE Database|IPtoASN|Public Suffix|registres Internet/);
+    expect(tout).not.toMatch(
+      /Service-Public\.gouv\.fr \/ DILA|SIG|RIPE Database|IPtoASN|Public Suffix|registres Internet/,
+    );
+    // The AMF's documents (card 67) are credited without a date: they serve the hand-written referentials.
+    expect(a.exigees.join("\n")).toContain("Autorité des marchés financiers (AMF)");
     // The countries and the companies come with the site's own referentials, always dated.
     expect(tout).toMatch(/EU Vocabularies .*, lus le \d{2}\/\d{2}\/\d{4}\./);
     expect(tout).toMatch(new RegExp(String.raw`base Sirene \(www\.insee\.fr\), données lues ${PERIODE}\.`));

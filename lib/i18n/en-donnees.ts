@@ -81,6 +81,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
       `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
     ue: (date: string) =>
       `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6), read on ${date}.`,
+    amf: `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>

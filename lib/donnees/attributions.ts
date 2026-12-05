@@ -101,6 +101,7 @@ export function attributionsDe(
       ripe === undefined ? null : t.ripe(date(ripe)),
       t.ue(date(pays.version)),
       t.ueCcBy(pays.version.slice(0, 4)),
+      t.amf,
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
