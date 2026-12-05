@@ -9,6 +9,7 @@ import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { attendrePlaques } from "./plaques";
 
 // Every kind of page of the full site (D.8), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts: its status, its title, no request to another domain, no console error, no serious or
@@ -180,6 +181,8 @@ for (const [chemin, titre] of PAGES) {
     expect(canonique.protocol).toMatch(/^https?:$/);
     expect(canonique.pathname).toBe(new URL(chemin, "http://exemple").pathname);
     expect(canonique.search).toBe("");
+    // The home page's plates come in with a fade, which axe reads as a low contrast: it measures them once they are there.
+    await attendrePlaques(page);
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),

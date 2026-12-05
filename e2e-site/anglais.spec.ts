@@ -6,6 +6,7 @@ import { erreur } from "../lib/i18n/en-erreur";
 import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
 import { dateEn } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
+import { attendrePlaques } from "./plaques";
 
 // The English pages (MEGA C3, part K), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7: every kind of page under /en, in English (lang="en"), with its
@@ -83,6 +84,8 @@ for (const [chemin, titre] of PAGES) {
     expect(new URL((await versFrancais.getAttribute("href")) ?? "", "http://exemple").pathname).toBe(
       francaise(sansRequete),
     );
+    // The home page's plates come in with a fade, which axe reads as a low contrast: it measures them once they are there.
+    await attendrePlaques(page);
     const resultats = await new AxeBuilder({ page }).analyze();
     expect(
       resultats.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),

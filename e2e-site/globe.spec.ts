@@ -5,6 +5,7 @@ import { projeter } from "../components/globe/vue";
 import { surSphere } from "../components/globe/geo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
+import { attendrePlaques } from "./plaques";
 
 // The globe of the Atlas (proposal A, chosen on 04/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
@@ -21,13 +22,6 @@ type Mesure = { etat?: () => { lat: number; lon: number; zoom: number; distance:
 /** The scene is settled: its state is no longer « attente » (the live scene is ready, or the static one stays). */
 async function attendreScene(page: Page, attendu: "pret" | "repli") {
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", attendu, { timeout: 20_000 });
-}
-
-/** The plates have arrived (their fade is over): what axe measures is what a person sees. */
-async function attendrePlaques(page: Page) {
-  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toHaveCSS("opacity", "1");
 }
 
 /** The view of the live scene, as « lat|lon|zoom ». */
@@ -195,6 +189,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await page.goto(accueil);
     await attendreScene(page, "pret");
     await attendrePlaques(page);
+    await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
     await page.locator(".scene").focus();
     // Every rule of WCAG 2.2 AA, the size of the targets (2.5.8) and the contrasts (1.4.3, 1.4.11) among them.
     const regles = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -623,6 +618,27 @@ test.describe("le démarrage de la 3D", () => {
       expect(Math.abs(q.y - p.y), `la plaque ${p.code} saute au démarrage de la 3D`).toBeLessThanOrEqual(12);
     }
   });
+});
+
+// The plates come in with a fade: axe reads a half-faded plate as a low contrast, a state nobody reads. The tests that run axe on
+// the home page wait for the plates first (e2e-site/plaques.ts); this one proves that the wait holds.
+test("globe : l'attente des plaques tient jusqu'à la fin du fondu : figé à 0,3, axe lit un contraste trop bas et l'attente ne rend pas la main", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await attendrePlaques(page);
+  const net = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(net.violations.map((v) => v.id)).toEqual([]);
+  // The fade of the labels, frozen at 0.3: axe flags the plates, and the wait does not hand over.
+  await page.addStyleTag({ content: ".scene > .etiquettes { animation: none !important; opacity: 0.3 !important; }" });
+  const fige = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(fige.violations.map((v) => v.id)).toEqual(["color-contrast"]);
+  await expect(attendrePlaques(page, 1000)).rejects.toThrow(/ne sont pas arrivées/);
+  // The fade over, the wait hands over, and axe finds nothing.
+  await page.addStyleTag({ content: ".scene > .etiquettes { opacity: 1 !important; }" });
+  await attendrePlaques(page, 1000);
+  const fini = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(fini.violations.map((v) => v.id)).toEqual([]);
 });
 
 test("globe : la zone sensible d'une plaque fait 44 px de haut sans changer ce qu'on voit", async ({ page }) => {
