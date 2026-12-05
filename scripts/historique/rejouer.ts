@@ -46,13 +46,24 @@ export type RejeuNom =
   | { statut: "ambigu"; parts: Part[] }
   /** No value fits: the referentials of the day do not give back the published record. */
   | { statut: "incoherent" }
-  /** The record does not hold what a replay needs (reduced or bounded record, too many networks). */
-  | { statut: "inrejouable"; pourquoi: "reduit" | "tronque" | "reseaux" };
+  /** The record does not hold what a replay needs (reduced or bounded record, too many networks), or is not there at all. */
+  | { statut: "inrejouable"; pourquoi: "reduit" | "tronque" | "reseaux" | "absent" };
 
 const NIVEAUX: readonly Niveau[] = ["confirmé", "probable", "non déterminé"];
-/** Documentation ranges (RFC 5737), one per CDN that has an official list of ranges: they stand for « found by range ». */
-const PLAGES_DOCUMENTATION = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"] as const;
-const ADRESSES_DOCUMENTATION = ["192.0.2.1", "198.51.100.1", "203.0.113.1"] as const;
+/**
+ * The documentation range that stands for « found by range » at the i-th CDN that has an official list of ranges: the three
+ * IPv4 ranges of RFC 5737, then the /48 ranges of RFC 3849 (2001:db8:1::/48, 2001:db8:2::/48…), as many as the CDN list has.
+ */
+const PLAGES_IPV4 = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"] as const;
+const ADRESSES_IPV4 = ["192.0.2.1", "198.51.100.1", "203.0.113.1"] as const;
+function plageDocumentation(i: number): { plage: string; adresse: string } {
+  const v4 = PLAGES_IPV4[i];
+  const a4 = ADRESSES_IPV4[i];
+  if (v4 !== undefined && a4 !== undefined) return { plage: v4, adresse: a4 };
+  const k = i - PLAGES_IPV4.length + 1;
+  if (k > 0xffff) throw new Error(`trop de fournisseurs de CDN avec une liste de plages (${i + 1}) pour les plages de documentation`);
+  return { plage: `2001:db8:${k.toString(16)}::/48`, adresse: `2001:db8:${k.toString(16)}::1` };
+}
 /** At most this many AS in a name: 3 ** 4 combinations of hidden levels, each replayed twice. */
 const AS_MAX = 4;
 
@@ -75,8 +86,7 @@ function contexteDe(r: Referentiels): Contexte {
   r.cdn.fournisseurs
     .filter((f) => f.listes_plages !== undefined && f.listes_plages.length > 0)
     .forEach((f, i) => {
-      const plage = PLAGES_DOCUMENTATION[i];
-      if (plage !== undefined) plages[f.id] = { plages: [plage], source: "documentation", date: "" };
+      plages[f.id] = { plages: [plageDocumentation(i).plage], source: "documentation", date: "" };
     });
   return {
     iptoasn: new TableIpToAsn(""),
@@ -94,7 +104,7 @@ function adresseDePlage(n: EnregistrementNom, r: Referentiels): string | null {
   if (n.cdn === null || n.cdn.methode !== "plage") return null;
   const avecListe = r.cdn.fournisseurs.filter((f) => f.listes_plages !== undefined && f.listes_plages.length > 0);
   const i = avecListe.findIndex((f) => f.id === n.cdn?.id);
-  return ADRESSES_DOCUMENTATION[i] ?? null;
+  return i < 0 ? null : plageDocumentation(i).adresse;
 }
 
 function observation(n: EnregistrementNom, niveaux: readonly Niveau[], ases: readonly number[], plage: string | null): ObservationDns {
@@ -222,7 +232,14 @@ export function rejouerJour(
   for (const d of domaines.filter((x) => x.perimetre === "État")) {
     etat.domaines.set(d.domaine, d);
     const n = noms.get(d.nomWeb);
-    if (n === undefined) continue;
+    if (n === undefined) {
+      // The record of the web name is not there: nothing says whether it answered. Never skipped: the day is not complete.
+      compte.repondent += 1;
+      compte.inrejouables += 1;
+      haut += 1;
+      if (exemples.length < 8) exemples.push({ nom: d.nomWeb, rejeu: { statut: "inrejouable", pourquoi: "absent" } });
+      continue;
+    }
     if (n.etat !== "ok") {
       etat.noms.set(n.nom, n);
       continue;

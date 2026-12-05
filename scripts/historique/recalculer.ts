@@ -11,14 +11,13 @@
 //                   figure of the day, except that the method 0.4 splits « non déterminé » in two).
 // --methode         the method the replay applies (default 0.4; it labels the days written).
 // --sortie          the history written: { methode, referentiels, jours, exclus } (jours as agregats/historique.json).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
+// A day that is incomplete (a fragment, a part or a record missing, an old schema, no versions of its rules) or that cannot be
+// replayed without guessing is left out, with its reason, in `exclus`: it never stops the others (serie.ts).
+import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { jsonStable } from "../../pipeline/publication";
-import { lireEtatJour, lireJour, lireReferentiels } from "./lire";
-import { type FigureRejouee, rejouerJour } from "./rejouer";
-
-const lireJson = <T>(fichier: string): T => JSON.parse(readFileSync(fichier, "utf8")) as T;
+import { lireReferentiels } from "./lire";
+import { recalculerJours } from "./serie";
 
 const { values: o, positionals: dossiers } = parseArgs({
   allowPositionals: true,
@@ -31,59 +30,17 @@ const { values: o, positionals: dossiers } = parseArgs({
   },
 });
 
-type JourSerie = {
-  date: string;
-  methode: string;
-  reglesChangees: false;
-  chiffreTitre: FigureRejouee;
-  sousChiffreGouvFr: FigureRejouee | null;
-};
-type Exclu = { date: string; pourquoi: string };
-
-function executer(): void {
-  if (dossiers.length === 0) throw new Error("usage : tsx scripts/historique/recalculer.ts <jour> … --referentiels <dossier> --du-jour <racine>");
-  const aujourdhui = lireReferentiels(o.referentiels);
-  const jours: JourSerie[] = [];
-  const exclus: Exclu[] = [];
-  for (const dossier of dossiers.sort()) {
-    const e = lireEtatJour(dossier);
-    const v = e.versions;
-    const etiquette = `cdn${v.cdn}-as${v.as}-societes${v.societes}`;
-    const dossierJour = o["du-jour"] === undefined ? null : path.join(o["du-jour"], etiquette);
-    if (e.schema < 3) {
-      exclus.push({ date: e.date, pourquoi: `schéma ${e.schema} : les fiches n'ont pas le niveau du siège de la société (niveauSociete), la règle C2-4 ne se rejoue pas` });
-      continue;
-    }
-    const j = lireJour(dossier);
-    if (dossierJour === null || !existsSync(dossierJour)) {
-      exclus.push({ date: j.date, pourquoi: `référentiels du jour (${etiquette}) introuvables` });
-      continue;
-    }
-    const duJour = lireReferentiels(dossierJour);
-    const r = rejouerJour(j.date, j.domaines, j.noms, duJour, o["comme-le-jour"] ? duJour : aujourdhui, o.methode);
-    const n = r.noms;
-    console.log(
-      `${j.date} méthode ${v.methode} ${etiquette} : ${n.repondent} noms qui répondent, ${n.rejoues} rejoués, ${n.ambigus} ambigus, ${n.incoherents} incohérents, ${n.inrejouables} non rejouables ; hors UE confirmé entre ${r.horsUEConfirmeBornes[0]} et ${r.horsUEConfirmeBornes[1]}`,
-    );
-    for (const e of r.exemples) console.log(`    ${e.nom} : ${JSON.stringify(e.rejeu)}`);
-    if (r.chiffreTitre === null) {
-      exclus.push({ date: j.date, pourquoi: `${n.ambigus} nom(s) ambigu(s), ${n.incoherents} incohérent(s), ${n.inrejouables} non rejouable(s) sur ${n.repondent} : le niveau de leur réseau n'est pas publié, le recalcul en donnerait plusieurs` });
-      continue;
-    }
-    console.log(`    chiffre-titre rejoué : ${JSON.stringify(r.chiffreTitre)}`);
-    const publie = path.join(dossier, "agregats", "chiffres.json");
-    if (existsSync(publie)) {
-      const p = lireJson<{ chiffreTitre?: Record<string, unknown> }>(publie).chiffreTitre ?? {};
-      console.log(`    publié (méthode du jour ${v.methode}) : ${JSON.stringify(p)}`);
-    }
-    jours.push({ date: j.date, methode: o.methode, reglesChangees: false, chiffreTitre: r.chiffreTitre, sousChiffreGouvFr: r.sousChiffreGouvFr });
-  }
-  if (o.sortie !== undefined) {
-    const referentiels = { cdn: aujourdhui.cdn.version, as: aujourdhui.tableAs.version, societes: aujourdhui.societes.version };
-    writeFileSync(o.sortie, `${jsonStable({ methode: o.methode, referentiels, jours, exclus })}\n`, "utf8");
-    console.log(`${jours.length} jour(s) écrit(s), ${exclus.length} exclu(s) : ${o.sortie}`);
-  }
-  for (const e of exclus) console.log(`exclu ${e.date} : ${e.pourquoi}`);
+if (dossiers.length === 0) throw new Error("usage : tsx scripts/historique/recalculer.ts <jour> … --referentiels <dossier> --du-jour <racine>");
+const aujourdhui = lireReferentiels(o.referentiels);
+const { jours, exclus } = recalculerJours(
+  dossiers,
+  { aujourdhui, duJour: o["du-jour"], commeLeJour: o["comme-le-jour"], methode: o.methode },
+  (ligne) => console.log(ligne),
+);
+if (o.sortie !== undefined) {
+  const referentiels = { cdn: aujourdhui.cdn.version, as: aujourdhui.tableAs.version, societes: aujourdhui.societes.version };
+  writeFileSync(o.sortie, `${jsonStable({ methode: o.methode, referentiels, jours, exclus })}
+`, "utf8");
+  console.log(`${jours.length} jour(s) écrit(s), ${exclus.length} exclu(s) : ${o.sortie}`);
 }
-
-executer();
+for (const e of exclus) console.log(`exclu ${e.date} : ${e.pourquoi}`);

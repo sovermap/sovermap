@@ -1,4 +1,6 @@
 // Reads the published days (folders of the `donnees` branch) and the referentials, for the replay of the history.
+// Nothing is skipped silently: a fragment, a part of a fragment or a record that the day should hold and that is not
+// there makes the day incomplete (`JourIncomplet`), and an incomplete day is never replayed.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ReferentielCdn } from "../../pipeline/cdn";
@@ -8,6 +10,18 @@ import { type ReferentielAs, type ReferentielSocietes, validerReferentiels } fro
 import type { Referentiels } from "./rejouer";
 
 const lireJson = <T>(fichier: string): T => JSON.parse(readFileSync(fichier, "utf8")) as T;
+
+/** A published day that lacks something it should hold: what is missing, never more than a handful of examples. */
+export class JourIncomplet extends Error {
+  readonly absents: readonly string[];
+  readonly total: number;
+  constructor(dossier: string, absents: readonly string[]) {
+    super(`${dossier} : ${absents.length} fiche(s) ou fichier(s) absent(s), dont ${absents.slice(0, 3).join(" ; ")}`);
+    this.name = "JourIncomplet";
+    this.absents = absents.slice(0, 20);
+    this.total = absents.length;
+  }
+}
 
 /** The three tables of a folder, checked before any use (validerReferentiels). */
 export function lireReferentiels(dossier: string): Referentiels {
@@ -20,64 +34,87 @@ export function lireReferentiels(dossier: string): Referentiels {
 }
 
 /**
- * The records of a published day by key, read from its fragments (`<dossier>/<seau>.json`, then `<seau>.1.json`… when
- * the first says it has several parts). Only the buckets of the keys asked are read.
+ * The records of a published day by key, read from its fragments (`<dossier>/<seau>.json`, then `<seau>.1.json`… while
+ * the first says it has that many parts). Only the buckets of the keys asked are read. What is missing is listed, never
+ * skipped: a bucket whose first file is absent, a part beyond the first that is absent, a key that its bucket does not hold.
  */
 function lireFragments<T extends { [cle: string]: unknown }>(
   racine: string,
   dossier: "noms" | "domaines",
   cle: "nom" | "domaine",
   cles: Iterable<string>,
-): Map<string, T> {
+): { trouves: Map<string, T>; absents: string[] } {
   const voulues = new Set(cles);
-  const seaux = new Set([...voulues].map(seau));
+  const parSeau = new Map<string, string[]>();
+  for (const v of voulues) parSeau.set(seau(v), [...(parSeau.get(seau(v)) ?? []), v]);
   const trouves = new Map<string, T>();
-  for (const s of seaux) {
+  const absents: string[] = [];
+  for (const [s, clesDuSeau] of parSeau) {
     const [haut = "", bas = ""] = s.split("/");
+    const fichierDe = (k: number) => path.join(racine, dossier, haut, k === 0 ? `${bas}.json` : `${bas}.${k}.json`);
     let parties = 1;
     for (let k = 0; k < parties; k += 1) {
-      const fichier = path.join(racine, dossier, haut, k === 0 ? `${bas}.json` : `${bas}.${k}.json`);
-      if (!existsSync(fichier)) break;
+      const fichier = fichierDe(k);
+      if (!existsSync(fichier)) {
+        absents.push(`${dossier}/${haut}/${path.basename(fichier)} (${k === 0 ? "fragment" : `partie ${k + 1} sur ${parties}`})`);
+        break;
+      }
       const j = lireJson<Record<string, unknown>>(fichier);
-      if (k === 0 && typeof j["parties"] === "number") parties = j["parties"];
+      if (k === 0 && typeof j["parties"] === "number" && Number.isInteger(j["parties"]) && j["parties"] > 1) parties = j["parties"];
       for (const e of (j[dossier] ?? []) as T[]) {
         const nom = e[cle];
         if (typeof nom === "string" && voulues.has(nom)) trouves.set(nom, e);
       }
     }
+    for (const v of clesDuSeau) if (!trouves.has(v)) absents.push(`${cle} ${v}`);
   }
-  return trouves;
+  return { trouves, absents };
 }
 
-type EtatJour = {
-  date: string;
-  schema: number;
-  versions: { regles: { cdn: string; as: string; societes: string; methode: string } };
-};
+type VersionsDesRegles = { cdn: string; as: string; societes: string; methode: string };
 
 export type Jour = {
   date: string;
-  schema: number;
-  versions: EtatJour["versions"]["regles"];
+  /** Absent from an old state: the day is then left out (the replay needs schema 3). */
+  schema: number | null;
+  /** Absent from an old state: the referentials of the day cannot be found. */
+  versions: VersionsDesRegles | null;
   domaines: EnregistrementDomaine[];
   noms: Map<string, EnregistrementNom>;
 };
 
-/** What etat.json says of a day: its date, its schema and the versions of its rules. */
+/** What etat.json says of a day: its date, its schema and the versions of its rules, each null when the state lacks it. */
 export function lireEtatJour(dossier: string): Pick<Jour, "date" | "schema" | "versions"> {
-  const etat = lireJson<EtatJour>(path.join(dossier, "etat.json"));
-  return { date: etat.date, schema: etat.schema, versions: etat.versions.regles };
+  const etat = lireJson<{ date?: unknown; schema?: unknown; versions?: { regles?: Partial<VersionsDesRegles> } | null }>(
+    path.join(dossier, "etat.json"),
+  );
+  const r = etat.versions?.regles;
+  const versions =
+    r !== undefined && [r.cdn, r.as, r.societes, r.methode].every((v) => typeof v === "string")
+      ? (r as VersionsDesRegles)
+      : null;
+  return {
+    date: typeof etat.date === "string" ? etat.date : path.basename(dossier),
+    schema: typeof etat.schema === "number" ? etat.schema : null,
+    versions,
+  };
 }
 
-/** One published day: its État domains (the index lists them) and their web names. */
+/**
+ * One published day: its État domains (the index lists them) and their web names. Throws `JourIncomplet` when a fragment,
+ * a part or a record the day should hold is not there.
+ */
 export function lireJour(dossier: string): Jour {
   const etat = lireEtatJour(dossier);
   const fichierIndex = path.join(dossier, "index", "domaines.json");
-  const candidats = existsSync(fichierIndex)
-    ? lireJson<{ domaines: [string, number, string][] }>(fichierIndex).domaines.flatMap(([d, etatPerimetre]) => (etatPerimetre === 1 ? [d] : []))
-    : null;
-  if (candidats === null) throw new Error(`${dossier} : pas d'index/domaines.json, le périmètre du jour ne se lit pas`);
-  const domaines = [...lireFragments<EnregistrementDomaine>(dossier, "domaines", "domaine", candidats).values()].filter((d) => d.perimetre === "État");
-  const noms = lireFragments<EnregistrementNom>(dossier, "noms", "nom", domaines.map((d) => d.nomWeb));
-  return { ...etat, domaines, noms };
+  if (!existsSync(fichierIndex)) throw new JourIncomplet(dossier, ["index/domaines.json (le périmètre du jour)"]);
+  const candidats = lireJson<{ domaines: [string, number, string][] }>(fichierIndex).domaines.flatMap(([d, etatPerimetre]) =>
+    etatPerimetre === 1 ? [d] : [],
+  );
+  const lusDomaines = lireFragments<EnregistrementDomaine>(dossier, "domaines", "domaine", candidats);
+  const domaines = [...lusDomaines.trouves.values()].filter((d) => d.perimetre === "État");
+  const lusNoms = lireFragments<EnregistrementNom>(dossier, "noms", "nom", domaines.map((d) => d.nomWeb));
+  const absents = [...lusDomaines.absents, ...lusNoms.absents];
+  if (absents.length > 0) throw new JourIncomplet(dossier, absents);
+  return { ...etat, domaines, noms: lusNoms.trouves };
 }

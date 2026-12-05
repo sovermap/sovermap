@@ -210,6 +210,37 @@ describe("rejouerNom : la preuve par le vrai classement", () => {
   });
 });
 
+describe("rejouerNom : autant de fournisseurs de CDN que la liste en a", () => {
+  // Five CDN with an official list of ranges: the first three stand for « found by range » with the IPv4 documentation
+  // ranges, the others with the IPv6 ones. None may be left without a range (the replay would be wrong without a word).
+  const fournisseurs = Array.from({ length: 5 }, (_, i) => ({
+    id: `cdn${i + 1}`,
+    nom: `CDN ${i + 1}`,
+    societe: "cdn-filiale-nl",
+    suffixes: [],
+    as: [],
+    listes_plages: [{ url: `https://cdn${i + 1}.example/ips`, format: "texte" as const }],
+  }));
+  const cinq: Referentiels = { cdn: { version: "test", fournisseurs }, tableAs, societes: societesDuJour };
+  it.each([0, 1, 2, 3, 4])("le fournisseur n° %i, trouvé par sa plage, se rejoue", (i) => {
+    const principale = observation("www.exemple.example", ["198.51.100.9"]);
+    const contexte = { ...contexteReel(cinq, RIS.accord), plages: { [`cdn${i + 1}`]: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } } };
+    const publie = publier(principale, null, contexte);
+    expect(publie.cdn).toEqual({ id: `cdn${i + 1}`, methode: "plage" });
+    const rejeu = rejouerNom(publie, cinq, cinq);
+    expect(rejeu.statut).toBe("rejoue");
+    if (rejeu.statut === "rejoue") expect(partDe(rejeu.verdict)).toBe(partDe(classer(principale, null, "État", contexte)));
+  });
+  it("un fournisseur absent des référentiels d'aujourd'hui n'est pas deviné : le nom est rejoué sans lui, ou dit incohérent", () => {
+    const principale = observation("www.exemple.example", ["198.51.100.9"]);
+    const contexte = { ...contexteReel(cinq, RIS.accord), plages: { cdn5: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } } };
+    const publie = publier(principale, null, contexte);
+    const sansLe5 = { ...cinq, cdn: { version: "test", fournisseurs: fournisseurs.slice(0, 4) } };
+    // The day's referentials hold it, today's do not: the CDN is not found by range any more.
+    expect(["rejoue", "ambigu", "incoherent"]).toContain(rejouerNom(publie, cinq, sansLe5).statut);
+  });
+});
+
 describe("rejouerNom : ce qui ne se rejoue pas", () => {
   const principale = observation("www.exemple.example", ["192.0.2.10"]);
   const publie = publier(principale, null, contexteReel(jour, RIS.accord));
@@ -221,6 +252,14 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
     // The record says a company that the day's table does not give to this AS.
     const faux = { ...publie, exploitants: publie.exploitants.map((e) => ({ ...e, societe: "cloud-us" })) };
     expect(rejouerNom(faux, jour, aujourdhui)).toEqual({ statut: "incoherent" });
+  });
+  it("un nom web dont la fiche manque n'est jamais sauté : il rend le jour non rejouable", () => {
+    const d = { domaine: "a.example", nomWeb: "www.a.example", perimetre: "État", raisons: [], noms: 1 } as unknown as EnregistrementDomaine;
+    const r = rejouerJour("2026-12-04", [d], new Map(), jour, jour, "0.4");
+    expect(r.chiffreTitre).toBeNull();
+    expect(r.sousChiffreGouvFr).toBeNull();
+    expect(r.noms).toEqual({ repondent: 1, rejoues: 0, ambigus: 0, incoherents: 0, inrejouables: 1 });
+    expect(r.exemples).toEqual([{ nom: "www.a.example", rejeu: { statut: "inrejouable", pourquoi: "absent" } }]);
   });
   it("trop de réseaux : non rejouée", () => {
     const reseaux = [64496, 64500, 64501, 64502, 64503].map((as) => ({ as, plage: null }));
@@ -333,7 +372,7 @@ describe("lireJour : les fragments d'un jour publié", () => {
     );
     const j = lireJour(racine);
     expect(j.date).toBe("2026-12-04");
-    expect(j.versions.societes).toBe("0.6");
+    expect(j.versions?.societes).toBe("0.6");
     expect(j.domaines.map((d) => d.nomWeb).sort()).toEqual([x, y].sort());
     expect([...j.noms.keys()].sort()).toEqual([x, y].sort());
   });
