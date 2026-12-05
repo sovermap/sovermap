@@ -114,7 +114,9 @@ export function accordsDuJour(
   for (const [nom, e] of etat.noms) {
     const c = e.controle;
     if (c === null || c.accord !== true || e.etat !== "ok" || e.reduit === true) continue;
-    const le = controleDe(controles, nom) !== null ? jour : controles.reports?.get(nom)?.le;
+    // A name answered by the fallback (Quad9) has no independent control that day: its agreement is a carried one.
+    const duJour = e.chemin === "quad9" ? null : controleDe(controles, nom);
+    const le = duJour !== null ? jour : controles.reports?.get(nom)?.le;
     if (le === undefined || !JOUR.test(le)) continue;
     accords.set(nom, {
       resolveur: c.resolveur.slice(0, 60),
@@ -192,7 +194,10 @@ export function construireEtat(
       reduit: true,
     });
     const construire = () => {
-      const duJour = controleDe(controles, entree.nom);
+      // The control resolver is Quad9: a name whose answer came from Quad9 (the fallback) has no independent control
+      // today (two sources must be two resolvers, methode § 5). A carried agreement still holds, as for a name not
+      // controlled today: it was made by two resolvers, and what serves the name has not changed.
+      const duJour = m.chemin === "quad9" ? null : controleDe(controles, entree.nom);
       let c = coucheAdresses(m, duJour, domaine.perimetre, contexte, heure);
       let controle = c.controle;
       const sert = servi(c.cdn?.id ?? null, c.reseaux);
@@ -233,6 +238,7 @@ export function construireEtat(
         niveau: c.niveau,
         ...(c.raison === null ? {} : { raison: c.raison }),
         controle,
+        ...(m.chemin === undefined ? {} : { chemin: m.chemin }),
       });
     };
     noms.set(
@@ -273,7 +279,8 @@ export function construireEtat(
         heure,
       );
       // The control resolver saw other mail exchangers: the disagreement is shown, never settled (methode § 5).
-      const vusParControle = controles.mx.get(d.domaine);
+      // A zone answered by the fallback (Quad9) is compared with nothing: the control resolver is the same one.
+      const vusParControle = z.chemin === "quad9" ? undefined : controles.mx.get(d.domaine);
       const desaccordMx =
         vusParControle !== undefined &&
         vusParControle !== null &&
@@ -297,6 +304,7 @@ export function construireEtat(
           // DNSSEC: the zone's answers validated by the resolver (its DS at its parent, a sound chain).
           ds: z.etat === "ok" ? z.ad : z.etat === "echec" ? null : false,
           caa: z.echecs.includes("CAA") ? null : z.caa,
+          ...(z.chemin === undefined ? {} : { chemin: z.chemin }),
         },
         serveursDeNoms: {
           hotes: ns.hotes.map(hoteDe),

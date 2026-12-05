@@ -70,11 +70,14 @@ describe("the texts the browser gets (lib/i18n/navigateur.ts)", () => {
     expect(fr.globe).toBe(NAVIGATEUR_FR.globe);
     expect(fr.atlas).toBe(NAVIGATEUR_FR.atlas);
     expect(fr.recherche).toBe(NAVIGATEUR_FR.recherche);
+    expect(fr.filtreListe).toBe(NAVIGATEUR_FR.filtreListe);
     expect(en.globe).toBe(NAVIGATEUR_EN.globe);
     expect(en.atlas).toBe(NAVIGATEUR_EN.atlas);
     expect(en.recherche).toBe(NAVIGATEUR_EN.recherche);
+    expect(en.filtreListe).toBe(NAVIGATEUR_EN.filtreListe);
     expect(NAVIGATEUR.fr.globe).toBe(fr.globe);
     expect(NAVIGATEUR.en.recherche).toBe(en.recherche);
+    expect(NAVIGATEUR.en.filtreListe).toBe(en.filtreListe);
   });
 
   it("give the territories' map its own module, so that the Atlas never carries its texts", () => {

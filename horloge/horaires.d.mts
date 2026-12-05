@@ -42,6 +42,13 @@ export function tombe(cron: string, instant: number): boolean;
 export function dernierDepart(crons: string[], instant: number): number | null;
 export function collecteDuJourFaiteOuEnCours(runs: Execution[], maintenant: number): boolean;
 export function collecteARelancer(maintenant: number, runs: Execution[], jourPublie: string | null): boolean;
+export function departRestePossible(etat: {
+  maintenant: number;
+  jour: string;
+  sha: string;
+  caches: { key: string; createdAt: string }[];
+  creations: number[];
+}): { possible: boolean; raison: string };
 export function aRelancer(
   maintenant: number,
   executions: Map<string, Execution[]>,

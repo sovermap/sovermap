@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { origineDuSite } from "@/lib/site";
 
-export type Miette = { nom: string; chemin: string };
+/** A crumb: its name and address; `francais` for a name of the data written in French (a ministry's official name). */
+export type Miette = { nom: string; chemin: string; francais?: boolean };
 
 /**
  * The breadcrumb (D.7): visible, from the Atlas to the page, and its structured data (schema.org BreadcrumbList, with
@@ -32,17 +34,23 @@ export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readon
   return (
     <nav className="fil-ariane" aria-label={d.coque.filAriane}>
       <ol>
-        {tout.map((m, i) => (
-          <li key={m.chemin}>
-            {i === tout.length - 1 ? (
-              <span aria-current="page">{m.nom}</span>
-            ) : (
-              <Link href={m.chemin} prefetch={false}>
-                {m.nom}
-              </Link>
-            )}
-          </li>
-        ))}
+        {tout.map((m, i) => {
+          // On a page in another language, a name of the data written in French is said so (WCAG 3.1.2).
+          const parle = m.francais === true ? langueDesDonnees(langue) : undefined;
+          return (
+            <li key={m.chemin}>
+              {i === tout.length - 1 ? (
+                <span aria-current="page" lang={parle}>
+                  {m.nom}
+                </span>
+              ) : (
+                <Link href={m.chemin} prefetch={false} lang={parle}>
+                  {m.nom}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ol>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdFilAriane(tout, origineDuSite()) }} />
     </nav>

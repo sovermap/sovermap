@@ -25,6 +25,8 @@ export const fr = {
   coque: {
     evitement: "Aller au contenu",
     logo: "Sovermap, accueil",
+    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
+    filHorsUE: "Siège retenu hors de l’Union européenne",
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Navigation principale",
@@ -413,6 +415,24 @@ export const fr = {
       "Les sociétés et les organismes publics qui hébergent ou diffusent les sites mesurés, dans l’ordre alphabétique. Un organisme public n’y est jamais appelé société.",
     entete: (n: string) => `${n}${NBSP}sociétés et organismes`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine servi" : `${texte}${NBSP}domaines servis`),
+    /** The views and the search of a long list of domains (F.5). */
+    filtre: {
+      titre: "Voir les domaines",
+      tout: (n: string) => `Tous (${n})`,
+      etat: (n: string) => `Périmètre «${NBSP}État${NBSP}» (${n})`,
+      autres: (n: string) => `Hors périmètre «${NBSP}État${NBSP}» (${n})`,
+    },
+    /** The ministries linked to the « État » perimeter domains of a company's page (F.5): all of them, never a ranking. */
+    parMinistere: {
+      titre: `Les domaines du périmètre «${NBSP}État${NBSP}», par ministère`,
+      note: (n: string) =>
+        `Parmi les ${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dans l’ordre alphabétique, sans classement. Un domaine peut compter pour plusieurs.`,
+      /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
+      sansRattachement: (n: number, texte: string, total: string) =>
+        n === 1
+          ? `1 de ces ${total}${NBSP}domaines n’a aucun rattachement à un ministère.`
+          : `${texte} de ces ${total}${NBSP}domaines n’ont aucun rattachement à un ministère.`,
+    },
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
@@ -428,6 +448,9 @@ export const fr = {
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
+    /** A view of the list (F.5): its own title, never the whole list's twice. */
+    titrePageVue: (nom: string, vue: "etat" | "autres") =>
+      `${nom}${NBSP}: les sites publics servis, ${vue === "etat" ? "dans le" : "hors du"} périmètre «${NBSP}État${NBSP}»`,
     descriptionPage: (nom: string) =>
       `Les sites publics servis par ${abrege(nom, 45)}${NBSP}: les domaines, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
@@ -490,6 +513,9 @@ export const fr = {
     chapo:
       "Les ministères et les services de l’État auxquels le Référentiel de l’organisation administrative de l’État (DILA) rattache des sites mesurés, dans l’ordre alphabétique.",
     entete: (n: string) => `${n}${NBSP}ministères et services`,
+    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    traductionNote: `Les noms officiels restent en français${NBSP}; la traduction sous chaque nom est descriptive, ce n’est pas un nom officiel.`,
+    traduction: (en: string) => `En anglais, description${NBSP}: ${en}. Ce n’est pas un nom officiel.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
     /** The table's columns (point 11, Q2 A). */
     colonnes: { ministere: "Ministère ou service", domaines: "Domaines" },
@@ -652,6 +678,8 @@ export const fr = {
     clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
     telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
   },
+  /** The field that narrows the domains of a company's page (F.5). */
+  filtreListe: NAVIGATEUR_FR.filtreListe,
 } as const;
 
 export type Dictionary = typeof fr;

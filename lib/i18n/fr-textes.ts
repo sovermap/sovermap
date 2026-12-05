@@ -16,6 +16,8 @@ const REVISION_30_11 = "2026-11-30";
 const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, « Citer Sovermap »; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
+/** The method page, after the fallback by Quad9 (version 0.4.1 of the method; point 12 of chantier 4, 04/12/2026). */
+const REVISION_REPLI = "2026-12-04";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -205,104 +207,6 @@ export const corrections: PageDeTexte = soignee({
     ["La méthode de Sovermap, ses versions et le journal des changements confirmés."],
   ],
   revision: REVISION_POINT_05,
-  ia: false,
-});
-
-export const accessibilite: PageDeTexte = soignee({
-  chemin: "/accessibilite",
-  court: "Accessibilité",
-  titre: "Déclaration d’accessibilité",
-  description: `Déclaration d’accessibilité de Sovermap${NBSP}: état de conformité au RGAA${NBSP}4.1.2, contenus non accessibles et voies de recours.`,
-  chapo:
-    "Sovermap s’engage à rendre son site internet accessible conformément à l’article 47 de la loi n° 2005-102 du 11 février 2005. Cette déclaration d’accessibilité s’applique au site https://sovermap.com.",
-  sections: [
-    {
-      titre: "État de conformité",
-      blocs: [
-        {
-          paragraphe: [
-            "Sovermap est totalement conforme avec le référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1.2.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Résultats des tests",
-      blocs: [
-        {
-          paragraphe: [
-            "L’auto-évaluation du 29/11/2026 révèle que 100 % des critères du RGAA version 4.1.2 sont respectés.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Contenus non accessibles",
-      blocs: [{ paragraphe: ["Non-conformités : aucune. Dérogations pour charge disproportionnée : aucune."] }],
-    },
-    {
-      titre: "Établissement de cette déclaration",
-      blocs: [
-        {
-          paragraphe: [
-            "Cette déclaration a été établie le 29 novembre 2026 ; elle a été mise à jour le 3 décembre 2026.",
-          ],
-        },
-        {
-          paragraphe: ["Technologies utilisées pour la réalisation du site : HTML, CSS, SVG, JavaScript, WebGL."],
-        },
-        {
-          paragraphe: [
-            "Environnement de test : Microsoft Edge, Mozilla Firefox et WebKit (le moteur de Safari), à l’ordinateur et sur un appareil simulé (profil Pixel 7), de 320 à 1 920 pixels de large, le texte agrandi à 200 %, l’espacement du texte augmenté et le parcours au clavier.",
-          ],
-        },
-        {
-          paragraphe: ["Outils : axe-core, html-validate, Guidepup Virtual Screen Reader, Lighthouse."],
-        },
-        {
-          paragraphe: [
-            "Pages vérifiées : l’Atlas (l’accueil et sa recherche), une radiographie en « Simple » et en « Expert », la liste des ministères, un ministère, « Comparer deux ministères », un exploitant, un pays, les territoires, la page Qualité, la page Données, la Méthode, les Mentions légales, la page Accessibilité, le Plan du site, la page « Signaler une erreur » et la page d’erreur (404) ; les mêmes pages en anglais.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Retour d’information et contact",
-      blocs: [
-        {
-          paragraphe: [
-            "Si vous n’arrivez pas à accéder à un contenu ou à un service, écrivez à contact@sovermap.com, ou passez par la page ",
-            { lien: "Signaler une erreur", vers: "/corrections" },
-            " : nous vous indiquerons une autre façon d’y accéder.",
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Voies de recours",
-      blocs: [
-        {
-          paragraphe: [
-            "Si vous constatez un défaut d’accessibilité qui vous empêche d’accéder à un contenu ou à une fonctionnalité du site, que vous nous le signalez et que vous n’obtenez pas de réponse de notre part, vous pouvez adresser vos doléances ou une demande de saisine au Défenseur des droits :",
-          ],
-        },
-        {
-          liste: [
-            ["lui écrire un message par le formulaire de son site (defenseurdesdroits.fr) ;"],
-            ["contacter le délégué du Défenseur des droits dans votre région ;"],
-            [
-              "lui envoyer un courrier par la poste, gratuit, sans timbre : Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.",
-            ],
-          ],
-        },
-      ],
-    },
-  ],
-  sources: [
-    [`Loi n°${NBSP}2005-102 du 11${NBSP}février 2005, article 47 (version issue de l’ordonnance n°${NBSP}2023-859).`],
-    ["RGAA 4.1.2 et modèle de déclaration d’accessibilité de la DINUM."],
-  ],
-  revision: REVISION_C4,
   ia: false,
 });
 
@@ -681,6 +585,11 @@ export const methode: PageDeTexte = soignee({
             ").",
           ],
         },
+        {
+          paragraphe: [
+            "Les signes du site. Dans les données, le bleu ne veut dire qu’une chose : « hors de l’Union européenne ». Un fil, un chiffre, un disque ou une barre en bleu parle d’une société dont le siège retenu est hors de l’Union. Le petit signe qui précède le titre de chaque page suit la même règle : son arc devient bleu quand la page parle d’un fil hors de l’Union (l’Atlas, un pays, une société ou une radiographie dont le siège retenu est hors de l’Union), et une ligne en toutes lettres le redit : la couleur n’est jamais seule. Dans l’en-tête, au pied de page et sur la page introuvable, le signe garde la couleur du texte.",
+          ],
+        },
       ],
     },
     {
@@ -733,7 +642,7 @@ export const methode: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines du périmètre « État » sont soumis de nouveau à un résolveur européen de contrôle (Quad9).",
+              "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines du périmètre « État » sont soumis de nouveau à un résolveur européen de contrôle (Quad9). Un nom dont la réponse vient de Quad9 lui-même (le repli, plus bas) n’a pas ce second avis ce jour-là.",
             ],
             ["Probable : une seule source, cohérente."],
             [
@@ -760,6 +669,9 @@ export const methode: PageDeTexte = soignee({
             ],
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
             ["Au-delà de 2 % de domaines dont le résolveur de contrôle ne confirme pas l’échec, rien n’est publié."],
+            [
+              "Quand le résolveur de la collecte ne répond pas pour un domaine, la collecte pose les mêmes questions à Quad9, un résolveur public, avant de le compter en échec : sa réponse est gardée et dit son chemin (« quad9 », sur la fiche et dans les données ouvertes, au lieu de « knot-local », le résolveur de la collecte). Une réponse « le nom n’existe pas » de Quad9 n’est jamais gardée (il bloque ainsi certains domaines). La collecte ne s’arrête que si 15 % des domaines échouent encore après ce repli. Le repli est limité : au plus 800 sont reposés à Quad9 par moitié de la collecte, et il est suspendu dix minutes quand dix domaines de suite n’obtiennent aucune réponse ; au-delà, un domaine en échec est compté aussitôt.",
+            ],
             [
               "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une limite plus large est publiée : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
             ],
@@ -837,6 +749,7 @@ export const methode: PageDeTexte = soignee({
             ],
             [
               "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part dans le chiffre de cette couche. Un « non déterminé » dit sa raison quand la collecte la connaît. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et, quand il est connu, le jour de la recherche, jamais rangée dans la catégorie de son propre siège (sauf si ce siège est lui-même hors de l’Union européenne : le site est alors compté hors UE, comme avant).",
+              "0.4.1 (04/12/2026) : le repli par Quad9. En première passe, un domaine que le résolveur de la collecte n’a pas su répondre est reposé à Quad9 avant d’être compté en échec ; sa réponse est gardée et dit son chemin (« quad9 » ou « knot-local »), sur la fiche et dans les données ouvertes ; jamais un « le nom n’existe pas » de Quad9. L’arrêt d’urgence et le garde-fou des échecs comptent ce qui échoue encore après le repli. La règle du chiffre ne change pas ; les domaines rattrapés entrent dans le chiffre, et un nom répondu par Quad9 reste « probable » s’il n’avait pas d’accord antérieur. Le débit est réduit : 3 ouvertures de zone par seconde au plus vers un même registre (6 avant), 4 questions par seconde vers un serveur de noms (5 avant).",
             ],
           ],
         },
@@ -847,8 +760,8 @@ export const methode: PageDeTexte = soignee({
     ["La méthode de Sovermap, docs/methode.md (§ 1 à § 7, § 10 et § 11), dans son dépôt public."],
     ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0), lu le 18/11/2026."],
   ],
-  // 04/12/2026: the page's last change (the method 0.4, the end of « non déterminé »).
-  revision: REVISION_D2,
+  // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
+  revision: REVISION_REPLI,
   ia: true,
 });
 
@@ -1212,7 +1125,6 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [{ lien: "À propos", vers: "/a-propos" }, "."],
             [{ lien: "Signaler une erreur", vers: "/corrections" }, "."],
-            [{ lien: "Accessibilité", vers: "/accessibilite" }, "."],
             [{ lien: "Confidentialité", vers: "/confidentialite" }, "."],
             [{ lien: "Crédits", vers: "/credits" }, "."],
             [{ lien: "Mentions légales", vers: "/mentions-legales" }, "."],
@@ -1669,7 +1581,6 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   citer,
   radiographieDeSovermap,
   corrections,
-  accessibilite,
   confidentialite,
   credits,
   mentionsLegales,

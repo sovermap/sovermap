@@ -9,13 +9,14 @@ import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { lireIndexPays, paysDuSlug, societesDuPays } from "@/lib/donnees/pays";
+import { lireIndexPays, paysDuSlug, paysHorsUE, societesDuPays } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export async function metadonneesPays(
   langue: Langue,
@@ -63,16 +64,19 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
   if (index === null || societes === null || etat.statut !== "ok") indisponible();
   const chiffres = index.get(p.code) ?? { domaines: 0, domainesEtat: 0 };
   const liste = societesDuPays(p.code, societes);
+  const horsUE = paysHorsUE(p.code);
   return (
     <Coque langue={langue} traduction={`/pays/${slug}`}>
       <FilAriane langue={langue} miettes={[{ nom: p.nom, chemin: chemin(langue, `/pays/${slug}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page titre-vole">
+      <h1 className="titre-page titre-vole titre-marque">
+        <MarqueDeTitre horsUE={horsUE} />
         {/* The name that flew from the Atlas's table of countries (DESIGN.md § 7). */}
         <ViewTransition name={`pays-${p.code}`} share={{ vole: "vole", default: "none" }} default="none">
           <span>{p.nom}</span>
         </ViewTransition>
       </h1>
+      {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>
       <p className="valeur">{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
       <section className="releve" aria-labelledby="titre-societes">

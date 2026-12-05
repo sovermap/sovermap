@@ -207,6 +207,44 @@ describe("the territories' index (C.6, D.2)", () => {
     });
   });
 
+  it("counts the verdict « outside the EU » whatever the category (C2-4), a name absent from the day as not answering, and adds up everywhere", () => {
+    const etat = jour([
+      [
+        "mairie-a.example",
+        territoire({ commune: { code: "01004", nom: "Ambérieu" }, departement: "01", region: "84" }),
+        "non déterminé",
+        true,
+      ],
+      [
+        "mairie-b.example",
+        territoire({ commune: { code: "69123", nom: "Lyon" }, departement: "69", region: "84" }),
+        "France",
+        false,
+      ],
+      [
+        "mairie-c.example",
+        territoire({ commune: { code: "01001", nom: "Un" }, departement: "01", region: "84" }),
+        "France",
+        false,
+      ],
+    ]);
+    etat.noms.delete("www.mairie-c.example");
+    const index = JSON.parse(indexTerritoires(etat, NOMS).get("index/territoires.json") ?? "{}") as {
+      regions: Record<string, { domaines: number; repartition: Repartition }>;
+      departements: Record<string, { domaines: number; repartition: Repartition }>;
+    };
+    expect(index.departements["01"]?.repartition).toEqual({
+      horsUE: 1,
+      france: 0,
+      ueHorsFrance: 0,
+      nonDetermine: 0,
+      neRepondPas: 1,
+    });
+    for (const territoire of [...Object.values(index.regions), ...Object.values(index.departements)]) {
+      const somme = Object.values(territoire.repartition).reduce((a, b) => a + b, 0);
+      expect(somme).toBe(territoire.domaines);
+    }
+  });
   it("carries the reason of an undetermined category, only for a name that answered (D.7)", () => {
     const etat = jour([
       [

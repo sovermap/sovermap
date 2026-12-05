@@ -19,6 +19,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export function metadonneesTerritoires(langue: Langue): Metadata {
   const d = dictionnaire(langue);
@@ -60,7 +61,10 @@ export async function PageTerritoires({ langue, searchParams }: PropsPage) {
         langue={langue}
         miettes={[{ nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") }]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titre}
+      </h1>
       <p className="chapo">{t.chapo}</p>
       <section className="releve" aria-labelledby="territoires-carte">
         <h2 id="territoires-carte">{d.carteTerritoires.carte.section}</h2>

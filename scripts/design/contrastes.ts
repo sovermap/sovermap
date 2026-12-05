@@ -1,7 +1,8 @@
 // WCAG 2.2 contrasts of the design tokens: text 4.5:1, controls and graphical objects 3:1. The text and controls on the
 // tokens of app/globals.css (checked on the image by contrastes-image.ts); the 3D on its rendered colours: the globe as
 // measured on the image by rendu-globe.ts (--globe <couleur>, or its last measure; else the token, said so), the
-// threads in their own colours (every shader converts to the screen), the coasts blended at their opacity over it.
+// threads in their own colours (every shader converts to the screen), the coasts blended at their opacity over it, the
+// leader lines of the plates (ink on a halo of the page's colour, which stands out against the globe).
 //   npx tsx scripts/design/contrastes.ts [--globe #05080B]
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,12 +36,15 @@ const paires: [string, string, string, string, number][] = [
   ["discret / surface-2", jeton("discret"), jeton("surface-2"), "texte", 4.5],
   ["accent / surface", jeton("accent"), jeton("surface"), "texte", 4.5],
   ["sur-accent / accent", jeton("sur-accent"), jeton("accent"), "texte", 4.5],
+  ["arc du repère des titres (accent) / fond", jeton("accent"), jeton("fond"), "objet graphique", 3],
+  ["arc du repère des titres (accent) / surface", jeton("accent"), jeton("surface"), "objet graphique", 3],
   ["controle / fond", jeton("controle"), jeton("fond"), "contrôle", 3],
   ["controle / surface", jeton("controle"), jeton("surface"), "contrôle", 3],
   [`fil hors UE ${s.fils.horsUE} / globe`, s.fils.horsUE, globe, "objet graphique, rendu", 3],
   [`fil UE ${s.fils.ue} / globe`, s.fils.ue, globe, "objet graphique, rendu", 3],
   [`côtes ${melange(s.cote, globe, 0.8)} / globe`, melange(s.cote, globe, 0.8), globe, "objet graphique, rendu", 3],
-  [`filets ${jeton("filet")} / globe`, jeton("filet"), globe, "objet graphique, rendu", 3],
+  ["filet de rappel (encre) / son halo (fond de page)", jeton("encre"), jeton("fond"), "objet graphique", 3],
+  ["halo du filet (fond de page) / globe", jeton("fond"), globe, "objet graphique, rendu", 3],
 ];
 // The scale of the territories' map (--part-0 to --part-4 of app/globals.css): the accent mixed in OKLab into surface-2
 // by the percentages written there, the last class being the accent itself. The text on a class is the ink on the first

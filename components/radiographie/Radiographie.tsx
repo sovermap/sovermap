@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AvecValeurFrancaise } from "@/components/texte/Francais";
+import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import type { Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
@@ -312,7 +312,11 @@ export function VueRadiographie({
                       {/^[0-9a-f-]{36}$/.test(m) ? (
                         m
                       ) : (
-                        <Link href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)} prefetch={false}>
+                        <Link
+                          href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)}
+                          prefetch={false}
+                          lang={langueDesDonnees(langue)}
+                        >
                           {m}
                         </Link>
                       )}

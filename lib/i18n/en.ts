@@ -27,6 +27,8 @@ export const en = {
   coque: {
     evitement: "Skip to content",
     logo: "Sovermap, home",
+    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
+    filHorsUE: "Retained headquarters outside the European Union",
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Main navigation",
@@ -423,6 +425,24 @@ export const en = {
       "The companies and public bodies that host or deliver the measured sites, in alphabetical order. A public body is never called a company here.",
     entete: (n: string) => `${n} companies and organisations`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain served" : `${texte} domains served`),
+    /** The views and the search of a long list of domains (F.5). */
+    filtre: {
+      titre: "View the domains",
+      tout: (n: string) => `All (${n})`,
+      etat: (n: string) => `‘State’ scope (${n})`,
+      autres: (n: string) => `Outside the ‘State’ scope (${n})`,
+    },
+    /** The ministries linked to the ‘State’ scope domains of a company's page (F.5): all of them, never a ranking. */
+    parMinistere: {
+      titre: "The domains of the ‘State’ scope, by ministry",
+      note: (n: string) =>
+        `Among the ${n} domains of the ‘State’ scope that are served, the ministries or services that the DILA’s Référentiel links them to, in alphabetical order, with no ranking. A domain may count under several.`,
+      /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
+      sansRattachement: (n: number, texte: string, total: string) =>
+        n === 1
+          ? `1 of these ${total} domains has no link to a ministry.`
+          : `${texte} of these ${total} domains have no link to a ministry.`,
+    },
     siege: (pays: string, categorie: string) =>
       `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication:
@@ -439,6 +459,9 @@ export const en = {
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
+    /** A view of the list (F.5): its own title, never the whole list's twice. */
+    titrePageVue: (nom: string, vue: "etat" | "autres") =>
+      `${nom}: the public websites served, ${vue === "etat" ? "in" : "outside"} the ‘State’ scope`,
     descriptionPage: (nom: string) =>
       `The public websites served by ${abrege(nom, 45)}: the domains, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
     pays: (pays: string) => `Country: ${pays}`,
@@ -503,6 +526,10 @@ export const en = {
     chapo:
       "The ministries and State services to which the Référentiel de l’organisation administrative de l’État (DILA) links measured sites, in alphabetical order.",
     entete: (n: string) => `${n} ministries and services`,
+    /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
+    traductionNote:
+      "Official names stay in French; the translation under each name is descriptive, not an official name.",
+    traduction: (en: string) => `In English, descriptively: ${en}. Not an official name.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
     /** The table's columns (point 11, Q2 A). */
     colonnes: { ministere: "Ministry or service", domaines: "Domains" },
@@ -669,4 +696,6 @@ export const en = {
     telephone:
       "On a phone, one finger scrolls the page, two fingers zoom and move the map. Tap a territory to see its figures and go down; the overseas territories have their buttons under the map.",
   },
+  /** The field that narrows the domains of a company's page (F.5). */
+  filtreListe: NAVIGATEUR_EN.filtreListe,
 } as const satisfies Dictionnaire;

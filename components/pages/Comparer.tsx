@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-propre";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -16,6 +17,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** Its two keys, each the address of a ministry (G.9); one the day's list does not have is dropped once it is read. */
 const REGLES: Regles = { a: (v) => (estSlug(v) ? v : null), b: (v) => (estSlug(v) ? v : null) };
@@ -89,7 +91,7 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           {t.choixVide}
         </option>
         {liste.map((m) => (
-          <option key={m.id} value={m.slug}>
+          <option key={m.id} value={m.slug} lang={langueDesDonnees(langue)}>
             {m.nom}
           </option>
         ))}
@@ -105,7 +107,10 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           { nom: t.titre, chemin: adresse },
         ]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <h1 className="titre-page titre-marque">
+        <MarqueDeTitre />
+        {t.titre}
+      </h1>
       <p className="chapo">{t.chapo}</p>
       <form className="releve comparer" method="get" action={adresse}>
         {choix("a", a, t.premier)}
@@ -128,7 +133,11 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
                   <th scope="col">{t.categorie}</th>
                   {cotes.map((c) => (
                     <th key={c.ministere.id} scope="col" className="nombre">
-                      <Link href={chemin(langue, `/ministeres/${c.ministere.slug}`)} prefetch={false}>
+                      <Link
+                        href={chemin(langue, `/ministeres/${c.ministere.slug}`)}
+                        prefetch={false}
+                        lang={langueDesDonnees(langue)}
+                      >
                         {c.ministere.nom}
                       </Link>
                     </th>
@@ -162,7 +171,10 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
           </section>
           {cotes.map((c) => (
             <section key={c.ministere.id} className="releve" aria-labelledby={`comparer-${c.ministere.slug}`}>
-              <h2 id={`comparer-${c.ministere.slug}`}>{t.exploitants(c.ministere.nom)}</h2>
+              <h2 id={`comparer-${c.ministere.slug}`}>
+                {/* The ministry's official name stays in French in the English sentence, marked as such (F.15). */}
+                <AvecValeurFrancaise langue={langue} phrase={t.exploitants} valeur={c.ministere.nom} />
+              </h2>
               <ul className="couche-liste">
                 {c.societes.map((s) => (
                   <li key={s.societe ?? "aucune"}>

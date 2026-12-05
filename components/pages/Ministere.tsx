@@ -6,6 +6,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Constellation } from "@/components/ministeres/Constellation";
 import { Citer } from "@/components/texte/Citer";
 import { langueDesDonnees } from "@/components/texte/Francais";
+import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
@@ -21,6 +22,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
+import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export async function metadonneesMinistere(
   langue: Langue,
@@ -77,14 +79,19 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
-          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`) },
+          { nom: m.nom, chemin: chemin(langue, `/ministeres/${m.slug}`), francais: true },
         ]}
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
       {/* The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7). */}
-      <h1 className="titre-page" lang={langueDesDonnees(langue)}>
+      <h1 className="titre-page titre-marque" lang={langueDesDonnees(langue)}>
+        <MarqueDeTitre />
         {m.nom}
       </h1>
+      {/* A short descriptive translation, never an official name (F.15). */}
+      {langue === "en" && traductionMinistere(m.nom) !== null ? (
+        <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
+      ) : null}
       <p className="releve-note">
         <Link href={chemin(langue, `/ministeres/comparer?a=${m.slug}`)} prefetch={false}>
           {t.comparer.lienDepuis}
