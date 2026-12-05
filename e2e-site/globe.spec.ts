@@ -501,6 +501,36 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
   });
 });
 
+// The first seconds of the page are for its text and its figures (F.11, 05/12/2026): the 3D, some 130 ms of the main thread
+// to start, begins when the visitor comes to the globe, or at the latest four seconds after the load of the page.
+test.describe("le démarrage de la 3D", () => {
+  test("elle attend un geste sur le globe : deux secondes après le chargement, ni la carte ni la 3D ; le focus la lance", async ({
+    page,
+  }) => {
+    let cartes = 0;
+    await page.route("**/globe/monde.json", async (route) => {
+      cartes += 1;
+      await route.continue();
+    });
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    expect(cartes).toBe(0);
+    // The poster and its plates are there all the while.
+    await expect(page.locator(".scene-poster")).toBeVisible();
+    await page.locator(".scene").focus();
+    await attendreScene(page, "pret");
+    expect(cartes).toBe(1);
+  });
+
+  test("sans geste, elle démarre d'elle-même, pas avant trois secondes", async ({ page }) => {
+    await page.goto("/");
+    const debut = Date.now();
+    await attendreScene(page, "pret");
+    expect(Date.now() - debut).toBeGreaterThan(2500);
+  });
+});
+
 test("globe : la zone sensible d'une plaque fait 44 px de haut sans changer ce qu'on voit", async ({ page }) => {
   await sansWebgl(page);
   await page.goto("/");

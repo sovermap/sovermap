@@ -64,7 +64,17 @@ export type Options = {
   /** Do the threads trace themselves (the first time of the session)? */
   intro: boolean;
 };
-export type Fabrique = (o: Options) => Scene;
+/** The scene is built in steps (the main thread is given back between two of them): the page has to wait for it. */
+export type Fabrique = (o: Options) => Promise<Scene>;
+
+/**
+ * Gives the main thread back, so that the page can paint and answer between two steps of a long construction: no task of
+ * the scene's start holds the page for more than a few milliseconds (a task of more than 50 ms counts as blocking time).
+ */
+export function respirer(): Promise<void> {
+  const planificateur = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return planificateur?.yield ? planificateur.yield() : new Promise<void>((fin) => setTimeout(fin, 0));
+}
 
 /** Polylines of [lon, lat, lon, lat…] turned into the vertex pairs of LineSegments. */
 export function segments(lignes: number[][], projeter: (lat: number, lon: number) => [number, number, number]): BufferGeometry {

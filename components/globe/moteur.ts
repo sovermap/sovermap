@@ -2,7 +2,7 @@
 // centring, picking (the threads and the points first, then the land). The direction dresses it (matter, lines, threads)
 // through `habiller`. Proposal A of the globe (rule 0.4).
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
-import { adoucir, type Options, type Scene } from "./commun";
+import { adoucir, respirer, type Options, type Scene } from "./commun";
 import { indexPays, surSphere, versLatLon } from "./geo";
 import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
 
@@ -19,19 +19,22 @@ export type Habit = {
   liberer?: () => void;
 };
 
-export function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) => Habit): Scene {
+export async function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) => Promise<Habit>): Promise<Scene> {
   const rendu = new WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
   rendu.setClearColor(0x000000, 0);
+  await respirer();
   const scene = new Scene3();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 50);
   const distanceRepos = distanceDeRepos(o.origine, o.fils);
   const zoomMax = distanceRepos / DISTANCE_MIN;
   const groupe = new Group();
   scene.add(groupe);
-  const habit = habiller(groupe, scene);
+  const habit = await habiller(groupe, scene);
+  await respirer();
   const sphere = new Mesh(new SphereGeometry(1, 160, 120), habit.globe);
   sphere.renderOrder = -1;
   groupe.add(sphere);
+  await respirer();
 
   const trouverPays = indexPays(o.monde);
   const rayon = new Raycaster();

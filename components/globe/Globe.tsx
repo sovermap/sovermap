@@ -95,6 +95,9 @@ const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { 
   );
 });
 
+/** The latest the 3D starts after the load of the page, when the visitor has not come to the globe before (ms). */
+const DELAI_3D = 4000;
+
 /** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
 let minuterieClic = 0;
 /** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
@@ -103,7 +106,10 @@ const DELAI_DOUBLE_CLIC = 350;
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
 
-/** The one 3D scene of the site: after the first paint, paused off screen, never a trap for scrolling on a phone. */
+/**
+ * The one 3D scene of the site: begun at the first gesture on the globe, or a few seconds after the load of the page (the
+ * static scene is the same image until then), paused off screen, never a trap for scrolling on a phone.
+ */
 export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const mots = NAVIGATEUR[langue].globe;
   const motsAtlas = NAVIGATEUR[langue].atlas;
@@ -146,15 +152,14 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const economie = nav.connection?.saveData === true;
     const faible = (nav.hardwareConcurrency || 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
-    let webgl = false;
-    try {
-      webgl = document.createElement("canvas").getContext("webgl2") !== null;
-    } catch {
-      webgl = false;
-    }
+    // A browser with no WebGL 2 at all keeps the static scene at once. Whether it can really create a context is asked when
+    // the 3D starts: creating one holds the page for tens of milliseconds, and over a hundred in a browser just opened.
+    const webgl = typeof WebGL2RenderingContext !== "undefined";
     const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
+    // Ends the wait for a gesture on the globe (the page goes, or the effect runs again).
+    let finirAttente = () => {};
     // The scene as soon as it is built: freed if something fails before it is ready (the static scene then takes over).
     let creee: Scene | null = null;
     // The blob: address of the previous page's image, given back whenever it is replaced or dropped.
@@ -261,12 +266,41 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     });
 
     async function demarrer() {
-      // After the first paint and the load of the page, when the main thread is free.
+      // After the first paint and the load of the page ...
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
+      // ... the first seconds of the page are for its text and its figures: the 3D, some 130 ms of the main thread to start,
+      // begins when the visitor comes to the globe (a hover, a touch, a key, the focus), or at the latest a few seconds after
+      // the load. The static scene is the same image, there all the while. A visitor who has just used the globe on the
+      // previous page (the language switch, the back button: a kept view) has come to it already: no wait.
+      if (conteneur && reprise === null) {
+        await new Promise<void>((fin) => {
+          const gestes = ["pointerenter", "pointerdown", "keydown", "focusin"] as const;
+          const minuterie = window.setTimeout(() => finirAttente(), DELAI_3D);
+          const sur = () => finirAttente();
+          for (const g of gestes) conteneur.addEventListener(g, sur, { passive: true, once: true });
+          finirAttente = () => {
+            window.clearTimeout(minuterie);
+            for (const g of gestes) conteneur.removeEventListener(g, sur);
+            finirAttente = () => {};
+            fin();
+          };
+        });
+      }
+      // ... when the main thread is free.
       await new Promise<void>((fin) => {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
         else setTimeout(fin, 120);
       });
+      if (annule) return;
+      // Only now, a context is asked for (see `webgl` above): a browser that cannot create one keeps the static scene,
+      // before the map and the 3D have been fetched.
+      let contexte = false;
+      try {
+        contexte = document.createElement("canvas").getContext("webgl2") !== null;
+      } catch {
+        contexte = false;
+      }
+      if (!contexte) throw new Error("webgl2");
       // The map is checked when it arrives: a missing or malformed file shows the static scene, never a broken globe.
       const carte = async () => {
         const r = await fetch("/globe/monde.json");
@@ -277,11 +311,14 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const [module, monde] = await Promise.all([import("./scene"), carte()]);
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
-      const s = module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, intro: reprise === null });
+      // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, intro: reprise === null });
+      if (annule) {
+        s.liberer();
+        return;
+      }
       scene.current = s;
       creee = s;
-      // The main thread breathes between the scene's construction, the compilation of its shaders and its first frame.
-      await new Promise<void>((fin) => setTimeout(fin, 0));
       await s.preparer();
       if (annule) {
         s.liberer();
@@ -411,6 +448,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     return () => {
       annule = true;
       window.clearTimeout(id);
+      finirAttente();
       nettoyer();
       if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
     };
