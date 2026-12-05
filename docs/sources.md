@@ -1361,6 +1361,7 @@ Précisions de cette relecture :
 - **DILA** (fiche 50) : « Source : Service-Public.gouv.fr / DILA — Annuaire de l'administration, Base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du <date>, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory, copie du <date du commit>) — Licence Ouverte 2.0 ».
 - **Insee** (fiche 52) : « Source : Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte ».
 - **IGN** (fiche 53) : « Fond de carte : IGN, ADMIN EXPRESS COG CARTO PE, édition <mois année>, Licence Ouverte 2.0 ; contours simplifiés par Sovermap ».
+- **AMF, diffusée par la DILA** (fiche 67) : « Source : Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu « INFO-FINANCIERE » de data.gouv.fr), Licence Ouverte : faits relevés pour le référentiel des sociétés » ; **sans date** (la collecte n'y lit rien ; clé `amf`, 05/12/2026). La version de la licence n'est pas affichée par le jeu : elle n'est pas écrite.
 - **DINUM** (fiche 55), si les démarches sont montrées : « Source : DINUM, Observatoire de la qualité des démarches en ligne, édition <n> (<mois année>), Licence Ouverte 2.0 ».
 
 **De courtoisie :**

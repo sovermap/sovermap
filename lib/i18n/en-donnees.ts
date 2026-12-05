@@ -58,7 +58,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   attributions: {
     exigees: "The required attributions",
     exigeesIntro:
-      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from. None implies an endorsement by the producer.",
+      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from (a source that only serves the hand-written referentials has no date). None implies an endorsement by the producer.",
     courtoisie: "The courtesy attributions",
     courtoisieIntro: "Those that no licence requires, given as a courtesy, dated in the same way.",
     /** « on 21 November 2026 », or « from 20 November 2026 to 21 November 2026 » for files or readings of several days. */

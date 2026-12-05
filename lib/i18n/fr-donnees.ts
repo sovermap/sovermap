@@ -55,7 +55,7 @@ export const donneesOuvertes = {
   attributions: {
     exigees: "Les attributions exigées",
     exigeesIntro:
-      "Celles que la licence ou les conditions de chaque source exigent, chacune avec la date réelle du fichier dont l’état du jour est fait. Aucune ne vaut aval du producteur.",
+      "Celles que la licence ou les conditions de chaque source exigent, chacune avec la date réelle du fichier dont l’état du jour est fait (une source qui ne sert qu’aux référentiels écrits à la main n’a pas de date). Aucune ne vaut aval du producteur.",
     courtoisie: "Les attributions de courtoisie",
     courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie, datées de même.",
     /** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 » for files or readings of several days. */
