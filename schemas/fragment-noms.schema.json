@@ -205,6 +205,17 @@
               "non déterminé"
             ]
           },
+          "raison": {
+            "enum": [
+              "mere-non-trouvee",
+              "exploitant-inconnu",
+              "adresse-incomplete",
+              "hotes-muets",
+              "sans-adresse",
+              "desaccord",
+              "sources-insuffisantes"
+            ]
+          },
           "controle": {
             "type": [
               "object",
@@ -224,6 +235,11 @@
               "accord"
             ],
             "additionalProperties": false
+          },
+          "chemin": {
+            "enum": [
+              "quad9"
+            ]
           },
           "tronque": {
             "enum": [

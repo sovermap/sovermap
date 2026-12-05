@@ -140,6 +140,11 @@
                   "additionalProperties": false
                 },
                 "maxItems": 50
+              },
+              "chemin": {
+                "enum": [
+                  "quad9"
+                ]
               }
             },
             "required": [
@@ -250,6 +255,17 @@
                         "probable",
                         "non déterminé"
                       ]
+                    },
+                    "raison": {
+                      "enum": [
+                        "mere-non-trouvee",
+                        "exploitant-inconnu",
+                        "adresse-incomplete",
+                        "hotes-muets",
+                        "sans-adresse",
+                        "desaccord",
+                        "sources-insuffisantes"
+                      ]
                     }
                   },
                   "required": [
@@ -285,6 +301,17 @@
                   "confirmé",
                   "probable",
                   "non déterminé"
+                ]
+              },
+              "raison": {
+                "enum": [
+                  "mere-non-trouvee",
+                  "exploitant-inconnu",
+                  "adresse-incomplete",
+                  "hotes-muets",
+                  "sans-adresse",
+                  "desaccord",
+                  "sources-insuffisantes"
                 ]
               }
             },
@@ -425,6 +452,17 @@
                         "probable",
                         "non déterminé"
                       ]
+                    },
+                    "raison": {
+                      "enum": [
+                        "mere-non-trouvee",
+                        "exploitant-inconnu",
+                        "adresse-incomplete",
+                        "hotes-muets",
+                        "sans-adresse",
+                        "desaccord",
+                        "sources-insuffisantes"
+                      ]
                     }
                   },
                   "required": [
@@ -460,6 +498,17 @@
                   "confirmé",
                   "probable",
                   "non déterminé"
+                ]
+              },
+              "raison": {
+                "enum": [
+                  "mere-non-trouvee",
+                  "exploitant-inconnu",
+                  "adresse-incomplete",
+                  "hotes-muets",
+                  "sans-adresse",
+                  "desaccord",
+                  "sources-insuffisantes"
                 ]
               },
               "spf": {
