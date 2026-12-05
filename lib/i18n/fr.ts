@@ -682,6 +682,40 @@ export const fr = {
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
+  /**
+   * The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): only
+   * days measured with the same method and the same referentials, one bar for each, on a scale that starts at zero.
+   */
+  historique: {
+    titre: "Le chiffre dans le temps",
+    /**
+     * What the series compares, in one sentence. The method is the one the published file gives (without it, no
+     * parenthesis); `ecartes`: days before the first one are left out, and the sentence dates them; `autres`: days after
+     * the first one are left out too, and the sentence then says so without a date.
+     */
+    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean) =>
+      `Jours mesurés avec la même méthode${methode === "" ? "" : ` (${methode})`} et les mêmes référentiels${
+        autres
+          ? `${NBSP}; des jours ne sont pas comparables et ne sont pas montrés`
+          : ecartes
+            ? `${NBSP}; ceux d’avant le ${premier} ne sont pas comparables et ne sont pas montrés`
+            : ""
+      }.`,
+    /** The same, while a single day is comparable. */
+    compareUn: (methode: string, ecartes: boolean, autres: boolean) =>
+      `Un seul jour est comparable pour l’instant${methode === "" ? "" : ` (méthode ${methode})`}${
+        autres
+          ? `${NBSP}; des jours ne sont pas comparables et ne sont pas montrés`
+          : ecartes
+            ? `${NBSP}; ceux d’avant ne sont pas comparables et ne sont pas montrés`
+            : ""
+      }.`,
+    barres: {
+      date: (date: string) => `au moins, le${NBSP}${date}`,
+      valeurs: "Les valeurs, jour par jour",
+      jour: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent}`,
+    },
+  },
 } as const;
 
 export type Dictionary = typeof fr;

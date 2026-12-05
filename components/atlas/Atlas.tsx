@@ -11,10 +11,8 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { Recherche } from "@/components/recherche/Recherche";
-import { lireHistorique } from "@/lib/donnees/historique";
 import { jsonLdSite } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
-import { CurseurTemps } from "./CurseurTemps";
 import { Globe } from "@/components/globe/Globe";
 import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
 import { terreDuPoster } from "@/lib/donnees/poster-globe";
@@ -65,15 +63,10 @@ export async function Atlas({ langue }: { langue: Langue }) {
   const t = d.atlas;
   const { nombre } = formats(langue);
   const etat = await lecteur.etat();
-  const [luChiffres, luPays, luHistorique] =
+  const [luChiffres, luPays] =
     etat.statut === "ok"
-      ? await Promise.all([
-          lecteur.fichier("agregats/chiffres.json"),
-          lecteur.fichier("index/pays.json"),
-          lecteur.fichier("agregats/historique.json"),
-        ])
-      : [etat, etat, etat];
-  const jours = luHistorique.statut === "ok" ? lireHistorique(luHistorique.donnees) : [];
+      ? await Promise.all([lecteur.fichier("agregats/chiffres.json"), lecteur.fichier("index/pays.json")])
+      : [etat, etat];
   const chiffres = luChiffres.statut === "ok" ? lireChiffres(luChiffres.donnees) : null;
   const index = luPays.statut === "ok" ? lireIndexPays(luPays.donnees) : null;
   if (etat.statut !== "ok" || chiffres === null || index === null) indisponible();
@@ -94,7 +87,6 @@ export async function Atlas({ langue }: { langue: Langue }) {
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite()) }} />
           <ChiffreTitre c={chiffres} langue={langue} />
-          <CurseurTemps jours={jours} langue={langue} />
         </div>
         <div className="atlas-globe-bloc">
           <div className="atlas-globe">

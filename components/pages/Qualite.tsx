@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { HistoriqueBarres } from "@/components/historique/Barres";
 import { EnTete, Jours30, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
+import { lireSerie } from "@/lib/donnees/historique";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
@@ -41,6 +43,9 @@ export async function PageQualite({ langue, searchParams }: PropsPage) {
   // a state that does not exist yet.
   if (lu.statut === "indisponible") indisponible();
   const heure = await maintenant();
+  // The figure's history, only days measured with the same rules (a file that is absent or unreadable shows nothing).
+  const histoire = lu.statut === "ok" ? await lecteur.fichier("agregats/historique.json") : null;
+  const serie = histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
   const q = lu.statut === "ok" ? qualiteDe(lu.donnees) : null;
   const f = q === null ? null : fraicheurDe(q, heure);
   return (
@@ -55,6 +60,7 @@ export async function PageQualite({ langue, searchParams }: PropsPage) {
           <EnTete q={q} f={f} langue={langue} />
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
+          <HistoriqueBarres serie={serie} langue={langue} />
           <Jours30 q={q} langue={langue} />
           <Sources q={q} langue={langue} />
         </>

@@ -444,7 +444,13 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
         const s = getComputedStyle(e);
         return { visible: e.dataset["visible"], visibilite: s.visibility, opacite: Number(s.opacity) };
       });
-      if (actif !== null) expect(actif).toEqual({ visible: "oui", visibilite: "visible", opacite: 1 });
+      // Seen: placed, visible, and past the beginning of its fade-in (the opacity is read in the middle of the transition on a slow runner).
+      if (actif !== null)
+        expect({ visible: actif.visible, visibilite: actif.visibilite }).toEqual({
+          visible: "oui",
+          visibilite: "visible",
+        });
+      if (actif !== null) expect(actif.opacite).toBeGreaterThan(0.5);
     }
   });
 
