@@ -56,6 +56,15 @@ export function communesEnJson(
   return { v: 1, d };
 }
 
+/**
+ * The cache of the index's answer: shared 6 hours by the CDN when every département was read, 5 minutes when some were left
+ * out (a short while: the next try reads them again).
+ */
+export const cacheCommunes = (manquants: number): string =>
+  manquants === 0
+    ? "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400"
+    : "public, max-age=0, s-maxage=300, stale-while-revalidate=300";
+
 const CODE_DEP = /^(?:[0-9]{2}|2[AB]|9[78][0-9])$/;
 const SUFFIXE = /^[0-9A-B]{2,3}$/;
 const entier = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
