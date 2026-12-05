@@ -11,6 +11,8 @@
 // field, by its label) or { "css": ".pays-bouton", "texte": "États-Unis" }. The steps:
 //   { "aller": "/" }                       open a page of the site
 //   { "globe": true }                      wait until the globe has drawn its first image
+//   { "attendre": "[data-pret]" }          wait until an element of the page exists (a CSS selector): what the page marks once
+//                                          its script has taken over
 //   { "pause": 5.5 } or { "images": 12 }   let the page run; with "mouvement": "<nom>", every image must differ from
 //                                          the previous one ("depuis": seconds left out at its start; "constante":
 //                                          true for a movement at constant speed)
@@ -49,6 +51,7 @@ type Etape = {
   appareil?: Appareil;
   aller?: string;
   globe?: boolean;
+  attendre?: string;
   pause?: Valeur;
   images?: number;
   mouvement?: string;
@@ -78,7 +81,7 @@ type Etape = {
   vider?: boolean;
 };
 // The kind of a step is its first key in this list: "images" also sets the length of a drag, so the pauses come last.
-const GENRES = ["aller", "globe", "glisser", "toucher", "survoler", "molette", "pincer", "doubleclic", "retour", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
+const GENRES = ["aller", "globe", "attendre", "glisser", "toucher", "survoler", "molette", "pincer", "doubleclic", "retour", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
 
 const [fichierParcours = "", appareilDemande = "ordinateur", sortie = "film.mp4"] = process.argv.slice(2);
 if (appareilDemande !== "ordinateur" && appareilDemande !== "telephone") throw new Error("appareil : ordinateur ou telephone");
@@ -180,6 +183,9 @@ for (const [n, e] of parcours.etapes.entries()) {
       break;
     case "globe":
       await attendreGlobe(page);
+      break;
+    case "attendre":
+      await page.waitForSelector(exiger(e.attendre, n), { state: "attached", timeout: 30000 });
       break;
     case "pause":
     case "images": {

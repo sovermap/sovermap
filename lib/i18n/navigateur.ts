@@ -1,6 +1,7 @@
 // The texts that the components running in the browser show (the globe, the Atlas's panel and time slider, the
 // search), in both languages, in a module of their own: the browser gets these three sections alone, never both whole
-// dictionaries (about 74 KB of source; plan of K, point 14). lib/i18n/fr.ts and lib/i18n/en.ts take these sections
+// dictionaries (about 74 KB of source; plan of K, point 14). The territories' map has its own module for the same
+// reason: navigateur-territoires.ts. lib/i18n/fr.ts and lib/i18n/en.ts take these sections
 // from here, in their own place, so that each text keeps one source and tests/i18n-parite.test.ts still compares them.
 import type { Dictionnaire, Langue } from "./langue";
 

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { CarteFrance, dansLeFondDeCarte, departementsDeLaRegion } from "@/components/carte/CarteFrance";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { CarteDescente } from "@/components/territoires/CarteDescente";
+import { CommentLire } from "@/components/territoires/CommentLire";
 import { Domaines } from "@/components/territoires/Domaines";
+import { Legende } from "@/components/territoires/Legende";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
+import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import {
@@ -16,6 +19,7 @@ import {
   codeDeAdresse,
 } from "@/lib/donnees/territoires";
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -70,12 +74,12 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && fichier.conseil.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
-  // Its whole région on the map, as the base map gives it; an overseas collectivity without a région, alone, and only
-  // when the base map draws it (the lists stay the page's text): never all of France with nothing marked (the review
-  // of PR 22). Such a collectivity is named as one, never « département ».
+  // The map is the territories' one, framed on the département (and its région chosen); an overseas collectivity is
+  // drawn only when the base map has it (the lists stay the page's text). Such a collectivity is named as one, never
+  // « département ».
   const collectivite = departement.region === null;
   const surLaCarte = dansLeFondDeCarte(code);
-  const voisins = departement.region === null ? new Set<string>() : departementsDeLaRegion(departement.region);
+  const parts = partsDe(territoires);
   const parNom = <T extends { nom: string }>(a: T, b: T) => a.nom.localeCompare(b.nom, "fr");
   return (
     <Coque langue={langue} traduction={adresse} large>
@@ -95,14 +99,20 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
         {t.titrePage(departement.nom)}
       </h1>
       {surLaCarte ? (
-        <figure className="releve" role="group" aria-label={t.fond}>
-          <CarteFrance
-            titre={collectivite ? t.carteCollectivite(departement.nom) : t.carteDepartement(departement.nom)}
-            surligner={new Set([code])}
-            cadrer={voisins.size > 0 ? voisins : new Set([code])}
-          />
-          <figcaption className="releve-note">{t.fond}</figcaption>
-        </figure>
+        <section className="releve" aria-labelledby="departement-carte">
+          <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
+          <Legende langue={langue} sansPart={parts === null} />
+          <figure className="releve" role="group" aria-label={t.fond}>
+            <CarteDescente
+              langue={langue}
+              index={territoires}
+              parts={parts}
+              depart={{ region: departement.region, dep: code }}
+            />
+            <figcaption className="releve-note">{t.fond}</figcaption>
+          </figure>
+          <CommentLire langue={langue} sansPart={parts === null} />
+        </section>
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">
         <h2 id="departement-conseil">{collectivite ? t.conseilCollectivite : t.conseilDepartemental}</h2>

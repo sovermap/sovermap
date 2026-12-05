@@ -8,6 +8,7 @@
 import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
+import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -610,10 +611,6 @@ export const en = {
     titreGroupement: (nom: string) => `${nom}: who hosts its sites?`,
     descriptionPage: (nom: string) =>
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
-    carte: "Map of France’s regions and departments, with the overseas departments as insets",
-    carteRegion: (nom: string) => `Map of the ${nom} region and its departments`,
-    carteDepartement: (nom: string) => `Map: ${nom} in its region`,
-    carteCollectivite: (nom: string) => `Map: ${nom}`,
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",
@@ -682,6 +679,24 @@ export const en = {
   atlas: NAVIGATEUR_EN.atlas,
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_EN.recherche,
+  /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
+  carteTerritoires: CARTE_TERRITOIRES_EN,
+  carteLire: {
+    titre: "How to read this map",
+    couleur:
+      "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union, confirmed or probable. It is a minimum, rounded down: “at least 11%” means from 11% to under 12%.",
+    chiffreTitre:
+      "This “at least” is not the home page’s: that figure counts only the headquarters confirmed by two sources, while a territory’s share also counts the probable ones.",
+    jamaisSeule:
+      "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
+    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
+    hachures: (seuil: string) =>
+      `A hatched territory has fewer than ${seuil} domains: a single site would move its share by several points, so no share is given.`,
+    clavier:
+      "By keyboard, the shapes of the map do not take focus: the list beside it does the same. One button per region, then per department, the trail to go back up, the links of the communes and the field to find a commune.",
+    telephone:
+      "On a phone, one finger scrolls the page, two fingers zoom and move the map. Tap a territory to see its figures and go down; the overseas territories have their buttons under the map.",
+  },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
 } as const satisfies Dictionnaire;

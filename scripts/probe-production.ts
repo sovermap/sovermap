@@ -20,6 +20,7 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ADRESSES_PORTE } from "../lib/porte";
+import { lireIndexCommunes } from "../lib/territoires-recherche";
 import { PASSAGES_DU_PARE_FEU, POLITIQUE_ROBOTS, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
@@ -234,12 +235,35 @@ async function main() {
   // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address, never the
   // page again (each would be a new entry of the CDN): on a text page, and on the search's index (about 750 KB).
   if (porteOuverte) {
-    for (const chemin of ["/methode", "/recherche/index.json", "/en/methode", "/en/recherche/index.json"]) {
+    for (const chemin of [
+      "/methode",
+      "/recherche/index.json",
+      "/territoires/communes.json",
+      "/en/methode",
+      "/en/recherche/index.json",
+    ]) {
       const sale = await get(`${origin}${chemin}?sonde=1`);
       const cible = sale.headers.get("location") ?? "";
       if (sale.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
         problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas une redirection vers ${chemin}`);
       }
+    }
+    // The index of the communes of the territories' map (chantier 4; the browser loads it at the first search): JSON, in
+    // the format the browser checks, with the day's communes (the whole of France has about 20 000 of them).
+    const communes = await get(`${origin}/territoires/communes.json`);
+    let lues: ReturnType<typeof lireIndexCommunes> = null;
+    try {
+      lues = lireIndexCommunes(JSON.parse(communes.text));
+    } catch {
+      // Not JSON: reported below.
+    }
+    if (
+      communes.status !== 200 ||
+      !/^application\/json/i.test(communes.headers.get("content-type") ?? "") ||
+      lues === null ||
+      lues.communes.length < 1000
+    ) {
+      problems.push(`/territoires/communes.json répond ${communes.status}, pas l'index des communes`);
     }
     // An encoded segment never reaches its page (lib/porte.ts, REECRITURE_ENCODEE and its English twin): the door's 404.
     for (const chemin of ["/pays/%65tats-unis", "/en/pays/%65tats-unis"]) {

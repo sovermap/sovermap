@@ -8,11 +8,24 @@ import type { Langue } from "./langue";
 const FINE = String.fromCharCode(0x202f);
 const INSECABLE = String.fromCharCode(0xa0);
 
+/**
+ * A number formatter of a locale and a count of decimals, made once: building an `Intl.NumberFormat` costs far more than
+ * using it (the territories' map formats dozens of numbers at each choice: measured on a phone profile, 04/12/2026).
+ */
+const FORMATEURS = new Map<string, Intl.NumberFormat>();
+function formateur(langue: string, decimales: number): Intl.NumberFormat {
+  const cle = `${langue}/${decimales}`;
+  let f = FORMATEURS.get(cle);
+  if (f === undefined) {
+    f = new Intl.NumberFormat(langue, { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+    FORMATEURS.set(cle, f);
+  }
+  return f;
+}
+
 /** 101827 → « 101 827 »; 0.054 with 3 decimals → « 0,054 ». */
 export function nombre(n: number, decimales = 0): string {
-  return new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
-    .format(n)
-    .replace(/\s/g, FINE);
+  return formateur("fr-FR", decimales).format(n).replace(/\s/g, FINE);
 }
 
 /** 1.11 → « 1,11 % ». */
@@ -41,9 +54,7 @@ export function heureUtc(iso: string): string {
 
 /** 101827 → « 101,827 »; 0.054 with 3 decimals → « 0.054 ». */
 export function nombreEn(n: number, decimales = 0): string {
-  return new Intl.NumberFormat("en-GB", { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(
-    n,
-  );
+  return formateur("en-GB", decimales).format(n);
 }
 
 /** 7 with 1 decimal → « 7.0% ». */

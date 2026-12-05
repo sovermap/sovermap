@@ -3,6 +3,7 @@
 // (lib/donnees/indisponible.ts), never an empty page kept by the CDN.
 import { notFound } from "next/navigation";
 import { indisponible } from "./indisponible";
+import { enLots } from "./lots";
 import { lecteur } from "./lecture";
 import {
   type FichierDepartement,
@@ -40,4 +41,27 @@ export async function fichierDepartementDuJour(code: string): Promise<FichierDep
   // never cached (the review of PR 22; fiche() treats a record of another day the same way).
   if (lu.statut === "ok" && etat.statut === "ok" && lu.date !== etat.date) indisponible();
   return fichier;
+}
+
+/** How many département files are read at once for the communes' index (the data cache and GitHub are spared a burst). */
+export const LECTURES_EN_MEME_TEMPS = 8;
+
+/**
+ * The département files of the day: what the index of the communes is made from (the territories' pages need only their
+ * own file, and the shares are in the index). A file that cannot be read is left out and named in `manquants`, never a
+ * reason to refuse the others.
+ */
+export async function fichiersDepartementsDuJour(
+  index: IndexTerritoires,
+): Promise<{ fichiers: Map<string, FichierDepartement>; manquants: string[] }> {
+  const codes = [...index.departements.keys()];
+  const lus = await enLots(codes, LECTURES_EN_MEME_TEMPS, (code) => fichierDepartementDuJour(code));
+  const fichiers = new Map<string, FichierDepartement>();
+  const manquants: string[] = [];
+  lus.forEach((r, i) => {
+    const code = codes[i] ?? "";
+    if (r.status === "fulfilled") fichiers.set(code, r.value);
+    else manquants.push(code);
+  });
+  return { fichiers, manquants };
 }
