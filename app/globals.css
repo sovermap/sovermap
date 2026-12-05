@@ -2085,6 +2085,7 @@ a.etiquette-pays:focus-visible {
     grid-row: 2;
     text-align: left;
   }
+}
 
 /* The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): one
    colour, the accent, which in the data means « outside the EU »; no hatching, no legend, no table (DESIGN.md § 5). */
