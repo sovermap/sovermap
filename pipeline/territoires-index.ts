@@ -45,6 +45,34 @@ type DomaineListe = {
   raison?: Raison;
 };
 
+/**
+ * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4). The
+ * five counts add up to the territory's number of domains: a domain whose web name did not answer is counted apart
+ * (« does not answer », never « not determined », method 0.4), then by the category of its seat. The site reads them; it
+ * never counts them. « Outside the EU » is the verdict (true at the confirmed level as at the probable one: the home
+ * page's headline figure alone keeps to the confirmed).
+ */
+export type Repartition = {
+  horsUE: number;
+  france: number;
+  ueHorsFrance: number;
+  nonDetermine: number;
+  neRepondPas: number;
+};
+
+/** The répartition of some domains, as the pages list them. */
+export function repartitionDe(domaines: readonly DomaineListe[]): Repartition {
+  const r: Repartition = { horsUE: 0, france: 0, ueHorsFrance: 0, nonDetermine: 0, neRepondPas: 0 };
+  for (const d of domaines) {
+    if (!d.repond) r.neRepondPas += 1;
+    else if (d.horsUE === true) r.horsUE += 1;
+    else if (d.horsUE === null) r.nonDetermine += 1;
+    else if (d.categorie === "UE hors France") r.ueHorsFrance += 1;
+    else r.france += 1;
+  }
+  return r;
+}
+
 const par = <T>(m: Map<string, T>, cle: string, neuf: () => T): T => {
   const connu = m.get(cle);
   if (connu !== undefined) return connu;
@@ -56,10 +84,11 @@ const trierCles = <T>(m: ReadonlyMap<string, T>) => [...m.keys()].sort();
 
 /**
  * The index of the territories: index/territoires.json (each région and département with its official name, its
- * number of domains and the domains of its council) and index/territoires/<département>.json (its communes and its
- * groups of communes, each with its domains). A domain counts in the région and the département of its territory; a
- * council's domains are those whose territory stops at the région or the département. A code the COG does not name
- * keeps its code as its name, and is said so (`nomInconnu`).
+ * number of domains, their répartition by category of seat, and the domains of its council) and
+ * index/territoires/<département>.json (its communes and its groups of communes, each with its domains). A domain
+ * counts in the région and the département of its territory; a council's domains are those whose territory stops at
+ * the région or the département. A code the COG does not name keeps its code as its name, and is said so
+ * (`nomInconnu`).
  */
 export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
   const regions = new Map<string, { domaines: Set<string>; conseil: Set<string> }>();
@@ -126,6 +155,7 @@ export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
               nom: nomRegion(code) ?? code,
               ...(nomRegion(code) === undefined ? { nomInconnu: true } : {}),
               domaines: r?.domaines.size ?? 0,
+              repartition: repartitionDe(liste(r?.domaines ?? new Set())),
               conseil: [...(r?.conseil ?? [])].sort(),
             },
           ];
@@ -141,6 +171,7 @@ export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
               ...(nomDepartement(code) === undefined ? { nomInconnu: true } : {}),
               region: noms.departements.get(code)?.region ?? null,
               domaines: dep?.domaines.size ?? 0,
+              repartition: repartitionDe(liste(dep?.domaines ?? new Set())),
               conseil: [...(dep?.conseil ?? [])].sort(),
             },
           ];

@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { JETONS } from "../../lib/design/tokens";
-import { clarte, depuisHex, ecrireMesures, fr, option, ratio, versHex } from "./commun";
+import { clarte, depuisHex, ecrireMesures, fr, melangeOklab, option, ratio, versHex } from "./commun";
 
 const theme = /@theme\s*\{([\s\S]*?)\n\}/.exec(readFileSync("app/globals.css", "utf8"))?.[1] ?? "";
 const jeton = (nom: string) => {
@@ -46,6 +46,21 @@ const paires: [string, string, string, string, number][] = [
   ["filet de rappel (encre) / son halo (fond de page)", jeton("encre"), jeton("fond"), "objet graphique", 3],
   ["halo du filet (fond de page) / globe", jeton("fond"), globe, "objet graphique, rendu", 3],
 ];
+// The scale of the territories' map (--part-0 to --part-4 of app/globals.css): the accent mixed in OKLab into surface-2
+// by the percentages written there, the last class being the accent itself. The text on a class is the ink on the first
+// three and the text-on-accent colour on the last two (the .part-N rules of the same file).
+const css = readFileSync("app/globals.css", "utf8");
+const parts = [0, 1, 2, 3].map((i) => {
+  const motif = String.raw`:\s*color-mix\(in oklab, var\(--color-accent\) (\d+)%, var\(--color-surface-2\)\);`;
+  const pourcent = new RegExp(`--part-${i}${motif}`).exec(css)?.[1];
+  if (pourcent === undefined) throw new Error(`--part-${i} absent de app/globals.css`);
+  return melangeOklab(depuisHex(jeton("accent")), depuisHex(jeton("surface-2")), Number(pourcent));
+});
+const echelle = [...parts, depuisHex(jeton("accent"))];
+echelle.forEach((c, i) => {
+  const texte = jeton(i < 3 ? "encre" : "sur-accent");
+  paires.push([`échelle, classe ${i} ${versHex(c)} / ${i < 3 ? "encre" : "sur-accent"}`, texte, versHex(c), "texte", 4.5]);
+});
 const lignes = [`fond ${jeton("fond")}, clarté OKLCH ${fr(clarte(depuisHex(jeton("fond"))), 3)} · globe ${globe}, clarté ${fr(clarte(depuisHex(globe)), 3)} (${origineGlobe})`];
 const resultats: Record<string, number> = {};
 let echecs = 0;
@@ -59,6 +74,12 @@ for (const [nom, a, b, genre, seuil] of paires) {
 // halo carry it): given for information, without a threshold.
 const silhouette = ratio(depuisHex(globe), depuisHex(jeton("fond")));
 lignes.push(`   ${"globe / fond de page".padEnd(32)} ${fr(silhouette)}:1 (information, sans seuil : le halo, les côtes et les fils dessinent le globe)`);
+// The classes against one another and against the page: given for information (the figure is always written beside the
+// colour, never carried by it alone: DESIGN.md § 5).
+echelle.forEach((c, i) => {
+  const voisine = i > 0 ? ` ; contre la classe ${i - 1} ${fr(ratio(c, echelle[i - 1] ?? c))}:1` : "";
+  lignes.push(`   échelle, classe ${i} contre le fond ${fr(ratio(c, depuisHex(jeton("fond"))))}:1${voisine} (information, sans seuil)`);
+});
 ecrireMesures("contrastes.json", { globe, origineGlobe, resultats, silhouette: Number(silhouette.toFixed(2)), echecs });
 console.log(lignes.join("\n"));
 console.log(echecs === 0 ? "contrastes : tous suffisants" : `contrastes : ${echecs} insuffisant(s)`);

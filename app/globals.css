@@ -1384,36 +1384,15 @@
     }
   }
 
-  /* The map of the territories (components/carte/CarteFrance.tsx): never the accent, which means « outside the EU »
-     in the data; the strokes keep their width whatever the frame. */
-  .carte-france {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 34rem;
-  }
-
-  .carte-departement {
-    fill: var(--color-surface-2);
-    stroke: var(--color-fond);
-    stroke-width: 1px;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .carte-surligne {
-    fill: var(--color-discret);
-  }
-
-  /* Around a framed région: lighter, so that the région stands out. */
-  .carte-autour {
-    fill: var(--color-surface);
-  }
-
+  /* The régions' borders and the overseas insets of the territories' map (components/territoires/CarteDescente.tsx);
+     the strokes keep their width whatever the zoom. */
   .carte-regions {
     fill: none;
     stroke: var(--color-discret);
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
+    /* Drawn above the shapes: a click or a hover on a border reaches the territory under it, never a path without a code. */
+    pointer-events: none;
   }
 
   .carte-encart {
@@ -1709,6 +1688,403 @@ a.etiquette-pays:focus-visible {
   font-size: 0.875rem;
   color: var(--color-discret);
 }
+
+/* The map of the territories (chantier 4, DESIGN.md § 5). The colour scale is the accent, which means
+   « outside the EU », in five steps mixed into the surface in OKLab; the text on a step is the charter's own: its
+   contrast is 4.94 or more (steps 0 to 2, text colour) and 4.79 or more (steps 3 and 4, text on the accent). A territory
+   with too few domains is hatched, never coloured: its share would say little. */
+:root {
+  --part-0: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface-2));
+  --part-1: color-mix(in oklab, var(--color-accent) 30%, var(--color-surface-2));
+  --part-2: color-mix(in oklab, var(--color-accent) 47%, var(--color-surface-2));
+  --part-3: color-mix(in oklab, var(--color-accent) 78%, var(--color-surface-2));
+  --part-4: var(--color-accent);
+  --hachure: repeating-linear-gradient(135deg, var(--color-discret) 0 1px, transparent 1px 5px);
+}
+.part-0 {
+  --part: var(--part-0);
+  --sur-part: var(--color-encre);
+}
+.part-1 {
+  --part: var(--part-1);
+  --sur-part: var(--color-encre);
+}
+.part-2 {
+  --part: var(--part-2);
+  --sur-part: var(--color-encre);
+}
+.part-3 {
+  --part: var(--part-3);
+  --sur-part: var(--color-sur-accent);
+}
+.part-4 {
+  --part: var(--part-4);
+  --sur-part: var(--color-sur-accent);
+}
+.part-peu {
+  --part: var(--color-surface);
+  --sur-part: var(--color-encre);
+}
+.part-aucune {
+  --part: var(--color-surface-2);
+  --sur-part: var(--color-encre);
+}
+.pastille {
+  display: inline-block;
+  flex: none;
+  width: 1.5rem;
+  height: 1rem;
+  border: 1px solid var(--color-trait-fort);
+  background-color: var(--part);
+}
+.pastille.part-peu {
+  background-image: var(--hachure);
+}
+.legende-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.legende-mesure {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.legende-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.legende-classes li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.recherche-commune {
+  max-width: 28rem;
+}
+.carte-lire h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-base);
+}
+.carte-lire ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
+
+/* The territories' map that descends (components/territoires/CarteDescente*.tsx). */
+.carte-descente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+}
+@media (min-width: 62rem) {
+  .carte-descente {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.carte-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.carte-cadre {
+  position: relative;
+}
+.carte-terr {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-zoom="oui"] .carte-terr {
+  cursor: grab;
+}
+.carte-terr-forme {
+  fill: var(--color-surface-2);
+  stroke: var(--color-fond);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="0"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="0"] {
+  fill: var(--part-0);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="1"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="1"] {
+  fill: var(--part-1);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="2"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="2"] {
+  fill: var(--part-2);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="3"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="3"] {
+  fill: var(--part-3);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="4"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="4"] {
+  fill: var(--part-4);
+}
+.carte-terr[data-niveau="region"] .carte-terr-forme[data-cr="peu"],
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="peu"] {
+  fill: url(#hachure-terr);
+}
+/* The régions around the one that is open: pale, still there to be chosen. */
+.carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="non"] {
+  fill: var(--color-surface);
+}
+.hachure-fond {
+  fill: var(--color-surface);
+}
+.hachure-trait {
+  stroke: var(--color-discret);
+  stroke-width: 4px;
+}
+.carte-contour path {
+  fill: none;
+  stroke: var(--color-encre);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.carte-choix path {
+  fill: none;
+  stroke: var(--color-encre);
+  stroke-width: 3.5px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.carte-bulle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 20rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-trait);
+  background: var(--color-encre);
+  color: var(--color-sur-accent);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.carte-bulle[hidden] {
+  display: none;
+}
+.carte-outils,
+.carte-outre-mer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.carte-outre-mer {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
+.bouton-petit {
+  font-size: var(--text-sm);
+}
+.carte-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.carte-panneau h3 {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.carte-panneau h4 {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.carte-fil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  font-size: var(--text-sm);
+}
+.carte-fil-lien {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.carte-fil-lien[aria-current] {
+  font-weight: 600;
+  text-decoration: none;
+}
+.carte-chiffre {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.carte-liste,
+.carte-communes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-trait);
+}
+.carte-ligne {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-trait);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-ligne:hover .carte-ligne-nom {
+  text-decoration: underline;
+}
+.carte-ligne-chiffre {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.carte-communes {
+  max-height: 20rem;
+  overflow: auto;
+}
+.carte-communes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--color-trait);
+}
+.carte-communes li span {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.carte-communes li.choisie {
+  background: var(--color-surface-2);
+  font-weight: 600;
+}
+/* A commune's link is a touch target of 44 px at least (.claude/rules/ui.md): the row's own padding gives way to it. */
+.carte-communes li {
+  align-items: center;
+  padding-block: 0;
+}
+.carte-communes li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.carte-liens {
+  margin: 0.5rem 0 0;
+}
+.carte-outils .bouton {
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+.repartition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.repartition-barre {
+  display: flex;
+  height: 0.75rem;
+  border: 1px solid var(--color-trait-fort);
+}
+.repartition-barre span {
+  min-width: 2px;
+}
+.repartition-horsUE {
+  background: var(--color-accent);
+}
+.repartition-france {
+  background: var(--color-encre);
+}
+.repartition-ueHorsFrance {
+  background: var(--color-surface-2);
+}
+.repartition-nonDetermine {
+  background: var(--color-surface) var(--hachure);
+}
+.repartition-neRepondPas {
+  background: var(--color-trait-fort);
+}
+.repartition-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.repartition-liste li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.repartition-liste b {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pastille-r {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--color-trait-fort);
+}
+.cellule-part {
+  white-space: nowrap;
+}
+.cellule-part .pastille {
+  margin-right: 0.5rem;
+  vertical-align: -0.1rem;
+}
+[data-zoom="oui"] .carte-encart {
+  stroke: none;
+}
+/* On a phone a row of the lists is a small grid (name, count): the share goes under the name, never over the count. */
+@media (max-width: 40rem) {
+  .liste-releve .cellule-part,
+  .liste-releve th.colonne-part {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+  }
 
 /* The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): one
    colour, the accent, which in the data means « outside the EU »; no hatching, no legend, no table (DESIGN.md § 5). */

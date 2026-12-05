@@ -153,6 +153,8 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/demarches", famille: "liste des démarches", attendu: "introuvable" },
   { chemin: "/journal", famille: "journal", attendu: "introuvable" },
   { chemin: "/recherche/index.json", famille: "index de recherche", attendu: "introuvable" },
+  // The index of the communes of the territories' map (chantier 4), loaded by the browser at the first search.
+  { chemin: "/territoires/communes.json", famille: "index des communes de la carte des territoires", attendu: "introuvable" },
   { chemin: "/plans/pages.xml", famille: "sous-plans du site", attendu: "introuvable" },
   { chemin: "/a-propos", famille: "pages de textes", attendu: "introuvable" },
   // The pages of answers (chantier 4, G.2): text pages that read the day's figures; one real address of each, and the

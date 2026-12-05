@@ -5,8 +5,11 @@
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
+import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
+/** The narrow no-break space of French percentages (lib/i18n/format.ts). */
+const FINE = String.fromCharCode(0x202f);
 
 export const fr = {
   site: {
@@ -592,11 +595,6 @@ export const fr = {
     titreGroupement: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
     descriptionPage: (nom: string) =>
       `${nom}${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
-    carte: "Carte de France des régions et des départements, avec les départements d’outre-mer en encarts",
-    carteRegion: (nom: string) => `Carte de la région ${nom} et de ses départements`,
-    // The map frames the whole region (app/departements/[cle]/page.tsx): not « its neighbours » (the review of PR 9).
-    carteDepartement: (nom: string) => `Carte${NBSP}: ${nom} dans sa région`,
-    carteCollectivite: (nom: string) => `Carte${NBSP}: ${nom}`,
     regions: "Les régions",
     departements: "Les départements",
     outreMer: "Les collectivités d’outre-mer",
@@ -668,6 +666,20 @@ export const fr = {
   atlas: NAVIGATEUR_FR.atlas,
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_FR.recherche,
+  /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
+  carteTerritoires: CARTE_TERRITOIRES_FR,
+  /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
+  carteLire: {
+    titre: "Comment lire cette carte",
+    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+    chiffreTitre: `Ce «${NBSP}au moins${NBSP}» n’est pas celui du chiffre de l’accueil${NBSP}: lui ne compte que les sièges confirmés par deux sources, la part d’un territoire compte aussi les sièges probables.`,
+    jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
+    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
+    hachures: (seuil: string) =>
+      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
+    clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
+    telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
+  },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
   /**
