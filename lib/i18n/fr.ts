@@ -689,17 +689,26 @@ export const fr = {
   historique: {
     titre: "Le chiffre dans le temps",
     /**
-     * What the series compares, in one sentence. The method is the one the published file gives; `ecartes`: days before
-     * the first one are left out, and the sentence says so.
+     * What the series compares, in one sentence. The method is the one the published file gives (without it, no
+     * parenthesis); `ecartes`: days before the first one are left out, and the sentence dates them; `autres`: days after
+     * the first one are left out too, and the sentence then says so without a date.
      */
-    compare: (methode: string, premier: string, ecartes: boolean) =>
-      `Jours mesurés avec la même méthode (${methode}) et les mêmes référentiels${
-        ecartes ? `${NBSP}; ceux d’avant le ${premier} ne sont pas comparables et ne sont pas montrés` : ""
+    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean) =>
+      `Jours mesurés avec la même méthode${methode === "" ? "" : ` (${methode})`} et les mêmes référentiels${
+        autres
+          ? `${NBSP}; des jours ne sont pas comparables et ne sont pas montrés`
+          : ecartes
+            ? `${NBSP}; ceux d’avant le ${premier} ne sont pas comparables et ne sont pas montrés`
+            : ""
       }.`,
     /** The same, while a single day is comparable. */
-    compareUn: (methode: string, ecartes: boolean) =>
-      `Un seul jour est comparable pour l’instant (méthode ${methode})${
-        ecartes ? `${NBSP}; ceux d’avant ne sont pas comparables et ne sont pas montrés` : ""
+    compareUn: (methode: string, ecartes: boolean, autres: boolean) =>
+      `Un seul jour est comparable pour l’instant${methode === "" ? "" : ` (méthode ${methode})`}${
+        autres
+          ? `${NBSP}; des jours ne sont pas comparables et ne sont pas montrés`
+          : ecartes
+            ? `${NBSP}; ceux d’avant ne sont pas comparables et ne sont pas montrés`
+            : ""
       }.`,
     barres: {
       date: (date: string) => `au moins, le${NBSP}${date}`,

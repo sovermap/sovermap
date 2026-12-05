@@ -705,13 +705,21 @@ export const en = {
    */
   historique: {
     titre: "The figure over time",
-    compare: (methode: string, premier: string, ecartes: boolean) =>
-      `Days measured with the same method (${methode}) and the same referentials${
-        ecartes ? `; those before ${premier} are not comparable and are not shown` : ""
+    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean) =>
+      `Days measured with the same method${methode === "" ? "" : ` (${methode})`} and the same referentials${
+        autres
+          ? "; some days are not comparable and are not shown"
+          : ecartes
+            ? `; those before ${premier} are not comparable and are not shown`
+            : ""
       }.`,
-    compareUn: (methode: string, ecartes: boolean) =>
-      `Only one day is comparable for now (method ${methode})${
-        ecartes ? "; those before it are not comparable and are not shown" : ""
+    compareUn: (methode: string, ecartes: boolean, autres: boolean) =>
+      `Only one day is comparable for now${methode === "" ? "" : ` (method ${methode})`}${
+        autres
+          ? "; some days are not comparable and are not shown"
+          : ecartes
+            ? "; those before it are not comparable and are not shown"
+            : ""
       }.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,

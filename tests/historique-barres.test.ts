@@ -80,6 +80,34 @@ describe("HistoriqueBarres", () => {
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: s041, langue: "fr" })))).toContain("la même méthode (0.4.1)");
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: s041, langue: "en" })))).toContain("the same method (0.4.1)");
   });
+  it("un jour écarté entre deux jours gardés : la phrase ne dit pas « ceux d'avant » et ne date rien", () => {
+    const s = lireSerie({ jours: [jour("2026-12-02", 10.7), jour("2026-12-04", 10.5)], exclus: [{ date: "2026-12-03" }] });
+    const fr = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "fr" })));
+    expect(fr).toContain("Jours mesurés avec la même méthode (0.4) et les mêmes référentiels ; des jours ne sont pas comparables et ne sont pas montrés.");
+    expect(fr).not.toContain("ceux d’avant");
+    const en = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "en" })));
+    expect(en).toContain("; some days are not comparable and are not shown.");
+    expect(en).not.toContain("those before");
+  });
+  it("des jours écartés avant et après : la phrase sans date les dit tous", () => {
+    const s = lireSerie({ jours: [jour("2026-12-02", 10.7), jour("2026-12-04", 10.5)], exclus: [{ date: "2026-12-01" }, { date: "2026-12-03" }] });
+    const fr = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "fr" })));
+    expect(fr).toContain("; des jours ne sont pas comparables et ne sont pas montrés.");
+    expect(fr).not.toContain("ceux d’avant");
+  });
+  it("sans méthode dans le fichier : aucune parenthèse vide, avec deux jours comme avec un seul", () => {
+    const deux = lireSerie({ jours: [jour("2026-12-02", 10.7, ""), jour("2026-12-04", 10.5, "")] });
+    const un = lireSerie({ jours: [jour("2026-12-04", 10.5, "")] });
+    for (const langue of ["fr", "en"] as const) {
+      for (const serie of [deux, un]) {
+        const t = texte(renderToStaticMarkup(HistoriqueBarres({ serie, langue })));
+        expect(t).not.toMatch(/\(\s*\)|(méthode|method)\s*\)/);
+      }
+    }
+    expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: deux, langue: "fr" })))).toContain("Jours mesurés avec la même méthode et les mêmes référentiels.");
+    expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: un, langue: "fr" })))).toContain("Un seul jour est comparable pour l’instant.");
+    expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: un, langue: "en" })))).toContain("Only one day is comparable for now.");
+  });
   it("un seul jour comparable : son chiffre, une barre, une phrase qui le dit (et dit que les jours d'avant sont écartés)", () => {
     const unSeul = lireSerie({ jours: [jour("2026-12-03", 10.4, "0.3.3", true), jour("2026-12-04", 10.5, "0.3.3", true)] });
     const html = renderToStaticMarkup(HistoriqueBarres({ serie: unSeul, langue: "fr" }));

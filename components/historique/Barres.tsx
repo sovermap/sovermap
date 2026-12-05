@@ -32,8 +32,8 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       <h2 id="q-historique">{t.titre}</h2>
       <p>
         {serie.jours.length === 1
-          ? t.compareUn(dernierJour.methode, serie.ecartes)
-          : t.compare(dernierJour.methode, date(premierJour.date), serie.ecartes)}
+          ? t.compareUn(dernierJour.methode, serie.ecartes, serie.autres)
+          : t.compare(dernierJour.methode, date(premierJour.date), serie.ecartes, serie.autres)}
       </p>
       <div className="hist-d-bouts">
         {bout(premier)}

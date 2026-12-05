@@ -45,7 +45,7 @@ export async function PageQualite({ langue, searchParams }: PropsPage) {
   const heure = await maintenant();
   // The figure's history, only days measured with the same rules (a file that is absent or unreadable shows nothing).
   const histoire = lu.statut === "ok" ? await lecteur.fichier("agregats/historique.json") : null;
-  const serie = histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false };
+  const serie = histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
   const q = lu.statut === "ok" ? qualiteDe(lu.donnees) : null;
   const f = q === null ? null : fraicheurDe(q, heure);
   return (

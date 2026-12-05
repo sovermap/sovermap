@@ -510,7 +510,7 @@ test("site complet : la page Qualité montre l'historique du chiffre, des barres
     await page.goto(chemin);
     const section = page.locator("section.hist-d");
     await expect(section.getByRole("heading", { name: t.titre })).toBeVisible();
-    await expect(section).toContainText(t.compare("0.2.1", date("2026-11-20"), true));
+    await expect(section).toContainText(t.compare("0.2.1", date("2026-11-20"), true, false));
     await expect(section.locator(".hist-barres rect")).toHaveCount(2);
     const valeurs = section.locator("ul.cache li");
     await expect(valeurs).toHaveCount(2);
