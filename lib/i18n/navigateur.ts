@@ -1,4 +1,4 @@
-// The texts that the components running in the browser show (the globe, the Atlas's panel and time slider, the
+// The texts that the components running in the browser show (the globe, the Atlas's panel, the
 // search), in both languages, in a module of their own: the browser gets these three sections alone, never both whole
 // dictionaries (about 74 KB of source; plan of K, point 14). lib/i18n/fr.ts and lib/i18n/en.ts take these sections
 // from here, in their own place, so that each text keeps one source and tests/i18n-parite.test.ts still compares them.
@@ -58,19 +58,6 @@ export const NAVIGATEUR_FR = {
       neMontrePas: `Il ne montre ni où se trouvent les serveurs, ni où sont stockées les données des usagers, ni si un site respecte la loi${NBSP}: une dépendance n’est pas une faute (voir `,
       lien: "la méthode",
       fin: ").",
-    },
-    /** The time slider (D.2), from two published days. */
-    temps: {
-      libelle: "Le chiffre, jour après jour",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string, mere: string | null) =>
-        `Le ${date}${NBSP}: au moins ${auMoins}${NBSP}; probable${NBSP}: ${probable} de plus${NBSP}; ${
-          mere === null ? "" : `maison mère non trouvée${NBSP}: ${mere}${NBSP}; `
-        }non déterminé${NBSP}: ${nonDetermine}.`,
-      reglesChangees: (methode: string) =>
-        `Règles nouvelles ce jour-là (méthode ${methode})${NBSP}: un écart avec la veille vient des règles, jamais d’un déménagement.`,
-      // The method's number is the one of the day only when it changed that day: the rules also move with the
-      // referentials and the sources' copies (the figure of the day before a change, F.12).
-      reglesChangeesAutres: `Référentiels ou sources mis à jour ce jour-là${NBSP}: un écart avec la veille vient d’eux, jamais d’un déménagement.`,
     },
   },
   recherche: {
@@ -153,20 +140,6 @@ export const NAVIGATEUR_EN = {
         "It shows neither where the servers are, nor where users’ data is stored, nor whether a site respects the law: a dependency is not a fault (see ",
       lien: "the method",
       fin: ").",
-    },
-    /** The time slider (D.2), from two published days. */
-    temps: {
-      libelle: "The figure, day after day",
-      jour: (date: string, auMoins: string, probable: string, nonDetermine: string, mere: string | null) =>
-        `On ${date}: at least ${auMoins}; probable: ${probable} more; ${
-          mere === null ? "" : `parent company not found: ${mere}; `
-        }undetermined: ${nonDetermine}.`,
-      reglesChangees: (methode: string) =>
-        `New rules that day (method ${methode}): a difference from the previous day comes from the rules, never from a move.`,
-      // The method's number is the one of the day only when it changed that day: the rules also move with the
-      // referentials and the sources' copies (the figure of the day before a change, F.12).
-      reglesChangeesAutres:
-        "Referentials or sources updated that day: a difference from the previous day comes from them, never from a move.",
     },
   },
   recherche: {
