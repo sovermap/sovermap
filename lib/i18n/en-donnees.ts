@@ -58,7 +58,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   attributions: {
     exigees: "The required attributions",
     exigeesIntro:
-      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from. None implies an endorsement by the producer.",
+      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from (a source that only serves the hand-written referentials has no date). None implies an endorsement by the producer.",
     courtoisie: "The courtesy attributions",
     courtoisieIntro: "Those that no licence requires, given as a courtesy, dated in the same way.",
     /** « on 21 November 2026 », or « from 20 November 2026 to 21 November 2026 » for files or readings of several days. */
@@ -81,6 +81,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
       `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
     ue: (date: string) =>
       `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6), read on ${date}.`,
+    amf: `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>

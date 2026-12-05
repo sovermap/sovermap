@@ -340,5 +340,5 @@ Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 
 ### I, la livraison
 - [x] `GUIDE-ENTRETIEN.md` (mis à jour le 04/12/2026), `LISTE-RELECTURE-1.1.md`, `rapport-C4.md`.
-- [ ] C4 La paternité de la Licence Ouverte pour les données de l'AMF (diffusées par la DILA) : la fiche 67 du registre des sources demande la mention de la source ; la ligne de la page Données (FR et EN) à ajouter dans une PR du site avec les attributions de la page Sources (décision du propriétaire du 04/12/2026 : la licence couvre le jeu INFO-FINANCIERE).
+- [x] C4 (fait le 05/12/2026 : la clé `amf` des attributions exigées, FR et EN, `tests/attributions.test.ts`) La paternité de la Licence Ouverte pour les données de l'AMF (diffusées par la DILA) : la fiche 67 du registre des sources demande la mention de la source ; la ligne de la page Données (FR et EN) à ajouter dans une PR du site avec les attributions de la page Sources (décision du propriétaire du 04/12/2026 : la licence couvre le jeu INFO-FINANCIERE).
 - [ ] I.1 à I.4 L'audit final, le nettoyage, les mesures finales (`probe:prod`, Lighthouse) : à la fusion des dernières PR.

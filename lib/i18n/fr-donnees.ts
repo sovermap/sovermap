@@ -55,7 +55,7 @@ export const donneesOuvertes = {
   attributions: {
     exigees: "Les attributions exigées",
     exigeesIntro:
-      "Celles que la licence ou les conditions de chaque source exigent, chacune avec la date réelle du fichier dont l’état du jour est fait. Aucune ne vaut aval du producteur.",
+      "Celles que la licence ou les conditions de chaque source exigent, chacune avec la date réelle du fichier dont l’état du jour est fait (une source qui ne sert qu’aux référentiels écrits à la main n’a pas de date). Aucune ne vaut aval du producteur.",
     courtoisie: "Les attributions de courtoisie",
     courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie, datées de même.",
     /** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 » for files or readings of several days. */
@@ -78,6 +78,8 @@ export const donneesOuvertes = {
       `Noms des organisations de la région du RIPE${NBSP}: RIPE Database (RIPE NCC), copie du ${date}, soumise aux RIPE Database Terms and Conditions.`,
     ue: (date: string) =>
       `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6), lus le ${date}.`,
+    /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
+    amf: `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>
