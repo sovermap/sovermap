@@ -11,6 +11,7 @@ import {
   FAMILLES_A_VALEUR,
   REECRITURE_ENCODEE,
   REECRITURE_ENCODEE_ANGLAISE,
+  REECRITURES_DOSSIER_DE_RECHERCHE,
   reecritures,
   reecrituresPorte,
 } from "../lib/porte";
@@ -65,8 +66,17 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     }
     const config = (await import("../next.config")).default;
     expect(await config.rewrites?.()).toEqual({ beforeFiles: reecritures(), afterFiles: [], fallback: [] });
-    expect(reecritures({})).toEqual([...reecrituresPorte({}), REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE]);
-    expect(reecritures({ SITE_PUBLIC: "open" })).toEqual([REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE]);
+    expect(reecritures({})).toEqual([
+      ...reecrituresPorte({}),
+      REECRITURE_ENCODEE,
+      REECRITURE_ENCODEE_ANGLAISE,
+      ...REECRITURES_DOSSIER_DE_RECHERCHE,
+    ]);
+    expect(reecritures({ SITE_PUBLIC: "open" })).toEqual([
+      REECRITURE_ENCODEE,
+      REECRITURE_ENCODEE_ANGLAISE,
+      ...REECRITURES_DOSSIER_DE_RECHERCHE,
+    ]);
     const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as Record<string, unknown>;
     expect(Object.keys(vercel).filter((cle) => ["rewrites", "routes"].includes(cle))).toEqual([]);
   });
@@ -212,6 +222,20 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     ]) {
       const texte = readFileSync(fichier, "utf8");
       for (const signe of SIGNES_DE_DONNEES) expect(texte, `${fichier} : ${signe.source}`).not.toMatch(signe);
+    }
+  });
+});
+
+describe("the folder of the search index (the 500 of 05/12/2026 on Vercel)", () => {
+  const prise = (chemin: string) =>
+    REECRITURES_DOSSIER_DE_RECHERCHE.some((r) => getPathMatch(r.source, { strict: true })(chemin) !== false);
+
+  it("sends the two bare folders to the door's target, door open or closed, and never the index itself", () => {
+    for (const r of REECRITURES_DOSSIER_DE_RECHERCHE) expect(r.destination).toBe(CHEMIN_FERME);
+    expect(prise("/recherche")).toBe(true);
+    expect(prise("/en/recherche")).toBe(true);
+    for (const chemin of ["/recherche/index.json", "/en/recherche/index.json", "/recherches", "/en", "/"]) {
+      expect(prise(chemin), chemin).toBe(false);
     }
   });
 });

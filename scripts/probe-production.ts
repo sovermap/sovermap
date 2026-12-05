@@ -232,6 +232,15 @@ async function main() {
     }
   }
 
+  // The search folders (05/12/2026): no page lives there, only the index; behind an open door they answer the 404 page,
+  // never the platform's 500 (lib/porte.ts, REECRITURES_DOSSIER_DE_RECHERCHE).
+  if (porteOuverte) {
+    for (const chemin of ["/recherche", "/en/recherche"]) {
+      const dossier = await get(`${origin}${chemin}`);
+      if (dossier.status !== 404) problems.push(`${chemin} répond ${dossier.status}, pas la page introuvable`);
+    }
+  }
+
   // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address, never the
   // page again (each would be a new entry of the CDN): on a text page, and on the search's index (about 750 KB).
   if (porteOuverte) {

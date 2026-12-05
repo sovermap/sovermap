@@ -805,3 +805,16 @@ test("plans du site : les pages qui répondent y sont, en français et en anglai
   // The legal notices stay out (the owner's point 05).
   expect(xml).not.toContain("mentions-legales");
 });
+
+// The folders of the search index hold no page, only the index: both answer the 404 page, never the platform's 500 that
+// Vercel gave on 05/12/2026 (lib/porte.ts, REECRITURES_DOSSIER_DE_RECHERCHE). The real proof is probe:prod on a preview.
+test("the folders of the search index answer the 404 page, and the index itself stays served", async ({ request }) => {
+  for (const chemin of ["/recherche", "/en/recherche"]) {
+    const reponse = await request.get(chemin, { maxRedirects: 0 });
+    expect(reponse.status(), chemin).toBe(404);
+    expect(await reponse.text(), chemin).toContain(fr.notFound.title);
+  }
+  for (const chemin of ["/recherche/index.json", "/en/recherche/index.json"]) {
+    expect((await request.get(chemin, { maxRedirects: 0 })).status(), chemin).toBe(200);
+  }
+});
