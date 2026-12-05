@@ -20,7 +20,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { adoucir, anneau, devant, materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
+import { anneau, devant, materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
 import { graticule, surSphere } from "./geo";
 import { arc, rayonFil } from "./vue";
 import { creerGlobe } from "./moteur";
@@ -175,25 +175,21 @@ export const creer: Fabrique = (o) =>
       return { code: f.code, u, arrivee, rond, eclat: 0 };
     });
 
-    let debut = -1;
     return {
       globe,
       eclat(code) {
         for (const tr of traces) tr.eclat = tr.code === code ? 1 : 0;
       },
       animer(t, dt, regard) {
-        if (debut < 0) debut = t;
-        traces.forEach((tr, i) => {
+        traces.forEach((tr) => {
           const u = tr.u;
-          // The threads trace themselves once, the first time of the session; afterwards they are simply there.
-          const avance = o.intro && !o.reduit ? adoucir((t - debut - 0.5 - i * 0.35) / 1.7) : 1;
-          u.progres.value = avance;
-          // The light runs along the thread while it traces itself, then goes out: once.
-          u.pointe.value = o.intro && !o.reduit ? (avance < 1 ? Math.min(1, avance * 6) : Math.max(0, 1 - (t - debut - 2.2 - i * 0.35) * 2)) : 0;
+          // The threads are whole from the first image, as on the poster: the globe shows itself at once, nothing traces itself.
+          u.progres.value = 1;
+          u.pointe.value = 0;
           u.eclat.value += (tr.eclat - u.eclat.value) * Math.min(1, dt * 14);
           u.echelle.value = 1 / Math.pow(Math.max(1, regard.zoom), 1.2);
           const anneauMateriau = tr.rond.material as MeshBasicMaterial;
-          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee)) * Math.min(1, Math.max(0, (avance - 0.9) / 0.1));
+          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee));
         });
       },
       redimensionner(diametre, dpr) {

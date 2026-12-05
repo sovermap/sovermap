@@ -61,8 +61,6 @@ export type Options = {
   reduit: boolean;
   /** The view of the previous page of the session (the language switch keeps it), or null. */
   reprise: Etat | null;
-  /** Do the threads trace themselves (the first time of the session)? */
-  intro: boolean;
 };
 /** The scene is built in steps (the main thread is given back between two of them): the page has to wait for it. */
 export type Fabrique = (o: Options) => Promise<Scene>;

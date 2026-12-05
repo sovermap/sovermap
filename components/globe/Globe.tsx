@@ -95,9 +95,6 @@ const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { 
   );
 });
 
-/** The latest the 3D starts after the load of the page, when the visitor has not come to the globe before (ms). */
-const DELAI_3D = 4000;
-
 /** A click on a country waits a moment for a possible second click: a double click zooms, it never opens a page. */
 let minuterieClic = 0;
 /** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
@@ -158,8 +155,6 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
-    // Ends the wait for a gesture on the globe (the page goes, or the effect runs again).
-    let finirAttente = () => {};
     // The scene as soon as it is built: freed if something fails before it is ready (the static scene then takes over).
     let creee: Scene | null = null;
     // The blob: address of the previous page's image, given back whenever it is replaced or dropped.
@@ -263,6 +258,8 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
       mettreAJour(true);
+      // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
+      conteneur.dataset["pose"] = "oui";
     });
 
     async function demarrer() {
@@ -270,24 +267,6 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
       // (the page may have gone meanwhile: no listener is put after the clean-up)
       if (annule) return;
-      // ... the first seconds of the page are for its text and its figures: the 3D, some 130 ms of the main thread to start,
-      // begins when the visitor comes to the globe (a hover, a touch, a key, the focus), or at the latest a few seconds after
-      // the load. The static scene is the same image, there all the while. A visitor who has just used the globe on the
-      // previous page (the language switch, the back button: a kept view) has come to it already: no wait.
-      if (conteneur && reprise === null) {
-        await new Promise<void>((fin) => {
-          const gestes = ["pointerenter", "pointerdown", "keydown", "focusin"] as const;
-          const minuterie = window.setTimeout(() => finirAttente(), DELAI_3D);
-          const sur = () => finirAttente();
-          for (const g of gestes) conteneur.addEventListener(g, sur, { passive: true, once: true });
-          finirAttente = () => {
-            window.clearTimeout(minuterie);
-            for (const g of gestes) conteneur.removeEventListener(g, sur);
-            finirAttente = () => {};
-            fin();
-          };
-        });
-      }
       // ... when the main thread is free.
       await new Promise<void>((fin) => {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
@@ -314,7 +293,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, intro: reprise === null });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
       if (annule) {
         s.liberer();
         return;
@@ -450,7 +429,6 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     return () => {
       annule = true;
       window.clearTimeout(id);
-      finirAttente();
       nettoyer();
       if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
     };
@@ -727,20 +705,21 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
           </ul>
         </nav>
         <div ref={bulle} className="scene-bulle" data-visible="non" aria-hidden="true" />
-        {etat === "pret" ? (
+        {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the 3D is ready. */}
+        {etat !== "repli" ? (
           <div className="scene-outils">
             {tactile ? (
               <button type="button" className="bouton bouton-explorer" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
                 {actif ? mots.terminer : mots.explorer}
               </button>
             ) : null}
-            <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
+            <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
               {mots.signeZoomMoins}
             </button>
-            <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomPlus} onClick={() => scene.current?.zoomer(1.5)}>
+            <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomPlus} onClick={() => scene.current?.zoomer(1.5)}>
               {mots.signeZoomPlus}
             </button>
-            <button type="button" className="bouton" onClick={() => scene.current?.recentrer()}>
+            <button type="button" className="bouton" aria-disabled={etat === "pret" ? undefined : true} onClick={() => scene.current?.recentrer()}>
               {mots.recentrer}
             </button>
           </div>
