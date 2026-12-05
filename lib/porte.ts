@@ -83,9 +83,30 @@ export const REECRITURE_ENCODEE_ANGLAISE: Reecriture = {
   destination: CHEMIN_FERME,
 };
 
-/** Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments', in both languages. */
+/**
+ * The folder of the search index, `/recherche` and `/en/recherche`, holds no page: only the route handler
+ * `/recherche/index.json`. On Vercel the bare folder answered a 500 (the platform looked for a Pages-Router page named
+ * « recherche »: `Cannot find module ./.next/server/pages/recherche.js`, read in the runtime logs on 05/12/2026), while
+ * every other address that no page serves answers the 404 page. Both go to the door's target, which nothing serves, door
+ * open or closed (a 404, static), as the encoded segments do. Never the index itself, which is a data file with its own
+ * address.
+ */
+export const REECRITURES_DOSSIER_DE_RECHERCHE: readonly Reecriture[] = [
+  { source: "/recherche", destination: CHEMIN_FERME },
+  { source: "/en/recherche", destination: CHEMIN_FERME },
+];
+
+/**
+ * Every rewrite of next.config.ts (`beforeFiles`): the door's, then the encoded segments', in both languages, then the
+ * search folder's.
+ */
 export function reecritures(env: Env = process.env): Reecriture[] {
-  return [...reecrituresPorte(env), REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE];
+  return [
+    ...reecrituresPorte(env),
+    REECRITURE_ENCODEE,
+    REECRITURE_ENCODEE_ANGLAISE,
+    ...REECRITURES_DOSSIER_DE_RECHERCHE,
+  ];
 }
 
 /**
@@ -229,6 +250,8 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   },
   { chemin: "/en/mentions-legales", famille: "mentions légales anglaises", attendu: "introuvable" },
   { chemin: "/en/recherche/index.json", famille: "index anglais de recherche", attendu: "introuvable" },
+  { chemin: "/recherche", famille: "dossier de l'index de recherche, sans page", attendu: "introuvable" },
+  { chemin: "/en/recherche", famille: "dossier anglais de l'index de recherche, sans page", attendu: "introuvable" },
   { chemin: "/en/journal/flux.xml", famille: "flux Atom anglais du journal", attendu: "introuvable" },
   { chemin: "/en/page-qui-n-existe-pas", famille: "pages anglaises inconnues", attendu: "introuvable" },
   { chemin: "/page-qui-n-existe-pas", famille: "navigation interne de Next.js", attendu: "introuvable", entetes: RSC },
