@@ -268,6 +268,8 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     async function demarrer() {
       // After the first paint and the load of the page ...
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
+      // (the page may have gone meanwhile: no listener is put after the clean-up)
+      if (annule) return;
       // ... the first seconds of the page are for its text and its figures: the 3D, some 130 ms of the main thread to start,
       // begins when the visitor comes to the globe (a hover, a touch, a key, the focus), or at the latest a few seconds after
       // the load. The static scene is the same image, there all the while. A visitor who has just used the globe on the

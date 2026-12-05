@@ -503,6 +503,31 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
 
 // The first seconds of the page are for its text and its figures (F.11, 05/12/2026): the 3D, some 130 ms of the main thread
 // to start, begins when the visitor comes to the globe, or at the latest four seconds after the load of the page.
+/**
+ * The plates with their country, their place in the scene's box (not on the screen: a focus may scroll the page) and
+ * whether they can be seen and reached; with the size of the box.
+ */
+const plaquesPosees = (page: Page) =>
+  page.locator("a.etiquette-pays").evaluateAll((els) => {
+    const boite = document.querySelector(".scene")?.getBoundingClientRect();
+    return els.map((e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return {
+        code: (e as HTMLElement).dataset["code"] ?? "",
+        visible: (e as HTMLElement).dataset["visible"] ?? null,
+        visibilite: s.visibility,
+        opacite: Number(s.opacity),
+        x: r.left - (boite?.left ?? 0),
+        y: r.top - (boite?.top ?? 0),
+        l: r.width,
+        h: r.height,
+        largeur: boite?.width ?? 0,
+        hauteur: boite?.height ?? 0,
+      };
+    });
+  });
+
 test.describe("le démarrage de la 3D", () => {
   test("elle attend un geste sur le globe : deux secondes après le chargement, ni la carte ni la 3D ; le focus la lance", async ({
     page,
@@ -516,7 +541,6 @@ test.describe("le démarrage de la 3D", () => {
     await page.waitForTimeout(2000);
     await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
     expect(cartes).toBe(0);
-    // The poster and its plates are there all the while.
     await expect(page.locator(".scene-poster")).toBeVisible();
     await page.locator(".scene").focus();
     await attendreScene(page, "pret");
@@ -528,6 +552,76 @@ test.describe("le démarrage de la 3D", () => {
     const debut = Date.now();
     await attendreScene(page, "pret");
     expect(Date.now() - debut).toBeGreaterThan(2500);
+  });
+
+  test("pendant l'attente, le poster et ses plaques sont là : posées, vues, au bon endroit, tabulables", async ({ page }) => {
+    // The map never arrives: the scene stays « attente » whatever the keyboard does.
+    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    await expect(page.locator(".scene-poster")).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const attente = await plaquesPosees(page);
+    const vues = attente.filter((p) => p.visible === "oui");
+    expect(vues.length).toBeGreaterThanOrEqual(2);
+    for (const p of vues) {
+      expect(p.visibilite, `la plaque ${p.code} est cachée pendant l'attente`).toBe("visible");
+      expect(p.opacite, `la plaque ${p.code} n'est pas arrivée pendant l'attente`).toBeGreaterThan(0.9);
+    }
+    // At the right place: on the static scene's layout (the same plates, placed on the same poster), inside the scene's box.
+    for (const p of vues) {
+      expect(p.x).toBeGreaterThanOrEqual(-1);
+      expect(p.y).toBeGreaterThanOrEqual(-1);
+      expect(p.x + p.l).toBeLessThanOrEqual(p.largeur + 1);
+      expect(p.y + p.h).toBeLessThanOrEqual(p.hauteur + 1);
+    }
+    const fixe = await page.context().newPage();
+    await sansWebgl(fixe);
+    await fixe.goto("/");
+    await attendreScene(fixe, "repli");
+    const repli = await plaquesPosees(fixe);
+    await fixe.close();
+    for (const p of vues) {
+      const q = repli.find((r) => r.code === p.code);
+      expect(q?.visible, `la plaque ${p.code} n'est pas posée sur la scène fixe`).toBe("oui");
+      expect(Math.abs((q?.x ?? 1e6) - p.x), `la plaque ${p.code} n'est pas à la place de la scène fixe`).toBeLessThanOrEqual(2);
+      expect(Math.abs((q?.y ?? 1e6) - p.y), `la plaque ${p.code} n'est pas à la place de la scène fixe`).toBeLessThanOrEqual(2);
+    }
+    // Reachable by the keyboard: the focus stops on the plates, each of them placed.
+    const atteintes = new Set<string>();
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        return { code: e.dataset["code"] ?? "", visible: e.dataset["visible"] };
+      });
+      if (actif !== null) {
+        expect(actif.visible).toBe("oui");
+        atteintes.add(actif.code);
+      }
+    }
+    expect(atteintes.size).toBeGreaterThanOrEqual(2);
+  });
+
+  test("la 3D reprend les plaques là où elles sont : aucun saut quand le globe démarre", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const avant = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(avant.length).toBeGreaterThanOrEqual(2);
+    // The focus without a scroll: what is measured is the plates' place in the box.
+    await page.locator(".scene").evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    await attendreScene(page, "pret");
+    const apres = await plaquesPosees(page);
+    for (const p of avant) {
+      const q = apres.find((r) => r.code === p.code);
+      if (q?.visible !== "oui") continue;
+      expect(Math.abs(q.x - p.x), `la plaque ${p.code} saute au démarrage de la 3D`).toBeLessThanOrEqual(12);
+      expect(Math.abs(q.y - p.y), `la plaque ${p.code} saute au démarrage de la 3D`).toBeLessThanOrEqual(12);
+    }
   });
 });
 

@@ -21,6 +21,17 @@ export type Habit = {
 
 export async function creerGlobe(o: Options, habiller: (groupe: Group, scene: Scene3) => Promise<Habit>): Promise<Scene> {
   const rendu = new WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
+  // A step that fails after the context was made gives it back before the error goes on (the static scene then stays).
+  try {
+    return await construire(o, habiller, rendu);
+  } catch (erreur) {
+    rendu.dispose();
+    rendu.forceContextLoss();
+    throw erreur;
+  }
+}
+
+async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) => Promise<Habit>, rendu: WebGLRenderer): Promise<Scene> {
   rendu.setClearColor(0x000000, 0);
   await respirer();
   const scene = new Scene3();
