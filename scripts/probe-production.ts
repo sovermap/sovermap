@@ -235,9 +235,22 @@ async function main() {
   // The search folders (05/12/2026): no page lives there, only the index; behind an open door they answer the 404 page,
   // never the platform's 500 (lib/porte.ts, REECRITURES_DOSSIER_DE_RECHERCHE).
   if (porteOuverte) {
+    // The same check as the closed door's « introuvable »: the 404 page itself, with its title and no sign of data.
     for (const chemin of ["/recherche", "/en/recherche"]) {
+      const adresse = ADRESSES_PORTE.find((a) => a.chemin === chemin);
+      if (adresse === undefined) {
+        problems.push(`${chemin} manque à la liste de la porte`);
+        continue;
+      }
       const dossier = await get(`${origin}${chemin}`);
-      if (dossier.status !== 404) problems.push(`${chemin} répond ${dossier.status}, pas la page introuvable`);
+      problems.push(
+        ...ecartsPorte(adresse, {
+          status: dossier.status,
+          contentType: dossier.headers.get("content-type") ?? "",
+          texte: dossier.text,
+          origine: origin,
+        }),
+      );
     }
   }
 
