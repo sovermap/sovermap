@@ -63,12 +63,17 @@ export const pourcentEn = (n: number, decimales = 2): string => `${nombreEn(n, d
 /** 189 → « 189 min ». */
 export const minutesEn = (n: number): string => `${nombreEn(n)}${INSECABLE}min`;
 
-const DATE_EN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/**
+ * The English months, written here: `Intl.DateTimeFormat("en-GB", …)` took some 15 ms to build, in a task of the page's
+ * first seconds (it was a constant of this module, made at its load), for a day written in three words (measured in Edge
+ * on the home, 05/12/2026). `tests/i18n-format.test.ts` proves the same words as Intl's for every day from 2020 to 2035.
+ */
+const MOIS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
 
 /** « 2026-11-21 », or an ISO time → « 21 November 2026 » (its UTC day, never cut); an unreadable value → « ». */
 export function dateEn(iso: string): string {
   const d = jour(iso);
-  return d === null ? "" : DATE_EN.format(d).replace(/\s/g, INSECABLE);
+  return d === null ? "" : `${d.getUTCDate()}${INSECABLE}${MOIS_EN[d.getUTCMonth()] ?? ""}${INSECABLE}${d.getUTCFullYear()}`;
 }
 
 /** The formats of a language. */
