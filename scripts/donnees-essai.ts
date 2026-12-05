@@ -293,6 +293,8 @@ const communesDu35 = [
 const groupementsDu35 = [{ nom: "Métropole Exemple", siren: "200000001", domaines: listeTerritoire("nuage.example") }];
 const communesDu56 = [communeEssai("56260", "Vannes", [domaineEssai("vannes.example", false)])];
 const communesDu971 = [communeEssai("97105", "Basse-Terre", [domaineEssai("basse-terre.example", true)])];
+// An overseas collectivity that the base map does not draw (no shape, no région): its commune is found by the search all the same.
+const communesDu977 = [communeEssai("97701", "Gustavia", [domaineEssai("gustavia.example", false)])];
 const domainesDe = (communes: { domaines: DomaineEssai[] }[], groupements: { domaines: DomaineEssai[] }[] = []) => [
   ...communes.flatMap((c) => c.domaines),
   ...groupements.flatMap((g) => g.domaines),
@@ -304,6 +306,7 @@ const territoireEssai = (domaines: DomaineEssai[]) => ({
 const domainesDu35 = domainesDe(communesDu35, groupementsDu35);
 const domainesDu56 = domainesDe(communesDu56);
 const domainesDu971 = domainesDe(communesDu971);
+const domainesDu977 = domainesDe(communesDu977);
 if (!fichiers.has("index/territoires.json")) {
   fichiers.set(
     "index/territoires.json",
@@ -316,6 +319,7 @@ if (!fichiers.has("index/territoires.json")) {
         "35": { nom: "Ille-et-Vilaine", region: "53", ...territoireEssai(domainesDu35), conseil: [] },
         "56": { nom: "Morbihan", region: "53", ...territoireEssai(domainesDu56), conseil: [] },
         "971": { nom: "Guadeloupe", region: "01", ...territoireEssai(domainesDu971), conseil: [] },
+        "977": { nom: "Saint-Barthélemy", region: null, ...territoireEssai(domainesDu977), conseil: [] },
       },
       groupements: { "200000001": "35" },
     })}
@@ -325,6 +329,7 @@ if (!fichiers.has("index/territoires.json")) {
     ["35", communesDu35, groupementsDu35],
     ["56", communesDu56, []],
     ["971", communesDu971, []],
+    ["977", communesDu977, []],
   ] as const) {
     fichiers.set(
       `index/territoires/${code}.json`,

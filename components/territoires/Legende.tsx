@@ -8,9 +8,11 @@ import type { Langue } from "@/lib/i18n/langue";
  * sentence, the five classes with their words, and the hatched class of a territory with too few domains to say. The
  * colour is never alone: every class has its words here, and every territory its figures (hover, list, table).
  */
-export function Legende({ langue }: { langue: Langue }) {
+export function Legende({ langue, sansPart = false }: { langue: Langue; sansPart?: boolean }) {
   const t = dictionnaire(langue).carteTerritoires.commun;
   const { nombre } = formats(langue);
+  // The index does not carry the shares yet: no colour is told, and the page says when it will be.
+  if (sansPart) return <p className="releve-note">{t.partAbsente}</p>;
   return (
     <div className="legende-part">
       <p className="legende-mesure">{t.mesure}</p>

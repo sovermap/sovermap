@@ -1575,6 +1575,10 @@
   --part: var(--color-surface);
   --sur-part: var(--color-encre);
 }
+.part-aucune {
+  --part: var(--color-surface-2);
+  --sur-part: var(--color-encre);
+}
 .pastille {
   display: inline-block;
   flex: none;

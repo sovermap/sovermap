@@ -12,7 +12,7 @@ const NBSP = " ";
 export const CARTE_TERRITOIRES_FR = {
   commun: {
     mesure: "Part des domaines servis hors de l’Union européenne",
-    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
+    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
     legende: "Légende",
     paliers: [`moins de 5${FINE}%`, `5 à 10${FINE}%`, `10 à 15${FINE}%`, `15 à 20${FINE}%`, `20${FINE}% ou plus`],
     peu: (seuil: string) => `moins de ${seuil}${NBSP}domaines${NBSP}: part trop fragile pour se comparer`,
@@ -21,6 +21,8 @@ export const CARTE_TERRITOIRES_FR = {
       `${nom}${NBSP}: ${domaines}, dont au moins ${pourcent} hors UE`,
     chiffrePeu: (nom: string, domaines: string) =>
       `${nom}${NBSP}: ${domaines} seulement, la part n’est pas significative`,
+    chiffreSansPart: (nom: string, domaines: string) => `${nom}${NBSP}: ${domaines}`,
+    partAbsente: `La part hors UE de chaque territoire arrive avec le prochain jour publié${NBSP}: la carte montre pour l’instant le nombre de domaines de chacun.`,
     horsUE: "hors UE",
     nonDetermine: "non déterminé",
     repartition: "Répartition des domaines",
@@ -36,6 +38,7 @@ export const CARTE_TERRITOIRES_FR = {
       exemple: "Rennes, Acigné, Saint-Denis…",
       chargement: "Chargement de la liste des communes…",
       erreur: "La recherche n’a pas pu se charger. Réessayez plus tard.",
+      reessayer: "Réessayer",
       nombre: (n: number) => (n === 0 ? "Aucune commune" : n === 1 ? "1 commune" : `${n}${NBSP}communes`),
       detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
     },
@@ -67,7 +70,7 @@ export const CARTE_TERRITOIRES_EN = {
   commun: {
     mesure: "Share of domains served outside the European Union",
     definition:
-      "For each territory, the share of its domains whose retained headquarters is outside the European Union. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share: it is a minimum.",
+      "For each territory, the share of its domains whose retained headquarters is outside the European Union, confirmed or probable. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share: it is a minimum.",
     legende: "Legend",
     paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
     peu: (seuil: string) => `fewer than ${seuil} domains: too fragile a share to compare`,
@@ -75,6 +78,9 @@ export const CARTE_TERRITOIRES_EN = {
     chiffre: (nom: string, domaines: string, pourcent: string) =>
       `${nom}: ${domaines}, at least ${pourcent} outside the EU`,
     chiffrePeu: (nom: string, domaines: string) => `${nom}: only ${domaines}, the share is not significant`,
+    chiffreSansPart: (nom: string, domaines: string) => `${nom}: ${domaines}`,
+    partAbsente:
+      "The share outside the EU of each territory arrives with the next published day: for now the map shows the number of domains of each.",
     horsUE: "outside the EU",
     nonDetermine: "not determined",
     repartition: "Breakdown of the domains",
@@ -90,6 +96,7 @@ export const CARTE_TERRITOIRES_EN = {
       exemple: "Rennes, Acigné, Saint-Denis…",
       chargement: "Loading the list of communes…",
       erreur: "The search could not load. Try again later.",
+      reessayer: "Try again",
       nombre: (n: number) => (n === 0 ? "No commune" : n === 1 ? "1 commune" : `${n} communes`),
       detail: (departement: string, domaines: string) => `${departement} · ${domaines}`,
     },

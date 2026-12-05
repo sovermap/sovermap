@@ -77,17 +77,15 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
       <h1 className="titre-page">{t.titrePage(region.nom)}</h1>
-      {parts === null ? null : (
-        <section className="releve" aria-labelledby="region-carte">
-          <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
-          <Legende langue={langue} />
-          <figure className="releve" role="group" aria-label={t.fond}>
-            <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
-            <figcaption className="releve-note">{t.fond}</figcaption>
-          </figure>
-          <CommentLire langue={langue} />
-        </section>
-      )}
+      <section className="releve" aria-labelledby="region-carte">
+        <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
+        <Legende langue={langue} sansPart={parts === null} />
+        <figure className="releve" role="group" aria-label={t.fond}>
+          <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
+          <figcaption className="releve-note">{t.fond}</figcaption>
+        </figure>
+        <CommentLire langue={langue} sansPart={parts === null} />
+      </section>
       <section className="releve" aria-labelledby="region-conseil">
         <h2 id="region-conseil">{t.conseilRegional}</h2>
         {region.conseil.length === 0 ? (

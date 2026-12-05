@@ -217,7 +217,7 @@ test("carte : l'index des communes est un fichier de données, partagé par le C
   expect(reponse.headers()["cache-control"]).toMatch(/s-maxage=21600/);
   const json = (await reponse.json()) as { v: number; d: [string, string, unknown[]][] };
   expect(json.v).toBe(1);
-  expect(json.d.map(([dep]) => dep)).toEqual(["35", "56", "971"]);
+  expect(json.d.map(([dep]) => dep)).toEqual(["35", "56", "971", "977"]);
   expect(json.d[0]?.[2]).toHaveLength(23);
   expect(json.d[0]?.[2]?.[0]).toEqual(["238", "Rennes", 1, 0]);
   // Counts only: no domain name travels in it.
@@ -336,3 +336,148 @@ for (const [langue, racine] of [
     }
   });
 }
+
+test("carte : une commune d'une collectivité que la carte ne dessine pas s'ouvre par sa page, au clic comme à Entrée", async ({
+  page,
+}) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const champ = page.getByLabel(fr.carteTerritoires.commun.recherche.libelle);
+  const resultats = page.locator(".recherche-commune .recherche-resultats");
+  // A click on the result: the link does what a link does, the map has nothing to show of that département.
+  await champ.fill("gustavia");
+  await resultats.getByRole("link", { name: "Gustavia" }).click();
+  await expect(page).toHaveURL(/\/communes\/97701-gustavia$/);
+  // Enter on the first result does the same.
+  await page.goto("/territoires");
+  await pret(page);
+  await champ.fill("gustavia");
+  await expect(resultats.getByRole("link", { name: "Gustavia" })).toBeVisible();
+  await champ.press("Enter");
+  await expect(page).toHaveURL(/\/communes\/97701-gustavia$/);
+});
+
+test("carte : un double clic zoome et ne choisit rien, un clic simple choisit", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "le double clic est un geste de souris");
+  await page.goto("/territoires");
+  await pret(page);
+  const large = await largeurDeVue(page);
+  await page.locator("#t-35").dblclick();
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  // Neither click of the double click chose a territory, even after the wait that tells a double click from a click.
+  await page.waitForTimeout(700);
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
+  // Inside a région, a double click on a département does not choose it, nor drop it.
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
+  await page.locator("#t-35").click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
+  await page.locator("#t-35").dblclick();
+  await page.waitForTimeout(700);
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
+  // A single click still chooses it.
+  await page.locator("#t-35").click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
+});
+
+test("carte : la molette ne retient jamais le défilement de la page", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "la molette est un geste d'ordinateur");
+  await page.goto("/territoires");
+  await pret(page);
+  const defilement = () => page.evaluate(() => window.scrollY);
+  const sur = async () => {
+    // The pointer over the middle of the map, which is in view.
+    await svg(page).scrollIntoViewIfNeeded();
+    const b = await svg(page).boundingBox();
+    await page.mouse.move((b?.x ?? 0) + (b?.width ?? 0) / 2, (b?.y ?? 0) + (b?.height ?? 0) / 2);
+  };
+  await sur();
+  const large = await largeurDeVue(page);
+  // The whole map in view and the wheel going down: the page scrolls, the map stays as it is.
+  const avant = await defilement();
+  await page.mouse.wheel(0, 300);
+  await expect.poll(defilement).toBeGreaterThan(avant);
+  expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
+  // A horizontal turn is not the map's.
+  await sur();
+  await page.mouse.wheel(300, 20);
+  await page.waitForTimeout(150);
+  expect(await largeurDeVue(page)).toBeCloseTo(large, 0);
+  // The wheel going up zooms the map...
+  await sur();
+  await page.mouse.wheel(0, -400);
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.9);
+  // ... until it is at its nearest: then the wheel going up is the page's again.
+  const zoom = page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true });
+  for (let i = 0; i < 9; i += 1) {
+    await zoom.click();
+    await page.waitForTimeout(450);
+  }
+  await expect.poll(() => largeurDeVue(page)).toBeLessThanOrEqual(large / 59);
+  await sur();
+  const bas = await defilement();
+  await page.mouse.wheel(0, -300);
+  await expect.poll(defilement).toBeLessThan(bas);
+});
+
+test("carte : au téléphone, deux doigts zooment la carte et un doigt fait défiler la page", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "pixel-7", "les gestes tactiles sont ceux du téléphone");
+  await page.goto("/territoires");
+  await pret(page);
+  await svg(page).scrollIntoViewIfNeeded();
+  const cdp = await page.context().newCDPSession(page);
+  const b = await svg(page).boundingBox();
+  const [cx, cy] = [(b?.x ?? 0) + (b?.width ?? 0) / 2, (b?.y ?? 0) + (b?.height ?? 0) / 2];
+  const toucher = (type: "touchStart" | "touchMove" | "touchEnd", points: { x: number; y: number; id: number }[]) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  const defilement = () => page.evaluate(() => window.scrollY);
+  const large = await largeurDeVue(page);
+
+  // Two fingers moving apart: the map zooms, the page does not scroll (real touch events, through the browser's own
+  // handling of touch-action; the pointers are not cancelled).
+  const avant = await defilement();
+  await toucher("touchStart", [
+    { x: cx - 30, y: cy, id: 0 },
+    { x: cx + 30, y: cy, id: 1 },
+  ]);
+  for (let i = 1; i <= 14; i += 1) {
+    await toucher("touchMove", [
+      { x: cx - 30 - i * 8, y: cy, id: 0 },
+      { x: cx + 30 + i * 8, y: cy, id: 1 },
+    ]);
+  }
+  await toucher("touchEnd", []);
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  expect(await defilement()).toBe(avant);
+
+  // One finger swiping up over the map: the page scrolls, the view of the map does not move.
+  const vue = await svg(page).getAttribute("viewBox");
+  await toucher("touchStart", [{ x: cx, y: cy + 90, id: 0 }]);
+  for (let i = 1; i <= 12; i += 1) await toucher("touchMove", [{ x: cx, y: cy + 90 - i * 14, id: 0 }]);
+  await toucher("touchEnd", []);
+  await expect.poll(defilement).toBeGreaterThan(avant);
+  expect(await svg(page).getAttribute("viewBox")).toBe(vue);
+});
+
+test("carte : si la liste des communes ne se charge pas, le panneau le dit et propose de réessayer", async ({
+  page,
+}) => {
+  let echecs = 2;
+  await page.route("**/territoires/communes.json", (route) =>
+    echecs-- > 0 ? route.fulfill({ status: 503, body: "" }) : route.continue(),
+  );
+  await page.goto("/territoires");
+  await pret(page);
+  await page.locator("#t-35").click();
+  await bouton(page, /^Ille-et-Vilaine/).click();
+  const t = fr.carteTerritoires.commun.recherche;
+  await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.erreur);
+  // A new try (the second failure), then another département tried afresh.
+  await panneau(page).getByRole("button", { name: t.reessayer }).click();
+  await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.erreur);
+  // The third try loads.
+  await panneau(page).getByRole("button", { name: t.reessayer }).click();
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
+});

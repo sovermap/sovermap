@@ -56,22 +56,29 @@ function boiteDuDepartement(code: string): BoiteCarte | null {
   return d === undefined ? null : boiteDeChemins([d.d]);
 }
 
-/** Every région and every département of the index, with its figures and its box on the map (those the map draws). */
+/** A territory whose shares are not known yet (the index does not carry them): its number of domains alone. */
+const sansPart = (domaines: number): Repartition => ({ ...REPARTITION_VIDE, total: domaines });
+
+/**
+ * Every région and every département of the index, with its figures and its box on the map (those the map draws). Without
+ * the shares (an index written before the collection counted them: `parts` null) the map is drawn plain, each territory
+ * with its number of domains and the class « aucune », so that a page that had its map never loses it.
+ */
 export function territoiresCarte(
   index: IndexTerritoires,
-  parts: PartsDuJour,
+  parts: PartsDuJour | null,
 ): { regions: TerritoireCarte[]; departements: TerritoireCarte[] } {
   const departements: TerritoireCarte[] = [];
   for (const d of index.departements.values()) {
     const boite = boiteDuDepartement(d.code);
     if (boite === null) continue;
-    const r = parts.departements.get(d.code) ?? REPARTITION_VIDE;
+    const r = parts?.departements.get(d.code) ?? sansPart(d.domaines);
     departements.push({
       ...r,
       code: d.code,
       nom: d.nom,
       region: d.region,
-      classe: classeDe(r),
+      classe: parts === null ? "aucune" : classeDe(r),
       boite,
       adresse: adresseDepartement(d.code, d.nom),
     });
@@ -80,13 +87,13 @@ export function territoiresCarte(
   for (const g of index.regions.values()) {
     const boite = reunion(departements.filter((d) => d.region === g.code).map((d) => d.boite));
     if (boite === null) continue;
-    const r = parts.regions.get(g.code) ?? REPARTITION_VIDE;
+    const r = parts?.regions.get(g.code) ?? sansPart(g.domaines);
     regions.push({
       ...r,
       code: g.code,
       nom: g.nom,
       region: null,
-      classe: classeDe(r),
+      classe: parts === null ? "aucune" : classeDe(r),
       boite,
       adresse: adresseRegion(g.code, g.nom),
     });

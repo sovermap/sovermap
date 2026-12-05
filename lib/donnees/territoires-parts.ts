@@ -21,7 +21,8 @@ export const pourcentEntier = (r: Repartition): number | null =>
 export const SEUIL_PEU_DE_DOMAINES = 20;
 /** The lower bounds, in percent, of the classes 1 to 4 of the colour scale (class 0: under the first). */
 export const PALIERS_PART: readonly [number, number, number, number] = [5, 10, 15, 20];
-export type Classe = 0 | 1 | 2 | 3 | 4 | "peu";
+/** « peu »: too few domains to tell a share (hatched); « aucune »: the index does not carry the shares yet (plain). */
+export type Classe = 0 | 1 | 2 | 3 | 4 | "peu" | "aucune";
 
 /** The class of a territory on the scale: « peu » when it has too few domains to say. */
 export function classeDe(r: Repartition): Classe {

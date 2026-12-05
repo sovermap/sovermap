@@ -645,7 +645,8 @@ export const fr = {
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: {
     titre: "Comment lire cette carte",
-    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+    chiffreTitre: `Ce «${NBSP}au moins${NBSP}» n’est pas celui du chiffre de l’accueil${NBSP}: lui ne compte que les sièges confirmés par deux sources, la part d’un territoire compte aussi les sièges probables.`,
     jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
     hachures: `Un territoire hachuré a moins de 20${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
     clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,

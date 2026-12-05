@@ -94,10 +94,10 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
       <h1 className="titre-page">{t.titrePage(departement.nom)}</h1>
-      {surLaCarte && parts !== null ? (
+      {surLaCarte ? (
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
-          <Legende langue={langue} />
+          <Legende langue={langue} sansPart={parts === null} />
           <figure className="releve" role="group" aria-label={t.fond}>
             <CarteDescente
               langue={langue}
@@ -107,7 +107,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
             />
             <figcaption className="releve-note">{t.fond}</figcaption>
           </figure>
-          <CommentLire langue={langue} />
+          <CommentLire langue={langue} sansPart={parts === null} />
         </section>
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">

@@ -6,15 +6,20 @@ import type { Langue } from "@/lib/i18n/langue";
  * the hatching, the way in by keyboard (the shapes are not tab stops: the panel beside the map does the same) and by
  * phone. Rendered by the server: it reads without a script, like the legend.
  */
-export function CommentLire({ langue }: { langue: Langue }) {
+export function CommentLire({ langue, sansPart = false }: { langue: Langue; sansPart?: boolean }) {
   const t = dictionnaire(langue).carteLire;
   return (
     <div className="carte-lire">
       <h3>{t.titre}</h3>
       <ul>
-        <li>{t.couleur}</li>
-        <li>{t.jamaisSeule}</li>
-        <li>{t.hachures}</li>
+        {sansPart ? null : (
+          <>
+            <li>{t.couleur}</li>
+            <li>{t.chiffreTitre}</li>
+            <li>{t.jamaisSeule}</li>
+            <li>{t.hachures}</li>
+          </>
+        )}
         <li>{t.clavier}</li>
         <li>{t.telephone}</li>
       </ul>

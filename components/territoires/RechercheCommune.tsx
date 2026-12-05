@@ -3,7 +3,8 @@
 // The search of a commune (chantier 4, the map of the territories): a field, its state said aloud, its results,
 // each a link to the commune's page. The index of the communes is loaded whole at the first use (never piecemeal, which
 // would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. The map may
-// take the choice itself (`onChoisir`: centre the map on the commune's département); the link stays a real link.
+// take the choice itself (`onChoisir`: centre the map on the commune's département) when it can show it; otherwise (the
+// commune's département has no shape on the map) the link does what a link does, and Enter opens the commune's page.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
@@ -38,8 +39,11 @@ export function chargerIndexCommunes(): Promise<IndexCommunes> {
 
 type Props = {
   langue: Langue;
-  /** What a click on a result does instead of leading to the commune's page (the page's link stays for the others). */
-  onChoisir?: (c: CommuneRecherche) => void;
+  /**
+   * What a click on a result does instead of leading to the commune's page: true when the map took the choice (the page
+   * stays), false when it cannot show that commune (the commune's page opens, as without a map).
+   */
+  onChoisir?: (c: CommuneRecherche) => boolean;
 };
 
 export function RechercheCommune({ langue, onChoisir }: Props) {
@@ -68,11 +72,9 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
   const resultats = index === null ? [] : chercherCommunes(index, saisie, 8);
   const tape = saisie.trim().length >= 2;
   const choisir = (c: CommuneRecherche) => {
-    if (onChoisir !== undefined) onChoisir(c);
-    else {
-      memoriser();
-      routeur.push(chemin(langue, adresseDeCommune(c)));
-    }
+    if (onChoisir?.(c) === true) return;
+    memoriser();
+    routeur.push(chemin(langue, adresseDeCommune(c)));
   };
   return (
     <div className="recherche recherche-commune" role="search">
@@ -115,8 +117,8 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
                 prefetch={false}
                 onClick={(e) => {
                   if (onChoisir === undefined || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                  e.preventDefault();
-                  onChoisir(c);
+                  // Taken by the map: the page stays; else the link goes to the commune's page.
+                  if (onChoisir(c)) e.preventDefault();
                 }}
               >
                 {c.nom}

@@ -23,7 +23,8 @@ export function CarteDescente({
 }: {
   langue: Langue;
   index: IndexTerritoires;
-  parts: PartsDuJour;
+  /** The day's shares; null while the index does not carry them (the map is then plain, with the counts). */
+  parts: PartsDuJour | null;
   /** What is chosen when the page opens: nothing (France), a région, or a département (and its région). */
   depart?: { region: string | null; dep: string | null };
 }) {
