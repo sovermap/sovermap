@@ -1,5 +1,5 @@
-// The figures' history (agregats/historique.json; D.2, the Atlas's time slider), checked at the border: a day that is
-// not one is left out. Pure, shared by the server and the slider.
+// The figures' history (agregats/historique.json; D.2), checked at the border: a day that is not one is left out. Shown on
+// the Quality page (components/historique/Barres.tsx) as a series of comparable days only (`lireSerie`). Pure.
 
 export type FigureJour = {
   auMoinsPourcent: number;

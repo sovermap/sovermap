@@ -1737,3 +1737,44 @@ a.etiquette-pays:focus-visible {
   font-size: 0.875rem;
   color: var(--color-discret);
 }
+
+/* The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): one
+   colour, the accent, which in the data means « outside the EU »; no hatching, no legend, no table (DESIGN.md § 5). */
+.hist-d .hist-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.hist-d .hist-nombre {
+  font-family: var(--font-titre);
+  font-size: var(--text-titre);
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+.hist-d .hist-date {
+  font-size: var(--text-sm);
+  color: var(--color-discret);
+}
+.hist-d-bouts {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+.hist-d-bouts .hist-bloc:last-child:not(:first-child) {
+  align-items: flex-end;
+  text-align: end;
+}
+/* The bars share one scale that starts at zero; the only line is that zero. */
+.hist-barres {
+  display: block;
+  width: 100%;
+  height: 5rem;
+  border-bottom: 1px solid var(--color-trait-fort);
+}
+.hist-barres rect {
+  fill: var(--color-accent);
+}

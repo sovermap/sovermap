@@ -41,6 +41,32 @@ describe("lireSerie", () => {
     const s = lireSerie({ jours: [jour("2026-12-04", 10.5), jour("2026-12-02", 10.7)] });
     expect(s.jours.map((j) => j.date)).toEqual(["2026-12-02", "2026-12-04"]);
   });
+  it("avec le fichier publié aujourd'hui : un seul jour comparable, le 04/12 (règles nouvelles ce jour-là)", () => {
+    const publie = {
+      jours: [
+        jour("2026-11-30", 10.4, "0.3.2", true),
+        jour("2026-12-01", 9.9, "0.3.3", true),
+        jour("2026-12-02", 10.7, "0.3.3", true),
+        jour("2026-12-04", 10.5, "0.3.3", true),
+      ],
+    };
+    const s = lireSerie(publie);
+    expect(s.jours.map((j) => j.date)).toEqual(["2026-12-04"]);
+    expect(s.ecartes).toBe(true);
+  });
+  it("demain, la collecte de la 0.4.1 marque des règles nouvelles : la série repart de ce jour, puis grandit", () => {
+    const base = [jour("2026-12-02", 10.7, "0.3.3", true), jour("2026-12-04", 10.5, "0.3.3", true)];
+    const lendemain = [...base, jour("2026-12-05", 10.4, "0.4.1", true)];
+    expect(lireSerie({ jours: lendemain }).jours.map((j) => j.date)).toEqual(["2026-12-05"]);
+    // The day after, no new rules: two comparable days, the first of them the day the rules began.
+    const surlendemain = [...lendemain, jour("2026-12-06", 10.3, "0.4.1")];
+    const s = lireSerie({ jours: surlendemain });
+    expect(s.jours.map((j) => j.date)).toEqual(["2026-12-05", "2026-12-06"]);
+    expect(s.ecartes).toBe(true);
+    // And ninety days later, still from that first day.
+    const longue = [...surlendemain, ...Array.from({ length: 88 }, (_, i) => jour(new Date(Date.UTC(2026, 11, 7 + i)).toISOString().slice(0, 10), 10.3, "0.4.1"))];
+    expect(lireSerie({ jours: longue }).jours).toHaveLength(90);
+  });
   it("un fichier absent ou mal formé donne une série vide", () => {
     expect(lireSerie(null)).toEqual({ jours: [], ecartes: false });
     expect(lireSerie({ jours: "x" })).toEqual({ jours: [], ecartes: false });
