@@ -103,7 +103,10 @@ const DELAI_DOUBLE_CLIC = 350;
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
 
-/** The one 3D scene of the site: after the first paint, paused off screen, never a trap for scrolling on a phone. */
+/**
+ * The one 3D scene of the site: begun as soon as the page is loaded and idle (the static scene is the same image until
+ * then), the threads whole from its first image, paused off screen, never a trap for scrolling on a phone.
+ */
 export function Globe({ fils, origine, liens, terre, langue }: Props) {
   const mots = NAVIGATEUR[langue].globe;
   const motsAtlas = NAVIGATEUR[langue].atlas;
@@ -146,12 +149,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const economie = nav.connection?.saveData === true;
     const faible = (nav.hardwareConcurrency || 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
-    let webgl = false;
-    try {
-      webgl = document.createElement("canvas").getContext("webgl2") !== null;
-    } catch {
-      webgl = false;
-    }
+    // A browser with no WebGL 2 at all keeps the static scene at once. Whether it can really create a context is asked when
+    // the 3D starts: creating one holds the page for tens of milliseconds, and over a hundred in a browser just opened.
+    const webgl = typeof WebGL2RenderingContext !== "undefined";
     const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
@@ -258,15 +258,33 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
       mettreAJour(true);
+      // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
+      // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
+      // lines are then already at their opacity when the globe shows, none fades in.
+      void conteneur.offsetWidth;
+      conteneur.dataset["pose"] = "oui";
     });
 
     async function demarrer() {
-      // After the first paint and the load of the page, when the main thread is free.
+      // After the first paint and the load of the page ...
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
+      // (the page may have gone meanwhile: no listener is put after the clean-up)
+      if (annule) return;
+      // ... when the main thread is free.
       await new Promise<void>((fin) => {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
         else setTimeout(fin, 120);
       });
+      if (annule) return;
+      // Only now, a context is asked for (see `webgl` above): a browser that cannot create one keeps the static scene,
+      // before the map and the 3D have been fetched.
+      let contexte = false;
+      try {
+        contexte = document.createElement("canvas").getContext("webgl2") !== null;
+      } catch {
+        contexte = false;
+      }
+      if (!contexte) throw new Error("webgl2");
       // The map is checked when it arrives: a missing or malformed file shows the static scene, never a broken globe.
       const carte = async () => {
         const r = await fetch("/globe/monde.json");
@@ -277,11 +295,14 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const [module, monde] = await Promise.all([import("./scene"), carte()]);
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
-      const s = module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, intro: reprise === null });
+      // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
+      if (annule) {
+        s.liberer();
+        return;
+      }
       scene.current = s;
       creee = s;
-      // The main thread breathes between the scene's construction, the compilation of its shaders and its first frame.
-      await new Promise<void>((fin) => setTimeout(fin, 0));
       await s.preparer();
       if (annule) {
         s.liberer();
@@ -687,20 +708,21 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
           </ul>
         </nav>
         <div ref={bulle} className="scene-bulle" data-visible="non" aria-hidden="true" />
-        {etat === "pret" ? (
+        {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the 3D is ready. */}
+        {etat !== "repli" ? (
           <div className="scene-outils">
             {tactile ? (
               <button type="button" className="bouton bouton-explorer" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
                 {actif ? mots.terminer : mots.explorer}
               </button>
             ) : null}
-            <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
+            <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
               {mots.signeZoomMoins}
             </button>
-            <button type="button" className="bouton bouton-zoom" aria-label={mots.zoomPlus} onClick={() => scene.current?.zoomer(1.5)}>
+            <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomPlus} onClick={() => scene.current?.zoomer(1.5)}>
               {mots.signeZoomPlus}
             </button>
-            <button type="button" className="bouton" onClick={() => scene.current?.recentrer()}>
+            <button type="button" className="bouton" aria-disabled={etat === "pret" ? undefined : true} onClick={() => scene.current?.recentrer()}>
               {mots.recentrer}
             </button>
           </div>

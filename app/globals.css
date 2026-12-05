@@ -1519,15 +1519,26 @@
   pointer-events: none;
   overflow: visible;
 }
-/* The labels of the live scene arrive with the globe. */
-.scene > .filets,
-.scene > .etiquettes {
-  animation: apparaitre 900ms 400ms var(--ease-courbe) backwards;
+/* The globe arrives whole and at once (the owner's answer, 05/12/2026): the poster, the threads and the plates stay out of sight
+   until the plates are placed (the scene then carries data-pose), then show together, with the figure and the search that
+   were there from the first image. Without script, or if the fonts never come, it shows itself after three seconds. */
+.scene {
+  opacity: 0;
+  animation: scene-visible 0s 3s forwards;
 }
-@keyframes apparaitre {
-  from {
-    opacity: 0;
+.scene[data-pose="oui"] {
+  opacity: 1;
+  animation: none;
+}
+@keyframes scene-visible {
+  to {
+    opacity: 1;
   }
+}
+/* Out of sight, nothing is in transition: the plates and their lines are already at their opacity when the globe shows. */
+.scene:not([data-pose="oui"]) .etiquette-pays,
+.scene:not([data-pose="oui"]) .filets line {
+  transition: none;
 }
 /* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
 .filets line {

@@ -33,6 +33,14 @@ describe("the English formats", () => {
     expect(dateEn("hier")).toBe("");
   });
 
+  it("writes the days as Intl does, for every day from 2020 to 2035 (the months are written in the code, not built by Intl)", () => {
+    const intl = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    for (let t = Date.UTC(2020, 0, 1); t < Date.UTC(2036, 0, 1); t += 86_400_000) {
+      const d = new Date(t);
+      expect(dateEn(d.toISOString().slice(0, 10))).toBe(intl.format(d).replace(/\s/g, INSECABLE));
+    }
+  });
+
   it("gives each language its formats, the French ones unchanged", () => {
     expect(formats("fr").nombre(1435)).toBe(nombre(1435));
     expect(formats("fr").pourcent(7, 1)).toBe(pourcent(7, 1));

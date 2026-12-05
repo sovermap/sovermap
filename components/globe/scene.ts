@@ -20,7 +20,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { adoucir, anneau, devant, materiauFil, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
+import { anneau, devant, materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
 import { graticule, surSphere } from "./geo";
 import { arc, rayonFil } from "./vue";
 import { creerGlobe } from "./moteur";
@@ -29,11 +29,12 @@ import { creerGlobe } from "./moteur";
 const LUMIERE = new Vector3(-0.5, 0.45, 0.74).normalize();
 
 export const creer: Fabrique = (o) =>
-  creerGlobe(o, (groupe, scene) => {
+  creerGlobe(o, async (groupe, scene) => {
     const j = o.jetons;
     const c = j.scene;
     const m = j.matiere;
     const terre = textureTerre(o.monde);
+    await respirer();
     const globe = new ShaderMaterial({
       uniforms: {
         terre: { value: terre },
@@ -96,11 +97,13 @@ export const creer: Fabrique = (o) =>
         }`,
     });
 
+    await respirer();
     // Coasts and borders: hairlines just above the surface.
     const surLaSphere = (lat: number, lon: number) => surSphere(lat, lon, 1.0015);
     groupe.add(new LineSegments(segments(o.monde.cotes, surLaSphere), new LineBasicMaterial({ color: c.cote, transparent: true, opacity: 0.8 })));
     groupe.add(new LineSegments(segments(o.monde.frontieres, surLaSphere), new LineBasicMaterial({ color: c.frontiere, transparent: true, opacity: 0.55 })));
 
+    await respirer();
     // Dotted graticule: one dot every 1.5 degrees along the 15-degree lines; finer and fainter on a small globe, where
     // the dots come closer together.
     const points: number[] = [];
@@ -110,6 +113,7 @@ export const creer: Fabrique = (o) =>
     const materiauGraticule = new PointsMaterial({ color: c.graticule, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.85 });
     groupe.add(new Points(geometrieGraticule, materiauGraticule));
 
+    await respirer();
     // A discreet atmospheric halo: light added on a dark page, a faint tint on a light one; stronger on the lit side.
     const halo = new Mesh(
       new SphereGeometry(1.06, 96, 64),
@@ -141,6 +145,7 @@ export const creer: Fabrique = (o) =>
     );
     scene.add(halo);
 
+    await respirer();
     // France, the point of origin, inside the EU: a dot inside a thin ring, in the luminous neutral.
     const normaleFrance = new Vector3(...surSphere(o.origine.lat, o.origine.lon, 1));
     const point = new Mesh(new SphereGeometry(0.011, 16, 12), new MeshBasicMaterial({ color: c.filUE }));
@@ -148,6 +153,7 @@ export const creer: Fabrique = (o) =>
     groupe.add(point);
     groupe.add(anneau(normaleFrance, 0.026, 0.0035, c.filUE, 0.85));
 
+    await respirer();
     // Threads, thicker with more sites, raised above the map like a trajectory, opaque in front, seen through the globe
     // (in transparency) where it hides them; a thin ring at each country of arrival. The accent only for the countries
     // outside the EU, the luminous neutral for the others.
@@ -169,25 +175,21 @@ export const creer: Fabrique = (o) =>
       return { code: f.code, u, arrivee, rond, eclat: 0 };
     });
 
-    let debut = -1;
     return {
       globe,
       eclat(code) {
         for (const tr of traces) tr.eclat = tr.code === code ? 1 : 0;
       },
       animer(t, dt, regard) {
-        if (debut < 0) debut = t;
-        traces.forEach((tr, i) => {
+        traces.forEach((tr) => {
           const u = tr.u;
-          // The threads trace themselves once, the first time of the session; afterwards they are simply there.
-          const avance = o.intro && !o.reduit ? adoucir((t - debut - 0.5 - i * 0.35) / 1.7) : 1;
-          u.progres.value = avance;
-          // The light runs along the thread while it traces itself, then goes out: once.
-          u.pointe.value = o.intro && !o.reduit ? (avance < 1 ? Math.min(1, avance * 6) : Math.max(0, 1 - (t - debut - 2.2 - i * 0.35) * 2)) : 0;
+          // The threads are whole from the first image, as on the poster: the globe shows itself at once, nothing traces itself.
+          u.progres.value = 1;
+          u.pointe.value = 0;
           u.eclat.value += (tr.eclat - u.eclat.value) * Math.min(1, dt * 14);
           u.echelle.value = 1 / Math.pow(Math.max(1, regard.zoom), 1.2);
           const anneauMateriau = tr.rond.material as MeshBasicMaterial;
-          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee)) * Math.min(1, Math.max(0, (avance - 0.9) / 0.1));
+          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee));
         });
       },
       redimensionner(diametre, dpr) {

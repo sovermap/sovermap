@@ -5,6 +5,7 @@ import { projeter } from "../components/globe/vue";
 import { surSphere } from "../components/globe/geo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
+import { attendrePlaques } from "./plaques";
 
 // The globe of the Atlas (proposal A, chosen on 04/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
@@ -21,13 +22,6 @@ type Mesure = { etat?: () => { lat: number; lon: number; zoom: number; distance:
 /** The scene is settled: its state is no longer « attente » (the live scene is ready, or the static one stays). */
 async function attendreScene(page: Page, attendu: "pret" | "repli") {
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", attendu, { timeout: 20_000 });
-}
-
-/** The plates have arrived (their fade is over): what axe measures is what a person sees. */
-async function attendrePlaques(page: Page) {
-  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-  await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toHaveCSS("opacity", "1");
 }
 
 /** The view of the live scene, as « lat|lon|zoom ». */
@@ -195,6 +189,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await page.goto(accueil);
     await attendreScene(page, "pret");
     await attendrePlaques(page);
+    await expect(page.locator("a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
     await page.locator(".scene").focus();
     // Every rule of WCAG 2.2 AA, the size of the targets (2.5.8) and the contrasts (1.4.3, 1.4.11) among them.
     const regles = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -499,6 +494,174 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
       expect(await page.locator(".releve-table tbody a").count()).toBeGreaterThanOrEqual(1);
     });
   });
+});
+
+/**
+ * The plates with their country, their place in the scene's box (not on the screen: a focus may scroll the page) and
+ * whether they can be seen and reached; with the size of the box.
+ */
+const plaquesPosees = (page: Page) =>
+  page.locator("a.etiquette-pays").evaluateAll((els) => {
+    const boite = document.querySelector(".scene")?.getBoundingClientRect();
+    return els.map((e) => {
+      const r = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return {
+        code: (e as HTMLElement).dataset["code"] ?? "",
+        visible: (e as HTMLElement).dataset["visible"] ?? null,
+        visibilite: s.visibility,
+        opacite: Number(s.opacity),
+        x: r.left - (boite?.left ?? 0),
+        y: r.top - (boite?.top ?? 0),
+        l: r.width,
+        h: r.height,
+        largeur: boite?.width ?? 0,
+        hauteur: boite?.height ?? 0,
+      };
+    });
+  });
+
+test.describe("le globe arrive d'un coup", () => {
+  test("l'image fixe, ses fils et ses plaques se montrent ensemble, entiers, sans fondu ni fil qui se trace", async ({
+    page,
+  }) => {
+    // The map never arrives: the poster stays (the 3D, once ready, fades it out).
+    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.goto("/");
+    // The globe stays out of sight until its plates are placed, then everything shows at the same instant.
+    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
+    const vu = await page.evaluate(() => {
+      const scene = document.querySelector<HTMLElement>(".scene");
+      const plaques = [...document.querySelectorAll<HTMLElement>("a.etiquette-pays")].filter(
+        (p) => p.dataset["visible"] === "oui",
+      );
+      return {
+        scene: Number(getComputedStyle(scene as HTMLElement).opacity),
+        poster: Number(getComputedStyle(document.querySelector(".scene-poster") as Element).opacity),
+        plaques: plaques.length,
+        // A plate near the globe's edge is fainter by design: «seen» is more than half, never a plate mid-fade.
+        pleines: plaques.every((p) => Number(getComputedStyle(p).opacity) > 0.5),
+        fondus: document.getAnimations().filter((a) => a.playState === "running").length,
+      };
+    });
+    expect(vu.scene).toBe(1);
+    expect(vu.poster).toBe(1);
+    expect(vu.plaques).toBeGreaterThanOrEqual(2);
+    expect(vu.pleines).toBe(true);
+    expect(vu.fondus).toBe(0);
+  });
+
+  test("la 3D démarre d'elle-même, sans geste, sans attente voulue", async ({ page }) => {
+    await page.goto("/");
+    await attendreScene(page, "pret");
+  });
+
+  test("pendant l'attente, le poster et ses plaques sont là : posées, vues, au bon endroit, tabulables", async ({
+    page,
+  }) => {
+    // The map never arrives: the scene stays « attente » whatever the keyboard does.
+    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.goto("/");
+    await page.waitForTimeout(2000);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    await expect(page.locator(".scene-poster")).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const attente = await plaquesPosees(page);
+    const vues = attente.filter((p) => p.visible === "oui");
+    expect(vues.length).toBeGreaterThanOrEqual(2);
+    for (const p of vues) {
+      expect(p.visibilite, `la plaque ${p.code} est cachée pendant l'attente`).toBe("visible");
+      expect(p.opacite, `la plaque ${p.code} n'est pas arrivée pendant l'attente`).toBeGreaterThan(0.9);
+    }
+    // At the right place: on the static scene's layout (the same plates, placed on the same poster), inside the scene's box.
+    for (const p of vues) {
+      expect(p.x).toBeGreaterThanOrEqual(-1);
+      expect(p.y).toBeGreaterThanOrEqual(-1);
+      expect(p.x + p.l).toBeLessThanOrEqual(p.largeur + 1);
+      expect(p.y + p.h).toBeLessThanOrEqual(p.hauteur + 1);
+    }
+    const fixe = await page.context().newPage();
+    await sansWebgl(fixe);
+    await fixe.goto("/");
+    await attendreScene(fixe, "repli");
+    const repli = await plaquesPosees(fixe);
+    await fixe.close();
+    for (const p of vues) {
+      const q = repli.find((r) => r.code === p.code);
+      expect(q?.visible, `la plaque ${p.code} n'est pas posée sur la scène fixe`).toBe("oui");
+      expect(
+        Math.abs((q?.x ?? 1e6) - p.x),
+        `la plaque ${p.code} n'est pas à la place de la scène fixe`,
+      ).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs((q?.y ?? 1e6) - p.y),
+        `la plaque ${p.code} n'est pas à la place de la scène fixe`,
+      ).toBeLessThanOrEqual(2);
+    }
+    // Reachable by the keyboard: the focus stops on the plates, each of them placed.
+    const atteintes = new Set<string>();
+    for (let i = 0; i < 60; i += 1) {
+      await page.keyboard.press("Tab");
+      const actif = await page.evaluate(() => {
+        const e = document.activeElement as HTMLElement | null;
+        if (!e?.classList.contains("etiquette-pays")) return null;
+        return { code: e.dataset["code"] ?? "", visible: e.dataset["visible"] };
+      });
+      if (actif !== null) {
+        expect(actif.visible).toBe("oui");
+        atteintes.add(actif.code);
+      }
+    }
+    expect(atteintes.size).toBeGreaterThanOrEqual(2);
+  });
+
+  test("la 3D reprend les plaques là où elles sont : aucun saut quand le globe démarre", async ({ page }) => {
+    // The map is held back until the plates of the poster are measured, then let go: the 3D takes them over.
+    let lacher = () => {};
+    const tenue = new Promise<void>((fin) => (lacher = fin));
+    await page.route("**/globe/monde.json", async (route) => {
+      await tenue;
+      await route.continue();
+    });
+    await page.goto("/");
+    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const avant = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(avant.length).toBeGreaterThanOrEqual(2);
+    // The focus without a scroll: what is measured is the plates' place in the box.
+    await page.locator(".scene").evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    lacher();
+    await attendreScene(page, "pret");
+    const apres = await plaquesPosees(page);
+    for (const p of avant) {
+      const q = apres.find((r) => r.code === p.code);
+      if (q?.visible !== "oui") continue;
+      expect(Math.abs(q.x - p.x), `la plaque ${p.code} saute au démarrage de la 3D`).toBeLessThanOrEqual(12);
+      expect(Math.abs(q.y - p.y), `la plaque ${p.code} saute au démarrage de la 3D`).toBeLessThanOrEqual(12);
+    }
+  });
+});
+
+// The plates come in with a fade: axe reads a half-faded plate as a low contrast, a state nobody reads. The tests that run axe on
+// the home page wait for the plates first (e2e-site/plaques.ts); this one proves that the wait holds.
+test("globe : l'attente des plaques tient jusqu'à la fin du fondu : figé à 0,3, axe lit un contraste trop bas et l'attente ne rend pas la main", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await attendrePlaques(page);
+  const net = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(net.violations.map((v) => v.id)).toEqual([]);
+  // The fade of the labels, frozen at 0.3: axe flags the plates, and the wait does not hand over.
+  await page.addStyleTag({ content: ".scene > .etiquettes { animation: none !important; opacity: 0.3 !important; }" });
+  const fige = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(fige.violations.map((v) => v.id)).toEqual(["color-contrast"]);
+  await expect(attendrePlaques(page, 1000)).rejects.toThrow(/ne sont pas arrivées/);
+  // The fade over, the wait hands over, and axe finds nothing.
+  await page.addStyleTag({ content: ".scene > .etiquettes { opacity: 1 !important; }" });
+  await attendrePlaques(page, 1000);
+  const fini = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(fini.violations.map((v) => v.id)).toEqual([]);
 });
 
 test("globe : la zone sensible d'une plaque fait 44 px de haut sans changer ce qu'on voit", async ({ page }) => {
