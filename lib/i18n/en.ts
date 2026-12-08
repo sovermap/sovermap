@@ -171,7 +171,7 @@ export const en = {
       noms: "Names measured",
       surListe: (n: string) => `out of ${n} names on the list`,
       domaines: "Domains",
-      dontEtat: "of which in the ‘State’ scope",
+      dontEtat: "of which French government",
     },
     echecs: {
       noms: "Failed names",
@@ -268,8 +268,8 @@ export const en = {
     domaine: {
       titre: "Domain",
       nomWeb: "Web name",
-      etat: "In the ‘State’ scope",
-      horsEtat: "Outside the ‘State’ scope",
+      etat: "French government site",
+      horsEtat: "Not a French government site",
       raisons: {
         "gouv.fr": ".gouv.fr domain",
         dila: "DILA’s Référentiel",
@@ -425,14 +425,14 @@ export const en = {
     filtre: {
       titre: "View the domains",
       tout: (n: string) => `All (${n})`,
-      etat: (n: string) => `‘State’ scope (${n})`,
-      autres: (n: string) => `Outside the ‘State’ scope (${n})`,
+      etat: (n: string) => `French government (${n})`,
+      autres: (n: string) => `Other public sites (${n})`,
     },
     /** The ministries linked to the ‘State’ scope domains of a company's page (F.5): all of them, never a ranking. */
     parMinistere: {
-      titre: "The domains of the ‘State’ scope, by ministry",
+      titre: "French government domains, by ministry",
       note: (n: string) =>
-        `Among the ${n} domains of the ‘State’ scope that are served, the ministries or services that the DILA’s Référentiel links them to, in alphabetical order, with no ranking. A domain may count under several.`,
+        `Among the ${n} French government domains served here, the ministries or services that the DILA’s Référentiel links them to, in alphabetical order, with no ranking. A domain may count under several.`,
       /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
       sansRattachement: (n: number, texte: string, total: string) =>
         n === 1
@@ -458,7 +458,7 @@ export const en = {
       `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
     /** A view of the list (F.5): its own title, never the whole list's twice. */
     titrePageVue: (nom: string, vue: "etat" | "autres") =>
-      `${nom}: the public websites served, ${vue === "etat" ? "in" : "outside"} the ‘State’ scope`,
+      `${nom}: ${vue === "etat" ? "the French government websites served" : "the other public websites served"}`,
     descriptionPage: (nom: string) =>
       `The public websites served by ${abrege(nom, 45)}: the domains, the chain of ownership, and the countries of its headquarters and of its parent company’s.`,
     pays: (pays: string) => `Country: ${pays}`,
@@ -686,7 +686,7 @@ export const en = {
     honnetete:
       "The country of the retained headquarters (the operator’s or its parent company’s, the farther one), not the location of the servers.",
     domaines: (n: string, etat: string) =>
-      `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} in the ‘State’ scope`,
+      `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} French government`,
     societes: "Operators",
     base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the level of proof. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",

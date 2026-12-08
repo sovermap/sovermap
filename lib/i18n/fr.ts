@@ -164,7 +164,7 @@ export const fr = {
       noms: "Noms mesurés",
       surListe: (n: string) => `sur ${n}${NBSP}noms de la liste`,
       domaines: "Domaines",
-      dontEtat: `dont périmètre «${NBSP}État${NBSP}»`,
+      dontEtat: "dont de l’État",
     },
     echecs: {
       noms: "Noms en échec",
@@ -260,8 +260,8 @@ export const fr = {
     domaine: {
       titre: "Le domaine",
       nomWeb: "Nom web",
-      etat: `Périmètre «${NBSP}État${NBSP}»`,
-      horsEtat: `Hors du périmètre «${NBSP}État${NBSP}»`,
+      etat: "Site de l’État",
+      horsEtat: "Hors des sites de l’État",
       raisons: {
         "gouv.fr": "domaine en .gouv.fr",
         dila: "Référentiel de la DILA",
@@ -415,14 +415,14 @@ export const fr = {
     filtre: {
       titre: "Voir les domaines",
       tout: (n: string) => `Tous (${n})`,
-      etat: (n: string) => `Périmètre «${NBSP}État${NBSP}» (${n})`,
-      autres: (n: string) => `Hors périmètre «${NBSP}État${NBSP}» (${n})`,
+      etat: (n: string) => `Sites de l’État (${n})`,
+      autres: (n: string) => `Autres sites publics (${n})`,
     },
     /** The ministries linked to the « État » perimeter domains of a company's page (F.5): all of them, never a ranking. */
     parMinistere: {
-      titre: `Les domaines du périmètre «${NBSP}État${NBSP}», par ministère`,
+      titre: "Les domaines de l’État, par ministère",
       note: (n: string) =>
-        `Parmi les ${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dans l’ordre alphabétique, sans classement. Un domaine peut compter pour plusieurs.`,
+        `Parmi les ${n}${NBSP}domaines de l’État servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dans l’ordre alphabétique, sans classement. Un domaine peut compter pour plusieurs.`,
       /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
       sansRattachement: (n: number, texte: string, total: string) =>
         n === 1
@@ -447,7 +447,7 @@ export const fr = {
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
     /** A view of the list (F.5): its own title, never the whole list's twice. */
     titrePageVue: (nom: string, vue: "etat" | "autres") =>
-      `${nom}${NBSP}: les sites publics servis, ${vue === "etat" ? "dans le" : "hors du"} périmètre «${NBSP}État${NBSP}»`,
+      `${nom}${NBSP}: ${vue === "etat" ? "les sites de l’État servis" : "les autres sites publics servis"}`,
     descriptionPage: (nom: string) =>
       `Les sites publics servis par ${abrege(nom, 45)}${NBSP}: les domaines, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
@@ -673,7 +673,7 @@ export const fr = {
     honnetete:
       "Le pays du siège retenu (celui de l’exploitant ou de sa maison mère, le plus éloigné), pas l’emplacement des serveurs.",
     domaines: (n: string, etat: string) =>
-      `${n}${NBSP}${n === "1" ? "domaine servi" : "domaines servis"}, dont ${etat}${NBSP}du périmètre «${NBSP}État${NBSP}»`,
+      `${n}${NBSP}${n === "1" ? "domaine servi" : "domaines servis"}, dont ${etat}${NBSP}de l’État`,
     societes: "Les exploitants",
     base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de preuve. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",

@@ -34,8 +34,8 @@ export const NAVIGATEUR_FR = {
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
     definition: (domaines: string) =>
-      `des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne${NBSP}; chaque étape est établie par deux sources indépendantes («${NBSP}confirmé${NBSP}»).`,
-    probable: (pourcent: string) => `Probable${NBSP}: ${pourcent} de plus`,
+      `des ${domaines}${NBSP}domaines de l’État que nous suivons sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Chacun de ces liens est vérifié par deux sources indépendantes.`,
+    probable: (pourcent: string) => `${pourcent} de plus le sont probablement (une seule source)`,
     mereNonTrouvee: (pourcent: string) => `Maison mère non trouvée${NBSP}: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
     collecte: (date: string) => `Collecte du ${date}`,
@@ -48,7 +48,7 @@ export const NAVIGATEUR_FR = {
     tableau: "Les pays des sièges, en tableau",
     colonnes: {
       pays: "Pays du siège",
-      domaines: `Domaines du périmètre «${NBSP}État${NBSP}»`,
+      domaines: "Domaines de l’État",
       categorie: "Union européenne",
     },
     horsUE: "hors UE",
@@ -76,7 +76,7 @@ export const NAVIGATEUR_FR = {
       etablissement: "Établissement public",
       securiteSociale: "Organisme de sécurité sociale",
     },
-    categorieEtat: `Domaine, périmètre «${NBSP}État${NBSP}»`,
+    categorieEtat: "Domaine de l’État",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: {
@@ -116,8 +116,8 @@ export const NAVIGATEUR_EN = {
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
     definition: (domaines: string) =>
-      `of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union; each step is established by two independent sources (“confirmed”).`,
-    probable: (pourcent: string) => `Probable: ${pourcent} more`,
+      `of the ${domaines} French government domains we follow are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources.`,
+    probable: (pourcent: string) => `${pourcent} more probably are (a single source)`,
     mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
     collecte: (date: string) => `Collection of ${date}`,
@@ -128,7 +128,7 @@ export const NAVIGATEUR_EN = {
     tableau: "Countries of headquarters, as a table",
     colonnes: {
       pays: "Country of headquarters",
-      domaines: "Domains in the ‘State’ scope",
+      domaines: "French government domains",
       categorie: "European Union",
     },
     horsUE: "outside the EU",
@@ -158,7 +158,7 @@ export const NAVIGATEUR_EN = {
       etablissement: "Public establishment",
       securiteSociale: "Social security body",
     },
-    categorieEtat: "Domain, ‘State’ scope",
+    categorieEtat: "French government domain",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: {

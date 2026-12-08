@@ -111,7 +111,7 @@ export const llms = {
     nonDetermine: string,
     mereNonTrouvee: string,
   ) =>
-    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne (confirmé par deux sources indépendantes)${NBSP}; ${probable} de plus au niveau «${NBSP}probable${NBSP}»${NBSP}; ${mereNonTrouvee} «${NBSP}maison mère non trouvée${NBSP}»${NBSP}; ${nonDetermine} «${NBSP}non déterminé${NBSP}». Le pays du siège, jamais l’emplacement des serveurs.`,
+    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines de l’État que nous suivons sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne (chaque lien vérifié par deux sources indépendantes). ${probable} de plus le sont probablement (une seule source). Maison mère non trouvée${NBSP}: ${mereNonTrouvee}. Non déterminé${NBSP}: ${nonDetermine}. Le pays du siège, jamais l’emplacement des serveurs.`,
   citer: (reference: string) => `À citer${NBSP}: ${reference}`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",

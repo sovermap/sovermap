@@ -113,7 +113,7 @@ export const llms: typeof Francais.llms = {
     nonDetermine: string,
     mereNonTrouvee: string,
   ) =>
-    `On ${jour}: at least ${auMoins} of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union (confirmed by two independent sources); ${probable} more at a “probable” level; ${mereNonTrouvee} “parent company not found”; ${nonDetermine} “undetermined”. The country of the headquarters, never where the servers are.`,
+    `On ${jour}: at least ${auMoins} of the ${domaines} French government domains we follow are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources). ${probable} more probably are (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. The country of the headquarters, never where the servers are.`,
   citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",
