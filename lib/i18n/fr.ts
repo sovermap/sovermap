@@ -640,7 +640,24 @@ export const fr = {
     titreJour: (date: string) => `Le journal du ${date}`,
     descriptionJour: (date: string) => `Les changements d’hébergement des sites publics, confirmés le ${date}.`,
     couches: { adresses: "Les adresses", serveursDeNoms: "Les serveurs de noms", messagerie: "La messagerie" },
-    avantApres: (avant: string, apres: string) => `${avant} → ${apres}`,
+    /** One change said in a sentence (C.1 of chantier 5): who served, then who serves, with the seats' countries. */
+    phrase: {
+      heberge: (qui: string) => `hébergé par ${qui}`,
+      diffuse: (qui: string) => `diffusé par ${qui}`,
+      noms: (qui: string) => `noms gérés par ${qui}`,
+      courriel: (qui: string) => `courriel reçu par ${qui}`,
+      et: " et ",
+      avecLieu: (nom: string, lieux: string) => `${nom} (${lieux})`,
+      separateur: `${NBSP}; `,
+      horsUE: (pays: string) => `${pays}, hors UE`,
+      mere: (pays: string) => `maison mère${NBSP}: ${pays}`,
+      mereNonTrouvee: "maison mère non trouvée",
+      reseauSeul: (reseau: string) => `un réseau sans société reliée (${reseau})`,
+      sansExploitant: "un exploitant non déterminé",
+      serveurs: (n: number) => (n === 1 ? "1 serveur" : `${n}${NBSP}serveurs`),
+      autresServeurs: "d’autres serveurs, mêmes exploitants",
+      precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
+    },
     retour: "Tous les jours",
     /** The Journal's Atom feed (point 13, § 10). */
     flux: {

@@ -1,0 +1,80 @@
+// C.1 of chantier 5: a change of the journal is a readable sentence, never the collection's raw fields. Made-up
+// companies and domains (RFC 2606), the documentation AS 64496 (RFC 5398).
+import { describe, expect, it } from "vitest";
+import type { Changement } from "@/lib/donnees/journal";
+import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
+import { lireCote, phraseDuChangement } from "@/lib/journal-phrases";
+
+const societe = (nom: string, pays: string, paysRetenu: string | null): SocieteIndex => ({
+  nom,
+  pays,
+  mere: null,
+  paysMere: null,
+  paysRetenu,
+  categorie: "France",
+  maillons: [],
+  controle: null,
+  mereCherchee: null,
+  domaines: 1,
+});
+const SOCIETES: IndexSocietes = new Map([
+  ["alpha", societe("Alpha", "FR", "FR")],
+  ["beta", societe("Beta, Inc.", "US", "US")],
+  ["gamma", societe("Gamma", "FR", "US")],
+  ["delta", societe("Delta", "CH", null)],
+]);
+const changement = (couche: Changement["couche"], avant: string, apres: string): Changement => ({
+  domaine: "mairie.example",
+  couche,
+  avant,
+  apres,
+});
+// The French spaces before « : » and « ; » are non-breaking: read them as plain ones here.
+const dire = (c: Changement, langue: "fr" | "en" = "fr") => phraseDuChangement(c, SOCIETES, langue).replace(/\s/g, " ");
+
+describe("a change of the journal, said in a sentence", () => {
+  it("reads the collection's signature: operators, CDN, number of servers", () => {
+    expect(lireCote("adresses", "France|false|alpha|")).toEqual({ cles: ["alpha"], cdn: false, serveurs: 0 });
+    expect(lireCote("adresses", "hors d'Europe|true|beta|cdn-x")).toEqual({ cles: ["beta"], cdn: true, serveurs: 0 });
+    expect(lireCote("messagerie", "France|false|alpha;alpha;")).toEqual({
+      cles: ["alpha", ""],
+      cdn: false,
+      serveurs: 3,
+    });
+  });
+
+  it("says who hosted and who delivers, with the seats' countries", () => {
+    const c = changement("adresses", "France|false|alpha|", "hors d'Europe|true|beta|cdn-x");
+    expect(dire(c)).toBe("hébergé par Alpha (France) → diffusé par Beta, Inc. (États-Unis, hors UE)");
+    expect(dire(c, "en")).toBe("hosted by Alpha (France) → delivered by Beta, Inc. (United States, outside the EU)");
+  });
+
+  it("names the parent's seat when it counts, and a parent not found", () => {
+    expect(dire(changement("messagerie", "x|false|gamma", "non déterminé|true|delta"))).toBe(
+      "courriel reçu par Gamma (France ; maison mère : États-Unis, hors UE) → Delta (Suisse, hors UE ; maison mère non trouvée)",
+    );
+  });
+
+  it("says a network with no company, and a server with no operator", () => {
+    expect(dire(changement("serveursDeNoms", "x|false|AS64496", "x|false|alpha;"))).toBe(
+      "noms gérés par un réseau sans société reliée (AS64496) → Alpha (France) et un exploitant non déterminé",
+    );
+  });
+
+  it("says what moved when the operators stayed the same", () => {
+    expect(dire(changement("messagerie", "France|false|alpha;alpha", "France|false|alpha;alpha;alpha"))).toBe(
+      "courriel reçu par Alpha (France) : 2 serveurs → 3 serveurs",
+    );
+    expect(dire(changement("serveursDeNoms", "x|true|alpha;beta", "x|true|beta;alpha"))).toBe(
+      "noms gérés par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : d’autres serveurs, mêmes exploitants",
+    );
+  });
+
+  it("never shows a raw field", () => {
+    for (const langue of ["fr", "en"] as const)
+      for (const couche of ["adresses", "serveursDeNoms", "messagerie"] as const)
+        expect(dire(changement(couche, "France|false|inconnue|", "non déterminé|true|alpha|"), langue)).not.toMatch(
+          /\||true|false|inconnue/,
+        );
+  });
+});
