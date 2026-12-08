@@ -7,7 +7,7 @@ import type { Langue } from "../lib/i18n/langue";
 
 // The territories' map that descends (chantier 4, 04/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7. Ille-et-Vilaine (35) has 24 domains, 6 outside the EU: 25 %,
-// the last class; Bretagne (53) has 25, 6 outside the EU: « at least 24 % »; Morbihan (56) and Guadeloupe (971, région
+// the last class; Bretagne (53) has 25, 6 outside the EU: 24 % (confirmed or probable); Morbihan (56) and Guadeloupe (971, région
 // 01) have one domain each: hatched, no share. Its 23 communes are Rennes and « Commune Exemple 01 » to « 22 ».
 const D = { fr: fr.carteTerritoires, en: en.carteTerritoires } as const;
 const TERR = { fr: fr.territoires, en: en.territoires } as const;

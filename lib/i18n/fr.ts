@@ -690,8 +690,8 @@ export const fr = {
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: {
     titre: "Comment lire cette carte",
-    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
-    chiffreTitre: `Ce «${NBSP}au moins${NBSP}» n’est pas celui du chiffre de l’accueil${NBSP}: lui ne compte que les sièges confirmés par deux sources, la part d’un territoire compte aussi les sièges probables.`,
+    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Elle est arrondie vers le bas${NBSP}: «${NBSP}11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
+    chiffreTitre: `Le chiffre de l’accueil est plus strict${NBSP}: il ne compte que les sièges confirmés par deux sources.`,
     jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
     hachures: (seuil: string) =>

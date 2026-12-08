@@ -702,9 +702,8 @@ export const en = {
   carteLire: {
     titre: "How to read this map",
     couleur:
-      "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union, confirmed or probable. It is a minimum, rounded down: “at least 11%” means from 11% to under 12%.",
-    chiffreTitre:
-      "This “at least” is not the home page’s: that figure counts only the headquarters confirmed by two sources, while a territory’s share also counts the probable ones.",
+      "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union, confirmed or probable. It is rounded down: “11%” means from 11% to under 12%.",
+    chiffreTitre: "The home page’s figure is stricter: it counts only the headquarters confirmed by two sources.",
     jamaisSeule:
       "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.

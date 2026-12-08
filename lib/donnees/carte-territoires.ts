@@ -82,10 +82,19 @@ export function territoiresCarte(
   parts: PartsDuJour | null,
 ): { regions: TerritoireCarte[]; departements: TerritoireCarte[] } {
   const departements: TerritoireCarte[] = [];
+  const nombreParRegion = new Map<string, number>();
+  for (const d of index.departements.values())
+    if (d.region !== null) nombreParRegion.set(d.region, (nombreParRegion.get(d.region) ?? 0) + 1);
   for (const d of index.departements.values()) {
     const boite = boiteDuDepartement(d.code);
     if (boite === null) continue;
-    const r = parts?.departements.get(d.code) ?? sansPart(d.domaines);
+    // A région of one département (overseas) is the same territory: the map gives the région's figures, which count the
+    // collectivity's own sites too, as the list of régions does.
+    const region = d.region !== null && nombreParRegion.get(d.region) === 1 ? index.regions.get(d.region) : undefined;
+    const r =
+      region === undefined
+        ? (parts?.departements.get(d.code) ?? sansPart(d.domaines))
+        : (parts?.regions.get(region.code) ?? sansPart(region.domaines));
     departements.push({
       ...r,
       code: d.code,

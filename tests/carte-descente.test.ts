@@ -93,6 +93,31 @@ describe("the territories on the base map", () => {
     expect(a?.adresse).toBe("/departements/22-cotes-d-armor");
   });
 
+  it("says the same figures on the map as in the list for a région of one département (C.2 of chantier 5)", () => {
+    const part = (total: number, horsUE: number) => ({
+      total,
+      horsUE,
+      france: total - horsUE,
+      ueHorsFrance: 0,
+      nonDetermine: 0,
+      neRepondPas: 0,
+    });
+    // Guadeloupe: the région counts the collectivity's own site too (29 against 28 on the live data).
+    const { departements } = territoiresCarte(index!, {
+      regions: new Map([
+        ["01", part(37, 3)],
+        ["53", part(90, 9)],
+      ]),
+      departements: new Map([
+        ["971", part(36, 3)],
+        ["22", part(40, 4)],
+        ["35", part(45, 4)],
+      ]),
+    });
+    expect(departements.find((d) => d.code === "971")).toMatchObject({ total: 37, horsUE: 3 });
+    expect(departements.find((d) => d.code === "22")).toMatchObject({ total: 40, horsUE: 4 });
+  });
+
   it("reads the box of an outline from its points", () => {
     expect(boiteDeChemins(["M10 20 30 5Z", "M-4 8 12 40Z"])).toEqual([-4, 5, 34, 35]);
     expect(boiteDeChemins([])).toBeNull();
