@@ -5,12 +5,12 @@ import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
-import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, paysDuSlug, paysHorsUE, societesDuPays } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
+import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -79,6 +79,7 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>
       <p className="valeur">{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
+      <p className="releve-note">{t.base}</p>
       <section className="releve" aria-labelledby="titre-societes">
         <h2 id="titre-societes">{t.societes}</h2>
         {liste.length === 0 ? (
@@ -90,11 +91,7 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
                 <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
                   {s.nom}
                 </Link>
-                {s.controle === null ? null : (
-                  <p>
-                    <AvecValeurFrancaise langue={langue} phrase={d.societes.controle} valeur={s.controle} />
-                  </p>
-                )}
+                {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
                 <p className="valeur">{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
             ))}

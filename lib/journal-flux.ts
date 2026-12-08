@@ -1,12 +1,14 @@
 // The Journal's Atom feed (the owner's point 13, § 10; RFC 4287): one entry per published day, the latest first, with
-// what the journal page says of it (the initial state, new rules, or its confirmed changes counted); its address and
-// the day's page. Built from the published days only (lib/donnees/journal.ts checks each against its schema), every
-// text escaped for XML; no domain name, no free text from the data. One feed per language (plan K), at the journal's
-// address in that language.
-import { type Jour } from "@/lib/donnees/journal";
+// what the journal says of it (the initial state, new rules, or its confirmed changes, counted then each in the same
+// sentence as the day's page); its address and the day's page. Built from the published days only
+// (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language (plan K),
+// at the journal's address in that language.
+import { parCouche, type Jour } from "@/lib/donnees/journal";
+import type { IndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { phraseDuChangement } from "@/lib/journal-phrases";
 
 /** The feed's address: a family of its own behind the production door (lib/porte.ts). */
 export const CHEMIN_FLUX = "/journal/flux.xml";
@@ -25,15 +27,24 @@ const echapper = (texte: string): string =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 
-/** What a day says, as the journal page says it. */
-function resume(jour: Jour, langue: Langue): string {
+/** What a day says, as the journal's pages say it. */
+function resume(jour: Jour, societes: IndexSocietes, langue: Langue): string {
   const t = dictionnaire(langue).journal;
   if (jour.etatInitial) return t.etatInitial;
   if (jour.reglesChangees) return t.reglesChangees;
-  return `${t.changements(jour.changements.length, formats(langue).nombre(jour.changements.length))}.`;
+  const compte = `${t.changements(jour.changements.length, formats(langue).nombre(jour.changements.length))}.`;
+  const phrases = parCouche(jour.changements).flatMap(([, liste]) =>
+    liste.map((c) => `${t.phrase.precise(c.domaine, phraseDuChangement(c, societes, langue))}.`),
+  );
+  return [compte, ...phrases].join("\n");
 }
 
-export function fluxAtom(origine: string, jours: readonly Jour[], langue: Langue = "fr"): string {
+export function fluxAtom(
+  origine: string,
+  jours: readonly Jour[],
+  langue: Langue = "fr",
+  societes: IndexSocietes = new Map(),
+): string {
   const t = dictionnaire(langue).journal;
   const { date } = formats(langue);
   const flux = cheminFlux(langue);
@@ -47,7 +58,7 @@ export function fluxAtom(origine: string, jours: readonly Jour[], langue: Langue
       `    <title>${echapper(t.titreJour(date(jour.date)))}</title>`,
       `    <updated>${jour.date}T00:00:00Z</updated>`,
       `    <link rel="alternate" type="text/html" href="${adresse}"/>`,
-      `    <summary>${echapper(resume(jour, langue))}</summary>`,
+      `    <summary>${echapper(resume(jour, societes, langue))}</summary>`,
       "  </entry>",
     ];
   });

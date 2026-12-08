@@ -41,8 +41,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   ],
   sources: "The day’s sources",
   methode: (version: string) => `Version of the method: ${version}.`,
-  source: (id: string, fiche: number, date: string, etat: string) =>
-    `${id} (entry ${fiche} of the sources register): copy dated ${date}, ${etat}.`,
+  source: (id: string, date: string, etat: string) =>
+    `${id}: copy dated ${date}, ${etat}.`,
   sansDate: "date unknown",
   verifier: "Check a file",
   verifierTexte:
@@ -58,9 +58,9 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   attributions: {
     exigees: "The required attributions",
     exigeesIntro:
-      "Those that each source’s licence or terms require, each with the real date of the file the day’s state was made from (a source that only serves the hand-written referentials has no date). None implies an endorsement by the producer.",
+      "Those that each source’s licence or terms require, with the date of the data where they ask for it. None of them means that the producer endorses Sovermap.",
     courtoisie: "The courtesy attributions",
-    courtoisieIntro: "Those that no licence requires, given as a courtesy, dated in the same way.",
+    courtoisieIntro: "Those that no licence requires, given as a courtesy.",
     /** « on 21 November 2026 », or « from 20 November 2026 to 21 November 2026 » for files or readings of several days. */
     periode: (debut: string, fin: string) => (debut === fin ? `on ${fin}` : `from ${debut} to ${fin}`),
     dinumArchive: (date: string) =>
@@ -79,15 +79,14 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     sirene: (periode: string) => `Source: Insee, Sirene database (www.insee.fr), data read ${periode}.`,
     ripe: (date: string) =>
       `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
-    ue: (date: string) =>
-      `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6), read on ${date}.`,
+    ue: `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6).`,
     amf: `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>
       `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
-    iptoasn: (date: string) => `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0, snapshot dated ${date}.`,
-    gleif: (periode: string) => `LEI data: GLEIF, read ${periode}.`,
+    iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
+    gleif: `LEI data: GLEIF.`,
     naturalEarth: "Base map: Natural Earth (public domain).",
     psl: (date: string) =>
       `Registered domains: Public Suffix List (publicsuffix.org), MPL${NBSP}2.0, version dated ${date}.`,
@@ -106,8 +105,15 @@ export const llms: typeof Francais.llms = {
     "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument: it measures through the DNS alone, then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   chiffres: "The day’s headline figure",
-  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
-    `On ${jour}: at least ${auMoins} of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union (confirmed by two independent sources); ${probable} more at a “probable” level; ${nonDetermine} “undetermined”. The country of the headquarters, never where the servers are.`,
+  chiffre: (
+    jour: string,
+    auMoins: string,
+    domaines: string,
+    probable: string,
+    nonDetermine: string,
+    mereNonTrouvee: string,
+  ) =>
+    `On ${jour}: at least ${auMoins} of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources). ${probable} more probably are (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. The country of the headquarters, never where the servers are.`,
   citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",

@@ -13,6 +13,7 @@ const jour = {
   auMoins: "10,7 %",
   probable: "6,3 %",
   nonDetermine: "22,0 %",
+  mereNonTrouvee: "3,0 %",
   reference: "Sovermap, état publié du 2026-12-04, https://sovermap.com/donnees, Licence Ouverte 2.0.",
 };
 

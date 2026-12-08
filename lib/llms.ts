@@ -18,6 +18,7 @@ export type JourLlms = {
   auMoins: string;
   probable: string;
   nonDetermine: string;
+  mereNonTrouvee: string;
   reference: string | null;
 };
 
@@ -41,7 +42,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
       : [
           `## ${llms.chiffres}`,
           "",
-          llms.chiffre(jour.jour, jour.auMoins, jour.domaines, jour.probable, jour.nonDetermine),
+          llms.chiffre(jour.jour, jour.auMoins, jour.domaines, jour.probable, jour.nonDetermine, jour.mereNonTrouvee),
           ...(jour.reference === null ? [] : ["", llms.citer(jour.reference)]),
           "",
         ]),

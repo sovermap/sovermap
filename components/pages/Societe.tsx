@@ -13,7 +13,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { lireIndexSocietes, nomPays, sourcesDe } from "@/lib/donnees/radiographie";
+import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import {
   aDesVues,
   adresseSociete,
@@ -28,6 +28,7 @@ import {
   parMinistere,
   REGLES_SOCIETE,
 } from "@/lib/donnees/societes";
+import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -107,6 +108,8 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   if (index !== null && s === undefined) notFound();
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
   if (s === undefined || domaines === null) indisponible();
+  // The published statement is the one of the chain's head: a subsidiary's detail names it.
+  const tete = s.mere === cle ? undefined : s.maillons.find((m) => m.cle === s.mere)?.nom;
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
   const nombreEtat = deLEtatServis.length;
@@ -126,7 +129,6 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   const luMinisteres = nombreEtat > 0 ? await lecteur.fichier("index/ministeres.json") : null;
   const ministeres = luMinisteres?.statut === "ok" ? lireMinisteres(luMinisteres.donnees) : null;
   const parMinisteres = ministeres === null ? null : parMinistere(deLEtatServis, ministeres);
-  const sources = sourcesDe(etat.donnees);
   // The views of the list, in the order of their links; the current one is no link.
   const choix: readonly { valeur: FiltrePerimetre; libelle: string }[] = [
     { valeur: "tout", libelle: t.filtre.tout(nombre(domaines.length)) },
@@ -204,11 +206,27 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
           </>
         )}
         {s.controle === null ? null : (
-          <p>
-            <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
-          </p>
+          <>
+            <p>{phraseDeControle(cle, s, langue)}</p>
+            <details className="releve-note">
+              <summary>{t.controleDetail}</summary>
+              <p>
+                <AvecValeurFrancaise
+                  langue={langue}
+                  phrase={tete ? (texte: string) => t.controleDe(tete, texte) : t.controle}
+                  valeur={s.controle}
+                />
+              </p>
+            </details>
+          </>
         )}
-        <p className="releve-note">{t.source(sources.referentiels.societes ?? d.radiographie.nonDetermine)}</p>
+        <p className="releve-note">
+          {t.source.avant}
+          <Link href={chemin(langue, "/methode")} prefetch={false}>
+            {t.source.lien}
+          </Link>
+          {t.source.apres}
+        </p>
       </section>
       {/* The ministries of the « État » perimeter's domains served here, before the long list (F.5): all those that the
           Référentiel links to them, in alphabetical order like the list of the ministries, never a ranking, and the
@@ -245,6 +263,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
       <section className="releve" aria-labelledby="titre-domaines">
         <h2 id="titre-domaines">{t.listeDomaines}</h2>
         <p>{t.domaines(retenues.length, nombre(retenues.length))}</p>
+        <p className="releve-note">{t.base}</p>
         {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. */}
         {vues ? (
           <nav className="filtres-perimetre" aria-label={t.filtre.titre}>

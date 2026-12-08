@@ -12,7 +12,7 @@ import { indexingOpen, origineDuSite } from "@/lib/site";
 // data by the functions the pages use, and shared an hour by the CDN like the sitemaps (D.4). Behind a closed door it
 // answers 404 like any other address (lib/porte.ts). When the day's data cannot be read, the file is served without
 // its figure, never kept (a read again at the next request): an AI that fetches it always gets the day's whole files.
-const CLES = ["jour", "domaines", "auMoins", "probable", "nonDetermine"] as const;
+const CLES = ["jour", "domaines", "auMoins", "probable", "nonDetermine", "mereNonTrouvee"] as const;
 const TEXTE = "text/plain; charset=utf-8";
 
 export async function GET(requete: Request): Promise<Response> {
@@ -35,6 +35,7 @@ export async function GET(requete: Request): Promise<Response> {
           auMoins: f["auMoins"] ?? "",
           probable: f["probable"] ?? "",
           nonDetermine: f["nonDetermine"] ?? "",
+          mereNonTrouvee: f["mereNonTrouvee"] ?? "",
           reference: ouvertes.citer,
         };
         return new Response(llmsTxt(origine, true, jour), {

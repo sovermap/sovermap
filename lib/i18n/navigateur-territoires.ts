@@ -12,13 +12,13 @@ const NBSP = " ";
 export const CARTE_TERRITOIRES_FR = {
   commun: {
     mesure: "Part des domaines servis hors de l’Union européenne",
-    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part${NBSP}: c’est un minimum.`,
+    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part. La part est arrondie à l’unité inférieure.`,
     legende: "Légende",
     paliers: [`moins de 5${FINE}%`, `5 à 10${FINE}%`, `10 à 15${FINE}%`, `15 à 20${FINE}%`, `20${FINE}% ou plus`],
     peu: (seuil: string) => `moins de ${seuil}${NBSP}domaines${NBSP}: part trop fragile pour se comparer`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
     chiffre: (nom: string, domaines: string, pourcent: string) =>
-      `${nom}${NBSP}: ${domaines}, dont au moins ${pourcent} hors UE`,
+      `${nom}${NBSP}: ${domaines}, dont ${pourcent} hors UE, confirmés ou probables`,
     chiffrePeu: (nom: string, domaines: string) =>
       `${nom}${NBSP}: ${domaines} seulement, la part n’est pas significative`,
     chiffreSansPart: (nom: string, domaines: string) => `${nom}${NBSP}: ${domaines}`,
@@ -61,7 +61,7 @@ export const CARTE_TERRITOIRES_FR = {
     communes: (n: string) => `Ses ${n}${NBSP}communes`,
     pageRegion: "Ouvrir la page de la région",
     pageDepartement: "Ouvrir la page du département",
-    colonnePart: "Part hors UE (au moins)",
+    colonnePart: "Hors UE (confirmé ou probable)",
     sansChiffre: "—",
   },
 } as const;
@@ -70,13 +70,13 @@ export const CARTE_TERRITOIRES_EN = {
   commun: {
     mesure: "Share of domains served outside the European Union",
     definition:
-      "For each territory, the share of its domains whose retained headquarters is outside the European Union, confirmed or probable. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share: it is a minimum.",
+      "For each territory, the share of its domains whose retained headquarters is outside the European Union, confirmed or probable. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share. The share is rounded down to the whole number.",
     legende: "Legend",
     paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
     peu: (seuil: string) => `fewer than ${seuil} domains: too fragile a share to compare`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
     chiffre: (nom: string, domaines: string, pourcent: string) =>
-      `${nom}: ${domaines}, at least ${pourcent} outside the EU`,
+      `${nom}: ${domaines}, ${pourcent} outside the EU, confirmed or probable`,
     chiffrePeu: (nom: string, domaines: string) => `${nom}: only ${domaines}, the share is not significant`,
     chiffreSansPart: (nom: string, domaines: string) => `${nom}: ${domaines}`,
     partAbsente:
@@ -118,7 +118,7 @@ export const CARTE_TERRITOIRES_EN = {
     communes: (n: string) => `Its ${n} communes`,
     pageRegion: "Open the region’s page",
     pageDepartement: "Open the department’s page",
-    colonnePart: "Share outside the EU (at least)",
+    colonnePart: "Outside the EU (confirmed or probable)",
     sansChiffre: "—",
   },
 } as const;

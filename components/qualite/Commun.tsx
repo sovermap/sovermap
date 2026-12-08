@@ -1,6 +1,6 @@
 import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
-import { type Qualite, trenteDerniersJours } from "@/lib/donnees/qualite";
+import { derniersJours, type Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -25,25 +25,25 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
   );
 }
 
-/** The last 30 days (B.4): published, when it ended and how long it took; a day not published is marked as such. */
-export function Jours30({ q, langue }: { q: Qualite; langue: Langue }) {
+/** The last seven days (B.4): published, when it ended and how long it took; a day not published is marked as such. */
+export function JoursRecents({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
   const { date, heureUtc, minutes } = formats(langue);
-  const jours = trenteDerniersJours(q);
+  const jours = derniersJours(q);
   // No history published yet (the state of a day before the first collection of the new code): no section, never a
   // « not published » for days the page knows nothing about.
   if (jours.length === 0) return null;
   return (
-    <section className="releve" aria-labelledby="q-jours30">
-      <h2 id="q-jours30">{t.sections.jours30}</h2>
-      <p>{t.jours30.intro}</p>
-      <table className="releve-table" aria-labelledby="q-jours30">
+    <section className="releve" aria-labelledby="q-jours">
+      <h2 id="q-jours">{t.sections.jours}</h2>
+      <p>{t.jours7.intro}</p>
+      <table className="releve-table" aria-labelledby="q-jours">
         <thead>
           <tr>
-            <th scope="col">{t.jours30.jour}</th>
-            <th scope="col">{t.jours30.etat}</th>
-            <th scope="col">{t.jours30.fin}</th>
-            <th scope="col">{t.jours30.duree}</th>
+            <th scope="col">{t.jours7.jour}</th>
+            <th scope="col">{t.jours7.etat}</th>
+            <th scope="col">{t.jours7.fin}</th>
+            <th scope="col">{t.jours7.duree}</th>
           </tr>
         </thead>
         <tbody>
@@ -52,7 +52,7 @@ export function Jours30({ q, langue }: { q: Qualite; langue: Langue }) {
               <th scope="row" className="valeur">
                 {date(`${jour}T00:00:00Z`)}
               </th>
-              <td>{collecte === null ? t.jours30.nonPublie : t.jours30.publiee}</td>
+              <td>{collecte === null ? t.jours7.nonPublie : t.jours7.publiee}</td>
               <td className="valeur">{collecte === null ? "—" : t.heureUtc(heureUtc(collecte.fin))}</td>
               <td className="valeur">{collecte === null ? "—" : minutes(collecte.dureeMinutes)}</td>
             </tr>
@@ -63,7 +63,7 @@ export function Jours30({ q, langue }: { q: Qualite; langue: Langue }) {
   );
 }
 
-/** The sources of the day: their card in the registry, their date and their state. */
+/** The sources of the day: their name, their date and their state. */
 export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
   const { date } = formats(langue);
@@ -73,7 +73,6 @@ export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
       <table className="releve-table" aria-labelledby="q-sources">
         <thead>
           <tr>
-            <th scope="col">{t.sources.fiche}</th>
             <th scope="col">{t.sources.source}</th>
             <th scope="col">{t.sources.date}</th>
             <th scope="col">{t.sources.etat}</th>
@@ -82,7 +81,6 @@ export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
         <tbody>
           {q.sources.map((s) => (
             <tr key={s.id}>
-              <td className="valeur">{s.fiche ?? ""}</td>
               <td>{s.id}</td>
               <td className="valeur">{s.date === null ? "" : date(s.date)}</td>
               {/* The collection's own French word (« du jour »…): said so on an English page. */}

@@ -1,6 +1,6 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
 // section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
-// that wrote the French texts; the AI's line under the title on the same pages as in French (ia, lib/textes.ts). Each
+// that wrote the French texts. Each
 // address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
 // notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
@@ -12,18 +12,12 @@ import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-/** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
-const REVISION_POINT_05 = "2026-12-01";
 /** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
 const REVISION_C4 = "2026-12-03";
-/** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
-const REVISION_30_11 = "2026-11-30";
-/** The method page and the glossary: the method 0.4 (the end of “undetermined”, D.2 of chantier 4; 04/12/2026). The « À propos » page lost the AI's line the same day (H.2). */
-const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, “Cite Sovermap”; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
-/** The method page, after the fallback by Quad9 (version 0.4.1 of the method; point 12 of chantier 4, 04/12/2026). */
-const REVISION_REPLI = "2026-12-04";
+/** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
+const REVISION_C5 = "2026-12-08";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -138,11 +132,9 @@ export const aPropos: PageDeTexte = soignee({
     },
   ],
   sources: [
-    ["Sovermap’s method, § 1 and § 3; the day’s counts, on the Quality page."],
-    ["Sovermap’s register of sources (the official list of public-sector domain names)."],
+    ["From ", { lien: "Sovermap’s method", vers: "/en/methode" }, " and ", { lien: "its sources", vers: "/en/sources" }, "."],
   ],
-  revision: REVISION_D2,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -216,15 +208,14 @@ export const corrections: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1, III (right of reply), read on Légifrance on 29 November 2026.",
+      "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1, III (right of reply), on Légifrance.",
     ],
     [
       "Décret n° 2007-1527 du 24 octobre 2007 relatif au droit de réponse applicable aux services de communication au public en ligne, Articles 1 to 5.",
     ],
-    ["Sovermap’s method, its versions and the journal of confirmed changes."],
+    ["Sovermap’s method and the journal of confirmed changes."],
   ],
-  revision: REVISION_POINT_05,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const glossaire: PageDeTexte = soignee({
@@ -264,7 +255,7 @@ export const glossaire: PageDeTexte = soignee({
               "Ultimate parent company: the company that controls the operating company, at the top of the chain of ownership.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would suppose its parent company in the same country: it is counted apart, with the company’s country and, when it is known, the date of the search. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU, as before.",
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would suppose its parent company in the same country: it is counted apart, with the company’s country and, when it is known, the date of the search. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
             ],
             [
               "At the top of its chain: a company that no other company controls (it belongs to people, to its employees, to a family, to a foundation…). Its country is then the one retained. Sovermap writes it only when a source says so explicitly, and never writes the names of the people.",
@@ -310,9 +301,8 @@ export const glossaire: PageDeTexte = soignee({
       ],
     },
   ],
-  sources: [["Sovermap’s method (§ 2, vocabulary; § 3, scope; § 5, confidence levels; layer 8, SecNumCloud)."]],
-  revision: REVISION_D2,
-  ia: false,
+  sources: [["From ", { lien: "Sovermap’s method", vers: "/en/methode" }, "."]],
+  revision: REVISION_C5,
 });
 
 export const pourquoi: PageDeTexte = soignee({
@@ -364,7 +354,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The “Cloud au centre” doctrine (rule R9, on DINUM’s website, read on 22 November 2026) requires a SecNumCloud-qualified cloud offering for data of particular sensitivity. These rules depend on the sensitivity of the data, which Sovermap does not see.",
+            "The “Cloud au centre” doctrine (rule R9, on DINUM’s website) requires a SecNumCloud-qualified cloud offering for data of particular sensitivity. These rules depend on the sensitivity of the data, which Sovermap does not see.",
           ],
         },
       ],
@@ -410,8 +400,7 @@ export const pourquoi: PageDeTexte = soignee({
       "ANSSI: qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026; guide on hosting sensitive information systems.",
     ],
   ],
-  revision: REVISION_C4,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 export const credits: PageDeTexte = soignee({
@@ -474,7 +463,6 @@ export const credits: PageDeTexte = soignee({
   ],
   sources: [["The licences of the site’s dependencies and fonts."], ["Sovermap’s register of sources."]],
   revision: REVISION_C4,
-  ia: false,
 });
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
@@ -487,7 +475,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union. It says so, in the same words as for the sites it measures.",
   sections: [
     {
-      titre: "The chain of sovermap.com, measured on 1 December 2026",
+      titre: "The chain of sovermap.com",
       ancre: "chaine-mesuree",
       blocs: [
         {
@@ -541,17 +529,15 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "The measurement of 1 December 2026: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and 8.8.8.8); IPtoASN, a copy of 20 November 2026; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
+      "The measurement: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and 8.8.8.8); IPtoASN; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
     ],
     [
-      "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025), read on 1 December 2026.",
+      "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025).",
     ],
     ["The site’s security headers (no third-party domain allowed)."],
   ],
-  // The chain was measured on 01/12/2026 (the section's title says so); the page's text was last revised on 03/12/2026,
-  // as the French page.
-  revision: REVISION_C4,
-  ia: false,
+  // The chain was measured on 01/12/2026 (checked again on 08/12/2026): no date on screen, as the French page.
+  revision: REVISION_C5,
 });
 
 export const methode: PageDeTexte = soignee({
@@ -666,7 +652,7 @@ export const methode: PageDeTexte = soignee({
               "Undetermined: the sources are missing or contradict each other; the disagreement is shown. An “undetermined” gives its reason when the collection knows it. The share of “undetermined” is published every day.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU (rule C2-4), as before.",
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
             ],
             [
               "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A silent web name is counted apart, outside the denominator of the headline figure; a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
@@ -726,62 +712,20 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "The versions of the method",
-      blocs: [
-        {
-          liste: [
-            ["0.1 (18 November 2026): first draft."],
-            [
-              "0.2 (19 November 2026): internal names excluded, the unit and the scope of the figure, the check of all the State’s domains.",
-            ],
-            [
-              "0.2 (collection v1) (20 November 2026): email measured, the registered domain, established from the Public Suffix List, the witness domains and the DNS failures among the safeguards.",
-            ],
-            [
-              "0.2.1 (21 November 2026): the “internal subzone” rule and its safeguards, the order and the pace of the measurement.",
-            ],
-            [
-              "0.2.2 (21 November 2026): the ‘State’ scope extended to the sites listed by SIG’s Observatoire and to public higher education institutions, with the reasons for each domain.",
-            ],
-            ["0.2.3 (22 November 2026): the “technical tool” rule never excludes a site listed by SIG’s Observatoire."],
-            [
-              "0.2.4 (22 November 2026): the resolver asks for full names (without minimisation), which makes it send fewer queries; no effect on the figure.",
-            ],
-            [
-              "0.2.5 (22 November 2026): a SecNumCloud-qualified service is linked to a company only through its qualification decision, and only current qualifications count; the top of a chain is the company that no other company consolidates.",
-            ],
-            [
-              "0.3 (22 November 2026): a site counts as dependent on a headquarters outside the European Union when the company that serves it, or its ultimate parent company, has its headquarters there; the record shows both headquarters and the one retained, the farther one.",
-            ],
-            [
-              "0.3.1 (24 November 2026): the addresses of the online procedures tracked by DINUM’s Observatoire enter the measured list, without changing anything in the ‘State’ scope.",
-            ],
-            [
-              "0.3.2 (24 November 2026): the 3% of domains outside the ‘State’ scope submitted again each day to the control resolver follow a rotation of 33 days, set by their name, instead of a random draw; a name that is not submitted again keeps the agreement of its last check as long as what serves it does not change, 40 days at most; behind a CDN, a name’s networks are published by their AS number alone.",
-            ],
-            [
-              "0.3.3 (29 November 2026): a failing name or zone keeps the failure code of its published record as long as it keeps failing; two consecutive days of failure are enough to publish a failure, whatever their codes. The rule of the figure does not change, but such a failure is published a little earlier: the figures may move a little.",
-            ],
-            [
-              "0.4 (4 December 2026): the end of “undetermined”. A name server or mail server that does not answer is left out of the verdict of its layer, and a domain none of whose servers answer is counted apart in that layer’s figure. An “undetermined” gives its reason when the collection knows it. A known company whose parent company stays unfound is counted apart (“parent company not found”), with the company’s country and, when it is known, the day of the search, never placed in the category of its own headquarters (unless that headquarters is itself outside the European Union: the site is then counted as outside the EU, as before).",
-              "0.4.1 (4 December 2026): the fallback by Quad9. In the first pass, a domain that the collection’s resolver could not answer is asked again to Quad9 before it is counted as failed; its answer is kept and says its path (“quad9” or “knot-local”), on the record and in the open data; never a “the name does not exist” from Quad9. The emergency stop and the failure guard count what still fails after the fallback. The rule of the figure does not change; the domains rescued enter the figure, and a name answered by Quad9 stays “probable” if it had no earlier agreement. The pace is reduced: at most 3 zone openings a second towards one registry (6 before), 4 questions a second towards a name server (5 before).",
-            ],
-          ],
-        },
-      ],
+      blocs: [{ paragraphe: ["Version of the method: 0.4.1."] }],
     },
   ],
   sources: [
-    ["Sovermap’s method, docs/methode.md (§ 1 to § 7, § 10 and § 11), in its public repository."],
-    ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence), read on 18 November 2026."],
+    ["The detailed method, in Sovermap’s public repository."],
+    ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence)."],
   ],
   // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
-  revision: REVISION_REPLI,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 export const confidentialite: PageDeTexte = soignee({
   chemin: "/en/confidentialite",
+  datee: true,
   avis: versionFrancaise("/confidentialite"),
   court: "Privacy",
   titre: "Privacy",
@@ -814,7 +758,7 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts, read on 22 November 2026); Sovermap does not read it.",
+            "One exception comes from its host, Vercel: a visitor mistaken for a bot may be shown a challenge. After a successful challenge, Vercel keeps in that browser a technical security cookie, a “challenge session”, valid for one hour and tied to that browser (Vercel’s documentation of its firewall concepts); Sovermap does not read it.",
           ],
         },
         {
@@ -822,7 +766,7 @@ export const confidentialite: PageDeTexte = soignee({
             "The rule that applies is Article 82 of the loi Informatique et Libertés (the French Data Protection Act): it exempts from consent what is strictly necessary for an online communication service expressly requested by the user. Among its examples, the CNIL cites the trackers that ensure the security of an authentication mechanism, ",
             { citation: "for example by limiting robotic or unexpected access attempts" },
             // The CNIL's words are French: the page keeps its French title, and the quotation says it is translated.
-            ` (its page “Cookies et traceurs${NBSP}: que dit la loi${NBSP}?”, read on 23 November 2026; our translation).`,
+            ` (its page “Cookies et traceurs${NBSP}: que dit la loi${NBSP}?”; our translation).`,
           ],
         },
       ],
@@ -910,23 +854,22 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, Article 82 (cookies and trackers); the CNIL’s guidelines, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026), read on 30 November 2026; its documentation of logs (updated on 28 August 2026), read on 29 November 2026.",
+      "Vercel’s pages: its terms (updated on 19 October 2026; sections 4, 11.1 and 11.4), its privacy policy (“Privacy Notice”, updated on 1 June 2026) and its data processing addendum (updated on 17 March 2026); its documentation of logs (updated on 28 August 2026).",
     ],
     [
-      "Cloudflare’s privacy policy (effective 4 November 2025) and GitHub’s privacy statement (effective 27 April 2026), read on 29 November 2026.",
+      "Cloudflare’s privacy policy (effective 4 November 2025) and GitHub’s privacy statement (effective 27 April 2026).",
     ],
     [
       "Notice of appeal C-703/25 P, Official Journal of the European Union, C/2025/6610 of 22 December 2025 (against the General Court’s judgment T-553/23 of 3 September 2025).",
     ],
     [
-      "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025), including its data processing agreement and the list of its sub-processors, read on 1 December 2026.",
+      "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025), including its data processing agreement and the list of its sub-processors.",
     ],
   ],
   // 30/11/2026: as the French: what Vercel's documents say of the logs (the reviews of PR 11). 01/12/2026: as the
   // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
   // budget leave the page).
-  revision: REVISION_C4,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const sources: PageDeTexte = soignee({
@@ -943,9 +886,7 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Each source has its entry in the project’s register, the file ",
-            { valeur: "docs/sources.md" },
-            " in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word with the date they were read, its robots.txt file, its limits, its attribution and the decision taken.",
+            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word with the date they were read, its robots.txt file, its limits, its attribution and the decision taken.",
           ],
         },
         {
@@ -971,9 +912,8 @@ export const sources: PageDeTexte = soignee({
       ],
     },
   ],
-  sources: [["Sovermap’s register of sources (docs/sources.md): its rules and its possible decisions."]],
-  revision: REVISION_30_11,
-  ia: false,
+  sources: [["Sovermap’s register of sources: its rules and its possible decisions."]],
+  revision: REVISION_C5,
 });
 
 /**
@@ -987,6 +927,7 @@ export const sources: PageDeTexte = soignee({
 export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
   return soignee({
     chemin: "/en/mentions-legales",
+    datee: true,
     avis: versionFrancaise("/mentions-legales"),
     court: "Legal notice",
     titre: "Legal notice",
@@ -1015,7 +956,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Vercel publishes no telephone number in its privacy policy, in its terms or on its contact pages (read on 29 November 2026).`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Vercel publishes no telephone number in its privacy policy, in its terms or on its contact pages.`,
             ],
           },
         ],
@@ -1051,17 +992,16 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
     ],
     sources: [
       [
-        "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, read on Légifrance on 29 November 2026; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
+        "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
       ],
       [
-        "Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026), read on 29 November 2026.",
+        "Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026).",
       ],
       [
-        "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025), read on 1 December 2026.",
+        "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025).",
       ],
     ],
-    revision: REVISION_POINT_05,
-    ia: false,
+    revision: REVISION_C5,
     horsIndex: true,
   });
 }
@@ -1151,7 +1091,6 @@ export const planDuSite: PageDeTexte = soignee({
   ],
   sources: [["The site’s pages, and criterion 12.1 of RGAA 4.1.2 (DINUM): a menu and a site map."]],
   revision: REVISION_G,
-  ia: false,
 });
 
 /**
@@ -1174,7 +1113,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", the headline figure covers ",
           { donnee: "domaines" },
-          " domains in the ‘State’ scope. ",
+          " French government domains whose website answers. ",
           { lien: "The Atlas", vers: "/en" },
           " gives that figure and searches for a domain; the page ",
           { lien: "The companies and organisations", vers: "/en/societes" },
@@ -1215,11 +1154,13 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "auMoins" },
           " of the ",
           { donnee: "domaines" },
-          " domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union, each step being established by two independent sources (“confirmed”). ",
+          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. ",
           { donnee: "probable" },
-          " more are so at a “probable” level (a single, consistent source); for ",
+          " more probably are (a single source). For ",
+          { donnee: "mereNonTrouvee" },
+          ", the parent company was not found. For ",
           { donnee: "nonDetermine" },
-          ", the measurement cannot conclude (“undetermined”).",
+          ", the measurement cannot conclude.",
         ],
       },
       {
@@ -1243,7 +1184,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", for ",
           { donnee: "nonDetermine" },
-          " of the domains in the headline figure, the measurement cannot conclude. It says nothing about the site itself: it is a limit of what can be established from outside. The other words of the measurement are in the ",
+          " of the domains in the headline figure, the measurement cannot conclude, and for ",
+          { donnee: "mereNonTrouvee" },
+          ", the parent company was not found. It says nothing about the site itself: it is a limit of what can be established from outside. The other words of the measurement are in the ",
           { lien: "glossary", vers: "/en/glossaire" },
           ".",
         ],
@@ -1265,9 +1208,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "etatsUnis" },
-          " domains in the ‘State’ scope are served by operators whose retained headquarters is in the United States; the page for the ",
+          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in the United States, whatever the level of proof; the page for the ",
           { lien: "United States", vers: "/en/pays/etats-unis" },
-          " lists them. The texts, cited and dated, are in ",
+          " lists these operators. The texts, cited and dated, are in ",
           { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
           ".",
         ],
@@ -1302,7 +1245,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "exploitants" },
-          " companies and public bodies serve domains that Sovermap measures, not only those in the ‘State’ scope. The page ",
+          " companies and public bodies serve domains that Sovermap measures, not only French government ones. The page ",
           { lien: "The companies and organisations", vers: "/en/societes" },
           " gives, for each, the domains it serves, its chain of ownership and the country of its headquarters. Sovermap does not rank them and does not recommend any.",
         ],
@@ -1461,8 +1404,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ["Sovermap’s ", { lien: "method", vers: "/en/methode" }, " and ", { lien: "glossary", vers: "/en/glossaire" }, "."],
     ["For the legal texts: ", { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, " and its sources."],
   ],
-  revision: REVISION_G,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 /**
@@ -1527,7 +1469,7 @@ export const citer: PageDeTexte = soignee({
             { donnee: "auMoins" },
             " of the ",
             { donnee: "domaines" },
-            " domains in the ‘State’ scope are served by at least one company whose headquarters, or whose parent company’s, is outside the European Union (confirmed by two independent sources).",
+            " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources).",
           ],
         },
         {
@@ -1579,7 +1521,6 @@ export const citer: PageDeTexte = soignee({
     ],
   ],
   revision: REVISION_G,
-  ia: false,
 });
 
 /** Every text page, in the order of the site's footer. */

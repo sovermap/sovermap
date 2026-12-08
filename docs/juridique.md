@@ -206,27 +206,16 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   - La FAQ de la Commission (24/07/2026) le confirme : « Article 50 of the AI Act applies as from 2 August 2026 » ; seul délai, le marquage du § 2, jusqu'au 2/12/2026, pour les systèmes mis sur le marché avant cette date.
 - **Code de bonnes pratiques** : « Code of Practice on Transparency of AI-Generated Content », version finale du 10/06/2026, volontaire (https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content). Pour l'exception, il demande une politique interne qui nomme le responsable, et la publication des coordonnées « of the function, the natural persons or the legal persons ».
 - **Sanction** : jusqu'à 15 000 000 € d'amende (art. 99, § 4, g). L'autorité française compétente est **non vérifiée**.
-- **Ce que fait Sovermap** (le propriétaire, point 05 du 01/12/2026, qui remplace F.4 et la décision 9 du 25/11/2026) : le propriétaire ne relit pas les textes ; l'exception ne s'applique donc pas. La mention est donnée **là où la loi peut l'exiger, et seulement là** : une ligne sous le titre, en petit mais lisible (contraste AA, la couleur des notes du site), « Texte rédigé par une intelligence artificielle, à partir des sources citées. » (en anglais, avec K : « Text written by artificial intelligence, from the sources cited. »). Jamais « sans relecture », jamais une relecture inventée : ailleurs, le site ne dit simplement rien. Page par page (lecture prudente des points 130 à 132, faute de jurisprudence) :
-
-  | Page | Mention | Raison |
-  |---|---|---|
-  | À propos | non | La présentation du site lui-même (qui il est, son indépendance, ce qu'il mesure en gros, ses licences, son contact) : elle ne vise pas à informer le public sur une question d'intérêt public mais à dire ce qu'est le service (points 130 et 131 ; relu le 04/12/2026, sans lien avec les pages qui, elles, portent la question). La mention y était jusqu'au 03/12/2026 par prudence. |
-  | Méthode | oui | Le même but : comment la dépendance des sites publics est mesurée, et comment refaire la mesure. |
-  | Pourquoi ça compte | oui | Le même but : les textes de droit et ce qu'ils changent pour les services publics. |
-  | Glossaire | non | Une liste de définitions de mots (DNS, réseau, maison mère, catégories…) : elle explique le vocabulaire du site, elle n'informe pas elle-même sur une question d'intérêt public ; chaque définition est courte (point 131, ii). La mention y était jusqu'au 03/12/2026 par prudence. |
-  | Questions fréquentes | oui | Des réponses rédigées sur l'hébergement des sites publics, l'administration et les services publics (point 130) ; les chiffres du jour qu'elles citent sont lus dans les données, mais les phrases sont de l'IA, et le propriétaire ne les relit pas (chantier 4, G.2, 04/12/2026). |
-  | Citer Sovermap | non | Comment citer le site lui-même (une référence, un modèle de phrase) : une procédure du site, pas une question d'intérêt public ; la référence des données est celle du fichier d'état, mot pour mot. |
-  | Mentions légales, Confidentialité, Crédits | non | Ils parlent du site lui-même (son éditeur, ses données personnelles, ses outils), pas d'une question d'intérêt public ; ce sont aussi des textes que la loi ou l'usage demandent au site. |
-  | Signaler une erreur, Sources | non | La procédure du site, et l'origine de ses propres données (les attributions que demandent les licences). |
-  | Sovermap, passé à sa propre radiographie | non | La chaîne d'un site privé : pas une question d'intérêt public. |
-  | Plan du site, page 404 | non | Des textes courts, sans contenu substantiel (point 131, ii). |
-  | Pages de données (Atlas, radiographies, ministères, exploitants, pays, territoires, démarches, Qualité, Données, Journal) | non | Leur contenu est produit par le code à partir des données, sans système d'IA (point 130, i) ; leurs phrases fixes sont courtes (point 131, ii). |
-  | Pied de page | non | Une mention de tout le site ne remplace pas celle de chaque texte (points 142 et 143) ; il est retiré. |
-
-  - Les pages anglaises (K) : leur texte est une traduction faite par l'IA, non relue : la même ligne, sur les mêmes pages que le français (point 138) : la Méthode et « Pourquoi ça compte ».
-  - L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée : un site ouvert à tous, sur une question d'intérêt public, sous le nom de son éditeur.
-  - Si un jour un texte est relu sur le fond et validé, ces trois conditions des lignes directrices s'appliqueront : une relecture du fond, faits vérifiés ; aucune retouche par une IA après la validation ; des coordonnées publiées pour la personne ou la fonction responsable (point 138 : « the legal person, the natural person or the function »).
-  - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.
+- **Ce que fait Sovermap depuis le 08/12/2026** (chantier 5, E.1) : **aucune mention**, sur aucune page, parce que l'exception du § 4 s'applique. Le propriétaire, directeur de la publication nommé aux mentions légales, a écrit : « textes relus : toutes les pages du site, le 08/12/2026 ; je les publie sous ma responsabilité ». Les deux conditions sont donc réunies : un examen humain des textes, et une personne qui en assume la responsabilité éditoriale, dont les coordonnées sont publiées. La ligne « Texte rédigé par une intelligence artificielle… » est retirée de la Méthode, de « Pourquoi ça compte » et des Questions fréquentes, en français et en anglais.
+- **La règle pour la suite** :
+  - un texte nouveau ou réécrit après le 08/12/2026 n'est mis en ligne qu'**après la validation du propriétaire**, par lot, sur le texte nouveau ou ses écarts ; tant qu'il n'a pas validé, la page garde sa version relue ;
+  - aucune retouche par une IA après la validation : une retouche repasse devant lui ;
+  - chaque validation est notée, avec sa date et ce qu'elle couvre, dans le registre des relectures du propriétaire (hors du dépôt) ;
+  - si un texte devait être publié sans aucun contrôle éditorial possible, la question lui serait posée avant, et la mention remise s'il le faut ;
+  - les pages de données (Atlas, radiographies, listes, cartes) sont produites par le code à partir des données, sans système d'IA au moment de la publication (point 130) ; leurs phrases fixes suivent la même règle de validation.
+- Jusqu'au 07/12/2026, la mention était sur les pages dont le texte informe le public sur une question d'intérêt public, parce que le propriétaire ne les avait pas relues (l'historique : celui du dépôt).
+- L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée.
+- Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.
 
 ## 3. Risques et parades
 
@@ -296,7 +285,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 | Droit de réponse non inséré sous 3 jours | Moyenne (3 750 €) | Moyenne | Procédure écrite, adresse dédiée |
 | Mentions légales incomplètes | Haute (pénal) | Faible | LCEN, art. 1-1 : l'éditeur nommé, son adresse et son téléphone non publiés selon l'option du II (son identité complète chez l'hébergeur) ; `probe:prod` vérifie, porte ouverte, que la page nomme l'éditeur |
 | Base tierce republiée sans droit | Moyenne | Moyenne | Registre des sources, extraits non substantiels, relecture juridique |
-| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La ligne sous le titre des trois pages du § 2.6 (Méthode, Pourquoi ça compte, Questions fréquentes), vérifiée par les tests |
+| Texte fait avec une IA, non signalé là où la loi le demande | Moyenne | Faible | La relecture et la responsabilité du propriétaire (§ 2.6), et sa validation avant la mise en ligne de tout texte nouveau ou réécrit |
 | Conditions d'une offre gratuite | Moyenne | Faible | Usage non commercial ; plan de migration (D2) |
 | Marque (logo, confusion) | Faible | Faible | Noms seuls, sans logo |
 | Accès « frauduleux » à un système | Faible | Très faible | DNS seul, sans AXFR, débit limité |
@@ -323,4 +312,4 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 2. **Les données de Sovermap peuvent être publiées sous Licence Ouverte 2.0**, avec les attributions de chaque source. Les sources aux conditions restrictives (RIPEstat, registres) ne servent qu'à vérifier ; la reprise limitée du RIPE est à faire relire par un juriste.
 3. **Le site n'a ni cookie ni traceur, donc pas de bandeau.** Les journaux de l'hébergeur restent des données personnelles : la page Confidentialité doit le dire, avec le transfert vers les États-Unis.
 4. **Mentions légales** (LCEN, art. 1-1) : un éditeur non professionnel peut rester anonyme, à condition que l'hébergeur ait son identité. Un droit de réponse doit pouvoir être inséré sous trois jours.
-5. **Les textes faits avec une IA** ne sont pas relus par le propriétaire (décision 9 de son conseiller, 25/11/2026) : une mention claire le dit en tête de chaque page de texte et au pied de chaque page, les Crédits donnent le détail (règlement sur l'IA, art. 50, § 4, applicable depuis le 2 août 2026 ; § 2.6).
+5. **Les textes faits avec une IA** sont relus par le propriétaire, qui les publie sous sa responsabilité (08/12/2026) : la mention n'est donc pas exigée ; un texte nouveau attend sa validation avant d'être mis en ligne (règlement sur l'IA, art. 50, § 4 ; § 2.6).

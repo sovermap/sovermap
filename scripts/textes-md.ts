@@ -1,7 +1,6 @@
 // npx tsx scripts/textes-md.ts <fichier>
 // Writes the words of the text pages (lib/i18n/fr-textes.ts) into one readable Markdown file, for the publisher's
-// review (brief E.5): page by page, word for word, with their sources, the day of their revision and whether they carry
-// the AI's line. The corrections then go back into the dictionary, character for character: the dictionary stays the one
+// review (brief E.5): page by page, word for word, with their sources and the day of their revision. The corrections then go back into the dictionary, character for character: the dictionary stays the one
 // source of the texts, this file only shows them.
 import { writeFileSync } from "node:fs";
 import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
@@ -44,7 +43,7 @@ for (const p of PAGES_DE_TEXTE) {
   }
   lignes.push("**Sources**", "", ...p.sources.map((s) => `- ${phrase(s)}`), "");
   lignes.push(
-    `Dernière modification : ${p.revision} · ${p.ia ? "mention de l’IA sous le titre" : "sans mention de l’IA"}`,
+    `Dernière modification : ${p.revision}`,
     "",
     "---",
     "",

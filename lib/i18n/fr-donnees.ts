@@ -38,8 +38,8 @@ export const donneesOuvertes = {
   ],
   sources: "Les sources du jour",
   methode: (version: string) => `Version de la méthode${NBSP}: ${version}.`,
-  source: (id: string, fiche: number, date: string, etat: string) =>
-    `${id} (fiche ${fiche} du registre des sources)${NBSP}: copie du ${date}, ${etat}.`,
+  source: (id: string, date: string, etat: string) =>
+    `${id}${NBSP}: copie du ${date}, ${etat}.`,
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
   verifierTexte:
@@ -55,9 +55,9 @@ export const donneesOuvertes = {
   attributions: {
     exigees: "Les attributions exigées",
     exigeesIntro:
-      "Celles que la licence ou les conditions de chaque source exigent, chacune avec la date réelle du fichier dont l’état du jour est fait (une source qui ne sert qu’aux référentiels écrits à la main n’a pas de date). Aucune ne vaut aval du producteur.",
+      "Celles que la licence ou les conditions de chaque source exigent, avec la date de la donnée quand elles la demandent. Aucune ne vaut aval du producteur.",
     courtoisie: "Les attributions de courtoisie",
-    courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie, datées de même.",
+    courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie.",
     /** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 » for files or readings of several days. */
     periode: (debut: string, fin: string) => (debut === fin ? `du ${fin}` : `du ${debut} au ${fin}`),
     dinumArchive: (date: string) =>
@@ -76,16 +76,15 @@ export const donneesOuvertes = {
     sirene: (periode: string) => `Source${NBSP}: Insee, base Sirene (www.insee.fr), données lues ${periode}.`,
     ripe: (date: string) =>
       `Noms des organisations de la région du RIPE${NBSP}: RIPE Database (RIPE NCC), copie du ${date}, soumise aux RIPE Database Terms and Conditions.`,
-    ue: (date: string) =>
-      `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6), lus le ${date}.`,
+    ue: `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6).`,
     /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
     amf: `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
     rir: (periode: string) =>
       `Pays d’enregistrement des AS${NBSP}: fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
-    iptoasn: (date: string) => `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0, relevé du ${date}.`,
-    gleif: (periode: string) => `Données LEI${NBSP}: GLEIF, lues ${periode}.`,
+    iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
+    gleif: `Données LEI${NBSP}: GLEIF.`,
     naturalEarth: `Fond de carte${NBSP}: Natural Earth (domaine public).`,
     psl: (date: string) =>
       `Domaines enregistrés${NBSP}: Public Suffix List (publicsuffix.org), MPL${NBSP}2.0, version du ${date}.`,
@@ -104,8 +103,15 @@ export const llms = {
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",
-  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
-    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne (confirmé par deux sources indépendantes)${NBSP}; ${probable} de plus au niveau «${NBSP}probable${NBSP}»${NBSP}; ${nonDetermine} «${NBSP}non déterminé${NBSP}». Le pays du siège, jamais l’emplacement des serveurs.`,
+  chiffre: (
+    jour: string,
+    auMoins: string,
+    domaines: string,
+    probable: string,
+    nonDetermine: string,
+    mereNonTrouvee: string,
+  ) =>
+    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines de l’État dont le site répond sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne (chaque lien vérifié par deux sources indépendantes). ${probable} de plus le sont probablement (une seule source). Maison mère non trouvée${NBSP}: ${mereNonTrouvee}. Non déterminé${NBSP}: ${nonDetermine}. Le pays du siège, jamais l’emplacement des serveurs.`,
   citer: (reference: string) => `À citer${NBSP}: ${reference}`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",

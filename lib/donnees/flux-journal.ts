@@ -4,6 +4,7 @@
 import "server-only";
 import { cheminJour, joursPublies, lireJour, type Jour } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
+import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import type { Langue } from "@/lib/i18n/langue";
 import { fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
 import { CACHE_PLANS } from "@/lib/referencement";
@@ -25,7 +26,11 @@ export async function fluxDuJournal(langue: Langue): Promise<Response> {
     if (jour === null) return INDISPONIBLE();
     jours.push(jour);
   }
-  return new Response(fluxAtom(origineDuSite(), jours, langue), {
+  // The companies' names and seats, for the sentences.
+  const index = await lecteur.fichier("index/exploitants.json");
+  const societes = index.statut === "ok" ? lireIndexSocietes(index.donnees) : null;
+  if (societes === null) return INDISPONIBLE();
+  return new Response(fluxAtom(origineDuSite(), jours, langue, societes), {
     headers: {
       "Content-Type": "application/atom+xml; charset=utf-8",
       "Cache-Control": CACHE_PLANS,

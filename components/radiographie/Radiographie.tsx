@@ -39,6 +39,19 @@ function motsDe(langue: Langue) {
 type Mots = ReturnType<typeof motsDe>;
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
+/**
+ * A layer's verdict, « Niveau : confirmé, hors d'Europe »: when no category is established, the reason in a few words
+ * stands for it (« maison mère non trouvée »), and « non déterminé » is never said twice (C.2 of chantier 5).
+ */
+function verdictDe(c: { niveau: Niveau; categorie: Categorie; raison: Raison | null }, m: Mots): string {
+  const { t } = m;
+  const sansCategorie = c.categorie === "non déterminé";
+  const categorie = sansCategorie && c.raison !== null ? t.raisonsCourtes[c.raison] : m.categorie(c.categorie);
+  return sansCategorie && c.niveau === "non déterminé"
+    ? majuscule(categorie)
+    : t.liste([t.champ(t.niveau, m.niveau(c.niveau)), categorie]);
+}
+
 /** Why a verdict is « non déterminé » (D.7): one line, never a guess; nothing when the verdict is determined. */
 function RaisonNote({ raison, m }: { raison: Raison | null; m: Mots }) {
   if (raison === null) return null;
@@ -100,6 +113,8 @@ function Couche(props: {
   date: string | null;
   niveau: Niveau | null;
   m: Mots;
+  /** Where the source is explained: its words become a link to it (E.3 of chantier 5). */
+  lien?: string;
 }) {
   const { t, date, niveau } = props.m;
   return (
@@ -110,7 +125,18 @@ function Couche(props: {
       </h3>
       <div className="couche-valeur">{props.children}</div>
       <div className="couche-meta">
-        <p>{t.champ(t.source, props.source)}</p>
+        <p>
+          {props.lien === undefined ? (
+            t.champ(t.source, props.source)
+          ) : (
+            <>
+              {t.champ(t.source, "")}
+              <Link href={props.lien} prefetch={false}>
+                {props.source}
+              </Link>
+            </>
+          )}
+        </p>
         {props.date === null ? null : <p>{t.champ(t.date, date(props.date))}</p>}
         {props.niveau === null ? null : <p>{t.champ(t.niveau, niveau(props.niveau))}</p>}
       </div>
@@ -144,18 +170,22 @@ function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
   );
 }
 
-function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"]): string {
+/** What the web name answered. The DNS codes (NXDOMAIN, SERVFAIL…) are said in the expert mode only (E.2). */
+function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"], expert: boolean): string {
+  const avecCode = (phrase: string, code: string) => (expert ? `${phrase} (${code})` : phrase);
   switch (r.etat) {
     case "ok":
       return t.adresses.ok;
     case "nxdomain":
-      return t.adresses.nxdomain;
+      return avecCode(t.adresses.nxdomain, "NXDOMAIN");
     case "nodata":
-      return t.adresses.nodata;
-    case "echec":
-      return r.echec?.confirmePar
-        ? t.adresses.echecConfirme(r.echec.code, r.echec.confirmePar)
-        : t.adresses.echec(r.echec?.code ?? t.nonDetermine);
+      return avecCode(t.adresses.nodata, "NODATA");
+    case "echec": {
+      const par = r.echec?.confirmePar;
+      const nom = par && par in t.resolveurs ? t.resolveurs[par as keyof typeof t.resolveurs] : par;
+      const phrase = nom ? t.adresses.echecConfirme(nom) : t.adresses.echec;
+      return avecCode(phrase, r.echec?.code ?? t.nonDetermine);
+    }
     default: {
       const jamais: never = r.etat;
       return jamais;
@@ -253,7 +283,6 @@ export function VueRadiographie({
       horsUE: web === null ? null : web.horsUE,
     },
   ];
-  const versionAs = s.referentiels.as ?? t.nonDetermine;
   return (
     <div className="radiographie">
       <nav className="radiographie-modes" aria-label={t.modes.libelle}>
@@ -360,7 +389,7 @@ export function VueRadiographie({
                 <p>{t.nonDetermine}</p>
               ) : (
                 <>
-                  <p>{etatAdresses(web, t)}</p>
+                  <p>{etatAdresses(web, t, expert)}</p>
                   {web.familleEnEchec === null ? null : <p>{t.adresses.familleEnEchec(web.familleEnEchec)}</p>}
                   {web.controle === null ? null : (
                     <p>
@@ -391,7 +420,7 @@ export function VueRadiographie({
               m={mots}
               numero={4}
               titre={t.reseau.titre}
-              source={t.reseau.source(date(s.iptoasn ?? ""), date(s.ris ?? ""))}
+              source={t.reseau.source}
               date={s.ris}
               niveau={null}
             >
@@ -414,7 +443,8 @@ export function VueRadiographie({
               m={mots}
               numero={5}
               titre={t.exploitant.titre}
-              source={t.exploitant.source(versionAs)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={null}
             >
@@ -454,7 +484,8 @@ export function VueRadiographie({
               m={mots}
               numero={6}
               titre={t.mere.titre}
-              source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={null}
             >
@@ -489,7 +520,8 @@ export function VueRadiographie({
               m={mots}
               numero={7}
               titre={t.pays.titre}
-              source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={web?.niveau ?? null}
             >
@@ -529,7 +561,8 @@ export function VueRadiographie({
               m={mots}
               numero={8}
               titre={t.cdn.titre}
-              source={t.cdn.source(s.referentiels.cdn ?? t.nonDetermine)}
+              source={t.cdn.source}
+              lien={chemin(langue, "/methode")}
               date={dates.nom}
               niveau={null}
             >
@@ -575,7 +608,7 @@ export function VueRadiographie({
             <Societes liste={societesDesHotes(r.messagerie.hotes)} m={mots} />
             {expert ? <Valeurs valeurs={r.messagerie.mx.map((m) => m.hote)} /> : null}
             <p className="releve-note">
-              {t.liste([t.champ(t.niveau, niveau(r.messagerie.niveau)), categorie(r.messagerie.categorie)])}
+              {verdictDe(r.messagerie, mots)}
             </p>
             <RaisonNote raison={r.messagerie.raison} m={mots} />
           </>

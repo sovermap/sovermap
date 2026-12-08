@@ -32,11 +32,10 @@ describe("the Journal's Atom feed", () => {
       "https://site.example/journal/2026-11-21",
       "https://site.example/journal/2026-11-20",
     ]);
-    expect(flux).toContain("<summary>3 changements confirmés.</summary>");
+    // The count, then each change in the same sentence as the day's page: never the raw fields.
+    expect(flux).toMatch(/<summary>3\schangements confirmés\.\nd0\.example\s: /);
     expect(flux).toContain("<summary>Règles nouvelles ce jour-là");
     expect(flux).toContain("<summary>État initial");
-    // No domain name: the feed counts, the day's page shows.
-    expect(flux).not.toContain("d0.example");
   });
 
   it("escapes every text for XML, and keeps the latest days only", () => {

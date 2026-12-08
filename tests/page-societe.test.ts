@@ -138,7 +138,7 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
     const html = await page("exemple", "fr");
     expect(html.indexOf('id="titre-ministeres"')).toBeGreaterThan(0);
     expect(html.indexOf('id="titre-ministeres"')).toBeLessThan(html.indexOf('id="titre-domaines"'));
-    expect(html).toContain(`Les domaines du périmètre «${NBSP}État${NBSP}», par ministère`);
+    expect(html).toContain("Les domaines de l’État, par ministère");
     const bloc = html.slice(html.indexOf('id="titre-ministeres"'), html.indexOf('id="titre-domaines"'));
     const noms = [...bloc.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
     const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
@@ -176,7 +176,7 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
     const bloc = en.slice(en.indexOf('id="titre-ministeres"'), en.indexOf('id="titre-domaines"'));
     expect(bloc).toContain('class="liste-par-ministere"');
     expect([...bloc.matchAll(/<a [^>]*lang="fr"[^>]*>/g)]).toHaveLength(3);
-    expect(bloc).toContain("The domains of the ‘State’ scope, by ministry");
+    expect(bloc).toContain("French government domains, by ministry");
   });
 
   it("are absent for a company with no « État » domain, and when the Référentiel cannot be read", async () => {
@@ -193,7 +193,7 @@ describe("the views of a long list (F.5)", () => {
     const nav = html.slice(debutNav, html.indexOf("</nav>", debutNav));
     expect(nav).toContain("<ul>");
     expect([...nav.matchAll(/<li>/g)]).toHaveLength(3);
-    expect(nav).toContain(`<span aria-current="page">Périmètre «${NBSP}État${NBSP}» (3)</span>`);
+    expect(nav).toContain(`<span aria-current="page">Sites de l’État (3)</span>`);
     const liens = [...nav.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
     expect(liens).toHaveLength(2);
     expect(liens.find((l) => l.includes('href="/societes/exemple"'))).not.toContain("nofollow");
@@ -288,12 +288,12 @@ describe("a view's metadata (F.5)", () => {
     const vue = await meta("fr", { perimetre: "etat" });
     expect(liste.robots).toEqual({ index: true, follow: true });
     expect(vue.robots).toEqual({ index: false, follow: true });
-    expect(vue.title).toBe(`Exemple SA${NBSP}: les sites publics servis, dans le périmètre «${NBSP}État${NBSP}»`);
+    expect(vue.title).toBe(`Exemple SA${NBSP}: les sites de l’État servis`);
     expect(vue.title).not.toBe(liste.title);
-    expect((await meta("fr", { perimetre: "autres" })).title).toContain("hors du périmètre");
+    expect((await meta("fr", { perimetre: "autres" })).title).toContain("les autres sites publics");
     expect(vue.alternates?.canonical).toBe(liste.alternates?.canonical);
     expect((await meta("en", { perimetre: "etat" })).title).toBe(
-      "Exemple SA: the public websites served, in the ‘State’ scope",
+      "Exemple SA: the French government websites served",
     );
   });
 });

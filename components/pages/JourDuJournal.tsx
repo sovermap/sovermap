@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { langueDesDonnees } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
@@ -11,9 +10,11 @@ import { cheminJour, estJour, joursPublies, lireJour, parCouche } from "@/lib/do
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { avecMajuscule, phraseDuChangement } from "@/lib/journal-phrases";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
@@ -61,6 +62,10 @@ export async function PageJour({ langue, params, searchParams }: PropsPageA<"dat
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && jour.changements.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
+  // The companies' names and seats, for the sentences.
+  const indexLu = jour.changements.length > 0 ? await lecteur.fichier("index/exploitants.json") : null;
+  const societes = indexLu === null ? new Map() : indexLu.statut === "ok" ? lireIndexSocietes(indexLu.donnees) : null;
+  if (societes === null) indisponible();
   return (
     <Coque langue={langue} traduction={`/journal/${date}`}>
       <FilAriane
@@ -91,8 +96,7 @@ export async function PageJour({ langue, params, searchParams }: PropsPageA<"dat
                     <LienDuSite lien={lienRadiographie(langue, c.domaine, deLEtat)} className="valeur">
                       <Valeur texte={c.domaine} />
                     </LienDuSite>
-                    {/* The layer's two states, as the collection writes them (its French categories). */}
-                    <p lang={langueDesDonnees(langue)}>{t.avantApres(c.avant, c.apres)}</p>
+                    <p>{avecMajuscule(phraseDuChangement(c, societes, langue))}</p>
                   </li>
                 ))}
               </ul>

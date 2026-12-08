@@ -69,9 +69,8 @@ function chiffre(donnees: Donnees | undefined, cle: CleDonnee): string {
 }
 
 /**
- * A text page of the site (part E): its title, the AI's line under it on the pages that need it (AI Act, article 50,
- * § 4: from the first reading, with the text; lib/textes.ts), its sections, its sources and the day of its last
- * revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
+ * A text page of the site (part E): its title, its sections, its sources and, on the two legal pages, the day of its
+ * last revision. A page that reads the day's state (the sources page) gives that part as its children, after its sections.
  * In its language (plan K), with the same page in the other one.
  */
 export function PageTexte({
@@ -97,7 +96,6 @@ export function PageTexte({
         {cheminFrancais(page.chemin) === "/methode" ? <MarqueDeTitre /> : null}
         {page.titre}
       </h1>
-      {page.ia ? <p className="releve-note texte-ia">{t.ia}</p> : null}
       {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
       {page.avis === undefined ? null : (
         <p className="note texte-avis">
@@ -143,8 +141,13 @@ export function PageTexte({
         </section>
       ))}
       {children}
-      <section className="texte-sources" aria-labelledby="texte-sources">
-        <h2 id="texte-sources">{t.sources}</h2>
+      {/* One source is one line: it needs no heading of its own (E.3 of chantier 5). */}
+      <section
+        className="texte-sources"
+        aria-labelledby={page.sources.length > 1 ? "texte-sources" : undefined}
+        aria-label={page.sources.length > 1 ? undefined : t.sources}
+      >
+        {page.sources.length > 1 ? <h2 id="texte-sources">{t.sources}</h2> : null}
         <ul>
           {page.sources.map((s, i) => (
             <li key={i}>
@@ -152,7 +155,9 @@ export function PageTexte({
             </li>
           ))}
         </ul>
-        <p className="releve-note texte-revision">{t.revision(formats(langue).date(page.revision))}</p>
+        {page.datee === true ? (
+          <p className="releve-note texte-revision">{t.revision(formats(langue).date(page.revision))}</p>
+        ) : null}
       </section>
     </Coque>
   );

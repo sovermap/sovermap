@@ -25,6 +25,7 @@ export const FICHIER_DE: Readonly<Record<CleDonnee, string | null>> = {
   auMoins: "agregats/chiffres.json",
   probable: "agregats/chiffres.json",
   nonDetermine: "agregats/chiffres.json",
+  mereNonTrouvee: "agregats/chiffres.json",
   ministeres: "index/ministeres.json",
   exploitants: "index/exploitants.json",
   etatsUnis: "index/pays.json",
@@ -62,10 +63,9 @@ export function reponsesDe(langue: Langue, jour: LuDuJour, cles: readonly CleDon
     domaines: titre === undefined ? null : f.nombre(titre.domaines),
     auMoins: titre === undefined ? null : f.pourcent(titre.auMoinsPourcent, 1),
     probable: titre === undefined ? null : f.pourcent(titre.probablePourcent, 1),
-    // « Non déterminé » au sens de la méthode : la mesure ne permet pas de conclure, y compris quand la maison mère n’a pas
-    // été trouvée (le chiffre-titre de la méthode 0.4 les compte à part : leur somme est l’ancien « non déterminé »), pour que
-    // les parts de la phrase fassent 100 %.
-    nonDetermine: titre === undefined ? null : f.pourcent(titre.nonDeterminePourcent + titre.mereNonTrouveePourcent, 1),
+    // The same two parts as on the home page: the parent not found is counted apart from « non déterminé » (method 0.4).
+    nonDetermine: titre === undefined ? null : f.pourcent(titre.nonDeterminePourcent, 1),
+    mereNonTrouvee: titre === undefined ? null : f.pourcent(titre.mereNonTrouveePourcent, 1),
     ministeres: jour.ministeres == null ? null : f.nombre(jour.ministeres.length),
     exploitants: jour.exploitants == null ? null : f.nombre(jour.exploitants.size),
     etatsUnis: jour.pays == null ? null : f.nombre(jour.pays.get("US")?.domainesEtat ?? 0),

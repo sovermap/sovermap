@@ -1,13 +1,13 @@
 // « Comparer deux ministères » (R13; brief of chantier 3, E.3): the two ministries of an address, then, for each, its
 // number of domains, the count of each category of seat, and the companies that serve the most of its domains. Facts
 // side by side, never a ranking nor a verdict. Pure: the page and the tests share it.
-import { type DomaineServi, groupesDe, type Ministere, parCategorie } from "@/lib/donnees/ministeres";
-import type { Categorie, IndexSocietes } from "@/lib/donnees/radiographie";
+import { type DomaineServi, groupesDe, type Ligne, type Ministere, parCategorie } from "@/lib/donnees/ministeres";
+import type { IndexSocietes } from "@/lib/donnees/radiographie";
 
 export type CoteComparaison = {
   ministere: Ministere;
   total: number;
-  categories: ReadonlyMap<Categorie, number>;
+  categories: ReadonlyMap<Ligne, number>;
   /** The companies that serve the most domains, most first, at most PREMIERES_SOCIETES. */
   societes: { societe: string | null; nom: string | null; domaines: number }[];
 };

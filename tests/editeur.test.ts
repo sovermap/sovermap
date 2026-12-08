@@ -138,8 +138,8 @@ describe("the legal notices", () => {
   });
 
   it("stay out of the indexes, and say nothing of the AI", () => {
+    expect(mentionsLegales.datee).toBe(true);
     expect(mentionsLegales.horsIndex).toBe(true);
-    expect(mentionsLegales.ia).toBe(false);
     expect(page).not.toMatch(/intelligence artificielle|relecture/);
   });
 });

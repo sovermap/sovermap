@@ -8,8 +8,6 @@ import { NAVIGATEUR_FR } from "./navigateur";
 import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
-/** The narrow no-break space of French percentages (lib/i18n/format.ts). */
-const FINE = String.fromCharCode(0x202f);
 
 export const fr = {
   site: {
@@ -93,8 +91,6 @@ export const fr = {
     /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
     sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
-    /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
-    ia: "Texte rédigé par une intelligence artificielle, à partir des sources citées.",
   },
   footer: {
     independent: "Site indépendant, sans lien avec l’État.",
@@ -143,10 +139,10 @@ export const fr = {
       gardeFous: "Les garde-fous",
       debit: "La politesse envers les serveurs",
       sources: "Les sources",
-      jours30: `Les 30${NBSP}derniers jours`,
+      jours: `Les 7${NBSP}derniers jours`,
     },
-    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours30: {
+    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours7: {
       intro: `Une ligne par jour${NBSP}: la collecte publiée ce jour-là, son heure de fin et sa durée. Un jour sans collecte publiée est marqué comme tel. La durée va du début de la collecte à la publication, les attentes entre deux départs comprises.`,
       jour: "Jour",
       etat: "État",
@@ -166,10 +162,12 @@ export const fr = {
       noms: "Noms mesurés",
       surListe: (n: string) => `sur ${n}${NBSP}noms de la liste`,
       domaines: "Domaines",
-      dontEtat: `dont périmètre «${NBSP}État${NBSP}»`,
+      dontEtat: "dont domaines de l’État",
     },
     echecs: {
       noms: "Noms en échec",
+      repliDomaines: "Domaines auxquels Quad9 a répondu après un échec",
+      repliNoms: "Noms de sites auxquels Quad9 a répondu après un échec",
       parCode: "Par code",
       pannes: "Domaines en panne confirmée",
     },
@@ -188,7 +186,6 @@ export const fr = {
       surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
     },
     sources: {
-      fiche: "Fiche",
       source: "Source",
       date: "Date",
       etat: "État",
@@ -261,8 +258,8 @@ export const fr = {
     domaine: {
       titre: "Le domaine",
       nomWeb: "Nom web",
-      etat: `Périmètre «${NBSP}État${NBSP}»`,
-      horsEtat: `Hors du périmètre «${NBSP}État${NBSP}»`,
+      etat: "Site de l’État",
+      horsEtat: "N’est pas un site de l’État",
       raisons: {
         "gouv.fr": "domaine en .gouv.fr",
         dila: "Référentiel de la DILA",
@@ -298,11 +295,11 @@ export const fr = {
     adresses: {
       titre: "Les adresses",
       ok: "Le nom web répond",
-      nxdomain: "Le nom web n’existe pas (NXDOMAIN)",
-      nodata: "Le nom web existe, sans adresse (NODATA)",
-      echec: (code: string) => `Question en échec (${code})`,
-      echecConfirme: (code: string, par: string) => `Question en échec (${code}), échec confirmé par ${par}`,
-      familleEnEchec: (famille: string) => `Adresses ${famille}${NBSP}: question en échec, inconnues`,
+      nxdomain: "Le nom web n’existe pas",
+      nodata: "Le nom web existe, sans adresse",
+      echec: "Le nom web ne répond pas ce jour-là",
+      echecConfirme: (par: string) => `Le nom web ne répond pas ce jour-là, ce que ${par} confirme`,
+      familleEnEchec: (famille: string) => `Adresses ${famille}${NBSP}: pas de réponse ce jour-là`,
       cname: "Chaîne CNAME",
       plages: "Plages d’adresses",
       plage: (debut: string, fin: string) => `${debut} à ${fin}`,
@@ -316,8 +313,7 @@ export const fr = {
       titre: "Le réseau",
       aucun: "Aucun réseau",
       enregistre: (pays: string) => `enregistré${NBSP}: ${pays}`,
-      source: (iptoasn: string, ris: string) =>
-        `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
+      source: "IPtoASN et RIS du RIPE\u00a0NCC",
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
@@ -330,7 +326,7 @@ export const fr = {
       "sources-insuffisantes": "sources insuffisantes",
     },
     /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
-    raisonTitre: "Pourquoi « non déterminé »",
+    raisonTitre: "Pourquoi",
     raisons: {
       "mere-non-trouvee":
         "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
@@ -349,8 +345,7 @@ export const fr = {
       aucune: "Aucun exploitant établi",
       /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
       sansSociete: "Aucune société reliée à ce réseau",
-      source: (version: string) =>
-        `Référentiels de Sovermap, version ${version} (sources de chaque ligne dans le registre)`,
+      source: "Les tables de la méthode",
     },
     mere: {
       titre: "La maison mère",
@@ -379,8 +374,7 @@ export const fr = {
       titre: "Le CDN",
       aucun: "Aucun CDN reconnu",
       methode: { cname: "reconnu par son CNAME", plage: "reconnu par sa plage d’adresses", as: "reconnu par son AS" },
-      source: (version: string) =>
-        `Référentiel des CDN de Sovermap, version ${version}, et listes officielles des fournisseurs`,
+      source: "La table des CDN de la méthode et les listes officielles des fournisseurs",
     },
     secnumcloud: {
       titre: "Les offres SecNumCloud",
@@ -390,8 +384,8 @@ export const fr = {
     messagerie: {
       titre: "La messagerie",
       aucun: "Aucun serveur de messagerie",
-      nul: "Messagerie refusée (MX nul)",
-      echec: "Question en échec",
+      nul: "Ce domaine ne reçoit pas de courriel",
+      echec: "Pas de réponse ce jour-là",
     },
     verifier: {
       titre: "Vérifiez vous-même",
@@ -419,14 +413,14 @@ export const fr = {
     filtre: {
       titre: "Voir les domaines",
       tout: (n: string) => `Tous (${n})`,
-      etat: (n: string) => `Périmètre «${NBSP}État${NBSP}» (${n})`,
-      autres: (n: string) => `Hors périmètre «${NBSP}État${NBSP}» (${n})`,
+      etat: (n: string) => `Sites de l’État (${n})`,
+      autres: (n: string) => `Autres sites publics (${n})`,
     },
     /** The ministries linked to the « État » perimeter domains of a company's page (F.5): all of them, never a ranking. */
     parMinistere: {
-      titre: `Les domaines du périmètre «${NBSP}État${NBSP}», par ministère`,
+      titre: "Les domaines de l’État, par ministère",
       note: (n: string) =>
-        `Parmi les ${n}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dans l’ordre alphabétique, sans classement. Un domaine peut compter pour plusieurs.`,
+        `Parmi les ${n}${NBSP}domaines de l’État servis, les ministères ou services auxquels le Référentiel de la DILA les rattache, dans l’ordre alphabétique, sans classement. Un domaine peut compter pour plusieurs.`,
       /** What the list leaves out: the domains that the Référentiel links to no ministry (shown only when there are some). */
       sansRattachement: (n: number, texte: string, total: string) =>
         n === 1
@@ -442,7 +436,9 @@ export const fr = {
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
+    controleDe: (nom: string, texte: string) => `Contrôle de ${nom}${NBSP}: ${texte}`,
     surtitre: "Exploitant",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
@@ -450,7 +446,7 @@ export const fr = {
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
     /** A view of the list (F.5): its own title, never the whole list's twice. */
     titrePageVue: (nom: string, vue: "etat" | "autres") =>
-      `${nom}${NBSP}: les sites publics servis, ${vue === "etat" ? "dans le" : "hors du"} périmètre «${NBSP}État${NBSP}»`,
+      `${nom}${NBSP}: ${vue === "etat" ? "les sites de l’État servis" : "les autres sites publics servis"}`,
     descriptionPage: (nom: string) =>
       `Les sites publics servis par ${abrege(nom, 45)}${NBSP}: les domaines, la chaîne de propriété, et les pays du siège et de celui de la maison mère.`,
     pays: (pays: string) => `Pays${NBSP}: ${pays}`,
@@ -460,11 +456,12 @@ export const fr = {
     mereCherchee: (date: string) => `Maison mère cherchée sans résultat au ${date}.`,
     chaineNonPubliee: "Chaîne de propriété non publiée ce jour-là.",
     listeDomaines: "Les domaines servis",
+    base: "Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par cet exploitant, quel que soit le niveau de preuve.",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
     precedente: "Page précédente",
     suivante: "Page suivante",
     pagination: "Pages de la liste",
-    source: (version: string) => `Source${NBSP}: référentiels de Sovermap, version ${version}, et collecte du jour.`,
+    source: { avant: "Source\u00a0: ", lien: "la méthode de Sovermap", apres: " et la collecte du jour." },
   },
   /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
   demarches: {
@@ -484,15 +481,15 @@ export const fr = {
       servie: "Servie par",
       siege: "Siège retenu",
     },
-    sansVolume: "non donnée",
-    sansAdresse: "aucune adresse utilisable dans l’édition",
+    sansVolume: "non publiée",
+    sansAdresse: "aucune adresse utilisable",
     nonMesure: "nom non mesuré",
     sansSociete: "exploitant non déterminé",
     /** The state of the name of its address, when it does not answer with addresses. */
     etats: {
       nxdomain: "le nom n’existe pas",
       nodata: "le nom existe, sans adresse",
-      echec: "question en échec ce jour-là",
+      echec: "ne répond pas ce jour-là",
     },
     partiel: "fiche partielle ce jour-là",
     /** Between two companies that serve one name. */
@@ -530,7 +527,7 @@ export const fr = {
       `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
-      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge).",
+      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge), quel que soit le niveau de preuve. Le chiffre de l’accueil, lui, sépare le confirmé du probable.",
     groupes: "Les domaines, par exploitant",
     sansSociete: "Exploitant non déterminé",
     ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
@@ -598,6 +595,7 @@ export const fr = {
     regions: "Les régions",
     departements: "Les départements",
     outreMer: "Les collectivités d’outre-mer",
+    regionUnique: `La région compte aussi les sites de sa collectivité${NBSP}: son total, celui de la carte, dépasse celui du département.`,
     conseilRegional: "Les sites du conseil régional",
     conseilDepartemental: "Les sites du conseil départemental",
     conseilCollectivite: "Les sites de la collectivité",
@@ -640,7 +638,29 @@ export const fr = {
     titreJour: (date: string) => `Le journal du ${date}`,
     descriptionJour: (date: string) => `Les changements d’hébergement des sites publics, confirmés le ${date}.`,
     couches: { adresses: "Les adresses", serveursDeNoms: "Les serveurs de noms", messagerie: "La messagerie" },
-    avantApres: (avant: string, apres: string) => `${avant} → ${apres}`,
+    /** One change said in a sentence (C.1 of chantier 5): who served, then who serves, with the seats' countries. */
+    phrase: {
+      heberge: (qui: string) => `hébergé par ${qui}`,
+      diffuse: (qui: string) => `diffusé par ${qui}`,
+      noms: (qui: string) => `noms gérés par ${qui}`,
+      courriel: (qui: string) => `courriel reçu par ${qui}`,
+      et: " et ",
+      avecLieu: (nom: string, lieux: string) => `${nom} (${lieux})`,
+      separateur: `${NBSP}; `,
+      horsUE: (pays: string) => `${pays}, hors UE`,
+      mere: (pays: string) => `maison mère${NBSP}: ${pays}`,
+      mereNonTrouvee: "maison mère non trouvée",
+      reseauSeul: (reseau: string) => `un réseau sans société reliée (${reseau})`,
+      sansExploitant: "un exploitant non déterminé",
+      serveurInconnu: "un serveur sans exploitant identifié",
+      muets: (n: number, total: number) => `${n}${NBSP}serveur${n > 1 ? "s" : ""} sur ${total} sans exploitant identifié`,
+      tousIdentifies: "tous les serveurs de nouveau identifiés",
+      avantInconnu: "détail d’avant non disponible",
+      sansDetail: "détail non disponible ce jour-là",
+      serveurs: (n: number) => (n === 1 ? "1 serveur" : `${n}${NBSP}serveurs`),
+      autresServeurs: "d’autres serveurs, mêmes exploitants",
+      precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
+    },
     retour: "Tous les jours",
     /** The Journal's Atom feed (point 13, § 10). */
     flux: {
@@ -658,8 +678,9 @@ export const fr = {
     honnetete:
       "Le pays du siège retenu (celui de l’exploitant ou de sa maison mère, le plus éloigné), pas l’emplacement des serveurs.",
     domaines: (n: string, etat: string) =>
-      `${n}${NBSP}domaines servis, dont ${etat}${NBSP}du périmètre «${NBSP}État${NBSP}»`,
+      `${n}${NBSP}${n === "1" ? "domaine servi" : "domaines servis"}, dont ${etat}${NBSP}de l’État`,
     societes: "Les exploitants",
+    base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de preuve. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
@@ -671,14 +692,10 @@ export const fr = {
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: {
     titre: "Comment lire cette carte",
-    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. C’est un minimum, arrondi vers le bas${NBSP}: «${NBSP}au moins 11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
-    chiffreTitre: `Ce «${NBSP}au moins${NBSP}» n’est pas celui du chiffre de l’accueil${NBSP}: lui ne compte que les sièges confirmés par deux sources, la part d’un territoire compte aussi les sièges probables.`,
-    jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
+    couleur: "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) =>
-      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
-    clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
-    telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
+    hachures: (seuil: string) => `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
+    usage: "Choisissez un territoire sur la carte, ou au clavier dans la liste à côté, pour voir ses chiffres et descendre jusqu’aux communes ; au téléphone, deux doigts zooment et déplacent la carte.".replace(" ;", `${NBSP};`),
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,

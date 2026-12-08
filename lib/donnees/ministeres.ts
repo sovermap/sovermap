@@ -54,7 +54,10 @@ export function lireMinisteres(valeur: unknown): Ministere[] | null {
 }
 
 /** A domain as a ministry's page shows it: the company that serves its web name, the category of that company's seat. */
-export type DomaineServi = { domaine: string; societe: string | null; categorie: Categorie };
+export type DomaineServi = { domaine: string; societe: string | null; categorie: Categorie; motif?: Motif | null };
+/** Why a domain has no category, said apart in the words of the Radiographie (C.2 of chantier 5). */
+export type Motif = "mere-non-trouvee" | "exploitant-inconnu" | "ne-repond-pas";
+export type Ligne = Categorie | Motif;
 export type Groupe = { societe: string | null; nom: string | null; categorie: Categorie; domaines: string[] };
 
 /**
@@ -80,8 +83,37 @@ export function groupesDe(domaines: readonly DomaineServi[], societes: IndexSoci
     .sort((a, b) => (a.nom === null ? 1 : b.nom === null ? -1 : ordre.compare(a.nom, b.nom)));
 }
 
-/** How many domains fall in each category of seat, in the method's order. */
-export function parCategorie(domaines: readonly DomaineServi[]): [Categorie, number][] {
-  const ordre: Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe", "non déterminé"];
-  return ordre.map((c) => [c, domaines.filter((d) => d.categorie === c).length] as [Categorie, number]);
+/** A line's words, from those the Radiographie and the territories already use. */
+export function libelleLigne(
+  ligne: Ligne,
+  mots: {
+    categories: Readonly<Record<Categorie, string>>;
+    raisons: Readonly<Record<"mere-non-trouvee" | "exploitant-inconnu", string>>;
+    neRepondPas: string;
+  },
+): string {
+  if (ligne === "ne-repond-pas") return mots.neRepondPas;
+  if (ligne === "mere-non-trouvee" || ligne === "exploitant-inconnu") return mots.raisons[ligne];
+  return mots.categories[ligne];
+}
+
+/** The lines of a ministry's split, in the method's order: the four categories of seat, then why the others have none. */
+export const LIGNES: readonly Ligne[] = [
+  "France",
+  "UE hors France",
+  "Europe hors UE",
+  "hors d'Europe",
+  "mere-non-trouvee",
+  "exploitant-inconnu",
+  "non déterminé",
+  "ne-repond-pas",
+];
+
+/** How many domains fall on each line: the four categories always, the others only when they hold some. */
+export function parCategorie(domaines: readonly DomaineServi[]): [Ligne, number][] {
+  return LIGNES.map((ligne, rang): [Ligne, number, number] => [
+    ligne,
+    domaines.filter((d) => (d.motif ?? d.categorie) === ligne).length,
+    rang,
+  ]).flatMap(([ligne, n, rang]) => (rang < 4 || n > 0 ? [[ligne, n] as [Ligne, number]] : []));
 }
