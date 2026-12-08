@@ -34,7 +34,7 @@ export const NAVIGATEUR_FR = {
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
     definition: (domaines: string) =>
-      `des ${domaines}${NBSP}domaines de l’État que nous suivons sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Chacun de ces liens est vérifié par deux sources indépendantes.`,
+      `des ${domaines}${NBSP}domaines de l’État dont le site répond sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Chacun de ces liens est vérifié par deux sources indépendantes.`,
     probable: (pourcent: string) => `${pourcent} de plus le sont probablement (une seule source)`,
     mereNonTrouvee: (pourcent: string) => `Maison mère non trouvée${NBSP}: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
@@ -116,7 +116,7 @@ export const NAVIGATEUR_EN = {
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
     definition: (domaines: string) =>
-      `of the ${domaines} French government domains we follow are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources.`,
+      `of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources.`,
     probable: (pourcent: string) => `${pourcent} more probably are (a single source)`,
     mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
