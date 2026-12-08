@@ -8,6 +8,7 @@ import {
   type Classement,
   classer,
   type Contexte,
+  HORS_UE,
   type Perimetre,
   type Servant,
 } from "./classement";
@@ -292,13 +293,16 @@ export function coucheHotes(
       : horsUE.some((h) => h.couche.niveau === "probable")
         ? "probable"
         : "non déterminé";
+    // As for a site (classement.ts): outside the EU by a company whose farther seat is not known, the farthest category
+    // is not known either, never « France » beside a French host.
+    const connue = HORS_UE.has(categorie) ? categorie : "non déterminé";
     return {
       hotes: liste,
       muets,
-      categorie,
+      categorie: connue,
       horsUE: true,
       niveau,
-      raison: raisonDuNiveau(niveau, horsUE, categorie === "non déterminé"),
+      raison: raisonDuNiveau(niveau, horsUE, connue === "non déterminé"),
     };
   }
   if (repondants.length > 0 && repondants.every((h) => h.couche.horsUE === false)) {

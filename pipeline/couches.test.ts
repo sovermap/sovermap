@@ -4,6 +4,7 @@ import { coucheAdresses, coucheHotes, coucheReseauPubliable, coucheSpf } from ".
 import { contexteEssai } from "./essai-contexte";
 import type { MesureNom } from "./mesure";
 import { TableIpToAsn, TableRis } from "./reseau";
+import { MERE_INCONNUE } from "./societes";
 
 const contexte = contexteEssai();
 const mesure = (nom: string, adresses: string[], cname: string[] = []): MesureNom => ({
@@ -145,6 +146,50 @@ describe("the layers v1", () => {
     expect([a.raison, b.raison]).toEqual(["exploitant-inconnu", "exploitant-inconnu"]);
     // A layer determined outside the EU says nothing of the hosts that are not outside it.
     expect(lire(["ns6.nuage.example", "ns5.inconnu.example"])).toMatchObject({ horsUE: true });
+  });
+
+  it("never calls name servers « France » when one is outside the EU by a company whose farther seat is unknown (C.2 of chantier 5)", () => {
+    // 64999: a Swiss company whose parent was not found: outside the EU for sure, how far unknown.
+    const ctx = {
+      ...contexte,
+      iptoasn: new TableIpToAsn(
+        [
+          "192.0.2.0\t192.0.2.255\t64496\tFR\tEXEMPLE-HEBERGEUR",
+          "198.51.100.0\t198.51.100.255\t64999\tCH\tEXEMPLE-SUISSE",
+        ].join("\n"),
+      ),
+      ris: new TableRis([["64496\t192.0.2.0/24\t300", "64999\t198.51.100.0/24\t300"].join("\n")]),
+      tableAs: {
+        version: "essai",
+        as: {
+          ...contexte.tableAs.as,
+          "64999": {
+            societe: "suisse",
+            titulaire_registre: "EXEMPLE-SUISSE",
+            sources: contexte.tableAs.as["64496"]!.sources,
+          },
+        },
+      },
+      societes: {
+        version: "essai",
+        societes: {
+          ...contexte.societes.societes,
+          suisse: {
+            nom: "Exemple Suisse SA",
+            pays: "CH",
+            mere: MERE_INCONNUE,
+            sources: contexte.tableAs.as["64496"]!.sources,
+            sources_mere: [],
+          },
+        },
+      },
+    };
+    const mesures = new Map<string, MesureNom>([
+      ["ns1.fr.example", mesure("ns1.fr.example", ["192.0.2.10"])],
+      ["ns2.suisse.example", mesure("ns2.suisse.example", ["198.51.100.5"])],
+    ]);
+    const c = coucheHotes(["ns1.fr.example", "ns2.suisse.example"], mesures, new Map(), "État", ctx, "t");
+    expect(c).toMatchObject({ horsUE: true, categorie: "non déterminé", raison: "mere-non-trouvee" });
   });
 
   it("leaves a host that did not answer out of the verdict, and says so (D.2, method 0.4)", () => {
