@@ -37,6 +37,7 @@ describe("a change of the journal, said in a sentence", () => {
     expect(lireCote("adresses", "France|false|alpha|")).toEqual({
       cles: ["alpha"],
       cdn: false,
+      reseau: "",
       serveurs: 0,
       muets: 0,
       repartition: "alpha",
@@ -44,6 +45,7 @@ describe("a change of the journal, said in a sentence", () => {
     expect(lireCote("adresses", "hors d'Europe|true|beta|cdn-x")).toEqual({
       cles: ["beta"],
       cdn: true,
+      reseau: "cdn-x",
       serveurs: 0,
       muets: 0,
       repartition: "beta",
@@ -51,6 +53,7 @@ describe("a change of the journal, said in a sentence", () => {
     expect(lireCote("messagerie", "France|false|alpha;alpha;")).toEqual({
       cles: ["alpha", ""],
       cdn: false,
+      reseau: "",
       serveurs: 3,
       muets: 1,
       repartition: "alpha;alpha;",
@@ -87,6 +90,12 @@ describe("a change of the journal, said in a sentence", () => {
     );
     expect(dire(changement("messagerie", "France|false|alpha;alpha", "x|false|alpha;alpha"))).toBe(
       "courriel reçu par Alpha (France) : mêmes exploitants, classement différent",
+    );
+    expect(dire(changement("adresses", "x|false|alpha|cdn-x", "x|false|alpha|cdn-y"))).toBe(
+      "diffusé par Alpha (France) : mêmes exploitants, autre réseau de diffusion",
+    );
+    expect(dire(changement("messagerie", "x|true|alpha,beta;gamma", "x|true|alpha;beta,gamma"))).toContain(
+      "répartis autrement",
     );
   });
 

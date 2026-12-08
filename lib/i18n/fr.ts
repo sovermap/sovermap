@@ -660,6 +660,7 @@ export const fr = {
       autreOrdre: "mêmes exploitants, dans un autre ordre",
       autreRepartition: "mêmes exploitants, répartis autrement entre les serveurs",
       autreClassement: "mêmes exploitants, classement différent",
+      autreReseau: "mêmes exploitants, autre réseau de diffusion",
       precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
     },
     retour: "Tous les jours",

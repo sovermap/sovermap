@@ -13,7 +13,14 @@ import referentiel from "@/referentiels/societes.json";
 const REFERENTIEL = referentiel as unknown as ReferentielSocietes;
 
 /** One side of a change: the operators' keys, whether a CDN serves, how many servers, how many with no operator, and who runs each in turn. */
-export type Cote = { cles: string[]; cdn: boolean; serveurs: number; muets: number; repartition: string };
+export type Cote = {
+  cles: string[];
+  cdn: boolean;
+  reseau: string;
+  serveurs: number;
+  muets: number;
+  repartition: string;
+};
 
 /** The collection's signature of a layer (pipeline/publication.ts): category|outside the EU|operators|CDN. */
 export function lireCote(couche: Couche, signature: string): Cote {
@@ -24,6 +31,7 @@ export function lireCote(couche: Couche, signature: string): Cote {
     // A server with no operator is said last.
     cles: [...cles.filter((c) => c !== ""), ...cles.filter((c) => c === "")],
     cdn: cdn !== "",
+    reseau: cdn,
     serveurs: couche === "adresses" ? 0 : hotes.length,
     muets: couche === "adresses" ? 0 : hotes.filter((h) => h === "").length,
     repartition: operateurs,
@@ -110,15 +118,17 @@ export function phraseDuChangement(changement: Changement, societes: IndexSociet
     return `${dire(avant)} → ${ensuite}`;
   }
   // The same operators before and after. The signature names no server: say only what it shows.
-  const enOrdre = (c: Cote) => c.repartition.split(/[;,]/).sort().join();
+  const enOrdre = (c: Cote) => c.repartition.split(";").sort().join(";");
   const detail =
     avant.serveurs !== apres.serveurs
       ? `${t.serveurs(avant.serveurs)} → ${t.serveurs(apres.serveurs)}`
-      : avant.repartition === apres.repartition
-        ? t.autreClassement
-        : enOrdre(avant) === enOrdre(apres)
-          ? t.autreOrdre
-          : t.autreRepartition;
+      : avant.reseau !== apres.reseau
+        ? t.autreReseau
+        : avant.repartition === apres.repartition
+          ? t.autreClassement
+          : enOrdre(avant) === enOrdre(apres)
+            ? t.autreOrdre
+            : t.autreRepartition;
   return t.precise(dire(apres), detail);
 }
 

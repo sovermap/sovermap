@@ -675,6 +675,7 @@ export const en = {
       autreOrdre: "same operators, in another order",
       autreRepartition: "same operators, spread differently across the servers",
       autreClassement: "same operators, classed differently",
+      autreReseau: "same operators, another delivery network",
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
     },
     retour: "All days",
