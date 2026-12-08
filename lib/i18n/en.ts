@@ -305,11 +305,11 @@ export const en = {
     adresses: {
       titre: "Addresses",
       ok: "The web name responds",
-      nxdomain: "The web name does not exist (NXDOMAIN)",
-      nodata: "The web name exists, with no address (NODATA)",
-      echec: (code: string) => `Query failed (${code})`,
-      echecConfirme: (code: string, par: string) => `Query failed (${code}), failure confirmed by ${par}`,
-      familleEnEchec: (famille: string) => `${famille} addresses: query failed, unknown`,
+      nxdomain: "The web name does not exist",
+      nodata: "The web name exists, with no address",
+      echec: "The web name does not answer that day",
+      echecConfirme: (par: string) => `The web name does not answer that day, as ${par} confirms`,
+      familleEnEchec: (famille: string) => `${famille} addresses: no answer that day`,
       cname: "CNAME chain",
       plages: "Address ranges",
       plage: (debut: string, fin: string) => `${debut} to ${fin}`,
@@ -395,8 +395,8 @@ export const en = {
     messagerie: {
       titre: "Email",
       aucun: "No mail server",
-      nul: "Email refused (null MX)",
-      echec: "Query failed",
+      nul: "This domain does not receive email",
+      echec: "No answer that day",
     },
     verifier: {
       titre: "Check for yourself",

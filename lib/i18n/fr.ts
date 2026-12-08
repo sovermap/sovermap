@@ -297,11 +297,11 @@ export const fr = {
     adresses: {
       titre: "Les adresses",
       ok: "Le nom web répond",
-      nxdomain: "Le nom web n’existe pas (NXDOMAIN)",
-      nodata: "Le nom web existe, sans adresse (NODATA)",
-      echec: (code: string) => `Question en échec (${code})`,
-      echecConfirme: (code: string, par: string) => `Question en échec (${code}), échec confirmé par ${par}`,
-      familleEnEchec: (famille: string) => `Adresses ${famille}${NBSP}: question en échec, inconnues`,
+      nxdomain: "Le nom web n’existe pas",
+      nodata: "Le nom web existe, sans adresse",
+      echec: "Le nom web ne répond pas ce jour-là",
+      echecConfirme: (par: string) => `Le nom web ne répond pas ce jour-là, ce que ${par} confirme`,
+      familleEnEchec: (famille: string) => `Adresses ${famille}${NBSP}: pas de réponse ce jour-là`,
       cname: "Chaîne CNAME",
       plages: "Plages d’adresses",
       plage: (debut: string, fin: string) => `${debut} à ${fin}`,
@@ -386,8 +386,8 @@ export const fr = {
     messagerie: {
       titre: "La messagerie",
       aucun: "Aucun serveur de messagerie",
-      nul: "Messagerie refusée (MX nul)",
-      echec: "Question en échec",
+      nul: "Ce domaine ne reçoit pas de courriel",
+      echec: "Pas de réponse ce jour-là",
     },
     verifier: {
       titre: "Vérifiez vous-même",

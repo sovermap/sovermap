@@ -170,18 +170,20 @@ function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
   );
 }
 
-function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"]): string {
+/** What the web name answered. The DNS codes (NXDOMAIN, SERVFAIL…) are said in the expert mode only (E.2). */
+function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radiographie"], expert: boolean): string {
+  const avecCode = (phrase: string, code: string) => (expert ? `${phrase} (${code})` : phrase);
   switch (r.etat) {
     case "ok":
       return t.adresses.ok;
     case "nxdomain":
-      return t.adresses.nxdomain;
+      return avecCode(t.adresses.nxdomain, "NXDOMAIN");
     case "nodata":
-      return t.adresses.nodata;
-    case "echec":
-      return r.echec?.confirmePar
-        ? t.adresses.echecConfirme(r.echec.code, r.echec.confirmePar)
-        : t.adresses.echec(r.echec?.code ?? t.nonDetermine);
+      return avecCode(t.adresses.nodata, "NODATA");
+    case "echec": {
+      const phrase = r.echec?.confirmePar ? t.adresses.echecConfirme(r.echec.confirmePar) : t.adresses.echec;
+      return avecCode(phrase, r.echec?.code ?? t.nonDetermine);
+    }
     default: {
       const jamais: never = r.etat;
       return jamais;
@@ -385,7 +387,7 @@ export function VueRadiographie({
                 <p>{t.nonDetermine}</p>
               ) : (
                 <>
-                  <p>{etatAdresses(web, t)}</p>
+                  <p>{etatAdresses(web, t, expert)}</p>
                   {web.familleEnEchec === null ? null : <p>{t.adresses.familleEnEchec(web.familleEnEchec)}</p>}
                   {web.controle === null ? null : (
                     <p>
