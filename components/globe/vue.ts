@@ -102,12 +102,17 @@ export function poseDeRepos(origine: { lat: number; lon: number }, fils: readonl
 }
 
 /**
- * Zoomed in, the view never leaves France out of the round window (never a screen of empty ocean): the pose is brought
- * back towards France as much as needed. At the whole globe (zoom close to 1) the visitor turns where they like.
+ * Zoomed in, the view is brought back towards France (never a screen of empty ocean). The limit comes in little by
+ * little, so that no step of the zoom makes the view jump: none at the whole globe, then ever closer, until at the
+ * nearest zoom France is inside the round window. In between, far countries can still be brought into view.
  */
 export function garderEnVue(pose: Pose, origine: { lat: number; lon: number }, distance: number, zoom: number): Pose {
-  if (zoom <= 1.15) return pose;
-  return rapprocher(pose, origine, rayonFenetre(distance) * 0.85);
+  // The camera is `distance` away at `zoom`: so this is the zoom of the nearest view (DISTANCE_MIN).
+  const zoomMax = (distance * zoom) / DISTANCE_MIN;
+  const part = Math.min(1, Math.max(0, (zoom - 1.15) / (zoomMax - 1.15)));
+  if (part === 0) return pose;
+  const aLaFin = rayonFenetre(distance) * 0.85;
+  return rapprocher(pose, origine, Math.PI + (aLaFin - Math.PI) * part);
 }
 
 /** The camera's distance that keeps the sphere and the highest thread in the frame (the radius of their envelope). */

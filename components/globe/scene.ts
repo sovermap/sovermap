@@ -1,6 +1,6 @@
 // The globe of Brume douce, seen from orbit. A fine light from the upper left with a soft shadow on
-// the far side, a discreet atmospheric halo, hairline coasts, a dotted graticule; threads that trace themselves on
-// arrival with a light running once along them, thin rings at the countries of arrival, threads that fade out when
+// the far side, a discreet atmospheric halo, hairline coasts, a dotted graticule; threads whole from the first
+// image, thin rings at the countries of arrival, threads that fade out when
 // their country goes behind the globe. Its colours and its matter come from the tokens
 // (lib/design/tokens.ts), converted to the screen like every colour of the site (DESIGN.md §4).
 import {

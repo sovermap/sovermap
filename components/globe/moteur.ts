@@ -60,7 +60,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   let vLon = 0;
   let vLat = 0;
   let tenu = false;
-  // At rest the globe swings gently around its resting view (never a full turn: every country stays in sight).
+  // At rest the globe swings gently around its resting view (never a full turn: France stays in sight).
   let derive = !o.reduit && !o.fixe && o.reprise === null;
   let phase = 0;
   let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;

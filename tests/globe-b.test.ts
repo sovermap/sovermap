@@ -26,14 +26,29 @@ describe("the resting view", () => {
 
 describe("a zoomed view", () => {
   const d = distanceDeRepos(FRANCE, FILS);
-  it("keeps France inside the round window, however far the visitor drags", () => {
-    for (const zoom of [1.5, 2, d / 1.7])
-      for (const pose of [
-        { lat: -60, lon: -150 },
-        { lat: 0, lon: 150 },
-        { lat: 40, lon: -40 },
-      ])
-        expect(angle(garderEnVue(pose, FRANCE, d / zoom, zoom), FRANCE)).toBeLessThanOrEqual(rayonFenetre(d / zoom));
+  const LOIN = [
+    { lat: -60, lon: -150 },
+    { lat: 0, lon: 150 },
+    { lat: 40, lon: -40 },
+  ];
+  it("keeps France inside the round window at the nearest zoom, however far the visitor drags", () => {
+    const zoom = d / 1.7;
+    for (const pose of LOIN)
+      expect(angle(garderEnVue(pose, FRANCE, d / zoom, zoom), FRANCE)).toBeLessThanOrEqual(rayonFenetre(d / zoom));
+  });
+  it("never jumps as the zoom comes in: a small step of the zoom moves the view a little", () => {
+    for (const depart of LOIN) {
+      let avant = depart;
+      for (let zoom = 1; zoom <= d / 1.7; zoom += 0.01) {
+        const apres = garderEnVue(avant, FRANCE, d / zoom, zoom);
+        expect((angle(avant, apres) * 180) / Math.PI).toBeLessThan(3);
+        avant = apres;
+      }
+    }
+  });
+  it("still lets the visitor bring a far country into view at a middle zoom", () => {
+    const japon = { lat: 36, lon: 138 };
+    expect(garderEnVue(japon, FRANCE, d / 1.5, 1.5)).toEqual(japon);
   });
   it("leaves the whole globe free to turn", () => {
     expect(garderEnVue({ lat: -60, lon: -150 }, FRANCE, d, 1)).toEqual({ lat: -60, lon: -150 });

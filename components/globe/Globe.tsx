@@ -776,7 +776,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         {etat !== "repli" ? (
           <div className="scene-outils">
             {/* In the server's page, shown on a touch screen only (globals.css): nothing is added once the script runs. */}
-            <button type="button" className="bouton bouton-explorer" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
+            <button type="button" className="bouton bouton-explorer" aria-disabled={etat === "pret" ? undefined : true} aria-pressed={actif} onClick={() => etat === "pret" && setActif((a) => !a)}>
               {actif ? mots.terminer : mots.explorer}
             </button>
             <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>

@@ -493,6 +493,16 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
       // The table of countries is there, with its links.
       expect(await page.locator(".releve-table tbody a").count()).toBeGreaterThanOrEqual(1);
     });
+    test("la page n'attend pas un script qui ne viendra pas : son contenu est vu tout de suite", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1");
+    });
+  });
+
+  test("les scripts bloqués, l'accueil se montre quand même au bout de quatre secondes", async ({ page }) => {
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 7000 });
   });
 });
 

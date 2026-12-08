@@ -1434,7 +1434,7 @@
 }
 
 /* The globe of the Atlas (DESIGN.md §8): the canvas, the labels and their leader lines in HTML and SVG over it, the
-   buttons in the bottom corners, the static fallback. Colours from the tokens above only. Moved here from
+   the buttons under it, the static fallback. Colours from the tokens above only. Moved here from
    components/globe/globe.css on 23/11/2026 (D.4: one stylesheet, and one script, fewer on the Atlas's first view),
    unchanged and outside any layer, as it was: these rules keep their precedence over the components layer. */
 .cache {
