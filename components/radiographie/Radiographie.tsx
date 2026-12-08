@@ -39,6 +39,19 @@ function motsDe(langue: Langue) {
 type Mots = ReturnType<typeof motsDe>;
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
+/**
+ * A layer's verdict, « Niveau : confirmé, hors d'Europe »: when no category is established, the reason in a few words
+ * stands for it (« maison mère non trouvée »), and « non déterminé » is never said twice (C.2 of chantier 5).
+ */
+function verdictDe(c: { niveau: Niveau; categorie: Categorie; raison: Raison | null }, m: Mots): string {
+  const { t } = m;
+  const sansCategorie = c.categorie === "non déterminé";
+  const categorie = sansCategorie && c.raison !== null ? t.raisonsCourtes[c.raison] : m.categorie(c.categorie);
+  return sansCategorie && c.niveau === "non déterminé"
+    ? majuscule(categorie)
+    : t.liste([t.champ(t.niveau, m.niveau(c.niveau)), categorie]);
+}
+
 /** Why a verdict is « non déterminé » (D.7): one line, never a guess; nothing when the verdict is determined. */
 function RaisonNote({ raison, m }: { raison: Raison | null; m: Mots }) {
   if (raison === null) return null;
@@ -575,7 +588,7 @@ export function VueRadiographie({
             <Societes liste={societesDesHotes(r.messagerie.hotes)} m={mots} />
             {expert ? <Valeurs valeurs={r.messagerie.mx.map((m) => m.hote)} /> : null}
             <p className="releve-note">
-              {t.liste([t.champ(t.niveau, niveau(r.messagerie.niveau)), categorie(r.messagerie.categorie)])}
+              {verdictDe(r.messagerie, mots)}
             </p>
             <RaisonNote raison={r.messagerie.raison} m={mots} />
           </>

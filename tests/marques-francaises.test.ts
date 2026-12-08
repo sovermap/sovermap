@@ -224,6 +224,48 @@ describe("the comparison of two ministries", () => {
   });
 });
 
+describe("a layer's verdict with no category", () => {
+  it("says the reason once, never « non déterminé » twice (C.2 of chantier 5)", () => {
+    const couche = { etat: "ok", mx: [], hotes: [], categorie: "non déterminé", niveau: "non déterminé" };
+    const html = rendre(
+      createElement(VueRadiographie, {
+        r: {
+          domaine: "mairie.example",
+          nomWeb: "mairie.example",
+          perimetre: "État",
+          raisons: [],
+          ministeres: [],
+          autresNoms: 0,
+          web: null,
+          serveurs: {
+            ns: [],
+            hotes: [],
+            categorie: "non déterminé",
+            niveau: "non déterminé",
+            raison: null,
+            dnssec: null,
+          },
+          messagerie: { ...couche, raison: "mere-non-trouvee" },
+        } as unknown as Radiographie,
+        s: {
+          collecte: "2026-12-02",
+          listes: [],
+          dila: null,
+          iptoasn: null,
+          ris: null,
+          referentiels: { as: null, societes: null, cdn: null },
+        },
+        dates: { domaine: "2026-12-02", nom: "2026-12-02" },
+        slugs: new Map(),
+        mode: "simple",
+        langue: "fr",
+      }),
+    );
+    expect(html).toContain("Maison mère non trouvée</p>");
+    expect(html).not.toMatch(/non déterminé, non déterminé/);
+  });
+});
+
 describe("a Radiographie", () => {
   const radiographie = {
     domaine: "a.gouv.example",
