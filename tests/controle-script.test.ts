@@ -19,6 +19,20 @@ const FAUX_GITHUB = `
 import { appendFileSync, readFileSync } from "node:fs";
 const scenario = JSON.parse(readFileSync(process.env.SCENARIO, "utf8"));
 const verrous = new Map((scenario.issues ?? []).map((i) => [i.number, i.locked === true]));
+// A scenario may set the clock (« horloge »): the deadlines of echeances.json are real, so a case that needs a quiet
+// month must not depend on the day the tests run.
+if (scenario.horloge) {
+  const fixe = Date.parse(scenario.horloge);
+  const Vraie = Date;
+  globalThis.Date = class extends Vraie {
+    constructor(...args) {
+      super(...(args.length === 0 ? [fixe] : args));
+    }
+    static now() {
+      return fixe;
+    }
+  };
+}
 const reponse = (status, corps) =>
   new Response(corps === null ? null : JSON.stringify(corps), { status, headers: { "content-type": "application/json" } });
 const introuvable = () => reponse(404, { message: "Not Found" });
@@ -370,16 +384,22 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
   });
 
   it("« mensuel » sends no second bulletin in a month (C.3): the checks run, the e-mail does not go", () => {
-    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    // A day when no deadline of echeances.json is near: with the real clock, a deadline coming near opens an issue,
+    // so a bulletin rightly goes (this case turned red on 08/12/2026, with the IPtoASN copy).
+    const horloge = "2026-12-01T12:00:00Z";
+    const jour = Date.parse(horloge);
+    const expires = new Date(jour + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {
+      horloge,
       workflows: ACTIFS,
       securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date())}`],
+      releases: [`donnees-${moisArchive(new Date(jour))}`],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
       // A run of the monthly check that ended well a second ago, this month: its bulletin went.
-      mensuels: [{ id: 1, created_at: new Date(Date.now() - 1000).toISOString() }],
+      mensuels: [{ id: 1, created_at: new Date(jour - 1000).toISOString() }],
     });
     expect(r.code, r.erreurs).toBe(0);
+    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
     expect(r.sortie).toContain("alerte=false");
     expect(r.sortie).not.toContain("objet=Sovermap");
   });
