@@ -8,8 +8,6 @@ import { NAVIGATEUR_FR } from "./navigateur";
 import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
-/** The narrow no-break space of French percentages (lib/i18n/format.ts). */
-const FINE = String.fromCharCode(0x202f);
 
 export const fr = {
   site: {
@@ -164,12 +162,12 @@ export const fr = {
       noms: "Noms mesurés",
       surListe: (n: string) => `sur ${n}${NBSP}noms de la liste`,
       domaines: "Domaines",
-      dontEtat: "dont de l’État",
+      dontEtat: "dont domaines de l’État",
     },
     echecs: {
       noms: "Noms en échec",
-      repliDomaines: "Domaines répondus par Quad9 après un échec",
-      repliNoms: "Noms de sites répondus par Quad9 après un échec",
+      repliDomaines: "Domaines auxquels Quad9 a répondu après un échec",
+      repliNoms: "Noms de sites auxquels Quad9 a répondu après un échec",
       parCode: "Par code",
       pannes: "Domaines en panne confirmée",
     },
@@ -261,7 +259,7 @@ export const fr = {
       titre: "Le domaine",
       nomWeb: "Nom web",
       etat: "Site de l’État",
-      horsEtat: "Hors des sites de l’État",
+      horsEtat: "N’est pas un site de l’État",
       raisons: {
         "gouv.fr": "domaine en .gouv.fr",
         dila: "Référentiel de la DILA",

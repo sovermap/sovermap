@@ -171,7 +171,7 @@ export const en = {
       noms: "Names measured",
       surListe: (n: string) => `out of ${n} names on the list`,
       domaines: "Domains",
-      dontEtat: "of which French government",
+      dontEtat: "of which French government domains",
     },
     echecs: {
       noms: "Failed names",

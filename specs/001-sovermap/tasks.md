@@ -329,11 +329,12 @@ Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 ### F, les corrections
 - [x] F.1 (version servie retirée) ; F.2, F.3, F.4 (fiches et listes qui disent pourquoi, PR n° 41) ; F.5 (page d'une grande société : trois vues, ministères, filtre ; branche locale `feat/c4-f5-societe`, à pousser après la PR n° 41) ; F.8 ; F.9 ; F.10 ; F.12 ; F.15 ; F.16 (PR n° 41).
 - [x] F.11 La vitesse de l’accueil, français et anglais (05/12/2026, branche `feat/c4-vitesse`) : **et le globe arrive d’un coup** (réponse du propriétaire, 05/12/2026 : tout l’accueil apparaît ensemble, rien en décalé, le « tout d’un coup » passe avant le score de 95). Changé : plus de délai de la 3D, les fils entiers dès la première image, plus de fondu des plaques, le globe caché jusqu’à ce que ses plaques soient posées puis montré d’un bloc, les commandes présentes dès le début ; gardés : les jours anglais sans Intl, le test de WebGL déplacé, la scène construite en étapes. Mesure (Lighthouse mobile, médiane de 3, machine à 25 % de mémoire libre) : accueil français 86 et anglais 84 (Lighthouse 13.6.0, profil mobile par défaut, médiane de 3 ; temps de blocage 571 et 654 ms ; LCP simulé 910 ms ; CLS 0) sur un PC à 25 % de mémoire libre ; sur la même machine chargée, `main` donnait 77 et 74 (mesure du 05/12 à l’aube) : le « tout d’un coup » passe avant la cible de 95, comme le propriétaire l’a demandé, et la cible n’est pas atteinte. Cause de l’anglais : le test de WebGL (11 ms en français, 170 ms en anglais) ; cause commune : le démarrage de la 3D juste après le chargement ; le détail et les essais abandonnés dans `journal-design.md`.
-- [ ] F.6, F.7, F.14, F.17, F.18 : attendent le choix du design (F.6 après une collecte publiée).
+- [ ] F.6, F.7, F.14, F.17 : attendent le choix du design (F.6 après une collecte publiée).
+- [x] F.18 Le tour de la production (05/12/2026) : 64 pages de toutes les familles et 260 liens tirés au hasard, aucun lien cassé ; un 500 sur `/recherche` trouvé et corrigé (PR n° 57).
 
 ### G, le référencement
 - [x] G.1 à G.4 L'étude des mots, les questions fréquentes et « Citer Sovermap » (FR/EN), titres et descriptions, `llms.txt` avec le chiffre du jour, `robots.txt` à trois groupes (PR n° 41 et n° 44 : fusionnée à 10:51 UTC, deux relectures neuves). Documentation de Google lue le 04/12/2026 : ni `FAQPage` ni `SearchAction`.
-- [x] G.5 La liste des gestes hors du site (`gestes-referencement.md`). [ ] G.6 La mesure du début et de la fin (Search Console, Bing) : à relever.
+- [x] G.5 La liste des gestes hors du site (`gestes-referencement.md`). [x] G.6 La mesure du début (05/12/2026, 00:20 UTC) et de la fin : 1 page indexée, 2 impressions, Bing encore sans données (`rapport-C4.md` § 1).
 
 ### H, la mention de l'IA
 - [x] H.1 à H.3 Article 50 du règlement sur l'IA relu le 04/12/2026 : mention retirée d'« À propos » et du Glossaire ; gardée sur la Méthode, « Pourquoi ça compte » et les questions fréquentes jusqu'à la phrase du propriétaire ; `RELECTURE-TEXTES.md` écrit (PR n° 41 et n° 44).
@@ -341,7 +342,7 @@ Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 ### I, la livraison
 - [x] `GUIDE-ENTRETIEN.md` (mis à jour le 04/12/2026), `LISTE-RELECTURE-1.1.md`, `rapport-C4.md`.
 - [x] C4 (fait le 05/12/2026 : la clé `amf` des attributions exigées, FR et EN, `tests/attributions.test.ts`) La paternité de la Licence Ouverte pour les données de l'AMF (diffusées par la DILA) : la fiche 67 du registre des sources demande la mention de la source ; la ligne de la page Données (FR et EN) à ajouter dans une PR du site avec les attributions de la page Sources (décision du propriétaire du 04/12/2026 : la licence couvre le jeu INFO-FINANCIERE).
-- [ ] I.1 à I.4 L'audit final, le nettoyage, les mesures finales (`probe:prod`, Lighthouse) : à la fusion des dernières PR.
+- [x] I.1 à I.4 L'audit final, le nettoyage, les mesures finales : `probe:prod` vert après la PR n° 59 (05/12/2026, 13:38 UTC), aucune alerte de code ; Observatory B+ (80), SSL Labs A+ et A, internet.nl 86 % ; Lighthouse mobile de l’accueil 86 (français) et 84 (anglais) : la cible de 95 n’est pas tenue (`rapport-C4.md` § 2).
 
 ## C5 — La version 1.2
 

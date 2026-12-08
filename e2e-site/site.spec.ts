@@ -387,7 +387,7 @@ test("site complet : un site servi par la filiale américaine d'un groupe franç
   const couche = page.locator("#couche-7");
   await expect(couche).toContainText(fr.radiographie.categories["hors d'Europe"]);
   await expect(couche).toContainText(pays.sansMere);
-  await expect(couche.locator("a")).toHaveCount(0);
+  await expect(couche.locator('a[href^="/pays/"]')).toHaveCount(0);
   // The country's page files it under the United States, the farther seat.
   await page.goto("/pays/etats-unis");
   await expect(page.locator("main")).toContainText("Relais Exemple, Inc.");

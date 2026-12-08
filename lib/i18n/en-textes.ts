@@ -653,7 +653,7 @@ export const methode: PageDeTexte = soignee({
               "Undetermined: the sources are missing or contradict each other; the disagreement is shown. An “undetermined” gives its reason when the collection knows it. The share of “undetermined” is published every day.",
             ],
             [
-              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”: the sum of the two is the former “undetermined” share. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
+              "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
             ],
             [
               "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A silent web name is counted apart, outside the denominator of the headline figure; a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
