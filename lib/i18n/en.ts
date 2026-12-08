@@ -471,6 +471,7 @@ export const en = {
     mereCherchee: (date: string) => `Parent company searched for without result on ${date}.`,
     chaineNonPubliee: "Chain of ownership not published that day.",
     listeDomaines: "Domains served",
+    base: "A domain counts here as soon as its website, its name servers or its email go through this operator, whatever the level of proof.",
     page: (p: number, n: number) => `Page ${p} of ${n}`,
     precedente: "Previous page",
     suivante: "Next page",
@@ -544,7 +545,7 @@ export const en = {
       `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
     repartition: "Country of retained headquarters",
     repartitionNote:
-      "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it).",
+      "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it), whatever the level of proof. The headline figure keeps what is confirmed apart from what is probable.",
     groupes: "Domains, by operator",
     sansSociete: "Operator undetermined",
     ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
@@ -689,6 +690,7 @@ export const en = {
       "The country of the retained headquarters (the operator’s or its parent company’s, the farther one), not the location of the servers.",
     domaines: (n: string, etat: string) => `${n} domains served, including ${etat} in the ‘State’ scope`,
     societes: "Operators",
+    base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the level of proof. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */

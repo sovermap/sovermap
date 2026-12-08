@@ -79,6 +79,7 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>
       <p className="valeur">{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
+      <p className="releve-note">{t.base}</p>
       <section className="releve" aria-labelledby="titre-societes">
         <h2 id="titre-societes">{t.societes}</h2>
         {liste.length === 0 ? (

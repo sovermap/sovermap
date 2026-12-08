@@ -460,6 +460,7 @@ export const fr = {
     mereCherchee: (date: string) => `Maison mère cherchée sans résultat au ${date}.`,
     chaineNonPubliee: "Chaîne de propriété non publiée ce jour-là.",
     listeDomaines: "Les domaines servis",
+    base: "Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par cet exploitant, quel que soit le niveau de preuve.",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
     precedente: "Page précédente",
     suivante: "Page suivante",
@@ -530,7 +531,7 @@ export const fr = {
       `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
-      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge).",
+      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge), quel que soit le niveau de preuve. Le chiffre de l’accueil, lui, sépare le confirmé du probable.",
     groupes: "Les domaines, par exploitant",
     sansSociete: "Exploitant non déterminé",
     ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
@@ -677,6 +678,7 @@ export const fr = {
     domaines: (n: string, etat: string) =>
       `${n}${NBSP}domaines servis, dont ${etat}${NBSP}du périmètre «${NBSP}État${NBSP}»`,
     societes: "Les exploitants",
+    base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de preuve. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */

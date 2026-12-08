@@ -245,6 +245,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
       <section className="releve" aria-labelledby="titre-domaines">
         <h2 id="titre-domaines">{t.listeDomaines}</h2>
         <p>{t.domaines(retenues.length, nombre(retenues.length))}</p>
+        <p className="releve-note">{t.base}</p>
         {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. */}
         {vues ? (
           <nav className="filtres-perimetre" aria-label={t.filtre.titre}>
