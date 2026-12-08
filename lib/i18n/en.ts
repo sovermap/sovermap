@@ -683,7 +683,8 @@ export const en = {
       `${nom}: the operators whose retained headquarters is there (their own or their parent company’s, the farther one), and the domains of the public websites they serve.`,
     honnetete:
       "The country of the retained headquarters (the operator’s or its parent company’s, the farther one), not the location of the servers.",
-    domaines: (n: string, etat: string) => `${n} domains served, including ${etat} in the ‘State’ scope`,
+    domaines: (n: string, etat: string) =>
+      `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} in the ‘State’ scope`,
     societes: "Operators",
     base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the level of proof. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",

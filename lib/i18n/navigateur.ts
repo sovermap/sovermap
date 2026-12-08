@@ -15,8 +15,9 @@ export const NAVIGATEUR_FR = {
     lire: `Si la société et sa maison mère n’ont pas leur siège dans le même pays, on retient le pays du siège le plus éloigné de la France. Le globe montre des pays de sièges, pas l’emplacement des serveurs.`,
     descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des sociétés. La liste des pays suit.`,
     etiquettes: "Les pays du globe",
-    etiquette: (nom: string, n: string) => `${nom}${NBSP}· ${n}${NBSP}domaines`,
-    survol: (nom: string, n: string, ue: string) => `${nom}${NBSP}: ${n}${NBSP}domaines, ${ue}`,
+    etiquette: (nom: string, n: string) => `${nom}${NBSP}· ${n}${NBSP}${n === "1" ? "domaine" : "domaines"}`,
+    survol: (nom: string, n: string, ue: string) =>
+      `${nom}${NBSP}: ${n}${NBSP}${n === "1" ? "domaine" : "domaines"}, ${ue}`,
     recentrer: "Recentrer",
     zoomPlus: "Zoom avant",
     zoomMoins: "Zoom arrière",
@@ -98,8 +99,8 @@ export const NAVIGATEUR_EN = {
     descriptionScene:
       "Globe: threads run from France to the countries of the companies’ retained headquarters. The list of countries follows.",
     etiquettes: "Countries of the globe",
-    etiquette: (nom: string, n: string) => `${nom} · ${n} domains`,
-    survol: (nom: string, n: string, ue: string) => `${nom}: ${n} domains, ${ue}`,
+    etiquette: (nom: string, n: string) => `${nom} · ${n} ${n === "1" ? "domain" : "domains"}`,
+    survol: (nom: string, n: string, ue: string) => `${nom}: ${n} ${n === "1" ? "domain" : "domains"}, ${ue}`,
     recentrer: "Recentre",
     zoomPlus: "Zoom in",
     zoomMoins: "Zoom out",
