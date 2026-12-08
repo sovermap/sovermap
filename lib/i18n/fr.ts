@@ -482,15 +482,15 @@ export const fr = {
       servie: "Servie par",
       siege: "Siège retenu",
     },
-    sansVolume: "non donnée",
-    sansAdresse: "aucune adresse utilisable dans l’édition",
+    sansVolume: "non publiée",
+    sansAdresse: "aucune adresse utilisable",
     nonMesure: "nom non mesuré",
     sansSociete: "exploitant non déterminé",
     /** The state of the name of its address, when it does not answer with addresses. */
     etats: {
       nxdomain: "le nom n’existe pas",
       nodata: "le nom existe, sans adresse",
-      echec: "question en échec ce jour-là",
+      echec: "ne répond pas ce jour-là",
     },
     partiel: "fiche partielle ce jour-là",
     /** Between two companies that serve one name. */

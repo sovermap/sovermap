@@ -494,15 +494,15 @@ export const en = {
       servie: "Served by",
       siege: "Retained headquarters",
     },
-    sansVolume: "not given",
-    sansAdresse: "no usable address in the edition",
+    sansVolume: "not published",
+    sansAdresse: "no usable address",
     nonMesure: "name not measured",
     sansSociete: "operator undetermined",
     /** The state of the name of its address, when it does not answer with addresses. */
     etats: {
       nxdomain: "the name does not exist",
       nodata: "the name exists, with no address",
-      echec: "query failed that day",
+      echec: "does not answer that day",
     },
     partiel: "partial record that day",
     /** Between two companies that serve one name. */
