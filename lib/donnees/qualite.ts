@@ -43,24 +43,29 @@ export type Qualite = {
   } | null;
   debit: { secondes: number | null; secondesAuDela: number | null; pourcent: number | null; max: number | null } | null;
   sources: SourceDuJour[];
-  /** The days the collection published (B.4: the page shows the last 30, the others marked as not published). */
+  /** What Quad9 answered in place of a failure of the collection's resolver that day (method § 7). */
+  repli: { domaines: number | null; noms: number | null } | null;
+  /** The days the collection published (B.4: the page shows the last seven, the others marked as not published). */
   collectes: JourCollecte[];
 };
 
+/** The days the page shows; the state keeps more (E.3 of chantier 5). */
+const JOURS_MONTRES = 7;
+
 /**
- * The last 30 days of the page, the most recent first, ending on the published day: each with its collection when it
+ * The last seven days of the page, the most recent first, ending on the published day: each with its collection when it
  * was published, null otherwise (a day the collection did not publish is shown as such, never left out). A day before
  * the oldest one the state knows is not shown (its history is not published: never « not published » by default), and
  * none when the state publishes no history yet.
  */
-export function trenteDerniersJours(
+export function derniersJours(
   q: Pick<Qualite, "date" | "collectes">,
 ): { date: string; jour: JourCollecte | null }[] {
   const fin = Date.parse(`${q.date}T00:00:00Z`);
   if (Number.isNaN(fin) || q.collectes.length === 0) return [];
   const plusAncien = q.collectes.map((j) => j.date).reduce((a, b) => (a < b ? a : b));
   const parDate = new Map(q.collectes.map((j) => [j.date, j] as const));
-  return Array.from({ length: 30 }, (_, i) => {
+  return Array.from({ length: JOURS_MONTRES }, (_, i) => {
     const date = new Date(fin - i * 86_400_000).toISOString().slice(0, 10);
     return { date, jour: parDate.get(date) ?? null };
   }).filter((j) => j.date >= plusAncien);
@@ -96,6 +101,7 @@ export function qualiteDe(etat: EtatPublie): Qualite {
   const controle = objet(champ(regle, "controle"));
   const debit = objet(champ(q, "debitMaxParServeur"));
   const sources = champ(brut, "sources");
+  const repli = objet(champ(q, "cheminQuad9"));
   return {
     date: etat.date,
     jours: etat.jours,
@@ -147,6 +153,7 @@ export function qualiteDe(etat: EtatPublie): Qualite {
             pourcent: nombre(champ(debit, "partAuDelaPourcent")),
             max: nombre(champ(debit, "max")),
           },
+    repli: repli === null ? null : { domaines: nombre(champ(repli, "domaines")), noms: nombre(champ(repli, "noms")) },
     collectes: lireJoursCollecte(champ(brut, "collectes")).slice(-60),
     sources: (Array.isArray(sources) ? sources : []).slice(0, 50).flatMap((s): SourceDuJour[] => {
       const o = objet(s);

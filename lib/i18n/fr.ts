@@ -141,10 +141,10 @@ export const fr = {
       gardeFous: "Les garde-fous",
       debit: "La politesse envers les serveurs",
       sources: "Les sources",
-      jours30: `Les 30${NBSP}derniers jours`,
+      jours: `Les 7${NBSP}derniers jours`,
     },
-    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours30: {
+    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours7: {
       intro: `Une ligne par jour${NBSP}: la collecte publiée ce jour-là, son heure de fin et sa durée. Un jour sans collecte publiée est marqué comme tel. La durée va du début de la collecte à la publication, les attentes entre deux départs comprises.`,
       jour: "Jour",
       etat: "État",
@@ -168,6 +168,8 @@ export const fr = {
     },
     echecs: {
       noms: "Noms en échec",
+      repliDomaines: "Domaines répondus par Quad9 après un échec",
+      repliNoms: "Noms de sites répondus par Quad9 après un échec",
       parCode: "Par code",
       pannes: "Domaines en panne confirmée",
     },
@@ -186,7 +188,6 @@ export const fr = {
       surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
     },
     sources: {
-      fiche: "Fiche",
       source: "Source",
       date: "Date",
       etat: "État",

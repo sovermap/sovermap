@@ -147,10 +147,10 @@ export const en = {
       gardeFous: "Safeguards",
       debit: "Politeness towards servers",
       sources: "Sources",
-      jours30: "The last 30 days",
+      jours: "The last 7 days",
     },
-    /** The last 30 days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours30: {
+    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
+    jours7: {
       intro:
         "One row a day: the collection published that day, the time it ended and how long it took. A day with no collection published is marked as such. The duration runs from the start of the collection to its publication, the waits between two starts included.",
       jour: "Day",
@@ -175,6 +175,8 @@ export const en = {
     },
     echecs: {
       noms: "Failed names",
+      repliDomaines: "Domains answered by Quad9 after a failure",
+      repliNoms: "Website names answered by Quad9 after a failure",
       parCode: "By code",
       pannes: "Domains with a confirmed outage",
     },
@@ -193,7 +195,6 @@ export const en = {
       surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
     },
     sources: {
-      fiche: "Entry",
       source: "Source",
       date: "Date",
       etat: "Status",

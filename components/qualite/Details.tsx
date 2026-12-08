@@ -92,6 +92,16 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
           ))}
           <Ligne
             nonPublie={t.nonPublie}
+            terme={t.echecs.repliDomaines}
+            valeur={q.repli?.domaines == null ? null : nombre(q.repli.domaines)}
+          />
+          <Ligne
+            nonPublie={t.nonPublie}
+            terme={t.echecs.repliNoms}
+            valeur={q.repli?.noms == null ? null : nombre(q.repli.noms)}
+          />
+          <Ligne
+            nonPublie={t.nonPublie}
             terme={t.echecs.pannes}
             valeur={
               q.echecs.pannesConfirmees === null
