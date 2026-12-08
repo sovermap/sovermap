@@ -22,7 +22,7 @@ const chiffres: Chiffres = {
     domaines: 1435,
     probablePourcent: 6.3,
     nonDeterminePourcent: 22,
-    mereNonTrouveePourcent: 0,
+    mereNonTrouveePourcent: 3,
   },
   sousChiffreGouvFr: null,
   serveursDeNoms: null,
@@ -74,7 +74,9 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
       domaines: `1${NBSP}435`,
       auMoins: `10,7${NBSP}%`,
       probable: `6,3${NBSP}%`,
+      // Apart, as on the home page: never added to « maison mère non trouvée » (C.2 of chantier 5).
       nonDetermine: `22,0${NBSP}%`,
+      mereNonTrouvee: `3,0${NBSP}%`,
       ministeres: "2",
       exploitants: "3",
       etatsUnis: "408",

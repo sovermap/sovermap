@@ -110,6 +110,7 @@ describe("the page of answers (components/pages/Reponses.tsx)", () => {
       auMoins: "10,7 %",
       probable: "6,3 %",
       nonDetermine: "22,0 %",
+      mereNonTrouvee: "0,0\u202f%",
       ministeres: "1",
       exploitants: "2",
       etatsUnis: "7",

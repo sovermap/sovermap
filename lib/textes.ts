@@ -13,6 +13,7 @@ export const CLES_DONNEES = [
   "auMoins",
   "probable",
   "nonDetermine",
+  "mereNonTrouvee",
   "ministeres",
   "exploitants",
   "etatsUnis",

@@ -106,8 +106,15 @@ export const llms: typeof Francais.llms = {
     "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument: it measures through the DNS alone, then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   chiffres: "The day’s headline figure",
-  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
-    `On ${jour}: at least ${auMoins} of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union (confirmed by two independent sources); ${probable} more at a “probable” level; ${nonDetermine} “undetermined”. The country of the headquarters, never where the servers are.`,
+  chiffre: (
+    jour: string,
+    auMoins: string,
+    domaines: string,
+    probable: string,
+    nonDetermine: string,
+    mereNonTrouvee: string,
+  ) =>
+    `On ${jour}: at least ${auMoins} of the ${domaines} domains in the ‘State’ scope are served by at least one company that has its headquarters, or whose parent company has its own, outside the European Union (confirmed by two independent sources); ${probable} more at a “probable” level; ${mereNonTrouvee} “parent company not found”; ${nonDetermine} “undetermined”. The country of the headquarters, never where the servers are.`,
   citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",

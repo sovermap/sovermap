@@ -104,8 +104,15 @@ export const llms = {
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",
-  chiffre: (jour: string, auMoins: string, domaines: string, probable: string, nonDetermine: string) =>
-    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne (confirmé par deux sources indépendantes)${NBSP}; ${probable} de plus au niveau «${NBSP}probable${NBSP}»${NBSP}; ${nonDetermine} «${NBSP}non déterminé${NBSP}». Le pays du siège, jamais l’emplacement des serveurs.`,
+  chiffre: (
+    jour: string,
+    auMoins: string,
+    domaines: string,
+    probable: string,
+    nonDetermine: string,
+    mereNonTrouvee: string,
+  ) =>
+    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines du périmètre «${NBSP}État${NBSP}» sont servis par au moins une société qui a son siège, ou dont la maison mère a le sien, hors de l’Union européenne (confirmé par deux sources indépendantes)${NBSP}; ${probable} de plus au niveau «${NBSP}probable${NBSP}»${NBSP}; ${mereNonTrouvee} «${NBSP}maison mère non trouvée${NBSP}»${NBSP}; ${nonDetermine} «${NBSP}non déterminé${NBSP}». Le pays du siège, jamais l’emplacement des serveurs.`,
   citer: (reference: string) => `À citer${NBSP}: ${reference}`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",
