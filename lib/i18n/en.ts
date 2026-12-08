@@ -699,18 +699,9 @@ export const en = {
   carteTerritoires: CARTE_TERRITOIRES_EN,
   carteLire: {
     titre: "How to read this map",
-    couleur:
-      "The colour tells the share of the territory’s domains whose retained headquarters is outside the European Union, confirmed or probable. It is rounded down: “11%” means from 11% to under 12%.",
-    chiffreTitre: "The home page’s figure is stricter: it counts only the headquarters confirmed by two sources.",
-    jamaisSeule:
-      "The colour is never alone: the figures of each territory are in the bubble, in the list beside the map and in the tables of the page.",
-    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) =>
-      `A hatched territory has fewer than ${seuil} domains: a single site would move its share by several points, so no share is given.`,
-    clavier:
-      "By keyboard, the shapes of the map do not take focus: the list beside it does the same. One button per region, then per department, the trail to go back up, the links of the communes and the field to find a commune.",
-    telephone:
-      "On a phone, one finger scrolls the page, two fingers zoom and move the map. Tap a territory to see its figures and go down; the overseas territories have their buttons under the map.",
+    couleur: "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
+    hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
+    usage: "Choose a territory on the map, or with the keyboard in the list beside it, to see its figures and go down to the communes; on a phone, two fingers zoom and move the map.",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,

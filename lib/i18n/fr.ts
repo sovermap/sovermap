@@ -687,14 +687,10 @@ export const fr = {
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: {
     titre: "Comment lire cette carte",
-    couleur: `La couleur dit la part des domaines du territoire dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Elle est arrondie vers le bas${NBSP}: «${NBSP}11${FINE}%${NBSP}» veut dire de 11 à moins de 12${FINE}%.`,
-    chiffreTitre: `Le chiffre de l’accueil est plus strict${NBSP}: il ne compte que les sièges confirmés par deux sources.`,
-    jamaisSeule: `La couleur n’est jamais seule${NBSP}: les chiffres de chaque territoire sont dans la bulle, dans la liste à côté de la carte et dans les tableaux de la page.`,
+    couleur: "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) =>
-      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: un seul site ferait bouger sa part de plusieurs points, elle n’est pas donnée.`,
-    clavier: `Au clavier, les formes de la carte ne prennent pas le focus${NBSP}: la liste à côté fait la même chose. Un bouton par région, puis par département, le fil pour remonter, les liens des communes et le champ de recherche d’une commune.`,
-    telephone: `Au téléphone, un doigt fait défiler la page, deux doigts zooment et déplacent la carte. Touchez un territoire pour voir ses chiffres et descendre${NBSP}; l’outre-mer a ses boutons sous la carte.`,
+    hachures: (seuil: string) => `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
+    usage: "Choisissez un territoire sur la carte, ou au clavier dans la liste à côté, pour voir ses chiffres et descendre jusqu’aux communes ; au téléphone, deux doigts zooment et déplacent la carte.".replace(" ;", `${NBSP};`),
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
