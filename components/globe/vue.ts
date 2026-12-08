@@ -49,35 +49,65 @@ export function arc(a: { lat: number; lon: number }, b: { lat: number; lon: numb
   return points;
 }
 
-/** The view that holds France and every country of arrival: the centre of (about) the smallest cap that contains them. */
+/** How far from France the centre of the resting view may be (radians, 30°): France and Europe stay in front. */
+export const ECART_FRANCE_MAX = 30 * RAD;
+
+/** `de`, brought along the great circle towards `vers` until the two are at most `maximum` radians apart. */
+export function rapprocher(de: Pose, vers: { lat: number; lon: number }, maximum: number): Pose {
+  const omega = angle(de, vers);
+  if (omega <= maximum) return de;
+  const a = surSphere(de.lat, de.lon);
+  const b = surSphere(vers.lat, vers.lon);
+  const t = 1 - maximum / omega;
+  const s = Math.sin(omega) || 1;
+  const k1 = Math.sin((1 - t) * omega) / s;
+  const k2 = Math.sin(t * omega) / s;
+  const { lat, lon } = versLatLon(k1 * a[0] + k2 * b[0], k1 * a[1] + k2 * b[1], k1 * a[2] + k2 * b[2]);
+  return { lat, lon };
+}
+
+/**
+ * The resting view: the middle of the smallest cap that holds France and the countries that weigh (a twentieth of the
+ * heaviest one, at least), never farther than 30° from France. A far country with a domain or two never pulls the view
+ * away from Europe (the view once rested on Asia, France on the edge): its thread goes round the globe, and the visitor
+ * turns to it.
+ */
 export function poseDeRepos(origine: { lat: number; lon: number }, fils: readonly Fil[]): Pose {
-  const pts = [origine, ...fils].map((f) => surSphere(f.lat, f.lon));
   if (fils.length === 0) return { lat: origine.lat, lon: origine.lon };
-  // The weighted mean first (France and the heaviest countries count most), then pushed towards the farthest point
-  // until no point is farther than the others can be: all of them stay well in front of the camera.
-  let c: V3 = [0, 0, 0];
-  const poids = [Math.sqrt(fils.reduce((s, f) => s + f.sites, 0)), ...fils.map((f) => Math.sqrt(f.sites))];
-  pts.forEach((p, i) => {
-    const w = poids[i] ?? 1;
-    c = [c[0] + p[0] * w, c[1] + p[1] * w, c[2] + p[2] * w];
-  });
+  const seuil = Math.max(...fils.map((f) => f.sites)) / 20;
+  const pts = [origine, ...fils.filter((f) => f.sites >= seuil)].map((f) => surSphere(f.lat, f.lon));
   const norme = (v: V3): V3 => {
     const l = Math.hypot(v[0], v[1], v[2]) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   };
-  c = norme(c);
+  // The mean first, then pushed towards the farthest point until no point is much farther than the others.
+  let c = norme(pts.reduce<V3>((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]));
   for (let i = 0; i < 60; i += 1) {
-    let loin = pts[0] ?? c;
+    let loin = c;
     let dmin = 2;
     for (const p of pts) {
       const d = c[0] * p[0] + c[1] * p[1] + c[2] * p[2];
-      if (d < dmin) [dmin, loin] = [d, p];
+      if (d < dmin) [dmin, loin] = [d, [p[0], p[1], p[2]]];
     }
     c = norme([c[0] + (loin[0] - c[0]) * 0.06, c[1] + (loin[1] - c[1]) * 0.06, c[2] + (loin[2] - c[2]) * 0.06]);
   }
-  const { lat, lon } = versLatLon(c[0], c[1], c[2]);
-  // Never seen from too high: the threads must rise above the globe, not lie flat against it.
-  return { lat: Math.max(-30, Math.min(34, lat)), lon };
+  const milieu = versLatLon(c[0], c[1], c[2]);
+  // Never seen from too high (34°: the threads rise above the globe, they do not lie flat against it), never so low that
+  // France is more than 30° away; then the longitude, as far from France's as the 30° still allow at that latitude.
+  const lat = Math.min(34, Math.max(origine.lat - ECART_FRANCE_MAX / RAD, milieu.lat));
+  const cosinus = (Math.cos(ECART_FRANCE_MAX) - Math.sin(lat * RAD) * Math.sin(origine.lat * RAD)) / (Math.cos(lat * RAD) * Math.cos(origine.lat * RAD));
+  const portee = Math.acos(Math.min(1, Math.max(-1, cosinus))) / RAD;
+  const ecart = ((((milieu.lon - origine.lon) % 360) + 540) % 360) - 180;
+  return { lat, lon: origine.lon + Math.max(-portee, Math.min(portee, ecart)) };
+}
+
+/**
+ * Zoomed in, the view never leaves France out of the round window (never a screen of empty ocean): the pose is brought
+ * back towards France as much as needed. At the whole globe (zoom close to 1) the visitor turns where they like.
+ */
+export function garderEnVue(pose: Pose, origine: { lat: number; lon: number }, distance: number, zoom: number): Pose {
+  if (zoom <= 1.15) return pose;
+  return rapprocher(pose, origine, rayonFenetre(distance) * 0.85);
 }
 
 /** The camera's distance that keeps the sphere and the highest thread in the frame (the radius of their envelope). */

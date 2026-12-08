@@ -21,12 +21,13 @@ import {
   Vector3,
 } from "three";
 import { anneau, devant, materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
+import { BORD_CLAIR, HALO, LUMIERE as DIRECTION } from "./eclairage";
 import { graticule, surSphere } from "./geo";
 import { arc, rayonFil } from "./vue";
 import { creerGlobe } from "./moteur";
 
-/** The light, in view space: from the upper left, slightly in front. */
-const LUMIERE = new Vector3(-0.5, 0.45, 0.74).normalize();
+/** The light, in view space: the one of the poster too (eclairage.ts). */
+const LUMIERE = new Vector3(...DIRECTION);
 
 export const creer: Fabrique = (o) =>
   creerGlobe(o, async (groupe, scene) => {
@@ -47,7 +48,7 @@ export const creer: Fabrique = (o) =>
         brillance: { value: m.brillance },
         exposant: { value: m.exposant },
         grain: { value: m.grain },
-        bordClair: { value: j.clair ? 0.12 : 0.32 },
+        bordClair: { value: j.clair ? BORD_CLAIR.clair : BORD_CLAIR.sombre },
       },
       vertexShader: /* glsl */ `
         varying vec3 vNormale;
@@ -116,13 +117,13 @@ export const creer: Fabrique = (o) =>
     await respirer();
     // A discreet atmospheric halo: light added on a dark page, a faint tint on a light one; stronger on the lit side.
     const halo = new Mesh(
-      new SphereGeometry(1.06, 96, 64),
+      new SphereGeometry(HALO.rayon, 96, 64),
       new ShaderMaterial({
         side: BackSide,
         transparent: true,
         depthWrite: false,
         blending: j.clair ? NormalBlending : AdditiveBlending,
-        uniforms: { couleur: { value: new Color(c.halo ?? c.limbe) }, lumiere: { value: LUMIERE }, force: { value: j.clair ? 0.16 : 0.24 } },
+        uniforms: { couleur: { value: new Color(c.halo ?? c.limbe) }, lumiere: { value: LUMIERE }, force: { value: j.clair ? HALO.force.clair : HALO.force.sombre } },
         vertexShader: /* glsl */ `
           varying vec3 vNormale;
           void main() {
@@ -180,6 +181,7 @@ export const creer: Fabrique = (o) =>
       eclat(code) {
         for (const tr of traces) tr.eclat = tr.code === code ? 1 : 0;
       },
+      avancementFils: () => traces.reduce((m, tr) => Math.min(m, tr.u.progres.value), 1),
       animer(t, dt, regard) {
         traces.forEach((tr) => {
           const u = tr.u;

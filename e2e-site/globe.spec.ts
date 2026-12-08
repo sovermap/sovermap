@@ -439,13 +439,13 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
         const s = getComputedStyle(e);
         return { visible: e.dataset["visible"], visibilite: s.visibility, opacite: Number(s.opacity) };
       });
-      // Seen: placed, visible, and past the beginning of its fade-in (the opacity is read in the middle of the transition on a slow runner).
+      // Seen: placed, visible, at its full opacity.
       if (actif !== null)
         expect({ visible: actif.visible, visibilite: actif.visibilite }).toEqual({
           visible: "oui",
           visibilite: "visible",
         });
-      if (actif !== null) expect(actif.opacite).toBeGreaterThan(0.5);
+      if (actif !== null) expect(actif.opacite).toBe(1);
     }
   });
 
@@ -522,33 +522,75 @@ const plaquesPosees = (page: Page) =>
   });
 
 test.describe("le globe arrive d'un coup", () => {
-  test("l'image fixe, ses fils et ses plaques se montrent ensemble, entiers, sans fondu ni fil qui se trace", async ({
+  /** What the page showed at two instants: the first image where it is visible, and the first image of the 3D. */
+  type Arrivee = {
+    visible: { pose: string | null; plaques: number[]; animations: number } | null;
+    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number } | null;
+  };
+  const SONDE = `
+    window.__arrivee = { visible: null, dessin: null };
+    const opacites = () => [...document.querySelectorAll("a.etiquette-pays[data-visible=oui]")].map((p) => Number(getComputedStyle(p).opacity));
+    const animations = () => document.getAnimations().filter((a) => a.playState === "running").length;
+    const op = (s) => Number(getComputedStyle(document.querySelector(s)).opacity);
+    const voir = () => {
+      const main = document.querySelector("main");
+      const scene = document.querySelector(".scene");
+      if (main && scene && Number(getComputedStyle(main).opacity) === 1) {
+        window.__arrivee.visible = { pose: scene.dataset.pose ?? null, plaques: opacites(), animations: animations() };
+        return;
+      }
+      requestAnimationFrame(voir);
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      voir();
+      const scene = document.querySelector(".scene");
+      new MutationObserver((_, o) => {
+        if (scene.dataset.dessin !== "oui") return;
+        o.disconnect();
+        window.__arrivee.dessin = {
+          fils: window.__sovermap3d.avancementFils(),
+          plaques: opacites(),
+          poster: op(".scene-poster"),
+          toile: op(".scene canvas"),
+          animations: animations(),
+        };
+      }).observe(scene, { attributes: true, attributeFilter: ["data-dessin"] });
+    });
+  `;
+
+  test("le chiffre, la recherche et le globe complet se montrent dans la même image ; la 3D le reprend entier, sans fondu", async ({
     page,
   }) => {
-    // The map never arrives: the poster stays (the 3D, once ready, fades it out).
+    await page.addInitScript(SONDE);
+    await page.goto("/");
+    await attendreScene(page, "pret");
+    const vu = await page.evaluate(() => (window as unknown as { __arrivee: Arrivee }).__arrivee);
+    // The first image where the page shows: the plates are placed, each at its full opacity, nothing is fading in.
+    expect(vu.visible?.pose).toBe("oui");
+    expect(vu.visible?.plaques.length).toBeGreaterThanOrEqual(2);
+    expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
+    expect(vu.visible?.animations).toBe(0);
+    // The first image of the 3D: its threads whole, the plates unchanged, the poster gone and the canvas full, at once.
+    expect(vu.dessin?.fils).toBe(1);
+    expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
+    expect(vu.dessin?.poster).toBe(0);
+    expect(vu.dessin?.toile).toBe(1);
+    expect(vu.dessin?.animations).toBe(0);
+    for (const selecteur of [".scene canvas", ".scene-poster"])
+      await expect(page.locator(selecteur)).toHaveCSS("transition-duration", "0s");
+  });
+
+  test("sans la 3D, l'image fixe montre le quadrillage, les côtes, les fils et les plaques entières", async ({ page }) => {
+    // The map never arrives: the poster stays.
     await page.route("**/globe/monde.json", () => new Promise(() => {}));
     await page.goto("/");
-    // The globe stays out of sight until its plates are placed, then everything shows at the same instant.
     await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
-    const vu = await page.evaluate(() => {
-      const scene = document.querySelector<HTMLElement>(".scene");
-      const plaques = [...document.querySelectorAll<HTMLElement>("a.etiquette-pays")].filter(
-        (p) => p.dataset["visible"] === "oui",
-      );
-      return {
-        scene: Number(getComputedStyle(scene as HTMLElement).opacity),
-        poster: Number(getComputedStyle(document.querySelector(".scene-poster") as Element).opacity),
-        plaques: plaques.length,
-        // A plate near the globe's edge is fainter by design: «seen» is more than half, never a plate mid-fade.
-        pleines: plaques.every((p) => Number(getComputedStyle(p).opacity) > 0.5),
-        fondus: document.getAnimations().filter((a) => a.playState === "running").length,
-      };
-    });
-    expect(vu.scene).toBe(1);
-    expect(vu.poster).toBe(1);
-    expect(vu.plaques).toBeGreaterThanOrEqual(2);
-    expect(vu.pleines).toBe(true);
-    expect(vu.fondus).toBe(0);
+    for (const selecteur of [".poster-quadrillage", ".poster-traits path >> nth=1", ".poster-traits path >> nth=2"])
+      expect((await page.locator(selecteur).getAttribute("d"))?.length ?? 0).toBeGreaterThan(500);
+    await expect(page.locator(".scene-poster")).toHaveCSS("opacity", "1");
+    const plaques = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(plaques.length).toBeGreaterThanOrEqual(2);
+    expect(plaques.filter((p) => p.opacite !== 1)).toEqual([]);
   });
 
   test("la 3D démarre d'elle-même, sans geste, sans attente voulue", async ({ page }) => {
@@ -571,7 +613,7 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vues.length).toBeGreaterThanOrEqual(2);
     for (const p of vues) {
       expect(p.visibilite, `la plaque ${p.code} est cachée pendant l'attente`).toBe("visible");
-      expect(p.opacite, `la plaque ${p.code} n'est pas arrivée pendant l'attente`).toBeGreaterThan(0.9);
+      expect(p.opacite, `la plaque ${p.code} n'est pas entière pendant l'attente`).toBe(1);
     }
     // At the right place: on the static scene's layout (the same plates, placed on the same poster), inside the scene's box.
     for (const p of vues) {

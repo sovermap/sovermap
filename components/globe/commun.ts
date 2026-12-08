@@ -47,6 +47,8 @@ export type Scene = {
   zoomMax: number;
   /** Is the globe at rest, swinging by itself? */
   enRepos(): boolean;
+  /** How much of the threads is drawn, the least drawn one (1: all whole, as on the poster). */
+  avancementFils(): number;
   /** A small image of the globe as drawn now (a data address), for the next page to show at once. */
   instantane(largeurMax: number): string | null;
   calme(): void;
@@ -59,6 +61,8 @@ export type Options = {
   origine: Fil;
   jetons: Jetons;
   reduit: boolean;
+  /** No swing at rest (set by the measures only: scripts/design). */
+  fixe?: boolean;
   /** The view of the previous page of the session (the language switch keeps it), or null. */
   reprise: Etat | null;
 };
