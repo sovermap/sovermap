@@ -10,7 +10,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, paysDuSlug, paysHorsUE, societesDuPays } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
-import { controleSimple } from "@/lib/i18n/controles";
+import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -91,7 +91,7 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
                 <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
                   {s.nom}
                 </Link>
-                {s.controle === null ? null : <p>{controleSimple(cle, langue)}</p>}
+                {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
                 <p className="valeur">{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
             ))}

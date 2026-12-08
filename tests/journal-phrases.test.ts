@@ -57,7 +57,7 @@ describe("a change of the journal, said in a sentence", () => {
 
   it("says a network with no company, and a server with no operator", () => {
     expect(dire(changement("serveursDeNoms", "x|false|AS64496", "x|false|alpha;"))).toBe(
-      "noms gérés par un réseau sans société reliée (AS64496) → Alpha (France) et un exploitant non déterminé",
+      "noms gérés par un réseau sans société reliée (AS64496) → Alpha (France) et un serveur sans exploitant identifié",
     );
   });
 
@@ -67,6 +67,29 @@ describe("a change of the journal, said in a sentence", () => {
     );
     expect(dire(changement("serveursDeNoms", "x|true|alpha;beta", "x|true|beta;alpha"))).toBe(
       "noms gérés par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : d’autres serveurs, mêmes exploitants",
+    );
+  });
+
+  // Seen on 06/12 (a silent name server, a truncated record): neither is a new operator.
+  it("never makes a new operator out of a silent server or a missing detail", () => {
+    expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha", "x|false|alpha;"))).toBe(
+      "noms gérés par Alpha (France) : un serveur sans exploitant identifié en plus",
+    );
+    expect(dire(changement("serveursDeNoms", "x|false|alpha;", "x|false|alpha"), "en")).toBe(
+      "domain names run by Alpha (France): one server with no identified operator fewer",
+    );
+    expect(dire(changement("messagerie", "x|false|", "x|false|alpha"))).toBe(
+      "courriel reçu par Alpha (France) : détail d’avant non disponible",
+    );
+    expect(dire(changement("messagerie", "x|false|alpha", "x|false|"))).toBe(
+      "courriel reçu par Alpha (France) → détail non disponible ce jour-là",
+    );
+  });
+
+  it("keeps the parent's seat of a company that is gone from the day's index", () => {
+    // F5 Networks SARL is French, its parent American: both are said, from the referential.
+    expect(dire(changement("adresses", "x|true|f5-networks-sarl|", "x|false|alpha|"))).toContain(
+      "maison mère : États-Unis, hors UE",
     );
   });
 

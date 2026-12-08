@@ -536,8 +536,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     ],
     ["The site’s security headers (no third-party domain allowed)."],
   ],
-  // The chain was measured on 01/12/2026 (the section's title says so); the page's text was last revised on 03/12/2026,
-  // as the French page.
+  // The chain was measured on 01/12/2026 (checked again on 08/12/2026): no date on screen, as the French page.
   revision: REVISION_C5,
 });
 

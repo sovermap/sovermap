@@ -612,6 +612,7 @@ export const en = {
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",
+    regionUnique: "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
     conseilRegional: "Sites of the regional council",
     conseilDepartemental: "Sites of the departmental council",
     conseilCollectivite: "Sites of the local authority",
@@ -665,6 +666,11 @@ export const en = {
       mereNonTrouvee: "parent company not found",
       reseauSeul: (reseau: string) => `a network with no company linked to it (${reseau})`,
       sansExploitant: "an operator we could not determine",
+      serveurInconnu: "a server with no identified operator",
+      serveurEnPlus: "one more server with no identified operator",
+      serveurEnMoins: "one server with no identified operator fewer",
+      avantInconnu: "earlier detail not available",
+      sansDetail: "detail not available that day",
       serveurs: (n: number) => (n === 1 ? "1 server" : `${n} servers`),
       autresServeurs: "other servers, same operators",
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
@@ -686,7 +692,7 @@ export const en = {
     honnetete:
       "The country of the retained headquarters (the operator’s or its parent company’s, the farther one), not the location of the servers.",
     domaines: (n: string, etat: string) =>
-      `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} French government`,
+      `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} French government domains`,
     societes: "Operators",
     base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the level of proof. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",

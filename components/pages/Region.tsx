@@ -108,6 +108,8 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       </section>
       <section className="releve" aria-labelledby="region-departements">
         <h2 id="region-departements">{t.departements}</h2>
+        {/* A région of one département (overseas): the map gives the région, which counts its own council's sites too. */}
+        {departements.length === 1 && region.conseil.length > 0 ? <p className="releve-note">{t.regionUnique}</p> : null}
         <table className="releve-table liste-releve" aria-labelledby="region-departements">
           <thead>
             <tr>

@@ -82,7 +82,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "imagina-international": PARTICULIERS,
   oditop: [
-    "Détenue en majorité par le fonds d’investissement Seven2 (Paris).",
+    "Détenue en majorité par la société de gestion Seven2 (Paris).",
     "Majority-owned by Seven2, a Paris private equity firm.",
   ],
   "mk-netzdienste": PARTICULIERS,
@@ -150,4 +150,27 @@ export function controleSimple(cle: string, langue: Langue): string | null {
   const phrase = Object.hasOwn(PHRASES, cle) ? PHRASES[cle] : undefined;
   if (phrase === undefined) return null;
   return langue === "en" ? phrase[1] : typographie(phrase[0]);
+}
+
+/** English sentences that start with a proper adjective keep their capital. */
+const NOM_PROPRE = /^(?:French|Swiss|Austrian|Vietnamese|European|Spanish|Latvian|Japanese|Swedish)\b/;
+
+/**
+ * The sentence for a company of the day's index. The published statement is the one of the head of its chain
+ * (pipeline/societes.ts): for a subsidiary the sentence names that parent, so nothing is said of the subsidiary itself.
+ */
+export function phraseDeControle(
+  cle: string,
+  societe: { mere: string | null; maillons: readonly { cle: string; nom: string }[] },
+  langue: Langue,
+): string | null {
+  const tete = societe.mere ?? cle;
+  const phrase = controleSimple(tete, langue);
+  if (phrase === null || tete === cle) return phrase;
+  const nom = societe.maillons.find((m) => m.cle === tete)?.nom;
+  if (nom === undefined) return null;
+  // « X, its parent: no parent company » would read oddly: the parent's name says it.
+  if (PHRASES[tete] === SANS_MERE) return langue === "en" ? `Parent company: ${nom}.` : `Maison mère\u00a0: ${nom}.`;
+  const suite = NOM_PROPRE.test(phrase) ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1);
+  return langue === "en" ? `${nom}, its parent company: ${suite}` : `${nom}, sa maison mère\u00a0: ${suite}`;
 }

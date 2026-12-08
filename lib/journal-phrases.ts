@@ -1,14 +1,16 @@
 // A change of the journal said in a sentence (C.1 of chantier 5): who served before and who serves now, each with the
 // country of its seat, never the collection's raw fields. Pure: the day's index of companies names them, and the
-// referential names one the index no longer holds.
+// referential names one the index no longer holds. A server with no operator in the signature may only be silent that
+// day: it is never said as a new operator.
 import type { Changement, Couche } from "@/lib/donnees/journal";
 import { paysHorsUE } from "@/lib/donnees/pays";
 import { nomPays, type IndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
+import { chaineDepuisSociete, siegeRetenu, type ReferentielSocietes } from "@/pipeline/societes";
 import referentiel from "@/referentiels/societes.json";
 
-const REFERENTIEL = referentiel.societes as unknown as Readonly<Record<string, { nom: string; pays: string }>>;
+const REFERENTIEL = referentiel as unknown as ReferentielSocietes;
 
 /** One side of a change: the operators' keys, whether a CDN serves, and how many servers (name servers, email). */
 export type Cote = { cles: string[]; cdn: boolean; serveurs: number };
@@ -26,18 +28,27 @@ export function lireCote(couche: Couche, signature: string): Cote {
   };
 }
 
-/** A company, or a network, with the country of its seat and, when it counts, its parent's. */
-function exploitant(cle: string, societes: IndexSocietes, langue: Langue): string {
-  const t = dictionnaire(langue).journal.phrase;
-  if (cle === "") return t.sansExploitant;
-  if (/^AS\d+$/.test(cle)) return t.reseauSeul(cle);
+/** A company of the day's index, or else of the referential with its chain: its name, its seat, the retained one. */
+function societeDe(cle: string, societes: IndexSocietes): { nom: string; pays: string; retenu: string | null } | null {
   const duJour = societes.get(cle);
-  const connue = duJour ?? (Object.hasOwn(REFERENTIEL, cle) ? REFERENTIEL[cle] : undefined);
-  if (connue === undefined) return t.sansExploitant;
+  if (duJour !== undefined) return { nom: duJour.nom, pays: duJour.pays, retenu: duJour.paysRetenu };
+  if (!Object.hasOwn(REFERENTIEL.societes, cle)) return null;
+  const { societe, mere } = chaineDepuisSociete(cle, REFERENTIEL);
+  if (societe === null) return null;
+  return { nom: societe.nom, pays: societe.pays, retenu: siegeRetenu(societe.pays, mere?.pays ?? null).pays };
+}
+
+/** A company, or a network, with the country of its seat and, when it counts, its parent's. */
+function exploitant(cle: string, couche: Couche, societes: IndexSocietes, langue: Langue): string {
+  const t = dictionnaire(langue).journal.phrase;
+  if (cle === "") return couche === "adresses" ? t.sansExploitant : t.serveurInconnu;
+  if (/^AS\d+$/.test(cle)) return t.reseauSeul(cle);
+  const connue = societeDe(cle, societes);
+  if (connue === null) return t.sansExploitant;
   const nom = (code: string) => nomPays(code, langue) ?? code;
   const situe = (code: string) => (paysHorsUE(code) ? t.horsUE(nom(code)) : nom(code));
   // The seat that gives the category (the company's or its parent's); null when the parent was not found.
-  const retenu = duJour === undefined ? connue.pays : duJour.paysRetenu;
+  const retenu = connue.retenu;
   const lieux =
     retenu === null
       ? [situe(connue.pays), t.mereNonTrouvee]
@@ -48,12 +59,12 @@ function exploitant(cle: string, societes: IndexSocietes, langue: Langue): strin
 }
 
 /** Who serves on one side, joined: « A (France) et B (États-Unis, hors UE) ». */
-const operateurs = (cote: Cote, societes: IndexSocietes, langue: Langue): string =>
-  cote.cles.map((c) => exploitant(c, societes, langue)).join(dictionnaire(langue).journal.phrase.et);
+const operateurs = (couche: Couche, cote: Cote, societes: IndexSocietes, langue: Langue): string =>
+  cote.cles.map((c) => exploitant(c, couche, societes, langue)).join(dictionnaire(langue).journal.phrase.et);
 
 function decrire(couche: Couche, cote: Cote, societes: IndexSocietes, langue: Langue): string {
   const t = dictionnaire(langue).journal.phrase;
-  const qui = operateurs(cote, societes, langue);
+  const qui = operateurs(couche, cote, societes, langue);
   switch (couche) {
     case "adresses":
       return cote.cdn ? t.diffuse(qui) : t.heberge(qui);
@@ -73,21 +84,30 @@ export function phraseDuChangement(changement: Changement, societes: IndexSociet
   const t = dictionnaire(langue).journal.phrase;
   const avant = lireCote(changement.couche, changement.avant);
   const apres = lireCote(changement.couche, changement.apres);
+  const dire = (cote: Cote) => decrire(changement.couche, cote, societes, langue);
+  if (changement.couche !== "adresses") {
+    const connus = (cote: Cote): Cote => ({ ...cote, cles: cote.cles.filter((c) => c !== "") });
+    const a = connus(avant);
+    const b = connus(apres);
+    if (a.cles.length === 0 && b.cles.length > 0) return t.precise(dire(b), t.avantInconnu);
+    if (b.cles.length === 0 && a.cles.length > 0) return `${dire(a)} → ${t.sansDetail}`;
+    const muetAvant = a.cles.length < avant.cles.length;
+    const muetApres = b.cles.length < apres.cles.length;
+    if (a.cles.join("|") === b.cles.join("|") && muetAvant !== muetApres)
+      return t.precise(dire(b), muetApres ? t.serveurEnPlus : t.serveurEnMoins);
+  }
   const memes = avant.cdn === apres.cdn && avant.cles.join("|") === apres.cles.join("|");
   if (!memes) {
     // The role is said again only when it changes (hosted by → delivered by).
-    const ensuite =
-      avant.cdn === apres.cdn
-        ? operateurs(apres, societes, langue)
-        : decrire(changement.couche, apres, societes, langue);
-    return `${decrire(changement.couche, avant, societes, langue)} → ${ensuite}`;
+    const ensuite = avant.cdn === apres.cdn ? operateurs(changement.couche, apres, societes, langue) : dire(apres);
+    return `${dire(avant)} → ${ensuite}`;
   }
   // The same operators before and after: what changed is their servers.
   const detail =
     avant.serveurs === apres.serveurs
       ? t.autresServeurs
       : `${t.serveurs(avant.serveurs)} → ${t.serveurs(apres.serveurs)}`;
-  return t.precise(decrire(changement.couche, apres, societes, langue), detail);
+  return t.precise(dire(apres), detail);
 }
 
 /** The same, standing alone: with its capital. */

@@ -181,7 +181,9 @@ function etatAdresses(r: NonNullable<Radiographie["web"]>, t: Dictionnaire["radi
     case "nodata":
       return avecCode(t.adresses.nodata, "NODATA");
     case "echec": {
-      const phrase = r.echec?.confirmePar ? t.adresses.echecConfirme(r.echec.confirmePar) : t.adresses.echec;
+      const par = r.echec?.confirmePar;
+      const nom = par && par in t.resolveurs ? t.resolveurs[par as keyof typeof t.resolveurs] : par;
+      const phrase = nom ? t.adresses.echecConfirme(nom) : t.adresses.echec;
       return avecCode(phrase, r.echec?.code ?? t.nonDetermine);
     }
     default: {

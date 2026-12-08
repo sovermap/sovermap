@@ -1339,12 +1339,12 @@ Chiffres du commit `6c62e508…` du 14/11/2026. Les positions changent à chaque
 
 ## Attributions à afficher sur la page Données
 
-Relue le 22/11/2026 (F.1). La page Données les affiche, chacune avec la date réelle du fichier dont l'état du jour est fait (`lib/donnees/attributions.ts`) : les dates des téléchargements du jour et des copies datées viennent de `etat.json` (ses sources et ses versions) ; celles des pays et des sociétés, des référentiels avec lesquels le site est construit. Une source dont l'état ne donne pas la date n'est pas affichée : jamais une date fausse. Aucune ne suggère un aval du producteur.
+Relue le 22/11/2026 (F.1). La page Données les affiche (`lib/donnees/attributions.ts`), avec la date réelle de la donnée quand la licence ou les conditions la demandent ; depuis le 08/12/2026, les attributions qui n'en demandent aucune (IPtoASN, GLEIF, Office des publications) sont sans date : les dates des téléchargements du jour et des copies datées viennent de `etat.json` (ses sources et ses versions) ; celles des pays et des sociétés, des référentiels avec lesquels le site est construit. Une source dont l'état ne donne pas la date n'est pas affichée : jamais une date fausse. Aucune ne suggère un aval du producteur.
 
 Précisions de cette relecture :
 - **DILA** : le nom daté du fichier JSON contenu dans l'archive (`dila_refOrga_admin_Etat_fr_<AAAAMMJJ>.json`, publié dans `etat.json`), et l'adresse longue de l'archive téléchargée (`…/FluxAnneeCourante/dila_refOrga_admin_Etat_fr_latest.zip`) ; les deux tirets cadratins du modèle deviennent des virgules (DESIGN.md § 8.3), sans rien retirer de ce que la DILA exige.
 - **RIPE NCC** : la date de la copie du jour des fichiers « split » est ajoutée.
-- **Insee (Sirene) et GLEIF** : leurs fiches sont lues une à une (API Recherche d'entreprises, fiche 32 ; GLEIF, fiche 31), sans fichier copié ; la date affichée est celle de la dernière lecture (« données lues le <date> », « lues le <date> »).
+- **Insee (Sirene) et GLEIF** : leurs fiches sont lues une à une (API Recherche d'entreprises, fiche 32 ; GLEIF, fiche 31), sans fichier copié ; la date affichée pour l'Insee est celle de la dernière lecture (« données lues le <date> ») ; GLEIF, dont les conditions n'en demandent pas, n'en montre aucune.
 - **Union européenne, CC BY 4.0** : « Copyright Union européenne, <année> » ; le signe « © » n'est pas employé dans les textes du site.
 - **SIG et MESR** : affichés dès que l'état du jour nomme leurs copies datées (périmètre, C.5).
 
@@ -1355,7 +1355,7 @@ Précisions de cette relecture :
 - **Ministère de l'Enseignement supérieur** : « Principaux établissements d'enseignement supérieur, mis à jour le <date>, Licence Ouverte ».
 - **Insee** : « base Sirene (www.insee.fr), données du <date> ».
 - **RIPE NCC** : « RIPE Database (RIPE NCC), soumise aux RIPE Database Terms and Conditions » (noms des organisations de la région du RIPE).
-- **Office des publications de l'Union européenne** (fiches 43 et 44) : « Source : Office des publications de l'Union européenne, EU Vocabularies (table « Countries and territories ») et Code de rédaction interinstitutionnel, lus le <date> ».
+- **Office des publications de l'Union européenne** (fiches 43 et 44) : « Source : Office des publications de l'Union européenne, EU Vocabularies (table « Countries and territories ») et Code de rédaction interinstitutionnel ».
 - **Union européenne, CC BY 4.0** (fiches 45 et 46) : « © Union européenne, <date>, CC BY 4.0 » (liste des États membres, décisions d'adéquation de la Commission).
 - **Insee, Licence Ouverte** (fiche 48), si le contrôle des codes est cité : « Insee, Code officiel géographique, pays et territoires étrangers au 01/01/2026 ».
 - **DILA** (fiche 50) : « Source : Service-Public.gouv.fr / DILA — Annuaire de l'administration, Base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du <date>, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory, copie du <date du commit>) — Licence Ouverte 2.0 ».
@@ -1367,7 +1367,7 @@ Précisions de cette relecture :
 **De courtoisie :**
 - registres Internet régionaux : « fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC) » ;
 - « IP → AS : IPtoASN (iptoasn.com), PDDL 1.0 » ;
-- « Données LEI : GLEIF, copie du <date> », sans la marque GLEIF ;
+- « Données LEI : GLEIF. », sans la marque GLEIF ;
 - « Fond de carte : Natural Earth (domaine public) » ;
 - « Domaines enregistrés : Public Suffix List (publicsuffix.org), MPL 2.0, version du <date> » ;
 - « Références des décisions de l'UE : Cellar, Office des publications de l'Union européenne » (fiche 47).

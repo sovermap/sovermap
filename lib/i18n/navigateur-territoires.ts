@@ -12,7 +12,7 @@ const NBSP = " ";
 export const CARTE_TERRITOIRES_FR = {
   commun: {
     mesure: "Part des domaines servis hors de l’Union européenne",
-    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part.`,
+    definition: `Pour chaque territoire, la part de ses domaines dont le siège retenu est hors de l’Union européenne, confirmé ou probable. Les domaines dont le siège n’est pas déterminé, ou dont le nom ne répond pas, comptent dans le total, jamais dans la part. La part est arrondie à l’unité inférieure.`,
     legende: "Légende",
     paliers: [`moins de 5${FINE}%`, `5 à 10${FINE}%`, `10 à 15${FINE}%`, `15 à 20${FINE}%`, `20${FINE}% ou plus`],
     peu: (seuil: string) => `moins de ${seuil}${NBSP}domaines${NBSP}: part trop fragile pour se comparer`,
@@ -70,7 +70,7 @@ export const CARTE_TERRITOIRES_EN = {
   commun: {
     mesure: "Share of domains served outside the European Union",
     definition:
-      "For each territory, the share of its domains whose retained headquarters is outside the European Union, confirmed or probable. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share.",
+      "For each territory, the share of its domains whose retained headquarters is outside the European Union, confirmed or probable. Domains whose headquarters is not determined, or whose name does not answer, count in the total, never in the share. The share is rounded down to the whole number.",
     legende: "Legend",
     paliers: ["under 5%", "5 to 10%", "10 to 15%", "15 to 20%", "20% or more"],
     peu: (seuil: string) => `fewer than ${seuil} domains: too fragile a share to compare`,
