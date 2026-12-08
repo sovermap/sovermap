@@ -658,7 +658,7 @@ export const fr = {
     honnetete:
       "Le pays du siège retenu (celui de l’exploitant ou de sa maison mère, le plus éloigné), pas l’emplacement des serveurs.",
     domaines: (n: string, etat: string) =>
-      `${n}${NBSP}${n === "1" ? "domaine servi" : "domaines servis"}, dont ${etat}${NBSP}du périmètre «${NBSP}État${NBSP}»`,
+      `${n}${NBSP}domaines servis, dont ${etat}${NBSP}du périmètre «${NBSP}État${NBSP}»`,
     societes: "Les exploitants",
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
   },

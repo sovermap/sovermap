@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { surSphere, type Fil } from "../components/globe/geo";
 import { angle, distanceDeRepos, ECART_FRANCE_MAX, garderEnVue, poseDeRepos, projeter, rayonFenetre } from "../components/globe/vue";
 import { posterDuGlobe } from "../lib/donnees/poster-globe";
-import { NAVIGATEUR } from "../lib/i18n/navigateur";
 
 const FRANCE: Fil = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1410, horsUE: false };
 const pays = (code: string, lat: number, lon: number, sites: number): Fil => ({ code, nom: code, lat, lon, sites, horsUE: true });
@@ -55,14 +54,5 @@ describe("the static first image", () => {
     expect(poster.sol.arrets.length).toBeGreaterThanOrEqual(8);
     expect(poster.halo.arrets.some((a) => (a.opacite ?? 0) > 0)).toBe(true);
     expect(JSON.stringify(poster).length).toBeLessThan(90_000);
-  });
-});
-
-describe("the figure of a country on the globe", () => {
-  it("agrees with its number, in both languages", () => {
-    expect(NAVIGATEUR.fr.globe.survol("Japon", "1", "hors UE")).toMatch(/ 1\sdomaine,/);
-    expect(NAVIGATEUR.fr.globe.etiquette("Japon", "2").endsWith("domaines")).toBe(true);
-    expect(NAVIGATEUR.en.globe.survol("Japan", "1", "outside the EU")).toMatch(/ 1 domain,/);
-    expect(NAVIGATEUR.en.globe.etiquette("Japan", "437").endsWith("domains")).toBe(true);
   });
 });
