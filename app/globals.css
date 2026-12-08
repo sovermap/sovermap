@@ -1070,8 +1070,8 @@
     }
 
     .atlas-globe .scene {
-      max-height: calc(100svh - 10rem);
-      margin: 0 auto;
+      max-height: calc(100svh - 13.25rem);
+      margin: 0 auto 3.25rem;
     }
 
     /* The search under the figures, on the left; the globe on the right (on a phone: the search after the globe). */
@@ -1434,7 +1434,7 @@
 }
 
 /* The globe of the Atlas (DESIGN.md §8): the canvas, the labels and their leader lines in HTML and SVG over it, the
-   buttons in the bottom corners, the static fallback. Colours from the tokens above only. Moved here from
+   the buttons under it, the static fallback. Colours from the tokens above only. Moved here from
    components/globe/globe.css on 23/11/2026 (D.4: one stylesheet, and one script, fewer on the Atlas's first view),
    unchanged and outside any layer, as it was: these rules keep their precedence over the components layer. */
 .cache {
@@ -1449,7 +1449,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  overflow: hidden;
+  /* Room for the buttons, under the square: zoomed in, the globe fills the square and must not run under them. */
+  margin-bottom: 3.25rem;
   isolation: isolate;
   /* A double click zooms the globe: it never selects the words of a plate. */
   -webkit-user-select: none;
@@ -1463,7 +1464,6 @@
   display: block;
   touch-action: pan-y;
   opacity: 0;
-  transition: opacity 900ms var(--ease-courbe);
 }
 .scene canvas[data-pret="oui"] {
   opacity: 1;
@@ -1473,21 +1473,39 @@
   /* Exploring: a finger that lands on a plate turns or pinches the globe, it does not scroll or zoom the page. */
   touch-action: none;
 }
-/* The static first image of the scene (the poster), drawn by the server: the sphere, the land and the threads at the
-   resting view. It stays until the live scene (or the previous page's image of it) takes over. */
+/* The static first image of the scene (the poster), drawn by the server: the same picture as the live scene's first one.
+   It stays until the live scene (or the previous page's image of it) takes its place, in one frame, with no fade: a fade
+   would let the page show through and the globe turn pale (measured, chantier 5, B.1). */
 .scene-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 900ms var(--ease-courbe);
 }
-.scene[data-etat="pret"] .scene-poster,
+.scene[data-dessin="oui"] .scene-poster,
 .scene[data-reprise="oui"] .scene-poster {
   opacity: 0;
 }
-.scene[data-reprise="oui"] .scene-poster {
-  transition: none;
+/* Hairlines and dots at the live scene's sizes, in screen pixels whatever the size of the globe. */
+.poster-traits path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+.poster-traits .poster-quadrillage {
+  stroke-linecap: square;
+  stroke-width: 0.95px;
+  stroke-opacity: 0.57;
+}
+@media (min-resolution: 1.5dppx) {
+  .poster-traits path:not(.poster-quadrillage) {
+    stroke-width: 0.5px;
+  }
+}
+@media (min-width: 62rem) {
+  .poster-traits .poster-quadrillage {
+    stroke-width: 1.25px;
+    stroke-opacity: 0.72;
+  }
 }
 .scene-instantane {
   position: absolute;
@@ -1495,12 +1513,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.scene[data-reprise="oui"] canvas,
-.scene[data-repris="oui"] canvas,
-.scene[data-repris="oui"] .scene-poster {
-  /* The view of the previous page is back: the live scene takes over at once, with no fade through a paler globe. */
-  transition: none;
 }
 /* Zoomed in, the globe fills the scene: it is seen through a round window, never as a dark rectangle. */
 .scene canvas,
@@ -1519,25 +1531,27 @@
   pointer-events: none;
   overflow: visible;
 }
-/* The globe arrives whole and at once (the owner's answer, 05/12/2026): the poster, the threads and the plates stay out of sight
-   until the plates are placed (the scene then carries data-pose), then show together, with the figure and the search that
-   were there from the first image. Without script, or if the fonts never come, it shows itself after three seconds. */
-.scene {
+/* The home page arrives whole and at once (the owner's answer, 05/12/2026): the figure, the search and the globe with
+   its plates show in the same image, once the plates are placed (the scene then carries data-pose). Without script it all
+   shows at once; if the script or the fonts are slow, after four seconds. */
+.contenu:has(.atlas-haut .scene:not([data-pose="oui"])) {
   opacity: 0;
-  animation: scene-visible 0s 3s forwards;
+  animation: scene-visible 0s 4s forwards;
 }
-.scene[data-pose="oui"] {
-  opacity: 1;
-  animation: none;
+@media (scripting: none) {
+  .contenu:has(.atlas-haut .scene:not([data-pose="oui"])) {
+    opacity: 1;
+    animation: none;
+  }
 }
 @keyframes scene-visible {
   to {
     opacity: 1;
   }
 }
-/* Out of sight, nothing is in transition: the plates and their lines are already at their opacity when the globe shows. */
-.scene:not([data-pose="oui"]) .etiquette-pays,
-.scene:not([data-pose="oui"]) .filets line {
+/* A plate fades only while the live globe turns (a country going behind it); never as it arrives. */
+.scene:not([data-dessin="oui"]) .etiquette-pays,
+.scene:not([data-dessin="oui"]) .filets line {
   transition: none;
 }
 /* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
@@ -1638,12 +1652,15 @@ a.etiquette-pays:focus-visible {
 .scene-bulle[data-hors="oui"] {
   border-color: var(--color-accent);
 }
-/* The buttons sit in the bottom corners, outside the disc of the globe; the space between them lets the globe through. */
+/* The buttons sit just under the square of the globe, never over it. */
+.scene[data-etat="repli"] {
+  margin-bottom: 0;
+}
 .scene-outils {
   position: absolute;
   left: 0.25rem;
   right: 0.25rem;
-  bottom: 0.25rem;
+  top: calc(100% + 0.25rem);
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -1652,8 +1669,14 @@ a.etiquette-pays:focus-visible {
 .scene-outils .bouton {
   pointer-events: auto;
 }
-.bouton-explorer {
+.scene-outils .bouton-explorer {
+  display: none;
   margin-right: auto;
+}
+@media (pointer: coarse) {
+  .scene-outils .bouton-explorer {
+    display: inline-flex;
+  }
 }
 .bouton-zoom {
   font-size: 1.25rem;

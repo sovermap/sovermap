@@ -15,7 +15,7 @@ import { jsonLdSite } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
 import { Globe } from "@/components/globe/Globe";
 import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
-import { terreDuPoster } from "@/lib/donnees/poster-globe";
+import { posterDuGlobe } from "@/lib/donnees/poster-globe";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
@@ -72,8 +72,8 @@ export async function Atlas({ langue }: { langue: Langue }) {
   if (etat.statut !== "ok" || chiffres === null || index === null) indisponible();
   const fils = filsDe(index, langue);
   const origine = origineDe(index, langue);
-  // The land of the globe's static first image, seen from the resting view (the live scene takes over from it).
-  const terre = terreDuPoster(poseDeRepos(origine, fils), distanceDeRepos(origine, fils));
+  // The globe's static first image, seen from the resting view: the live scene takes its place unchanged.
+  const poster = posterDuGlobe(poseDeRepos(origine, fils), distanceDeRepos(origine, fils));
   const liens: Record<string, string> = {};
   for (const f of [origine, ...fils]) {
     const slug = slugDuCode(f.code);
@@ -90,7 +90,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
         </div>
         <div className="atlas-globe-bloc">
           <div className="atlas-globe">
-            <Globe fils={fils} origine={origine} liens={liens} terre={terre} langue={langue} />
+            <Globe fils={fils} origine={origine} liens={liens} poster={poster} langue={langue} />
           </div>
           <p className="releve-note">{d.globe.honnetete}</p>
           <details className="atlas-lire">

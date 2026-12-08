@@ -4,7 +4,7 @@
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
 import { adoucir, respirer, type Options, type Scene } from "./commun";
 import { indexPays, surSphere, versLatLon } from "./geo";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, garderEnVue, poseDeRepos, projeter, RAD, tangente, zoomPourFil, type Pose } from "./vue";
 
 
 /** What the dressing may ask: how much a point of the globe faces the camera now (1 in front, below 0 behind). */
@@ -16,6 +16,8 @@ export type Habit = {
   redimensionner?: (diametre: number, dpr: number) => void;
   /** Lights the thread of a country (null: none). */
   eclat?: (code: string | null) => void;
+  /** How much of the threads is drawn, the least drawn one (1: all whole). */
+  avancementFils?: () => number;
   liberer?: () => void;
 };
 
@@ -58,8 +60,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   let vLon = 0;
   let vLat = 0;
   let tenu = false;
-  // At rest the globe swings gently around its resting view (never a full turn: every country stays in sight).
-  let derive = !o.reduit && o.reprise === null;
+  // At rest the globe swings gently around its resting view (never a full turn: France stays in sight).
+  let derive = !o.reduit && !o.fixe && o.reprise === null;
   let phase = 0;
   let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;
   let maintenant = 0;
@@ -160,6 +162,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
           }
         }
       }
+      // Zoomed in, France stays in the round window: never a screen of empty ocean (vue.ts).
+      ({ lat, lon } = garderEnVue({ lat, lon }, o.origine, distance(), zoom));
       orienter();
       groupe.updateMatrixWorld(true);
       regard.zoom = zoom;
@@ -233,6 +237,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     },
     etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
     enRepos: () => derive && !cible,
+    avancementFils: () => habit.avancementFils?.() ?? 1,
     instantane(largeurMax) {
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
       const c = o.canvas;

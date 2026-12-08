@@ -14,28 +14,63 @@ import { enregistrer, lire, memoriser } from "@/lib/etat-page";
 import { IMAGE_MAX, longitudeRamenee, urlDeImage, validerReprise } from "./reprise";
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
+import type { PosterGlobe } from "./poster";
 import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
 import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
-type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; terre: string; langue: Langue };
+type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; poster: PosterGlobe; langue: Langue };
 
 /** Exposed for the measures (scripts/design): frame rate, pixel density, the plates as placed. */
-type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number } };
+type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number }; avancementFils?: () => number };
 declare global {
   interface Window {
     __sovermap3d?: Mesure;
     /** Set by the filming script only: a steady quality, whatever the frame rate. */
     __sovermapQualiteFixe?: boolean;
+    /** Set by the measuring script only: no swing at rest, so that two images of the same view compare. */
+    __sovermapSansDerive?: boolean;
   }
 }
 
-/** The static scene (the poster): drawn from the geometry of the live one, at the resting view. Never drawn again by a tap on a button. */
-const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { fils: Fil[]; origine: Fil; terre: string; pose: Pose; distance: number }) {
+/** A radial gradient of the poster's light, in the 1000-unit square. */
+const Lumiere = ({ id, d }: { id: string; d: PosterGlobe["mer"] }) => (
+  <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={d.cx} cy={d.cy} r={d.r}>
+    {d.arrets.map((s) => (
+      <stop key={s.a} offset={s.a} stopColor={s.couleur} stopOpacity={s.opacite ?? 1} />
+    ))}
+  </radialGradient>
+);
+
+/**
+ * The static scene (the poster): what the live one draws at the resting view, in the same order, so that the 3D takes its
+ * place without a visible change: the halo, the sphere and its light, the land, the graticule, coasts and borders, the
+ * threads, the rings at the countries of arrival, France. Never drawn again by a tap on a button.
+ */
+const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: { fils: Fil[]; origine: Fil; poster: PosterGlobe; pose: Pose; distance: number }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const c = JETONS.scene;
   // The silhouette of the sphere in the 1000-unit square.
   const rayon = 500 / (Math.sqrt(distance * distance - 1) * tangente(1));
+  const sur = (p: [number, number, number]) => {
+    const q = projeter(p, pose, distance, 1);
+    return { x: q.x * 1000, y: q.y * 1000, face: q.face };
+  };
+  const ecrire = (pts: { x: number; y: number }[]) => `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}`;
+  /** A flat ring laid on the sphere at a place, as the live scene lays it (commun.ts, `anneau`): an outline in space. */
+  const anneau = (lat: number, lon: number, r: number) => {
+    const n = surSphere(lat, lon, 1);
+    const est = surSphere(0, lon + 90, 1);
+    const nord: [number, number, number] = [n[1] * est[2] - n[2] * est[1], n[2] * est[0] - n[0] * est[2], n[0] * est[1] - n[1] * est[0]];
+    const pts = Array.from({ length: 33 }, (_, i) => {
+      const t = (i / 32) * 2 * Math.PI;
+      const k = (j: 0 | 1 | 2) => n[j] * 1.0025 + (est[j] * Math.cos(t) + nord[j] * Math.sin(t)) * r;
+      return sur([k(0), k(1), k(2)]);
+    });
+    return ecrire(pts);
+  };
+  /** The width on screen (in the square's units) of something `taille` radii wide at the place's depth. */
+  const largeurA = (taille: number, p: [number, number, number]) => (taille * 500) / (tangente(1) * projeter(p, pose, distance, 1).profondeur);
   const fil = (f: Fil) => {
     const pts = arc(origine, f, 64, 1 + rayonFil(f.sites) + 0.0015);
     const devant: string[] = [];
@@ -43,44 +78,59 @@ const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { 
     let course: { x: number; y: number }[] = [];
     let cache = false;
     const clore = () => {
-      if (course.length > 1) (cache ? derriere : devant).push(`M${course.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}`);
+      if (course.length > 1) (cache ? derriere : devant).push(ecrire(course));
       course = [];
     };
     for (const p of pts) {
       const h = cachePar(p, pose, distance);
-      const q = projeter(p, pose, distance, 1);
+      const q = sur(p);
       if (h !== cache) {
         // Both runs share the point where the thread passes behind the limb.
-        const dernier = course[course.length - 1];
-        const pointDeJonction = { x: q.x * 1000, y: q.y * 1000 };
-        if (dernier) course.push(pointDeJonction);
+        if (course.length > 0) course.push(q);
         clore();
         cache = h;
-        course.push(pointDeJonction);
-        continue;
       }
-      course.push({ x: q.x * 1000, y: q.y * 1000 });
+      course.push(q);
     }
     clore();
-    const largeur = 2 * rayonFil(f.sites) * (500 / (tangente(1) * (distance - 0.5)));
-    return { devant: devant.join(""), derriere: derriere.join(""), largeur, couleur: f.horsUE ? c.fils.horsUE : c.fils.ue };
+    const milieu = pts[32] ?? surSphere(origine.lat, origine.lon, 1);
+    return { devant: devant.join(""), derriere: derriere.join(""), largeur: largeurA(2 * rayonFil(f.sites), milieu), couleur: f.horsUE ? c.fils.horsUE : c.fils.ue };
   };
-  const france = projeter(surSphere(origine.lat, origine.lon, 1), pose, distance, 1);
+  const france = surSphere(origine.lat, origine.lon, 1.002);
+  const centreFrance = sur(france);
+  const ordre = [...fils].sort((x, y) => y.sites - x.sites);
   return (
     <svg className="scene-poster" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
+        <Lumiere id={`${id}-halo`} d={poster.halo} />
+        <Lumiere id={`${id}-mer`} d={poster.mer} />
+        <Lumiere id={`${id}-sol`} d={poster.sol} />
         <clipPath id={`${id}-disque`}>
           <circle cx={500} cy={500} r={rayon} />
         </clipPath>
-        <radialGradient id={`${id}-eclairage`} cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor={c.terre} />
-          <stop offset="1" stopColor={c.globe} />
-        </radialGradient>
       </defs>
-      <circle cx={500} cy={500} r={rayon * 1.012} fill="none" stroke={c.halo} strokeWidth={rayon * 0.008} opacity={0.18} />
-      <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-eclairage)`} />
-      <path d={terre} fill={c.terre} stroke={c.cote} strokeWidth={1.1} strokeOpacity={0.8} clipPath={`url(#${id}-disque)`} />
-      {[...fils].sort((a, b) => b.sites - a.sites).map((f) => {
+      <circle cx={500} cy={500} r={poster.halo.r} fill={`url(#${id}-halo)`} />
+      <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-mer)`} />
+      <g clipPath={`url(#${id}-disque)`}>
+        <path d={poster.terre} fill={`url(#${id}-sol)`} />
+      </g>
+      <g className="poster-traits" fill="none">
+        <path className="poster-quadrillage" d={poster.points} stroke={c.graticule} />
+        <path d={poster.cotes} stroke={c.cote} strokeOpacity={0.8} />
+        <path d={poster.frontieres} stroke={c.frontiere} strokeOpacity={0.55} />
+      </g>
+      {ordre.map((f) => {
+        const bord = surSphere(f.lat, f.lon, 1.0025);
+        const r = 0.012 + 0.004 * Math.sqrt(f.sites);
+        const v = Math.min(1, Math.max(0, (sur(bord).face - 0.04) / 0.2));
+        const opacite = 0.9 * v * v * (3 - 2 * v);
+        return opacite > 0.01 ? (
+          <path key={f.code} d={anneau(f.lat, f.lon, r + 0.0015)} fill="none" stroke={f.horsUE ? c.arc : c.filUE} strokeWidth={largeurA(0.003, bord)} opacity={opacite} />
+        ) : null;
+      })}
+      <circle cx={centreFrance.x} cy={centreFrance.y} r={largeurA(0.011, france)} fill={c.filUE} />
+      <path d={anneau(origine.lat, origine.lon, 0.02775)} fill="none" stroke={c.filUE} strokeWidth={largeurA(0.0035, france)} opacity={0.85} />
+      {ordre.map((f) => {
         const t = fil(f);
         return (
           <g key={f.code} fill="none" strokeLinecap="round" stroke={t.couleur} strokeWidth={t.largeur}>
@@ -89,8 +139,6 @@ const Poster = memo(function Poster({ fils, origine, terre, pose, distance }: { 
           </g>
         );
       })}
-      <circle cx={france.x * 1000} cy={france.y * 1000} r={5} fill={c.filUE} />
-      <circle cx={france.x * 1000} cy={france.y * 1000} r={11} fill="none" stroke={c.filUE} strokeWidth={1.5} opacity={0.85} />
     </svg>
   );
 });
@@ -104,10 +152,10 @@ const DELAI_DOUBLE_CLIC = 350;
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
 
 /**
- * The one 3D scene of the site: begun as soon as the page is loaded and idle (the static scene is the same image until
+ * The one 3D scene of the site: begun as soon as the page is loaded and idle (the static scene is the same picture until
  * then), the threads whole from its first image, paused off screen, never a trap for scrolling on a phone.
  */
-export function Globe({ fils, origine, liens, terre, langue }: Props) {
+export function Globe({ fils, origine, liens, poster, langue }: Props) {
   const mots = NAVIGATEUR[langue].globe;
   const motsAtlas = NAVIGATEUR[langue].atlas;
   const { nombre } = formats(langue);
@@ -200,11 +248,11 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         const q = projeter(surSphere(f.lat, f.lon, 1.004), pose, distance, aspect);
         // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
         const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
-        const v = dedans ? Math.min(1, Math.max(0, (q.face - 0.06) / 0.2)) : 0;
+        const v = dedans && (q.face - 0.06) / 0.2 > 0.5 ? 1 : 0;
         visibilite.set(f.code, v);
         const p = poses.get(f.code);
         const t = p ? tailles.get(p.el) : undefined;
-        if (v > 0.04 && p && t) ancres.push({ code: f.code, x: q.x * w, y: q.y * h, l: t.l, h: t.h });
+        if (v === 1 && p && t) ancres.push({ code: f.code, x: q.x * w, y: q.y * h, l: t.l, h: t.h });
       }
       // The visible pieces of the threads, which the plates keep off.
       const filsEcran: Point[][] = [];
@@ -221,7 +269,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         }
         if (morceau.length > 1) filsEcran.push(morceau);
       }
-      const places = placer(ancres, filsEcran, { largeur: w, hauteur: h, basLibre: 56 }, memoire, { x: w / 2, y: h / 2 });
+      const places = placer(ancres, filsEcran, { largeur: w, hauteur: h, basLibre: 8 }, memoire, { x: w / 2, y: h / 2 });
       const posees = new Map(places.map((p) => [p.code, p]));
       for (const [code, p] of poses) {
         const place = posees.get(code);
@@ -233,8 +281,8 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
           continue;
         }
         p.el.style.transform = `translate(${place.x.toFixed(1)}px, ${place.y.toFixed(1)}px)`;
-        p.el.style.opacity = v.toFixed(2);
-        p.el.dataset["visible"] = v > 0.5 ? "oui" : "non";
+        p.el.style.opacity = String(v);
+        p.el.dataset["visible"] = v === 1 ? "oui" : "non";
         for (const l of p.filets) {
           if (place.ligne) {
             l.setAttribute("x1", place.ligne.x1.toFixed(1));
@@ -242,7 +290,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
             l.setAttribute("x2", place.ligne.x2.toFixed(1));
             l.setAttribute("y2", place.ligne.y2.toFixed(1));
           }
-          l.style.opacity = place.ligne ? v.toFixed(2) : "0";
+          l.style.opacity = place.ligne ? String(v) : "0";
         }
       }
       const mesure = window.__sovermap3d;
@@ -262,7 +310,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
       // lines are then already at their opacity when the globe shows, none fades in.
       void conteneur.offsetWidth;
-      conteneur.dataset["pose"] = "oui";
+      // One frame later: what the script decides at its start (the static scene, a kept view) is on the page by then.
+      requestAnimationFrame(() => {
+        if (!annule) conteneur.dataset["pose"] = "oui";
+      });
     });
 
     async function demarrer() {
@@ -296,7 +347,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
       if (annule) {
         s.liberer();
         return;
@@ -313,9 +364,15 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       let dpr = plafond;
       const mesure: Mesure = { fps: [], dpr, pret: false };
       mesure.etat = () => s.etat();
+      mesure.avancementFils = () => s.avancementFils();
       window.__sovermap3d = mesure;
+      // When the first image of the live scene was drawn (s), then the last one (a resized canvas is drawn again).
+      let t0 = -1;
+      let dernier = -1;
       const redimensionner = () => {
         s.taille(conteneur.clientWidth, conteneur.clientHeight, dpr);
+        // A resized canvas is empty: drawn again in the same task, no frame shows the page through it.
+        if (dernier >= 0) s.dessiner(dernier, 0);
         mettreAJour(true);
       };
       redimensionner();
@@ -327,7 +384,6 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
       };
       let visible = true;
       let image = 0;
-      let t0 = -1;
       let avant = 0;
       let compte = 0;
       let duree = 0;
@@ -341,8 +397,11 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         }
         const dt = Math.min(0.1, t - avant);
         avant = t;
-        s.dessiner(t - t0, dt);
+        const premiere = dernier < 0;
+        dernier = t - t0;
+        s.dessiner(dernier, dt);
         mettreAJour();
+        if (premiere) prendreLaPlace();
         compte += 1;
         duree += dt;
         if (duree >= 1) {
@@ -364,6 +423,16 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
           duree = 0;
         }
         image = requestAnimationFrame(boucle);
+      };
+      // The live scene takes the poster's place in the very frame of its first image (globals.css, data-dessin): the two
+      // are the same picture, nothing is seen to change.
+      const prendreLaPlace = () => {
+        canvas.dataset.pret = "oui";
+        conteneur.dataset["dessin"] = "oui";
+        mesure.pret = true;
+        setEtat("pret");
+        // The image the previous page left (the kept view) goes at once: kept, it would show a second globe.
+        poserImage(null);
       };
       const relancer = () => {
         if (!image && visible && !document.hidden) {
@@ -389,14 +458,9 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         return image !== null && image.length <= IMAGE_MAX ? { ...vue, image } : vue;
       });
       relancer();
-      canvas.dataset.pret = "oui";
-      mesure.pret = true;
-      setEtat("pret");
       creee = null;
-      // The image the previous page left (the kept view) goes once the live scene has drawn over it: kept longer, it would
-      // stay under the transparent canvas and show round the sphere, a second globe, as soon as the view changes.
-      requestAnimationFrame(() => requestAnimationFrame(() => poserImage(null)));
       nettoyer = () => {
+        delete conteneur.dataset["dessin"];
         arreter();
         ro.disconnect();
         io.disconnect();
@@ -552,7 +616,8 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
     pointeurs.current.delete(e.pointerId);
     if (pointeurs.current.size > 0) return;
     geste.current = null;
-    if (!g || g.bord) return;
+    // Nothing to explore before the 3D is there: a tap then leaves the page's scroll alone.
+    if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
     if (g.bouge < 8 && performance.now() - g.t < 600) {
       const { nx, ny } = position(e);
@@ -643,7 +708,7 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         <p id="scene-aide-clavier" className="cache">
           {mots.aideClavier}
         </p>
-        <Poster fils={fils} origine={origine} terre={terre} pose={repos} distance={distanceRepos} />
+        <Poster fils={fils} origine={origine} poster={poster} pose={repos} distance={distanceRepos} />
         {/* eslint-disable-next-line @next/next/no-img-element -- the globe as the previous page left it, a blob address */}
         {imageReprise ? <img className="scene-instantane" src={imageReprise} alt="" /> : null}
         {repli ? null : (
@@ -711,11 +776,10 @@ export function Globe({ fils, origine, liens, terre, langue }: Props) {
         {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the 3D is ready. */}
         {etat !== "repli" ? (
           <div className="scene-outils">
-            {tactile ? (
-              <button type="button" className="bouton bouton-explorer" aria-pressed={actif} onClick={() => setActif((a) => !a)}>
-                {actif ? mots.terminer : mots.explorer}
-              </button>
-            ) : null}
+            {/* In the server's page, shown on a touch screen only (globals.css): nothing is added once the script runs. */}
+            <button type="button" className="bouton bouton-explorer" aria-disabled={etat === "pret" ? undefined : true} aria-pressed={actif} onClick={() => etat === "pret" && setActif((a) => !a)}>
+              {actif ? mots.terminer : mots.explorer}
+            </button>
             <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
               {mots.signeZoomMoins}
             </button>

@@ -1,9 +1,13 @@
-// The land of the globe's static first image (the poster): the countries of the map of the globe (public/globe/monde.json,
-// Natural Earth) seen from the resting view, as one SVG path in a 1000 × 1000 square, drawn by the server with the very
-// geometry of the live scene (components/globe/vue.ts). The poster is what a visitor sees at once, while the 3D loads.
+// The globe's static first image (the poster), drawn by the server from the resting view with the very geometry and the
+// very light of the live scene (components/globe/vue.ts, eclairage.ts): the countries, coasts, borders and dotted
+// graticule of the map (public/globe/monde.json, Natural Earth) as SVG paths in a 1000 × 1000 square, and the light of
+// the sphere and of its halo as radial gradients. It is what a visitor sees at once; the 3D takes its place unchanged.
 import "server-only";
-import { surSphere } from "@/components/globe/geo";
-import { projeter, tangente, type Pose } from "@/components/globe/vue";
+import { couleurHalo, HALO, LUMIERE, opaciteHalo, peintreSphere, type V } from "@/components/globe/eclairage";
+import { graticule, surSphere } from "@/components/globe/geo";
+import type { Degrade, PosterGlobe } from "@/components/globe/poster";
+import { cachePar, projeter, tangente, type Pose } from "@/components/globe/vue";
+import { JETONS } from "@/lib/design/tokens";
 import monde from "@/public/globe/monde.json";
 
 const COTE = 1000;
@@ -24,12 +28,139 @@ export function terreDuPoster(pose: Pose, distance: number): string {
   return trace;
 }
 
+/** The whole poster at the resting view (kept, like the land, until the view changes). */
+const POSTERS = new Map<string, PosterGlobe>();
+export function posterDuGlobe(pose: Pose, distance: number): PosterGlobe {
+  const cle = `${pose.lat.toFixed(3)}|${pose.lon.toFixed(3)}|${distance.toFixed(4)}`;
+  const connu = POSTERS.get(cle);
+  if (connu !== undefined) return connu;
+  const poster: PosterGlobe = {
+    terre: terreDuPoster(pose, distance),
+    cotes: lignesDuPoster(monde.cotes, pose, distance),
+    frontieres: lignesDuPoster(monde.frontieres, pose, distance),
+    points: pointsDuQuadrillage(pose, distance),
+    ...lumieres(distance),
+  };
+  POSTERS.clear();
+  POSTERS.set(cle, poster);
+  return poster;
+}
+
+/** Open lines ([longitude, latitude, …]), only what the camera sees: the coasts and the borders. */
+export function lignesDuPoster(lignes: readonly (readonly number[])[], pose: Pose, distance: number): string {
+  const morceaux: string[] = [];
+  for (const ligne of lignes) {
+    let course: P[] = [];
+    const finir = () => {
+      if (course.length >= 2) morceaux.push(chemin(amincie(course), false));
+      course = [];
+    };
+    for (let i = 0; i + 1 < ligne.length; i += 2) {
+      const p = surSphere(ligne[i + 1] ?? 0, ligne[i] ?? 0, 1.0015);
+      if (cachePar(p, pose, distance)) {
+        finir();
+        continue;
+      }
+      const q = projeter(p, pose, distance, 1);
+      course.push({ x: q.x * COTE, y: q.y * COTE });
+    }
+    finir();
+  }
+  return morceaux.join("");
+}
+
+/** The dots of the graticule, the same places as in the live scene (scene.ts), as zero-length strokes. */
+export function pointsDuQuadrillage(pose: Pose, distance: number): string {
+  let sortie = "";
+  let x = 0;
+  let y = 0;
+  for (const ligne of graticule(15, 1.5)) {
+    for (let i = 0; i < ligne.length; i += 2) {
+      const p = surSphere(ligne[i + 1] ?? 0, ligne[i] ?? 0, 1.001);
+      if (cachePar(p, pose, distance)) continue;
+      const q = projeter(p, pose, distance, 1);
+      const nx = Math.round(q.x * COTE);
+      const ny = Math.round(q.y * COTE);
+      const dy = ny - y;
+      sortie += sortie === "" ? `M${nx} ${ny}h0` : `m${nx - x}${dy < 0 ? "" : " "}${dy}h0`;
+      x = nx;
+      y = ny;
+    }
+  }
+  return sortie;
+}
+
+type Ecran = { dx: number; dy: number };
+
+/**
+ * The light of the sphere (sea, and land) and of its halo, seen by the camera at `distance`, as radial gradients: at each
+ * stop, the mean of what the shaders give (eclairage.ts) on the circle of that radius. The sphere is nearly black, its
+ * light spreads over a few levels of 255: a gradient centred on the lit spot is within a level or two of the live scene.
+ */
+export function lumieres(distance: number): { mer: Degrade; sol: Degrade; halo: Degrade } {
+  const tan = tangente(1);
+  const demi = COTE / 2;
+  const rayon = demi / (Math.sqrt(distance * distance - 1) * tan);
+  /** The near and far meetings of the ray through a point of the square with a sphere of radius r, as normals. */
+  const rencontres = (u: number, v: number, r: number): { pres: V; loin: V } | null => {
+    const d: Ecran = { dx: (u / demi - 1) * tan, dy: (1 - v / demi) * tan };
+    const a = d.dx * d.dx + d.dy * d.dy + 1;
+    const b = -2 * distance;
+    const delta = b * b - 4 * a * (distance * distance - r * r);
+    if (delta < 0) return null;
+    const point = (t: number): V => [(d.dx * t) / r, (d.dy * t) / r, (distance - t) / r];
+    return { pres: point((-b - Math.sqrt(delta)) / (2 * a)), loin: point((-b + Math.sqrt(delta)) / (2 * a)) };
+  };
+  const hex = (c: V) => `#${c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
+  const arrondi = (x: number) => Math.round(x * 1000) / 1000;
+  // The lit spot: where the normal is the light's own direction, as the camera sees it.
+  const foyer = {
+    x: demi + (demi * LUMIERE[0]) / ((distance - LUMIERE[2]) * tan),
+    y: demi - (demi * LUMIERE[1]) / ((distance - LUMIERE[2]) * tan),
+  };
+  const portee = rayon + Math.hypot(foyer.x - demi, foyer.y - demi);
+  const peindre = peintreSphere(JETONS);
+  const sphere = (terre: boolean): Degrade => {
+    const arrets: Degrade["arrets"] = [];
+    for (let k = 0; k <= 10; k += 1) {
+      const a = k / 10;
+      const somme = [0, 0, 0];
+      let n = 0;
+      for (let i = 0; i < 180; i += 1) {
+        const t = (i / 180) * 2 * Math.PI;
+        const hit = rencontres(foyer.x + a * portee * Math.cos(t), foyer.y + a * portee * Math.sin(t), 1);
+        if (!hit) continue;
+        peindre(hit.pres, terre).forEach((x, c) => (somme[c] = (somme[c] ?? 0) + x));
+        n += 1;
+      }
+      const dernier = arrets[arrets.length - 1];
+      if (n > 0) arrets.push({ a, couleur: hex([(somme[0] ?? 0) / n, (somme[1] ?? 0) / n, (somme[2] ?? 0) / n]) });
+      else if (dernier) arrets.push({ a, couleur: dernier.couleur });
+    }
+    return { cx: arrondi(foyer.x), cy: arrondi(foyer.y), r: arrondi(portee), arrets };
+  };
+  const exterieur = demi * HALO.rayon / (Math.sqrt(distance * distance - HALO.rayon * HALO.rayon) * tan);
+  const teinte = hex(couleurHalo(JETONS));
+  const arretsHalo: Degrade["arrets"] = [];
+  for (let k = 0; k <= 6; k += 1) {
+    const rho = rayon + ((exterieur - rayon) * k) / 6;
+    let somme = 0;
+    for (let i = 0; i < 180; i += 1) {
+      const t = (i / 180) * 2 * Math.PI;
+      const hit = rencontres(demi + Math.min(rho, exterieur * 0.999) * Math.cos(t), demi + Math.min(rho, exterieur * 0.999) * Math.sin(t), HALO.rayon);
+      if (hit) somme += opaciteHalo(JETONS, hit.loin);
+    }
+    arretsHalo.push({ a: arrondi(rho / exterieur), couleur: teinte, opacite: arrondi(somme / 180) });
+  }
+  return { mer: sphere(false), sol: sphere(true), halo: { cx: demi, cy: demi, r: arrondi(exterieur), arrets: arretsHalo } };
+}
+
 /**
  * One ring as a path: the first point whole, the next ones as steps from the previous one (whole units: half a unit is a
  * quarter of a pixel at the poster's largest). The path comes twice in the page (its markup and the data the browser
  * takes to hydrate it): the steps are short, and it weighs a third of the same ring written in absolute coordinates.
  */
-function chemin(points: { x: number; y: number }[]): string {
+function chemin(points: { x: number; y: number }[], ferme = true): string {
   const entiers = points.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
   const premier = entiers[0];
   if (!premier) return "";
@@ -45,7 +176,9 @@ function chemin(points: { x: number; y: number }[]): string {
     x = p.x;
     y = p.y;
   }
-  return `${sortie}Z`;
+  // A run that rounds to a single point has no step: an « l » with no number would stop the whole path there.
+  if (debut) return "";
+  return ferme ? `${sortie}Z` : sortie;
 }
 
 type P = { x: number; y: number };

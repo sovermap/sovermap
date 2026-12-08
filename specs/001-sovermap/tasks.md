@@ -342,3 +342,12 @@ Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 - [x] `GUIDE-ENTRETIEN.md` (mis à jour le 04/12/2026), `LISTE-RELECTURE-1.1.md`, `rapport-C4.md`.
 - [x] C4 (fait le 05/12/2026 : la clé `amf` des attributions exigées, FR et EN, `tests/attributions.test.ts`) La paternité de la Licence Ouverte pour les données de l'AMF (diffusées par la DILA) : la fiche 67 du registre des sources demande la mention de la source ; la ligne de la page Données (FR et EN) à ajouter dans une PR du site avec les attributions de la page Sources (décision du propriétaire du 04/12/2026 : la licence couvre le jeu INFO-FINANCIERE).
 - [ ] I.1 à I.4 L'audit final, le nettoyage, les mesures finales (`probe:prod`, Lighthouse) : à la fusion des dernières PR.
+
+## C5 — La version 1.2
+
+Le chantier 5 suit `MEGA_C5_sovermap.md` (copie : `Downloads\Sovermap-C3\consignes-C5.md`) ; le journal (`journal-C5.md`) donne le détail daté.
+
+### Palier 1 : A, B.1, B.3, C, E
+- [x] A.1 identité, copie des consignes, autorisations 38 à 44 et règles 0.2, 0.8, 0.9, 0.10 (PR n° 62) ; A.2 état réel ; A.3 l’e-mail « noindex » de la Search Console (voulu, aucun bogue) ; A.4 plan au journal.
+- [x] B.1 Le globe « d’un coup » (branche `fix/c5-globe`, 08/12/2026) : poster identique à la première image de la 3D (même lumière, quadrillage, côtes, frontières, anneaux), remplacement sans fondu, plaques entières ou absentes, accueil montré en une seule image. Preuves : `scripts/design/arrivee.ts` sur le build de production avec les données du 07/12 : luminosité du disque stable à 0,5 / 255 (ordinateur 1920 × 1080) et 0,7 / 255 (Pixel 7), chiffre et globe dans la même image ; connexion lente et processeur × 4 : tout apparaît ensemble ; test strict `e2e-site/globe.spec.ts` (52 verts).
+- [x] B.3 Les bogues du globe (même branche) : « Recentrer » revient sur l’Europe et les États-Unis (`tests/globe-b.test.ts`) ; zoomée, la vue garde la France ; boutons sous le globe ; fil des États-Unis : même échelle que les autres (`rayonFil`, une seule règle).
