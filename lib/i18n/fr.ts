@@ -627,7 +627,7 @@ export const fr = {
     chapo:
       "Les changements d’hébergement confirmés par deux collectes successives, jour par jour. Un changement de liste, de référentiel ou de méthode n’y entre jamais.",
     etatInitial: `État initial${NBSP}: le premier jour publié, rien à comparer.`,
-    reglesChangees: `Règles nouvelles ce jour-là${NBSP}: la veille a été reclassée, rien n’entre au journal.`,
+    reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
     changements: (n: number, texte: string) =>
       n === 0
         ? "Aucun changement confirmé"
@@ -652,13 +652,15 @@ export const fr = {
       mereNonTrouvee: "maison mère non trouvée",
       reseauSeul: (reseau: string) => `un réseau sans société reliée (${reseau})`,
       sansExploitant: "un exploitant non déterminé",
-      serveurInconnu: "un serveur sans exploitant identifié",
       muets: (n: number, total: number) => `${n}${NBSP}serveur${n > 1 ? "s" : ""} sur ${total} sans exploitant identifié`,
       tousIdentifies: "tous les serveurs de nouveau identifiés",
       avantInconnu: "détail d’avant non disponible",
       sansDetail: "détail non disponible ce jour-là",
       serveurs: (n: number) => (n === 1 ? "1 serveur" : `${n}${NBSP}serveurs`),
-      autresServeurs: "d’autres serveurs, mêmes exploitants",
+      autreOrdre: "mêmes exploitants, dans un autre ordre",
+      autreRepartition: "mêmes exploitants, répartis autrement entre les serveurs",
+      autreClassement: "mêmes exploitants, classement différent",
+      autreReseau: "mêmes exploitants, autre réseau de diffusion",
       precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
     },
     retour: "Tous les jours",

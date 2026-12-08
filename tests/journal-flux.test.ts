@@ -34,7 +34,7 @@ describe("the Journal's Atom feed", () => {
     ]);
     // The count, then each change in the same sentence as the day's page: never the raw fields.
     expect(flux).toMatch(/<summary>3\schangements confirmés\.\nd0\.example\s: /);
-    expect(flux).toContain("<summary>Règles nouvelles ce jour-là");
+    expect(flux).toContain("<summary>Ce jour n’est pas comparé à la veille");
     expect(flux).toContain("<summary>État initial");
   });
 
