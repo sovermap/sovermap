@@ -38,6 +38,7 @@ import {
   veilleEtAccords,
 } from "../etat-du-jour";
 import { type Garde, gardesPannes, gardeTerme, veilleUtilisable as veilleUtilisableDe, verifierLimite } from "../garde";
+import { journalPublie } from "../journal-publie";
 import { type MesureNom, type MesureZone, mesurerNom } from "../mesure";
 import { REGLES_EXCLUSION } from "../noms";
 import { lireReferentielDemarches } from "../observatoire";
@@ -108,7 +109,7 @@ import { lireZip } from "../zip";
 const SEUIL_REDUITES = 0.001;
 
 /** The version of the records' building (couches.ts, etat-du-jour.ts): a change rebases the state like new rules. */
-const VERSION_CLASSEMENT = 1;
+const VERSION_CLASSEMENT = 2;
 
 /** After an emergency stop, the failures asked again to Quad9, for the diagnosis only (the day is never published). */
 const CONFIRMATIONS_APRES_ARRET = 50;
@@ -1267,11 +1268,14 @@ async function principal(): Promise<number> {
   const veilleUtilisable = veilleUtilisableDe(gardes);
 
   const sommes = Object.fromEntries(
-    [...fichiers]
-      .filter(
+    [
+      // The journal's earlier days stay listed beside today's, so that the site shows them all.
+      ...journalPublie(o.donnees, date),
+      ...[...fichiers].filter(
         ([chemin]) =>
           /^(noms|domaines)\/[0-9a-f]{2}\/sommes\.json$/.test(chemin) || /^(index|agregats|journal)\//.test(chemin),
-      )
+      ),
+    ]
       .map(([chemin, texte]) => [chemin, sha256(texte)])
       .sort(([a], [b2]) => ((a ?? "") < (b2 ?? "") ? -1 : 1)),
   );

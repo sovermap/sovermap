@@ -59,7 +59,7 @@ export type Classement = {
 };
 
 const ORDRE_CATEGORIE: readonly Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
-const HORS_UE = new Set<Categorie>(["Europe hors UE", "hors d'Europe"]);
+export const HORS_UE = new Set<Categorie>(["Europe hors UE", "hors d'Europe"]);
 /** A servant's category: the farther of its company's seat and its ultimate parent's (ARRÊT 2, plan § 15). */
 export const categorieDuServant = (s: Pick<Servant, "chaine">): Categorie =>
   s.chaine.societe === null
