@@ -159,6 +159,11 @@ const suite = (r: ReturnType<typeof lancer>, numero: number) =>
     .filter((a) => a.chemin.startsWith(`repos/exemple/depot/issues/${numero}`) && a.methode !== "GET")
     .map((a) => `${a.methode} ${a.chemin.replace(`repos/exemple/depot/issues/${numero}`, "") || "/"}`);
 
+// A day when no deadline of echeances.json is near: with the real clock, a deadline coming near opens an issue, so a
+// bulletin rightly goes (from 08/12/2026, with the IPtoASN copy, one case turned red and two others proved nothing).
+const CALME = "2026-12-03T12:00:00Z";
+const JOUR_CALME = Date.parse(CALME);
+
 describe("the checks' script (scripts/controle/controle.mjs)", () => {
   it("« entretien » enables the workflows again, and opens no issue at all when all is well", () => {
     const r = lancer("entretien", { workflows: ACTIFS });
@@ -384,19 +389,15 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
   });
 
   it("« mensuel » sends no second bulletin in a month (C.3): the checks run, the e-mail does not go", () => {
-    // A day when no deadline of echeances.json is near: with the real clock, a deadline coming near opens an issue,
-    // so a bulletin rightly goes (this case turned red on 08/12/2026, with the IPtoASN copy).
-    const horloge = "2026-12-01T12:00:00Z";
-    const jour = Date.parse(horloge);
-    const expires = new Date(jour + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {
-      horloge,
+      horloge: CALME,
       workflows: ACTIFS,
       securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date(jour))}`],
+      releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
       // A run of the monthly check that ended well a second ago, this month: its bulletin went.
-      mensuels: [{ id: 1, created_at: new Date(jour - 1000).toISOString() }],
+      mensuels: [{ id: 1, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
     });
     expect(r.code, r.erreurs).toBe(0);
     expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
@@ -405,13 +406,14 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
   });
 
   it("« mensuel » still writes a second bulletin of the month when a point no issue carries exists (the review)", () => {
-    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {
+      horloge: CALME,
       workflows: ACTIFS,
       securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date())}`],
+      releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-      mensuels: [{ id: 1, created_at: new Date(Date.now() - 1000).toISOString() }],
+      mensuels: [{ id: 1, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
       // A workflow of main whose last run is red: a point no issue carries.
       executions: [
         { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-02T10:00:00Z" },
@@ -419,24 +421,29 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     });
     expect(r.code, r.erreurs).toBe(0);
     expect(r.sortie).toContain("alerte=true");
+    // No deadline issue: what sends this bulletin is only what the case is about.
+    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
     expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
   });
 
   it("« mensuel » counts this run's own earlier bulletin out: a run is never its own « second » (GITHUB_RUN_ID)", () => {
-    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer(
       "mensuel",
       {
+        horloge: CALME,
         workflows: ACTIFS,
         securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-        releases: [`donnees-${moisArchive(new Date())}`],
+        releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
         etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-        mensuels: [{ id: 77, created_at: new Date(Date.now() - 1000).toISOString() }],
+        mensuels: [{ id: 77, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
       },
       { GITHUB_RUN_ID: "77" },
     );
     expect(r.code, r.erreurs).toBe(0);
     expect(r.sortie).toContain("alerte=true");
+    // No deadline issue: what sends this bulletin is only what the case is about.
+    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
   });
 
   it("« mensuel » reads past the first page of runs, ignores a fork's and a run of unknown origin, and says a cut list", () => {
