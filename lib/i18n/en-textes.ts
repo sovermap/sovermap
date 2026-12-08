@@ -275,7 +275,7 @@ export const glossaire: PageDeTexte = soignee({
             ],
             ["Confirmed: for each layer, at least two independent sources agree."],
             [
-              "Independent: two sources that come neither from the same issuer nor from the same database. A company and its group count as one. To say who owns a company, at least one source must come from outside the group: an official register, an authority’s decision, another group’s accounts.",
+              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
             ],
             ["Probable: a single source, consistent."],
             [
@@ -629,7 +629,7 @@ export const methode: PageDeTexte = soignee({
             ["Its addresses, and the chain of its aliases."],
             ["The network that announces each address, established by two independent sources."],
             [
-              "The operator of that network, a company or a public body: the address registry names it, and a second source confirms it, for instance the addresses the company itself publishes.",
+              "The operator of that network, a company or a public body. The address registry names its holder; a second source is needed for the link to be confirmed, for instance a business register or the addresses the company itself publishes.",
             ],
             ["Its ultimate parent company (GLEIF, then an official register or the group’s annual report)."],
             [
@@ -653,7 +653,7 @@ export const methode: PageDeTexte = soignee({
               "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
             ],
             [
-              "Independent: two sources that come neither from the same issuer nor from the same database. A company and its group count as one. To say who owns a company, at least one source must come from outside the group: an official register, an authority’s decision, another group’s accounts.",
+              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
             ],
             ["Probable: a single source, consistent."],
             [
@@ -727,7 +727,7 @@ export const methode: PageDeTexte = soignee({
     ["The detailed method, in Sovermap’s public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence)."],
   ],
-  // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
+  // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
 });
 

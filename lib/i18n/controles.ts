@@ -142,14 +142,9 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "4ig-plc": ["Contrôlée par une seule personne (52,7 %).", "Controlled by one individual (52.7%)."],
   "overkill-alpha-sro": UNE_PERSONNE,
   "dif-value-add-iv": [
-    "Fonds d’investissement, sans société au-dessus de lui, selon lui.",
-    "Investment fund with no company above it, by its own account.",
+    "Fonds d’investissement : aucune société ne l’inclut dans ses comptes, selon lui.",
+    "Investment fund that, it says, no company includes in its accounts.",
   ],
-  inherent: [
-    "Détenue en majorité par des fonds gérés par Keensight (Paris).",
-    "Majority-owned by funds managed by Keensight (Paris).",
-  ],
-  "ip-max": INDEPENDANTE,
   "automattic-inc": [
     "Société non cotée et indépendante, selon elle.",
     "Unlisted, independent company, by its own account.",
@@ -163,8 +158,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "godaddy-inc": SANS_MAJORITAIRE,
   "fortinet-inc": SANS_MAJORITAIRE,
   "mimecast-holding-company-limited": [
-    "Détenue par la société d’investissement Permira, selon elle.",
-    "Owned by the investment firm Permira, by its own account.",
+    "Société non cotée, détenue par Permira depuis 2022, selon Mimecast.",
+    "Unlisted company, owned by Permira since 2022, according to Mimecast.",
   ],
 };
 

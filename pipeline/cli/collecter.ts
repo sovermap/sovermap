@@ -114,7 +114,7 @@ const VERSION_CLASSEMENT = 2;
 /** After an emergency stop, the failures asked again to Quad9, for the diagnosis only (the day is never published). */
 const CONFIRMATIONS_APRES_ARRET = 50;
 
-/** The method's version (docs/methode.md § 11): 0.4.1, the fallback by Quad9 of the first pass (§ 7), after the 0.4 of the end of « non déterminé ». */
+/** The method's version (docs/methode.md § 11): 0.5, what « independent » means and the second source of a network. */
 const METHODE = "0.5";
 const RACINE = process.cwd();
 

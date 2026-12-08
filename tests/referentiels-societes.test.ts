@@ -252,7 +252,6 @@ const nouvellesLot9 = [
   "dif-value-add-iv",
   "star-investissement",
   "inherent",
-  "shm-lightning-investors-llc",
   "colt-group-holdings-limited",
   "websupport-sro",
   "g-core-labs-sa",
@@ -269,11 +268,12 @@ const resolusLot9 = [
   "cogent-communications-holdings",
   "fortinet-inc",
   "godaddy-inc",
-  "ip-max",
   "lumen-technologies-inc",
   "mimecast-services-limited",
   "ocom-bv",
 ];
+// Searched again on 08/12/2026, the parent still not found (IP-Max: « independent » says nothing of the capital).
+const relancesLot9 = ["ip-max"];
 // The earlier entries whose sources lot 9 completed or replaced: they carry sources read on 08/12/2026 too.
 const retouchesLot9 = [
   ...resolusLot9,
@@ -576,7 +576,12 @@ describe("the companies' referential, version 0.7", () => {
       expect(s?.sources.length, cle).toBeGreaterThan(0);
       // A top says how it is controlled, never by a name; a chain stopped on an unknown parent says what was tried.
       if (s?.mere === null) expect(s.controle, cle).toBeDefined();
-      if (s?.mere === MERE_INCONNUE) expect(s.note, cle).toMatch(/maison mère non trouvée au 04\/12\/2026/i);
+      if (s?.mere === MERE_INCONNUE)
+        expect(s.note, cle).toMatch(
+          relancesLot9.includes(cle)
+            ? /maison mère non trouvée au 08\/12\/2026/i
+            : /maison mère non trouvée au 04\/12\/2026/i,
+        );
     }
     const textes = JSON.stringify(nouvelles.map((cle) => societes.societes[cle]));
     expect(textes).not.toMatch(/président|directeur général|\bPDG\b|héritier|famille/i);
@@ -670,9 +675,11 @@ describe("the companies' referential, version 0.7", () => {
     expect(cles("owentis")).toEqual(["ozitem-developpement", "ozinvest"]);
     expect(societes.societes["ozinvest"]?.mere).toBe(MERE_INCONNUE);
     expect(chaineDepuisSociete("owentis", societes).mere).toBeNull();
-    // IP-Max SA (0.13): a Swiss company that says it is independent: a top on its own word, « probable ».
-    expect(societes.societes["ip-max"]).toMatchObject({ pays: "CH", mere: null });
-    expect(societes.societes["ip-max"]?.controle).toContain("selon elle");
+    // IP-Max SA (0.13): « opérateur indépendant » says nothing of the capital: no top, searched again on 08/12/2026.
+    const ipMax = societes.societes["ip-max"] as (Societe & { mere_cherchee_le?: string }) | undefined;
+    expect(ipMax).toMatchObject({ pays: "CH", mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-08", sources_mere: [] });
+    expect(ipMax?.controle).toBeUndefined();
+    expect(ipMax?.note).toContain("ne dit rien du capital");
     expect(chaineDepuisSociete("ip-max", societes).societe?.pays).toBe("CH");
   });
 
@@ -783,7 +790,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
     expect(chaine.mere?.controle).toContain("personnes physiques");
     expect(chaine.categorie).toBe("France");
     expect(chaine.niveau).toBe("probable");
-    expect(societes.societes["sas-valence-914993795"]?.lei).toBe("969500549L761VB1JW50");
+    // Its LEI has lapsed (noted on 08/12/2026): a lapsed LEI is not written.
+    expect(societes.societes["sas-valence-914993795"]?.lei).toBeUndefined();
   });
 
   it("makes Octopuce and Boscop tops of their own chain, in France", () => {
@@ -870,7 +878,7 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         ...sansMereLot7,
         ...sansMereLot8,
       ]
-        .filter((cle) => !resolusLot9.includes(cle))
+        .filter((cle) => !resolusLot9.includes(cle) && !relancesLot9.includes(cle))
         .sort(),
     );
     for (const cle of inconnues) expect(recherchee(cle), cle).toBe("2026-12-04");
@@ -1240,12 +1248,15 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     expect(texteDe("scalair")).not.toContain(["TOS", "CORPORATION"].join(""));
     expect(texteDe("sdv6tm")).not.toContain(["JCK", "CI"].join(""));
     expect(texteDe("etix-everywhere-holding-france")).not.toContain(["LB", "LT"].join(""));
-    // Adista's chain (0.13): to INHERENT by the presidency read at Sirene, « probable »; no press, no law firm.
+    // Adista's chain (0.13): to INHERENT by the presidency read at Sirene; above it the parent is not found (the
+    // fund's card says neither a majority nor that no company is above); no press, no law firm.
     expect(cles("adista")).toEqual(["inherent"]);
-    expect(chaineDepuisSociete("adista", societes)).toMatchObject({ categorie: "France", niveau: "probable" });
+    expect(chaineDepuisSociete("adista", societes)).toMatchObject({ mere: null, categorie: "non déterminé" });
+    expect(societes.societes["inherent"]).toMatchObject({ mere: MERE_INCONNUE, sources_mere: [] });
+    expect(societes.societes["inherent"]?.controle).toBeUndefined();
     expect(societes.societes["adista"]?.note).toContain("Keensight Capital");
     expect(hotes("adista", "sources_mere")).toEqual(["recherche-entreprises.api.gouv.fr"]);
-    expect(hotes("inherent", "sources_mere")).toEqual(["keensight.com"]);
+    expect(societes.societes["inherent"]?.note).toContain("https://keensight.com/ks/inherent/");
   });
 
   it("changes no company of the earlier lots", () => {
@@ -3128,7 +3139,8 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
       if (s === undefined) continue;
       expect(s.sources_mere.some(estGleif), cle).toBe(false);
       const confirme = confirmesDepuis.includes(cle);
-      expect(hotesDuLien(s).size, cle).toBe(confirme ? 2 : 1);
+      // Orange has two sources outside the group: the Autorité and the Arcep.
+      expect(hotesDuLien(s).size, cle).toBe(cle === "orange" ? 3 : confirme ? 2 : 1);
       expect(niveauSources(s.sources_mere), cle).toBe(confirme ? "confirmé" : "probable");
       if (confirme)
         expect(s.note, cle).toMatch(/Lot 9 \(08\/12\/2026\) : (le lien|lien|le sommet) (est )?« confirmé »/);
@@ -3137,11 +3149,12 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
       expect(note, cle).toContain("GLEIF, lu le ");
       expect(note, cle).toMatch(/n'est pas un second producteur du (lien|sommet)/);
       // The status of the relation is said (a link), or the exception itself (a top, or the parent of its companies).
+      if (confirme) expect(note, cle).not.toContain("« probable »");
       if (s.mere === null) {
-        expect(note, cle).toContain("le sommet est « probable »");
+        if (!confirme) expect(note, cle).toContain("le sommet est « probable »");
         expect(note, cle).toMatch(/exception|parent ultime/);
       } else {
-        expect(note, cle).toContain("le lien est « probable »");
+        if (!confirme) expect(note, cle).toContain("le lien est « probable »");
         expect(note, cle).toMatch(/« (FULLY_CORROBORATED|ENTITY_SUPPLIED_ONLY|PARTIALLY_CORROBORATED) »/);
       }
       // The seat and the identity keep their own sources (GLEIF may stay there: a register of identity).
@@ -3282,10 +3295,19 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
 describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
   it("names the new companies with a source, and dates the parents not found on 08/12/2026", () => {
     for (const cle of nouvellesLot9) expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
-    for (const cle of ["websupport-sro", "g-core-labs-sa", "retarus-gmbh", "zoho-corporation-bv", "contabo-gmbh"]) {
+    for (const cle of [
+      "websupport-sro",
+      "g-core-labs-sa",
+      "retarus-gmbh",
+      "zoho-corporation-bv",
+      "contabo-gmbh",
+      "inherent",
+      "ip-max",
+      "colt-group-holdings-limited",
+    ]) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
       expect(s, cle).toMatchObject({ mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-08", sources_mere: [] });
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 08\/12\/2026\. Essayé :/);
+      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 08\/12\/2026( :|\. Essayé :)/);
     }
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
@@ -3293,7 +3315,9 @@ describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
   it("takes Celeste from the top of its chain to a fund of the Netherlands, by Star Investissement", () => {
     expect(cles("celeste")).toEqual(["star-investissement", "dif-value-add-iv"]);
     expect(societes.societes["celeste"]?.controle).toBeUndefined();
-    expect(niveauSources(societes.societes["star-investissement"]?.sources_mere ?? [])).toBe("confirmé");
+    // The company's release names neither Star Investissement nor the fund: the Autorité's decision stands alone.
+    expect(niveauSources(societes.societes["star-investissement"]?.sources_mere ?? [])).toBe("probable");
+    expect(societes.societes["star-investissement"]?.note).toContain("celeste.fr/cvc-dif-actionnaire-majoritaire");
     expect(chaineDepuisSociete("celeste", societes)).toMatchObject({
       mere: { cle: "dif-value-add-iv", pays: "NL" },
       categorie: "UE hors France",
@@ -3302,7 +3326,7 @@ describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
   });
 
   it("confirms a link or a top only with two sources, one of them outside the group", () => {
-    for (const cle of ["orange", "sfr", "srr-scs", "google-llc", "ipcom", "star-investissement"])
+    for (const cle of ["orange", "sfr", "srr-scs", "google-llc", "ipcom"])
       expect(niveauSources(societes.societes[cle]?.sources_mere ?? []), cle).toBe("confirmé");
     // ONATi stays « probable »: the group's own report is more than two years old, and never confirms (card 58).
     expect(niveauSources(societes.societes["onati-sas"]?.sources_mere ?? [])).toBe("probable");
@@ -3311,11 +3335,11 @@ describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
   it("writes DataCamp, COLT, and Mimecast up to Jersey, in Europe outside the EU", () => {
     expect(cles("datacamp-limited")).toEqual(["overkill-alpha-sro"]);
     expect(chaineDepuisSociete("datacamp-limited", societes).niveau).toBe("probable");
-    expect(cles("colt-technology-services-group-limited")).toEqual([
-      "colt-group-holdings-limited",
-      "shm-lightning-investors-llc",
-    ]);
-    expect(chaineDepuisSociete("colt-technology-services-group-limited", societes).categorie).toBe("hors d'Europe");
+    // COLT: the group's documents disagree on its head, so nothing is written above Colt Group Holdings.
+    expect(cles("colt-technology-services-group-limited")).toEqual(["colt-group-holdings-limited"]);
+    expect(chaineDepuisSociete("colt-technology-services-group-limited", societes).categorie).toBe("non déterminé");
+    expect(societes.societes["colt-group-holdings-limited"]?.note).toContain("se contredisent");
+    expect(societes.societes["shm-lightning-investors-llc"]).toBeUndefined();
     expect(cles("mimecast-services-limited")).toEqual(["mimecast-uk-limited", "mimecast-holding-company-limited"]);
     expect(chaineDepuisSociete("mimecast-services-limited", societes)).toMatchObject({
       categorie: "Europe hors UE",
