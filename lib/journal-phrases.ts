@@ -12,8 +12,8 @@ import referentiel from "@/referentiels/societes.json";
 
 const REFERENTIEL = referentiel as unknown as ReferentielSocietes;
 
-/** One side of a change: the operators' keys, whether a CDN serves, and how many servers (name servers, email). */
-export type Cote = { cles: string[]; cdn: boolean; serveurs: number };
+/** One side of a change: the operators' keys, whether a CDN serves, how many servers, and how many with no operator. */
+export type Cote = { cles: string[]; cdn: boolean; serveurs: number; muets: number };
 
 /** The collection's signature of a layer (pipeline/publication.ts): category|outside the EU|operators|CDN. */
 export function lireCote(couche: Couche, signature: string): Cote {
@@ -25,6 +25,7 @@ export function lireCote(couche: Couche, signature: string): Cote {
     cles: [...cles.filter((c) => c !== ""), ...cles.filter((c) => c === "")],
     cdn: cdn !== "",
     serveurs: couche === "adresses" ? 0 : hotes.length,
+    muets: couche === "adresses" ? 0 : hotes.filter((h) => h === "").length,
   };
 }
 
@@ -91,10 +92,8 @@ export function phraseDuChangement(changement: Changement, societes: IndexSociet
     const b = connus(apres);
     if (a.cles.length === 0 && b.cles.length > 0) return t.precise(dire(b), t.avantInconnu);
     if (b.cles.length === 0 && a.cles.length > 0) return `${dire(a)} → ${t.sansDetail}`;
-    const muetAvant = a.cles.length < avant.cles.length;
-    const muetApres = b.cles.length < apres.cles.length;
-    if (a.cles.join("|") === b.cles.join("|") && muetAvant !== muetApres)
-      return t.precise(dire(b), muetApres ? t.serveurEnPlus : t.serveurEnMoins);
+    if (a.cles.join("|") === b.cles.join("|") && avant.muets !== apres.muets)
+      return t.precise(dire(b), apres.muets > 0 ? t.muets(apres.muets, apres.serveurs) : t.tousIdentifies);
   }
   const memes = avant.cdn === apres.cdn && avant.cles.join("|") === apres.cles.join("|");
   if (!memes) {

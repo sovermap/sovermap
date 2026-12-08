@@ -438,6 +438,7 @@ export const fr = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
+    controleDe: (nom: string, texte: string) => `Contrôle de ${nom}${NBSP}: ${texte}`,
     surtitre: "Exploitant",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
@@ -652,8 +653,8 @@ export const fr = {
       reseauSeul: (reseau: string) => `un réseau sans société reliée (${reseau})`,
       sansExploitant: "un exploitant non déterminé",
       serveurInconnu: "un serveur sans exploitant identifié",
-      serveurEnPlus: "un serveur sans exploitant identifié en plus",
-      serveurEnMoins: "un serveur sans exploitant identifié en moins",
+      muets: (n: number, total: number) => `${n}${NBSP}serveur${n > 1 ? "s" : ""} sur ${total} sans exploitant identifié`,
+      tousIdentifies: "tous les serveurs de nouveau identifiés",
       avantInconnu: "détail d’avant non disponible",
       sansDetail: "détail non disponible ce jour-là",
       serveurs: (n: number) => (n === 1 ? "1 serveur" : `${n}${NBSP}serveurs`),

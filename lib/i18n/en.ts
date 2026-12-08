@@ -451,6 +451,7 @@ export const en = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     controleDetail: "The details and their sources",
     controle: (texte: string) => `Control: ${texte}`,
+    controleDe: (nom: string, texte: string) => `Control of ${nom}: ${texte}`,
     surtitre: "Operator",
     titrePage: (nom: string) => `${nom}: the public websites served`,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
@@ -667,8 +668,8 @@ export const en = {
       reseauSeul: (reseau: string) => `a network with no company linked to it (${reseau})`,
       sansExploitant: "an operator we could not determine",
       serveurInconnu: "a server with no identified operator",
-      serveurEnPlus: "one more server with no identified operator",
-      serveurEnMoins: "one server with no identified operator fewer",
+      muets: (n: number, total: number) => `${n} of ${total} servers with no identified operator`,
+      tousIdentifies: "every server identified again",
       avantInconnu: "earlier detail not available",
       sansDetail: "detail not available that day",
       serveurs: (n: number) => (n === 1 ? "1 server" : `${n} servers`),

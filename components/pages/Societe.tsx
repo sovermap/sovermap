@@ -108,6 +108,8 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   if (index !== null && s === undefined) notFound();
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
   if (s === undefined || domaines === null) indisponible();
+  // The published statement is the one of the chain's head: a subsidiary's detail names it.
+  const tete = s.mere === cle ? undefined : s.maillons.find((m) => m.cle === s.mere)?.nom;
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
   const nombreEtat = deLEtatServis.length;
@@ -209,7 +211,11 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             <details className="releve-note">
               <summary>{t.controleDetail}</summary>
               <p>
-                <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
+                <AvecValeurFrancaise
+                  langue={langue}
+                  phrase={tete ? (texte: string) => t.controleDe(tete, texte) : t.controle}
+                  valeur={s.controle}
+                />
               </p>
             </details>
           </>

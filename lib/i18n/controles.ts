@@ -170,7 +170,10 @@ export function phraseDeControle(
   const nom = societe.maillons.find((m) => m.cle === tete)?.nom;
   if (nom === undefined) return null;
   // « X, its parent: no parent company » would read oddly: the parent's name says it.
-  if (PHRASES[tete] === SANS_MERE) return langue === "en" ? `Parent company: ${nom}.` : `Maison mère\u00a0: ${nom}.`;
+  // « Equinix, Inc. » already ends with its period.
+  const point = nom.endsWith(".") ? "" : ".";
+  if (PHRASES[tete] === SANS_MERE)
+    return langue === "en" ? `Parent company: ${nom}${point}` : `Maison mère\u00a0: ${nom}${point}`;
   const suite = NOM_PROPRE.test(phrase) ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1);
   return langue === "en" ? `${nom}, its parent company: ${suite}` : `${nom}, sa maison mère\u00a0: ${suite}`;
 }

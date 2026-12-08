@@ -34,12 +34,18 @@ const dire = (c: Changement, langue: "fr" | "en" = "fr") => phraseDuChangement(c
 
 describe("a change of the journal, said in a sentence", () => {
   it("reads the collection's signature: operators, CDN, number of servers", () => {
-    expect(lireCote("adresses", "France|false|alpha|")).toEqual({ cles: ["alpha"], cdn: false, serveurs: 0 });
-    expect(lireCote("adresses", "hors d'Europe|true|beta|cdn-x")).toEqual({ cles: ["beta"], cdn: true, serveurs: 0 });
+    expect(lireCote("adresses", "France|false|alpha|")).toEqual({ cles: ["alpha"], cdn: false, serveurs: 0, muets: 0 });
+    expect(lireCote("adresses", "hors d'Europe|true|beta|cdn-x")).toEqual({
+      cles: ["beta"],
+      cdn: true,
+      serveurs: 0,
+      muets: 0,
+    });
     expect(lireCote("messagerie", "France|false|alpha;alpha;")).toEqual({
       cles: ["alpha", ""],
       cdn: false,
       serveurs: 3,
+      muets: 1,
     });
   });
 
@@ -73,10 +79,13 @@ describe("a change of the journal, said in a sentence", () => {
   // Seen on 06/12 (a silent name server, a truncated record): neither is a new operator.
   it("never makes a new operator out of a silent server or a missing detail", () => {
     expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha", "x|false|alpha;"))).toBe(
-      "noms gérés par Alpha (France) : un serveur sans exploitant identifié en plus",
+      "noms gérés par Alpha (France) : 1 serveur sur 2 sans exploitant identifié",
     );
     expect(dire(changement("serveursDeNoms", "x|false|alpha;", "x|false|alpha"), "en")).toBe(
-      "domain names run by Alpha (France): one server with no identified operator fewer",
+      "domain names run by Alpha (France): every server identified again",
+    );
+    expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha;alpha", "x|false|alpha;;"))).toBe(
+      "noms gérés par Alpha (France) : 2 serveurs sur 3 sans exploitant identifié",
     );
     expect(dire(changement("messagerie", "x|false|", "x|false|alpha"))).toBe(
       "courriel reçu par Alpha (France) : détail d’avant non disponible",
