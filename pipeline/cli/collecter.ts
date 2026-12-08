@@ -115,7 +115,7 @@ const VERSION_CLASSEMENT = 2;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.4.1, the fallback by Quad9 of the first pass (§ 7), after the 0.4 of the end of « non déterminé ». */
-const METHODE = "0.4.1";
+const METHODE = "0.5";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({

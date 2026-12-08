@@ -254,6 +254,9 @@ export const glossaire: PageDeTexte = soignee({
               "Diffusé par : la société dont le CDN sert le site aux visiteurs. Derrière un CDN, l’hébergeur d’origine n’est pas observable depuis l’extérieur.",
             ],
             ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
+            [
+              "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Une société et son groupe n’en font qu’une. Pour dire à qui appartient une société, il en faut au moins une hors du groupe : un registre officiel, la décision d’une autorité, les comptes d’un autre groupe.",
+            ],
             ["Probable : une seule source, cohérente."],
             [
               "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Sovermap ne devine jamais.",
@@ -606,7 +609,9 @@ export const methode: PageDeTexte = soignee({
             ["Ses serveurs de noms."],
             ["Ses adresses, et la chaîne de ses alias."],
             ["Le réseau qui annonce chaque adresse, établi par deux sources indépendantes."],
-            ["L’exploitant de ce réseau, société ou organisme public."],
+            [
+              "L’exploitant de ce réseau, société ou organisme public : le registre des adresses le nomme, et une seconde source le confirme, par exemple les adresses que la société publie elle-même.",
+            ],
             ["Sa maison mère ultime (GLEIF, puis un registre officiel ou le rapport annuel du groupe)."],
             [
               "Le pays du siège de chacun : un site dépend d’un siège hors de l’Union européenne dès que la société qui le sert, ou sa maison mère ultime, y a le sien ; sa catégorie suit le plus éloigné des deux.",
@@ -627,6 +632,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             [
               "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines du périmètre « État » sont soumis de nouveau à un résolveur européen de contrôle (Quad9). Un nom dont la réponse vient de Quad9 lui-même (le repli, plus bas) n’a pas ce second avis ce jour-là.",
+            ],
+            [
+              "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Une société et son groupe n’en font qu’une. Pour dire à qui appartient une société, il en faut au moins une hors du groupe : un registre officiel, la décision d’une autorité, les comptes d’un autre groupe.",
             ],
             ["Probable : une seule source, cohérente."],
             [
@@ -693,7 +701,7 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version de la méthode : 0.4.1."] }],
+      blocs: [{ paragraphe: ["Version de la méthode : 0.5."] }],
     },
   ],
   sources: [

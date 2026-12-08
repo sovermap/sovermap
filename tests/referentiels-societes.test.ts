@@ -3126,7 +3126,9 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
     expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**L'écart de la fiche 36 est levé**");
     expect(methode).toContain("**jamais un second producteur**");
     expect(methode).toContain("Le nombre de liens qui comptent GLEIF comme second producteur passe de 33 à 0.");
-    expect(methode).toContain("deux producteurs sans lien avec la société doivent concorder");
+    // Method 0.5 (the owner, 08/12/2026): one source from outside the group, the second may be the company.
+    expect(methode).toContain("dont au moins une ne vient pas du groupe");
+    expect(methode).toContain("22. **La méthode 0.5**");
     expect(methode).toContain("GLEIF et le rapport annuel du groupe sont un seul producteur");
     expect(methode).not.toContain("est donc confirmé par un rapport annuel ou un registre");
     expect(methode).not.toContain("GLEIF et un registre officiel, ou un rapport annuel, doivent concorder");
