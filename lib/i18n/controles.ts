@@ -15,6 +15,10 @@ const SANS_MAJORITAIRE = [
   "Listed company with no majority shareholder.",
 ] as const;
 const NATIONAL = ["Établissement public national.", "National public body."] as const;
+const INDEPENDANTE = [
+  "Société indépendante, selon elle ; actionnaires non publiés.",
+  "Independent company, by its own account; shareholders not published.",
+] as const;
 
 /** [French, English], by the company's key in the referential. */
 const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
@@ -28,9 +32,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "French government department, attached to the Prime Minister.",
   ],
   mae: ["Administration de l’État.", "French government department."],
-  "ovh-groupe": COTEE,
+  "ovh-groupe": ["Société cotée, contrôlée par une famille.", "Listed company, controlled by a family."],
   renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
-  celeste: PARTICULIERS,
   orange: COTEE,
   fcb: ["Contrôlée par une famille.", "Controlled by a family."],
   worldline: [
@@ -38,10 +41,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Listed company: no shareholder holds more than 10.7% of the voting rights.",
   ],
   "france-travail": ["Établissement public de l’État.", "Public body of the French State."],
-  antemeta: [
-    "Société indépendante, selon elle ; actionnaires non publiés.",
-    "Independent company, by its own account; shareholders not published.",
-  ],
+  antemeta: INDEPENDANTE,
   dri: SALARIES,
   hcl: ["Établissement public de santé.", "Public health institution."],
   acoss: NATIONAL,
@@ -140,6 +140,32 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   vnpt: ["Entreprise de l’État vietnamien.", "Vietnamese state-owned enterprise."],
   "opt-polynesie-francaise": ["Établissement public de la Polynésie française.", "Public body of French Polynesia."],
   "4ig-plc": ["Contrôlée par une seule personne (52,7 %).", "Controlled by one individual (52.7%)."],
+  "overkill-alpha-sro": UNE_PERSONNE,
+  "dif-value-add-iv": [
+    "Fonds d’investissement, sans société au-dessus de lui, selon lui.",
+    "Investment fund with no company above it, by its own account.",
+  ],
+  inherent: [
+    "Détenue en majorité par des fonds gérés par Keensight (Paris).",
+    "Majority-owned by funds managed by Keensight (Paris).",
+  ],
+  "ip-max": INDEPENDANTE,
+  "automattic-inc": [
+    "Société non cotée et indépendante, selon elle.",
+    "Unlisted, independent company, by its own account.",
+  ],
+  "ocom-bv": [
+    "Contrôlée par des particuliers, selon le groupe.",
+    "Controlled by private individuals, according to the group.",
+  ],
+  "cogent-communications-holdings": SANS_MAJORITAIRE,
+  "lumen-technologies-inc": SANS_MAJORITAIRE,
+  "godaddy-inc": SANS_MAJORITAIRE,
+  "fortinet-inc": SANS_MAJORITAIRE,
+  "mimecast-holding-company-limited": [
+    "Détenue par la société d’investissement Permira, selon elle.",
+    "Owned by the investment firm Permira, by its own account.",
+  ],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */

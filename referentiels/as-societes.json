@@ -1,7 +1,7 @@
 {
-  "version": "0.9",
-  "date": "2026-12-04",
-  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3.",
+  "version": "0.10",
+  "date": "2026-12-08",
+  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX).",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ».",
   "as": {
     "13335": {
@@ -3463,6 +3463,133 @@
         }
       ],
       "note": "Plage vue dans les données : 193.104.36.0-193.104.36.255 (aucun nom d'hôte)."
+    },
+    "48328": {
+      "societe": "retarus-gmbh",
+      "titulaire_registre": "retarus GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS48328, organisation « retarus GmbH », Munich, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/48328",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Retarus, documentation : « Retarus will try to send messages to you from the following IP addresses » (page non datée)",
+          "url": "https://docs.retarus.com/seg/retarus-email-security-data-center-operations-cust",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Adresses publiées par la société comme les siennes : 185.236.172.47, 185.93.140.7, 94.199.89.34, 94.199.92.185. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
+    },
+    "51013": {
+      "societe": "websupport-sro",
+      "titulaire_registre": "WebSupport s.r.o.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS51013, organisation « WebSupport s.r.o. », Bratislava, Slovaquie",
+          "url": "https://rdap.db.ripe.net/autnum/51013",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "BIX, liste des membres : « Websupport », AS51013",
+          "url": "https://www.bix.hu/en/members",
+          "lu_le": "2026-12-08"
+        }
+      ]
+    },
+    "51167": {
+      "societe": "contabo-gmbh",
+      "titulaire_registre": "Contabo GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS51167, organisation « Contabo GmbH », Munich, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/51167",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Contabo, documentation (25/09/2026) : ses serveurs de noms ns1 à ns3.contabo.net et leurs adresses",
+          "url": "https://docs.contabo.com/docs/network-services/dns-management/",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Adresses publiées par la société comme les siennes : 79.143.182.242, 178.238.234.231, 5.189.191.29. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
+    },
+    "51955": {
+      "societe": "lumii",
+      "titulaire_registre": "Institute of Mathematics and Computer Science of University of Latvia",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS51955, organisation « Institute of Mathematics and Computer Science of University of Latvia », Riga, Lettonie",
+          "url": "https://rdap.db.ripe.net/autnum/51955",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "NIC.LV, département de l'institut : « NIC.LV offers a free of charge DNS server cache.nic.lv », avec ses adresses",
+          "url": "https://www.nic.lv/en/recursive-dns-server",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "NIC.LV : « Network Solutions Department of the Institute of Mathematics and Computer Science, University of Latvia »",
+          "url": "https://www.nic.lv/en/about-us",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Adresses publiées comme les siennes : 91.198.156.20 et 194.8.2.2. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
+    },
+    "63949": {
+      "societe": "akamai-technologies-inc",
+      "titulaire_registre": "Akamai Connected Cloud",
+      "sources": [
+        {
+          "titre": "IPtoASN, copie du relevé du 20/11/2026 (fiche 18) : AS63949 « AKAMAI-LINODE-AP - Akamai Connected Cloud »",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Akamai, documentation (01/03/2026) : les adresses de son service DNS à autoriser",
+          "url": "https://techdocs.akamai.com/cloud-computing/docs/incoming-dns-zone-transfers",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Adresses publiées par la société comme les siennes : 96.126.114.97 et 96.126.114.98. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
+    },
+    "199524": {
+      "societe": "g-core-labs-sa",
+      "titulaire_registre": "G-Core Labs S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS199524, organisation « G-Core Labs S.A. », Contern, Luxembourg",
+          "url": "https://rdap.db.ripe.net/autnum/199524",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "BIX, liste des membres : « G-Core », AS199524",
+          "url": "https://www.bix.hu/en/members",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "NaMeX, réseaux connectés : « G-Core Labs », 199524",
+          "url": "https://www.namex.it/connected-networks/",
+          "lu_le": "2026-12-08"
+        }
+      ]
+    },
+    "205111": {
+      "societe": "zoho-corporation-bv",
+      "titulaire_registre": "ZOHO Corporation B.V",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23) : AS205111, organisation « ZOHO Corporation B.V », Utrecht, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/205111",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Zoho, aide (modifiée le 13/11/2026) : les adresses de son centre de données européen",
+          "url": "https://help.zoho.com/portal/en/kb/flow/user-guide/troubleshooting/articles/whitelist-ip-addresses",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Plages publiées par la société comme les siennes : 185.230.212.0/23 et 185.230.214.0/23. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
     }
   }
 }
