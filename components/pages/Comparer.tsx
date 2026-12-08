@@ -9,7 +9,8 @@ import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-p
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { CATEGORIES, domainesServis, estSlug, listeMinisteres } from "@/lib/donnees/ministere-lecture";
+import { libelleLigne, LIGNES } from "@/lib/donnees/ministeres";
+import { domainesServis, estSlug, listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
@@ -145,9 +146,15 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
                 </tr>
               </thead>
               <tbody>
-                {CATEGORIES.map((categorie) => (
+                {LIGNES.filter((l, i) => i < 4 || cotes.some((c) => c.categories.has(l))).map((categorie) => (
                   <tr key={categorie}>
-                    <th scope="row">{d.radiographie.categories[categorie]}</th>
+                    <th scope="row">
+                      {libelleLigne(categorie, {
+                        categories: d.radiographie.categories,
+                        raisons: d.radiographie.raisonsCourtes,
+                        neRepondPas: d.territoires.neRepondPas,
+                      })}
+                    </th>
                     {cotes.map((c) => (
                       <td key={c.ministere.id} className="nombre valeur">
                         {nombre(c.categories.get(categorie) ?? 0)}

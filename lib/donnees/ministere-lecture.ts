@@ -8,7 +8,7 @@ import { type DomaineServi, lireMinisteres, type Ministere } from "@/lib/donnees
 import type { Categorie } from "@/lib/donnees/radiographie";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 
-export const CATEGORIES: readonly Categorie[] = [
+const CATEGORIES: readonly Categorie[] = [
   "France",
   "UE hors France",
   "Europe hors UE",
@@ -49,7 +49,16 @@ function servi(domaine: string, web: EnregistrementNom | null): DomaineServi {
     exploitants.find((x) => x.role === "diffusé par" && x.societe !== null) ??
     exploitants.find((x) => x.societe !== null);
   const categorie = CATEGORIES.find((c) => c === web?.categorie) ?? "non déterminé";
-  return { domaine, societe: e?.societe ?? null, categorie };
+  // A name that does not answer is said as such; otherwise the reason the collection gives.
+  const motif =
+    categorie !== "non déterminé" || web === null
+      ? null
+      : web.etat !== "ok"
+        ? "ne-repond-pas"
+        : web.raison === "mere-non-trouvee" || web.raison === "exploitant-inconnu"
+          ? web.raison
+          : null;
+  return { domaine, societe: e?.societe ?? null, categorie, motif };
 }
 
 /**

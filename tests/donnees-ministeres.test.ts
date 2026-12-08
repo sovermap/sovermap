@@ -75,4 +75,26 @@ describe("the ministries' pages (D.2)", () => {
       ["non déterminé", 2],
     ]);
   });
+
+  it("says apart why a domain has no category, and only the reasons that hold some (C.2 of chantier 5)", () => {
+    const sans = (domaine: string, motif: "mere-non-trouvee" | "ne-repond-pas" | null) => ({
+      domaine,
+      societe: null,
+      categorie: "non déterminé" as const,
+      motif,
+    });
+    const lignes = parCategorie([
+      sans("a.example", "mere-non-trouvee"),
+      sans("b.example", "ne-repond-pas"),
+      sans("c.example", "ne-repond-pas"),
+    ]);
+    expect(lignes).toEqual([
+      ["France", 0],
+      ["UE hors France", 0],
+      ["Europe hors UE", 0],
+      ["hors d'Europe", 0],
+      ["mere-non-trouvee", 1],
+      ["ne-repond-pas", 2],
+    ]);
+  });
 });

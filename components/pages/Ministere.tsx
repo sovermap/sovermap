@@ -13,7 +13,7 @@ import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
-import { estUnMinistere, groupesDe, parCategorie } from "@/lib/donnees/ministeres";
+import { estUnMinistere, groupesDe, libelleLigne, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -73,6 +73,11 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
   const deLEtat = langue === "en" ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
   const groupes = groupesDe(domaines, societes);
+  const mots = {
+    categories: d.radiographie.categories,
+    raisons: d.radiographie.raisonsCourtes,
+    neRepondPas: d.territoires.neRepondPas,
+  };
   return (
     <Coque langue={langue} traduction={`/ministeres/${m.slug}`}>
       <FilAriane
@@ -103,7 +108,7 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         <ul className="couche-liste">
           {parCategorie(domaines).map(([c, n]) => (
             <li key={c} className={c === "hors d'Europe" || c === "Europe hors UE" ? "hors-ue" : undefined}>
-              {t.ligne(d.radiographie.categories[c], nombre(n))}
+              {t.ligne(libelleLigne(c, mots), nombre(n))}
             </li>
           ))}
         </ul>
