@@ -13,7 +13,7 @@ import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { lireIndexSocietes, nomPays, sourcesDe } from "@/lib/donnees/radiographie";
+import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import {
   aDesVues,
   adresseSociete,
@@ -126,7 +126,6 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   const luMinisteres = nombreEtat > 0 ? await lecteur.fichier("index/ministeres.json") : null;
   const ministeres = luMinisteres?.statut === "ok" ? lireMinisteres(luMinisteres.donnees) : null;
   const parMinisteres = ministeres === null ? null : parMinistere(deLEtatServis, ministeres);
-  const sources = sourcesDe(etat.donnees);
   // The views of the list, in the order of their links; the current one is no link.
   const choix: readonly { valeur: FiltrePerimetre; libelle: string }[] = [
     { valeur: "tout", libelle: t.filtre.tout(nombre(domaines.length)) },
@@ -208,7 +207,13 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
           </p>
         )}
-        <p className="releve-note">{t.source(sources.referentiels.societes ?? d.radiographie.nonDetermine)}</p>
+        <p className="releve-note">
+          {t.source.avant}
+          <Link href={chemin(langue, "/methode")} prefetch={false}>
+            {t.source.lien}
+          </Link>
+          {t.source.apres}
+        </p>
       </section>
       {/* The ministries of the « État » perimeter's domains served here, before the long list (F.5): all those that the
           Référentiel links to them, in alphabetical order like the list of the ministries, never a ranking, and the

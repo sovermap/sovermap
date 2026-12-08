@@ -144,8 +144,8 @@ function ecartsPage(francais: PageDeTexte, anglais: PageDeTexte): string[] {
   const ou = francais.chemin;
   const sortie: string[] = [];
   if (anglais.chemin !== chemin("en", francais.chemin)) sortie.push(`${ou} : adresse anglaise ${anglais.chemin}`);
-  if (anglais.revision !== francais.revision || anglais.ia !== francais.ia || anglais.horsIndex !== francais.horsIndex)
-    sortie.push(`${ou} : révision, ligne de l’IA ou hors index`);
+  if (anglais.revision !== francais.revision || anglais.datee !== francais.datee || anglais.horsIndex !== francais.horsIndex)
+    sortie.push(`${ou} : révision, date montrée ou hors index`);
   // The notice at the head of an English legal page leads to its French version, the one that counts, in French; a
   // French page has none.
   if (francais.avis !== undefined) sortie.push(`${ou} : la page française a un avis`);

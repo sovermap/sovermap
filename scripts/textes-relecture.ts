@@ -37,7 +37,7 @@ for (const page of PAGES_DE_TEXTE) {
   }
   parties.push("**Sources**", page.sources.map((s) => `- ${texte(s)}`).join("\n"));
   parties.push(
-    `*Dernière modification : ${dateFr(page.revision)}* ; ${page.ia ? "mention de l'IA sous le titre" : "sans mention de l'IA"}.`,
+    `*Dernière modification : ${dateFr(page.revision)}*.`,
   );
 }
 process.stdout.write(`${parties.join("\n\n")}\n`);

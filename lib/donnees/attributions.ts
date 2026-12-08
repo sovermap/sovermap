@@ -82,6 +82,7 @@ export function attributionsDe(
   );
   const iptoasn = telecharges.get("iptoasn") ?? jour(regles?.["iptoasn"]);
   const gleif = periode(lectures("GLEIF"), langue);
+  // IPtoASN and GLEIF are named when the day used them; no licence dates them (E.3 of chantier 5).
   const psl = jour(regles?.["psl"]);
   const premiere = listes[0];
   const courante = listes.length > 1 ? listes.at(-1) : undefined;
@@ -99,14 +100,14 @@ export function attributionsDe(
       demarches === null ? null : t.observatoire(String(demarches.edition), demarches.periode),
       sirene === null ? null : t.sirene(sirene),
       ripe === undefined ? null : t.ripe(date(ripe)),
-      t.ue(date(pays.version)),
+      t.ue,
       t.ueCcBy(pays.version.slice(0, 4)),
       t.amf,
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
-      iptoasn === null ? null : t.iptoasn(date(iptoasn)),
-      gleif === null ? null : t.gleif(gleif),
+      iptoasn === null ? null : t.iptoasn,
+      gleif === null ? null : t.gleif,
       t.naturalEarth,
       psl === null ? null : t.psl(date(psl)),
       t.cellar,

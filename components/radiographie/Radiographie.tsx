@@ -113,6 +113,8 @@ function Couche(props: {
   date: string | null;
   niveau: Niveau | null;
   m: Mots;
+  /** Where the source is explained: its words become a link to it (E.3 of chantier 5). */
+  lien?: string;
 }) {
   const { t, date, niveau } = props.m;
   return (
@@ -123,7 +125,18 @@ function Couche(props: {
       </h3>
       <div className="couche-valeur">{props.children}</div>
       <div className="couche-meta">
-        <p>{t.champ(t.source, props.source)}</p>
+        <p>
+          {props.lien === undefined ? (
+            t.champ(t.source, props.source)
+          ) : (
+            <>
+              {t.champ(t.source, "")}
+              <Link href={props.lien} prefetch={false}>
+                {props.source}
+              </Link>
+            </>
+          )}
+        </p>
         {props.date === null ? null : <p>{t.champ(t.date, date(props.date))}</p>}
         {props.niveau === null ? null : <p>{t.champ(t.niveau, niveau(props.niveau))}</p>}
       </div>
@@ -266,7 +279,6 @@ export function VueRadiographie({
       horsUE: web === null ? null : web.horsUE,
     },
   ];
-  const versionAs = s.referentiels.as ?? t.nonDetermine;
   return (
     <div className="radiographie">
       <nav className="radiographie-modes" aria-label={t.modes.libelle}>
@@ -404,7 +416,7 @@ export function VueRadiographie({
               m={mots}
               numero={4}
               titre={t.reseau.titre}
-              source={t.reseau.source(date(s.iptoasn ?? ""), date(s.ris ?? ""))}
+              source={t.reseau.source}
               date={s.ris}
               niveau={null}
             >
@@ -427,7 +439,8 @@ export function VueRadiographie({
               m={mots}
               numero={5}
               titre={t.exploitant.titre}
-              source={t.exploitant.source(versionAs)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={null}
             >
@@ -467,7 +480,8 @@ export function VueRadiographie({
               m={mots}
               numero={6}
               titre={t.mere.titre}
-              source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={null}
             >
@@ -502,7 +516,8 @@ export function VueRadiographie({
               m={mots}
               numero={7}
               titre={t.pays.titre}
-              source={t.exploitant.source(s.referentiels.societes ?? t.nonDetermine)}
+              source={t.exploitant.source}
+              lien={chemin(langue, "/methode")}
               date={null}
               niveau={web?.niveau ?? null}
             >
@@ -542,7 +557,8 @@ export function VueRadiographie({
               m={mots}
               numero={8}
               titre={t.cdn.titre}
-              source={t.cdn.source(s.referentiels.cdn ?? t.nonDetermine)}
+              source={t.cdn.source}
+              lien={chemin(langue, "/methode")}
               date={dates.nom}
               niveau={null}
             >

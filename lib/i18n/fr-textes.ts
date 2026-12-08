@@ -1,23 +1,17 @@
 // The words of the text pages (part E), page by page: the one source of what they say, with their sources and the day
-// of their last revision. The AI's line under the title on the pages that need it (ia, lib/textes.ts). French
+// of their last revision. French
 // typography: a non-breaking space before « : ; ! ? » and inside « » (DESIGN.md §6).
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-/** The pages revised after the owner's point 05 (01/12/2026): the publisher named, Brevo, the AI's line. */
-const REVISION_POINT_05 = "2026-12-01";
 /** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
 const REVISION_C4 = "2026-12-03";
-/** The glossary, the sources and the site map: their texts last changed on 30/11/2026 (the English pages, the one-line pages). */
-const REVISION_30_11 = "2026-11-30";
-/** The method page and the glossary: the method 0.4 (the end of « non déterminé », D.2 of chantier 4; 04/12/2026). The « À propos » page lost the AI's line the same day (H.2). */
-const REVISION_D2 = "2026-12-04";
 /** The pages of answers (the frequently asked questions, « Citer Sovermap »; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
-/** The method page, after the fallback by Quad9 (version 0.4.1 of the method; point 12 of chantier 4, 04/12/2026). */
-const REVISION_REPLI = "2026-12-04";
+/** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
+const REVISION_C5 = "2026-12-08";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -122,11 +116,9 @@ export const aPropos: PageDeTexte = soignee({
     },
   ],
   sources: [
-    [`La méthode de Sovermap, §${NBSP}1 et §${NBSP}3 ; les nombres du jour, sur la page Qualité.`],
-    ["Le registre des sources de Sovermap (la liste officielle des noms de domaine du secteur public)."],
+    ["D’après ", { lien: "la méthode", vers: "/methode" }, " et ", { lien: "les sources", vers: "/sources" }, " de Sovermap."],
   ],
-  revision: REVISION_D2,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -199,15 +191,14 @@ export const corrections: PageDeTexte = soignee({
   ],
   sources: [
     [
-      `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1, III (droit de réponse), lue sur Légifrance le 29/11/2026.`,
+      `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1, III (droit de réponse), sur Légifrance.`,
     ],
     [
       `Décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 relatif au droit de réponse applicable aux services de communication au public en ligne, articles 1 à 5.`,
     ],
-    ["La méthode de Sovermap, ses versions et le journal des changements confirmés."],
+    ["La méthode de Sovermap et le journal des changements confirmés."],
   ],
-  revision: REVISION_POINT_05,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const glossaire: PageDeTexte = soignee({
@@ -289,12 +280,9 @@ export const glossaire: PageDeTexte = soignee({
     },
   ],
   sources: [
-    [
-      `La méthode de Sovermap (§${NBSP}2, vocabulaire ; §${NBSP}3, périmètre ; §${NBSP}5, niveaux de confiance ; couche 8, SecNumCloud).`,
-    ],
+    ["D’après ", { lien: "la méthode de Sovermap", vers: "/methode" }, "."],
   ],
-  revision: REVISION_D2,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const pourquoi: PageDeTexte = soignee({
@@ -346,7 +334,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "La doctrine « Cloud au centre » (règle R9, sur le site de la DINUM, lue le 22/11/2026) demande une offre de cloud qualifiée SecNumCloud pour les données d’une sensibilité particulière. Ces règles dépendent de la sensibilité des données, que Sovermap ne voit pas.",
+            "La doctrine « Cloud au centre » (règle R9, sur le site de la DINUM) demande une offre de cloud qualifiée SecNumCloud pour les données d’une sensibilité particulière. Ces règles dépendent de la sensibilité des données, que Sovermap ne voit pas.",
           ],
         },
       ],
@@ -394,8 +382,7 @@ export const pourquoi: PageDeTexte = soignee({
       "ANSSI : décision de qualification n° 3395/ANSSI/SDE/NP du 31 juillet 2026 ; guide sur l’hébergement des systèmes d’information sensibles.",
     ],
   ],
-  revision: REVISION_C4,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 export const credits: PageDeTexte = soignee({
@@ -458,7 +445,6 @@ export const credits: PageDeTexte = soignee({
   ],
   sources: [["Les licences des dépendances et des polices du site."], ["Le registre des sources de Sovermap."]],
   revision: REVISION_C4,
-  ia: false,
 });
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
@@ -471,7 +457,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne. Il le dit, avec les mêmes mots que pour les sites qu’il mesure.",
   sections: [
     {
-      titre: "La chaîne de sovermap.com, mesurée le 1er décembre 2026",
+      titre: "La chaîne de sovermap.com",
       ancre: "chaine-mesuree",
       blocs: [
         {
@@ -527,14 +513,12 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
   ],
   sources: [
     [
-      "La mesure du 1er décembre 2026 : les réponses DNS de deux résolveurs, validées par DNSSEC (1.1.1.1 et 8.8.8.8) ; IPtoASN, copie du 20 novembre 2026 ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
+      "La mesure : les réponses DNS de deux résolveurs, validées par DNSSEC (1.1.1.1 et 8.8.8.8) ; IPtoASN ; les tables des réseaux et des sociétés de la méthode (Amazon.com, Inc. et Cloudflare, Inc. : leur registre et leurs documents, cités dans ces tables).",
     ],
-    ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025), lues le 01/12/2026."],
+    ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025)."],
     ["En-têtes de sécurité du site (aucun domaine tiers autorisé)."],
   ],
-  // The chain was measured on 01/12/2026 (the section's title says so); the page's text was last revised on 03/12/2026.
-  revision: REVISION_C4,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 export const methode: PageDeTexte = soignee({
@@ -709,64 +693,20 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Les versions de la méthode",
-      blocs: [
-        {
-          liste: [
-            ["0.1 (18/11/2026) : première rédaction."],
-            [
-              "0.2 (19/11/2026) : les noms internes exclus, l’unité et le périmètre du chiffre, le contrôle de tous les domaines de l’État.",
-            ],
-            [
-              "0.2 (collecte v1) (20/11/2026) : la messagerie mesurée, le domaine enregistré, établi d’après la Public Suffix List, les témoins et les échecs DNS parmi les garde-fous.",
-            ],
-            [
-              "0.2.1 (21/11/2026) : la règle « sous-zone interne » et ses garde-fous, l’ordre et le rythme de la mesure.",
-            ],
-            [
-              "0.2.2 (21/11/2026) : le périmètre « État » élargi aux sites que recense l’Observatoire du SIG et aux établissements publics d’enseignement supérieur, avec les raisons de chaque domaine.",
-            ],
-            [
-              "0.2.3 (22/11/2026) : la règle « outil technique » n’écarte jamais un site que recense l’Observatoire du SIG.",
-            ],
-            [
-              "0.2.4 (22/11/2026) : le résolveur demande les noms entiers (sans minimisation), ce qui lui fait poser moins de questions ; sans effet sur le chiffre.",
-            ],
-            [
-              "0.2.5 (22/11/2026) : un service qualifié SecNumCloud n’est relié à une société que par sa décision de qualification, et seules comptent les qualifications en cours ; le sommet d’une chaîne est la société qu’aucune autre ne consolide.",
-            ],
-            [
-              "0.3 (22/11/2026) : un site compte comme dépendant d’un siège hors de l’Union européenne quand la société qui le sert, ou sa maison mère ultime, y a son siège ; la fiche montre les deux sièges et celui qui est retenu, le plus éloigné.",
-            ],
-            [
-              "0.3.1 (24/11/2026) : les adresses des démarches en ligne suivies par l’Observatoire de la DINUM entrent dans la liste mesurée, sans rien changer au périmètre « État ».",
-            ],
-            [
-              "0.3.2 (24/11/2026) : les 3 % de domaines hors du périmètre « État » soumis de nouveau chaque jour au résolveur de contrôle suivent un tour de 33 jours, fixé par leur nom, et non plus un tirage au hasard ; un nom qui n’est pas soumis de nouveau garde l’accord de son dernier contrôle tant que ce qui le sert ne change pas, 40 jours au plus ; derrière un CDN, les réseaux d’un nom se publient par leur seul numéro d’AS.",
-            ],
-            [
-              "0.3.3 (29/11/2026) : un nom ou une zone en échec garde le code d’échec de sa fiche publiée tant qu’il reste en échec ; deux jours d’échec de suite suffisent à publier un échec, quels que soient leurs codes. La règle du chiffre ne change pas, mais un tel échec est publié un peu plus tôt : les chiffres peuvent bouger un peu.",
-            ],
-            [
-              "0.4 (04/12/2026) : la fin du « non déterminé ». Un serveur de noms ou de messagerie qui ne répond pas est laissé hors du verdict de sa couche, et un domaine dont aucun ne répond est compté à part dans le chiffre de cette couche. Un « non déterminé » dit sa raison quand la collecte la connaît. Une société connue dont la maison mère reste introuvable est comptée à part (« maison mère non trouvée »), avec le pays de la société et, quand il est connu, le jour de la recherche, jamais rangée dans la catégorie de son propre siège (sauf si ce siège est lui-même hors de l’Union européenne : le site est alors compté hors UE, comme avant).",
-              "0.4.1 (04/12/2026) : le repli par Quad9. En première passe, un domaine que le résolveur de la collecte n’a pas su répondre est reposé à Quad9 avant d’être compté en échec ; sa réponse est gardée et dit son chemin (« quad9 » ou « knot-local »), sur la fiche et dans les données ouvertes ; jamais un « le nom n’existe pas » de Quad9. L’arrêt d’urgence et le garde-fou des échecs comptent ce qui échoue encore après le repli. La règle du chiffre ne change pas ; les domaines rattrapés entrent dans le chiffre, et un nom répondu par Quad9 reste « probable » s’il n’avait pas d’accord antérieur. Le débit est réduit : 3 ouvertures de zone par seconde au plus vers un même registre (6 avant), 4 questions par seconde vers un serveur de noms (5 avant).",
-            ],
-          ],
-        },
-      ],
+      blocs: [{ paragraphe: ["Version de la méthode : 0.4.1."] }],
     },
   ],
   sources: [
-    ["La méthode de Sovermap, docs/methode.md (§ 1 à § 7, § 10 et § 11), dans son dépôt public."],
-    ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0), lu le 18/11/2026."],
+    ["La méthode détaillée, dans le dépôt public de Sovermap."],
+    ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0)."],
   ],
   // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
-  revision: REVISION_REPLI,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 export const confidentialite: PageDeTexte = soignee({
   chemin: "/confidentialite",
+  datee: true,
   court: "Confidentialité",
   titre: "Confidentialité",
   description:
@@ -798,14 +738,14 @@ export const confidentialite: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu, lue le 22/11/2026) ; Sovermap ne le lit pas.",
+            "Une exception vient de son hébergeur, Vercel : un visiteur pris pour un robot peut recevoir une vérification. Après une vérification réussie, Vercel garde dans ce navigateur un cookie technique de sécurité, une « session de défi », valable une heure et liée à ce navigateur (documentation de Vercel sur les notions de son pare-feu) ; Sovermap ne le lit pas.",
           ],
         },
         {
           paragraphe: [
             "La règle qui s’applique est l’article 82 de la loi Informatique et Libertés : il exempte de consentement ce qui est strictement nécessaire à un service de communication en ligne expressément demandé par l’utilisateur. Parmi ses exemples, la CNIL cite les traceurs qui assurent la sécurité d’un mécanisme d’authentification, ",
             { citation: "par exemple en limitant les tentatives d’accès robotisées ou inattendues" },
-            " (page « Cookies et traceurs : que dit la loi ? », lue le 23/11/2026).",
+            " (page « Cookies et traceurs : que dit la loi ? »).",
           ],
         },
       ],
@@ -893,24 +833,23 @@ export const confidentialite: PageDeTexte = soignee({
       "Loi n° 78-17, article 82 (cookies et traceurs) ; lignes directrices de la CNIL, délibération n° 2020-091 du 17 septembre 2020.",
     ],
     [
-      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026), lus le 30/11/2026 ; sa documentation des journaux (mise à jour le 28/08/2026), lue le 29/11/2026.",
+      "Pages de Vercel : ses conditions (mise à jour du 19 octobre 2026 ; § 4, § 11.1 et § 11.4), sa politique de confidentialité (« Privacy Notice », mise à jour du 1er juin 2026) et son accord de traitement des données (mis à jour le 17 mars 2026) ; sa documentation des journaux (mise à jour le 28/08/2026).",
     ],
     [
-      "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026), lues le 29/11/2026.",
+      "Politique de confidentialité de Cloudflare (en vigueur le 4 novembre 2025) et déclaration de confidentialité de GitHub (en vigueur le 27 avril 2026).",
     ],
     [
       "Avis du pourvoi C-703/25 P, Journal officiel de l’Union européenne, C/2025/6610 du 22 décembre 2025 (contre l’arrêt T-553/23 du Tribunal, 3 septembre 2025).",
     ],
     [
-      "Brevo : ses mentions légales, sa politique de confidentialité et ses conditions générales (version du 1er octobre 2025), dont son accord de traitement des données et la liste de ses sous-traitants, lues le 01/12/2026.",
+      "Brevo : ses mentions légales, sa politique de confidentialité et ses conditions générales (version du 1er octobre 2025), dont son accord de traitement des données et la liste de ses sous-traitants.",
     ],
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
   // privacy policy; none gives a retention period; the two reviews of PR 11). 01/12/2026: the publisher named on the
   // legal notices; Brevo, read that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the
   // page).
-  revision: REVISION_C4,
-  ia: false,
+  revision: REVISION_C5,
 });
 
 /** Every text page, in the order of the site's footer. */
@@ -928,9 +867,7 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Chaque source a sa fiche dans le registre du projet, le fichier ",
-            { valeur: "docs/sources.md" },
-            " du dépôt public de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot avec leur date de lecture, son fichier robots.txt, ses limites, son attribution et la décision prise.",
+            "Chaque source a sa fiche dans le registre du projet, dans le dépôt public de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot avec leur date de lecture, son fichier robots.txt, ses limites, son attribution et la décision prise.",
           ],
         },
         {
@@ -956,9 +893,8 @@ export const sources: PageDeTexte = soignee({
       ],
     },
   ],
-  sources: [["Le registre des sources de Sovermap (docs/sources.md) : ses règles et ses décisions possibles."]],
-  revision: REVISION_30_11,
-  ia: false,
+  sources: [["Le registre des sources de Sovermap : ses règles et ses décisions possibles."]],
+  revision: REVISION_C5,
 });
 
 /**
@@ -971,6 +907,7 @@ export const sources: PageDeTexte = soignee({
 export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
   return soignee({
     chemin: "/mentions-legales",
+    datee: true,
     court: "Mentions légales",
     titre: "Mentions légales",
     description:
@@ -998,7 +935,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact (lues le 29/11/2026).`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact.`,
             ],
           },
         ],
@@ -1034,15 +971,14 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
     ],
     sources: [
       [
-        `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, lue sur Légifrance le 29/11/2026 ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
+        `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, sur Légifrance ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
       ],
       [
-        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026), lues le 29/11/2026.",
+        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026).",
       ],
-      ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025), lues le 01/12/2026."],
+      ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025)."],
     ],
-    revision: REVISION_POINT_05,
-    ia: false,
+    revision: REVISION_C5,
     horsIndex: true,
   });
 }
@@ -1135,14 +1071,12 @@ export const planDuSite: PageDeTexte = soignee({
   ],
   sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
   revision: REVISION_G,
-  ia: false,
 });
 
 /**
  * The frequently asked questions (chantier 4, G.2): the questions people ask about who hosts the State's websites, each
  * answered in a few sentences, with the day's figure when one answers it (a « donnee » segment, read from the data when
- * the page is rendered: never written by hand) and the page that shows it. The AI's line goes under its title
- * (docs/juridique.md, § 2.6): it informs the public on the administration. The list of its questions is its first
+ * the page is rendered: never written by hand) and the page that shows it. The list of its questions is its first
  * section, each question a section of its own with an anchor.
  */
 const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
@@ -1458,8 +1392,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ],
     ["Pour les textes de droit : ", { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, " et ses sources."],
   ],
-  revision: REVISION_G,
-  ia: true,
+  revision: REVISION_C5,
 });
 
 /**
@@ -1572,7 +1505,6 @@ export const citer: PageDeTexte = soignee({
     ],
   ],
   revision: REVISION_G,
-  ia: false,
 });
 
 export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [

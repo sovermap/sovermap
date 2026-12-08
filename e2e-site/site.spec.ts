@@ -43,11 +43,11 @@ const PAGES: [string, string][] = [
 // The text pages (E.6): their sources, the day of their revision, and the AI's line under the title on the pages that
 // need it (AI Act, article 50, § 4; docs/juridique.md, § 2.6), nowhere else.
 for (const p of PAGES_DE_TEXTE) {
-  test(`texte : ${p.chemin} donne ses sources et sa date de révision`, async ({ page }) => {
+  test(`texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);
     await expect(page.locator(".texte-sources li")).toHaveCount(p.sources.length);
-    await expect(page.locator(".texte-revision")).toContainText(dateFr(p.revision));
-    await expect(page.locator(".texte-ia")).toHaveCount(p.ia ? 1 : 0);
+    await expect(page.locator(".texte-revision")).toHaveCount(p.datee === true ? 1 : 0);
+    if (p.datee === true) await expect(page.locator(".texte-revision")).toContainText(dateFr(p.revision));
   });
 }
 
@@ -745,23 +745,21 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
   page,
 }) => {
   const langues = [
-    { prefixe: "", debut: /^Au moins (.+)$/, ia: fr.textes.ia, sans: donneesOuvertes.sansReference },
+    { prefixe: "", debut: /^Au moins (.+)$/, sans: donneesOuvertes.sansReference },
     {
       prefixe: "/en",
       debut: /^At least (.+)$/,
-      ia: "Text written by artificial intelligence, from the sources cited.",
       sans: donneesOuvertesEn.sansReference,
     },
   ];
-  for (const { prefixe, debut, ia, sans } of langues) {
+  for (const { prefixe, debut, sans } of langues) {
     await page.goto(prefixe === "" ? "/" : prefixe);
     const chiffre = ((await page.locator("#atlas-chiffre").innerText()).trim().match(debut) ?? [])[1] ?? "";
     expect(chiffre, `chiffre de l'Atlas ${prefixe}`).toMatch(/\d/);
     await page.goto(`${prefixe}/questions-frequentes`);
     const principal = page.locator("main");
     await expect(principal).toContainText(chiffre);
-    // The AI's line under the title, a list of the questions first, then each question as a section of its own.
-    await expect(page.locator(".texte-ia")).toHaveText(ia);
+    // A list of the questions first, then each question as a section of its own.
     const questions = await page.locator(".texte-section h2").allInnerTexts();
     expect(questions.length).toBeGreaterThan(10);
     const liste = page.locator("#questions li a");

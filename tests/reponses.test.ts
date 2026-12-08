@@ -239,13 +239,6 @@ describe("the pages of answers (chantier 4, G.2)", () => {
     expect(phrases(en.questionsFrequentes).join("\n")).toContain("“probable” when only one says so");
   });
 
-  it("carry the AI's line for the questions, which inform the public on the administration, and not for « Citer »", () => {
-    expect(fr.questionsFrequentes.ia).toBe(true);
-    expect(en.questionsFrequentes.ia).toBe(true);
-    expect(fr.citer.ia).toBe(false);
-    expect(en.citer.ia).toBe(false);
-  });
-
   it("have their own address, title and description, in both languages, listed in the footer and the site map", () => {
     expect(fr.questionsFrequentes.chemin).toBe("/questions-frequentes");
     expect(en.questionsFrequentes.chemin).toBe("/en/questions-frequentes");

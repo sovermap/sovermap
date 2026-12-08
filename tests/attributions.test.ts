@@ -50,7 +50,9 @@ describe("the sources' attributions (F.1)", () => {
     );
     const courtoisie = a.courtoisie.join("\n");
     expect(courtoisie).toContain("(RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), du 20/11/2026 au 21/11/2026.");
-    expect(courtoisie).toContain("relevé du 20/11/2026");
+    // IPtoASN is in the public domain: named, never dated (E.3 of chantier 5).
+    expect(courtoisie).toContain("IPtoASN (iptoasn.com)");
+    expect(courtoisie).not.toContain("relevé du");
     expect(courtoisie).toContain("version du 19/11/2026");
     expect(courtoisie).toContain("Natural Earth (domaine public)");
     // A licence's name and its version are never cut at the end of a line.
@@ -78,9 +80,9 @@ describe("the sources' attributions (F.1)", () => {
     );
     // The DILA's file, whose name the state does not give, is not credited at all.
     expect(tout).not.toContain("Référentiel de l’organisation administrative de l’État");
-    // The countries and the companies come with the site's own referentials, always dated.
-    expect(tout).toMatch(/EU Vocabularies .*, lus le \d{2}\/\d{2}\/\d{4}\./);
+    // The countries and the companies come with the site's own referentials: dated where the licence asks (Sirene).
+    expect(tout).toMatch(/EU Vocabularies .*\(annexe A6\)\./);
     expect(tout).toMatch(new RegExp(String.raw`base Sirene \(www\.insee\.fr\), données lues ${PERIODE}\.`));
-    expect(tout).toMatch(new RegExp(String.raw`GLEIF, lues ${PERIODE}\.`));
+    expect(tout).toMatch(/Données LEI\s: GLEIF\./);
   });
 });

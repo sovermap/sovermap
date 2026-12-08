@@ -93,8 +93,6 @@ export const fr = {
     /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
     sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
-    /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
-    ia: "Texte rédigé par une intelligence artificielle, à partir des sources citées.",
   },
   footer: {
     independent: "Site indépendant, sans lien avec l’État.",
@@ -316,8 +314,7 @@ export const fr = {
       titre: "Le réseau",
       aucun: "Aucun réseau",
       enregistre: (pays: string) => `enregistré${NBSP}: ${pays}`,
-      source: (iptoasn: string, ris: string) =>
-        `IPtoASN, relevé du ${iptoasn}${NBSP}; RIS du RIPE${NBSP}NCC, du ${ris}`,
+      source: "IPtoASN et RIS du RIPE\u00a0NCC",
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
@@ -349,8 +346,7 @@ export const fr = {
       aucune: "Aucun exploitant établi",
       /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
       sansSociete: "Aucune société reliée à ce réseau",
-      source: (version: string) =>
-        `Référentiels de Sovermap, version ${version} (sources de chaque ligne dans le registre)`,
+      source: "Les tables de la méthode",
     },
     mere: {
       titre: "La maison mère",
@@ -379,8 +375,7 @@ export const fr = {
       titre: "Le CDN",
       aucun: "Aucun CDN reconnu",
       methode: { cname: "reconnu par son CNAME", plage: "reconnu par sa plage d’adresses", as: "reconnu par son AS" },
-      source: (version: string) =>
-        `Référentiel des CDN de Sovermap, version ${version}, et listes officielles des fournisseurs`,
+      source: "La table des CDN de la méthode et les listes officielles des fournisseurs",
     },
     secnumcloud: {
       titre: "Les offres SecNumCloud",
@@ -465,7 +460,7 @@ export const fr = {
     precedente: "Page précédente",
     suivante: "Page suivante",
     pagination: "Pages de la liste",
-    source: (version: string) => `Source${NBSP}: référentiels de Sovermap, version ${version}, et collecte du jour.`,
+    source: { avant: "Source\u00a0: ", lien: "la méthode de Sovermap", apres: " et la collecte du jour." },
   },
   /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
   demarches: {

@@ -55,14 +55,10 @@ export type PageDeTexte = {
   sections: readonly Section[];
   /** Where each fact comes from: at least one source a page. */
   sources: readonly (readonly Segment[])[];
-  /** The day of its last revision (YYYY-MM-DD). */
+  /** The day of its last revision (YYYY-MM-DD): the site maps give it. */
   revision: string;
-  /**
-   * The AI's line under the title (AI Act, article 50, § 4, second subparagraph; the owner's point 05, which replaces
-   * F.4): only on a page whose main text an AI wrote to inform the public on a matter of public interest. The list, page
-   * by page, and the reason of each choice: docs/juridique.md, § 2.6.
-   */
-  ia: boolean;
+  /** The day is shown on the page too: the privacy page and the legal notices only (E.3 of chantier 5). */
+  datee?: true;
   /**
    * Kept out of the engines' indexes (« noindex, follow ») and out of the sitemaps; still linked from the footer. Only
    * the legal notices, which name the publisher (the owner's point 05, (2)(c)).

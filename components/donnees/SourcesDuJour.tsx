@@ -19,7 +19,7 @@ export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; l
             {/* The source's state is the collection's own French word (« du jour »…): said so on an English page. */}
             <AvecValeurFrancaise
               langue={langue}
-              phrase={(etat) => t.source(s.id, s.fiche, s.date === null ? t.sansDate : date(s.date), etat)}
+              phrase={(etat) => t.source(s.id, s.date === null ? t.sansDate : date(s.date), etat)}
               valeur={s.etat}
             />
           </li>

@@ -98,8 +98,6 @@ export const en = {
     /** The contents of a long text page (F.9): the title of the list above its sections' titles. */
     sommaire: "Contents",
     revision: (date: string) => `Last updated: ${date}.`,
-    /** The AI's line, word for word (the owner's point 05, (5)), under the title of the pages of lib/textes.ts (ia). */
-    ia: "Text written by artificial intelligence, from the sources cited.",
   },
   footer: {
     independent: "Independent site, with no connection to the French State.",
@@ -322,8 +320,7 @@ export const en = {
       titre: "Network",
       aucun: "No network",
       enregistre: (pays: string) => `registered: ${pays}`,
-      source: (iptoasn: string, ris: string) =>
-        `IPtoASN, snapshot dated ${iptoasn}; RIS of the RIPE${NBSP}NCC, dated ${ris}`,
+      source: "IPtoASN and the RIPE NCC’s RIS",
     },
     /** The same reasons in a few words, for a cell of a table (the territories' lists, the démarches). */
     raisonsCourtes: {
@@ -354,8 +351,7 @@ export const en = {
       aucune: "No operator established",
       /** A network that no company of the table is linked to (D.2, method 0.4): said, never guessed. */
       sansSociete: "No company linked to this network",
-      source: (version: string) =>
-        `Sovermap’s reference data, version ${version} (each line’s sources in the register)`,
+      source: "The method’s tables",
     },
     mere: {
       titre: "Parent company",
@@ -388,8 +384,7 @@ export const en = {
         plage: "recognised by its address range",
         as: "recognised by its AS",
       },
-      source: (version: string) =>
-        `Sovermap’s CDN reference data, version ${version}, and the providers’ official lists`,
+      source: "The method’s table of CDNs and the providers’ official lists",
     },
     secnumcloud: {
       titre: "SecNumCloud offerings",
@@ -476,7 +471,7 @@ export const en = {
     precedente: "Previous page",
     suivante: "Next page",
     pagination: "Pages of the list",
-    source: (version: string) => `Source: Sovermap’s reference data, version ${version}, and the day’s collection.`,
+    source: { avant: "Source: ", lien: "Sovermap’s method", apres: " and the day’s collection." },
   },
   /** The démarches' page (C.8, D.2): the online démarches of the DINUM's Observatoire, the most used first. */
   demarches: {

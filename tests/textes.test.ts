@@ -22,35 +22,41 @@ const textesDe = (p: PageDeTexte): string[] => [
     .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
 ];
 
-describe("the AI's line (AI Act, article 50, § 4; the owner's point 05; docs/juridique.md, § 2.6)", () => {
-  it("is the owner's sentence, word for word", () => {
-    expect(fr.textes.ia).toBe("Texte rédigé par une intelligence artificielle, à partir des sources citées.");
-  });
-
-  it("goes under the title of the pages of the list only, and the list in docs/juridique.md says so (H.2, G.2, 04/12/2026)", () => {
-    const avec = PAGES_DE_TEXTE.filter((p) => p.ia).map((p) => p.chemin);
-    expect(avec.sort()).toEqual(["/methode", "/pourquoi-ca-compte", "/questions-frequentes"]);
-    const juridique = readFileSync("docs/juridique.md", "utf8");
-    for (const titre of ["Méthode", "Pourquoi ça compte", "Questions fréquentes"]) {
-      expect(juridique).toContain(`| ${titre} | oui |`);
-    }
-    // The other texts that carried it or answer no question of public interest: left out by the reading of 04/12/2026
-    // (À propos, Glossaire), and « Citer Sovermap » says how to cite the site itself; the document says why.
-    for (const titre of ["À propos", "Glossaire", "Citer Sovermap"]) {
-      expect(juridique).toContain(`| ${titre} | non |`);
-    }
-  });
-
-  it("never says « without reading », nor any reading again, in a text, the footer or the shared words", () => {
+describe("no AI line (E.1 of chantier 5: the owner read every page and publishes them as their own responsibility)", () => {
+  it("is on no page, in no shared word, and the reason is written in docs/juridique.md", () => {
     for (const p of PAGES_DE_TEXTE) {
       for (const texte of textesDe(p)) {
-        expect(texte, p.chemin).not.toMatch(
-          /sans relecture|relecture de l’éditeur|pas relu|ne les relit pas|avec l’aide d’une (intelligence artificielle|IA)/i,
-        );
+        expect(texte, p.chemin).not.toMatch(/rédigée? par une (intelligence artificielle|IA)|sans relecture/i);
       }
     }
-    expect(JSON.stringify(fr.footer)).not.toMatch(/intelligence artificielle|relecture/);
-    expect(readFileSync("components/coque/Coque.tsx", "utf8")).not.toContain("fr.footer.ia");
+    expect(JSON.stringify([fr.footer, fr.textes])).not.toMatch(/intelligence artificielle|relecture/);
+    const juridique = readFileSync("docs/juridique.md", "utf8");
+    expect(juridique).toContain("textes relus : toutes les pages du site, le 08/12/2026");
+  });
+});
+
+describe("what the screen no longer says (E.3 of chantier 5)", () => {
+  const phrases = () => PAGES_DE_TEXTE.flatMap((p) => textesDe(p).map((t) => [p.chemin, t.replace(/\s/g, " ")] as const));
+  it("no reading date, no working file of the repository, no history of the method's versions", () => {
+    for (const [ou, texte] of phrases()) {
+      expect(texte, ou).not.toMatch(/\blue?s? (sur Légifrance )?le \d|docs\/\w|\.md\b|fiche \d|^0\.\d(\.\d)? \(\d/i);
+    }
+  });
+  it("writes the method's version once, the one the collection applies", () => {
+    const version = /const METHODE = "([^"]+)"/.exec(readFileSync("pipeline/cli/collecter.ts", "utf8"))?.[1];
+    const ecrites = textesDe(methode)
+      .map((t) => t.replace(/\s/g, " "))
+      .filter((t) => t.startsWith("Version de la méthode"));
+    // The history stays in the repository: its last version is the one in force.
+    const histoire = [...readFileSync("docs/methode.md", "utf8").matchAll(/^[|] (0[.][^|]+?) [|] /gm)];
+    expect(histoire.at(-1)?.[1]).toBe(version);
+    expect(ecrites).toEqual([`Version de la méthode : ${version}.`]);
+  });
+  it("shows the day of its last change on the privacy page and the legal notices only", () => {
+    expect(PAGES_DE_TEXTE.filter((p) => p.datee === true).map((p) => p.chemin).sort()).toEqual([
+      "/confidentialite",
+      "/mentions-legales",
+    ]);
   });
 });
 
@@ -83,15 +89,6 @@ describe("the text pages (E.6)", () => {
     for (const p of PAGES_DE_TEXTE) {
       expect(textesDe(p).join("\n"), p.chemin).not.toMatch(/[0-9][0-9\s\u00a0\u202f]*domaines/);
     }
-  });
-
-  it("lists on the Method page every version of docs/methode.md, with its day", () => {
-    const versions = [
-      ...readFileSync("docs/methode.md", "utf8").matchAll(/^\| (0\.[^|]+?) \| (\d{2}\/\d{2}\/\d{4}) \|/gm),
-    ];
-    expect(versions.length).toBeGreaterThan(0);
-    const texte = textesDe(methode).join("\n");
-    for (const [, version, jour] of versions) expect(texte).toContain(`${version} (${jour})`);
   });
 
   it("ties « % », « § », a date, a version and a unit to their number (the review of E.11)", () => {
