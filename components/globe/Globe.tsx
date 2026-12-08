@@ -616,7 +616,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     pointeurs.current.delete(e.pointerId);
     if (pointeurs.current.size > 0) return;
     geste.current = null;
-    if (!g || g.bord) return;
+    // Nothing to explore before the 3D is there: a tap then leaves the page's scroll alone.
+    if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
     if (g.bouge < 8 && performance.now() - g.t < 600) {
       const { nx, ny } = position(e);

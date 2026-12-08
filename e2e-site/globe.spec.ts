@@ -495,7 +495,8 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     });
     test("la page n'attend pas un script qui ne viendra pas : son contenu est vu tout de suite", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1");
+      // Under four seconds, the fallback's delay: else the test would pass without the rule for no script.
+      await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 1000 });
     });
   });
 
