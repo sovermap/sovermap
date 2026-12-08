@@ -328,7 +328,7 @@ export const fr = {
       "sources-insuffisantes": "sources insuffisantes",
     },
     /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
-    raisonTitre: "Pourquoi « non déterminé »",
+    raisonTitre: "Pourquoi",
     raisons: {
       "mere-non-trouvee":
         "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",

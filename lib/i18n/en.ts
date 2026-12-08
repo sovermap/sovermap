@@ -334,7 +334,7 @@ export const en = {
       "sources-insuffisantes": "too few sources",
     },
     /** Why a verdict is “undetermined” (D.7): one line for each reason, never a guess. */
-    raisonTitre: "Why “undetermined”",
+    raisonTitre: "Why",
     raisons: {
       "mere-non-trouvee":
         "The company is known, but its parent company was not found: the country to retain is not guessed.",
