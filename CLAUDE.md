@@ -49,7 +49,7 @@ Un instrument de mesure public, exact, sobre et beau. En cas de doute : la versi
   - des réponses, des lignes de journal et des rapports courts ;
   - Lighthouse en médiane de 3 pendant le travail, et de 5 pour l’audit final ;
   - chaque étape finit propre avant la suivante : PR fusionnée, déployée et vérifiée, ou rien de poussé ; au mot « stop », s’arrêter là, sans rien à moitié fait ;
-  - travailler par paliers et dire au propriétaire en une ligne quand un palier est fini ; après une interruption, la suite reprend au palier suivant (seule exception à « une étape à la fois » : les longues recherches, en sous-agents, à côté) ;
+  - travailler par paliers et dire au propriétaire en une ligne quand un palier est fini ; après une interruption, la suite reprend au palier suivant (seule exception à « une étape à la fois » : au chantier 5, les recherches de la partie D, en sous-agents, à côté des autres paliers) ;
   - ne jamais attendre des jours en restant allumé ;
   - à la fin, plus rien ne tourne : aucun agent ni aucune tâche de fond.
 - **Tout d’un coup, partout** (règle du propriétaire, 08/12/2026) : une page s’affiche entière, d’un seul coup.
