@@ -449,6 +449,7 @@ export const en = {
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    controleDetail: "The details and their sources",
     controle: (texte: string) => `Control: ${texte}`,
     surtitre: "Operator",
     titrePage: (nom: string) => `${nom}: the public websites served`,

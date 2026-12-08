@@ -438,6 +438,7 @@ export const fr = {
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     surtitre: "Exploitant",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,

@@ -1,0 +1,153 @@
+// Who controls a company, in plain words (E.2 of chantier 5). The referential keeps the whole statement, with its
+// sources and figures (referentiels/societes.json, « controle »); the pages say it in one short sentence, and a
+// company's own page keeps the statement one click away. Nothing is added to what the statement says. A company that
+// gains a statement gains its sentence here (tests/controles.test.ts).
+import type { Langue } from "./langue";
+
+const PARTICULIERS = ["Contrôlée par des particuliers.", "Controlled by private individuals."] as const;
+const SALARIES = ["Contrôlée par ses salariés.", "Controlled by its employees."] as const;
+const UNE_PERSONNE = ["Contrôlée par une seule personne.", "Controlled by one individual."] as const;
+const SANS_MERE = ["Sans maison mère.", "No parent company."] as const;
+const COTEE = ["Société cotée en bourse.", "Listed company."] as const;
+const NASDAQ = ["Société cotée en bourse (Nasdaq).", "Listed company (Nasdaq)."] as const;
+const SANS_MAJORITAIRE = [
+  "Société cotée, sans actionnaire majoritaire.",
+  "Listed company with no majority shareholder.",
+] as const;
+const NATIONAL = ["Établissement public national.", "National public body."] as const;
+
+/** [French, English], by the company's key in the referential. */
+const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
+  "cloudflare-inc": ["Contrôlée par ses fondateurs.", "Controlled by its founders."],
+  thales: [
+    "Société cotée, contrôlée par l’État et Dassault Aviation.",
+    "Listed company, controlled by the French State and Dassault Aviation.",
+  ],
+  dinum: [
+    "Administration de l’État, rattachée au Premier ministre.",
+    "French government department, attached to the Prime Minister.",
+  ],
+  mae: ["Administration de l’État.", "French government department."],
+  "ovh-groupe": COTEE,
+  renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
+  celeste: PARTICULIERS,
+  orange: COTEE,
+  fcb: ["Contrôlée par une famille.", "Controlled by a family."],
+  worldline: [
+    "Société cotée : aucun actionnaire n’a plus de 10,7 % des droits de vote.",
+    "Listed company: no shareholder holds more than 10.7% of the voting rights.",
+  ],
+  "france-travail": ["Établissement public de l’État.", "Public body of the French State."],
+  antemeta: [
+    "Société indépendante, selon elle ; actionnaires non publiés.",
+    "Independent company, by its own account; shareholders not published.",
+  ],
+  dri: SALARIES,
+  hcl: ["Établissement public de santé.", "Public health institution."],
+  acoss: NATIONAL,
+  nameshield: SALARIES,
+  "next-alt": UNE_PERSONNE,
+  "groupe-industriel-marcel-dassault": [
+    "Société non cotée, contrôlée par des particuliers.",
+    "Unlisted company, controlled by private individuals.",
+  ],
+  "amazon-com-inc": NASDAQ,
+  maya: PARTICULIERS,
+  "hetzner-online": ["Société non cotée, sans maison mère.", "Unlisted company with no parent company."],
+  smile: PARTICULIERS,
+  "infomaniak-group": ["Contrôlée par la fondation Infomaniak.", "Controlled by the Infomaniak Foundation."],
+  "aqua-ray": PARTICULIERS,
+  bouygues: ["Société cotée, sans actionnaire de contrôle.", "Listed company with no controlling shareholder."],
+  "microsoft-corporation": NASDAQ,
+  "united-internet": UNE_PERSONNE,
+  bbqasf: PARTICULIERS,
+  "equinix-inc": SANS_MERE,
+  cirso: ["Organisme de la Sécurité sociale.", "Body of the French social security system."],
+  octopuce: PARTICULIERS,
+  "atos-group": SANS_MERE,
+  "sas-valence-914993795": PARTICULIERS,
+  boscop: ["Coopérative contrôlée par ses salariés.", "Cooperative controlled by its employees."],
+  cnam: NATIONAL,
+  ina: NATIONAL,
+  "host-developpement": ["Détenue en entier par une famille.", "Wholly owned by a family."],
+  senat: ["Institution prévue par la Constitution.", "Institution set up by the Constitution."],
+  "strikwerda-investments-bv": ["Société d’investissement familiale.", "Family investment firm."],
+  "internet-privatstiftung-austria": [
+    "Fondation autrichienne d’utilité publique, sans propriétaire.",
+    "Austrian public-benefit foundation with no owner.",
+  ],
+  "antin-elephant-bidco-bv": [
+    "Détenue en majorité par des fonds gérés par Antin (Paris).",
+    "Majority-owned by funds managed by Antin (Paris).",
+  ],
+  "imagina-international": PARTICULIERS,
+  oditop: [
+    "Détenue en majorité par le fonds d’investissement Seven2 (Paris).",
+    "Majority-owned by Seven2, a Paris private equity firm.",
+  ],
+  "mk-netzdienste": PARTICULIERS,
+  "its-participations": [
+    "Contrôlée par des particuliers ; BNP Paribas Développement est minoritaire.",
+    "Controlled by private individuals; BNP Paribas Développement holds a minority.",
+  ],
+  altitude: ["Détenue en majorité par une famille.", "Majority-owned by a family."],
+  "cisco-systems-inc": SANS_MERE,
+  "team-internet-group-plc": ["Société cotée en bourse (Londres).", "Listed company (London)."],
+  afnic: ["Association à but non lucratif.", "Non-profit association."],
+  "digicert-inc": SANS_MERE,
+  "the-constant-company-llc": PARTICULIERS,
+  "consortium-garr": [
+    "Association à but non lucratif, sans actionnaires.",
+    "Non-profit association with no shareholders.",
+  ],
+  "gtt-communications-inc": [
+    "Détenue en majorité par des fonds d’investissement.",
+    "Majority-owned by investment funds.",
+  ],
+  "deutsche-telekom-ag": SANS_MAJORITAIRE,
+  "noris-network-ag": [
+    "Société non cotée, gérée par ses propriétaires, selon elle.",
+    "Unlisted company run by its owners, by its own account.",
+  ],
+  luminess: ["Entreprise familiale, selon elle.", "Family business, by its own account."],
+  "groupe-lws": PARTICULIERS,
+  "tele2-ab": SANS_MAJORITAIRE,
+  "conseil-de-l-europe": [
+    "Organisation internationale créée par un traité entre États.",
+    "International organisation set up by a treaty between states.",
+  ],
+  "wiit-fin-srl": ["Contrôlée indirectement par une seule personne.", "Indirectly controlled by one individual."],
+  "commission-europeenne": ["Institution de l’Union européenne.", "Institution of the European Union."],
+  inrs: ["Association à but non lucratif, sans actionnaires.", "Non-profit association with no shareholders."],
+  "imt-atlantique": ["École publique de l’Institut Mines-Télécom.", "Public school of the Institut Mines-Télécom."],
+  "proton-foundation": ["Fondation suisse à but non lucratif.", "Swiss non-profit foundation."],
+  "sas-lyon-539797936": ["Entreprise familiale, selon son groupe.", "Family business, according to its group."],
+  cnaf: NATIONAL,
+  "red-es": ["Organisme public de l’État espagnol.", "Public body of the Spanish State."],
+  "telia-company-ab": [
+    "Société cotée ; l’État suédois est son premier actionnaire (41,06 %).",
+    "Listed company; the Swedish State is its largest shareholder (41.06%).",
+  ],
+  "swisscom-ag": [
+    "Contrôlée par la Confédération suisse (50,95 %).",
+    "Controlled by the Swiss Confederation (50.95%).",
+  ],
+  "ntt-corp": [
+    "Société cotée ; l’État japonais est son premier actionnaire (35,83 %).",
+    "Listed company; the Japanese State is its largest shareholder (35.83%).",
+  ],
+  lumii: ["Institut de l’Université de Lettonie.", "Institute of the University of Latvia."],
+  vnpt: ["Entreprise de l’État vietnamien.", "Vietnamese state-owned enterprise."],
+  "opt-polynesie-francaise": ["Établissement public de la Polynésie française.", "Public body of French Polynesia."],
+  "4ig-plc": ["Contrôlée par une seule personne (52,7 %).", "Controlled by one individual (52.7%)."],
+};
+
+/** The French typography of the site: a non-breaking space before « % » and before « ; : ». */
+const typographie = (t: string): string => t.replace(/ ([;:])/g, " $1").replace(/ %/g, " %");
+
+/** The sentence of a company, or null when none is written: its whole statement is then the only thing to show. */
+export function controleSimple(cle: string, langue: Langue): string | null {
+  const phrase = Object.hasOwn(PHRASES, cle) ? PHRASES[cle] : undefined;
+  if (phrase === undefined) return null;
+  return langue === "en" ? phrase[1] : typographie(phrase[0]);
+}

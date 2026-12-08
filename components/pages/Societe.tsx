@@ -28,6 +28,7 @@ import {
   parMinistere,
   REGLES_SOCIETE,
 } from "@/lib/donnees/societes";
+import { controleSimple } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -203,9 +204,15 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
           </>
         )}
         {s.controle === null ? null : (
-          <p>
-            <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
-          </p>
+          <>
+            <p>{controleSimple(cle, langue)}</p>
+            <details className="releve-note">
+              <summary>{t.controleDetail}</summary>
+              <p>
+                <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
+              </p>
+            </details>
+          </>
         )}
         <p className="releve-note">
           {t.source.avant}

@@ -1161,6 +1161,13 @@
     color: var(--color-discret);
   }
 
+  /* A company's whole statement of control, folded under its plain sentence: a target of 44 px (DESIGN.md §10). */
+  details.releve-note > summary {
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+
   .atlas-lire summary {
     display: inline-flex;
     align-items: center;

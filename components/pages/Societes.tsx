@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { AvecValeurFrancaise } from "@/components/texte/Francais";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexSocietes, nomPays, type SocieteIndex } from "@/lib/donnees/radiographie";
 import { societesTriees } from "@/lib/donnees/societes";
+import { controleSimple } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -90,11 +90,7 @@ export async function PageSocietes({ langue, searchParams }: PropsPage) {
                 <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
                   {s.nom}
                 </Link>
-                {s.controle === null ? null : (
-                  <span className="liste-controle">
-                    <AvecValeurFrancaise langue={langue} phrase={t.controle} valeur={s.controle} />
-                  </span>
-                )}
+                {s.controle === null ? null : <span className="liste-controle">{controleSimple(cle, langue)}</span>}
               </th>
               <td>{siegeDe(s, langue)}</td>
               <td className="nombre valeur">{nombre(s.domaines)}</td>
