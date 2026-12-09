@@ -63,7 +63,10 @@ async function principal() {
     // The production the project names now is kept by its id too, besides its addresses (a promoted old one).
     const courante = lie.j?.targets?.production?.id;
     if (gardees !== null && typeof courante === "string") gardees.push(courante);
-    refus = suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null);
+    refus =
+      typeof courante === "string"
+        ? suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null)
+        : "production en cours illisible";
   } else {
     refus =
       suppressionRefusee(vu.j, projet.projectId) ??
