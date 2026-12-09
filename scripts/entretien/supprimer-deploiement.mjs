@@ -5,7 +5,7 @@
 //     addresses among its aliases, as recorded and as they are now.
 //   - With --ancienne-production, an OLD PRODUCTION deployment (the owner's rule of 09/12/2026, authorisation 45): never
 //     the current production nor the three successful ones before it (the way back in an emergency), never one that
-//     still carries an address.
+//     still carries an address now (read from Vercel; the addresses a record keeps from the past do not count).
 // From the repository's root, with the project's token in .env.local (never shown):
 //   node --env-file=.env.local scripts/entretien/supprimer-deploiement.mjs [--ancienne-production] <dpl_…>
 import { readFileSync } from "node:fs";
@@ -63,7 +63,10 @@ async function principal() {
     // The production the project names now is kept by its id too, besides its addresses (a promoted old one).
     const courante = lie.j?.targets?.production?.id;
     if (gardees !== null && typeof courante === "string") gardees.push(courante);
-    refus = suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null);
+    refus =
+      typeof courante === "string"
+        ? suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null)
+        : "production en cours illisible";
   } else {
     refus =
       suppressionRefusee(vu.j, projet.projectId) ??
