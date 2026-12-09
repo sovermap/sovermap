@@ -81,7 +81,7 @@ Un instrument de mesure public, exact, sobre et beau. En cas de doute : la versi
   - ce que la loi ou une licence impose reste, au plus court.
 
 ## Stack
-- Next.js 16.4 (App Router, Turbopack) · React 19.3 · TypeScript 6.0 strict (la 7 attend `typescript-eslint`) · Tailwind CSS v4 (`@tailwindcss/postcss`, jetons `@theme` dans `app/globals.css`).
+- Next.js 16.5 (App Router, Turbopack) · React 19.3 · TypeScript 6.0 strict (la 7 attend `typescript-eslint`) · Tailwind CSS v4 (`@tailwindcss/postcss`, jetons `@theme` dans `app/globals.css`).
 - ESLint 10 (`eslint-config-next`), Prettier, Vitest, Playwright (Edge `msedge`, Firefox `moz-firefox`, WebKit ; CI : Chrome du runner), axe-core.
 - Node.js 26 (`.nvmrc`, `engines`, CI, Vercel) · npm 11 (`allowScripts` : un script d’installation n’est approuvé qu’après revue).
 - Vercel Hobby, fonctions en `cdg1` · données dans la branche `donnees` (jamais `main`) · collecte par GitHub Actions (`ubuntu-24.04` épinglé).
