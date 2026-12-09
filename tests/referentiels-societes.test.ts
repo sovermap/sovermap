@@ -1025,9 +1025,9 @@ describe("the companies' referential, version 0.8, lot 5", () => {
       expect(noms, refuse).not.toContain(refuse);
     // Since 08/12/2026 (the owner's decision, card 37): Mimecast's accounts, downloaded by hand, cited at the address of
     // the company's filings; still never the register of persons with significant control.
-    expect(adresses.filter((a) => a.includes("company-information.service.gov.uk"))).toEqual([
-      "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
-    ]);
+    expect(
+      adresses.filter((a) => new URL(a).hostname === "find-and-update.company-information.service.gov.uk"),
+    ).toEqual(["https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history"]);
     expect(adresses.some((a) => /linkt\.fr\/mentions-legales/.test(a))).toBe(false);
     // A press or a law firm is a control, cited in a note, never a source (cards 58 and 59).
     for (const presse of [
