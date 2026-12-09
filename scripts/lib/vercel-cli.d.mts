@@ -26,3 +26,11 @@ export declare function prendreVerrou(
 ): boolean;
 export declare const aliasDeProduction: (alias: unknown[]) => boolean;
 export declare function suppressionRefusee(deploiement: unknown, projectId: string): string | null;
+export declare const PRODUCTIONS_GARDEES: number;
+export declare function productionsGardees(liste: unknown): string[] | null;
+export declare function suppressionAncienneRefusee(
+  deploiement: unknown,
+  projectId: string,
+  gardees: string[] | null,
+  aliasActuels: unknown[] | null,
+): string | null;
