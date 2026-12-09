@@ -458,3 +458,55 @@ export function suppressionRefusee(deploiement, projectId) {
   if (aliasDeProduction(Array.isArray(d.alias) ? d.alias : [])) return "une adresse de la production";
   return null;
 }
+
+/** How many of the newest successful production deployments are kept: the current one and the three before it. */
+export const PRODUCTIONS_GARDEES = 4;
+
+/**
+ * The ids of the production deployments to keep, from Vercel's list (GET /v6/deployments, target production): the
+ * newest successful ones, the current production first. An unreadable list keeps everything (null).
+ * @param {unknown} liste
+ * @returns {string[] | null}
+ */
+export function productionsGardees(liste) {
+  if (liste === null || typeof liste !== "object") return null;
+  const brut = /** @type {{ deployments?: unknown }} */ (liste).deployments;
+  if (!Array.isArray(brut)) return null;
+  const lus = brut
+    .map(
+      (x) =>
+        /** @type {{ uid?: unknown, created?: unknown, state?: unknown, readyState?: unknown, target?: unknown }} */ (
+          x
+        ),
+    )
+    .filter((x) => typeof x?.uid === "string" && x.target === "production" && (x.state ?? x.readyState) === "READY");
+  if (lus.length === 0) return null;
+  lus.sort((a, b) => Number(b.created) - Number(a.created));
+  return lus.slice(0, PRODUCTIONS_GARDEES).map((x) => String(x.uid));
+}
+
+/**
+ * Why an OLD production deployment (GET /v13/deployments/<id>) may not be deleted, or null: unread, another project,
+ * not a production, one of those to keep, or carrying an address (as recorded, or as it is now). The owner's rule of
+ * 09/12/2026: never the current production, the three before it, nor a deployment that still carries an address.
+ * @param {unknown} deploiement
+ * @param {string} projectId
+ * @param {string[] | null} gardees
+ * @param {unknown[] | null} aliasActuels
+ */
+export function suppressionAncienneRefusee(deploiement, projectId, gardees, aliasActuels) {
+  if (deploiement === null || typeof deploiement !== "object") return "lecture impossible";
+  const d =
+    /** @type {{ id?: unknown, projectId?: unknown, target?: unknown, alias?: unknown, readyState?: unknown }} */ (
+      deploiement
+    );
+  if (typeof projectId !== "string" || projectId === "" || d.projectId !== projectId) return "autre projet";
+  if (d.target !== "production") return "pas une production";
+  // One that is still being built is never deleted: it would cancel it.
+  if (d.readyState !== "READY" && d.readyState !== "ERROR" && d.readyState !== "CANCELED") return "pas fini";
+  if (gardees === null) return "liste des productions illisible";
+  if (typeof d.id !== "string" || d.id === "" || gardees.includes(d.id)) return "à garder";
+  if (aliasActuels === null) return "adresses illisibles";
+  if ((Array.isArray(d.alias) ? d.alias : []).length > 0 || aliasActuels.length > 0) return "porte une adresse";
+  return null;
+}

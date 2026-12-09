@@ -1,17 +1,27 @@
-// Deletes ONE preview of the project sovermap by its id (once checked, or cancelled, or failed), after checking through
-// Vercel's API that the linked project is sovermap, that the deployment belongs to it, and that it is not the
-// production: neither its target, nor one of the production's addresses among its aliases, as recorded and as they are
-// now (the owner's rule: one by one, by their id, never « vercel remove sovermap »). Prints codes and checks only; an
-// error, by its code only (never a path).
+// Deletes ONE deployment of the project sovermap by its id, after checking through Vercel's API that the linked project
+// is sovermap and that the deployment belongs to it (the owner's rule: one by one, by their id, never
+// « vercel remove sovermap »). Prints codes and checks only; an error, by its code only (never a path).
+//   - A PREVIEW (once checked, or cancelled, or failed): never the production, neither its target nor one of its
+//     addresses among its aliases, as recorded and as they are now.
+//   - With --ancienne-production, an OLD PRODUCTION deployment (the owner's rule of 09/12/2026, authorisation 45): never
+//     the current production nor the three successful ones before it (the way back in an emergency), never one that
+//     still carries an address.
 // From the repository's root, with the project's token in .env.local (never shown):
-//   node --env-file=.env.local scripts/entretien/supprimer-deploiement.mjs <dpl_…>
+//   node --env-file=.env.local scripts/entretien/supprimer-deploiement.mjs [--ancienne-production] <dpl_…>
 import { readFileSync } from "node:fs";
-import { aliasDeProduction, PROJET, suppressionRefusee } from "../lib/vercel-cli.mjs";
+import {
+  aliasDeProduction,
+  PROJET,
+  productionsGardees,
+  suppressionAncienneRefusee,
+  suppressionRefusee,
+} from "../lib/vercel-cli.mjs";
 
 async function principal() {
-  const id = process.argv[2] ?? "";
-  if (!/^dpl_[A-Za-z0-9]+$/.test(id)) {
-    console.log("supprimer-deploiement : identifiant dpl_… attendu");
+  const ancienne = process.argv[2] === "--ancienne-production";
+  const id = (ancienne ? process.argv[3] : process.argv[2]) ?? "";
+  if (!/^dpl_[A-Za-z0-9]+$/.test(id) || process.argv.length > (ancienne ? 4 : 3)) {
+    console.log("supprimer-deploiement : [--ancienne-production] puis un identifiant dpl_… attendus");
     return 2;
   }
   const jeton = process.env.VERCEL_TOKEN ?? "";
@@ -21,8 +31,8 @@ async function principal() {
   }
   const projet = JSON.parse(readFileSync(".vercel/project.json", "utf8"));
   const equipe = `teamId=${encodeURIComponent(String(projet.orgId ?? ""))}`;
-  const appel = async (methode, chemin) => {
-    const r = await fetch(`https://api.vercel.com${chemin}?${equipe}`, {
+  const appel = async (methode, chemin, requete = "") => {
+    const r = await fetch(`https://api.vercel.com${chemin}?${equipe}${requete === "" ? "" : `&${requete}`}`, {
       method: methode,
       headers: { Authorization: `Bearer ${jeton}` },
     });
@@ -40,15 +50,29 @@ async function principal() {
   // Its aliases as they are now: a production address set later on a preview would not be in the record above.
   const alias = await appel("GET", `/v2/deployments/${id}/aliases`);
   const actuels = Array.isArray(alias.j?.aliases) ? alias.j.aliases.map((a) => a?.alias) : null;
-  const refus =
-    lie.j?.name !== PROJET
-      ? "le projet lié n'est pas sovermap"
-      : (suppressionRefusee(vu.j, projet.projectId) ??
-        (alias.code !== 200 || actuels === null
-          ? "ses adresses sont illisibles"
-          : aliasDeProduction(actuels)
-            ? "une adresse de la production"
-            : null));
+  let refus;
+  if (lie.j?.name !== PROJET) {
+    refus = "le projet lié n'est pas sovermap";
+  } else if (ancienne) {
+    const liste = await appel(
+      "GET",
+      "/v6/deployments",
+      `projectId=${encodeURIComponent(String(projet.projectId ?? ""))}&target=production&state=READY&limit=100`,
+    );
+    const gardees = liste.code === 200 ? productionsGardees(liste.j) : null;
+    // The production the project names now is kept by its id too, besides its addresses (a promoted old one).
+    const courante = lie.j?.targets?.production?.id;
+    if (gardees !== null && typeof courante === "string") gardees.push(courante);
+    refus = suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null);
+  } else {
+    refus =
+      suppressionRefusee(vu.j, projet.projectId) ??
+      (alias.code !== 200 || actuels === null
+        ? "ses adresses sont illisibles"
+        : aliasDeProduction(actuels)
+          ? "une adresse de la production"
+          : null);
+  }
   console.log(
     `lecture : HTTP ${vu.code} ; cible : ${vu.code === 200 ? (vu.j?.target ?? "preview") : "?"} ; état : ${vu.j?.readyState ?? "?"} ; refus : ${refus ?? "aucun"}`,
   );

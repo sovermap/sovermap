@@ -292,7 +292,7 @@ Le chantier 3 met Sovermap en ligne, dans l'ordre A, B, C, E à H (D tout du lon
 
 ## C4 — La version 1.1 (la collecte comme une horloge, la fin du « non déterminé », l'Atlas et les territoires refaits, le référencement)
 
-Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consignes-C4.md`). Chaque case porte sa preuve ; le journal du chantier (`journal-C4.md`) donne le détail daté. État au 04/12/2026, 11:00 UTC.
+Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consignes-C4.md`). Chaque case porte sa preuve ; le journal du chantier (`journal-C4.md`) donne le détail daté. État au 04/12/2026, 11:00 UTC. Depuis le ménage du 09/12/2026, tout ce que ce chantier cite dans `Downloads\Sovermap-C3\` (consignes, journal, gestes, propositions, films `videos-1.1`, points) est dans `Downloads\Sovermap-C3\archives\C4\` ; ceux du chantier 3, dans `archives\C3\`.
 
 ### A, les prérequis
 - [x] Les autorisations 23 à 32 recopiées dans `CLAUDE.md` et `autorisations.txt` (PR n° 31, fusionnée avant le reste).

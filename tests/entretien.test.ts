@@ -22,6 +22,9 @@ import {
   porteDesVariables,
   prendreVerrou,
   processusVivant,
+  PRODUCTIONS_GARDEES,
+  productionsGardees,
+  suppressionAncienneRefusee,
   suppressionRefusee,
   VERROU_PERIME_MS,
   VERSION_CLI,
@@ -397,6 +400,57 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(aliasDeProduction(["sovermap-abc123-x.vercel.app"])).toBe(false);
     // Any domain that is not one of Vercel's own preview addresses.
     expect(aliasDeProduction(["essai.example"])).toBe(true);
+  });
+
+  it("keeps the current production and the three before it, and never deletes one that carries an address", () => {
+    const prod = (uid: string, created: number, state = "READY", target: string | null = "production") => ({
+      uid,
+      created,
+      state,
+      target,
+    });
+    const liste = {
+      deployments: [
+        prod("dpl_a1", 100),
+        prod("dpl_e5", 500),
+        prod("dpl_c3", 300),
+        prod("dpl_b2", 200),
+        prod("dpl_d4", 400),
+        prod("dpl_err", 600, "ERROR"),
+        prod("dpl_prev", 700, "READY", null),
+      ],
+    };
+    // Only the successful productions count, the newest first: the current one and the three before it.
+    expect(PRODUCTIONS_GARDEES).toBe(4);
+    expect(productionsGardees(liste)).toEqual(["dpl_e5", "dpl_d4", "dpl_c3", "dpl_b2"]);
+    expect(productionsGardees(null)).toBeNull();
+    expect(productionsGardees({})).toBeNull();
+    expect(productionsGardees({ deployments: [prod("dpl_x", 1, "ERROR")] })).toBeNull();
+
+    const garde = ["dpl_e5", "dpl_d4", "dpl_c3", "dpl_b2"];
+    const vieille = { id: "dpl_a1", projectId: "prj_1", target: "production", alias: [], readyState: "READY" };
+    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, [])).toBeNull();
+    expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_e5" }, "prj_1", garde, [])).toBe("à garder");
+    expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_b2" }, "prj_1", garde, [])).toBe("à garder");
+    expect(suppressionAncienneRefusee({ ...vieille, id: "" }, "prj_1", garde, [])).toBe("à garder");
+    expect(suppressionAncienneRefusee({ ...vieille, alias: ["sovermap.com"] }, "prj_1", garde, [])).toBe(
+      "porte une adresse",
+    );
+    // An address set since the record was read.
+    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, ["www.sovermap.com"])).toBe("porte une adresse");
+    expect(suppressionAncienneRefusee({ ...vieille, projectId: "prj_2" }, "prj_1", garde, [])).toBe("autre projet");
+    expect(suppressionAncienneRefusee({ ...vieille, target: null }, "prj_1", garde, [])).toBe("pas une production");
+    expect(suppressionAncienneRefusee(null, "prj_1", garde, [])).toBe("lecture impossible");
+    // One that is still being built (or whose state is unread) is never deleted; a failed or cancelled one may be.
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "BUILDING" }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "QUEUED" }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: undefined }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "ERROR" }, "prj_1", garde, [])).toBeNull();
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "CANCELED" }, "prj_1", garde, [])).toBeNull();
+    // Unreadable lists refuse everything.
+    expect(suppressionAncienneRefusee(vieille, "prj_1", null, [])).toBe("liste des productions illisible");
+    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, null)).toBe("adresses illisibles");
+    expect(suppressionAncienneRefusee(vieille, "", garde, [])).toBe("autre projet");
   });
 
   it("reads the JSON the CLI prints among its own lines", () => {
