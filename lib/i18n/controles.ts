@@ -15,6 +15,10 @@ const SANS_MAJORITAIRE = [
   "Listed company with no majority shareholder.",
 ] as const;
 const NATIONAL = ["Établissement public national.", "National public body."] as const;
+const INDEPENDANTE = [
+  "Société indépendante, selon elle ; actionnaires non publiés.",
+  "Independent company, by its own account; shareholders not published.",
+] as const;
 
 /** [French, English], by the company's key in the referential. */
 const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
@@ -28,9 +32,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "French government department, attached to the Prime Minister.",
   ],
   mae: ["Administration de l’État.", "French government department."],
-  "ovh-groupe": COTEE,
+  "ovh-groupe": ["Société cotée, contrôlée par une famille.", "Listed company, controlled by a family."],
   renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
-  celeste: PARTICULIERS,
   orange: COTEE,
   fcb: ["Contrôlée par une famille.", "Controlled by a family."],
   worldline: [
@@ -38,10 +41,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Listed company: no shareholder holds more than 10.7% of the voting rights.",
   ],
   "france-travail": ["Établissement public de l’État.", "Public body of the French State."],
-  antemeta: [
-    "Société indépendante, selon elle ; actionnaires non publiés.",
-    "Independent company, by its own account; shareholders not published.",
-  ],
+  antemeta: INDEPENDANTE,
   dri: SALARIES,
   hcl: ["Établissement public de santé.", "Public health institution."],
   acoss: NATIONAL,
@@ -140,6 +140,52 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   vnpt: ["Entreprise de l’État vietnamien.", "Vietnamese state-owned enterprise."],
   "opt-polynesie-francaise": ["Établissement public de la Polynésie française.", "Public body of French Polynesia."],
   "4ig-plc": ["Contrôlée par une seule personne (52,7 %).", "Controlled by one individual (52.7%)."],
+  "overkill-alpha-sro": UNE_PERSONNE,
+  "dif-value-add-iv": [
+    "Fonds d’investissement : aucune société ne l’inclut dans ses comptes, selon lui.",
+    "Investment fund that, it says, no company includes in its accounts.",
+  ],
+  "automattic-inc": [
+    "Société non cotée et indépendante, selon elle.",
+    "Unlisted, independent company, by its own account.",
+  ],
+  "ocom-bv": [
+    "Contrôlée par des particuliers, selon le groupe.",
+    "Controlled by private individuals, according to the group.",
+  ],
+  "cogent-communications-holdings": SANS_MAJORITAIRE,
+  "lumen-technologies-inc": SANS_MAJORITAIRE,
+  "godaddy-inc": SANS_MAJORITAIRE,
+  "fortinet-inc": SANS_MAJORITAIRE,
+  "mimecast-holding-company-limited": [
+    "Société non cotée, détenue par Permira depuis 2022, selon Mimecast.",
+    "Unlisted company, owned by Permira since 2022, according to Mimecast.",
+  ],
+  "team-blue-topco": [
+    "Contrôlée par des fonds gérés par Hg, selon la Commission (décision de 2022).",
+    "Controlled by funds managed by Hg, according to the Commission (2022 decision).",
+  ],
+  "etix-everywhere-holding-france": [
+    "Contrôlée ensemble par deux fonds (Infranity et Eurazeo), selon la Commission européenne.",
+    "Jointly controlled by two funds (Infranity and Eurazeo), per the European Commission.",
+  ],
+  "n-able-inc": [
+    "Société cotée, contrôlée ensemble par deux sociétés de gestion, selon elle.",
+    "Listed company, jointly controlled by two fund managers, by its own account.",
+  ],
+  "koesio-groupe": [
+    "Contrôlée par Montefiore Investment et une famille, selon l’Autorité de la concurrence.",
+    "Controlled by Montefiore Investment and a family, per the French competition authority.",
+  ],
+  "proofpoint-inc": [
+    "Contrôlée par des fonds gérés par Thoma Bravo (États-Unis) depuis 2021, selon Thoma Bravo.",
+    "Controlled by funds managed by Thoma Bravo (US) since 2021, according to Thoma Bravo.",
+  ],
+  "radware-ltd": [
+    "Société cotée, sans actionnaire de contrôle, selon elle.",
+    "Listed company with no controlling shareholder, by its own account.",
+  ],
+  "kyberio-gmbh": ["Dirigée par ses propriétaires, selon elle.", "Run by its owners, by its own account."],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */

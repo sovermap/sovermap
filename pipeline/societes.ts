@@ -64,9 +64,16 @@ export const UE = new Set([
   "ES",
   "SE",
 ]);
-/** European countries outside the EU (cahier §4.4: Royaume-Uni, Suisse, Norvège…). */
+/**
+ * European countries outside the EU (cahier §4.4: Royaume-Uni, Suisse, Norvège…), with the Crown Dependencies and
+ * Gibraltar, as referentiels/pays.json classes them.
+ */
 export const EUROPE_HORS_UE = new Set([
   "GB",
+  "JE",
+  "GG",
+  "IM",
+  "GI",
   "CH",
   "NO",
   "IS",

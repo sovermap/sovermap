@@ -1,7 +1,7 @@
 {
-  "version": "0.12",
-  "date": "2026-12-04",
-  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues et le lien de Bouygues Telecom confirmés par leurs documents annuels (avec GLEIF) ; l'identité de F5 Networks SARL, de Google LLC et d'Akamai International B.V. confirmée par les annexes 21 déposées à la SEC (lues à la main), mais pas leur lien vers leur maison mère quand l'annexe est la déclaration du même groupe que l'autre source (F5) ; la maison mère d'Akamai International B.V. nommée, sur une seule source ; version 0.7 (04/12/2026) : la fin du « non déterminé », chantier 4, trois lots de recherche : le sommet de Nameshield (détenue par ses salariés) et de DRI ; la chaîne de Gandi et d'O2switch jusqu'à Strikwerda Investments B.V. (Pays-Bas) par Total Webhosting Solutions B.V. et ses deux sociétés de tête ; celle d'ipcom GmbH (RcodeZero) jusqu'à une fondation privée autrichienne, d'Eurofiber France jusqu'à Antin Elephant Bidco B.V., d'Actimage Consulting jusqu'à Imagina International (Luxembourg), d'Odigo jusqu'à Oditop (fonds de Seven2) et, sans sommet encore établi, de NFrance Conseil (Ontolia) et d'Owentis (OzInvest) ; IP-Max SA (Suisse) et MK Netzdienste GmbH (Allemagne). Une présidence relevée à Sirene ne donne qu'un lien « probable », jamais « confirmé ». Le lot 4 (04/12/2026) : Cloud Temple jusqu'à Host Développement (une famille) par Neurones ; Alfa-Safety jusqu'à BBQASF (personnes physiques) par Clever Age et Clever Aircraft ; Axess Online jusqu'à une SAS de Valence par Axess Groupe ; Octopuce et Boscop au sommet de leur chaîne ; Ikoula Net jusqu'à Sewan, dont la maison mère n'est pas trouvée ; Alwaysdata, Evolix, Eyona et Over-Link : identité établie, maison mère non trouvée, avec la date de la recherche (« mere_cherchee_le »). Version 0.8 (04/12/2026) : le lot 5 de la recherche (dix-huit AS de l'État sans société reliée) : vingt-sept sociétés de plus (143 en tout), d'après leur titulaire au registre (RIPE ; IPtoASN pour trois AS hors RIPE), Sirene, GLEIF et des pages de sociétés. Chaînes jusqu'à un sommet : ITS Integra jusqu'à ITS Participations (personnes physiques et un investisseur minoritaire) par ITS Group ; Linkt jusqu'à Altitude (une famille) ; Key-Systems jusqu'à Team Internet Group plc (Royaume-Uni) ; Fasthosts Internet Limited jusqu'à United Internet AG ; Vercara jusqu'à DigiCert, Inc. ; Cisco Systems, Inc. et l'Afnic (une association, jamais une « société ») au sommet de leur chaîne ; Nordnet jusqu'à Orange ; Register S.p.A. jusqu'à Combell NV ; Etix Everywhere Ouest jusqu'à la holding d'Etix ; Koesio Networks jusqu'à Koesio Groupe ; Proofpoint jusqu'à Thoma Bravo. Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Adista, Tiggee LLC, SDV6TM, Mimecast Services Limited, Scalair, Koesio Groupe, Combell NV, Thoma Bravo et la holding d'Etix. Des documents de plus de deux ans ne soutiennent qu'un lien « probable » (ITS, Altitude, Nordnet, Proofpoint) ; la presse et un cabinet ne soutiennent rien seuls (Adista). Version 0.9 (04/12/2026) : le lot 6 de la recherche (vingt-neuf AS de l'État sans société reliée, dont six de Renater) : vingt-six sociétés de plus (169 en tout), d'après leur titulaire au registre (le RIPE ; IPtoASN pour les AS d'ARIN et d'AFRINIC), Sirene, GLEIF, des pages de sociétés et des documents annuels. Chaînes jusqu'à un sommet : Makedonski Telekom AD-Skopje jusqu'à Deutsche Telekom AG par Stonebridge Communications AD Skopje et Magyar Telekom Plc. ; Tele2 Sverige AB jusqu'à Tele2 AB ; Nova Telecommunications & Media jusqu'à United Group B.V. puis BC Partners LLP (Royaume-Uni, dont le sommet n'est pas écrit). Au sommet de leur chaîne : The Constant Company, LLC et Groupe LWS (personnes physiques), Luminess (une famille), noris network AG, GTT Communications, Inc. (des fonds d'investissement), le Consortium GARR (une association) et le Conseil de l'Europe (une organisation internationale), jamais des « sociétés ». Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : i3D.net, FBW Networks, ICODIA, Namecheap, Afribone Mali, GVA Côte d'Ivoire, Oderland Webbhotell, Automattic, nazwa.pl, BC Partners LLP et Cogent Communications, LLC (dont le lien vers une maison mère est retiré : un numéro de dépôt trouvé par un flux que le robots.txt de la SEC ferme, fiche 36). Les sommets de Deutsche Telekom AG, de Tele2 AB, de noris network AG et de GTT Communications, Inc. sont à confirmer par le propriétaire. Le lien d'i3D.net vers Ubisoft n'est pas écrit (la lecture du document d'Ubisoft n'est pas retenue : fiche 39). L'AS777 (CEA) n'est pas écrit. Version 0.10 (04/12/2026) : le lot 7 de la recherche (trente et un AS de l'État sans société reliée, dont l'AS21342 relié à Akamai International B.V.) : trente-neuf sociétés de plus (208 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les quatre AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Agarik jusqu'à Atos ; WIIT AG, par WIIT S.p.A., jusqu'à WIIT Fin S.r.l. (une personne physique, d'après la déclaration de la société) ; Proton AG jusqu'à la Proton Foundation (une fondation) ; Comlink et Hosteur jusqu'à Nubevia, puis Evolem Plateforme II et une SAS de Lyon (une famille) . Chaînes qui s'arrêtent sur une maison mère sans sommet : LeaseWeb Netherlands B.V. vers Ocom B.V., Host Europe GmbH vers GoDaddy Inc., Web4U vers Meralm Bidco AB, Webtasy vers DHH S.p.A. Au sommet par leur nature, jamais des « sociétés » : l'INRS (une association), la Cnaf (un établissement public), IMT Atlantique (une école d'un établissement public) et la Commission européenne (une institution de l'Union). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : OrdiPat, Heart Internet, IMS Networks, Alpilink Cloud, ITinSell Cloud, Claranet SAS, Hangzhou Alibaba Advertising, Oxeva, Meralm Bidco AB, ON-LINE Ltd, DHH S.p.A., GoDaddy Inc., team.blue Denmark, Datacampus, Ocom B.V., Beget, Cloud DNS, Orange Tunisie, Gulfsat Madagascar et WoodyNet, Inc. Ne sont pas écrits : l'AS777 ; le lien de Heart Internet vers Your.Online (aucun document ne dit que la société titulaire est détenue par ce groupe) ; celui d'Orange Tunisie vers Orange (49 %, sans contrôle) ; celui de Meralm Bidco AB vers Perwyn (un conseil de 2022) ; celui de WoodyNet, Inc. vers Packet Clearing House ; le sommet d'Oxeva (la frise de la société ne dit pas qu'aucune société n'est au-dessus). Une relation de GLEIF corroborée sur les comptes du groupe n'est pas un second producteur : WIIT AG et LeaseWeb Netherlands B.V. sont « probable ». Version 0.11 (04/12/2026) : le lot 8 de la recherche (quarante-huit AS de l'État sans société reliée, dont deux sans organisation au RIPE, non écrits, et six reliés à des sociétés déjà au référentiel : trois à renater, un à vercara-llc, un à combell-nv et un à mimecast-services-limited) : cinquante et une sociétés de plus (259 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les seize AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Telia Finland Oyj jusqu'à Telia Company AB (société cotée sans actionnaire majoritaire : l'État suédois en est le premier actionnaire, 41,06 %) ; NTT DOCOMO BUSINESS, Inc. jusqu'à NTT (même règle : l'État japonais, 35,83 %) ; One Hungary Ltd. par trois holdings jusqu'à 4iG Plc (une personne physique, 52,7 %, que le référentiel ne nomme pas) ; Swisscom (Schweiz) AG jusqu'à Swisscom AG (la Confédération suisse, 50,95 % : un contrôle d'État) ; ONATi jusqu'à l'Office des postes et télécommunications de la Polynésie française (un établissement public). Au sommet par leur nature, jamais des « sociétés » : Red.es (une entité publique d'entreprise espagnole), l'institut de mathématiques et d'informatique de l'Université de Lettonie (un institut scientifique de l'Université) et VNPT (une entreprise d'État). Chaînes qui s'arrêtent sur une maison mère sans sommet : Level 3 Parent, LLC vers Lumen Technologies, Inc. ; N-able Technologies, Inc. vers N-able, Inc. ; Aliénor.net vers Aquitem, puis FIDUCIAL Informatique ; České Radiokomunikace a.s. vers Communications Investments Holdings s.r.o. ; Plus Hosting Grupa d.o.o. et Seeweb S.r.l. vers DHH S.p.A. ; Orange Romania S.A. vers Orange, déjà au référentiel (l'État roumain est actionnaire minoritaire à 20 %) ; la Société réunionnaise du radiotéléphone vers SFR, déjà au référentiel (« probable » : une gérance inscrite à Sirene). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Lumen Technologies, Inc., Ntirety, Inc., CYBERCON, INC., Zayo Infrastructure France, Neuronnexion SCOP, FIDUCIAL Informatique, Iron Mountain Data Center, N-able, Inc., Canal + Telecom, LION RESOURCES, INC., kyberio GmbH, ACTIVE 24, s.r.o., Communications Investments Holdings s.r.o., Team Blue Carrier Limited, APX Intégration, Handy Networks, LLC, Aruba S.p.A., Oracle Corporation, Paratus Telecommunications Limited, IDLINE, IBM Cloud, PT Graha Multimedia Nusantara, Fortinet, Inc., DinaHosting S.L., Glesys Sweden AB, BLUE, Artefact. Ne sont pas écrits : l'AS777 et l'AS1273 (aucune organisation au RIPE) ; les liens de Lion Resources vers un groupe (un nom d'hôte), de Ntirety, Inc. vers 11:11 Systems (le seul nom), de Canal + Telecom vers Canal+ Antilles et Bolloré Participations SE (une déclaration seule, peut-être périmée), d'APX Intégration vers VINCI Energies (un accord de 2015 soumis à approbation), de Zayo Infrastructure France, d'ACTIVE 24 et de Team Blue Carrier vers leurs groupes (une appartenance sans détention écrite), d'IBM Cloud vers International Business Machines Corporation, d'Iron Mountain Data Center vers Iron Mountain, de BLUE vers Adrenaline Holding ou Lucent Holding SAS (deux déclarations qui divergent), et de Communications Investments Holdings s.r.o. vers Cordiant Digital Holdings Two Limited (aucun pays écrit). La table complète est établie en T3. Version 0.12 (04/12/2026, décision du propriétaire) : GLEIF n'est plus compté comme second producteur d'un lien : les 33 liens des lots 1 à 5 qui le comptaient avec une page ou un document du groupe passent à « probable » (32 liens ; le 33e, celui de Radware, n'en est pas un : sa maison mère reste « non déterminée »), la source de GLEIF allant à la note avec son statut. Cogent (04/12/2026 au soir, adresse du propriétaire) : Cogent Communications, LLC (AS174) liée à Cogent Communications Holdings, Inc. par l'annexe 21.1 et la note 1 du 10-K de l'exercice 2025 (un seul producteur : « probable ») ; Holdings sans sommet. Licence du dossier de l'AMF lue, document d'Ubisoft non trouvé dans les données ouvertes de la DILA (04/12/2026 au soir) : i3D.net sans maison mère.",
+  "version": "0.14",
+  "date": "2026-12-09",
+  "statut": "Provisoire : les sociétés vues dans l'échantillon du chantier T1, puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (29/11/2026) : la chaîne d'Outscale et le sommet de Dassault Systèmes confirmés par le document d'enregistrement universel 2025 de Dassault Systèmes ; version 0.6 (01/12/2026) : les sommets de Thales, de Worldline et de Bouygues et le lien de Bouygues Telecom confirmés par leurs documents annuels (avec GLEIF) ; l'identité de F5 Networks SARL, de Google LLC et d'Akamai International B.V. confirmée par les annexes 21 déposées à la SEC (lues à la main), mais pas leur lien vers leur maison mère quand l'annexe est la déclaration du même groupe que l'autre source (F5) ; la maison mère d'Akamai International B.V. nommée, sur une seule source ; version 0.7 (04/12/2026) : la fin du « non déterminé », chantier 4, trois lots de recherche : le sommet de Nameshield (détenue par ses salariés) et de DRI ; la chaîne de Gandi et d'O2switch jusqu'à Strikwerda Investments B.V. (Pays-Bas) par Total Webhosting Solutions B.V. et ses deux sociétés de tête ; celle d'ipcom GmbH (RcodeZero) jusqu'à une fondation privée autrichienne, d'Eurofiber France jusqu'à Antin Elephant Bidco B.V., d'Actimage Consulting jusqu'à Imagina International (Luxembourg), d'Odigo jusqu'à Oditop (fonds de Seven2) et, sans sommet encore établi, de NFrance Conseil (Ontolia) et d'Owentis (OzInvest) ; IP-Max SA (Suisse) et MK Netzdienste GmbH (Allemagne). Une présidence relevée à Sirene ne donne qu'un lien « probable », jamais « confirmé ». Le lot 4 (04/12/2026) : Cloud Temple jusqu'à Host Développement (une famille) par Neurones ; Alfa-Safety jusqu'à BBQASF (personnes physiques) par Clever Age et Clever Aircraft ; Axess Online jusqu'à une SAS de Valence par Axess Groupe ; Octopuce et Boscop au sommet de leur chaîne ; Ikoula Net jusqu'à Sewan, dont la maison mère n'est pas trouvée ; Alwaysdata, Evolix, Eyona et Over-Link : identité établie, maison mère non trouvée, avec la date de la recherche (« mere_cherchee_le »). Version 0.8 (04/12/2026) : le lot 5 de la recherche (dix-huit AS de l'État sans société reliée) : vingt-sept sociétés de plus (143 en tout), d'après leur titulaire au registre (RIPE ; IPtoASN pour trois AS hors RIPE), Sirene, GLEIF et des pages de sociétés. Chaînes jusqu'à un sommet : ITS Integra jusqu'à ITS Participations (personnes physiques et un investisseur minoritaire) par ITS Group ; Linkt jusqu'à Altitude (une famille) ; Key-Systems jusqu'à Team Internet Group plc (Royaume-Uni) ; Fasthosts Internet Limited jusqu'à United Internet AG ; Vercara jusqu'à DigiCert, Inc. ; Cisco Systems, Inc. et l'Afnic (une association, jamais une « société ») au sommet de leur chaîne ; Nordnet jusqu'à Orange ; Register S.p.A. jusqu'à Combell NV ; Etix Everywhere Ouest jusqu'à la holding d'Etix ; Koesio Networks jusqu'à Koesio Groupe ; Proofpoint jusqu'à Thoma Bravo. Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Adista, Tiggee LLC, SDV6TM, Mimecast Services Limited, Scalair, Koesio Groupe, Combell NV, Thoma Bravo et la holding d'Etix. Des documents de plus de deux ans ne soutiennent qu'un lien « probable » (ITS, Altitude, Nordnet, Proofpoint) ; la presse et un cabinet ne soutiennent rien seuls (Adista). Version 0.9 (04/12/2026) : le lot 6 de la recherche (vingt-neuf AS de l'État sans société reliée, dont six de Renater) : vingt-six sociétés de plus (169 en tout), d'après leur titulaire au registre (le RIPE ; IPtoASN pour les AS d'ARIN et d'AFRINIC), Sirene, GLEIF, des pages de sociétés et des documents annuels. Chaînes jusqu'à un sommet : Makedonski Telekom AD-Skopje jusqu'à Deutsche Telekom AG par Stonebridge Communications AD Skopje et Magyar Telekom Plc. ; Tele2 Sverige AB jusqu'à Tele2 AB ; Nova Telecommunications & Media jusqu'à United Group B.V. puis BC Partners LLP (Royaume-Uni, dont le sommet n'est pas écrit). Au sommet de leur chaîne : The Constant Company, LLC et Groupe LWS (personnes physiques), Luminess (une famille), noris network AG, GTT Communications, Inc. (des fonds d'investissement), le Consortium GARR (une association) et le Conseil de l'Europe (une organisation internationale), jamais des « sociétés ». Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : i3D.net, FBW Networks, ICODIA, Namecheap, Afribone Mali, GVA Côte d'Ivoire, Oderland Webbhotell, Automattic, nazwa.pl, BC Partners LLP et Cogent Communications, LLC (dont le lien vers une maison mère est retiré : un numéro de dépôt trouvé par un flux que le robots.txt de la SEC ferme, fiche 36). Les sommets de Deutsche Telekom AG, de Tele2 AB, de noris network AG et de GTT Communications, Inc. sont à confirmer par le propriétaire. Le lien d'i3D.net vers Ubisoft n'est pas écrit (la lecture du document d'Ubisoft n'est pas retenue : fiche 39). L'AS777 (CEA) n'est pas écrit. Version 0.10 (04/12/2026) : le lot 7 de la recherche (trente et un AS de l'État sans société reliée, dont l'AS21342 relié à Akamai International B.V.) : trente-neuf sociétés de plus (208 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les quatre AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Agarik jusqu'à Atos ; WIIT AG, par WIIT S.p.A., jusqu'à WIIT Fin S.r.l. (une personne physique, d'après la déclaration de la société) ; Proton AG jusqu'à la Proton Foundation (une fondation) ; Comlink et Hosteur jusqu'à Nubevia, puis Evolem Plateforme II et une SAS de Lyon (une famille) . Chaînes qui s'arrêtent sur une maison mère sans sommet : LeaseWeb Netherlands B.V. vers Ocom B.V., Host Europe GmbH vers GoDaddy Inc., Web4U vers Meralm Bidco AB, Webtasy vers DHH S.p.A. Au sommet par leur nature, jamais des « sociétés » : l'INRS (une association), la Cnaf (un établissement public), IMT Atlantique (une école d'un établissement public) et la Commission européenne (une institution de l'Union). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : OrdiPat, Heart Internet, IMS Networks, Alpilink Cloud, ITinSell Cloud, Claranet SAS, Hangzhou Alibaba Advertising, Oxeva, Meralm Bidco AB, ON-LINE Ltd, DHH S.p.A., GoDaddy Inc., team.blue Denmark, Datacampus, Ocom B.V., Beget, Cloud DNS, Orange Tunisie, Gulfsat Madagascar et WoodyNet, Inc. Ne sont pas écrits : l'AS777 ; le lien de Heart Internet vers Your.Online (aucun document ne dit que la société titulaire est détenue par ce groupe) ; celui d'Orange Tunisie vers Orange (49 %, sans contrôle) ; celui de Meralm Bidco AB vers Perwyn (un conseil de 2022) ; celui de WoodyNet, Inc. vers Packet Clearing House ; le sommet d'Oxeva (la frise de la société ne dit pas qu'aucune société n'est au-dessus). Une relation de GLEIF corroborée sur les comptes du groupe n'est pas un second producteur : WIIT AG et LeaseWeb Netherlands B.V. sont « probable ». Version 0.11 (04/12/2026) : le lot 8 de la recherche (quarante-huit AS de l'État sans société reliée, dont deux sans organisation au RIPE, non écrits, et six reliés à des sociétés déjà au référentiel : trois à renater, un à vercara-llc, un à combell-nv et un à mimecast-services-limited) : cinquante et une sociétés de plus (259 en tout), d'après leur titulaire au registre (le RIPE, lu par RDAP en un seul appel par AS ; IPtoASN pour les seize AS hors RIPE), Sirene, GLEIF, le registre tchèque ARES (fiche 70) et des pages ou documents de sociétés. Chaînes jusqu'à un sommet : Telia Finland Oyj jusqu'à Telia Company AB (société cotée sans actionnaire majoritaire : l'État suédois en est le premier actionnaire, 41,06 %) ; NTT DOCOMO BUSINESS, Inc. jusqu'à NTT (même règle : l'État japonais, 35,83 %) ; One Hungary Ltd. par trois holdings jusqu'à 4iG Plc (une personne physique, 52,7 %, que le référentiel ne nomme pas) ; Swisscom (Schweiz) AG jusqu'à Swisscom AG (la Confédération suisse, 50,95 % : un contrôle d'État) ; ONATi jusqu'à l'Office des postes et télécommunications de la Polynésie française (un établissement public). Au sommet par leur nature, jamais des « sociétés » : Red.es (une entité publique d'entreprise espagnole), l'institut de mathématiques et d'informatique de l'Université de Lettonie (un institut scientifique de l'Université) et VNPT (une entreprise d'État). Chaînes qui s'arrêtent sur une maison mère sans sommet : Level 3 Parent, LLC vers Lumen Technologies, Inc. ; N-able Technologies, Inc. vers N-able, Inc. ; Aliénor.net vers Aquitem, puis FIDUCIAL Informatique ; České Radiokomunikace a.s. vers Communications Investments Holdings s.r.o. ; Plus Hosting Grupa d.o.o. et Seeweb S.r.l. vers DHH S.p.A. ; Orange Romania S.A. vers Orange, déjà au référentiel (l'État roumain est actionnaire minoritaire à 20 %) ; la Société réunionnaise du radiotéléphone vers SFR, déjà au référentiel (« probable » : une gérance inscrite à Sirene). Sans sommet, avec la date de la recherche (« mere_cherchee_le ») : Lumen Technologies, Inc., Ntirety, Inc., CYBERCON, INC., Zayo Infrastructure France, Neuronnexion SCOP, FIDUCIAL Informatique, Iron Mountain Data Center, N-able, Inc., Canal + Telecom, LION RESOURCES, INC., kyberio GmbH, ACTIVE 24, s.r.o., Communications Investments Holdings s.r.o., Team Blue Carrier Limited, APX Intégration, Handy Networks, LLC, Aruba S.p.A., Oracle Corporation, Paratus Telecommunications Limited, IDLINE, IBM Cloud, PT Graha Multimedia Nusantara, Fortinet, Inc., DinaHosting S.L., Glesys Sweden AB, BLUE, Artefact. Ne sont pas écrits : l'AS777 et l'AS1273 (aucune organisation au RIPE) ; les liens de Lion Resources vers un groupe (un nom d'hôte), de Ntirety, Inc. vers 11:11 Systems (le seul nom), de Canal + Telecom vers Canal+ Antilles et Bolloré Participations SE (une déclaration seule, peut-être périmée), d'APX Intégration vers VINCI Energies (un accord de 2015 soumis à approbation), de Zayo Infrastructure France, d'ACTIVE 24 et de Team Blue Carrier vers leurs groupes (une appartenance sans détention écrite), d'IBM Cloud vers International Business Machines Corporation, d'Iron Mountain Data Center vers Iron Mountain, de BLUE vers Adrenaline Holding ou Lucent Holding SAS (deux déclarations qui divergent), et de Communications Investments Holdings s.r.o. vers Cordiant Digital Holdings Two Limited (aucun pays écrit). La table complète est établie en T3. Version 0.12 (04/12/2026, décision du propriétaire) : GLEIF n'est plus compté comme second producteur d'un lien : les 33 liens des lots 1 à 5 qui le comptaient avec une page ou un document du groupe passent à « probable » (32 liens ; le 33e, celui de Radware, n'en est pas un : sa maison mère reste « non déterminée »), la source de GLEIF allant à la note avec son statut. Cogent (04/12/2026 au soir, adresse du propriétaire) : Cogent Communications, LLC (AS174) liée à Cogent Communications Holdings, Inc. par l'annexe 21.1 et la note 1 du 10-K de l'exercice 2025 (un seul producteur : « probable ») ; Holdings sans sommet. Licence du dossier de l'AMF lue, document d'Ubisoft non trouvé dans les données ouvertes de la DILA (04/12/2026 au soir) : i3D.net sans maison mère. Lot 9 (08/12/2026, version 0.13, sous la méthode 0.5) : DataCamp vers Overkill Alpha ; Celeste n'est plus au sommet (Star Investissement, puis DIF Value-Add IV) ; sommet d'Orange « confirmé » et liens de SFR, SRR, Google et ipcom « confirmés » par une source extérieure au groupe (ONATi reste « probable » : la source du groupe a plus de deux ans) ; contrôle d'OVH Groupe écrit ; sommets d'Automattic, Cogent, Lumen, GoDaddy, Fortinet et Ocom (« probable ») ; chaîne de Mimecast écrite jusqu'à Jersey ; liens d'Adista vers INHERENT et de COLT vers Colt Group Holdings, sans maison mère trouvée au-dessus ; cinq sociétés des réseaux nouveaux, sans maison mère trouvée ; les LEI échus relevés ne sont plus écrits. Lot 10 (09/12/2026, version 0.14, sous la méthode 0.5) : choix du propriétaire du 09/12/2026 : team.blue (Register, Combell NV, puis team.blue Topco au Luxembourg) ; un contrôle conjoint s'écrit comme un sommet (Etix Everywhere Holding France, N-able, Koesio Groupe) ; Proofpoint au sommet, Thoma Bravo hors de la chaîne ; Radware au sommet (son rapport annuel 2025 l'emporte sur GLEIF) ; kyberio, dirigée par ses propriétaires selon elle.",
   "regle": "« sources » établit l'identité et le pays du siège ; « sources_mere » établit le lien vers la maison mère, ou le fait qu'il n'y en a pas au-dessus. Deux producteurs différents : « confirmé » (une relation ou une exception de GLEIF n'est jamais un second producteur d'un lien : règle du 04/12/2026) ; un seul : « probable » ; aucun : « non déterminé ». « non-determinee » marque une maison mère inconnue.",
   "societes": {
     "cloudflare-inc": {
@@ -172,7 +172,8 @@
     "radware-ltd": {
       "nom": "Radware Ltd.",
       "pays": "IL",
-      "mere": "non-determinee",
+      "mere": null,
+      "controle": "société cotée (Nasdaq) qu'aucune société, aucun État ni aucune personne ne détient ni ne contrôle, seul ou avec d'autres, d'après son rapport annuel 2025 ; premier actionnaire à 9,73 %",
       "lei": "254900LYRZOTBQ99ZG59",
       "sources": [
         {
@@ -188,17 +189,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NO_LEI » (un parent sans LEI existerait)",
-          "url": "https://search.gleif.org/#/record/254900LYRZOTBQ99ZG59",
-          "lu_le": "2026-11-19"
-        },
-        {
-          "titre": "Radware, formulaire 20-F de l'exercice 2024 : la société n'est détenue ni contrôlée par aucune société, aucun État ni aucune personne",
-          "url": "https://www.radware.com/getattachment/6b27a577-0d92-4afe-b565-1faf7c37c7fe/20F-2024-Final-As-Filed-with-FS.pdf.aspx",
-          "lu_le": "2026-11-19"
+          "titre": "Radware, formulaire 20-F de l'exercice 2025 : « not directly nor indirectly owned or controlled by another corporation » ; premier actionnaire à 9,73 %",
+          "url": "https://www.sec.gov/Archives/edgar/data/1094366/000117891326001923/zk2634899.htm",
+          "lu_le": "2026-12-09"
         }
       ],
-      "note": "Les deux sources se contredisent sur l'existence d'un parent : la maison mère reste « non déterminée », et le désaccord est montré (docs/methode.md § 5)."
+      "note": "Sommet « probable » : un seul producteur, la société, dans son rapport annuel de l'exercice 2025, lu le 09/12/2026 : à sa connaissance, elle n'est ni détenue ni contrôlée, directement ou indirectement, par une autre société, un État ou une autre personne, seule ou avec d'autres. Décision du propriétaire du 09/12/2026 : ce dépôt légal, plus récent que le 20-F 2024, l'emporte sur GLEIF, qui écrit pour le parent ultime l'exception « NO_LEI » (un parent sans LEI existerait ; lue le 09/12/2026) : les deux déclarations viennent de la société elle-même (fiche 31), et l'exception d'un registre d'identité n'est pas une relation."
     },
     "claranet-limited": {
       "nom": "Claranet Limited",
@@ -218,7 +214,8 @@
           "url": "https://search.gleif.org/#/record/636700X36UM8OJWF4811",
           "lu_le": "2026-11-19"
         }
-      ]
+      ],
+      "note": "Lot 9 (08/12/2026) : au registre britannique, la société déclare pour contrôle Claranet Group Limited (n° 04037420, https://find-and-update.company-information.service.gov.uk/company/03152737/persons-with-significant-control). C'est sa propre déclaration : pas un second producteur, le lien reste « probable »."
     },
     "claranet-group-limited": {
       "nom": "Claranet Group Limited",
@@ -270,7 +267,6 @@
       "nom": "F5, Inc.",
       "pays": "US",
       "mere": null,
-      "lei": "54930015FPK9KT966303",
       "sources": [
         {
           "titre": "GLEIF : F5 NETWORKS, INC. (ancien nom d'F5, Inc.), siège aux États-Unis",
@@ -372,7 +368,7 @@
       "nom": "OVH Groupe",
       "pays": "FR",
       "mere": null,
-      "controle": "société cotée",
+      "controle": "société cotée, contrôlée par une famille (membres et sociétés de détention) : 81,33 % du capital et des droits de vote d'après l'avis de l'AMF 225C2113 du 12/12/2025",
       "lei": "9695001J8OSOVX4TP939",
       "sources": [
         {
@@ -393,7 +389,7 @@
           "lu_le": "2026-11-18"
         }
       ],
-      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 18/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON » (relevée le 18/11/2026). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 18/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON » (relevée le 18/11/2026). Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité. Lot 9 (08/12/2026) : les avis de l'AMF 225C2113 (12/12/2025) et 225C2191 (23/12/2025) disent qu'un concert familial détient 81,33 % et « (lequel contrôle OVH Groupe) » (https://echanges.dila.gouv.fr/OPENDATA/AMF/307/8888/01/FC307607489_20251215.pdf , https://echanges.dila.gouv.fr/OPENDATA/AMF/307/8888/01/FC307610915_20260119.pdf). Déclaration de l'actionnaire lui-même : pas un producteur de plus pour le sommet, qui reste « probable ». Aucun nom de personne n'est repris."
     },
     "renater": {
       "nom": "RENATER (groupement d'intérêt public)",
@@ -429,9 +425,7 @@
     "celeste": {
       "nom": "Celeste",
       "pays": "FR",
-      "mere": null,
-      "controle": "personnes physiques",
-      "lei": "969500B8A5L23VV18M38",
+      "mere": "star-investissement",
       "sources": [
         {
           "titre": "Sirene : CELESTE, SAS, SIREN 439905837, siège à Champs-sur-Marne",
@@ -446,11 +440,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exception de déclaration du parent ultime « NATURAL_PERSONS »",
-          "url": "https://search.gleif.org/#/record/969500B8A5L23VV18M38",
-          "lu_le": "2026-11-19"
+          "titre": "Autorité de la concurrence, décision 26-DCC-61 du 04/03/2026 : « Star Investissement, société holding du groupe Céleste »",
+          "url": "https://www.autoritedelaconcurrence.fr/sites/default/files/integral_texts/2026-03/26-040-Publique%20d%C3%A9cision%2026DCC61.pdf",
+          "lu_le": "2026-12-08"
         }
-      ]
+      ],
+      "note": "Lien « probable » : la décision de l'Autorité de la concurrence du 04/03/2026 (Sirene montre aussi Star Investissement à la présidence, ce qui n'est pas une détention). Jusqu'au 08/12/2026, Celeste était écrite au sommet de sa chaîne sur l'exception « NATURAL_PERSONS » de GLEIF, d'une fiche aujourd'hui échue : la prise de contrôle de 2026 la rend fausse."
     },
     "sfr": {
       "nom": "Société française du radiotéléphone (SFR)",
@@ -474,9 +469,14 @@
           "titre": "Altice France, comptes consolidés de l'exercice 2025 (rapport des commissaires aux comptes du 28/04/2026), note 35 : SFR SA (France), intérêt du groupe 100 %, intégration globale, sous Altice France SAS, société mère du périmètre",
           "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
           "lu_le": "2026-11-21"
+        },
+        {
+          "titre": "Arcep, décision n° 2025-0425 du 11/03/2025 : « SFR SA, elle-même détenue par la société Altice France SA »",
+          "url": "https://www.arcep.fr/uploads/tx_gsavis/25-0425.pdf",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Les comptes 2025 d'Altice France (note 37) signalent un accord d'exclusivité du 16/04/2026 pour la vente des activités de télécommunications d'Altice France en métropole à un consortium (Bouygues Telecom, Iliad, Orange). Au 21/11/2026, GLEIF donne toujours ALTICE FRANCE comme parent direct de SFR. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 21/11/2026 : parent direct ALTICE FRANCE (LEI 5493001ZMCICV4N02J21) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des pièces justificatives (mise à jour du 05/11/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
+      "note": "Les comptes 2025 d'Altice France (note 37) signalent un accord d'exclusivité du 16/04/2026 pour la vente des activités de télécommunications d'Altice France en métropole à un consortium (Bouygues Telecom, Iliad, Orange). Au 21/11/2026, GLEIF donne toujours ALTICE FRANCE comme parent direct de SFR. Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : GLEIF a quitté les sources du lien. GLEIF, lu le 21/11/2026 : parent direct ALTICE FRANCE (LEI 5493001ZMCICV4N02J21) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur des pièces justificatives (mise à jour du 05/11/2026). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité. Lot 9 (08/12/2026) : le lien est « confirmé » : les comptes du groupe et la décision de l'Arcep, extérieure au groupe. La vente de SFR à d'autres opérateurs est annoncée et en cours d'examen : le lien est à relire à sa réalisation. La décision de l'Arcep a vingt et un mois : à relire aussi en mars 2027."
     },
     "altice-france": {
       "nom": "Altice France",
@@ -553,9 +553,19 @@
           "titre": "Orange, document d'enregistrement universel 2025 (déposé à l'AMF le 02/04/2026), p. 155 et 532 : son premier actionnaire, l'État (directement ou de concert avec Bpifrance Participations), détient au 31/12/2025 22,95 % du capital et 29,04 % des droits de vote, une part qui ne lui donne pas le contrôle de la société ; aucune société ne consolide Orange",
           "url": "https://assets.orange.com/medias/domain12751/media101746/523986-yvts1td99t-75.pdf",
           "lu_le": "2026-11-22"
+        },
+        {
+          "titre": "Autorité de la concurrence, décision 26-DCC-111 du 11/05/2026 : « la société Orange, société tête du groupe Orange »",
+          "url": "https://www.autoritedelaconcurrence.fr/sites/default/files/integral_texts/2026-05/26-095%20-%20Publique%20-%20D%C3%A9cision%20simplifi%C3%A9e%2026DCC111.pdf",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Arcep, décision n° 2025-0425 du 11/03/2025, § 1.2 : « détenue à 13,39 % par l’État, à 9,56 % par Bpifrance Participations », 69,02 % des actions dans le public",
+          "url": "https://www.arcep.fr/uploads/tx_gsavis/25-0425.pdf",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : GLEIF a quitté les sources du sommet. GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité. Lot 9 (08/12/2026) : le sommet est « confirmé » : à côté du document de la société, deux décisions extérieures au groupe : celle de l'Arcep, qui donne la répartition du capital (aucun actionnaire majoritaire), et la 26-DCC-111 de l'Autorité de la concurrence, qui dit Orange à la tête de son groupe. La décision de l'Arcep a vingt et un mois : à relire en mars 2027."
     },
     "eurofiber-france": {
       "nom": "Eurofiber France",
@@ -1233,7 +1243,6 @@
       "nom": "Actimage Consulting",
       "pays": "FR",
       "mere": "imagina-international",
-      "lei": "969500P0EVM4RAK2Y078",
       "sources": [
         {
           "titre": "Sirene : ACTIMAGE CONSULTING SAS, SAS, SIREN 479557894, siège à Paris, active",
@@ -1532,7 +1541,6 @@
       "nom": "Hostinger Operations, UAB",
       "pays": "LT",
       "mere": "hostinger-uab",
-      "lei": "894500QM0U6LWXLTOR14",
       "sources": [
         {
           "titre": "GLEIF : HOSTINGER operations, UAB, siège à Vilnius (Lituanie), registre 306308157 ; LEI non renouvelé depuis le 23/09/2025",
@@ -1715,9 +1723,14 @@
           "titre": "SEC EDGAR, formulaire 10-K 2025 d'Alphabet Inc., annexe 21.01 : « The following is a list of subsidiaries of Alphabet Inc. » ; Google LLC, Delaware (États-Unis) ; lue à la main (la SEC refuse l'agent du projet)",
           "url": "https://www.sec.gov/edgar/browse/?CIK=1652044",
           "lu_le": "2026-12-01"
+        },
+        {
+          "titre": "CNIL, délibération SAN-2025-004 du 01/09/2025, § 1 : « une filiale détenue à 100% par la société ALPHABET Inc. »",
+          "url": "https://www.cnil.fr/sites/default/files/2025-09/20250902_google_gmail_delibsan_version_biffee_vd.pdf",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le lien est « probable ». GLEIF, lu le 22/11/2026 : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur d'autres documents officiels (mise à jour du 05/05/2025). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité."
+      "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : GLEIF a quitté les sources du lien. GLEIF, lu le 22/11/2026 : parent direct et parent ultime ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) ; validation relevée le 04/12/2026 : « ENTITY_SUPPLIED_ONLY » sur d'autres documents officiels (mise à jour du 05/05/2025). Cette relation de GLEIF n'est pas un second producteur du lien : c'est celle de l'entité, ou les comptes du groupe, le même producteur que la page ou le document cité. Lot 9 (08/12/2026) : le lien est « confirmé » : l'annexe 21 du groupe et la délibération de la CNIL, extérieure au groupe."
     },
     "alphabet-inc": {
       "nom": "Alphabet Inc.",
@@ -1866,8 +1879,7 @@
     "colt-technology-services-group-limited": {
       "nom": "COLT Technology Services Group Limited",
       "pays": "GB",
-      "mere": "non-determinee",
-      "lei": "213800PIMH7Q7M27DB82",
+      "mere": "colt-group-holdings-limited",
       "sources": [
         {
           "titre": "GLEIF : COLT TECHNOLOGY SERVICES GROUP LIMITED, siège à Londres (Royaume-Uni), Companies House 03232904 ; LEI non renouvelé depuis le 10/10/2016",
@@ -1880,8 +1892,14 @@
           "lu_le": "2026-11-22"
         }
       ],
-      "sources_mere": [],
-      "note": "GLEIF déclare pour le parent direct et pour le parent ultime l'exception « NO_KNOWN_PERSON » (aucune personne connue ne la contrôlerait), mais sur une fiche non renouvelée depuis le 10/10/2016 et mise à jour pour la dernière fois le 16/01/2019 : déclaration trop ancienne pour établir l'absence de maison mère ; elle n'est pas retenue. Aucune autre source permise sur l'actionnariat (22/11/2026)."
+      "sources_mere": [
+        {
+          "titre": "Colt, page « Colt group of companies » : « the ultimate parent company is Colt Group Holdings Limited »",
+          "url": "https://docs.colt.net/legal/colt-group-of-companies",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le groupe. Au-dessus de Colt Group Holdings, deux documents du groupe se contredisent : sa maison mère est écrite non trouvée. Au registre britannique, la société déclare pour contrôle direct Colt Technology Services Holdings Limited (n° 14551471, entrée du 26/07/2023, https://find-and-update.company-information.service.gov.uk/company/03232904/persons-with-significant-control) : un maillon intermédiaire qu'aucun document lu ne relie à Colt Group Holdings, non écrit."
     },
     "digitalocean-llc": {
       "nom": "DigitalOcean, LLC",
@@ -1929,7 +1947,6 @@
       "nom": "Equinix (EMEA) Acquisition Enterprises B.V.",
       "pays": "NL",
       "mere": "equinix-inc",
-      "lei": "549300PYU1L7U0OHTS42",
       "sources": [
         {
           "titre": "GLEIF : Equinix (EMEA) Acquisition Enterprises B.V., fiche de catégorie succursale (« BRANCH »), adresse légale à Amsterdam (Pays-Bas), registre 63332248 ; LEI non renouvelé depuis le 22/09/2018",
@@ -2107,7 +2124,6 @@
       "nom": "Axess Online",
       "pays": "FR",
       "mere": "axess-groupe",
-      "lei": "969500C6UTB0OJN1AL97",
       "sources": [
         {
           "titre": "Sirene : AXESS ONLINE (AXESS NETWORK - AXESS TELECOM), SARL, SIREN 489548065, siège à Valence, active (seul résultat pour « Axess Online »)",
@@ -2133,7 +2149,6 @@
       "nom": "Axess Groupe",
       "pays": "FR",
       "mere": "sas-valence-914993795",
-      "lei": "969500TZQIMFM4X4EV91",
       "sources": [
         {
           "titre": "Sirene : AXESS GROUPE, SAS, SIREN 513969345, siège à Valence (26000), active, activité 70.10Z (activités des sièges sociaux), créée le 02/07/2009",
@@ -2165,7 +2180,6 @@
       "pays": "FR",
       "mere": null,
       "controle": "personnes physiques (d'après GLEIF : aucune société ne la consolide, et la société qui assure sa présidence est contrôlée par des personnes physiques)",
-      "lei": "969500549L761VB1JW50",
       "sources": [
         {
           "titre": "Sirene : SAS (nature juridique 5710), SIREN 914993795, siège à Valence (26000), active, activité 70.10Z, créée le 27/06/2022 ; le nom, qui pourrait reprendre un prénom, n'est pas repris",
@@ -2195,7 +2209,7 @@
     "datacamp-limited": {
       "nom": "DataCamp Limited",
       "pays": "GB",
-      "mere": "non-determinee",
+      "mere": "overkill-alpha-sro",
       "lei": "315700H7VY11ZEYPCG73",
       "sources": [
         {
@@ -2211,12 +2225,12 @@
       ],
       "sources_mere": [
         {
-          "titre": "GLEIF : exceptions de déclaration du parent direct et du parent ultime « NO_LEI » (un parent sans LEI existerait)",
-          "url": "https://search.gleif.org/#/record/315700H7VY11ZEYPCG73",
-          "lu_le": "2026-11-22"
+          "titre": "Comptes de DataCamp Limited (exercice clos le 31/12/2025, note 21) : « The immediate and ultimate parent company is Overkill Alpha s.r.o. »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/07489096/filing-history",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Un parent existe selon GLEIF, sans LEI et sans nom ; aucune source permise ne le nomme (22/11/2026). Le rapprochement avec le titulaire du RIPE repose sur le nom et le pays : GLEIF n'a qu'une « DataCamp Limited » au Royaume-Uni."
+      "note": "Lien « probable » : un seul producteur, les comptes de la société (SHA-256 98789822ced7ff03…). La fiche de GLEIF (parents en exception « NO_LEI » à la lecture précédente : une société mère existe, sans LEI) ne la nommait pas."
     },
     "boscop": {
       "nom": "Boscop",
@@ -2624,9 +2638,14 @@
           "titre": "Firmenbuch (plate-forme evi.gv.at) : ipcom GmbH, seule associée INTERNET PRIVATSTIFTUNG AUSTRIA, apport de 380 000 € (tout le capital)",
           "url": "https://www.evi.gv.at/f/257847m",
           "lu_le": "2026-12-04"
+        },
+        {
+          "titre": "Comité consultatif du .at : « The foundation is the owner of nic.at GmbH, ipcom GmbH and tldbox GmbH »",
+          "url": "https://www.domainbeirat.at/en/organisation/organisation",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Exploite le service RcodeZero (DNS anycast : « RcodeZero Anycast DNS » dans les objets du RIPE). Société sœur de nic.at GmbH, le registre du .at (« ipcom GmbH is a sister company of nic.at », mentions légales de RcodeZero ; nic.at, août 2025 : « ipcom has further enhanced the performance and redundancy of its Anycast service RcodeZero DNS »). nic.at écrit être détenue en entier par la même fondation (« a wholly owned subsidiary of the Internet Stiftung »), sans écrire que la fondation détient ipcom : le lien ne repose, comme source, que sur le Firmenbuch (« probable »). La base du RIPE nomme, pour d'autres réseaux, nic.at comme organisation ; même sommet."
+      "note": "Exploite le service RcodeZero (DNS anycast : « RcodeZero Anycast DNS » dans les objets du RIPE). Société sœur de nic.at GmbH, le registre du .at (« ipcom GmbH is a sister company of nic.at », mentions légales de RcodeZero ; nic.at, août 2025 : « ipcom has further enhanced the performance and redundancy of its Anycast service RcodeZero DNS »). nic.at écrit être détenue en entier par la même fondation (« a wholly owned subsidiary of the Internet Stiftung »), sans écrire que la fondation détient ipcom. La base du RIPE nomme, pour d'autres réseaux, nic.at comme organisation ; même sommet. Lot 9 (08/12/2026) : lien « confirmé » : le registre officiel (Firmenbuch) et la page du comité consultatif du .at, organe lié à la fondation."
     },
     "antin-elephant-bidco-bv": {
       "nom": "Antin Elephant Bidco B.V.",
@@ -2654,7 +2673,6 @@
       "nom": "Eurofiber Holding B.V.",
       "pays": "NL",
       "mere": "antin-elephant-bidco-bv",
-      "lei": "724500IQKI40DL1FW860",
       "sources": [
         {
           "titre": "GLEIF : Eurofiber Holding B.V., siège à Maarssen (Pays-Bas), immatriculée sous 08176305 (LEI échu depuis le 01/04/2019, fiche mise à jour le 04/02/2019)",
@@ -2824,7 +2842,7 @@
       "nom": "IP-Max SA",
       "pays": "CH",
       "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere_cherchee_le": "2026-12-08",
       "sources": [
         {
           "titre": "IP-Max, page « About » : « IP-Max SA », Genève (Geneva), « Created in 2005, IP-Max SA became a leading provider »",
@@ -2838,7 +2856,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (aucun enregistrement, par nom comme par numéro d'entreprise suisse), les pages du site de la société (mentions, « About », « Network », « Peering » : aucun actionnaire ni groupe), un agrégateur du registre du commerce suisse (société anonyme, siège à Genève : preuve de recherche, non citée ; les actionnaires d'une société anonyme suisse ne figurent pas au registre), la recherche web (aucun rachat). Le registre du commerce suisse (Zefix) est fermé aux robots. Le site écrit « créée en 2005 » alors que l'inscription au registre date de 2010 : non vérifié. Le pays du siège (Suisse) est établi ; « au sommet » n'est écrit nulle part."
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (aucun enregistrement, par nom comme par numéro d'entreprise suisse), les pages du site de la société (mentions, « About », « Network », « Peering » : aucun actionnaire ni groupe), sa plaquette de 2026 (https://www.ip-max.net/wp-content/uploads/2026/05/brochure-ipMax-fr-2026-web-v3.pdf : « opérateur Télécom indépendant », ce qui ne dit rien du capital), la recherche web (aucun rachat). Le registre du commerce suisse (Zefix) est fermé aux robots, et les actionnaires d'une société anonyme suisse n'y figurent pas. Le pays du siège (Suisse) est établi ; « au sommet » n'est écrit nulle part."
     },
     "mk-netzdienste": {
       "nom": "MK Netzdienste GmbH",
@@ -3019,8 +3037,7 @@
     "adista": {
       "nom": "Adista",
       "pays": "FR",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": "inherent",
       "sources": [
         {
           "titre": "Sirene : ADISTA (INHERENT BUSINESS), SAS, SIREN 323159715, siège à Maxéville (54320), active, activité 61.10Z, créée le 29/10/1981",
@@ -3033,8 +3050,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : Sirene (la présidence est tenue par INHERENT, SIREN 900198722, nommée « ADISTA GROUP » dans la fiche de Groupe Cyres : une présidence n'est pas une détention ; aucune autre société au-dessus), GLEIF (LEI échu depuis 06/2021 : parents en exception « NO_LEI », un parent existe sans LEI ; déclaration de l'entité, périmée), la presse et un cabinet. Solutions Numériques (15/06/2021) écrit « Keensight Capital prend en juin une participation majoritaire dans Adista », aux côtés d'un fonds de co-investissement et de l'équipe de direction, et le cabinet des vendeurs (Goodwin, 06/2021) « Keensight Capital will replace Equistone as the majority shareholder » : deux textes d'une même annonce, de plus de quatre ans, qui ne comptent pas (la presse est un contrôle, fiche 59 ; un document de plus de deux ans se cite en note, fiche 58 ; un cabinet n'est jamais la seule seconde source). Sirene a deux véhicules « KEENSIGHT ADISTA CO-INVEST » (SIREN 900999939 et 901500793), créés en 2021, dont la société de gestion KEENSIGHT CAPITAL (SIREN 509104527) est dirigeant personne morale : indice, non compté. Aucune cession depuis 2021 n'a été trouvée : la détention d'aujourd'hui n'est pas établie. Un titre de presse sans date (CFNews, trouvé par la recherche) évoque peut-être une cession depuis 2021 : il n'est pas lu, le site étant fermé aux robots."
+      "sources_mere": [
+        {
+          "titre": "Sirene : dirigeants de la SAS ADISTA, présidence tenue par INHERENT (SIREN 900198722)",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=323159715",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Lien « probable » : la présidence inscrite à Sirene, qui ne dit pas la détention. La fiche de portefeuille de Keensight Capital et l'actualité de la société disent qu'Adista est une marque d'inherent. GLEIF : LEI échu depuis 06/2021, non écrit."
     },
     "key-systems": {
       "nom": "Key-Systems GmbH",
@@ -3127,7 +3150,7 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "note": "Le titulaire du RIPE (AS15418) est Fasthosts Internet Limited ; le nom d'AS « IONOS-ANYCAST » et la remarque « IONOS SE » désignent la marque. Relier l'AS à ionos-se donnerait la même maison mère ultime (United Internet AG, Allemagne), mais ionos-se est le titulaire de l'AS8560 : l'AS15418 est relié à son titulaire. Comme pour IONOS SE, les holdings intermédiaires ne sont pas des maillons : la même liste de la note 49 nomme « IONOS Cloud Holdings Ltd., Gloucester / UK (100.0%) » et « IONOS Group SE, Montabaur (63.84%) », dans une liste dont l'indentation place Fasthosts Internet Ltd. sous IONOS Cloud Holdings Ltd., elle-même sous IONOS Group SE. Un seul producteur pour le lien : « probable ». La page des personnes à contrôle notable de Companies House (le registre des bénéficiaires effectifs), lue une fois par la recherche le 04/12/2026, n'est pas utilisée comme source (fiche 37) et sa copie est effacée."
+      "note": "Le titulaire du RIPE (AS15418) est Fasthosts Internet Limited ; le nom d'AS « IONOS-ANYCAST » et la remarque « IONOS SE » désignent la marque. Relier l'AS à ionos-se donnerait la même maison mère ultime (United Internet AG, Allemagne), mais ionos-se est le titulaire de l'AS8560 : l'AS15418 est relié à son titulaire. Comme pour IONOS SE, les holdings intermédiaires ne sont pas des maillons : la même liste de la note 49 nomme « IONOS Cloud Holdings Ltd., Gloucester / UK (100.0%) » et « IONOS Group SE, Montabaur (63.84%) », dans une liste dont l'indentation place Fasthosts Internet Ltd. sous IONOS Cloud Holdings Ltd., elle-même sous IONOS Group SE. Un seul producteur pour le lien : « probable ». La page des personnes à contrôle notable de Companies House (le registre des bénéficiaires effectifs), lue une fois par la recherche le 04/12/2026, n'est pas utilisée comme source (fiche 37) et sa copie est effacée. Lot 9 (08/12/2026) : au registre britannique, la société déclare pour contrôle direct Ionos Cloud Holdings Limited (n° 05763397, entrée du 16/03/2018, https://find-and-update.company-information.service.gov.uk/company/03656438/persons-with-significant-control, lecture autorisée par le propriétaire). C'est sa propre déclaration : pas un second producteur, le lien reste « probable »."
     },
     "afnic": {
       "nom": "Afnic (association)",
@@ -3209,8 +3232,7 @@
     "combell-nv": {
       "nom": "Combell NV",
       "pays": "BE",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": "team-blue-topco",
       "lei": "549300MR8PRHY5W1FI97",
       "sources": [
         {
@@ -3224,8 +3246,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parents de Combell en exception « NO_LEI » : un parent existe sans LEI), la page de Register, qui dit « La società capogruppo, indirettamente controllante Register S.p.a., è la team.blue EquityCo S.a.r.l. » (la société seule ; le pays de cette société n'est écrit par aucune source), GLEIF (aucun enregistrement pour team.blue EquityCo), la page de portefeuille de Hg Capital (« Partnered with Hg 2019 » : un investisseur, aucun contrôle écrit), le registre du commerce du Luxembourg et le Registro Imprese (payants ou à compte). team.blue EquityCo n'est pas écrite comme maillon : son pays n'est établi par aucune source, et la mère directe de Combell n'est écrite nulle part."
+      "sources_mere": [
+        {
+          "titre": "Register.it, page « Company » (en anglais) : « The ultimate parent entity of Register S.p.a. is team.blue EquityCo S.a.r.l. » ; Register S.p.A. a pour associé unique Combell NV",
+          "url": "https://www.register.it/company/?lang=en",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, la société Register, qui dit sa tête ultime sans dire le lien direct avec Combell NV, son associé unique : le lien se déduit. Register nomme team.blue EquityCo S.à r.l., sans pays ; la Commission européenne nomme team.blue Topco SARL (Luxembourg) : on les tient pour la même tête, par choix du propriétaire du 09/12/2026, qu'aucun document lu ne dit. GLEIF : parents de Combell en exception « NO_LEI » (un parent existe sans LEI), aucun enregistrement pour team.blue EquityCo. Le registre du commerce du Luxembourg et le Registro Imprese sont payants ou à compte. Hg Capital présente team.blue dans son portefeuille (« Partnered with Hg 2019 »). Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "etix-everywhere-ouest": {
       "nom": "Etix Everywhere Ouest SAS",
@@ -3281,8 +3309,8 @@
     "etix-everywhere-holding-france": {
       "nom": "Etix Everywhere Holding France SAS",
       "pays": "FR",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "contrôle conjoint de deux fonds, Infranity (contrôlé par un groupe d'assurance italien) et Eurazeo Transition Infrastructure Fund (contrôlé par Eurazeo, France), selon la Commission européenne (décision du 14/08/2024)",
       "sources": [
         {
           "titre": "Sirene : ETIX EVERYWHERE HOLDING FRANCE, SAS, SIREN 891040958, siège à Saint-Herblain (44800), active, activité 64.20Z, créée le 03/11/2020",
@@ -3295,8 +3323,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (LEI échu depuis le 25/10/2026 : parents en exception « NO_LEI »), Sirene (la holding préside Etix Everywhere France et d'autres sociétés du groupe ; sa direction générale est tenue par une société, SIREN 934607326 : un dirigeant, pas une détention), le Journal officiel de l'UE du 30/07/2024 (affaire M.11618, notification du 23/07/2024). Ce texte nomme « Etix Everywhere Holding ('Etix', France), controlled by GDCG EE PTY Limited (Australia) and Eurazeo » avant l'opération, puis écrit que deux fonds, Infranity (contrôlé par Assicurazioni Generali, Italie) et Eurazeo Transition Infrastructure Fund (contrôlé par Eurazeo SE, France), « will acquire » le « joint control of Etix ». Il n'est pas retenu comme sommet : c'est un avis de notification d'une opération (son autorisation du 14/08/2024, citée par la presse, et sa réalisation ne sont pas lues), le contrôle y est conjoint (deux groupes, deux pays) et la holding nommée « Etix Everywhere Holding » n'est rapprochée d'« Etix Everywhere Holding France » par aucun document lu."
+      "sources_mere": [
+        {
+          "titre": "Commission européenne, décision C(2024) 5900 du 14/08/2024 (affaire M.11618) : deux fonds « will acquire … joint control over the whole of the undertaking Etix Everywhere Holding » (document de plus de deux ans : « probable » au plus)",
+          "url": "https://ec.europa.eu/competition/mergers/cases1/202434/M_11618_10204241_121_3.pdf",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Sommet « probable » : un contrôle conjoint de deux fonds, d'après la décision de la Commission européenne, extérieure au groupe : Infranity Equity Fund SCA SICAV-RAIF (France), contrôlé par Assicurazioni Generali (Italie), et Eurazeo Transition Infrastructure Fund (France), contrôlé par Eurazeo S.E. (France), prennent le contrôle conjoint d'Etix Everywhere Holding, la holding française du groupe Etix (avant : contrôlée par une société australienne et Eurazeo). Aucune société ne la consolide seule : elle est au sommet. La décision a plus de deux ans : « probable » au plus. La page « our-vision » de la société (https://www.etixeverywhere.com/our-vision/, lue le 09/12/2026) dit qu'elle a choisi des investisseurs européens, « Eurazeo in 2022 and Infranity in 2024 » : l'opération est faite ; cette page vient de la société : elle ne change pas le niveau, que l'âge de la décision (plus de deux ans) limite à « probable ». Aucun document ne dit que la société nommée par la décision est celle de cette ligne (Sirene : holding française du groupe, qui préside ses filiales) : rapprochement par le nom. Sirene : sa direction générale est tenue par une société (SIREN 934607326), un dirigeant et non une détention. Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "sdv6tm": {
       "nom": "SDV6TM (SdV Plurimédia)",
@@ -3321,8 +3355,7 @@
     "mimecast-services-limited": {
       "nom": "Mimecast Services Limited",
       "pays": "GB",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": "mimecast-uk-limited",
       "lei": "213800ZRSRSAJVIZEX39",
       "sources": [
         {
@@ -3336,13 +3369,20 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parent direct en exception « NO_LEI », parent ultime « NON_PUBLIC »), la page de la société (sa déclaration de confidentialité nomme Mimecast Services Limited et ses entités locales, sans maison mère), Permira (communiqué du 17/05/2022 : « the completion of its acquisition by funds advised by Permira ») : c'est Mimecast Limited, la société mère cotée alors, qui est rachetée, non Mimecast Services Limited, et le document a plus de quatre ans. Aucun document lu ne relie Mimecast Services Limited à Mimecast Limited, et le pays du sommet n'est écrit nulle part : le lien (« probable-faible ») n'est pas écrit."
+      "sources_mere": [
+        {
+          "titre": "Comptes de Mimecast Services Limited (exercice clos le 31/03/2025, note 23) : « The Company's immediate parent undertaking is Mimecast UK Limited »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, les comptes de la société (SHA-256 c850d25210ac67ce…, téléchargés à la main par le propriétaire). GLEIF déclare le parent direct en exception « NO_LEI » (une société mère existe, sans LEI) et le parent ultime « NON_PUBLIC » (lu le 04/12/2026). Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "proofpoint-inc": {
       "nom": "Proofpoint, Inc.",
       "pays": "US",
-      "mere": "thoma-bravo",
+      "mere": null,
+      "controle": "fonds gérés par Thoma Bravo (États-Unis) depuis 2021, selon Thoma Bravo",
       "lei": "529900C5FODDK0WSR085",
       "sources": [
         {
@@ -3358,27 +3398,17 @@
       ],
       "sources_mere": [
         {
-          "titre": "Proofpoint, communiqué conjoint avec Thoma Bravo du 31/08/2021 : « the completion of Thoma Bravo's acquisition of Proofpoint » (document de plus de cinq ans : « probable » au plus)",
-          "url": "https://www.proofpoint.com/us/newsroom/press-releases/thoma-bravo-completes-acquisition-proofpoint",
-          "lu_le": "2026-12-04"
-        }
-      ],
-      "note": "Lien « probable » : le seul document est le communiqué conjoint du 31/08/2021 (rachat d'environ 12,3 milliards de dollars en numéraire, fin de la cotation), vieux de plus de cinq ans (exception du lot 5 à la convention d'âge de la fiche 58) ; les pages de Proofpoint et de Thoma Bravo portent le même communiqué : un seul producteur. GLEIF : parent direct et parent ultime en exception « NON_CONSOLIDATING » (aucune société ne la consolide) : ne contredit pas un contrôle par des fonds. Une cession depuis 2021 : rien trouvé. Le titulaire de l'AS52129 et l'éditeur du service pphosted.com sont la même société."
-    },
-    "thoma-bravo": {
-      "nom": "Thoma Bravo",
-      "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
-      "sources": [
+          "titre": "Thoma Bravo, communiqué du 15/10/2026 sur Varonis : « Proofpoint, a portfolio company of Thoma Bravo » ; « Thoma Bravo is providing committed equity financing »",
+          "url": "https://www.thomabravo.com/press-releases/proofpoint-to-acquire-varonis-in-a-6.3-billion-transaction",
+          "lu_le": "2026-12-09"
+        },
         {
           "titre": "Thoma Bravo, communiqué du 31/08/2021 : « a leading software investment firm », « offices in Chicago, Miami and San Francisco » (document de plus de cinq ans)",
           "url": "https://www.thomabravo.com/press-releases/thoma-bravo-completes-acquisition-of-proofpoint",
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : la page de la société et le communiqué (rien sur ses propres actionnaires). Société d'investissement dont le communiqué du 31/08/2021 donne les bureaux (Chicago, Miami, San Francisco) : le pays est « probable », d'une seule source de plus de cinq ans. La société juridique ou le fonds qui détient Proofpoint, et les investisseurs de ces fonds, ne sont écrits par aucune source lue."
+      "note": "Sommet « probable » : un seul producteur, Thoma Bravo (les deux communiqués de sa page, celui du 15/10/2026, lu le 09/12/2026, qui dit Proofpoint « a portfolio company of Thoma Bravo » et Thoma Bravo apportant le financement en capitaux propres, et celui du rachat du 31/08/2021, repris tel quel par le site de Proofpoint). Thoma Bravo n'est plus un maillon : une société de gestion ne consolide pas ses participations (même écriture que pour Oditop). GLEIF : parent direct et parent ultime en exception « NON_CONSOLIDATING » (aucune société ne la consolide) : cohérent, déclaration de l'entité, non comptée. Le communiqué de 2026 dit aussi qu'Ontario Teachers' Pension Plan a accepté d'investir dans Proofpoint à l'occasion de l'opération, montant non donné : à relire à sa réalisation."
     },
     "vercara-llc": {
       "nom": "Vercara, LLC",
@@ -3476,8 +3506,8 @@
     "koesio-groupe": {
       "nom": "Koesio Groupe",
       "pays": "FR",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "contrôle conjoint de Montefiore Investment et d'une famille (personnes physiques), selon l'Autorité de la concurrence (décision du 17/11/2023) ; depuis 2023, des fonds minoritaires (25 % ensemble) et les salariés (6,14 %), d'après la société",
       "lei": "969500BUKELK08ZD7P30",
       "sources": [
         {
@@ -3496,8 +3526,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : Sirene (deux dirigeants, personnes physiques ; aucune société), GLEIF (parents en exception « NON_PUBLIC »), les mentions légales et la page de présentation du groupe (rien sur les actionnaires), Montefiore Investment (sa page de portefeuille classe Koesio « En portefeuille », « Année d'investissement 2023 », sans pourcentage : un investisseur financier, minoritaire d'après des résultats de recherche non lus, le reste du capital restant, d'après ces résultats, aux dirigeants et aux salariés : ce que nul document lu n'écrit). Les communiqués d'IDIA Capital Investissement (ca-idia.com, hôte inaccessible depuis le poste de recherche) diraient la part de chacun ; ils vont dans la liste des lectures à la main. « Au sommet : personnes physiques » n'a pas de source explicite lue."
+      "sources_mere": [
+        {
+          "titre": "Autorité de la concurrence, décision 23-DCC-222 du 17/11/2023 : « prise de contrôle conjoint de la société Koesio Groupe » par Montefiore Investment et une famille (document de plus de deux ans : « probable » au plus)",
+          "url": "https://www.autoritedelaconcurrence.fr/sites/default/files/integral_texts/2023-12/23-242-Version%20publique%20d%C3%A9cision%2023DCC222.pdf",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Sommet « probable » : la décision de l'Autorité de la concurrence, extérieure au groupe, dit un contrôle conjoint de Koesio Groupe, « société-mère du groupe Koesio », par Montefiore Investment et une famille (dont elle donne le nom : il n'est pas repris), formalisé par un contrat de cession de titres du 26/07/2023. Aucune société ne la consolide seule : elle est au sommet. La décision a plus de deux ans : « probable » au plus. Le rapport RSE 2024-2025 de la société (https://koesio.com/wp-content/uploads/2025/07/Rapport_RSE_KOESIO_2024-2025.pdf, lu le 09/12/2026) dit l'entrée au capital, en 2023, de quatre fonds d'investissement minoritaires, à hauteur de 25 % au global, et 6,14 % du capital aux salariés ; il ne décrit pas le reste du capital et n'écrit aucune société au-dessus. Sirene : aucune société parmi ses dirigeants. Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "the-constant-company-llc": {
       "nom": "The Constant Company, LLC",
@@ -4037,8 +4073,8 @@
     "automattic-inc": {
       "nom": "Automattic Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société non cotée et indépendante, selon elle ; actionnaires et parts non publiés",
       "lei": "254900SC9UVUIZP1CH08",
       "sources": [
         {
@@ -4052,8 +4088,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parents en exception « NON_PUBLIC » : l'entité ne publie pas son parent, ce qui n'établit rien, un parent peut exister), la page de confidentialité et la page de présentation du site de la société (aucun mot sur l'actionnariat), l'outil de recherche (rien). « Au sommet » n'est écrit nulle part."
+      "sources_mere": [
+        {
+          "titre": "Automattic, page « Press » : « Privately held and independent »",
+          "url": "https://automattic.com/press/",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » : la seule déclaration de la société. Sa page nomme des fonds parmi ses investisseurs, sans dire leurs parts : aucun n'est écrit comme maison mère."
     },
     "conseil-de-l-europe": {
       "nom": "Conseil de l'Europe (organisation internationale)",
@@ -4587,8 +4629,8 @@
     "godaddy-inc": {
       "nom": "GoDaddy Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société cotée, capital dispersé : aucun actionnaire n'a la majorité (procuration de 2026 : Vanguard 14,3 %, BlackRock 10,7 %)",
       "lei": "549300J8H1TB0I2CB447",
       "sources": [
         {
@@ -4602,8 +4644,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : le formulaire 10-K de l'exercice 2025 (société cotée à la Bourse de New York, dont la section sur les actionnaires n'est pas dans les pages lues) et GLEIF (parents en exception « NO_KNOWN_PERSON », déclaration de l'entité, non comptée). Le sommet n'est pas écrit : ni la répartition du capital, ni une phrase sur l'absence de contrôle n'est lue (règle du « capital dispersé », methode § 9.14). Le classement n'en dépend pas : une société établie hors d'Europe reste « hors d'Europe » quelle que soit sa maison mère."
+      "sources_mere": [
+        {
+          "titre": "GoDaddy Inc., procuration de 2026 : deux actionnaires au-delà de 5 %, à 14,3 % et 10,7 %",
+          "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000030/gddy-20260423.htm",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » par la règle du capital dispersé : la répartition est lue dans la procuration de la société elle-même, où aucun actionnaire n'a la majorité ; elle n'écrit pas en toutes lettres qu'aucune société ne la contrôle."
     },
     "inrs": {
       "nom": "INRS (association)",
@@ -4731,8 +4779,8 @@
     "ocom-bv": {
       "nom": "Ocom B.V.",
       "pays": "NL",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "personnes physiques néerlandaises, selon le groupe",
       "lei": "7245008JDW8BBC44B853",
       "sources": [
         {
@@ -4746,8 +4794,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parents direct et ultime en exception « NON_CONSOLIDATING », déclaration de l'entité, non comptée) et le communiqué du groupe, qui la nomme société mère sans dire qui la détient. « Au sommet » n'est écrit nulle part."
+      "sources_mere": [
+        {
+          "titre": "Leaseweb, page « VMware » : « privately owned since 1997, and its ultimate owners are Dutch private individuals »",
+          "url": "https://www.leaseweb.com/en/products-services/cloud/vmware",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » : un seul producteur, le groupe, qui parle de Leaseweb, dont le communiqué de 2025 dit qu'Ocom est la maison mère."
     },
     "proton-ag": {
       "nom": "Proton AG",
@@ -5186,8 +5240,8 @@
     "lumen-technologies-inc": {
       "nom": "Lumen Technologies, Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société cotée, capital dispersé : aucun actionnaire n'a la majorité (procuration de 2026 : trois actionnaires au-delà de 5 %, à 13,3 %, 10,6 % et 5,3 %)",
       "lei": "8M3THTGWLTYZVE6BBY25",
       "sources": [
         {
@@ -5201,8 +5255,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parents, direct et ultime, en exception « NATURAL_PERSONS » : déclaration de l'entité, non comptée) et l'annexe 21 de son 10-K, qui ne dit rien de ses actionnaires ; aucune répartition de son capital n'a été lue. « Au sommet » n'est écrit nulle part. Une société établie hors d'Europe reste « hors d'Europe » quelle que soit sa maison mère."
+      "sources_mere": [
+        {
+          "titre": "Lumen Technologies, Inc., procuration de 2026 : aucun actionnaire au-delà de 13,3 % des actions ordinaires",
+          "url": "https://www.sec.gov/Archives/edgar/data/18926/000001892626000017/lumn-20260326.htm",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » par la règle du capital dispersé : la répartition est lue dans la procuration de la société elle-même, où aucun actionnaire n'a la majorité ; elle n'écrit pas en toutes lettres qu'aucune société ne la contrôle."
     },
     "ntt-docomo-business-inc": {
       "nom": "NTT DOCOMO BUSINESS, Inc.",
@@ -5501,7 +5561,7 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "note": "ONATi est une société par actions simplifiée, filiale de l'Office des postes et télécommunications de la Polynésie française, un établissement public d'outre-mer : à confirmer par le propriétaire. Pays « FR » : la Polynésie française est une collectivité d'outre-mer de la République française, alors que l'index et le registre de l'AS (APNIC, d'après IPtoASN) donnent « PF » : choix à confirmer par le propriétaire. Aucun précédent dans les référentiels pour une collectivité d'outre-mer hors de l'Union (les deux seules entités d'outre-mer, Canal + Telecom en Guadeloupe et SRR à La Réunion, sont des départements : « FR ») ; « PF » rangerait la société « hors d'Europe », « FR » « France ». Lien « probable » : un seul producteur, l'Office dans son rapport d'activité de l'exercice 2023 (près de trois ans : exception du lot 5 de la fiche 58, âge dit dans le titre de la source) ; un schéma du rapport donnerait ONATi à 100 % (texte extrait en désordre : non repris). L'identité est « confirmée » par IPtoASN et le règlement de la société (même nom)."
+      "note": "ONATi est une société par actions simplifiée, filiale de l'Office des postes et télécommunications de la Polynésie française, un établissement public d'outre-mer : à confirmer par le propriétaire. Pays « FR » : la Polynésie française est une collectivité d'outre-mer de la République française, alors que l'index et le registre de l'AS (APNIC, d'après IPtoASN) donnent « PF » : choix à confirmer par le propriétaire. Aucun précédent dans les référentiels pour une collectivité d'outre-mer hors de l'Union (les deux seules entités d'outre-mer, Canal + Telecom en Guadeloupe et SRR à La Réunion, sont des départements : « FR ») ; « PF » rangerait la société « hors d'Europe », « FR » « France ». Lien « probable » : un seul producteur, l'Office dans son rapport d'activité de l'exercice 2023 (près de trois ans : exception du lot 5 de la fiche 58, âge dit dans le titre de la source) ; un schéma du rapport donnerait ONATi à 100 % (texte extrait en désordre : non repris). L'identité est « confirmée » par IPtoASN et le règlement de la société (même nom). Lot 9 (08/12/2026) : un document budgétaire de l'administration de la Polynésie française (situation au 31/12/2025) compte aussi la SAS ONATi parmi « les filiales du groupe OPT », sans écrire la part détenue (https://www.service-public.pf/wp-content/uploads/2026/09/03.6.3.7_EPIC_OPT_Office_postes_telecommunications.pdf). Le lien reste « probable » : le rapport du groupe a plus de deux ans, et un document de cet âge ne confirme jamais un lien."
     },
     "opt-polynesie-francaise": {
       "nom": "Office des postes et télécommunications de la Polynésie française (OPT)",
@@ -5711,8 +5771,8 @@
     "n-able-inc": {
       "nom": "N-able, Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "contrôle commun de Silver Lake et de Thoma Bravo, deux sociétés de gestion, par leurs fonds : 32,6 % et 26,6 % du capital, 59,2 % des voix au 01/04/2026, d'après la société",
       "sources": [
         {
           "titre": "N-able, Inc., formulaire 10-K de l'exercice 2023 (dépôt de 2024, près de trois ans), annexe 21.1 (« N-ABLE, INC. SUBSIDIARIES »)",
@@ -5720,8 +5780,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : l'annexe 21.1 de son 10-K de l'exercice 2023 (une liste de filiales, rien sur ses actionnaires) et GLEIF (aucune fiche trouvée) ; l'annexe 21 du 10-K de l'exercice 2025 n'a pas été trouvée par un chemin permis (fiche 36). Le pays (États-Unis) est celui d'un dépôt de formulaire 10-K auprès de la SEC et de la filiale du Delaware qui y est listée : aucune ligne du document ne donne le siège de la société. « Au sommet » n'est écrit nulle part. Une société établie hors d'Europe reste « hors d'Europe » quelle que soit sa maison mère."
+      "sources_mere": [
+        {
+          "titre": "N-able, Inc., circulaire de vote de 2026 (au 01/04/2026) : « The Sponsors as Our Controlling Stockholders » ; Silver Lake 32,6 %, Thoma Bravo 26,6 %, 59,2 % des voix",
+          "url": "https://www.sec.gov/Archives/edgar/data/1834488/000183448826000018/nabl-20260413.htm",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Sommet « probable » : la déclaration de la société elle-même, un seul producteur. Sa circulaire de vote de 2026, lue le 09/12/2026, appelle « Sponsors » deux actionnaires qui la contrôlent ensemble : au 01/04/2026, les entités liées à Silver Lake et les fonds de Thoma Bravo détiennent 32,6 % et 26,6 % du capital, soit 59,2 % des voix ; un accord d'actionnaires existe, et la société se dit « a controlled company » au sens de la Bourse de New York. Un contrôle commun de deux sociétés de gestion : aucune société ne la consolide seule, elle est au sommet (même écriture qu'Etix Everywhere Holding France). Avant : l'annexe 21.1 du 10-K de l'exercice 2023 (une liste de filiales, rien sur les actionnaires) et GLEIF (aucune fiche). Le pays (États-Unis) est celui du dépôt des formulaires auprès de la SEC. Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "canal-plus-telecom-sas": {
       "nom": "Canal + Telecom",
@@ -5767,8 +5833,8 @@
     "kyberio-gmbh": {
       "nom": "kyberio GmbH",
       "pays": "DE",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société dirigée par ses propriétaires (« inhabergeführt »), d'après sa propre page d'accueil ; aucune société au-dessus n'est écrite",
       "lei": "391200KJQK4OCBAU6K78",
       "sources": [
         {
@@ -5787,8 +5853,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : GLEIF (parents en exception « NO_KNOWN_PERSON » : déclaration de l'entité, non comptée), la page d'accueil de la société, qui se dit « Inhabergeführter Betreiber eigener Rechenzentren » (un exploitant de centres de données dirigé par ses propriétaires : cela ne dit pas qu'aucune société n'est au-dessus) et ses mentions légales (registre du commerce de Hanovre, sans actionnaire). « Au sommet » n'est écrit nulle part. Aucun document ne relie kyberio à Hornetsecurity, dont un service de courrier est vu sur son réseau."
+      "sources_mere": [
+        {
+          "titre": "kyberio, page d'accueil : « Inhabergeführter Betreiber eigener Rechenzentren » ; « Inhabergeführt seit 1997 »",
+          "url": "https://www.kyberio.com/",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Sommet « probable » : la page d'accueil de la société (lue le 09/12/2026) se dit « Inhabergeführter Betreiber eigener Rechenzentren » (un exploitant dirigé par ses propriétaires) et « Inhabergeführt seit 1997 » : sa déclaration, qui ne chiffre aucun capital, ne nomme aucun actionnaire et n'écrit pas qu'aucune société n'est au-dessus ; même écriture que noris network AG. GLEIF : parents en exception « NO_KNOWN_PERSON » (déclaration de l'entité, non comptée). Les mentions légales donnent le registre du commerce de Hanovre, sans actionnaire. Remplace « maison mère non trouvée au 04/12/2026 »."
     },
     "active-24-sro": {
       "nom": "ACTIVE 24, s.r.o.",
@@ -6002,12 +6074,17 @@
       ],
       "sources_mere": [
         {
-          "titre": "Sirene : la gérance de SOC REUNIONNAISE DU RADIOTELEPHONE (SRR), société en commandite simple, est tenue par la Société française du radiotéléphone (SFR, SIREN 343059564) : une gérance donne un « probable » au plus, jamais un « confirmé » (fiche 58, règle de la 0.7)",
-          "url": "https://recherche-entreprises.api.gouv.fr/search?q=393551007",
-          "lu_le": "2026-12-04"
+          "titre": "Arcep, décision n° 2025-0425 du 11/03/2025 : « SRR est détenue à 100 % moins deux parts sociales par SFR SA »",
+          "url": "https://www.arcep.fr/uploads/tx_gsavis/25-0425.pdf",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "Altice France, comptes consolidés 2025, note 35 : SRR SCS, France, détenue à 100 %, intégrée globalement",
+          "url": "https://static.s-sfr.fr/AlticeFrance/investors/financial-documentation/Altice-France-SAS-FY-2025-Consolidated-Financial-Statements.pdf",
+          "lu_le": "2026-12-08"
         }
       ],
-      "note": "Lien « probable » : un seul producteur, Sirene, qui inscrit la gérance de la société à la Société française du radiotéléphone (SFR, clé sfr, déjà au référentiel : sa maison mère est altice-france). Une gérance n'est pas une détention : le lien est écrit « probable », comme celui d'un lien soutenu par une présidence (règle de la 0.7, fiche 58), et la note le dit. Les conditions générales de la société la disent titulaire des droits d'exploitation de la marque SFR à La Réunion et à Mayotte, sans dire qui détient son capital ; aucun document lu n'écrit la part de SFR ou d'Altice France dans son capital. Une lecture des comptes d'Altice France (périmètre de consolidation) le confirmerait."
+      "note": "Lien « confirmé » depuis le lot 9 (08/12/2026) : la décision de l'Arcep, extérieure au groupe, et les comptes consolidés d'Altice France. La décision a vingt et un mois : à relire en mars 2027. Source sortie des sources, une gérance n'étant pas une détention : Sirene inscrit la gérance de la société à la Société française du radiotéléphone (SIREN 343059564 ; https://recherche-entreprises.api.gouv.fr/search?q=393551007, lu le 04/12/2026). Les conditions générales de la société la disent titulaire des droits d'exploitation de la marque SFR à La Réunion et à Mayotte, sans dire qui détient son capital."
     },
     "idline-sas": {
       "nom": "IDLINE",
@@ -6062,8 +6139,8 @@
     "fortinet-inc": {
       "nom": "Fortinet, Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société cotée, capital dispersé : aucun actionnaire n'a la majorité (procuration de 2026 : BlackRock 7,4 % ; administrateurs et dirigeants, ensemble, 17,6 %)",
       "lei": "549300O0QJWDBAS0QX03",
       "sources": [
         {
@@ -6077,8 +6154,14 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : IPtoASN (le nom du titulaire) et GLEIF (parents en exception « NON_CONSOLIDATING » : déclaration de l'entité, non comptée) ; aucun document sur la répartition de son capital n'a été lu. « Au sommet » n'est écrit nulle part. Une société établie hors d'Europe reste « hors d'Europe » quelle que soit sa maison mère."
+      "sources_mere": [
+        {
+          "titre": "Fortinet, Inc., procuration de 2026 : BlackRock 7,4 % ; administrateurs et dirigeants, ensemble, 17,6 %",
+          "url": "https://www.sec.gov/Archives/edgar/data/1262039/000207709626000106/ea0287420-01.htm",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » par la règle du capital dispersé : la répartition est lue dans la procuration de la société elle-même, où aucun actionnaire n'a la majorité ; elle n'écrit pas en toutes lettres qu'aucune société ne la contrôle. Des personnes physiques y détiennent des parts minoritaires : leurs noms ne sont pas repris."
     },
     "dinahosting-sl": {
       "nom": "DinaHosting S.L.",
@@ -6170,8 +6253,8 @@
     "cogent-communications-holdings": {
       "nom": "Cogent Communications Holdings, Inc.",
       "pays": "US",
-      "mere": "non-determinee",
-      "mere_cherchee_le": "2026-12-04",
+      "mere": null,
+      "controle": "société cotée, capital dispersé : aucun actionnaire n'a la majorité (procuration de 2026 : BlackRock 14,1 %, Vanguard 10,1 %, Turtle Creek Asset Management 8,1 %)",
       "sources": [
         {
           "titre": "Cogent Communications Holdings, Inc., formulaire 10-K de l'exercice 2025 (couverture) : « Delaware (State or Other Jurisdiction of Incorporation or Organization) » ; actions ordinaires cotées : « CCOI NASDAQ Global Select Market »",
@@ -6179,8 +6262,256 @@
           "lu_le": "2026-12-04"
         }
       ],
+      "sources_mere": [
+        {
+          "titre": "Cogent Communications Holdings, Inc., procuration de l'assemblée de 2026 : BlackRock 14,1 %, Vanguard 10,1 %, Turtle Creek Asset Management 8,1 %",
+          "url": "https://www.sec.gov/Archives/edgar/data/1158324/000110465926032744/tm261415-1_def14a.htm",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » par la règle du capital dispersé : la répartition est lue dans la procuration de la société elle-même, où aucun actionnaire n'a la majorité ; elle n'écrit pas en toutes lettres qu'aucune société ne la contrôle."
+    },
+    "overkill-alpha-sro": {
+      "nom": "Overkill Alpha s.r.o.",
+      "pays": "CZ",
+      "mere": null,
+      "controle": "une personne physique, unique associée, d'après les comptes de sa filiale britannique",
+      "sources": [
+        {
+          "titre": "Comptes de DataCamp Limited (exercice clos le 31/12/2025, note 21) : « Overkill Alpha s.r.o., a company registered in the Czech Republic »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/07489096/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Comptes de DataCamp Limited (exercice clos le 31/12/2025, note 21) : « The immediate and ultimate parent company is Overkill Alpha s.r.o. »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/07489096/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » : un seul producteur, les comptes déposés par la filiale (SHA-256 98789822ced7ff03…, téléchargés à la main par le propriétaire), qui nomment une personne physique : son nom n'est pas repris."
+    },
+    "dif-value-add-iv": {
+      "nom": "DIF Value-Add IV Coöperatief U.A.",
+      "pays": "NL",
+      "mere": null,
+      "controle": "fonds d'investissement (coopérative néerlandaise) qu'aucune société ne consolide, selon sa déclaration à GLEIF",
+      "lei": "724500E90CBA5DDOD773",
+      "sources": [
+        {
+          "titre": "GLEIF : DIF Value-Add IV Coöperatief U.A., siège à Schiphol (Pays-Bas), n° 96495421, LEI actif, mis à jour le 06/08/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/724500E90CBA5DDOD773",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "GLEIF : exception de déclaration du parent ultime « NON_CONSOLIDATING » (aucune société ne le consolide)",
+          "url": "https://api.gleif.org/api/v1/lei-records/724500E90CBA5DDOD773/ultimate-parent-reporting-exception",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » : la seule source est la déclaration du fonds. La société Celeste l'appelle « CVC DIF » (communiqué du 17/07/2026) : un gérant de fonds n'est pas un propriétaire, il n'est pas écrit comme maison mère. Même écriture qu'Antin Elephant Bidco."
+    },
+    "star-investissement": {
+      "nom": "Star Investissement",
+      "pays": "FR",
+      "mere": "dif-value-add-iv",
+      "sources": [
+        {
+          "titre": "Sirene : STAR INVESTISSEMENT, SAS, SIREN 848547139, siège à Champs-sur-Marne, active, créée le 14/02/2019",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=848547139",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Autorité de la concurrence, décision 26-DCC-61 du 04/03/2026 : « acquisition par DIF » du « contrôle exclusif de la société Star Investissement »",
+          "url": "https://www.autoritedelaconcurrence.fr/sites/default/files/integral_texts/2026-03/26-040-Publique%20d%C3%A9cision%2026DCC61.pdf",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Lien « probable » : la seule décision de l'Autorité de la concurrence. Le communiqué de Celeste du 17/07/2026 (https://www.celeste.fr/cvc-dif-actionnaire-majoritaire-celeste/) dit l'opération finalisée sans nommer Star Investissement ni le fonds : il ne compte pas. La décision écrit que DIF agit par sa filiale DIF Management B.V. Sirene montre une société « QUASAR TOPCO » (SIREN 994787125) à la présidence : une présidence n'est pas une détention, et rien ne la relie à la société luxembourgeoise du même nom que connaît GLEIF."
+    },
+    "inherent": {
+      "nom": "INHERENT",
+      "pays": "FR",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "lei": "969500EX5IQWX0JAKQ21",
+      "sources": [
+        {
+          "titre": "Sirene : INHERENT, SAS, SIREN 900198722, siège à Suresnes, active, créée le 04/06/2021",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=900198722",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "GLEIF : INHERENT, siège à Suresnes (France), n° 900198722, LEI actif, mis à jour le 20/04/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/969500EX5IQWX0JAKQ21",
+          "lu_le": "2026-12-08"
+        }
+      ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 04/12/2026. Essayé : le formulaire 10-K de l'exercice 2025 (société cotée au Nasdaq), dont l'article 12, « Security Ownership of Certain Beneficial Owners and Management », renvoie à la procuration de l'assemblée de 2026 (« 2026 Proxy Statement ») : ni la répartition du capital ni une phrase sur l'absence de contrôle n'est dans le document lu ; GLEIF (aucun enregistrement pour « COGENT COMMUNICATIONS HOLDINGS » ; la société Cogent Communications Group, LLC a un LEI actif, ses parents en exception « NO_KNOWN_PERSON », déclaration de l'entité, non comptée). Le sommet n'est pas écrit (règle du « capital dispersé », methode § 9.14 : un sommet ne s'écrit qu'avec la répartition du capital lue). Le classement n'en dépend pas : une société établie hors d'Europe reste « hors d'Europe » quelle que soit sa maison mère. À lire pour écrire le sommet : la procuration de 2026 (un autre dépôt sous /Archives/, dont l'adresse n'est pas connue : elle ne se trouve pas par /cgi-bin/)."
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : la fiche de portefeuille de Keensight Capital (https://keensight.com/ks/inherent/ : investissement de 2021, toujours en cours), qui ne dit ni qu'il est majoritaire ni qu'aucune société n'est au-dessus ; l'actualité de la société du 16/06/2021 (https://inherent.fr/news/keensight-capital-devient-actionnaire-majoritaire-dadista-en-rachetant-la-participation-dequistone/ : « en tant qu'actionnaire majoritaire »), de plus de deux ans ; GLEIF (exception « NON_CONSOLIDATING », déclaration de l'entité, non retenue seule) ; Sirene, qui montre une société à la présidence (SIREN 903156131) : une présidence n'est pas une détention."
+    },
+    "colt-group-holdings-limited": {
+      "nom": "Colt Group Holdings Limited",
+      "pays": "GB",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "sources": [
+        {
+          "titre": "Colt, page « Colt group of companies » : « Colt Group Holdings Limited, an English domiciled company »",
+          "url": "https://docs.colt.net/legal/colt-group-of-companies",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026 : deux documents du groupe se contredisent sur sa tête. La page « Colt group of companies » (https://docs.colt.net/legal/colt-group-of-companies) dit Colt Group Holdings Limited « the ultimate parent company » ; les déclarations pays par pays de l'Espagne, exercice 2025 (https://docs.colt.net/legal/cbcr/spain/fy2025), et de la Roumanie, exercice 2024 (https://docs.colt.net/legal/cbcr/romania/fy2024), disent la société de tête SHM Lightning Investors LLC (États-Unis). Aucune des deux affirmations n'est écrite."
+    },
+    "websupport-sro": {
+      "nom": "WebSupport s.r.o.",
+      "pays": "SK",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP : AS51013, organisation « WebSupport s.r.o. », Bratislava, Slovaquie",
+          "url": "https://rdap.db.ripe.net/autnum/51013",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (aucun enregistrement à ce nom) ; aucun registre slovaque n'est au registre des sources. La liste des membres du point d'échange BIX ne sert qu'à relier le réseau, non à l'identité ni au siège."
+    },
+    "g-core-labs-sa": {
+      "nom": "G-Core Labs S.A.",
+      "pays": "LU",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP : AS199524, organisation « G-Core Labs S.A. », Contern, Luxembourg",
+          "url": "https://rdap.db.ripe.net/autnum/199524",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (LEI échu ; exception « NON_CONSOLIDATING » d'une fiche non renouvelée, non reprise). La fiche LEI (https://api.gleif.org/api/v1/lei-records/222100577F3U8ZFY6V96 : siège à Luxembourg, n° B184832) n'a pas bougé depuis 2020 : de plus de deux ans, elle reste en note."
+    },
+    "retarus-gmbh": {
+      "nom": "retarus GmbH",
+      "pays": "DE",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "lei": "529900LQJ4JYPZLEK609",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP : AS48328, organisation « retarus GmbH », Munich, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/48328",
+          "lu_le": "2026-12-08"
+        },
+        {
+          "titre": "GLEIF : retarus GmbH, siège à Munich (Allemagne), HRB 101134, LEI actif, mis à jour le 11/02/2026",
+          "url": "https://api.gleif.org/api/v1/lei-records/529900LQJ4JYPZLEK609",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (parents en exception « NO_KNOWN_PERSON » : déclaration de l'entité, non retenue seule)."
+    },
+    "zoho-corporation-bv": {
+      "nom": "ZOHO Corporation B.V.",
+      "pays": "NL",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP : AS205111, organisation « ZOHO Corporation B.V », Utrecht, Pays-Bas",
+          "url": "https://rdap.db.ripe.net/autnum/205111",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (aucun enregistrement à ce nom) ; aucun document lu ne dit qui détient la société néerlandaise."
+    },
+    "contabo-gmbh": {
+      "nom": "Contabo GmbH",
+      "pays": "DE",
+      "mere": "non-determinee",
+      "mere_cherchee_le": "2026-12-08",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP : AS51167, organisation « Contabo GmbH », Munich, Allemagne",
+          "url": "https://rdap.db.ripe.net/autnum/51167",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [],
+      "note": "Maison mère non trouvée au 08/12/2026. Essayé : GLEIF (un seul « Contabo Holding GmbH », au LEI échu, que rien de lu ne relie à cette société). La mention « © » de sa documentation ne vaut pas identité."
+    },
+    "mimecast-uk-limited": {
+      "nom": "Mimecast UK Limited",
+      "pays": "GB",
+      "mere": "mimecast-holding-company-limited",
+      "sources": [
+        {
+          "titre": "Comptes de Mimecast Services Limited (exercice clos le 31/03/2025, note 23) : « Mimecast UK Limited, a company incorporated in the United Kingdom »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Comptes de Mimecast Services Limited (exercice clos le 31/03/2025, note 23) : « The ultimate parent undertaking is Mimecast Holding Company Limited »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur. Les comptes de la filiale disent la société sa mère immédiate et Mimecast Holding Company Limited sa mère ultime : le lien entre les deux peut passer par des sociétés qu'ils ne nomment pas. Le pays est celui de l'immatriculation que les comptes écrivent."
+    },
+    "mimecast-holding-company-limited": {
+      "nom": "Mimecast Holding Company Limited",
+      "pays": "JE",
+      "mere": null,
+      "controle": "société non cotée, détenue par Permira depuis mai 2022, d'après la page « FAQs » de la société",
+      "sources": [
+        {
+          "titre": "Comptes de Mimecast Services Limited (exercice clos le 31/03/2025, note 23) : « Mimecast Holding Company Limited, a company incorporated in Jersey »",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Comptes de Mimecast Services Limited (exercice clos le 31/03/2025, note 23) : elle y est « the ultimate parent of the smallest and largest group » qui consolide ces comptes",
+          "url": "https://find-and-update.company-information.service.gov.uk/company/04901524/filing-history",
+          "lu_le": "2026-12-08"
+        }
+      ],
+      "note": "Sommet « probable » : un seul producteur, les comptes de la filiale, qui la disent mère ultime. La page de la société (https://www.mimecast.com/company/faqs/, lue le 08/12/2026, SHA-256 79e9622051d017a5…) écrit « Privately held, owned by Permira since May 2022 » : c'est ce que dit le contrôle, comme la déclaration de la société. Permira n'est pas écrite comme maison mère : les comptes arrêtent le groupe consolidé à cette société, et en 2022 Permira annonçait l'acquisition par des fonds qu'elle conseille. La page reste en note : la société n'est qu'un producteur. Le pays est celui de l'immatriculation que les comptes écrivent."
+    },
+    "team-blue-topco": {
+      "nom": "team.blue Topco SARL",
+      "pays": "LU",
+      "mere": null,
+      "controle": "fonds gérés par Hg (Royaume-Uni) : contrôle exclusif selon la Commission européenne (décision du 29/08/2022)",
+      "sources": [
+        {
+          "titre": "Commission européenne, décision C(2022) 6251 du 29/08/2022 (affaire M.10861) : « team.blue Topco SARL (‘team.blue’, Luxembourg) »",
+          "url": "https://ec.europa.eu/competition/mergers/cases1/202236/M_10861_8474757_97_3.pdf",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "sources_mere": [
+        {
+          "titre": "Commission européenne, décision C(2022) 6251 du 29/08/2022 (affaire M.10861) : Hg « will acquire … sole control of the whole of team.blue Topco SARL » (document de plus de deux ans : « probable » au plus)",
+          "url": "https://ec.europa.eu/competition/mergers/cases1/202236/M_10861_8474757_97_3.pdf",
+          "lu_le": "2026-12-09"
+        }
+      ],
+      "note": "Sommet « probable » : la décision de la Commission européenne, extérieure au groupe, dit que Hg (HgCapital LLP, Royaume-Uni, un investisseur qui gère des fonds) prend le contrôle exclusif de team.blue Topco SARL (Luxembourg) ; une société de gestion ne consolide pas ses participations : Hg n'est pas écrite comme maillon (même écriture que pour Oditop). La décision a plus de quatre ans : elle ne confirme jamais. Depuis, la page de Hg du 10/07/2024 (lue le 09/12/2026) dit qu'un fonds de pension canadien prend environ 20 % de team.blue et que « Hg remains the largest single investor », et la page de team.blue (lue le 09/12/2026) dit la société « privately held », avec trois actionnaires nommés (Hg, ce fonds de pension canadien, Sofina) : ces pages ne redisent pas le contrôle exclusif de 2022. Le pays est celui que la Commission écrit pour Topco."
     }
   }
 }

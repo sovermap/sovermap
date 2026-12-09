@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import libelles from "@/referentiels/libelles.json";
 import pays from "@/referentiels/pays.json";
-import { EUROPE_HORS_UE, UE } from "@/pipeline/societes";
+import { categorie, EUROPE_HORS_UE, UE } from "@/pipeline/societes";
 import type { Categorie, Niveau } from "@/pipeline/types";
 import type { Servant } from "@/pipeline/classement";
 
@@ -48,7 +48,8 @@ describe("the country table (referentiels/pays.json)", () => {
       if (l.europeHorsUe) expect(l.ue).toBe(false);
     }
     // The collection still classifies with its own lists (pipeline/societes.ts) until the method 0.3 (C.2): the
-    // table adds seven territories of the EU with their own code, and twelve countries or territories of Europe.
+    // table adds seven territories of the EU with their own code, and eight countries or territories of Europe.
+    // Jersey, Guernsey, the Isle of Man and Gibraltar entered the collection's list on 08/12/2026 (referentials 0.13).
     const ue = codes((l) => l.ue);
     expect([...UE].every((c) => ue.has(c))).toBe(true);
     expect([...ue].filter((c) => !UE.has(c)).sort()).toEqual(["AX", "GF", "GP", "MF", "MQ", "RE", "YT"]);
@@ -59,15 +60,12 @@ describe("the country table (referentiels/pays.json)", () => {
       "BY",
       "FO",
       "GE",
-      "GG",
-      "GI",
-      "IM",
-      "JE",
       "KZ",
       "RU",
       "SJ",
       "TR",
     ]);
+    for (const c of ["JE", "GG", "IM", "GI"]) expect(categorie(c)).toBe("Europe hors UE");
   });
 
   it("gives the Commission's adequacy decisions, with their reference, date and scope", () => {

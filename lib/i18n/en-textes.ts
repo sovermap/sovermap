@@ -274,6 +274,9 @@ export const glossaire: PageDeTexte = soignee({
               "Delivered by: the company whose CDN serves the site to visitors. Behind a CDN, the origin host is not observable from outside.",
             ],
             ["Confirmed: for each layer, at least two independent sources agree."],
+            [
+              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
+            ],
             ["Probable: a single source, consistent."],
             [
               "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Sovermap never guesses.",
@@ -625,7 +628,9 @@ export const methode: PageDeTexte = soignee({
             ["Its name servers."],
             ["Its addresses, and the chain of its aliases."],
             ["The network that announces each address, established by two independent sources."],
-            ["The operator of that network, a company or a public body."],
+            [
+              "The operator of that network, a company or a public body. The address registry names its holder; a second source is needed for the link to be confirmed, for instance a business register or the addresses the company itself publishes.",
+            ],
             ["Its ultimate parent company (GLEIF, then an official register or the group’s annual report)."],
             [
               "The country of each one’s headquarters: a site depends on a headquarters outside the European Union as soon as the company that serves it, or its ultimate parent company, has its own there; its category follows the farther of the two.",
@@ -646,6 +651,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             [
               "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
+            ],
+            [
+              "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
             ],
             ["Probable: a single source, consistent."],
             [
@@ -712,14 +720,14 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version of the method: 0.4.1."] }],
+      blocs: [{ paragraphe: ["Version of the method: 0.5."] }],
     },
   ],
   sources: [
     ["The detailed method, in Sovermap’s public repository."],
     ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence)."],
   ],
-  // 04/12/2026: the page's last change (the fallback by Quad9; its versions go up to 0.4.1, of 04/12/2026).
+  // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
 });
 
