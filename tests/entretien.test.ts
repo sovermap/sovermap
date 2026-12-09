@@ -428,7 +428,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(productionsGardees({ deployments: [prod("dpl_x", 1, "ERROR")] })).toBeNull();
 
     const garde = ["dpl_e5", "dpl_d4", "dpl_c3", "dpl_b2"];
-    const vieille = { id: "dpl_a1", projectId: "prj_1", target: "production", alias: [] };
+    const vieille = { id: "dpl_a1", projectId: "prj_1", target: "production", alias: [], readyState: "READY" };
     expect(suppressionAncienneRefusee(vieille, "prj_1", garde, [])).toBeNull();
     expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_e5" }, "prj_1", garde, [])).toBe("à garder");
     expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_b2" }, "prj_1", garde, [])).toBe("à garder");
@@ -441,6 +441,12 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(suppressionAncienneRefusee({ ...vieille, projectId: "prj_2" }, "prj_1", garde, [])).toBe("autre projet");
     expect(suppressionAncienneRefusee({ ...vieille, target: null }, "prj_1", garde, [])).toBe("pas une production");
     expect(suppressionAncienneRefusee(null, "prj_1", garde, [])).toBe("lecture impossible");
+    // One that is still being built (or whose state is unread) is never deleted; a failed or cancelled one may be.
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "BUILDING" }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "QUEUED" }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: undefined }, "prj_1", garde, [])).toBe("pas fini");
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "ERROR" }, "prj_1", garde, [])).toBeNull();
+    expect(suppressionAncienneRefusee({ ...vieille, readyState: "CANCELED" }, "prj_1", garde, [])).toBeNull();
     // Unreadable lists refuse everything.
     expect(suppressionAncienneRefusee(vieille, "prj_1", null, [])).toBe("liste des productions illisible");
     expect(suppressionAncienneRefusee(vieille, "prj_1", garde, null)).toBe("adresses illisibles");

@@ -496,9 +496,14 @@ export function productionsGardees(liste) {
  */
 export function suppressionAncienneRefusee(deploiement, projectId, gardees, aliasActuels) {
   if (deploiement === null || typeof deploiement !== "object") return "lecture impossible";
-  const d = /** @type {{ id?: unknown, projectId?: unknown, target?: unknown, alias?: unknown }} */ (deploiement);
+  const d =
+    /** @type {{ id?: unknown, projectId?: unknown, target?: unknown, alias?: unknown, readyState?: unknown }} */ (
+      deploiement
+    );
   if (typeof projectId !== "string" || projectId === "" || d.projectId !== projectId) return "autre projet";
   if (d.target !== "production") return "pas une production";
+  // One that is still being built is never deleted: it would cancel it.
+  if (d.readyState !== "READY" && d.readyState !== "ERROR" && d.readyState !== "CANCELED") return "pas fini";
   if (gardees === null) return "liste des productions illisible";
   if (typeof d.id !== "string" || d.id === "" || gardees.includes(d.id)) return "à garder";
   if (aliasActuels === null) return "adresses illisibles";

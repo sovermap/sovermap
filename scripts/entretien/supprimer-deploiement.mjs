@@ -60,6 +60,9 @@ async function principal() {
       `projectId=${encodeURIComponent(String(projet.projectId ?? ""))}&target=production&state=READY&limit=100`,
     );
     const gardees = liste.code === 200 ? productionsGardees(liste.j) : null;
+    // The production the project names now is kept by its id too, besides its addresses (a promoted old one).
+    const courante = lie.j?.targets?.production?.id;
+    if (gardees !== null && typeof courante === "string") gardees.push(courante);
     refus = suppressionAncienneRefusee(vu.j, projet.projectId, gardees, alias.code === 200 ? actuels : null);
   } else {
     refus =
