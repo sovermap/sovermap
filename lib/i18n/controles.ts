@@ -161,6 +161,31 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Société non cotée, détenue par Permira depuis 2022, selon Mimecast.",
     "Unlisted company, owned by Permira since 2022, according to Mimecast.",
   ],
+  "team-blue-topco": [
+    "Contrôlée par des fonds gérés par Hg, selon la Commission (décision de 2022).",
+    "Controlled by funds managed by Hg, according to the Commission (2022 decision).",
+  ],
+  "etix-everywhere-holding-france": [
+    "Contrôlée ensemble par deux fonds (Infranity et Eurazeo), selon la Commission européenne.",
+    "Jointly controlled by two funds (Infranity and Eurazeo), per the European Commission.",
+  ],
+  "n-able-inc": [
+    "Société cotée, contrôlée ensemble par deux sociétés de gestion, selon elle.",
+    "Listed company, jointly controlled by two fund managers, by its own account.",
+  ],
+  "koesio-groupe": [
+    "Contrôlée par Montefiore Investment et une famille, selon l’Autorité de la concurrence.",
+    "Controlled by Montefiore Investment and a family, per the French competition authority.",
+  ],
+  "proofpoint-inc": [
+    "Contrôlée par des fonds gérés par Thoma Bravo (États-Unis) depuis 2021, selon Thoma Bravo.",
+    "Controlled by funds managed by Thoma Bravo (US) since 2021, according to Thoma Bravo.",
+  ],
+  "radware-ltd": [
+    "Société cotée, sans actionnaire de contrôle, selon elle.",
+    "Listed company with no controlling shareholder, by its own account.",
+  ],
+  "kyberio-gmbh": ["Dirigée par ses propriétaires, selon elle.", "Run by its owners, by its own account."],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */
