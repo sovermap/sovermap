@@ -487,8 +487,10 @@ export function productionsGardees(liste) {
 
 /**
  * Why an OLD production deployment (GET /v13/deployments/<id>) may not be deleted, or null: unread, another project,
- * not a production, one of those to keep, or carrying an address (as recorded, or as it is now). The owner's rule of
- * 09/12/2026: never the current production, the three before it, nor a deployment that still carries an address.
+ * not a production, one of those to keep, or carrying an address NOW (the aliases read from
+ * /v2/deployments/<id>/aliases). The owner's rule of 09/12/2026: never the current production, the three before it, nor
+ * a deployment that still carries an address. The `alias` field of the record is NOT used: it keeps the addresses a
+ * deployment once got (the production's own, moved on to every newer deployment since), so it would refuse them all.
  * @param {unknown} deploiement
  * @param {string} projectId
  * @param {string[] | null} gardees
@@ -507,6 +509,6 @@ export function suppressionAncienneRefusee(deploiement, projectId, gardees, alia
   if (gardees === null) return "liste des productions illisible";
   if (typeof d.id !== "string" || d.id === "" || gardees.includes(d.id)) return "à garder";
   if (aliasActuels === null) return "adresses illisibles";
-  if ((Array.isArray(d.alias) ? d.alias : []).length > 0 || aliasActuels.length > 0) return "porte une adresse";
+  if (aliasActuels.length > 0) return "porte une adresse";
   return null;
 }

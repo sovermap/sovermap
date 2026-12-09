@@ -433,11 +433,14 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_e5" }, "prj_1", garde, [])).toBe("à garder");
     expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_b2" }, "prj_1", garde, [])).toBe("à garder");
     expect(suppressionAncienneRefusee({ ...vieille, id: "" }, "prj_1", garde, [])).toBe("à garder");
-    expect(suppressionAncienneRefusee({ ...vieille, alias: ["sovermap.com"] }, "prj_1", garde, [])).toBe(
+    // The addresses the record keeps are history (the production's own, moved on since): only the current ones count.
+    expect(
+      suppressionAncienneRefusee({ ...vieille, alias: ["sovermap.com", "www.sovermap.com"] }, "prj_1", garde, []),
+    ).toBeNull();
+    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, ["www.sovermap.com"])).toBe("porte une adresse");
+    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, ["sovermap-abc123-x.vercel.app"])).toBe(
       "porte une adresse",
     );
-    // An address set since the record was read.
-    expect(suppressionAncienneRefusee(vieille, "prj_1", garde, ["www.sovermap.com"])).toBe("porte une adresse");
     expect(suppressionAncienneRefusee({ ...vieille, projectId: "prj_2" }, "prj_1", garde, [])).toBe("autre projet");
     expect(suppressionAncienneRefusee({ ...vieille, target: null }, "prj_1", garde, [])).toBe("pas une production");
     expect(suppressionAncienneRefusee(null, "prj_1", garde, [])).toBe("lecture impossible");

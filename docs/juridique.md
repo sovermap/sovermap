@@ -208,7 +208,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
 - **Sanction** : jusqu'à 15 000 000 € d'amende (art. 99, § 4, g). L'autorité française compétente est **non vérifiée**.
 - **Ce que fait Sovermap depuis le 08/12/2026** (chantier 5, E.1) : **aucune mention**, sur aucune page, parce que l'exception du § 4 s'applique. Le propriétaire, directeur de la publication nommé aux mentions légales, a écrit : « textes relus : toutes les pages du site, le 08/12/2026 ; je les publie sous ma responsabilité ». Les deux conditions sont donc réunies : un examen humain des textes, et une personne qui en assume la responsabilité éditoriale, dont les coordonnées sont publiées. La ligne « Texte rédigé par une intelligence artificielle… » est retirée de la Méthode, de « Pourquoi ça compte » et des Questions fréquentes, en français et en anglais.
 - **La règle pour la suite** :
-  - un texte nouveau ou réécrit après le 08/12/2026 n'est mis en ligne qu'**après la validation du propriétaire**, par lot, sur le texte nouveau ou ses écarts ; tant qu'il n'a pas validé, la page garde sa version relue ;
+  - un texte nouveau ou réécrit après le 08/12/2026 n'est mis en ligne qu'**après la validation du propriétaire** (par une question à cliquer), par lot, sur le texte nouveau ou ses écarts ; tant qu'il n'a pas validé, la page garde sa version relue ;
   - aucune retouche par une IA après la validation : une retouche repasse devant lui ;
   - chaque validation est notée, avec sa date et ce qu'elle couvre, dans le registre des relectures du propriétaire (hors du dépôt) ;
   - si un texte devait être publié sans aucun contrôle éditorial possible, la question lui serait posée avant, et la mention remise s'il le faut ;
