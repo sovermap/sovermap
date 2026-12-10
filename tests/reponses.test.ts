@@ -61,7 +61,10 @@ const jour = {
   chiffres,
   ministeres,
   exploitants,
-  pays: new Map([["US", { domaines: 14648, domainesEtat: 408 }]]),
+  pays: new Map([
+    ["US", { domaines: 14648, domainesEtat: 408 }],
+    ["FR", { domaines: 52000, domainesEtat: 1204 }],
+  ]),
 };
 
 describe("the figures of the day (lib/donnees/reponses.ts)", () => {
@@ -80,6 +83,7 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
       ministeres: "2",
       exploitants: "3",
       etatsUnis: "408",
+      france: `1${NBSP}204`,
     });
     expect(reponsesDe("en", jour, toutes)).toMatchObject({
       domaines: "1,435",
@@ -92,6 +96,7 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
 
   it("count the United States' domains of the « État » perimeter as the country's page does, 0 when it has none", () => {
     expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["etatsUnis"])).toEqual({ etatsUnis: "0" });
+    expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["france"])).toEqual({ france: "0" });
   });
 
   it("are missing, as a whole, when a file a figure needs does not read: the page is then an error", () => {
