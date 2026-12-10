@@ -403,6 +403,12 @@ Les maisons mères sont à confirmer par GLEIF et par un registre (partie C).
     - **une SCOP** : une société coopérative de production n'a par nature pas de maison mère, mais ce choix n'est pas écrit : la loi du 19/07/1978 n'a pas de fiche au registre des sources. Neuronnexion reste sans maison mère trouvée ;
     - **l'âge des documents** : les décisions de 2022, 2023 et 2024 qui soutiennent ces sommets ont plus de deux ans : elles ne donnent jamais plus que « probable ».
     **Effet attendu** : non calculé ici ; la première collecte qui emploie cette version le mesure.
+25. **Les référentiels 0.15** (10/12/2026, la table des sociétés en 0.15 ; la méthode reste la 0.5) : cinq documents que les robots n’ont pas le droit de lire, téléchargés à la main par le propriétaire et lus par Claude Code (jamais par un robot) :
+    - **les comptes de Claranet Group Limited** (exercice clos le 30/06/2025) : Claranet SAS y est une filiale détenue à 100 %, de façon indirecte. La mère directe du groupe est Claranet Holdings Limited et sa mère ultime Claranet International Limited, constituée à Jersey (les comptes n’écrivent pas le pays de la première : sans effet, seul le sommet compte) ; la seconde est contrôlée par des entités constituées au profit d’une famille (aucun nom n’est écrit). Ce dépôt légal remplace le sommet du 04/12/2026, qui reposait sur une page du groupe non datée ; la catégorie reste « Europe hors UE » ;
+    - **le communiqué de DHH S.p.A.** du 10/04/2026 : ses actionnaires de plus de 5 % sont trois personnes physiques (désignées par un prénom et un nom, sans forme de société) et un fonds géré par une société de gestion (8,06 %). Aucune société n’est au-dessus : sommet « probable », sans nom de personne ;
+    - **Cloud DNS** : l’état du registre du commerce bulgare au 10/12/2026 donne trois associés, tous des personnes physiques de Bulgarie ; aucune société n’est au-dessus : sommet « probable », sans nom de personne ;
+    - **OrdiPat** et **Datacampus** : les mentions légales de leur site donnent la forme, le capital et le siège, pas les actionnaires : rien n’est changé.
+    **Effet attendu** : des domaines de l’État passent de « maison mère non trouvée » à un verdict (au mieux « probable ») ; la première collecte qui emploie cette version le mesure.
 
 ## 10. Travaux voisins
 
