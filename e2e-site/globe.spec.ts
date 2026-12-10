@@ -6,6 +6,7 @@ import { surSphere } from "../components/globe/geo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
+import { telephone } from "./appareil";
 
 // The globe of the Atlas (proposal A, chosen on 04/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
@@ -37,7 +38,12 @@ async function immobiliser(page: Page, recentrer: string) {
   let avant = "";
   for (let i = 0; i < 30; i += 1) {
     const v = JSON.stringify(await lireVue(page));
-    if (v === avant) return;
+    if (v === avant) {
+      // Firefox scrolls a clicked button to the middle of the window (380 px here), which leaves the top of the globe
+      // above it, out of reach of the pointer: the page goes back to its top, where the whole scene stands.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      return;
+    }
     avant = v;
     await page.waitForTimeout(400);
   }
@@ -57,7 +63,7 @@ async function rienEcrit(page: Page, ou: string) {
 
 /** The link to the other language, in the bar on a computer, in the compact menu on a phone. */
 async function lienAutreLangue(page: Page, info: TestInfo) {
-  if (info.project.name === "pixel-7") await page.locator(".navigation-compacte > summary").click();
+  if (telephone(info)) await page.locator(".navigation-compacte > summary").click();
   return page.locator(".langues a[hreflang]").filter({ visible: true });
 }
 
@@ -116,7 +122,11 @@ for (const { code, accueil, mots } of LANGUES) {
 
   test(`globe (${code}) : les plaques se lisent au clavier, une plaque cachée ramène sa vue, Entrée ouvre la page`, async ({
     page,
+    browserName,
   }) => {
+    // Safari (and the WebKit of Playwright) leaves links out of the Tab order unless the reader turns it on (Option + Tab otherwise):
+    // the walk through links by Tab is proven on the two other engines; the plates and the skip link stay real links.
+    test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
     await page.goto(accueil);
     await attendreScene(page, "pret");
     const zone = page.locator(".scene");
@@ -207,7 +217,7 @@ for (const { code, accueil, mots } of LANGUES) {
 test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la page défiler", async ({
   page,
 }, info) => {
-  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  test.skip(telephone(info), "la molette est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
@@ -236,7 +246,10 @@ async function ecartsDesPlaques(page: Page): Promise<string[]> {
       .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
       .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
     const ecarts: string[] = [];
-    if (plaques.length === 0) ecarts.push(`aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`);
+    if (plaques.length === 0)
+      ecarts.push(
+        `aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`,
+      );
     for (const [i, a] of plaques.entries()) {
       for (const b of plaques.slice(i + 1)) {
         if (a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1)
@@ -246,7 +259,8 @@ async function ecartsDesPlaques(page: Page): Promise<string[]> {
     const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
       (l) => Number(getComputedStyle(l).opacity) > 0,
     );
-    for (const t of traits) if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
+    for (const t of traits)
+      if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
     return ecarts;
   });
 }
@@ -254,12 +268,14 @@ async function ecartsDesPlaques(page: Page): Promise<string[]> {
 test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne recouvre une autre, aucun trait de rappel ne court", async ({
   page,
 }, info) => {
-  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  test.skip(telephone(info), "la molette est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
   // The wheel zooms toward the pointer: put it on France, where the plates crowd.
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as { pays: { c: string; lx: number; ly: number }[] };
+  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+    pays: { c: string; lx: number; ly: number }[];
+  };
   const france = monde.pays.find((p) => p.c === "FR");
   const boite = await page.locator(".scene").boundingBox();
   const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
@@ -290,7 +306,7 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
 test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
   page,
 }, info) => {
-  test.skip(info.project.name === "pixel-7", "la souris est un geste de l'ordinateur");
+  test.skip(telephone(info), "la souris est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
@@ -309,7 +325,15 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
   const x = boite.x + q.x * boite.width;
   const y = boite.y + q.y * boite.height;
   // A double click on it: the globe comes closer, no page opens.
-  await page.mouse.dblclick(x, y);
+  if (info.project.name.startsWith("firefox")) {
+    // The Firefox of the workstation (WebDriver BiDi) sends two clicks of count 1 and never the dblclick event: it is
+    // sent by hand after them, to the canvas, where a person's double click lands.
+    await page.mouse.click(x, y);
+    await page.mouse.click(x, y);
+    await page.locator(".scene canvas").first().dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true });
+  } else {
+    await page.mouse.dblclick(x, y);
+  }
   await page.waitForTimeout(700);
   expect(new URL(page.url()).pathname).toBe("/");
   expect((await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.5);
@@ -385,7 +409,7 @@ for (const { code, accueil, mots } of LANGUES) {
 test("globe : à son zoom maximal, la molette qui monte rend la page, comme celle qui descend du globe entier", async ({
   page,
 }, info) => {
-  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  test.skip(telephone(info), "la molette est un geste de l'ordinateur");
   await page.goto("/");
   await attendreScene(page, "pret");
   await page.locator(".scene").focus();
@@ -419,7 +443,7 @@ test("globe : à son zoom maximal, la molette qui monte rend la page, comme cell
 test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée, et quand la 3D échoue après coup", async ({
   page,
 }, info) => {
-  test.skip(info.project.name === "pixel-7", "la hauteur de la boîte se règle à l'ordinateur");
+  test.skip(telephone(info), "la hauteur de la boîte se règle à l'ordinateur");
   // A wide, short window: the box of the scene is limited by the height of the screen and is no longer a square.
   await page.setViewportSize({ width: 1500, height: 520 });
   // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
@@ -539,7 +563,10 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     test.use({ javaScriptEnabled: false });
     test("les plaques sont des liens cachés et hors de la tabulation : le tableau des pays est le chemin au clavier", async ({
       page,
-    }) => {
+    }, info) => {
+      // The Firefox of the workstation (WebDriver BiDi) keeps the scripts running when the context asks for none: the
+      // test would then look at the live globe, not at the page without script.
+      test.skip(info.project.name.startsWith("firefox"), "Firefox ne coupe pas les scripts par l'émulation");
       await page.goto("/");
       const plaques = page.locator("a.etiquette-pays");
       expect(await plaques.count()).toBeGreaterThanOrEqual(2);
@@ -565,6 +592,62 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 7000 });
   });
+
+  test("la pose n'attend pas React : les scripts de l'application bloqués, les plaques sont posées et la page se montre avant quatre secondes", async ({
+    page,
+  }) => {
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // The small script of the page (components/globe/pose-precoce.ts) places the plates on the resting view, then lifts the veil.
+    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 });
+    await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 1000 });
+    const vues = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(vues.length).toBeGreaterThanOrEqual(2);
+  });
+
+  // With the fonts slowed down, the early pose must still wait for them: placed with the fallback font, the plates
+  // would move when the real one arrives.
+  for (const retardPolices of [0, 400]) {
+    test(`la pose précoce place les plaques là où le composant les place, à un pixel près (polices retardées de ${retardPolices} ms)`, async ({
+      page,
+    }) => {
+      // First load: no script of the application, so the plates are placed by the page's own small script alone.
+      await page.route("**/*.js", (route) => route.abort());
+      if (retardPolices > 0)
+        await page.route("**/*.woff2", async (route) => {
+          await new Promise((fini) => setTimeout(fini, retardPolices));
+          await route.continue();
+        });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 + retardPolices });
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+      const precoce = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+      expect(precoce.length).toBeGreaterThanOrEqual(2);
+      // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
+      const autre = await page.context().newPage();
+      await autre.route("**/globe/monde.json", () => new Promise(() => {}));
+      await autre.route(
+        (url) => url.pathname === "/",
+        async (route) => {
+          const reponse = await route.fetch();
+          const corps = (await reponse.text()).replace(/<script>"use strict";\(\(\)=>\{[\s\S]*?<\/script>/, "");
+          expect(corps).not.toContain("currentScript");
+          await route.fulfill({ response: reponse, body: corps });
+        },
+      );
+      await autre.goto("/");
+      await expect(autre.locator(".scene")).toHaveAttribute("data-pose", "oui");
+      await autre.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+      const composant = await plaquesPosees(autre);
+      for (const p of precoce) {
+        const q = composant.find((r) => r.code === p.code);
+        expect(q?.visible, `la plaque ${p.code} est vue dans les deux cas`).toBe("oui");
+        expect(Math.abs((q?.x ?? 1e6) - p.x), `la plaque ${p.code}, x`).toBeLessThanOrEqual(1);
+        expect(Math.abs((q?.y ?? 1e6) - p.y), `la plaque ${p.code}, y`).toBeLessThanOrEqual(1);
+      }
+      await autre.close();
+    });
+  }
 });
 
 /**
@@ -651,7 +734,9 @@ test.describe("le globe arrive d'un coup", () => {
       await expect(page.locator(selecteur)).toHaveCSS("transition-duration", "0s");
   });
 
-  test("sans la 3D, l'image fixe montre le quadrillage, les côtes, les fils et les plaques entières", async ({ page }) => {
+  test("sans la 3D, l'image fixe montre le quadrillage, les côtes, les fils et les plaques entières", async ({
+    page,
+  }) => {
     // The map never arrives: the poster stays.
     await page.route("**/globe/monde.json", () => new Promise(() => {}));
     await page.goto("/");
@@ -671,7 +756,9 @@ test.describe("le globe arrive d'un coup", () => {
 
   test("pendant l'attente, le poster et ses plaques sont là : posées, vues, au bon endroit, tabulables", async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
     // The map never arrives: the scene stays « attente » whatever the keyboard does.
     await page.route("**/globe/monde.json", () => new Promise(() => {}));
     await page.goto("/");
