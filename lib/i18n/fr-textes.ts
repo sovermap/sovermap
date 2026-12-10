@@ -380,8 +380,12 @@ export const pourquoi: PageDeTexte = soignee({
 /** The credits: sections of the page of the sources since chantier 5 (F), a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
-    titre: "Le code",
+    titre: "Crédits",
     ancre: "credits",
+    blocs: [{ paragraphe: ["Les polices, les logiciels et les données dont Sovermap est fait."] }],
+  },
+  {
+    titre: "Le code",
     blocs: [{ paragraphe: ["Le code est publié sous licence EUPL 1.2."] }],
   },
   {

@@ -8,9 +8,9 @@ import { famillesDeMenu, type LienDeMenu } from "@/lib/navigation";
  * A list of links, one under the other. A menu is a list (RGAA 4.1.2, criterion 9.3): the roles are said, should a
  * browser drop the list's meaning with its markers.
  */
-function Liens({ liens }: { liens: readonly LienDeMenu[] }) {
+function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string }) {
   return (
-    <ul className="famille-liens" role="list">
+    <ul className="famille-liens" role="list" aria-labelledby={nomme}>
       {liens.map((l) => (
         <li key={l.vers} role="listitem">
           <Link href={l.vers} prefetch={false}>
@@ -58,8 +58,10 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
           <ul className="familles" role="list">
             {familles.map((f) => (
               <li key={f.cle} role="listitem" className="famille">
-                <p className="famille-nom">{f.nom}</p>
-                <Liens liens={f.liens} />
+                <p className="famille-nom" id={`famille-nom-${f.cle}`}>
+                  {f.nom}
+                </p>
+                <Liens liens={f.liens} nomme={`famille-nom-${f.cle}`} />
               </li>
             ))}
             {langues}

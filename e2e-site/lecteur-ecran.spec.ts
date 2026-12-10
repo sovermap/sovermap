@@ -16,7 +16,9 @@ const PAGES = ["/", "/radiographie/service.example", "/ministeres/ministere-de-l
 test.use({ bypassCSP: true });
 
 for (const chemin of PAGES) {
-  test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({ page }, testInfo) => {
+  test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({
+    page,
+  }, testInfo) => {
     await page.goto(chemin, { waitUntil: "load" });
     const phrases = await page.evaluate(async (code) => {
       const adresse = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
@@ -45,15 +47,16 @@ for (const chemin of PAGES) {
     }
     // The menu is read as a list (plan K; chantier 5, F): three families, each a group with its name and its list of
     // links, then « FR · EN » (« 1 of 4 » to « 4 of 4 »): the page's language as the current item, the other a link.
-    // On a phone the three families are the headings of the compact menu's panel, not disclosures.
+    // On a phone the three families are the headings of the compact menu's panel, not disclosures: each list is named
+    // by its heading.
     const { familles, ministeres } = fr.coque.navigation;
     const nomDeFamille =
       testInfo.project.name === "pixel-7"
-        ? `paragraph\n${familles.explorer}\nend of paragraph`
-        : `group\n${familles.explorer}`;
+        ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
+        : `group\n${familles.explorer}\nlist`;
     expect(phrases.join("\n"), chemin).toContain(
       `navigation, ${fr.coque.navigation.libelle}\nlist\nlistitem, level 1, position 1, set size 4\n${nomDeFamille}\n` +
-        `list\nlistitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
+        `listitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
     );
     const { fr: francais, en: anglais } = fr.coque.langues;
     expect(phrases.join("\n"), chemin).toContain(

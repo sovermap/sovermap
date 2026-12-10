@@ -790,6 +790,23 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
   }
 });
 
+// The glossary and the credits are sections of two other pages (chantier 5, F): their old addresses, in both languages,
+// answer a permanent redirect to the section (the site is built with the door open, as production is).
+test("anciennes adresses : le glossaire et les crédits mènent à leur section par une redirection permanente (301)", async ({
+  request,
+}) => {
+  for (const [ancienne, section] of [
+    ["/glossaire", "/questions-frequentes#glossaire"],
+    ["/credits", "/sources#credits"],
+    ["/en/glossaire", "/en/questions-frequentes#glossaire"],
+    ["/en/credits", "/en/sources#credits"],
+  ] as const) {
+    const reponse = await request.get(ancienne, { maxRedirects: 0 });
+    expect(reponse.status(), ancienne).toBe(301);
+    expect(reponse.headers()["location"], ancienne).toBe(section);
+  }
+});
+
 test("llms.txt : le chiffre du jour, la référence à citer et les pages qui répondent, lus dans les données", async ({
   request,
 }) => {

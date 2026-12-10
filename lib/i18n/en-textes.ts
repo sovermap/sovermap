@@ -399,8 +399,12 @@ export const pourquoi: PageDeTexte = soignee({
 /** The credits: sections of the page of the sources since chantier 5 (F), a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
-    titre: "The code",
+    titre: "Credits",
     ancre: "credits",
+    blocs: [{ paragraphe: ["The fonts, the software and the data that Sovermap is made of."] }],
+  },
+  {
+    titre: "The code",
     blocs: [{ paragraphe: ["The code is published under the EUPL 1.2 licence."] }],
   },
   {

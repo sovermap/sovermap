@@ -190,6 +190,8 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/citer", famille: "pages de réponses (citer Sovermap)", attendu: "introuvable" },
   { chemin: "/donnees", famille: "page des données ouvertes", attendu: "introuvable" },
   { chemin: "/sources", famille: "page des sources", attendu: "introuvable" },
+  // The merged pages' old addresses (chantier 5, F): a 301 behind an open door only; a closed door never says that a page existed.
+  { chemin: "/glossaire", famille: "ancienne adresse du glossaire, fondu dans les questions", attendu: "introuvable" },
   { chemin: "/partage/radiographie.png", famille: "images de partage des pages", attendu: "introuvable" },
   { chemin: "/partage/en/radiographie.png", famille: "images de partage des pages anglaises", attendu: "introuvable" },
   { chemin: "/pays/etats-unis", famille: "pages des pays", attendu: "introuvable" },
@@ -229,6 +231,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/methode", famille: "pages anglaises de textes", attendu: "introuvable" },
   { chemin: "/en/questions-frequentes", famille: "pages anglaises de réponses (questions)", attendu: "introuvable" },
   { chemin: "/en/citer", famille: "pages anglaises de réponses (citer)", attendu: "introuvable" },
+  { chemin: "/en/credits", famille: "ancienne adresse anglaise des crédits, fondus dans les sources", attendu: "introuvable" },
   // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
   // notices, whose French twins have their own address above (the fresh reviews of PR 23): one real address each. The
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
