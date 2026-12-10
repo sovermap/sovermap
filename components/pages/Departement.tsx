@@ -108,6 +108,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
               index={territoires}
               parts={parts}
               depart={{ region: departement.region, dep: code }}
+              communes={fichier.communes.map((c) => ({ code: c.code, nom: c.nom, n: c.domaines.length }))}
             />
             <figcaption className="releve-note">{t.fond}</figcaption>
           </figure>

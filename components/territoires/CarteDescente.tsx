@@ -4,7 +4,7 @@ import type { IndexTerritoires } from "@/lib/donnees/territoires";
 import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
-import { CarteDescenteClient } from "./CarteDescenteClient";
+import { CarteDescenteClient, type CommuneDeListe } from "./CarteDescenteClient";
 import { cadrer, type Plan } from "./vue-carte";
 
 const PLAN: Plan = { l: LARGEUR_CARTE, h: HAUTEUR_CARTE };
@@ -20,6 +20,7 @@ export function CarteDescente({
   index,
   parts,
   depart = { region: null, dep: null },
+  communes,
 }: {
   langue: Langue;
   index: IndexTerritoires;
@@ -27,6 +28,8 @@ export function CarteDescente({
   parts: PartsDuJour | null;
   /** What is chosen when the page opens: nothing (France), a région, or a département (and its région). */
   depart?: { region: string | null; dep: string | null };
+  /** On a département's page: its communes, which the panel lists without loading anything. */
+  communes?: readonly CommuneDeListe[];
 }) {
   const t = dictionnaire(langue).carteTerritoires.carte;
   const { regions, departements } = territoiresCarte(index, parts);
@@ -40,7 +43,14 @@ export function CarteDescente({
     depart.region !== null && departements.some((d) => d.region === depart.region && d.code.length === 3);
   const viewBox = `${vue.x.toFixed(1)} ${vue.y.toFixed(1)} ${vue.w.toFixed(1)} ${((vue.w * PLAN.h) / PLAN.l).toFixed(1)}`;
   return (
-    <CarteDescenteClient langue={langue} regions={regions} departements={departements} plan={PLAN} depart={depart}>
+    <CarteDescenteClient
+      langue={langue}
+      regions={regions}
+      departements={departements}
+      plan={PLAN}
+      depart={depart}
+      communesDuDepart={communes}
+    >
       <svg
         className="carte-terr"
         viewBox={viewBox}

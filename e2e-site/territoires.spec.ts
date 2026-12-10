@@ -178,7 +178,7 @@ test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", a
   }
 });
 
-test("carte : la recherche d'une commune ne charge son index qu'au premier usage, une fois, et centre la carte", async ({
+test("carte : l'index des communes se charge une fois, entier, au calme, et la recherche d'une commune centre la carte", async ({
   page,
 }) => {
   let chargements = 0;
@@ -187,7 +187,8 @@ test("carte : la recherche d'une commune ne charge son index qu'au premier usage
   });
   await page.goto("/territoires");
   await pret(page);
-  expect(chargements).toBe(0);
+  // Fetched whole, once, a moment after the page is shown: a click on a département finds its list there.
+  await expect.poll(() => chargements, { timeout: 10_000 }).toBe(1);
   const champ = page.getByLabel(fr.carteTerritoires.commun.recherche.libelle);
   await saisir(champ, "commune exemple 07");
   const resultats = page.locator(".recherche-commune .recherche-resultats");
@@ -204,7 +205,7 @@ test("carte : la recherche d'une commune ne charge son index qu'au premier usage
   await expect(panneau(page).locator('.carte-communes li[data-commune="35907"]')).toHaveClass(/choisie/);
   // Opening the list of the communes of a département needs no second load.
   expect(chargements).toBe(1);
-  // Typing sends nothing: only the index file was asked for.
+  // Typing sends nothing: only the index file was asked for, once.
   await saisir(champ, "zzzz");
   await expect(page.locator(".recherche-etat")).toHaveText(fr.carteTerritoires.commun.recherche.nombre(0));
 });
@@ -468,9 +469,9 @@ test("carte : au téléphone, deux doigts zooment la carte et un doigt fait déf
 test("carte : si la liste des communes ne se charge pas, le panneau le dit et propose de réessayer", async ({
   page,
 }) => {
-  let echecs = 2;
+  let enPanne = true;
   await page.route("**/territoires/communes.json", (route) =>
-    echecs-- > 0 ? route.fulfill({ status: 503, body: "" }) : route.continue(),
+    enPanne ? route.fulfill({ status: 503, body: "" }) : route.continue(),
   );
   await page.goto("/territoires");
   await pret(page);
@@ -478,10 +479,11 @@ test("carte : si la liste des communes ne se charge pas, le panneau le dit et pr
   await bouton(page, /^Ille-et-Vilaine/).click();
   const t = fr.carteTerritoires.commun.recherche;
   await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.erreur);
-  // A new try (the second failure), then another département tried afresh.
+  // A new try while the file is still down: the same words.
   await panneau(page).getByRole("button", { name: t.reessayer }).click();
   await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.erreur);
-  // The third try loads.
+  // The file is back: the next try loads.
+  enPanne = false;
   await panneau(page).getByRole("button", { name: t.reessayer }).click();
   await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
 });
@@ -513,4 +515,17 @@ test("carte : une région d'outre-mer choisie ne laisse aucune forme d'un autre 
   await expect(svg(page)).toHaveAttribute("data-outre", "non");
   await expect.poll(() => visibilite(normandie)).toBe("visible");
   await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("visible");
+});
+
+test("carte : la page d'un département a déjà la liste de ses communes : rien n'est chargé, aucun « Chargement »", async ({
+  page,
+}) => {
+  // The index of the communes never arrives: the list of the page's own département is there all the same.
+  await page.route("**/territoires/communes.json", () => new Promise(() => {}));
+  await page.goto("/departements/35-ille-et-vilaine");
+  await pret(page);
+  const t = fr.carteTerritoires.commun.recherche;
+  await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(fr.carteTerritoires.carte.communes("23"));
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
+  await expect(page.getByText(t.chargement)).toHaveCount(0);
 });

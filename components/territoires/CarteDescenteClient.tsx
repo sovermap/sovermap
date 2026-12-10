@@ -32,12 +32,16 @@ import {
 } from "./vue-carte";
 
 type Choix = { region: string | null; dep: string | null };
+/** What the panel lists of a commune: its code, its name and its number of domains. */
+export type CommuneDeListe = { code: string; nom: string; n: number };
 type Props = {
   langue: Langue;
   regions: TerritoireCarte[];
   departements: TerritoireCarte[];
   plan: Plan;
   depart: Choix;
+  /** The communes of the département the page is about (its page has them already): its list needs no load. */
+  communesDuDepart?: readonly CommuneDeListe[] | undefined;
   children: ReactNode;
 };
 
@@ -67,7 +71,15 @@ function validerEtat(
   return { choix: { region, dep: dep?.code ?? null }, vue: validerVue(vue, plan) };
 }
 
-export function CarteDescenteClient({ langue, regions, departements, plan, depart, children }: Props) {
+export function CarteDescenteClient({
+  langue,
+  regions,
+  departements,
+  plan,
+  depart,
+  communesDuDepart,
+  children,
+}: Props) {
   const t = CARTE_TERRITOIRES[langue];
   const { nombre } = formats(langue);
   const racine = useRef<HTMLDivElement>(null);
@@ -486,11 +498,32 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
   // The list of the communes, once a département is chosen.
   const depChoisi = choix.dep === null ? undefined : depParCode.get(choix.dep);
   const codeChoisi = depChoisi?.code ?? null;
+  // The page of a département has its communes already: no load for its list. Every other list comes from the index, which
+  // is fetched whole a moment after the page is shown, so that a click finds it there.
+  const listeDeLaPage = codeChoisi !== null && codeChoisi === depart.dep && communesDuDepart !== undefined;
   useEffect(() => {
-    if (codeChoisi === null || communes !== null || echec === codeChoisi) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData === true) return;
+    let annule = false;
+    const lancer = () => {
+      chargerIndexCommunes().then(
+        (i) => {
+          if (!annule) setCommunes(i);
+        },
+        () => {},
+      );
+    };
+    const minuterie = window.setTimeout(lancer, 1500);
+    return () => {
+      annule = true;
+      window.clearTimeout(minuterie);
+    };
+  }, []);
+  useEffect(() => {
+    if (codeChoisi === null || listeDeLaPage || communes !== null || echec === codeChoisi) return;
     chargerIndexCommunes().then(setCommunes, () => setEchec(codeChoisi));
-  }, [codeChoisi, communes, echec]);
-  const enEchec = codeChoisi !== null && echec === codeChoisi;
+  }, [codeChoisi, listeDeLaPage, communes, echec]);
+  const enEchec = codeChoisi !== null && echec === codeChoisi && !listeDeLaPage;
 
   useEffect(() => {
     const ul = liste.current;
@@ -508,13 +541,13 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
     [departements, region, codeChoisi],
   );
   // The commune list of a département: 20 000 communes filtered and sorted once per département, not at each render.
-  const communesDuDep = useMemo(
-    () =>
-      codeChoisi === null || communes === null
-        ? []
-        : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom)),
-    [communes, codeChoisi],
-  );
+  const communesDuDep = useMemo((): CommuneDeListe[] => {
+    if (codeChoisi === null) return [];
+    if (listeDeLaPage) return [...(communesDuDepart ?? [])].sort((a, b) => parNom(a.nom, b.nom));
+    return communes === null
+      ? []
+      : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom));
+  }, [communes, codeChoisi, listeDeLaPage, communesDuDepart]);
 
   const choisirRegion = (code: string) => {
     const seul = departements.filter((d) => d.region === code);
@@ -645,7 +678,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
                 <h4>
                   {enEchec
                     ? t.commun.recherche.erreur
-                    : communes === null
+                    : communes === null && !listeDeLaPage
                       ? t.commun.recherche.chargement
                       : t.carte.communes(nombre(communesDuDep.length))}
                 </h4>
