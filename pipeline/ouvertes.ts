@@ -156,7 +156,7 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     name: "network_level",
     type: "string",
     description:
-      "Le niveau de la couche réseau du nom web (schéma 4) : confirmed (une seconde source de routage s'accorde avec la première pour toutes ses adresses), probable (une seule source) ou undetermined (les deux se contredisent, ou aucune ne connaît l'adresse). Le plus faible niveau de ses réseaux ; vide si le nom web n'a pas de réseau, ou si sa fiche date d'avant le schéma 4. C'est la part du niveau de confiance (level) qui vient de cette couche : il permet de refaire le calcul d'un jour passé.",
+      "Le niveau de la couche réseau du nom web (schéma 4) : confirmed (une seconde source de routage s'accorde avec la première pour toutes ses adresses), probable (une seule source) ou undetermined (les deux se contredisent, ou aucune ne connaît l'adresse). Le plus faible niveau de ses réseaux ; vide si le nom web n'a pas de réseau, ou si sa fiche date d'avant le schéma 4. C'est la part du niveau de confiance (level) qui vient de cette couche, sauf derrière un CDN, où cette couche n'y entre pas ; il permet de refaire le calcul d'un jour passé.",
   },
 ];
 

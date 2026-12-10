@@ -103,13 +103,22 @@ function joursPublies(): { date: string; commit: string }[] {
   return [...parDate].map(([date, commit]) => ({ date, commit })).sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
-/** The files a replay reads, from one commit of the branch, into a folder (git archive, read by tar on its standard input). */
+/**
+ * The folders a replay reads, from one commit of the branch, into a folder (git archive, read by tar on its standard
+ * input). A folder the commit does not hold is not asked for (serie.ts then leaves the day out as incomplete); any other
+ * failure (git, tar, a full disk) stops the script, and nothing is written: a day is never left out for a passing fault.
+ * Every published day weighs about 135 MB before tar and takes about 30 seconds: a full replay of a year stays within the
+ * workflow's two hours; beyond, read only the buckets of the State's domains instead of whole folders.
+ */
 function extraire(commit: string, dossier: string): void {
-  const archive = execFileSync(
-    "git",
-    ["archive", "--format=tar", commit, "etat.json", "index", "domaines", "noms", "agregats/chiffres.json"],
-    { cwd: o.donnees ?? ".", maxBuffer: TAMPON },
-  );
+  const presents = git(o.donnees ?? ".", ["ls-tree", "--name-only", commit, "--", "index", "domaines", "noms"])
+    .split("\n")
+    .filter((nom) => nom !== "");
+  if (presents.length === 0) return;
+  const archive = execFileSync("git", ["archive", "--format=tar", commit, ...presents], {
+    cwd: o.donnees ?? ".",
+    maxBuffer: TAMPON,
+  });
   execFileSync("tar", ["-xf", "-"], { cwd: dossier, input: archive, maxBuffer: TAMPON });
 }
 
@@ -162,12 +171,14 @@ for (const { date, commit } of joursPublies()) {
   // The state first: a day of an old schema, without its versions or whose set of referentials is missing is left out
   // (serie.ts says why) without reading anything else of it.
   writeFileSync(path.join(dossier, "etat.json"), git(o.donnees ?? ".", ["show", `${commit}:etat.json`]), "utf8");
+  let e: ReturnType<typeof lireEtatJour> | null = null;
   try {
-    const e = lireEtatJour(dossier);
-    if (e.schema !== null && e.schema >= 3 && e.versions !== null && referentielsDe(e.versions))
-      extraire(commit, dossier);
+    e = lireEtatJour(dossier);
   } catch {
     // An etat.json that does not read: serie.ts leaves the day out with its reason.
+  }
+  if (e !== null && e.schema !== null && e.schema >= 3 && e.versions !== null && referentielsDe(e.versions)) {
+    extraire(commit, dossier);
   }
   const r2 = recalculerJours([dossier], { aujourdhui, duJour: racineRef, commeLeJour: false, methode });
   jours.push(...r2.jours);

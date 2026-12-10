@@ -18,7 +18,8 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
   const dernier = barres[barres.length - 1];
   const premierJour = serie.jours[0];
   const dernierJour = serie.jours[serie.jours.length - 1];
-  if (premier === undefined || dernier === undefined || premierJour === undefined || dernierJour === undefined) return null;
+  if (premier === undefined || dernier === undefined || premierJour === undefined || dernierJour === undefined)
+    return null;
   const t = dictionnaire(langue).historique;
   const { date, pourcent } = formats(langue);
   const bout = (b: { date: string; valeur: number }) => (
@@ -33,16 +34,28 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       <p>
         {serie.jours.length === 1
           ? t.compareUn(dernierJour.methode, serie.ecartes, serie.autres)
-          : t.compare(dernierJour.methode, date(premierJour.date), serie.ecartes, serie.autres)}
+          : t.compare(
+              dernierJour.methode,
+              date(premierJour.date),
+              serie.ecartes,
+              serie.autres,
+              serie.rejoues !== undefined,
+            )}
       </p>
       {serie.rejoues === undefined ? null : (
-        <p>{t.rejoue(serie.rejoues.nombre, date(serie.rejoues.premier), date(serie.rejoues.dernier))}</p>
+        <p>{t.recalcules(serie.rejoues.nombre, date(serie.rejoues.premier), date(serie.rejoues.dernier))}</p>
       )}
       <div className="hist-d-bouts">
         {bout(premier)}
         {dernier === premier ? null : bout(dernier)}
       </div>
-      <svg className="hist-barres" viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg
+        className="hist-barres"
+        viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
         {barres.map((b) => (
           <rect key={b.date} x={b.x} y={HAUTEUR - b.hauteur} width={b.largeur} height={b.hauteur} />
         ))}
@@ -50,7 +63,7 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       <ul className="cache" aria-label={t.barres.valeurs}>
         {barres.map((b) => (
           <li key={b.date}>
-            {(b.rejoue === true ? t.barres.jourRejoue : t.barres.jour)(date(b.date), pourcent(b.valeur, 1))}
+            {(b.rejoue === true ? t.barres.jourRecalcule : t.barres.jour)(date(b.date), pourcent(b.valeur, 1))}
           </li>
         ))}
       </ul>

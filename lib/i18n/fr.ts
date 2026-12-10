@@ -652,7 +652,8 @@ export const fr = {
       mereNonTrouvee: "maison mère non trouvée",
       reseauSeul: (reseau: string) => `un réseau sans société reliée (${reseau})`,
       sansExploitant: "un exploitant non déterminé",
-      muets: (n: number, total: number) => `${n}${NBSP}serveur${n > 1 ? "s" : ""} sur ${total} sans exploitant identifié`,
+      muets: (n: number, total: number) =>
+        `${n}${NBSP}serveur${n > 1 ? "s" : ""} sur ${total} sans exploitant identifié`,
       tousIdentifies: "tous les serveurs de nouveau identifiés",
       avantInconnu: "détail d’avant non disponible",
       sansDetail: "détail non disponible ce jour-là",
@@ -694,10 +695,16 @@ export const fr = {
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
   carteLire: {
     titre: "Comment lire cette carte",
-    couleur: "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
+    couleur:
+      "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) => `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
-    usage: "Choisissez un territoire sur la carte, ou au clavier dans la liste à côté, pour voir ses chiffres et descendre jusqu’aux communes ; au téléphone, deux doigts zooment et déplacent la carte.".replace(" ;", `${NBSP};`),
+    hachures: (seuil: string) =>
+      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
+    usage:
+      "Choisissez un territoire sur la carte, ou au clavier dans la liste à côté, pour voir ses chiffres et descendre jusqu’aux communes ; au téléphone, deux doigts zooment et déplacent la carte.".replace(
+        " ;",
+        `${NBSP};`,
+      ),
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
@@ -712,8 +719,12 @@ export const fr = {
      * parenthesis); `ecartes`: days before the first one are left out, and the sentence dates them; `autres`: days after
      * the first one are left out too, and the sentence then says so without a date.
      */
-    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean) =>
-      `Jours mesurés avec la même méthode${methode === "" ? "" : ` (${methode})`} et les mêmes référentiels${
+    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean, recalcules = false) =>
+      `${
+        recalcules
+          ? `Jours comparables${NBSP}: même méthode${methode === "" ? "" : ` (${methode})`} et mêmes référentiels`
+          : `Jours mesurés avec la même méthode${methode === "" ? "" : ` (${methode})`} et les mêmes référentiels`
+      }${
         autres
           ? `${NBSP}; des jours ne sont pas comparables et ne sont pas montrés`
           : ecartes
@@ -729,16 +740,16 @@ export const fr = {
             ? `${NBSP}; ceux d’avant ne sont pas comparables et ne sont pas montrés`
             : ""
       }.`,
-    /** The days replayed with the rules of today (K.2): how many, and from which day to which. */
-    rejoue: (nombre: number, premier: string, dernier: string) =>
+    /** The days recomputed with the rules of today (K.2): how many, and from which day to which. */
+    recalcules: (nombre: number, premier: string, dernier: string) =>
       nombre === 1
-        ? `Le ${premier} est un jour rejoué${NBSP}: recalculé avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`
-        : `${nombre} jours, du ${premier} au ${dernier}, sont rejoués${NBSP}: recalculés avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`,
+        ? `Le ${premier} est un jour recalculé${NBSP}: refait avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`
+        : `${nombre} jours, du ${premier} au ${dernier}, sont recalculés${NBSP}: refaits avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`,
     barres: {
       date: (date: string) => `au moins, le${NBSP}${date}`,
       valeurs: "Les valeurs, jour par jour",
       jour: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent}`,
-      jourRejoue: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent} (jour rejoué)`,
+      jourRecalcule: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent} (jour recalculé)`,
     },
   },
 } as const;

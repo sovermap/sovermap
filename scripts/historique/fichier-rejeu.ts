@@ -5,7 +5,10 @@
 import { jsonStable, sha256 } from "../../pipeline/publication";
 import type { Exclu, JourSerie } from "./serie";
 
-/** The shape of the file: when it changes, the days already replayed are replayed again. */
+/**
+ * The version of the file and of the replay behind it: when it changes, the days already replayed are replayed again.
+ * Raise it with every change of rejouer.ts or serie.ts that can change a figure (the method's version does not move for it).
+ */
 export const VERSION_REJEU = 1;
 export const CHEMIN_REJEU = "rejeu/historique-rejoue.json";
 

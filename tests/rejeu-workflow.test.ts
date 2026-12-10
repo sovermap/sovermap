@@ -1,0 +1,54 @@
+// The replay's workflow guards (the fresh review of PR 76), read as text so that a later edit cannot drop one silently:
+// « donnees » is written from the code of « main » only, never while a collection runs or waits, in its own group (it never
+// takes the place of a collection waiting in the collection's group), and the collection keeps the folder it writes.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const workflow = readFileSync(".github/workflows/rejeu.yml", "utf8");
+/** The text of one job, from its name to the next job's. */
+const tache = (nom: string) => {
+  const debut = workflow.indexOf(`\n  ${nom}:\n`);
+  if (debut === -1) throw new Error(`tâche ${nom} absente`);
+  const suite = workflow.slice(debut + 1).search(/\n {2}[a-z]+:\n/);
+  return suite === -1 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
+};
+const collecte = readFileSync(".github/workflows/collecte.yml", "utf8");
+
+describe("the replay's workflow", () => {
+  it("does nothing from another branch than « main »: it would write the real « donnees »", () => {
+    expect(tache("fenetre")).toContain("github.ref == 'refs/heads/main'");
+    expect(tache("publier")).toContain("github.ref == 'refs/heads/main'");
+    // Started by the clock and by hand only: never by a pull request.
+    expect(workflow.split("\njobs:")[0]).not.toMatch(/^\s*pull_request/m);
+    expect(tache("publier")).toContain("contents: write");
+    for (const nom of ["fenetre", "rejouer"]) expect(tache(nom)).not.toContain("contents: write");
+  });
+
+  it("has its own group, and writes « donnees » in the group of the other writers", () => {
+    expect(workflow).toMatch(/^concurrency:\n {2}group: rejeu\n {2}cancel-in-progress: false$/m);
+    expect(workflow).not.toContain("group: collecte-quotidienne");
+    expect(tache("publier")).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false/);
+  });
+
+  it("stays out of the collection's way, when it starts and again before it writes", () => {
+    for (const nom of ["fenetre", "publier"]) {
+      const t = tache(nom);
+      expect(t, nom).toContain("gh run list --workflow collecte.yml");
+      expect(t, nom).toContain('.event != "pull_request"');
+      expect(t, nom).toContain("actions: read");
+    }
+    // Between 12:00 and 02:00 UTC only, whatever starts it.
+    expect(tache("fenetre")).toContain('[ "$h" -lt 12 ] && [ "$h" -ge 2 ]');
+  });
+
+  it("keeps the token only in the job that writes, which uploads no artifact; the replay job keeps none", () => {
+    expect(tache("publier")).not.toContain("upload-artifact");
+    expect(tache("rejouer")).not.toContain("persist-credentials: true");
+    expect(tache("rejouer").match(/persist-credentials: false/g)).toHaveLength(2);
+    expect(workflow).toMatch(/^ {4}timeout-minutes: 120 /m);
+  });
+
+  it("is kept by the collection: its publication replaces everything but the journal, the territories and this folder", () => {
+    expect(collecte).toContain("! -name journal ! -name territoires ! -name rejeu -exec rm -rf {} +");
+  });
+});
