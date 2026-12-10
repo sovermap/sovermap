@@ -217,11 +217,17 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
     const dessiner = (c: Choix) => {
       const niveau = c.region === null ? "region" : "departement";
       if (svg.dataset["niveau"] !== niveau) svg.dataset["niveau"] = niveau;
+      let outre = false;
       for (const f of formes) {
         // Only the shapes whose focus changes are written: a write with the same value restyles it all the same.
-        const focus = c.region === null || f.dataset["reg"] === c.region ? "oui" : "non";
+        const dedans = f.dataset["reg"] === c.region;
+        const focus = c.region === null || dedans ? "oui" : "non";
         if (f.dataset["focus"] !== focus) f.dataset["focus"] = focus;
+        // The insets of the overseas départements (a three-digit code) sit on the plan beside metropolitan France.
+        if (dedans && (f.dataset["dep"]?.length ?? 0) === 3) outre = true;
       }
+      const marque = outre ? "oui" : "non";
+      if (svg.dataset["outre"] !== marque) svg.dataset["outre"] = marque;
       tracer(choisi, c.dep === null ? [] : [c.dep]);
     };
     dessiner(choixRef.current);
