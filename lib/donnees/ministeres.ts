@@ -83,6 +83,33 @@ export function groupesDe(domaines: readonly DomaineServi[], societes: IndexSoci
     .sort((a, b) => (a.nom === null ? 1 : b.nom === null ? -1 : ordre.compare(a.nom, b.nom)));
 }
 
+/** A row of « who serves its sites »: one operator, its seat and its number of sites. */
+export type Rang = { societe: string | null; nom: string | null; categorie: Categorie; sites: number };
+
+/** How many operators the table names before it adds the others up in one line. */
+export const RANGS_MONTRES = 10;
+
+/**
+ * The operators from the one that serves the most sites to the one that serves the fewest (ties in alphabetical order,
+ * the sites of no known operator after the named ones of the same size). Past ten, the others are added up; a single
+ * operator is never hidden behind a line that says « 1 other ».
+ */
+export function rangsDesExploitants(groupes: readonly Groupe[]): {
+  montres: Rang[];
+  reste: { exploitants: number; sites: number };
+} {
+  const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+  const tous = groupes
+    .map((g): Rang => ({ societe: g.societe, nom: g.nom, categorie: g.categorie, sites: g.domaines.length }))
+    .sort((a, b) => b.sites - a.sites || (a.nom === null ? 1 : b.nom === null ? -1 : ordre.compare(a.nom, b.nom)));
+  const coupe = tous.length <= RANGS_MONTRES + 1 ? tous.length : RANGS_MONTRES;
+  const reste = tous.slice(coupe);
+  return {
+    montres: tous.slice(0, coupe),
+    reste: { exploitants: reste.length, sites: reste.reduce((s, r) => s + r.sites, 0) },
+  };
+}
+
 /** A line's words, from those the Radiographie and the territories already use. */
 export function libelleLigne(
   ligne: Ligne,
