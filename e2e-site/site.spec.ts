@@ -475,12 +475,21 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
   const menu = page.locator(".navigation-compacte > summary");
   const lien = page.getByRole("link", { name: fr.coque.navigation.territoires, exact: true }).filter({ visible: true });
   if (testInfo.project.name === "pixel-7") {
-    // DESIGN.md § 9: more than five items on a phone, behind « Menu », closed until asked for.
+    // DESIGN.md § 9: on a phone, a single « Menu », closed until asked for.
     await expect(menu).toBeVisible();
     await expect(lien).toHaveCount(0);
     await menu.click();
   } else {
+    // On a computer, three families, each closed until asked for; opening one closes the others.
     await expect(menu).toBeHidden();
+    const familles = page.locator(".navigation-barre .famille > details > summary");
+    await expect(familles).toHaveCount(3);
+    await expect(lien).toHaveCount(0);
+    await familles.nth(0).click();
+    await expect(lien).toHaveCount(1);
+    await familles.nth(1).click();
+    await expect(lien).toHaveCount(0);
+    await familles.nth(0).click();
   }
   await expect(lien).toHaveAttribute("href", "/territoires");
 });
@@ -763,7 +772,8 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     const questions = await page.locator(".texte-section h2").allInnerTexts();
     expect(questions.length).toBeGreaterThan(10);
     const liste = page.locator("#questions li a");
-    expect(await liste.count()).toBe(questions.length - 1);
+    // The list's own title and the glossary's are the two sections that are not questions.
+    expect(await liste.count()).toBe(questions.length - 2);
     // Each link of the list is a target of 44 px at least (DESIGN.md § 10), on a phone as on a computer.
     for (const lien of await liste.all()) expect((await lien.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
     for (const href of await liste.evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
@@ -777,6 +787,23 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     await page.goto(`${prefixe}/citer`);
     await expect(page.locator("main")).toContainText(sans);
     await expect(page.locator("main")).toContainText(chiffre);
+  }
+});
+
+// The glossary and the credits are sections of two other pages (chantier 5, F): their old addresses, in both languages,
+// answer a permanent redirect to the section (the site is built with the door open, as production is).
+test("anciennes adresses : le glossaire et les crédits mènent à leur section par une redirection permanente (301)", async ({
+  request,
+}) => {
+  for (const [ancienne, section] of [
+    ["/glossaire", "/questions-frequentes#glossaire"],
+    ["/credits", "/sources#credits"],
+    ["/en/glossaire", "/en/questions-frequentes#glossaire"],
+    ["/en/credits", "/en/sources#credits"],
+  ] as const) {
+    const reponse = await request.get(ancienne, { maxRedirects: 0 });
+    expect(reponse.status(), ancienne).toBe(301);
+    expect(reponse.headers()["location"], ancienne).toBe(section);
   }
 });
 

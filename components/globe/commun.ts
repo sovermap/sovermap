@@ -4,16 +4,12 @@ import {
   CanvasTexture,
   CatmullRomCurve3,
   Color,
-  DoubleSide,
   GreaterDepth,
   Float32BufferAttribute,
   LessEqualDepth,
   LinearFilter,
-  Mesh,
-  MeshBasicMaterial,
   NormalBlending,
   RepeatWrapping,
-  RingGeometry,
   ShaderMaterial,
   TubeGeometry,
   Vector3,
@@ -150,16 +146,6 @@ export function materiauFil(u: UniformesFil, fantome: boolean): ShaderMaterial {
   });
 }
 
-/** A thin ring lying on the sphere at a point (unit normal), for France and for the countries of arrival. */
-export function anneau(normale: Vector3, rayon: number, epaisseur: number, couleur: string, opacite: number): Mesh {
-  // One pass: a transparent two-sided material is otherwise drawn twice, and three.js rebuilds its program parameters
-  // at each pass (measured: a tenth of the main thread on a phone). A flat ring needs no second pass.
-  const m = new Mesh(new RingGeometry(rayon, rayon + epaisseur, 72), new MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, side: DoubleSide, depthWrite: false, forceSinglePass: true }));
-  m.position.copy(normale.clone().multiplyScalar(1.0025));
-  m.lookAt(normale.clone().multiplyScalar(2));
-  return m;
-}
-
 /** Land mask in an equirectangular canvas: white land on black sea, for the globe shader. */
 export function textureTerre(monde: Monde, largeur = 2048): Texture {
   const toile = document.createElement("canvas");
@@ -196,8 +182,3 @@ export function textureTerre(monde: Monde, largeur = 2048): Texture {
 
 /** Easing used by the threads and the centring. */
 export const adoucir = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-/** 0 behind, 1 in front, with a short fade just before the edge. */
-export const devant = (face: number) => {
-  const t = Math.min(1, Math.max(0, (face - 0.04) / 0.2));
-  return t * t * (3 - 2 * t);
-};

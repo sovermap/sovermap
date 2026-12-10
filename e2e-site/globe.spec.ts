@@ -227,6 +227,66 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+/** What is wrong with the plates now: none stands, two overlap, or a leader line runs that is not France's (zoomed in). */
+async function ecartsDesPlaques(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const scene = document.querySelector(".scene");
+    const toutes = [...(scene?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? [])];
+    const plaques = toutes
+      .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
+      .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
+    const ecarts: string[] = [];
+    if (plaques.length === 0) ecarts.push(`aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`);
+    for (const [i, a] of plaques.entries()) {
+      for (const b of plaques.slice(i + 1)) {
+        if (a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1)
+          ecarts.push(`${a.code} et ${b.code} se recouvrent`);
+      }
+    }
+    const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
+      (l) => Number(getComputedStyle(l).opacity) > 0,
+    );
+    for (const t of traits) if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
+    return ecarts;
+  });
+}
+
+test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne recouvre une autre, aucun trait de rappel ne court", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await immobiliser(page, fr.globe.recentrer);
+  // The wheel zooms toward the pointer: put it on France, where the plates crowd.
+  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as { pays: { c: string; lx: number; ly: number }[] };
+  const france = monde.pays.find((p) => p.c === "FR");
+  const boite = await page.locator(".scene").boundingBox();
+  const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
+  if (!france || !boite || !vue) throw new Error("pas de scène");
+  const q = projeter(surSphere(france.ly, france.lx, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
+  await page.mouse.move(boite.x + q.x * boite.width, boite.y + q.y * boite.height);
+  await page.mouse.wheel(0, -1200);
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.6);
+  // The pointer is on France: its bubble says it, so its plate gives way (the same words are never written twice).
+  const plaqueFrance = page.locator('.etiquette-pays[data-code="FR"]');
+  await expect.poll(() => plaqueFrance.evaluate((p) => getComputedStyle(p).visibility)).toBe("hidden");
+  // The pointer leaves: the plate is back.
+  await page.mouse.move(boite.x + 4, boite.y + 4);
+  await expect.poll(() => plaqueFrance.evaluate((p) => getComputedStyle(p).visibility)).toBe("visible");
+  // Whatever the plates do while the view settles, the moment comes (and holds) when one stands at least, none over
+  // another, and the only leader line is the one of France's plate.
+  await expect.poll(() => ecartsDesPlaques(page), { timeout: 10_000 }).toEqual([]);
+  await attendrePlaques(page);
+  // The plate that has the focus stays, with its line if it needs one: the keyboard brings its country into view.
+  const autre = page.locator('a.etiquette-pays:not([data-code="FR"])').first();
+  await autre.focus();
+  await expect
+    .poll(() => autre.evaluate((p) => `${p.dataset["visible"]}:${getComputedStyle(p).visibility}`), { timeout: 10_000 })
+    .toBe("oui:visible");
+  await expect.poll(() => ecartsDesPlaques(page), { timeout: 10_000 }).toEqual([]);
+});
+
 test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
   page,
 }, info) => {

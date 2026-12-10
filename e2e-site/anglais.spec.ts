@@ -144,9 +144,9 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
   }
 });
 
-// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 51 rem (816 px), where it holds on one line
-// with the seven items in both languages, and in the compact menu below, never beside it.
-test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 816 à 1920 px", async ({
+// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 40 rem (640 px), where it holds on one line
+// with the three families in both languages, and in the compact menu below, never beside it.
+test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 640 à 1920 px", async ({
   page,
 }, testInfo) => {
   if (testInfo.project.name === "pixel-7") {
@@ -160,11 +160,11 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
   }
   for (const chemin of ["/", "/en"]) {
     await page.goto(chemin);
-    for (const largeur of [360, 768, 815, 816, 900, 1024, 1280, 1920]) {
+    for (const largeur of [360, 480, 639, 640, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width: largeur, height: 800 });
       const mesure = await page.evaluate(() => {
         const barre = document.querySelector(".navigation-barre");
-        const elements = barre === null ? [] : [...barre.querySelectorAll("li:not(.langues) > a, li.langues")];
+        const elements = barre === null ? [] : [...barre.querySelectorAll(".familles > li")];
         const hauts = elements.map((e) => Math.round(e.getBoundingClientRect().top));
         return {
           barre: barre !== null && getComputedStyle(barre).display !== "none",
@@ -175,7 +175,7 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
       });
       const ou = `${chemin} à ${largeur} px`;
       expect(mesure.defile, ou).toBe(false);
-      expect(mesure.barre, ou).toBe(largeur >= 816);
+      expect(mesure.barre, ou).toBe(largeur >= 640);
       if (mesure.barre) {
         expect(mesure.derniere, ou).toBe(true);
         expect(mesure.uneLigne, ou).toBe(true);

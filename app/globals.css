@@ -189,6 +189,7 @@
   }
 
   .entete {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.5rem;
@@ -243,10 +244,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.25rem;
-    margin-left: auto;
   }
 
-  /* A menu is a list (RGAA 9.3): its list and items take no box, so the links stay the items of the row or the column. */
+  /* The footer's list: a menu is a list (RGAA 9.3), its list and items take no box, so the links stay the items of the row. */
   .liste-liens,
   .liste-liens > li {
     display: contents;
@@ -263,16 +263,93 @@
     text-decoration: underline;
   }
 
-  /* The language switch (plan K; DESIGN.md §9): « FR · EN », the navigation's last item, in the bar and in the compact
-     menu; the page's language in text, the other a link like the navigation's. Its item keeps its pieces together. */
-  .liste-liens > li.langues {
+  /* The menu (chantier 5, F; DESIGN.md § 9): three families, then the language switch. On a computer each family opens
+     its pages in one column under its name (a native disclosure, no script; opening one closes the others); the bar
+     keeps the left, the language switch the right. */
+  .navigation-barre {
+    flex: 1;
+  }
+
+  .familles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .famille-liens {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .famille > details {
+    position: relative;
+  }
+
+  .famille > details > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .famille > details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The sign of an opening is drawn, never written: a chevron that turns over. */
+  .famille > details > summary::after {
+    content: "";
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .famille > details[open] > summary::after {
+    transform: translateY(1px) rotate(225deg);
+  }
+
+  .navigation-barre .famille-liens {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 100%;
+    z-index: 20;
+    min-inline-size: 12rem;
+    padding: 0.375rem 0;
+    background: var(--color-fond);
+    border: 1px solid var(--color-trait-fort);
+    border-radius: var(--radius-trait);
+  }
+
+  .navigation-barre .famille-liens a {
+    display: flex;
+    padding: 0 1rem;
+  }
+
+  /* The language switch (plan K; DESIGN.md §9): « FR · EN », the navigation's last item, in the bar and in the menu; the
+     page's language in text, the other a link like the navigation's. Its item keeps its pieces together. */
+  .familles > li.langues {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
   }
 
-  /* The compact menu (DESIGN.md § 9): more than five items, on a phone, behind « Menu »; a native disclosure, no
-     script. Its sign is drawn, never written: a plus that becomes a minus (DESIGN.md § 5, signs of action). */
+  .navigation-barre .familles > li.langues {
+    margin-left: auto;
+  }
+
+  /* The compact menu (DESIGN.md § 9), on a phone: a single « Menu », a native disclosure, no script. It opens the three
+     families one under the other, their pages in the same column, all flush left. Its sign is drawn, never written: a
+     plus that becomes a minus (DESIGN.md § 5, signs of action). */
   .navigation-compacte {
     display: none;
     margin-left: auto;
@@ -304,20 +381,33 @@
     background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
   }
 
-  .navigation-compacte > .navigation {
+  /* Open, the menu is a panel under the header, the whole width: the three families one under the other, every name
+     flush left in one column, the header's « Menu » staying where it was. */
+  .navigation-compacte .familles {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 20;
     flex-direction: column;
-    align-items: flex-end;
-    margin-left: 0;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem var(--marge) 1rem;
+    background: var(--color-fond);
+    border-bottom: 1px solid var(--color-trait-fort);
   }
 
-  /* Under 51 rem (816 px), the compact menu: the bar of the seven items and « FR · EN » needs 812 px in French (786 in
-     English), measured in Edge on 29/11/2026; under that, it would wrap (DESIGN.md § 9). */
-  @media (max-width: 50.99rem) {
-    /* The wordmark stays at the top when the menu opens below « Menu ». */
-    .entete {
-      align-items: flex-start;
-    }
+  .famille-nom {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-discret);
+  }
 
+  /* Under 40 rem (640 px) the compact menu: the wordmark, three families and « FR · EN » need about 610 px in English,
+     the widest (measured in Edge on 10/12/2026); under that, they would wrap (DESIGN.md § 9). */
+  @media (max-width: 39.99rem) {
     .navigation-barre {
       display: none;
     }
@@ -1205,71 +1295,56 @@
     color: var(--color-accent);
   }
 
-  /* The constellation of a ministry (DESIGN.md §5): one disc per site, grouped by company, the accent outside the EU. */
-  .constellation {
+  /* « Who serves its sites, and from where » (chantier 5, G; DESIGN.md §5): a sentence, then the operators in a table.
+     The swatch repeats the seat, which is always written beside it; the accent is « outside the EU », as everywhere. */
+  .serveurs {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    max-width: 46rem;
   }
 
-  .constellation-legende {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+  .serveurs-phrase {
     margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-sm);
+    font-size: var(--text-lecture);
+    line-height: 1.5;
+  }
+
+  .serveurs-table .nombre {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .serveurs-table .serveurs-discret {
     color: var(--color-discret);
   }
 
-  .constellation-legende li {
-    display: flex;
-    gap: 0.4rem;
-    align-items: center;
+  .serveurs-puce {
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-inline-end: 0.4rem;
+    vertical-align: -0.05em;
   }
 
-  .constellation-groupes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.25rem 1.75rem;
-    align-items: flex-end;
+  .serveurs-france {
+    background: var(--color-encre);
   }
 
-  .constellation-groupe {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    margin: 0;
-    max-width: 100%;
+  .serveurs-ue {
+    background: color-mix(in srgb, var(--color-encre) 55%, var(--color-fond));
   }
 
-  .constellation-groupe svg {
-    max-width: 100%;
-    height: auto;
+  .serveurs-europe {
+    background: color-mix(in srgb, var(--color-accent) 55%, var(--color-fond));
   }
 
-  .constellation-groupe figcaption {
-    display: flex;
-    gap: 0.5rem;
-    font-size: var(--text-sm);
+  .serveurs-monde {
+    background: var(--color-accent);
   }
 
-  .constellation-hors-ue circle {
-    fill: var(--color-accent);
-  }
-
-  .constellation-ue circle {
-    fill: none;
-    stroke: var(--color-encre);
-    stroke-width: 1.5px;
-  }
-
-  .constellation-inconnu circle {
-    fill: none;
-    stroke: var(--color-discret);
-    stroke-width: 1.5px;
-    stroke-dasharray: 2 2;
+  .serveurs-inconnu {
+    background: repeating-linear-gradient(45deg, var(--color-discret) 0 2px, var(--color-fond) 2px 5px);
   }
 
   .groupe-ministere {
@@ -1607,6 +1682,10 @@
 }
 .etiquette-pays[data-visible="oui"] {
   pointer-events: auto;
+}
+
+.etiquette-pays[data-sous="oui"] {
+  visibility: hidden;
 }
 /* Where no live scene can bring a plate back (without script, while the 3D loads, on the static scene a plate that found no
    place), an unplaced plate is out of the tab order: a link nobody sees would take the focus with no ring to show it. The
