@@ -195,8 +195,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Its three partners are individuals, per the Bulgarian register.",
   ],
   "dhh-spa": [
-    "Société cotée ; trois personnes physiques et un fonds ont chacun plus de 5 %, selon elle.",
-    "Listed company; three individuals and one fund each hold over 5%, by its own account.",
+    "Société cotée ; trois personnes et un fonds détiennent plus de 5 %, selon elle.",
+    "Listed company; three people and one fund hold over 5%, by its own account.",
   ],
 };
 
