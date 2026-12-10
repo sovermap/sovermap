@@ -586,6 +586,51 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 7000 });
   });
+
+  test("la pose n'attend pas React : les scripts de l'application bloqués, les plaques sont posées et la page se montre avant quatre secondes", async ({
+    page,
+  }) => {
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // The small script of the page (components/globe/pose-precoce.ts) places the plates on the resting view, then lifts the veil.
+    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 });
+    await expect(page.locator(".contenu").first()).toHaveCSS("opacity", "1", { timeout: 1000 });
+    const vues = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(vues.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test("la pose précoce place les plaques là où le composant les place, à un pixel près", async ({ page }) => {
+    // First load: no script of the application, so the plates are placed by the page's own small script alone.
+    await page.route("**/*.js", (route) => route.abort());
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 });
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const precoce = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+    expect(precoce.length).toBeGreaterThanOrEqual(2);
+    // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
+    const autre = await page.context().newPage();
+    await autre.route("**/globe/monde.json", () => new Promise(() => {}));
+    await autre.route(
+      (url) => url.pathname === "/",
+      async (route) => {
+        const reponse = await route.fetch();
+        const corps = (await reponse.text()).replace(/<script>"use strict";\(\(\)=>\{[\s\S]*?<\/script>/, "");
+        expect(corps).not.toContain("currentScript");
+        await route.fulfill({ response: reponse, body: corps });
+      },
+    );
+    await autre.goto("/");
+    await expect(autre.locator(".scene")).toHaveAttribute("data-pose", "oui");
+    await autre.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+    const composant = await plaquesPosees(autre);
+    for (const p of precoce) {
+      const q = composant.find((r) => r.code === p.code);
+      expect(q?.visible, `la plaque ${p.code} est vue dans les deux cas`).toBe("oui");
+      expect(Math.abs((q?.x ?? 1e6) - p.x), `la plaque ${p.code}, x`).toBeLessThanOrEqual(1);
+      expect(Math.abs((q?.y ?? 1e6) - p.y), `la plaque ${p.code}, y`).toBeLessThanOrEqual(1);
+    }
+    await autre.close();
+  });
 });
 
 /**
