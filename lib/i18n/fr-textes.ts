@@ -3,11 +3,9 @@
 // typography: a non-breaking space before « : ; ! ? » and inside « » (DESIGN.md §6).
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
-import type { Bloc, PageDeTexte, Segment } from "@/lib/textes";
+import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-/** The pages revised by rule 0.7 of chantier 4 (nothing private or internal on the site; 03/12/2026). */
-const REVISION_C4 = "2026-12-03";
 /** The pages of answers (the frequently asked questions, « Citer Sovermap »; chantier 4, G.2) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
@@ -201,92 +199,83 @@ export const corrections: PageDeTexte = soignee({
   revision: REVISION_C5,
 });
 
-export const glossaire: PageDeTexte = soignee({
-  chemin: "/glossaire",
-  court: "Glossaire",
+/** The glossary: a section of the page of the questions since chantier 5 (F), a page of its own before. */
+const SECTION_GLOSSAIRE: Section = {
   titre: "Glossaire",
-  description: `Les mots de Sovermap expliqués simplement${NBSP}: DNS, réseau (AS), société exploitante, maison mère, CDN, SecNumCloud, confirmé, probable.`,
-  chapo: "Les mots du site, en quelques mots chacun.",
-  sections: [
+  ancre: "glossaire",
+  blocs: [
+    { paragraphe: ["Les mots du site, en quelques mots chacun."] },
     {
-      blocs: [
-        {
-          liste: [
-            [
-              `DNS${NBSP}: l’annuaire d’Internet. Il traduit un nom en adresses de serveurs. Sovermap ne mesure que lui.`,
-            ],
-            ["Domaine : un nom enregistré auprès d’un registre, par exemple ", { valeur: "impots.gouv.fr" }, "."],
-            [
-              "Nom web : le nom sous lequel le site d’un domaine est servi, souvent ",
-              { valeur: "www." },
-              " suivi du domaine.",
-            ],
-            ["Serveurs de noms : les serveurs qui répondent pour un domaine dans le DNS."],
-            [
-              "DNSSEC : une signature qui permet de vérifier que les réponses du DNS d’une zone n’ont pas été modifiées en route. Sovermap ne juge pas l’absence de signature : il indique si le résolveur a pu vérifier les réponses de la zone.",
-            ],
-            ["CNAME : un alias. Un nom renvoie vers un autre nom."],
-            ["Adresse : une adresse IPv4 ou IPv6, où le nom mène."],
-            [
-              "AS (système autonome) : un réseau d’Internet, désigné par un numéro, par exemple ",
-              { valeur: "AS16276" },
-              ". Chaque adresse appartient au réseau qui l’annonce.",
-            ],
-            ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
-            ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
-            [
-              "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait supposer sa maison mère dans le même pays : il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE.",
-            ],
-            [
-              "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
-            ],
-            [
-              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
-            ],
-            [
-              "Pays du siège : le pays où la société qui sert le site a son siège, et celui de sa maison mère ; le plus éloigné des deux, le siège retenu, fait la catégorie. Ce n’est jamais l’emplacement des serveurs.",
-            ],
-            [
-              "CDN (réseau de diffusion) : un réseau placé devant un site, qui le sert aux visiteurs depuis ses propres serveurs.",
-            ],
-            ["Hébergé par : l’exploitant dont le réseau sert le site quand aucun CDN ne s’interpose."],
-            [
-              "Diffusé par : la société dont le CDN sert le site aux visiteurs. Derrière un CDN, l’hébergeur d’origine n’est pas observable depuis l’extérieur.",
-            ],
-            ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
-            [
-              "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Pour dire à qui appartient une société, elle et son groupe ne comptent qu’une fois, et il faut au moins une source extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société y déclare ne compte pas.",
-            ],
-            ["Probable : une seule source, cohérente."],
-            [
-              "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Sovermap ne devine jamais.",
-            ],
-            [
-              "Catégorie : le pays du siège, rangé en quatre catégories, de la plus proche à la plus éloignée. « France » ; « UE hors France » ; « Europe hors UE » (le Royaume-Uni, la Suisse, la Norvège…) ; « hors d’Europe ». Quand le pays est connu, il est toujours écrit avec elle (« États-Unis · hors d’Europe »). Pour un site, c’est la plus éloignée des catégories de la société qui le sert et de sa maison mère.",
-            ],
-            ["Hors UE : la société qui sert le site, ou sa maison mère, a son siège hors de l’Union européenne."],
-            [
-              `Périmètre «${NBSP}État${NBSP}» : les domaines en `,
-              { valeur: ".gouv.fr" },
-              ", plus ceux des services et établissements de l’État recensés par le Référentiel de l’organisation administrative de l’État (DILA) et l’Observatoire du SIG, plus ceux des opérateurs de l’État et des établissements publics d’enseignement supérieur (liste du ministère de l’Enseignement supérieur). Leur nombre du jour est sur la page ",
-              { lien: "Qualité", vers: "/qualite" },
-              ".",
-            ],
-            [
-              "SecNumCloud : une qualification de l’ANSSI pour des offres de cloud. Qu’une société ait au moins une offre qualifiée ne veut pas dire qu’un site qu’elle sert l’utilise.",
-            ],
-            ["Radiographie : la page d’un domaine, couche par couche, du nom au pays du siège."],
-            ["Journal : les changements d’hébergement confirmés par deux collectes successives, jour par jour."],
-          ],
-        },
+      liste: [
+        [
+          `DNS${NBSP}: l’annuaire d’Internet. Il traduit un nom en adresses de serveurs. Sovermap ne mesure que lui.`,
+        ],
+        ["Domaine : un nom enregistré auprès d’un registre, par exemple ", { valeur: "impots.gouv.fr" }, "."],
+        [
+          "Nom web : le nom sous lequel le site d’un domaine est servi, souvent ",
+          { valeur: "www." },
+          " suivi du domaine.",
+        ],
+        ["Serveurs de noms : les serveurs qui répondent pour un domaine dans le DNS."],
+        [
+          "DNSSEC : une signature qui permet de vérifier que les réponses du DNS d’une zone n’ont pas été modifiées en route. Sovermap ne juge pas l’absence de signature : il indique si le résolveur a pu vérifier les réponses de la zone.",
+        ],
+        ["CNAME : un alias. Un nom renvoie vers un autre nom."],
+        ["Adresse : une adresse IPv4 ou IPv6, où le nom mène."],
+        [
+          "AS (système autonome) : un réseau d’Internet, désigné par un numéro, par exemple ",
+          { valeur: "AS16276" },
+          ". Chaque adresse appartient au réseau qui l’annonce.",
+        ],
+        ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
+        ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
+        [
+          "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait supposer sa maison mère dans le même pays : il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE.",
+        ],
+        [
+          "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
+        ],
+        [
+          "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là. Il n’est jamais « non déterminé » : un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
+        ],
+        [
+          "Pays du siège : le pays où la société qui sert le site a son siège, et celui de sa maison mère ; le plus éloigné des deux, le siège retenu, fait la catégorie. Ce n’est jamais l’emplacement des serveurs.",
+        ],
+        [
+          "CDN (réseau de diffusion) : un réseau placé devant un site, qui le sert aux visiteurs depuis ses propres serveurs.",
+        ],
+        ["Hébergé par : l’exploitant dont le réseau sert le site quand aucun CDN ne s’interpose."],
+        [
+          "Diffusé par : la société dont le CDN sert le site aux visiteurs. Derrière un CDN, l’hébergeur d’origine n’est pas observable depuis l’extérieur.",
+        ],
+        ["Confirmé : pour chaque couche, au moins deux sources indépendantes concordent."],
+        [
+          "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Pour dire à qui appartient une société, elle et son groupe ne comptent qu’une fois, et il faut au moins une source extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société y déclare ne compte pas.",
+        ],
+        ["Probable : une seule source, cohérente."],
+        [
+          "Non déterminé : les sources manquent ou se contredisent ; le désaccord est montré. Sovermap ne devine jamais.",
+        ],
+        [
+          "Catégorie : le pays du siège, rangé en quatre catégories, de la plus proche à la plus éloignée. « France » ; « UE hors France » ; « Europe hors UE » (le Royaume-Uni, la Suisse, la Norvège…) ; « hors d’Europe ». Quand le pays est connu, il est toujours écrit avec elle (« États-Unis · hors d’Europe »). Pour un site, c’est la plus éloignée des catégories de la société qui le sert et de sa maison mère.",
+        ],
+        ["Hors UE : la société qui sert le site, ou sa maison mère, a son siège hors de l’Union européenne."],
+        [
+          `Périmètre «${NBSP}État${NBSP}» : les domaines en `,
+          { valeur: ".gouv.fr" },
+          ", plus ceux des services et établissements de l’État recensés par le Référentiel de l’organisation administrative de l’État (DILA) et l’Observatoire du SIG, plus ceux des opérateurs de l’État et des établissements publics d’enseignement supérieur (liste du ministère de l’Enseignement supérieur). Leur nombre du jour est sur la page ",
+          { lien: "Qualité", vers: "/qualite" },
+          ".",
+        ],
+        [
+          "SecNumCloud : une qualification de l’ANSSI pour des offres de cloud. Qu’une société ait au moins une offre qualifiée ne veut pas dire qu’un site qu’elle sert l’utilise.",
+        ],
+        ["Radiographie : la page d’un domaine, couche par couche, du nom au pays du siège."],
+        ["Journal : les changements d’hébergement confirmés par deux collectes successives, jour par jour."],
       ],
     },
   ],
-  sources: [
-    ["D’après ", { lien: "la méthode de Sovermap", vers: "/methode" }, "."],
-  ],
-  revision: REVISION_C5,
-});
+};
 
 export const pourquoi: PageDeTexte = soignee({
   chemin: "/pourquoi-ca-compte",
@@ -388,67 +377,56 @@ export const pourquoi: PageDeTexte = soignee({
   revision: REVISION_C5,
 });
 
-export const credits: PageDeTexte = soignee({
-  chemin: "/credits",
-  court: "Crédits",
-  titre: "Crédits",
-  description:
-    "Le code de Sovermap et sa licence, les polices sous licence libre, les logiciels libres et les fonds de carte dont il est fait.",
-  chapo: "Les polices, les logiciels et les données dont Sovermap est fait.",
-  sections: [
-    {
-      titre: "Le code",
-      blocs: [{ paragraphe: ["Le code est publié sous licence EUPL 1.2."] }],
-    },
-    {
-      titre: "Les polices",
-      blocs: [
-        {
-          paragraphe: [
-            "Les polices sont servies par le site lui-même, sous licence SIL Open Font License 1.1 ; leurs licences sont servies avec elles.",
-          ],
-        },
-        {
-          liste: [
-            ["Chakra Petch : Copyright 2018 The Chakra Petch Project Authors."],
-            ["Manrope : Copyright 2019 The Manrope Project Authors."],
-            ["IBM Plex Mono : Copyright 2017 IBM Corp."],
-          ],
-        },
-      ],
-    },
-    {
-      titre: "Les logiciels libres",
-      blocs: [
-        {
-          paragraphe: [
-            "Les logiciels libres du site et de la collecte, tirés de leurs dépendances, chacun avec sa version et sa licence :",
-          ],
-        },
-        // lib/credits.ts, written by scripts/credits.ts; tests/credits.test.ts fails when it no longer matches.
-        {
-          liste: LOGICIELS.map((l) => [`${l.nom}${l.version === null ? "" : ` ${l.version}`} (licence ${l.licence}).`]),
-        },
-      ],
-    },
-    {
-      titre: "Les données",
-      blocs: [
-        { paragraphe: ["Le fond de carte du globe : Natural Earth (domaine public)."] },
-        {
-          paragraphe: [
-            "Le fond de carte des territoires : IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0 ; contours simplifiés par Sovermap.",
-          ],
-        },
-        {
-          paragraphe: ["Les autres sources : voir la page ", { lien: "Sources", vers: "/sources" }, "."],
-        },
-      ],
-    },
-  ],
-  sources: [["Les licences des dépendances et des polices du site."], ["Le registre des sources de Sovermap."]],
-  revision: REVISION_C4,
-});
+/** The credits: sections of the page of the sources since chantier 5 (F), a page of its own before. */
+const SECTIONS_CREDITS: readonly Section[] = [
+  {
+    titre: "Le code",
+    ancre: "credits",
+    blocs: [{ paragraphe: ["Le code est publié sous licence EUPL 1.2."] }],
+  },
+  {
+    titre: "Les polices",
+    blocs: [
+      {
+        paragraphe: [
+          "Les polices sont servies par le site lui-même, sous licence SIL Open Font License 1.1 ; leurs licences sont servies avec elles.",
+        ],
+      },
+      {
+        liste: [
+          ["Chakra Petch : Copyright 2018 The Chakra Petch Project Authors."],
+          ["Manrope : Copyright 2019 The Manrope Project Authors."],
+          ["IBM Plex Mono : Copyright 2017 IBM Corp."],
+        ],
+      },
+    ],
+  },
+  {
+    titre: "Les logiciels libres",
+    blocs: [
+      {
+        paragraphe: [
+          "Les logiciels libres du site et de la collecte, tirés de leurs dépendances, chacun avec sa version et sa licence :",
+        ],
+      },
+      // lib/credits.ts, written by scripts/credits.ts; tests/credits.test.ts fails when it no longer matches.
+      {
+        liste: LOGICIELS.map((l) => [`${l.nom}${l.version === null ? "" : ` ${l.version}`} (licence ${l.licence}).`]),
+      },
+    ],
+  },
+  {
+    titre: "Les données",
+    blocs: [
+      { paragraphe: ["Le fond de carte du globe : Natural Earth (domaine public)."] },
+      {
+        paragraphe: [
+          "Le fond de carte des territoires : IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0 ; contours simplifiés par Sovermap.",
+        ],
+      },
+    ],
+  },
+];
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/radiographie-de-sovermap",
@@ -863,7 +841,7 @@ export const confidentialite: PageDeTexte = soignee({
 /** Every text page, in the order of the site's footer. */
 export const sources: PageDeTexte = soignee({
   chemin: "/sources",
-  court: "Sources",
+  court: "Sources et licences",
   titre: "Sources et attributions",
   description:
     "Les sources de Sovermap : leur registre public, ses décisions, les téléchargements du jour et les attributions, avec la date réelle de chaque fichier.",
@@ -900,8 +878,12 @@ export const sources: PageDeTexte = soignee({
         },
       ],
     },
+    ...SECTIONS_CREDITS,
   ],
-  sources: [["Le registre des sources de Sovermap : ses règles et ses décisions possibles."]],
+  sources: [
+    ["Le registre des sources de Sovermap : ses règles et ses décisions possibles."],
+    ["Les licences des dépendances et des polices du site."],
+  ],
   revision: REVISION_C5,
 });
 
@@ -1055,7 +1037,7 @@ export const planDuSite: PageDeTexte = soignee({
               " : qui héberge les sites de l’État, en chiffres du jour.",
             ],
             [{ lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, "."],
-            [{ lien: "Le glossaire", vers: "/glossaire" }, "."],
+            [{ lien: "Le glossaire", vers: "/questions-frequentes#glossaire" }, "."],
             [{ lien: "Citer Sovermap", vers: "/citer" }, " : la référence à écrire, avec la date."],
             [{ lien: "Sovermap passé à sa propre radiographie", vers: "/radiographie-de-sovermap" }, "."],
           ],
@@ -1070,7 +1052,7 @@ export const planDuSite: PageDeTexte = soignee({
             [{ lien: "À propos", vers: "/a-propos" }, "."],
             [{ lien: "Signaler une erreur", vers: "/corrections" }, "."],
             [{ lien: "Confidentialité", vers: "/confidentialite" }, "."],
-            [{ lien: "Crédits", vers: "/credits" }, "."],
+            [{ lien: "Crédits", vers: "/sources#credits" }, "."],
             [{ lien: "Mentions légales", vers: "/mentions-legales" }, "."],
           ],
         },
@@ -1177,7 +1159,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           " des domaines du chiffre du jour, la mesure ne permet pas de conclure, et pour ",
           { donnee: "mereNonTrouvee" },
           ", la maison mère n’a pas été trouvée. Cela ne dit rien du site lui-même : c’est une limite de ce qu’on peut établir de l’extérieur. Les autres mots de la mesure sont dans le ",
-          { lien: "glossaire", vers: "/glossaire" },
+          { lien: "glossaire", vers: "/questions-frequentes#glossaire" },
           ".",
         ],
       },
@@ -1369,7 +1351,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
 
 export const questionsFrequentes: PageDeTexte = soignee({
   chemin: "/questions-frequentes",
-  court: "Questions fréquentes",
+  court: "Questions et glossaire",
   titre: "Questions fréquentes : qui héberge les sites de l’État ?",
   description:
     "Qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’UE, que veut dire « non déterminé » : les réponses, avec les chiffres du jour.",
@@ -1382,6 +1364,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
       blocs: [{ liste: QUESTIONS.map((q) => [{ lien: q.question, vers: `/questions-frequentes#${q.ancre}` }]) }],
     },
     ...QUESTIONS.map((q) => ({ titre: q.question, ancre: q.ancre, blocs: q.blocs })),
+    SECTION_GLOSSAIRE,
   ],
   sources: [
     [
@@ -1395,7 +1378,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
       "La ",
       { lien: "méthode", vers: "/methode" },
       " et le ",
-      { lien: "glossaire", vers: "/glossaire" },
+      { lien: "glossaire", vers: "/questions-frequentes#glossaire" },
       " de Sovermap.",
     ],
     ["Pour les textes de droit : ", { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, " et ses sources."],
@@ -1520,13 +1503,11 @@ export const PAGES_DE_TEXTE: readonly PageDeTexte[] = [
   methode,
   pourquoi,
   questionsFrequentes,
-  glossaire,
   sources,
   citer,
   radiographieDeSovermap,
   corrections,
   confidentialite,
-  credits,
   mentionsLegales,
   planDuSite,
 ];

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { redirections } from "./lib/anciennes-adresses";
 import { enTetesDeCache } from "./lib/cache";
 import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
@@ -39,6 +40,10 @@ const nextConfig: NextConfig = {
       // The data pages, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
       ...enTetesDeCache(),
     ];
+  },
+  // The pages merged into another (chantier 5, F): a permanent redirect each, behind an open door only.
+  async redirects() {
+    return redirections();
   },
   // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
   async rewrites() {
