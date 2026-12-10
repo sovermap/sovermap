@@ -91,6 +91,7 @@ describe("the site's structured data (D.7, H.3)", () => {
         {
           "@type": "WebSite",
           name: "Sovermap",
+          alternateName: ["Sovermap — Qui héberge l’État ?", "Sovermap — Who hosts the French State?"],
           url: "https://sovermap.com/",
           publisher: { "@id": "https://sovermap.com/#organisation" },
         },

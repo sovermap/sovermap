@@ -2,6 +2,7 @@
 // the site's structured data. Pure: the pages, the sitemap routes and the tests share it.
 import type { Metadata, Viewport } from "next";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { en } from "@/lib/i18n/en";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
@@ -219,7 +220,7 @@ export function metadonneesTexte(
 
 /**
  * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
- * page, which Google reads for the site's name) and Organization (Sovermap, the site's address, its logo, its GitHub
+ * page, which Google reads for the site's name, with its alternate name: the name, a dash and the question, in each language) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
  * is named: the publisher's name is on the legal notices only, out of the indexes (the owner's point 05).
  */
@@ -228,7 +229,13 @@ export function jsonLdSite(origine: string): string {
   const donnees = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", name: fr.site.name, url: `${origine}/`, publisher: { "@id": organisation } },
+      {
+        "@type": "WebSite",
+        name: fr.site.name,
+        alternateName: [`${fr.site.name} — ${fr.site.question}`, `${en.site.name} — ${en.site.question}`],
+        url: `${origine}/`,
+        publisher: { "@id": organisation },
+      },
       {
         "@type": "Organization",
         "@id": organisation,
