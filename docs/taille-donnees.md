@@ -22,7 +22,7 @@
 
 ## 2. Quand on atteindra 800 Mo et 1 Go
 
-On part de 114 Mo le 10/12/2026 et de deux rythmes mesurés :
+On part de 114 Mo le 10/12/2026 (les 111 Mo que GitHub donnait avant la collecte du jour, plus environ 3 Mo pour cette collecte, au rythme calme) et de deux rythmes mesurés :
 
 - **3,0 Mo par jour** : la moyenne des quatre derniers jours « calmes » (du 05 au 09/12) ;
 - **5,5 Mo par jour** : la moyenne depuis le 01/12, qui contient les jours où des champs ont été ajoutés.
@@ -32,7 +32,7 @@ On part de 114 Mo le 10/12/2026 et de deux rythmes mesurés :
 | 5,5 Mo par jour | 14/04/2027 | 25/05/2027 |
 | 3,0 Mo par jour | 27/07/2027 | 10/10/2027 |
 
-Ce que la partie K peut changer : le champ nouveau de la couche réseau (schéma 4) ajoute quelques pour cent par fiche ; le rejeu écrit une série à part, qu'il **remplace** à chaque recalcul (jamais empilée) : il ajoute une taille fixe, pas un rythme. À mesurer après le premier rejeu (relever la taille avant et après, au journal).
+Ce que la partie K peut changer : le champ nouveau de la couche réseau (schéma 4) ajoute environ 9 Mo, une seule fois (mesuré le 10/12/2026 sur un seizième des fragments de `donnees`, dans un dépôt d'essai hors du projet : 46 ko un jour normal, 616 ko le premier jour du schéma 4, soit environ 570 ko de plus, seize fois) ; le rejeu écrit une série à part, qu'il **remplace** à chaque recalcul (jamais empilée) : il ajoute une taille fixe, pas un rythme. À mesurer après le premier rejeu (relever la taille avant et après, au journal).
 
 ## 3. Refaire la mesure à la main
 
