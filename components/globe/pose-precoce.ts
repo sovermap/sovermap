@@ -82,8 +82,10 @@ export function poserLePoster(conteneur: HTMLElement): void {
       conteneur.dataset["pose"] = "oui";
     });
   };
-  // One frame first: the text has been laid out, so the fonts it uses are loading, and « ready » waits for them.
+  // One frame first, and the layout read in it: the text is laid out, so the fonts it uses are loading, and « ready »
+  // waits for them (without that read, a page parsed in one piece may find « ready » already kept, with the fallback font).
   requestAnimationFrame(() => {
+    void conteneur.offsetWidth;
     void (document.fonts?.ready ?? Promise.resolve()).then(placer);
   });
 }

@@ -246,7 +246,10 @@ async function ecartsDesPlaques(page: Page): Promise<string[]> {
       .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
       .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
     const ecarts: string[] = [];
-    if (plaques.length === 0) ecarts.push(`aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`);
+    if (plaques.length === 0)
+      ecarts.push(
+        `aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`,
+      );
     for (const [i, a] of plaques.entries()) {
       for (const b of plaques.slice(i + 1)) {
         if (a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1)
@@ -256,7 +259,8 @@ async function ecartsDesPlaques(page: Page): Promise<string[]> {
     const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
       (l) => Number(getComputedStyle(l).opacity) > 0,
     );
-    for (const t of traits) if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
+    for (const t of traits)
+      if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
     return ecarts;
   });
 }
@@ -269,7 +273,9 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
   // The wheel zooms toward the pointer: put it on France, where the plates crowd.
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as { pays: { c: string; lx: number; ly: number }[] };
+  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+    pays: { c: string; lx: number; ly: number }[];
+  };
   const france = monde.pays.find((p) => p.c === "FR");
   const boite = await page.locator(".scene").boundingBox();
   const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
@@ -599,38 +605,49 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     expect(vues.length).toBeGreaterThanOrEqual(2);
   });
 
-  test("la pose précoce place les plaques là où le composant les place, à un pixel près", async ({ page }) => {
-    // First load: no script of the application, so the plates are placed by the page's own small script alone.
-    await page.route("**/*.js", (route) => route.abort());
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 });
-    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-    const precoce = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
-    expect(precoce.length).toBeGreaterThanOrEqual(2);
-    // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
-    const autre = await page.context().newPage();
-    await autre.route("**/globe/monde.json", () => new Promise(() => {}));
-    await autre.route(
-      (url) => url.pathname === "/",
-      async (route) => {
-        const reponse = await route.fetch();
-        const corps = (await reponse.text()).replace(/<script>"use strict";\(\(\)=>\{[\s\S]*?<\/script>/, "");
-        expect(corps).not.toContain("currentScript");
-        await route.fulfill({ response: reponse, body: corps });
-      },
-    );
-    await autre.goto("/");
-    await expect(autre.locator(".scene")).toHaveAttribute("data-pose", "oui");
-    await autre.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-    const composant = await plaquesPosees(autre);
-    for (const p of precoce) {
-      const q = composant.find((r) => r.code === p.code);
-      expect(q?.visible, `la plaque ${p.code} est vue dans les deux cas`).toBe("oui");
-      expect(Math.abs((q?.x ?? 1e6) - p.x), `la plaque ${p.code}, x`).toBeLessThanOrEqual(1);
-      expect(Math.abs((q?.y ?? 1e6) - p.y), `la plaque ${p.code}, y`).toBeLessThanOrEqual(1);
-    }
-    await autre.close();
-  });
+  // With the fonts slowed down, the early pose must still wait for them: placed with the fallback font, the plates
+  // would move when the real one arrives.
+  for (const retardPolices of [0, 400]) {
+    test(`la pose précoce place les plaques là où le composant les place, à un pixel près (polices retardées de ${retardPolices} ms)`, async ({
+      page,
+    }) => {
+      // First load: no script of the application, so the plates are placed by the page's own small script alone.
+      await page.route("**/*.js", (route) => route.abort());
+      if (retardPolices > 0)
+        await page.route("**/*.woff2", async (route) => {
+          await new Promise((fini) => setTimeout(fini, retardPolices));
+          await route.continue();
+        });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui", { timeout: 2500 + retardPolices });
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+      const precoce = (await plaquesPosees(page)).filter((p) => p.visible === "oui");
+      expect(precoce.length).toBeGreaterThanOrEqual(2);
+      // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
+      const autre = await page.context().newPage();
+      await autre.route("**/globe/monde.json", () => new Promise(() => {}));
+      await autre.route(
+        (url) => url.pathname === "/",
+        async (route) => {
+          const reponse = await route.fetch();
+          const corps = (await reponse.text()).replace(/<script>"use strict";\(\(\)=>\{[\s\S]*?<\/script>/, "");
+          expect(corps).not.toContain("currentScript");
+          await route.fulfill({ response: reponse, body: corps });
+        },
+      );
+      await autre.goto("/");
+      await expect(autre.locator(".scene")).toHaveAttribute("data-pose", "oui");
+      await autre.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+      const composant = await plaquesPosees(autre);
+      for (const p of precoce) {
+        const q = composant.find((r) => r.code === p.code);
+        expect(q?.visible, `la plaque ${p.code} est vue dans les deux cas`).toBe("oui");
+        expect(Math.abs((q?.x ?? 1e6) - p.x), `la plaque ${p.code}, x`).toBeLessThanOrEqual(1);
+        expect(Math.abs((q?.y ?? 1e6) - p.y), `la plaque ${p.code}, y`).toBeLessThanOrEqual(1);
+      }
+      await autre.close();
+    });
+  }
 });
 
 /**
@@ -717,7 +734,9 @@ test.describe("le globe arrive d'un coup", () => {
       await expect(page.locator(selecteur)).toHaveCSS("transition-duration", "0s");
   });
 
-  test("sans la 3D, l'image fixe montre le quadrillage, les côtes, les fils et les plaques entières", async ({ page }) => {
+  test("sans la 3D, l'image fixe montre le quadrillage, les côtes, les fils et les plaques entières", async ({
+    page,
+  }) => {
     // The map never arrives: the poster stays.
     await page.route("**/globe/monde.json", () => new Promise(() => {}));
     await page.goto("/");

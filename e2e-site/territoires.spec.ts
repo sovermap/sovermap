@@ -488,6 +488,32 @@ test("carte : si la liste des communes ne se charge pas, le panneau le dit et pr
   await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
 });
 
+test("carte : un département choisi avant l'arrivée de l'index attend l'index, et le panneau s'affiche d'un coup, jamais avec « Chargement »", async ({
+  page,
+}) => {
+  const t = fr.carteTerritoires.commun.recherche;
+  // Every change of the page is watched from its first byte: the loading line must never have been there, even for a frame.
+  await page.addInitScript((mot: string) => {
+    const etat = window as unknown as { __chargementVu: boolean };
+    etat.__chargementVu = false;
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes(mot) === true) etat.__chargementVu = true;
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  }, t.chargement);
+  // The index comes late (1.2 s): the click on the département comes before it.
+  await page.route("**/territoires/communes.json", async (route) => {
+    await new Promise((fini) => setTimeout(fini, 1200));
+    await route.continue();
+  });
+  await page.goto("/territoires");
+  await pret(page);
+  await page.locator("#t-35").click();
+  await bouton(page, /^Ille-et-Vilaine/).click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
+  expect(await page.evaluate(() => (window as unknown as { __chargementVu: boolean }).__chargementVu)).toBe(false);
+});
+
 test("carte : une région d'outre-mer choisie ne laisse aucune forme d'un autre territoire autour d'elle", async ({
   page,
 }) => {

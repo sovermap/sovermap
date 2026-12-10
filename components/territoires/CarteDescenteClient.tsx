@@ -46,6 +46,9 @@ type Props = {
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+/** The list of a département's communes comes from the index, unless it is the page's own département (already in the page). */
+const listeVientDeLIndex = (dep: string | null, depart: Choix, communesDuDepart: Props["communesDuDepart"]): boolean =>
+  dep !== null && !(dep === depart.dep && communesDuDepart !== undefined);
 /** French alphabetical order, with one collator for all the sorts (`localeCompare(…, "fr")` builds one per call). */
 const COLLATEUR = new Intl.Collator("fr");
 const parNom = (a: string, b: string) => COLLATEUR.compare(a, b);
@@ -91,12 +94,21 @@ export function CarteDescenteClient({
    * the panel and the framing follow (about 200 ms on a phone). Measured on 04/12/2026: the interaction used to wait for
    * all of it before its first paint (INP 300 ms, over the budget of 100).
    */
-  const setChoix = (c: Choix) => {
-    window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c), 0));
-  };
   const [pret, setPret] = useState(false);
   const [tactile, setTactile] = useState(false);
   const [communes, setCommunes] = useState<IndexCommunes | null>(null);
+  const setChoix = (c: Choix) => {
+    const appliquer = () => window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c), 0));
+    if (communes !== null || !listeVientDeLIndex(c.dep, depart, communesDuDepart)) appliquer();
+    // The list of a département comes from the index of the communes: the choice waits for it (a moment, and only before
+    // the page's own preload has finished), so that the panel appears whole, never with a « Chargement » line. On a
+    // failure it applies at once: the panel says so and offers a new try.
+    else
+      chargerIndexCommunes().then((i) => {
+        setCommunes(i);
+        appliquer();
+      }, appliquer);
+  };
   /** The département whose list could not load: its panel says so and offers a new try; another département tries again. */
   const [echec, setEchec] = useState<string | null>(null);
   /** The commune found by the search: its row is lit in the list and brought into view. */
@@ -199,8 +211,17 @@ export function CarteDescenteClient({
     const lu = lire("carte", (v) => validerEtat(v, new Set(regions.map((r) => r.code)), depParCode, plan));
     if (lu !== null) {
       saut.current = true;
-      // Not in the effect's own body (a render of its own, after the page is hydrated).
-      queueMicrotask(() => setChoixDirect(lu.choix));
+      // Not in the effect's own body (a render of its own, after the page is hydrated); after the index of the
+      // communes when the list needs it, so that the panel appears whole.
+      if (listeVientDeLIndex(lu.choix.dep, depart, communesDuDepart)) {
+        chargerIndexCommunes().then(
+          (i) => {
+            setCommunes(i);
+            setChoixDirect(lu.choix);
+          },
+          () => setChoixDirect(lu.choix),
+        );
+      } else queueMicrotask(() => setChoixDirect(lu.choix));
       choixRef.current = lu.choix;
       if (lu.vue !== null) ecrire(lu.vue);
       else cadrerChoix(lu.choix, true);
