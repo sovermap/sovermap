@@ -1,7 +1,7 @@
 "use client";
 
 // The search of a commune (chantier 4, the map of the territories): a field, its state said aloud, its results,
-// each a link to the commune's page. The index of the communes is loaded whole at the first use (never piecemeal, which
+// each a link to the commune's page. The index of the communes is loaded whole, once (by the map a moment after its first display, or by the search at its first use; never piecemeal, which
 // would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. The map may
 // take the choice itself (`onChoisir`: centre the map on the commune's département) when it can show it; otherwise (the
 // commune's département has no shape on the map) the link does what a link does, and Enter opens the commune's page.
@@ -53,12 +53,12 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
   const id = useId();
   const [saisie, setSaisie] = useState("");
   const [index, setIndex] = useState<IndexCommunes | null>(null);
-  const [etat, setEtat] = useState<"repos" | "chargement" | "pret" | "erreur">("repos");
+  const [etat, setEtat] = useState<"repos" | "pret" | "erreur">("repos");
   const demande = useRef(false);
   const charger = () => {
     if (demande.current) return;
     demande.current = true;
-    setEtat("chargement");
+    setEtat("repos");
     chargerIndexCommunes()
       .then((i) => {
         setIndex(i);
@@ -100,13 +100,7 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
         }}
       />
       <p className="recherche-etat" aria-live="polite">
-        {etat === "chargement" && tape
-          ? t.recherche.chargement
-          : etat === "erreur"
-            ? t.recherche.erreur
-            : tape && index !== null
-              ? t.recherche.nombre(resultats.length)
-              : null}
+        {etat === "erreur" ? t.recherche.erreur : tape && index !== null ? t.recherche.nombre(resultats.length) : null}
       </p>
       {resultats.length > 0 ? (
         <ul className="recherche-resultats">

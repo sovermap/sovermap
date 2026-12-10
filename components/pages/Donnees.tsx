@@ -17,7 +17,7 @@ import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, jsonLdDataset, partageDe } from "@/lib/referencement";
+import { alternatesDe, jsonLdDataset, partageDe, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
@@ -27,11 +27,12 @@ const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
 
 export function metadonneesDonnees(langue: Langue): Metadata {
   const t = motsDe(langue);
+  const titre = titreDePage("/donnees", t.titre, langue);
   return {
-    title: t.titre,
+    title: titre,
     description: t.description,
     alternates: alternatesDe(langue, "/donnees"),
-    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(t.titre), t.description, langue),
+    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(titre), t.description, langue),
   };
 }
 

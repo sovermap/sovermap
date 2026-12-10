@@ -32,16 +32,23 @@ import {
 } from "./vue-carte";
 
 type Choix = { region: string | null; dep: string | null };
+/** What the panel lists of a commune: its code, its name and its number of domains. */
+export type CommuneDeListe = { code: string; nom: string; n: number };
 type Props = {
   langue: Langue;
   regions: TerritoireCarte[];
   departements: TerritoireCarte[];
   plan: Plan;
   depart: Choix;
+  /** The communes of the département the page is about (its page has them already): its list needs no load. */
+  communesDuDepart?: readonly CommuneDeListe[] | undefined;
   children: ReactNode;
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+/** The list of a département's communes comes from the index, unless it is the page's own département (already in the page). */
+const listeVientDeLIndex = (dep: string | null, depart: Choix, communesDuDepart: Props["communesDuDepart"]): boolean =>
+  dep !== null && !(dep === depart.dep && communesDuDepart !== undefined);
 /** French alphabetical order, with one collator for all the sorts (`localeCompare(…, "fr")` builds one per call). */
 const COLLATEUR = new Intl.Collator("fr");
 const parNom = (a: string, b: string) => COLLATEUR.compare(a, b);
@@ -67,7 +74,15 @@ function validerEtat(
   return { choix: { region, dep: dep?.code ?? null }, vue: validerVue(vue, plan) };
 }
 
-export function CarteDescenteClient({ langue, regions, departements, plan, depart, children }: Props) {
+export function CarteDescenteClient({
+  langue,
+  regions,
+  departements,
+  plan,
+  depart,
+  communesDuDepart,
+  children,
+}: Props) {
   const t = CARTE_TERRITOIRES[langue];
   const { nombre } = formats(langue);
   const racine = useRef<HTMLDivElement>(null);
@@ -79,12 +94,21 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
    * the panel and the framing follow (about 200 ms on a phone). Measured on 04/12/2026: the interaction used to wait for
    * all of it before its first paint (INP 300 ms, over the budget of 100).
    */
-  const setChoix = (c: Choix) => {
-    window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c), 0));
-  };
   const [pret, setPret] = useState(false);
   const [tactile, setTactile] = useState(false);
   const [communes, setCommunes] = useState<IndexCommunes | null>(null);
+  const setChoix = (c: Choix) => {
+    const appliquer = () => window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c), 0));
+    if (communes !== null || !listeVientDeLIndex(c.dep, depart, communesDuDepart)) appliquer();
+    // The list of a département comes from the index of the communes: the choice waits for it (a moment, and only before
+    // the page's own preload has finished), so that the panel appears whole, never with a « Chargement » line. On a
+    // failure it applies at once: the panel says so and offers a new try.
+    else
+      chargerIndexCommunes().then((i) => {
+        setCommunes(i);
+        appliquer();
+      }, appliquer);
+  };
   /** The département whose list could not load: its panel says so and offers a new try; another département tries again. */
   const [echec, setEchec] = useState<string | null>(null);
   /** The commune found by the search: its row is lit in the list and brought into view. */
@@ -187,8 +211,17 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
     const lu = lire("carte", (v) => validerEtat(v, new Set(regions.map((r) => r.code)), depParCode, plan));
     if (lu !== null) {
       saut.current = true;
-      // Not in the effect's own body (a render of its own, after the page is hydrated).
-      queueMicrotask(() => setChoixDirect(lu.choix));
+      // Not in the effect's own body (a render of its own, after the page is hydrated); after the index of the
+      // communes when the list needs it, so that the panel appears whole.
+      if (listeVientDeLIndex(lu.choix.dep, depart, communesDuDepart)) {
+        chargerIndexCommunes().then(
+          (i) => {
+            setCommunes(i);
+            setChoixDirect(lu.choix);
+          },
+          () => setChoixDirect(lu.choix),
+        );
+      } else queueMicrotask(() => setChoixDirect(lu.choix));
       choixRef.current = lu.choix;
       if (lu.vue !== null) ecrire(lu.vue);
       else cadrerChoix(lu.choix, true);
@@ -486,11 +519,32 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
   // The list of the communes, once a département is chosen.
   const depChoisi = choix.dep === null ? undefined : depParCode.get(choix.dep);
   const codeChoisi = depChoisi?.code ?? null;
+  // The page of a département has its communes already: no load for its list. Every other list comes from the index, which
+  // is fetched whole a moment after the page is shown, so that a click finds it there.
+  const listeDeLaPage = codeChoisi !== null && codeChoisi === depart.dep && communesDuDepart !== undefined;
   useEffect(() => {
-    if (codeChoisi === null || communes !== null || echec === codeChoisi) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData === true) return;
+    let annule = false;
+    const lancer = () => {
+      chargerIndexCommunes().then(
+        (i) => {
+          if (!annule) setCommunes(i);
+        },
+        () => {},
+      );
+    };
+    const minuterie = window.setTimeout(lancer, 1500);
+    return () => {
+      annule = true;
+      window.clearTimeout(minuterie);
+    };
+  }, []);
+  useEffect(() => {
+    if (codeChoisi === null || listeDeLaPage || communes !== null || echec === codeChoisi) return;
     chargerIndexCommunes().then(setCommunes, () => setEchec(codeChoisi));
-  }, [codeChoisi, communes, echec]);
-  const enEchec = codeChoisi !== null && echec === codeChoisi;
+  }, [codeChoisi, listeDeLaPage, communes, echec]);
+  const enEchec = codeChoisi !== null && echec === codeChoisi && !listeDeLaPage;
 
   useEffect(() => {
     const ul = liste.current;
@@ -508,13 +562,13 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
     [departements, region, codeChoisi],
   );
   // The commune list of a département: 20 000 communes filtered and sorted once per département, not at each render.
-  const communesDuDep = useMemo(
-    () =>
-      codeChoisi === null || communes === null
-        ? []
-        : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom)),
-    [communes, codeChoisi],
-  );
+  const communesDuDep = useMemo((): CommuneDeListe[] => {
+    if (codeChoisi === null) return [];
+    if (listeDeLaPage) return [...(communesDuDepart ?? [])].sort((a, b) => parNom(a.nom, b.nom));
+    return communes === null
+      ? []
+      : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom));
+  }, [communes, codeChoisi, listeDeLaPage, communesDuDepart]);
 
   const choisirRegion = (code: string) => {
     const seul = departements.filter((d) => d.region === code);
@@ -645,7 +699,7 @@ export function CarteDescenteClient({ langue, regions, departements, plan, depar
                 <h4>
                   {enEchec
                     ? t.commun.recherche.erreur
-                    : communes === null
+                    : communes === null && !listeDeLaPage
                       ? t.commun.recherche.chargement
                       : t.carte.communes(nombre(communesDuDep.length))}
                 </h4>

@@ -1212,6 +1212,46 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     ],
   },
   {
+    ancre: "cloud-souverain",
+    question: "Qu’appelle-t-on un cloud souverain ?",
+    blocs: [
+      {
+        paragraphe: [
+          "Il n’y a pas de définition unique, et Sovermap n’en retient aucune : il ne dit jamais qu’un hébergement est souverain ou ne l’est pas. Le plus souvent, le mot désigne un cloud dont le fournisseur n’est soumis qu’au droit européen, ou français, et non à une loi étrangère qui pourrait lui imposer de communiquer des données.",
+        ],
+      },
+      {
+        paragraphe: [
+          "Ce que Sovermap mesure aide à en juger : le pays du siège de la société qui sert chaque site, et celui de sa maison mère, avec la source de chaque lien. Les deux questions qui précèdent en parlent : le CLOUD Act et SecNumCloud (la qualification de l’ANSSI). Les textes, cités et datés, sont dans ",
+          { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "hebergeurs-francais",
+    question: "Quels hébergeurs français servent les sites de l’État ?",
+    blocs: [
+      {
+        paragraphe: [
+          "Le ",
+          { donnee: "jour" },
+          ", ",
+          { donnee: "france" },
+          `${NBSP}domaines de l’État ont leur site, leurs serveurs de noms ou leur courriel chez un exploitant dont le siège retenu est en France, quel que soit le niveau de preuve. La page de `,
+          { lien: "la France", vers: "/pays/france" },
+          " liste ces exploitants, chacun avec ses domaines.",
+        ],
+      },
+      {
+        paragraphe: [
+          "Le siège retenu est le plus éloigné des deux : celui de la société, ou celui de sa maison mère. Une société française dont la maison mère est à l’étranger compte donc pour l’étranger. Sovermap ne recommande aucun hébergeur.",
+        ],
+      },
+    ],
+  },
+  {
     ancre: "societes",
     question: "Quelles sociétés ou quels organismes servent les sites de l’État ?",
     blocs: [

@@ -91,6 +91,7 @@ describe("the site's structured data (D.7, H.3)", () => {
         {
           "@type": "WebSite",
           name: "Sovermap",
+          alternateName: ["Sovermap — Qui héberge l’État ?", "Sovermap — Who hosts the French State?"],
           url: "https://sovermap.com/",
           publisher: { "@id": "https://sovermap.com/#organisation" },
         },
@@ -192,5 +193,30 @@ describe("the page of a company's list (D.7, canonical address)", () => {
     expect(numeroDePage(450, 0)).toBe(1);
     expect(numeroDePage(450, Number.NaN)).toBe(1);
     expect(numeroDePage(0, 1)).toBe(1);
+  });
+});
+
+describe("the titles of the pages whose name alone says too little (chantier 5, I)", () => {
+  const NBSP = String.fromCharCode(0xa0);
+
+  it("are used for the tab, and only there: a page without one keeps its own title", async () => {
+    const { titreDePage } = await import("@/lib/referencement");
+    expect(titreDePage("/journal", "Le journal", "fr")).toBe(`Le journal${NBSP}: changements d’hébergement des sites`);
+    expect(titreDePage("/journal", "The journal", "en")).toBe("The journal: changes in public sites’ hosting");
+    expect(titreDePage("/qualite", "La qualité", "fr")).toBe("La qualité");
+  });
+
+  it("each say what the page holds, are different from one another, and stay short enough for a result", async () => {
+    const { fr } = await import("@/lib/i18n/fr");
+    const { en } = await import("@/lib/i18n/en");
+    for (const d of [fr, en]) {
+      const titres = Object.values(d.meta.titresDePages);
+      expect(titres).toHaveLength(6);
+      expect(new Set(titres).size).toBe(titres.length);
+      // Under about 60 characters in a result (Google cuts by width), « · Sovermap » that follows each one included.
+      for (const t of titres) expect(d.meta.titre(t).length, t).toBeLessThanOrEqual(60);
+    }
+    // French typography: a no-break space before « : » and « ? », never a plain one.
+    for (const t of Object.values(fr.meta.titresDePages)) expect(t, t).not.toMatch(/ [:?]/);
   });
 });

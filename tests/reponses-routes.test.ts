@@ -49,7 +49,7 @@ const FICHIERS: Record<string, unknown> = {
   },
   "index/ministeres.json": { "00000000-0000-4000-8000-000000000001": { nom: "Ministère A", domaines: ["a.gouv.fr"] } },
   "index/exploitants.json": { a: societe, b: societe },
-  "index/pays.json": { US: { domaines: 10, domainesEtat: 7 } },
+  "index/pays.json": { US: { domaines: 10, domainesEtat: 7 }, FR: { domaines: 30, domainesEtat: 12 } },
 };
 /** The reader answers each file, except the ones the test takes away or makes unreadable. */
 function lire(sauf: Record<string, "indisponible" | "absent"> = {}) {
@@ -114,6 +114,7 @@ describe("the page of answers (components/pages/Reponses.tsx)", () => {
       ministeres: "1",
       exploitants: "2",
       etatsUnis: "7",
+      france: "12",
     });
     // « Citer » names the reference and the headline figure: no other file than the headline's.
     lecteur.fichier.mockClear();
