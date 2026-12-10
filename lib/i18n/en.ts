@@ -547,18 +547,26 @@ export const en = {
     groupes: "Domains, by operator",
     sansSociete: "Operator undetermined",
     ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
-    /** The constellation (DESIGN.md §5). */
-    constellation: {
-      titre: "Constellation",
-      legende: "Constellation legend",
-      genres: {
-        "hors-ue": "Retained headquarters outside the European Union",
-        ue: "Retained headquarters in France or in the Union",
-        inconnu: "Operator or parent company undetermined",
+    /** “Who serves its sites, and from where”: one sentence, then the operators in a table (chantier 5, G; DESIGN.md §5). */
+    serveurs: {
+      titre: "Who serves its sites, and from where",
+      colonnes: { exploitant: "Operator", siege: "Retained headquarters", sites: "Sites", part: "Share" },
+      /** The line that adds up the operators past the first ten. */
+      autres: (n: number) => (n === 1 ? "1 other operator" : `${n} other operators`),
+      moinsDeUn: "<1%",
+      /** The reading sentence: the sites by seat, then the operator that serves the most. */
+      phrase: (total: number, texte: string, parties: string, premier: string | null) =>
+        `Out of ${texte} ${total === 1 ? "site" : "sites"}: ${parties}.${premier === null ? "" : ` ${premier}`}`,
+      parties: {
+        france: (n: string) => `${n} served from France`,
+        franceUn: "1 served from France",
+        ue: (n: string) => `${n} from the rest of the European Union`,
+        europe: (n: string) => `${n} from the rest of Europe`,
+        monde: (n: string) => `${n} from the rest of the world`,
+        inconnu: (n: string) => `${n} with no headquarters determined`,
       },
-      taille: "One disc per site; one group per operator, larger with more sites.",
-      libelleGroupe: (nom: string, n: number, genre: string) =>
-        `${nom}: ${n === 1 ? "1 site" : `${n} sites`}, ${genre.charAt(0).toLowerCase()}${genre.slice(1)}`,
+      premier: (nom: string, n: number, texte: string) =>
+        `Largest operator: ${nom}, ${n === 1 ? "1 site" : `${texte} sites`}.`,
     },
     source: "Source: Référentiel de l’organisation administrative de l’État (DILA), and the day’s collection.",
     /** “Compare two ministries” (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
