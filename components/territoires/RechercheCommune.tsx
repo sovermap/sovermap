@@ -53,12 +53,12 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
   const id = useId();
   const [saisie, setSaisie] = useState("");
   const [index, setIndex] = useState<IndexCommunes | null>(null);
-  const [etat, setEtat] = useState<"repos" | "chargement" | "pret" | "erreur">("repos");
+  const [etat, setEtat] = useState<"repos" | "pret" | "erreur">("repos");
   const demande = useRef(false);
   const charger = () => {
     if (demande.current) return;
     demande.current = true;
-    setEtat("chargement");
+    setEtat("repos");
     chargerIndexCommunes()
       .then((i) => {
         setIndex(i);
@@ -100,13 +100,7 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
         }}
       />
       <p className="recherche-etat" aria-live="polite">
-        {etat === "chargement" && tape
-          ? t.recherche.chargement
-          : etat === "erreur"
-            ? t.recherche.erreur
-            : tape && index !== null
-              ? t.recherche.nombre(resultats.length)
-              : null}
+        {etat === "erreur" ? t.recherche.erreur : tape && index !== null ? t.recherche.nombre(resultats.length) : null}
       </p>
       {resultats.length > 0 ? (
         <ul className="recherche-resultats">

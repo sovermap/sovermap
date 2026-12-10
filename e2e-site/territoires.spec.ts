@@ -210,6 +210,34 @@ test("carte : l'index des communes se charge une fois, entier, au calme, et la r
   await expect(page.locator(".recherche-etat")).toHaveText(fr.carteTerritoires.commun.recherche.nombre(0));
 });
 
+test("carte : la recherche d'une commune n'écrit rien pendant que son index arrive, puis tout d'un coup", async ({
+  page,
+}) => {
+  // The index is held back until the test lets it go (the page asks for it at its first use or a moment after it is shown).
+  let liberer = (): void => {};
+  const barriere = new Promise<void>((fin) => {
+    liberer = fin;
+  });
+  await page.route("**/territoires/communes.json", async (route) => {
+    await barriere;
+    await route.continue();
+  });
+  await page.goto("/territoires");
+  await pret(page);
+  const champ = page.getByLabel(fr.carteTerritoires.commun.recherche.libelle);
+  await saisir(champ, "commune exemple 07");
+  const etat = page.locator(".recherche-commune .recherche-etat");
+  const resultats = page.locator(".recherche-commune .recherche-resultats");
+  for (let i = 0; i < 5; i += 1) {
+    await expect(etat).toHaveText("");
+    await expect(resultats.locator("li")).toHaveCount(0);
+    await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
+    await page.waitForTimeout(200);
+  }
+  liberer();
+  await expect(resultats).toContainText("Commune Exemple 07");
+});
+
 test("carte : l'index des communes est un fichier de données, partagé par le CDN, sans stockage dans le navigateur", async ({
   request,
 }) => {
