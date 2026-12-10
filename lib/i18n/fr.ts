@@ -19,6 +19,19 @@ export const fr = {
     /** The title of a page, followed by the name of the site. */
     titre: (page: string) => `${page} · Sovermap`,
     accueil: `Qui héberge l’État${NBSP}? · Sovermap`,
+    /**
+     * The title of the tab and of the results of a search for the pages whose name alone says too little: it says what
+     * the page holds, in the words one types. Keyed by the page's French address; the page's own title (its heading)
+     * is unchanged.
+     */
+    titresDePages: {
+      "/territoires": `Qui héberge les sites des collectivités${NBSP}?`,
+      "/journal": `Le journal${NBSP}: changements d’hébergement des sites`,
+      "/donnees": `Données ouvertes${NBSP}: hébergement des sites publics`,
+      "/methode": `La méthode${NBSP}: mesurer qui héberge un site public`,
+      "/demarches": `Démarches en ligne${NBSP}: qui héberge leurs sites${NBSP}?`,
+      "/pourquoi-ca-compte": "Pourquoi le pays du siège d’un hébergeur compte",
+    } as Readonly<Record<string, string>>,
   },
   coque: {
     evitement: "Aller au contenu",
@@ -30,14 +43,17 @@ export const fr = {
       libelle: "Navigation principale",
       /** The compact menu's button, on a phone (DESIGN.md § 9). */
       menu: "Menu",
-      atlas: "Atlas",
+      /** The breadcrumb's first crumb, on every page but the home page itself. */
+      accueil: "Accueil",
+      /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
+      familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
       ministeres: "Ministères",
       societes: "Sociétés",
       territoires: "Territoires",
       demarches: "Démarches",
       journal: "Journal",
-      methode: "Méthode",
-      donnees: "Données",
+      donnees: "Données ouvertes",
+      qualite: "Qualité",
     },
     filAriane: "Fil d’Ariane",
     /**

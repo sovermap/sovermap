@@ -10,6 +10,7 @@ import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-texte
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { attendrePlaques } from "./plaques";
+import { saisir, telephone } from "./appareil";
 
 // Every kind of page of the full site (D.8), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts: its status, its title, no request to another domain, no console error, no serious or
@@ -292,8 +293,17 @@ test("accueil : les données structurées WebSite et Organization donnent le nom
   expect(String(organisation?.["logo"])).toMatch(/\/apple-touch-icon\.png$/);
 });
 
-test("clavier : le lien d'évitement d'abord, puis chaque élément atteint montre son focus", async ({ page }) => {
+test("clavier : le lien d'évitement d'abord, puis chaque élément atteint montre son focus", async ({
+  context,
+  browserName,
+}) => {
+  // Safari (and the WebKit of Playwright) leaves links out of the Tab order unless the reader turns it on (Option + Tab otherwise):
+  // the walk through links by Tab is proven on the two other engines; the plates and the skip link stay real links.
+  test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
   for (const chemin of ["/", "/radiographie/service.example", "/ministeres", "/societes/hebergeur-fr", "/qualite"]) {
+    // A new tab for each page: the first Tab then starts at the top of a page nothing has touched (Firefox keeps the
+    // focus where the last page left it, in its own bar after a full turn).
+    const page = await context.newPage();
     await page.goto(chemin);
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus"), chemin).toHaveText(fr.coque.evitement);
@@ -301,15 +311,20 @@ test("clavier : le lien d'évitement d'abord, puis chaque élément atteint mont
       await page.keyboard.press("Tab");
       const focus = await page.evaluate(() => {
         const e = document.activeElement;
-        if (e === null || e === document.body) return { nom: "body", visible: true };
+        // The body: the focus has left the page for the browser's own bar, which is the end of the turn.
+        if (e === null || e === document.body) return { nom: "body", visible: true, tour: true };
         const s = getComputedStyle(e);
         return {
           nom: `${e.tagName} ${e.textContent?.trim().slice(0, 40) ?? ""}`,
           visible: s.outlineStyle !== "none" && Number.parseFloat(s.outlineWidth) > 0,
+          // Back on the skip link: the page has been walked through once.
+          tour: e.classList.contains("evitement"),
         };
       });
+      if (focus.tour) break;
       expect(focus.visible, `${chemin} : ${focus.nom}`).toBe(true);
     }
+    await page.close();
   }
 });
 
@@ -474,13 +489,22 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
   await page.goto("/");
   const menu = page.locator(".navigation-compacte > summary");
   const lien = page.getByRole("link", { name: fr.coque.navigation.territoires, exact: true }).filter({ visible: true });
-  if (testInfo.project.name === "pixel-7") {
-    // DESIGN.md § 9: more than five items on a phone, behind « Menu », closed until asked for.
+  if (telephone(testInfo)) {
+    // DESIGN.md § 9: on a phone, a single « Menu », closed until asked for.
     await expect(menu).toBeVisible();
     await expect(lien).toHaveCount(0);
     await menu.click();
   } else {
+    // On a computer, three families, each closed until asked for; opening one closes the others.
     await expect(menu).toBeHidden();
+    const familles = page.locator(".navigation-barre .famille > details > summary");
+    await expect(familles).toHaveCount(3);
+    await expect(lien).toHaveCount(0);
+    await familles.nth(0).click();
+    await expect(lien).toHaveCount(1);
+    await familles.nth(1).click();
+    await expect(lien).toHaveCount(0);
+    await familles.nth(0).click();
   }
   await expect(lien).toHaveAttribute("href", "/territoires");
 });
@@ -533,9 +557,9 @@ test("site complet : la recherche charge son index une fois et trouve un domaine
   });
   await page.goto("/");
   const champ = page.getByLabel(fr.recherche.libelle);
-  await champ.fill("serv");
+  await saisir(champ, "serv");
   await expect(page.locator(".recherche-resultats")).toContainText("service.example");
-  await champ.fill("nuage");
+  await saisir(champ, "nuage");
   await expect(page.locator(".recherche-resultats")).toContainText("nuage.example");
   expect(chargements).toBe(1);
 });
@@ -681,7 +705,10 @@ test("partager : le bouton n'apparaît qu'avec la feuille de partage du navigate
 // Printing a Radiographie (point 13, § 10): the layers and the reference, without the header, the modes or the footer.
 test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de page, ses couches et sa référence gardées", async ({
   page,
+  browserName,
 }) => {
+  // The Firefox of the workstation (driven through WebDriver BiDi) does not take the print media emulation: `matchMedia("print")` stays false.
+  test.skip(browserName === "firefox", "Firefox n'émule pas le média d'impression");
   await page.goto("/radiographie/service.example");
   await page.emulateMedia({ media: "print" });
   for (const masque of [".entete", ".radiographie-modes", ".pied"])
@@ -714,14 +741,17 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
     await rienEcrit(chemin);
   }
   await page.goto("/");
-  if (testInfo.project.name === "pixel-7") {
+  if (telephone(testInfo)) {
     await page.locator(".navigation-compacte > summary").click();
     await page.locator(".navigation-compacte > summary").click();
+  }
+  // « Explore the globe » exists where the pointer is coarse; Firefox's touch simulation does not make it so.
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
     await page.getByRole("button", { name: fr.globe.explorer }).click();
     await page.getByRole("button", { name: fr.globe.terminer }).click();
   }
   await page.getByRole("button", { name: fr.globe.recentrer }).click();
-  await page.getByLabel(fr.recherche.libelle).fill("serv");
+  await saisir(page.getByLabel(fr.recherche.libelle), "serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
   await page.waitForURL("**/radiographie/service.example");
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
@@ -733,7 +763,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
   await page.locator("#t-35").click();
   await page.getByRole("button", { name: /^Ille-et-Vilaine/ }).click();
-  await page.getByLabel(fr.carteTerritoires.commun.recherche.libelle).fill("renn");
+  await saisir(page.getByLabel(fr.carteTerritoires.commun.recherche.libelle), "renn");
   await expect(page.locator(".recherche-commune .recherche-resultats")).toContainText("Rennes");
   await rienEcrit("après la descente de la carte des territoires et la recherche d'une commune");
 });
@@ -763,7 +793,8 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     const questions = await page.locator(".texte-section h2").allInnerTexts();
     expect(questions.length).toBeGreaterThan(10);
     const liste = page.locator("#questions li a");
-    expect(await liste.count()).toBe(questions.length - 1);
+    // The list's own title and the glossary's are the two sections that are not questions.
+    expect(await liste.count()).toBe(questions.length - 2);
     // Each link of the list is a target of 44 px at least (DESIGN.md § 10), on a phone as on a computer.
     for (const lien of await liste.all()) expect((await lien.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
     for (const href of await liste.evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
@@ -777,6 +808,23 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     await page.goto(`${prefixe}/citer`);
     await expect(page.locator("main")).toContainText(sans);
     await expect(page.locator("main")).toContainText(chiffre);
+  }
+});
+
+// The glossary and the credits are sections of two other pages (chantier 5, F): their old addresses, in both languages,
+// answer a permanent redirect to the section (the site is built with the door open, as production is).
+test("anciennes adresses : le glossaire et les crédits mènent à leur section par une redirection permanente (301)", async ({
+  request,
+}) => {
+  for (const [ancienne, section] of [
+    ["/glossaire", "/questions-frequentes#glossaire"],
+    ["/credits", "/sources#credits"],
+    ["/en/glossaire", "/en/questions-frequentes#glossaire"],
+    ["/en/credits", "/en/sources#credits"],
+  ] as const) {
+    const reponse = await request.get(ancienne, { maxRedirects: 0 });
+    expect(reponse.status(), ancienne).toBe(301);
+    expect(reponse.headers()["location"], ancienne).toBe(section);
   }
 });
 

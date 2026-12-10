@@ -24,7 +24,8 @@
     "scan:build": "tsx scripts/scan-build.ts",
     "probe:prod": "tsx scripts/probe-production.ts",
     "format": "prettier --write .",
-    "porte:navigateur": "tsx scripts/porte-navigateur.ts"
+    "porte:navigateur": "tsx scripts/porte-navigateur.ts",
+    "globe:pose": "tsx scripts/globe-pose-precoce.ts"
   },
   "dependencies": {
     "dns-packet": "5.6.1",
@@ -45,6 +46,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.0",
     "prettier": "3.10.1",

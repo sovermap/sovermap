@@ -15,7 +15,9 @@ import { IMAGE_MAX, longitudeRamenee, urlDeImage, validerReprise } from "./repri
 import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import type { PosterGlobe } from "./poster";
-import { nouvelleMemoire, placer, type Ancre, type Place, type Point } from "./placement";
+import { nouvelleMemoire, type Place, type Point } from "./placement";
+import { POSE_PRECOCE } from "./pose-precoce.gen";
+import { calculerPlaques, echantillonsDe, ecrirePlaques, plaquesDe, type PlaqueDom } from "./plaques";
 import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
@@ -57,18 +59,6 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
     return { x: q.x * 1000, y: q.y * 1000, face: q.face };
   };
   const ecrire = (pts: { x: number; y: number }[]) => `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}`;
-  /** A flat ring laid on the sphere at a place, as the live scene lays it (commun.ts, `anneau`): an outline in space. */
-  const anneau = (lat: number, lon: number, r: number) => {
-    const n = surSphere(lat, lon, 1);
-    const est = surSphere(0, lon + 90, 1);
-    const nord: [number, number, number] = [n[1] * est[2] - n[2] * est[1], n[2] * est[0] - n[0] * est[2], n[0] * est[1] - n[1] * est[0]];
-    const pts = Array.from({ length: 33 }, (_, i) => {
-      const t = (i / 32) * 2 * Math.PI;
-      const k = (j: 0 | 1 | 2) => n[j] * 1.0025 + (est[j] * Math.cos(t) + nord[j] * Math.sin(t)) * r;
-      return sur([k(0), k(1), k(2)]);
-    });
-    return ecrire(pts);
-  };
   /** The width on screen (in the square's units) of something `taille` radii wide at the place's depth. */
   const largeurA = (taille: number, p: [number, number, number]) => (taille * 500) / (tangente(1) * projeter(p, pose, distance, 1).profondeur);
   const fil = (f: Fil) => {
@@ -119,17 +109,7 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
         <path d={poster.cotes} stroke={c.cote} strokeOpacity={0.8} />
         <path d={poster.frontieres} stroke={c.frontiere} strokeOpacity={0.55} />
       </g>
-      {ordre.map((f) => {
-        const bord = surSphere(f.lat, f.lon, 1.0025);
-        const r = 0.012 + 0.004 * Math.sqrt(f.sites);
-        const v = Math.min(1, Math.max(0, (sur(bord).face - 0.04) / 0.2));
-        const opacite = 0.9 * v * v * (3 - 2 * v);
-        return opacite > 0.01 ? (
-          <path key={f.code} d={anneau(f.lat, f.lon, r + 0.0015)} fill="none" stroke={f.horsUE ? c.arc : c.filUE} strokeWidth={largeurA(0.003, bord)} opacity={opacite} />
-        ) : null;
-      })}
       <circle cx={centreFrance.x} cy={centreFrance.y} r={largeurA(0.011, france)} fill={c.filUE} />
-      <path d={anneau(origine.lat, origine.lon, 0.02775)} fill="none" stroke={c.filUE} strokeWidth={largeurA(0.0035, france)} opacity={0.85} />
       {ordre.map((f) => {
         const t = fil(f);
         return (
@@ -147,6 +127,10 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
 let minuterieClic = 0;
 /** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
 const DELAI_DOUBLE_CLIC = 350;
+/** The 3D begins this long (ms) after the poster is shown: the page is whole and the main thread quiet by then. */
+const DELAI_APRES_POSE = 1000;
+/** If the poster is not shown within this time (ms), the 3D begins all the same. */
+const DELAI_POSE_MAX = 4000;
 
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
@@ -177,6 +161,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     actifRef.current = actif;
   });
   const tous = useMemo(() => [origine, ...fils], [origine, fils]);
+  /** What the early pose needs to place the plates before the scripts have run (pose-precoce.ts). */
+  const donneesPose = useMemo(() => JSON.stringify({ origine, fils }), [origine, fils]);
   const parCode = useMemo(() => new Map(tous.map((f) => [f.code, f])), [tous]);
   const repos = useMemo(() => poseDeRepos(origine, fils), [origine, fils]);
   const distanceRepos = useMemo(() => distanceDeRepos(origine, fils), [origine, fils]);
@@ -216,13 +202,13 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
 
     // The plates: placed from the view (the live one, or the resting one on the static scene), written on the page.
     const memoire = nouvelleMemoire();
-    let poses = new Map<string, { el: HTMLElement; filets: SVGLineElement[] }>();
+    let poses = new Map<string, PlaqueDom>();
     let derniere = "";
     // The static scene is the poster, a square drawn whole in the middle of the box (« meet »): the box may not be square
     // (a computer's screen limits its height), and the plates follow the box as the live scene does.
     const sourceStatique = (w: number, h: number) => ({ pose: repos, distance: distanceRepos, aspect: w / h });
     let source: (w: number, h: number) => { pose: Pose; distance: number; aspect: number } = sourceStatique;
-    const echantillons = fils.map((f) => ({ code: f.code, points: arc(origine, f, 48, 1.006) }));
+    const echantillons = echantillonsDe(origine, fils);
     const mettreAJour = (force = false) => {
       if (!conteneur) return;
       const w = conteneur.clientWidth;
@@ -233,66 +219,35 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (!force && cle === derniere) return;
       derniere = cle;
       if (poses.size === 0) {
-        poses = new Map(
-          [...conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")].map((el) => {
-            const code = el.dataset["code"] ?? "";
-            const taille = tailles.get(el) ?? { l: el.offsetWidth, h: el.offsetHeight };
-            if (taille.l > 0) tailles.set(el, taille);
-            return [code, { el, filets: [...conteneur.querySelectorAll<SVGLineElement>(`line[data-code="${code}"]`)] }];
-          }),
-        );
-      }
-      const ancres: Ancre[] = [];
-      const visibilite = new Map<string, number>();
-      for (const f of tous) {
-        const q = projeter(surSphere(f.lat, f.lon, 1.004), pose, distance, aspect);
-        // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
-        const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
-        const v = dedans && (q.face - 0.06) / 0.2 > 0.5 ? 1 : 0;
-        visibilite.set(f.code, v);
-        const p = poses.get(f.code);
-        const t = p ? tailles.get(p.el) : undefined;
-        if (v === 1 && p && t) ancres.push({ code: f.code, x: q.x * w, y: q.y * h, l: t.l, h: t.h });
-      }
-      // The visible pieces of the threads, which the plates keep off.
-      const filsEcran: Point[][] = [];
-      for (const e of echantillons) {
-        let morceau: Point[] = [];
-        for (const p of e.points) {
-          if (cachePar(p, pose, distance)) {
-            if (morceau.length > 1) filsEcran.push(morceau);
-            morceau = [];
-            continue;
-          }
-          const q = projeter(p, pose, distance, aspect);
-          morceau.push({ x: q.x * w, y: q.y * h });
-        }
-        if (morceau.length > 1) filsEcran.push(morceau);
-      }
-      const places = placer(ancres, filsEcran, { largeur: w, hauteur: h, basLibre: 8 }, memoire, { x: w / 2, y: h / 2 });
-      const posees = new Map(places.map((p) => [p.code, p]));
-      for (const [code, p] of poses) {
-        const place = posees.get(code);
-        const v = visibilite.get(code) ?? 0;
-        if (!place) {
-          p.el.style.opacity = "0";
-          p.el.dataset["visible"] = "non";
-          for (const l of p.filets) l.style.opacity = "0";
-          continue;
-        }
-        p.el.style.transform = `translate(${place.x.toFixed(1)}px, ${place.y.toFixed(1)}px)`;
-        p.el.style.opacity = String(v);
-        p.el.dataset["visible"] = v === 1 ? "oui" : "non";
-        for (const l of p.filets) {
-          if (place.ligne) {
-            l.setAttribute("x1", place.ligne.x1.toFixed(1));
-            l.setAttribute("y1", place.ligne.y1.toFixed(1));
-            l.setAttribute("x2", place.ligne.x2.toFixed(1));
-            l.setAttribute("y2", place.ligne.y2.toFixed(1));
-          }
-          l.style.opacity = place.ligne ? String(v) : "0";
+        poses = plaquesDe(conteneur);
+        for (const { el } of poses.values()) {
+          const taille = tailles.get(el) ?? { l: el.offsetWidth, h: el.offsetHeight };
+          if (taille.l > 0) tailles.set(el, taille);
         }
       }
+      const codeActif =
+        document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("etiquette-pays")
+          ? document.activeElement.dataset["code"]
+          : undefined;
+      const { places, filsEcran, visibilite } = calculerPlaques({
+        w,
+        h,
+        pose,
+        distance,
+        aspect,
+        distanceRepos,
+        origine,
+        tous,
+        echantillons,
+        taille: (code) => {
+          const p = poses.get(code);
+          return p ? tailles.get(p.el) : undefined;
+        },
+        codeActif,
+        memoire,
+      });
+      // The plate that has the focus stays: the keyboard brings its country into view, and it must be read there.
+      ecrirePlaques(poses, { places, visibilite, filsEcran });
       const mesure = window.__sovermap3d;
       if (mesure) {
         mesure.places = places;
@@ -313,7 +268,14 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // One frame later: what the script decides at its start (the static scene, a kept view) is on the page by then.
       requestAnimationFrame(() => {
         if (!annule) conteneur.dataset["pose"] = "oui";
+        poseFaite();
       });
+    });
+
+    // Settled once the poster is shown (the page is then whole): the 3D waits for it (see `demarrer`).
+    let poseFaite = () => {};
+    const posee = new Promise<void>((fin) => {
+      poseFaite = fin;
     });
 
     async function demarrer() {
@@ -326,6 +288,11 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
         else setTimeout(fin, 120);
       });
+      if (annule) return;
+      // ... and once the poster is shown, with a moment more: the page is whole and quiet, then the 3D begins. Its code and
+      // its map are fetched and run after that, never in the way of the first display (a safety delay if the pose never comes).
+      await Promise.race([posee, new Promise<void>((fin) => setTimeout(fin, DELAI_POSE_MAX))]);
+      await new Promise<void>((fin) => setTimeout(fin, DELAI_APRES_POSE));
       if (annule) return;
       // Only now, a context is asked for (see `webgl` above): a browser that cannot create one keeps the static scene,
       // before the map and the 3D have been fetched.
@@ -551,6 +518,11 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!b) return;
     const f = code ? parCode.get(code) : undefined;
     const r = boite.current?.getBoundingClientRect();
+    // The plate of the country under the bubble gives way to it: the same words are never written twice.
+    for (const el of boite.current?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? []) {
+      const sous = f && e && el.dataset["code"] === code && el !== document.activeElement ? "oui" : "non";
+      if (el.dataset["sous"] !== sous) el.dataset["sous"] = sous;
+    }
     if (!f || !e || !r) {
       b.dataset["visible"] = "non";
       return;
@@ -695,6 +667,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         ref={boite}
         className="scene"
         data-actif={actif ? "oui" : "non"}
+        data-fils={donneesPose}
         data-etat={etat}
         data-reprise={imageReprise ? "oui" : "non"}
         data-repris={repris ? "oui" : "non"}
@@ -753,8 +726,12 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
                 onFocus: () => {
                   scene.current?.survoler(f.code);
                   if (boite.current?.querySelector<HTMLElement>(`.etiquette-pays[data-code="${f.code}"]`)?.dataset["visible"] !== "oui") scene.current?.centrer(f.code);
+                  majRef.current(true);
                 },
-                onBlur: () => scene.current?.survoler(null),
+                onBlur: () => {
+                  scene.current?.survoler(null);
+                  majRef.current(true);
+                },
               };
               return (
                 <li key={f.code} role="listitem">
@@ -791,6 +768,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
             </button>
           </div>
         ) : null}
+        {/* The plates are placed here, as soon as the box is laid out and the fonts are there, not when the scripts have run (pose-precoce.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: POSE_PRECOCE }} />
       </div>
       {repli ? <p className="scene-aide">{mots.repli}</p> : null}
       {etat === "pret" && tactile && actif ? <p className="scene-aide">{mots.aideTactile}</p> : null}

@@ -61,7 +61,10 @@ const jour = {
   chiffres,
   ministeres,
   exploitants,
-  pays: new Map([["US", { domaines: 14648, domainesEtat: 408 }]]),
+  pays: new Map([
+    ["US", { domaines: 14648, domainesEtat: 408 }],
+    ["FR", { domaines: 52000, domainesEtat: 1204 }],
+  ]),
 };
 
 describe("the figures of the day (lib/donnees/reponses.ts)", () => {
@@ -80,6 +83,7 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
       ministeres: "2",
       exploitants: "3",
       etatsUnis: "408",
+      france: `1${NBSP}204`,
     });
     expect(reponsesDe("en", jour, toutes)).toMatchObject({
       domaines: "1,435",
@@ -92,6 +96,7 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
 
   it("count the United States' domains of the « État » perimeter as the country's page does, 0 when it has none", () => {
     expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["etatsUnis"])).toEqual({ etatsUnis: "0" });
+    expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["france"])).toEqual({ france: "0" });
   });
 
   it("are missing, as a whole, when a file a figure needs does not read: the page is then an error", () => {
@@ -170,14 +175,17 @@ describe("the pages of answers (chantier 4, G.2)", () => {
 
   it("give each question its anchor, listed first, each link of the list leading to it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      const [liste, ...questions] = page.sections;
+      const [liste, ...suite] = page.sections;
+      // The glossary closes the page (chantier 5, F): a section of definitions, not a question.
+      expect(suite.at(-1)?.ancre).toBe("glossaire");
+      const questions = suite.slice(0, -1);
       expect(liste?.ancre).toBe("questions");
       const ancres = questions.map((s) => s.ancre);
       expect(new Set(ancres).size).toBe(ancres.length);
       expect(ancres.every((a) => typeof a === "string" && /^[a-z0-9-]+$/.test(a))).toBe(true);
       const bloc = liste?.blocs[0];
       expect(bloc !== undefined && "liste" in bloc ? bloc.liste.length : 0).toBe(questions.length);
-      const dedans = liensDe(page).filter((l) => l.startsWith(`${page.chemin}#`));
+      const dedans = liensDe(page).filter((l) => l.startsWith(`${page.chemin}#`) && !l.endsWith("#glossaire"));
       expect(dedans.map((l) => l.split("#")[1])).toEqual(ancres);
       // Every question is a question, and a section has its own words.
       for (const q of questions) expect(q.titre, page.chemin).toMatch(/\?$/);
@@ -186,7 +194,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
 
   it("answer each question in a few sentences, with a link to the page that proves it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      for (const section of page.sections.slice(1)) {
+      for (const section of page.sections.slice(1, -1)) {
         const mots = section.blocs
           .flatMap((b) => ("paragraphe" in b ? [texte(b.paragraphe)] : b.liste.map((e) => texte(e))))
           .join(" ")

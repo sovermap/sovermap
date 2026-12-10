@@ -371,7 +371,7 @@ export function VueRadiographie({
               {r.serveurs.dnssec === null ? null : (
                 <p>
                   {r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon}{" "}
-                  <Link href={chemin(langue, "/glossaire")} prefetch={false}>
+                  <Link href={chemin(langue, "/questions-frequentes#glossaire")} prefetch={false}>
                     {t.serveurs.dnssecLien}
                   </Link>
                 </p>

@@ -31,13 +31,15 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
  * (« OAI-SearchBot », « ChatGPT-User »…). Welcome everywhere but on the legal notices (G.4 of chantier 4). Each token
  * is written as its company writes it: OpenAI (https://developers.openai.com/api/docs/bots), Anthropic (support.claude.com,
  * « Does Anthropic crawl data from the web »), Perplexity (https://docs.perplexity.ai/guides/bots), all three read on
- * 04/12/2026; Amazon, Meta and Mistral AI, read on 29/11/2026 (docs/referencement.md, « Les robots »).
+ * 04/12/2026; Amazon, Meta and Mistral AI, read on 29/11/2026; « Claude-Agent » (Anthropic) and « DuckAssistBot »
+ * (DuckDuckGo: it « is not used in any way to train AI models »), read on 10/12/2026 (docs/referencement.md, « Les robots »).
  */
 export const ROBOTS_ASSISTANTS: readonly string[] = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "Claude-SearchBot",
   "Claude-User",
+  "Claude-Agent",
   "PerplexityBot",
   "Perplexity-User",
   "Amzn-SearchBot",
@@ -46,6 +48,7 @@ export const ROBOTS_ASSISTANTS: readonly string[] = [
   "meta-externalfetcher",
   "MistralAI-User",
   "MistralAI-Index",
+  "DuckAssistBot",
 ];
 
 /**

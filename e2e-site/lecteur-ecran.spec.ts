@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { fr } from "../lib/i18n/fr";
+import { telephone } from "./appareil";
 
 const require = createRequire(import.meta.url);
 const LECTEUR = readFileSync(require.resolve("@guidepup/virtual-screen-reader/browser.js"), "utf8");
@@ -16,7 +17,13 @@ const PAGES = ["/", "/radiographie/service.example", "/ministeres/ministere-de-l
 test.use({ bypassCSP: true });
 
 for (const chemin of PAGES) {
-  test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({ page }) => {
+  test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    // The virtual reader is loaded as a module from a blob address, which only Chromium's protocol runs: the reading
+    // order is proven there; a real screen reader on Firefox and Safari stays on the owner's list.
+    test.skip(browserName !== "chromium", "le lecteur virtuel ne tourne que sous Chromium");
     await page.goto(chemin, { waitUntil: "load" });
     const phrases = await page.evaluate(async (code) => {
       const adresse = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
@@ -43,15 +50,22 @@ for (const chemin of PAGES) {
     for (const region of ["banner", `navigation, ${fr.coque.navigation.libelle}`, "main", "contentinfo"]) {
       expect(phrases, `${chemin} : ${region}`).toContain(region);
     }
-    // The menu is read as a list of its seven links, then « FR · EN » (plan K), each with its place (« 1 of 8 »): the
-    // page's language as the current item, the other a link with its name.
+    // The menu is read as a list (plan K; chantier 5, F): three families, each a group with its name and its list of
+    // links, then « FR · EN » (« 1 of 4 » to « 4 of 4 »): the page's language as the current item, the other a link.
+    // On a phone the three families are the headings of the compact menu's panel, not disclosures: each list is named
+    // by its heading.
+    const { familles, ministeres } = fr.coque.navigation;
+    const nomDeFamille = telephone(testInfo)
+      ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
+      : `group\n${familles.explorer}\nlist`;
     expect(phrases.join("\n"), chemin).toContain(
-      "navigation, Navigation principale\nlist\nlistitem, level 1, position 1, set size 8\nlink, Atlas",
+      `navigation, ${fr.coque.navigation.libelle}\nlist\nlistitem, level 1, position 1, set size 4\n${nomDeFamille}\n` +
+        `listitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
     );
     const { fr: francais, en: anglais } = fr.coque.langues;
     expect(phrases.join("\n"), chemin).toContain(
-      `listitem, level 1, position 8, set size 8\ncurrent item\n${francais.code}\nend, current item\n` +
-        `link, ${anglais.code}, ${anglais.nom}\nend of listitem, level 1, position 8, set size 8`,
+      `listitem, level 1, position 4, set size 4\ncurrent item\n${francais.code}\nend, current item\n` +
+        `link, ${anglais.code}, ${anglais.nom}\nend of listitem, level 1, position 4, set size 4`,
     );
     expect(
       phrases.filter((p) => /^heading, .*, level 1$/.test(p)),

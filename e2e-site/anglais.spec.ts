@@ -7,6 +7,7 @@ import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
 import { dateEn } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
+import { saisir, telephone } from "./appareil";
 
 // The English pages (MEGA C3, part K), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7: every kind of page under /en, in English (lang="en"), with its
@@ -144,12 +145,12 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
   }
 });
 
-// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 51 rem (816 px), where it holds on one line
-// with the seven items in both languages, and in the compact menu below, never beside it.
-test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 816 à 1920 px", async ({
+// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 40 rem (640 px), where it holds on one line
+// with the three families in both languages, and in the compact menu below, never beside it.
+test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 640 à 1920 px", async ({
   page,
 }, testInfo) => {
-  if (testInfo.project.name === "pixel-7") {
+  if (telephone(testInfo)) {
     await page.goto("/en");
     const menu = page.locator(".navigation-compacte");
     await expect(menu.locator(".langues")).toBeHidden();
@@ -160,11 +161,11 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
   }
   for (const chemin of ["/", "/en"]) {
     await page.goto(chemin);
-    for (const largeur of [360, 768, 815, 816, 900, 1024, 1280, 1920]) {
+    for (const largeur of [360, 480, 639, 640, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width: largeur, height: 800 });
       const mesure = await page.evaluate(() => {
         const barre = document.querySelector(".navigation-barre");
-        const elements = barre === null ? [] : [...barre.querySelectorAll("li:not(.langues) > a, li.langues")];
+        const elements = barre === null ? [] : [...barre.querySelectorAll(".familles > li")];
         const hauts = elements.map((e) => Math.round(e.getBoundingClientRect().top));
         return {
           barre: barre !== null && getComputedStyle(barre).display !== "none",
@@ -175,7 +176,7 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
       });
       const ou = `${chemin} à ${largeur} px`;
       expect(mesure.defile, ou).toBe(false);
-      expect(mesure.barre, ou).toBe(largeur >= 816);
+      expect(mesure.barre, ou).toBe(largeur >= 640);
       if (mesure.barre) {
         expect(mesure.derniere, ou).toBe(true);
         expect(mesure.uneLigne, ou).toBe(true);
@@ -283,15 +284,15 @@ test("anglais : la recherche charge l'index anglais, nomme les pays en anglais, 
   });
   await page.goto("/en");
   const champ = page.getByLabel(en.recherche.libelle);
-  await champ.fill("united");
+  await saisir(champ, "united");
   const resultats = page.locator(".recherche-resultats");
   await expect(resultats.getByRole("link", { name: "United States" })).toHaveAttribute("href", "/en/pays/etats-unis");
-  await champ.fill("serv");
+  await saisir(champ, "serv");
   await expect(resultats.getByRole("link", { name: "service.example" })).toHaveAttribute(
     "href",
     "/en/radiographie/service.example",
   );
-  await champ.fill("mairie");
+  await saisir(champ, "mairie");
   await expect(page.locator(".recherche-etat")).toHaveText(en.recherche.nombre(0));
   expect(chargements).toBe(1);
 });
@@ -408,7 +409,7 @@ test("anglais : rien n'est écrit dans le navigateur, sur aucune page anglaise",
     await rienEcrit(chemin);
   }
   await page.goto("/en");
-  await page.getByLabel(en.recherche.libelle).fill("serv");
+  await saisir(page.getByLabel(en.recherche.libelle), "serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
   await page.waitForURL("**/en/radiographie/service.example");
   await rienEcrit("après la recherche anglaise");

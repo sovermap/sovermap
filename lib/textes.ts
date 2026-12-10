@@ -17,6 +17,7 @@ export const CLES_DONNEES = [
   "ministeres",
   "exploitants",
   "etatsUnis",
+  "france",
   "reference",
 ] as const;
 export type CleDonnee = (typeof CLES_DONNEES)[number];

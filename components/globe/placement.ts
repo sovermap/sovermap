@@ -9,7 +9,8 @@
 export type Point = { x: number; y: number };
 export type Segment = { x1: number; y1: number; x2: number; y2: number };
 /** A visible point and the size of its plate; `ancres` come in order of priority. */
-export type Ancre = { code: string; x: number; y: number; l: number; h: number };
+/** A point to name: `sansLigne` keeps its plate against the point, never at the end of a leader line (the plate is left out instead). */
+export type Ancre = { code: string; x: number; y: number; l: number; h: number; sansLigne?: boolean };
 /** Where a plate goes (top-left corner), its leader line (null when the plate touches its point) and which candidate it is. */
 export type Place = { code: string; x: number; y: number; l: number; h: number; ligne: Segment | null; essai: number };
 /** What is kept from one frame to the next: the candidate of each plate. */
@@ -134,11 +135,14 @@ export function placer(ancres: readonly Ancre[], fils: readonly Point[][], cadre
       return valide(a, b, ligne, souple) ? { code: a.code, ...b, ligne, essai: e * 8 + k } : null;
     };
     let choix: Place | null = null;
+    // A plate with no leader line tries only the spots against its point, and forgets a remembered spot at the end of one.
+    const ecartsPermis = a.sansLigne === true ? 1 : ECARTS.length;
     const avant = memoire.get(a.code);
+    const avantPermis = avant !== undefined && Math.floor(avant / 8) < ecartsPermis ? avant : undefined;
     for (const souple of [false, true]) {
-      if (avant !== undefined) choix = essayer(avant % 8, Math.floor(avant / 8), souple);
+      if (avantPermis !== undefined) choix = essayer(avantPermis % 8, Math.floor(avantPermis / 8), souple);
       if (choix) break;
-      for (let e = 0; e < ECARTS.length && !choix; e += 1) for (const { k } of rang) if ((choix = essayer(k, e, souple))) break;
+      for (let e = 0; e < ecartsPermis && !choix; e += 1) for (const { k } of rang) if ((choix = essayer(k, e, souple))) break;
       if (choix) break;
     }
     if (choix) {

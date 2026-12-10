@@ -27,3 +27,16 @@ export async function ecartRedirection(
   }
   return `${depart} n'arrive pas à ${but} en trois sauts`;
 }
+
+/**
+ * An old address of a merged page (chantier 5, F): a permanent redirect (301) whose Location is the section that took
+ * its place, on the same origin. Null when it is; otherwise what went wrong, in French.
+ */
+export function ecartPageFusionnee(depart: string, attendu: string, reponse: Saut, origine: string): string | null {
+  if (reponse.status !== 301 || reponse.location === null) {
+    return `${depart} répond ${reponse.status}, pas une redirection permanente (301) vers ${attendu}`;
+  }
+  const cible = new URL(reponse.location, origine);
+  const trouve = `${cible.origin === new URL(origine).origin ? "" : cible.origin}${cible.pathname}${cible.hash}`;
+  return trouve === attendu ? null : `${depart} est renvoyée vers ${trouve}, pas vers ${attendu}`;
+}

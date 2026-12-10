@@ -4,7 +4,7 @@ import type { IndexTerritoires } from "@/lib/donnees/territoires";
 import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
-import { CarteDescenteClient } from "./CarteDescenteClient";
+import { CarteDescenteClient, type CommuneDeListe } from "./CarteDescenteClient";
 import { cadrer, type Plan } from "./vue-carte";
 
 const PLAN: Plan = { l: LARGEUR_CARTE, h: HAUTEUR_CARTE };
@@ -20,6 +20,7 @@ export function CarteDescente({
   index,
   parts,
   depart = { region: null, dep: null },
+  communes,
 }: {
   langue: Langue;
   index: IndexTerritoires;
@@ -27,6 +28,8 @@ export function CarteDescente({
   parts: PartsDuJour | null;
   /** What is chosen when the page opens: nothing (France), a région, or a département (and its région). */
   depart?: { region: string | null; dep: string | null };
+  /** On a département's page: its communes, which the panel lists without loading anything. */
+  communes?: readonly CommuneDeListe[];
 }) {
   const t = dictionnaire(langue).carteTerritoires.carte;
   const { regions, departements } = territoiresCarte(index, parts);
@@ -35,9 +38,19 @@ export function CarteDescente({
     depart.dep === null ? regions.find((r) => r.code === depart.region)?.boite : parCode.get(depart.dep)?.boite;
   const vue =
     boiteDepart === undefined ? { x: 0, y: 0, w: PLAN.l } : cadrer(boiteDepart, PLAN, depart.dep === null ? 0.1 : 0.45);
+  // An overseas région chosen: its shapes are the only ones drawn while the map is zoomed on it (globals.css, « carte-terr »).
+  const outre =
+    depart.region !== null && departements.some((d) => d.region === depart.region && d.code.length === 3);
   const viewBox = `${vue.x.toFixed(1)} ${vue.y.toFixed(1)} ${vue.w.toFixed(1)} ${((vue.w * PLAN.h) / PLAN.l).toFixed(1)}`;
   return (
-    <CarteDescenteClient langue={langue} regions={regions} departements={departements} plan={PLAN} depart={depart}>
+    <CarteDescenteClient
+      langue={langue}
+      regions={regions}
+      departements={departements}
+      plan={PLAN}
+      depart={depart}
+      communesDuDepart={communes}
+    >
       <svg
         className="carte-terr"
         viewBox={viewBox}
@@ -45,6 +58,7 @@ export function CarteDescente({
         aria-label={t.titre}
         preserveAspectRatio="xMidYMid meet"
         data-niveau={depart.region === null ? "region" : "departement"}
+        data-outre={outre ? "oui" : "non"}
       >
         <defs>
           <pattern id="hachure-terr" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">

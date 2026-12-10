@@ -1,5 +1,5 @@
 // The search of a commune (the territories' map, chantier 4): an index of the day's communes, sent whole at the
-// first use (never piecemeal, which would tell what is typed: lib/recherche.ts) and searched in the browser. Pure: the
+// first use or a moment after the map is shown (never piecemeal, which would tell what is typed: lib/recherche.ts) and searched in the browser. Pure: the
 // server writes it (`communesEnJson`), the browser reads it (`lireIndexCommunes`) and searches it (`chercherCommunes`).
 // In the file, a commune is [its code without its département's, its name, its domains, its domains outside the EU],
 // under its département's [code, name, list], so that no code is written twice.
