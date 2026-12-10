@@ -1,0 +1,99 @@
+import { expect, type Page, test } from "@playwright/test";
+
+// The weight budget of each family of pages (chantier 5, H.3): what a visitor's browser receives for the code of the page
+// (scripts, style sheet, fonts, images), counted as it travels (compressed), until the page is settled (network idle, the
+// globe's live scene ready or kept static). A change that makes a family heavier than its budget fails the CI: the page is
+// then lightened, or the budget is raised in the same pull request, with its reason (journal-design.md). The data a page
+// shows (its document, the JSON it fetches) depends on the day's data, not on the code: it is measured on the real site
+// (Lighthouse, journal-design.md), not here on the made-up state.
+//
+// The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a
+// new icon). Sizes are in thousands of bytes (ko).
+
+type Budget = { js: number; css: number; polices: number; images: number };
+type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boolean };
+
+const FAMILLES: readonly Famille[] = [
+  // The home: the page's own code, then the 3D scene's (loaded after the first image has shown).
+  { nom: "accueil", chemin: "/", budget: { js: 325, css: 11, polices: 65, images: 0 }, sceneVivante: true },
+  { nom: "accueil (anglais)", chemin: "/en", budget: { js: 325, css: 11, polices: 65, images: 0 }, sceneVivante: true },
+  {
+    nom: "ministère",
+    chemin: "/ministeres/ministere-de-l-exemple",
+    budget: { js: 155, css: 11, polices: 65, images: 0 },
+  },
+  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 11, polices: 65, images: 0 } },
+  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 11, polices: 65, images: 0 } },
+  {
+    nom: "département",
+    chemin: "/departements/35-ille-et-vilaine",
+    budget: { js: 163, css: 11, polices: 65, images: 0 },
+  },
+  {
+    nom: "radiographie",
+    chemin: "/radiographie/service.example",
+    budget: { js: 155, css: 11, polices: 80, images: 0 },
+  },
+  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 11, polices: 50, images: 0 } },
+];
+
+const ko = (octets: number): number => Math.round(octets / 100) / 10;
+
+/** What the page's code weighs once it is settled, by kind, as it travels. */
+async function peser(
+  page: Page,
+  origine: string,
+  chemin: string,
+  sceneVivante: boolean,
+): Promise<Record<keyof Budget | "tiers", number>> {
+  const mesures: Promise<[string, number, string]>[] = [];
+  page.on("response", (reponse) => {
+    const requete = reponse.request();
+    mesures.push(
+      requete
+        .sizes()
+        .then((t): [string, number, string] => [requete.resourceType(), t.responseBodySize, reponse.url()]),
+    );
+  });
+  await page.goto(chemin, { waitUntil: "networkidle" });
+  if (sceneVivante)
+    await expect(page.locator(".scene")).not.toHaveAttribute("data-etat", "attente", { timeout: 20_000 });
+  await page.waitForLoadState("networkidle");
+  const total = { js: 0, css: 0, polices: 0, images: 0, tiers: 0 };
+  for (const [type, octets, url] of await Promise.all(mesures)) {
+    if (new URL(url).origin !== origine) total.tiers += 1;
+    if (type === "script") total.js += octets;
+    else if (type === "stylesheet") total.css += octets;
+    else if (type === "font") total.polices += octets;
+    else if (type === "image") total.images += octets;
+  }
+  return total;
+}
+
+test.describe("le poids de chaque famille de pages", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "les tailles reçues ne se lisent que dans Chromium");
+  test.describe.configure({ mode: "serial" });
+
+  for (const f of FAMILLES) {
+    test(`${f.nom} reste dans son budget`, async ({ page, baseURL }, info) => {
+      const m = await peser(
+        page,
+        new URL(baseURL ?? "http://127.0.0.1:3101").origin,
+        f.chemin,
+        f.sceneVivante === true,
+      );
+      const lu = { js: ko(m.js), css: ko(m.css), polices: ko(m.polices), images: ko(m.images) };
+      // The weights measured are written in the report, whatever the result: the next budget is read there.
+      const ligne = `${f.nom} (${info.project.name}) : ${JSON.stringify(lu)}`;
+      info.annotations.push({ type: "poids", description: ligne });
+      console.log(`poids : ${ligne}`);
+      expect(m.tiers, "aucune requête vers un autre site").toBe(0);
+      for (const nature of ["js", "css", "polices", "images"] as const) {
+        expect(
+          lu[nature],
+          `${f.nom}, ${nature} : ${lu[nature]} ko pour un budget de ${f.budget[nature]} ko`,
+        ).toBeLessThanOrEqual(f.budget[nature]);
+      }
+    });
+  }
+});
