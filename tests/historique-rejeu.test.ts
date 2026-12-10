@@ -13,6 +13,7 @@ import { coucheReseauPubliable } from "../pipeline/couches";
 import type { ObservationDns } from "../pipeline/dns";
 import { type EnregistrementDomaine, type EnregistrementNom, exploitantsDe, jsonStable, seau } from "../pipeline/publication";
 import { TableIpToAsn, TableRis } from "../pipeline/reseau";
+import { type Niveau, niveauMin } from "../pipeline/types";
 import { MERE_INCONNUE, type ReferentielAs, type ReferentielSocietes } from "../pipeline/societes";
 import { lireJour } from "../scripts/historique/lire";
 import { partDe, type Referentiels, rejouerJour, rejouerNom } from "../scripts/historique/rejouer";
@@ -113,13 +114,22 @@ function contexteReel(r: Referentiels, ris: string[]): Contexte {
   };
 }
 
-/** A name as the collection publishes it (etat-du-jour.ts): the networks by AS, the CDN, the companies, the verdict. */
+/**
+ * A name as the collection publishes it (etat-du-jour.ts): the networks by AS, the CDN, the companies, the verdict. `schema4`:
+ * each network also carries the level of the network layer (the weakest over the addresses of its AS), as schema 4 publishes it.
+ */
 function publier(
   principale: ObservationDns,
   controle: ObservationDns | null,
   contexte: Contexte,
+  schema4 = false,
 ): EnregistrementNom {
   const c = classer(principale, controle, "État", contexte);
+  const niveauDe = (as: number): Niveau =>
+    principale.a
+      .filter((a) => contexte.iptoasn.chercher(a)?.asn === as)
+      .map((a) => (contexte.coucheReseau ?? coucheReseauPubliable)(a, contexte.iptoasn, contexte.ris).niveau)
+      .reduce<Niveau>((x, y) => niveauMin(x, y), "confirmé");
   const reseaux = [...new Set([...principale.a].flatMap((a) => contexte.iptoasn.chercher(a)?.asn ?? []))].sort((x, y) => x - y);
   return {
     nom: principale.nom,
@@ -131,7 +141,11 @@ function publier(
     cname: principale.chaineCname,
     dnssec: false,
     familleEnEchec: null,
-    reseaux: reseaux.map((as) => ({ as, plage: c.cdn === null ? "plage" : null })),
+    reseaux: reseaux.map((as) => ({
+      as,
+      plage: c.cdn === null ? "plage" : null,
+      ...(schema4 ? { niveau: niveauDe(as) } : {}),
+    })),
     cdn: c.cdn === null ? null : { id: c.cdn.id, methode: c.cdn.methode },
     exploitants: exploitantsDe({
       exploitants: c.servants.map((s) => ({
@@ -190,6 +204,16 @@ describe("rejouerNom : la preuve par le vrai classement", () => {
               // Several values fit: the real one is among them, and the parts really differ.
               expect(rejeu.parts).toContain(partDe(verite));
               expect(new Set(rejeu.parts).size).toBeGreaterThan(1);
+            }
+            // Schema 4: the record carries the level of its network layer, and the replay is exact: never ambiguous, always the
+            // verdict of today's referentials.
+            const publie4 = publier(principale, controle, contexteReel(jour, ris), true);
+            const exact = rejouerNom(publie4, jour, aujourdhui);
+            expect(exact.statut).toBe("rejoue");
+            if (exact.statut === "rejoue") {
+              expect(partDe(exact.verdict)).toBe(partDe(verite));
+              expect(exact.verdict.categorie).toBe(verite.categorie);
+              expect(exact.verdict.niveau).toBe(verite.niveau);
             }
             // The same day: the replay gives the published verdict back.
             const memeJour = rejouerNom(publie, jour, jour);

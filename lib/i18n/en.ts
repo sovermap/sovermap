@@ -736,10 +736,15 @@ export const en = {
             ? "; those before it are not comparable and are not shown"
             : ""
       }.`,
+    rejoue: (nombre: number, premier: string, dernier: string) =>
+      nombre === 1
+        ? `${premier} is a replayed day: recomputed with today’s method and referentials, from the data published that day.`
+        : `${nombre} days, from ${premier} to ${dernier}, are replayed: recomputed with today’s method and referentials, from the data published that day.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
       valeurs: "The values, day by day",
       jour: (date: string, pourcent: string) => `${date}: at least ${pourcent}`,
+      jourRejoue: (date: string, pourcent: string) => `${date}: at least ${pourcent} (replayed day)`,
     },
   },
 } as const satisfies Dictionnaire;

@@ -35,6 +35,9 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
           ? t.compareUn(dernierJour.methode, serie.ecartes, serie.autres)
           : t.compare(dernierJour.methode, date(premierJour.date), serie.ecartes, serie.autres)}
       </p>
+      {serie.rejoues === undefined ? null : (
+        <p>{t.rejoue(serie.rejoues.nombre, date(serie.rejoues.premier), date(serie.rejoues.dernier))}</p>
+      )}
       <div className="hist-d-bouts">
         {bout(premier)}
         {dernier === premier ? null : bout(dernier)}
@@ -46,7 +49,9 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       </svg>
       <ul className="cache" aria-label={t.barres.valeurs}>
         {barres.map((b) => (
-          <li key={b.date}>{t.barres.jour(date(b.date), pourcent(b.valeur, 1))}</li>
+          <li key={b.date}>
+            {(b.rejoue === true ? t.barres.jourRejoue : t.barres.jour)(date(b.date), pourcent(b.valeur, 1))}
+          </li>
         ))}
       </ul>
     </section>

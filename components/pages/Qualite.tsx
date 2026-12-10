@@ -9,7 +9,7 @@ import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
-import { lireSerie } from "@/lib/donnees/historique";
+import { lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donnees/historique";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
@@ -45,7 +45,16 @@ export async function PageQualite({ langue, searchParams }: PropsPage) {
   const heure = await maintenant();
   // The figure's history, only days measured with the same rules (a file that is absent or unreadable shows nothing).
   const histoire = lu.statut === "ok" ? await lecteur.fichier("agregats/historique.json") : null;
-  const serie = histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
+  const mesuree =
+    histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
+  // The days replayed with the rules of today (K.2), published apart and checked by their own sum: used only when they were
+  // replayed with the rules of this very state, else the measured days alone.
+  const rejeu = lu.statut === "ok" ? await lecteur.fichierAPart("rejeu/historique-rejoue.json") : null;
+  const serie = serieAvecRejeu(
+    mesuree,
+    rejeu?.statut === "ok" ? lireRejeu(rejeu.donnees) : null,
+    lu.statut === "ok" ? reglesDeLEtat(lu.donnees.brut) : null,
+  );
   const q = lu.statut === "ok" ? qualiteDe(lu.donnees) : null;
   const f = q === null ? null : fraicheurDe(q, heure);
   return (

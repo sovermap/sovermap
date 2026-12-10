@@ -8,7 +8,7 @@ import { referenceACiter } from "./citer";
 import { DESCRIPTIONS_EN, RAISONS_OUVERTES, RESSOURCES_EN } from "./ouvertes-en";
 import { CHEMIN_PAR_DEFAUT } from "./mesure";
 import type { EnregistrementDomaine, EnregistrementNom, Etat, Organisme, Societe } from "./publication";
-import type { Categorie, Niveau } from "./types";
+import { type Categorie, type Niveau, niveauMin } from "./types";
 
 export const CATEGORIES_EN: Record<Categorie, string> = {
   France: "france",
@@ -152,6 +152,12 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     description:
       "Le chemin par lequel les réponses de la zone du domaine (serveurs de noms, SOA, CAA, messagerie, enregistrement SPF) sont arrivées : knot-local ou quad9 (voir web_resolution_path). Les adresses des serveurs de noms et de messagerie et le développement de l'enregistrement SPF sont toujours mesurés par le résolveur de la collecte.",
   },
+  {
+    name: "network_level",
+    type: "string",
+    description:
+      "Le niveau de la couche réseau du nom web (schéma 4) : confirmed (une seconde source de routage s'accorde avec la première pour toutes ses adresses), probable (une seule source) ou undetermined (les deux se contredisent, ou aucune ne connaît l'adresse). Le plus faible niveau de ses réseaux ; vide si le nom web n'a pas de réseau, ou si sa fiche date d'avant le schéma 4. C'est la part du niveau de confiance (level) qui vient de cette couche : il permet de refaire le calcul d'un jour passé.",
+  },
 ];
 
 const CHAMPS_SOCIETES: readonly Champ[] = [
@@ -262,6 +268,20 @@ export type Referentiels = {
   jours: ReadonlyMap<string, string>;
 };
 
+/**
+ * The level of the web name's network layer (schema 4), the weakest over its networks: vide when the name has no network, or
+ * when its record was published before schema 4 (it has no level then: never guessed).
+ */
+export function niveauReseauDuNom(web: EnregistrementNom | undefined): string | null {
+  if (web === undefined || web.reseaux.length === 0) return null;
+  let niveau: Niveau | null = null;
+  for (const r of web.reseaux) {
+    if (r.niveau === undefined) return null;
+    niveau = niveau === null ? r.niveau : niveauMin(niveau, r.niveau);
+  }
+  return niveau === null ? null : NIVEAUX_EN[niveau];
+}
+
 /** The rows of the domains' file, sorted by domain. */
 export function lignesDomaines(etat: Etat, refs: Referentiels): Ligne[] {
   return [...etat.domaines.values()]
@@ -297,6 +317,7 @@ export function lignesDomaines(etat: Etat, refs: Referentiels): Ligne[] {
         // Written in every row (the state's records say only the other path): « knot-local » unless the fallback answered.
         web_resolution_path: web?.chemin ?? CHEMIN_PAR_DEFAUT,
         zone_resolution_path: d.zone.chemin ?? CHEMIN_PAR_DEFAUT,
+        network_level: niveauReseauDuNom(web),
       };
     });
 }

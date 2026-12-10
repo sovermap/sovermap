@@ -729,10 +729,16 @@ export const fr = {
             ? `${NBSP}; ceux d’avant ne sont pas comparables et ne sont pas montrés`
             : ""
       }.`,
+    /** The days replayed with the rules of today (K.2): how many, and from which day to which. */
+    rejoue: (nombre: number, premier: string, dernier: string) =>
+      nombre === 1
+        ? `Le ${premier} est un jour rejoué${NBSP}: recalculé avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`
+        : `${nombre} jours, du ${premier} au ${dernier}, sont rejoués${NBSP}: recalculés avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`,
     barres: {
       date: (date: string) => `au moins, le${NBSP}${date}`,
       valeurs: "Les valeurs, jour par jour",
       jour: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent}`,
+      jourRejoue: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent} (jour rejoué)`,
     },
   },
 } as const;

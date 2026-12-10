@@ -47,7 +47,7 @@ const nom = (
   cname: role === "diffusé par" ? [`${domaine}.cdn.example`] : [],
   dnssec: false,
   familleEnEchec: null,
-  reseaux: [{ as: asDe(societe), plage: "192.0.2.0-192.0.2.255" }],
+  reseaux: [{ as: asDe(societe), plage: "192.0.2.0-192.0.2.255", niveau: "confirmé" }],
   cdn: role === "diffusé par" ? { id: "cloudflare", methode: "cname" } : null,
   exploitants:
     societe === null

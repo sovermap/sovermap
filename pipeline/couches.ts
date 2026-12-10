@@ -14,7 +14,7 @@ import {
 } from "./classement";
 import type { ObservationDns } from "./dns";
 import type { MesureNom } from "./mesure";
-import { adresseEnEntier, type CoucheReseau, type TableIpToAsn, type TableRis } from "./reseau";
+import { adresseEnEntier, coucheReseau, type CoucheReseau, type TableIpToAsn, type TableRis } from "./reseau";
 import type { ResultatSpf } from "./spf";
 import { type Categorie, type DnsStatus, type Niveau, niveauMin, type Raison } from "./types";
 
@@ -30,6 +30,12 @@ export type Reseau = {
   plage: string | null;
   descriptionAs: string | null;
   paysEnregistrement: string | null;
+  /**
+   * The level of the network layer for this AS and this range (schema 4): the weakest level over the name's addresses that
+   * fall in it (« confirmé » when RIS agrees with IPtoASN, « probable » when RIS knows nothing, « non déterminé » when it
+   * disagrees). It is the only part of the layer that stays out of the records and that a replay needs.
+   */
+  niveau: Niveau;
 };
 
 export type Exploitant = {
@@ -172,18 +178,21 @@ export function coucheAdresses(
   );
   const reseaux = new Map<string, Reseau>();
   for (const adresse of [...m.a, ...m.aaaa].map((x) => x.adresse)) {
-    // Only IPtoASN's AS and range are kept; RIS never gives a value (brief F.3).
+    // Only IPtoASN's AS and range are kept; RIS never gives a value (brief F.3), only its level (schema 4).
     const p = plageDe(adresse, contexte);
+    const niveau = (contexte.coucheReseau ?? coucheReseau)(adresse, contexte.iptoasn, contexte.ris).niveau;
     for (const as of p ? [p.as] : []) {
       const cle = `${as} ${p?.plage ?? ""}`;
-      if (!reseaux.has(cle)) {
+      const deja = reseaux.get(cle);
+      if (deja === undefined) {
         reseaux.set(cle, {
           as,
           plage: p?.plage ?? null,
           descriptionAs: p?.description ?? null,
           paysEnregistrement: contexte.paysAs.get(as) ?? null,
+          niveau,
         });
-      }
+      } else deja.niveau = niveauMin(deja.niveau, niveau);
     }
   }
   return {

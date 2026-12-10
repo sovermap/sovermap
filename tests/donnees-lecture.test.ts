@@ -2,6 +2,7 @@
 // a made-up account name, and a stand-in for Next's data cache.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { jsonStable } from "@/pipeline/publication";
 import {
   adresseDonnees,
   compteDonnees,
@@ -159,13 +160,13 @@ describe("the site's reading of the data (B.9)", () => {
         memoriser: releve,
       });
     }
-    // Three shared entries per function (etat.json, the state of each day, the files), for each of the two accounts.
-    expect(cles).toHaveLength(6);
+    // Four shared entries per function (etat.json, the state of each day, the files, the files published apart), for each of the two accounts.
+    expect(cles).toHaveLength(8);
     for (const cle of cles) {
       expect(cle.join(" ")).not.toContain("compte");
       expect(cle.at(-1)).toMatch(/^[0-9a-f]{16}$/);
     }
-    expect(cles[0]?.at(-1)).not.toBe(cles[3]?.at(-1));
+    expect(cles[0]?.at(-1)).not.toBe(cles[4]?.at(-1));
   });
 
   it("reads etat.json at most every five minutes, as Sovermap-bot", async () => {
@@ -311,6 +312,34 @@ describe("the site's reading of the data (B.9)", () => {
     g.fichiers.set("noms/ab/cd.json", fragment);
     horloge.t += ATTENTE_MS;
     expect(await l.fichier("noms/ab/cd.json")).toMatchObject({ statut: "ok", date: "2026-11-22" });
+  });
+
+  it("reads a file published apart (the replayed history) by its own checksum, never one that does not match it", async () => {
+    const g = github();
+    publier(g, "2026-11-22");
+    const corps = { methode: "0.5", jours: [{ date: "2026-11-20" }] };
+    const chemin = "rejeu/historique-rejoue.json";
+    const { l, journal } = lecteur(g);
+    // Not published yet: the page goes on without it.
+    expect(await l.fichierAPart(chemin)).toEqual({ statut: "indisponible" });
+    // Published with its sum (SHA-256 of the rest of the file, in canonical form: keys sorted).
+    g.fichiers.set(chemin, JSON.stringify({ ...corps, somme: sha(jsonStable(corps)) }));
+    const apres = lecteur(g);
+    expect(await apres.l.fichierAPart(chemin)).toMatchObject({ statut: "ok", donnees: corps });
+    // A wrong sum, a missing one, a body that is no JSON object: never served.
+    g.fichiers.set(chemin, JSON.stringify({ ...corps, jours: [], somme: sha(jsonStable(corps)) }));
+    expect(await lecteur(g).l.fichierAPart(chemin)).toEqual({ statut: "indisponible" });
+    g.fichiers.set(chemin, JSON.stringify(corps));
+    expect(await lecteur(g).l.fichierAPart(chemin)).toEqual({ statut: "indisponible" });
+    g.fichiers.set(chemin, "[1]");
+    expect(await lecteur(g).l.fichierAPart(chemin)).toEqual({ statut: "indisponible" });
+    expect(journal.length + apres.journal.length).toBeGreaterThanOrEqual(1);
+    // Only the files named in the reader: any other path is absent, and nothing is read for it.
+    const avant = g.lus.length;
+    expect(await l.fichierAPart("agregats/chiffres.json")).toEqual({ statut: "absent" });
+    expect(g.lus.length).toBe(avant);
+    // Behind the closed door, nothing.
+    expect(await lecteur(g, { env: {} }).l.fichierAPart(chemin)).toEqual({ statut: "porte fermée" });
   });
 
   it("reads a changed file again; an unchanged one is not read, and takes the new day", async () => {

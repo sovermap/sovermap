@@ -27,16 +27,39 @@ describe("the layers v1", () => {
         plage: "192.0.2.0-192.0.2.255",
         descriptionAs: "EXEMPLE-HEBERGEUR",
         paysEnregistrement: "FR",
+        niveau: "confirmé",
       },
       {
         as: 64496,
         plage: "2001:db8:0:0:0:0:0:0-2001:db8:ffff:ffff:ffff:ffff:ffff:ffff",
         descriptionAs: "EXEMPLE-HEBERGEUR",
         paysEnregistrement: "FR",
+        niveau: "confirmé",
       },
     ]);
     expect(c).toMatchObject({ categorie: "France", horsUE: false, niveau: "confirmé", dnssec: true });
     expect(JSON.stringify(c)).not.toContain("/24");
+  });
+
+  it("gives each network the level of its layer: « confirmé » with RIS, « probable » without it, « non déterminé » against it (schema 4)", () => {
+    const niveauxDe = (ctx: typeof contexte, adresses: string[]) =>
+      coucheAdresses(mesure("a.example", adresses), null, "hors État", ctx, "t").reseaux.map((r) => [r.as, r.niveau]);
+    expect(niveauxDe(contexte, ["192.0.2.10"])).toEqual([[64496, "confirmé"]]);
+    // RIS knows nothing of the range: IPtoASN alone, « probable ».
+    expect(niveauxDe({ ...contexte, ris: new TableRis([]) }, ["192.0.2.10"])).toEqual([[64496, "probable"]]);
+    // RIS names another origin: the AS of IPtoASN stays in the record, at « non déterminé ».
+    expect(niveauxDe({ ...contexte, ris: new TableRis(["64999\t192.0.2.0/24\t300"]) }, ["192.0.2.10"])).toEqual([
+      [64496, "non déterminé"],
+    ]);
+  });
+
+  it("keeps the weakest level over the addresses that fall in the same range", () => {
+    // 192.0.2.10 is in a RIS prefix of its own (« confirmé »), 192.0.2.200 is not: the same IPtoASN range, two levels.
+    const ctx = { ...contexte, ris: new TableRis(["64496\t192.0.2.0/25\t300"]) };
+    const m = mesure("a.example", ["192.0.2.200", "192.0.2.10"]);
+    const c = coucheAdresses(m, null, "hors État", ctx, "t");
+    expect(c.reseaux).toHaveLength(1);
+    expect(c.reseaux[0]?.niveau).toBe("probable");
   });
 
   it("stays « probable » without the control resolver, and names the CDN that serves a name", () => {
