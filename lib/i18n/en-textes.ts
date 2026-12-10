@@ -1231,6 +1231,46 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     ],
   },
   {
+    ancre: "cloud-souverain",
+    question: "What is meant by a sovereign cloud?",
+    blocs: [
+      {
+        paragraphe: [
+          "There is no single definition, and Sovermap adopts none: it never says that a hosting is sovereign or is not. Most often, the word means a cloud whose provider is subject to European or French law only, and not to a foreign law that could require it to hand over data.",
+        ],
+      },
+      {
+        paragraphe: [
+          "What Sovermap measures helps to judge it: the country of the headquarters of the company that serves each site, and that of its parent company, with the source of each link. The two preceding questions speak of it: the CLOUD Act and SecNumCloud (ANSSI’s qualification). The texts, cited and dated, are in ",
+          { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
+          ".",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "hebergeurs-francais",
+    question: "Which French hosts serve the State’s websites?",
+    blocs: [
+      {
+        paragraphe: [
+          "On ",
+          { donnee: "jour" },
+          ", ",
+          { donnee: "france" },
+          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in France, whatever the level of proof. The page of ",
+          { lien: "France", vers: "/en/pays/france" },
+          " lists these operators, each with its domains.",
+        ],
+      },
+      {
+        paragraphe: [
+          "The retained headquarters is the farther of the two: the company’s, or its parent company’s. A French company whose parent company is abroad therefore counts as abroad. Sovermap recommends no host.",
+        ],
+      },
+    ],
+  },
+  {
     ancre: "societes",
     question: "Which companies or public bodies serve the State’s websites?",
     blocs: [

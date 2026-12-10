@@ -12,22 +12,23 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { cheminFlux } from "@/lib/journal-flux";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export function metadonneesJournal(langue: Langue): Metadata {
   const d = dictionnaire(langue);
+  const titre = titreDePage("/journal", d.journal.titre, langue);
   return {
-    title: d.journal.titre,
+    title: titre,
     description: d.journal.description,
     // The Atom feed of the journal (point 13, § 10), announced to feed readers, in the page's language.
     alternates: {
       ...alternatesDe(langue, "/journal"),
       types: { "application/atom+xml": [{ url: cheminFlux(langue), title: d.journal.flux.titre }] },
     },
-    openGraph: partageDe("accueil", d.meta.titre(d.journal.titre), d.journal.description, langue),
+    openGraph: partageDe("accueil", d.meta.titre(titre), d.journal.description, langue),
   };
 }
 

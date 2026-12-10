@@ -29,6 +29,7 @@ export const FICHIER_DE: Readonly<Record<CleDonnee, string | null>> = {
   ministeres: "index/ministeres.json",
   exploitants: "index/exploitants.json",
   etatsUnis: "index/pays.json",
+  france: "index/pays.json",
 };
 
 /** The files a page needs to say the figures it names, each once. */
@@ -49,7 +50,7 @@ export type LuDuJour = {
 /**
  * The figures a page names, as text in a language: the day of the state, the headline figure's three parts and its
  * domains, the number of ministries and of operators, the domains of the « État » perimeter whose seat is in the United
- * States (the same count as the country's page), and the reference to cite the day's files (etat.json's own, word for
+ * States or in France (the same count as the country's page), and the reference to cite the day's files (etat.json's own, word for
  * word, or a sentence that says there is none yet). Null when a file a figure needs is missing or does not read: the
  * page is then an error, never a page cached without its figures.
  */
@@ -69,6 +70,7 @@ export function reponsesDe(langue: Langue, jour: LuDuJour, cles: readonly CleDon
     ministeres: jour.ministeres == null ? null : f.nombre(jour.ministeres.length),
     exploitants: jour.exploitants == null ? null : f.nombre(jour.exploitants.size),
     etatsUnis: jour.pays == null ? null : f.nombre(jour.pays.get("US")?.domainesEtat ?? 0),
+    france: jour.pays == null ? null : f.nombre(jour.pays.get("FR")?.domainesEtat ?? 0),
   };
   const reponses: Partial<Record<CleDonnee, string>> = {};
   for (const cle of cles) {

@@ -14,18 +14,19 @@ import { type IndexSocietes, lireIndexSocietes } from "@/lib/donnees/radiographi
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 
 export function metadonneesDemarches(langue: Langue): Metadata {
   const d = dictionnaire(langue);
+  const titre = titreDePage("/demarches", d.demarches.titre, langue);
   return {
-    title: d.demarches.titre,
+    title: titre,
     description: d.demarches.description,
     alternates: alternatesDe(langue, "/demarches"),
     // The site's general share image (« Qui héberge l'État ? »), as for the other pages that are not a record.
-    openGraph: partageDe("accueil", d.meta.titre(d.demarches.titre), d.demarches.description, langue),
+    openGraph: partageDe("accueil", d.meta.titre(titre), d.demarches.description, langue),
   };
 }
 
