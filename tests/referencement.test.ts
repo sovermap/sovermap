@@ -201,10 +201,8 @@ describe("the titles of the pages whose name alone says too little (chantier 5, 
 
   it("are used for the tab, and only there: a page without one keeps its own title", async () => {
     const { titreDePage } = await import("@/lib/referencement");
-    expect(titreDePage("/journal", "Le journal", "fr")).toBe(
-      `Le journal${NBSP}: les changements d’hébergement des sites publics`,
-    );
-    expect(titreDePage("/journal", "The journal", "en")).toBe("The journal: changes in the hosting of public websites");
+    expect(titreDePage("/journal", "Le journal", "fr")).toBe(`Le journal${NBSP}: changements d’hébergement des sites`);
+    expect(titreDePage("/journal", "The journal", "en")).toBe("The journal: changes in public sites’ hosting");
     expect(titreDePage("/qualite", "La qualité", "fr")).toBe("La qualité");
   });
 
@@ -213,10 +211,10 @@ describe("the titles of the pages whose name alone says too little (chantier 5, 
     const { en } = await import("@/lib/i18n/en");
     for (const d of [fr, en]) {
       const titres = Object.values(d.meta.titresDePages);
-      expect(titres).toHaveLength(7);
+      expect(titres).toHaveLength(6);
       expect(new Set(titres).size).toBe(titres.length);
-      // Under about 60 characters in a result (Google cuts by width): « · Sovermap » follows each.
-      for (const t of titres) expect(t.length, t).toBeLessThanOrEqual(62);
+      // Under about 60 characters in a result (Google cuts by width), « · Sovermap » that follows each one included.
+      for (const t of titres) expect(d.meta.titre(t).length, t).toBeLessThanOrEqual(60);
     }
     // French typography: a no-break space before « : » and « ? », never a plain one.
     for (const t of Object.values(fr.meta.titresDePages)) expect(t, t).not.toMatch(/ [:?]/);

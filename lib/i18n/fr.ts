@@ -25,13 +25,12 @@ export const fr = {
      * is unchanged.
      */
     titresDePages: {
-      "/territoires": `Territoires${NBSP}: qui héberge les sites des collectivités${NBSP}?`,
-      "/journal": `Le journal${NBSP}: les changements d’hébergement des sites publics`,
-      "/donnees": `Données ouvertes${NBSP}: l’hébergement des sites de l’État`,
-      "/methode": `La méthode${NBSP}: comment mesurer qui héberge un site public`,
-      "/demarches": `Les démarches en ligne${NBSP}: qui héberge leurs sites${NBSP}?`,
+      "/territoires": `Qui héberge les sites des collectivités${NBSP}?`,
+      "/journal": `Le journal${NBSP}: changements d’hébergement des sites`,
+      "/donnees": `Données ouvertes${NBSP}: hébergement des sites publics`,
+      "/methode": `La méthode${NBSP}: mesurer qui héberge un site public`,
+      "/demarches": `Démarches en ligne${NBSP}: qui héberge leurs sites${NBSP}?`,
       "/pourquoi-ca-compte": "Pourquoi le pays du siège d’un hébergeur compte",
-      "/a-propos": "À propos",
     } as Readonly<Record<string, string>>,
   },
   coque: {
