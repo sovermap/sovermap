@@ -584,11 +584,11 @@ test("site complet : la recherche de l'accueil n'écrit rien pendant que son ind
   for (let i = 0; i < 5; i += 1) {
     await expect(etat).toHaveText("");
     await expect(page.locator(".recherche-resultats li")).toHaveCount(0);
+    await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
     await page.waitForTimeout(200);
   }
   liberer();
   await expect(page.locator(".recherche-resultats")).toContainText("service.example");
-  await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
 });
 
 // « Citer cette page » (point 13, § 10): each kind of record gives its title, the date of its data and its address.

@@ -231,11 +231,11 @@ test("carte : la recherche d'une commune n'écrit rien pendant que son index arr
   for (let i = 0; i < 5; i += 1) {
     await expect(etat).toHaveText("");
     await expect(resultats.locator("li")).toHaveCount(0);
+    await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
     await page.waitForTimeout(200);
   }
   liberer();
   await expect(resultats).toContainText("Commune Exemple 07");
-  await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
 });
 
 test("carte : l'index des communes est un fichier de données, partagé par le CDN, sans stockage dans le navigateur", async ({
