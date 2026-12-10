@@ -790,7 +790,7 @@ Le titulaire s'écrit toujours « Les contributeurs de Sovermap ».
 - La demande au producteur de la liste de référence d'une copie ouverte aux robots.
 - Un dépôt citable avec DOI (par exemple Zenodo).
 - « Comparer deux ministères ».
-- Le schéma 4 de la publication : le niveau de la couche réseau de chaque réseau d'un nom (`reseaux[].niveau`), déjà calculé à la collecte, pour que tout jour publié se rejoue avec les règles de demain (l'historique du chiffre, F.13), et la collecte qui écrit la série recalculée dans `agregats/historique.json`.
+- Le schéma 4 de la publication : le niveau de la couche réseau de chaque réseau d'un nom (`reseaux[].niveau`), déjà calculé à la collecte, pour que tout jour publié se rejoue avec les règles de demain (l'historique du chiffre, F.13), et la collecte qui écrit la série recalculée dans `agregats/historique.json`. **Fait au chantier 5 (K), autrement** : la série rejouée est un fichier à part, `rejeu/historique-rejoue.json` de la branche `donnees`, écrit par `rejeu.yml` (13:43 UTC, entre 12:00 et 02:00 UTC, son propre groupe, jamais pendant une collecte, depuis `main` seulement, commits normaux, jamais en force), avec sa somme propre, parce que la collecte remplace `agregats/` chaque jour et que l'état du jour (`etat.json`) ne doit pas changer de forme ; la collecte garde le dossier `rejeu/` ; la page Qualité le lit à part, seulement avec la même méthode et les mêmes référentiels que l'état du jour.
 
 ## 17. Chantiers suivants, et leur preuve de fin
 

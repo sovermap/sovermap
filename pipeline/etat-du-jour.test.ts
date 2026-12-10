@@ -482,7 +482,7 @@ describe("the records of a day", () => {
       "www.ministere.example",
     );
     expect(web?.cdn?.id).toBe("cdn-exemple");
-    expect(web?.reseaux).toEqual([{ as: 64500, plage: null }]);
+    expect(web?.reseaux).toEqual([{ as: 64500, plage: null, niveau: "confirmé" }]);
     const direct = await collecter(
       new Map([["www.ministere.example", "ministere.example"]]),
       new ResolveurSimule(zone, zoneDe),
@@ -492,7 +492,7 @@ describe("the records of a day", () => {
       construireEtat(liste, direct, { noms: new Map(), mx: new Map() }, contexteEssai(), "t").noms.get(
         "www.ministere.example",
       )?.reseaux,
-    ).toEqual([{ as: 64496, plage: expect.stringContaining("192.0.2.0") }]);
+    ).toEqual([{ as: 64496, plage: expect.stringContaining("192.0.2.0"), niveau: "confirmé" }]);
   });
 
   it("shows a disagreement of the control resolver on the mail exchangers, never settles it", async () => {

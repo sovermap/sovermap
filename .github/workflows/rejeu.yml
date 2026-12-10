@@ -1,0 +1,148 @@
+name: Rejeu
+
+# Every day at 13:43 UTC, after the day's collection (brief K.2): the days published before today's rules, replayed with them
+# (scripts/historique/rejeu.ts), so that the figure's history is comparable from the first day. Offline: no DNS, no HTTP, only
+# git. The result is one file, rejeu/historique-rejoue.json in the « donnees » branch, replaced as a whole when it changes, with
+# its own checksum; no file of a published day is ever touched (the collection keeps this folder, collecte.yml).
+# It runs only between 12:00 and 02:00 UTC, the collection's hours (03:17 to about 11:00) being left alone, and never while a
+# collection runs or waits (checked when it starts and again before it writes): it has its own group, so that it can never take
+# the place of a collection waiting in the collection's group. It writes « donnees » in the same group as the collection and
+# the local directory's publication (donnees-ecriture): one writer at a time.
+# Only from the code of « main »: a start from another branch does nothing (it would write the real « donnees »).
+# When the method of the code is not the one of the last published state (a method merged and not yet collected), it does
+# nothing and says so: the file never claims a method it was not made with.
+
+on:
+  schedule:
+    - cron: "43 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rejeu
+  cancel-in-progress: false
+
+jobs:
+  # Is it the replay's time? No checkout, no npm.
+  fenetre:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read # lists the collection's runs
+    outputs:
+      dans: ${{ steps.heure.outputs.dans }}
+    steps:
+      - id: heure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          h=$(date -u +%H)
+          if [ "$h" -lt 12 ] && [ "$h" -ge 2 ]; then
+            echo "dans=false" >> "$GITHUB_OUTPUT"
+            echo "Rejeu : il est ${h} h UTC, hors de 12 h à 2 h ; rien n'est fait." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A collection that runs or waits (a trial of a pull request does not write « donnees »): the replay stays out of its way.
+          en_cours=$(gh run list --workflow collecte.yml --limit 100 --json status,event \
+            --jq '[.[] | select(.status != "completed" and .event != "pull_request")] | length')
+          if [ "$en_cours" != "0" ]; then
+            echo "dans=false" >> "$GITHUB_OUTPUT"
+            echo "Rejeu : une collecte tourne ou attend ; rien n'est fait aujourd'hui." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "dans=true" >> "$GITHUB_OUTPUT"
+
+  rejouer:
+    needs: fenetre
+    if: needs.fenetre.outputs.dans == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330 # a full replay (new rules) reads every published day: about 30 seconds each, so a year is about 3 hours (GitHub allows 360 minutes at most)
+    permissions:
+      contents: read
+    outputs:
+      fichier: ${{ steps.rejeu.outputs.fichier }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the history of the referentials
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: donnees
+          path: donnees-branche
+          fetch-depth: 0 # one commit per published day
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - id: rejeu
+        run: |
+          set -o pipefail
+          mkdir -p rejeu-sortie
+          precedent=donnees-branche/rejeu/historique-rejoue.json
+          npx tsx scripts/historique/rejeu.ts --sortie rejeu-sortie/historique-rejoue.json \
+            --depot . --depot-ref HEAD --donnees donnees-branche --ref HEAD --precedent "$precedent" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -f rejeu-sortie/historique-rejoue.json ]; then echo "fichier=true" >> "$GITHUB_OUTPUT"; else echo "fichier=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.rejeu.outputs.fichier == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rejeu
+          path: rejeu-sortie/historique-rejoue.json
+          retention-days: 1
+          if-no-files-found: error
+
+  publier:
+    needs: rejouer
+    if: needs.rejouer.outputs.fichier == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes the file to « donnees »
+      actions: read # lists the collection's runs
+    concurrency:
+      group: donnees-ecriture
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rejeu
+          path: rejeu-sortie
+      # The only job that keeps a token in .git/config: it writes the « donnees » branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: donnees
+          path: depot
+          fetch-depth: 1 # zizmor: ignore[artipacked] the token is kept to push « donnees »; this job uploads no artifact
+      - name: Publier le fichier dans la branche donnees
+        working-directory: depot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # A collection may have started since the replay did: its publication, waiting for this group, must never be
+          # replaced by this one (a group keeps one waiting job only). Nothing is lost: the next day's replay writes it.
+          en_cours=$(gh run list --workflow collecte.yml --limit 100 --json status,event \
+            --jq '[.[] | select(.status != "completed" and .event != "pull_request")] | length')
+          if [ "$en_cours" != "0" ]; then
+            echo "Rejeu : une collecte tourne ou attend ; rien n'est publié aujourd'hui." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p rejeu
+          cp ../rejeu-sortie/historique-rejoue.json rejeu/historique-rejoue.json
+          git add -- rejeu/historique-rejoue.json
+          if git diff --cached --quiet; then
+            echo "Rejeu : rien de changé ; rien n'est publié." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "donnees : rejeu de l'historique du $(date -u +%Y-%m-%d)"
+          git push -q origin donnees
+          echo "Rejeu publié." >> "$GITHUB_STEP_SUMMARY"

@@ -2,10 +2,11 @@
 // HTTP): the figure's history may only compare days measured with the same rules (owner's decision of 04/12/2026).
 //
 // What a published day keeps of each name (noms/): its state, its CNAME chain, the AS of its addresses, the CDN found
-// (and how), the control resolver's agreement, and its verdict. What it does not keep: the exact addresses, and the
-// level of the network layer of each address (whether the RIS table agreed with IPtoASN: « confirmé », « probable » or
-// « non déterminé »). That level hides inside the published level of the servant: min(chain, network layer, control).
-// The replay never guesses it. For every name it tries every value of the hidden levels, keeps those that, with the
+// (and how), the control resolver's agreement, and its verdict. What it does not keep: the exact addresses. Until schema 4
+// it did not keep either the level of the network layer of each address (whether the RIS table agreed with IPtoASN:
+// « confirmé », « probable » or « non déterminé »), which hid inside the published level of the servant: min(chain,
+// network layer, control). From schema 4 each network of the record carries its level, and the replay is exact.
+// Before it, the replay never guesses it. For every name it tries every value of the hidden levels, keeps those that, with the
 // referentials of THAT day, give back exactly the published record (same companies, same levels, same verdict), then
 // classifies the name again with the referentials of today and the real `classer` of the collection. If the values that
 // fit all give the same share (outside the EU confirmed, probable, undetermined…), the name is replayed; if they differ,
@@ -22,7 +23,7 @@ import {
 } from "../../pipeline/publication";
 import { type CoucheReseau, TableIpToAsn, TableRis } from "../../pipeline/reseau";
 import type { ReferentielAs, ReferentielSocietes } from "../../pipeline/societes";
-import type { Categorie, Niveau, Raison } from "../../pipeline/types";
+import { type Categorie, type Niveau, niveauMin, type Raison } from "../../pipeline/types";
 
 /** The hand-kept tables that make a verdict (referentiels/): the companies, the AS and the CDN. */
 export type Referentiels = { cdn: ReferentielCdn; tableAs: ReferentielAs; societes: ReferentielSocietes };
@@ -141,6 +142,17 @@ function redonne(c: Classement, n: EnregistrementNom): boolean {
   return a.length === b.length && a.every((x, i) => x === b[i]);
 }
 
+/**
+ * The level of the network layer of each AS of a record, in the order of `ases`, when the record carries it (schema 4): the
+ * weakest of its networks. Null when it does not (a record before schema 4, or one a network of which has no level).
+ */
+function niveauxPublies(n: EnregistrementNom, ases: readonly number[]): Niveau[] | null {
+  if (n.reseaux.length === 0 || n.reseaux.some((r) => r.niveau === undefined)) return null;
+  return ases.map((as) =>
+    n.reseaux.filter((r) => r.as === as).reduce<Niveau>((a, r) => niveauMin(a, r.niveau ?? "confirmé"), "confirmé"),
+  );
+}
+
 function combinaisons(taille: number): Niveau[][] {
   let tous: Niveau[][] = [[]];
   for (let i = 0; i < taille; i += 1) tous = tous.flatMap((debut) => NIVEAUX.map((n) => [...debut, n]));
@@ -154,6 +166,8 @@ function combinaisons(taille: number): Niveau[][] {
 export function rejouerNom(n: EnregistrementNom, jour: Referentiels, aujourdhui: Referentiels): RejeuNom {
   if (n.reduit === true) return { statut: "inrejouable", pourquoi: "reduit" };
   if (n.tronque === true) return { statut: "inrejouable", pourquoi: "tronque" };
+  // The published record keeps 20 networks at most and does not say when it cut: 20 may be a cut list, never replayed.
+  if (n.reseaux.length >= 20) return { statut: "inrejouable", pourquoi: "reseaux" };
   // A family of addresses that did not answer: the verdict never depended on a referential (« adresse incomplète »).
   if (n.familleEnEchec !== null) {
     return {
@@ -162,9 +176,12 @@ export function rejouerNom(n: EnregistrementNom, jour: Referentiels, aujourdhui:
     };
   }
   const ases = [...new Set(n.reseaux.map((r) => r.as))].sort((x, y) => x - y);
-  if (ases.length > AS_MAX) return { statut: "inrejouable", pourquoi: "reseaux" };
-  // Behind a CDN the network layer plays no part in the verdict: one try is enough.
-  const essais = n.cdn !== null ? [ases.map((): Niveau => "confirmé")] : combinaisons(ases.length);
+  // Schema 4: every network says its level, the weakest over its ranges (what the verdict takes): one try, the true one.
+  const connus = niveauxPublies(n, ases);
+  if (connus === null && ases.length > AS_MAX) return { statut: "inrejouable", pourquoi: "reseaux" };
+  // Before it, behind a CDN the network layer plays no part in the verdict: one try is enough.
+  const essais =
+    connus !== null ? [connus] : n.cdn !== null ? [ases.map((): Niveau => "confirmé")] : combinaisons(ases.length);
   const [ctxJour, ctxAujourdhui] = [contexteDe(jour), contexteDe(aujourdhui)];
   const parts = new Map<Part, Verdict>();
   let compatibles = 0;

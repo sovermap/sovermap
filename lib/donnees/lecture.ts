@@ -20,6 +20,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import paquet from "@/package.json";
+import { jsonStable } from "@/pipeline/publication";
 import { agentUtilisateur } from "@/pipeline/sources";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
 import { sitePublic } from "@/lib/site";
@@ -79,6 +80,9 @@ export const ATTENTE_MS = 60_000;
 export const FICHIERS_EN_MEMOIRE = 2000;
 const DELAI_LECTURE_MS = 8000;
 const TAILLE_MAX = 2 * 1024 * 1024;
+/** The files published apart from the day's state (they carry their own checksum), and how long a copy is kept: six hours. */
+const FICHIERS_A_PART: ReadonlySet<string> = new Set(["rejeu/historique-rejoue.json"]);
+const DUREE_FICHIER_A_PART_S = 6 * 3600;
 const ANCIENS_EN_MEMOIRE = 3;
 
 const MOTIF_COMPTE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
@@ -160,6 +164,7 @@ export class LecteurDonnees {
   readonly #etatPartage: () => Promise<EtatLu>;
   readonly #etatDuJourPartage: (date: string) => Promise<unknown>;
   readonly #fichierPartage: (chemin: string, somme: string) => Promise<unknown>;
+  readonly #fichierAPartPartage: (chemin: string) => Promise<unknown>;
 
   constructor(deps: Dependances) {
     this.#deps = deps;
@@ -178,6 +183,13 @@ export class LecteurDonnees {
       (chemin: string, somme: string) => this.#lireFichier(chemin, somme),
       ["sovermap-donnees", "fichier", "3", compte],
       { revalidate: false },
+    );
+    this.#fichierAPartPartage = deps.memoriser(
+      (chemin: string) => this.#lireFichierAPart(chemin),
+      ["sovermap-donnees", "a-part", "1", compte],
+      {
+        revalidate: DUREE_FICHIER_A_PART_S,
+      },
     );
   }
 
@@ -268,6 +280,31 @@ export class LecteurDonnees {
     const sommeDossier = propre(etat.sommes, `${dossier}/sommes.json`);
     if (typeof sommeDossier !== "string") return false;
     return propre(this.#fichiers.get(`${dossier}/sommes.json\n${sommeDossier}`), nom) === somme;
+  }
+
+  /**
+   * A file published apart from the day's state, read again every few hours: it is not in the state's checksums (another
+   * workflow writes it, after the collection), so it carries its own: `somme`, the SHA-256 of the rest of the file, written
+   * in canonical form (jsonStable). A file whose sum is not right is never served.
+   */
+  async #lireFichierAPart(chemin: string): Promise<unknown> {
+    const texte = await this.#lire(chemin);
+    let valeur: unknown;
+    try {
+      valeur = JSON.parse(texte);
+    } catch {
+      this.#pauserChemin(chemin, this.#deps.maintenant());
+      throw this.#echec(chemin, "fichier illisible");
+    }
+    const { somme, ...reste } =
+      typeof valeur === "object" && valeur !== null && !Array.isArray(valeur)
+        ? (valeur as Record<string, unknown>)
+        : { somme: null };
+    if (typeof somme !== "string" || !MOTIF_SOMME.test(somme) || sha256(jsonStable(reste)) !== somme) {
+      this.#pauserChemin(chemin, this.#deps.maintenant());
+      throw this.#echec(chemin, "somme différente");
+    }
+    return reste;
   }
 
   async #lireFichier(chemin: string, somme: string): Promise<unknown> {
@@ -420,6 +457,21 @@ export class LecteurDonnees {
     if (somme === "absent" || somme === "illisible") return somme;
     const valeur = await this.#fichierLu(chemin, somme);
     return valeur === undefined ? "illisible" : { valeur, date: etat.date };
+  }
+
+  /**
+   * A file published apart from the day's state (the replayed history): read every few hours, checked against its own
+   * checksum, `ok` only when it is right; `indisponible` when it is not there yet, unreadable or wrong.
+   */
+  async fichierAPart(chemin: string): Promise<Lecture<unknown>> {
+    if (!sitePublic(this.#deps.env)) return { statut: "porte fermée" };
+    if (!FICHIERS_A_PART.has(chemin)) return { statut: "absent" };
+    try {
+      return { statut: "ok", donnees: await this.#fichierAPartPartage(chemin), date: "" };
+    } catch {
+      // Not there yet, unreadable or wrong (logged by the read): the page goes on without it.
+      return { statut: "indisponible" };
+    }
   }
 
   /**

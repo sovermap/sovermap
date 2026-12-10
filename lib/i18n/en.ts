@@ -633,7 +633,8 @@ export const en = {
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",
-    regionUnique: "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
+    regionUnique:
+      "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
     conseilRegional: "Sites of the regional council",
     conseilDepartemental: "Sites of the departmental council",
     conseilCollectivite: "Sites of the local authority",
@@ -728,9 +729,11 @@ export const en = {
   carteTerritoires: CARTE_TERRITOIRES_EN,
   carteLire: {
     titre: "How to read this map",
-    couleur: "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
+    couleur:
+      "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
     hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
-    usage: "Choose a territory on the map, or with the keyboard in the list beside it, to see its figures and go down to the communes; on a phone, two fingers zoom and move the map.",
+    usage:
+      "Choose a territory on the map, or with the keyboard in the list beside it, to see its figures and go down to the communes; on a phone, two fingers zoom and move the map.",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
@@ -740,8 +743,12 @@ export const en = {
    */
   historique: {
     titre: "The figure over time",
-    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean) =>
-      `Days measured with the same method${methode === "" ? "" : ` (${methode})`} and the same referentials${
+    compare: (methode: string, premier: string, ecartes: boolean, autres: boolean, recalcules = false) =>
+      `${
+        recalcules
+          ? `Comparable days: same method${methode === "" ? "" : ` (${methode})`} and same referentials`
+          : `Days measured with the same method${methode === "" ? "" : ` (${methode})`} and the same referentials`
+      }${
         autres
           ? "; some days are not comparable and are not shown"
           : ecartes
@@ -756,10 +763,15 @@ export const en = {
             ? "; those before it are not comparable and are not shown"
             : ""
       }.`,
+    recalcules: (nombre: number, premier: string, dernier: string) =>
+      nombre === 1
+        ? `${premier} is a recomputed day: redone with today’s method and referentials, from the data published that day.`
+        : `${nombre} days, from ${premier} to ${dernier}, are recomputed: redone with today’s method and referentials, from the data published that day.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
       valeurs: "The values, day by day",
       jour: (date: string, pourcent: string) => `${date}: at least ${pourcent}`,
+      jourRecalcule: (date: string, pourcent: string) => `${date}: at least ${pourcent} (recomputed day)`,
     },
   },
 } as const satisfies Dictionnaire;

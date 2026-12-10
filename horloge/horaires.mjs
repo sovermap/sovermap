@@ -21,6 +21,7 @@ export const HORAIRES = [
   { fichier: "deploiement.yml", crons: ["23 19 * * *"], relance: true, entrees: { rattrapage: "true" } },
   { fichier: "fraicheur.yml", crons: ["41 */6 * * *"], relance: true },
   { fichier: "indexnow.yml", crons: ["47 23 * * *"], relance: true },
+  { fichier: "rejeu.yml", crons: ["43 13 * * *"], relance: true },
   // No « workflow_dispatch »: GitHub's scheduler alone; a skipped week waits for the next one.
   { fichier: "scorecard.yml", crons: ["41 13 * * 0"], relance: false },
 ];

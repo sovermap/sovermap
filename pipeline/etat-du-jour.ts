@@ -6,7 +6,14 @@ import type { ResultatCollecte } from "./collecte";
 import { coucheAdresses, type ContexteV1, coucheHotes, coucheSpf } from "./couches";
 import type { MesureNom } from "./mesure";
 import type { ListeReference } from "./perimetre";
-import { type EnregistrementDomaine, type EnregistrementNom, type Etat, exploitantsDe, hoteDe } from "./publication";
+import {
+  type EnregistrementDomaine,
+  type EnregistrementNom,
+  type Etat,
+  exploitantsDe,
+  hoteDe,
+  reseauxPublies,
+} from "./publication";
 import { DOMAINE, estNomDns, NOM, valider } from "./schemas";
 
 /** Records built in a reduced form: after an error, or because they failed their schema. */
@@ -227,10 +234,7 @@ export function construireEtat(
         dnssec: c.dnssec,
         familleEnEchec: m.echecFamille?.famille ?? null,
         // Behind a CDN, the addresses turn every day: its networks are kept by their AS only, never by a range (B.6).
-        reseaux:
-          c.cdn === null
-            ? c.reseaux.map((r) => ({ as: r.as, plage: r.plage }))
-            : [...new Set(c.reseaux.map((r) => r.as))].map((as) => ({ as, plage: null })),
+        reseaux: reseauxPublies(c.cdn !== null, c.reseaux),
         cdn: c.cdn ? { id: c.cdn.id, methode: c.cdn.methode } : null,
         exploitants: exploitantsDe(c),
         categorie: c.categorie,

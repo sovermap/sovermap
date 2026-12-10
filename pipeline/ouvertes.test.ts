@@ -6,6 +6,7 @@ import {
   champCsv,
   fichiersOuverts,
   lignesDomaines,
+  niveauReseauDuNom,
   lignesMinisteres,
   lignesPays,
   lignesSocietes,
@@ -30,7 +31,7 @@ const nom = (
   cname: [],
   dnssec: false,
   familleEnEchec: null,
-  reseaux: [{ as: 64496, plage: "192.0.2.0-192.0.2.255" }],
+  reseaux: [{ as: 64496, plage: "192.0.2.0-192.0.2.255", niveau: "confirmé" }],
   cdn: exploitant?.role === "diffusé par" ? { id: "cdn-exemple", methode: "cname" } : null,
   exploitants: exploitant === null ? [] : [{ ...exploitant, preuve: "AS64496", niveau, niveauSociete: niveau }],
   categorie,
@@ -232,9 +233,41 @@ describe("the open data of the day (F.1)", () => {
     for (const nom of ["web_resolution_path", "zone_resolution_path"]) {
       expect(champs.find((c) => c.name === nom)?.description).toMatch(/knot-local.*quad9/);
     }
+    // The fields added after the first schema stay at the end: a reader that reads the columns by place is not shifted.
     expect(fichiers.get("sovermap-domains.csv")?.split("\r\n")[0]).toMatch(
-      /,web_resolution_path,zone_resolution_path$/,
+      /,web_resolution_path,zone_resolution_path,network_level$/,
     );
+  });
+
+  it("gives the level of the web name's network layer, the weakest of its networks, and nothing for a record before schema 4", () => {
+    const web = etat.noms.get("www.d0.example");
+    if (web === undefined) throw new Error("le nom d'essai manque");
+    expect(niveauReseauDuNom(web)).toBe("confirmed");
+    const reseaux = (r: EnregistrementNom["reseaux"]) => ({ ...web, reseaux: r });
+    expect(
+      niveauReseauDuNom(
+        reseaux([
+          { as: 64496, plage: "192.0.2.0-192.0.2.255", niveau: "confirmé" },
+          { as: 64501, plage: null, niveau: "probable" },
+        ]),
+      ),
+    ).toBe("probable");
+    expect(niveauReseauDuNom(reseaux([{ as: 64496, plage: null, niveau: "non déterminé" }]))).toBe("undetermined");
+    // A record published before schema 4 has no level on its networks: none is invented.
+    expect(niveauReseauDuNom(reseaux([{ as: 64496, plage: null }]))).toBeNull();
+    expect(
+      niveauReseauDuNom(
+        reseaux([
+          { as: 64496, plage: null, niveau: "confirmé" },
+          { as: 64501, plage: null },
+        ]),
+      ),
+    ).toBeNull();
+    // No network, no name: nothing to say.
+    expect(niveauReseauDuNom(reseaux([]))).toBeNull();
+    expect(niveauReseauDuNom(undefined)).toBeNull();
+    const lignes = lignesDomaines(etat, refs);
+    expect(lignes[0]).toMatchObject({ network_level: "confirmed" });
   });
 
   it("counts each company and each country once a domain, and a ministry's shares among the domains that answer", () => {
