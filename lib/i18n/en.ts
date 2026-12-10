@@ -559,6 +559,7 @@ export const en = {
         `Out of ${texte} ${total === 1 ? "site" : "sites"}: ${parties}.${premier === null ? "" : ` ${premier}`}`,
       parties: {
         france: (n: string) => `${n} served from France`,
+        franceUn: "1 served from France",
         ue: (n: string) => `${n} from the rest of the European Union`,
         europe: (n: string) => `${n} from the rest of Europe`,
         monde: (n: string) => `${n} from the rest of the world`,

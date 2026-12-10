@@ -543,6 +543,8 @@ export const fr = {
         `Sur ${texte}${NBSP}${total === 1 ? "site" : "sites"}${NBSP}: ${parties}.${premier === null ? "" : ` ${premier}`}`,
       parties: {
         france: (n: string) => `${n} servis depuis la France`,
+        /** The singular agrees: one site, « servi ». */
+        franceUn: "1 servi depuis la France",
         ue: (n: string) => `${n} depuis le reste de l’Union européenne`,
         europe: (n: string) => `${n} depuis le reste de l’Europe`,
         monde: (n: string) => `${n} depuis le reste du monde`,

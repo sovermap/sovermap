@@ -42,12 +42,12 @@ C : conforme ; NA : sans objet.
 
 | Critère | Résultat | Preuve |
 |---|---|---|
-| 1.1 Alternative des images d’information | C | Le globe (son nom et la description qui le suit), les groupes de la constellation (`role="img"` et leur nom) ; aucune `<img>` sans `alt`. |
+| 1.1 Alternative des images d’information | C | Le globe (son nom et la description qui le suit), le tableau des exploitants d’un ministère (de vrais en-têtes, nommé par sa phrase) ; aucune `<img>` sans `alt`. |
 | 1.2 Images de décoration ignorées | C | Les pictogrammes SVG portent `aria-hidden="true"`. |
 | 1.3 Alternatives pertinentes | C | Elles disent ce que montre l’image (lues une à une). |
 | 1.4 CAPTCHA, image-test | NA | Aucun. |
 | 1.5 Accès alternatif au CAPTCHA | NA | Aucun. |
-| 1.6 Description détaillée si nécessaire | C | Le tableau des pays (globe), la liste des domaines par exploitant (constellation), les listes des territoires (cartes), sur la même page. |
+| 1.6 Description détaillée si nécessaire | C | Le tableau des pays (globe), la liste des domaines par exploitant (page d’un ministère), les listes des territoires (cartes), sur la même page. |
 | 1.7 Description détaillée pertinente | C | Elle donne les mêmes chiffres et les mêmes noms. |
 | 1.8 Images texte | NA | Aucune image de texte dans les pages. |
 | 1.9 Légendes reliées à leur image | C | Après correction. |
@@ -63,7 +63,7 @@ C : conforme ; NA : sans objet.
 
 | Critère | Résultat | Preuve |
 |---|---|---|
-| 3.1 Information pas donnée par la seule couleur | C | La catégorie « hors UE » est écrite en texte (colonne du pays du siège) ; la constellation a sa légende et sa liste. |
+| 3.1 Information pas donnée par la seule couleur | C | La catégorie « hors UE » est écrite en texte (colonne du pays du siège) ; le tableau des exploitants écrit le siège de chacun. |
 | 3.2 Contraste du texte | C | 4,5:1 au moins, mesuré (`journal-design.md`). |
 | 3.3 Contraste des composants et des graphiques | C | 3:1 au moins, mesuré, dont le globe rendu (14,37:1 contre la page). |
 

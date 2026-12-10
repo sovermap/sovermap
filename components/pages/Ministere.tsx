@@ -114,10 +114,12 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         </ul>
         <p className="releve-note">{t.repartitionNote}</p>
       </section>
-      <section className="releve" aria-labelledby="titre-serveurs">
-        <h2 id="titre-serveurs">{t.serveurs.titre}</h2>
-        <Serveurs domaines={domaines} groupes={groupes} langue={langue} />
-      </section>
+      {domaines.length === 0 ? null : (
+        <section className="releve" aria-labelledby="titre-serveurs">
+          <h2 id="titre-serveurs">{t.serveurs.titre}</h2>
+          <Serveurs domaines={domaines} groupes={groupes} langue={langue} />
+        </section>
+      )}
       <section className="releve" aria-labelledby="titre-groupes">
         <h2 id="titre-groupes">{t.groupes}</h2>
         {groupes.map((g) => (

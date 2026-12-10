@@ -1225,7 +1225,7 @@
     white-space: nowrap;
   }
 
-  .serveurs-discret {
+  .serveurs-table .serveurs-discret {
     color: var(--color-discret);
   }
 

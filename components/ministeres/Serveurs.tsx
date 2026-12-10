@@ -48,14 +48,20 @@ export function Serveurs({
   const europe = de("Europe hors UE");
   const monde = de("hors d'Europe");
   const parties = [
-    [france, t.parties.france],
+    [france, (n: string) => (france === 1 ? t.parties.franceUn : t.parties.france(n))],
     [ue, t.parties.ue],
     [europe, t.parties.europe],
     [monde, t.parties.monde],
     [total - france - ue - europe - monde, t.parties.inconnu],
   ] as const;
   const dits = parties.filter(([n]) => n > 0).map(([n, dire]) => dire(f.nombre(n)));
-  const premier = groupes.length < 2 ? undefined : montres.find((r) => r.nom !== null);
+  // « First operator » only when one named operator serves strictly more sites than any other line: on a tie, or when
+  // the sites of no known operator come first, the sentence says nothing rather than something false.
+  const tete = montres[0];
+  const premier =
+    groupes.length < 2 || tete === undefined || tete.nom === null || tete.sites <= (montres[1]?.sites ?? 0)
+      ? undefined
+      : tete;
   const phrase = t.phrase(
     total,
     f.nombre(total),
