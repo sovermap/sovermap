@@ -30,14 +30,17 @@ export const fr = {
       libelle: "Navigation principale",
       /** The compact menu's button, on a phone (DESIGN.md § 9). */
       menu: "Menu",
-      atlas: "Atlas",
+      /** The breadcrumb's first crumb, on every page but the home page itself. */
+      accueil: "Accueil",
+      /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
+      familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
       ministeres: "Ministères",
       societes: "Sociétés",
       territoires: "Territoires",
       demarches: "Démarches",
       journal: "Journal",
-      methode: "Méthode",
-      donnees: "Données",
+      donnees: "Données ouvertes",
+      qualite: "Qualité",
     },
     filAriane: "Fil d’Ariane",
     /**

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { describe, expect, it } from "vitest";
+import { redirections } from "../lib/anciennes-adresses";
 import { fr } from "../lib/i18n/fr";
 import { CHEMIN_CLE_INDEXNOW } from "../lib/indexnow";
 import {
@@ -66,6 +67,9 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     }
     const config = (await import("../next.config")).default;
     expect(await config.rewrites?.()).toEqual({ beforeFiles: reecritures(), afterFiles: [], fallback: [] });
+    // The merged pages' redirects (chantier 5, F) exist behind an open door only: none says a page ever existed.
+    expect(await config.redirects?.()).toEqual(redirections());
+    expect(redirections({})).toEqual([]);
     expect(reecritures({})).toEqual([
       ...reecrituresPorte({}),
       REECRITURE_ENCODEE,

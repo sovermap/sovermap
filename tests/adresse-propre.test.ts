@@ -81,7 +81,7 @@ describe("every page and every route rendered on demand", () => {
   // A page's code is its component's (components/pages/), which both its routes render, each with its language.
   it("answers an address that is not clean before its first read", () => {
     const pages = fichiers("page.tsx");
-    expect(pages.length).toBeGreaterThanOrEqual(60);
+    expect(pages.length).toBeGreaterThanOrEqual(58);
     for (const fichier of pages) {
       const page = codeDeLaPage(fichier);
       const controle = page.search(/exigerAdressePropre\(|adressePropre\(/);
