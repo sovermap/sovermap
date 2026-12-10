@@ -272,6 +272,12 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
     expect(rejouerNom({ ...publie, reduit: true }, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "reduit" });
     expect(rejouerNom({ ...publie, tronque: true }, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "tronque" });
   });
+  it("une fiche à vingt réseaux a pu être coupée sans le dire : elle n'est jamais rejouée", () => {
+    const reseau = publie.reseaux[0];
+    if (reseau === undefined) throw new Error("la fiche d'essai n'a aucun réseau");
+    const vingt = { ...publie, reseaux: Array.from({ length: 20 }, () => reseau) };
+    expect(rejouerNom(vingt, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "reseaux" });
+  });
   it("une fiche que les référentiels du jour n'expliquent pas est incohérente, jamais devinée", () => {
     // The record says a company that the day's table does not give to this AS.
     const faux = { ...publie, exploitants: publie.exploitants.map((e) => ({ ...e, societe: "cloud-us" })) };

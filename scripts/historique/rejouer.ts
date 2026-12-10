@@ -166,6 +166,8 @@ function combinaisons(taille: number): Niveau[][] {
 export function rejouerNom(n: EnregistrementNom, jour: Referentiels, aujourdhui: Referentiels): RejeuNom {
   if (n.reduit === true) return { statut: "inrejouable", pourquoi: "reduit" };
   if (n.tronque === true) return { statut: "inrejouable", pourquoi: "tronque" };
+  // The published record keeps 20 networks at most and does not say when it cut: 20 may be a cut list, never replayed.
+  if (n.reseaux.length >= 20) return { statut: "inrejouable", pourquoi: "reseaux" };
   // A family of addresses that did not answer: the verdict never depended on a referential (« adresse incomplète »).
   if (n.familleEnEchec !== null) {
     return {

@@ -47,7 +47,7 @@ jobs:
             exit 0
           fi
           # A collection that runs or waits (a trial of a pull request does not write « donnees »): the replay stays out of its way.
-          en_cours=$(gh run list --workflow collecte.yml --limit 30 --json status,event \
+          en_cours=$(gh run list --workflow collecte.yml --limit 100 --json status,event \
             --jq '[.[] | select(.status != "completed" and .event != "pull_request")] | length')
           if [ "$en_cours" != "0" ]; then
             echo "dans=false" >> "$GITHUB_OUTPUT"
@@ -60,7 +60,7 @@ jobs:
     needs: fenetre
     if: needs.fenetre.outputs.dans == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120 # a full replay (new rules) reads every published day: about 30 seconds each
+    timeout-minutes: 330 # a full replay (new rules) reads every published day: about 30 seconds each, so a year is about 3 hours (GitHub allows 360 minutes at most)
     permissions:
       contents: read
     outputs:
@@ -128,7 +128,7 @@ jobs:
         run: |
           # A collection may have started since the replay did: its publication, waiting for this group, must never be
           # replaced by this one (a group keeps one waiting job only). Nothing is lost: the next day's replay writes it.
-          en_cours=$(gh run list --workflow collecte.yml --limit 30 --json status,event \
+          en_cours=$(gh run list --workflow collecte.yml --limit 100 --json status,event \
             --jq '[.[] | select(.status != "completed" and .event != "pull_request")] | length')
           if [ "$en_cours" != "0" ]; then
             echo "Rejeu : une collecte tourne ou attend ; rien n'est publié aujourd'hui." >> "$GITHUB_STEP_SUMMARY"

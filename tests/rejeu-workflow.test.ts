@@ -45,7 +45,7 @@ describe("the replay's workflow", () => {
     expect(tache("publier")).not.toContain("upload-artifact");
     expect(tache("rejouer")).not.toContain("persist-credentials: true");
     expect(tache("rejouer").match(/persist-credentials: false/g)).toHaveLength(2);
-    expect(workflow).toMatch(/^ {4}timeout-minutes: 120 /m);
+    expect(workflow).toMatch(/^ {4}timeout-minutes: 330 /m);
   });
 
   it("is kept by the collection: its publication replaces everything but the journal, the territories and this folder", () => {

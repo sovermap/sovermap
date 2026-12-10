@@ -107,8 +107,9 @@ function joursPublies(): { date: string; commit: string }[] {
  * The folders a replay reads, from one commit of the branch, into a folder (git archive, read by tar on its standard
  * input). A folder the commit does not hold is not asked for (serie.ts then leaves the day out as incomplete); any other
  * failure (git, tar, a full disk) stops the script, and nothing is written: a day is never left out for a passing fault.
- * Every published day weighs about 135 MB before tar and takes about 30 seconds: a full replay of a year stays within the
- * workflow's two hours; beyond, read only the buckets of the State's domains instead of whole folders.
+ * Every published day weighs about 135 MB before tar and takes about 30 seconds: a full replay of a year takes about 3 hours,
+ * within the workflow's 330 minutes (GitHub's limit is 360); beyond, read only the buckets of the State's domains instead
+ * of whole folders, or replay by ranges of dates.
  */
 function extraire(commit: string, dossier: string): void {
   const presents = git(o.donnees ?? ".", ["ls-tree", "--name-only", commit, "--", "index", "domaines", "noms"])
