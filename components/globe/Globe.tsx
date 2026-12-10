@@ -220,12 +220,15 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
           }),
         );
       }
-      // Zoomed in, the plates that would need a leader line are dropped (never one over another, never a long line): the
-      // country stays in the bubble at the hover and in the list. The plate that has the focus is placed first, then the
-      // biggest destinations.
+      // Zoomed in, a plate stays against its point or is dropped (never one over another, never a long line): the country
+      // stays in the bubble at the hover and in the list. France's plate and the plate that has the focus keep their
+      // leader line; the plate that has the focus is placed first, then the biggest destinations.
       const zoome = distanceRepos / distance > 1.3;
-      const actif = document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("etiquette-pays") ? document.activeElement.dataset["code"] : undefined;
-      const parSites = [...tous].sort((x, y) => Number(y.code === actif) - Number(x.code === actif) || y.sites - x.sites);
+      const codeActif =
+        document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("etiquette-pays")
+          ? document.activeElement.dataset["code"]
+          : undefined;
+      const parSites = [...tous].sort((x, y) => Number(y.code === codeActif) - Number(x.code === codeActif) || y.sites - x.sites);
       const ancres: Ancre[] = [];
       const visibilite = new Map<string, number>();
       for (const f of parSites) {
@@ -236,7 +239,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         visibilite.set(f.code, v);
         const p = poses.get(f.code);
         const t = p ? tailles.get(p.el) : undefined;
-        if (v === 1 && p && t) ancres.push({ code: f.code, x: q.x * w, y: q.y * h, l: t.l, h: t.h });
+        if (v === 1 && p && t) {
+          const sansLigne = zoome && f.code !== origine.code && f.code !== codeActif;
+          ancres.push({ code: f.code, x: q.x * w, y: q.y * h, l: t.l, h: t.h, ...(sansLigne ? { sansLigne } : {}) });
+        }
       }
       // The visible pieces of the threads, which the plates keep off.
       const filsEcran: Point[][] = [];
@@ -259,7 +265,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         const place = posees.get(code);
         const v = visibilite.get(code) ?? 0;
         // The plate that has the focus stays: the keyboard brings its country into view, and it must be read there.
-        if (!place || (zoome && place.ligne && code !== origine.code && p.el !== document.activeElement)) {
+        if (!place) {
           p.el.style.opacity = "0";
           p.el.dataset["visible"] = "non";
           for (const l of p.filets) l.style.opacity = "0";
@@ -538,7 +544,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const r = boite.current?.getBoundingClientRect();
     // The plate of the country under the bubble gives way to it: the same words are never written twice.
     for (const el of boite.current?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? []) {
-      el.dataset["sous"] = f && e && el.dataset["code"] === code ? "oui" : "non";
+      const sous = f && e && el.dataset["code"] === code && el !== document.activeElement ? "oui" : "non";
+      if (el.dataset["sous"] !== sous) el.dataset["sous"] = sous;
     }
     if (!f || !e || !r) {
       b.dataset["visible"] = "non";
@@ -742,8 +749,12 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
                 onFocus: () => {
                   scene.current?.survoler(f.code);
                   if (boite.current?.querySelector<HTMLElement>(`.etiquette-pays[data-code="${f.code}"]`)?.dataset["visible"] !== "oui") scene.current?.centrer(f.code);
+                  majRef.current(true);
                 },
-                onBlur: () => scene.current?.survoler(null),
+                onBlur: () => {
+                  scene.current?.survoler(null);
+                  majRef.current(true);
+                },
               };
               return (
                 <li key={f.code} role="listitem">

@@ -227,6 +227,30 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+/** What is wrong with the plates now: none stands, two overlap, or a leader line runs that is not France's (zoomed in). */
+async function ecartsDesPlaques(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const scene = document.querySelector(".scene");
+    const toutes = [...(scene?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? [])];
+    const plaques = toutes
+      .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
+      .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
+    const ecarts: string[] = [];
+    if (plaques.length === 0) ecarts.push(`aucune plaque ne tient : ${toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}`).join(" ")}`);
+    for (const [i, a] of plaques.entries()) {
+      for (const b of plaques.slice(i + 1)) {
+        if (a.r.x < b.r.right - 1 && b.r.x < a.r.right - 1 && a.r.y < b.r.bottom - 1 && b.r.y < a.r.bottom - 1)
+          ecarts.push(`${a.code} et ${b.code} se recouvrent`);
+      }
+    }
+    const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
+      (l) => Number(getComputedStyle(l).opacity) > 0,
+    );
+    for (const t of traits) if (t.dataset["code"] !== "FR") ecarts.push(`un trait de rappel court pour ${t.dataset["code"] ?? "?"}`);
+    return ecarts;
+  });
+}
+
 test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne recouvre une autre, aucun trait de rappel ne court", async ({
   page,
 }, info) => {
@@ -250,29 +274,17 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
   // The pointer leaves: the plate is back.
   await page.mouse.move(boite.x + 4, boite.y + 4);
   await expect.poll(() => plaqueFrance.evaluate((p) => getComputedStyle(p).visibility)).toBe("visible");
+  // Whatever the plates do while the view settles, the moment comes (and holds) when one stands at least, none over
+  // another, and the only leader line is the one of France's plate.
+  await expect.poll(() => ecartsDesPlaques(page), { timeout: 10_000 }).toEqual([]);
   await attendrePlaques(page);
-  const vu = await page.evaluate(() => {
-    const scene = document.querySelector(".scene");
-    const toutes = [...(scene?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? [])];
-    const etats = toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}:${getComputedStyle(p).visibility}`).join(" ");
-    const plaques = toutes
-      .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
-      .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
-    const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
-      (l) => Number(getComputedStyle(l).opacity) > 0,
-    ).length;
-    return { etats, plaques: plaques.map((p) => ({ code: p.code, x: p.r.x, y: p.r.y, w: p.r.width, h: p.r.height })), traits };
-  });
-  // The plates that remain on the globe (the made-up state has two countries), none over another, and the only leader
-  // line is the one of France's plate.
-  expect(vu.plaques.length, vu.etats).toBeGreaterThan(0);
-  for (const [i, a] of vu.plaques.entries()) {
-    for (const b of vu.plaques.slice(i + 1)) {
-      const dedans = a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
-      expect(dedans, `${a.code} et ${b.code} se recouvrent`).toBe(false);
-    }
-  }
-  expect(vu.traits).toBeLessThanOrEqual(1);
+  // The plate that has the focus stays, with its line if it needs one: the keyboard brings its country into view.
+  const autre = page.locator('a.etiquette-pays:not([data-code="FR"])').first();
+  await autre.focus();
+  await expect
+    .poll(() => autre.evaluate((p) => `${p.dataset["visible"]}:${getComputedStyle(p).visibility}`), { timeout: 10_000 })
+    .toBe("oui:visible");
+  await expect.poll(() => ecartsDesPlaques(page), { timeout: 10_000 }).toEqual([]);
 });
 
 test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
