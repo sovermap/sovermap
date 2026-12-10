@@ -4,6 +4,7 @@ import { en } from "../lib/i18n/en";
 import { formats } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import type { Langue } from "../lib/i18n/langue";
+import { saisir, telephone } from "./appareil";
 
 // The territories' map that descends (chantier 4, 04/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7. Ille-et-Vilaine (35) has 24 domains, 6 outside the EU: 25 %,
@@ -188,23 +189,23 @@ test("carte : la recherche d'une commune ne charge son index qu'au premier usage
   await pret(page);
   expect(chargements).toBe(0);
   const champ = page.getByLabel(fr.carteTerritoires.commun.recherche.libelle);
-  await champ.fill("commune exemple 07");
+  await saisir(champ, "commune exemple 07");
   const resultats = page.locator(".recherche-commune .recherche-resultats");
   await expect(resultats).toContainText("Commune Exemple 07");
   await expect(resultats).toContainText("Ille-et-Vilaine");
   expect(chargements).toBe(1);
   // « Rennes » by its beginning, then a name by one of its words: no accent, no capital.
-  await champ.fill("renn");
+  await saisir(champ, "renn");
   await expect(resultats.getByRole("link", { name: "Rennes" })).toBeVisible();
   // A choice descends to the commune's département, and lights the commune's row in its list.
-  await champ.fill("exemple 07");
+  await saisir(champ, "exemple 07");
   await resultats.getByRole("link", { name: "Commune Exemple 07" }).click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
   await expect(panneau(page).locator('.carte-communes li[data-commune="35907"]')).toHaveClass(/choisie/);
   // Opening the list of the communes of a département needs no second load.
   expect(chargements).toBe(1);
   // Typing sends nothing: only the index file was asked for.
-  await champ.fill("zzzz");
+  await saisir(champ, "zzzz");
   await expect(page.locator(".recherche-etat")).toHaveText(fr.carteTerritoires.commun.recherche.nombre(0));
 });
 
@@ -234,7 +235,7 @@ test("carte : l'état se garde sans rien écrire dans le navigateur, d'une langu
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
 
   // The other language's link carries the state in its fragment, which is read once then removed.
-  if (testInfo.project.name === "pixel-7") await page.locator(".navigation-compacte > summary").click();
+  if (telephone(testInfo)) await page.locator(".navigation-compacte > summary").click();
   await page.locator(".langues a[hreflang='en']").filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/en\/territoires(#.*)?$/);
   await pret(page);
@@ -345,13 +346,13 @@ test("carte : une commune d'une collectivité que la carte ne dessine pas s'ouvr
   const champ = page.getByLabel(fr.carteTerritoires.commun.recherche.libelle);
   const resultats = page.locator(".recherche-commune .recherche-resultats");
   // A click on the result: the link does what a link does, the map has nothing to show of that département.
-  await champ.fill("gustavia");
+  await saisir(champ, "gustavia");
   await resultats.getByRole("link", { name: "Gustavia" }).click();
   await expect(page).toHaveURL(/\/communes\/97701-gustavia$/);
   // Enter on the first result does the same.
   await page.goto("/territoires");
   await pret(page);
-  await champ.fill("gustavia");
+  await saisir(champ, "gustavia");
   await expect(resultats.getByRole("link", { name: "Gustavia" })).toBeVisible();
   await champ.press("Enter");
   await expect(page).toHaveURL(/\/communes\/97701-gustavia$/);
@@ -422,8 +423,11 @@ test("carte : la molette ne retient jamais le défilement de la page", async ({ 
 
 test("carte : au téléphone, deux doigts zooment la carte et un doigt fait défiler la page", async ({
   page,
+  browserName,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "pixel-7", "les gestes tactiles sont ceux du téléphone");
+  test.skip(!telephone(testInfo), "les gestes tactiles sont ceux du téléphone");
+  // The two fingers are sent through the Chrome DevTools protocol, which only Chromium has.
+  test.skip(browserName !== "chromium", "les deux doigts passent par le protocole de Chromium");
   await page.goto("/territoires");
   await pret(page);
   await svg(page).scrollIntoViewIfNeeded();

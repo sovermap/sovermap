@@ -7,6 +7,7 @@ import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
 import { dateEn } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
+import { saisir, telephone } from "./appareil";
 
 // The English pages (MEGA C3, part K), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7: every kind of page under /en, in English (lang="en"), with its
@@ -149,7 +150,7 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
 test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 640 à 1920 px", async ({
   page,
 }, testInfo) => {
-  if (testInfo.project.name === "pixel-7") {
+  if (telephone(testInfo)) {
     await page.goto("/en");
     const menu = page.locator(".navigation-compacte");
     await expect(menu.locator(".langues")).toBeHidden();
@@ -283,15 +284,15 @@ test("anglais : la recherche charge l'index anglais, nomme les pays en anglais, 
   });
   await page.goto("/en");
   const champ = page.getByLabel(en.recherche.libelle);
-  await champ.fill("united");
+  await saisir(champ, "united");
   const resultats = page.locator(".recherche-resultats");
   await expect(resultats.getByRole("link", { name: "United States" })).toHaveAttribute("href", "/en/pays/etats-unis");
-  await champ.fill("serv");
+  await saisir(champ, "serv");
   await expect(resultats.getByRole("link", { name: "service.example" })).toHaveAttribute(
     "href",
     "/en/radiographie/service.example",
   );
-  await champ.fill("mairie");
+  await saisir(champ, "mairie");
   await expect(page.locator(".recherche-etat")).toHaveText(en.recherche.nombre(0));
   expect(chargements).toBe(1);
 });
@@ -408,7 +409,7 @@ test("anglais : rien n'est écrit dans le navigateur, sur aucune page anglaise",
     await rienEcrit(chemin);
   }
   await page.goto("/en");
-  await page.getByLabel(en.recherche.libelle).fill("serv");
+  await saisir(page.getByLabel(en.recherche.libelle), "serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
   await page.waitForURL("**/en/radiographie/service.example");
   await rienEcrit("après la recherche anglaise");

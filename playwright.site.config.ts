@@ -8,6 +8,10 @@ import { DONNEES_ESSAI } from "./e2e-site/donnees";
 // (playwright.config.ts).
 const PORT = 3101;
 const channel = process.env["PW_CHANNEL"] ?? "msedge";
+// The owner's browsers too, on demand (chantier 5, L.2): PW_NAVIGATEURS="firefox,webkit" adds, for each, a desktop project
+// and a phone project (touch). Firefox is the poste's own (`moz-firefox`); WebKit is Playwright's. Never in the CI, which
+// runs the browser of its runner only.
+const autres = (process.env["PW_NAVIGATEURS"] ?? "").split(",").map((x) => x.trim());
 
 export default defineConfig({
   testDir: "./e2e-site",
@@ -29,7 +33,8 @@ export default defineConfig({
       "npm run start",
     ].join(" && "),
     url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: false,
+    // PW_SERVEUR_EXISTANT=1: a server already started on the port (same env, same build) is kept, to try one test over and over.
+    reuseExistingServer: process.env["PW_SERVEUR_EXISTANT"] === "1",
     timeout: 300_000,
     env: {
       SITE_PUBLIC: "open",
@@ -43,5 +48,25 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Edge"], channel } },
     { name: "pixel-7", use: { ...devices["Pixel 7"], channel } },
+    ...(autres.includes("firefox")
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"], channel: "moz-firefox" } },
+          {
+            name: "firefox-tel",
+            use: {
+              ...devices["Desktop Firefox"],
+              channel: "moz-firefox",
+              viewport: { width: 412, height: 915 },
+              hasTouch: true,
+            },
+          },
+        ]
+      : []),
+    ...(autres.includes("webkit")
+      ? [
+          { name: "webkit", use: { ...devices["Desktop Safari"] } },
+          { name: "webkit-tel", use: { ...devices["iPhone 15"] } },
+        ]
+      : []),
   ],
 });
