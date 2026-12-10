@@ -19,6 +19,20 @@ export const fr = {
     /** The title of a page, followed by the name of the site. */
     titre: (page: string) => `${page} · Sovermap`,
     accueil: `Qui héberge l’État${NBSP}? · Sovermap`,
+    /**
+     * The title of the tab and of the results of a search for the pages whose name alone says too little: it says what
+     * the page holds, in the words one types. Keyed by the page's French address; the page's own title (its heading)
+     * is unchanged.
+     */
+    titresDePages: {
+      "/territoires": `Territoires${NBSP}: qui héberge les sites des collectivités${NBSP}?`,
+      "/journal": `Le journal${NBSP}: les changements d’hébergement des sites publics`,
+      "/donnees": `Données ouvertes${NBSP}: l’hébergement des sites de l’État`,
+      "/methode": `La méthode${NBSP}: comment mesurer qui héberge un site public`,
+      "/demarches": `Les démarches en ligne${NBSP}: qui héberge leurs sites${NBSP}?`,
+      "/pourquoi-ca-compte": "Pourquoi le pays du siège d’un hébergeur compte",
+      "/a-propos": "À propos",
+    } as Readonly<Record<string, string>>,
   },
   coque: {
     evitement: "Aller au contenu",

@@ -200,6 +200,14 @@ export function jsonLdDataset(
 }
 
 /**
+ * The title of a page's tab and of its search results: the one that says what the page holds (« meta.titresDePages »,
+ * keyed by its French address), else its own title.
+ */
+export function titreDePage(chemin: string, titre: string, langue: Langue = "fr"): string {
+  return dictionnaire(langue).meta.titresDePages[chemin] ?? titre;
+}
+
+/**
  * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image, in
  * its language (its address is already the one of its language: lib/i18n/en-textes.ts); for a page kept out of the
  * indexes (the legal notices, which name the publisher: the owner's point 05), « noindex, follow » once indexing opens.
@@ -209,11 +217,12 @@ export function metadonneesTexte(
   page: { chemin: string; titre: string; description: string; horsIndex?: true },
   langue: Langue = "fr",
 ): Metadata {
+  const titre = titreDePage(cheminFrancais(page.chemin), page.titre, langue);
   return {
-    title: page.titre,
+    title: titre,
     description: page.description,
     alternates: alternatesDe(langue, cheminFrancais(page.chemin)),
-    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(page.titre), page.description, langue),
+    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(titre), page.description, langue),
     ...(page.horsIndex === true ? { robots: robotsDe(false) } : {}),
   };
 }

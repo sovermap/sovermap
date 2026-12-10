@@ -23,6 +23,16 @@ export const en = {
     /** The title of a page, followed by the name of the site. */
     titre: (page: string) => `${page} · Sovermap`,
     accueil: "Who hosts the French State? · Sovermap",
+    /** The title of the tab and of the search results for the pages whose name alone says too little (as in French). */
+    titresDePages: {
+      "/territoires": "Territories: who hosts local authorities’ websites?",
+      "/journal": "The journal: changes in the hosting of public websites",
+      "/donnees": "Open data: the hosting of the State’s websites",
+      "/methode": "The method: how to measure who hosts a public website",
+      "/demarches": "Online procedures: who hosts their websites?",
+      "/pourquoi-ca-compte": "Why the country of a host’s headquarters matters",
+      "/a-propos": "About",
+    } as Readonly<Record<string, string>>,
   },
   coque: {
     evitement: "Skip to content",
