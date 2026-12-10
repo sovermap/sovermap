@@ -9,7 +9,14 @@ export type FigureJour = {
   mereNonTrouveePourcent: number;
   domaines: number;
 };
-export type JourPublie = { date: string; methode: string; reglesChangees: boolean; chiffreTitre: FigureJour };
+export type JourPublie = {
+  date: string;
+  methode: string;
+  reglesChangees: boolean;
+  chiffreTitre: FigureJour;
+  /** True for a day replayed with the rules of today (K.2), never written by the collection itself. */
+  rejoue?: true;
+};
 
 const part = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
@@ -57,6 +64,7 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
       methode: typeof methode === "string" ? methode.slice(0, 20) : "",
       reglesChangees: o["reglesChangees"] === true,
       chiffreTitre,
+      ...(o["rejoue"] === true ? { rejoue: true as const } : {}),
     });
   }
   return [...parDate.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-4000);
@@ -72,6 +80,8 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
 export type Serie = {
   /** The comparable days, in date order. */
   jours: JourPublie[];
+  /** The days replayed with the rules of today among them (K.2): how many, and from which day to which; absent without any. */
+  rejoues?: { nombre: number; premier: string; dernier: string };
   /** Days before the first one are left out: the sentence dates them. */
   ecartes: boolean;
   /** Days after the first one (or undated) are left out too: the sentence then says so without a date. */
@@ -101,3 +111,77 @@ export function lireSerie(valeur: unknown): Serie {
 /** The days from one day to another (YYYY-MM-DD, UTC); NaN when one of them is not a day. */
 export const joursEntre = (de: string, a: string): number =>
   Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+
+/** The rules a series was measured or replayed with: the three tables of referentials and the method. */
+export type RegleDuJour = { cdn: string; as: string; societes: string; methode: string };
+
+const chaine = (v: unknown): string | null => (typeof v === "string" && v.length > 0 && v.length <= 40 ? v : null);
+
+/** The rules of a published state (etat.json, `versions.regles`), or null when it does not say them all. */
+export function reglesDeLEtat(brut: unknown): RegleDuJour | null {
+  const v = typeof brut === "object" && brut !== null ? (brut as { versions?: unknown }).versions : undefined;
+  const r = typeof v === "object" && v !== null ? (v as { regles?: unknown }).regles : undefined;
+  return reglesLues(r);
+}
+
+function reglesLues(r: unknown): RegleDuJour | null {
+  if (typeof r !== "object" || r === null) return null;
+  const o = r as Record<string, unknown>;
+  const [cdn, as, societes, methode] = [chaine(o["cdn"]), chaine(o["as"]), chaine(o["societes"]), chaine(o["methode"])];
+  return cdn === null || as === null || societes === null || methode === null ? null : { cdn, as, societes, methode };
+}
+
+/**
+ * The replayed series (rejeu/historique-rejoue.json, K.2), once its own checksum is checked (lecture.ts): the rules it was
+ * replayed with, and its days, each marked as replayed. Null when it is not one.
+ */
+export function lireRejeu(valeur: unknown): { regles: RegleDuJour; jours: JourPublie[]; exclus: string[] } | null {
+  if (typeof valeur !== "object" || valeur === null) return null;
+  const o = valeur as { methode?: unknown; referentiels?: unknown; exclus?: unknown };
+  const ref =
+    typeof o.referentiels === "object" && o.referentiels !== null ? (o.referentiels as Record<string, unknown>) : null;
+  const regles = reglesLues({ ...ref, methode: o.methode });
+  if (regles === null) return null;
+  const jours = lireHistorique(valeur).map((j) => ({ ...j, rejoue: true as const, reglesChangees: false }));
+  const exclus = (Array.isArray(o.exclus) ? o.exclus : []).flatMap((e: unknown) => {
+    const date = typeof e === "object" && e !== null ? (e as { date?: unknown }).date : undefined;
+    return estJourDuCalendrier(date) ? [date] : [];
+  });
+  return { regles, jours, exclus };
+}
+
+/**
+ * The figure's series with the replayed days (K.2): the days measured with the rules of today (those of the file the
+ * collection writes), and, before them and wherever they are missing, the days replayed with the rules of today from the data
+ * published that day. A replay made with other rules than the ones of the state is not comparable: it is left out, and
+ * the series is the measured one alone. A day measured and a day replayed on the same date make one day: the measured one.
+ */
+export function serieAvecRejeu(
+  mesure: Serie,
+  rejeu: { regles: RegleDuJour; jours: JourPublie[]; exclus: string[] } | null,
+  reglesDuJour: RegleDuJour | null,
+): Serie {
+  if (rejeu === null || reglesDuJour === null || rejeu.jours.length === 0) return mesure;
+  const memes =
+    rejeu.regles.cdn === reglesDuJour.cdn &&
+    rejeu.regles.as === reglesDuJour.as &&
+    rejeu.regles.societes === reglesDuJour.societes &&
+    rejeu.regles.methode === reglesDuJour.methode;
+  if (!memes) return mesure;
+  const parDate = new Map<string, JourPublie>(rejeu.jours.map((j) => [j.date, j]));
+  for (const j of mesure.jours) parDate.set(j.date, j);
+  const jours = [...parDate.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const rejoues = jours.filter((j) => j.rejoue === true);
+  const premier = jours[0]?.date;
+  const [premierRejoue, dernierRejoue] = [rejoues[0]?.date, rejoues[rejoues.length - 1]?.date];
+  return {
+    jours,
+    // The days the replay could not replay, before or after the first one shown, are named by its exclusions; the measured days'
+    // own (a rules change) are covered by the replay now.
+    ecartes: premier !== undefined && rejeu.exclus.some((d) => d < premier),
+    autres: premier !== undefined && rejeu.exclus.some((d) => d > premier),
+    ...(premierRejoue !== undefined && dernierRejoue !== undefined
+      ? { rejoues: { nombre: rejoues.length, premier: premierRejoue, dernier: dernierRejoue } }
+      : {}),
+  };
+}

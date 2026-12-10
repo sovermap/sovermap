@@ -52,7 +52,7 @@ describe("the supply chain of the workflows (MEGA C3, G.1)", () => {
     expect(vus).toBeGreaterThan(50);
   });
 
-  it("keeps no token in any checkout, but the two that write « donnees », each with its reason", () => {
+  it("keeps no token in any checkout, but the three that write « donnees », each with its reason", () => {
     const gardes: string[] = [];
     for (const { fichier, texte } of WORKFLOWS) {
       for (const { ligne, bloc } of extractions(texte)) {
@@ -63,10 +63,11 @@ describe("the supply chain of the workflows (MEGA C3, G.1)", () => {
         gardes.push(fichier);
       }
     }
-    expect(gardes.sort()).toEqual(["annuaire.yml", "collecte.yml"]);
-    // Those two jobs upload no artifact: the token in .git/config never leaves the runner.
+    expect(gardes.sort()).toEqual(["annuaire.yml", "collecte.yml", "rejeu.yml"]);
+    // Those three jobs upload no artifact: the token in .git/config never leaves the runner.
     expect(tache(lire("collecte.yml"), "publier")).not.toContain("upload-artifact");
     expect(tache(lire("annuaire.yml"), "publier")).not.toContain("upload-artifact");
+    expect(tache(lire("rejeu.yml"), "publier")).not.toContain("upload-artifact");
   });
 
   it("runs zizmor in the CI's check job: a fixed version checked by its hash, offline, red on a high finding", () => {

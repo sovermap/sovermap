@@ -10,14 +10,16 @@ import type { CoucheAdresses, CoucheHotes, CoucheSpf } from "./couches";
 import { raisonExclusion } from "./noms";
 import type { ReferentielDemarches } from "./observatoire";
 import type { Territoire } from "./territoires";
-import type { Categorie, Niveau, Raison } from "./types";
+import { type Categorie, type Niveau, niveauMin, type Raison } from "./types";
 
 /**
  * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr » (brief C.5). 3 with
  * method 0.3: each exploitant gains `niveauSociete` (rule C2-4); a record of schema 2 reads again with its `niveau`
- * (aJour, below). B.6 keeps it: the day of a control travels in the day's observations, never in a record.
+ * (aJour, below). B.6 keeps it: the day of a control travels in the day's observations, never in a record. 4 (chantier 5,
+ * K): each network of a name's record gains its `niveau`, the level of the network layer (whether RIS agrees with
+ * IPtoASN), which a replay of a past day needs and which the verdict hid until then; a record of schema 3 has none.
  */
-export const VERSION_SCHEMA = 3;
+export const VERSION_SCHEMA = 4;
 export const TAILLE_MAX_FRAGMENT = 8 * 1024;
 export const SEUIL_DISJONCTEUR = 0.02;
 export const SEUIL_ECHECS = 0.02;
@@ -46,7 +48,7 @@ export type EnregistrementNom = {
   dnssec: boolean;
   /** The family of addresses whose question failed while the other answered: its addresses are unknown, never « none ». */
   familleEnEchec: "A" | "AAAA" | null;
-  reseaux: { as: number; plage: string | null }[];
+  reseaux: { as: number; plage: string | null; niveau?: Niveau }[];
   cdn: { id: string; methode: string } | null;
   exploitants: Exploitant[];
   categorie: Categorie;
@@ -187,6 +189,21 @@ export const domaineAJour = (d: EnregistrementDomaine): EnregistrementDomaine =>
     ? { messagerie: { ...d.messagerie, hotes: hotesAJour(d.messagerie.hotes) } }
     : {}),
 });
+
+/**
+ * The networks of a name's record (schema 4): each AS with its IPtoASN range and the level of the network layer. Behind a CDN,
+ * the addresses turn every day: its networks are kept by their AS only, never by a range (B.6), at the weakest level of their
+ * ranges, which is what the verdict takes when it classifies the same name again.
+ */
+export function reseauxPublies(
+  derriereCdn: boolean,
+  reseaux: readonly { as: number; plage: string | null; niveau: Niveau }[],
+): EnregistrementNom["reseaux"] {
+  if (!derriereCdn) return reseaux.map((r) => ({ as: r.as, plage: r.plage, niveau: r.niveau }));
+  const parAs = new Map<number, Niveau>();
+  for (const r of reseaux) parAs.set(r.as, niveauMin(parAs.get(r.as) ?? r.niveau, r.niveau));
+  return [...parAs].map(([as, niveau]) => ({ as, plage: null, niveau }));
+}
 
 export const exploitantsDe = (couche: { exploitants: Exploitant[] }): Exploitant[] =>
   couche.exploitants.map((e) => ({

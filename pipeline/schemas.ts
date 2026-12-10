@@ -91,8 +91,11 @@ export const NOM: Schema = objet(
     cname: liste(nomDns, 10),
     dnssec: { type: "boolean" },
     familleEnEchec: { enum: ["A", "AAAA", null] },
+    // « niveau »: the level of the network layer (schema 4); a record kept from before has none.
     reseaux: liste(
-      objet({ as: { type: "integer", minimum: 0 }, plage: { type: ["string", "null"], maxLength: 100 } }),
+      objet({ as: { type: "integer", minimum: 0 }, plage: { type: ["string", "null"], maxLength: 100 }, niveau }, [
+        "niveau",
+      ]),
       100,
     ),
     cdn: { ...objet({ id: texte(60), methode: { enum: ["cname", "plage", "as"] } }), type: ["object", "null"] },

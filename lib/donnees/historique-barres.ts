@@ -11,7 +11,15 @@ export const HAUTEUR = 40;
 export const LARGEUR_MAX_BARRE = 4;
 
 /** One bar: where it stands, and how tall (never taller than the box). */
-export type Barre = { date: string; valeur: number; x: number; largeur: number; hauteur: number };
+export type Barre = {
+  date: string;
+  valeur: number;
+  x: number;
+  largeur: number;
+  hauteur: number;
+  /** The day was replayed with the rules of today (K.2). */
+  rejoue?: true;
+};
 
 /**
  * The bars of the last days of a series (in date order). The first bar starts at the left edge and the last one ends at
@@ -35,5 +43,6 @@ export function barresDe(jours: readonly JourPublie[]): Barre[] {
     x: arrondi(etendue === 0 ? (LARGEUR - largeur) / 2 : (joursEntre(premier.date, j.date) / etendue) * (LARGEUR - largeur)),
     largeur: arrondi(largeur),
     hauteur: haut <= 0 ? 0 : arrondi((j.chiffreTitre.auMoinsPourcent / haut) * HAUTEUR),
+    ...(j.rejoue === true ? { rejoue: true as const } : {}),
   }));
 }
