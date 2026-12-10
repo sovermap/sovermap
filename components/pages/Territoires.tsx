@@ -16,18 +16,19 @@ import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 export function metadonneesTerritoires(langue: Langue): Metadata {
   const d = dictionnaire(langue);
+  const titre = titreDePage("/territoires", d.territoires.titre, langue);
   return {
-    title: d.territoires.titre,
+    title: titre,
     description: d.territoires.description,
     alternates: alternatesDe(langue, "/territoires"),
-    openGraph: partageDe("accueil", d.meta.titre(d.territoires.titre), d.territoires.description, langue),
+    openGraph: partageDe("accueil", d.meta.titre(titre), d.territoires.description, langue),
   };
 }
 
