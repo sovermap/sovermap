@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { fr } from "../lib/i18n/fr";
+import { telephone } from "./appareil";
 
 const require = createRequire(import.meta.url);
 const LECTEUR = readFileSync(require.resolve("@guidepup/virtual-screen-reader/browser.js"), "utf8");
@@ -18,7 +19,11 @@ test.use({ bypassCSP: true });
 for (const chemin of PAGES) {
   test(`lecteur d'écran : ${chemin} se lit en entier, dans l'ordre et sans élément muet`, async ({
     page,
+    browserName,
   }, testInfo) => {
+    // The virtual reader is loaded as a module from a blob address, which only Chromium's protocol runs: the reading
+    // order is proven there; a real screen reader on Firefox and Safari stays on the owner's list.
+    test.skip(browserName !== "chromium", "le lecteur virtuel ne tourne que sous Chromium");
     await page.goto(chemin, { waitUntil: "load" });
     const phrases = await page.evaluate(async (code) => {
       const adresse = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
@@ -50,10 +55,9 @@ for (const chemin of PAGES) {
     // On a phone the three families are the headings of the compact menu's panel, not disclosures: each list is named
     // by its heading.
     const { familles, ministeres } = fr.coque.navigation;
-    const nomDeFamille =
-      testInfo.project.name === "pixel-7"
-        ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
-        : `group\n${familles.explorer}\nlist`;
+    const nomDeFamille = telephone(testInfo)
+      ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
+      : `group\n${familles.explorer}\nlist`;
     expect(phrases.join("\n"), chemin).toContain(
       `navigation, ${fr.coque.navigation.libelle}\nlist\nlistitem, level 1, position 1, set size 4\n${nomDeFamille}\n` +
         `listitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
