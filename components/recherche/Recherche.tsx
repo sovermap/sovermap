@@ -9,20 +9,20 @@ import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
 
 /**
  * The search (D.2, R4): its index is loaded whole at the first use (never piecemeal, which would tell what is typed),
- * then searched in the browser; each result with its category, a company or a public body named « Exploitant », never
+ * then searched in the browser (nothing is written while it comes: the results arrive all at once); each result with its category, a company or a public body named « Exploitant », never
  * « Société ». In the page's language (plan K): its index, with the countries' names in that language, and its pages.
  */
 export function Recherche({ langue }: { langue: Langue }) {
   const t = NAVIGATEUR[langue].recherche;
   const [saisie, setSaisie] = useState("");
   const [entrees, setEntrees] = useState<Entree[] | null>(null);
-  const [etat, setEtat] = useState<"repos" | "chargement" | "pret" | "erreur">("repos");
+  const [etat, setEtat] = useState<"repos" | "pret" | "erreur">("repos");
   const demande = useRef(false);
   const id = useId();
   const charger = () => {
     if (demande.current) return;
     demande.current = true;
-    setEtat("chargement");
+    setEtat("repos");
     fetch(chemin(langue, "/recherche/index.json"))
       .then((r) => (r.ok ? (r.json() as Promise<unknown>) : Promise.reject(new Error(String(r.status)))))
       .then((v) => {
@@ -53,13 +53,7 @@ export function Recherche({ langue }: { langue: Langue }) {
         }}
       />
       <p className="recherche-etat" aria-live="polite">
-        {etat === "chargement" && tape
-          ? t.chargement
-          : etat === "erreur"
-            ? t.erreur
-            : tape && entrees !== null
-              ? t.nombre(resultats.length)
-              : null}
+        {etat === "erreur" ? t.erreur : tape && entrees !== null ? t.nombre(resultats.length) : null}
       </p>
       {resultats.length > 0 ? (
         <ul className="recherche-resultats">
