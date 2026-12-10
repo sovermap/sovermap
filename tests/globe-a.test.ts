@@ -196,6 +196,47 @@ describe("placement of the labels", () => {
     }
   });
 
+  it("zoomed in, a plate without a leader line stays against its point or is left out, and never blocks another", () => {
+    const zoomees = serrees.map((x) => (x.code === "FR" ? x : { ...x, sansLigne: true }));
+    const places = placer(zoomees, [], cadre, nouvelleMemoire(), centre);
+    // No plate but France's is at the end of a line, and no two overlap.
+    for (const p of places) if (p.code !== "FR") expect(p.ligne, `${p.code} has a leader line`).toBeNull();
+    for (let i = 0; i < places.length; i += 1)
+      for (let j = i + 1; j < places.length; j += 1) expect(croise(places[i] as Place, places[j] as Place)).toBe(false);
+    // The crowd is thinner than with lines, never fuller: nothing hidden is kept in the way of what is shown.
+    expect(places.length).toBeLessThanOrEqual(serrees.length);
+    expect(places.some((p) => p.code === "FR")).toBe(true);
+  });
+
+  it("forgets a remembered spot at the end of a line once the plate may not have one", () => {
+    const memoire = nouvelleMemoire();
+    const avec = placer(serrees, [], cadre, memoire, centre);
+    const avecLigne = avec.filter((p) => p.ligne !== null).map((p) => p.code);
+    expect(avecLigne.length).toBeGreaterThan(0);
+    const sans = placer(
+      serrees.map((x) => ({ ...x, sansLigne: true })),
+      [],
+      cadre,
+      memoire,
+      centre,
+    );
+    for (const p of sans) expect(p.ligne, `${p.code} kept its line`).toBeNull();
+  });
+
+  it("a plate left out by the zoom frees its spot to the next plate", () => {
+    // Two plates with no room but the same spot: the bigger destination (first) takes it, the other is left out, and the
+    // third, far away, is untouched.
+    const deux: Ancre[] = [
+      { code: "AA", x: 200, y: 200, l: 80, h: 22, sansLigne: true },
+      { code: "BB", x: 204, y: 202, l: 80, h: 22, sansLigne: true },
+      { code: "CC", x: 60, y: 80, l: 60, h: 22, sansLigne: true },
+    ];
+    const places = placer(deux, [], cadre, nouvelleMemoire(), centre);
+    expect(places.some((p) => p.code === "AA")).toBe(true);
+    expect(places.some((p) => p.code === "CC")).toBe(true);
+    for (const p of places) expect(p.ligne).toBeNull();
+  });
+
   it("the plates follow their points without any jump while nothing is in their way", () => {
     const memoire = nouvelleMemoire();
     let avant = placer(serrees, [], cadre, memoire, centre);

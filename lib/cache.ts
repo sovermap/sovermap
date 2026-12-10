@@ -60,9 +60,7 @@ const AGREGATS = [
 export const TEXTES = [
   "/a-propos",
   "/corrections",
-  "/glossaire",
   "/pourquoi-ca-compte",
-  "/credits",
   "/radiographie-de-sovermap",
   "/methode",
   "/confidentialite",

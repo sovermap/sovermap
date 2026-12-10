@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ecartRedirection, type Saut } from "../scripts/lib/redirections";
+import { ecartPageFusionnee, ecartRedirection, type Saut } from "../scripts/lib/redirections";
 
 /** A fake site: each address answers what the map says, and every request is counted. */
 function site(reponses: Record<string, Saut>) {
@@ -48,5 +48,26 @@ describe("the site's other addresses (MEGA C3, C.6)", () => {
     const s = site({ "https://boucle.example/": { status: 308, location: "https://boucle.example/" } });
     expect(await ecartRedirection("https://boucle.example/", `${ORIGINE}/`, s.lire)).toContain("trois sauts");
     expect(s.lues).toHaveLength(3);
+  });
+});
+
+describe("the old addresses of the merged pages (chantier 5, F)", () => {
+  const attendu = "/questions-frequentes#glossaire";
+  it("are a 301 to the section that took their place", () => {
+    expect(ecartPageFusionnee("/glossaire", attendu, { status: 301, location: attendu }, ORIGINE)).toBeNull();
+    expect(
+      ecartPageFusionnee("/glossaire", attendu, { status: 301, location: `${ORIGINE}${attendu}` }, ORIGINE),
+    ).toBeNull();
+  });
+
+  it("are caught when they answer another status, go elsewhere, or lose the section", () => {
+    expect(ecartPageFusionnee("/glossaire", attendu, { status: 308, location: attendu }, ORIGINE)).toMatch(/301/);
+    expect(ecartPageFusionnee("/glossaire", attendu, { status: 200, location: null }, ORIGINE)).toMatch(/200/);
+    expect(
+      ecartPageFusionnee("/glossaire", attendu, { status: 301, location: "/questions-frequentes" }, ORIGINE),
+    ).toContain("est renvoyée vers /questions-frequentes,");
+    expect(
+      ecartPageFusionnee("/glossaire", attendu, { status: 301, location: "https://autre.example/x" }, ORIGINE),
+    ).toContain("https://autre.example/x");
   });
 });

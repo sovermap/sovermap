@@ -27,10 +27,10 @@ export function jsonLdFilAriane(tout: readonly Miette[], origine: string): strin
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
 
-/** The breadcrumb of a page in `langue`: the Atlas of that language first, then the page's own crumbs, at their addresses. */
+/** The breadcrumb of a page in `langue`: the home page of that language first, then the page's own crumbs, at their addresses. */
 export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readonly Miette[] }) {
   const d = dictionnaire(langue);
-  const tout: Miette[] = [{ nom: d.coque.navigation.atlas, chemin: chemin(langue, "/") }, ...miettes];
+  const tout: Miette[] = [{ nom: d.coque.navigation.accueil, chemin: chemin(langue, "/") }, ...miettes];
   return (
     <nav className="fil-ariane" aria-label={d.coque.filAriane}>
       <ol>

@@ -170,14 +170,17 @@ describe("the pages of answers (chantier 4, G.2)", () => {
 
   it("give each question its anchor, listed first, each link of the list leading to it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      const [liste, ...questions] = page.sections;
+      const [liste, ...suite] = page.sections;
+      // The glossary closes the page (chantier 5, F): a section of definitions, not a question.
+      expect(suite.at(-1)?.ancre).toBe("glossaire");
+      const questions = suite.slice(0, -1);
       expect(liste?.ancre).toBe("questions");
       const ancres = questions.map((s) => s.ancre);
       expect(new Set(ancres).size).toBe(ancres.length);
       expect(ancres.every((a) => typeof a === "string" && /^[a-z0-9-]+$/.test(a))).toBe(true);
       const bloc = liste?.blocs[0];
       expect(bloc !== undefined && "liste" in bloc ? bloc.liste.length : 0).toBe(questions.length);
-      const dedans = liensDe(page).filter((l) => l.startsWith(`${page.chemin}#`));
+      const dedans = liensDe(page).filter((l) => l.startsWith(`${page.chemin}#`) && !l.endsWith("#glossaire"));
       expect(dedans.map((l) => l.split("#")[1])).toEqual(ancres);
       // Every question is a question, and a section has its own words.
       for (const q of questions) expect(q.titre, page.chemin).toMatch(/\?$/);
@@ -186,7 +189,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
 
   it("answer each question in a few sentences, with a link to the page that proves it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      for (const section of page.sections.slice(1)) {
+      for (const section of page.sections.slice(1, -1)) {
         const mots = section.blocs
           .flatMap((b) => ("paragraphe" in b ? [texte(b.paragraphe)] : b.liste.map((e) => texte(e))))
           .join(" ")
