@@ -1,6 +1,14 @@
 // Tests of the ministries' pages' data (D.2): made-up index, documentation names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
-import { estUnMinistere, groupesDe, lireMinisteres, parCategorie, slugMinistere } from "@/lib/donnees/ministeres";
+import {
+  estUnMinistere,
+  groupesDe,
+  lireMinisteres,
+  parCategorie,
+  rangsDesExploitants,
+  slugMinistere,
+  type Groupe,
+} from "@/lib/donnees/ministeres";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 
 const ID = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -96,5 +104,35 @@ describe("the ministries' pages (D.2)", () => {
       ["mere-non-trouvee", 1],
       ["ne-repond-pas", 2],
     ]);
+  });
+
+  describe("who serves its sites (chantier 5, G)", () => {
+    const groupe = (nom: string | null, n: number): Groupe => ({
+      societe: nom === null ? null : nom.toLowerCase(),
+      nom,
+      categorie: nom === null ? "non déterminé" : "France",
+      domaines: Array.from({ length: n }, (_, i) => `d${i}.${nom ?? "aucun"}.example`),
+    });
+
+    it("sorts the operators by number of sites, then by name, the unknown one after the named ones of its size", () => {
+      const { montres, reste } = rangsDesExploitants([
+        groupe("Beta", 2),
+        groupe(null, 2),
+        groupe("Alpha", 2),
+        groupe("Gamma", 5),
+      ]);
+      expect(montres.map((r) => r.nom)).toEqual(["Gamma", "Alpha", "Beta", null]);
+      expect(reste).toEqual({ exploitants: 0, sites: 0 });
+    });
+
+    it("names ten operators and adds the others up, but never hides a single one", () => {
+      const onze = Array.from({ length: 11 }, (_, i) => groupe(`Op${String(i).padStart(2, "0")}`, 20 - i));
+      expect(rangsDesExploitants(onze).montres).toHaveLength(11);
+      expect(rangsDesExploitants(onze).reste).toEqual({ exploitants: 0, sites: 0 });
+      const douze = [...onze, groupe("Op11", 3)];
+      const r = rangsDesExploitants(douze);
+      expect(r.montres).toHaveLength(10);
+      expect(r.reste).toEqual({ exploitants: 2, sites: 10 + 3 });
+    });
   });
 });

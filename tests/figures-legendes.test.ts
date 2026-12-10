@@ -1,6 +1,6 @@
 // Every figure with a caption is a group named by its caption (RGAA 4.1.2, test 1.9.1; MEGA C3, G.3): role="group"
 // (or "figure") and an aria-label with the caption's words. The audit of 29/11/2026 found the maps of the territories and
-// the constellation of a ministry without them.
+// the groups of a ministry's page (since replaced by a table) without them.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -25,6 +25,6 @@ describe("the figures with a caption", () => {
         expect(code, fichier).toContain("<figcaption");
       }
     }
-    expect(figures).toBeGreaterThanOrEqual(4);
+    expect(figures).toBeGreaterThanOrEqual(3);
   });
 });

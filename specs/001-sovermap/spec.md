@@ -63,7 +63,7 @@ Ce qui distingue Sovermap :
 
 **R7. Un pays.** Clic sur un pays de l'Atlas : un panneau s'ouvre (sur le côté à l'ordinateur, par le bas au téléphone). On y voit les sites, regroupés par société puis par ministère.
 
-**R8. Un ministère.** La fiche d'un ministère montre sa « constellation » de sites, colorée par société, ses chiffres et leur évolution.
+**R8. Un ministère.** La fiche d'un ministère montre qui sert ses sites et d'où (une phrase, puis un tableau trié des exploitants), ses chiffres et leur évolution.
 
 **R9. Une société.** La fiche d'une société montre qui possède qui, le pays du siège de la société et de sa maison mère, ses offres SecNumCloud (avec la nuance obligatoire) et les sites qu'elle sert.
 
