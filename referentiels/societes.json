@@ -166,7 +166,7 @@
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation (§ 6.2.3.3) ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » du § 6.2.1.2 totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)",
+      "controle": "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)",
       "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 19/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "radware-ltd": {
@@ -695,7 +695,7 @@
       "nom": "Worldline",
       "pays": "FR",
       "mere": null,
-      "controle": "société cotée ; au 30/06/2026, aucun actionnaire n'a plus de 10,7 % des droits de vote (Bpifrance), et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026, § E.3.1.2)",
+      "controle": "société cotée ; au 30/06/2026, aucun actionnaire n'a plus de 10,7 % des droits de vote (Bpifrance), et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026)",
       "lei": "549300CJMQNCA0U4TS33",
       "sources": [
         {
@@ -906,7 +906,7 @@
       "nom": "Next Alt S.à r.l.",
       "pays": "LU",
       "mere": null,
-      "controle": "une personne physique (comptes 2025 d'Altice France, note 1)",
+      "controle": "une personne physique (comptes 2025 d'Altice France)",
       "lei": "222100RICL1VD5NZGN65",
       "sources": [
         {
@@ -1011,7 +1011,7 @@
       "nom": "Groupe industriel Marcel Dassault (GIMD)",
       "pays": "FR",
       "mere": null,
-      "controle": "société non cotée, contrôlée par des personnes physiques (document d'enregistrement universel 2025 de Dassault Systèmes, § 6.3.2) ; aucun parent qui la consolide, selon GLEIF",
+      "controle": "société non cotée, contrôlée par des personnes physiques (document d'enregistrement universel 2025 de Dassault Systèmes) ; aucun parent qui la consolide, selon GLEIF",
       "lei": "9695004A07O308YSRV47",
       "sources": [
         {
@@ -1431,7 +1431,7 @@
           "lu_le": "2026-12-01"
         }
       ],
-      "controle": "société cotée ; aucun actionnaire ne la contrôle au sens de l'article L. 233-3 du code de commerce (§ 5.3.3) ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote, et les cinq fonds d'épargne salariale, ensemble, 29,3 % aussi (§ 5.3.1 ; document d'enregistrement universel 2025)",
+      "controle": "société cotée ; aucun actionnaire ne la contrôle au sens de l'article L. 233-3 du code de commerce ; au 31/12/2025, SCDM, société contrôlée par des personnes physiques, a 29,3 % des droits de vote, et les cinq fonds d'épargne salariale, ensemble, 29,3 % aussi (document d'enregistrement universel 2025)",
       "note": "Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31) : le sommet est « probable ». GLEIF, lu le 22/11/2026 : exception de déclaration du parent ultime « NO_KNOWN_PERSON ». Cette exception de GLEIF n'est pas un second producteur du sommet : c'est la déclaration de l'entité elle-même, le même producteur que la page ou le document cité."
     },
     "microsoft-corporation": {
