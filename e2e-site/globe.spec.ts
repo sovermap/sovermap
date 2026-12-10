@@ -227,6 +227,54 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne recouvre une autre, aucun trait de rappel ne court", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === "pixel-7", "la molette est un geste de l'ordinateur");
+  await page.goto("/");
+  await attendreScene(page, "pret");
+  await immobiliser(page, fr.globe.recentrer);
+  // The wheel zooms toward the pointer: put it on France, where the plates crowd.
+  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as { pays: { c: string; lx: number; ly: number }[] };
+  const france = monde.pays.find((p) => p.c === "FR");
+  const boite = await page.locator(".scene").boundingBox();
+  const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
+  if (!france || !boite || !vue) throw new Error("pas de scène");
+  const q = projeter(surSphere(france.ly, france.lx, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
+  await page.mouse.move(boite.x + q.x * boite.width, boite.y + q.y * boite.height);
+  await page.mouse.wheel(0, -1200);
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.6);
+  // The pointer is on France: its bubble says it, so its plate gives way (the same words are never written twice).
+  const plaqueFrance = page.locator('.etiquette-pays[data-code="FR"]');
+  await expect.poll(() => plaqueFrance.evaluate((p) => getComputedStyle(p).visibility)).toBe("hidden");
+  // The pointer leaves: the plate is back.
+  await page.mouse.move(boite.x + 4, boite.y + 4);
+  await expect.poll(() => plaqueFrance.evaluate((p) => getComputedStyle(p).visibility)).toBe("visible");
+  await attendrePlaques(page);
+  const vu = await page.evaluate(() => {
+    const scene = document.querySelector(".scene");
+    const toutes = [...(scene?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? [])];
+    const etats = toutes.map((p) => `${p.dataset["code"]}:${p.dataset["visible"]}:${getComputedStyle(p).visibility}`).join(" ");
+    const plaques = toutes
+      .filter((p) => p.dataset["visible"] === "oui" && getComputedStyle(p).visibility === "visible")
+      .map((p) => ({ code: p.dataset["code"] ?? "", r: p.getBoundingClientRect() }));
+    const traits = [...(scene?.querySelectorAll<SVGLineElement>(".filets line") ?? [])].filter(
+      (l) => Number(getComputedStyle(l).opacity) > 0,
+    ).length;
+    return { etats, plaques: plaques.map((p) => ({ code: p.code, x: p.r.x, y: p.r.y, w: p.r.width, h: p.r.height })), traits };
+  });
+  // The plates that remain on the globe (the made-up state has two countries), none over another, and the only leader
+  // line is the one of France's plate.
+  expect(vu.plaques.length, vu.etats).toBeGreaterThan(0);
+  for (const [i, a] of vu.plaques.entries()) {
+    for (const b of vu.plaques.slice(i + 1)) {
+      const dedans = a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+      expect(dedans, `${a.code} et ${b.code} se recouvrent`).toBe(false);
+    }
+  }
+  expect(vu.traits).toBeLessThanOrEqual(1);
+});
+
 test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zoome sans jamais l'ouvrir", async ({
   page,
 }, info) => {

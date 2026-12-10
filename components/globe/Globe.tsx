@@ -57,18 +57,6 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
     return { x: q.x * 1000, y: q.y * 1000, face: q.face };
   };
   const ecrire = (pts: { x: number; y: number }[]) => `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}`;
-  /** A flat ring laid on the sphere at a place, as the live scene lays it (commun.ts, `anneau`): an outline in space. */
-  const anneau = (lat: number, lon: number, r: number) => {
-    const n = surSphere(lat, lon, 1);
-    const est = surSphere(0, lon + 90, 1);
-    const nord: [number, number, number] = [n[1] * est[2] - n[2] * est[1], n[2] * est[0] - n[0] * est[2], n[0] * est[1] - n[1] * est[0]];
-    const pts = Array.from({ length: 33 }, (_, i) => {
-      const t = (i / 32) * 2 * Math.PI;
-      const k = (j: 0 | 1 | 2) => n[j] * 1.0025 + (est[j] * Math.cos(t) + nord[j] * Math.sin(t)) * r;
-      return sur([k(0), k(1), k(2)]);
-    });
-    return ecrire(pts);
-  };
   /** The width on screen (in the square's units) of something `taille` radii wide at the place's depth. */
   const largeurA = (taille: number, p: [number, number, number]) => (taille * 500) / (tangente(1) * projeter(p, pose, distance, 1).profondeur);
   const fil = (f: Fil) => {
@@ -119,17 +107,7 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
         <path d={poster.cotes} stroke={c.cote} strokeOpacity={0.8} />
         <path d={poster.frontieres} stroke={c.frontiere} strokeOpacity={0.55} />
       </g>
-      {ordre.map((f) => {
-        const bord = surSphere(f.lat, f.lon, 1.0025);
-        const r = 0.012 + 0.004 * Math.sqrt(f.sites);
-        const v = Math.min(1, Math.max(0, (sur(bord).face - 0.04) / 0.2));
-        const opacite = 0.9 * v * v * (3 - 2 * v);
-        return opacite > 0.01 ? (
-          <path key={f.code} d={anneau(f.lat, f.lon, r + 0.0015)} fill="none" stroke={f.horsUE ? c.arc : c.filUE} strokeWidth={largeurA(0.003, bord)} opacity={opacite} />
-        ) : null;
-      })}
       <circle cx={centreFrance.x} cy={centreFrance.y} r={largeurA(0.011, france)} fill={c.filUE} />
-      <path d={anneau(origine.lat, origine.lon, 0.02775)} fill="none" stroke={c.filUE} strokeWidth={largeurA(0.0035, france)} opacity={0.85} />
       {ordre.map((f) => {
         const t = fil(f);
         return (
@@ -242,13 +220,19 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
           }),
         );
       }
+      // Zoomed in, the plates that would need a leader line are dropped (never one over another, never a long line): the
+      // country stays in the bubble at the hover and in the list. The plate that has the focus is placed first, then the
+      // biggest destinations.
+      const zoome = distanceRepos / distance > 1.3;
+      const actif = document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("etiquette-pays") ? document.activeElement.dataset["code"] : undefined;
+      const parSites = [...tous].sort((x, y) => Number(y.code === actif) - Number(x.code === actif) || y.sites - x.sites);
       const ancres: Ancre[] = [];
       const visibilite = new Map<string, number>();
-      for (const f of tous) {
+      for (const f of parSites) {
         const q = projeter(surSphere(f.lat, f.lon, 1.004), pose, distance, aspect);
         // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
         const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
-        const v = dedans && (q.face - 0.06) / 0.2 > 0.5 ? 1 : 0;
+        const v = dedans && q.face > 0.2 ? 1 : 0;
         visibilite.set(f.code, v);
         const p = poses.get(f.code);
         const t = p ? tailles.get(p.el) : undefined;
@@ -274,7 +258,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       for (const [code, p] of poses) {
         const place = posees.get(code);
         const v = visibilite.get(code) ?? 0;
-        if (!place) {
+        // The plate that has the focus stays: the keyboard brings its country into view, and it must be read there.
+        if (!place || (zoome && place.ligne && code !== origine.code && p.el !== document.activeElement)) {
           p.el.style.opacity = "0";
           p.el.dataset["visible"] = "non";
           for (const l of p.filets) l.style.opacity = "0";
@@ -551,6 +536,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!b) return;
     const f = code ? parCode.get(code) : undefined;
     const r = boite.current?.getBoundingClientRect();
+    // The plate of the country under the bubble gives way to it: the same words are never written twice.
+    for (const el of boite.current?.querySelectorAll<HTMLElement>(".etiquette-pays") ?? []) {
+      el.dataset["sous"] = f && e && el.dataset["code"] === code ? "oui" : "non";
+    }
     if (!f || !e || !r) {
       b.dataset["visible"] = "non";
       return;
