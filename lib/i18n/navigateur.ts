@@ -65,7 +65,6 @@ export const NAVIGATEUR_FR = {
   recherche: {
     libelle: "Chercher un site, un ministère, une société ou un pays",
     exemple: "impots.gouv.fr, Culture, OVH, États-Unis…",
-    chargement: "Chargement de l’index…",
     erreur: "La recherche n’a pas pu se charger. Réessayez plus tard.",
     nombre: (n: number) => (n === 0 ? "Aucun résultat" : n === 1 ? "1 résultat" : `${n}${NBSP}résultats`),
     categories: { d: "Domaine", s: "Exploitant", m: "Ministère ou service de l’État", p: "Pays du siège" },
@@ -147,7 +146,6 @@ export const NAVIGATEUR_EN = {
   recherche: {
     libelle: "Search for a site, a ministry, a company or a country",
     exemple: "impots.gouv.fr, Culture, OVH, United States…",
-    chargement: "Loading the index…",
     erreur: "The search could not load. Try again later.",
     nombre: (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`),
     categories: { d: "Domain", s: "Operator", m: "Ministry or State service", p: "Country of headquarters" },

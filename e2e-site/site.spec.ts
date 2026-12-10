@@ -564,6 +564,33 @@ test("site complet : la recherche charge son index une fois et trouve un domaine
   expect(chargements).toBe(1);
 });
 
+test("site complet : la recherche de l'accueil n'écrit rien pendant que son index arrive, puis tout d'un coup", async ({
+  page,
+}) => {
+  // The index is held back until the test lets it go: what is typed meanwhile shows no « Chargement », no results,
+  // then all the results together.
+  let liberer = (): void => {};
+  const barriere = new Promise<void>((fin) => {
+    liberer = fin;
+  });
+  await page.route("**/recherche/index.json", async (route) => {
+    await barriere;
+    await route.continue();
+  });
+  await page.goto("/");
+  const champ = page.getByLabel(fr.recherche.libelle);
+  await saisir(champ, "serv");
+  const etat = page.locator(".recherche .recherche-etat");
+  for (let i = 0; i < 5; i += 1) {
+    await expect(etat).toHaveText("");
+    await expect(page.locator(".recherche-resultats li")).toHaveCount(0);
+    await page.waitForTimeout(200);
+  }
+  liberer();
+  await expect(page.locator(".recherche-resultats")).toContainText("service.example");
+  await expect(page.getByText(/Chargement|Loading/)).toHaveCount(0);
+});
+
 // « Citer cette page » (point 13, § 10): each kind of record gives its title, the date of its data and its address.
 test("citer : une Radiographie, un ministère, une société et un pays donnent la date de leurs données et leur adresse", async ({
   page,
