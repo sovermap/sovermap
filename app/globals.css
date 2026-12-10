@@ -1683,6 +1683,10 @@
 .etiquette-pays[data-visible="oui"] {
   pointer-events: auto;
 }
+
+.etiquette-pays[data-sous="oui"] {
+  visibility: hidden;
+}
 /* Where no live scene can bring a plate back (without script, while the 3D loads, on the static scene a plate that found no
    place), an unplaced plate is out of the tab order: a link nobody sees would take the focus with no ring to show it. The
    table of countries under the scene is the way by keyboard. Once the live scene is ready, a hidden plate stays reachable: the

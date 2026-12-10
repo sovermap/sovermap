@@ -20,7 +20,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { anneau, devant, materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
+import { materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
 import { BORD_CLAIR, HALO, LUMIERE as DIRECTION } from "./eclairage";
 import { graticule, surSphere } from "./geo";
 import { arc, rayonFil } from "./vue";
@@ -147,20 +147,18 @@ export const creer: Fabrique = (o) =>
     scene.add(halo);
 
     await respirer();
-    // France, the point of origin, inside the EU: a dot inside a thin ring, in the luminous neutral.
+    // France, the point of origin, inside the EU: a dot in the luminous neutral.
     const normaleFrance = new Vector3(...surSphere(o.origine.lat, o.origine.lon, 1));
     const point = new Mesh(new SphereGeometry(0.011, 16, 12), new MeshBasicMaterial({ color: c.filUE }));
     point.position.copy(normaleFrance.clone().multiplyScalar(1.002));
     groupe.add(point);
-    groupe.add(anneau(normaleFrance, 0.026, 0.0035, c.filUE, 0.85));
 
     await respirer();
     // Threads, thicker with more sites, raised above the map like a trajectory, opaque in front, seen through the globe
-    // (in transparency) where it hides them; a thin ring at each country of arrival. The accent only for the countries
-    // outside the EU, the luminous neutral for the others.
+    // (in transparency) where it hides them. The accent only for the countries outside the EU, the luminous neutral for
+    // the others. No ring at the countries of arrival: zoomed in on Europe, the rings piled up in white blobs.
     const fils = [...o.fils].sort((x, y) => y.sites - x.sites);
     const traces = fils.map((f) => {
-      const couleur = f.horsUE ? c.arc : c.filUE;
       const epaisseur = rayonFil(f.sites);
       const u = uniformesFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE), epaisseur);
       // The ends of the tube sit just above the surface: a short thread lies flat on the map, never sinks into it.
@@ -170,10 +168,7 @@ export const creer: Fabrique = (o) =>
       const derriere = new Mesh(geometrie, materiauFil(u, true));
       derriere.renderOrder = 3;
       groupe.add(devantLaTerre, derriere);
-      const arrivee = new Vector3(...surSphere(f.lat, f.lon, 1));
-      const rond = anneau(arrivee, 0.012 + 0.004 * Math.sqrt(f.sites), 0.003, couleur, 0.9);
-      groupe.add(rond);
-      return { code: f.code, u, arrivee, rond, eclat: 0 };
+      return { code: f.code, u, eclat: 0 };
     });
 
     return {
@@ -190,8 +185,6 @@ export const creer: Fabrique = (o) =>
           u.pointe.value = 0;
           u.eclat.value += (tr.eclat - u.eclat.value) * Math.min(1, dt * 14);
           u.echelle.value = 1 / Math.pow(Math.max(1, regard.zoom), 1.2);
-          const anneauMateriau = tr.rond.material as MeshBasicMaterial;
-          anneauMateriau.opacity = 0.9 * devant(regard.face(tr.arrivee));
         });
       },
       redimensionner(diametre, dpr) {
