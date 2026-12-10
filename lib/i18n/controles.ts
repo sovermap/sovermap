@@ -186,6 +186,18 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Listed company with no controlling shareholder, by its own account.",
   ],
   "kyberio-gmbh": ["Dirigée par ses propriétaires, selon elle.", "Run by its owners, by its own account."],
+  "claranet-international-limited": [
+    "Contrôlée par des entités au profit d’une famille, selon les comptes du groupe.",
+    "Controlled by entities set up for a family, per the group’s accounts.",
+  ],
+  "cloud-dns-ltd": [
+    "Trois personnes physiques en sont les associées, selon le registre bulgare.",
+    "Its three partners are individuals, per the Bulgarian register.",
+  ],
+  "dhh-spa": [
+    "Société cotée ; trois personnes et un fonds détiennent plus de 5 %, selon elle.",
+    "Listed company; three people and one fund hold over 5%, by its own account.",
+  ],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */
