@@ -35,6 +35,9 @@ export function CarteDescente({
     depart.dep === null ? regions.find((r) => r.code === depart.region)?.boite : parCode.get(depart.dep)?.boite;
   const vue =
     boiteDepart === undefined ? { x: 0, y: 0, w: PLAN.l } : cadrer(boiteDepart, PLAN, depart.dep === null ? 0.1 : 0.45);
+  // An overseas région chosen: its shapes are the only ones drawn while the map is zoomed on it (globals.css, « carte-terr »).
+  const outre =
+    depart.region !== null && departements.some((d) => d.region === depart.region && d.code.length === 3);
   const viewBox = `${vue.x.toFixed(1)} ${vue.y.toFixed(1)} ${vue.w.toFixed(1)} ${((vue.w * PLAN.h) / PLAN.l).toFixed(1)}`;
   return (
     <CarteDescenteClient langue={langue} regions={regions} departements={departements} plan={PLAN} depart={depart}>
@@ -45,6 +48,7 @@ export function CarteDescente({
         aria-label={t.titre}
         preserveAspectRatio="xMidYMid meet"
         data-niveau={depart.region === null ? "region" : "departement"}
+        data-outre={outre ? "oui" : "non"}
       >
         <defs>
           <pattern id="hachure-terr" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">
