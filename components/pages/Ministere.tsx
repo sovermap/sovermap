@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { Constellation } from "@/components/ministeres/Constellation";
+import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
@@ -114,9 +114,9 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
         </ul>
         <p className="releve-note">{t.repartitionNote}</p>
       </section>
-      <section className="releve" aria-labelledby="titre-constellation">
-        <h2 id="titre-constellation">{t.constellation.titre}</h2>
-        <Constellation groupes={groupes} langue={langue} />
+      <section className="releve" aria-labelledby="titre-serveurs">
+        <h2 id="titre-serveurs">{t.serveurs.titre}</h2>
+        <Serveurs domaines={domaines} groupes={groupes} langue={langue} />
       </section>
       <section className="releve" aria-labelledby="titre-groupes">
         <h2 id="titre-groupes">{t.groupes}</h2>

@@ -27,7 +27,7 @@ Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur a
 | Critère | Constat | Correction |
 |---|---|---|
 | 5.4 | Les tableaux suivaient leur titre sans lui être liés. | `aria-labelledby` vers leur titre ; un test l’exige de chaque tableau. |
-| 1.9 | Les cartes des territoires et les groupes de la constellation, légendés, n’étaient pas des groupes nommés. | `role="group"` et `aria-label` égal à la légende ; un test l’exige. |
+| 1.9 | Les cartes des territoires et les groupes de la constellation (remplacée depuis par un tableau), légendés, n’étaient pas des groupes nommés. | `role="group"` et `aria-label` égal à la légende ; un test l’exige. |
 | 12.1 | Un seul système de navigation vers toutes les pages (le menu) : la recherche trouve des domaines, pas des pages. | Une page « Plan du site », au pied de chaque page. |
 | 9.3 | Le menu et le pied de page : des suites de liens sans liste. | Des listes sans boîte (`display: contents`), rôles dits : rien ne change à l’écran. |
 | 9.4 | Trois citations courtes tapées avec leurs guillemets. | Un segment « citation » rendu par `<q>`. |

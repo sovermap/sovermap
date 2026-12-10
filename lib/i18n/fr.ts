@@ -531,18 +531,25 @@ export const fr = {
     groupes: "Les domaines, par exploitant",
     sansSociete: "Exploitant non déterminé",
     ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
-    /** The constellation (DESIGN.md §5). */
-    constellation: {
-      titre: "La constellation",
-      legende: "Légende de la constellation",
-      genres: {
-        "hors-ue": "Siège retenu hors de l’Union européenne",
-        ue: "Siège retenu en France ou dans l’Union",
-        inconnu: "Exploitant ou maison mère non déterminés",
+    /** « Who serves its sites, and from where »: one sentence, then the operators in a table (chantier 5, G; DESIGN.md §5). */
+    serveurs: {
+      titre: "Qui sert ses sites, et d’où",
+      colonnes: { exploitant: "Exploitant", siege: "Siège retenu", sites: "Sites", part: "Part" },
+      /** The line that adds up the operators past the first ten. */
+      autres: (n: number) => (n === 1 ? "1 autre exploitant" : `${n}${NBSP}autres exploitants`),
+      moinsDeUn: `<${NBSP}1${NBSP}%`,
+      /** The reading sentence: the sites by seat, then the operator that serves the most. */
+      phrase: (total: number, texte: string, parties: string, premier: string | null) =>
+        `Sur ${texte}${NBSP}${total === 1 ? "site" : "sites"}${NBSP}: ${parties}.${premier === null ? "" : ` ${premier}`}`,
+      parties: {
+        france: (n: string) => `${n} servis depuis la France`,
+        ue: (n: string) => `${n} depuis le reste de l’Union européenne`,
+        europe: (n: string) => `${n} depuis le reste de l’Europe`,
+        monde: (n: string) => `${n} depuis le reste du monde`,
+        inconnu: (n: string) => `${n} sans siège déterminé`,
       },
-      taille: `Un disque par site${NBSP}; un groupe par exploitant, plus grand avec plus de sites.`,
-      libelleGroupe: (nom: string, n: number, genre: string) =>
-        `${nom}${NBSP}: ${n === 1 ? "1 site" : `${n}${NBSP}sites`}, ${genre.charAt(0).toLowerCase()}${genre.slice(1)}`,
+      premier: (nom: string, n: number, texte: string) =>
+        `Premier exploitant${NBSP}: ${nom}, ${n === 1 ? "1 site" : `${texte}${NBSP}sites`}.`,
     },
     source: `Source${NBSP}: Référentiel de l’organisation administrative de l’État (DILA), et collecte du jour.`,
     /** « Comparer deux ministères » (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
