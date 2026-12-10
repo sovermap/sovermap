@@ -1885,6 +1885,13 @@ a.etiquette-pays:focus-visible {
 .carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="oui"][data-cd="peu"] {
   fill: url(#hachure-terr);
 }
+/* An overseas région open and the map zoomed on it: the shapes around it are other places of the plan (the insets are stacked
+   at its left, metropolitan France lies beside them, none where it is in the world), so they are not drawn, nor their
+   borders. Zoomed out, the whole map is back. */
+[data-zoom="oui"] .carte-terr[data-outre="oui"] .carte-terr-forme[data-focus="non"],
+[data-zoom="oui"] .carte-terr[data-outre="oui"] .carte-regions {
+  visibility: hidden;
+}
 /* The régions around the one that is open: pale, still there to be chosen. */
 .carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="non"] {
   fill: var(--color-surface);

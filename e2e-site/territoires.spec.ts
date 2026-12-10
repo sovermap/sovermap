@@ -481,3 +481,32 @@ test("carte : si la liste des communes ne se charge pas, le panneau le dit et pr
   await panneau(page).getByRole("button", { name: t.reessayer }).click();
   await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
 });
+
+test("carte : une région d'outre-mer choisie ne laisse aucune forme d'un autre territoire autour d'elle", async ({
+  page,
+}) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer });
+  const normandie = page.locator('.carte-terr-forme[data-reg="28"]').first();
+  const martinique = page.locator("#t-972");
+  const visibilite = (cible: ReturnType<Page["locator"]>) => cible.evaluate((e) => getComputedStyle(e).visibility);
+  // Nothing chosen: the whole map is drawn.
+  await expect(svg(page)).toHaveAttribute("data-outre", "non");
+  expect(await visibilite(normandie)).toBe("visible");
+  // Guadeloupe: the frame holds the inset stacked under it (Martinique) and metropolitan France beside them, none drawn.
+  await groupe.getByRole("button", { name: "Guadeloupe" }).click();
+  await expect(svg(page)).toHaveAttribute("data-outre", "oui");
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  await expect.poll(() => visibilite(normandie)).toBe("hidden");
+  await expect.poll(() => visibilite(martinique)).toBe("hidden");
+  await expect.poll(() => visibilite(page.locator("#t-971"))).toBe("visible");
+  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("hidden");
+  // A métropolitan région: the shapes around it are back, pale, to be chosen.
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
+  await page.locator("#t-35").click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
+  await expect(svg(page)).toHaveAttribute("data-outre", "non");
+  await expect.poll(() => visibilite(normandie)).toBe("visible");
+  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("visible");
+});
