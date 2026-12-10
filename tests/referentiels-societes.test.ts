@@ -3590,7 +3590,7 @@ describe("the companies' referential, version 0.14, lot 10 (the six choices of t
 });
 
 describe("the companies' referential, version 0.15, lot 11 (three documents set down by the owner)", () => {
-  it("links Claranet SAS to Claranet Group Limited, and the group to its two parents in Jersey, « probable »", () => {
+  it("links Claranet SAS to Claranet Group Limited, and the group to its parents, the ultimate one in Jersey, « probable »", () => {
     expect(societes.societes["claranet-sas"]).toMatchObject({ pays: "FR", mere: "claranet-group-limited" });
     expect(societes.societes["claranet-group-limited"]).toMatchObject({
       pays: "GB",
@@ -3642,6 +3642,23 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
     });
     // Datacampus: its legal notices say no shareholder; nothing is changed, and its parent stays not found.
     expect(societes.societes["datacampus-sas"]?.mere).toBe("non-determinee");
+  });
+
+  it("has the register of sources first: a record for the Bulgarian register, and the decision on documents closed to robots", () => {
+    const registre = readFileSync("docs/sources.md", "utf8");
+    expect(registre).toContain("### 77. Registre du commerce bulgare (Agence du registre)");
+    expect(registre).toMatch(/\| 77 \| Registre du commerce bulgare/);
+    // The record of the Czech and European registers no longer says the Bulgarian one is set aside.
+    expect(registre).not.toMatch(
+      /écartés tant qu'ils n'ont pas leur fiche : le registre danois \(CVR\), le registre bulgare,/,
+    );
+    // The sheet 58 carries the owner's decision of 10/12/2026 for a document that a robots.txt closes to robots.
+    expect(registre).toContain("**Décision du 10/12/2026 (réponse du propriétaire à la question à cliquer du lot 11");
+    // Who did what is the same everywhere: downloaded by the owner, read by Claude Code, never by a robot.
+    expect(registre).toContain("téléchargés à la main par le propriétaire et posés dans `entrees`");
+    expect(readFileSync("docs/methode.md", "utf8")).toContain(
+      "téléchargés à la main par le propriétaire et lus par Claude Code",
+    );
   });
 
   it("has a short sentence in both languages for the three tops, and no name of a person anywhere in the lot", () => {
