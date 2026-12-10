@@ -3678,12 +3678,13 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
   it("says its control with no internal reference (« § 6.3.2 », « note 1 »): the document's name is enough", () => {
     // The place of a fact in a company's own document stays in the sources of the record, never in the sentence that
     // the page reads (rule « Écrire comme un humain »).
-    const renvoi = /§|notes?s+d|pages?s+d/i;
+    const renvoi = /§|\bnotes?\s+\d|\bpages?\s+\d|\bpp?\.\s*\d|\bannexes?\s+\d|\bchapitres?\s+\d|\bsections?\s+\d/i;
     const avec = Object.entries(societes.societes).flatMap(([cle, s]) =>
       typeof s.controle === "string" && renvoi.test(s.controle) ? [cle] : [],
     );
     expect(avec).toEqual([]);
   });
+
   it("is described in the registry of the sources and in the method (point 25)", () => {
     expect(readFileSync("docs/sources.md", "utf8")).toContain("**Lot 11 (10/12/2026, référentiels 0.15)**");
     const methode = readFileSync("docs/methode.md", "utf8");
