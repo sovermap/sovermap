@@ -2,7 +2,7 @@
 
 ## Next.js : lire la documentation embarquée avant de coder
 
-Ce projet utilise Next.js 16.4. Ses API ont changé par rapport aux versions anciennes (rendu, cache, configuration, `proxy.ts` au lieu de `middleware.ts`, ESLint en configuration plate).
+Ce projet utilise Next.js 16.5. Ses API ont changé par rapport aux versions anciennes (rendu, cache, configuration, `proxy.ts` au lieu de `middleware.ts`, ESLint en configuration plate).
 
 **Avant d’écrire ou de modifier du code Next.js**, lire la documentation fournie avec la version installée :
 
