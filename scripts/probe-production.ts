@@ -19,13 +19,15 @@
 // Adapted from a generic tool of another project of the owner.
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
+import { ANCIENNES_ADRESSES } from "../lib/anciennes-adresses";
+import { LANGUES, chemin } from "../lib/i18n/langue";
 import { ADRESSES_PORTE } from "../lib/porte";
 import { lireIndexCommunes } from "../lib/territoires-recherche";
 import { PASSAGES_DU_PARE_FEU, POLITIQUE_ROBOTS, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
-import { ecartRedirection } from "./lib/redirections";
+import { ecartPageFusionnee, ecartRedirection } from "./lib/redirections";
 import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
 import { ecartsReponses, PAGES_DE_REPONSES } from "./lib/reponses-controle";
 import { ecartsPolitiqueRobotsIA } from "./lib/robots-groupes";
@@ -229,6 +231,24 @@ async function main() {
     for (const page of PAGES_DE_REPONSES) {
       const reponses = await get(`${origin}${page.chemin}`);
       problems.push(...ecartsReponses({ status: reponses.status, texte: reponses.text }, page, indexationOuverte));
+    }
+  }
+
+  // The old addresses of the merged pages (chantier 5, F): a permanent redirect (301) to the section that took their
+  // place, in both languages, behind an open door only.
+  if (porteOuverte) {
+    for (const ancienne of ANCIENNES_ADRESSES) {
+      for (const langue of LANGUES) {
+        const depart = chemin(langue, ancienne.de);
+        const reponse = await get(`${origin}${depart}`);
+        const ecart = ecartPageFusionnee(
+          depart,
+          chemin(langue, ancienne.vers),
+          { status: reponse.status, location: reponse.headers.get("location") },
+          origin,
+        );
+        if (ecart !== null) problems.push(ecart);
+      }
     }
   }
 
