@@ -67,10 +67,16 @@ export const aPropos: PageDeTexte = soignee({
   chapo: "Un site indépendant, sans lien avec l’État.",
   sections: [
     {
+      titre: `Qu’est-ce que Sovermap${NBSP}?`,
       blocs: [
         {
           paragraphe: [
-            "Il n’est pas pour autant sans lien avec les sociétés qu’il décrit : son hébergement, ses données et son nom de domaine dépendent de sociétés qui peuvent figurer parmi celles qu’il mesure (voir ",
+            `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge les sites publics français${NBSP}: pour chacun, la société qui le sert, sa maison mère et les pays de leurs sièges.`,
+          ],
+        },
+        {
+          paragraphe: [
+            "Indépendant de l’État, Sovermap n’est pas pour autant sans lien avec les sociétés qu’il décrit : son hébergement, ses données et son nom de domaine dépendent de sociétés qui peuvent figurer parmi celles qu’il mesure (voir ",
             { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
             ").",
           ],
@@ -114,7 +120,13 @@ export const aPropos: PageDeTexte = soignee({
     },
   ],
   sources: [
-    ["D’après ", { lien: "la méthode", vers: "/methode" }, " et ", { lien: "les sources", vers: "/sources" }, " de Sovermap."],
+    [
+      "D’après ",
+      { lien: "la méthode", vers: "/methode" },
+      " et ",
+      { lien: "les sources", vers: "/sources" },
+      " de Sovermap.",
+    ],
   ],
   revision: REVISION_C5,
 });
@@ -207,9 +219,7 @@ const SECTION_GLOSSAIRE: Section = {
     { paragraphe: ["Les mots du site, en quelques mots chacun."] },
     {
       liste: [
-        [
-          `DNS${NBSP}: l’annuaire d’Internet. Il traduit un nom en adresses de serveurs. Sovermap ne mesure que lui.`,
-        ],
+        [`DNS${NBSP}: l’annuaire d’Internet. Il traduit un nom en adresses de serveurs. Sovermap ne mesure que lui.`],
         ["Domaine : un nom enregistré auprès d’un registre, par exemple ", { valeur: "impots.gouv.fr" }, "."],
         [
           "Nom web : le nom sous lequel le site d’un domaine est servi, souvent ",
@@ -1034,7 +1044,10 @@ export const planDuSite: PageDeTexte = soignee({
               { lien: "Questions et glossaire", vers: "/questions-frequentes" },
               " : qui héberge les sites de l’État, en chiffres du jour, et le sens des mots.",
             ],
-            [{ lien: "La radiographie de Sovermap", vers: "/radiographie-de-sovermap" }, " : le site passé à sa propre mesure."],
+            [
+              { lien: "La radiographie de Sovermap", vers: "/radiographie-de-sovermap" },
+              " : le site passé à sa propre mesure.",
+            ],
           ],
         },
       ],

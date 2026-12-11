@@ -85,10 +85,16 @@ export const aPropos: PageDeTexte = soignee({
   chapo: "An independent site, with no connection to the French State.",
   sections: [
     {
+      titre: "What is Sovermap?",
       blocs: [
         {
           paragraphe: [
-            "Yet it is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
+            "Sovermap is an independent site that measures every day, through the DNS, who hosts French public websites: for each one, the company that serves it, its parent company and the countries of their headquarters.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Independent of the State, Sovermap is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
             { lien: "Sovermap, put through its own X-ray", vers: "/en/radiographie-de-sovermap" },
             ").",
           ],
@@ -130,7 +136,13 @@ export const aPropos: PageDeTexte = soignee({
     },
   ],
   sources: [
-    ["From ", { lien: "Sovermap’s method", vers: "/en/methode" }, " and ", { lien: "its sources", vers: "/en/sources" }, "."],
+    [
+      "From ",
+      { lien: "Sovermap’s method", vers: "/en/methode" },
+      " and ",
+      { lien: "its sources", vers: "/en/sources" },
+      ".",
+    ],
   ],
   revision: REVISION_C5,
 });
@@ -224,9 +236,7 @@ const SECTION_GLOSSAIRE: Section = {
     { paragraphe: ["The site’s words, in a few words each."] },
     {
       liste: [
-        [
-          "DNS: the Internet’s directory. It translates a name into server addresses. Sovermap measures only the DNS.",
-        ],
+        ["DNS: the Internet’s directory. It translates a name into server addresses. Sovermap measures only the DNS."],
         ["Domain: a name registered with a registry, for example ", { valeur: "impots.gouv.fr" }, "."],
         [
           "Web name: the name under which a domain’s site is served, often ",
@@ -517,9 +527,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     [
       "The measurement: the DNS answers of two resolvers, validated by DNSSEC (1.1.1.1 and 8.8.8.8); IPtoASN; the method’s tables of networks and companies (Amazon.com, Inc. and Cloudflare, Inc.: their registry and their documents, cited in these tables).",
     ],
-    [
-      "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025).",
-    ],
+    ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ["The site’s security headers (no third-party domain allowed)."],
   ],
   // The chain was measured on 01/12/2026 (checked again on 08/12/2026): no date on screen, as the French page.
@@ -989,12 +997,8 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
       [
         "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
       ],
-      [
-        "Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026).",
-      ],
-      [
-        "Brevo: its legal notice and its general terms and conditions (version of 1 October 2025).",
-      ],
+      ["Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026)."],
+      ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ],
     revision: REVISION_C5,
     horsIndex: true,
@@ -1058,7 +1062,10 @@ export const planDuSite: PageDeTexte = soignee({
               { lien: "Questions and glossary", vers: "/en/questions-frequentes" },
               ": who hosts the State’s websites, in the day’s figures, and what the words mean.",
             ],
-            [{ lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" }, ": the site put through its own measure."],
+            [
+              { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
+              ": the site put through its own measure.",
+            ],
           ],
         },
       ],
@@ -1444,7 +1451,13 @@ export const questionsFrequentes: PageDeTexte = soignee({
       { lien: "The open data", vers: "/en/donnees" },
       ").",
     ],
-    ["Sovermap’s ", { lien: "method", vers: "/en/methode" }, " and ", { lien: "glossary", vers: "/en/questions-frequentes#glossaire" }, "."],
+    [
+      "Sovermap’s ",
+      { lien: "method", vers: "/en/methode" },
+      " and ",
+      { lien: "glossary", vers: "/en/questions-frequentes#glossaire" },
+      ".",
+    ],
     ["For the legal texts: ", { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, " and its sources."],
   ],
   revision: REVISION_C5,

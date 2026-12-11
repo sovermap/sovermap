@@ -24,6 +24,8 @@ export function metadonneesDuSite(langue: Langue): Metadata {
     metadataBase: new URL(origineDuSite()),
     title: { default: d.meta.accueil, template: d.meta.titre("%s") },
     description: d.site.description,
+    // The name the browsers and the engines read for the site itself (chantier 6, H.1).
+    applicationName: d.site.name,
     robots: robotsDe(true),
     twitter: { card: "summary_large_image" },
     icons: {
@@ -259,6 +261,8 @@ export function jsonLdSite(origine: string): string {
         "@type": "WebSite",
         name: fr.site.name,
         alternateName: [`${fr.site.name} — ${fr.site.question}`, `${en.site.name} — ${en.site.question}`],
+        description: fr.site.description,
+        inLanguage: ["fr", "en"],
         url: `${origine}/`,
         publisher: { "@id": organisation },
       },
@@ -266,6 +270,7 @@ export function jsonLdSite(origine: string): string {
         "@type": "Organization",
         "@id": organisation,
         name: fr.site.name,
+        description: fr.site.description,
         url: `${origine}/`,
         logo: `${origine}/apple-touch-icon.png`,
         sameAs: [`https://github.com/${ORGANISATION}`],

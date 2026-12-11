@@ -66,7 +66,9 @@ describe("llms.txt", () => {
   it("has an English summary and English entry points, for an assistant asked in English", () => {
     const ouvert = llmsTxt(ORIGINE, true);
     expect(ouvert).toContain("## English");
-    expect(ouvert).toContain("Who hosts the French State?");
+    expect(ouvert).toContain(
+      "Sovermap is an independent site that measures every day, through the DNS, who hosts the French State",
+    );
   });
 
   it("never names the legal notices, which name the publisher (the owner's point 05)", () => {

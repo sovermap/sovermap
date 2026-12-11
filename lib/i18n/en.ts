@@ -17,12 +17,12 @@ export const en = {
     name: "Sovermap",
     question: "Who hosts the French State?",
     description:
-      "For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day.",
+      "Every day, Sovermap measures, for each French public website: who hosts or delivers it, which company that host belongs to, and the country of the two headquarters.",
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
     titre: (page: string) => `${page} · Sovermap`,
-    accueil: "Who hosts the French State? · Sovermap",
+    accueil: "Sovermap — Who hosts the French State?",
     /** The title of the tab and of the search results for the pages whose name alone says too little (as in French). */
     titresDePages: {
       "/territoires": "Territories: who hosts local authority sites?",
@@ -708,7 +708,8 @@ export const en = {
       "Changes in hosting confirmed by two successive collections, day by day. A change of list, of reference data or of method never enters it.",
     etatInitial: "Initial state: the first day published, nothing to compare.",
     reglesChangees: "This day is not compared with the previous one: nothing enters the journal.",
-    noteJours: "A day on which the method or a list changes is not compared with the previous one: nothing enters the journal that day.",
+    noteJours:
+      "A day on which the method or a list changes is not compared with the previous one: nothing enters the journal that day.",
     autresJours: (n: number, texte: string) =>
       n === 1 ? "1 other day, no change to show" : `${texte} other days, no change to show`,
     changements: (n: number, texte: string) =>
