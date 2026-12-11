@@ -9,7 +9,9 @@
 //   node --env-file=.env.local scripts/horloge/deployer.mjs --pause    stop its cron trigger (the code stays)
 //   node --env-file=.env.local scripts/horloge/deployer.mjs --essai-courriel 2026-12-02T01
 //       the same, plus one trial e-mail in the turn of that UTC hour; the next plain deployment takes it away
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { refusDeploiement } from "./garde-main.mjs";
 
 const NOM = "sovermap-horloge";
 const CRON = "*/15 * * * *";
@@ -52,6 +54,18 @@ const appel = async (methode, chemin, corps) => {
   const j = await r.json().catch(() => null);
   return { code: r.status, ok: j?.success === true, erreurs: (j?.errors ?? []).map((e) => e.code).join(", ") };
 };
+
+// The clock is deployed from « main » only (chantier 6, B.3; the rule is in garde-main.mjs). A pause sends no code and
+// needs no guard. Run it from the root of the repository: the paths below are relative to it.
+if (!pause) {
+  const git = (...arguments_) =>
+    execFileSync("git", arguments_, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const refus = refusDeploiement(git);
+  if (refus !== null) {
+    console.log(`horloge : ${refus} ; rien n'est déployé (le Worker ne se déploie que depuis main)`);
+    process.exit(3);
+  }
+}
 
 const id = await compte();
 const script = `/accounts/${id}/workers/scripts/${NOM}`;
