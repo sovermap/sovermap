@@ -50,8 +50,13 @@ for (const langue of ["fr", "en"] as const) {
       const total = await lignes.count();
       const champ = page.getByLabel(t.outilsTableau.libelle);
       await expect(champ).toBeEnabled();
+      // The words said only to the screen readers are not searched: the words of a proof keep no row.
+      await saisir(champ, MOTS[langue].societes.preuve.trouvee);
+      await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(0);
       await saisir(champ, "Hébergeur");
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(1);
+      // A filtered row is really out of sight, not only marked.
+      await expect(page.locator("#societes-lignes > tr[hidden]").first()).toBeHidden();
       await expect(page.getByRole("status")).toContainText(t.outilsTableau.affiches(1, total).replace(/ /g, " "));
       await saisir(champ, "zzzz-introuvable");
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(0);

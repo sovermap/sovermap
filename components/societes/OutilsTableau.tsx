@@ -12,6 +12,12 @@ const surLeServeur = () => false;
 
 /** The rows of a table's body, as the page holds them now. */
 const lignesDe = (corps: string) => Array.from(document.getElementById(corps)?.children ?? []) as HTMLElement[];
+/** What a reader sees of a row: the words said only to the screen readers (class « cache ») are not searched. */
+const texteVu = (ligne: HTMLElement) => {
+  const copie = ligne.cloneNode(true) as HTMLElement;
+  copie.querySelectorAll(".cache").forEach((e) => e.remove());
+  return copie.textContent ?? "";
+};
 
 /** A way to sort the rows: the name of the attribute `data-…` that holds each row's value, and how to read it. */
 export type Tri = { cle: string; libelle: string; sens: "croissant" | "decroissant"; numerique: boolean };
@@ -37,10 +43,7 @@ export function OutilsTableau({ corps, tris, langue }: { corps: string; tris: re
   );
   function filtrer(valeur: string) {
     const elements = lignesDe(corps);
-    const gardes = visibles(
-      elements.map((e) => e.textContent ?? ""),
-      valeur,
-    );
+    const gardes = visibles(elements.map(texteVu), valeur);
     elements.forEach((e, i) => {
       e.hidden = gardes[i] === false;
     });

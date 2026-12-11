@@ -88,7 +88,7 @@ export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
       paysRetenu: "paysRetenu" in e ? codePays(e["paysRetenu"]) : codePays(e["paysMere"]),
       categorie,
       maillons,
-      // The longest statement of the referential is 357 characters: 300 hid three of them from their pages (chantier 6, F.3).
+      // The longest statement of the referential is 343 characters: 300 hid three of them from their pages (chantier 6, F.3).
       controle: texte(e["controle"], LONGUEUR_MAX_CONTROLE),
       mereCherchee: jourIso(e["mereCherchee"]),
       domaines: typeof domaines === "number" && Number.isSafeInteger(domaines) && domaines >= 0 ? domaines : 0,

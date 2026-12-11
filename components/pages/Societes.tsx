@@ -123,7 +123,7 @@ export async function PageSocietes({ langue, searchParams }: PropsPage) {
                   <i className={`preuve preuve-${siege.etat}`} aria-hidden="true" />
                   <span className="cache">
                     {t.preuve[siege.etat]}
-                    {"\u00a0: "}
+                    {t.preuveSuite}
                   </span>
                   {siege.texte}
                 </td>

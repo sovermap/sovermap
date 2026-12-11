@@ -128,7 +128,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "cisco-systems-inc": [
     "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
-    "no parent that consolidates it, according to GLEIF (“NO_KNOWN_PERSON” exception)",
+    "no parent that consolidates it, according to GLEIF",
   ],
   "team-internet-group-plc": [
     "société cotée (AIM de Londres, d'après la page de Key-Systems) ; aucun parent qui la consolide, selon GLEIF",
@@ -148,7 +148,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "digicert-inc": [
     "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
-    "no parent that consolidates it, according to GLEIF (“NO_KNOWN_PERSON” exception)",
+    "no parent that consolidates it, according to GLEIF",
   ],
   "koesio-groupe": [
     "contrôle conjoint de Montefiore Investment et d'une famille (personnes physiques), selon l'Autorité de la concurrence (décision du 17/11/2023) ; depuis 2023, des fonds minoritaires (25 % ensemble) et les salariés (6,14 %), d'après la société",

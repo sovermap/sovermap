@@ -474,10 +474,11 @@ export const en = {
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     preuve: { trouvee: "retained seat established", sans: "parent company not found", inconnue: "seat not determined" },
+    preuveSuite: ": ",
     legendePreuve: "Marks of the seat",
     tris: { nom: "Name", domaines: "Domains served" },
     baseListe:
-      "A domain counts for a company as soon as its site, its name servers or its email go through it, whatever the level of proof: the same domain can therefore count for several companies.",
+      "A domain counts for a company or organisation as soon as its site, its name servers or its email go through it, whatever the level of proof: the same domain can therefore count for several of them.",
     controleDetail: "The details and their sources",
     controle: (texte: string) => `Control: ${texte}`,
     controleDe: (nom: string, texte: string) => `Control of ${nom}: ${texte}`,
