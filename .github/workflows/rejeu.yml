@@ -4,8 +4,9 @@ name: Rejeu
 # (scripts/historique/rejeu.ts), so that the figure's history is comparable from the first day. Offline: no DNS, no HTTP, only
 # git. The result is one file, rejeu/historique-rejoue.json in the « donnees » branch, replaced as a whole when it changes, with
 # its own checksum; no file of a published day is ever touched (the collection keeps this folder, collecte.yml).
-# It runs only between 12:00 and 02:00 UTC, the collection's hours (03:17 to about 11:00) being left alone, and never while a
-# collection runs or waits (checked when it starts and again before it writes): it has its own group, so that it can never take
+# It runs only from 12:00 UTC to midnight, the collection's hours (the clock starts it at 00:00 UTC, about 05:00 when all goes
+# well, later after a failure) being left alone (chantier 6, B.3: never able to block, delay or cancel a collection), and
+# never while a collection runs or waits (checked when it starts and again before it writes): it has its own group, so that it can never take
 # the place of a collection waiting in the collection's group. It writes « donnees » in the same group as the collection and
 # the local directory's publication (donnees-ecriture): one writer at a time.
 # Only from the code of « main »: a start from another branch does nothing (it would write the real « donnees »).
@@ -41,9 +42,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           h=$(date -u +%H)
-          if [ "$h" -lt 12 ] && [ "$h" -ge 2 ]; then
+          if [ "$h" -lt 12 ]; then
             echo "dans=false" >> "$GITHUB_OUTPUT"
-            echo "Rejeu : il est ${h} h UTC, hors de 12 h à 2 h ; rien n'est fait." >> "$GITHUB_STEP_SUMMARY"
+            echo "Rejeu : il est ${h} h UTC, avant 12 h ; rien n'est fait." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # A collection that runs or waits (a trial of a pull request does not write « donnees »): the replay stays out of its way.
