@@ -116,7 +116,7 @@ const VERSION_CLASSEMENT = 2;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.5, what « independent » means and the second source of a network. */
-const METHODE = "0.5";
+const METHODE = "0.5.1";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
@@ -904,7 +904,9 @@ async function principal(): Promise<number> {
   // controlled today, while what serves them is the same.
   const fichierSecondAvis = o["second-avis"] === undefined ? null : path.join(o["second-avis"], "second-avis.json.gz");
   const secondAvis =
-    fichierSecondAvis !== null && existsSync(fichierSecondAvis) ? lireSecondAvis(readFileSync(fichierSecondAvis)) : null;
+    fichierSecondAvis !== null && existsSync(fichierSecondAvis)
+      ? lireSecondAvis(readFileSync(fichierSecondAvis))
+      : null;
   const veilleObs = o.veille === undefined ? null : lireObservations(o.veille, secondAvis);
   // A « yesterday » of the same day, or of a later one, is the day itself: a re-run of the assembly after the day was
   // kept as tomorrow's yesterday. Compared with itself, the day would pass the circuit breaker and the hysteresis at

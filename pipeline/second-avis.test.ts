@@ -9,7 +9,6 @@ import {
   lireSecondAvis,
   nomsAInterroger,
   type SecondAvis,
-  TOUR_AVEC_ACCORD,
   TOUR_SANS_ACCORD,
 } from "./second-avis";
 
@@ -28,62 +27,69 @@ const jourPlus = (debut: string, n: number): string =>
 const noms = (n: number, prefixe = "d") => Array.from({ length: n }, (_, i) => `${prefixe}${i}.example`);
 
 describe("the plan of the second opinion", () => {
-  it("asks a name with no agreement once in 3 days, and one with an agreement once in 7, never twice in a cycle", () => {
-    const sans = noms(900, "s");
-    const avec = noms(700, "a");
-    const reports = new Map(avec.map((n) => [n, {}]));
-    const entree = {
-      noms: [...sans, ...avec].map((n) => [n, ok] as const),
-      controles: new Map<string, { mesure: { etat: "ok" } }>(),
-      reports,
-    };
-    const vusSans = new Map<string, number>();
-    for (let j = 0; j < TOUR_SANS_ACCORD; j += 1) {
-      for (const n of nomsAInterroger(entree, jourPlus("2026-12-12", j), 100_000).filter((x) => x.startsWith("s")))
-        vusSans.set(n, (vusSans.get(n) ?? 0) + 1);
-    }
-    expect(vusSans.size).toBe(sans.length);
-    expect([...vusSans.values()].every((n) => n === 1)).toBe(true);
-    const vusAvec = new Map<string, number>();
-    for (let j = 0; j < TOUR_AVEC_ACCORD; j += 1) {
-      for (const n of nomsAInterroger(entree, jourPlus("2026-12-12", j), 100_000).filter((x) => x.startsWith("a")))
-        vusAvec.set(n, (vusAvec.get(n) ?? 0) + 1);
-    }
-    expect(vusAvec.size).toBe(avec.length);
-    expect([...vusAvec.values()].every((n) => n === 1)).toBe(true);
+  const entreeDe = (sans: string[], avec: string[] = [], le = "2026-12-01") => ({
+    noms: [...sans, ...avec].map((n) => [n, ok] as const),
+    controles: new Map<string, { mesure: { etat: "ok" } }>(),
+    reports: new Map(avec.map((n) => [n, { le }])),
   });
 
-  it("leaves out the names that do not work and those a control of the day reached, and asks again a control that failed", () => {
+  it("asks a name with no agreement once in 3 days, never twice in a cycle, and none with a recent agreement", () => {
+    const sans = noms(900, "s");
+    const avec = noms(700, "a");
+    const entree = entreeDe(sans, avec);
+    const vus = new Map<string, number>();
+    for (let j = 0; j < TOUR_SANS_ACCORD; j += 1) {
+      for (const n of nomsAInterroger(entree, jourPlus("2026-12-12", j), 100_000)) vus.set(n, (vus.get(n) ?? 0) + 1);
+    }
+    expect(new Set([...vus.keys()].filter((n) => n.startsWith("s"))).size).toBe(sans.length);
+    expect([...vus.values()].every((n) => n === 1)).toBe(true);
+    // The agreements of 11 days before are Quad9's to renew (its cycle is 33 days): the pass leaves them alone.
+    expect([...vus.keys()].some((n) => n.startsWith("a"))).toBe(false);
+  });
+
+  it("asks a name whose agreement is as old as Quad9's cycle (its renewal is late), and no younger one", () => {
+    const avec = noms(40, "a");
+    // The control of 2026-11-09 is 33 days old on 2026-12-12 and 32 days old the day before.
+    const entree = entreeDe([], avec, "2026-11-09");
+    expect(nomsAInterroger(entree, "2026-12-12", 1000).sort()).toEqual([...avec].sort());
+    expect(nomsAInterroger(entree, "2026-12-11", 1000)).toEqual([]);
+    // A date that is not a day is no reason to ask.
+    expect(nomsAInterroger(entreeDe([], avec, "hier"), "2026-12-12", 1000)).toEqual([]);
+  });
+
+  it("leaves out the names that do not work, those a control of the day answered, and those Quad9's fallback answered", () => {
     const entree = {
       noms: [
         ["vivant.example", ok],
         ["mort.example", { etat: "nxdomain" as const }],
         ["controle.example", ok],
+        ["bloque.example", ok],
         ["rate.example", ok],
+        ["repli.example", { etat: "ok" as const, chemin: "quad9" as const }],
       ] as const,
       controles: new Map([
         ["controle.example", { mesure: { etat: "ok" as const } }],
+        // Quad9 answered, with no address: that is an answer, not a failure.
+        ["bloque.example", { mesure: { etat: "nxdomain" as const } }],
         ["rate.example", { mesure: { etat: "echec" as const } }],
       ]),
-      reports: new Map<string, unknown>(),
+      reports: new Map<string, { le: string }>(),
     };
     const tous = new Set<string>();
-    for (let j = 0; j < TOUR_SANS_ACCORD; j += 1) for (const n of nomsAInterroger(entree, jourPlus("2026-12-12", j), 100)) tous.add(n);
+    for (let j = 0; j < TOUR_SANS_ACCORD; j += 1)
+      for (const n of nomsAInterroger(entree, jourPlus("2026-12-12", j), 100)) tous.add(n);
+    // The name of a failed control is asked again; none of the others is.
     expect([...tous].sort()).toEqual(["rate.example", "vivant.example"]);
   });
 
   it("is the same on the same day, mixes the order from one day to the next, puts the names with no agreement first and caps the count", () => {
-    const entree = {
-      noms: [...noms(3000, "s"), ...noms(3000, "a")].map((n) => [n, ok] as const),
-      controles: new Map<string, { mesure: { etat: "ok" } }>(),
-      reports: new Map(noms(3000, "a").map((n) => [n, {}])),
-    };
+    const entree = entreeDe(noms(3000, "s"), noms(3000, "a"), "2026-11-01");
     const jour = "2026-12-14";
     expect(nomsAInterroger(entree, jour, 100_000)).toEqual(nomsAInterroger(entree, jour, 100_000));
     const liste = nomsAInterroger(entree, jour, 100_000);
     const dernierSans = liste.map((n) => n.startsWith("s")).lastIndexOf(true);
-    const premierAvec = liste.findIndex((n) => n.startsWith("a"));
-    expect(dernierSans).toBeLessThan(premierAvec);
+    const premierEnRetard = liste.findIndex((n) => n.startsWith("a"));
+    expect(dernierSans).toBeLessThan(premierEnRetard);
     // Not in alphabetical order: the names of one zone never follow each other.
     expect(liste.slice(0, 50)).not.toEqual([...liste.slice(0, 50)].sort());
     expect(nomsAInterroger(entree, jour, 10)).toEqual(liste.slice(0, 10));
@@ -103,10 +109,12 @@ describe("the file of the pass", () => {
     expect(lireSecondAvis(ecrireSecondAvis(secondAvis))).toEqual(secondAvis);
   });
 
-  it("refuses what the pass does not write: bad bytes, a bad day, a name that is not the answer's, an unknown state", () => {
+  it("refuses what the pass does not write: bad bytes, a bad day, another resolver, a name that is not the answer's, an unknown state", () => {
     expect(lireSecondAvis(Buffer.from("pas du gzip"))).toBeNull();
     expect(lireSecondAvis(gzipSync("[]"))).toBeNull();
     expect(lireSecondAvis(gzipSync(JSON.stringify({ ...secondAvis, date: "12/12/2026" })))).toBeNull();
+    // A label nothing says would reach the published records: only the resolver of the pass is read.
+    expect(lireSecondAvis(gzipSync(JSON.stringify({ ...secondAvis, resolveur: "inconnu" })))).toBeNull();
     const faux = {
       ...secondAvis,
       noms: [
@@ -116,6 +124,12 @@ describe("the file of the pass", () => {
       ],
     };
     expect(lireSecondAvis(gzipSync(JSON.stringify(faux)))?.noms.map(([n]) => n)).toEqual(["c.example"]);
+    // Whatever label an answer carries, it is read as the pass's.
+    const etiquette = {
+      ...secondAvis,
+      noms: [["www.a.example", { resolveur: "quad9", mesure: mesure("www.a.example") }]],
+    };
+    expect(lireSecondAvis(gzipSync(JSON.stringify(etiquette)))?.noms[0]?.[1].resolveur).toBe("cloudflare");
   });
 });
 

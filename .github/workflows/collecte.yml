@@ -911,9 +911,9 @@ jobs:
           fi
 
   # The second opinion of every name (chantier 6, C.2; methode § 5), after the day's publication: Cloudflare 1.1.1.1 (a
-  # resolver of another operator than Quad9, registry card 14) is asked about the names that no control of the day
-  # reached, at 6 questions a second at most and for 300 minutes at most (the pace and the limit are in the command:
-  # pipeline/second-avis.ts). Its answers are kept in the Actions cache, never published; the next day's assembly reads
+  # resolver of another operator than Quad9, registry card 14) is asked about the web names that no control of the day
+  # reached, at 6 questions a second at most and for 300 minutes at most, never after 18:30 UTC and never past 23:00 UTC
+  # (the pace and the limits are in the command: pipeline/second-avis.ts). Its answers are kept in the Actions cache, never published; the next day's assembly reads
   # them as the control of this day, so that the names whose answers agree carry an agreement (B.6) instead of waiting
   # for the 33-day cycle of Quad9. This job can never block, delay or change a publication: it starts after it
   # (« needs: publier »), its failure is not the run's (« continue-on-error »), and what it leaves undone stays « probable ».
@@ -928,9 +928,7 @@ jobs:
     permissions:
       contents: read
       actions: read # lists the caches of the passes already made
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
+    # The token meets no package: only the two steps that list the caches carry it.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -947,6 +945,9 @@ jobs:
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
       - id: passe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -o pipefail
           echo "fichier=false" >> "$GITHUB_OUTPUT"
@@ -954,6 +955,15 @@ jobs:
             echo "Second avis : pas d'observations du jour ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # The pass keeps this run of the collection open (the replay, the trials and the clock read « a collection is
+          # running »): it never starts after 18:30 UTC, and it ends before 23:00 UTC, an hour before the next day's start.
+          heure=$(date -u +%H%M)
+          if [ "$heure" -ge 1830 ]; then
+            echo "Second avis : il est plus de 18:30 UTC ; la passe attend le lendemain." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          minutes=$(( (23 * 60) - (10#${heure:0:2} * 60 + 10#${heure:2:2}) ))
+          if [ "$minutes" -gt 300 ]; then minutes=300; fi
           jour=$(npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --jour-seulement)
           echo "date=$jour" >> "$GITHUB_OUTPUT"
           # One pass for a day: a second start of the collection that finds the day published does not ask the names again.
@@ -962,7 +972,7 @@ jobs:
             echo "Second avis : le jour $jour a déjà son second avis ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis | tee -a "$GITHUB_STEP_SUMMARY"
+          npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --duree-minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f second-avis/second-avis.json.gz ]; then echo "fichier=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.passe.outputs.fichier == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -972,6 +982,8 @@ jobs:
       # actions/cache/save never fails its step: the file is read back under « main », or the pass says it was lost.
       - if: steps.passe.outputs.fichier == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           JOUR: ${{ steps.passe.outputs.date }}
         run: |
           trouvee=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-second-avis-$JOUR-$GITHUB_RUN_ID" --json key --jq 'length') || trouvee=0
@@ -1001,6 +1013,12 @@ jobs:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
+      # The trial waits for its slot like the measuring ones (pipeline/creneau.ts): never during a day's collection.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          en_cours=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow collecte.yml --limit 50 --json event,status --jq '[.[] | select(.event != "pull_request" and .status != "completed")] | length')
+          npx tsx pipeline/cli/creneau-essai.ts "$en_cours"
       - run: |
           set -o pipefail
           if [ ! -f veille/observations.json.gz ]; then

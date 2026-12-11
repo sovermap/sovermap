@@ -554,4 +554,46 @@ describe("the collection's workflow", () => {
       expect(script.slice(script.indexOf("run: |")), nom).not.toContain("${{");
     }
   });
+
+  it("keeps the second opinion behind the publication: after it, never on a trial, never a reason for a red day (chantier 6, C.2)", () => {
+    const passe = tache("second-avis");
+    // It starts when the day is published, and its failure is not the run's.
+    expect(passe).toMatch(/needs: \[jour, publier\]/);
+    expect(passe).toContain("continue-on-error: true");
+    expect(passe).toContain("needs.publier.result == 'success'");
+    expect(passe).toContain("github.event_name != 'pull_request'");
+    expect(passe).toContain("!(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')");
+    // Read-only rights, no write to a branch, and the token on the steps that list the caches only.
+    expect(passe).toMatch(/permissions:\n {6}contents: read\n {6}actions: read/);
+    expect(passe).not.toMatch(/contents: write|issues: write|actions: write/);
+    expect(passe).not.toMatch(/^ {4}env:\n {6}GH_TOKEN/m);
+    // A late publication leaves it for the next day, and it ends before 23:00 UTC: this run keeps the replay, the trials and the clock waiting.
+    expect(passe).toContain('if [ "$heure" -ge 1830 ]');
+    expect(passe).toContain("(23 * 60)");
+    expect(passe).toContain('--duree-minutes "$minutes"');
+    // No other job waits for it: it can delay nothing of the day.
+    for (const [nom, texte] of Object.entries({
+      jour: tache("jour"),
+      "mesurer-1": tache("mesurer-1"),
+      "mesurer-2": tache("mesurer-2"),
+      assembler: tache("assembler"),
+      publier: tache("publier"),
+      attester: tache("attester"),
+      alerter: tache("alerter"),
+      relancer: tache("relancer"),
+    })) {
+      expect(texte, nom).not.toMatch(/needs:[^\n]*second-avis/);
+    }
+    // Its file is kept under « main », read back, and restored by the next assembly, outside a trial.
+    expect(passe).toContain("key: collecte-second-avis-${{ steps.passe.outputs.date }}-${{ github.run_id }}");
+    const assemblage = tache("assembler");
+    expect(assemblage).toContain("key: collecte-second-avis-${{ needs.jour.outputs.date }}");
+    expect(assemblage).toContain("restore-keys: collecte-second-avis-");
+    expect(assemblage).toContain("if [ -d second-avis ]; then args+=(--second-avis second-avis); fi");
+    // The trial of a pull request asks 200 names and saves nothing.
+    const essai = tache("second-avis-essai");
+    expect(essai).toContain("if: github.event_name == 'pull_request'");
+    expect(essai).toContain("creneau-essai.ts");
+    expect(essai).not.toContain("cache/save");
+  });
 });

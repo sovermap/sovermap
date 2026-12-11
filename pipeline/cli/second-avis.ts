@@ -1,4 +1,4 @@
-// The second opinion of every name (chantier 6, C.2): run by .github/workflows/second-avis.yml after the day's publication.
+// The second opinion of every name (chantier 6, C.2): run by the job « second-avis » of .github/workflows/collecte.yml after the day's publication.
 // It reads the day's observations (the Actions cache), asks Cloudflare 1.1.1.1 about the names the day's controls did not
 // reach, at its own polite pace and within its own time limit, and writes its answers for the next day's assembly. It
 // never touches the published data and never fails a day: whatever goes wrong, the names stay « probable ».
@@ -8,8 +8,8 @@ import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
 import { ClientCadence, controler } from "../controle";
 import { ClientUdp } from "../dns-bas";
-import type { Etat } from "../mesure";
-import { ecrireSecondAvis, nomsAInterroger, type SecondAvis } from "../second-avis";
+import type { Etat, MesureNom } from "../mesure";
+import { ecrireSecondAvis, nomsAInterroger, RESOLVEUR, type SecondAvis } from "../second-avis";
 
 const { values: o } = parseArgs({
   options: {
@@ -27,6 +27,9 @@ const { values: o } = parseArgs({
     "jour-seulement": { type: "boolean", default: false },
   },
 });
+
+/** Names asked in one batch: about five minutes at the pace of the pass. */
+const LOT = 1_000;
 
 function entier(valeur: string | undefined, nom: string, min: number, max: number): number {
   const n = Number(valeur);
@@ -47,9 +50,14 @@ function lireObservations(fichier: string) {
       : [];
   return {
     date,
-    noms: [...paires<{ etat: Etat }>(o.noms), ...paires<{ etat: Etat }>(o.hotes)],
+    // The web names only (the hosts of name servers and mail exchangers are not asked: see EntreePlan).
+    noms: paires<{ etat: Etat; chemin?: "quad9" }>(o.noms),
     controles: new Map(paires<{ mesure: { etat: Etat } }>(o.controleNoms)),
-    reports: new Map(paires<unknown>(o.reports)),
+    reports: new Map(
+      paires<{ le: unknown }>(o.reports).flatMap(([nom, r]) =>
+        typeof r.le === "string" ? [[nom, { le: r.le }] as const] : [],
+      ),
+    ),
   };
 }
 
@@ -71,24 +79,44 @@ async function main(): Promise<number> {
   }
   let noms = nomsAInterroger(obs, obs.date, plafond);
   if (o.limite !== undefined) noms = noms.slice(0, entier(o.limite, "limite", 1, 100_000));
-  console.log(`second avis : jour ${obs.date}, ${noms.length} noms à demander (au plus ${plafond}), ${debit} questions par seconde.`);
+  console.log(
+    `second avis : jour ${obs.date}, ${noms.length} noms à demander (au plus ${plafond}), ${debit} questions par seconde.`,
+  );
   const debut = Date.now();
   const client = new ClientCadence(new ClientUdp("cloudflare", o.resolveur, 53, 8_000), debit);
   try {
-    const resultat = await controler(client, noms, [], enVol, debut + duree * 60_000);
+    // By batches: a batch that fails almost whole is a path or a refusal, not names, and the pass stops there (as the
+    // fallback of the collection does) instead of asking for hours.
+    const echeance = debut + duree * 60_000;
+    const reponses = new Map<string, MesureNom>();
+    const etats = new Map<string, number>();
+    let arret: string | null = null;
+    for (let i = 0; i < noms.length && Date.now() < echeance; i += LOT) {
+      const lot = noms.slice(i, i + LOT);
+      const resultat = await controler(client, lot, [], enVol, echeance);
+      let echecs = 0;
+      for (const [nom, m] of resultat.noms) {
+        etats.set(m.etat, (etats.get(m.etat) ?? 0) + 1);
+        // A failed answer is no control (the classification reads it as a missed one): it is not kept.
+        if (m.etat === "echec") echecs += 1;
+        else reponses.set(nom, m);
+      }
+      if (lot.length >= 100 && echecs >= 0.9 * lot.length) {
+        arret = `${echecs} échecs sur ${lot.length} noms d'un lot : la passe s'arrête`;
+        break;
+      }
+    }
     const secondAvis: SecondAvis = {
       date: obs.date,
-      resolveur: "cloudflare",
-      noms: [...resultat.noms].map(([nom, mesure]) => [nom, { resolveur: "cloudflare", mesure }]),
+      resolveur: RESOLVEUR,
+      noms: [...reponses].map(([nom, mesure]) => [nom, { resolveur: RESOLVEUR, mesure }]),
     };
     mkdirSync(o.sortie, { recursive: true });
     writeFileSync(path.join(o.sortie, "second-avis.json.gz"), ecrireSecondAvis(secondAvis));
-    const etats = new Map<string, number>();
-    for (const [, m] of resultat.noms) etats.set(m.etat, (etats.get(m.etat) ?? 0) + 1);
     const minutes = Math.round((Date.now() - debut) / 60_000);
     console.log(
-      `second avis : ${resultat.noms.size} noms répondus sur ${noms.length} en ${minutes} minutes (` +
-        `${[...etats].map(([e, n]) => `${e} ${n}`).join(", ")}).`,
+      `second avis : ${reponses.size} réponses gardées sur ${noms.length} noms demandés en ${minutes} minutes (` +
+        `${[...etats].map(([e, n]) => `${e} ${n}`).join(", ")}).${arret === null ? "" : ` ${arret}.`}`,
     );
     return 0;
   } finally {
