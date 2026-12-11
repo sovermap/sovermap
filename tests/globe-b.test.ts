@@ -2,7 +2,7 @@
 // first image has everything the live scene shows.
 import { describe, expect, it } from "vitest";
 import { surSphere, type Fil } from "../components/globe/geo";
-import { angle, distanceDeRepos, ECART_FRANCE_MAX, garderEnVue, poseDeRepos, projeter, rayonFenetre } from "../components/globe/vue";
+import { angle, distanceDeRepos, garderEnVue, poseDeRepos, projeter, rayonFenetre } from "../components/globe/vue";
 import { posterDuGlobe } from "../lib/donnees/poster-globe";
 
 const FRANCE: Fil = { code: "FR", nom: "France", lat: 46.7, lon: 2.55, sites: 1410, horsUE: false };
@@ -11,16 +11,22 @@ const pays = (code: string, lat: number, lon: number, sites: number): Fil => ({ 
 const FILS = [pays("US", 39.5, -98.5, 437), pays("NL", 52.1, 5.3, 388), pays("JP", 36.2, 138.3, 1), pays("VN", 14.1, 108.3, 1)];
 
 describe("the resting view", () => {
-  it("stays within 30 degrees of France, whatever the far countries", () => {
-    for (const fils of [FILS, [pays("JP", 36.2, 138.3, 900)], [pays("NZ", -41, 174, 500), pays("AU", -25, 134, 500)]])
-      expect(angle(poseDeRepos(FRANCE, fils), FRANCE)).toBeLessThanOrEqual(ECART_FRANCE_MAX + 1e-6);
+  it("is France itself, whatever the far countries (D.1: France at the centre of the disc)", () => {
+    expect(poseDeRepos(FRANCE)).toEqual({ lat: FRANCE.lat, lon: FRANCE.lon });
+    // France's projected point is the centre of the disc, at the computer (wide) and on the phone (tall).
+    for (const [aspect, fils] of [[1, FILS], [0.46, FILS], [1.78, [pays("JP", 36.2, 138.3, 900)]]] as const) {
+      const d = distanceDeRepos(FRANCE, fils);
+      const q = projeter(surSphere(FRANCE.lat, FRANCE.lon, 1), poseDeRepos(FRANCE), d, aspect);
+      expect(q.x).toBeCloseTo(0.5, 9);
+      expect(q.y).toBeCloseTo(0.5, 9);
+    }
   });
-  it("shows the countries that weigh, the United States well in view, and is not pulled by a domain or two", () => {
-    const pose = poseDeRepos(FRANCE, FILS);
+  it("keeps the countries that weigh in view: the United States at the edge of the globe, the others near the middle", () => {
+    const pose = poseDeRepos(FRANCE);
     const d = distanceDeRepos(FRANCE, FILS);
-    for (const f of [FRANCE, FILS[0] as Fil, FILS[1] as Fil])
-      expect(projeter(surSphere(f.lat, f.lon, 1), pose, d).face).toBeGreaterThan(0.3);
-    expect(pose).toEqual(poseDeRepos(FRANCE, FILS.slice(0, 2)));
+    expect(projeter(surSphere(FILS[0]?.lat ?? 0, FILS[0]?.lon ?? 0, 1), pose, d).face).toBeGreaterThan(0.05);
+    expect(projeter(surSphere(FILS[1]?.lat ?? 0, FILS[1]?.lon ?? 0, 1), pose, d).face).toBeGreaterThan(0.8);
+    expect(angle(pose, FRANCE)).toBe(0);
   });
 });
 
@@ -56,7 +62,7 @@ describe("a zoomed view", () => {
 });
 
 describe("the static first image", () => {
-  const poster = posterDuGlobe(poseDeRepos(FRANCE, FILS), distanceDeRepos(FRANCE, FILS));
+  const poster = posterDuGlobe(poseDeRepos(FRANCE), distanceDeRepos(FRANCE, FILS));
   it("draws the land, the coasts, the borders and the graticule, each path whole", () => {
     for (const chemin of [poster.terre, poster.cotes, poster.frontieres, poster.points]) {
       expect(chemin.length).toBeGreaterThan(1000);

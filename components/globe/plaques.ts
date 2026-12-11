@@ -59,7 +59,9 @@ export function calculerPlaques(e: EntreePlaques): SortiePlaques {
     const q = projeter(surSphere(f.lat, f.lon, 1.004), pose, distance, aspect);
     // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
     const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
-    const v = dedans && q.face > 0.2 ? 1 : 0;
+    // « Facing » from 0.05: with France at the centre, the United States stand at the very edge of the globe (about 70 degrees
+    // away), and their plate stays on it (chantier 6, D.1) instead of leaving at the first grazing view.
+    const v = dedans && q.face > 0.05 ? 1 : 0;
     visibilite.set(f.code, v);
     const t = e.taille(f.code);
     if (v === 1 && t) {
