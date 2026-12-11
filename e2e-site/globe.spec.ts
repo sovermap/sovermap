@@ -312,6 +312,44 @@ test("globe : la France est au centre du disque à l'arrivée, puis après une r
   await page.getByRole("button", { name: fr.globe.recentrer }).click();
   await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.0005);
   await expect.poll(() => ecartDeLaFrance(page), { timeout: 10_000 }).toBeLessThan(0.03);
+  // « Recentrer » while the globe still turns by its own momentum (a key just pressed): it ends on France all the same,
+  // and stays there once the move is over.
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(250);
+  await page.getByRole("button", { name: fr.globe.recentrer }).click();
+  await page.waitForTimeout(2500);
+  expect(await ecartDeLaFrance(page)).toBeLessThan(0.03);
+});
+
+test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome pas dans le vide)", async ({
+  page,
+}, info) => {
+  test.skip(telephone(info), "le double clic est un geste de l'ordinateur");
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de caméra (échec de l'environnement, pas du site)",
+  );
+  await immobiliser(page, fr.globe.recentrer);
+  for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBeGreaterThan(2);
+  await page.waitForTimeout(1500);
+  const boite = await page.locator(".scene canvas").first().boundingBox();
+  if (!boite) throw new Error("pas de scène");
+  const centre = await surLaToile(page, boite.x + boite.width / 2, boite.y + boite.height / 2);
+  if (info.project.name.startsWith("firefox")) {
+    await page.mouse.click(centre.x, centre.y);
+    await page.mouse.click(centre.x, centre.y);
+    await page
+      .locator(".scene canvas")
+      .first()
+      .dispatchEvent("dblclick", { clientX: centre.x, clientY: centre.y, bubbles: true });
+  } else {
+    await page.mouse.dblclick(centre.x, centre.y);
+  }
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 9, { timeout: 10_000 }).toBeLessThan(1.0005);
 });
 
 test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une plaque à moitié effacée (D.3)", async ({
@@ -356,6 +394,10 @@ test("globe : « − », « + » et « Recentrer » (et « Explorer ») sont des
 }) => {
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : les boutons ne sont pas là (échec de l'environnement, pas du site)",
+  );
   const noms = [fr.globe.zoomMoins, fr.globe.zoomPlus, fr.globe.recentrer];
   const vus = await page
     .locator(".scene-outils .bouton")

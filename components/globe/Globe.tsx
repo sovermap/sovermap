@@ -616,7 +616,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const s = scene.current;
     if (!s) return;
     const { nx, ny } = position(e);
-    if (s.etat().zoom > 2.2) s.recentrer();
+    // Close to the nearest the camera comes (a fixed 2.2 was out of reach once the threads got lower: the zoom's limit is 2.19).
+    if (s.etat().zoom > s.zoomMax * 0.9) s.recentrer();
     else s.zoomer(2, nx, ny);
   };
   const surTouche = (e: ReactKeyboardEvent<HTMLDivElement>) => {
