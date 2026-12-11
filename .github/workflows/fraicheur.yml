@@ -147,8 +147,8 @@ jobs:
             verrouiller "$n"
           elif [ -n "$n" ]; then
             cree=$(gh api "repos/$REPO/issues/$n" --jq .created_at | cut -c1-10)
-            # Closed once a day from the issue's own day, or a later one, is published.
-            if [[ ! "$publie" < "$cree" ]]; then
+            # Closed once a day from the issue's own day, or a later one, is published; an unreadable day closes nothing.
+            if printf '%s' "$cree" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' && [[ ! "$publie" < "$cree" ]]; then
               gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
               gh issue close "$n" --repo "$REPO" --comment "Le jour $publie est publié."
               verrouiller "$n"

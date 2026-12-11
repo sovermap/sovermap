@@ -785,6 +785,24 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it("sends the e-mail of 12:00 UTC before any call to GitHub's API, and next to the e-mail of 36 hours when both fall in the turn (B.2)", async () => {
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    // The data are 36 h 10 min old at 12:00 on the 2nd (the published day is the 30th of November).
+    const appels = github({ "collecte.yml": [] }, "2026-11-30T23:50:00Z", { etatDate: "2026-11-30" });
+    await tour(jour(2, 12, 0), env(send));
+    expect(send.mock.calls.map((c) => c[0]?.subject)).toEqual([
+      "Sovermap : les données ont plus de 36 heures",
+      "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
+    ]);
+    const premierAppelApi = vi
+      .mocked(fetch)
+      .mock.calls.findIndex(([adresse]) => String(adresse).startsWith("https://api.github.com/"));
+    expect(premierAppelApi).toBeGreaterThan(-1);
+    const ordreDuCourriel = send.mock.invocationCallOrder[1] ?? Infinity;
+    expect(ordreDuCourriel).toBeLessThan(vi.mocked(fetch).mock.invocationCallOrder[premierAppelApi] ?? 0);
+    expect(appels.length).toBeGreaterThan(0);
+  });
+
   it("writes the e-mail of 12:00 UTC even when GitHub cannot be read, and a lost request never stops the turn (B.2)", async () => {
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
     const panne = github({}, "2026-12-01T09:00:00Z", { enPanne: true, etatDate: "2026-12-01" });
@@ -961,7 +979,7 @@ describe("the day's delay in the workflow « Fraîcheur » (chantier 6, B.2)", (
     expect(tache).toMatch(/permissions:\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/);
     expect(tache).not.toMatch(/uses: |secrets\./);
     expect(tache).toContain('titre="Collecte du jour en retard"');
-    expect(tache).toContain('if [[ ! "$publie" < "$cree" ]]; then');
+    expect(tache).toContain(`grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' && [[ ! "$publie" < "$cree" ]]; then`);
     expect(tache).toContain('gh issue lock "$1"');
   });
 });

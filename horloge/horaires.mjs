@@ -421,10 +421,6 @@ export function alerteVieille(maintenant, finDeLaCollecte) {
 }
 
 /**
- * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
- * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
- */
-/**
  * The hours (UTC) at which a day that is not published yet is told (chantier 6, B.2): at 08:00 the clock writes a line
  * in the issue « Collecte du jour en retard » (by the workflow « Fraîcheur »), at 12:00 it writes the owner an e-mail, and the
  * same issue is told again. The first turn of the hour only (a quarter of an hour), so each goes once a day, without any
@@ -452,6 +448,10 @@ export function etapeDuRetard(maintenant, jourPublie) {
   return RETARD_ETAPES.find((e) => e.heure === d.getUTCHours())?.etape ?? null;
 }
 
+/**
+ * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
+ * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
+ */
 export function alerteDuMatin(maintenant) {
   const d = new Date(maintenant);
   return d.getUTCHours() === HEURE_ALERTE && d.getUTCMinutes() < TOUR_MINUTES;
