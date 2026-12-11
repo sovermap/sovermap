@@ -73,7 +73,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
   const fils = filsDe(index, langue);
   const origine = origineDe(index, langue);
   // The globe's static first image, seen from the resting view: the live scene takes its place unchanged.
-  const poster = posterDuGlobe(poseDeRepos(origine, fils), distanceDeRepos(origine, fils));
+  const poster = posterDuGlobe(poseDeRepos(origine), distanceDeRepos(origine, fils));
   const liens: Record<string, string> = {};
   for (const f of [origine, ...fils]) {
     const slug = slugDuCode(f.code);

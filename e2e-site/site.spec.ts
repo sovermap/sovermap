@@ -10,6 +10,7 @@ import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-texte
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { attendrePlaques } from "./plaques";
+import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
 
 // Every kind of page of the full site (D.8), door and indexing open, on the made-up published state of
@@ -17,29 +18,6 @@ import { saisir, telephone } from "./appareil";
 // critical axe violation, no horizontal scroll, on a computer and a Pixel 7. And the foundations of indexing (D.7): one
 // H1, a title that ends with the site's name, a description, an absolute canonical address without its query, the
 // robots rule of the indexing policy, the sitemaps and the site's structured data.
-const PAGES: [string, string][] = [
-  ["/", fr.site.question],
-  ["/radiographie/service.example", "service.example"],
-  ["/radiographie/nuage.example?mode=expert", "nuage.example"],
-  ["/radiographie/mairie.example", "mairie.example"],
-  ["/societes", fr.societes.titre],
-  ["/societes/hebergeur-fr", "Hébergeur Exemple"],
-  ["/ministeres", fr.ministeres.titre],
-  ["/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
-  ["/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", fr.ministeres.comparer.titre],
-  ["/demarches", fr.demarches.titre],
-  ["/journal", fr.journal.titre],
-  ["/journal/2026-11-21", fr.journal.jour("21/11/2026")],
-  ["/pays/etats-unis", "États-Unis"],
-  ["/territoires", fr.territoires.titre],
-  ["/regions/53-bretagne", fr.territoires.titrePage("Bretagne")],
-  ["/departements/35-ille-et-vilaine", fr.territoires.titrePage("Ille-et-Vilaine")],
-  ["/communes/35238-rennes", fr.territoires.titreCommune("Rennes")],
-  ["/groupements/200000001-metropole-exemple", fr.territoires.titreGroupement("Métropole Exemple")],
-  ["/qualite", fr.qualite.titre],
-  ["/donnees", donneesOuvertes.titre],
-  ...PAGES_DE_TEXTE.map((p): [string, string] => [p.chemin, p.titre]),
-];
 
 // The text pages (E.6): their sources, the day of their revision, and the AI's line under the title on the pages that
 // need it (AI Act, article 50, § 4; docs/juridique.md, § 2.6), nowhere else.

@@ -18,6 +18,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 export async function metadonneesPays(
   langue: Langue,
@@ -70,7 +71,7 @@ export async function PagePays({ langue, params, searchParams }: PropsPageA<"slu
     <Coque langue={langue} traduction={`/pays/${slug}`}>
       <FilAriane langue={langue} miettes={[{ nom: p.nom, chemin: chemin(langue, `/pays/${slug}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page titre-vole titre-marque">
+      <h1 className={`titre-page titre-vole titre-marque${classeDeTitre(p.nom)}`}>
         <MarqueDeTitre horsUE={horsUE} />
         {/* The name that flew from the Atlas's table of countries (DESIGN.md § 7). */}
         <ViewTransition name={`pays-${p.code}`} share={{ vole: "vole", default: "none" }} default="none">

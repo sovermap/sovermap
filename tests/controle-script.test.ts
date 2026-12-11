@@ -87,6 +87,17 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/contents/etat.json" && scenario.etat) {
     return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
   }
+  if (methode === "GET" && chemin === "repos/exemple/depot/actions/cache/usage") {
+    return reponse(200, { active_caches_size_in_bytes: scenario.cache ?? 1000000000, active_caches_count: 12 });
+  }
+  if (methode === "GET" && chemin === "repos/exemple/depot/contents/package.json") {
+    const dependencies = scenario.dependances ?? { next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1" };
+    return reponse(200, { content: Buffer.from(JSON.stringify({ dependencies })).toString("base64") });
+  }
+  if (methode === "GET" && chemin === "advisories") {
+    appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin: "advisories?" + u.searchParams.get("affects"), corps: null }) + "\\n");
+    return reponse(200, scenario.avis ?? []);
+  }
   if (chemin.endsWith("/lock") && (methode === "PUT" || methode === "DELETE")) {
     if (methode === "PUT" && scenario.verrouRefuse) return reponse(500, { message: "Server Error" });
     verrous.set(numero, methode === "PUT");
@@ -351,6 +362,47 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.appels.filter((a) => a.methode === "POST")).toEqual([]);
     // No domain yet (DOMAINES empty): no certificate is read.
     expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » reads the exact versions of Next.js and React, the Actions cache and the size, and stays silent when all is well", () => {
+    const r = lancer("quotidien", { workflows: ACTIFS });
+    expect(r.appels.some((a) => a.chemin === "advisories?next@16.5.0,react@19.3.1,react-dom@19.3.1")).toBe(true);
+    expect(r.appels.some((a) => a.chemin === "repos/exemple/depot/actions/cache/usage")).toBe(true);
+    expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » opens an issue, with an e-mail, when an advisory touches Next.js (B.6)", () => {
+    const avis = [
+      {
+        ghsa_id: "GHSA-aaaa-bbbb-cccc",
+        severity: "high",
+        summary: "Denial of service in a route handler",
+        withdrawn_at: null,
+        vulnerabilities: [{ first_patched_version: "16.5.9" }],
+      },
+    ];
+    const r = lancer("quotidien", { workflows: ACTIFS, avis });
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Next.js ou React : une alerte de sécurité");
+    expect(String(creee?.corps?.["body"])).toContain("GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; versions qui corrigent : 16.5.9");
+    expect(r.sortie).toContain("alerte=true");
+    // A withdrawn advisory says nothing.
+    const retire = lancer("quotidien", { workflows: ACTIFS, avis: [{ ...avis[0], withdrawn_at: "2026-12-01T00:00:00Z" }] });
+    expect(retire.appels.filter((a) => a.methode === "POST")).toEqual([]);
+  });
+
+  it("« quotidien » warns at 7 GB of the Actions cache, and ends in red when the versions cannot be read (B.3)", () => {
+    const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000 });
+    const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Cache des Actions presque plein");
+    expect(String(creee?.corps?.["body"])).toContain("dépassé le seuil de 7,0 Go (sa limite chez GitHub : 10,0 Go)");
+    // No live figure in the sentence: a figure that moves would make each daily comment « new », an e-mail a day.
+    expect(String(creee?.corps?.["body"])).not.toContain("7,5");
+    const sous = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
+    expect(sous.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    const illisible = lancer("quotidien", { workflows: ACTIFS, dependances: { next: "latest" } });
+    expect(illisible.code).toBe(1);
+    expect(illisible.sortie).toContain("alerte=true");
   });
 
   it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with an e-mail", () => {

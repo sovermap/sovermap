@@ -434,7 +434,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/radiographie-de-sovermap",
-  court: "Sovermap, radiographié",
+  court: "Radiographie de Sovermap",
   titre: "Sovermap, passé à sa propre radiographie",
   description:
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne : son hébergement, ses données, sa collecte.",
@@ -993,7 +993,7 @@ export const planDuSite: PageDeTexte = soignee({
   chapo: "Toutes les pages de Sovermap, par rubrique.",
   sections: [
     {
-      titre: "Les données",
+      titre: "Explorer",
       blocs: [
         {
           liste: [
@@ -1016,12 +1016,6 @@ export const planDuSite: PageDeTexte = soignee({
               " : les régions, les départements, les communes et leurs groupements.",
             ],
             [{ lien: "Les démarches en ligne", vers: "/demarches" }, " et ce qui sert chacune d’elles."],
-            [{ lien: "Le journal", vers: "/journal" }, " des changements confirmés, jour par jour."],
-            [{ lien: "Qualité et fraîcheur", vers: "/qualite" }, " de la collecte du jour."],
-            [
-              { lien: "Les données ouvertes", vers: "/donnees" },
-              " : les fichiers du jour, leurs licences et leurs sommes de contrôle.",
-            ],
             [
               "Une radiographie par domaine mesuré, et une page par pays des sièges : la recherche de l’Atlas trouve chaque domaine, et les pages des ministères, des sociétés et des pays y mènent.",
             ],
@@ -1035,15 +1029,29 @@ export const planDuSite: PageDeTexte = soignee({
         {
           liste: [
             [{ lien: "La méthode", vers: "/methode" }, ", refaisable à la main."],
-            [{ lien: "Les sources", vers: "/sources" }, ", leurs licences et leurs limites."],
-            [
-              { lien: "Questions fréquentes", vers: "/questions-frequentes" },
-              " : qui héberge les sites de l’État, en chiffres du jour.",
-            ],
             [{ lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, "."],
-            [{ lien: "Le glossaire", vers: "/questions-frequentes#glossaire" }, "."],
+            [
+              { lien: "Questions et glossaire", vers: "/questions-frequentes" },
+              " : qui héberge les sites de l’État, en chiffres du jour, et le sens des mots.",
+            ],
+            [{ lien: "La radiographie de Sovermap", vers: "/radiographie-de-sovermap" }, " : le site passé à sa propre mesure."],
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Données",
+      blocs: [
+        {
+          liste: [
+            [
+              { lien: "Les données ouvertes", vers: "/donnees" },
+              " : les fichiers du jour, leurs licences et leurs sommes de contrôle.",
+            ],
+            [{ lien: "Qualité et fraîcheur", vers: "/qualite" }, " de la collecte du jour."],
+            [{ lien: "Le journal", vers: "/journal" }, " des changements confirmés, jour par jour."],
+            [{ lien: "Les sources", vers: "/sources" }, ", leurs licences et leurs limites."],
             [{ lien: "Citer Sovermap", vers: "/citer" }, " : la référence à écrire, avec la date."],
-            [{ lien: "Sovermap passé à sa propre radiographie", vers: "/radiographie-de-sovermap" }, "."],
           ],
         },
       ],
@@ -1056,14 +1064,13 @@ export const planDuSite: PageDeTexte = soignee({
             [{ lien: "À propos", vers: "/a-propos" }, "."],
             [{ lien: "Signaler une erreur", vers: "/corrections" }, "."],
             [{ lien: "Confidentialité", vers: "/confidentialite" }, "."],
-            [{ lien: "Crédits", vers: "/sources#credits" }, "."],
             [{ lien: "Mentions légales", vers: "/mentions-legales" }, "."],
           ],
         },
       ],
     },
   ],
-  sources: [["Les pages du site, et le critère 12.1 du RGAA 4.1.2 (DINUM) : un menu et un plan du site."]],
+  sources: [["Les pages du site, rangées comme le menu les range."]],
   revision: REVISION_G,
 });
 

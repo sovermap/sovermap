@@ -37,8 +37,9 @@ describe("the replay's workflow", () => {
       expect(t, nom).toContain('.event != "pull_request"');
       expect(t, nom).toContain("actions: read");
     }
-    // Between 12:00 and 02:00 UTC only, whatever starts it.
-    expect(tache("fenetre")).toContain('[ "$h" -lt 12 ] && [ "$h" -ge 2 ]');
+    // From 12:00 UTC to midnight only, whatever starts it: the clock starts the collection at 00:00 UTC (chantier 6, B.3).
+    expect(tache("fenetre")).toContain('if [ "$h" -lt 12 ]; then');
+    expect(tache("fenetre")).not.toContain("-ge 2");
   });
 
   it("keeps the token only in the job that writes, which uploads no artifact; the replay job keeps none", () => {

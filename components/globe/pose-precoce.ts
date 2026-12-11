@@ -47,7 +47,7 @@ export function poserLePoster(conteneur: HTMLElement): void {
   if (lu === null || vueGardee()) return;
   const { origine, fils } = lu;
   const tous = [origine, ...fils];
-  const pose = poseDeRepos(origine, fils);
+  const pose = poseDeRepos(origine);
   const distance = distanceDeRepos(origine, fils);
   const echantillons = echantillonsDe(origine, fils);
   const placer = () => {

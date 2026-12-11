@@ -2,7 +2,7 @@ name: Contrôle quotidien
 
 # Every day, outside the collection's hours (brief of chantier 3, E.7 and A.5): every scheduled workflow enabled again
 # (GitHub disables those of a public repository after 60 days without activity), the pull requests of Dependabot that
-# need someone, the certificates of sovermap.com and www.sovermap.com, then the production seen from outside (probe:prod,
+# need someone, the certificates of sovermap.com and www.sovermap.com, the size of the repository and of the Actions cache, the security advisories of Next.js and React (chantier 6, B.3 and B.6), then the production seen from outside (probe:prod,
 # in the door's mode given by the variable PORTE, set at the launch). The freshness of the last collection has its own
 # workflow, every 6 hours (fraicheur.yml). Each problem opens an issue, or comments the one already open, and each new
 # issue sends an e-mail (alerte.yml), called from here: an issue opened with GITHUB_TOKEN starts no workflow.

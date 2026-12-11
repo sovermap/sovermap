@@ -23,6 +23,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 export async function metadonneesRegion(
   langue: Langue,
@@ -83,7 +84,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
-      <h1 className="titre-page titre-marque">
+      <h1 className={`titre-page titre-marque${classeDeTitre(t.titrePage(region.nom))}`}>
         <MarqueDeTitre />
         {t.titrePage(region.nom)}
       </h1>

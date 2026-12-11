@@ -26,6 +26,19 @@ export function joursPublies(etat: EtatPublie): string[] {
     .reverse();
 }
 
+/**
+ * The days of the journal's page, split in two (chantier 6, E.3): those that carry changes, listed in full (and a day whose file
+ * cannot be read, which must never hide), and the others (no change, the first day, a day of new rules), folded.
+ */
+export function partagerJours<T extends { jour: Jour | null }>(
+  jours: readonly T[],
+): { avecChangements: T[]; autres: T[] } {
+  const avecChangements = jours.filter(
+    ({ jour }) => jour === null || (!jour.etatInitial && !jour.reglesChangees && jour.changements.length > 0),
+  );
+  return { avecChangements, autres: jours.filter((j) => !avecChangements.includes(j)) };
+}
+
 /** A day's file, checked against its schema: null when it is not one. */
 export function lireJour(valeur: unknown): Jour | null {
   return valider(valeur, JOURNAL).length === 0 ? (valeur as Jour) : null;

@@ -20,6 +20,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 /** The commune an address names, from its département's file; « not found » when the day's indexes do not list it. */
 async function communeDe(cle: string) {
@@ -86,7 +87,7 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.commune}</p>
-      <h1 className="titre-page titre-marque">
+      <h1 className={`titre-page titre-marque${classeDeTitre(t.titreCommune(commune.nom))}`}>
         <MarqueDeTitre />
         {t.titreCommune(commune.nom)}
       </h1>

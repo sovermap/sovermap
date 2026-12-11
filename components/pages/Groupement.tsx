@@ -14,6 +14,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 /** The group an address names, by its SIREN: the day's index gives the département whose file lists it. */
 async function groupementDe(cle: string) {
@@ -81,7 +82,7 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.groupement}</p>
-      <h1 className="titre-page titre-marque">
+      <h1 className={`titre-page titre-marque${classeDeTitre(t.titreGroupement(groupement.nom))}`}>
         <MarqueDeTitre />
         {t.titreGroupement(groupement.nom)}
       </h1>
