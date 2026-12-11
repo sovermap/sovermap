@@ -153,7 +153,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "a family (individuals), majority holder, according to the European Commission (decision of 24 June 2021)",
   ],
   "cisco-systems-inc": [
-    "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
+    "aucun parent qui la consolide, selon GLEIF",
     "no parent that consolidates it, according to GLEIF",
   ],
   "team-internet-group-plc": [
@@ -173,7 +173,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "funds managed by Thoma Bravo (United States) since 2021, according to Thoma Bravo",
   ],
   "digicert-inc": [
-    "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
+    "aucun parent qui la consolide, selon GLEIF",
     "no parent that consolidates it, according to GLEIF",
   ],
   "koesio-groupe": [
