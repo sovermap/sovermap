@@ -89,7 +89,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap is an independent site that measures every day, through the DNS, who hosts French public websites: for each one, the company that serves it, its parent company and the countries of their headquarters.",
+            "Sovermap is an independent site that measures every day, through the DNS, who hosts French public websites.",
           ],
         },
         {

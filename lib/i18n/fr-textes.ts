@@ -71,7 +71,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge les sites publics français${NBSP}: pour chacun, la société qui le sert, sa maison mère et les pays de leurs sièges.`,
+            `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge les sites publics français.`,
           ],
         },
         {

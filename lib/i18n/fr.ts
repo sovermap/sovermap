@@ -13,6 +13,8 @@ export const fr = {
   site: {
     name: "Sovermap",
     question: `Qui héberge l’État${NBSP}?`,
+    /** The home's visible heading: the name leads (chantier 6, H.1). */
+    titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
     description: `Sovermap mesure chaque jour, pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays des deux sièges.`,
   },
   meta: {

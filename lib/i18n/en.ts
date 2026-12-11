@@ -16,6 +16,7 @@ export const en = {
   site: {
     name: "Sovermap",
     question: "Who hosts the French State?",
+    titreAccueil: "Sovermap — Who hosts the French State?",
     description:
       "Every day, Sovermap measures, for each French public website: who hosts or delivers it, which company that host belongs to, and the country of the two headquarters.",
   },

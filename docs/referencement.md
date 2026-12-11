@@ -10,7 +10,7 @@ Rien ici ne recommande un hébergeur : les pages décrivent des dépendances, sa
 |---|---|---|
 | Adresse canonique absolue, venue de la configuration | `metadataBase` (`lib/site.ts`, `NEXT_PUBLIC_SITE_URL`, `https://sovermap.com` au chantier 3) et `alternates.canonical` de chaque page | `e2e-site/site.spec.ts` : chaque type de page |
 | Adresses en français, lisibles et stables ; en anglais, les mêmes après `/en` | `specs/001-sovermap/spec.md`, EX-26 ; `chemin` (`lib/i18n/langue.ts`) | `tests/anglais.test.ts` |
-| Un titre unique (le sujet d'abord, « · Sovermap » à la fin), une description d'environ 155 caractères, dans le dictionnaire de sa langue | `lib/i18n/fr.ts`, `lib/i18n/en.ts` ; `title.template` de `metadonneesDuSite` (`lib/referencement.ts`), dans les deux mises en page racines | `e2e-site/site.spec.ts` (titre, description de 50 à 180 caractères) |
+| Un titre unique (le sujet d'abord, « · Sovermap » à la fin ; l'accueil, lui, commence par le nom : « Sovermap — Qui héberge l'État ? »), une description d'environ 155 caractères, dans le dictionnaire de sa langue | `lib/i18n/fr.ts`, `lib/i18n/en.ts` ; `title.template` de `metadonneesDuSite` (`lib/referencement.ts`), dans les deux mises en page racines | `e2e-site/site.spec.ts` (titre, description de 50 à 180 caractères) |
 | Un seul H1 par page | chaque page | `e2e-site/site.spec.ts` |
 | Fil d'Ariane visible et `BreadcrumbList` | `components/coque/FilAriane.tsx` | `tests/fil-ariane.test.ts` |
 | `WebSite` sur l'accueil | `components/atlas/Atlas.tsx`, `lib/referencement.ts` | `tests/referencement.test.ts`, `e2e-site/site.spec.ts` |

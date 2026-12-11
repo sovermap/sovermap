@@ -14,7 +14,7 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /**
  * The metadata every page of a language shares: its root layout's, and the global 404 page's, which has no layout. The
- * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end), the robots
+ * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end; the home's own title starts with the name), the robots
  * rule of a page the indexing policy lists, the logo (lib/design/logo.ts, drawn by scripts/design/icones.ts, served from
  * public/ at stable addresses) and the version frozen at build time (next.config.ts), else read now (tests, tools).
  */
