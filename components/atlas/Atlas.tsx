@@ -83,7 +83,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
     <Coque langue={langue} traduction="/" large>
       <div className="atlas-haut">
         <div className="atlas-texte">
-          <h1 className="question">{d.site.question}</h1>
+          <h1 className="question">{d.site.titreAccueil}</h1>
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite()) }} />
           <ChiffreTitre c={chiffres} langue={langue} />

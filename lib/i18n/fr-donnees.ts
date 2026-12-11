@@ -38,8 +38,7 @@ export const donneesOuvertes = {
   ],
   sources: "Les sources du jour",
   methode: (version: string) => `Version de la méthode${NBSP}: ${version}.`,
-  source: (id: string, date: string, etat: string) =>
-    `${id}${NBSP}: copie du ${date}, ${etat}.`,
+  source: (id: string, date: string, etat: string) => `${id}${NBSP}: copie du ${date}, ${etat}.`,
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
   verifierTexte:
@@ -99,7 +98,7 @@ export const donneesOuvertes = {
  */
 export const llms = {
   titre: "Sovermap",
-  resume: `Qui héberge l’État${NBSP}? Pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour. Un instrument de mesure public et indépendant${NBSP}: il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
+  resume: `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge l’État${NBSP}: pour chaque site public français, qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour. Il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",

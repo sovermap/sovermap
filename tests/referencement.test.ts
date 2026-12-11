@@ -5,9 +5,14 @@ import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { CHEMINS_HORS_INDEX, enTetesHorsIndex } from "@/lib/hors-index";
 import { numeroDePage } from "@/lib/donnees/societes";
 import { PAGES_DE_TEXTE as PAGES_DE_TEXTE_EN } from "@/lib/i18n/en-textes";
+import { en } from "@/lib/i18n/en";
+import { llms as llmsEn } from "@/lib/i18n/en-donnees";
+import { fr } from "@/lib/i18n/fr";
+import { llms } from "@/lib/i18n/fr-donnees";
 import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
 import {
   ADRESSES_PAR_PLAN,
+  metadonneesDuSite,
   indexDesPlans,
   jsonLdSite,
   metadonneesTexte,
@@ -92,6 +97,8 @@ describe("the site's structured data (D.7, H.3)", () => {
           "@type": "WebSite",
           name: "Sovermap",
           alternateName: ["Sovermap — Qui héberge l’État ?", "Sovermap — Who hosts the French State?"],
+          description: fr.site.description,
+          inLanguage: ["fr", "en"],
           url: "https://sovermap.com/",
           publisher: { "@id": "https://sovermap.com/#organisation" },
         },
@@ -99,6 +106,7 @@ describe("the site's structured data (D.7, H.3)", () => {
           "@type": "Organization",
           "@id": "https://sovermap.com/#organisation",
           name: "Sovermap",
+          description: fr.site.description,
           url: "https://sovermap.com/",
           logo: "https://sovermap.com/apple-touch-icon.png",
           sameAs: ["https://github.com/sovermap"],
@@ -218,5 +226,24 @@ describe("the titles of the pages whose name alone says too little (chantier 5, 
     }
     // French typography: a no-break space before « : » and « ? », never a plain one.
     for (const t of Object.values(fr.meta.titresDePages)) expect(t, t).not.toMatch(/ [:?]/);
+  });
+});
+
+describe("the brand name leads where a search engine reads it (chantier 6, H.1)", () => {
+  it("opens the home's title, its description and the summary of llms.txt, in both languages", () => {
+    expect(fr.meta.accueil).toMatch(/^Sovermap — /);
+    expect(en.meta.accueil).toMatch(/^Sovermap — /);
+    expect(fr.site.description).toMatch(/^Sovermap /);
+    expect(en.site.description).toMatch(/Sovermap measures/);
+    expect(llms.resume).toMatch(/^Sovermap est un site indépendant qui mesure chaque jour/);
+    expect(llmsEn.resume).toMatch(/^Sovermap is an independent site that measures every day/);
+  });
+
+  it("names the site as an application, and keeps the other pages' titles ending with the name", () => {
+    for (const langue of ["fr", "en"] as const) {
+      const meta = metadonneesDuSite(langue);
+      expect(meta.applicationName).toBe("Sovermap");
+      expect(meta.title).toMatchObject({ template: "%s · Sovermap" });
+    }
   });
 });

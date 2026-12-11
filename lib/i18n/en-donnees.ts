@@ -41,8 +41,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   ],
   sources: "The day’s sources",
   methode: (version: string) => `Version of the method: ${version}.`,
-  source: (id: string, date: string, etat: string) =>
-    `${id}: copy dated ${date}, ${etat}.`,
+  source: (id: string, date: string, etat: string) => `${id}: copy dated ${date}, ${etat}.`,
   sansDate: "date unknown",
   verifier: "Check a file",
   verifierTexte:
@@ -102,7 +101,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
 export const llms: typeof Francais.llms = {
   titre: "Sovermap",
   resume:
-    "Who hosts the French State? For each French public website: who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. A public and independent measuring instrument: it measures through the DNS alone, then links each network to its company and its country through open registries.",
+    "Sovermap is an independent site that measures every day, through the DNS, who hosts the French State: for each French public website, who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. It measures through the DNS alone, then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   chiffres: "The day’s headline figure",
   chiffre: (

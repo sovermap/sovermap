@@ -13,12 +13,14 @@ export const fr = {
   site: {
     name: "Sovermap",
     question: `Qui héberge l’État${NBSP}?`,
-    description: `Pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour.`,
+    /** The home's visible heading: the name leads (chantier 6, H.1). */
+    titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
+    description: `Sovermap mesure chaque jour, pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays des deux sièges.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
     titre: (page: string) => `${page} · Sovermap`,
-    accueil: `Qui héberge l’État${NBSP}? · Sovermap`,
+    accueil: `Sovermap — Qui héberge l’État${NBSP}?`,
     /**
      * The title of the tab and of the results of a search for the pages whose name alone says too little: it says what
      * the page holds, in the words one types. Keyed by the page's French address; the page's own title (its heading)

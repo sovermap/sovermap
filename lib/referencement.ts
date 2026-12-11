@@ -14,7 +14,7 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /**
  * The metadata every page of a language shares: its root layout's, and the global 404 page's, which has no layout. The
- * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end), the robots
+ * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end; the home's own title starts with the name), the robots
  * rule of a page the indexing policy lists, the logo (lib/design/logo.ts, drawn by scripts/design/icones.ts, served from
  * public/ at stable addresses) and the version frozen at build time (next.config.ts), else read now (tests, tools).
  */
@@ -24,6 +24,8 @@ export function metadonneesDuSite(langue: Langue): Metadata {
     metadataBase: new URL(origineDuSite()),
     title: { default: d.meta.accueil, template: d.meta.titre("%s") },
     description: d.site.description,
+    // The name the browsers and the engines read for the site itself (chantier 6, H.1).
+    applicationName: d.site.name,
     robots: robotsDe(true),
     twitter: { card: "summary_large_image" },
     icons: {
@@ -259,6 +261,8 @@ export function jsonLdSite(origine: string): string {
         "@type": "WebSite",
         name: fr.site.name,
         alternateName: [`${fr.site.name} — ${fr.site.question}`, `${en.site.name} — ${en.site.question}`],
+        description: fr.site.description,
+        inLanguage: ["fr", "en"],
         url: `${origine}/`,
         publisher: { "@id": organisation },
       },
@@ -266,6 +270,7 @@ export function jsonLdSite(origine: string): string {
         "@type": "Organization",
         "@id": organisation,
         name: fr.site.name,
+        description: fr.site.description,
         url: `${origine}/`,
         logo: `${origine}/apple-touch-icon.png`,
         sameAs: [`https://github.com/${ORGANISATION}`],
