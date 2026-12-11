@@ -108,6 +108,65 @@ describe("the bounds of a record", () => {
     expect(b.tronque).toBeUndefined();
   });
 
+  describe("a shortened record keeps the reason why a layer is undetermined (chantier 6, C.4)", () => {
+    const sansSociete = {
+      ...hoteLong(29),
+      hote: "ns-inconnu.example",
+      exploitants: [],
+      categorie: "non déterminé" as const,
+      horsUE: null,
+      niveau: "non déterminé" as const,
+      raison: "exploitant-inconnu" as const,
+    };
+    const hotes = [...Array.from({ length: 29 }, (_, i) => hoteLong(i)), sansSociete];
+    // Only its name servers are undetermined: thirty hosts, the one that says why the last of them.
+    const indetermine: EnregistrementDomaine = {
+      ...domaine,
+      zone: { ...domaine.zone, ns: ["ns1.mairie.example"], soa: "ns1.mairie.example" },
+      serveursDeNoms: {
+        hotes,
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+        raison: "exploitant-inconnu",
+      },
+      messagerie: { ...domaine.messagerie, mx: [], hotes: [], spf: null },
+    };
+
+    it("puts the host without a verdict first, even when it was the last of thirty", () => {
+      const b = bornerDomaine(indetermine);
+      expect(b.tronque).toBe(true);
+      expect(b.serveursDeNoms.hotes[0]?.hote).toBe("ns-inconnu.example");
+      expect(b.serveursDeNoms.hotes[0]?.raison).toBe("exploitant-inconnu");
+      expect(b.serveursDeNoms.hotes.length).toBeLessThanOrEqual(4);
+      expect(valider(b, DOMAINE)).toEqual([]);
+    });
+
+    it("keeps that one host even when the last cut empties the lists, if the record stays within its size", () => {
+      // The more ministries a record names, the larger it is: the last cut is reached for some of them, and the host that
+      // says why is then kept alone (one network, one company), the record never above its size.
+      const dernieresCoupes = Array.from({ length: 21 }, (_, k) =>
+        bornerDomaine({ ...indetermine, ministeres: Array.from({ length: k }, (_, i) => `${"m".repeat(70)}${i}`) }),
+      ).filter((b) => b.serveursDeNoms.hotes.length <= 1 && b.zone.ns.length === 0);
+      expect(dernieresCoupes.length).toBeGreaterThan(0);
+      for (const b of dernieresCoupes) {
+        expect(Buffer.byteLength(jsonStable(b))).toBeLessThanOrEqual(TAILLE_MAX_ENREGISTREMENT);
+        expect(b.serveursDeNoms.hotes.map((h) => h.hote)).toEqual(["ns-inconnu.example"]);
+        expect(b.serveursDeNoms.hotes[0]?.as).toHaveLength(1);
+        expect(valider(b, DOMAINE)).toEqual([]);
+      }
+    });
+
+    it("keeps no host in a determined layer when the last cut empties the lists", () => {
+      const b = bornerDomaine({
+        ...domaine,
+        ministeres: Array.from({ length: 20 }, (_, i) => `${"m".repeat(70)}${i}`),
+      });
+      expect(b.serveursDeNoms.hotes).toEqual([]);
+      expect(b.messagerie.hotes).toEqual([]);
+    });
+  });
+
   it("leave an ordinary record as it is", () => {
     const ordinaire = {
       ...nom,

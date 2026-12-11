@@ -366,8 +366,10 @@ export const en = {
       "exploitant-inconnu": "A network is linked to no company: who operates it is not yet known.",
       "adresse-incomplete": "One family of addresses (IPv4 or IPv6) did not answer that day: nothing is concluded.",
       "hotes-muets": "None of the servers answered that day: the domain is counted apart in that layer's figure.",
-      "sans-adresse": "No address to examine.",
-      desaccord: "The control resolver does not see the same companies: the level stays undetermined.",
+      "sans-adresse":
+        "No address to examine: the server does not exist in the DNS, or it has no address. This is the state of the site’s DNS, not a missed measurement.",
+      desaccord:
+        "The control resolver does not see the same companies as the first one: nothing is decided, and the level stays undetermined. The site’s DNS answers differently depending on who asks.",
       "sources-insuffisantes": "A link of the chain does not have enough sources.",
     },
     exploitant: {
