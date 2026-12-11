@@ -239,7 +239,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
   });
 
   it("say that the SecNumCloud layer today never links a qualification to a company, and that « probable » is written too", () => {
-    expect(phrases(fr.questionsFrequentes).join("\n")).toContain("aujourd’hui, les données publiées ne relient pas");
+    expect(phrases(fr.questionsFrequentes).join("\n")).toContain("Aujourd’hui, les données publiées ne relient pas");
     expect(phrases(en.questionsFrequentes).join("\n")).toContain("today the published data do not link");
     expect(phrases(fr.questionsFrequentes).join("\n").replaceAll("\u00a0", " ")).toContain(
       "« probable » quand une seule le dit",

@@ -182,7 +182,7 @@ export const fr = {
       noms: "Noms mesurés",
       surListe: (n: string) => `sur ${n}${NBSP}noms de la liste`,
       domaines: "Domaines",
-      dontEtat: "dont domaines de l’État",
+      dontEtat: "dont domaines de l’État, avec ou sans site",
     },
     echecs: {
       noms: "Noms en échec",
@@ -202,7 +202,7 @@ export const fr = {
       pannes: "Domaines en panne confirmée",
     },
     controles: {
-      temoins: "Témoins (Quad9 et Cloudflare)",
+      temoins: "Résolveurs de contrôle (Quad9 et Cloudflare)",
       concordants: "concordants",
       discordants: "en désaccord",
       regle: `Règle «${NBSP}sous-zone interne${NBSP}»`,
@@ -211,7 +211,7 @@ export const fr = {
         `${poses}${NBSP}noms soumis de nouveau à Quad9 le ${date}${NBSP}; ${avecAdresse} avec une adresse`,
     },
     debit: {
-      maximum: "Le plus de questions en une seconde vers un même serveur",
+      maximum: "Pic de questions en une seconde vers un même serveur",
       auDela: "Secondes au-delà de 10 questions",
       surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
     },
@@ -225,7 +225,7 @@ export const fr = {
       echecs: "Échecs non confirmés par le résolveur de contrôle",
       pannes: "Domaines en panne confirmée",
       debitPart: "Secondes au-delà de 10 questions vers un même serveur",
-      debitMax: "Le plus de questions en une seconde vers un même serveur",
+      debitMax: "Pic de questions en une seconde vers un même serveur",
       fraicheur: "Âge de la dernière collecte",
       heures: (h: string) => `${h}${NBSP}h`,
       limite: (s: string) => `limite${NBSP}: ${s}`,
@@ -261,7 +261,7 @@ export const fr = {
     date: "Date",
     niveau: "Niveau",
     nonDetermine: "non déterminé",
-    partiel: "Fiche partielle ce jour-là (listes raccourcies ou fiche réduite).",
+    partiel: `Radiographie réduite ce jour-là${NBSP}: certaines listes sont raccourcies.`,
     categories: {
       France: "France",
       "UE hors France": "UE hors France",
@@ -318,10 +318,9 @@ export const fr = {
       titre: "Les serveurs de noms",
       valeur: (n: number) => (n === 1 ? "1 serveur de noms" : `${n}${NBSP}serveurs de noms`),
       /** D.7: a sentence that explains, never a bare « réponses non validées » (the glossary says what DNSSEC is). */
-      dnssecOui: "DNSSEC : le résolveur a pu vérifier les réponses de la zone.",
-      dnssecNon:
-        "DNSSEC : le résolveur n’a pas pu vérifier les réponses de la zone (pas de signature publiée, ou signature non vérifiable). Sovermap ne juge pas ce point, il le décrit.",
-      dnssecLien: "Qu’est-ce que DNSSEC ?",
+      dnssecOui: `DNSSEC${NBSP}: le résolveur a pu vérifier les réponses de la zone.`,
+      dnssecNon: `DNSSEC${NBSP}: le résolveur n’a pas pu vérifier les réponses de la zone (pas de signature publiée, ou signature non vérifiable). Sovermap ne juge pas ce point, il le décrit.`,
+      dnssecLien: `Qu’est-ce que DNSSEC${NBSP}?`,
       source: "DNS, résolveur de la collecte",
     },
     adresses: {
@@ -360,14 +359,12 @@ export const fr = {
     /** Why a verdict is « non déterminé » (D.7): one line for each reason, never a guess. */
     raisonTitre: "Pourquoi",
     raisons: {
-      "mere-non-trouvee":
-        "La société est connue, mais sa maison mère n’a pas été trouvée : on ne devine pas le pays à retenir.",
-      "exploitant-inconnu": "Un réseau n’est relié à aucune société : on ne sait pas encore qui l’exploite.",
-      "adresse-incomplete": "Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là : rien n’est conclu.",
-      "hotes-muets":
-        "Aucun des serveurs n’a répondu ce jour-là : le domaine est compté à part dans le chiffre de cette couche.",
+      "mere-non-trouvee": `La société est connue, mais sa maison mère n’a pas été trouvée${NBSP}: on ne devine pas le pays à retenir.`,
+      "exploitant-inconnu": `Un réseau n’est relié à aucune société${NBSP}: on ne sait pas encore qui l’exploite.`,
+      "adresse-incomplete": `Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là${NBSP}: rien n’est conclu.`,
+      "hotes-muets": `Aucun des serveurs n’a répondu ce jour-là${NBSP}: le domaine est compté à part dans le chiffre de cette couche.`,
       "sans-adresse": "Aucune adresse à examiner.",
-      desaccord: "Le résolveur de contrôle ne voit pas les mêmes sociétés : le niveau reste non déterminé.",
+      desaccord: `Le résolveur de contrôle ne voit pas les mêmes sociétés${NBSP}: le niveau reste non déterminé.`,
       "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",
     },
     exploitant: {
@@ -438,7 +435,7 @@ export const fr = {
     miette: "Sociétés et organismes",
     description: `Les sociétés et organismes publics qui hébergent ou diffusent les sites publics mesurés par Sovermap${NBSP}: qui possède qui, et les pays de leur siège et de celui de leur maison mère.`,
     chapo:
-      "Les sociétés et les organismes publics qui hébergent ou diffusent les sites mesurés, dans l’ordre alphabétique. Un organisme public n’y est jamais appelé société.",
+      "Les sociétés et les organismes publics qui hébergent ou diffusent les sites mesurés, dans l’ordre alphabétique.",
     entete: (n: string) => `${n}${NBSP}sociétés et organismes`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine servi" : `${texte}${NBSP}domaines servis`),
     /** The views and the search of a long list of domains (F.5). */
@@ -461,7 +458,7 @@ export const fr = {
     },
     siege: (pays: string, categorie: string) =>
       `Siège retenu${NBSP}: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
-    siegeExplication: `Le siège retenu est le plus éloigné des deux, celui de la société ou celui de sa maison mère, par sa catégorie (hors de l’Union européenne avant l’Union, l’Union avant la France)${NBSP}: c’est lui qui fait la catégorie, et le fil de l’Atlas.`,
+    siegeExplication: `Le siège retenu est celui de la société ou celui de sa maison mère, selon le plus éloigné de la France${NBSP}: hors de l’Union européenne avant l’Union, l’Union avant la France. C’est lui qui fait la catégorie.`,
     /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
     siegeSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
     /** The table's columns (point 11, Q2 A). */
@@ -474,7 +471,7 @@ export const fr = {
     legendePreuve: "Repères du siège",
     tris: { nom: "Nom", domaines: "Domaines servis" },
     /** What the number of domains of each line counts (chantier 6, F.1). */
-    baseListe: `Un domaine compte pour une société ou un organisme dès que son site, ses serveurs de noms ou son courriel passent par elle, quel que soit le niveau de preuve${NBSP}: un même domaine peut donc compter pour plusieurs d’entre eux.`,
+    baseListe: `Un domaine compte pour une société ou un organisme dès que son site, ses serveurs de noms ou son courriel passent par elle, quel que soit le niveau de confiance${NBSP}: un même domaine peut donc compter pour plusieurs d’entre eux.`,
     controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     controleDe: (nom: string, texte: string) => `Contrôle de ${nom}${NBSP}: ${texte}`,
@@ -497,7 +494,7 @@ export const fr = {
     mereCherchee: (date: string) => `Maison mère cherchée sans résultat au ${date}.`,
     chaineNonPubliee: "Chaîne de propriété non publiée ce jour-là.",
     listeDomaines: "Les domaines servis",
-    base: "Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par cet exploitant, quel que soit le niveau de preuve.",
+    base: "Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par cet exploitant, quel que soit le niveau de confiance.",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
     precedente: "Page précédente",
     suivante: "Page suivante",
@@ -517,7 +514,7 @@ export const fr = {
     tris: { nom: "Nom de la démarche", volume: "Volumétrie" },
     colonnes: {
       demarche: "Démarche",
-      perimetre: "Périmètre de l’Observatoire",
+      perimetre: "Ce que couvre l’Observatoire",
       volume: "Volumétrie",
       adresse: "Nom de son adresse",
       servie: "Servie par",
@@ -571,7 +568,7 @@ export const fr = {
       `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
     repartitionNote:
-      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge), quel que soit le niveau de preuve. Le chiffre de l’accueil, lui, sépare le confirmé du probable.",
+      "Pour chaque domaine, l’exploitant qui sert son nom web (celui qui le diffuse quand un CDN s’interpose, sinon celui qui l’héberge), quel que soit le niveau de confiance. Le chiffre de l’accueil, lui, sépare le confirmé du probable.",
     groupes: "Les domaines, par exploitant",
     sansSociete: "Exploitant non déterminé",
     ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
@@ -697,8 +694,7 @@ export const fr = {
   journal: {
     titre: "Le journal",
     description: `Les changements d’hébergement des sites publics, confirmés par deux collectes successives, jour par jour.`,
-    chapo:
-      "Les changements d’hébergement confirmés par deux collectes successives, jour par jour. Un changement de liste, de référentiel ou de méthode n’y entre jamais.",
+    chapo: "Les changements d’hébergement confirmés par deux collectes successives, jour par jour.",
     etatInitial: `État initial${NBSP}: le premier jour publié, rien à comparer.`,
     reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
     /** Said once at the top of the list: the days without a change are folded under it (chantier 6, E.3). */
@@ -767,7 +763,7 @@ export const fr = {
     domaines: (n: string, etat: string) =>
       `${n}${NBSP}${n === "1" ? "domaine servi" : "domaines servis"}, dont ${etat}${NBSP}de l’État`,
     societes: "Les exploitants",
-    base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de preuve. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
+    base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de confiance. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */

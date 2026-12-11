@@ -83,7 +83,7 @@ export const aPropos: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            `Chaque jour, Sovermap mesure par le DNS seulement (l’annuaire d’Internet) les sites publics français de la liste officielle des noms de domaine du secteur public, complétée par d’autres sources ouvertes${NBSP}: des dizaines de milliers de domaines enregistrés, dont une petite part forme le périmètre «${NBSP}État${NBSP}».`,
+            `Chaque jour, Sovermap mesure par le DNS seulement (l’annuaire d’Internet) les sites publics français de la liste officielle des noms de domaine du secteur public, complétée par d’autres sources ouvertes${NBSP}: des dizaines de milliers de domaines enregistrés, dont une petite part sont des sites de l’État.`,
             " Leurs nombres du jour sont sur la page ",
             { lien: "Qualité", vers: "/qualite" },
             ".",
@@ -240,7 +240,7 @@ const SECTION_GLOSSAIRE: Section = {
         ["Exploitant : la société, ou l’organisme public, qui exploite un réseau (AS)."],
         ["Maison mère ultime : la société qui contrôle la société exploitante, en haut de la chaîne de propriété."],
         [
-          "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société, ce serait supposer sa maison mère dans le même pays : il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE.",
+          "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le site n’est pas rangé dans la catégorie du siège de cette société : ce serait supposer sa maison mère dans le même pays. Il est compté à part, avec le pays de la société et, quand elle est connue, la date de la recherche. Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE.",
         ],
         [
           "Au sommet de sa chaîne : une société qu’aucune autre ne contrôle (elle appartient à des personnes, à ses salariés, à une famille, à une fondation…). Son pays est alors celui retenu. Sovermap ne l’écrit que si une source le dit explicitement, et n’écrit jamais le nom des personnes.",
@@ -566,7 +566,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Les signes du site. Dans les données, le bleu ne veut dire qu’une chose : « hors de l’Union européenne ». Un fil, un chiffre, un disque ou une barre en bleu parle d’une société dont le siège retenu est hors de l’Union. Le petit signe qui précède le titre de chaque page suit la même règle : son arc devient bleu quand la page parle d’un fil hors de l’Union (l’Atlas, un pays, une société ou une radiographie dont le siège retenu est hors de l’Union), et une ligne en toutes lettres le redit : la couleur n’est jamais seule. Dans l’en-tête, au pied de page et sur la page introuvable, le signe garde la couleur du texte.",
+            "Le bleu veut dire une seule chose : le siège retenu est hors de l’Union européenne. La couleur n’est jamais seule : une ligne en toutes lettres le redit.",
           ],
         },
       ],
@@ -636,7 +636,7 @@ export const methode: PageDeTexte = soignee({
               "Maison mère non trouvée : la société qui sert le site est connue, mais sa maison mère n’a pas été trouvée après recherche. Le pays de la société est montré, avec la date de la recherche quand elle est connue ; le site n’est jamais rangé dans la catégorie du siège de cette société, et cette part est comptée à part du « non déterminé ». Si le siège de la société est lui-même hors de l’Union européenne, le site est compté hors UE.",
             ],
             [
-              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé ». Un nom web muet est compté à part, hors du dénominateur du chiffre-titre ; un serveur muet ne compte pas dans le verdict de sa couche, et un domaine dont aucun serveur n’a répondu est compté à part dans le chiffre de cette couche.",
+              "Ne répond pas : un nom, un serveur de noms ou un serveur de messagerie qui n’a pas répondu ce jour-là n’est jamais « non déterminé ». Un nom web qui ne répond pas est compté à part, hors du total qui sert de base au chiffre de l’accueil. Un serveur qui ne répond pas ne pèse pas sur le résultat de sa couche. Un domaine dont aucun serveur n’a répondu est compté à part dans cette couche.",
             ],
           ],
         },
@@ -654,7 +654,7 @@ export const methode: PageDeTexte = soignee({
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
             ["Au-delà de 2 % de domaines dont le résolveur de contrôle ne confirme pas l’échec, rien n’est publié."],
             [
-              "Quand le résolveur de la collecte ne répond pas pour un domaine, la collecte pose les mêmes questions à Quad9, un résolveur public, avant de le compter en échec : sa réponse est gardée et dit son chemin (« quad9 », sur la fiche et dans les données ouvertes, au lieu de « knot-local », le résolveur de la collecte). Une réponse « le nom n’existe pas » de Quad9 n’est jamais gardée (il bloque ainsi certains domaines). La collecte ne s’arrête que si 15 % des domaines échouent encore après ce repli. Le repli est limité : au plus 800 sont reposés à Quad9 par moitié de la collecte, et il est suspendu dix minutes quand dix domaines de suite n’obtiennent aucune réponse ; au-delà, un domaine en échec est compté aussitôt.",
+              "Quand le résolveur de la collecte ne répond pas pour un domaine, la collecte pose les mêmes questions à Quad9, un résolveur public, avant de le compter en échec. La réponse de Quad9 est gardée, avec son chemin dans les données ouvertes (« quad9 » au lieu de « knot-local », le résolveur de la collecte). Une réponse « le nom n’existe pas » de Quad9 n’est jamais gardée : il bloque ainsi certains domaines. Ce repli est limité : au plus 800 d’entre eux sont reposés à Quad9 par moitié de la collecte, et il s’arrête dix minutes quand dix domaines de suite restent sans réponse. Au-delà, un domaine en échec est compté tout de suite. Si 15 % des domaines échouent encore après ce repli, la collecte s’arrête.",
             ],
             [
               "La mesure est polie : un agent utilisateur qui s’identifie, aucune requête vers les sites mesurés, et un débit limité. L’objectif est de ne jamais dépasser 10 questions par seconde vers un même serveur. Une limite plus large est publiée : jamais plus de 15 questions en une seconde vers un même serveur, et au plus une seconde au-delà de 10 (ou 0,1 % des secondes, si c’est plus). Chaque jour, la page Qualité publie les dépassements de la collecte, questions propres du résolveur comprises (sa validation DNSSEC, par exemple), qui sont ensuite étudiés.",
@@ -867,7 +867,7 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Chaque source a sa fiche dans le registre du projet, dans le dépôt public de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot avec leur date de lecture, son fichier robots.txt, ses limites, son attribution et la décision prise.",
+            "Chaque source est décrite dans un registre public, dans le dépôt de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot avec leur date de lecture, son fichier robots.txt, ses limites, son attribution et la décision prise.",
           ],
         },
         {
@@ -1100,7 +1100,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Cela dépend du site. Chaque site public français est servi par une société ou un organisme public, un hébergeur ou un réseau de diffusion (CDN) placé devant lui, qui n’est pas le même d’un site à l’autre. Sovermap cherche chaque jour qui sert chaque site mesuré, par le DNS seulement, et n’écrit que ce que ses sources établissent : « confirmé » quand deux sources indépendantes concordent, « probable » quand une seule le dit, « non déterminé » sinon.",
+          "Cela dépend du site. Chaque site public est servi par une société ou un organisme public, qui change d’un site à l’autre : un hébergeur ou, devant lui, un réseau de diffusion (CDN). Sovermap cherche chaque jour qui sert chaque site mesuré, par le DNS seulement, et n’écrit que ce que ses sources établissent : « confirmé » quand deux sources indépendantes concordent, « probable » quand une seule le dit, « non déterminé » sinon.",
         ],
       },
       {
@@ -1204,7 +1204,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "etatsUnis" },
-          `${NBSP}domaines de l’État ont leur site, leurs serveurs de noms ou leur courriel chez un exploitant dont le siège retenu est aux États-Unis, quel que soit le niveau de preuve ; la page des `,
+          `${NBSP}domaines de l’État ont leur site, leurs serveurs de noms ou leur courriel chez un exploitant dont le siège retenu est aux États-Unis, quel que soit le niveau de confiance ; la page des `,
           { lien: "États-Unis", vers: "/pays/etats-unis" },
           " liste ces exploitants. Les textes, cités et datés, sont dans ",
           { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" },
@@ -1224,7 +1224,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "La doctrine « Cloud au centre » (règle R9) demande une offre qualifiée SecNumCloud pour les données d’une sensibilité particulière, que Sovermap ne voit pas. Une radiographie a sa couche SecNumCloud : qu’une société ait au moins une offre qualifiée ne veut pas dire que le site qu’elle sert l’utilise, et aujourd’hui, les données publiées ne relient pas la qualification à la société : la couche le dit. Les textes sont dans ",
+          "La doctrine « Cloud au centre » (règle R9 de la DINUM) demande une offre qualifiée SecNumCloud pour les données d’une sensibilité particulière, que Sovermap ne voit pas. Une radiographie a sa couche SecNumCloud : qu’une société ait au moins une offre qualifiée ne veut pas dire que le site qu’elle sert l’utilise. Aujourd’hui, les données publiées ne relient pas la qualification à la société : la couche le précise. Les textes sont dans ",
           { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" },
           ".",
         ],
@@ -1259,7 +1259,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "france" },
-          `${NBSP}domaines de l’État ont leur site, leurs serveurs de noms ou leur courriel chez un exploitant dont le siège retenu est en France, quel que soit le niveau de preuve. La page de `,
+          `${NBSP}domaines de l’État ont leur site, leurs serveurs de noms ou leur courriel chez un exploitant dont le siège retenu est en France, quel que soit le niveau de confiance. La page de `,
           { lien: "la France", vers: "/pays/france" },
           " liste ces exploitants, chacun avec ses domaines.",
         ],
@@ -1502,7 +1502,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Un chiffre change chaque jour : donnez-le avec sa date et son périmètre. Par exemple : le ",
+            "Un chiffre change chaque jour : donnez-le avec sa date et ce qu’il couvre. Par exemple : le ",
             { donnee: "jour" },
             ", au moins ",
             { donnee: "auMoins" },

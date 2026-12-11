@@ -47,7 +47,7 @@ export const NAVIGATEUR_FR = {
       `Messagerie${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
     tableau: "Les pays des sièges, en tableau",
     /** What the table's numbers count, above it (chantier 6, F.1): wider than the headline figure, which it must not be read as. */
-    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays, quel que soit le niveau de preuve${NBSP}: un même domaine peut donc compter pour plusieurs pays. Le chiffre du haut est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
+    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays, quel que soit le niveau de confiance${NBSP}: un même domaine peut donc compter pour plusieurs pays. Le chiffre du haut est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     colonnes: {
       pays: "Pays du siège",
       domaines: "Domaines de l’État",
@@ -104,7 +104,7 @@ export const NAVIGATEUR_EN = {
   globe: {
     titre: "Threads from France to the countries of headquarters",
     honnetete:
-      "Each thread runs from France to the country where the company that serves State websites has its headquarters; the thicker it is, the more domains it carries.",
+      "Each thread runs from France to the country where the company that serves French government websites has its headquarters; the thicker it is, the more domains it carries.",
     lireTitre: "How to read this globe",
     lire: "When a company and its parent company are headquartered in different countries, the one farther from France is retained. The globe shows countries of headquarters, not the location of servers.",
     descriptionScene:
@@ -138,7 +138,7 @@ export const NAVIGATEUR_EN = {
     messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of ${domaines} domains`,
     tableau: "Countries of headquarters, as a table",
     tableauBase:
-      "A domain counts here as soon as its site, its name servers or its email go through an operator of that country, whatever the level of proof: the same domain can therefore count for several countries. The figure at the top is narrower: it looks only at the site, and only at what is confirmed.",
+      "A domain counts here as soon as its site, its name servers or its email go through an operator of that country, whatever the confidence level: the same domain can therefore count for several countries. The figure at the top is narrower: it looks only at the site, and only at what is confirmed.",
     colonnes: {
       pays: "Country of headquarters",
       domaines: "French government domains",

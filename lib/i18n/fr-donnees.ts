@@ -41,15 +41,14 @@ export const donneesOuvertes = {
   source: (id: string, date: string, etat: string) => `${id}${NBSP}: copie du ${date}, ${etat}.`,
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
-  verifierTexte:
-    "Chaque fichier a sa somme de contrôle SHA-256 dans SHA256SUMS. Pour la vérifier, dans le dossier des fichiers téléchargés :",
+  verifierTexte: `Chaque fichier a sa somme de contrôle SHA-256 dans SHA256SUMS. Pour la vérifier, dans le dossier des fichiers téléchargés${NBSP}:`,
   commandes: {
     windows: "Get-FileHash -Algorithm SHA256 sovermap-domains.csv",
     unix: "sha256sum -c SHA256SUMS",
   },
   commandeWindows: "Commande Windows (PowerShell)",
   commandeUnix: "Commande macOS ou Linux",
-  jeu: "Sovermap : qui héberge les sites publics français",
+  jeu: `Sovermap${NBSP}: qui héberge les sites publics français`,
   /** The attributions (docs/sources.md), each with the real date of the file the day's state was made from. */
   attributions: {
     exigees: "Les attributions exigées",
@@ -120,7 +119,7 @@ export const llms = {
     sources: ["Sources", "le registre des sources, avec leurs licences"],
     donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
     code: ["Code", "le code et l’historique des données"],
-    anglais: ["English", "les mêmes pages en anglais (les radiographies du périmètre « État » seulement)"],
+    anglais: ["English", "les mêmes pages en anglais (les radiographies des sites de l’État seulement)"],
     questions: [
       "Questions fréquentes",
       `qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’Union européenne, «${NBSP}non déterminé${NBSP}», CLOUD Act, SecNumCloud, avec les chiffres du jour`,
