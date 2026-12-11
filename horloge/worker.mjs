@@ -13,6 +13,7 @@ import {
   alerteDuMatin,
   alerteVieille,
   aRelancer,
+  etapeDuRetard,
   HORAIRES,
   TOUR_MINUTES,
   VIEILLE_HEURES,
@@ -193,6 +194,32 @@ async function lireEtat() {
   return { fin: null, date: null, cause };
 }
 
+/**
+ * The day's delay (chantier 6, B.2): the line in the issue « Collecte du jour en retard », written by the workflow
+ * « Fraîcheur » (the clock's App has no right on issues, only on Actions: it starts the workflow, which writes). Sent
+ * once, its failure written to the log, never sent again here.
+ */
+async function signalerRetard(jeton, etape) {
+  try {
+    const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/fraicheur.yml/dispatches`, {
+      method: "POST",
+      headers: { ...entetes(jeton), "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "main", inputs: { etape } }),
+    });
+    console.log(`retard du jour (${etape} UTC) : ligne demandée au workflow Fraîcheur (HTTP ${r.status})`);
+  } catch {
+    console.log(`retard du jour (${etape} UTC) : échec de la demande, rien n'est refait dans ce tour`);
+  }
+}
+
+/** The e-mail of 12:00 UTC: the day is still not published, with the phrase to paste into Claude Code. */
+function courrielDuRetard(date) {
+  return {
+    sujet: "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
+    texte: `À midi (UTC), la collecte du jour n'est pas encore publiée : le dernier jour publié est le ${date}.\n\nL'horloge a déjà relancé ce qu'elle pouvait. Pour que Claude Code cherche la cause et répare, ouvre-le dans le dossier sovermap et écris : vérifie que tout tourne.\n`,
+  };
+}
+
 /** The morning's e-mail: what the clock cannot read (GitHub, the published state, or both), in one message. */
 function courrielDuMatin(pannes) {
   const sujet = pannes.github
@@ -257,12 +284,26 @@ export async function tour(maintenant, env) {
   }
   const matin = alerteDuMatin(maintenant);
   const pannes = { github: false, etat: fin === null ? cause : null };
+  // The day not published at 08:00 and at 12:00 UTC (chantier 6, B.2): the line in the issue, then the e-mail.
+  const etape = etapeDuRetard(maintenant, date);
+  let jeton = null;
   if (env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION) {
-    const lu = await lireGithub(env, maintenant, matin ? 2 : 1);
+    const lu = await lireGithub(env, maintenant, matin || etape !== null ? 2 : 1);
     if (lu === null) pannes.github = true;
-    else await agir(lu.jeton, maintenant, lu.executions, date);
+    else {
+      jeton = lu.jeton;
+      await agir(lu.jeton, maintenant, lu.executions, date);
+    }
   } else {
     console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
+  }
+  if (etape !== null) {
+    if (jeton !== null) await signalerRetard(jeton, etape);
+    // The e-mail never waits for GitHub: it goes even when the token could not be had.
+    if (etape === "12h") {
+      const { sujet, texte } = courrielDuRetard(date);
+      await ecrire(env, sujet, texte);
+    }
   }
   if (matin && (pannes.github || pannes.etat)) {
     const { sujet, texte } = courrielDuMatin(pannes);

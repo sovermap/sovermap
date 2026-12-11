@@ -99,6 +99,7 @@ const ROBOT = "sovermap[bot]";
 const TITRES_CONNUS = new Set([
   ...Object.values(TITRES),
   "Collecte bloquée",
+  "Collecte du jour en retard",
   "Collecte en retard",
   "Copie épinglée à renouveler",
 ]);

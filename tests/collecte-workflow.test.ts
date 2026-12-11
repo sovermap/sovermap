@@ -253,7 +253,7 @@ describe("the collection's workflow", () => {
         ).toBe(true);
       });
     }
-    expect(mots).toBe(5);
+    expect(mots).toBe(7); // the freshness check: two more since the day's-delay job (chantier 6, B.2)
   });
 
   it("has shell blocks that bash can read (a stray quote would fail a day's run)", () => {
