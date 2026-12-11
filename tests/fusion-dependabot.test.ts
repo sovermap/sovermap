@@ -71,14 +71,16 @@ describe("the automatic merge of Dependabot", () => {
   });
 
   it("leaves to Claude Code an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
-    expect(travail("lire")).toContain("noms: ${{ steps.metadonnees.outputs.dependency-names }}");
-    const activer = travail("activer");
+    const lire = travail("lire");
+    // The names reach a script through the environment only, split and trimmed, compared exactly; an empty list is « yes ».
+    expect(lire).toContain("NOMS: ${{ steps.metadonnees.outputs.dependency-names }}");
+    expect(lire.slice(lire.indexOf("run: |"))).not.toContain("${{");
+    expect(lire).toContain('[ -n "$NOMS" ] || touche=true');
+    expect(lire).toContain('nom="${nom//[[:space:]]/}"');
     // What pipeline/ imports besides Node's own modules, and what runs it: each makes an update wait for the day's trial.
-    for (const nom of ["dns-packet", "hyparquet", "tsx"]) {
-      expect(activer).toContain(`!contains(format(',{0},', needs.lire.outputs.noms), ',${nom},')`);
-    }
-    // The names reach an expression of the condition only, never the script.
-    expect(activer.slice(activer.indexOf("run:"))).not.toContain("outputs.noms");
+    expect(lire).toContain('case "$nom" in dns-packet | hyparquet | tsx) touche=true ;; esac');
+    expect(lire).toContain("collecte: ${{ steps.collecte.outputs.touche }}");
+    expect(travail("activer")).toContain("needs.lire.outputs.collecte == 'false'");
   });
 
   it("is the file the daily check looks for", () => {

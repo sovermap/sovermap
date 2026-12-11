@@ -43,10 +43,25 @@ jobs:
     outputs:
       ecosysteme: ${{ steps.metadonnees.outputs.package-ecosystem }}
       genre: ${{ steps.metadonnees.outputs.update-type }}
-      noms: ${{ steps.metadonnees.outputs.dependency-names }}
+      collecte: ${{ steps.collecte.outputs.touche }}
     steps:
       - id: metadonnees
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # Whether the update touches what the collection runs on (chantier 6, B.6): the names, split on the commas and
+      # trimmed, compared exactly (the separator of the action's list is not ours to assume); an empty list is read as
+      # « yes », the careful answer. The names reach this script through the environment only; no right but reading.
+      - id: collecte
+        env:
+          NOMS: ${{ steps.metadonnees.outputs.dependency-names }}
+        run: |
+          touche=false
+          [ -n "$NOMS" ] || touche=true
+          IFS=',' read -ra liste <<< "$NOMS"
+          for nom in "${liste[@]}"; do
+            nom="${nom//[[:space:]]/}"
+            case "$nom" in dns-packet | hyparquet | tsx) touche=true ;; esac
+          done
+          echo "touche=$touche" >> "$GITHUB_OUTPUT"
 
   # The automatic merge, for npm's patch and minor versions only, with a fixed message.
   activer:
@@ -55,9 +70,7 @@ jobs:
       needs.lire.outputs.ecosysteme == 'npm_and_yarn' &&
       (needs.lire.outputs.genre == 'version-update:semver-patch' ||
       needs.lire.outputs.genre == 'version-update:semver-minor') &&
-      !contains(format(',{0},', needs.lire.outputs.noms), ',dns-packet,') &&
-      !contains(format(',{0},', needs.lire.outputs.noms), ',hyparquet,') &&
-      !contains(format(',{0},', needs.lire.outputs.noms), ',tsx,')
+      needs.lire.outputs.collecte == 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
