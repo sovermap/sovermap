@@ -2,7 +2,9 @@
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
 // owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
-// read (an outage of GitHub Actions included): once per outage for the data's age (after 36 hours, once more after 72), once a day at most for the rest. Its rules: horloge/horaires.mjs, proved by
+// read (an outage of GitHub Actions included): once per outage for the data's age (after 36 hours, once more after 72), once a day at most for the rest;
+// and, since chantier 6 (B.2), when the day is not published at 08:00 UTC (a line in an issue, asked of the workflow
+// « Fraîcheur ») and at 12:00 UTC (the same line, and an e-mail). Its rules: horloge/horaires.mjs, proved by
 // tests/horloge.test.ts.
 // It acts as the GitHub App « sovermap-horloge » (Actions: read and write; Metadata: read), installed on this
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
@@ -13,6 +15,7 @@ import {
   alerteDuMatin,
   alerteVieille,
   aRelancer,
+  etapeDuRetard,
   HORAIRES,
   TOUR_MINUTES,
   VIEILLE_HEURES,
@@ -180,7 +183,8 @@ async function lireEtat() {
         const etat = await r.json();
         const fin = Date.parse(etat?.collecte?.fin ?? "");
         // The published day (« AAAA-MM-JJ »): the collection's own rule starts it again while it is not today (horaires.mjs).
-        const date = typeof etat?.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(etat.date) ? etat.date : null;
+        const date =
+          typeof etat?.date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(etat.date) ? etat.date : null;
         if (Number.isFinite(fin)) return { fin, date, cause: null };
         cause = "sans date de fin de collecte";
       } else cause = `HTTP ${r.status}`;
@@ -191,6 +195,32 @@ async function lireEtat() {
     if (essai < 2) await pause();
   }
   return { fin: null, date: null, cause };
+}
+
+/**
+ * The day's delay (chantier 6, B.2): the line in the issue « Collecte du jour en retard », written by the workflow
+ * « Fraîcheur » (the clock's App has no right on issues, only on Actions: it starts the workflow, which writes). Sent
+ * once, its failure written to the log, never sent again here.
+ */
+async function signalerRetard(jeton, etape) {
+  try {
+    const r = await fetch(`${API}/repos/${DEPOT}/actions/workflows/fraicheur.yml/dispatches`, {
+      method: "POST",
+      headers: { ...entetes(jeton), "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "main", inputs: { etape } }),
+    });
+    console.log(`retard du jour (${etape} UTC) : ligne demandée au workflow Fraîcheur (HTTP ${r.status})`);
+  } catch {
+    console.log(`retard du jour (${etape} UTC) : échec de la demande, rien n'est refait dans ce tour`);
+  }
+}
+
+/** The e-mail of 12:00 UTC: the day is still not published, with the phrase to paste into Claude Code. */
+function courrielDuRetard(date) {
+  return {
+    sujet: "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
+    texte: `À midi (UTC), la collecte du jour n'est pas encore publiée : le dernier jour publié est le ${date}.\n\nL'horloge a déjà relancé ce qu'elle pouvait. Pour que Claude Code cherche la cause et répare, ouvre-le dans le dossier sovermap et écris : vérifie que tout tourne.\n`,
+  };
 }
 
 /** The morning's e-mail: what the clock cannot read (GitHub, the published state, or both), in one message. */
@@ -257,13 +287,26 @@ export async function tour(maintenant, env) {
   }
   const matin = alerteDuMatin(maintenant);
   const pannes = { github: false, etat: fin === null ? cause : null };
+  // The day not published at 08:00 and at 12:00 UTC (chantier 6, B.2): the line in the issue, then the e-mail.
+  const etape = etapeDuRetard(maintenant, date);
+  // The e-mail of 12:00 goes before anything of GitHub's: it depends on the published day alone, so a turn that runs
+  // out of time later never loses it (the fresh review of PR 89).
+  if (etape === "12h") {
+    const { sujet, texte } = courrielDuRetard(date);
+    await ecrire(env, sujet, texte);
+  }
+  let jeton = null;
   if (env.APP_CLIENT_ID && env.INSTALLATION_ID && env.CLE_APPLICATION) {
-    const lu = await lireGithub(env, maintenant, matin ? 2 : 1);
+    const lu = await lireGithub(env, maintenant, matin || etape !== null ? 2 : 1);
     if (lu === null) pannes.github = true;
-    else await agir(lu.jeton, maintenant, lu.executions, date);
+    else {
+      jeton = lu.jeton;
+      await agir(lu.jeton, maintenant, lu.executions, date);
+    }
   } else {
     console.log("horloge pas encore configurée (identifiants ou clé absents) : seule la fraîcheur est surveillée");
   }
+  if (etape !== null && jeton !== null) await signalerRetard(jeton, etape);
   if (matin && (pannes.github || pannes.etat)) {
     const { sujet, texte } = courrielDuMatin(pannes);
     await ecrire(env, sujet, texte);

@@ -421,6 +421,34 @@ export function alerteVieille(maintenant, finDeLaCollecte) {
 }
 
 /**
+ * The hours (UTC) at which a day that is not published yet is told (chantier 6, B.2): at 08:00 the clock writes a line
+ * in the issue « Collecte du jour en retard » (by the workflow « Fraîcheur »), at 12:00 it writes the owner an e-mail, and the
+ * same issue is told again. The first turn of the hour only (a quarter of an hour), so each goes once a day, without any
+ * state kept: a turn that Cloudflare would skip loses its e-mail, which the 36-hour e-mail, the freshness workflow and
+ * the collection's own alert double.
+ */
+export const RETARD_ETAPES = [
+  { heure: 8, etape: "08h" },
+  { heure: 12, etape: "12h" },
+];
+
+/**
+ * The stage of the day's delay this turn tells, or null: « 08h » or « 12h » in the first turn of that UTC hour, while the
+ * day is not published (the published day is not today's: a date from the future silences nothing, the careful reading),
+ * and never when the published day is unknown (the clock's own morning e-mail says that).
+ * @param {number} maintenant
+ * @param {string | null} jourPublie the published day (« AAAA-MM-JJ »), or null if unread
+ * @returns {"08h" | "12h" | null}
+ */
+export function etapeDuRetard(maintenant, jourPublie) {
+  if (jourPublie === null) return null;
+  const d = new Date(maintenant);
+  if (jourPublie === d.toISOString().slice(0, 10)) return null;
+  if (d.getUTCMinutes() >= TOUR_MINUTES) return null;
+  return RETARD_ETAPES.find((e) => e.heure === d.getUTCHours())?.etape ?? null;
+}
+
+/**
  * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
  * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
  */

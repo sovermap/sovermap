@@ -57,3 +57,5 @@ export function aRelancer(
 export function aAnnuler(executions: Map<string, Execution[]>): { fichier: string; id: number }[];
 export function alerteVieille(maintenant: number, finDeLaCollecte: number | null): boolean;
 export function alerteDuMatin(maintenant: number): boolean;
+export const RETARD_ETAPES: { heure: number; etape: "08h" | "12h" }[];
+export function etapeDuRetard(maintenant: number, jourPublie: string | null): "08h" | "12h" | null;

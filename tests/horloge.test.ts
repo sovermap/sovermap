@@ -13,6 +13,7 @@ import {
   collecteARelancer,
   dernierDepart,
   departRestePossible,
+  etapeDuRetard,
   type Execution,
   HORAIRES,
   lire,
@@ -565,6 +566,22 @@ describe("its e-mails", () => {
     expect(alerteDuMatin(jour(2, 7, 15))).toBe(false);
     expect(alerteDuMatin(jour(2, 8, 0))).toBe(false);
   });
+
+  it("tells the day's delay at 08:00 and at 12:00 UTC, in the first turn of the hour, while the day is not published (B.2)", () => {
+    expect(etapeDuRetard(jour(2, 8, 0), "2026-12-01")).toBe("08h");
+    expect(etapeDuRetard(jour(2, 8, 14), "2026-12-01")).toBe("08h");
+    expect(etapeDuRetard(jour(2, 8, 15), "2026-12-01")).toBeNull();
+    expect(etapeDuRetard(jour(2, 12, 0), "2026-12-01")).toBe("12h");
+    expect(etapeDuRetard(jour(2, 12, 15), "2026-12-01")).toBeNull();
+    // Other hours: nothing, so that each goes once a day.
+    for (const heure of [0, 4, 7, 9, 10, 11, 13, 17, 23])
+      expect(etapeDuRetard(jour(2, heure, 0), "2026-12-01")).toBeNull();
+    // Published today: nothing. A date from the future silences nothing (the careful reading).
+    expect(etapeDuRetard(jour(2, 8, 0), "2026-12-02")).toBeNull();
+    expect(etapeDuRetard(jour(2, 12, 0), "2026-12-03")).toBe("12h");
+    // The published day unknown: nothing here (the morning e-mail of 07:00 says it cannot be read).
+    expect(etapeDuRetard(jour(2, 12, 0), null)).toBeNull();
+  });
 });
 
 describe("one turn against a made-up GitHub", () => {
@@ -735,6 +752,77 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it("asks for a line in the issue at 08:00 UTC and writes the e-mail at 12:00 UTC when the day is not published (B.2)", async () => {
+    const fraicheur = (appels: { adresse: string; corps?: unknown }[]) =>
+      // (the clock also starts a skipped scheduled « Fraîcheur » itself, without input: only the delay lines carry « etape »)
+      appels.filter(
+        (a) => a.adresse.endsWith("/fraicheur.yml/dispatches") && JSON.stringify(a.corps).includes("etape"),
+      );
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    // 08:00: the line, no e-mail (the e-mail is for 12:00).
+    const huit = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
+    await tour(jour(2, 8, 0), env(send));
+    expect(fraicheur(huit)).toHaveLength(1);
+    expect(fraicheur(huit)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "08h" } });
+    expect(send).not.toHaveBeenCalled();
+    // 12:00: the line again, and the e-mail, with the phrase to paste into Claude Code.
+    const midi = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
+    await tour(jour(2, 12, 0), env(send));
+    expect(fraicheur(midi)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "12h" } });
+    expect(send).toHaveBeenCalledTimes(1);
+    const courriel = send.mock.calls[0]?.[0];
+    expect(courriel?.subject).toBe("Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC");
+    expect(courriel?.text).toContain("le dernier jour publié est le 2026-12-01");
+    expect(courriel?.text).toContain("écris : vérifie que tout tourne.");
+    // Not at the second turn of the hour, nor when the day is published.
+    const trop = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
+    await tour(jour(2, 12, 15), env(send));
+    expect(fraicheur(trop)).toHaveLength(0);
+    const publie = github({ "collecte.yml": [] }, "2026-12-02T04:40:00Z", { etatDate: "2026-12-02" });
+    await tour(jour(2, 12, 0), env(send));
+    await tour(jour(2, 8, 0), env(send));
+    expect(fraicheur(publie)).toHaveLength(0);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the e-mail of 12:00 UTC before any call to GitHub's API, and next to the e-mail of 36 hours when both fall in the turn (B.2)", async () => {
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    // The data are 36 h 10 min old at 12:00 on the 2nd (the published day is the 30th of November).
+    const appels = github({ "collecte.yml": [] }, "2026-11-30T23:50:00Z", { etatDate: "2026-11-30" });
+    await tour(jour(2, 12, 0), env(send));
+    expect(send.mock.calls.map((c) => c[0]?.subject)).toEqual([
+      "Sovermap : les données ont plus de 36 heures",
+      "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
+    ]);
+    const premierAppelApi = vi
+      .mocked(fetch)
+      .mock.calls.findIndex(([adresse]) => String(adresse).startsWith("https://api.github.com/"));
+    expect(premierAppelApi).toBeGreaterThan(-1);
+    const ordreDuCourriel = send.mock.invocationCallOrder[1] ?? Infinity;
+    expect(ordreDuCourriel).toBeLessThan(vi.mocked(fetch).mock.invocationCallOrder[premierAppelApi] ?? 0);
+    expect(appels.length).toBeGreaterThan(0);
+  });
+
+  it("writes the e-mail of 12:00 UTC even when GitHub cannot be read, and a lost request never stops the turn (B.2)", async () => {
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    const panne = github({}, "2026-12-01T09:00:00Z", { enPanne: true, etatDate: "2026-12-01" });
+    await tour(jour(2, 12, 0), env(send));
+    expect(panne.filter((a) => a.adresse.endsWith("/dispatches"))).toHaveLength(0);
+    expect(send.mock.calls.map((c) => c[0]?.subject)).toEqual([
+      "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
+    ]);
+    // A request that never gets an answer: the e-mail goes all the same.
+    const coupe = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", {
+      relanceJette: true,
+      etatDate: "2026-12-01",
+    });
+    await tour(jour(2, 12, 0), env(send));
+    expect(
+      coupe.filter((a) => a.adresse.endsWith("/fraicheur.yml/dispatches") && JSON.stringify(a.corps).includes("etape")),
+    ).toHaveLength(1);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it("says once, at 07:00 UTC and after trying twice, that GitHub cannot be read; never at another turn", async () => {
     const appels = github({}, "2026-12-02T05:00:00Z", { enPanne: true });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
@@ -869,5 +957,29 @@ describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
       /git ne répond pas/,
     );
     expect(refusDeploiement(faux({}))).toMatch(/git ne répond pas/);
+  });
+});
+
+describe("the day's delay in the workflow « Fraîcheur » (chantier 6, B.2)", () => {
+  const fraicheur = readFileSync(".github/workflows/fraicheur.yml", "utf8");
+  const debut = fraicheur.indexOf("\n  retard-du-jour:\n");
+  const tache = fraicheur.slice(debut, fraicheur.indexOf("\n  entretien:\n", debut));
+
+  it("takes the clock's stage as an input, through an environment variable, and refuses any other value", () => {
+    expect(debut).toBeGreaterThan(0);
+    expect(fraicheur).toMatch(/\n {6}etape:\n {8}description: [^\n]*\n {8}type: string\n {8}default: ""\n/);
+    expect(tache).toContain("ETAPE: ${{ github.event_name == 'workflow_dispatch' && inputs.etape || '' }}");
+    // Never an expression in the script: the input reaches it by the environment only.
+    const script = tache.slice(tache.indexOf("- run: |"));
+    expect(script).not.toContain("${{");
+    expect(script).toContain('case "$ETAPE" in "" | 08h | 12h) ;;');
+  });
+
+  it("has the right to issues only, writes no e-mail, and closes the issue once a day from its own day is published", () => {
+    expect(tache).toMatch(/permissions:\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/);
+    expect(tache).not.toMatch(/uses: |secrets\./);
+    expect(tache).toContain('titre="Collecte du jour en retard"');
+    expect(tache).toContain(`grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' && [[ ! "$publie" < "$cree" ]]; then`);
+    expect(tache).toContain('gh issue lock "$1"');
   });
 });
