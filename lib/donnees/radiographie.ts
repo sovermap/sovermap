@@ -52,6 +52,8 @@ const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 const texte = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.trim() !== "" && v.length <= max ? v.trim() : null;
+/** The longest statement of control the page reads, in characters (tests/controles-detail.test.ts holds the referential to it). */
+export const LONGUEUR_MAX_CONTROLE = 600;
 const codePays = (v: unknown): string | null => (typeof v === "string" && /^[A-Z]{2}$/.test(v) ? v : null);
 const jourIso = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
@@ -86,7 +88,8 @@ export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
       paysRetenu: "paysRetenu" in e ? codePays(e["paysRetenu"]) : codePays(e["paysMere"]),
       categorie,
       maillons,
-      controle: texte(e["controle"], 300),
+      // The longest statement of the referential is 343 characters: 300 hid three of them from their pages (chantier 6, F.3).
+      controle: texte(e["controle"], LONGUEUR_MAX_CONTROLE),
       mereCherchee: jourIso(e["mereCherchee"]),
       domaines: typeof domaines === "number" && Number.isSafeInteger(domaines) && domaines >= 0 ? domaines : 0,
     });

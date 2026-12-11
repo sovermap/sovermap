@@ -15,6 +15,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
@@ -35,11 +36,11 @@ export async function metadonneesPays(
   const lu = etat.statut === "ok" ? await lecteur.fichier("index/pays.json") : etat;
   const index = lu.statut === "ok" ? lireIndexPays(lu.donnees) : null;
   return {
-    title: t.titrePage(p.nom),
+    title: titreOnglet(t.ongletPage(p.nom), langue),
     description: t.descriptionPage(p.nom),
     alternates: alternatesDe(langue, `/pays/${slug}`),
     robots: robotsDe((index?.get(p.code)?.domaines ?? 0) > 0),
-    openGraph: partageDe("pays", d.meta.titre(t.titrePage(p.nom)), t.descriptionPage(p.nom), langue),
+    openGraph: partageDe("pays", d.meta.titre(titreOnglet(t.ongletPage(p.nom), langue)), t.descriptionPage(p.nom), langue),
   };
 }
 

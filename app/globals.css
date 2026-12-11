@@ -667,6 +667,58 @@
     overflow-x: auto;
   }
 
+  /* The tools of a long table (chantier 6, F.5 and F.6): the search of its rows, and the choice of sort. */
+  .outils-tableau {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tris {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-discret);
+  }
+
+  /* The state of the proof of a company's seat, drawn before it (F.6): an established seat is a full square, a parent
+     company not found an empty one, a seat not determined a hatched one. The words are in the legend and for the readers. */
+  .legende-preuve {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-discret);
+  }
+
+  .preuve {
+    display: inline-block;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    margin-inline-end: 0.4rem;
+    vertical-align: -0.05em;
+    border: 1.5px solid var(--color-encre);
+    box-sizing: border-box;
+  }
+
+  .preuve-trouvee {
+    background: var(--color-encre);
+  }
+
+  .preuve-sans {
+    background: transparent;
+  }
+
+  .preuve-inconnue {
+    border-color: var(--color-discret);
+    background: repeating-linear-gradient(45deg, var(--color-discret) 0 1.5px, var(--color-fond) 1.5px 4px);
+  }
+
   .releve-table {
     width: 100%;
     border-collapse: collapse;
@@ -825,10 +877,48 @@
     padding-left: 2.25rem;
   }
 
+  /* The sentences of a layer are in the text font; only its raw values (host names, addresses, prefixes: class « valeur »)
+     keep the fixed-width one (chantier 6, F.7). */
   .couche-valeur {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
+    font-family: var(--font-texte);
+    font-size: var(--text-base);
+    line-height: 1.5;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The level of a layer, at a glance: a full square when confirmed, a half square when probable, a hatched one when not
+     determined (the same family of marks as the proof of a company's seat). */
+  .niveau-couche {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+    font-family: var(--font-texte);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--color-discret);
+    white-space: nowrap;
+  }
+
+  .niveau-pastille {
+    display: inline-block;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 1.5px solid var(--color-encre);
+    box-sizing: border-box;
+  }
+
+  .niveau-confirme .niveau-pastille {
+    background: var(--color-encre);
+  }
+
+  .niveau-probable .niveau-pastille {
+    background: linear-gradient(90deg, var(--color-encre) 50%, transparent 50%);
+  }
+
+  .niveau-inconnu .niveau-pastille {
+    border-color: var(--color-discret);
+    background: repeating-linear-gradient(45deg, var(--color-discret) 0 1.5px, var(--color-fond) 1.5px 4px);
   }
 
   .couche-valeur p,

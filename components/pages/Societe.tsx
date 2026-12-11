@@ -29,11 +29,13 @@ import {
   REGLES_SOCIETE,
 } from "@/lib/donnees/societes";
 import { phraseDeControle } from "@/lib/i18n/controles";
+import { controleDetailEn } from "@/lib/i18n/controles-detail";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
@@ -69,7 +71,7 @@ export async function metadonneesSociete(
     filtre !== "tout"
       ? t.titrePageVue(s.nom, filtre)
       : p === 1
-        ? t.titrePage(s.nom)
+        ? titreOnglet(t.ongletPage(s.nom), langue)
         : t.titrePageSuite(s.nom, p, pages);
   return {
     title: titre,
@@ -111,6 +113,8 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   if (s === undefined || domaines === null) indisponible();
   // The published statement is the one of the chain's head: a subsidiary's detail names it.
   const tete = s.mere === cle ? undefined : s.maillons.find((m) => m.cle === s.mere)?.nom;
+  // On an English page the statement is said in English when it has been translated (F.3); else it stays the data's French.
+  const detailEn = langue === "en" && s.controle !== null ? controleDetailEn(s.mere ?? cle, s.controle) : null;
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
   const nombreEtat = deLEtatServis.length;
@@ -212,11 +216,19 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
             <details className="releve-note">
               <summary>{t.controleDetail}</summary>
               <p>
-                <AvecValeurFrancaise
-                  langue={langue}
-                  phrase={tete ? (texte: string) => t.controleDe(tete, texte) : t.controle}
-                  valeur={s.controle}
-                />
+                {detailEn !== null ? (
+                  tete ? (
+                    t.controleDe(tete, detailEn)
+                  ) : (
+                    t.controle(detailEn)
+                  )
+                ) : (
+                  <AvecValeurFrancaise
+                    langue={langue}
+                    phrase={tete ? (texte: string) => t.controleDe(tete, texte) : t.controle}
+                    valeur={s.controle}
+                  />
+                )}
               </p>
             </details>
           </>

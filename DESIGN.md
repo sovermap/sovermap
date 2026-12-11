@@ -94,7 +94,7 @@ Choisie par le propriétaire à l’ARRÊT 2 quater (19/11/2026), après quatre 
 |---|---|---|---|
 | Chakra Petch | 500, 600 | Mot-symbole, titres, chiffre-titre | SIL OFL 1.1 |
 | Manrope (variable) | 200 à 800 | Texte, étiquettes, contrôles | SIL OFL 1.1 |
-| IBM Plex Mono | 400, 500 | Valeurs brutes et couches de la Radiographie seulement | SIL OFL 1.1 |
+| IBM Plex Mono | 400, 500 | Valeurs brutes de la Radiographie seulement (noms de serveurs, adresses, préfixes) ; les phrases de ses couches sont en police de texte (chantier 6, F.7) | SIL OFL 1.1 |
 
 - Fichiers `.woff2` dans `app/fonts/` (sous-ensembles latin et latin-ext, déclarés sous un même nom avec leurs plages de caractères : `app/fonts.ts`), servis par `next/font/local` ; jamais de téléchargement chez Google ; licences dans `public/licenses/`. Glyphes français vérifiés dans le sous-ensemble latin : « » À Ç É Œ œ ’ et l’espace insécable.
 - Tailles minimales : 12 px pour tout texte (étiquettes, graphiques, téléphone compris) ; 16 px pour le texte courant.

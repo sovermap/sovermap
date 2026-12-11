@@ -172,6 +172,8 @@ export const fr = {
       fin: "Fin",
       duree: "Durée",
       point: "Point de mesure",
+      /** What the data call « serveur de GitHub Actions (…) », said in plain words (chantier 6, F.4). */
+      pointGithub: "Un serveur de GitHub, qui lance la mesure tout seul",
       methode: "Méthode",
     },
     couverture: {
@@ -185,6 +187,16 @@ export const fr = {
       repliDomaines: "Domaines auxquels Quad9 a répondu après un échec",
       repliNoms: "Noms de sites auxquels Quad9 a répondu après un échec",
       parCode: "Par code",
+      /** The codes of a failure, in plain words: the codes themselves stay in the published data (chantier 6, F.4). */
+      codes: {
+        SERVFAIL: "Le serveur de noms n’a pas pu répondre",
+        TIMEOUT: "Aucune réponse dans le temps prévu",
+        REFUSED: "Le serveur a refusé de répondre",
+        ERREUR: "Erreur pendant la mesure",
+        ZONE_MUETTE: "Zone qui ne répond plus, questions suivantes non envoyées",
+        SOUS_ZONE_MUETTE: "Partie de zone qui ne répond plus, questions suivantes non envoyées",
+      } as Readonly<Record<string, string>>,
+      autreCode: "Autre cause",
       pannes: "Domaines en panne confirmée",
     },
     controles: {
@@ -227,6 +239,8 @@ export const fr = {
   /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (domaine: string) => [`${domaine}${NBSP}: qui héberge ce site${NBSP}?`, domaine] as const,
     description: (domaine: string) =>
       `Qui héberge ${domaine}${NBSP}? Son réseau, sa société, sa maison mère et leurs pays de siège${NBSP}: chaque couche avec sa source et sa date.`,
     surtitre: "Radiographie",
@@ -452,11 +466,20 @@ export const fr = {
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    /** The mark drawn before the seat in the list (chantier 6, F.6), and said in words to the readers who do not see it. */
+    preuve: { trouvee: "siège retenu établi", sans: "maison mère non trouvée", inconnue: "siège non déterminé" },
+    preuveSuite: `${NBSP}: `,
+    legendePreuve: "Repères du siège",
+    tris: { nom: "Nom", domaines: "Domaines servis" },
+    /** What the number of domains of each line counts (chantier 6, F.1). */
+    baseListe: `Un domaine compte pour une société ou un organisme dès que son site, ses serveurs de noms ou son courriel passent par elle, quel que soit le niveau de preuve${NBSP}: un même domaine peut donc compter pour plusieurs d’entre eux.`,
     controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     controleDe: (nom: string, texte: string) => `Contrôle de ${nom}${NBSP}: ${texte}`,
     surtitre: "Exploitant",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) => [`${nom}${NBSP}: les sites publics servis`, nom] as const,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}${NBSP}: les sites publics servis, page${NBSP}${p} sur${NBSP}${n}`,
@@ -489,6 +512,7 @@ export const fr = {
       `${n}${NBSP}démarches, d’après l’édition ${edition} (${periode})`,
     /** The name of the table's frame, which scrolls sideways when the table is wider than the page. */
     tableau: "Tableau des démarches en ligne",
+    tris: { nom: "Nom de la démarche", volume: "Volumétrie" },
     colonnes: {
       demarche: "Démarche",
       perimetre: "Périmètre de l’Observatoire",
@@ -539,6 +563,8 @@ export const fr = {
      */
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) => [`${nom}${NBSP}: qui héberge ses sites${NBSP}?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
     repartition: "Le pays du siège retenu",
@@ -615,6 +641,26 @@ export const fr = {
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge les sites de ses collectivités${NBSP}?`,
     titreCommune: (nom: string) => `${nom}${NBSP}: qui héberge les sites de la commune${NBSP}?`,
     titreGroupement: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletRegion: (nom: string) =>
+      [
+        `${nom} (région)${NBSP}: qui héberge les sites de ses collectivités${NBSP}?`,
+        `${nom} (région)${NBSP}: qui héberge ses sites${NBSP}?`,
+        `${nom} (région)`,
+      ] as const,
+    ongletDepartement: (nom: string) =>
+      [
+        `${nom} (département)${NBSP}: qui héberge les sites de ses collectivités${NBSP}?`,
+        `${nom} (département)${NBSP}: qui héberge ses sites${NBSP}?`,
+        `${nom} (département)`,
+      ] as const,
+    ongletCommune: (nom: string) =>
+      [
+        `${nom}${NBSP}: qui héberge les sites de la commune${NBSP}?`,
+        `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
+        nom,
+      ] as const,
+    ongletGroupement: (nom: string) => [`${nom}${NBSP}: qui héberge ses sites${NBSP}?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${nom}${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
     regions: "Les régions",
@@ -705,6 +751,13 @@ export const fr = {
   pays: {
     surtitre: "Pays du siège",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis par les exploitants de ce pays`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) =>
+      [
+        `${nom}${NBSP}: les sites publics servis par les exploitants de ce pays`,
+        `${nom}${NBSP}: les sites publics servis`,
+        nom,
+      ] as const,
     descriptionPage: (nom: string) =>
       `${nom}${NBSP}: les exploitants dont le siège retenu y est (le leur ou celui de leur maison mère, le plus éloigné), et les domaines des sites publics qu’ils servent.`,
     honnetete:
@@ -737,6 +790,7 @@ export const fr = {
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
+  outilsTableau: NAVIGATEUR_FR.outilsTableau,
   /**
    * The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): only
    * days measured with the same method and the same referentials, one bar for each, on a scale that starts at zero.

@@ -86,3 +86,51 @@ export function donneesDe(page: PageDeTexte): CleDonnee[] {
   ];
   return segments.flatMap((s) => (typeof s === "object" && "donnee" in s ? [s.donnee] : []));
 }
+
+/**
+ * A sentence as plain text, for the structured data of a page (chantier 6, F.8): its figures written in, its links as their
+ * words, its quotations between the quotation marks of the page's language. `chiffre` gives the figure of a key.
+ */
+export function segmentsEnTexte(
+  segments: readonly Segment[],
+  chiffre: (cle: CleDonnee) => string,
+  guillemets: readonly [string, string],
+): string {
+  return segments
+    .map((s) =>
+      typeof s === "string"
+        ? s
+        : "valeur" in s
+          ? s.valeur
+          : "citation" in s
+            ? `${guillemets[0]}${s.citation}${guillemets[1]}`
+            : "donnee" in s
+              ? chiffre(s.donnee)
+              : s.lien,
+    )
+    .join("");
+}
+
+/**
+ * The questions of the page of answers, each with its answer as plain text: every titled section but the list of the
+ * questions and the glossary.
+ */
+export function questionsEnTexte(
+  page: PageDeTexte,
+  chiffre: (cle: CleDonnee) => string,
+  guillemets: readonly [string, string],
+): { question: string; reponse: string }[] {
+  return page.sections.flatMap((s) =>
+    s.titre === undefined || s.ancre === "questions" || s.ancre === "glossaire"
+      ? []
+      : [
+          {
+            question: s.titre,
+            reponse: s.blocs
+              .flatMap((b) => ("paragraphe" in b ? [b.paragraphe] : b.liste))
+              .map((segments) => segmentsEnTexte(segments, chiffre, guillemets))
+              .join(" "),
+          },
+        ],
+  );
+}

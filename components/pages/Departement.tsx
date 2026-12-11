@@ -24,6 +24,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
@@ -41,13 +42,13 @@ export async function metadonneesDepartement(
   const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
   if (code === null || departement === undefined) return {};
   return {
-    title: t.titrePage(departement.nom),
+    title: titreOnglet(t.ongletDepartement(departement.nom), langue),
     description: t.descriptionPage(departement.nom),
     alternates: alternatesDe(langue, adresseDepartement(code, departement.nom)),
     robots: robotsDe(true),
     openGraph: partageDe(
       "accueil",
-      d.meta.titre(t.titrePage(departement.nom)),
+      d.meta.titre(titreOnglet(t.ongletDepartement(departement.nom), langue)),
       t.descriptionPage(departement.nom),
       langue,
     ),

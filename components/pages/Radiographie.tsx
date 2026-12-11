@@ -22,6 +22,7 @@ import {
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
@@ -63,13 +64,13 @@ export async function metadonneesRadiographie(
   // Beyond the « État » perimeter, no English Radiographie: the page answers « not found ».
   if (langue === "en" && !estDeLEtat) return {};
   return {
-    title: t.titre(domaine),
+    title: titreOnglet(t.ongletPage(domaine), langue),
     description: t.description(domaine),
     alternates: alternatesDe(langue, cheminFr, estDeLEtat),
     robots: robotsDe(estDeLEtat),
     openGraph: partageDe(
       "radiographie",
-      dictionnaire(langue).meta.titre(t.titre(domaine)),
+      dictionnaire(langue).meta.titre(titreOnglet(t.ongletPage(domaine), langue)),
       t.description(domaine),
       langue,
     ),

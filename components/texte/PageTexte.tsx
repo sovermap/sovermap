@@ -8,7 +8,8 @@ import { MOTIF_REFERENCE } from "@/lib/donnees/ouvertes";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
-import type { CleDonnee, PageDeTexte, Segment } from "@/lib/textes";
+import { jsonLdQuestions } from "@/lib/referencement";
+import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment } from "@/lib/textes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The number of titled sections from which a text page opens with its contents (F.9). */
@@ -89,9 +90,18 @@ export function PageTexte({
   // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9).
   const titres = page.sections.flatMap((s, i) => (s.titre === undefined ? [] : [{ i, titre: s.titre }]));
   const sommaire = titres.length >= SECTIONS_POUR_SOMMAIRE;
+  // The page of answers also says its questions to the engines (schema.org FAQPage, chantier 6, F.8): the same words as the page.
+  const guillemets = langue === "fr" ? (["«\u00a0", "\u00a0»"] as const) : (["“", "”"] as const);
+  const questions =
+    cheminFrancais(page.chemin) === "/questions-frequentes"
+      ? questionsEnTexte(page, (cle) => chiffre(donnees, cle), guillemets)
+      : null;
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
       <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
+      {questions === null ? null : (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />
+      )}
       <h1 className={cheminFrancais(page.chemin) === "/methode" ? "titre-page titre-marque" : "titre-page"}>
         {cheminFrancais(page.chemin) === "/methode" ? <MarqueDeTitre /> : null}
         {page.titre}

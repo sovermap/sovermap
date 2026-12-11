@@ -228,6 +228,23 @@ export function metadonneesTexte(
 }
 
 /**
+ * The structured data of the page of answers (schema.org FAQPage, chantier 6, F.8): each question with its answer as plain
+ * text, as the text of a script that is never executed (its « < » escaped).
+ */
+export function jsonLdQuestions(questions: readonly { question: string; reponse: string }[]): string {
+  const donnees = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: questions.map((q) => ({
+      "@type": "Question",
+      name: q.question,
+      acceptedAnswer: { "@type": "Answer", text: q.reponse },
+    })),
+  };
+  return JSON.stringify(donnees).replace(/</g, "\\u003c");
+}
+
+/**
  * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
  * page, which Google reads for the site's name, with its alternate name: the name, a dash and the question, in each language) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person

@@ -488,7 +488,9 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
 });
 
 // The figure's history is on the Quality page only (owner's decision of 04/12/2026: nothing on the home page).
-test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en français et en anglais", async ({ page }) => {
+test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en français et en anglais", async ({
+  page,
+}) => {
   for (const [chemin, titre] of [
     ["/", fr.historique.titre],
     ["/en", en.historique.titre],
@@ -870,5 +872,20 @@ test("the folders of the search index answer the 404 page, and the index itself 
   }
   for (const chemin of ["/recherche/index.json", "/en/recherche/index.json"]) {
     expect((await request.get(chemin, { maxRedirects: 0 })).status(), chemin).toBe(200);
+  }
+});
+
+test("the tab title of a region and of a department says which it is, keeps the name first and fits 70 characters", async ({
+  page,
+}) => {
+  for (const [chemin, debut] of [
+    ["/regions/53-bretagne", /^Bretagne \(région\)/],
+    ["/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(département\)/],
+    ["/en/regions/53-bretagne", /^Bretagne \(region\)/],
+    ["/en/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(department\)/],
+  ] as const) {
+    await page.goto(chemin);
+    await expect(page, chemin).toHaveTitle(debut);
+    expect((await page.title()).length, chemin).toBeLessThanOrEqual(70);
   }
 });

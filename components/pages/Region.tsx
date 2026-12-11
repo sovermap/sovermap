@@ -20,6 +20,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
@@ -37,11 +38,16 @@ export async function metadonneesRegion(
   const region = code === null ? undefined : (await indexTerritoiresDuJour()).regions.get(code);
   if (code === null || region === undefined) return {};
   return {
-    title: t.titrePage(region.nom),
+    title: titreOnglet(t.ongletRegion(region.nom), langue),
     description: t.descriptionPage(region.nom),
     alternates: alternatesDe(langue, adresseRegion(code, region.nom)),
     robots: robotsDe(true),
-    openGraph: partageDe("accueil", d.meta.titre(t.titrePage(region.nom)), t.descriptionPage(region.nom), langue),
+    openGraph: partageDe(
+      "accueil",
+      d.meta.titre(titreOnglet(t.ongletRegion(region.nom), langue)),
+      t.descriptionPage(region.nom),
+      langue,
+    ),
   };
 }
 
