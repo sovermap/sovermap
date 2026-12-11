@@ -264,7 +264,7 @@ export const en = {
     date: "Date",
     niveau: "Level",
     nonDetermine: "undetermined",
-    partiel: "Reduced record that day: some lists are shortened.",
+    partiel: "Reduced X-ray that day: some lists may be shortened.",
     categories: {
       France: "France",
       "UE hors France": "EU outside France",
@@ -542,7 +542,7 @@ export const en = {
       nodata: "the name exists, with no address",
       echec: "does not answer that day",
     },
-    partiel: "partial record that day",
+    partiel: "reduced X-ray that day",
     /** Between two companies that serve one name. */
     separateur: ", ",
     /** A note after a value: “(name not measured)”. */

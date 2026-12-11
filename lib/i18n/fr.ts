@@ -261,7 +261,7 @@ export const fr = {
     date: "Date",
     niveau: "Niveau",
     nonDetermine: "non déterminé",
-    partiel: `Radiographie réduite ce jour-là${NBSP}: certaines listes sont raccourcies.`,
+    partiel: `Radiographie réduite ce jour-là${NBSP}: certaines listes peuvent être raccourcies.`,
     categories: {
       France: "France",
       "UE hors France": "UE hors France",
@@ -530,7 +530,7 @@ export const fr = {
       nodata: "le nom existe, sans adresse",
       echec: "ne répond pas ce jour-là",
     },
-    partiel: "fiche partielle ce jour-là",
+    partiel: "radiographie réduite ce jour-là",
     /** Between two companies that serve one name. */
     separateur: ", ",
     /** A note after a value: « (nom non mesuré) ». */
