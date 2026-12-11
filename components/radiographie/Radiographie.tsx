@@ -104,6 +104,13 @@ const plage = (brute: string, t: Dictionnaire["radiographie"]) => {
   return debut !== undefined && fin !== undefined ? t.adresses.plage(debut, fin) : brute;
 };
 
+/** The class of a level's mark: the same three shapes on every layer (chantier 6, F.7). */
+const CLASSE_DE_NIVEAU: Readonly<Record<Niveau, string>> = {
+  confirmé: "niveau-confirme",
+  probable: "niveau-probable",
+  "non déterminé": "niveau-inconnu",
+};
+
 /** One numbered layer (DESIGN.md §5): its title and value(s), then its source, its date and, when published, its level. */
 function Couche(props: {
   numero: number;
@@ -122,6 +129,13 @@ function Couche(props: {
       <h3 className="couche-titre">
         <span className="couche-numero valeur">{props.numero}</span>
         <span>{props.titre}</span>
+        {/* The level at a glance, at the end of the title; its words are read in the line « Niveau » under the layer. */}
+        {props.niveau === null ? null : (
+          <span className={`niveau-couche ${CLASSE_DE_NIVEAU[props.niveau]}`} aria-hidden="true">
+            <i className="niveau-pastille" />
+            {niveau(props.niveau)}
+          </span>
+        )}
       </h3>
       <div className="couche-valeur">{props.children}</div>
       <div className="couche-meta">

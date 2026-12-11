@@ -46,6 +46,8 @@ export const NAVIGATEUR_FR = {
     messagerie: (pourcent: string, domaines: string) =>
       `Messagerie${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
     tableau: "Les pays des sièges, en tableau",
+    /** What the table's numbers count, above it (chantier 6, F.1): wider than the headline figure, which it must not be read as. */
+    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays, quel que soit le niveau de preuve${NBSP}: un même domaine peut donc compter pour plusieurs pays. Le chiffre du haut est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     colonnes: {
       pays: "Pays du siège",
       domaines: "Domaines de l’État",
@@ -86,6 +88,16 @@ export const NAVIGATEUR_FR = {
       `${n === 1 ? "1 domaine affiché" : `${n}${NBSP}domaines affichés`} sur${NBSP}${total}`,
     aucun: (texte: string) => `Aucun domaine ne contient «${NBSP}${texte}${NBSP}» sur cette page.`,
   },
+  /** The tools of a long table (chantier 6, F.5, F.6): a search of its rows and a choice of sort. */
+  outilsTableau: {
+    libelle: "Chercher dans le tableau",
+    aide: `Cherche parmi les lignes du tableau, sans rien envoyer${NBSP}: il est tout entier sur cette page.`,
+    sansScript: `Cette recherche et ce tri demandent JavaScript${NBSP}: sans lui, le tableau reste tel qu’il est écrit.`,
+    trier: "Trier par",
+    affiches: (n: number, total: number) =>
+      `${n === 1 ? "1 ligne affichée" : `${n}${NBSP}lignes affichées`} sur${NBSP}${total}`,
+    aucun: (texte: string) => `Aucune ligne ne contient «${NBSP}${texte}${NBSP}».`,
+  },
 } as const;
 
 export const NAVIGATEUR_EN = {
@@ -125,6 +137,8 @@ export const NAVIGATEUR_EN = {
     serveursDeNoms: (pourcent: string, domaines: string) => `Name servers: at least ${pourcent} of ${domaines} domains`,
     messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of ${domaines} domains`,
     tableau: "Countries of headquarters, as a table",
+    tableauBase:
+      "A domain counts here as soon as its site, its name servers or its email go through an operator of that country, whatever the level of proof: the same domain can therefore count for several countries. The figure at the top is narrower: it looks only at the site, and only at what is confirmed.",
     colonnes: {
       pays: "Country of headquarters",
       domaines: "French government domains",
@@ -166,10 +180,18 @@ export const NAVIGATEUR_EN = {
     affiches: (n: number, total: number) => `${n === 1 ? "1 domain shown" : `${n} domains shown`} of ${total}`,
     aucun: (texte: string) => `No domain contains “${texte}” on this page.`,
   },
+  outilsTableau: {
+    libelle: "Search the table",
+    aide: "Searches among the rows of the table, without sending anything: it is all on this page.",
+    sansScript: "This search and this sort need JavaScript: without it, the table stays as written.",
+    trier: "Sort by",
+    affiches: (n: number, total: number) => `${n === 1 ? "1 row shown" : `${n} rows shown`} of ${total}`,
+    aucun: (texte: string) => `No row contains “${texte}”.`,
+  },
 } as const;
 
 /** The browser's sections of a language. */
-export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche" | "filtreListe">;
+export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche" | "filtreListe" | "outilsTableau">;
 
 /** The browser's sections, by language. */
 export const NAVIGATEUR: Readonly<Record<Langue, TextesNavigateur>> = { fr: NAVIGATEUR_FR, en: NAVIGATEUR_EN };

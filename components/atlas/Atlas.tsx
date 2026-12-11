@@ -104,6 +104,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
       </div>
       <section className="releve" aria-labelledby="atlas-tableau">
         <h2 id="atlas-tableau">{t.tableau}</h2>
+        <p className="releve-note">{t.tableauBase}</p>
         <table className="releve-table" aria-labelledby="atlas-tableau">
           <thead>
             <tr>

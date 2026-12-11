@@ -17,6 +17,7 @@ import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
@@ -44,12 +45,17 @@ export async function metadonneesCommune(
   if (!adressePropre(chemin(langue, `/communes/${cle}`), await searchParams).propre) return {};
   const { commune } = await communeDe(cle);
   return {
-    title: t.titreCommune(commune.nom),
+    title: titreOnglet(t.ongletCommune(commune.nom), langue),
     description: t.descriptionPage(commune.nom),
     alternates: alternatesDe(langue, adresseCommune(commune.code, commune.nom)),
     // The pages of communes stay out of the engines' indexes (D.7: tens of thousands of pages of one model).
     robots: robotsDe(false),
-    openGraph: partageDe("accueil", d.meta.titre(t.titreCommune(commune.nom)), t.descriptionPage(commune.nom), langue),
+    openGraph: partageDe(
+      "accueil",
+      d.meta.titre(titreOnglet(t.ongletCommune(commune.nom), langue)),
+      t.descriptionPage(commune.nom),
+      langue,
+    ),
   };
 }
 

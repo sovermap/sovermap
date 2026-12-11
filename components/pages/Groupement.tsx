@@ -11,6 +11,7 @@ import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
@@ -39,14 +40,14 @@ export async function metadonneesGroupement(
   if (!adressePropre(chemin(langue, `/groupements/${cle}`), await searchParams).propre) return {};
   const { siren, groupement } = await groupementDe(cle);
   return {
-    title: t.titreGroupement(groupement.nom),
+    title: titreOnglet(t.ongletGroupement(groupement.nom), langue),
     description: t.descriptionPage(groupement.nom),
     alternates: alternatesDe(langue, adresseGroupement(siren, groupement.nom)),
     // As the communes' (D.7): out of the engines' indexes.
     robots: robotsDe(false),
     openGraph: partageDe(
       "accueil",
-      d.meta.titre(t.titreGroupement(groupement.nom)),
+      d.meta.titre(titreOnglet(t.ongletGroupement(groupement.nom), langue)),
       t.descriptionPage(groupement.nom),
       langue,
     ),

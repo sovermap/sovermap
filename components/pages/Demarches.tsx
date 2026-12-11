@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Valeur } from "@/components/texte/Valeur";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
@@ -127,6 +128,14 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
       </p>
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
           it scrolls sideways inside its own, reachable by the keyboard (the review of the démarches' page). */}
+      <OutilsTableau
+        corps="demarches-lignes"
+        langue={langue}
+        tris={[
+          { cle: "volume", libelle: t.tris.volume, sens: "decroissant", numerique: true },
+          { cle: "nom", libelle: t.tris.nom, sens: "croissant", numerique: false },
+        ]}
+      />
       <div className="tableau-defilant" tabIndex={0} role="region" aria-label={t.tableau}>
         <table className="releve-table liste-releve" aria-label={t.tableau}>
           <thead>
@@ -141,9 +150,9 @@ export async function PageDemarches({ langue, searchParams }: PropsPage) {
               <th scope="col">{t.colonnes.siege}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="demarches-lignes">
             {index.demarches.map((d) => (
-              <tr key={d.id}>
+              <tr key={d.id} data-nom={d.nom} data-volume={d.volumeTotal ?? -1}>
                 {/* The Observatoire's words, in French: said so on an English page (WCAG 3.1.2). */}
                 <th scope="row" lang={francais}>
                   {d.nom}

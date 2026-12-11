@@ -35,6 +35,9 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
   const { heureUtc, minutes, nombre, pourcent } = formats(langue);
   const n = (v: number | null) => (v === null ? null : nombre(v));
   const fin = q.collecte.fin;
+  // The collection writes its point of measure as « serveur de GitHub Actions (system) »: said in words, never with the name
+  // of a system (F.4); any other value is shown as it is.
+  const pointEnMots = q.collecte.pointDeMesure?.startsWith("serveur de GitHub Actions") === true;
   return (
     <>
       <section className="releve" aria-labelledby="q-collecte">
@@ -55,12 +58,11 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
             terme={t.collecte.duree}
             valeur={q.collecte.dureeMinutes === null ? null : minutes(q.collecte.dureeMinutes)}
           />
-          {/* The collection writes its point of measure in French (« serveur de GitHub Actions… »). */}
           <Ligne
             nonPublie={t.nonPublie}
             terme={t.collecte.point}
-            valeur={q.collecte.pointDeMesure}
-            langueValeur={langueDesDonnees(langue)}
+            valeur={pointEnMots ? t.collecte.pointGithub : q.collecte.pointDeMesure}
+            langueValeur={pointEnMots ? undefined : langueDesDonnees(langue)}
           />
           <Ligne nonPublie={t.nonPublie} terme={t.collecte.methode} valeur={q.methode} />
         </dl>
@@ -88,7 +90,12 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
             }
           />
           {Object.entries(q.echecs.parCode).map(([code, k]) => (
-            <Ligne nonPublie={t.nonPublie} key={code} terme={code} valeur={nombre(k)} />
+            <Ligne
+              nonPublie={t.nonPublie}
+              key={code}
+              terme={t.echecs.codes[code] ?? t.echecs.autreCode}
+              valeur={nombre(k)}
+            />
           ))}
           <Ligne
             nonPublie={t.nonPublie}

@@ -177,6 +177,7 @@ export const en = {
       fin: "End",
       duree: "Duration",
       point: "Measurement point",
+      pointGithub: "A GitHub server that runs the measurement on its own",
       methode: "Method",
     },
     couverture: {
@@ -190,6 +191,15 @@ export const en = {
       repliDomaines: "Domains answered by Quad9 after a failure",
       repliNoms: "Website names answered by Quad9 after a failure",
       parCode: "By code",
+      codes: {
+        SERVFAIL: "The name server could not answer",
+        TIMEOUT: "No answer in the time allowed",
+        REFUSED: "The server refused to answer",
+        ERREUR: "Error during the measurement",
+        ZONE_MUETTE: "Zone that no longer answers, the next questions were not sent",
+        SOUS_ZONE_MUETTE: "Part of a zone that no longer answers, the next questions were not sent",
+      } as Readonly<Record<string, string>>,
+      autreCode: "Another cause",
       pannes: "Domains with a confirmed outage",
     },
     controles: {
@@ -232,6 +242,8 @@ export const en = {
   /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
   radiographie: {
     titre: (domaine: string) => `${domaine}: who hosts this site?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (domaine: string) => [`${domaine}: who hosts this site?`, domaine] as const,
     description: (domaine: string) =>
       `Who hosts ${domaine}? Network, company, parent company and countries of headquarters: each layer with its source and date.`,
     surtitre: "X-ray",
@@ -461,11 +473,18 @@ export const en = {
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
+    preuve: { trouvee: "retained seat established", sans: "parent company not found", inconnue: "seat not determined" },
+    legendePreuve: "Marks of the seat",
+    tris: { nom: "Name", domaines: "Domains served" },
+    baseListe:
+      "A domain counts for a company as soon as its site, its name servers or its email go through it, whatever the level of proof: the same domain can therefore count for several companies.",
     controleDetail: "The details and their sources",
     controle: (texte: string) => `Control: ${texte}`,
     controleDe: (nom: string, texte: string) => `Control of ${nom}: ${texte}`,
     surtitre: "Operator",
     titrePage: (nom: string) => `${nom}: the public websites served`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) => [`${nom}: the public websites served`, nom] as const,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
       `${nom}: the public websites served, page${NBSP}${p} of${NBSP}${n}`,
@@ -499,6 +518,7 @@ export const en = {
       `${n} procedures, according to edition ${edition} (${periode})`,
     /** The name of the table's frame, which scrolls sideways when the table is wider than the page. */
     tableau: "Table of online procedures",
+    tris: { nom: "Name of the procedure", volume: "Volume" },
     colonnes: {
       demarche: "Procedure",
       perimetre: "Observatoire scope",
@@ -551,6 +571,8 @@ export const en = {
      */
     surtitreService: "Central administration",
     titrePage: (nom: string) => `${nom}: who hosts its sites?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) => [`${nom}: who hosts its sites?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
     repartition: "Country of retained headquarters",
@@ -628,6 +650,22 @@ export const en = {
     titrePage: (nom: string) => `${nom}: who hosts the sites of its local authorities?`,
     titreCommune: (nom: string) => `${nom}: who hosts the commune’s sites?`,
     titreGroupement: (nom: string) => `${nom}: who hosts its sites?`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletRegion: (nom: string) =>
+      [
+        `${nom} (region): who hosts the sites of its local authorities?`,
+        `${nom} (region): who hosts its sites?`,
+        `${nom} (region)`,
+      ] as const,
+    ongletDepartement: (nom: string) =>
+      [
+        `${nom} (department): who hosts the sites of its local authorities?`,
+        `${nom} (department): who hosts its sites?`,
+        `${nom} (department)`,
+      ] as const,
+    ongletCommune: (nom: string) =>
+      [`${nom}: who hosts the commune’s sites?`, `${nom}: who hosts its sites?`, nom] as const,
+    ongletGroupement: (nom: string) => [`${nom}: who hosts its sites?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     regions: "Regions",
@@ -711,6 +749,13 @@ export const en = {
   pays: {
     surtitre: "Country of headquarters",
     titrePage: (nom: string) => `${nom}: the public websites served by this country’s operators`,
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    ongletPage: (nom: string) =>
+      [
+        `${nom}: the public websites served by this country’s operators`,
+        `${nom}: the public websites served`,
+        nom,
+      ] as const,
     descriptionPage: (nom: string) =>
       `${nom}: the operators whose retained headquarters is there (their own or their parent company’s, the farther one), and the domains of the public websites they serve.`,
     honnetete:
@@ -737,6 +782,7 @@ export const en = {
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
+  outilsTableau: NAVIGATEUR_EN.outilsTableau,
   /**
    * The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): only
    * days measured with the same method and the same referentials, one bar for each, on a scale that starts at zero.

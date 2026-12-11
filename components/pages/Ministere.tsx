@@ -21,6 +21,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe } from "@/lib/referencement";
+import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
@@ -39,10 +40,10 @@ export async function metadonneesMinistere(
   return m === null || m === "indisponible"
     ? {}
     : {
-        title: t.titrePage(m.nom),
+        title: titreOnglet(t.ongletPage(m.nom), langue),
         description: t.descriptionPage(m.nom),
         alternates: alternatesDe(langue, `/ministeres/${slug}`),
-        openGraph: partageDe("ministere", d.meta.titre(t.titrePage(m.nom)), t.descriptionPage(m.nom), langue),
+        openGraph: partageDe("ministere", d.meta.titre(titreOnglet(t.ongletPage(m.nom), langue)), t.descriptionPage(m.nom), langue),
       };
 }
 
