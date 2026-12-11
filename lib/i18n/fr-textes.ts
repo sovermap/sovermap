@@ -613,7 +613,7 @@ export const methode: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines du périmètre « État » sont soumis de nouveau à un résolveur européen de contrôle (Quad9). Un nom dont la réponse vient de Quad9 lui-même (le repli, plus bas) n’a pas ce second avis ce jour-là.",
+              "Confirmé : pour chaque couche, au moins deux sources indépendantes concordent. Chaque jour, tous les domaines du périmètre « État » sont soumis de nouveau à un résolveur européen de contrôle (Quad9). Les autres domaines reçoivent un second avis d’un autre résolveur public (Cloudflare), demandé après la publication du jour et lu le lendemain : un nom est « confirmé » dès que les deux résolveurs voient les mêmes sociétés. Un nom dont la réponse vient de Quad9 lui-même (le repli, plus bas) n’a pas ce second avis ce jour-là.",
             ],
             [
               "Indépendantes : deux sources qui ne viennent ni du même émetteur ni de la même base. Pour dire à qui appartient une société, elle et son groupe ne comptent qu’une fois, et il faut au moins une source extérieure : la décision d’une autorité, les comptes d’un autre groupe, ou un registre officiel qui constate lui-même la détention. Ce que la société y déclare ne compte pas.",

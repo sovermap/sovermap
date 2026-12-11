@@ -94,6 +94,7 @@ import {
   siegeRetenu,
   validerReferentiels,
 } from "../societes";
+import { fusionnerSecondAvis, lireSecondAvis, type SecondAvis } from "../second-avis";
 import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
 import { type EtatSource, releverManuel, telechargerSources } from "../telechargements";
@@ -122,6 +123,8 @@ const { values: o } = parseArgs({
   options: {
     travail: { type: "string" },
     veille: { type: "string" },
+    // The second opinion of the pass that followed yesterday's publication (C.2): read with yesterday's observations.
+    "second-avis": { type: "string" },
     donnees: { type: "string" },
     resolveur: { type: "string", default: "127.0.0.1:5300" },
     controle: { type: "string", default: "9.9.9.9" },
@@ -384,15 +387,24 @@ function lireReports(valeur: unknown): Map<string, AccordReporte> {
   return reports;
 }
 
-function lireObservations(dossier: string): (ObservationsDuJour & { tauxPannes: number | null }) | null {
+function lireObservations(
+  dossier: string,
+  secondAvis: SecondAvis | null = null,
+): (ObservationsDuJour & { tauxPannes: number | null }) | null {
   const fichier = path.join(dossier, "observations.json.gz");
   if (!existsSync(fichier)) return null;
   const o = JSON.parse(gunzipSync(readFileSync(fichier)).toString("utf8")) as Observations;
+  // The second opinion made for that day (C.2) counts as its control, where the day's own control did not answer.
+  const controleNoms = new Map(o.controleNoms);
+  if (secondAvis !== null) {
+    const ajoutes = fusionnerSecondAvis(controleNoms, secondAvis, o.date);
+    console.log(`second avis du ${secondAvis.date} : ${ajoutes} réponses ajoutées aux contrôles de la veille`);
+  }
   return {
     date: o.date,
     mesures: { noms: new Map(o.noms), domaines: new Map(o.domaines), hotes: new Map(o.hotes), spf: new Map(o.spf) },
     controles: {
-      noms: new Map(o.controleNoms),
+      noms: controleNoms,
       mx: new Map(o.controleMx),
       jour: o.date,
       reports: lireReports(o.reports),
@@ -890,7 +902,10 @@ async function principal(): Promise<number> {
   // Yesterday's observations, classified again with today's rules, with their own day and the agreements they carried
   // (B.6): the hysteresis compares today with them, and the agreements they hold may be carried today by the names not
   // controlled today, while what serves them is the same.
-  const veilleObs = o.veille === undefined ? null : lireObservations(o.veille);
+  const fichierSecondAvis = o["second-avis"] === undefined ? null : path.join(o["second-avis"], "second-avis.json.gz");
+  const secondAvis =
+    fichierSecondAvis !== null && existsSync(fichierSecondAvis) ? lireSecondAvis(readFileSync(fichierSecondAvis)) : null;
+  const veilleObs = o.veille === undefined ? null : lireObservations(o.veille, secondAvis);
   // A « yesterday » of the same day, or of a later one, is the day itself: a re-run of the assembly after the day was
   // kept as tomorrow's yesterday. Compared with itself, the day would pass the circuit breaker and the hysteresis at
   // once (the second review of B.8): refused, the run stops in red.

@@ -633,7 +633,7 @@ export const methode: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
+              "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). The other domains get a second opinion from another public resolver (Cloudflare), asked after the day’s publication and read the next day: a name is ‘confirmed’ as soon as both resolvers see the same companies. A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
             ],
             [
               "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
