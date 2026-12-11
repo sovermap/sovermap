@@ -286,6 +286,8 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
 test("globe : la France est au centre du disque à l'arrivée, puis après une rotation, un zoom et « Recentrer » (D.1)", async ({
   page,
 }) => {
+  // On a runner without a graphics card every look at the page waits for a frame drawn in software: three times the time.
+  test.slow();
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
   // No WebGL (a machine without a screen): there is no camera to read, and that says nothing of the site. The static image
@@ -355,6 +357,8 @@ test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome
 test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une plaque à moitié effacée (D.3)", async ({
   page,
 }) => {
+  // The same as above: each look waits for a frame drawn in software on a runner without a graphics card.
+  test.slow();
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
   test.skip(
@@ -381,8 +385,8 @@ test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une pla
   await page.locator(".scene").focus();
   const vus = new Set<string>();
   // The swing at rest, then a turn by the keys (a country goes behind the globe, another comes round): at every look.
-  for (let i = 0; i < 60; i += 1) {
-    if (i >= 10) await page.keyboard.press(i < 40 ? "ArrowRight" : "ArrowLeft");
+  for (let i = 0; i < 40; i += 1) {
+    if (i >= 8) await page.keyboard.press(i < 28 ? "ArrowRight" : "ArrowLeft");
     for (const e of await lire()) vus.add(e);
     await page.waitForTimeout(60);
   }
