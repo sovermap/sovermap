@@ -32,6 +32,12 @@
       "note": "valable jusqu'au 01/03/2027 à 22:59 UTC (sa vérification du 02/12/2026) ; l'horloge continue de tourner sans lui, seul son redéploiement l'attend"
     },
     {
+      "genre": "jeton",
+      "nom": "le mot de passe du compte INPI (sur le PC, pour les référentiels)",
+      "fin": "2027-12-11",
+      "note": "expire le 11/12/2027 ; le renouvellement est un geste du propriétaire ; l'INPI n'entre jamais dans la collecte quotidienne"
+    },
+    {
       "genre": "domaine",
       "nom": "le renouvellement de sovermap.com (la carte bancaire chez Cloudflare)",
       "fin": "2027-10-19",
