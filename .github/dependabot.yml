@@ -16,6 +16,12 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # What the collection runs on (chantier 6, B.6): its own group, first, so that its update never holds back the others'
+      # automatic merge (an update of these waits for a real trial: .github/workflows/fusion-dependabot.yml).
+      collecte:
+        applies-to: version-updates
+        patterns: ["dns-packet", "@leichtgewicht/ip-codec", "hyparquet", "tsx", "esbuild", "fsevents", "@esbuild/*"]
+        update-types: ["minor", "patch"]
       npm:
         applies-to: version-updates
         patterns: ["*"]

@@ -78,7 +78,9 @@ describe("the automatic merge of Dependabot", () => {
     expect(lire).toContain('[ -n "$NOMS" ] || touche=true');
     expect(lire).toContain('nom="${nom//[[:space:]]/}"');
     // What pipeline/ imports besides Node's own modules, and what runs it: each makes an update wait for the day's trial.
-    expect(lire).toContain('case "$nom" in dns-packet | hyparquet | tsx) touche=true ;; esac');
+    expect(lire).toContain(
+      'case "$nom" in dns-packet | @leichtgewicht/ip-codec | hyparquet | tsx | esbuild | fsevents | @esbuild/*) touche=true ;; esac',
+    );
     expect(lire).toContain("collecte: ${{ steps.collecte.outputs.touche }}");
     expect(travail("activer")).toContain("needs.lire.outputs.collecte == 'false'");
   });

@@ -81,7 +81,13 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
     }
     if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
     if (actions) raisons.push("une mise à jour des actions de GitHub, que seul Claude Code fusionne");
-    else if (fusionAutomatique && !pr.fusionAuto) raisons.push("sa fusion automatique est éteinte");
+    else if (fusionAutomatique && !pr.fusionAuto) {
+      raisons.push(
+        touchePipeline(pr.branche)
+          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et un essai réel (règle 0.5), puis Claude Code la fusionne"
+          : "sa fusion automatique est éteinte",
+      );
+    }
     const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
     // A fixed text: an age that changes every day would make each daily comment « new », an e-mail a day.
     if (age > 14) raisons.push("ouverte depuis plus de 14 jours");
@@ -140,9 +146,7 @@ export function workflowsFragiles(runs, seuil = 3) {
  */
 export function bulletinDejaEnvoye(autres, maintenant) {
   const mois = maintenant.toISOString().slice(0, 7);
-  return autres.some(
-    (r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime(),
-  );
+  return autres.some((r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime());
 }
 
 /**
@@ -231,6 +235,31 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
   };
 }
 
+/**
+ * The packages the collection runs on (chantier 6, B.6): what pipeline/ imports (dns-packet, hyparquet) and runs under
+ * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
+ * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
+ * and .github/dependabot.yml gives them a group of their own, so they never hold back the others.
+ */
+export const PAQUETS_DE_LA_COLLECTE = [
+  "dns-packet",
+  "@leichtgewicht/ip-codec",
+  "hyparquet",
+  "tsx",
+  "esbuild",
+  "fsevents",
+  "@esbuild/*",
+];
+
+/** Whether a Dependabot branch (« dependabot/npm_and_yarn/<package or group>-<version or hash> ») is for those packages. */
+export function touchePipeline(branche) {
+  const dernier = String(branche).split("/").slice(2).join("/");
+  if (dernier.startsWith("collecte-")) return true;
+  return PAQUETS_DE_LA_COLLECTE.some((nom) =>
+    nom.endsWith("/*") ? dernier.startsWith(nom.slice(0, -1)) : dernier.startsWith(`${nom}-`),
+  );
+}
+
 /** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
 export const SEUIL_CACHE_OCTETS = 7_000_000_000;
 export const LIMITE_CACHE_OCTETS = 10_000_000_000;
@@ -270,7 +299,8 @@ export function alertesSecurite(avis) {
       const corrigees = (Array.isArray(a.vulnerabilities) ? a.vulnerabilities : [])
         .map((v) => (typeof v?.first_patched_version === "string" ? v.first_patched_version : null))
         .filter((v) => v !== null);
-      const suite = corrigees.length === 0 ? "" : ` ; corrigée dans ${[...new Set(corrigees)].join(", ")}`;
+      // One fixing version a line of versions the advisory covers: the one of ours is among them.
+      const suite = corrigees.length === 0 ? "" : ` ; versions qui corrigent : ${[...new Set(corrigees)].join(", ")}`;
       return `${a.ghsa_id} (${String(a.severity ?? "gravité inconnue")}) : ${resume}${suite}`;
     });
 }

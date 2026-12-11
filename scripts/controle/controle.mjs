@@ -1,6 +1,7 @@
 // The daily and monthly checks (brief of chantier 3, A.5 and E.7):
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests,
-//                                                    the certificates of the domain;
+//                                                    the certificates of the domain, the size of the repository, the
+//                                                    Actions cache, the security advisories of Next.js and React;
 //   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines, security.txt
 //                                                    (and a deployment when the last one is too old), the major versions
 //                                                    waiting, the size of the repository, the month's archive, then the
@@ -36,6 +37,7 @@ import {
   LIMITE_CACHE_OCTETS,
   majeuresEnAttente,
   moisArchive,
+  PAQUETS_SECURITE,
   paquetsSurveilles,
   prochaineEcheance,
   SEUIL_CACHE_OCTETS,
@@ -287,8 +289,9 @@ async function tailleDuDepot() {
   const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
   note(`taille du dépôt : ${Math.round(taille / 1024)} Mo`);
   if (taille > 800 * 1024) {
+    // No live figure in the sentence (it would make each daily comment « new »): the figure is in the run's lines.
     await signaler(TITRES.donnees, [
-      `Le dépôt pèse ${Math.round(taille / 1024)} Mo (le seuil est de 800 Mo ; la décision se prend vers 1 Go, guide d'entretien).`,
+      "Le dépôt a dépassé le seuil de 800 Mo (la décision se prend vers 1 Go, guide d'entretien).",
     ]);
   } else await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous le seuil de 800 Mo.`);
 }
@@ -306,7 +309,8 @@ async function cacheDesActions() {
   );
   if (octets >= SEUIL_CACHE_OCTETS) {
     await signaler(TITRES.cache, [
-      `Le cache des Actions pèse ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (le seuil est de ${gigaoctets(SEUIL_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
+      // No live figure in the sentence: it would make every daily comment « new », an e-mail a day (the figure is in the run's lines).
+      `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
     ]);
   } else
     await clore(
@@ -323,8 +327,12 @@ async function cacheDesActions() {
 async function securite() {
   const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
   const paquets = paquetsSurveilles(JSON.parse(Buffer.from(contenu.content, "base64").toString("utf8")).dependencies);
-  if (paquets.length === 0) throw new Error("package.json : ni next ni react n'a une version lisible");
-  const alertes = alertesSecurite(await api(`advisories?ecosystem=npm&affects=${paquets.join(",")}&per_page=100`));
+  // Never a fail-open: a package without a readable version, or an answer that is not a list, ends the check in red.
+  if (paquets.length !== PAQUETS_SECURITE.length)
+    throw new Error("package.json : la version de next, de react ou de react-dom est illisible");
+  const avis = await api(`advisories?ecosystem=npm&affects=${paquets.join(",")}&per_page=100`);
+  if (!Array.isArray(avis)) throw new Error("la base d'avis de GitHub n'a pas répondu par une liste");
+  const alertes = alertesSecurite(avis);
   note(`sécurité de ${paquets.join(", ")} : ${alertes.length} alerte(s)`);
   if (alertes.length === 0) {
     await clore(TITRES.securite, `Plus aucune alerte de sécurité ne touche ${paquets.join(", ")}.`);

@@ -68,6 +68,8 @@ export function bulletin(etat: {
   prochaine: Echeance | null;
   points: readonly string[];
 }): { objet: string; corps: string };
+export const PAQUETS_DE_LA_COLLECTE: readonly string[];
+export function touchePipeline(branche: string): boolean;
 export const SEUIL_CACHE_OCTETS: number;
 export const LIMITE_CACHE_OCTETS: number;
 export function gigaoctets(octets: number): string;
