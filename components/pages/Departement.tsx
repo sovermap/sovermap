@@ -26,6 +26,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 export async function metadonneesDepartement(
   langue: Langue,
@@ -94,7 +95,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
         ]}
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
-      <h1 className="titre-page titre-marque">
+      <h1 className={`titre-page titre-marque${classeDeTitre(t.titrePage(departement.nom))}`}>
         <MarqueDeTitre />
         {t.titrePage(departement.nom)}
       </h1>

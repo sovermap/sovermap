@@ -36,6 +36,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 export async function metadonneesSociete(
   langue: Langue,
@@ -150,7 +151,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
         ]}
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page titre-marque">
+      <h1 className={`titre-page titre-marque${classeDeTitre(s.nom)}`}>
         <MarqueDeTitre horsUE={horsUE} />
         {s.nom}
       </h1>

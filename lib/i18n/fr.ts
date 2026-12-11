@@ -653,6 +653,10 @@ export const fr = {
       "Les changements d’hébergement confirmés par deux collectes successives, jour par jour. Un changement de liste, de référentiel ou de méthode n’y entre jamais.",
     etatInitial: `État initial${NBSP}: le premier jour publié, rien à comparer.`,
     reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
+    /** Said once at the top of the list: the days without a change are folded under it (chantier 6, E.3). */
+    noteJours: `Un jour où la méthode ou une liste change n’est pas comparé à la veille${NBSP}: rien n’y entre au journal.`,
+    autresJours: (n: number, texte: string) =>
+      n === 1 ? "1 autre jour, sans changement à montrer" : `${texte}${NBSP}autres jours, sans changement à montrer`,
     changements: (n: number, texte: string) =>
       n === 0
         ? "Aucun changement confirmé"

@@ -23,6 +23,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
 
 export async function metadonneesMinistere(
   langue: Langue,
@@ -89,7 +90,7 @@ export async function PageMinistere({ langue, params, searchParams }: PropsPageA
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
       {/* The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7). */}
-      <h1 className="titre-page titre-marque" lang={langueDesDonnees(langue)}>
+      <h1 className={`titre-page titre-marque${classeDeTitre(m.nom)}`} lang={langueDesDonnees(langue)}>
         <MarqueDeTitre />
         {m.nom}
       </h1>
