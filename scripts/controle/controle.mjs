@@ -1,6 +1,7 @@
 // The daily and monthly checks (brief of chantier 3, A.5 and E.7):
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests,
-//                                                    the certificates of the domain;
+//                                                    the certificates of the domain, the size of the repository, the
+//                                                    Actions cache, the security advisories of Next.js and React;
 //   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines, security.txt
 //                                                    (and a deployment when the last one is too old), the major versions
 //                                                    waiting, the size of the repository, the month's archive, then the
@@ -22,6 +23,7 @@ import tls from "node:tls";
 import {
   alertesDependabot,
   alertesEcheances,
+  alertesSecurite,
   bulletin,
   bulletinDejaEnvoye,
   CADENCE_MENSUELLE_JOURS,
@@ -31,9 +33,14 @@ import {
   deploiementDe,
   deploiementTropAncien,
   geste,
+  gigaoctets,
+  LIMITE_CACHE_OCTETS,
   majeuresEnAttente,
   moisArchive,
+  PAQUETS_SECURITE,
+  paquetsSurveilles,
   prochaineEcheance,
+  SEUIL_CACHE_OCTETS,
   TITRES,
   WORKFLOWS_PLANIFIES,
   workflowsEnEchec,
@@ -278,6 +285,67 @@ async function entretien() {
   }
 }
 
+/** The size of the repository, branch « donnees » included (the whole repository): the daily and the monthly checks. */
+async function tailleDuDepot() {
+  const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
+  note(`taille du dépôt : ${Math.round(taille / 1024)} Mo`);
+  if (taille > 800 * 1024) {
+    // No live figure in the sentence (it would make each daily comment « new »): the figure is in the run's lines.
+    await signaler(TITRES.donnees, [
+      "Le dépôt a dépassé le seuil de 800 Mo (la décision se prend vers 1 Go, guide d'entretien).",
+    ]);
+  } else await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous le seuil de 800 Mo.`);
+}
+
+/**
+ * The cache of the Actions (chantier 6, B.3): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
+ * collection's markers and halves live there. Warned at 7 GB, early enough to clean the caches the collection does not use.
+ */
+async function cacheDesActions() {
+  const usage = await api(`repos/${DEPOT}/actions/cache/usage`);
+  const octets = usage?.active_caches_size_in_bytes;
+  if (typeof octets !== "number") throw new Error("l'usage du cache n'est pas lisible");
+  note(
+    `cache des Actions : ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (${usage.active_caches_count ?? "?"} entrées)`,
+  );
+  if (octets >= SEUIL_CACHE_OCTETS) {
+    await signaler(TITRES.cache, [
+      // No live figure in the sentence: it would make every daily comment « new », an e-mail a day (the figure is in the run's lines).
+      `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
+    ]);
+  } else
+    await clore(
+      TITRES.cache,
+      `Le cache des Actions pèse ${gigaoctets(octets)}, sous le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)}.`,
+    );
+}
+
+/**
+ * Next.js and React (chantier 6, B.6): the versions of package.json on main, which production serves, against GitHub's
+ * database of advisories. An advisory that touches them opens the issue and sends the alert; the fix of an official
+ * security release is applied the same day (docs/urgence.md § 5).
+ */
+async function securite() {
+  const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
+  const paquets = paquetsSurveilles(JSON.parse(Buffer.from(contenu.content, "base64").toString("utf8")).dependencies);
+  // Never a fail-open: a package without a readable version, or an answer that is not a list, ends the check in red.
+  if (paquets.length !== PAQUETS_SECURITE.length)
+    throw new Error("package.json : la version de next, de react ou de react-dom est illisible");
+  const avis = await api(`advisories?ecosystem=npm&affects=${paquets.join(",")}&per_page=100`);
+  if (!Array.isArray(avis)) throw new Error("la base d'avis de GitHub n'a pas répondu par une liste");
+  const alertes = alertesSecurite(avis);
+  note(`sécurité de ${paquets.join(", ")} : ${alertes.length} alerte(s)`);
+  if (alertes.length === 0) {
+    await clore(TITRES.securite, `Plus aucune alerte de sécurité ne touche ${paquets.join(", ")}.`);
+  } else {
+    await signaler(TITRES.securite, [
+      `${alertes.length === 1 ? "Une alerte de sécurité touche" : `${alertes.length} alertes de sécurité touchent`} la version en production (${paquets.join(", ")}) :`,
+      ...alertes.map((a) => `- ${a}`),
+      "Une version de sécurité officielle de Next.js ou de React s'applique le jour même (docs/urgence.md § 5).",
+    ]);
+  }
+}
+
 async function dependabot() {
   const prs = (await api(`repos/${DEPOT}/pulls?state=open&per_page=100`)).filter(
     (p) => p.user?.login === "dependabot[bot]",
@@ -424,15 +492,7 @@ async function mensuel() {
       ]);
   });
 
-  await controle("taille", async () => {
-    const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
-    note(`taille du dépôt : ${Math.round(taille / 1024)} Mo`);
-    if (taille > 800 * 1024) {
-      await signaler(TITRES.donnees, [
-        `Le dépôt pèse ${Math.round(taille / 1024)} Mo (le seuil est de 800 Mo ; la décision se prend vers 1 Go, guide d'entretien).`,
-      ]);
-    } else await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous le seuil de 800 Mo.`);
-  });
+  await controle("taille", tailleDuDepot);
 
   await controle("archive", async () => {
     /** Whether the month's archive exists (its Release); any other error than « not found » stops the check. */
@@ -644,6 +704,9 @@ switch (MODE) {
     await controle("workflows", entretien);
     await controle("Dependabot", dependabot);
     await controle("certificats", certificats);
+    await controle("taille", tailleDuDepot);
+    await controle("cache", cacheDesActions);
+    await controle("sécurité de Next.js et de React", securite);
     break;
   case "mensuel":
     await controle("workflows", entretien);

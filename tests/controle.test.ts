@@ -4,6 +4,7 @@ import { DUREE_SECURITY_TXT_JOURS } from "../lib/securite-txt";
 import {
   alertesDependabot,
   alertesEcheances,
+  alertesSecurite,
   bulletin,
   bulletinDejaEnvoye,
   certificatAlerte,
@@ -12,9 +13,16 @@ import {
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
   geste,
+  gigaoctets,
+  LIMITE_CACHE_OCTETS,
   majeuresEnAttente,
   moisArchive,
+  PAQUETS_DE_LA_COLLECTE,
+  paquetsSurveilles,
   prochaineEcheance,
+  SEUIL_CACHE_OCTETS,
+  TITRES,
+  touchePipeline,
   WORKFLOWS_PLANIFIES,
   workflowsEnEchec,
   workflowsFragiles,
@@ -239,5 +247,147 @@ describe("the red runs of the month (C.3)", () => {
     expect(bulletinDejaEnvoye([{ created_at: "2026-11-02T20:23:00Z" }], decembre)).toBe(false);
     expect(bulletinDejaEnvoye([{ created_at: "2026-12-03T21:00:00Z" }], decembre)).toBe(false);
     expect(bulletinDejaEnvoye([], decembre)).toBe(false);
+  });
+});
+
+describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
+  it("watches Next.js and React at the exact versions of package.json, and leaves out one it cannot read", () => {
+    expect(paquetsSurveilles({ next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1", autre: "1.0.0" })).toEqual([
+      "next@16.5.0",
+      "react@19.3.1",
+      "react-dom@19.3.1",
+    ]);
+    expect(paquetsSurveilles({ next: "^16.5.0", react: "latest", "react-dom": "~19.3.1" })).toEqual([
+      "next@16.5.0",
+      "react-dom@19.3.1",
+    ]);
+    expect(paquetsSurveilles({})).toEqual([]);
+    expect(paquetsSurveilles(undefined)).toEqual([]);
+  });
+
+  it("turns each advisory that is not withdrawn into one line, with its fix; withdrawn or malformed ones say nothing", () => {
+    const lignes = alertesSecurite([
+      {
+        ghsa_id: "GHSA-aaaa-bbbb-cccc",
+        severity: "high",
+        summary: "Denial of service\nin a route   handler",
+        withdrawn_at: null,
+        vulnerabilities: [
+          { first_patched_version: "16.5.9" },
+          { first_patched_version: "16.5.9" },
+          { first_patched_version: null },
+        ],
+      },
+      { ghsa_id: "GHSA-dddd-eeee-ffff", severity: "low", summary: "x", withdrawn_at: "2026-12-01T00:00:00Z" },
+      { summary: "no id" },
+      null,
+    ]);
+    expect(lignes).toEqual([
+      "GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; versions qui corrigent : 16.5.9",
+    ]);
+    expect(alertesSecurite([{ ghsa_id: "GHSA-1", summary: "s" }])).toEqual(["GHSA-1 (gravité inconnue) : s"]);
+    expect(alertesSecurite({ message: "Not Found" })).toEqual([]);
+    expect(alertesSecurite([{ ghsa_id: "GHSA-2", summary: "y".repeat(500) }])[0]?.length).toBeLessThan(160);
+  });
+
+  it("warns at 7 GB of the 10 GB of the Actions cache, with the figures in French", () => {
+    expect(SEUIL_CACHE_OCTETS).toBe(7_000_000_000);
+    expect(LIMITE_CACHE_OCTETS).toBe(10_000_000_000);
+    expect(gigaoctets(3_183_382_137)).toBe("3,2 Go");
+    expect(gigaoctets(SEUIL_CACHE_OCTETS)).toBe("7,0 Go");
+  });
+
+  it("gives the two new kinds of issue their own title, one issue each, known to the robots", () => {
+    expect(TITRES.cache).toBe("Cache des Actions presque plein");
+    expect(TITRES.securite).toBe("Next.js ou React : une alerte de sécurité");
+    expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);
+    const script = readFileSync("scripts/controle/controle.mjs", "utf8");
+    const debut = script.indexOf('case "quotidien":');
+    const quotidien = script.slice(debut, script.indexOf("break;", debut));
+    for (const ligne of [
+      'await controle("taille", tailleDuDepot);',
+      'await controle("cache", cacheDesActions);',
+      'await controle("sécurité de Next.js et de React", securite);',
+    ]) {
+      expect(quotidien).toContain(ligne);
+    }
+  });
+});
+
+describe("what the collection runs on (chantier 6, B.6)", () => {
+  it("names, from the lock file, every package the collection's runtime needs (dns-packet, hyparquet, tsx and what they load)", () => {
+    const lock = (
+      JSON.parse(readFileSync("package-lock.json", "utf8")) as {
+        packages: Record<
+          string,
+          { dependencies?: Record<string, string>; optionalDependencies?: Record<string, string> }
+        >;
+      }
+    ).packages;
+    const parNom = new Map(
+      Object.entries(lock)
+        .filter(([k]) => k !== "")
+        .map(([k, v]) => [k.replace(/^.*node_modules\//, ""), v]),
+    );
+    const vus = new Set<string>();
+    const visiter = (nom: string): void => {
+      const v = parNom.get(nom);
+      if (v === undefined || vus.has(nom)) return;
+      vus.add(nom);
+      for (const d of Object.keys({ ...v.dependencies, ...v.optionalDependencies })) visiter(d);
+    };
+    for (const racine of ["dns-packet", "hyparquet", "tsx"]) visiter(racine);
+    const couvert = (nom: string) =>
+      PAQUETS_DE_LA_COLLECTE.some((p) => (p.endsWith("/*") ? nom.startsWith(p.slice(0, -1)) : nom === p));
+    expect([...vus].filter((n) => !couvert(n))).toEqual([]);
+    // The same list is in the workflow's step and in Dependabot's group.
+    const flux = readFileSync(".github/workflows/fusion-dependabot.yml", "utf8");
+    const groupe = readFileSync(".github/dependabot.yml", "utf8");
+    for (const p of PAQUETS_DE_LA_COLLECTE) {
+      expect(flux, p).toContain(p);
+      expect(groupe, p).toContain(`"${p}"`);
+    }
+    // And what pipeline/ imports besides Node's own modules is on it (a new import must be added to the list).
+    const importes = new Set<string>();
+    const lire = (dossier: string): void => {
+      for (const e of readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = `${dossier}/${e.name}`;
+        if (e.isDirectory()) lire(chemin);
+        else if (e.name.endsWith(".ts") && !e.name.endsWith(".test.ts"))
+          for (const m of readFileSync(chemin, "utf8").matchAll(/from "((?:@[^/"]+\/)?[^./"][^/"]*)(?:\/[^"]*)?"/g))
+            importes.add(m[1] as string);
+      }
+    };
+    lire("pipeline");
+    expect([...importes].filter((n) => !n.startsWith("node:") && !couvert(n))).toEqual([]);
+  });
+
+  it("tells a Dependabot branch for those packages from another, and says why the merge waits", () => {
+    expect(touchePipeline("dependabot/npm_and_yarn/tsx-4.24.0")).toBe(true);
+    expect(touchePipeline("dependabot/npm_and_yarn/esbuild-0.28.3")).toBe(true);
+    expect(touchePipeline("dependabot/npm_and_yarn/@esbuild/linux-x64-0.28.3")).toBe(true);
+    expect(touchePipeline("dependabot/npm_and_yarn/collecte-1a2b3c")).toBe(true);
+    expect(touchePipeline("dependabot/npm_and_yarn/tsx-extra-1.0.0")).toBe(true); // a prefix: the careful reading
+    expect(touchePipeline("dependabot/npm_and_yarn/npm-9f8e7d")).toBe(false);
+    expect(touchePipeline("dependabot/npm_and_yarn/next-16.5.1")).toBe(false);
+    const attente = alertesDependabot(
+      [
+        pr(
+          7,
+          "chore(deps): bump tsx from 4.23.15 to 4.24.0",
+          "dependabot/npm_and_yarn/tsx-4.24.0",
+          "2026-12-02T10:00:00Z",
+        ),
+      ],
+      maintenant,
+      true,
+    );
+    expect(attente[0]?.raisons.join(" ")).toContain("essai réel (règle 0.5)");
+    const autre = alertesDependabot(
+      [pr(8, "chore(deps): bump x from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/x-1.0.1", "2026-12-02T10:00:00Z")],
+      maintenant,
+      true,
+    );
+    expect(autre[0]?.raisons.join(" ")).toContain("sa fusion automatique est éteinte");
   });
 });

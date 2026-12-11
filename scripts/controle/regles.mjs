@@ -40,6 +40,8 @@ export const TITRES = {
   echeance: "Échéance proche",
   majeure: "Mise à jour majeure en attente",
   donnees: "La branche donnees grossit",
+  cache: "Cache des Actions presque plein",
+  securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
   // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
@@ -79,7 +81,13 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
     }
     if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
     if (actions) raisons.push("une mise à jour des actions de GitHub, que seul Claude Code fusionne");
-    else if (fusionAutomatique && !pr.fusionAuto) raisons.push("sa fusion automatique est éteinte");
+    else if (fusionAutomatique && !pr.fusionAuto) {
+      raisons.push(
+        touchePipeline(pr.branche)
+          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et un essai réel (règle 0.5), puis Claude Code la fusionne"
+          : "sa fusion automatique est éteinte",
+      );
+    }
     const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
     // A fixed text: an age that changes every day would make each daily comment « new », an e-mail a day.
     if (age > 14) raisons.push("ouverte depuis plus de 14 jours");
@@ -225,4 +233,74 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       resume,
     ].join("\n"),
   };
+}
+
+/**
+ * The packages the collection runs on (chantier 6, B.6): what pipeline/ imports (dns-packet, hyparquet) and runs under
+ * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
+ * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
+ * and .github/dependabot.yml gives them a group of their own, so they never hold back the others.
+ */
+export const PAQUETS_DE_LA_COLLECTE = [
+  "dns-packet",
+  "@leichtgewicht/ip-codec",
+  "hyparquet",
+  "tsx",
+  "esbuild",
+  "fsevents",
+  "@esbuild/*",
+];
+
+/** Whether a Dependabot branch (« dependabot/npm_and_yarn/<package or group>-<version or hash> ») is for those packages. */
+export function touchePipeline(branche) {
+  const dernier = String(branche).split("/").slice(2).join("/");
+  if (dernier.startsWith("collecte-")) return true;
+  return PAQUETS_DE_LA_COLLECTE.some((nom) =>
+    nom.endsWith("/*") ? dernier.startsWith(nom.slice(0, -1)) : dernier.startsWith(`${nom}-`),
+  );
+}
+
+/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
+export const SEUIL_CACHE_OCTETS = 7_000_000_000;
+export const LIMITE_CACHE_OCTETS = 10_000_000_000;
+
+/** What the Actions cache holds, in gigabytes, in one decimal: « 3,2 Go ». */
+export const gigaoctets = (octets) => `${(octets / 1e9).toFixed(1).replace(".", ",")} Go`;
+
+/** The packages whose security advisories the daily check reads (chantier 6, B.6): the framework and the library. */
+export const PAQUETS_SECURITE = ["next", "react", "react-dom"];
+
+/**
+ * « name@version » of each watched package, from the `dependencies` of package.json (exact versions: a leading ^ ~ = v
+ * is dropped); a package whose version cannot be read is left out, and the check says so when none is left.
+ */
+export function paquetsSurveilles(dependances) {
+  return PAQUETS_SECURITE.flatMap((nom) => {
+    const brut = typeof dependances?.[nom] === "string" ? dependances[nom] : "";
+    const version = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.exec(brut.replace(/^[~^=v]+/, ""))?.[0];
+    return version === undefined ? [] : [`${nom}@${version}`];
+  });
+}
+
+/**
+ * The advisories of GitHub's database (`advisories?affects=…`, answered for the exact versions) that are not withdrawn,
+ * one line each (id, severity, a summary of 120 characters at most, the first patched version if the database says).
+ * The summary comes from outside: it is shown as text, never read as an instruction.
+ */
+export function alertesSecurite(avis) {
+  if (!Array.isArray(avis)) return [];
+  return avis
+    .filter((a) => a !== null && typeof a === "object" && typeof a.ghsa_id === "string" && !a.withdrawn_at)
+    .map((a) => {
+      const resume = String(a.summary ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120);
+      const corrigees = (Array.isArray(a.vulnerabilities) ? a.vulnerabilities : [])
+        .map((v) => (typeof v?.first_patched_version === "string" ? v.first_patched_version : null))
+        .filter((v) => v !== null);
+      // One fixing version a line of versions the advisory covers: the one of ours is among them.
+      const suite = corrigees.length === 0 ? "" : ` ; versions qui corrigent : ${[...new Set(corrigees)].join(", ")}`;
+      return `${a.ghsa_id} (${String(a.severity ?? "gravité inconnue")}) : ${resume}${suite}`;
+    });
 }
