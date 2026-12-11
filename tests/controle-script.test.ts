@@ -87,6 +87,17 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/contents/etat.json" && scenario.etat) {
     return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
   }
+  if (methode === "GET" && chemin === "repos/exemple/depot/actions/cache/usage") {
+    return reponse(200, { active_caches_size_in_bytes: scenario.cache ?? 1000000000, active_caches_count: 12 });
+  }
+  if (methode === "GET" && chemin === "repos/exemple/depot/contents/package.json") {
+    const dependencies = scenario.dependances ?? { next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1" };
+    return reponse(200, { content: Buffer.from(JSON.stringify({ dependencies })).toString("base64") });
+  }
+  if (methode === "GET" && chemin === "advisories") {
+    appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin: "advisories?" + u.searchParams.get("affects"), corps: null }) + "\\n");
+    return reponse(200, scenario.avis ?? []);
+  }
   if (chemin.endsWith("/lock") && (methode === "PUT" || methode === "DELETE")) {
     if (methode === "PUT" && scenario.verrouRefuse) return reponse(500, { message: "Server Error" });
     verrous.set(numero, methode === "PUT");
@@ -353,6 +364,50 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=false");
   });
 
+  it("« quotidien » reads the exact versions of Next.js and React, the Actions cache and the size, and stays silent when all is well", () => {
+    const r = lancer("quotidien", { workflows: ACTIFS });
+    expect(r.appels.some((a) => a.chemin === "advisories?next@16.5.0,react@19.3.1,react-dom@19.3.1")).toBe(true);
+    expect(r.appels.some((a) => a.chemin === "repos/exemple/depot/actions/cache/usage")).toBe(true);
+    expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » opens an issue, with an e-mail, when an advisory touches Next.js (B.6)", () => {
+    const avis = [
+      {
+        ghsa_id: "GHSA-aaaa-bbbb-cccc",
+        severity: "high",
+        summary: "Denial of service in a route handler",
+        withdrawn_at: null,
+        vulnerabilities: [{ first_patched_version: "16.5.9" }],
+      },
+    ];
+    const r = lancer("quotidien", { workflows: ACTIFS, avis });
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Next.js ou React : une alerte de sécurité");
+    expect(String(creee?.corps?.["body"])).toContain(
+      "GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; corrigée dans 16.5.9",
+    );
+    expect(r.sortie).toContain("alerte=true");
+    // A withdrawn advisory says nothing.
+    const retire = lancer("quotidien", {
+      workflows: ACTIFS,
+      avis: [{ ...avis[0], withdrawn_at: "2026-12-01T00:00:00Z" }],
+    });
+    expect(retire.appels.filter((a) => a.methode === "POST")).toEqual([]);
+  });
+
+  it("« quotidien » warns at 7 GB of the Actions cache, and ends in red when the versions cannot be read (B.3)", () => {
+    const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000 });
+    const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Cache des Actions presque plein");
+    expect(String(creee?.corps?.["body"])).toContain("7,5 Go sur 10,0 Go");
+    const sous = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
+    expect(sous.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    const illisible = lancer("quotidien", { workflows: ACTIFS, dependances: { next: "latest" } });
+    expect(illisible.code).toBe(1);
+    expect(illisible.sortie).toContain("alerte=true");
+  });
+
   it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with an e-mail", () => {
     const pr = {
       number: 12,
@@ -416,7 +471,15 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       mensuels: [{ id: 1, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
       // A workflow of main whose last run is red: a point no issue carries.
       executions: [
-        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-02T10:00:00Z" },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "push",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-02T10:00:00Z",
+        },
       ],
     });
     expect(r.code, r.erreurs).toBe(0);
@@ -449,14 +512,45 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
   it("« mensuel » reads past the first page of runs, ignores a fork's and a run of unknown origin, and says a cut list", () => {
     const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const depot = { full_name: "exemple/depot" };
-    const vert = (i: number) => ({ workflow_id: 1000 + i, name: `W${i}`, event: "push", head_branch: "main", head_repository: depot, conclusion: "success", created_at: "2026-12-01T10:00:00Z" });
+    const vert = (i: number) => ({
+      workflow_id: 1000 + i,
+      name: `W${i}`,
+      event: "push",
+      head_branch: "main",
+      head_repository: depot,
+      conclusion: "success",
+      created_at: "2026-12-01T10:00:00Z",
+    });
     // 150 green runs of 150 workflows, then, on the SECOND page, a workflow whose last run is red; a fork's run and a run
     // without origin both « repair » it later, and must repair nothing.
     const executions = [
       ...Array.from({ length: 100 }, (_, i) => vert(i)),
-      { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: depot, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
-      { workflow_id: 2, name: "CI", event: "pull_request_target", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
-      { workflow_id: 2, name: "CI", event: "dynamic", head_branch: "main", conclusion: "success", created_at: "2026-12-06T10:00:00Z" },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "push",
+        head_branch: "main",
+        head_repository: depot,
+        conclusion: "timed_out",
+        created_at: "2026-12-02T10:00:00Z",
+      },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "pull_request_target",
+        head_branch: "main",
+        head_repository: { full_name: "autre/depot" },
+        conclusion: "success",
+        created_at: "2026-12-05T10:00:00Z",
+      },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "dynamic",
+        head_branch: "main",
+        conclusion: "success",
+        created_at: "2026-12-06T10:00:00Z",
+      },
     ];
     const r = lancer("mensuel", {
       workflows: ACTIFS,
@@ -495,12 +589,52 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       ],
       executions: [
         // « Collecte » failed, then was repaired by a later run: no point. « CI » timed out and was never repaired.
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-03T02:16:00Z" },
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "success", created_at: "2026-12-04T04:17:00Z" },
-        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
+        {
+          workflow_id: 1,
+          name: "Collecte",
+          event: "schedule",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-03T02:16:00Z",
+        },
+        {
+          workflow_id: 1,
+          name: "Collecte",
+          event: "schedule",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "success",
+          created_at: "2026-12-04T04:17:00Z",
+        },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "push",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "timed_out",
+          created_at: "2026-12-02T10:00:00Z",
+        },
         // A fork's pull request from a branch it named « main » (a green run of the same workflow, later): it repairs nothing.
-        { workflow_id: 2, name: "CI", event: "pull_request", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
-        { workflow_id: 3, name: "Essai", event: "pull_request", head_branch: "feat/essai", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-04T10:00:00Z" },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "pull_request",
+          head_branch: "main",
+          head_repository: { full_name: "autre/depot" },
+          conclusion: "success",
+          created_at: "2026-12-05T10:00:00Z",
+        },
+        {
+          workflow_id: 3,
+          name: "Essai",
+          event: "pull_request",
+          head_branch: "feat/essai",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-04T10:00:00Z",
+        },
       ],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
     });

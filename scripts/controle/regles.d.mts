@@ -10,6 +10,8 @@ export const TITRES: Readonly<
     | "echeance"
     | "majeure"
     | "donnees"
+    | "cache"
+    | "securite"
     | "archive",
     string
   >
@@ -66,3 +68,9 @@ export function bulletin(etat: {
   prochaine: Echeance | null;
   points: readonly string[];
 }): { objet: string; corps: string };
+export const SEUIL_CACHE_OCTETS: number;
+export const LIMITE_CACHE_OCTETS: number;
+export function gigaoctets(octets: number): string;
+export const PAQUETS_SECURITE: readonly string[];
+export function paquetsSurveilles(dependances: Readonly<Record<string, unknown>> | null | undefined): string[];
+export function alertesSecurite(avis: unknown): string[];

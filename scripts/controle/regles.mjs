@@ -40,6 +40,8 @@ export const TITRES = {
   echeance: "Échéance proche",
   majeure: "Mise à jour majeure en attente",
   donnees: "La branche donnees grossit",
+  cache: "Cache des Actions presque plein",
+  securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
   // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
@@ -138,7 +140,9 @@ export function workflowsFragiles(runs, seuil = 3) {
  */
 export function bulletinDejaEnvoye(autres, maintenant) {
   const mois = maintenant.toISOString().slice(0, 7);
-  return autres.some((r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime());
+  return autres.some(
+    (r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime(),
+  );
 }
 
 /**
@@ -225,4 +229,48 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       resume,
     ].join("\n"),
   };
+}
+
+/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
+export const SEUIL_CACHE_OCTETS = 7_000_000_000;
+export const LIMITE_CACHE_OCTETS = 10_000_000_000;
+
+/** What the Actions cache holds, in gigabytes, in one decimal: « 3,2 Go ». */
+export const gigaoctets = (octets) => `${(octets / 1e9).toFixed(1).replace(".", ",")} Go`;
+
+/** The packages whose security advisories the daily check reads (chantier 6, B.6): the framework and the library. */
+export const PAQUETS_SECURITE = ["next", "react", "react-dom"];
+
+/**
+ * « name@version » of each watched package, from the `dependencies` of package.json (exact versions: a leading ^ ~ = v
+ * is dropped); a package whose version cannot be read is left out, and the check says so when none is left.
+ */
+export function paquetsSurveilles(dependances) {
+  return PAQUETS_SECURITE.flatMap((nom) => {
+    const brut = typeof dependances?.[nom] === "string" ? dependances[nom] : "";
+    const version = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.exec(brut.replace(/^[~^=v]+/, ""))?.[0];
+    return version === undefined ? [] : [`${nom}@${version}`];
+  });
+}
+
+/**
+ * The advisories of GitHub's database (`advisories?affects=…`, answered for the exact versions) that are not withdrawn,
+ * one line each (id, severity, a summary of 120 characters at most, the first patched version if the database says).
+ * The summary comes from outside: it is shown as text, never read as an instruction.
+ */
+export function alertesSecurite(avis) {
+  if (!Array.isArray(avis)) return [];
+  return avis
+    .filter((a) => a !== null && typeof a === "object" && typeof a.ghsa_id === "string" && !a.withdrawn_at)
+    .map((a) => {
+      const resume = String(a.summary ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 120);
+      const corrigees = (Array.isArray(a.vulnerabilities) ? a.vulnerabilities : [])
+        .map((v) => (typeof v?.first_patched_version === "string" ? v.first_patched_version : null))
+        .filter((v) => v !== null);
+      const suite = corrigees.length === 0 ? "" : ` ; corrigée dans ${[...new Set(corrigees)].join(", ")}`;
+      return `${a.ghsa_id} (${String(a.severity ?? "gravité inconnue")}) : ${resume}${suite}`;
+    });
 }

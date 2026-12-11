@@ -4,6 +4,7 @@ import { DUREE_SECURITY_TXT_JOURS } from "../lib/securite-txt";
 import {
   alertesDependabot,
   alertesEcheances,
+  alertesSecurite,
   bulletin,
   bulletinDejaEnvoye,
   certificatAlerte,
@@ -12,9 +13,14 @@ import {
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
   geste,
+  gigaoctets,
+  LIMITE_CACHE_OCTETS,
   majeuresEnAttente,
   moisArchive,
+  paquetsSurveilles,
   prochaineEcheance,
+  SEUIL_CACHE_OCTETS,
+  TITRES,
   WORKFLOWS_PLANIFIES,
   workflowsEnEchec,
   workflowsFragiles,
@@ -239,5 +245,65 @@ describe("the red runs of the month (C.3)", () => {
     expect(bulletinDejaEnvoye([{ created_at: "2026-11-02T20:23:00Z" }], decembre)).toBe(false);
     expect(bulletinDejaEnvoye([{ created_at: "2026-12-03T21:00:00Z" }], decembre)).toBe(false);
     expect(bulletinDejaEnvoye([], decembre)).toBe(false);
+  });
+});
+
+describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
+  it("watches Next.js and React at the exact versions of package.json, and leaves out one it cannot read", () => {
+    expect(paquetsSurveilles({ next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1", autre: "1.0.0" })).toEqual([
+      "next@16.5.0",
+      "react@19.3.1",
+      "react-dom@19.3.1",
+    ]);
+    expect(paquetsSurveilles({ next: "^16.5.0", react: "latest", "react-dom": "~19.3.1" })).toEqual([
+      "next@16.5.0",
+      "react-dom@19.3.1",
+    ]);
+    expect(paquetsSurveilles({})).toEqual([]);
+    expect(paquetsSurveilles(undefined)).toEqual([]);
+  });
+
+  it("turns each advisory that is not withdrawn into one line, with its fix; withdrawn or malformed ones say nothing", () => {
+    const lignes = alertesSecurite([
+      {
+        ghsa_id: "GHSA-aaaa-bbbb-cccc",
+        severity: "high",
+        summary: "Denial of service\nin a route   handler",
+        withdrawn_at: null,
+        vulnerabilities: [
+          { first_patched_version: "16.5.9" },
+          { first_patched_version: "16.5.9" },
+          { first_patched_version: null },
+        ],
+      },
+      { ghsa_id: "GHSA-dddd-eeee-ffff", severity: "low", summary: "x", withdrawn_at: "2026-12-01T00:00:00Z" },
+      { summary: "no id" },
+      null,
+    ]);
+    expect(lignes).toEqual([
+      "GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; corrigée dans 16.5.9",
+    ]);
+    expect(alertesSecurite([{ ghsa_id: "GHSA-1", summary: "s" }])).toEqual(["GHSA-1 (gravité inconnue) : s"]);
+    expect(alertesSecurite({ message: "Not Found" })).toEqual([]);
+    expect(alertesSecurite([{ ghsa_id: "GHSA-2", summary: "y".repeat(500) }])[0]?.length).toBeLessThan(160);
+  });
+
+  it("warns at 7 GB of the 10 GB of the Actions cache, with the figures in French", () => {
+    expect(SEUIL_CACHE_OCTETS).toBe(7_000_000_000);
+    expect(LIMITE_CACHE_OCTETS).toBe(10_000_000_000);
+    expect(gigaoctets(3_183_382_137)).toBe("3,2 Go");
+    expect(gigaoctets(SEUIL_CACHE_OCTETS)).toBe("7,0 Go");
+  });
+
+  it("gives the two new kinds of issue their own title, one issue each, known to the robots", () => {
+    expect(TITRES.cache).toBe("Cache des Actions presque plein");
+    expect(TITRES.securite).toBe("Next.js ou React : une alerte de sécurité");
+    expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);
+    const quotidien = readFileSync("scripts/controle/controle.mjs", "utf8");
+    for (const nom of ["tailleDuDepot", "cacheDesActions", "securite"]) {
+      expect(quotidien).toContain(
+        `await controle("${nom === "securite" ? "sécurité de Next.js et de React" : nom === "tailleDuDepot" ? "taille" : "cache"}", ${nom});`,
+      );
+    }
   });
 });

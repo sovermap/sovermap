@@ -11,7 +11,9 @@ name: Fusion automatique de Dependabot
 # CodeQL's merge protection leaves out Dependabot's pull requests analysed by the default setup. So the squash's message
 # is fixed here, never the pull request's text (its release notes could name anyone): what enters main is package.json,
 # package-lock.json and the pull request's title (« Bump … from … to … »). The delay of 7 days is Dependabot's own
-# (.github/dependabot.yml); a security update is never delayed. Its merge starts no workflow (an event of
+# (.github/dependabot.yml); a security update is never delayed, and never waits for a fresh review (chantier 6, B.6) unless it
+# touches the collection: dns-packet, hyparquet and tsx are what its code runs on (pipeline/), so an update of one of them
+# gets no automatic merge, and waits for the day's publication and a real trial (rule 0.5), merged by Claude Code. Its merge starts no workflow (an event of
 # GITHUB_TOKEN): the daily run of the deployment ships it (deploiement.yml), and the daily check says what waits (a
 # pull request of Dependabot whose automatic merge is off while this file exists, or open for more than 14 days:
 # scripts/controle/controle.mjs). Never « pull_request_target »; no checkout; no code of the pull request runs.
@@ -41,6 +43,7 @@ jobs:
     outputs:
       ecosysteme: ${{ steps.metadonnees.outputs.package-ecosystem }}
       genre: ${{ steps.metadonnees.outputs.update-type }}
+      noms: ${{ steps.metadonnees.outputs.dependency-names }}
     steps:
       - id: metadonnees
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
@@ -51,7 +54,10 @@ jobs:
     if: >-
       needs.lire.outputs.ecosysteme == 'npm_and_yarn' &&
       (needs.lire.outputs.genre == 'version-update:semver-patch' ||
-      needs.lire.outputs.genre == 'version-update:semver-minor')
+      needs.lire.outputs.genre == 'version-update:semver-minor') &&
+      !contains(format(',{0},', needs.lire.outputs.noms), ',dns-packet,') &&
+      !contains(format(',{0},', needs.lire.outputs.noms), ',hyparquet,') &&
+      !contains(format(',{0},', needs.lire.outputs.noms), ',tsx,')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

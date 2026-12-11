@@ -70,6 +70,17 @@ describe("the automatic merge of Dependabot", () => {
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
   });
 
+  it("leaves to Claude Code an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
+    expect(travail("lire")).toContain("noms: ${{ steps.metadonnees.outputs.dependency-names }}");
+    const activer = travail("activer");
+    // What pipeline/ imports besides Node's own modules, and what runs it: each makes an update wait for the day's trial.
+    for (const nom of ["dns-packet", "hyparquet", "tsx"]) {
+      expect(activer).toContain(`!contains(format(',{0},', needs.lire.outputs.noms), ',${nom},')`);
+    }
+    // The names reach an expression of the condition only, never the script.
+    expect(activer.slice(activer.indexOf("run:"))).not.toContain("outputs.noms");
+  });
+
   it("is the file the daily check looks for", () => {
     expect(readFileSync("scripts/controle/controle.mjs", "utf8")).toContain(".github/workflows/fusion-dependabot.yml");
   });
