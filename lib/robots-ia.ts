@@ -1,6 +1,6 @@
 // The robots policy (brief of chantier 3, C3-2 and E.4): the robots that collect pages to train AI models stay out of
 // the radiographies; search engines, and the assistants that read a page because a person asked, stay welcome. Each
-// entry comes from its company's own page, read on 29/11/2026 (docs/referencement.md, « Les robots »). Pure, with no
+// entry comes from its company's own page, read on 29/11/2026 and read again on 11/12/2026 (docs/referencement.md, « Les robots »). Pure, with no
 // import: robots.txt (app/robots.ts), the firewall rule of Vercel (its copy in docs/referencement.md) and the tests
 // share it. No `@/` alias here: scripts read this file too.
 

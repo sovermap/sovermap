@@ -294,7 +294,7 @@ const SECTION_GLOSSAIRE: Section = {
         [
           "‘State’ scope: the domains under ",
           { valeur: ".gouv.fr" },
-          ", plus those of the State’s services and establishments listed by the Référentiel de l’organisation administrative de l’État (DILA) and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the ",
+          ", plus those of the services and establishments of the French State listed by the Référentiel de l’organisation administrative de l’État (DILA) and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the ",
           { lien: "Quality", vers: "/en/qualite" },
           " page.",
         ],
@@ -584,7 +584,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The signs of the site. In the data, blue means one thing only: “outside the European Union”. A thread, a figure, a disc or a bar in blue speaks of a company whose retained headquarters is outside the Union. The small mark before the title of each page follows the same rule: its arc turns blue when the page speaks of a thread outside the Union (the Atlas, a country, a company or a radiograph whose retained headquarters is outside the Union), and a line in words says it again: the colour is never alone. In the header, in the footer and on the not-found page, the mark keeps the colour of the text.",
+            "Blue means one thing only: the retained headquarters is outside the European Union. The colour is never alone: a line in words says it again.",
           ],
         },
       ],
@@ -603,7 +603,7 @@ export const methode: PageDeTexte = soignee({
           paragraphe: [
             "The headline figure covers the ‘State’ scope: the domains under ",
             { valeur: ".gouv.fr" },
-            ", plus those of the State’s services and establishments listed by DILA’s Référentiel and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the Quality page. The figure limited to the domains under ",
+            ", plus those of the services and establishments of the French State listed by DILA’s Référentiel and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the Quality page. The figure limited to the domains under ",
             { valeur: ".gouv.fr" },
             " is published alongside.",
           ],
@@ -1027,11 +1027,11 @@ export const planDuSite: PageDeTexte = soignee({
           liste: [
             [
               { lien: "The Atlas", vers: "/en" },
-              ": the share of the State’s sites that depend on a headquarters outside the European Union, the countries of the headquarters, and the search for a domain.",
+              ": the share of French government sites that depend on a headquarters outside the European Union, the countries of the headquarters, and the search for a domain.",
             ],
             [
               { lien: "The ministries", vers: "/en/ministeres" },
-              " and the State services, each with its domains; ",
+              " and the government services, each with its domains; ",
               { lien: "Compare two ministries", vers: "/en/ministeres/comparer" },
               ".",
             ],
@@ -1060,7 +1060,7 @@ export const planDuSite: PageDeTexte = soignee({
             [{ lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, "."],
             [
               { lien: "Questions and glossary", vers: "/en/questions-frequentes" },
-              ": who hosts the State’s websites, in the day’s figures, and what the words mean.",
+              ": who hosts French government websites, in the day’s figures, and what the words mean.",
             ],
             [
               { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
@@ -1109,7 +1109,7 @@ export const planDuSite: PageDeTexte = soignee({
 const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
   {
     ancre: "qui-heberge",
-    question: "Who hosts the French State’s websites?",
+    question: "Who hosts French government websites?",
     blocs: [
       {
         paragraphe: [
@@ -1133,7 +1133,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "en-france",
-    question: "Are the State’s websites hosted in France?",
+    question: "Are French government websites hosted in France?",
     blocs: [
       {
         paragraphe: [
@@ -1153,7 +1153,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "hors-ue",
-    question: "What share of the State’s websites depends on a headquarters outside the European Union?",
+    question: "What share of French government websites depends on a headquarters outside the European Union?",
     blocs: [
       {
         paragraphe: [
@@ -1217,7 +1217,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "etatsUnis" },
-          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in the United States, whatever the level of proof; the page for the ",
+          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in the United States, whatever the confidence level; the page for the ",
           { lien: "United States", vers: "/en/pays/etats-unis" },
           " lists these operators. The texts, cited and dated, are in ",
           { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" },
@@ -1264,7 +1264,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "hebergeurs-francais",
-    question: "Which French hosts serve the State’s websites?",
+    question: "Which French hosts serve government websites?",
     blocs: [
       {
         paragraphe: [
@@ -1272,7 +1272,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "france" },
-          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in France, whatever the level of proof. The page of ",
+          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in France, whatever the confidence level. The page of ",
           { lien: "France", vers: "/en/pays/france" },
           " lists these operators, each with its domains.",
         ],
@@ -1286,7 +1286,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "societes",
-    question: "Which companies or public bodies serve the State’s websites?",
+    question: "Which companies or public bodies serve French government websites?",
     blocs: [
       {
         paragraphe: [
@@ -1311,7 +1311,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "jour" },
           ", ",
           { donnee: "ministeres" },
-          " ministries and State services have their page in ",
+          " ministries and government services have their page in ",
           { lien: "The ministries", vers: "/en/ministeres" },
           ": for each, its sites, the company or the body that serves each of them, and the country of its headquarters or of its parent company’s. ",
           { lien: "Compare two ministries", vers: "/en/ministeres/comparer" },
@@ -1429,9 +1429,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
 export const questionsFrequentes: PageDeTexte = soignee({
   chemin: "/en/questions-frequentes",
   court: "Questions and glossary",
-  titre: "Frequently asked questions: who hosts the French State’s websites?",
+  titre: "Frequently asked questions: who hosts French government websites?",
   description:
-    "Who hosts the French State’s websites, what share depends on a headquarters outside the EU, what “undetermined” means: the answers, with the day’s figures.",
+    "Who hosts French government websites, what share depends on a headquarters outside the EU, what “undetermined” means: the answers, with the day’s figures.",
   chapo:
     "The answers to the questions most often asked about the hosting of French public websites. Each figure is the day’s, read from the data, with the page that shows it.",
   sections: [

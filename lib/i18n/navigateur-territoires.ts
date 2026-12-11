@@ -7,7 +7,7 @@ import type { Dictionnaire, Langue } from "./langue";
 /** The narrow no-break space of French percentages (lib/i18n/format.ts). */
 const FINE = String.fromCharCode(0x202f);
 
-const NBSP = " ";
+const NBSP = " ";
 
 export const CARTE_TERRITOIRES_FR = {
   commun: {

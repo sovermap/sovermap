@@ -185,7 +185,7 @@ export const en = {
       noms: "Names measured",
       surListe: (n: string) => `out of ${n} names on the list`,
       domaines: "Domains",
-      dontEtat: "of which French government domains",
+      dontEtat: "of which French government domains, with or without a website",
     },
     echecs: {
       noms: "Failed names",
@@ -204,7 +204,7 @@ export const en = {
       pannes: "Domains with a confirmed outage",
     },
     controles: {
-      temoins: "Witness domains (Quad9 and Cloudflare)",
+      temoins: "Control resolvers (Quad9 and Cloudflare)",
       concordants: "in agreement",
       discordants: "in disagreement",
       regle: "“Internal subzone” rule",
@@ -213,7 +213,7 @@ export const en = {
         `${poses} names submitted again to Quad9 on ${date}; ${avecAdresse} with an address`,
     },
     debit: {
-      maximum: "Most queries in one second to any one server",
+      maximum: "Peak queries in one second to any one server",
       auDela: "Seconds above 10 queries",
       surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
     },
@@ -227,7 +227,7 @@ export const en = {
       echecs: "Failures not confirmed by the control resolver",
       pannes: "Domains with a confirmed outage",
       debitPart: "Seconds above 10 queries to any one server",
-      debitMax: "Most queries in one second to any one server",
+      debitMax: "Peak queries in one second to any one server",
       fraicheur: "Age of the last collection",
       heures: (h: string) => `${h}${NBSP}h`,
       limite: (s: string) => `limit: ${s}`,
@@ -264,7 +264,7 @@ export const en = {
     date: "Date",
     niveau: "Level",
     nonDetermine: "undetermined",
-    partiel: "Partial record that day (shortened lists or reduced record).",
+    partiel: "Reduced X-ray that day: some lists may be shortened.",
     categories: {
       France: "France",
       "UE hors France": "EU outside France",
@@ -442,8 +442,7 @@ export const en = {
     miette: "Companies and organisations",
     description:
       "The companies and public bodies that host or deliver the public websites measured by Sovermap: who owns whom, and the countries of their headquarters and of their parent company’s.",
-    chapo:
-      "The companies and public bodies that host or deliver the measured sites, in alphabetical order. A public body is never called a company here.",
+    chapo: "The companies and public bodies that host or deliver the measured sites, in alphabetical order.",
     entete: (n: string) => `${n} companies and organisations`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain served" : `${texte} domains served`),
     /** The views and the search of a long list of domains (F.5). */
@@ -467,19 +466,23 @@ export const en = {
     siege: (pays: string, categorie: string) =>
       `Retained headquarters: ${pays === categorie ? pays : `${pays} · ${categorie}`}`,
     siegeExplication:
-      "The retained headquarters is the farther of the two, the company’s or its parent company’s, by its category (outside the European Union before the Union, the Union before France): it is the one that sets the category, and the thread on the Atlas.",
+      "The retained headquarters is the company’s or its parent company’s, whichever is farther from France: outside the European Union before the Union, the Union before France. It is the one that sets the category.",
     /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
     siegeSansMere: (pays: string) => `${pays} (parent company not found)`,
     /** The table's columns (point 11, Q2 A). */
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
-    preuve: { trouvee: "retained seat established", sans: "parent company not found", inconnue: "seat not determined" },
+    preuve: {
+      trouvee: "retained headquarters established",
+      sans: "parent company not found",
+      inconnue: "headquarters not determined",
+    },
     preuveSuite: ": ",
-    legendePreuve: "Marks of the seat",
+    legendePreuve: "Marks of the headquarters",
     tris: { nom: "Name", domaines: "Domains served" },
     baseListe:
-      "A domain counts for a company or organisation as soon as its site, its name servers or its email go through it, whatever the level of proof: the same domain can therefore count for several of them.",
+      "A domain counts for a company or organisation as soon as its site, its name servers or its email go through it, whatever the confidence level: the same domain can therefore count for several of them.",
     controleDetail: "The details and their sources",
     controle: (texte: string) => `Control: ${texte}`,
     controleDe: (nom: string, texte: string) => `Control of ${nom}: ${texte}`,
@@ -502,7 +505,7 @@ export const en = {
     mereCherchee: (date: string) => `Parent company searched for without result on ${date}.`,
     chaineNonPubliee: "Chain of ownership not published that day.",
     listeDomaines: "Domains served",
-    base: "A domain counts here as soon as its website, its name servers or its email go through this operator, whatever the level of proof.",
+    base: "A domain counts here as soon as its website, its name servers or its email go through this operator, whatever the confidence level.",
     page: (p: number, n: number) => `Page ${p} of ${n}`,
     precedente: "Previous page",
     suivante: "Next page",
@@ -523,7 +526,7 @@ export const en = {
     tris: { nom: "Name of the procedure", volume: "Volume" },
     colonnes: {
       demarche: "Procedure",
-      perimetre: "Observatoire scope",
+      perimetre: "What the Observatoire covers",
       volume: "Volume",
       adresse: "Name of its address",
       servie: "Served by",
@@ -539,7 +542,7 @@ export const en = {
       nodata: "the name exists, with no address",
       echec: "does not answer that day",
     },
-    partiel: "partial record that day",
+    partiel: "reduced X-ray that day",
     /** Between two companies that serve one name. */
     separateur: ", ",
     /** A note after a value: “(name not measured)”. */
@@ -555,9 +558,9 @@ export const en = {
     /** The title of the list's page for the engines, which takes the words searched; its heading stays “Ministries”. */
     titreMeta: "The ministries: who hosts their websites?",
     description:
-      "The ministries and State services to which DILA’s Référentiel links sites: who hosts or delivers them, and the country of its headquarters or of its parent company.",
+      "The ministries and government services to which DILA’s Référentiel links sites: who hosts or delivers them, and the country of its headquarters or of its parent company.",
     chapo:
-      "The ministries and State services to which the Référentiel de l’organisation administrative de l’État (DILA) links measured sites, in alphabetical order.",
+      "The ministries and government services to which the Référentiel de l’organisation administrative de l’État (DILA) links measured sites, in alphabetical order.",
     entete: (n: string) => `${n} ministries and services`,
     /** On the English page only (F.15): the official names stay in French, each with a short descriptive translation. */
     traductionNote:
@@ -579,7 +582,7 @@ export const en = {
       `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
     repartition: "Country of retained headquarters",
     repartitionNote:
-      "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it), whatever the level of proof. The headline figure keeps what is confirmed apart from what is probable.",
+      "For each domain, the operator that serves its web name (the one that delivers it when a CDN sits in between, otherwise the one that hosts it), whatever the confidence level. The headline figure keeps what is confirmed apart from what is probable.",
     groupes: "Domains, by operator",
     sansSociete: "Operator undetermined",
     ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
@@ -609,9 +612,9 @@ export const en = {
     comparer: {
       titre: "Compare two ministries",
       description:
-        "Two ministries or State services side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
+        "Two ministries or government services side by side: the number of their domains, the country of the retained headquarters for each, and the operators that serve the most of them.",
       chapo:
-        "Two ministries or State services side by side, according to the day’s collection. Facts, never a ranking.",
+        "Two ministries or government services side by side, according to the day’s collection. Facts, never a ranking.",
       premier: "First ministry or service",
       second: "Second ministry or service",
       bouton: "Compare",
@@ -705,8 +708,7 @@ export const en = {
   journal: {
     titre: "Journal",
     description: "Changes in the hosting of public websites, confirmed by two successive collections, day by day.",
-    chapo:
-      "Changes in hosting confirmed by two successive collections, day by day. A change of list, of reference data or of method never enters it.",
+    chapo: "Changes in hosting confirmed by two successive collections, day by day.",
     etatInitial: "Initial state: the first day published, nothing to compare.",
     reglesChangees: "This day is not compared with the previous one: nothing enters the journal.",
     noteJours:
@@ -769,7 +771,7 @@ export const en = {
     domaines: (n: string, etat: string) =>
       `${n} ${n === "1" ? "domain" : "domains"} served, including ${etat} French government domains`,
     societes: "Operators",
-    base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the level of proof. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
+    base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the confidence level. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */

@@ -122,10 +122,10 @@ export const llms: typeof Francais.llms = {
     sources: ["Sources", "the register of the sources, with their licences"],
     donnees: ["Data", "the open files, their licences and their checksums"],
     code: ["Code", "the code and the history of the data"],
-    anglais: ["English", "the same pages in English (the X-rays of the ‘State’ scope only)"],
+    anglais: ["English", "the same pages in English (the X-rays of French government sites only)"],
     questions: [
       "Frequently asked questions",
-      "who hosts the French State’s websites, what share depends on a headquarters outside the EU, “undetermined”, the CLOUD Act, SecNumCloud, with the day’s figures",
+      "who hosts French government websites, what share depends on a headquarters outside the EU, “undetermined”, the CLOUD Act, SecNumCloud, with the day’s figures",
     ],
     citer: ["Cite Sovermap", "the reference to write for the data, the site, a page or a figure"],
     atlas: ["The Atlas", "the day’s headline figure, the countries of the headquarters and the search for a domain"],
