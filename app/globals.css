@@ -324,6 +324,9 @@
     top: 100%;
     z-index: 20;
     min-inline-size: 12rem;
+    /* A label of the menu never runs onto a second line: the panel is as wide as its longest label (chantier 6, E.3). */
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 2rem);
     padding: 0.375rem 0;
     background: var(--color-fond);
     border: 1px solid var(--color-trait-fort);
@@ -333,6 +336,7 @@
   .navigation-barre .famille-liens a {
     display: flex;
     padding: 0 1rem;
+    white-space: nowrap;
   }
 
   /* The language switch (plan K; DESIGN.md §9): « FR · EN », the navigation's last item, in the bar and in the menu; the
@@ -514,6 +518,35 @@
     font-weight: 600;
     line-height: 1.12;
     letter-spacing: 0.01em;
+  }
+
+  /* A long name takes a smaller title, so that it runs to three lines at most, at 360 px as on a computer, and is never cut
+     (chantier 6, E.3; lib/titre.ts gives the step). The sign then sits in the text, so that the lines take the whole width. */
+  .titre-page.titre-long,
+  .titre-page.titre-tres-long,
+  .titre-page.titre-immense {
+    display: block;
+  }
+
+  .titre-page.titre-long > .signe,
+  .titre-page.titre-tres-long > .signe,
+  .titre-page.titre-immense > .signe {
+    display: inline-block;
+    margin-inline-end: 0.4em;
+    vertical-align: baseline;
+  }
+
+  .titre-page.titre-long {
+    font-size: clamp(1.25rem, 0.95rem + 1.5vw, 2.375rem);
+  }
+
+  .titre-page.titre-tres-long {
+    font-size: clamp(1.125rem, 0.85rem + 1.1vw, 1.875rem);
+  }
+
+  .titre-page.titre-immense {
+    font-size: clamp(0.9375rem, 0.7rem + 0.9vw, 1.5rem);
+    letter-spacing: 0;
   }
 
   .chapo {
@@ -1246,7 +1279,8 @@
   }
 
   /* How to read the globe: a native disclosure under the scene's one sentence. */
-  .atlas-lire {
+  .atlas-lire,
+  .journal-autres {
     font-size: var(--text-sm);
     color: var(--color-discret);
   }
@@ -1258,7 +1292,8 @@
     cursor: pointer;
   }
 
-  .atlas-lire summary {
+  .atlas-lire summary,
+  .journal-autres summary {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -1267,12 +1302,14 @@
     list-style: none;
   }
 
-  .atlas-lire summary::-webkit-details-marker {
+  .atlas-lire summary::-webkit-details-marker,
+  .journal-autres summary::-webkit-details-marker {
     display: none;
   }
 
   /* The sign of what opens in place: a plus that becomes a minus (DESIGN.md § 5). */
-  .atlas-lire summary::after {
+  .atlas-lire summary::after,
+  .journal-autres summary::after {
     content: "";
     width: 0.75rem;
     height: 0.75rem;
@@ -1281,7 +1318,8 @@
       linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
   }
 
-  .atlas-lire[open] summary::after {
+  .atlas-lire[open] summary::after,
+  .journal-autres[open] summary::after {
     background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
   }
 

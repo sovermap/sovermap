@@ -100,8 +100,9 @@ for (const [code, mots, versLaPage] of [
         const titre = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
         await expect(page.getByRole("heading", { level: 1, name: titre, exact: true }), chemin).toHaveCount(1);
       }
-      // 26 to 42 px: 0.8 em of the title, never a jump of the page.
-      expect(m.largeur, chemin).toBeGreaterThanOrEqual(24);
+      // 0.8 em of the title: 26 to 42 px, and as little as 12 px on a long name, whose title is smaller (E.3 of chantier 6);
+      // never a jump of the page.
+      expect(m.largeur, chemin).toBeGreaterThanOrEqual(12);
       expect(m.largeur, chemin).toBeLessThanOrEqual(44);
     }
   });

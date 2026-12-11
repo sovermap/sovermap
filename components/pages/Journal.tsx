@@ -52,6 +52,25 @@ export async function PageJournal({ langue, searchParams }: PropsPage) {
       return { date, jour: lu.statut === "ok" ? lireJour(lu.donnees) : null };
     }),
   );
+  // The days that carry changes come first, in full; the others (no change, the first day, a day of new rules) are folded.
+  const avecChangements = jours.filter(({ jour }) => jour === null || (!jour.etatInitial && !jour.reglesChangees && jour.changements.length > 0));
+  const autres = jours.filter((j) => !avecChangements.includes(j));
+  const ligne = ({ date, jour }: (typeof jours)[number]) => (
+    <li key={date}>
+      <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
+        {t.jour(jourDe(date))}
+      </Link>
+      <p>
+        {jour === null
+          ? d.radiographie.indisponible
+          : jour.etatInitial
+            ? t.etatInitial
+            : jour.reglesChangees
+              ? t.reglesChangees
+              : t.changements(jour.changements.length, nombre(jour.changements.length))}
+      </p>
+    </li>
+  );
   return (
     <Coque langue={langue} traduction="/journal">
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />
@@ -66,24 +85,14 @@ export async function PageJournal({ langue, searchParams }: PropsPage) {
           {t.flux.lien}
         </a>
       </p>
-      <ul className="liste-societes">
-        {jours.map(({ date, jour }) => (
-          <li key={date}>
-            <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
-              {t.jour(jourDe(date))}
-            </Link>
-            <p>
-              {jour === null
-                ? d.radiographie.indisponible
-                : jour.etatInitial
-                  ? t.etatInitial
-                  : jour.reglesChangees
-                    ? t.reglesChangees
-                    : t.changements(jour.changements.length, nombre(jour.changements.length))}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <p className="releve-note">{t.noteJours}</p>
+      {avecChangements.length > 0 ? <ul className="liste-societes">{avecChangements.map(ligne)}</ul> : null}
+      {autres.length > 0 ? (
+        <details className="journal-autres">
+          <summary>{t.autresJours(autres.length, nombre(autres.length))}</summary>
+          <ul className="liste-societes">{autres.map(ligne)}</ul>
+        </details>
+      ) : null}
     </Coque>
   );
 }

@@ -453,7 +453,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
-  court: "Sovermap, X-rayed",
+  court: "Sovermap's own X-ray",
   titre: "Sovermap, put through its own X-ray",
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
@@ -1017,7 +1017,7 @@ export const planDuSite: PageDeTexte = soignee({
   chapo: "All of Sovermap’s pages, by section.",
   sections: [
     {
-      titre: "The data",
+      titre: "Explore",
       blocs: [
         {
           liste: [
@@ -1040,9 +1040,6 @@ export const planDuSite: PageDeTexte = soignee({
               ": the regions, the departments, the communes and the groups of communes.",
             ],
             [{ lien: "The online procedures", vers: "/en/demarches" }, " and what serves each of them."],
-            [{ lien: "The journal", vers: "/en/journal" }, " of confirmed changes, day by day."],
-            [{ lien: "Quality and freshness", vers: "/en/qualite" }, " of the day’s collection."],
-            [{ lien: "The open data", vers: "/en/donnees" }, ": the day’s files, their licences and their checksums."],
             [
               "One X-ray in English per domain in the ‘State’ scope, and one page per country of headquarters: the Atlas’s search finds each of these domains, and the pages of the ministries, of the companies and of the countries lead to them; the X-rays of the other measured domains are in French only.",
             ],
@@ -1051,20 +1048,31 @@ export const planDuSite: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Understanding",
+      titre: "Understand",
       blocs: [
         {
           liste: [
             [{ lien: "The method", vers: "/en/methode" }, ", which can be redone by hand."],
-            [{ lien: "The sources", vers: "/en/sources" }, ", their licences and their limits."],
-            [
-              { lien: "Frequently asked questions", vers: "/en/questions-frequentes" },
-              ": who hosts the State’s websites, in the day’s figures.",
-            ],
             [{ lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, "."],
-            [{ lien: "The glossary", vers: "/en/questions-frequentes#glossaire" }, "."],
+            [
+              { lien: "Questions and glossary", vers: "/en/questions-frequentes" },
+              ": who hosts the State’s websites, in the day’s figures, and what the words mean.",
+            ],
+            [{ lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" }, ": the site put through its own measure."],
+          ],
+        },
+      ],
+    },
+    {
+      titre: "Data",
+      blocs: [
+        {
+          liste: [
+            [{ lien: "The open data", vers: "/en/donnees" }, ": the day’s files, their licences and their checksums."],
+            [{ lien: "Quality and freshness", vers: "/en/qualite" }, " of the day’s collection."],
+            [{ lien: "The journal", vers: "/en/journal" }, " of confirmed changes, day by day."],
+            [{ lien: "The sources", vers: "/en/sources" }, ", their licences and their limits."],
             [{ lien: "Cite Sovermap", vers: "/en/citer" }, ": the reference to write, with the date."],
-            [{ lien: "Sovermap put through its own X-ray", vers: "/en/radiographie-de-sovermap" }, "."],
           ],
         },
       ],
@@ -1077,14 +1085,13 @@ export const planDuSite: PageDeTexte = soignee({
             [{ lien: "About", vers: "/en/a-propos" }, "."],
             [{ lien: "Report an error", vers: "/en/corrections" }, "."],
             [{ lien: "Privacy", vers: "/en/confidentialite" }, "."],
-            [{ lien: "Credits", vers: "/en/sources#credits" }, "."],
             [{ lien: "Legal notice", vers: "/en/mentions-legales" }, "."],
           ],
         },
       ],
     },
   ],
-  sources: [["The site’s pages, and criterion 12.1 of RGAA 4.1.2 (DINUM): a menu and a site map."]],
+  sources: [["The site’s own pages, arranged as the menu arranges them."]],
   revision: REVISION_G,
 });
 
