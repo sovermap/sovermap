@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
-import { cheminJour, joursPublies, lireJour } from "@/lib/donnees/journal";
+import { cheminJour, joursPublies, lireJour, partagerJours } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -53,8 +53,7 @@ export async function PageJournal({ langue, searchParams }: PropsPage) {
     }),
   );
   // The days that carry changes come first, in full; the others (no change, the first day, a day of new rules) are folded.
-  const avecChangements = jours.filter(({ jour }) => jour === null || (!jour.etatInitial && !jour.reglesChangees && jour.changements.length > 0));
-  const autres = jours.filter((j) => !avecChangements.includes(j));
+  const { avecChangements, autres } = partagerJours(jours);
   const ligne = ({ date, jour }: (typeof jours)[number]) => (
     <li key={date}>
       <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>

@@ -545,7 +545,7 @@
   }
 
   .titre-page.titre-immense {
-    font-size: clamp(0.9375rem, 0.7rem + 0.9vw, 1.5rem);
+    font-size: clamp(1rem, 0.75rem + 0.9vw, 1.5rem);
     letter-spacing: 0;
   }
 
@@ -1290,6 +1290,11 @@
     min-height: 44px;
     align-content: center;
     cursor: pointer;
+  }
+
+  /* The folded days read like the shown ones: only their summary is quiet. */
+  .journal-autres ul {
+    color: var(--color-encre);
   }
 
   .atlas-lire summary,

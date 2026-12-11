@@ -671,7 +671,7 @@ export const en = {
     reglesChangees: "This day is not compared with the previous one: nothing enters the journal.",
     noteJours: "A day on which the method or a list changes is not compared with the previous one: nothing enters the journal that day.",
     autresJours: (n: number, texte: string) =>
-      n === 1 ? "1 other day, with no confirmed change" : `${texte} other days, with no confirmed change`,
+      n === 1 ? "1 other day, no change to show" : `${texte} other days, no change to show`,
     changements: (n: number, texte: string) =>
       n === 0 ? "No confirmed changes" : n === 1 ? "1 confirmed change" : `${texte} confirmed changes`,
     jour: (date: string) => date,

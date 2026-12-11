@@ -453,7 +453,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
-  court: "Sovermap's own X-ray",
+  court: "Sovermap’s own X-ray",
   titre: "Sovermap, put through its own X-ray",
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
