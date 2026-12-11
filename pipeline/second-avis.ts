@@ -111,6 +111,19 @@ export function lireSecondAvis(contenu: Buffer): SecondAvis | null {
     const m = mesure as Record<string, unknown>;
     if (m.nom !== nom || typeof m.etat !== "string" || !ETATS.has(m.etat)) continue;
     if (!Array.isArray(m.a) || !Array.isArray(m.aaaa) || !Array.isArray(m.cname)) continue;
+    // Every element is what the pass writes: an address with its lifetime, a name (the assembly reads them without checking).
+    const adresses = (m.a as unknown[]).concat(m.aaaa as unknown[]);
+    if (
+      !adresses.every(
+        (x) =>
+          typeof x === "object" &&
+          x !== null &&
+          typeof (x as { adresse?: unknown }).adresse === "string" &&
+          typeof (x as { ttl?: unknown }).ttl === "number",
+      )
+    )
+      continue;
+    if (!(m.cname as unknown[]).every((x) => typeof x === "string")) continue;
     lus.push([nom, { resolveur: RESOLVEUR, mesure: mesure as MesureNom }]);
   }
   return { date, resolveur: RESOLVEUR, noms: lus };

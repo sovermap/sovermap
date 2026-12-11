@@ -1,6 +1,6 @@
 // The daily controls (brief B.4, plan § 9 and § 13): Quad9 gets, at 2 questions per second at most and alongside the
 // measurement, the web name and the MX of every domain of the « État » perimeter, the web names of 3 % of the other
-// domains (those whose turn it is in a cycle of 33 days), and the witnesses; Cloudflare 1.1.1.1 gets the witnesses only. Their answers make the
+// domains (those whose turn it is in a cycle of 33 days), and the witnesses; Cloudflare 1.1.1.1 gets the witnesses here, and every web name in the pass after the publication (second-avis.ts). Their answers make the
 // address layer « confirmé » when they agree (methode § 5); the witnesses, whose behaviour is known and dated in
 // referentiels/temoins.json, must all be found again, or nothing is published (methode § 7).
 import { createHash } from "node:crypto";

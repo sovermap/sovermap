@@ -16,7 +16,8 @@ const { values: o } = parseArgs({
     veille: { type: "string" },
     sortie: { type: "string" },
     resolveur: { type: "string", default: "1.1.1.1" },
-    // Questions per second (a name is two questions, A and AAAA): the whole pass, whatever the number in flight.
+    // Questions per second (a name is two questions, A and AAAA): the whole pass, whatever the number in flight. Never above
+    // the published pace (docs/sources.md, card 14): the workflow never passes it.
     debit: { type: "string", default: "6" },
     "en-vol": { type: "string", default: "8" },
     "duree-minutes": { type: "string", default: "300" },
@@ -30,6 +31,8 @@ const { values: o } = parseArgs({
 
 /** Names asked in one batch: about five minutes at the pace of the pass. */
 const LOT = 1_000;
+/** The pace published for the pass, in questions a second: no option goes above it. */
+const DEBIT_MAX = 6;
 
 function entier(valeur: string | undefined, nom: string, min: number, max: number): number {
   const n = Number(valeur);
@@ -52,7 +55,13 @@ function lireObservations(fichier: string) {
     date,
     // The web names only (the hosts of name servers and mail exchangers are not asked: see EntreePlan).
     noms: paires<{ etat: Etat; chemin?: "quad9" }>(o.noms),
-    controles: new Map(paires<{ mesure: { etat: Etat } }>(o.controleNoms)),
+    // A control without its measure is not one (the file comes from a cache).
+    controles: new Map(
+      paires<{ mesure: { etat: Etat } }>(o.controleNoms).filter(
+        ([, c]) =>
+          typeof (c as { mesure?: unknown }).mesure === "object" && (c as { mesure?: unknown }).mesure !== null,
+      ),
+    ),
     reports: new Map(
       paires<{ le: unknown }>(o.reports).flatMap(([nom, r]) =>
         typeof r.le === "string" ? [[nom, { le: r.le }] as const] : [],
@@ -63,7 +72,7 @@ function lireObservations(fichier: string) {
 
 async function main(): Promise<number> {
   if (o.veille === undefined || o.sortie === undefined) throw new Error("--veille et --sortie sont obligatoires");
-  const debit = entier(o.debit, "debit", 1, 20);
+  const debit = entier(o.debit, "debit", 1, DEBIT_MAX);
   const enVol = entier(o["en-vol"], "en-vol", 1, 16);
   const duree = entier(o["duree-minutes"], "duree-minutes", 1, 345);
   const plafond = entier(o.plafond, "plafond", 1, 150_000);

@@ -567,10 +567,22 @@ describe("the collection's workflow", () => {
     expect(passe).toMatch(/permissions:\n {6}contents: read\n {6}actions: read/);
     expect(passe).not.toMatch(/contents: write|issues: write|actions: write/);
     expect(passe).not.toMatch(/^ {4}env:\n {6}GH_TOKEN/m);
-    // A late publication leaves it for the next day, and it ends before 23:00 UTC: this run keeps the replay, the trials and the clock waiting.
+    // A late publication leaves it for the next day, a publication re-run after midnight too (the pass is for today's day
+    // only), and it ends by 13:30 UTC when it starts before 12:30 (the replay of 13:43 is not skipped) and by 23:00 UTC
+    // otherwise: this run keeps the replay, the trials and the clock waiting. A hard stop sits ten minutes after its own.
     expect(passe).toContain('if [ "$heure" -ge 1830 ]');
-    expect(passe).toContain("(23 * 60)");
-    expect(passe).toContain('--duree-minutes "$minutes"');
+    expect(passe).toContain('if [ "$jour" != "$(date -u +%F)" ]');
+    expect(passe).toContain('if [ "$debut" -lt 750 ]; then fin=810; else fin=1380; fi');
+    expect(passe).toContain('if [ "$minutes" -gt 300 ]; then minutes=300; fi');
+    expect(passe).toContain('timeout "$((MINUTES + 10))m" npx tsx pipeline/cli/second-avis.ts');
+    expect(passe).toContain('--duree-minutes "$MINUTES"');
+    // The published pace is the command's default and its ceiling: the workflow never passes another.
+    expect(passe).not.toContain("--debit");
+    // The token reaches the step that lists the caches and the read-back, never the one that runs the command or the plan.
+    const pas = (nom: string) => passe.split(/\n {6}- /).find((p) => p.includes(nom)) ?? "";
+    expect(pas("id: deja")).toContain("GH_TOKEN");
+    expect(pas("id: plan")).not.toContain("GH_TOKEN");
+    expect(pas("id: passe")).not.toContain("GH_TOKEN");
     // No other job waits for it: it can delay nothing of the day.
     for (const [nom, texte] of Object.entries({
       jour: tache("jour"),

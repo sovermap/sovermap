@@ -131,6 +131,20 @@ describe("the file of the pass", () => {
     };
     expect(lireSecondAvis(gzipSync(JSON.stringify(etiquette)))?.noms[0]?.[1].resolveur).toBe("cloudflare");
   });
+
+  it("refuses an answer whose lists hold what the pass never writes (the assembly reads them without checking)", () => {
+    const avec = (m: Record<string, unknown>) =>
+      gzipSync(JSON.stringify({ ...secondAvis, noms: [["www.a.example", { resolveur: "cloudflare", mesure: m }]] }));
+    const bonne = mesure("www.a.example");
+    expect(lireSecondAvis(avec({ ...bonne }))?.noms).toHaveLength(1);
+    expect(lireSecondAvis(avec({ ...bonne, a: [null] }))?.noms).toHaveLength(0);
+    expect(lireSecondAvis(avec({ ...bonne, aaaa: [{ adresse: 1, ttl: 60 }] }))?.noms).toHaveLength(0);
+    expect(lireSecondAvis(avec({ ...bonne, a: [{ adresse: "192.0.2.1" }] }))?.noms).toHaveLength(0);
+    expect(lireSecondAvis(avec({ ...bonne, cname: [null] }))?.noms).toHaveLength(0);
+    expect(
+      lireSecondAvis(avec({ ...bonne, a: [{ adresse: "192.0.2.1", ttl: 60 }], cname: ["x.example"] }))?.noms,
+    ).toHaveLength(1);
+  });
 });
 
 describe("the merge into the day's controls", () => {

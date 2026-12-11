@@ -912,8 +912,9 @@ jobs:
 
   # The second opinion of every name (chantier 6, C.2; methode § 5), after the day's publication: Cloudflare 1.1.1.1 (a
   # resolver of another operator than Quad9, registry card 14) is asked about the web names that no control of the day
-  # reached, at 6 questions a second at most and for 300 minutes at most, never after 18:30 UTC and never past 23:00 UTC
-  # (the pace and the limits are in the command: pipeline/second-avis.ts). Its answers are kept in the Actions cache, never published; the next day's assembly reads
+  # reached, at 6 questions a second at most and for 300 minutes at most, never after 18:30 UTC, never for a day that is
+  # not today's, and it ends by 13:30 UTC when it starts before 12:30 (the replay of 13:43 reads « a collection is
+  # running »), by 23:00 UTC otherwise (the pace and the limits are in pipeline/cli/second-avis.ts). Its answers are kept in the Actions cache, never published; the next day's assembly reads
   # them as the control of this day, so that the names whose answers agree carry an agreement (B.6) instead of waiting
   # for the 33-day cycle of Quad9. This job can never block, delay or change a publication: it starts after it
   # (« needs: publier »), its failure is not the run's (« continue-on-error »), and what it leaves undone stays « probable ».
@@ -928,7 +929,7 @@ jobs:
     permissions:
       contents: read
       actions: read # lists the caches of the passes already made
-    # The token meets no package: only the two steps that list the caches carry it.
+    # The token meets no package: only the two steps that list the caches carry it, and they run nothing else.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -944,35 +945,62 @@ jobs:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      - id: passe
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+      # Whether and for how long the pass runs: no token here, and nothing that asks the network.
+      - id: plan
         run: |
           set -o pipefail
-          echo "fichier=false" >> "$GITHUB_OUTPUT"
+          echo "demander=false" >> "$GITHUB_OUTPUT"
           if [ ! -f veille/observations.json.gz ]; then
             echo "Second avis : pas d'observations du jour ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          jour=$(npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --jour-seulement)
+          # Only for the day that is today's: a publication re-run after midnight would hold the next day's start open.
+          if [ "$jour" != "$(date -u +%F)" ]; then
+            echo "Second avis : le jour $jour n'est pas celui d'aujourd'hui ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           # The pass keeps this run of the collection open (the replay, the trials and the clock read « a collection is
-          # running »): it never starts after 18:30 UTC, and it ends before 23:00 UTC, an hour before the next day's start.
+          # running »): it never starts after 18:30 UTC; it ends by 13:30 UTC when it starts before 12:30 (so that the replay
+          # of 13:43 is not skipped), by 23:00 UTC otherwise, an hour before the next day's start.
           heure=$(date -u +%H%M)
           if [ "$heure" -ge 1830 ]; then
             echo "Second avis : il est plus de 18:30 UTC ; la passe attend le lendemain." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          minutes=$(( (23 * 60) - (10#${heure:0:2} * 60 + 10#${heure:2:2}) ))
+          debut=$(( 10#${heure:0:2} * 60 + 10#${heure:2:2} ))
+          if [ "$debut" -lt 750 ]; then fin=810; else fin=1380; fi
+          minutes=$(( fin - debut ))
           if [ "$minutes" -gt 300 ]; then minutes=300; fi
-          jour=$(npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --jour-seulement)
+          echo "demander=true" >> "$GITHUB_OUTPUT"
           echo "date=$jour" >> "$GITHUB_OUTPUT"
-          # One pass for a day: a second start of the collection that finds the day published does not ask the names again.
-          deja=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-second-avis-$jour-" --json key --jq 'length')
+          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
+      # One pass for a day: a second start of the collection that finds the day published does not ask the names again.
+      - id: deja
+        if: steps.plan.outputs.demander == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          JOUR: ${{ steps.plan.outputs.date }}
+        run: |
+          deja=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-second-avis-$JOUR-" --json key --jq 'length')
           if [ "$deja" != "0" ]; then
-            echo "Second avis : le jour $jour a déjà son second avis ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "Second avis : le jour $JOUR a déjà son second avis ; rien à demander." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "demander=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "demander=true" >> "$GITHUB_OUTPUT"
           fi
-          npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --duree-minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
+      - id: passe
+        if: steps.plan.outputs.demander == 'true' && steps.deja.outputs.demander == 'true'
+        env:
+          MINUTES: ${{ steps.plan.outputs.minutes }}
+          JOUR: ${{ steps.plan.outputs.date }}
+        run: |
+          set -o pipefail
+          echo "fichier=false" >> "$GITHUB_OUTPUT"
+          echo "date=$JOUR" >> "$GITHUB_OUTPUT"
+          # The command stops itself at its time limit; the hard stop is ten minutes later, never past 23:10 UTC.
+          timeout "$((MINUTES + 10))m" npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --duree-minutes "$MINUTES" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -f second-avis/second-avis.json.gz ]; then echo "fichier=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.passe.outputs.fichier == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
