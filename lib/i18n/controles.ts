@@ -15,6 +15,7 @@ const SANS_MAJORITAIRE = [
   "Listed company with no majority shareholder.",
 ] as const;
 const NATIONAL = ["Établissement public national.", "National public body."] as const;
+const SYNDICAT_MIXTE = ["Organisme public local (syndicat mixte).", "Local public body (syndicat mixte)."] as const;
 const INDEPENDANTE = [
   "Société indépendante, selon elle ; actionnaires non publiés.",
   "Independent company, by its own account; shareholders not published.",
@@ -34,6 +35,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   mae: ["Administration de l’État.", "French government department."],
   "ovh-groupe": ["Société cotée, contrôlée par une famille.", "Listed company, controlled by a family."],
   renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
+  "syndicat-mixte-somme-numerique": SYNDICAT_MIXTE,
+  "syndicat-mixte-manche-numerique": SYNDICAT_MIXTE,
   orange: COTEE,
   fcb: ["Contrôlée par une famille.", "Controlled by a family."],
   worldline: [

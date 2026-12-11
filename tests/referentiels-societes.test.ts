@@ -262,6 +262,72 @@ const nouvellesLot9 = [
   "mimecast-holding-company-limited",
 ];
 const asLot9 = ["48328", "51013", "51167", "51955", "63949", "199524", "205111"];
+// Lot 13 (version 0.11 of the AS table, 11/12/2026): the networks of France with no company in the table, by ascending number.
+const asLot13 = [
+  "3259",
+  "12322",
+  "12409",
+  "13193",
+  "20986",
+  "29075",
+  "29608",
+  "31178",
+  "31221",
+  "33835",
+  "34572",
+  "34809",
+  "34863",
+  "39405",
+  "39605",
+  "39931",
+  "41405",
+  "41765",
+  "42970",
+  "43142",
+  "43858",
+  "44108",
+  "44141",
+  "44842",
+  "44902",
+  "47608",
+  "47818",
+  "47833",
+  "47835",
+  "48594",
+  "48813",
+  "49328",
+  "50818",
+  "51269",
+  "56403",
+  "60331",
+  "60491",
+  "61136",
+  "61236",
+  "197492",
+  "197551",
+  "197883",
+  "197922",
+  "198330",
+  "198978",
+  "199383",
+  "199758",
+  "199917",
+  "200245",
+  "200339",
+  "200435",
+  "200906",
+  "201699",
+  "201868",
+  "202236",
+  "202757",
+  "203500",
+  "204516",
+  "205010",
+  "206856",
+  "206874",
+  "207430",
+  "213394",
+];
 const resolusLot9 = [
   "adista",
   "automattic-inc",
@@ -303,7 +369,11 @@ const retouchesLot10 = [...resolusLot10, "proofpoint-inc", ...nouvellesLot10];
 const luSousLot10 = (cle: string, jour: string): boolean => jour === "2026-12-09" && retouchesLot10.includes(cle);
 // The entries whose sources were read after the 04/12/2026: the lot 9 (08/12/2026) or the lot 10 (09/12/2026).
 const luSousLot9 = (cle: string, jour: string): boolean =>
-  (jour === "2026-12-08" && retouchesLot9.includes(cle)) || luSousLot10(cle, jour) || luSousLot11(cle, jour) || luSousLot12(cle, jour);
+  (jour === "2026-12-08" && retouchesLot9.includes(cle)) ||
+  luSousLot10(cle, jour) ||
+  luSousLot11(cle, jour) ||
+  luSousLot12(cle, jour) ||
+  luSousLot13(cle, jour);
 // The parents of the stop lists written after the lots that listed them as not found.
 // Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by the owner. The two companies above
 // Claranet Group Limited (Jersey) are written, at the end of the file; two parents, not found on 04/12/2026, are written.
@@ -315,17 +385,77 @@ const luSousLot11 = (cle: string, jour: string): boolean =>
 // Lot 12 (version 0.16, 11/12/2026, method 0.5): the two research lots of the sixth chantier (C.3). Three companies are
 // written, at the end of the file; seven entries get a top or a parent where they had none.
 const nouvellesLot12 = ["zayo-group-holdings", "nvl", "auric"];
-const resolusLot12 = [
-  "inherent",
-  "ozinvest",
-  "zayo-infrastructure-france-sa",
-  "idline-sas",
-  "ordipat-sas",
-  "sdv6tm",
-];
+const resolusLot12 = ["inherent", "ozinvest", "zayo-infrastructure-france-sa", "idline-sas", "ordipat-sas", "sdv6tm"];
 // The entries whose sources were read on 11/12/2026 (the lot 12), besides those of 04/12/2026.
 const luSousLot12 = (cle: string, jour: string): boolean =>
   jour === "2026-12-11" && [...resolusLot12, ...nouvellesLot12].includes(cle);
+// Lot 13 (version 0.17, 11/12/2026, method 0.5.1): the companies of the networks of France, written at the end of the file.
+const nouvellesLot13 = [
+  "ielo-liazo-services",
+  "syndicat-mixte-somme-numerique",
+  "celeonet",
+  "iguane-solutions",
+  "xefi-grand-lyon",
+  "heliaq",
+  "nlighten-france",
+  "vinc",
+  "altinea",
+  "muona",
+  "alsatis-services",
+  "titan-datacenters-france",
+  "serinya-telecom",
+  "covage-infra",
+  "webaxys",
+  "keyyo",
+  "sitec-corse",
+  "wistee",
+  "plt-connectic",
+  "franche-comte-net",
+  "ovea",
+  "b2-network",
+  "alkante",
+  "ipgarde",
+  "ataraxie",
+  "adeli",
+  "enix",
+  "kyxar",
+  "oci-cloud",
+  "agora-calyce",
+  "cmrp",
+  "devclic",
+  "privianet",
+  "free-sas",
+  "clever-cloud",
+  "abeille-sarl",
+  "hexanet",
+  "neo-center-est",
+  "nexylan",
+  "prosoluce",
+  "easyteam",
+  "trustteam-sas",
+  "techcrea-solutions",
+  "mipih",
+  "level-sys",
+  "weaccess-group",
+  "sanef",
+  "syndicat-mixte-manche-numerique",
+  "mediactive",
+  "planet-bourgogne",
+  "mezcalito",
+  "lanetcie",
+  "caplaser",
+  "heliantis",
+  "gigalis-gip",
+  "mct-sas",
+  "ameos",
+  "entreprise-decima",
+  "ecommerce-informatique-services",
+  "docaposte-bpo",
+  "cdiscount",
+  "hexatom",
+];
+// The entries whose sources were read on 11/12/2026 (the lot 13).
+const luSousLot13 = (cle: string, jour: string): boolean => jour === "2026-12-11" && nouvellesLot13.includes(cle);
 const resolusApres = [...resolusLot9, ...resolusLot10, ...resolusLot11, ...resolusLot12];
 // The companies written by the lot 8 of the research (version 0.11), in the order of the file: 207 before them.
 const nouvellesLot8 = [
@@ -487,9 +617,9 @@ const hotesNonCitesLot8 = [
 ];
 
 describe("the companies' referential", () => {
-  it("is version 0.16, with the AS table in version 0.10, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.16");
-    expect(tableAs.version).toBe("0.10");
+  it("is version 0.17, with the AS table in version 0.11, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.17");
+    expect(tableAs.version).toBe("0.11");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
@@ -605,7 +735,8 @@ describe("the companies' referential, version 0.7", () => {
         nouvellesLot9.length +
         nouvellesLot10.length +
         nouvellesLot11.length +
-        nouvellesLot12.length,
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
     for (const cle of nouvelles) {
       const s = societes.societes[cle];
@@ -963,7 +1094,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         nouvellesLot9.length +
         nouvellesLot10.length +
         nouvellesLot11.length +
-        nouvellesLot12.length,
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
   });
 });
@@ -1043,7 +1175,8 @@ describe("the companies' referential, version 0.8, lot 5", () => {
         nouvellesLot9.length +
         nouvellesLot10.length +
         nouvellesLot11.length +
-        nouvellesLot12.length,
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
     for (const cle of nouvellesLot5) {
       const s = societes.societes[cle];
@@ -1346,7 +1479,9 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     expect(societes.societes["inherent"]).toMatchObject({ mere: null });
     expect(societes.societes["adista"]?.note).toContain("Keensight Capital");
     expect(hotes("adista", "sources_mere")).toEqual(["recherche-entreprises.api.gouv.fr"]);
-    expect(societes.societes["inherent"]?.note).toContain("https://inherent.fr/foire-aux-questions/adista-devient-inherent/");
+    expect(societes.societes["inherent"]?.note).toContain(
+      "https://inherent.fr/foire-aux-questions/adista-devient-inherent/",
+    );
     expect(hotes("inherent", "sources_mere")).toEqual(["keensight.com", "keensight.com"]);
   });
 
@@ -1368,9 +1503,13 @@ describe("the AS table, version 0.6", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 18 lines after the 97, by ascending number, each linked to a company that exists", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(
+      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length,
+    );
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
-    expect(dansLOrdreDuFichier).toHaveLength(115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length);
+    expect(dansLOrdreDuFichier).toHaveLength(
+      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length,
+    );
     expect(dansLOrdreDuFichier.slice(97, 115)).toEqual(asLot5);
     for (const n of asLot5) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
@@ -1581,7 +1720,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
         nouvellesLot9.length +
         nouvellesLot10.length +
         nouvellesLot11.length +
-        nouvellesLot12.length,
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
     for (const cle of nouvellesLot6) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -1918,7 +2058,7 @@ describe("the AS table, version 0.7", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 29 lines after the 115, by ascending number, each linked to a company that exists; the AS777 is not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(144 + asLot7.length + asLot8.length + asLot9.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(144 + asLot7.length + asLot8.length + asLot9.length + asLot13.length);
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
     expect(dansLOrdreDuFichier.slice(115, 144)).toEqual(asLot6);
     for (const n of asLot6) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
@@ -2096,7 +2236,8 @@ describe("the companies' referential, version 0.10, lot 7", () => {
         nouvellesLot9.length +
         nouvellesLot10.length +
         nouvellesLot11.length +
-        nouvellesLot12.length,
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
     for (const cle of nouvellesLot7) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2351,7 +2492,8 @@ describe("the companies' referential, version 0.10, lot 7", () => {
     );
     expect(oxeva?.note).toContain("une présidence n'est pas une détention");
     expect(oxeva?.note).toContain("attachement à La Poste est périmé et n'est pas écrit");
-    expect(Object.keys(societes.societes).filter((cle) => /poste/.test(cle))).toEqual([]);
+    // Docaposte BPO (lot 13) is a network of France with a company of its own: no link to La Poste is written for Oxeva.
+    expect(Object.keys(societes.societes).filter((cle) => /poste/.test(cle))).toEqual(["docaposte-bpo"]);
     expect(chaineDepuisAs(39104, tableAs, societes)).toMatchObject({ niveauAs: "confirmé", mere: null });
   });
 
@@ -2434,7 +2576,7 @@ describe("the AS table, version 0.8", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 31 lines after the 144, by ascending number, each linked to a company that exists; the AS777 is still not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(175 + asLot8.length + asLot9.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(175 + asLot8.length + asLot9.length + asLot13.length);
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
     expect(dansLOrdreDuFichier.slice(144, 175)).toEqual(asLot7);
     for (const n of asLot7) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
@@ -2579,10 +2721,15 @@ describe("the companies' referential, version 0.11, lot 8", () => {
       ...nouvellesLot10,
       ...nouvellesLot11,
       ...nouvellesLot12,
+      ...nouvellesLot13,
     ]);
     expect(Object.keys(societes.societes)).toHaveLength(
-      259 + nouvellesLot9.length + nouvellesLot10.length + nouvellesLot11.length +
-        nouvellesLot12.length,
+      259 +
+        nouvellesLot9.length +
+        nouvellesLot10.length +
+        nouvellesLot11.length +
+        nouvellesLot12.length +
+        nouvellesLot13.length,
     );
     for (const cle of nouvellesLot8) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2985,11 +3132,12 @@ describe("the AS table, version 0.9", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 46 lines after the 175, by ascending number, each linked to a company that exists; the AS777 and the AS1273 are not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length);
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
-    expect(dansLOrdreDuFichier).toHaveLength(221 + asLot9.length);
+    expect(dansLOrdreDuFichier).toHaveLength(221 + asLot9.length + asLot13.length);
     expect(dansLOrdreDuFichier.slice(175, 221)).toEqual(asLot8);
-    expect(dansLOrdreDuFichier.slice(221)).toEqual(asLot9);
+    expect(dansLOrdreDuFichier.slice(221, 221 + asLot9.length)).toEqual(asLot9);
+    expect(dansLOrdreDuFichier.slice(221 + asLot9.length)).toEqual(asLot13);
     for (const n of asLot8) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
     expect(tableAs.as["777"]).toBeUndefined();
     expect(tableAs.as["1273"]).toBeUndefined();
@@ -3151,7 +3299,7 @@ describe("the AS table, version 0.9", () => {
       ["328411", "gulfsat-madagascar"],
     ] as const)
       expect(tableAs.as[n]?.societe, n).toBe(cle);
-    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length);
   });
 
   it("is described in the registry of the sources before being used: the cards 39, 58, 69 and 70, and the deviations said as they were", () => {
@@ -3742,7 +3890,10 @@ describe("the companies' referential, version 0.16, lot 12 (the two research lot
   });
 
   it("takes Zayo Infrastructure France to Zayo Group Holdings (United States): « hors d'Europe », « probable »", () => {
-    expect(societes.societes["zayo-infrastructure-france-sa"]).toMatchObject({ pays: "FR", mere: "zayo-group-holdings" });
+    expect(societes.societes["zayo-infrastructure-france-sa"]).toMatchObject({
+      pays: "FR",
+      mere: "zayo-group-holdings",
+    });
     expect(societes.societes["zayo-group-holdings"]).toMatchObject({ pays: "US", mere: null });
     // The decision of the Commission (2019) is the only producer of the top; the annex of the group, of the link.
     expect(hotesDuLien(societes.societes["zayo-group-holdings"] as Societe)).toEqual(new Set(["ec.europa.eu"]));
@@ -3781,7 +3932,9 @@ describe("the companies' referential, version 0.16, lot 12 (the two research lot
       expect(controleSimple(cle, "en"), cle).not.toBeNull();
     }
     const textes = JSON.stringify(
-      [...sommets, "idline-sas", "sdv6tm", "auric", "zayo-infrastructure-france-sa"].map((cle) => societes.societes[cle]),
+      [...sommets, "idline-sas", "sdv6tm", "auric", "zayo-infrastructure-france-sa"].map(
+        (cle) => societes.societes[cle],
+      ),
       (cle, v) => (cle === "url" ? undefined : v),
     );
     expect(motifsPersonnels(textes)).toEqual([]);
