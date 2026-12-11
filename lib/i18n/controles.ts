@@ -198,6 +198,23 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Société cotée ; trois personnes et un fonds détiennent plus de 5 %, selon elle.",
     "Listed company; three people and one fund hold over 5%, by its own account.",
   ],
+  inherent: [
+    "Des fonds gérés par Keensight Capital, majoritaires depuis 2021, selon l’investisseur.",
+    "Funds managed by Keensight Capital, majority holders since 2021, per the investor.",
+  ],
+  ozinvest: [
+    "Des personnes physiques, dirigeants et salariés du groupe, selon un fonds partenaire.",
+    "Individuals, the group’s managers and staff, per a partner fund.",
+  ],
+  nvl: ["Groupe français à capitaux privés, selon lui.", "French group with private capital, by its own account."],
+  "ordipat-sas": [
+    "Huit cabinets français de propriété industrielle en sont les associés, selon elle.",
+    "Eight French industrial-property firms are its partners, by its own account.",
+  ],
+  "zayo-group-holdings": [
+    "Contrôle conjoint de fonds d’EQT et de Digital Colony, selon la Commission européenne.",
+    "Jointly controlled by funds of EQT and Digital Colony, per the European Commission.",
+  ],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */
