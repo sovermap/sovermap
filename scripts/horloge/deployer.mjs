@@ -11,6 +11,7 @@
 //       the same, plus one trial e-mail in the turn of that UTC hour; the next plain deployment takes it away
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { refusDeploiement } from "./garde-main.mjs";
 
 const NOM = "sovermap-horloge";
 const CRON = "*/15 * * * *";
@@ -54,27 +55,12 @@ const appel = async (methode, chemin, corps) => {
   return { code: r.status, ok: j?.success === true, erreurs: (j?.errors ?? []).map((e) => e.code).join(", ") };
 };
 
-/**
- * The clock is deployed from « main » only (chantier 6, B.3: on 10/12/2026 it was redeployed twice, once from a branch
- * that lacked a rule of « main »). Returns why the files in hand are not those of the tip of « main », or null. A pause
- * sends no code and needs no guard.
- */
-function refusDeploiement() {
+// The clock is deployed from « main » only (chantier 6, B.3; the rule is in garde-main.mjs). A pause sends no code and
+// needs no guard. Run it from the root of the repository: the paths below are relative to it.
+if (!pause) {
   const git = (...arguments_) =>
     execFileSync("git", arguments_, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-  try {
-    if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") return "la branche courante n'est pas main";
-    git("fetch", "--quiet", "origin", "main");
-    if (git("rev-parse", "HEAD") !== git("rev-parse", "origin/main")) return "main n'est pas au bout de origin/main";
-    if (git("status", "--porcelain", "--", "horloge") !== "")
-      return "le dossier horloge/ a des changements non enregistrés";
-  } catch {
-    return "git ne répond pas comme attendu";
-  }
-  return null;
-}
-if (!pause) {
-  const refus = refusDeploiement();
+  const refus = refusDeploiement(git);
   if (refus !== null) {
     console.log(`horloge : ${refus} ; rien n'est déployé (le Worker ne se déploie que depuis main)`);
     process.exit(3);

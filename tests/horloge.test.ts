@@ -19,6 +19,7 @@ import {
   tombe,
 } from "../horloge/horaires.mjs";
 import { tour } from "../horloge/worker.mjs";
+import { refusDeploiement } from "../scripts/horloge/garde-main.mjs";
 
 const H = 3_600_000;
 const M = 60_000;
@@ -135,7 +136,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     expect(collecteARelancer(jour(2, 8, 45), matin, HIER)).toBe(false);
     expect(collecteARelancer(jour(2, 9, 0), matin, HIER)).toBe(true);
     // A scheduled run that ran for hours before its time limit cut it keeps its wait; so does a start of the clock,
-    // whatever its end: only a short, cancelled, scheduled run counts for nothing.
+    // whatever its end: only a scheduled run cancelled while an older run held the group counts for nothing.
     const longue = [run({ cree: jour(2, 6, 0), conclusion: "cancelled", dureeMs: 181 * M })];
     expect(collecteARelancer(jour(2, 8, 59), longue, HIER)).toBe(false);
     const courteDeLHorloge = [
@@ -148,6 +149,28 @@ describe("the collection's own rule: the clock starts it while the day is not pu
       }),
     ];
     expect(collecteARelancer(jour(2, 8, 59), courteDeLHorloge, HIER)).toBe(false);
+  });
+
+  it("a scheduled run cancelled under an older run never delays the retry, whatever time it waited (fresh review)", () => {
+    // The clock cancels at its next turn: the wait lasted 0 to 15 minutes. 14 minutes: a threshold of 12 would have kept it.
+    const tenait = run({
+      cree: jour(2, 6, 0),
+      evenement: "workflow_dispatch",
+      conclusion: "failure",
+      dureeMs: 159 * M,
+      parHorloge: true,
+    });
+    const attente = run({ cree: jour(2, 7, 36), conclusion: "cancelled", dureeMs: 14 * M });
+    expect(collecteARelancer(jour(2, 8, 59), [tenait, attente], HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 9, 0), [tenait, attente], HIER)).toBe(true);
+    // Cancelled with nothing older holding the group (by hand): it may have measured, it keeps its wait.
+    const seule = run({ cree: jour(2, 7, 36), conclusion: "cancelled", dureeMs: 14 * M });
+    expect(collecteARelancer(jour(2, 10, 35), [seule], HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 10, 36), [seule], HIER)).toBe(true);
+    // An unreadable duration keeps the wait as well (the careful reading).
+    const inconnue = run({ cree: jour(2, 7, 36), conclusion: "cancelled", dureeMs: null });
+    expect(collecteARelancer(jour(2, 10, 35), [tenait, inconnue], HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 10, 36), [tenait, inconnue], HIER)).toBe(true);
   });
 
   it("never starts a published day, nor one it cannot read, and a day in the future switches nothing off", () => {
@@ -420,6 +443,33 @@ describe("the runs it starts again", () => {
       "collecte.yml": [run({ cree: Date.UTC(2026, 10, 30, 20, 17), statut: "in_progress", conclusion: null })],
     });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), derniereEnRetard))).not.toContain("archives.yml");
+  });
+
+  it("starts the monthly archive again beside the 1st's collection while it has not published (chantier 6)", () => {
+    // The clock starts the collection of the 1st at midnight: the archive's net (00:58 to 05:13) must still hold.
+    const veille = "2026-11-30";
+    const collecteDuPremier = lus({
+      "collecte.yml": [
+        run({
+          cree: jour(1, 0, 0),
+          evenement: "workflow_dispatch",
+          parHorloge: true,
+          statut: "in_progress",
+          conclusion: null,
+        }),
+      ],
+    });
+    expect(fichiersDe(aRelancer(jour(1, 1, 0), collecteDuPremier, veille))).toContain("archives.yml");
+    expect(fichiersDe(aRelancer(jour(1, 4, 30), collecteDuPremier, veille))).toContain("archives.yml");
+    // Published: the state is the new month's, which the archiver refuses.
+    expect(fichiersDe(aRelancer(jour(1, 4, 45), collecteDuPremier, "2026-12-01"))).not.toContain("archives.yml");
+    // A collection of the month's last day still running would publish after the archive.
+    const derniereEnRetard = lus({
+      "collecte.yml": [run({ cree: Date.UTC(2026, 10, 30, 20, 17), statut: "in_progress", conclusion: null })],
+    });
+    expect(fichiersDe(aRelancer(jour(1, 1, 0), derniereEnRetard, veille))).not.toContain("archives.yml");
+    // Without the published day, the strict reading: any run of the 1st blocks it.
+    expect(fichiersDe(aRelancer(jour(1, 1, 0), collecteDuPremier, null))).not.toContain("archives.yml");
   });
 
   it("starts the daily deployment as its schedule would (deploying only if the production lags), and never Scorecard", () => {
@@ -756,7 +806,8 @@ describe("one turn against a made-up GitHub", () => {
   });
 
   it("is deployed by tools that touch its own Worker only, never the list of the account's Workers", () => {
-    for (const f of readdirSync("scripts/horloge").filter((x) => x.endsWith(".mjs"))) {
+    // (garde-main.mjs only reads git: it calls no API of Cloudflare, and has its own tests below)
+    for (const f of readdirSync("scripts/horloge").filter((x) => x.endsWith(".mjs") && x !== "garde-main.mjs")) {
       const code = readFileSync(`scripts/horloge/${f}`, "utf8");
       const appels = code.match(/workers\/[a-z]+[^`"'\s]*/g) ?? [];
       expect(appels.length, f).toBeGreaterThan(0);
@@ -779,5 +830,44 @@ describe("one turn against a made-up GitHub", () => {
       expect(code, f).not.toMatch(/\b[0-9a-f]{32}\b/);
       expect(code, f).not.toMatch(/BEGIN [A-Z ]*PRIVATE KEY/);
     }
+  });
+});
+
+describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
+  const SHA = "a".repeat(40);
+  /** A made-up git: each answer by its arguments; an Error is thrown; an unknown call throws too. */
+  const faux =
+    (reponses: Record<string, string | Error>) =>
+    (...arguments_: string[]) => {
+      const reponse = reponses[arguments_.join(" ")];
+      if (reponse === undefined) throw new Error(`appel inattendu : ${arguments_.join(" ")}`);
+      if (reponse instanceof Error) throw reponse;
+      return reponse;
+    };
+  const sain = {
+    "rev-parse --abbrev-ref HEAD": "main",
+    "fetch --quiet origin main": "",
+    "rev-parse HEAD": SHA,
+    "rev-parse origin/main": SHA,
+    "status --porcelain -- horloge": "",
+  };
+
+  it("lets main, at the tip of origin/main and clean, through", () => {
+    expect(refusDeploiement(faux(sain))).toBeNull();
+  });
+
+  it("refuses any other branch, a main behind origin/main, unsaved changes, and any git failure", () => {
+    expect(refusDeploiement(faux({ ...sain, "rev-parse --abbrev-ref HEAD": "feat/c5-horloge" }))).toMatch(/pas main/);
+    expect(refusDeploiement(faux({ ...sain, "rev-parse --abbrev-ref HEAD": "HEAD" }))).toMatch(/pas main/);
+    expect(refusDeploiement(faux({ ...sain, "rev-parse origin/main": "b".repeat(40) }))).toMatch(
+      /au bout de origin\/main/,
+    );
+    expect(refusDeploiement(faux({ ...sain, "status --porcelain -- horloge": " M horloge/worker.mjs" }))).toMatch(
+      /changements non enregistrés/,
+    );
+    expect(refusDeploiement(faux({ ...sain, "fetch --quiet origin main": new Error("réseau") }))).toMatch(
+      /git ne répond pas/,
+    );
+    expect(refusDeploiement(faux({}))).toMatch(/git ne répond pas/);
   });
 });

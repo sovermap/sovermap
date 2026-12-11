@@ -159,10 +159,10 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
 /**
  * The collection's first start of the day, in minutes after 00:00 UTC. A whole collection lasts 4 h 20 to 4 h 40 (two
  * halves of about 2 h 05, the assembly, the publication), so a start at 04:00 can never publish before 08:30, and a
- * day that begins badly has no time left to begin again before noon. The days that were published before 05:00 (09 and
- * 10/12/2026) all began between 00:20 and 01:20, by a late event of GitHub's scheduler. The clock itself now begins at
- * midnight (chantier 6, A.0: on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day was
- * published at 15:01 only). Nothing crosses midnight: no start after 18:00.
+ * day that begins badly has no time left to begin again before noon. The two earliest publications (10/12/2026 at 04:58
+ * and 09/12 at 05:44) began at 00:22 and 01:18, by very late events of GitHub's scheduler, by chance. The clock itself
+ * now begins at midnight (chantier 6, A.0: on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day
+ * was published at 15:01 only). Nothing crosses midnight: no start after 18:00.
  */
 export const COLLECTE_DEBUT_MINUTES = 0;
 /**
@@ -213,17 +213,24 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
   if (siens.some((r) => EN_COURS.has(r.statut))) return false;
   const aujourdhui = siens.filter((r) => r.cree >= debutDuJour(maintenant));
   if (aujourdhui.length >= COLLECTE_DEPARTS_MAX) return false;
-  // A scheduled run of GitHub that was cancelled while it waited (the clock cancels the late ones it replaced) never
-  // measured: it must not push the next start back (on 11/12/2026 the one of 07:36, cancelled at 07:45, moved the start
-  // of 09:00 to 10:45). Only a scheduled run, cancelled within minutes, is left out: a start that ran keeps its wait.
-  const commencee = (r) =>
-    !(
-      r.evenement === "schedule" &&
-      r.conclusion === "cancelled" &&
-      typeof r.dureeMs === "number" &&
-      r.dureeMs < COLLECTE_SONDE_MINUTES * MINUTE
+  // A scheduled run of GitHub that was cancelled while an older run of the collection still held the day's concurrency
+  // group never measured: it only waited (the clock cancels the late ones it replaced), and it must not push the next
+  // start back (on 11/12/2026 the one of 07:36, cancelled at 07:45 under the clock's run of 06:00, moved the start of
+  // 09:00 to 10:45). No time threshold: the clock cancels at its next turn, 0 to 15 minutes later (the fresh review of
+  // chantier 6). A start that ran, or one cancelled with nothing older holding the group, keeps its wait.
+  const attendaitSeulement = (r) =>
+    r.evenement === "schedule" &&
+    r.conclusion === "cancelled" &&
+    typeof r.dureeMs === "number" &&
+    siens.some(
+      (o) =>
+        o !== r &&
+        o.cree < r.cree &&
+        typeof o.dureeMs === "number" &&
+        o.cree + o.dureeMs >= r.cree + r.dureeMs &&
+        !(o.evenement === "schedule" && o.conclusion === "cancelled"),
     );
-  const derniere = siens.filter(commencee).reduce((a, r) => (a === null || r.cree > a.cree ? r : a), null);
+  const derniere = siens.reduce((a, r) => (attendaitSeulement(r) || (a !== null && r.cree <= a.cree) ? a : r), null);
   if (derniere === null) return true;
   let attente = COLLECTE_ECART_MINUTES;
   if (derniere.conclusion === "success" && derniere.dureeMs !== null && derniere.dureeMs !== undefined) {
@@ -307,9 +314,11 @@ export function departRestePossible({ maintenant, jour, sha, caches, creations }
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
  * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never
  * while a pull request's trial measures (two measurements would double the questions to the shared servers: B.3, the
- * fresh review of PR 17); the archive, only on the 1st, only before that day's collection has started (it archives
- * the month that ends with the last published state: after the 1st's collection, that state is the new month's), and
- * never while a collection runs (a late run of the month's last day would publish after it: the second fresh review).
+ * fresh review of PR 17); the archive, only on the 1st, only while the 1st's collection has not published (it archives
+ * the month that ends with the last published state: once the 1st's collection has published, that state is the new
+ * month's; the published day says so, and without it any run of the 1st blocks the archive), and never while a collection
+ * of an earlier day runs (a late run of the month's last day would publish after it: the second fresh review). The
+ * clock starts the 1st's collection at midnight: the archive may run beside it.
  * The collection follows its own rule (collecteARelancer) when the published day is known (`jourPublie`); without it, the
  * scheduled times above.
  * @param {number} maintenant
@@ -344,7 +353,18 @@ export function aRelancer(maintenant, executions, jourPublie = null) {
       const jour = debutDuJour(maintenant);
       // Without the collection's runs read, the clock cannot know whether the 1st's collection started: no archive.
       if (new Date(maintenant).getUTCDate() !== 1 || !executions.has("collecte.yml")) continue;
-      if (duJour(collecte).some((r) => r.cree >= jour || EN_COURS.has(r.statut))) continue;
+      const siennes = duJour(collecte);
+      // Never while a collection of the month's last day still runs: it would publish after the archive.
+      if (siennes.some((r) => r.cree < jour && EN_COURS.has(r.statut))) continue;
+      if (jourPublie === null) {
+        // The published day unknown: the old, strict reading (any run of the 1st may have published the new month).
+        if (siennes.some((r) => r.cree >= jour || EN_COURS.has(r.statut))) continue;
+      } else if (jourPublie === new Date(maintenant).toISOString().slice(0, 10)) {
+        // The 1st's collection has published: the state is the new month's, which the archiver refuses.
+        continue;
+      }
+      // Otherwise the 1st's collection, which the clock now starts at midnight, may run beside the archive: the archive
+      // reads the published state of the last day in its first minutes, and the collection publishes about 04:40.
     }
     relances.push({ fichier: h.fichier, depart, entrees: { ...(h.entrees ?? {}) } });
   }
