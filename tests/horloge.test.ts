@@ -102,16 +102,52 @@ describe("the collection's own rule: the clock starts it while the day is not pu
   const AUJOURDHUI = "2026-12-02";
   const HIER = "2026-12-01";
 
-  it("starts the day from 04:00 UTC, when it is not published and nothing ran", () => {
-    expect(collecteARelancer(jour(2, 3, 59), [], HIER)).toBe(false);
-    expect(collecteARelancer(jour(2, 4, 0), [], HIER)).toBe(true);
+  it("starts the day from midnight UTC, when it is not published and nothing ran (chantier 6, A.0)", () => {
+    // A whole collection lasts about 4 h 30: only a start at midnight publishes before 05:00 and leaves the morning for a
+    // second try. The day that ends at 23:45 is the published one: nothing to start.
+    expect(collecteARelancer(jour(1, 23, 45), [], HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 0, 0), [], HIER)).toBe(true);
+    expect(collecteARelancer(jour(2, 0, 15), [run({ cree: jour(1, 4, 5) })], HIER)).toBe(true);
     expect(collecteARelancer(jour(2, 4, 12), [run({ cree: jour(1, 4, 5) })], HIER)).toBe(true);
     // Through aRelancer too, from « main », as the schedule would (the same dispatch).
-    expect(aRelancer(jour(2, 4, 12), lus({ "collecte.yml": [] }), HIER)).toContainEqual({
+    expect(aRelancer(jour(2, 0, 15), lus({ "collecte.yml": [] }), HIER)).toContainEqual({
       fichier: "collecte.yml",
-      depart: jour(2, 4, 12),
+      depart: jour(2, 0, 15),
       entrees: {},
     });
+  });
+
+  it("11/12/2026: a scheduled run cancelled while it waited does not push the retry back (09:00, not 10:45)", () => {
+    // The three runs of the morning of 11/12: GitHub's start of 02:54 stopped by its time limit at 05:55, the clock's
+    // start of 06:00 stopped by the emergency rule at 08:39, and GitHub's late start of 07:36, cancelled while waiting
+    // at 07:45.
+    const matin = [
+      run({ cree: jour(2, 2, 54), conclusion: "cancelled", dureeMs: 181 * M }),
+      run({
+        cree: jour(2, 6, 0),
+        evenement: "workflow_dispatch",
+        conclusion: "failure",
+        dureeMs: 159 * M,
+        parHorloge: true,
+      }),
+      run({ cree: jour(2, 7, 36), conclusion: "cancelled", dureeMs: 8 * M }),
+    ];
+    expect(collecteARelancer(jour(2, 8, 45), matin, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 9, 0), matin, HIER)).toBe(true);
+    // A scheduled run that ran for hours before its time limit cut it keeps its wait; so does a start of the clock,
+    // whatever its end: only a short, cancelled, scheduled run counts for nothing.
+    const longue = [run({ cree: jour(2, 6, 0), conclusion: "cancelled", dureeMs: 181 * M })];
+    expect(collecteARelancer(jour(2, 8, 59), longue, HIER)).toBe(false);
+    const courteDeLHorloge = [
+      run({
+        cree: jour(2, 6, 0),
+        evenement: "workflow_dispatch",
+        conclusion: "cancelled",
+        dureeMs: 8 * M,
+        parHorloge: true,
+      }),
+    ];
+    expect(collecteARelancer(jour(2, 8, 59), courteDeLHorloge, HIER)).toBe(false);
   });
 
   it("never starts a published day, nor one it cannot read, and a day in the future switches nothing off", () => {
@@ -173,7 +209,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
 
   it("keeps the old reading by scheduled times when the published day is unknown", () => {
     const r = aRelancer(jour(2, 4, 5), lus({ "collecte.yml": [run({ cree: jour(1, 5, 46) })] }), null);
-    // (the first start of the day: 04:00 UTC; the last: 17:45)
+    // (the first start of the day: 00:00 UTC; the last: 17:45)
     expect(r).toContainEqual({ fichier: "collecte.yml", depart: jour(2, 3, 17), entrees: {} });
   });
 });
@@ -295,7 +331,7 @@ describe("a start of the day that remains possible: the alert « Collecte bloqu�
   });
 
   it("is the same rule as the clock's: a start the clock would make is a start that remains possible", () => {
-    // From 04:00 to 17:45, with the last run 180 minutes behind and no mark: the clock starts, and the rule says possible.
+    // From 00:00 to 17:45, with the last run 180 minutes behind and no mark: the clock starts, and the rule says possible.
     for (const [h, m] of [
       [7, 0],
       [12, 15],
@@ -596,14 +632,14 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("starts the collection at the first turn after 04:00 when the day is not published, and not when it is (B.3)", async () => {
+  it("starts the collection at the first turn after midnight when the day is not published, and not when it is (B.3)", async () => {
     const sans = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
-    await tour(jour(2, 3, 50), env());
+    await tour(jour(1, 23, 45), env());
     const collecte = (appels: { adresse: string; corps?: unknown }[]) =>
       appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"));
     expect(collecte(sans)).toHaveLength(0);
     const premier = github({ "collecte.yml": [] }, "2026-12-01T08:07:00Z", { etatDate: "2026-12-01" });
-    await tour(jour(2, 4, 5), env());
+    await tour(jour(2, 0, 0), env());
     const relances = collecte(premier);
     expect(relances).toHaveLength(1);
     expect(relances[0]?.corps).toEqual({ ref: "main", inputs: {} });

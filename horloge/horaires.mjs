@@ -156,8 +156,15 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
   return duJour(runs).some((r) => r.cree >= jour && (r.conclusion === "success" || EN_COURS.has(r.statut)));
 }
 
-/** The collection's first start of the day, in minutes after 00:00 UTC (04:00: the best days started between 04:02 and 05:46). */
-export const COLLECTE_DEBUT_MINUTES = 4 * 60;
+/**
+ * The collection's first start of the day, in minutes after 00:00 UTC. A whole collection lasts 4 h 20 to 4 h 40 (two
+ * halves of about 2 h 05, the assembly, the publication), so a start at 04:00 can never publish before 08:30, and a
+ * day that begins badly has no time left to begin again before noon. The days that were published before 05:00 (09 and
+ * 10/12/2026) all began between 00:20 and 01:20, by a late event of GitHub's scheduler. The clock itself now begins at
+ * midnight (chantier 6, A.0: on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day was
+ * published at 15:01 only). Nothing crosses midnight: no start after 18:00.
+ */
+export const COLLECTE_DEBUT_MINUTES = 0;
 /**
  * No start after this time. The workflow refuses a measurement whose mark is written after 18:30 UTC (it could cross
  * midnight); a start at 18:15 may write it after 18:30 (queue, install, the probe): the last turn of the clock is 17:45.
@@ -183,7 +190,7 @@ export const COLLECTE_DEPARTS_MAX = 8;
 /**
  * The collection's own rule (brief of chantier 4, B.3): the clock is its main starter, and GitHub's scheduler (3 times a
  * day, never on time: 4 h 42 late on average, never before the 03:17 it was written for) the second. It starts the
- * collection when the day is not published, from 04:00 to 18:00 UTC, when no run of it runs or waits, and COLLECTE_ECART_MINUTES
+ * collection when the day is not published, from 00:00 to 18:00 UTC, when no run of it runs or waits, and COLLECTE_ECART_MINUTES
  * after the last run of the day was created (never a second measurement on the heels of the first: the workflow counts
  * 150 minutes from its mark), while less than COLLECTE_DEPARTS_MAX runs were made that day. The workflow decides what is
  * left to measure (a day, or its second half only) and may refuse (« jour »). A refused run lasts seconds: the clock then
@@ -206,7 +213,17 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
   if (siens.some((r) => EN_COURS.has(r.statut))) return false;
   const aujourdhui = siens.filter((r) => r.cree >= debutDuJour(maintenant));
   if (aujourdhui.length >= COLLECTE_DEPARTS_MAX) return false;
-  const derniere = siens.reduce((a, r) => (a === null || r.cree > a.cree ? r : a), null);
+  // A scheduled run of GitHub that was cancelled while it waited (the clock cancels the late ones it replaced) never
+  // measured: it must not push the next start back (on 11/12/2026 the one of 07:36, cancelled at 07:45, moved the start
+  // of 09:00 to 10:45). Only a scheduled run, cancelled within minutes, is left out: a start that ran keeps its wait.
+  const commencee = (r) =>
+    !(
+      r.evenement === "schedule" &&
+      r.conclusion === "cancelled" &&
+      typeof r.dureeMs === "number" &&
+      r.dureeMs < COLLECTE_SONDE_MINUTES * MINUTE
+    );
+  const derniere = siens.filter(commencee).reduce((a, r) => (a === null || r.cree > a.cree ? r : a), null);
   if (derniere === null) return true;
   let attente = COLLECTE_ECART_MINUTES;
   if (derniere.conclusion === "success" && derniere.dureeMs !== null && derniere.dureeMs !== undefined) {
