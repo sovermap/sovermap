@@ -101,6 +101,13 @@
                     "null"
                   ],
                   "maxLength": 100
+                },
+                "niveau": {
+                  "enum": [
+                    "confirmé",
+                    "probable",
+                    "non déterminé"
+                  ]
                 }
               },
               "required": [
