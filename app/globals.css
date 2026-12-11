@@ -1631,16 +1631,12 @@
     opacity: 1;
   }
 }
-/* A plate fades only while the live globe turns (a country going behind it); never as it arrives. */
-.scene:not([data-dessin="oui"]) .etiquette-pays,
-.scene:not([data-dessin="oui"]) .filets line {
-  transition: none;
-}
+/* A plate and its leader line never fade (chantier 6, D.3): a plate that was fading out kept its place while another took
+   it, and the two showed one over the other, the first half-erased. Each is there or not, in the frame it changes. */
 /* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
 .filets line {
   stroke: var(--color-encre);
   stroke-width: 1;
-  transition: opacity 200ms linear;
 }
 .filets .filet-halo {
   stroke: var(--color-fond);
@@ -1677,7 +1673,6 @@
   border: 1px solid var(--color-trait-fort);
   border-radius: var(--radius-trait);
   pointer-events: none;
-  transition: opacity 200ms linear;
   will-change: transform;
 }
 .etiquette-pays[data-visible="oui"] {

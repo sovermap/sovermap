@@ -52,7 +52,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   const trouverPays = indexPays(o.monde);
   const rayon = new Raycaster();
   const ndc = new Vector2();
-  const repos: Pose = poseDeRepos(o.origine, o.fils);
+  const repos: Pose = poseDeRepos(o.origine);
   let lat = o.reprise?.lat ?? repos.lat;
   let lon = o.reprise?.lon ?? repos.lon;
   let zoom = Math.min(zoomMax, Math.max(1, o.reprise?.zoom ?? 1));
@@ -60,7 +60,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   let vLon = 0;
   let vLat = 0;
   let tenu = false;
-  // At rest the globe swings gently around its resting view (never a full turn: France stays in sight).
+  // At rest the globe breathes around its resting view, by 1.5 degrees at most: France stays at the centre of the disc, within
+  // 3 % of its radius, at every instant (chantier 6, D.1; the swing was 14 degrees, which put France a quarter of the radius off).
   let derive = !o.reduit && !o.fixe && o.reprise === null;
   let phase = 0;
   let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;
@@ -117,7 +118,9 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
           const dy = b.y - a.y;
           const l2 = dx * dx + dy * dy || 1;
           const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2));
-          const l = Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy));
+          // A thread counts for 4 pixels more than a point: every thread starts at France's point, and the pointer on France says
+          // France, not whichever thread runs a hair nearer (chantier 6, D.1: France is now at the centre, where they all meet).
+          const l = Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy)) + 4;
           if (l < dmin) [dmin, meilleur] = [l, e.code];
         }
         a = b;
@@ -158,7 +161,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
           vLat *= 0.92;
           if (derive) {
             phase += dt;
-            lon += 14 * 0.0898 * Math.cos(phase * 0.0898) * dt;
+            lon += 1.5 * 0.0898 * Math.cos(phase * 0.0898) * dt;
           }
         }
       }

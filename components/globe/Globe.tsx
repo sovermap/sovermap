@@ -18,7 +18,7 @@ import type { PosterGlobe } from "./poster";
 import { nouvelleMemoire, type Place, type Point } from "./placement";
 import { POSE_PRECOCE } from "./pose-precoce.gen";
 import { calculerPlaques, echantillonsDe, ecrirePlaques, plaquesDe, type PlaqueDom } from "./plaques";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, tangente, type Pose } from "./vue";
+import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, sitesMax, tangente, type Pose } from "./vue";
 // Its styles live in app/globals.css, at the end (D.4: one stylesheet fewer on the Atlas's first view).
 
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; poster: PosterGlobe; langue: Langue };
@@ -61,8 +61,9 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
   const ecrire = (pts: { x: number; y: number }[]) => `M${pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ")}`;
   /** The width on screen (in the square's units) of something `taille` radii wide at the place's depth. */
   const largeurA = (taille: number, p: [number, number, number]) => (taille * 500) / (tangente(1) * projeter(p, pose, distance, 1).profondeur);
+  const maximum = sitesMax(fils);
   const fil = (f: Fil) => {
-    const pts = arc(origine, f, 64, 1 + rayonFil(f.sites) + 0.0015);
+    const pts = arc(origine, f, 64, 1 + rayonFil(f.sites, maximum) + 0.0015);
     const devant: string[] = [];
     const derriere: string[] = [];
     let course: { x: number; y: number }[] = [];
@@ -84,7 +85,7 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
     }
     clore();
     const milieu = pts[32] ?? surSphere(origine.lat, origine.lon, 1);
-    return { devant: devant.join(""), derriere: derriere.join(""), largeur: largeurA(2 * rayonFil(f.sites), milieu), couleur: f.horsUE ? c.fils.horsUE : c.fils.ue };
+    return { devant: devant.join(""), derriere: derriere.join(""), largeur: largeurA(2 * rayonFil(f.sites, maximum), milieu), couleur: f.horsUE ? c.fils.horsUE : c.fils.ue };
   };
   const france = surSphere(origine.lat, origine.lon, 1.002);
   const centreFrance = sur(france);
@@ -164,7 +165,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   /** What the early pose needs to place the plates before the scripts have run (pose-precoce.ts). */
   const donneesPose = useMemo(() => JSON.stringify({ origine, fils }), [origine, fils]);
   const parCode = useMemo(() => new Map(tous.map((f) => [f.code, f])), [tous]);
-  const repos = useMemo(() => poseDeRepos(origine, fils), [origine, fils]);
+  const repos = useMemo(() => poseDeRepos(origine), [origine]);
   const distanceRepos = useMemo(() => distanceDeRepos(origine, fils), [origine, fils]);
   const ouvrir = (code: string) => {
     const lien = liens[code];

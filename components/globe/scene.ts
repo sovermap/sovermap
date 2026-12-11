@@ -23,7 +23,7 @@ import {
 import { materiauFil, respirer, segments, textureTerre, tube, uniformesFil, type Fabrique } from "./commun";
 import { BORD_CLAIR, HALO, LUMIERE as DIRECTION } from "./eclairage";
 import { graticule, surSphere } from "./geo";
-import { arc, rayonFil } from "./vue";
+import { arc, rayonFil, sitesMax } from "./vue";
 import { creerGlobe } from "./moteur";
 
 /** The light, in view space: the one of the poster too (eclairage.ts). */
@@ -158,8 +158,9 @@ export const creer: Fabrique = (o) =>
     // (in transparency) where it hides them. The accent only for the countries outside the EU, the luminous neutral for
     // the others. No ring at the countries of arrival: zoomed in on Europe, the rings piled up in white blobs.
     const fils = [...o.fils].sort((x, y) => y.sites - x.sites);
+    const maximum = sitesMax(fils);
     const traces = fils.map((f) => {
-      const epaisseur = rayonFil(f.sites);
+      const epaisseur = rayonFil(f.sites, maximum);
       const u = uniformesFil(f.horsUE ? (c.fils?.horsUE ?? c.arc) : (c.fils?.ue ?? c.filUE), epaisseur);
       // The ends of the tube sit just above the surface: a short thread lies flat on the map, never sinks into it.
       const geometrie = tube(arc(o.origine, f, 140, 1 + epaisseur + 0.0015), epaisseur);

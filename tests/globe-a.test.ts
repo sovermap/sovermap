@@ -19,11 +19,26 @@ const FILS: Fil[] = [
 ];
 
 describe("vue (the camera as numbers)", () => {
-  it("a short thread lies flat, a long one rises, and the highest never passes 0.26 radius", () => {
-    expect(hauteurArc(0.05)).toBeLessThan(0.01);
-    expect(hauteurArc(1.17)).toBeGreaterThan(0.1);
-    expect(hauteurArc(Math.PI)).toBeLessThanOrEqual(0.26 + 1e-9);
-    expect(rayonFil(408)).toBeGreaterThan(rayonFil(4) * 3);
+  it("a short thread lies flat, a long one rises, and the highest never passes a tenth of the radius (D.2)", () => {
+    expect(hauteurArc(0.05)).toBeLessThan(0.005);
+    expect(hauteurArc(1.17)).toBeGreaterThan(0.04);
+    expect(hauteurArc(Math.PI)).toBeLessThanOrEqual(0.1 + 1e-9);
+    for (let omega = 0; omega <= Math.PI; omega += 0.05) expect(hauteurArc(omega)).toBeLessThanOrEqual(0.1 + 1e-9);
+  });
+
+  it("the thickness of a thread follows the square root of its domains: 1 px for one, 4 px for the heaviest (D.2)", () => {
+    // The tube's radius, in radii of the globe: its width in pixels on a globe 200 pixels in radius is 400 times that.
+    const px = (sites: number, maximum: number) => 400 * rayonFil(sites, maximum);
+    expect(px(444, 444)).toBeCloseTo(4, 6);
+    expect(px(1, 444)).toBeGreaterThan(1);
+    expect(px(1, 444)).toBeLessThan(1.2);
+    // The second country, a hundred more than the first: 4 px against 3.9, not a thread twice as thick.
+    expect(px(550, 550)).toBeCloseTo(4, 6);
+    expect(px(444, 550)).toBeGreaterThan(3.5);
+    // Proportioned between them: the square root, so a quarter of the domains is half of the extra thickness.
+    expect(px(110.25, 441) - 1).toBeCloseTo((px(441, 441) - 1) / 2, 6);
+    // Never thicker than the heaviest, even for a count above it (a stale maximum).
+    expect(px(900, 444)).toBeLessThanOrEqual(4 + 1e-9);
   });
 
   it("an arc keeps its ends just above the surface and rises in the middle", () => {
@@ -31,15 +46,16 @@ describe("vue (the camera as numbers)", () => {
     const norme = (p: number[]) => Math.hypot(p[0] ?? 0, p[1] ?? 0, p[2] ?? 0);
     expect(norme(points[0] as number[])).toBeCloseTo(1.002, 3);
     expect(norme(points[40] as number[])).toBeCloseTo(1.002, 3);
-    expect(norme(points[20] as number[])).toBeGreaterThan(1.08);
+    expect(norme(points[20] as number[])).toBeGreaterThan(1.04);
   });
 
   it("the resting view faces France and every country of arrival, and the camera holds the highest thread", () => {
-    const pose = poseDeRepos(FRANCE, FILS);
+    const pose = poseDeRepos(FRANCE);
     const d = distanceDeRepos(FRANCE, FILS);
     for (const f of [FRANCE, ...FILS]) {
       const q = projeter([Math.cos(f.lat * (Math.PI / 180)) * Math.sin(f.lon * (Math.PI / 180)), Math.sin(f.lat * (Math.PI / 180)), Math.cos(f.lat * (Math.PI / 180)) * Math.cos(f.lon * (Math.PI / 180))], pose, d, 1);
-      expect(q.face).toBeGreaterThan(0.25);
+      // France at the centre; the United States, 69 degrees away, at the edge of the globe but in view (D.1).
+      expect(q.face).toBeGreaterThan(f.code === "US" ? 0.05 : 0.25);
       expect(q.x).toBeGreaterThan(0.05);
       expect(q.x).toBeLessThan(0.95);
     }

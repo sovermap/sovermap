@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { projeter } from "../components/globe/vue";
+import { projeter, tangente } from "../components/globe/vue";
 import { surSphere } from "../components/globe/geo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
@@ -20,9 +20,55 @@ const LANGUES = [
 
 type Mesure = { etat?: () => { lat: number; lon: number; zoom: number; distance: number; aspect: number } };
 
+/**
+ * How far France is from the centre of the disc, in radii of the globe (chantier 6, D.1): where the camera's state
+ * (`__sovermap3d`, exposed for the tests) puts France on the screen, over the apparent radius of the sphere.
+ */
+async function ecartDeLaFrance(page: Page): Promise<number> {
+  const origine = JSON.parse((await page.locator(".scene").getAttribute("data-fils")) ?? "{}").origine as {
+    lat: number;
+    lon: number;
+  };
+  const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
+  if (!vue) throw new Error("pas de caméra");
+  const q = projeter(surSphere(origine.lat, origine.lon, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
+  // The limb of a sphere seen from `distance` radii: a circle of radius 1 / √(d² − 1) in the plane at unit distance.
+  const rayonY = 1 / (2 * tangente(vue.aspect) * Math.sqrt(vue.distance ** 2 - 1));
+  return Math.hypot((q.x - 0.5) * vue.aspect, q.y - 0.5) / rayonY;
+}
+
 /** The scene is settled: its state is no longer « attente » (the live scene is ready, or the static one stays). */
 async function attendreScene(page: Page, attendu: "pret" | "repli") {
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", attendu, { timeout: 20_000 });
+}
+
+/**
+ * A point at or near (x, y) where the canvas takes the pointer. A plate set against its point has a sensitive area 44 px tall
+ * (22 + 11 above and below), which covers a point 9 px above or below it by a couple of pixels, depending on the width of the
+ * letters of the browser: a person aims at the country, not at its label point, and so does the test.
+ */
+async function surLaToile(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  const essais = [
+    [0, 0],
+    ...[4, 6, 8].flatMap((r) => [
+      [r, 0],
+      [-r, 0],
+      [0, r],
+      [0, -r],
+      [r, r],
+      [-r, r],
+      [r, -r],
+      [-r, -r],
+    ]),
+  ] as [number, number][];
+  for (const [dx, dy] of essais) {
+    const sur = await page.evaluate(
+      ([px, py]) => document.elementFromPoint(px as number, py as number)?.tagName === "CANVAS",
+      [x + dx, y + dy],
+    );
+    if (sur) return { x: x + dx, y: y + dy };
+  }
+  throw new Error(`aucun point de la toile près de ${x}, ${y}`);
 }
 
 /** The view of the live scene, as « lat|lon|zoom ». */
@@ -237,6 +283,94 @@ test("globe : la molette zoome, et quand tout le globe est en vue elle laisse la
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test("globe : la France est au centre du disque à l'arrivée, puis après une rotation, un zoom et « Recentrer » (D.1)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  // No WebGL (a machine without a screen): there is no camera to read, and that says nothing of the site. The static image
+  // is checked by the unit test of the poster, which holds the same view.
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de caméra à lire (échec de l'environnement, pas du site)",
+  );
+  // After the load, the swing at rest running: France within 3 % of the radius of the centre, at every instant.
+  expect(await ecartDeLaFrance(page)).toBeLessThan(0.03);
+  await page.waitForTimeout(2500);
+  expect(await ecartDeLaFrance(page)).toBeLessThan(0.03);
+  // A turn of the globe and a zoom, with the keys (the same on a computer and on a phone): France leaves the centre (the
+  // test would prove nothing otherwise).
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.3);
+  await page.waitForTimeout(1200);
+  expect(await ecartDeLaFrance(page)).toBeGreaterThan(0.1);
+  // « Recentrer »: back to the whole globe, France at the centre again.
+  await page.getByRole("button", { name: fr.globe.recentrer }).click();
+  await expect.poll(async () => (await lireVue(page))?.zoom ?? 9).toBeLessThan(1.0005);
+  await expect.poll(() => ecartDeLaFrance(page), { timeout: 10_000 }).toBeLessThan(0.03);
+});
+
+test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une plaque à moitié effacée (D.3)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : la scène ne tourne pas (échec de l'environnement, pas du site)",
+  );
+  const lire = () =>
+    page.evaluate(() => {
+      const plaques = [...document.querySelectorAll<HTMLElement>(".scene .etiquette-pays")].map((p) => ({
+        code: p.dataset["code"] ?? "",
+        opacite: Number(getComputedStyle(p).opacity),
+        r: p.getBoundingClientRect(),
+      }));
+      const ecarts: string[] = [];
+      for (const p of plaques)
+        if (p.opacite > 0 && p.opacite < 1) ecarts.push(`${p.code} à moitié effacée (${p.opacite})`);
+      const vues = plaques.filter((p) => p.opacite === 1);
+      for (const [i, a] of vues.entries())
+        for (const b of vues.slice(i + 1))
+          if (a.r.x < b.r.right && b.r.x < a.r.right && a.r.y < b.r.bottom && b.r.y < a.r.bottom)
+            ecarts.push(`${a.code} et ${b.code} se recouvrent`);
+      return ecarts;
+    });
+  await page.locator(".scene").focus();
+  const vus = new Set<string>();
+  // The swing at rest, then a turn by the keys (a country goes behind the globe, another comes round): at every look.
+  for (let i = 0; i < 60; i += 1) {
+    if (i >= 10) await page.keyboard.press(i < 40 ? "ArrowRight" : "ArrowLeft");
+    for (const e of await lire()) vus.add(e);
+    await page.waitForTimeout(60);
+  }
+  expect([...vus]).toEqual([]);
+});
+
+test("globe : « − », « + » et « Recentrer » (et « Explorer ») sont des cibles de 44 px au moins (D.4)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  const noms = [fr.globe.zoomMoins, fr.globe.zoomPlus, fr.globe.recentrer];
+  const vus = await page
+    .locator(".scene-outils .bouton")
+    .evaluateAll((els) =>
+      els
+        .filter((e) => getComputedStyle(e).display !== "none")
+        .map((e) => ({ nom: e.getAttribute("aria-label") ?? e.textContent ?? "", r: e.getBoundingClientRect() })),
+    );
+  expect(vus.length).toBeGreaterThanOrEqual(noms.length);
+  for (const v of vus) {
+    expect(v.r.width, v.nom).toBeGreaterThanOrEqual(43.5);
+    expect(v.r.height, v.nom).toBeGreaterThanOrEqual(43.5);
+  }
+});
+
 /** What is wrong with the plates now: none stands, two overlap, or a leader line runs that is not France's (zoomed in). */
 async function ecartsDesPlaques(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -281,7 +415,8 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
   const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
   if (!france || !boite || !vue) throw new Error("pas de scène");
   const q = projeter(surSphere(france.ly, france.lx, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
-  await page.mouse.move(boite.x + q.x * boite.width, boite.y + q.y * boite.height);
+  const sur = await surLaToile(page, boite.x + q.x * boite.width, boite.y + q.y * boite.height);
+  await page.mouse.move(sur.x, sur.y);
   await page.mouse.wheel(0, -1200);
   await expect.poll(async () => (await lireVue(page))?.zoom ?? 1).toBeGreaterThan(1.6);
   // The pointer is on France: its bubble says it, so its plate gives way (the same words are never written twice).
@@ -322,8 +457,7 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
   const vue = await page.evaluate(() => (window as unknown as { __sovermap3d: Mesure }).__sovermap3d.etat?.());
   if (!boite || !vue) throw new Error("pas de scène");
   const q = projeter(surSphere(pays.ly, pays.lx, 1), { lat: vue.lat, lon: vue.lon }, vue.distance, vue.aspect);
-  const x = boite.x + q.x * boite.width;
-  const y = boite.y + q.y * boite.height;
+  const { x, y } = await surLaToile(page, boite.x + q.x * boite.width, boite.y + q.y * boite.height);
   // A double click on it: the globe comes closer, no page opens.
   if (info.project.name.startsWith("firefox")) {
     // The Firefox of the workstation (WebDriver BiDi) sends two clicks of count 1 and never the dblclick event: it is

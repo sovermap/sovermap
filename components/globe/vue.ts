@@ -15,11 +15,22 @@ export type V3 = [number, number, number];
 /** The zoom's limit: the closest the camera comes to the centre of the globe, in radii (1.7: a window on one region). */
 export const DISTANCE_MIN = 1.7;
 
-/** A thread rises like a trajectory with its length: a short one lies on the map, the longest ones reach 0.26 radius. */
-export const hauteurArc = (omega: number): number => 0.26 * Math.sin(omega / 2) ** 1.1;
+/**
+ * A thread rises like a trajectory with its length: a short one lies on the map, the longest one reaches a tenth of the
+ * radius at most (chantier 6, D.2: a thread stays on the sphere or rises 10 % at most, never loops out of the disc).
+ */
+export const hauteurArc = (omega: number): number => 0.1 * Math.sin(omega / 2) ** 1.1;
 
-/** The radius of the tube of a thread: its thickness says the number of domains (a few pixels to about twelve). */
-export const rayonFil = (sites: number): number => 0.0028 + 0.00062 * Math.sqrt(Math.max(0, sites));
+/**
+ * The radius of the tube of a thread: its thickness says the number of domains, on a scale of the square root, from 1 pixel
+ * across for one domain to 4 pixels for the heaviest country (chantier 6, D.2), the globe being about 200 pixels in radius
+ * on a computer's screen at rest (the same on the phone, to scale: the thickness is in radii of the globe).
+ */
+export const rayonFil = (sites: number, maximum: number): number =>
+  (1 + 3 * Math.sqrt(Math.min(1, Math.max(0, sites) / Math.max(1, maximum)))) / 400;
+
+/** The heaviest country's number of domains: the scale of the threads' thickness. */
+export const sitesMax = (fils: readonly Fil[]): number => Math.max(1, ...fils.map((f) => f.sites));
 
 /** The angle between two places (radians). */
 export function angle(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -49,9 +60,6 @@ export function arc(a: { lat: number; lon: number }, b: { lat: number; lon: numb
   return points;
 }
 
-/** How far from France the centre of the resting view may be (radians, 30°): France and Europe stay in front. */
-export const ECART_FRANCE_MAX = 30 * RAD;
-
 /** `de`, brought along the great circle towards `vers` until the two are at most `maximum` radians apart. */
 export function rapprocher(de: Pose, vers: { lat: number; lon: number }, maximum: number): Pose {
   const omega = angle(de, vers);
@@ -67,38 +75,13 @@ export function rapprocher(de: Pose, vers: { lat: number; lon: number }, maximum
 }
 
 /**
- * The resting view: the middle of the smallest cap that holds France and the countries that weigh (a twentieth of the
- * heaviest one, at least), never farther than 30° from France. A far country with a domain or two never pulls the view
- * away from Europe (the view once rested on Asia, France on the edge): its thread goes round the globe, and the visitor
- * turns to it.
+ * The resting view: France at the centre of the disc, on arrival and after « Recentrer » (chantier 6, D.1). The countries of
+ * arrival are not looked for any more: the United States stay in view by their thread and their plate, at the edge of the
+ * globe, and the visitor turns to what lies farther. (The view once rested on the Atlantic to hold every thread, with
+ * France at the edge: twice reported as a bug.)
  */
-export function poseDeRepos(origine: { lat: number; lon: number }, fils: readonly Fil[]): Pose {
-  if (fils.length === 0) return { lat: origine.lat, lon: origine.lon };
-  const seuil = Math.max(...fils.map((f) => f.sites)) / 20;
-  const pts = [origine, ...fils.filter((f) => f.sites >= seuil)].map((f) => surSphere(f.lat, f.lon));
-  const norme = (v: V3): V3 => {
-    const l = Math.hypot(v[0], v[1], v[2]) || 1;
-    return [v[0] / l, v[1] / l, v[2] / l];
-  };
-  // The mean first, then pushed towards the farthest point until no point is much farther than the others.
-  let c = norme(pts.reduce<V3>((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]));
-  for (let i = 0; i < 60; i += 1) {
-    let loin = c;
-    let dmin = 2;
-    for (const p of pts) {
-      const d = c[0] * p[0] + c[1] * p[1] + c[2] * p[2];
-      if (d < dmin) [dmin, loin] = [d, [p[0], p[1], p[2]]];
-    }
-    c = norme([c[0] + (loin[0] - c[0]) * 0.06, c[1] + (loin[1] - c[1]) * 0.06, c[2] + (loin[2] - c[2]) * 0.06]);
-  }
-  const milieu = versLatLon(c[0], c[1], c[2]);
-  // Never seen from too high (34°: the threads rise above the globe, they do not lie flat against it), never so low that
-  // France is more than 30° away; then the longitude, as far from France's as the 30° still allow at that latitude.
-  const lat = Math.min(34, Math.max(origine.lat - ECART_FRANCE_MAX / RAD, milieu.lat));
-  const cosinus = (Math.cos(ECART_FRANCE_MAX) - Math.sin(lat * RAD) * Math.sin(origine.lat * RAD)) / (Math.cos(lat * RAD) * Math.cos(origine.lat * RAD));
-  const portee = Math.acos(Math.min(1, Math.max(-1, cosinus))) / RAD;
-  const ecart = ((((milieu.lon - origine.lon) % 360) + 540) % 360) - 180;
-  return { lat, lon: origine.lon + Math.max(-portee, Math.min(portee, ecart)) };
+export function poseDeRepos(origine: { lat: number; lon: number }): Pose {
+  return { lat: origine.lat, lon: origine.lon };
 }
 
 /**
@@ -117,7 +100,8 @@ export function garderEnVue(pose: Pose, origine: { lat: number; lon: number }, d
 
 /** The camera's distance that keeps the sphere and the highest thread in the frame (the radius of their envelope). */
 export function distanceDeRepos(origine: { lat: number; lon: number }, fils: readonly Fil[]): number {
-  const h = Math.max(0.03, ...fils.map((f) => hauteurArc(angle(origine, f)) + rayonFil(f.sites)));
+  const maximum = sitesMax(fils);
+  const h = Math.max(0.03, ...fils.map((f) => hauteurArc(angle(origine, f)) + rayonFil(f.sites, maximum)));
   const enveloppe = 1 + h + 0.05;
   return enveloppe / Math.sin((FOV / 2) * RAD);
 }

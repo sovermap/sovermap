@@ -40,7 +40,7 @@ function lire(chemin: string): { x: number; y: number }[][] {
 }
 
 describe("the land of the poster", () => {
-  const chemin = terreDuPoster(poseDeRepos(FRANCE, FILS), distanceDeRepos(FRANCE, FILS));
+  const chemin = terreDuPoster(poseDeRepos(FRANCE), distanceDeRepos(FRANCE, FILS));
   const anneaux = lire(chemin);
   it("is the world seen from the resting view, in many rings, inside the 1000-unit square", () => {
     expect(anneaux.length).toBeGreaterThan(100);
@@ -59,7 +59,14 @@ describe("the land of the poster", () => {
   });
   it("holds only whole numbers, and is the same each time", () => {
     expect(chemin).toMatch(/^[-0-9 MlZ]+$/);
-    expect(terreDuPoster(poseDeRepos(FRANCE, FILS), distanceDeRepos(FRANCE, FILS))).toBe(chemin);
+    expect(terreDuPoster(poseDeRepos(FRANCE), distanceDeRepos(FRANCE, FILS))).toBe(chemin);
+  });
+  it("is seen from France (D.1): the centre of the square is land, and the Atlantic off Spain, a good way to its left, is sea", () => {
+    expect(dansLaTerre(anneaux, 500, 500)).toBe(true);
+    const d = distanceDeRepos(FRANCE, FILS);
+    const atlantique = projeter(surSphere(40, -20, 1), poseDeRepos(FRANCE), d);
+    expect(atlantique.x * 1000).toBeLessThan(450);
+    expect(dansLaTerre(anneaux, atlantique.x * 1000, atlantique.y * 1000)).toBe(false);
   });
 });
 
