@@ -212,9 +212,17 @@ describe("the training robots (lib/robots-ia.ts)", () => {
       "Facebot",
       "meta-externalhit/1.1",
       "WhatsApp/2.23.20.0 A",
+      "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)",
+      "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)",
     ]) {
       expect(refuseeParLeQuota(AS_META, "/", apercu), apercu).toBe(false);
     }
+    // Every assistant of Meta that robots.txt welcomes keeps its way in, from Meta's own network.
+    for (const jeton of ROBOTS_ASSISTANTS.filter((j) => j.toLowerCase().startsWith("meta-"))) {
+      expect(refuseeParLeQuota(AS_META, "/communes/74098-cuvat", `${jeton}/1.1`), jeton).toBe(false);
+    }
+    // Meta's training robot, from its own network, is refused everywhere.
+    expect(refuseeParLeQuota(AS_META, "/", "meta-externalagent/1.1")).toBe(true);
     // Any other network, with the same agent or any permitted one: untouched.
     expect(refuseeParLeQuota("3215", "/radiographie/impots.gouv.fr", navigateur)).toBe(false);
     for (const agent of PERMIS)

@@ -145,23 +145,27 @@ export const AS_META = "32934";
 
 /**
  * The only requests of Meta's network that the quota rule lets through: the previews of a link that a person shared
- * (« facebookexternalhit », « Facebot », « meta-externalhit », WhatsApp). The robots.txt file stays readable for all.
+ * (« facebookexternalhit », « Facebot », « meta-externalhit », WhatsApp) and the two assistants that robots.txt welcomes
+ * (« meta-webindexer », « meta-externalfetcher »: the owner's decision of 04/12/2026, kept). The robots.txt file stays
+ * readable for all. What the quota measured was the same network under the ordinary names of browsers.
  */
-export const MOTIF_APERCUS_DE_LIENS = "facebookexternalhit|Facebot|meta-externalhit|WhatsApp";
+export const MOTIF_EXCEPTIONS_META =
+  "facebookexternalhit|Facebot|meta-externalhit|WhatsApp|meta-webindexer|meta-externalfetcher";
 
 /**
  * The greedy crawlers that the quota rule refuses on every address (chantier 6, 12/12/2026: the team's active CPU of
  * Vercel's Hobby plan stood at 81 % of its 4 hours; read in the project's firewall traffic, the past day's 39,900
  * requests held 20,300 from Meta's network, with the ordinary names of browsers and almost none served from the CDN's
  * cache, and 6,400 from « ElevenlabsCrawler »; each page asked once is a page rendered in full). A decision to lift
- * when the quotas allow (docs/quotas.md); it does not change what a visitor sees.
+ * when the usage stays under half of the limit for seven days (docs/urgence.md, section 2); it does not change what a
+ * visitor sees.
  */
 export const GROUPES_ROBOTS_GOURMANDS = [
   {
     conditions: [
       { type: "geo_as_number", op: "eq", value: AS_META },
       { type: "path", op: "neq", value: "/robots.txt" },
-      { type: "user_agent", op: "re", value: MOTIF_APERCUS_DE_LIENS, neg: true },
+      { type: "user_agent", op: "re", value: MOTIF_EXCEPTIONS_META, neg: true },
     ],
   },
   { conditions: [{ type: "user_agent", op: "sub", value: "ElevenlabsCrawler" }] },
