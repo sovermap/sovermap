@@ -5,7 +5,7 @@ import { FICHIERS_OUVERTS, ORGANISATION } from "@/lib/donnees/ouvertes";
 import { llms as llmsEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes, llms } from "@/lib/i18n/fr-donnees";
 
-const DEPOT = `https://github.com/${ORGANISATION}/sovermap`;
+export const DEPOT = `https://github.com/${ORGANISATION}/sovermap`;
 
 /**
  * The day's headline figure and the reference to cite, as the route reads them from the day's data (never written by
@@ -64,6 +64,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     lien(llms.liens.methode, `${origine}/methode`),
     lien(llms.liens.sources, `${origine}/sources`),
     lien(llms.liens.donnees, `${origine}/donnees`),
+    lien(llms.liens.complet, `${origine}/llms-full.txt`),
     lien(llms.liens.code, DEPOT),
     // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
     lien(llms.liens.anglais, `${origine}/en`),
@@ -77,6 +78,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     lien(llmsEn.liens.citer, `${origine}/en/citer`),
     lien(llmsEn.liens.atlas, `${origine}/en`),
     lien(llmsEn.liens.ministeres, `${origine}/en/ministeres`),
+    lien(llmsEn.liens.complet, `${origine}/llms-full.txt`),
     "",
   ].join("\n");
 }

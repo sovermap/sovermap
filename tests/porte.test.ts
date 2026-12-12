@@ -155,6 +155,7 @@ describe("the production door (brief of chantier 2, A.6)", () => {
       "/.well-known/change-password",
       "/security.txt",
       "/llms.txt",
+      "/llms-full.txt",
       CHEMIN_CLE_INDEXNOW,
     ]) {
       expect(fermee(chemin), chemin).toBe(true);
