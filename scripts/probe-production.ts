@@ -232,6 +232,25 @@ async function main() {
       // Chantier 4, G.4: the day's figure is read from the data; without it the file is served and never kept.
       problems.push("/llms.txt ne donne pas le chiffre du jour");
     }
+    // llms-full.txt (chantier 6, H.4): the main pages in one static text, French then English; before indexing opens, the
+    // same sentence as llms.txt. It holds no figure of the day, and llms.txt cites it once indexing is open.
+    const complet = await get(`${origin}/llms-full.txt`);
+    if (
+      complet.status !== 200 ||
+      !/^text\/plain/i.test(complet.headers.get("content-type") ?? "") ||
+      !complet.text.startsWith("# Sovermap")
+    ) {
+      problems.push(`/llms-full.txt répond ${complet.status}, pas le texte de Sovermap`);
+    } else if (
+      indexationOuverte !== (complet.text.includes("\n## Français\n") && complet.text.includes("\n## English\n"))
+    ) {
+      problems.push(`/llms-full.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les pages de fond`);
+    } else if (indexationOuverte && !llms.text.includes("/llms-full.txt)")) {
+      problems.push("/llms.txt ne cite pas /llms-full.txt");
+    }
+    if (/mentions-legales|mentions légales|legal notice/i.test(complet.text)) {
+      problems.push("/llms-full.txt nomme les mentions légales, que les robots d'IA ne lisent pas");
+    }
     // The pages of answers (chantier 4, G.2): the questions and « Citer », in both languages.
     for (const page of PAGES_DE_REPONSES) {
       const reponses = await get(`${origin}${page.chemin}`);

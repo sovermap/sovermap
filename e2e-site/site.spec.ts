@@ -84,12 +84,13 @@ test("le nom de l'éditeur n'est que sur les mentions légales, en français et 
     );
     expect(metadonnees, chemin).not.toContain(nom);
   }
-  // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt.
+  // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt and llms-full.txt.
   const ailleurs = [
     ...PAGES.map(([adresse]) => adresse).filter((adresse) => !adresse.endsWith("/mentions-legales")),
     "/plans/pages.xml",
     "/journal/flux.xml",
     "/llms.txt",
+    "/llms-full.txt",
     "/sitemap.xml",
   ];
   for (const adresse of ailleurs) {
@@ -256,6 +257,13 @@ test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, c
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
   expect(await llms.text()).toContain("/releases/download/donnees-courant/sovermap-domains.csv");
+  const complet = await request.get("/llms-full.txt");
+  expect(complet.status()).toBe(200);
+  expect(complet.headers()["content-type"]).toMatch(/^text\/plain/);
+  const textComplet = await complet.text();
+  expect(textComplet).toContain("\n## Français\n");
+  expect(textComplet).toContain("\n## English\n");
+  expect(textComplet).not.toContain("mentions-legales");
   const cle = await request.get(CHEMIN_CLE_INDEXNOW);
   expect(cle.status()).toBe(200);
   expect(await cle.text()).toBe(CLE_INDEXNOW);
