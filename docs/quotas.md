@@ -28,7 +28,7 @@
 
 | Ligne | Limite (page lue le 12/12/2026) | Usage relevé le 12/12/2026 (Edge, 20:10 UTC) | À 100 % | Ce qui rattrape |
 |---|---|---|---|---|
-| CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | **3 h 15 = 81 %** de l'équipe ; Sovermap 2 h 26 (75 % de ce total), l'autre projet 48 min | pause de l'équipe | urgence du quota (`docs/urgence.md` § 2) ; la cause du 12/12 : le réseau de Meta et un robot d'ElevenLabs, 27 000 requêtes par jour sans cache |
+| CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | **3 h 15 = 81 %** de l'équipe ; Sovermap 2 h 26 (75 % de ce total), l'autre projet 48 min | pause de l'équipe | urgence du quota (`docs/urgence.md` § 2) ; la cause du 12/12 : le réseau de Meta et un robot d'ElevenLabs, 27 000 requêtes par jour sans cache ; refusés le soir du 12/12, puis MJ12bot (251 requêtes par heure) et GoogleOther (208 par heure) à leur tour, relevés au pare-feu le 12/12/2026 à 21:40 UTC ; le rythme des dernières heures est d'environ 5 à 8 minutes de CPU actif par jour (estimation, Observabilité de Vercel à 21:40 UTC : environ 85 secondes sur 6 heures et 19 secondes la dernière heure, pour les dix routes les plus lourdes), à relever de nouveau après la publication de la règle |
 | Invocations de fonctions | 1 000 000 (même page) | 394 000 = 39 % | pause | idem |
 | Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | 505 000 = **51 %** | pause | pare-feu ; le CDN garde les fiches 10 minutes |
 | Données vers les visiteurs (Fast Data Transfer) | 100 Go (https://vercel.com/docs/plans/hobby) | 7,3 Go = 7 % | pause | pare-feu |
