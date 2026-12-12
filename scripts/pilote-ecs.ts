@@ -10,10 +10,10 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { gunzipSync } from "node:zlib";
 import type { ReferentielCdn } from "@/pipeline/cdn";
 import type { Contexte } from "@/pipeline/classement";
 import { coucheReseauPubliable } from "@/pipeline/couches";
+import { gunzipBorne } from "@/pipeline/gzip";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { TableIpToAsn, TableRis } from "@/pipeline/reseau";
 import type { ReferentielAs, ReferentielSocietes } from "@/pipeline/societes";
@@ -31,7 +31,8 @@ import {
 const { values: o } = parseArgs({
   options: { donnees: { type: "string" }, iptoasn: { type: "string" }, sortie: { type: "string" } },
 });
-if (process.env["GITHUB_ACTIONS"] !== "true") throw new Error("le pilote ne tourne que sur les runners de GitHub (B.4)");
+if (process.env["GITHUB_ACTIONS"] !== "true")
+  throw new Error("le pilote ne tourne que sur les runners de GitHub (B.4)");
 if (o.donnees === undefined || o.iptoasn === undefined || o.sortie === undefined)
   throw new Error("--donnees, --iptoasn et --sortie sont demandés");
 const sortie = o.sortie;
@@ -42,7 +43,9 @@ function fragments<T>(dossier: string, sorte: "domaines" | "noms"): T[] {
   return readdirSync(racine).flatMap((haut) =>
     readdirSync(path.join(racine, haut))
       .filter((f) => /^[0-9a-f]{2}([.][0-9]+)?[.]json$/.test(f))
-      .flatMap((f) => (JSON.parse(readFileSync(path.join(racine, haut, f), "utf8")) as Record<string, T[]>)[sorte] ?? []),
+      .flatMap(
+        (f) => (JSON.parse(readFileSync(path.join(racine, haut, f), "utf8")) as Record<string, T[]>)[sorte] ?? [],
+      ),
   );
 }
 const json = <T>(fichier: string) => JSON.parse(readFileSync(fichier, "utf8")) as T;
@@ -50,7 +53,7 @@ const json = <T>(fichier: string) => JSON.parse(readFileSync(fichier, "utf8")) a
 // The local inputs first: a missing one stops the pilot before any request.
 const domaines = fragments<EnregistrementDomaine>(o.donnees, "domaines");
 const noms = new Map(fragments<EnregistrementNom>(o.donnees, "noms").map((n) => [n.nom, n]));
-const iptoasn = new TableIpToAsn(gunzipSync(readFileSync(o.iptoasn)).toString("utf8"));
+const iptoasn = new TableIpToAsn(gunzipBorne(readFileSync(o.iptoasn)).toString("utf8"));
 
 const telechargeur = new Telechargeur({
   agent: agentUtilisateur(json<{ version: string }>("package.json").version),

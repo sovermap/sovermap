@@ -64,9 +64,18 @@ describe("scanText", () => {
       "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6",
       "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
     ].join(".");
-    const trouves = scanText([cle, github, aws, jwt, "rien ici"].join("\n"), "f.md", ctx);
-    expect(trouves.map((f) => f.kind)).toEqual(["clé privée", "jeton GitHub", "clé AWS", "jeton JWT"]);
-    expect(trouves.map((f) => f.where)).toEqual(["f.md:1", "f.md:2", "f.md:3", "f.md:4"]);
+    const api = ["sk", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4"].join("-");
+    const slack = ["xoxb", "1234567890-abcdefghij"].join("-");
+    const trouves = scanText([cle, github, aws, jwt, api, slack, "rien ici"].join("\n"), "f.md", ctx);
+    expect(trouves.map((f) => f.kind)).toEqual([
+      "clé privée",
+      "jeton GitHub",
+      "clé AWS",
+      "jeton JWT",
+      "clé d'API (sk-)",
+      "jeton Slack",
+    ]);
+    expect(trouves.map((f) => f.where)).toEqual(["f.md:1", "f.md:2", "f.md:3", "f.md:4", "f.md:5", "f.md:6"]);
     expect(scanText("un mot-clé ordinaire, une clé étrangère, sk-court", "f.md", ctx)).toEqual([]);
   });
   it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {

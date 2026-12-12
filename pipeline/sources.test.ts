@@ -135,10 +135,13 @@ describe("the polite downloader", () => {
           : new Response(url.endsWith("/robots.txt") ? "" : "ok", { status: url.endsWith("/robots.txt") ? 404 : 200 }),
       );
       try {
-        await f.t.obtenir("https://a.example/f", { authorization: "jeton-d-essai" });
+        await f.t.obtenir("https://a.example/f", { authorization: "jeton-d-essai", range: "bytes=0-9" });
         const vers = (url: string) => f.appels.find((a) => a.url === url);
         expect(vers("https://a.example/f")?.entetes.get("authorization")).toBe("jeton-d-essai");
         expect(vers("https://b.example/f")?.entetes.get("authorization")).toBeNull();
+        // A range (the files of the directory are asked by ranges, on the CDN a redirect leads to) goes on to the new host.
+        expect(vers("https://a.example/f")?.entetes.get("range")).toBe("bytes=0-9");
+        expect(vers("https://b.example/f")?.entetes.get("range")).toBe("bytes=0-9");
         expect(vers("https://b.example/f")?.entetes.get("user-agent")).toBe("Sovermap-bot/1");
       } finally {
         f.retablir();
@@ -148,6 +151,8 @@ describe("the polite downloader", () => {
     it("reads a robots.txt within a time limit, refuses one that is too large or that came by plain http", async () => {
       const f = avec((url) => {
         if (url === "https://grand.example/robots.txt") return new Response("#".repeat(600 * 1024), { status: 200 });
+        if (url === "https://annonce.example/robots.txt")
+          return new Response("#", { status: 200, headers: { "content-length": String(600 * 1024) } });
         if (url === "https://http.example/robots.txt") {
           const r = new Response("User-agent: *\nDisallow:\n", { status: 200 });
           Object.defineProperty(r, "url", { value: "http://http.example/robots.txt" });
@@ -158,7 +163,10 @@ describe("the polite downloader", () => {
         });
       });
       try {
-        await expect(f.t.obtenir("https://grand.example/f")).rejects.toThrow(/trop grand/);
+        await expect(f.t.obtenir("https://grand.example/f")).rejects.toThrow(
+          /robots\.txt de grand\.example : fichier trop grand/,
+        );
+        await expect(f.t.obtenir("https://annonce.example/f")).rejects.toThrow(/octets annoncés/);
         await expect(f.t.obtenir("https://http.example/f")).rejects.toThrow(/hors https/);
         await f.t.obtenir("https://normal.example/f");
         for (const a of f.appels.filter((x) => x.url.endsWith("/robots.txt"))) expect(a.signal, a.url).toBeDefined();
