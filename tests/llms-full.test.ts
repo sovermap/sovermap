@@ -1,12 +1,13 @@
 // Tests of /llms-full.txt (chantier 6, H.4): the main pages in one text, French then English, static, with no figure of
 // the day and never the legal notices, which name the publisher. The route (app/llms-full.txt/route.ts) is a one-line
 // reader of lib/llms-full.ts: its own test below runs it.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/llms-full.txt/route";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
 import { FICHIERS_OUVERTS } from "@/lib/donnees/ouvertes";
 import { llmsFullTxt } from "@/lib/llms-full";
 import { llmsTxt } from "@/lib/llms";
+import { origineDuSite } from "@/lib/site";
 
 const ORIGINE = "https://sovermap.example";
 const texte = llmsFullTxt(ORIGINE, true);
@@ -102,12 +103,31 @@ describe("/llms-full.txt", () => {
     expect(court).toContain("[Full text]");
   });
 
-  it("is served as plain text by a static route that runs nothing per request", async () => {
-    const reponse = GET();
-    expect(reponse.status).toBe(200);
-    expect(reponse.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    const route = await import("@/app/llms-full.txt/route");
-    expect(route.dynamic).toBe("force-static");
-    expect(typeof (await reponse.text())).toBe("string");
+  it("sets no space before a colon in English, as French does", () => {
+    expect(texte.slice(texte.indexOf("\n## English\n"))).not.toContain(" : ");
+  });
+
+  describe("the route", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("is served as plain text by a static route that runs nothing per request", async () => {
+      vi.stubEnv("SITE_PUBLIC", "open");
+      vi.stubEnv("SITE_INDEXING", "open");
+      const reponse = GET();
+      expect(reponse.status).toBe(200);
+      expect(reponse.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+      const route = await import("@/app/llms-full.txt/route");
+      expect(route.dynamic).toBe("force-static");
+      // Open door and open indexing: the whole text, for the site's own origin.
+      expect(await reponse.text()).toBe(llmsFullTxt(origineDuSite(), true));
+    });
+
+    it("says only the sentence of llms.txt while indexing stays closed", async () => {
+      vi.stubEnv("SITE_PUBLIC", "open");
+      vi.stubEnv("SITE_INDEXING", "closed");
+      expect(await GET().text()).toBe(llmsTxt(origineDuSite(), false));
+    });
   });
 });

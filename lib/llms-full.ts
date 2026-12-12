@@ -87,6 +87,8 @@ function page(chemin: string, origine: string, langue: Langue): string[] {
 function pageDonnees(origine: string, langue: Langue): string[] {
   const d = donnees(langue);
   const chemin = langue === "en" ? "/en/donnees" : "/donnees";
+  // French sets a space before a colon, English none.
+  const deuxPoints = langue === "en" ? ":" : " :";
   return [
     `### ${d.titre}`,
     "",
@@ -96,7 +98,9 @@ function pageDonnees(origine: string, langue: Langue): string[] {
     "",
     `#### ${d.fichiers}`,
     "",
-    ...FICHIERS_OUVERTS.map((f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f}) : ${d.noms[f]}`),
+    ...FICHIERS_OUVERTS.map(
+      (f) => `- [${f}](${DEPOT}/releases/download/donnees-courant/${f})${deuxPoints} ${d.noms[f]}`,
+    ),
     "",
     `#### ${d.licences}`,
     "",
@@ -106,8 +110,8 @@ function pageDonnees(origine: string, langue: Langue): string[] {
     "",
     d.verifierTexte,
     "",
-    `- ${d.commandeWindows} : \`${d.commandes.windows}\``,
-    `- ${d.commandeUnix} : \`${d.commandes.unix}\``,
+    `- ${d.commandeWindows}${deuxPoints} \`${d.commandes.windows}\``,
+    `- ${d.commandeUnix}${deuxPoints} \`${d.commandes.unix}\``,
     "",
   ];
 }

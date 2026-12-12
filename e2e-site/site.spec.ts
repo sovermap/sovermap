@@ -84,12 +84,13 @@ test("le nom de l'éditeur n'est que sur les mentions légales, en français et 
     );
     expect(metadonnees, chemin).not.toContain(nom);
   }
-  // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt.
+  // Nowhere else: no other page of the list, no sitemap, the Atom feed, llms.txt and llms-full.txt.
   const ailleurs = [
     ...PAGES.map(([adresse]) => adresse).filter((adresse) => !adresse.endsWith("/mentions-legales")),
     "/plans/pages.xml",
     "/journal/flux.xml",
     "/llms.txt",
+    "/llms-full.txt",
     "/sitemap.xml",
   ];
   for (const adresse of ailleurs) {

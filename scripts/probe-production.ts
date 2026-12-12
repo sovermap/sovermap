@@ -247,7 +247,8 @@ async function main() {
       problems.push(`/llms-full.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les pages de fond`);
     } else if (indexationOuverte && !llms.text.includes("/llms-full.txt)")) {
       problems.push("/llms.txt ne cite pas /llms-full.txt");
-    } else if (/mentions-legales/.test(complet.text)) {
+    }
+    if (/mentions-legales|mentions légales|legal notice/i.test(complet.text)) {
       problems.push("/llms-full.txt nomme les mentions légales, que les robots d'IA ne lisent pas");
     }
     // The pages of answers (chantier 4, G.2): the questions and « Citer », in both languages.
