@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PageIntrouvable } from "@/components/coque/PageIntrouvable";
+import { Geste } from "@/components/design/Geste";
 import { fr } from "@/lib/i18n/fr";
 import { metadonneesDuSite, VIEWPORT } from "@/lib/referencement";
 import { POLICES } from "./fonts";
@@ -18,6 +19,7 @@ export default function GlobalNotFound() {
     <html lang="fr" className={POLICES}>
       <body>
         <PageIntrouvable langue="fr" global />
+        <Geste />
       </body>
     </html>
   );

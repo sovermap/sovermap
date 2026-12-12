@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Geste } from "@/components/design/Geste";
 import { metadonneesDuSite, VIEWPORT } from "@/lib/referencement";
 import { POLICES } from "../../fonts";
 import "../../globals.css";
@@ -13,7 +14,10 @@ export const viewport: Viewport = VIEWPORT;
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={POLICES}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Geste />
+      </body>
     </html>
   );
 }

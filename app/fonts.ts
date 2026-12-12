@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 
-// The fonts of Brume douce (DESIGN.md §6): Chakra Petch for the wordmark, the titles and the figures; Manrope for the
+// The fonts of Brume geste (DESIGN.md §6): Chakra Petch for the wordmark, the titles and the figures; Manrope for the
 // text; IBM Plex Mono for the raw values and the layers of the Radiographie only. Files kept in the repository
 // (Fontsource builds of the original fonts, SIL Open Font License 1.1: public/licenses/), never fetched from Google at
 // build time. Each family is declared twice under one name, latin then latin-ext, each half with its unicode-range: the

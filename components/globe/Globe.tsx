@@ -5,7 +5,7 @@
 // and its figure placed so that they never overlap, the zoom (wheel, pinch, buttons, double click), the click that opens
 // the country's page. The view of the session is kept for the next page (the language switch): the same globe, at once.
 import { useRouter } from "next/navigation";
-import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { JETONS } from "@/lib/design/tokens";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -663,11 +663,14 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   };
 
   const repli = etat === "repli";
+  // The sphere's share of the window's width, for the glow behind it (globals.css, « .scene::before »): the poster's own radius.
+  const partSphere = { "--sphere": (1 / (Math.sqrt(distanceRepos * distanceRepos - 1) * tangente(1))).toFixed(4) } as CSSProperties;
   return (
     <>
       <div
         ref={boite}
         className="scene"
+        style={partSphere}
         data-actif={actif ? "oui" : "non"}
         data-fils={donneesPose}
         data-etat={etat}

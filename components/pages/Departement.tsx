@@ -104,7 +104,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
           <Legende langue={langue} sansPart={parts === null} />
-          <figure className="releve" role="group" aria-label={t.fond}>
+          <figure className="releve" role="figure" aria-label={t.fond}>
             <CarteDescente
               langue={langue}
               index={territoires}

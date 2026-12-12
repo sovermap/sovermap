@@ -15,7 +15,7 @@ const produit = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const LUMIERE: V = normaliser([-0.5, 0.45, 0.74]);
 /** The halo: a shell of this radius, and its strength on a light page and on a dark one (scene.ts). */
 export const HALO = { rayon: 1.06, force: { clair: 0.16, sombre: 0.24 } } as const;
-export const BORD_CLAIR = { clair: 0.12, sombre: 0.32 } as const;
+export const BORD_CLAIR = { clair: 0.34, sombre: 0.32 } as const;
 
 const lineaire = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const ecran = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
