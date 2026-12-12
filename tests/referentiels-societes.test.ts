@@ -457,32 +457,32 @@ const nouvellesLot13 = [
 ];
 // The networks of the lot 14 (version 0.12 of the AS table, 12/12/2026), in the order of the file, and the companies they add (0.18).
 const asLot14 = [
-  "206834",
-  "20857",
-  "201595",
-  "51468",
-  "47846",
   "6724",
-  "12574",
-  "209626",
-  "49126",
-  "27647",
-  "55933",
-  "133618",
-  "58182",
-  "53831",
-  "139880",
-  "46606",
-  "40034",
-  "19574",
   "9371",
+  "12574",
+  "19574",
+  "20857",
+  "27647",
   "30148",
   "32475",
-  "135097",
-  "131965",
-  "328853",
-  "131392",
+  "40034",
+  "46606",
+  "47846",
+  "49126",
+  "51468",
+  "53831",
+  "55933",
+  "58182",
   "58397",
+  "131392",
+  "131965",
+  "133618",
+  "135097",
+  "139880",
+  "201595",
+  "206834",
+  "209626",
+  "328853",
 ];
 const nouvellesLot14 = [
   "team-internet-ag",
@@ -4126,7 +4126,7 @@ describe("the referentials 0.18 and 0.12, lot 14 (foreign networks, 12/12/2026)"
 
   it("writes « confirmé » only where GLEIF names the same company as the registry, « probable » for the registry alone", () => {
     const confirmes = asLot14.filter((n) => ligne(Number(n))?.note?.startsWith("Lien « confirmé »"));
-    expect(confirmes.map(Number)).toEqual([206834, 51468, 6724, 58182, 53831]);
+    expect(confirmes.map(Number)).toEqual([6724, 51468, 53831, 58182]);
     for (const n of confirmes) {
       const l = ligne(Number(n));
       expect(
@@ -4146,9 +4146,13 @@ describe("the referentials 0.18 and 0.12, lot 14 (foreign networks, 12/12/2026)"
 
   it("links Team Internet AG, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
     expect(societes.societes["team-internet-ag"]).toMatchObject({ pays: "DE", mere: "team-internet-group-plc" });
+    expect(societes.societes["team-internet-ag"]?.lei).toBeUndefined();
+    expect(ligne(206834)?.note).toMatch(/^Lien « probable »/);
     expect(hotes("team-internet-ag", "sources_mere")).toEqual(["teaminternet.com"]);
     expect(niveauSources(societes.societes["team-internet-ag"]?.sources_mere ?? [])).toBe("probable");
     expect(societes.societes["active-24-sro"]).toMatchObject({ mere: "loopia-aktiebolag" });
+    expect(societes.societes["active-24-sro"]?.note).toMatch(/^Lien « probable »/);
+    expect(societes.societes["active-24-sro"]?.note).not.toMatch(/^Maison mère non trouvée/);
     expect(hotes("active-24-sro", "sources_mere")).toEqual(["ares.gov.cz"]);
     expect(societes.societes["loopia-aktiebolag"]).toMatchObject({ pays: "SE", mere: MERE_INCONNUE });
     expect(societes.societes["loopia-aktiebolag"]?.note).toContain("Le lien vers team.blue n'est pas écrit");

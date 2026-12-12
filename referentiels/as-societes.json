@@ -1,7 +1,7 @@
 {
   "version": "0.12",
   "date": "2026-12-12",
-  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul. Version 0.12 (12/12/2026, méthode 0.5.1) : vingt-six réseaux étrangers de plus (hors RIPE : la copie d'IPtoASN du 20/11/2026 ; RIPE : le RDAP), « confirmé » quand GLEIF donne la même société (Team Internet AG, One.com A/S, STRATO GmbH, Wix.com Ltd., Squarespace, Inc.), « probable » quand le titulaire du registre est seul.",
+  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul. Version 0.12 (12/12/2026, méthode 0.5.1) : vingt-six réseaux étrangers de plus (hors RIPE : la copie d'IPtoASN du 20/11/2026 ; RIPE : le RDAP), « confirmé » quand GLEIF donne la même société (One.com A/S, STRATO GmbH, Wix.com Ltd., Squarespace, Inc.), « probable » quand le titulaire du registre est seul.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
     "13335": {
@@ -4617,76 +4617,6 @@
       ],
       "note": "Lien « confirmé » : le titulaire du RIPE (« Clever Cloud SAS ») et Sirene (même nom, siège à Nantes, société active) concordent, lus le 11/12/2026."
     },
-    "206834": {
-      "societe": "team-internet-ag",
-      "titulaire_registre": "Team Internet AG",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206834 TEAMINTERNET-CA-AS, organisation ORG-TIA27-RIPE « Team Internet AG »",
-          "url": "https://rdap.db.ripe.net/autnum/206834",
-          "lu_le": "2026-12-12"
-        },
-        {
-          "titre": "GLEIF : Team Internet AG, siège à Munich (Allemagne), HRB 200081, société active ; le LEI est échu (mis à jour le 17/12/2021)",
-          "url": "https://api.gleif.org/api/v1/lei-records/529900GOZXB8EPG3IU41",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « confirmé » : le titulaire du registre (« Team Internet AG ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
-    },
-    "20857": {
-      "societe": "signet-bv",
-      "titulaire_registre": "Signet B.V.",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20857 TRANSIP-AS, organisation ORG-SI6-RIPE « Signet B.V. »",
-          "url": "https://rdap.db.ripe.net/autnum/20857",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Signet B.V. », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "201595": {
-      "societe": "mono-solutions-aps",
-      "titulaire_registre": "mono solutions ApS",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201595 mono, organisation ORG-MSA95-RIPE « mono solutions ApS »",
-          "url": "https://rdap.db.ripe.net/autnum/201595",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« mono solutions ApS », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "51468": {
-      "societe": "one-com-as",
-      "titulaire_registre": "One.com A/S",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS51468 ONECOM, organisation ORG-OA356-RIPE « One.com A/S »",
-          "url": "https://rdap.db.ripe.net/autnum/51468",
-          "lu_le": "2026-12-12"
-        },
-        {
-          "titre": "GLEIF : ONE.COM A/S, siège à Copenhague (Danemark), numéro 28677138, société active, LEI valide (mis à jour le 01/11/2026)",
-          "url": "https://api.gleif.org/api/v1/lei-records/254900XHNA29GT5K2R77",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « confirmé » : le titulaire du registre (« One.com A/S ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
-    },
-    "47846": {
-      "societe": "sedo-gmbh",
-      "titulaire_registre": "SEDO GmbH",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47846 SEDO-AS, organisation ORG-SA551-RIPE « SEDO GmbH »",
-          "url": "https://rdap.db.ripe.net/autnum/47846",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« SEDO GmbH », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
     "6724": {
       "societe": "strato-gmbh",
       "titulaire_registre": "Strato GmbH",
@@ -4704,6 +4634,18 @@
       ],
       "note": "Lien « confirmé » : le titulaire du registre (« Strato GmbH ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
     },
+    "9371": {
+      "societe": "sakura-internet-inc",
+      "titulaire_registre": "SAKURA Internet Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS9371 « SAKURA-C - SAKURA Internet Inc. », JP",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« SAKURA Internet Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
     "12574": {
       "societe": "hosting-de-gmbh",
       "titulaire_registre": "Hosting.de GmbH",
@@ -4715,136 +4657,6 @@
         }
       ],
       "note": "Lien « probable » : le titulaire du registre seul (« Hosting.de GmbH », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "209626": {
-      "societe": "enflow-bv",
-      "titulaire_registre": "Enflow B.V.",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS209626 Enflow, organisation ORG-EB139-RIPE « Enflow B.V. »",
-          "url": "https://rdap.db.ripe.net/autnum/209626",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Enflow B.V. », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "49126": {
-      "societe": "ihs-kurumsal-teknoloji-hizmetleri",
-      "titulaire_registre": "IHS Kurumsal Teknoloji Hizmetleri A.S",
-      "sources": [
-        {
-          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49126 AS49126, organisation ORG-ITL13-RIPE « IHS Kurumsal Teknoloji Hizmetleri A.S »",
-          "url": "https://rdap.db.ripe.net/autnum/49126",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« IHS Kurumsal Teknoloji Hizmetleri A.S », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "27647": {
-      "societe": "weebly-inc",
-      "titulaire_registre": "Weebly, Inc.",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS27647 « WEEBLY - Weebly, Inc. », US",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Weebly, Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "55933": {
-      "societe": "cloudie-limited",
-      "titulaire_registre": "Cloudie Limited",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS55933 « CLOUDIE-AS-AP - Cloudie Limited », HK",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Cloudie Limited », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "133618": {
-      "societe": "trellian-pty-limited",
-      "titulaire_registre": "Trellian Pty. Limited",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS133618 « TRELLIAN-AS-AP - Trellian Pty. Limited », AU",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Trellian Pty. Limited », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "58182": {
-      "societe": "wix-com-ltd",
-      "titulaire_registre": "Wix.com Ltd.",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS58182 « wix_com Wix.com Ltd. », IL",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        },
-        {
-          "titre": "GLEIF : Wix.com Ltd. (« WIX.COM LTD » en lettres latines ; nom légal en hébreu), siège à Tel-Aviv-Jaffa (Israël), numéro 513881177, société active, LEI valide (mis à jour le 13/11/2026)",
-          "url": "https://api.gleif.org/api/v1/lei-records/5493008P6N29Q1AG9464",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « confirmé » : le titulaire du registre (« Wix.com Ltd. ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
-    },
-    "53831": {
-      "societe": "squarespace-inc",
-      "titulaire_registre": "Squarespace, Inc.",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS53831 « SQUARESPACE - Squarespace, Inc. », US",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        },
-        {
-          "titre": "GLEIF : SQUARESPACE, INC., siège à Dover, Delaware (États-Unis), numéro 4448325, société active, LEI valide (mis à jour le 07/09/2026)",
-          "url": "https://api.gleif.org/api/v1/lei-records/549300T4QP7KELU8ST60",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « confirmé » : le titulaire du registre (« Squarespace, Inc. ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
-    },
-    "139880": {
-      "societe": "owgels-international-limited",
-      "titulaire_registre": "OWGELS INTERNATIONAL CO., LIMITED",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS139880 « OWGELS-AS-AP - OWGELS INTERNATIONAL CO., LIMITED », HK",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« OWGELS INTERNATIONAL CO., LIMITED », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "46606": {
-      "societe": "unified-layer",
-      "titulaire_registre": "Unified Layer",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS46606 « UNIFIEDLAYER-AS-1 - Unified Layer », US",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Unified Layer », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
-    },
-    "40034": {
-      "societe": "confluence-networks-inc",
-      "titulaire_registre": "Confluence Networks Inc",
-      "sources": [
-        {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS40034 « CONFLUENCE-NETWORK-INC - Confluence Networks Inc », VG",
-          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-          "lu_le": "2026-12-12"
-        }
-      ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Confluence Networks Inc », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
     "19574": {
       "societe": "corporation-service-company",
@@ -4858,17 +4670,29 @@
       ],
       "note": "Lien « probable » : le titulaire du registre seul (« Corporation Service Company », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
-    "9371": {
-      "societe": "sakura-internet-inc",
-      "titulaire_registre": "SAKURA Internet Inc.",
+    "20857": {
+      "societe": "signet-bv",
+      "titulaire_registre": "Signet B.V.",
       "sources": [
         {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS9371 « SAKURA-C - SAKURA Internet Inc. », JP",
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20857 TRANSIP-AS, organisation ORG-SI6-RIPE « Signet B.V. »",
+          "url": "https://rdap.db.ripe.net/autnum/20857",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Signet B.V. », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "27647": {
+      "societe": "weebly-inc",
+      "titulaire_registre": "Weebly, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS27647 « WEEBLY - Weebly, Inc. », US",
           "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
           "lu_le": "2026-12-12"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« SAKURA Internet Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Lien « probable » : le titulaire du registre seul (« Weebly, Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
     "30148": {
       "societe": "sucuri",
@@ -4894,41 +4718,128 @@
       ],
       "note": "Lien « probable » : le titulaire du registre seul (« Internap Holding LLC », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
-    "135097": {
-      "societe": "luogelang-france-limited",
-      "titulaire_registre": "LUOGELANG (FRANCE) LIMITED",
+    "40034": {
+      "societe": "confluence-networks-inc",
+      "titulaire_registre": "Confluence Networks Inc",
       "sources": [
         {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS135097 « MYCLOUD-AS-AP - LUOGELANG (FRANCE) LIMITED », HK",
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS40034 « CONFLUENCE-NETWORK-INC - Confluence Networks Inc », VG",
           "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
           "lu_le": "2026-12-12"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« LUOGELANG (FRANCE) LIMITED », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Lien « probable » : le titulaire du registre seul (« Confluence Networks Inc », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
-    "131965": {
-      "societe": "xserver-inc",
-      "titulaire_registre": "Xserver Inc.",
+    "46606": {
+      "societe": "unified-layer",
+      "titulaire_registre": "Unified Layer",
       "sources": [
         {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS131965 « XSERVER - Xserver Inc. », JP",
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS46606 « UNIFIEDLAYER-AS-1 - Unified Layer », US",
           "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
           "lu_le": "2026-12-12"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« Xserver Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Lien « probable » : le titulaire du registre seul (« Unified Layer », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
-    "328853": {
-      "societe": "oxahost",
-      "titulaire_registre": "OXAHOST",
+    "47846": {
+      "societe": "sedo-gmbh",
+      "titulaire_registre": "SEDO GmbH",
       "sources": [
         {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS328853 « OXAHOST - OXAHOST », TN",
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47846 SEDO-AS, organisation ORG-SA551-RIPE « SEDO GmbH »",
+          "url": "https://rdap.db.ripe.net/autnum/47846",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« SEDO GmbH », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "49126": {
+      "societe": "ihs-kurumsal-teknoloji-hizmetleri",
+      "titulaire_registre": "IHS Kurumsal Teknoloji Hizmetleri A.S",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49126 AS49126, organisation ORG-ITL13-RIPE « IHS Kurumsal Teknoloji Hizmetleri A.S »",
+          "url": "https://rdap.db.ripe.net/autnum/49126",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« IHS Kurumsal Teknoloji Hizmetleri A.S », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "51468": {
+      "societe": "one-com-as",
+      "titulaire_registre": "One.com A/S",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS51468 ONECOM, organisation ORG-OA356-RIPE « One.com A/S »",
+          "url": "https://rdap.db.ripe.net/autnum/51468",
+          "lu_le": "2026-12-12"
+        },
+        {
+          "titre": "GLEIF : ONE.COM A/S, siège à Copenhague (Danemark), numéro 28677138, société active, LEI valide (mis à jour le 01/11/2026)",
+          "url": "https://api.gleif.org/api/v1/lei-records/254900XHNA29GT5K2R77",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du registre (« One.com A/S ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
+    },
+    "53831": {
+      "societe": "squarespace-inc",
+      "titulaire_registre": "Squarespace, Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS53831 « SQUARESPACE - Squarespace, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        },
+        {
+          "titre": "GLEIF : SQUARESPACE, INC., siège à Dover, Delaware (États-Unis), numéro 4448325, société active, LEI valide (mis à jour le 07/09/2026)",
+          "url": "https://api.gleif.org/api/v1/lei-records/549300T4QP7KELU8ST60",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du registre (« Squarespace, Inc. ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
+    },
+    "55933": {
+      "societe": "cloudie-limited",
+      "titulaire_registre": "Cloudie Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS55933 « CLOUDIE-AS-AP - Cloudie Limited », HK",
           "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
           "lu_le": "2026-12-12"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« OXAHOST », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Lien « probable » : le titulaire du registre seul (« Cloudie Limited », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "58182": {
+      "societe": "wix-com-ltd",
+      "titulaire_registre": "Wix.com Ltd.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS58182 wix_com, organisation ORG-WL159-RIPE « Wix.com Ltd. »",
+          "url": "https://rdap.db.ripe.net/autnum/58182",
+          "lu_le": "2026-12-12"
+        },
+        {
+          "titre": "GLEIF : Wix.com Ltd. (« WIX.COM LTD » en lettres latines ; nom légal en hébreu), siège à Tel-Aviv-Jaffa (Israël), numéro 513881177, société active, LEI valide (mis à jour le 13/11/2026)",
+          "url": "https://api.gleif.org/api/v1/lei-records/5493008P6N29Q1AG9464",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du registre (« Wix.com Ltd. ») et GLEIF (même nom, société active) concordent, lus le 12/12/2026."
+    },
+    "58397": {
+      "societe": "pt-infinys-system-indonesia",
+      "titulaire_registre": "PT Infinys System Indonesia",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS58397 « INFINYS-AS-ID - PT Infinys System Indonesia », ID",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« PT Infinys System Indonesia », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
     "131392": {
       "societe": "gmo-z-com-runsystem",
@@ -4942,17 +4853,101 @@
       ],
       "note": "Lien « probable » : le titulaire du registre seul (« GMO-Z.com Runsystem Joint Stock Company », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     },
-    "58397": {
-      "societe": "pt-infinys-system-indonesia",
-      "titulaire_registre": "PT Infinys System Indonesia",
+    "131965": {
+      "societe": "xserver-inc",
+      "titulaire_registre": "Xserver Inc.",
       "sources": [
         {
-          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS58397 « INFINYS-AS-ID - PT Infinys System Indonesia », ID",
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS131965 « XSERVER - Xserver Inc. », JP",
           "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
           "lu_le": "2026-12-12"
         }
       ],
-      "note": "Lien « probable » : le titulaire du registre seul (« PT Infinys System Indonesia », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+      "note": "Lien « probable » : le titulaire du registre seul (« Xserver Inc. », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "133618": {
+      "societe": "trellian-pty-limited",
+      "titulaire_registre": "Trellian Pty. Limited",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS133618 « TRELLIAN-AS-AP - Trellian Pty. Limited », AU",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Trellian Pty. Limited », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "135097": {
+      "societe": "luogelang-france-limited",
+      "titulaire_registre": "LUOGELANG (FRANCE) LIMITED",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS135097 « MYCLOUD-AS-AP - LUOGELANG (FRANCE) LIMITED », HK",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« LUOGELANG (FRANCE) LIMITED », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "139880": {
+      "societe": "owgels-international-limited",
+      "titulaire_registre": "OWGELS INTERNATIONAL CO., LIMITED",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS139880 « OWGELS-AS-AP - OWGELS INTERNATIONAL CO., LIMITED », HK",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« OWGELS INTERNATIONAL CO., LIMITED », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "201595": {
+      "societe": "mono-solutions-aps",
+      "titulaire_registre": "mono solutions ApS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201595 mono, organisation ORG-MSA95-RIPE « mono solutions ApS »",
+          "url": "https://rdap.db.ripe.net/autnum/201595",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« mono solutions ApS », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "206834": {
+      "societe": "team-internet-ag",
+      "titulaire_registre": "Team Internet AG",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206834 TEAMINTERNET-CA-AS, organisation ORG-TIA27-RIPE « Team Internet AG »",
+          "url": "https://rdap.db.ripe.net/autnum/206834",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Team Internet AG », RIPE, lu le 12/12/2026) ; la fiche GLEIF de la société est échue (LEI mis à jour le 17/12/2021) et n'est pas écrite."
+    },
+    "209626": {
+      "societe": "enflow-bv",
+      "titulaire_registre": "Enflow B.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS209626 Enflow, organisation ORG-EB139-RIPE « Enflow B.V. »",
+          "url": "https://rdap.db.ripe.net/autnum/209626",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Enflow B.V. », RIPE, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "328853": {
+      "societe": "oxahost",
+      "titulaire_registre": "OXAHOST",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS328853 « OXAHOST - OXAHOST », TN",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-12"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« OXAHOST », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
     }
   }
 }
