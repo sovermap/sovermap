@@ -1,5 +1,6 @@
 // The JS mirror of the tokens of app/globals.css, for what CSS cannot reach: the 3D globe reads its colours and its
-// matter here. One direction: Brume douce, chosen at ARRÊT 2 quater (DESIGN.md §3 and §4). A test checks that the page
+// matter here. One direction: Brume geste (Brume douce, chosen at ARRÊT 2 quater, finished by hand: DESIGN.md §3 and §4). The sphere's
+// edge light is a cobalt that stays inside it; the glow outside it is drawn by the stylesheet. A test checks that the page
 // colours here are those of app/globals.css.
 
 /** The matter of the globe: a satin highlight, a stone grain, the depth of the soft shadow away from the light. */
@@ -48,7 +49,7 @@ export const JETONS: Jetons = {
     cote: "#C0CCD8",
     frontiere: "#5E6C79",
     graticule: "#3D4955",
-    limbe: "#030F33",
+    limbe: "#2D5BD6",
     arc: "#8FB0FF",
     filUE: "#D5DCE3",
     fils: { horsUE: "#466FFF", ue: "#AAB7C4" },

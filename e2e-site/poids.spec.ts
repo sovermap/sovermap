@@ -8,33 +8,34 @@ import { expect, type Page, test } from "@playwright/test";
 // (Lighthouse, journal-design.md), not here on the made-up state.
 //
 // The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a
-// new icon). Sizes are in thousands of bytes (ko).
+// new icon). Sizes are in thousands of bytes (ko). The style sheet budget rose from 11 to 12.5 ko on 12/12/2026 (Brume
+// geste: 11.6 ko measured, 10.0 before; the finish of the plates, keys, rules and the pointer light, no new request).
 
 type Budget = { js: number; css: number; polices: number; images: number };
 type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boolean };
 
 const FAMILLES: readonly Famille[] = [
   // The home: the page's own code, then the 3D scene's (loaded after the first image has shown).
-  { nom: "accueil", chemin: "/", budget: { js: 325, css: 11, polices: 65, images: 0 }, sceneVivante: true },
-  { nom: "accueil (anglais)", chemin: "/en", budget: { js: 325, css: 11, polices: 65, images: 0 }, sceneVivante: true },
+  { nom: "accueil", chemin: "/", budget: { js: 325, css: 12.5, polices: 65, images: 0 }, sceneVivante: true },
+  { nom: "accueil (anglais)", chemin: "/en", budget: { js: 325, css: 12.5, polices: 65, images: 0 }, sceneVivante: true },
   {
     nom: "ministère",
     chemin: "/ministeres/ministere-de-l-exemple",
-    budget: { js: 155, css: 11, polices: 65, images: 0 },
+    budget: { js: 155, css: 12.5, polices: 65, images: 0 },
   },
-  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 11, polices: 65, images: 0 } },
-  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 11, polices: 65, images: 0 } },
+  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 12.5, polices: 65, images: 0 } },
+  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 12.5, polices: 65, images: 0 } },
   {
     nom: "département",
     chemin: "/departements/35-ille-et-vilaine",
-    budget: { js: 163, css: 11, polices: 65, images: 0 },
+    budget: { js: 163, css: 12.5, polices: 65, images: 0 },
   },
   {
     nom: "radiographie",
     chemin: "/radiographie/service.example",
-    budget: { js: 155, css: 11, polices: 80, images: 0 },
+    budget: { js: 155, css: 12.5, polices: 80, images: 0 },
   },
-  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 11, polices: 50, images: 0 } },
+  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 12.5, polices: 50, images: 0 } },
 ];
 
 const ko = (octets: number): number => Math.round(octets / 100) / 10;

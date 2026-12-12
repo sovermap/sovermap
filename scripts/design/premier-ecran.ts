@@ -1,6 +1,6 @@
 // First screen of a page (owner's corrections a, b, c, ARRÊT 2): the elements named on the command line must stand
-// entirely in the first screen, at 1707 × 799 and 1920 × 1080 on a computer and at 360 × 732 on a phone, without
-// horizontal scrolling. With the globe: the whole disc (with its halo) and « Recentrer » too, and its labels without
+// entirely in the first screen, at 1366 × 768, 1707 × 799 and 1920 × 1080 on a computer and at 412 × 915 (Pixel 7) and
+// 360 × 732 on a phone, without horizontal scrolling. With the globe: the whole disc (with its halo) and « Recentrer » too, and its labels without
 // overlap. --ordre-telephone a,b,c: on a phone, these elements stacked in that order (« globe » is the scene);
 // --hors-telephone a,b: not required in the first screen of a phone. The captures go to the temporary folder.
 //   npx tsx scripts/design/premier-ecran.ts <chemin> <nom>=<sélecteur>... [--ordre-telephone a,b] [--hors-telephone a]
@@ -17,9 +17,11 @@ const HORS_TELEPHONE = new Set(option("hors-telephone")?.split(",") ?? []);
 const dossier = path.join(tmpdir(), "sovermap-captures", "premier-ecran");
 mkdirSync(dossier, { recursive: true });
 const FORMATS = [
+  ["ordinateur-1366", { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 }],
   ["ordinateur-1707", { viewport: { width: 1707, height: 799 }, deviceScaleFactor: 1.5 }],
   ["ordinateur-1920", { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }],
-  ["telephone-360", { ...devices["Pixel 9"] }],
+  ["telephone-pixel7", { ...devices["Pixel 7"] }],
+  ["telephone-360", { viewport: { width: 360, height: 732 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }],
 ] as const;
 
 type Boite = { haut: number; bas: number };

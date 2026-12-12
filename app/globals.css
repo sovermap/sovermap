@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Brume douce, the direction chosen at ARRÊT 2 quater (19/11/2026): the one source of the design tokens (DESIGN.md §3).
-   Tailwind's defaults are reset: only these exist. Their mirror in JavaScript, for the 3D: lib/design/tokens.ts.
+/* Brume geste: the direction of the site (DESIGN.md §3), Brume douce (chosen at ARRÊT 2 quater, 19/11/2026) finished by
+   hand and lit by the pointer (chantier 6, 12/12/2026): the one source of the design tokens. Tailwind's defaults are
+   reset: only these exist. Their mirror in JavaScript, for the 3D: lib/design/tokens.ts.
    Contrasts measured on the image (journal-design.md): text 10.98:1, secondary text 5.40:1, accent 5.90:1. */
 @theme {
   --*: initial;
@@ -20,6 +21,24 @@
   /* The colour of the coasts of the globe (the mirror of its token), and the hairline of the contents of a text page. */
   --color-filet: #C0CCD8;
   --color-controle: #4D555D;
+  /* The finish (DESIGN.md §4). A hairline is engraved: a dark line with a light one under it, a second line and never a
+     blur (--color-gravure); a row or a link under the pointer takes a quiet tint (--color-survol). The plates (the layers,
+     the splits, the map) are a step lighter than the page (--color-plaque), the keys another (--color-touche), the search
+     field a third (--color-champ): each is the page's grey with 22, 40 and 28 % of white. The light is white, never
+     tinted: the lit edge of a plate (--color-reflet), the soft light that follows the pointer (--color-lueur). */
+  --color-gravure: rgb(255 255 255 / 0.58);
+  --color-survol: rgb(32 37 44 / 0.05);
+  --color-plaque: #E0E2E4;
+  --color-touche: #E7E9EB;
+  --color-champ: #E2E4E7;
+  --color-reflet: rgb(255 255 255 / 0.7);
+  --color-eclat: rgb(255 255 255);
+  --color-lueur: rgb(255 255 255 / 0.62);
+  /* The only shadows: under a key (a hairline, 12 %), under a key that the pointer lifts (45 %), hollowed (the field of
+     search, 12 %; a key pressed, 30 %). Never on a text, never wide. */
+  --color-ombre: rgb(32 37 44 / 0.12);
+  --color-ombre-haute: rgb(32 37 44 / 0.45);
+  --color-ombre-creuse: rgb(32 37 44 / 0.3);
 
   --font-titre: var(--police-titre), "Segoe UI", sans-serif;
   --font-texte: var(--police-texte), "Segoe UI", sans-serif;
@@ -36,6 +55,9 @@
 
   --spacing: 0.25rem;
   --radius-trait: 2px;
+  /* The radii of what is touched: a key and the field of search; a plate (DESIGN.md §4). Everything else keeps 2 px. */
+  --radius-touche: 0.375rem;
+  --radius-plaque: 0.5rem;
   --ease-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
   --breakpoint-lg: 62rem;
 }
@@ -55,6 +77,8 @@
     font-size: var(--text-base);
     line-height: 1.55;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
   }
 
   /* A short quotation (RGAA 9.4) in French marks, a non-breaking space inside them. */
@@ -83,6 +107,22 @@
 
   a:hover {
     text-decoration-color: var(--color-accent);
+  }
+
+  /* The links of a page are underlined finely, in a half of their colour, and take the accent under the pointer, at once: no
+     transition, so that nothing moves while a page loads (the page comes all at once). */
+  .contenu a:not(.bouton):not(.etiquette-pays) {
+    text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+    text-underline-offset: 0.24em;
+  }
+
+  .contenu a:not(.bouton):not(.etiquette-pays):hover {
+    text-decoration-color: var(--color-accent);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+    color: var(--color-encre);
   }
 
   :focus-visible {
@@ -196,7 +236,18 @@
     align-items: center;
     min-height: 3.5rem;
     padding: 0.5rem var(--marge);
-    border-bottom: 1px solid var(--color-trait);
+    border-bottom: 1px solid var(--color-trait-fort);
+  }
+
+  /* The line under the bar is engraved: the light line under the dark one. */
+  .entete::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    block-size: 1px;
+    background: var(--color-gravure);
+    pointer-events: none;
   }
 
   /* The date of the last collection on every page of the full site; past 36 hours, « données en retard » in words
@@ -259,8 +310,11 @@
     text-decoration: none;
   }
 
-  .navigation a:hover {
+  .navigation a:hover,
+  .famille > details > summary:hover {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
   }
 
   /* The menu (chantier 5, F; DESIGN.md § 9): three families, then the language switch. On a computer each family opens
@@ -321,14 +375,14 @@
   .navigation-barre .famille-liens {
     position: absolute;
     inset-inline-start: 0;
-    top: 100%;
+    top: calc(100% + 6px);
     z-index: 20;
     min-inline-size: 12rem;
     /* A label of the menu never runs onto a second line: the panel is as wide as its longest label (chantier 6, E.3). */
     inline-size: max-content;
     max-inline-size: calc(100vw - 2rem);
-    padding: 0.375rem 0;
-    background: var(--color-fond);
+    padding: 0.5rem 0;
+    background: var(--color-surface);
     border: 1px solid var(--color-trait-fort);
     border-radius: var(--radius-trait);
   }
@@ -337,6 +391,11 @@
     display: flex;
     padding: 0 1rem;
     white-space: nowrap;
+  }
+
+  .navigation-barre .famille-liens a:hover {
+    background: var(--color-survol);
+    text-decoration: none;
   }
 
   /* The language switch (plan K; DESIGN.md §9): « FR · EN », the navigation's last item, in the bar and in the menu; the
@@ -396,7 +455,7 @@
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.75rem var(--marge) 1rem;
-    background: var(--color-fond);
+    background: var(--color-surface);
     border-bottom: 1px solid var(--color-trait-fort);
   }
 
@@ -431,7 +490,7 @@
     font-weight: 600;
     font-size: 1.05rem;
     line-height: 1;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
@@ -517,7 +576,7 @@
     font-size: var(--text-titre);
     font-weight: 600;
     line-height: 1.12;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.012em;
   }
 
   /* A long name takes a smaller title, so that it runs to three lines at most, at 360 px as on a computer, and is never cut
@@ -575,7 +634,8 @@
 
   .pied {
     padding: 1.5rem var(--marge) calc(1.5rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--color-trait);
+    border-top: 1px solid var(--color-trait-fort);
+    box-shadow: inset 0 1px 0 var(--color-gravure);
     font-size: var(--text-sm);
     color: var(--color-discret);
   }
@@ -616,6 +676,7 @@
     margin: 0;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--color-trait-fort);
+    box-shadow: 0 1px 0 var(--color-gravure);
     font-family: var(--font-titre);
     font-size: var(--text-xl);
     font-weight: 600;
@@ -630,7 +691,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.25rem 1rem;
-    padding: 0.5rem 0;
+    padding: 0.625rem 0;
     border-bottom: 1px solid var(--color-trait);
   }
 
@@ -641,6 +702,7 @@
   .releve-ligne dd {
     margin: 0;
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .releve-note {
@@ -727,15 +789,26 @@
 
   .releve-table th,
   .releve-table td {
-    padding: 0.5rem 0.5rem 0.5rem 0;
+    padding: 0.625rem 0.5rem 0.625rem 0;
     border-bottom: 1px solid var(--color-trait);
     text-align: left;
     vertical-align: top;
+    font-variant-numeric: tabular-nums;
   }
 
   .releve-table th {
     font-weight: 600;
     color: var(--color-discret);
+  }
+
+  .releve-table thead th {
+    border-bottom-color: var(--color-trait-fort);
+    box-shadow: 0 1px 0 var(--color-gravure);
+  }
+
+  /* A row answers the pointer with a quiet tint; with a fine pointer the light of the pointer lies on it (below). */
+  .releve-table tbody tr:hover > * {
+    background: var(--color-survol);
   }
 
   .releve-table tbody th {
@@ -804,19 +877,15 @@
     gap: 0.5rem;
   }
 
+  /* The two modes are keys like the buttons: their finish is with the buttons' (below, outside any layer), and so is the
+     reversed chip of the mode that is shown. */
   .radiographie-modes a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     padding: 0 1rem;
     border: 1px solid var(--color-controle);
-    border-radius: var(--radius-trait);
     text-decoration: none;
-  }
-
-  .radiographie-modes a[aria-current="page"] {
-    background: var(--color-encre);
-    color: var(--color-fond);
   }
 
   .radiographie-colonnes {
@@ -833,24 +902,42 @@
   }
 
   .couches {
+    display: grid;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-trait-fort);
+  }
+
+  /* A layer is a plate: a step lighter than the page, a hairline border and a lit edge (DESIGN.md § 4). */
+  .couche,
+  .repartition,
+  .carte-zone {
+    border: 1px solid var(--color-trait);
+    border-radius: var(--radius-plaque);
+    background-color: var(--color-plaque);
+    box-shadow: inset 0 1px 0 var(--color-reflet);
   }
 
   .couche {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1rem 0.5rem;
-    border-bottom: 1px solid var(--color-trait);
+    padding: 1rem 1.125rem;
     scroll-margin-top: 1rem;
   }
 
+  /* The layer that is read (reached from the chain, or from the address) is the page's own tone, a step darker. */
   .couche:target,
   .couche[data-lue] {
-    background: var(--color-surface-2);
+    border-color: var(--color-trait-fort);
+    background-color: var(--color-surface-2);
+  }
+
+  .couche:hover,
+  .repartition:hover,
+  .carte-zone:hover {
+    border-color: var(--color-trait-fort);
   }
 
   .couche-titre {
@@ -863,10 +950,25 @@
     font-weight: 600;
   }
 
+  /* The number of a layer sits in a ring, the ring of the layer that is read in the ink. */
   .couche-numero {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
     min-width: 1.5rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--color-trait-fort);
+    border-radius: 50%;
     color: var(--color-discret);
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .couche[data-lue] .couche-numero {
+    border-color: var(--color-encre);
+    color: var(--color-encre);
   }
 
   .couche-valeur,
@@ -1043,6 +1145,11 @@
     border-bottom: 1px solid var(--color-trait);
   }
 
+  .liste-societes li:hover,
+  .liste-par-ministere li:hover {
+    background: var(--color-survol);
+  }
+
   .liste-societes a {
     font-size: var(--text-lg);
     font-weight: 600;
@@ -1057,6 +1164,7 @@
   /* The lists' proposed forms (point 11): A the table, B the groups, C the index. Alphabetical, never a ranking. */
   .liste-releve {
     margin-top: 1rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .liste-releve .nombre {
@@ -1235,6 +1343,7 @@
     font-size: var(--text-titre);
     font-weight: 600;
     line-height: 1.05;
+    letter-spacing: -0.012em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -1242,7 +1351,7 @@
     margin: 0;
     max-width: 42rem;
     font-size: var(--text-lg);
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .atlas-voisins,
@@ -1253,12 +1362,16 @@
     margin: 0;
     padding: 0;
     list-style: none;
+    font-variant-numeric: tabular-nums;
   }
 
+  /* The small figures under the definition read at the size of the text (16 px), not smaller, on an engraved rule. */
   .atlas-sous-chiffres {
     padding-top: 0.75rem;
-    border-top: 1px solid var(--color-trait);
-    font-size: var(--text-sm);
+    border-top: 1px solid var(--color-trait-fort);
+    box-shadow: 0 -1px 0 var(--color-gravure);
+    font-size: var(--text-base);
+    line-height: 1.5;
     color: var(--color-discret);
   }
 
@@ -1273,18 +1386,16 @@
     position: relative;
   }
 
-  /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). */
+  /* At the computer, the text on the left and the whole globe on the right, both in the first screen (DESIGN.md §8). The
+     size of the globe is with the scene's rules (below, outside any layer). */
   @media (min-width: 62rem) {
     .atlas-haut {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 2.5rem;
       align-items: center;
-    }
-
-    .atlas-globe .scene {
-      max-height: calc(100svh - 13.25rem);
-      margin: 0 auto 3.25rem;
+      /* The two rows hold their content and the pair is centred against the globe: no void between the figures and the search. */
+      align-content: center;
     }
 
     /* The search under the figures, on the left; the globe on the right (on a phone: the search after the globe). */
@@ -1306,6 +1417,79 @@
     }
   }
 
+  /* A phone: the first screen of the home holds the figure, its definition, the whole globe, its buttons and its legend.
+     The two lists of small figures come after the globe (a visual order only: the reading order of the page is
+     unchanged, and none of them is a link or a control). The top of every page is tighter. Under 360 px of height
+     nothing is cut: the page scrolls. */
+  @media (max-width: 61.99rem) {
+    .contenu {
+      padding-top: 1.25rem;
+    }
+
+    .atlas-haut {
+      gap: 0.625rem;
+    }
+
+    .atlas-texte,
+    .atlas-chiffre {
+      display: contents;
+    }
+
+    .atlas-haut .question {
+      order: 1;
+    }
+
+    .atlas-haut .chiffre-titre {
+      order: 2;
+    }
+
+    .atlas-haut .atlas-definition {
+      order: 3;
+      font-size: var(--text-base);
+      line-height: 1.45;
+    }
+
+    .atlas-haut .atlas-globe-bloc {
+      order: 4;
+    }
+
+    .atlas-haut .atlas-voisins {
+      order: 5;
+    }
+
+    .atlas-haut .atlas-sous-chiffres {
+      order: 6;
+    }
+
+    .atlas-haut .atlas-recherche {
+      order: 7;
+    }
+
+    .atlas-globe-bloc .releve-note {
+      font-size: var(--text-sm);
+      line-height: 1.4;
+    }
+  }
+
+  /* A computer under 860 px of height (a laptop's 1366 × 768): the top of the page is tighter, so that the globe stays whole
+     in the first screen (its size is with the scene's rules, below). */
+  @media (min-width: 62rem) and (max-height: 860px) {
+    .contenu {
+      padding-top: 2rem;
+    }
+  }
+
+  /* « hors UE » in the home's table: the word, and before it a small square of the accent, as the legend of the map has. */
+  .atlas-haut ~ .releve td.hors-ue::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.5rem;
+    background: var(--color-accent);
+    vertical-align: 0.05em;
+  }
+
   /* The search (D.2): a field, its state said aloud, its results with their categories. */
   .recherche {
     display: flex;
@@ -1318,12 +1502,14 @@
     color: var(--color-discret);
   }
 
+  /* The fields (search, filter, lists) are hollowed a little: their own light tone, a hairline of shade inside the top. */
   .recherche input {
     min-height: 44px;
     padding: 0 0.75rem;
     border: 1px solid var(--color-controle);
-    border-radius: var(--radius-trait);
-    background: var(--color-surface);
+    border-radius: var(--radius-touche);
+    background: var(--color-champ);
+    box-shadow: inset 0 1px 2px var(--color-ombre);
     color: var(--color-encre);
     font: inherit;
   }
@@ -1334,8 +1520,9 @@
     max-width: 100%;
     padding: 0 0.75rem;
     border: 1px solid var(--color-controle);
-    border-radius: var(--radius-trait);
-    background: var(--color-surface);
+    border-radius: var(--radius-touche);
+    background: var(--color-champ);
+    box-shadow: inset 0 1px 2px var(--color-ombre);
     color: var(--color-encre);
     font: inherit;
   }
@@ -1567,8 +1754,9 @@
     min-height: 44px;
     padding-inline: 0.75rem;
     border: 1px solid var(--color-controle);
-    border-radius: var(--radius-trait);
-    background: var(--color-surface);
+    border-radius: var(--radius-touche);
+    background: var(--color-champ);
+    box-shadow: inset 0 1px 2px var(--color-ombre);
     font: inherit;
   }
 
@@ -1670,6 +1858,59 @@
   /* A double click zooms the globe: it never selects the words of a plate. */
   -webkit-user-select: none;
   user-select: none;
+  /* The glow around the sphere: its strength, its blur and its spread (DESIGN.md §5). */
+  --halo-force: 28%;
+  --halo-flou: 4rem;
+  --halo-etendue: 0.25rem;
+}
+/* The glow (DESIGN.md §5): the one light of the globe outside its sphere. A circle that follows the sphere's own edge (--sphere
+   is its share of the window, set from the same radius as the poster's) casts a wide blue glow; the circle is one pixel
+   smaller than the sphere, so that the glow slips under its edge with no gap and no line. There is no ring, no orbit and
+   no arc around the globe: the sphere's edge is the dark of the sphere, then the glow. Drawn once and never repainted
+   at rest: a fine pointer slides it by 3 px at most (components/design/Geste.tsx), and lights it while it is held. */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: calc((1 - var(--sphere, 0.89)) * 50% + 1px);
+  z-index: -1;
+  border-radius: 50%;
+  box-shadow: 0 0 var(--halo-flou) var(--halo-etendue) color-mix(in srgb, var(--color-accent) var(--halo-force), transparent);
+  pointer-events: none;
+  transform: translate(calc(var(--gx, 0) * -1.5px), calc(var(--gy, 0) * -1.5px));
+  will-change: transform;
+}
+.scene:active {
+  --halo-force: 44%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene:hover {
+    --halo-force: 44%;
+  }
+}
+@media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+  .scene::before {
+    box-shadow: none;
+  }
+}
+/* The home's globe stays whole in the first screen, whatever the screen: on a computer it takes the height that the page
+   leaves under the header, the figure's top and the buttons (21 rem; 19 rem under 860 px of height, with a floor of
+   15 rem); on a phone, what the screen leaves under the figure and its definition (31.5 rem), between 13 rem and the width. */
+@media (max-width: 61.99rem) {
+  .atlas-globe .scene {
+    inline-size: clamp(13rem, calc(100svh - 31.5rem), 100%);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 62rem) {
+  .atlas-globe .scene {
+    inline-size: min(100%, calc(100svh - 21.25rem));
+    margin-inline: auto;
+  }
+}
+@media (min-width: 62rem) and (max-height: 860px) {
+  .atlas-globe .scene {
+    inline-size: max(15rem, min(100%, calc(100svh - 19.25rem)));
+  }
 }
 .scene canvas {
   position: absolute;
@@ -1805,6 +2046,7 @@
   background: var(--color-fond);
   border: 1px solid var(--color-trait-fort);
   border-radius: var(--radius-trait);
+  box-shadow: inset 0 1px 0 var(--color-gravure);
   pointer-events: none;
   will-change: transform;
 }
@@ -1857,6 +2099,7 @@ a.etiquette-pays:focus-visible {
   background: var(--color-surface);
   border: 1px solid var(--color-trait-fort);
   border-radius: var(--radius-trait);
+  box-shadow: inset 0 1px 0 var(--color-gravure);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
@@ -1896,10 +2139,25 @@ a.etiquette-pays:focus-visible {
   font-size: 1.25rem;
   line-height: 1;
 }
+/* On a phone the globe can be narrower than the column (it keeps the height of the first screen): the buttons stay as wide
+   as the column, centred under it, and never shrink under their words. */
 @media (max-width: 61.99rem) {
   .scene-outils {
-    left: calc(var(--marge) + 0.25rem);
-    right: calc(var(--marge) + 0.25rem);
+    left: 50%;
+    right: auto;
+    inline-size: calc(100vw - 2 * var(--marge));
+    translate: -50% 0;
+  }
+  .scene-outils .bouton {
+    flex: none;
+  }
+}
+@media (max-width: 24rem) {
+  .scene-outils {
+    gap: 0.375rem;
+  }
+  .scene-outils .bouton {
+    padding-inline: 0.625rem;
   }
 }
 .bouton {
@@ -1910,12 +2168,25 @@ a.etiquette-pays:focus-visible {
   min-width: 44px;
   padding: 0 0.875rem;
   border: 1px solid var(--color-controle);
-  border-radius: var(--radius-trait);
-  background: var(--color-fond);
   color: var(--color-encre);
   font-family: var(--font-texte);
   font-size: 0.875rem;
   cursor: pointer;
+}
+/* A key (DESIGN.md §4): a step lighter than the page, a lit edge, a hairline of shade under it. With a fine pointer it leans
+   toward the pointer by 3 px at most and lights under it (components/design/Geste.tsx); pressed, it sinks. The two modes of
+   the Radiographie are keys of the same kind. */
+.bouton,
+.radiographie-modes a {
+  border-radius: var(--radius-touche);
+  background-color: var(--color-touche);
+  box-shadow:
+    inset 0 1px 0 var(--color-reflet),
+    0 1px 0 var(--color-ombre);
+  transform: translate(var(--ax, 0px), var(--ay, 0px));
+  transition:
+    transform 160ms var(--ease-courbe),
+    box-shadow 160ms var(--ease-courbe);
 }
 .bouton:hover {
   border-color: var(--color-accent);
@@ -1924,6 +2195,32 @@ a.etiquette-pays:focus-visible {
   background: var(--color-accent);
   color: var(--color-sur-accent);
   border-color: var(--color-accent);
+}
+/* The mode of the Radiographie that is shown: the charter's reversed chip, under the pointer too. */
+.radiographie-modes a[aria-current="page"],
+.radiographie-modes a[aria-current="page"]:hover,
+.radiographie-modes a[aria-current="page"]:active {
+  background-color: var(--color-encre);
+  color: var(--color-fond);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bouton:not([aria-pressed="true"]):hover,
+  .radiographie-modes a:not([aria-current="page"]):hover {
+    background-image: radial-gradient(5rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-eclat), transparent 80%);
+    box-shadow:
+      inset 0 1px 0 var(--color-eclat),
+      0 6px 14px -8px var(--color-ombre-haute);
+  }
+}
+.bouton:active,
+.radiographie-modes a:active {
+  transform: translate(var(--ax, 0px), calc(var(--ay, 0px) + 1px)) scale(0.97);
+  box-shadow: inset 0 1px 3px var(--color-ombre-creuse);
+}
+.recherche input:focus-visible {
+  box-shadow:
+    inset 0 1px 2px var(--color-ombre),
+    0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 /* The help under the globe, never over a label. */
 .scene-aide {
@@ -2046,6 +2343,7 @@ a.etiquette-pays:focus-visible {
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
+  padding: 0.875rem;
 }
 .carte-cadre {
   position: relative;
@@ -2222,8 +2520,12 @@ a.etiquette-pays:focus-visible {
   text-align: left;
   cursor: pointer;
 }
+.carte-ligne:hover,
+.carte-communes li:hover {
+  background: var(--color-survol);
+}
 .carte-ligne:hover .carte-ligne-nom {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .carte-ligne-chiffre {
   font-size: var(--text-sm);
@@ -2273,11 +2575,13 @@ a.etiquette-pays:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
+  padding: 1rem 1.125rem;
 }
 .repartition-barre {
   display: flex;
-  height: 0.75rem;
+  height: 0.625rem;
   border: 1px solid var(--color-trait-fort);
+  box-shadow: 0 1px 0 var(--color-gravure);
 }
 .repartition-barre span {
   min-width: 2px;
@@ -2381,4 +2685,77 @@ a.etiquette-pays:focus-visible {
 }
 .hist-barres rect {
   fill: var(--color-accent);
+}
+
+/* The gesture (DESIGN.md §7): the page answers the pointer. A soft light follows a fine pointer over the page; under a plate,
+   a row or a key it lies under the pointer (--lx, --ly, set on that one element); the globe's glow slides by 3 px at most
+   (--gx, --gy, on the scene). Nothing here runs at rest. components/design/Geste.tsx carries the pointer; it listens to a
+   fine pointer only, never to a touch, and not at all for a visitor who asked for less motion. */
+.geste-lueur {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  inline-size: 64vmax;
+  block-size: 64vmax;
+  margin: -32vmax 0 0 -32vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-lueur), color-mix(in srgb, var(--color-lueur) 29%, transparent) 55%, transparent);
+  transform: translate3d(26vw, 20vh, 0);
+  pointer-events: none;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .couche:hover,
+  .repartition:hover {
+    background-image: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%);
+  }
+  .releve-table tbody tr:hover {
+    background: radial-gradient(16rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%), var(--color-survol);
+  }
+  .releve-table tbody tr:hover > * {
+    background: transparent;
+  }
+  .liste-societes li:hover,
+  .liste-par-ministere li:hover {
+    background: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%), var(--color-survol);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .geste-lueur {
+    display: none;
+  }
+  .bouton,
+  .radiographie-modes a,
+  .bouton:active,
+  .radiographie-modes a:active {
+    transform: none;
+  }
+  .scene::before {
+    transform: none;
+  }
+}
+@media (hover: none) {
+  .geste-lueur {
+    opacity: 0.7;
+  }
+}
+@media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+  .geste-lueur {
+    display: none;
+  }
+  .entete::after {
+    display: none;
+  }
+  /* The hovered key, plate, row and list item keep their other answers (border, tint) but no white gradient: in forced colours
+     the text takes a system colour that a white light could make unreadable. */
+  .bouton:not([aria-pressed="true"]):hover,
+  .radiographie-modes a:not([aria-current="page"]):hover,
+  .couche:hover,
+  .repartition:hover,
+  .releve-table tbody tr:hover,
+  .liste-societes li:hover,
+  .liste-par-ministere li:hover {
+    background-image: none;
+  }
 }

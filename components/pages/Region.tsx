@@ -91,7 +91,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       <section className="releve" aria-labelledby="region-carte">
         <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
         <Legende langue={langue} sansPart={parts === null} />
-        <figure className="releve" role="group" aria-label={t.fond}>
+        <figure className="releve" role="figure" aria-label={t.fond}>
           <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
           <figcaption className="releve-note">{t.fond}</figcaption>
         </figure>

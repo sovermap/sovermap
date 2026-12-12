@@ -5,6 +5,7 @@
 // own, taken by scripts/design/filmer.ts (a virtual clock, Edge without a window).
 //   npx tsx scripts/design/proposition.ts --titre "Globe · proposition B" --parcours <parcours.json> --sortie <film.mp4>
 //     [--parcours-telephone <parcours.json>]   a route of its own for the phone (default: the same)
+//     [--fond 0x0A0D12] [--texte 0xE6ECF3]     the colours of the cards, and of the band around the phone clip (default: Brume douce)
 // The route's format is filmer.ts's. The film ends up about 30 to 60 seconds long: the route decides.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -20,8 +21,8 @@ if (titre === undefined || parcours === undefined || sortie === undefined) {
 }
 const parcoursTelephone = option("parcours-telephone") ?? parcours;
 const POLICE = "C\\:/Windows/Fonts/segoeui.ttf";
-const FOND = "0x20252C";
-const TEXTE = "0xEEF2F6";
+const FOND = option("fond") ?? "0x20252C";
+const TEXTE = option("texte") ?? "0xEEF2F6";
 
 const dossier = mkdtempSync(path.join(tmpdir(), "sovermap-proposition-"));
 const fichier = (nom: string) => path.join(dossier, nom).replaceAll("\\", "/");
@@ -34,6 +35,8 @@ try {
   const env = { ...process.env, PROFIL_FILM: "proposition", MSYS_NO_PATHCONV: "1" };
   lancer("npx", ["tsx", "scripts/design/filmer.ts", parcours, "ordinateur", fichier("ordinateur.mp4")], env);
   lancer("npx", ["tsx", "scripts/design/filmer.ts", parcoursTelephone, "telephone", fichier("telephone.mp4")], env);
+  // The clips as filmed, before the cards are added: every movement must change the image at every step, with no repeated image.
+  for (const clip of ["ordinateur", "telephone"]) lancer("npx", ["tsx", "scripts/design/verifier-film.ts", fichier(`${clip}.mp4`)], env);
   // A card: a plain background and one or two lines of text, centred (the text goes through a file: no quoting trouble).
   const carte = (nom: string, lignes: string[], secondes: number) => {
     const texte = fichier(`${nom}.txt`);

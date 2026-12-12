@@ -1,6 +1,9 @@
-// Automated checks of the design bans (cahier §8.3 ; DESIGN.md §12 once the direction is chosen). Line-based on
-// purpose: fast, dependency-free, and every violation points to an exact line. Paths are POSIX, relative to the root.
-// Adapted from a generic tool of another project of the owner.
+// Automated checks of the design bans (cahier §8.3 ; DESIGN.md §12). Line-based on purpose: fast, dependency-free, and
+// every violation points to an exact line. Paths are POSIX, relative to the root. Adapted from a generic tool of another
+// project of the owner. No folder is ignored: the one stylesheet (app/globals.css) is checked like any other file, and its
+// only exemption is the one the charter writes (§3): a raw colour is allowed where the tokens are defined, in the @theme
+// block of that stylesheet, and in the JavaScript mirror of the tokens for the 3D (lib/design/tokens.ts). Everywhere else
+// (a rule of the stylesheet, a component) a colour is a token: var(--color-…), or a Tailwind class of the theme.
 
 export type DesignViolation = { line: number; rule: string; ban: string; excerpt: string };
 
@@ -8,7 +11,8 @@ type Rule = { id: string; ban: string; pattern: RegExp; appliesTo: (filePath: st
 
 const isUiSource = (p: string) => p.startsWith("app/") || p.startsWith("components/") || p.startsWith("lib/i18n/");
 const isDictionary = (p: string) => p.startsWith("lib/i18n/");
-const TOKEN_SOURCES = new Set(["app/globals.css", "lib/design/tokens.ts"]);
+const STYLESHEET = "app/globals.css";
+const TOKEN_MIRROR = "lib/design/tokens.ts";
 const everywhere = () => true;
 
 const RULES: readonly Rule[] = [
@@ -17,7 +21,7 @@ const RULES: readonly Rule[] = [
     id: "no-raw-color",
     ban: "§8.3 couleurs : une seule source de jetons",
     pattern: /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b|\b(?:rgb|hsl)a?\(/,
-    appliesTo: (p) => !TOKEN_SOURCES.has(p),
+    appliesTo: (p) => p !== TOKEN_MIRROR,
   },
   {
     id: "no-default-radius",
@@ -44,7 +48,12 @@ const RULES: readonly Rule[] = [
     pattern: /\banimate-(?:pulse|bounce|ping)\b/,
     appliesTo: everywhere,
   },
-  { id: "no-glass", ban: "§8.3 formes : faux verre, orbes flous", pattern: /\bbackdrop-blur(?:-\w+)?\b/, appliesTo: everywhere },
+  {
+    id: "no-glass",
+    ban: "§8.3 formes : faux verre, orbes flous, flou de fond (DESIGN.md §4 : la lueur du globe est la seule ombre large)",
+    pattern: /\bbackdrop-blur(?:-\w+)?\b|\bbackdrop-filter\s*:|(?<![-\w])filter\s*:\s*blur\(/,
+    appliesTo: everywhere,
+  },
   { id: "no-rainbow-text", ban: "§8.3 couleurs : texte arc-en-ciel", pattern: /\bbg-clip-text\b/, appliesTo: everywhere },
   {
     id: "no-left-accent-border",
@@ -66,12 +75,34 @@ const RULES: readonly Rule[] = [
   },
 ];
 
+/** The lines (1-based) inside the @theme block of the stylesheet: where a raw colour is the definition of a token. */
+function lignesDuTheme(source: string): Set<number> {
+  const lignes = new Set<number>();
+  let profondeur = 0;
+  let dedans = false;
+  source.split(/\r?\n/).forEach((text, index) => {
+    const sansCommentaire = text.replace(/\/\*.*?\*\//g, "");
+    if (!dedans && /^@theme\b/.test(sansCommentaire)) dedans = true;
+    if (dedans) lignes.add(index + 1);
+    for (const c of sansCommentaire) {
+      if (c === "{") profondeur += 1;
+      else if (c === "}") {
+        profondeur -= 1;
+        if (dedans && profondeur === 0) dedans = false;
+      }
+    }
+  });
+  return lignes;
+}
+
 export function findDesignViolations(filePath: string, source: string): DesignViolation[] {
   const rules = RULES.filter((rule) => rule.appliesTo(filePath));
   if (rules.length === 0) return [];
+  const theme = filePath === STYLESHEET ? lignesDuTheme(source) : new Set<number>();
   return source.split(/\r?\n/).flatMap((text, index) =>
     rules
       .filter((rule) => rule.pattern.test(text))
+      .filter((rule) => !(rule.id === "no-raw-color" && theme.has(index + 1)))
       .map((rule) => ({ line: index + 1, rule: rule.id, ban: rule.ban, excerpt: text.trim() })),
   );
 }

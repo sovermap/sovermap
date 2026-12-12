@@ -624,7 +624,19 @@ test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée,
   page,
 }, info) => {
   test.skip(telephone(info), "la hauteur de la boîte se règle à l'ordinateur");
-  // A wide, short window: the box of the scene is limited by the height of the screen and is no longer a square.
+  // A wide, short window: the box of the scene is limited by the height of the screen and is no longer a square. The home's
+  // own style now sizes the scene as a square that fits the first screen (Brume geste, 12/12/2026), so the test gives the box
+  // the old rule (full width of its column, limited in height) from the first paint: the static scene must follow any box.
+  await page.addInitScript(() => {
+    const style = document.createElement("style");
+    style.textContent =
+      ".atlas-globe .scene { inline-size: 100% !important; max-height: calc(100svh - 13.25rem) !important; margin: 0 auto 3.25rem !important; }";
+    new MutationObserver((_, observer) => {
+      if (!document.head) return;
+      document.head.append(style);
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
   await page.setViewportSize({ width: 1500, height: 520 });
   // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
   await page.route("**/globe/monde.json", (route) => route.abort());

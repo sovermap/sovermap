@@ -26,6 +26,10 @@ const melange = (dessus: string, dessous: string, alpha: number) => {
   return versHex([0, 1, 2].map((i) => alpha * (a[i] ?? 0) + (1 - alpha) * (b[i] ?? 0)) as [number, number, number]);
 };
 const s = JETONS.scene;
+// The quiet tint of a row or a link under the pointer: the ink at the alpha written in --color-survol, over the page.
+const alphaSurvol = Number(/--color-survol:\s*rgb\(\d+ \d+ \d+ \/ ([\d.]+)\);/.exec(theme)?.[1] ?? Number.NaN);
+if (Number.isNaN(alphaSurvol)) throw new Error("jeton absent de @theme : --color-survol");
+const rangeeSurvolee = melange(jeton("encre"), jeton("fond"), alphaSurvol);
 const paires: [string, string, string, string, number][] = [
   ["encre / fond", jeton("encre"), jeton("fond"), "texte", 4.5],
   ["discret / fond", jeton("discret"), jeton("fond"), "texte", 4.5],
@@ -40,6 +44,18 @@ const paires: [string, string, string, string, number][] = [
   ["arc du repère des titres (accent) / surface", jeton("accent"), jeton("surface"), "objet graphique", 3],
   ["controle / fond", jeton("controle"), jeton("fond"), "contrôle", 3],
   ["controle / surface", jeton("controle"), jeton("surface"), "contrôle", 3],
+  // Brume geste (DESIGN.md § 3): the plates, the keys and the fields, a step lighter than the page, and the row under the pointer.
+  ["encre / plaque", jeton("encre"), jeton("plaque"), "texte", 4.5],
+  ["discret / plaque", jeton("discret"), jeton("plaque"), "texte", 4.5],
+  ["accent / plaque", jeton("accent"), jeton("plaque"), "texte", 4.5],
+  ["encre / touche", jeton("encre"), jeton("touche"), "texte", 4.5],
+  ["controle / touche", jeton("controle"), jeton("touche"), "contrôle", 3],
+  ["encre / champ", jeton("encre"), jeton("champ"), "texte", 4.5],
+  ["discret / champ", jeton("discret"), jeton("champ"), "texte", 4.5],
+  ["controle / champ", jeton("controle"), jeton("champ"), "contrôle", 3],
+  ["encre / rangée survolée", jeton("encre"), rangeeSurvolee, "texte", 4.5],
+  ["discret / rangée survolée", jeton("discret"), rangeeSurvolee, "texte", 4.5],
+  ["accent / rangée survolée", jeton("accent"), rangeeSurvolee, "texte", 4.5],
   [`fil hors UE ${s.fils.horsUE} / globe`, s.fils.horsUE, globe, "objet graphique, rendu", 3],
   [`fil UE ${s.fils.ue} / globe`, s.fils.ue, globe, "objet graphique, rendu", 3],
   [`côtes ${melange(s.cote, globe, 0.8)} / globe`, melange(s.cote, globe, 0.8), globe, "objet graphique, rendu", 3],
