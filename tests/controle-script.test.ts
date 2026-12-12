@@ -394,15 +394,38 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
   it("« quotidien » warns at 7 GB of the Actions cache, and ends in red when the versions cannot be read (B.3)", () => {
     const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000 });
     const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
-    expect(creee?.corps?.["title"]).toBe("Cache des Actions presque plein");
+    expect(creee?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
     expect(String(creee?.corps?.["body"])).toContain("dépassé le seuil de 7,0 Go (sa limite chez GitHub : 10,0 Go)");
+    // Over 70 %: the e-mail carries the phrase to say to Claude Code (docs/quotas.md).
+    expect(plein.sortie).toContain("alerte=true");
+    expect(plein.sortie).toContain("applique l'urgence du quota");
     // No live figure in the sentence: a figure that moves would make each daily comment « new », an e-mail a day.
     expect(String(creee?.corps?.["body"])).not.toContain("7,5");
-    const sous = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
+    const sous = lancer("quotidien", { workflows: ACTIFS, cache: 4_900_000_000 });
     expect(sous.appels.filter((a) => a.methode === "POST")).toEqual([]);
     const illisible = lancer("quotidien", { workflows: ACTIFS, dependances: { next: "latest" } });
     expect(illisible.code).toBe(1);
     expect(illisible.sortie).toContain("alerte=true");
+  });
+
+  it("« quotidien » puts a line in an issue over half of a quota, without an e-mail, and mails over 70 % (docs/quotas.md)", () => {
+    // The cache: 6.9 GB of 10 GB is over half and under 70 %: the issue opens, silently.
+    const moitie = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
+    const ouverte = moitie.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(ouverte?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
+    expect(String(ouverte?.corps?.["body"])).toContain("dépassé la moitié");
+    expect(moitie.sortie).toContain("alerte=false");
+    // The repository: 600 MB of the 1 GB mark is over half, 800 MB is over 70 %.
+    const depotMoitie = lancer("quotidien", { workflows: ACTIFS, taille: 585_938 });
+    const d1 = depotMoitie.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(d1?.corps?.["title"]).toBe("La branche donnees grossit");
+    expect(depotMoitie.sortie).toContain("alerte=false");
+    const depotPlein = lancer("quotidien", { workflows: ACTIFS, taille: 781_250 });
+    expect(depotPlein.sortie).toContain("alerte=true");
+    expect(depotPlein.sortie).toContain("applique l'urgence du quota");
+    // Under half: nothing.
+    const calme = lancer("quotidien", { workflows: ACTIFS, taille: 400_000 });
+    expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
   it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with an e-mail", () => {
@@ -418,6 +441,19 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Dependabot : une mise à jour attend");
     expect(String(creee?.corps?.["body"])).toContain("1 contrôle(s) en échec");
+    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("« mensuel » reminds, every month, to say « fais le point des quotas » (Vercel's usage is read by hand)", () => {
+    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    const r = lancer("mensuel", {
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
+      releases: [`donnees-${moisArchive(new Date())}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.sortie).toContain("fais le point des quotas");
     expect(r.sortie).toContain("alerte=true");
   });
 

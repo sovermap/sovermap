@@ -34,7 +34,10 @@ import {
   deploiementTropAncien,
   geste,
   gigaoctets,
+  GESTE_QUOTA,
   LIMITE_CACHE_OCTETS,
+  LIMITE_DEPOT_OCTETS,
+  niveauQuota,
   majeuresEnAttente,
   moisArchive,
   PAQUETS_SECURITE,
@@ -188,7 +191,7 @@ async function commenter(issue, texte) {
  * Opens the issue, or comments the one already open. An e-mail goes with a new issue, and with a comment that says
  * something new (another problem than the last one said): never the same alert twice, never a new problem in silence.
  */
-async function signaler(titre, lignes) {
+async function signaler(titre, lignes, { silencieux = false, geste: gesteDuMessage = null } = {}) {
   const pied = `Exécution n° ${RUN} (Actions › ${WORKFLOW}).`;
   const probleme = lignes.join("\n");
   const corps = `${probleme}\n\n${pied}`;
@@ -197,12 +200,13 @@ async function signaler(titre, lignes) {
     const nouveau = !(await dernierMot(ouverte)).startsWith(probleme);
     await commenter(ouverte, corps);
     note(`issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : ""} : ${titre}`);
-    if (nouveau) nouvelles.push({ numero: ouverte.number, titre, premiere: lignes[0] ?? "" });
+    if (nouveau && !silencieux)
+      nouvelles.push({ numero: ouverte.number, titre, premiere: lignes[0] ?? "", geste: gesteDuMessage });
     return ouverte.number;
   }
   const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
   await verrouiller(creee.number);
-  nouvelles.push({ numero: creee.number, titre, premiere: lignes[0] ?? "" });
+  if (!silencieux) nouvelles.push({ numero: creee.number, titre, premiere: lignes[0] ?? "", geste: gesteDuMessage });
   note(`issue n° ${creee.number} ouverte : ${titre}`);
   return creee.number;
 }
@@ -288,13 +292,29 @@ async function entretien() {
 /** The size of the repository, branch « donnees » included (the whole repository): the daily and the monthly checks. */
 async function tailleDuDepot() {
   const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
-  note(`taille du dépôt : ${Math.round(taille / 1024)} Mo`);
-  if (taille > 800 * 1024) {
-    // No live figure in the sentence (it would make each daily comment « new »): the figure is in the run's lines.
-    await signaler(TITRES.donnees, [
-      "Le dépôt a dépassé le seuil de 800 Mo (la décision se prend vers 1 Go, guide d'entretien).",
-    ]);
-  } else await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous le seuil de 800 Mo.`);
+  const niveau = niveauQuota(taille * 1024, LIMITE_DEPOT_OCTETS);
+  note(
+    `taille du dépôt : ${Math.round(taille / 1024)} Mo (${niveau === "ok" ? "moins de la moitié" : niveau === "moitie" ? "plus de la moitié" : "plus de 70 %"} du repère de 1 Go)`,
+  );
+  // No live figure in the sentences (it would make each daily comment « new »): the figure is in the run's lines.
+  if (niveau === "alerte") {
+    await signaler(
+      TITRES.donnees,
+      [
+        "Le dépôt a dépassé 70 % du repère de 1 Go de GitHub, la branche donnees comprise (la décision se prend vers 1 Go, guide d'entretien).",
+      ],
+      { geste: GESTE_QUOTA },
+    );
+  } else if (niveau === "moitie") {
+    await signaler(
+      TITRES.donnees,
+      ["Le dépôt a dépassé la moitié du repère de 1 Go de GitHub, la branche donnees comprise."],
+      {
+        silencieux: true,
+      },
+    );
+  } else
+    await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous la moitié du repère de 1 Go.`);
 }
 
 /**
@@ -308,11 +328,22 @@ async function cacheDesActions() {
   note(
     `cache des Actions : ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (${usage.active_caches_count ?? "?"} entrées)`,
   );
-  if (octets >= SEUIL_CACHE_OCTETS) {
-    await signaler(TITRES.cache, [
-      // No live figure in the sentence: it would make every daily comment « new », an e-mail a day (the figure is in the run's lines).
-      `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
-    ]);
+  const niveau = niveauQuota(octets, LIMITE_CACHE_OCTETS);
+  if (niveau === "moitie") {
+    await signaler(
+      TITRES.cache,
+      [`Le cache des Actions a dépassé la moitié de sa limite chez GitHub (${gigaoctets(LIMITE_CACHE_OCTETS)}).`],
+      { silencieux: true },
+    );
+  } else if (octets >= SEUIL_CACHE_OCTETS) {
+    await signaler(
+      TITRES.cache,
+      [
+        // No live figure in the sentence: it would make every daily comment « new », an e-mail a day (the figure is in the run's lines).
+        `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
+      ],
+      { geste: GESTE_QUOTA },
+    );
   } else
     await clore(
       TITRES.cache,
@@ -592,6 +623,11 @@ async function mensuel() {
   // The points that no issue carries (a workflow in red, one that keeps failing, a visitor's report, a control that could
   // not finish): a second bulletin in the month is sent when any exists, never silenced (the review of this change).
   pointsSansIssue = points.filter((p) => !p.startsWith("l'issue n° ")).length;
+  // Every month, the quotas that no token reads (docs/quotas.md): the page of usage of Vercel is read by hand. This point
+  // is after the count above, so that a second run of the month never sends a second bulletin for it alone.
+  points.push(
+    "les quotas des services gratuits (la page Usage de Vercel ne se lit qu'à la main) : ouvre Claude Code dans sovermap et écris : fais le point des quotas.",
+  );
   return bulletin({
     derniereCollecte,
     dernierDeploiement,
@@ -741,7 +777,7 @@ switch (MODE) {
 if (MODE !== "mensuel" && nouvelles.length > 0) {
   message = {
     objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} issues ouvertes`,
-    corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${geste(n.numero)}`).join("\n\n"),
+    corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${n.geste ?? geste(n.numero)}`).join("\n\n"),
   };
 } else if (MODE !== "mensuel" && illisible) {
   // A check that could not finish (an error of GitHub's API) says so by e-mail in every mode: its issue may be missing

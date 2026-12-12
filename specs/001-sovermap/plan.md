@@ -320,7 +320,7 @@ Sources :
   - à l'ouverture, le sitemap ne liste que les pages agrégées et les domaines du périmètre « État » ;
   - les robots d'IA sont réglés par la décision C3-2 (les robots d'entraînement écartés des radiographies, `docs/referencement.md` § 6).
 - **Préfetch** : aucun préchargement automatique des liens de listes (`prefetch={false}`). Sans cela, une liste de 50 fiches coûterait 50 requêtes.
-- **Surveillance** : la page Usage de Vercel est relevée chaque semaine en T4 et en T10. Un dépassement mettrait en pause les deux sites (« A paused Hobby team doesn't resume on its own », vercel.com/docs, lu le 18/11/2026). Cela justifie la marge de 50 %, et la question D2.
+- **Surveillance** : la page Usage de Vercel est relevée chaque semaine en T4 et en T10. Un dépassement mettrait en pause les deux sites (« A paused Hobby team doesn't resume on its own », vercel.com/docs, lu le 18/11/2026). Depuis le 12/12/2026 : `docs/quotas.md` donne toutes les limites, leur usage mesuré et leurs seuils (50 % : une ligne ; 70 % : l'alerte ; la phrase « applique l'urgence du quota »), et `docs/urgence.md` § 2 la marche à suivre ; le CPU actif de l'équipe est monté à 81 % de ses 4 heures (cause : le réseau de Meta et un robot d'ElevenLabs, refusés par le pare-feu depuis le 12/12/2026). Cela justifie la marge de 50 %, et la question D2.
 
 **Mesure et décision du 22/11/2026** (chantier 2, D.4) :
 - **Mesuré en local** (build de production, porte ouverte, données du jour 1, cache de données chaud, médiane de 5) :
