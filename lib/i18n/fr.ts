@@ -363,8 +363,8 @@ export const fr = {
       "exploitant-inconnu": `Un réseau n’est relié à aucune société${NBSP}: on ne sait pas encore qui l’exploite.`,
       "adresse-incomplete": `Une famille d’adresses (IPv4 ou IPv6) n’a pas répondu ce jour-là${NBSP}: rien n’est conclu.`,
       "hotes-muets": `Aucun des serveurs n’a répondu ce jour-là${NBSP}: le domaine est compté à part dans le chiffre de cette couche.`,
-      "sans-adresse": "Aucune adresse à examiner.",
-      desaccord: `Le résolveur de contrôle ne voit pas les mêmes sociétés${NBSP}: le niveau reste non déterminé.`,
+      "sans-adresse": `Aucune adresse à examiner${NBSP}: le serveur n’existe pas dans le DNS, ou il n’a pas d’adresse. C’est l’état du DNS du site, pas une mesure manquée.`,
+      desaccord: `Le résolveur de contrôle ne voit pas les mêmes sociétés que le premier${NBSP}: on ne tranche pas, et le niveau reste non déterminé. Le DNS du site répond différemment selon qui le demande.`,
       "sources-insuffisantes": "Un maillon de la chaîne n’a pas assez de sources.",
     },
     exploitant: {

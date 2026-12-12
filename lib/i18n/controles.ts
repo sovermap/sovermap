@@ -15,6 +15,7 @@ const SANS_MAJORITAIRE = [
   "Listed company with no majority shareholder.",
 ] as const;
 const NATIONAL = ["Établissement public national.", "National public body."] as const;
+const SYNDICAT_MIXTE = ["Organisme public local (syndicat mixte).", "Local public body (syndicat mixte)."] as const;
 const INDEPENDANTE = [
   "Société indépendante, selon elle ; actionnaires non publiés.",
   "Independent company, by its own account; shareholders not published.",
@@ -34,6 +35,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   mae: ["Administration de l’État.", "French government department."],
   "ovh-groupe": ["Société cotée, contrôlée par une famille.", "Listed company, controlled by a family."],
   renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
+  "syndicat-mixte-somme-numerique": SYNDICAT_MIXTE,
+  "syndicat-mixte-manche-numerique": SYNDICAT_MIXTE,
   orange: COTEE,
   fcb: ["Contrôlée par une famille.", "Controlled by a family."],
   worldline: [
@@ -197,6 +200,23 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "dhh-spa": [
     "Société cotée ; trois personnes et un fonds détiennent plus de 5 %, selon elle.",
     "Listed company; three people and one fund hold over 5%, by its own account.",
+  ],
+  inherent: [
+    "Des fonds gérés par Keensight Capital, majoritaires depuis 2021, selon l’investisseur.",
+    "Funds managed by Keensight Capital, majority holders since 2021, per the investor.",
+  ],
+  ozinvest: [
+    "Des personnes physiques, dirigeants du groupe, selon un fonds partenaire.",
+    "Individuals, the group’s managers, per a partner fund.",
+  ],
+  nvl: ["Groupe français à capitaux privés, selon lui.", "French group with private capital, by its own account."],
+  "ordipat-sas": [
+    "Huit cabinets français de propriété industrielle en sont les associés, selon elle.",
+    "Eight French industrial-property firms are its partners, by its own account.",
+  ],
+  "zayo-group-holdings": [
+    "Contrôle conjoint de fonds d’EQT et de Digital Colony, selon la Commission européenne.",
+    "Jointly controlled by funds of EQT and Digital Colony, per the European Commission.",
   ],
 };
 

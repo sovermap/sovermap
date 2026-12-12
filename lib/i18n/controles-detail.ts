@@ -27,6 +27,32 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "listed company, controlled by a family (members and holding companies): 81.33% of the capital and of the voting rights according to AMF notice 225C2113 of 12 December 2025",
   ],
   renater: ["groupement d'intérêt public, opérateur de l'État", "public interest group, operator of the French State"],
+  // The chantier 6, lots 12 and 13 (11/12/2026).
+  ozinvest: [
+    "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés",
+    "Individuals, managers of the Ozitem group, according to a fund that supported them",
+  ],
+  "ordipat-sas": [
+    "Huit cabinets français de propriété industrielle en sont les associés, selon elle",
+    "Eight French industrial property firms are its partners, by its own account",
+  ],
+  inherent: [
+    "Des fonds gérés par Keensight Capital, société de gestion de Paris, actionnaires majoritaires depuis 2021",
+    "Funds managed by Keensight Capital, a Paris management firm, majority shareholders since 2021",
+  ],
+  "zayo-group-holdings": [
+    "Contrôle conjoint de fonds d'EQT (Luxembourg) et de Digital Colony (États-Unis), selon la décision de la Commission européenne de 2019",
+    "Joint control by funds of EQT (Luxembourg) and Digital Colony (United States), according to the decision of the European Commission of 2019",
+  ],
+  nvl: ["Groupe français à capitaux privés, selon lui", "French group with private capital, by its own account"],
+  "syndicat-mixte-somme-numerique": [
+    "Syndicat mixte, organisme public local",
+    "Joint association of public bodies, local public body",
+  ],
+  "syndicat-mixte-manche-numerique": [
+    "Syndicat mixte, organisme public local",
+    "Joint association of public bodies, local public body",
+  ],
   orange: ["société cotée", "listed company"],
   fcb: [
     "personnes physiques (une famille), selon le document d'enregistrement universel 2025 de Cegedim",
@@ -127,7 +153,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "a family (individuals), majority holder, according to the European Commission (decision of 24 June 2021)",
   ],
   "cisco-systems-inc": [
-    "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
+    "aucun parent qui la consolide, selon GLEIF",
     "no parent that consolidates it, according to GLEIF",
   ],
   "team-internet-group-plc": [
@@ -147,7 +173,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "funds managed by Thoma Bravo (United States) since 2021, according to Thoma Bravo",
   ],
   "digicert-inc": [
-    "aucun parent qui la consolide, selon GLEIF (exception « NO_KNOWN_PERSON »)",
+    "aucun parent qui la consolide, selon GLEIF",
     "no parent that consolidates it, according to GLEIF",
   ],
   "koesio-groupe": [

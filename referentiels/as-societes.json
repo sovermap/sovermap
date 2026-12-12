@@ -1,7 +1,7 @@
 {
-  "version": "0.10",
-  "date": "2026-12-08",
-  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX).",
+  "version": "0.11",
+  "date": "2026-12-11",
+  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
     "13335": {
@@ -3590,6 +3590,1032 @@
         }
       ],
       "note": "Plages publiées par la société comme les siennes : 185.230.212.0/23 et 185.230.214.0/23. Vérifié : la copie d'IPtoASN du 20/11/2026 et la table RIS du 08/12/2026 donnent ces adresses à ce réseau. Rien n'est demandé aux adresses."
+    },
+    "3259": {
+      "societe": "docaposte-bpo",
+      "titulaire_registre": "Docapost BPO SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS3259 EXPERIAN, organisation ORG-EA423-RIPE « Docapost BPO SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/3259",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« Docapost BPO SAS »). Sirene a bien une société de ce nom (SIREN 320217144, Ivry-sur-Seine), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "12322": {
+      "societe": "free-sas",
+      "titulaire_registre": "Free SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS12322 PROXAD, organisation ORG-PISP1-RIPE « Free SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/12322",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : FREE, SAS, SIREN 421938861, siège à Paris (75008), active, activité 61.10Z, créée le 01/02/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=421938861",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Free SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "12409": {
+      "societe": "trustteam-sas",
+      "titulaire_registre": "TRUSTTEAM SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS12409 HRNET, organisation ORG-HA6-RIPE « TRUSTTEAM SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/12409",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : TRUSTTEAM, SAS, SIREN 519037253, siège à Maxeville (54320), active, activité 62.01Z, créée le 23/12/2009",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=519037253",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« TRUSTTEAM SAS ») et Sirene (même nom, siège à Maxeville, société active) concordent, lus le 11/12/2026."
+    },
+    "13193": {
+      "societe": "keyyo",
+      "titulaire_registre": "Keyyo SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS13193 ASN-NERIM, organisation ORG-PSN1-RIPE « Keyyo SA », FR",
+          "url": "https://rdap.db.ripe.net/autnum/13193",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : KEYYO, SA, SIREN 390081156, siège à Clichy (92110), active, activité 61.10Z, créée le 25/01/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=390081156",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Keyyo SA ») et Sirene (même nom, siège à Clichy, société active) concordent, lus le 11/12/2026."
+    },
+    "20986": {
+      "societe": "easyteam",
+      "titulaire_registre": "EasyTeam SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20986 EASYTEAM, organisation ORG-SE42-RIPE « EasyTeam SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/20986",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : EASYTEAM, SAS, SIREN 477592885, siège à Saint-Cloud (92210), active, activité 62.03Z, créée le 15/06/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=477592885",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« EasyTeam SAS ») et Sirene (même nom, siège à Saint-Cloud, société active) concordent, lus le 11/12/2026."
+    },
+    "29075": {
+      "societe": "ielo-liazo-services",
+      "titulaire_registre": "IELO-LIAZO SERVICES SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS29075 IELO, organisation ORG-LS56-RIPE « IELO-LIAZO SERVICES SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/29075",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : IELO-LIAZO SERVICES, SAS, SIREN 517541983, siège à Paris (75011), active, activité 61.10Z, créée le 15/10/2009",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=517541983",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« IELO-LIAZO SERVICES SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "29608": {
+      "societe": "ovea",
+      "titulaire_registre": "Ovea SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS29608 WAN2MANY-AS, organisation ORG-OA272-RIPE « Ovea SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/29608",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : OVEA, SAS, SIREN 441938222, siège à Montpellier (34070), active, activité 63.11Z, créée le 13/05/2002",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=441938222",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Ovea SAS ») et Sirene (même nom, siège à Montpellier, société active) concordent, lus le 11/12/2026."
+    },
+    "31178": {
+      "societe": "celeonet",
+      "titulaire_registre": "Celeonet SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS31178 CELEONET, organisation ORG-CA881-RIPE « Celeonet SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/31178",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : CELEONET, SAS, SIREN 450734744, siège à Choisy-le-Roi (94600), active, activité 63.11Z, créée le 15/11/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=450734744",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Celeonet SAS ») et Sirene (même nom, siège à Choisy-le-Roi, société active) concordent, lus le 11/12/2026."
+    },
+    "31221": {
+      "societe": "nlighten-france",
+      "titulaire_registre": "nLighten France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS31221 NLT-FR, organisation ORG-eA363-RIPE « nLighten France SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/31221",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : NLIGHTEN FRANCE, SAS, SIREN 840088439, siège à Antibes (06600), active, activité 61.10Z, créée le 04/06/2018",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=840088439",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« nLighten France SAS ») et Sirene (même nom, siège à Antibes, société active) concordent, lus le 11/12/2026."
+    },
+    "33835": {
+      "societe": "weaccess-group",
+      "titulaire_registre": "WEACCESS GROUP S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS33835 INFOSAT-AS, organisation ORG-II8-RIPE « WEACCESS GROUP S.A. », FR",
+          "url": "https://rdap.db.ripe.net/autnum/33835",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : WEACCESS GROUP, SA, SIREN 402156616, siège à Saint-Etienne-du-Rouvray (76800), active, activité 61.10Z, créée le 01/09/1995",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=402156616",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« WEACCESS GROUP S.A. ») et Sirene (même nom, siège à Saint-Etienne-du-Rouvray, société active) concordent, lus le 11/12/2026."
+    },
+    "34572": {
+      "societe": "heliantis",
+      "titulaire_registre": "HELIANTIS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS34572 HELIANTIS-AS, organisation ORG-HS1-RIPE « HELIANTIS SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/34572",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : HELIANTIS, SAS, SIREN 392747606, siège à Pau (64000), active, activité 61.10Z, créée le 15/10/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=392747606",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« HELIANTIS SAS ») et Sirene (même nom, siège à Pau, société active) concordent, lus le 11/12/2026."
+    },
+    "34809": {
+      "societe": "sanef",
+      "titulaire_registre": "SANEF SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS34809 SANEF-AS, organisation ORG-SdAd1-RIPE « SANEF SA », FR",
+          "url": "https://rdap.db.ripe.net/autnum/34809",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« SANEF SA »). Sirene a bien une société de ce nom (SIREN 632050019, Issy-les-Moulineaux), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "34863": {
+      "societe": "hexanet",
+      "titulaire_registre": "HEXANET SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS34863 HEXANET, organisation ORG-HS295-RIPE « HEXANET SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/34863",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« HEXANET SAS »). Sirene a bien une société de ce nom (SIREN 487555682, Tille), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "39405": {
+      "societe": "eurofiber-france",
+      "titulaire_registre": "Eurofiber France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39405 FULLSAVE-AS, organisation ORG-EFS19-RIPE « Eurofiber France SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/39405",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : EUROFIBER FRANCE, SAS, SIREN 530018639, siège à Issy-les-Moulineaux (92130), active, activité 61.10Z, créée le 24/01/2011",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=530018639",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Eurofiber France SAS ») et Sirene (même nom, siège à Issy-les-Moulineaux, société active) concordent, lus le 11/12/2026."
+    },
+    "39605": {
+      "societe": "iguane-solutions",
+      "titulaire_registre": "Iguane Solutions SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39605 IGUANESOLUTIONS, organisation ORG-ISS11-RIPE « Iguane Solutions SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/39605",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : IGUANE SOLUTIONS, SAS, SIREN 432269165, siège à Paris (75008), active, activité 63.11Z, créée le 15/07/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=432269165",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Iguane Solutions SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "39931": {
+      "societe": "franche-comte-net",
+      "titulaire_registre": "FRANCHE COMTE NET SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS39931 ASIPTEL, organisation ORG-FN30-RIPE « FRANCHE COMTE NET SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/39931",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : FRANCHE COMTE NET, SAS, SIREN 402014831, siège à Besancon (25000), active, activité 61.10Z, créée le 21/08/1995",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=402014831",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« FRANCHE COMTE NET SAS ») et Sirene (même nom, siège à Besancon, société active) concordent, lus le 11/12/2026."
+    },
+    "41405": {
+      "societe": "altinea",
+      "titulaire_registre": "Altinea SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41405 ALTINEA-AS, organisation ORG-EBJT1-RIPE « Altinea SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/41405",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ALTINEA, SAS, SIREN 832739403, siège à Nogna (39570), active, activité 63.11Z, créée le 11/10/2017",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=832739403",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Altinea SAS ») et Sirene (même nom, siège à Nogna, société active) concordent, lus le 11/12/2026."
+    },
+    "41765": {
+      "societe": "ipgarde",
+      "titulaire_registre": "IPGarde SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41765 IPGARDE-AS, organisation ORG-IA844-RIPE « IPGarde SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/41765",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : IPGARDE, SAS, SIREN 479525578, siège à Paris (75012), active, activité 62.02B, créée le 05/11/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=479525578",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« IPGarde SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "42970": {
+      "societe": "mezcalito",
+      "titulaire_registre": "Mezcalito SCOP-SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS42970 MEZCALITO, organisation ORG-MS402-RIPE « Mezcalito SCOP-SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/42970",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : MEZCALITO, société, SIREN 491307252, siège à Grenoble (38000), active, activité 63.11Z, créée le 01/08/2006",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=491307252",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Mezcalito SCOP-SARL ») et Sirene (même nom, siège à Grenoble, société active) concordent, lus le 11/12/2026."
+    },
+    "43142": {
+      "societe": "adeli",
+      "titulaire_registre": "ADELI SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS43142 AdeliNovius, organisation ORG-SA855-RIPE « ADELI SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/43142",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ADELI, SAS, SIREN 433903283, siège à Saint-Trivier-sur-Moignans (01990), active, activité 47.41Z, créée le 01/01/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=433903283",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« ADELI SAS ») et Sirene (même nom, siège à Saint-Trivier-sur-Moignans, société active) concordent, lus le 11/12/2026."
+    },
+    "43858": {
+      "societe": "webaxys",
+      "titulaire_registre": "WEBAXYS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS43858 ASN-WEBAXYS, organisation ORG-WS196-RIPE « WEBAXYS SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/43858",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : WEBAXYS, SAS, SIREN 429668387, siège à Sotteville-les-Rouen (76300), active, activité 61.10Z, créée le 01/03/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=429668387",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« WEBAXYS SAS ») et Sirene (même nom, siège à Sotteville-les-Rouen, société active) concordent, lus le 11/12/2026."
+    },
+    "44108": {
+      "societe": "cdiscount",
+      "titulaire_registre": "Cdiscount SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44108 C-TECHNOLOGY, organisation ORG-CS454-RIPE « Cdiscount SA », FR",
+          "url": "https://rdap.db.ripe.net/autnum/44108",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : CDISCOUNT, SA, SIREN 424059822, siège à Bordeaux (33300), active, activité 47.91A, créée le 01/08/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=424059822",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Cdiscount SA ») et Sirene (même nom, siège à Bordeaux, société active) concordent, lus le 11/12/2026."
+    },
+    "44141": {
+      "societe": "devclic",
+      "titulaire_registre": "DEVCLIC SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44141 DEVCLIC-AS, organisation ORG-DS58-RIPE « DEVCLIC SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/44141",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« DEVCLIC SARL »). Sirene a bien une société de ce nom (SIREN 484100243, Courcelles-Chaussy), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "44842": {
+      "societe": "syndicat-mixte-somme-numerique",
+      "titulaire_registre": "Syndicat Mixte Somme Numerique",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44842 SMSN-Network, organisation ORG-SMSN2-RIPE « Syndicat Mixte Somme Numerique », FR",
+          "url": "https://rdap.db.ripe.net/autnum/44842",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SYNDICAT MIXTE SOMME NUMERIQUE, syndicat mixte, SIREN 258004365, siège à Amiens (80090), active, activité 84.13Z, créée le 30/01/1998",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=258004365",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Syndicat Mixte Somme Numerique ») et Sirene (même nom, siège à Amiens, structure active) concordent, lus le 11/12/2026."
+    },
+    "44902": {
+      "societe": "covage-infra",
+      "titulaire_registre": "Covage Infra SASU",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44902 COV-ASN, organisation ORG-KS163-RIPE « Covage Infra SASU », FR",
+          "url": "https://rdap.db.ripe.net/autnum/44902",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« Covage Infra SASU »). Sirene a bien une société de ce nom (SIREN 894565431, Courbevoie), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "47608": {
+      "societe": "gigalis-gip",
+      "titulaire_registre": "GROUPEMENT D'INTERET PUBLIC GIGALIS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47608 GIGALIS-AS, organisation ORG-SEDS4-RIPE « GROUPEMENT D'INTERET PUBLIC GIGALIS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/47608",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : GROUPEMENT D'INTERET PUBLIC GIGALIS, groupement d'intérêt public, SIREN 254402530, siège à Nantes (44200), active, activité 84.13Z, créée le 07/11/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=254402530",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« GROUPEMENT D'INTERET PUBLIC GIGALIS ») et Sirene (même nom, siège à Nantes, structure active) concordent, lus le 11/12/2026."
+    },
+    "47818": {
+      "societe": "mipih",
+      "titulaire_registre": "Midi Picardie Informatique Hospitaliere",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47818 MIPIH, organisation ORG-MA324-RIPE « Midi Picardie Informatique Hospitaliere », FR",
+          "url": "https://rdap.db.ripe.net/autnum/47818",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« Midi Picardie Informatique Hospitaliere »). Sirene a bien une société de ce nom (SIREN 183100213, Toulouse), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "47833": {
+      "societe": "agora-calyce",
+      "titulaire_registre": "AGORA CALYCE SpAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47833 AGORANET, organisation ORG-AHS6-RIPE « AGORA CALYCE SpAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/47833",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : AGORA CALYCE, SAS, SIREN 799736764, siège à Strasbourg (67200), active, activité 63.11Z, créée le 17/12/2013",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=799736764",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« AGORA CALYCE SpAS ») et Sirene (même nom, siège à Strasbourg, société active) concordent, lus le 11/12/2026."
+    },
+    "47835": {
+      "societe": "ataraxie",
+      "titulaire_registre": "Ataraxie S.R.L.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS47835 ATARAXIE-AS, organisation ORG-AA461-RIPE « Ataraxie S.R.L. », FR",
+          "url": "https://rdap.db.ripe.net/autnum/47835",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ATARAXIE, SARL, SIREN 419734173, siège à Carcassonne (11000), active, activité 61.90Z, créée le 01/09/1998",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=419734173",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Ataraxie S.R.L. ») et Sirene (même nom, siège à Carcassonne, société active) concordent, lus le 11/12/2026."
+    },
+    "48594": {
+      "societe": "wistee",
+      "titulaire_registre": "WISTEE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48594 WISTEE, organisation ORG-WS28-RIPE « WISTEE SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/48594",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : WISTEE, SAS, SIREN 492274089, siège à Pontoise (95300), active, activité 63.11Z, créée le 05/10/2006",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=492274089",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« WISTEE SAS ») et Sirene (même nom, siège à Pontoise, société active) concordent, lus le 11/12/2026."
+    },
+    "48813": {
+      "societe": "enix",
+      "titulaire_registre": "Enix SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48813 ENIX-AS, organisation ORG-ES347-RIPE « Enix SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/48813",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ENIX, SAS, SIREN 481912970, siège à Paris (75002), active, activité 62.02A, créée le 15/12/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=481912970",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Enix SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "49328": {
+      "societe": "privianet",
+      "titulaire_registre": "Privianet SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49328 PRIVIANET-AS, organisation ORG-PA315-RIPE « Privianet SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/49328",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : PRIVIANET, SARL, SIREN 440585297, siège à Nyons (26110), active, activité 62.02B, créée le 15/01/2002",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=440585297",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Privianet SARL ») et Sirene (même nom, siège à Nyons, société active) concordent, lus le 11/12/2026."
+    },
+    "50818": {
+      "societe": "muona",
+      "titulaire_registre": "Muona SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS50818 MUONA, organisation ORG-MA1148-RIPE « Muona SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/50818",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : MUONA, SAS, SIREN 811873496, siège à Lissieu (69380), active, activité 62.02A, créée le 02/06/2015",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=811873496",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Muona SAS ») et Sirene (même nom, siège à Lissieu, société active) concordent, lus le 11/12/2026."
+    },
+    "51269": {
+      "societe": "hexatom",
+      "titulaire_registre": "HEXATOM s.a.r.l.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS51269 HEXATOM, organisation ORG-Hs32-RIPE « HEXATOM s.a.r.l. », FR",
+          "url": "https://rdap.db.ripe.net/autnum/51269",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« HEXATOM s.a.r.l. »). Sirene a bien une société de ce nom (SIREN 522852953, Croissy-Beaubourg), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "56403": {
+      "societe": "heliaq",
+      "titulaire_registre": "Heliaq SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS56403 QUADRIA-AS, organisation ORG-QS9-RIPE « Heliaq SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/56403",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : HELIAQ, SAS, SIREN 757501028, siège à Le Haillan (33185), active, activité 46.51Z, créée le 01/01/1957",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=757501028",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Heliaq SAS ») et Sirene (même nom, siège à Le Haillan, société active) concordent, lus le 11/12/2026."
+    },
+    "60331": {
+      "societe": "vinc",
+      "titulaire_registre": "Une Vision Nouvelle de la Communication VINC SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60331 VINC-AS, organisation ORG-UVND1-RIPE « Une Vision Nouvelle de la Communication VINC SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/60331",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : UNE VISION NOUVELLE DE LA COMMUNICATION, SAS, SIREN 380367938, siège à Paris (75009), active, activité 63.11Z, créée le 15/12/1990",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=380367938",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Une Vision Nouvelle de la Communication VINC SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "60491": {
+      "societe": "b2-network",
+      "titulaire_registre": "B2 Network SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS60491 NLN-AS, organisation ORG-NLNS1-RIPE « B2 Network SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/60491",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : B2 NETWORK, SARL, SIREN 793496662, siège à Clermont-Ferrand (63000), active, activité 63.12Z, créée le 13/06/2013",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=793496662",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« B2 Network SARL ») et Sirene (même nom, siège à Clermont-Ferrand, société active) concordent, lus le 11/12/2026."
+    },
+    "61136": {
+      "societe": "oci-cloud",
+      "titulaire_registre": "OCI Cloud SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS61136 Cloudeo-AS, organisation ORG-ACIS2-RIPE « OCI Cloud SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/61136",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : OCI CLOUD, SAS, SIREN 908563307, siège à Mundolsheim (67450), active, activité 62.02A, créée le 21/12/2021",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=908563307",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« OCI Cloud SAS ») et Sirene (même nom, siège à Mundolsheim, société active) concordent, lus le 11/12/2026."
+    },
+    "61236": {
+      "societe": "mediactive",
+      "titulaire_registre": "MEDIACTIVE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS61236 SWIIPTEL-AS, organisation ORG-MS89-RIPE « MEDIACTIVE SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/61236",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : MEDIACTIVE, SAS, SIREN 393078647, siège à Montmorency (95160), active, activité 62.02A, créée le 22/11/1993",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=393078647",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« MEDIACTIVE SAS ») et Sirene (même nom, siège à Montmorency, société active) concordent, lus le 11/12/2026."
+    },
+    "197492": {
+      "societe": "alsatis-services",
+      "titulaire_registre": "ALSATIS SERVICES SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197492 INEONET-AS, organisation ORG-IS148-RIPE « ALSATIS SERVICES SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/197492",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ALSATIS SERVICES, SAS, SIREN 451152862, siège à Toulouse (31100), active, activité 62.02A, créée le 10/12/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=451152862",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« ALSATIS SERVICES SAS ») et Sirene (même nom, siège à Toulouse, société active) concordent, lus le 11/12/2026."
+    },
+    "197551": {
+      "societe": "ameos",
+      "titulaire_registre": "Ameos SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197551 AMEOS, organisation ORG-AS139-RIPE « Ameos SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/197551",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : AMEOS, SARL, SIREN 449275254, siège à Mommenheim (67670), active, activité 62.02A, créée le 09/07/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=449275254",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Ameos SARL ») et Sirene (même nom, siège à Mommenheim, société active) concordent, lus le 11/12/2026."
+    },
+    "197883": {
+      "societe": "serinya-telecom",
+      "titulaire_registre": "Serinya Telecom SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197883 ASN-FR-SERINYA, organisation ORG-ST174-RIPE « Serinya Telecom SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/197883",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SERINYA TELECOM, SAS, SIREN 751005190, siège à Eslettes (76710), active, activité 61.10Z, créée le 01/01/2012",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=751005190",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Serinya Telecom SAS ») et Sirene (même nom, siège à Eslettes, société active) concordent, lus le 11/12/2026."
+    },
+    "197922": {
+      "societe": "techcrea-solutions",
+      "titulaire_registre": "Techcrea Solutions SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197922 TECHCREA-SOLUTIONS, organisation ORG-TSS26-RIPE « Techcrea Solutions SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/197922",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : TECHCREA SOLUTIONS, SAS, SIREN 519909709, siège à Marly (59770), active, activité 62.02A, créée le 02/01/2010",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=519909709",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Techcrea Solutions SAS ») et Sirene (même nom, siège à Marly, société active) concordent, lus le 11/12/2026."
+    },
+    "198330": {
+      "societe": "xefi-grand-lyon",
+      "titulaire_registre": "XEFI LYON SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS198330 Xefi, organisation ORG-CmiS1-RIPE « XEFI LYON SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/198330",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« XEFI LYON SAS »). Sirene a bien une société de ce nom (SIREN 412378895, Rillieux-la-Pape), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "198978": {
+      "societe": "alkante",
+      "titulaire_registre": "Alkante SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS198978 ALKANTE, organisation ORG-ALKA2-RIPE « Alkante SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/198978",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ALKANTE, SAS, SIREN 444613665, siège à Noyal-sur-Vilaine (35530), active, activité 62.01Z, créée le 01/01/2003",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=444613665",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Alkante SAS ») et Sirene (même nom, siège à Noyal-sur-Vilaine, société active) concordent, lus le 11/12/2026."
+    },
+    "199383": {
+      "societe": "cmrp",
+      "titulaire_registre": "CMRP SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199383 CMRP-SELFSERVEUR, organisation ORG-CS174-RIPE « CMRP SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/199383",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : CMRP, SAS, SIREN 451470348, siège à Montesson (78360), active, activité 73.11Z, créée le 05/01/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=451470348",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« CMRP SAS ») et Sirene (même nom, siège à Montesson, société active) concordent, lus le 11/12/2026."
+    },
+    "199758": {
+      "societe": "nexylan",
+      "titulaire_registre": "SAS Nexylan",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199758 NEXYLAN, organisation ORG-SN213-RIPE « SAS Nexylan », FR",
+          "url": "https://rdap.db.ripe.net/autnum/199758",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SAS NEXYLAN, SAS, SIREN 517884722, siège à Villeneuve-d'Ascq (59491), active, activité 63.11Z, créée le 26/10/2009",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=517884722",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« SAS Nexylan ») et Sirene (même nom, siège à Villeneuve-d'Ascq, société active) concordent, lus le 11/12/2026."
+    },
+    "199917": {
+      "societe": "entreprise-decima",
+      "titulaire_registre": "ENTREPRISE DECIMA SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199917 decima-as, organisation ORG-EDS4-RIPE « ENTREPRISE DECIMA SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/199917",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ENTREPRISE DECIMA, SAS, SIREN 561920190, siège à Saint-Laurent-Blangy (62223), active, activité 43.21A, créée le 01/01/1956",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=561920190",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« ENTREPRISE DECIMA SARL ») et Sirene (même nom, siège à Saint-Laurent-Blangy, société active) concordent, lus le 11/12/2026."
+    },
+    "200245": {
+      "societe": "syndicat-mixte-manche-numerique",
+      "titulaire_registre": "Syndicat Mixte Manche Numerique",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200245 MancheNumOp-ASN, organisation ORG-SMMN2-RIPE « Syndicat Mixte Manche Numerique », FR",
+          "url": "https://rdap.db.ripe.net/autnum/200245",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SYNDICAT MIXTE MANCHE NUMERIQUE, syndicat mixte, SIREN 255003592, siège à Saint-Lo (50000), active, activité 61.90Z, créée le 23/04/2004",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=255003592",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Syndicat Mixte Manche Numerique ») et Sirene (même nom, siège à Saint-Lo, structure active) concordent, lus le 11/12/2026."
+    },
+    "200339": {
+      "societe": "planet-bourgogne",
+      "titulaire_registre": "Planet Bourgogne SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200339 PLANETB, organisation ORG-PBS10-RIPE « Planet Bourgogne SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/200339",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : PLANET BOURGOGNE, SAS, SIREN 403226012, siège à Saint-Apollinaire (21850), active, activité 62.02A, créée le 15/12/1995",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=403226012",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Planet Bourgogne SARL ») et Sirene (même nom, siège à Saint-Apollinaire, société active) concordent, lus le 11/12/2026."
+    },
+    "200435": {
+      "societe": "titan-datacenters-france",
+      "titulaire_registre": "Titan DataCenters France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200435 AS_DTHTDC, organisation ORG-TDFS2-RIPE « Titan DataCenters France SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/200435",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : TITAN DATACENTERS FRANCE, SAS, SIREN 789683190, siège à Grasse (06130), active, activité 63.11Z, créée le 05/11/2012",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=789683190",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Titan DataCenters France SAS ») et Sirene (même nom, siège à Grasse, société active) concordent, lus le 11/12/2026."
+    },
+    "200906": {
+      "societe": "mct-sas",
+      "titulaire_registre": "MCT SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200906 MCT, organisation ORG-NS224-RIPE « MCT SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/200906",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : MCT, SAS, SIREN 537803819, siège à Laval (53000), active, activité 63.11Z, créée le 28/10/2011",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=537803819",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« MCT SAS ») et Sirene (même nom, siège à Laval, société active) concordent, lus le 11/12/2026."
+    },
+    "201699": {
+      "societe": "level-sys",
+      "titulaire_registre": "LEVEL SYS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201699 LEVELSYS, organisation ORG-LSS7-RIPE « LEVEL SYS SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/201699",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : LEVEL SYS, SAS, SIREN 798929600, siège à Paris (75019), active, activité 62.09Z, créée le 05/11/2013",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=798929600",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« LEVEL SYS SAS ») et Sirene (même nom, siège à Paris, société active) concordent, lus le 11/12/2026."
+    },
+    "201868": {
+      "societe": "prosoluce",
+      "titulaire_registre": "Prosoluce SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201868 PROSOLUCE, organisation ORG-PS168-RIPE « Prosoluce SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/201868",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : PROSOLUCE, SAS, SIREN 499357713, siège à Saint-Gaudens (31800), active, activité 61.10Z, créée le 06/08/2007",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=499357713",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Prosoluce SAS ») et Sirene (même nom, siège à Saint-Gaudens, société active) concordent, lus le 11/12/2026."
+    },
+    "202236": {
+      "societe": "neo-center-est",
+      "titulaire_registre": "Neo Center Est SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202236 NEO-CENTER-EST, organisation ORG-FCS1-RIPE « Neo Center Est SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/202236",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : NEO CENTER EST, SAS, SIREN 493559272, siège à Woippy (57140), active, activité 74.90B, créée le 18/12/2006",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=493559272",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Neo Center Est SARL ») et Sirene (même nom, siège à Woippy, société active) concordent, lus le 11/12/2026."
+    },
+    "202757": {
+      "societe": "plt-connectic",
+      "titulaire_registre": "PLT Connectic SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202757 CASTLE-IT, organisation ORG-PCS21-RIPE « PLT Connectic SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/202757",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : PLT CONNECTIC, SARL, SIREN 339515579, siège à Larcay (37270), active, activité 43.21A, créée le 05/12/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=339515579",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« PLT Connectic SARL ») et Sirene (même nom, siège à Larcay, société active) concordent, lus le 11/12/2026."
+    },
+    "203500": {
+      "societe": "abeille-sarl",
+      "titulaire_registre": "ABEILLE SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203500 ABEILLE-AS, organisation ORG-AS552-RIPE « ABEILLE SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/203500",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur, le titulaire du RIPE (« ABEILLE SARL »). Sirene a bien une société de ce nom (SIREN 418048302, Cournon-d'Auvergne), mais son nom, son siège ou un homonyme laissent un doute sur l'identité : elle n'est pas écrite à la fiche de la société."
+    },
+    "204516": {
+      "societe": "caplaser",
+      "titulaire_registre": "CAPLASER SA",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204516 CAPLASER, organisation ORG-CS531-RIPE « CAPLASER SA », FR",
+          "url": "https://rdap.db.ripe.net/autnum/204516",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : CAPLASER, SAS, SIREN 338636988, siège à Castres (81100), active, activité 62.02A, créée le 01/08/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=338636988",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« CAPLASER SA ») et Sirene (même nom, siège à Castres, société active) concordent, lus le 11/12/2026."
+    },
+    "205010": {
+      "societe": "lanetcie",
+      "titulaire_registre": "LaNetCie SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS205010 lanetcie, organisation ORG-LS323-RIPE « LaNetCie SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/205010",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : LANETCIE, SAS, SIREN 432572139, siège à Groslay (95410), active, activité 62.02A, créée le 01/09/2000",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=432572139",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« LaNetCie SAS ») et Sirene (même nom, siège à Groslay, société active) concordent, lus le 11/12/2026."
+    },
+    "206856": {
+      "societe": "ecommerce-informatique-services",
+      "titulaire_registre": "Ecommerce Informatique Services SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206856 ECIS, organisation ORG-EISS3-RIPE « Ecommerce Informatique Services SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/206856",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : ECOMMERCE INFORMATIQUE SERVICES, SARL, SIREN 439976002, siège à Nozay (91620), active, activité 63.11Z, créée le 01/10/2001",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=439976002",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Ecommerce Informatique Services SARL ») et Sirene (même nom, siège à Nozay, société active) concordent, lus le 11/12/2026."
+    },
+    "206874": {
+      "societe": "kyxar",
+      "titulaire_registre": "Kyxar SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206874 KYXAR, organisation ORG-KS158-RIPE « Kyxar SARL », FR",
+          "url": "https://rdap.db.ripe.net/autnum/206874",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SARL KYXAR, SARL, SIREN 414517771, siège à Mours-Saint-Eusebe (26540), active, activité 62.01Z, créée le 12/11/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=414517771",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Kyxar SARL ») et Sirene (même nom, siège à Mours-Saint-Eusebe, société active) concordent, lus le 11/12/2026."
+    },
+    "207430": {
+      "societe": "sitec-corse",
+      "titulaire_registre": "SOCIETE INFORMATIQUE ET TELEMATIQUE CORSE SEM",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS207430 AS_SITEC_CORSICA, organisation ORG-SIET2-RIPE « SOCIETE INFORMATIQUE ET TELEMATIQUE CORSE SEM », FR",
+          "url": "https://rdap.db.ripe.net/autnum/207430",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : SOCIETE INFORMATIQUE & TELEMATIQUE CORSE, SA d'économie mixte, SIREN 339552648, siège à Ajaccio (20090), active, activité 62.02A, créée le 01/10/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=339552648",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« SOCIETE INFORMATIQUE ET TELEMATIQUE CORSE SEM ») et Sirene (même nom, siège à Ajaccio, société active) concordent, lus le 11/12/2026."
+    },
+    "213394": {
+      "societe": "clever-cloud",
+      "titulaire_registre": "Clever Cloud SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS213394 CleverCloud, organisation ORG-CCS42-RIPE « Clever Cloud SAS », FR",
+          "url": "https://rdap.db.ripe.net/autnum/213394",
+          "lu_le": "2026-12-11"
+        },
+        {
+          "titre": "Sirene : CLEVER CLOUD, SAS, SIREN 524172699, siège à Nantes (44000), active, activité 63.11Z, créée le 02/08/2010",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=524172699",
+          "lu_le": "2026-12-11"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Clever Cloud SAS ») et Sirene (même nom, siège à Nantes, société active) concordent, lus le 11/12/2026."
     }
   }
 }
