@@ -121,6 +121,7 @@ export const llms: typeof Francais.llms = {
     methode: ["Method", "the method, which anyone can redo by hand"],
     sources: ["Sources", "the register of the sources, with their licences"],
     donnees: ["Data", "the open files, their licences and their checksums"],
+    complet: ["Full text", "the main pages in a single file, in French then in English"],
     code: ["Code", "the code and the history of the data"],
     anglais: ["English", "the same pages in English (the X-rays of French government sites only)"],
     questions: [
@@ -137,4 +138,13 @@ export const llms: typeof Francais.llms = {
     territoires: ["The territories", "the sites of the regions, departments, communes and groups of communes"],
   },
   ferme: "Sovermap is not yet open to robots.",
+  complet: {
+    invitation:
+      "This file gathers the main pages of Sovermap in a single text, in French and then in English: about, the method, why it matters, the questions and the glossary, how to cite, the data. The day’s numbers are not in it: the day’s headline figure is at the head of /llms.txt, and on the site.",
+    langue: "English",
+    sources: "Sources",
+    marqueJour: "[collection date]",
+    marqueNombre: "[the day’s number]",
+    marqueReference: "[the day’s reference, at the head of /llms.txt]",
+  },
 };

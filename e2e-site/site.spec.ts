@@ -256,6 +256,13 @@ test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, c
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
   expect(await llms.text()).toContain("/releases/download/donnees-courant/sovermap-domains.csv");
+  const complet = await request.get("/llms-full.txt");
+  expect(complet.status()).toBe(200);
+  expect(complet.headers()["content-type"]).toMatch(/^text\/plain/);
+  const textComplet = await complet.text();
+  expect(textComplet).toContain("\n## Français\n");
+  expect(textComplet).toContain("\n## English\n");
+  expect(textComplet).not.toContain("mentions-legales");
   const cle = await request.get(CHEMIN_CLE_INDEXNOW);
   expect(cle.status()).toBe(200);
   expect(await cle.text()).toBe(CLE_INDEXNOW);

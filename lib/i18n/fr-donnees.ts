@@ -118,6 +118,7 @@ export const llms = {
     methode: ["Méthode", "la méthode, refaisable à la main"],
     sources: ["Sources", "le registre des sources, avec leurs licences"],
     donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
+    complet: ["Texte complet", "les pages de fond en un seul fichier, en français puis en anglais"],
     code: ["Code", "le code et l’historique des données"],
     anglais: ["English", "les mêmes pages en anglais (les radiographies des sites de l’État seulement)"],
     questions: [
@@ -134,4 +135,13 @@ export const llms = {
     territoires: ["Les territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
+  /** /llms-full.txt (chantier 6, H.4): the main pages in one text; it holds no figure of the day, and says where it is. */
+  complet: {
+    invitation: `Ce fichier réunit en un seul texte les pages de fond de Sovermap, en français puis en anglais${NBSP}: à propos, la méthode, pourquoi ça compte, les questions et le glossaire, comment citer, les données. Les nombres du jour n’y sont pas${NBSP}: le chiffre du jour est en tête de /llms.txt, et sur le site.`,
+    langue: "Français",
+    sources: "Sources",
+    marqueJour: "[date de la collecte]",
+    marqueNombre: "[nombre du jour]",
+    marqueReference: "[référence du jour, en tête de /llms.txt]",
+  },
 };

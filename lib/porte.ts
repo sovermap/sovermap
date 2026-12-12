@@ -164,6 +164,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/licenses/manrope-OFL.txt", famille: "licences des polices", attendu: "fichier" },
   { chemin: "/.well-known/security.txt", famille: "security.txt", attendu: "security-txt" },
   { chemin: "/llms.txt", famille: "llms.txt", attendu: "introuvable" },
+  { chemin: "/llms-full.txt", famille: "llms-full.txt (texte statique)", attendu: "introuvable" },
   { chemin: CHEMIN_CLE_INDEXNOW, famille: "clé IndexNow", attendu: "introuvable" },
   { chemin: "/page-qui-n-existe-pas", famille: "pages", attendu: "introuvable" },
   { chemin: "/qualite", famille: "pages de données", attendu: "introuvable" },
