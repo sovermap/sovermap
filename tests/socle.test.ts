@@ -93,9 +93,18 @@ describe("design rules", () => {
       "no-clinical-white",
     ]);
     expect(rules("app/page.tsx", `<p className="text-[#ff00aa]">`)).toEqual(["no-raw-color"]);
-    expect(rules("app/globals.css", `--color-x: #ff00aa;`)).toEqual([]);
+    // A raw colour is a token's definition inside the @theme block of the stylesheet, and a violation anywhere else in it.
+    expect(rules("app/globals.css", "@theme {\n  --color-x: #ff00aa;\n  --color-y: rgb(1 2 3 / 0.5);\n}\n.a { color: #ff00aa; }")).toEqual(["no-raw-color"]);
+    expect(rules("app/globals.css", "@theme {\n  --font-x: a;\n}\n.a { box-shadow: 0 1px 0 rgb(1 2 3 / 0.5); }")).toEqual(["no-raw-color"]);
+    expect(rules("app/globals.css", ".a { color: var(--color-encre); }")).toEqual([]);
+    expect(rules("lib/design/tokens.ts", `fond: "#D7DADD",`)).toEqual([]);
     expect(rules("lib/i18n/fr.ts", `x: "un — deux — trois"`)).toEqual(["no-dash-series"]);
     expect(rules("app/page.tsx", `<p className="backdrop-blur-md bg-clip-text">`)).toEqual(["no-glass", "no-rainbow-text"]);
+    // The stylesheet is checked too: a glass bar or a blurred layer in CSS is as banned as the Tailwind class.
+    expect(rules("app/globals.css", `  backdrop-filter: blur(12px);`)).toEqual(["no-glass"]);
+    expect(rules("app/globals.css", `  filter: blur(8px);`)).toEqual(["no-glass"]);
+    expect(rules("app/globals.css", `  box-shadow: 0 0 4rem 0.25rem color-mix(in srgb, var(--color-accent) 28%, transparent);`)).toEqual([]);
+    expect(rules("app/globals.css", `  color: #ff00aa;`)).toEqual(["no-raw-color"]);
   });
 });
 
