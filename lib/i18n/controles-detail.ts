@@ -29,8 +29,8 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   renater: ["groupement d'intérêt public, opérateur de l'État", "public interest group, operator of the French State"],
   // The chantier 6, lots 12 and 13 (11/12/2026).
   ozinvest: [
-    "Des personnes physiques, dirigeants et salariés du groupe Ozitem, selon un fonds qui les a accompagnés",
-    "Individuals, managers and employees of the Ozitem group, according to a fund that supported them",
+    "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés",
+    "Individuals, managers of the Ozitem group, according to a fund that supported them",
   ],
   "ordipat-sas": [
     "Huit cabinets français de propriété industrielle en sont les associés, selon elle",
@@ -41,8 +41,8 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "Funds managed by Keensight Capital, a Paris management firm, majority shareholders since 2021",
   ],
   "zayo-group-holdings": [
-    "Contrôle conjoint de fonds d'EQT (Luxembourg) et de Digital Colony (États-Unis) depuis 2020, selon la Commission européenne",
-    "Joint control by funds of EQT (Luxembourg) and Digital Colony (United States) since 2020, according to the European Commission",
+    "Contrôle conjoint de fonds d'EQT (Luxembourg) et de Digital Colony (États-Unis), selon la décision de la Commission européenne de 2019",
+    "Joint control by funds of EQT (Luxembourg) and Digital Colony (United States), according to the decision of the European Commission of 2019",
   ],
   nvl: ["Groupe français à capitaux privés, selon lui", "French group with private capital, by its own account"],
   "syndicat-mixte-somme-numerique": [

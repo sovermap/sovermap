@@ -157,6 +157,48 @@ describe("the bounds of a record", () => {
       }
     });
 
+    // A host that did not answer says nothing of its layer: its verdict is « non déterminé » but it is never the host
+    // that says why (the verdict of a layer reads the hosts that answered).
+    const muet = (i: number) => ({
+      ...hoteLong(i),
+      etat: "echec" as const,
+      as: [],
+      exploitants: [],
+      categorie: "non déterminé" as const,
+      horsUE: null,
+      niveau: "non déterminé" as const,
+    });
+
+    it("never puts a host that did not answer before the host that says why", () => {
+      const b = bornerDomaine({
+        ...indetermine,
+        serveursDeNoms: {
+          ...indetermine.serveursDeNoms,
+          hotes: [...Array.from({ length: 20 }, (_, i) => muet(i)), sansSociete],
+        },
+      });
+      expect(b.tronque).toBe(true);
+      expect(b.serveursDeNoms.hotes[0]?.hote).toBe("ns-inconnu.example");
+      expect(b.serveursDeNoms.hotes.slice(1).every((h) => h.etat === "echec")).toBe(true);
+      expect(valider(b, DOMAINE)).toEqual([]);
+    });
+
+    it("keeps the hosts of a layer that has a verdict in their order, the mute ones behind", () => {
+      const repondants = Array.from({ length: 4 }, (_, i) => hoteLong(i));
+      const b = bornerDomaine({
+        ...indetermine,
+        serveursDeNoms: {
+          hotes: [...repondants, ...Array.from({ length: 12 }, (_, i) => muet(i + 10))],
+          categorie: "France",
+          horsUE: false,
+          niveau: "probable",
+        },
+      });
+      expect(b.tronque).toBe(true);
+      expect(b.serveursDeNoms.hotes.map((h) => h.hote)).toEqual(repondants.map((h) => h.hote));
+      expect(valider(b, DOMAINE)).toEqual([]);
+    });
+
     it("keeps no host in a determined layer when the last cut empties the lists", () => {
       const b = bornerDomaine({
         ...domaine,

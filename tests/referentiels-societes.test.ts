@@ -3945,3 +3945,81 @@ describe("the companies' referential, version 0.16, lot 12 (the two research lot
     expect(readFileSync("docs/methode.md", "utf8")).toContain("26. **Les référentiels 0.16**");
   });
 });
+
+describe("the companies' referential, version 0.17, lot 13 (the networks of France linked to their company, chantier 6, C.1, C.2)", () => {
+  const notes = (cle: string) => (tableAs.as[cle] as { note?: string } | undefined)?.note ?? "";
+  const url = (cle: string) => (tableAs.as[cle]?.sources ?? []).map((x) => x.url);
+
+  it("links the 63 networks to a company: 54 at « confirmé » (the RIPE and Sirene agree), 9 at « probable » (the RIPE alone)", () => {
+    expect(asLot13).toHaveLength(63);
+    const confirmes = asLot13.filter((cle) => notes(cle).startsWith("Lien « confirmé »"));
+    const probables = asLot13.filter((cle) => notes(cle).startsWith("Lien « probable »"));
+    expect(confirmes).toHaveLength(54);
+    expect(probables).toHaveLength(9);
+    for (const cle of confirmes) {
+      expect(
+        url(cle).some((u) => u.startsWith("https://rdap.db.ripe.net/")),
+        cle,
+      ).toBe(true);
+      expect(
+        url(cle).some((u) => u.startsWith("https://recherche-entreprises.api.gouv.fr/")),
+        cle,
+      ).toBe(true);
+    }
+    for (const cle of probables) {
+      expect(url(cle), cle).toHaveLength(1);
+      expect(url(cle)[0], cle).toMatch(/^https:\/\/rdap\.db\.ripe\.net\//);
+    }
+  });
+
+  it("finds a parent company for four of the 62 new companies only, each at one producer", () => {
+    const liees = nouvellesLot13.filter((cle) => {
+      const mere = (societes.societes[cle] as AvecRecherche | undefined)?.mere;
+      return typeof mere === "string" && mere !== MERE_INCONNUE;
+    });
+    expect(Object.fromEntries(liees.map((cle) => [cle, (societes.societes[cle] as { mere: string }).mere]))).toEqual({
+      "covage-infra": "altitude",
+      keyyo: "bouygues-telecom",
+      "free-sas": "iliad",
+      nexylan: "total-webhosting-solutions-bv",
+    });
+    for (const cle of liees) {
+      expect(niveauSources(societes.societes[cle]?.sources_mere ?? []), cle).toBe("probable");
+      for (const x of societes.societes[cle]?.sources_mere ?? []) expect(x.lu_le, cle).toBe("2026-12-11");
+    }
+    const sansMere = nouvellesLot13.filter(
+      (cle) => (societes.societes[cle] as AvecRecherche | undefined)?.mere === MERE_INCONNUE,
+    );
+    expect(sansMere).toHaveLength(56);
+    for (const cle of sansMere) {
+      expect((societes.societes[cle] as AvecRecherche).mere_cherchee_le, cle).toBe("2026-12-11");
+      expect(societes.societes[cle]?.note, cle).toMatch(/^Maison mère non trouvée au 11\/12\/2026/);
+    }
+  });
+
+  it("writes the two joint associations of local authorities at the top as local public bodies", () => {
+    for (const cle of ["syndicat-mixte-somme-numerique", "syndicat-mixte-manche-numerique"]) {
+      expect(societes.societes[cle], cle).toMatchObject({
+        mere: null,
+        controle: "Syndicat mixte, organisme public local",
+      });
+    }
+  });
+
+  it("never calls a public body a company in the notes of its network, and names no person", () => {
+    for (const cle of ["44842", "47608", "200245"]) expect(notes(cle), cle).not.toMatch(/société active/);
+    const textes = JSON.stringify(
+      [...asLot13.map((cle) => tableAs.as[cle]), ...nouvellesLot13.map((cle) => societes.societes[cle])],
+      (cle, v) => (cle === "url" ? undefined : v),
+    );
+    expect(motifsPersonnels(textes)).toEqual([]);
+    expect(textes).not.toMatch(/\b(?:M\.|Mme|Monsieur|Madame)\s/);
+  });
+
+  it("is described in the registry of the sources and in the method (point 27)", () => {
+    expect(readFileSync("docs/sources.md", "utf8")).toContain(
+      "**Lot 13 (11/12/2026, référentiels 0.17 pour les sociétés et 0.11 pour les AS)**",
+    );
+    expect(readFileSync("docs/methode.md", "utf8")).toContain("27. **Les référentiels 0.17 et 0.11**");
+  });
+});

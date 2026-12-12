@@ -2797,7 +2797,7 @@
         }
       ],
       "note": "Au sommet au 11/12/2026, « probable » : un seul producteur (le communiqué d'un fonds partenaire, de plus de quatre ans, qui parle du groupe et de ses dirigeants sans nommer la société OzInvest ; OzInvest, créée le 29/06/2022 et société de portefeuille d'après son activité 64.20Z, est la tête de la chaîne inscrite à Sirene : l'identification repose sur cette date et sur ce registre). Aucun nom de personne n'est repris. GLEIF (fiche d'Ozitem Développement, échue) dit « NATURAL_PERSONS » : déclaration ancienne de l'entité, non comptée. Les pages de groupeozitem.com disent que « près de 30 » salariés sont entrés au capital du groupe : page de la société, citée ici, non comptée (fiche 58). Sirene : la présidence et la direction générale d'OzInvest sont tenues par des personnes physiques, non reprises, et aucune société n'est au-dessus (une présidence n'est pas une détention).",
-      "controle": "Des personnes physiques, dirigeants et salariés du groupe Ozitem, selon un fonds qui les a accompagnés"
+      "controle": "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés"
     },
     "ozitem-developpement": {
       "nom": "Ozitem Développement",
@@ -6613,7 +6613,7 @@
       "nom": "Zayo Group Holdings",
       "pays": "US",
       "mere": null,
-      "controle": "Contrôle conjoint de fonds d'EQT (Luxembourg) et de Digital Colony (États-Unis) depuis 2020, selon la Commission européenne",
+      "controle": "Contrôle conjoint de fonds d'EQT (Luxembourg) et de Digital Colony (États-Unis), selon la décision de la Commission européenne de 2019",
       "sources": [
         {
           "titre": "Zayo Group Holdings, Inc., annexe 21 du rapport annuel de l'exercice clos le 30/06/2019 déposé à la SEC : la société « is publicly held and has no parent » (à cette date)",
@@ -6633,7 +6633,7 @@
           "lu_le": "2026-12-11"
         }
       ],
-      "note": "Au sommet au 11/12/2026, « probable » : un contrôle conjoint s'écrit comme un sommet (règle du 09/12/2026). Une seule source compte, la décision de la Commission, qui a plus de deux ans (l'opération a été conclue en 2020) ; l'annonce d'EQT du 08/05/2019 (https://eqtgroup.com/news/eqt-and-digital-colony-to-acquire-zayo) dit la même chose : page de l'acquéreur, citée ici, non comptée. Aucun document postérieur n'a été lu sur l'actionnariat d'aujourd'hui (les dépôts de la FCC sont fermés aux robots)."
+      "note": "Au sommet au 11/12/2026, « probable » : un contrôle conjoint s'écrit comme un sommet (règle du 09/12/2026). Une seule source compte, la décision de la Commission, qui a plus de deux ans (décision du 22/11/2019) ; l'annonce d'EQT du 08/05/2019 (https://eqtgroup.com/news/eqt-and-digital-colony-to-acquire-zayo) dit la même chose : page de l'acquéreur, citée ici, non comptée. Aucun document postérieur n'a été lu sur l'actionnariat d'aujourd'hui (les dépôts de la FCC sont fermés aux robots)."
     },
     "nvl": {
       "nom": "NVL",
@@ -7365,7 +7365,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 11/12/2026. C'est un groupement d'intérêt public, personne morale de droit public ; ses membres n'ont pas été lus et le registre ne dit pas s'il y a une société parmi eux : « au sommet » ne s'écrit pas sans source qui le dise."
+      "note": "Maison mère non trouvée au 11/12/2026. Le RIPE ne dit pas la forme de ce titulaire et Sirene a une entité de ce nom (SIREN 183100213, Toulouse) dont l'identité n'est pas établie : sa forme et ses membres n'ont pas été lus, et « au sommet » ne s'écrit pas sans source qui le dise."
     },
     "level-sys": {
       "nom": "Level Sys",

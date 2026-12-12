@@ -206,8 +206,8 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Funds managed by Keensight Capital, majority holders since 2021, per the investor.",
   ],
   ozinvest: [
-    "Des personnes physiques, dirigeants et salariés du groupe, selon un fonds partenaire.",
-    "Individuals, the group’s managers and staff, per a partner fund.",
+    "Des personnes physiques, dirigeants du groupe, selon un fonds partenaire.",
+    "Individuals, the group’s managers, per a partner fund.",
   ],
   nvl: ["Groupe français à capitaux privés, selon lui.", "French group with private capital, by its own account."],
   "ordipat-sas": [

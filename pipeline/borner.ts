@@ -38,16 +38,22 @@ const hote = (h: Hote, max: number): Hote => ({
   exploitants: h.exploitants.slice(0, max),
 });
 
-/** A host that says why its layer is undetermined: its own verdict is « non déterminé ». */
-const sansVerdict = (h: Hote) => h.niveau === "non déterminé" || h.raison !== undefined;
-/** The hosts of a shortened layer: those without a verdict first, then the others, each group in its order. */
-const dAbord = (hotes: readonly Hote[]): Hote[] => [
-  ...hotes.filter(sansVerdict),
-  ...hotes.filter((h) => !sansVerdict(h)),
-];
-/** A list within its cap is kept as it is; a longer one keeps the hosts without a verdict first. */
-const plafonnes = (hotes: readonly Hote[], max: number): Hote[] =>
-  hotes.length > max ? dAbord(hotes).slice(0, max) : [...hotes];
+/**
+ * A host that says why its layer is undetermined: its own verdict is « non déterminé ». A host that did not answer
+ * says nothing of the layer (the verdict reads the hosts that answered): it is never one of them.
+ */
+const sansVerdict = (h: Hote) => h.etat !== "echec" && (h.niveau === "non déterminé" || h.raison !== undefined);
+/**
+ * The hosts of a shortened layer. A layer that is undetermined keeps first the hosts without a verdict, then the
+ * others, each group in its order; a layer that has a verdict keeps its hosts in their order, as before.
+ */
+const dAbord = (hotes: readonly Hote[], couche: { niveau: string }): Hote[] =>
+  couche.niveau === "non déterminé"
+    ? [...hotes.filter(sansVerdict), ...hotes.filter((h) => !sansVerdict(h))]
+    : [...hotes];
+/** A list within its cap is kept as it is; a longer one is cut after `dAbord`. */
+const plafonnes = (hotes: readonly Hote[], max: number, couche: { niveau: string }): Hote[] =>
+  hotes.length > max ? dAbord(hotes, couche).slice(0, max) : [...hotes];
 
 export function bornerDomaine(d: EnregistrementDomaine): EnregistrementDomaine {
   const spf = d.messagerie.spf;
@@ -66,6 +72,7 @@ export function bornerDomaine(d: EnregistrementDomaine): EnregistrementDomaine {
       hotes: plafonnes(
         d.serveursDeNoms.hotes.filter((h) => estNomDns(h.hote)),
         13,
+        d.serveursDeNoms,
       ).map((h) => hote(h, 10)),
     },
     messagerie: {
@@ -74,6 +81,7 @@ export function bornerDomaine(d: EnregistrementDomaine): EnregistrementDomaine {
       hotes: plafonnes(
         d.messagerie.hotes.filter((h) => estNomDns(h.hote)),
         10,
+        d.messagerie,
       ).map((h) => hote(h, 10)),
       spf: spf === null ? null : { ...spf, inclus: noms(spf.inclus, 20), reseaux: spf.reseaux.slice(0, 50) },
     },
@@ -88,14 +96,14 @@ export function bornerDomaine(d: EnregistrementDomaine): EnregistrementDomaine {
     },
     serveursDeNoms: {
       ...borne.serveursDeNoms,
-      hotes: dAbord(borne.serveursDeNoms.hotes)
+      hotes: dAbord(borne.serveursDeNoms.hotes, borne.serveursDeNoms)
         .slice(0, 4)
         .map((h) => hote(h, 2)),
     },
     messagerie: {
       ...borne.messagerie,
       mx: borne.messagerie.mx.slice(0, 4),
-      hotes: dAbord(borne.messagerie.hotes)
+      hotes: dAbord(borne.messagerie.hotes, borne.messagerie)
         .slice(0, 4)
         .map((h) => hote(h, 2)),
       spf:
@@ -124,7 +132,7 @@ export function bornerDomaine(d: EnregistrementDomaine): EnregistrementDomaine {
   // The last cut empties the lists; a layer that is undetermined still keeps the one host that says why, as small as
   // possible, if the record then stays within its size.
   const unSeul = (hotes: readonly Hote[], couche: { niveau: string }): Hote[] => {
-    const premier = couche.niveau === "non déterminé" ? dAbord(hotes).find(sansVerdict) : undefined;
+    const premier = couche.niveau === "non déterminé" ? hotes.find(sansVerdict) : undefined;
     return premier === undefined ? [] : [hote(premier, 1)];
   };
   const avecCause: EnregistrementDomaine = {
