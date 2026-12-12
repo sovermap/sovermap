@@ -373,7 +373,8 @@ const luSousLot9 = (cle: string, jour: string): boolean =>
   luSousLot10(cle, jour) ||
   luSousLot11(cle, jour) ||
   luSousLot12(cle, jour) ||
-  luSousLot13(cle, jour);
+  luSousLot13(cle, jour) ||
+  luSousLot14(cle, jour);
 // The parents of the stop lists written after the lots that listed them as not found.
 // Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by the owner. The two companies above
 // Claranet Group Limited (Jersey) are written, at the end of the file; two parents, not found on 04/12/2026, are written.
@@ -454,9 +455,81 @@ const nouvellesLot13 = [
   "cdiscount",
   "hexatom",
 ];
+// The networks of the lot 14 (version 0.12 of the AS table, 12/12/2026), in the order of the file, and the companies they add (0.18).
+const asLot14 = [
+  "206834",
+  "20857",
+  "201595",
+  "51468",
+  "47846",
+  "6724",
+  "12574",
+  "209626",
+  "49126",
+  "27647",
+  "55933",
+  "133618",
+  "58182",
+  "53831",
+  "139880",
+  "46606",
+  "40034",
+  "19574",
+  "9371",
+  "30148",
+  "32475",
+  "135097",
+  "131965",
+  "328853",
+  "131392",
+  "58397",
+];
+const nouvellesLot14 = [
+  "team-internet-ag",
+  "signet-bv",
+  "mono-solutions-aps",
+  "one-com-as",
+  "sedo-gmbh",
+  "strato-gmbh",
+  "hosting-de-gmbh",
+  "enflow-bv",
+  "ihs-kurumsal-teknoloji-hizmetleri",
+  "weebly-inc",
+  "cloudie-limited",
+  "trellian-pty-limited",
+  "wix-com-ltd",
+  "squarespace-inc",
+  "owgels-international-limited",
+  "unified-layer",
+  "confluence-networks-inc",
+  "corporation-service-company",
+  "sakura-internet-inc",
+  "sucuri",
+  "internap-holding-llc",
+  "luogelang-france-limited",
+  "xserver-inc",
+  "oxahost",
+  "gmo-z-com-runsystem",
+  "pt-infinys-system-indonesia",
+  "loopia-aktiebolag",
+];
 // The entries whose sources were read on 11/12/2026 (the lot 13).
 const luSousLot13 = (cle: string, jour: string): boolean => jour === "2026-12-11" && nouvellesLot13.includes(cle);
-const resolusApres = [...resolusLot9, ...resolusLot10, ...resolusLot11, ...resolusLot12];
+// The entries whose sources were read on 12/12/2026 (the lot 14): its new companies, the two it resolves, and the ones it reread.
+const luSousLot14 = (cle: string, jour: string): boolean =>
+  jour === "2026-12-12" && [...nouvellesLot14, ...resolusLot14, ...relusLot14].includes(cle);
+// The two companies of the lot 14 whose parent (or whose top) was found: no longer « maison mère non trouvée ».
+const resolusLot14 = ["active-24-sro", "retarus-gmbh"];
+// The companies of the lot 14 that were only reread: a note, no link, no new date of search.
+const relusLot14 = [
+  "i3d-net-bv",
+  "ip-max",
+  "team-blue-denmark",
+  "paratus-telecommunications-limited",
+  "heart-internet-limited",
+  "team-blue-carrier-limited",
+];
+const resolusApres = [...resolusLot9, ...resolusLot10, ...resolusLot11, ...resolusLot12, ...resolusLot14];
 // The companies written by the lot 8 of the research (version 0.11), in the order of the file: 207 before them.
 const nouvellesLot8 = [
   "red-es",
@@ -617,9 +690,9 @@ const hotesNonCitesLot8 = [
 ];
 
 describe("the companies' referential", () => {
-  it("is version 0.17, with the AS table in version 0.11, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.17");
-    expect(tableAs.version).toBe("0.11");
+  it("is version 0.18, with the AS table in version 0.12, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.18");
+    expect(tableAs.version).toBe("0.12");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
@@ -736,7 +809,8 @@ describe("the companies' referential, version 0.7", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
     for (const cle of nouvelles) {
       const s = societes.societes[cle];
@@ -1095,7 +1169,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
   });
 });
@@ -1176,7 +1251,8 @@ describe("the companies' referential, version 0.8, lot 5", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
     for (const cle of nouvellesLot5) {
       const s = societes.societes[cle];
@@ -1504,11 +1580,11 @@ describe("the AS table, version 0.6", () => {
 
   it("adds 18 lines after the 97, by ascending number, each linked to a company that exists", () => {
     expect(Object.keys(tableAs.as)).toHaveLength(
-      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length,
+      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length + asLot14.length,
     );
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
     expect(dansLOrdreDuFichier).toHaveLength(
-      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length,
+      115 + asLot6.length + asLot7.length + asLot8.length + asLot9.length + asLot13.length + asLot14.length,
     );
     expect(dansLOrdreDuFichier.slice(97, 115)).toEqual(asLot5);
     for (const n of asLot5) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
@@ -1721,7 +1797,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
     for (const cle of nouvellesLot6) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2058,7 +2135,9 @@ describe("the AS table, version 0.7", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 29 lines after the 115, by ascending number, each linked to a company that exists; the AS777 is not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(144 + asLot7.length + asLot8.length + asLot9.length + asLot13.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(
+      144 + asLot7.length + asLot8.length + asLot9.length + asLot13.length + asLot14.length,
+    );
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
     expect(dansLOrdreDuFichier.slice(115, 144)).toEqual(asLot6);
     for (const n of asLot6) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
@@ -2237,7 +2316,8 @@ describe("the companies' referential, version 0.10, lot 7", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
     for (const cle of nouvellesLot7) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2576,7 +2656,7 @@ describe("the AS table, version 0.8", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 31 lines after the 144, by ascending number, each linked to a company that exists; the AS777 is still not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(175 + asLot8.length + asLot9.length + asLot13.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(175 + asLot8.length + asLot9.length + asLot13.length + asLot14.length);
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
     expect(dansLOrdreDuFichier.slice(144, 175)).toEqual(asLot7);
     for (const n of asLot7) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
@@ -2722,6 +2802,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
       ...nouvellesLot11,
       ...nouvellesLot12,
       ...nouvellesLot13,
+      ...nouvellesLot14,
     ]);
     expect(Object.keys(societes.societes)).toHaveLength(
       259 +
@@ -2729,7 +2810,8 @@ describe("the companies' referential, version 0.11, lot 8", () => {
         nouvellesLot10.length +
         nouvellesLot11.length +
         nouvellesLot12.length +
-        nouvellesLot13.length,
+        nouvellesLot13.length +
+        nouvellesLot14.length,
     );
     for (const cle of nouvellesLot8) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2889,7 +2971,6 @@ describe("the companies' referential, version 0.11, lot 8", () => {
       "ibm-cloud",
       "blue-sas",
       "apx-integration-sas",
-      "active-24-sro",
       "team-blue-carrier-limited",
     ])
       expect((societes.societes[cle] as AvecRecherche | undefined)?.mere, cle).toBe(MERE_INCONNUE);
@@ -3132,12 +3213,13 @@ describe("the AS table, version 0.9", () => {
   const brut = readFileSync("referentiels/as-societes.json", "utf8");
 
   it("adds 46 lines after the 175, by ascending number, each linked to a company that exists; the AS777 and the AS1273 are not written", () => {
-    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length + asLot14.length);
     const dansLOrdreDuFichier = [...brut.matchAll(/^ {4}"(\d+)": \{/gm)].map((m) => m[1]);
-    expect(dansLOrdreDuFichier).toHaveLength(221 + asLot9.length + asLot13.length);
+    expect(dansLOrdreDuFichier).toHaveLength(221 + asLot9.length + asLot13.length + asLot14.length);
     expect(dansLOrdreDuFichier.slice(175, 221)).toEqual(asLot8);
     expect(dansLOrdreDuFichier.slice(221, 221 + asLot9.length)).toEqual(asLot9);
-    expect(dansLOrdreDuFichier.slice(221 + asLot9.length)).toEqual(asLot13);
+    expect(dansLOrdreDuFichier.slice(221 + asLot9.length, 221 + asLot9.length + asLot13.length)).toEqual(asLot13);
+    expect(dansLOrdreDuFichier.slice(221 + asLot9.length + asLot13.length)).toEqual(asLot14);
     for (const n of asLot8) expect(societes.societes[tableAs.as[n]?.societe ?? ""], n).toBeDefined();
     expect(tableAs.as["777"]).toBeUndefined();
     expect(tableAs.as["1273"]).toBeUndefined();
@@ -3299,7 +3381,7 @@ describe("the AS table, version 0.9", () => {
       ["328411", "gulfsat-madagascar"],
     ] as const)
       expect(tableAs.as[n]?.societe, n).toBe(cle);
-    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length);
+    expect(Object.keys(tableAs.as)).toHaveLength(221 + asLot9.length + asLot13.length + asLot14.length);
   });
 
   it("is described in the registry of the sources before being used: the cards 39, 58, 69 and 70, and the deviations said as they were", () => {
@@ -3574,7 +3656,6 @@ describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
     for (const cle of [
       "websupport-sro",
       "g-core-labs-sa",
-      "retarus-gmbh",
       "zoho-corporation-bv",
       "contabo-gmbh",
       "ip-max",
@@ -4021,5 +4102,124 @@ describe("the companies' referential, version 0.17, lot 13 (the networks of Fran
       "**Lot 13 (11/12/2026, référentiels 0.17 pour les sociétés et 0.11 pour les AS)**",
     );
     expect(readFileSync("docs/methode.md", "utf8")).toContain("27. **Les référentiels 0.17 et 0.11**");
+  });
+});
+
+describe("the referentials 0.18 and 0.12, lot 14 (foreign networks, 12/12/2026)", () => {
+  const ligne = (n: number) => tableAs.as[String(n)] as (LigneAs & { note?: string }) | undefined;
+
+  it("adds 26 foreign networks at the end of the AS table, each linked to a company that exists, read on 12/12/2026", () => {
+    expect(asLot14).toHaveLength(26);
+    expect(nouvellesLot14).toHaveLength(27);
+    for (const n of asLot14) {
+      const l = ligne(Number(n));
+      expect(l, n).toBeDefined();
+      expect(societes.societes[l?.societe ?? ""], n).toBeDefined();
+      expect(l?.sources.length, n).toBeGreaterThan(0);
+      expect(
+        l?.sources.every((x) => x.lu_le === "2026-12-12"),
+        n,
+      ).toBe(true);
+      expect(l?.note, n).toMatch(/^Lien « (confirmé|probable) »/);
+    }
+  });
+
+  it("writes « confirmé » only where GLEIF names the same company as the registry, « probable » for the registry alone", () => {
+    const confirmes = asLot14.filter((n) => ligne(Number(n))?.note?.startsWith("Lien « confirmé »"));
+    expect(confirmes.map(Number)).toEqual([206834, 51468, 6724, 58182, 53831]);
+    for (const n of confirmes) {
+      const l = ligne(Number(n));
+      expect(
+        l?.sources.some((x) => new URL(x.url).hostname === "api.gleif.org"),
+        n,
+      ).toBe(true);
+      expect(chaineDepuisAs(Number(n), tableAs, societes).niveauAs, n).toBe("confirmé");
+    }
+    for (const n of asLot14.filter((c) => !confirmes.includes(c))) {
+      expect(
+        ligne(Number(n))?.sources.some((x) => new URL(x.url).hostname === "api.gleif.org"),
+        n,
+      ).toBe(false);
+      expect(chaineDepuisAs(Number(n), tableAs, societes).niveauAs, n).toBe("probable");
+    }
+  });
+
+  it("links Team Internet AG, ACTIVE 24 and retarus on one source each, « probable », and writes no other parent", () => {
+    expect(societes.societes["team-internet-ag"]).toMatchObject({ pays: "DE", mere: "team-internet-group-plc" });
+    expect(hotes("team-internet-ag", "sources_mere")).toEqual(["teaminternet.com"]);
+    expect(niveauSources(societes.societes["team-internet-ag"]?.sources_mere ?? [])).toBe("probable");
+    expect(societes.societes["active-24-sro"]).toMatchObject({ mere: "loopia-aktiebolag" });
+    expect(hotes("active-24-sro", "sources_mere")).toEqual(["ares.gov.cz"]);
+    expect(societes.societes["loopia-aktiebolag"]).toMatchObject({ pays: "SE", mere: MERE_INCONNUE });
+    expect(societes.societes["loopia-aktiebolag"]?.note).toContain("Le lien vers team.blue n'est pas écrit");
+    expect(societes.societes["retarus-gmbh"]).toMatchObject({ mere: null });
+    expect(societes.societes["retarus-gmbh"]?.sources_mere).toHaveLength(1);
+    expect(hotes("retarus-gmbh", "sources_mere")).toEqual(["www.retarus.com"]);
+    // The 23 others of the new companies stay without a link, dated on the day of the search.
+    const sansMere = nouvellesLot14.filter((cle) => !["team-internet-ag", "loopia-aktiebolag"].includes(cle));
+    expect(sansMere).toHaveLength(25);
+    for (const cle of sansMere) {
+      expect(societes.societes[cle], cle).toMatchObject({
+        mere: MERE_INCONNUE,
+        mere_cherchee_le: "2026-12-12",
+        sources_mere: [],
+      });
+    }
+  });
+
+  it("leaves unlinked what the pages only suggest: a brand, a group membership, an independent company, a group's head", () => {
+    for (const cle of [
+      "signet-bv",
+      "gmo-z-com-runsystem",
+      "ip-max",
+      "team-blue-denmark",
+      "paratus-telecommunications-limited",
+      "i3d-net-bv",
+      "heart-internet-limited",
+      "team-blue-carrier-limited",
+    ]) {
+      expect((societes.societes[cle] as AvecRecherche | undefined)?.mere, cle).toBe(MERE_INCONNUE);
+    }
+    expect(societes.societes["signet-bv"]?.note).toContain("une marque n'est pas la société qui la porte");
+    expect(societes.societes["team-blue-denmark"]?.note).toContain("une marque n'est pas la société qui la porte");
+    expect(societes.societes["gmo-z-com-runsystem"]?.note).toContain("le lien n'est pas écrit");
+    expect(societes.societes["ip-max"]?.note).toContain("aucun actionnaire n'est nommé");
+    expect(societes.societes["paratus-telecommunications-limited"]?.note).toContain("le lien n'est pas écrit");
+    expect(societes.societes["heart-internet-limited"]?.note).toContain("le lien n'est pas écrit");
+    expect(societes.societes["team-blue-carrier-limited"]?.note).toContain("jamais comme source");
+    expect(societes.societes["i3d-net-bv"]?.note).toContain("aucune page de cet hôte n'est relue");
+    expect(
+      Object.keys(societes.societes).filter((cle) => /ubisoft|team-blue-internet-services|your-online-uk/.test(cle)),
+    ).toEqual([]);
+  });
+
+  it("cites no page of a closed host and no control page, and names no person", () => {
+    // Only what the lot read on 12/12/2026: the pages of i3D.net read on 04/12/2026, when its robots.txt was readable, stay.
+    const adresses: string[] = [];
+    JSON.stringify([societes, tableAs], (_cle, v) => {
+      if (v && typeof v === "object" && "url" in v && "lu_le" in v && v.lu_le === "2026-12-12")
+        adresses.push(String(v.url));
+      return v;
+    });
+    expect(adresses.length).toBeGreaterThan(50);
+    expect(
+      adresses.filter((a) => /ubisoft|i3d\.net\/|persons-with-significant-control|news\.cision\.com/.test(a)),
+    ).toEqual([]);
+    const textes = JSON.stringify(
+      [
+        ...asLot14.map((n) => ligne(Number(n))),
+        ...[...nouvellesLot14, ...relusLot14].map((cle) => societes.societes[cle]),
+      ],
+      (cle, v) => (cle === "url" ? undefined : v),
+    );
+    expect(motifsPersonnels(textes)).toEqual([]);
+    expect(textes).not.toMatch(/\b(?:M\.|Mme|Monsieur|Madame)\s/);
+  });
+
+  it("is described in the registry of the sources and in the method (point 28)", () => {
+    expect(readFileSync("docs/sources.md", "utf8")).toContain(
+      "**Lot 14 (12/12/2026, référentiels 0.18 pour les sociétés et 0.12 pour les AS)**",
+    );
+    expect(readFileSync("docs/methode.md", "utf8")).toContain("28. **Les référentiels 0.18 et 0.12**");
   });
 });

@@ -113,6 +113,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Unlisted company run by its owners, by its own account.",
   ],
   luminess: ["Entreprise familiale, selon elle.", "Family business, by its own account."],
+  "retarus-gmbh": ["Entreprise familiale, selon elle.", "Family business, by its own account."],
   "groupe-lws": PARTICULIERS,
   "tele2-ab": SANS_MAJORITAIRE,
   "conseil-de-l-europe": [
