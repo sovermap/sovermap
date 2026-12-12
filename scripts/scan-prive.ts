@@ -127,6 +127,7 @@ const checks = [
   ctx.windowsUser === null ? "nom d'utilisateur Windows : sauté (hors Windows)" : "nom d'utilisateur Windows",
   etat.texte,
   "adresses e-mail",
+  "clés privées et jetons",
   "identité des commits (le robot ou un robot de GitHub)",
 ];
 

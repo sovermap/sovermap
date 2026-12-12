@@ -2,13 +2,13 @@
 // the IPtoASN description and how many domains use each. Used to know which rows the hand-kept tables need.
 //   npx tsx pipeline/cli/inventaire-as.ts <observations.json> <ip2asn-combined.tsv.gz> <riswhoisdump.IPv4.gz> <riswhoisdump.IPv6.gz>
 import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import type { ObservationDns } from "../dns";
+import { gunzipBorne } from "../gzip";
 import { coucheReseau, TableIpToAsn, TableRis } from "../reseau";
 
 const [obs, iptoasnChemin, ris4, ris6] = process.argv.slice(2);
 if (!obs || !iptoasnChemin || !ris4 || !ris6) throw new Error("arguments manquants");
-const lire = (chemin: string) => gunzipSync(readFileSync(chemin)).toString("utf8");
+const lire = (chemin: string) => gunzipBorne(readFileSync(chemin)).toString("utf8");
 const iptoasn = new TableIpToAsn(lire(iptoasnChemin));
 const ris = new TableRis([lire(ris4), lire(ris6)]);
 const donnees = JSON.parse(readFileSync(obs, "utf8")) as {

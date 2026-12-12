@@ -12,6 +12,7 @@ import {
   SIGNATURE_DEPENDABOT,
   sansSignatureDependabot,
 } from "./mots-interdits.mjs";
+import { SECRET_PATTERNS } from "./motifs-secrets";
 
 export type ScanContext = {
   /** Windows user name, read at run time; null outside Windows (the check is then skipped). */
@@ -30,9 +31,10 @@ export const emailAllowed = adressePermise;
 
 /**
  * The private items found in one text (a file, a commit message, the lines a commit adds): a personal path, an e-mail
- * address that is not allowed, the Windows user name, a forbidden word or a hash of the old repository. Line by line,
- * so that a finding says where, never what. In public data (`donnees: true`: the copies of the referentials), the words
- * marked « ~ » (a first name, a common word, a word of the data) are not searched (B.1, point 2); a hash always is.
+ * address that is not allowed, a private key or a token (the shapes of motifs-secrets.ts), the Windows user name, a
+ * forbidden word or a hash of the old repository. Line by line, so that a finding says where, never what. In public data
+ * (`donnees: true`: the copies of the referentials), the words marked « ~ » (a first name, a common word, a word of the
+ * data) are not searched (B.1, point 2); a hash always is.
  */
 export function scanText(
   text: string,
@@ -51,6 +53,7 @@ export function scanText(
         findings.push({ where: at, kind: `adresse e-mail non autorisée (@${email.split(/[@＠]/)[1] ?? "?"})` });
       }
     }
+    for (const [genre, motif] of SECRET_PATTERNS) if (motif.test(line)) findings.push({ where: at, kind: genre });
     if (user.length >= 3 && line.toLowerCase().includes(user)) {
       findings.push({ where: at, kind: "nom d'utilisateur Windows" });
     }
@@ -81,7 +84,10 @@ export function scanIdentity(identity: CommitIdentity, where: string): Finding[]
   const findings: Finding[] = [];
   const check = (name: string, email: string, role: string) => {
     if (!identitePermise(name, email)) {
-      findings.push({ where: `${where} (${role})`, kind: "identité non autorisée (ni le robot, ni un robot de GitHub)" });
+      findings.push({
+        where: `${where} (${role})`,
+        kind: "identité non autorisée (ni le robot, ni un robot de GitHub)",
+      });
     }
   };
   check(identity.authorName, identity.authorEmail, "auteur");

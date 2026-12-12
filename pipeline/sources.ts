@@ -109,6 +109,14 @@ export type Reponse = { url: string; statut: number; entetes: Headers; corps: Bu
 
 export class RefusRobots extends Error {}
 
+/** What a redirect to another host must not carry: the credentials of the host asked for (as the standard fetch does). */
+const EN_TETES_D_IDENTIFICATION = new Set(["authorization", "cookie", "proxy-authorization"]);
+const sansIdentification = (entetes: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(Object.entries(entetes).filter(([nom]) => !EN_TETES_D_IDENTIFICATION.has(nom.toLowerCase())));
+
+/** A robots.txt larger than this is refused (RFC 9309 asks a crawler to read 500 KiB at least; none comes near it). */
+const TAILLE_MAX_ROBOTS = 512 * 1024;
+
 /** One polite downloader for a whole collection: it remembers each host's robots.txt and last request. */
 export class Telechargeur {
   readonly #robots = new Map<string, Promise<Robots>>();
@@ -165,21 +173,36 @@ export class Telechargeur {
     const reponse = await this.#fetch(`${url.protocol}//${url.host}/robots.txt`, {
       headers: { "user-agent": this.#agent },
       redirect: "follow",
+      signal: AbortSignal.timeout(this.#delaiMs),
     });
+    // The redirects of a robots.txt are followed (RFC 9309), but never to plain http: the rules would come from the wire.
+    if (reponse.url !== "" && !reponse.url.startsWith("https://")) {
+      await reponse.body?.cancel();
+      throw new Error(`robots.txt redirigé hors https : ${url.host}`);
+    }
     // RFC 9309: an unreachable robots.txt (4xx) allows everything; a server error (5xx) forbids everything.
-    const robots =
-      reponse.status >= 500
-        ? { regles: [{ autorise: false, chemin: "/" }], delaiSecondes: null }
-        : reponse.ok
-          ? lireRobots(await reponse.text())
-          : { regles: [], delaiSecondes: null };
-    return robots;
+    if (reponse.status >= 500) {
+      await reponse.body?.cancel();
+      return { regles: [{ autorise: false, chemin: "/" }], delaiSecondes: null };
+    }
+    if (!reponse.ok) {
+      await reponse.body?.cancel();
+      return { regles: [], delaiSecondes: null };
+    }
+    try {
+      return lireRobots((await this.#corps(reponse, TAILLE_MAX_ROBOTS)).toString("utf8"));
+    } catch (erreur) {
+      throw new Error(`robots.txt de ${url.host} : ${erreur instanceof Error ? erreur.message : String(erreur)}`);
+    }
   }
 
   /** The body, read piece by piece: refused as soon as it is, or says it will be, larger than the limit. */
-  async #corps(reponse: Response): Promise<Buffer> {
+  async #corps(reponse: Response, limite: number = this.#tailleMax): Promise<Buffer> {
     const annonce = Number(reponse.headers.get("content-length") ?? "0");
-    if (annonce > this.#tailleMax) throw new Error(`fichier trop grand : ${annonce} octets annoncés`);
+    if (annonce > limite) {
+      await reponse.body?.cancel();
+      throw new Error(`fichier trop grand : ${annonce} octets annoncés`);
+    }
     if (reponse.body === null) return Buffer.alloc(0);
     const morceaux: Uint8Array[] = [];
     let total = 0;
@@ -188,9 +211,9 @@ export class Telechargeur {
       const { done, value } = await lecteur.read();
       if (done) break;
       total += value.byteLength;
-      if (total > this.#tailleMax) {
+      if (total > limite) {
         await lecteur.cancel();
-        throw new Error(`fichier trop grand : plus de ${this.#tailleMax} octets`);
+        throw new Error(`fichier trop grand : plus de ${limite} octets`);
       }
       morceaux.push(value);
     }
@@ -200,6 +223,9 @@ export class Telechargeur {
   /** A GET that obeys robots.txt at every hop (5 redirects at most). */
   async obtenir(adresse: string, entetes: Record<string, string> = {}): Promise<Reponse> {
     let url = new URL(adresse);
+    // The caller's headers go to the host it asked for; the host of a redirect gets them too, except the credentials (a range
+    // or an accept stays: the files of the directory are asked by ranges, on the CDN a redirect leads to).
+    const hoteDemande = url.host;
     for (let saut = 0; saut <= 5; saut += 1) {
       if (url.protocol !== "https:") throw new Error(`adresse non https refusée : ${url.host}`);
       const robots = await this.#robotsDe(url);
@@ -207,7 +233,7 @@ export class Telechargeur {
         throw new RefusRobots(`${url.host}${url.pathname} : interdit par robots.txt`);
       await this.#attendre(url.host, robots.delaiSecondes);
       const reponse = await this.#fetch(url, {
-        headers: { "user-agent": this.#agent, ...entetes },
+        headers: { "user-agent": this.#agent, ...(url.host === hoteDemande ? entetes : sansIdentification(entetes)) },
         redirect: "manual",
         signal: AbortSignal.timeout(this.#delaiMs),
       });

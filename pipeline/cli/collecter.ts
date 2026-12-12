@@ -38,6 +38,7 @@ import {
   veilleEtAccords,
 } from "../etat-du-jour";
 import { type Garde, gardesPannes, gardeTerme, veilleUtilisable as veilleUtilisableDe, verifierLimite } from "../garde";
+import { gunzipBorne } from "../gzip";
 import { journalPublie } from "../journal-publie";
 import { type MesureNom, type MesureZone, mesurerNom } from "../mesure";
 import { REGLES_EXCLUSION } from "../noms";
@@ -319,7 +320,7 @@ function contexteDe(dossier: string, ref: Referentiels, risDuJour: boolean, ipto
   const fichier = (id: string) => path.join(dossier, "sources", id);
 
   const texte = (id: string) => (existsSync(fichier(id)) ? readFileSync(fichier(id), "utf8") : "");
-  const gz = (id: string) => (existsSync(fichier(id)) ? gunzipSync(readFileSync(fichier(id))).toString("utf8") : "");
+  const gz = (id: string) => (existsSync(fichier(id)) ? gunzipBorne(readFileSync(fichier(id))).toString("utf8") : "");
   const plages: PlagesOfficielles = {};
   const cloudflare = [...texte("cloudflare-ipv4").split(/\r?\n/), ...texte("cloudflare-ipv6").split(/\r?\n/)]
     .map((l) => l.trim())
@@ -339,7 +340,7 @@ function contexteDe(dossier: string, ref: Referentiels, risDuJour: boolean, ipto
     }
   }
   return {
-    iptoasn: new TableIpToAsn(existsSync(iptoasn) ? gunzipSync(readFileSync(iptoasn)).toString("utf8") : ""),
+    iptoasn: new TableIpToAsn(existsSync(iptoasn) ? gunzipBorne(readFileSync(iptoasn)).toString("utf8") : ""),
     // Without the day's RIS files, the network layer cannot be « confirmé » (plan § 13.4).
     ris: new TableRis(risDuJour ? [gz("ris-ipv4"), gz("ris-ipv6")] : []),
     cdn: ref.cdn,
@@ -1072,8 +1073,8 @@ async function principal(): Promise<number> {
   const ripe: ReadonlyMap<number, { orgName: string | null }> =
     source("ripe-aut-num")?.etat !== "en échec" && source("ripe-organisation")?.etat !== "en échec"
       ? titulairesRipe(
-          gunzipSync(readFileSync(path.join(travail, "sources", "ripe-aut-num"))).toString("utf8"),
-          gunzipSync(readFileSync(path.join(travail, "sources", "ripe-organisation"))).toString("utf8"),
+          gunzipBorne(readFileSync(path.join(travail, "sources", "ripe-aut-num"))).toString("utf8"),
+          gunzipBorne(readFileSync(path.join(travail, "sources", "ripe-organisation"))).toString("utf8"),
           asVus,
         )
       : new Map();

@@ -108,6 +108,74 @@ describe("the polite downloader", () => {
     }
   });
 
+  describe("the bounds of a download (the security review of chantier 6)", () => {
+    // A downloader on a fake clock, whose fake fetch is given the requests it receives.
+    const avec = (reponse: (url: string, init: RequestInit | undefined) => Response) => {
+      let horloge = 0;
+      const vraieDate = Date.now;
+      Date.now = () => horloge;
+      const appels: { url: string; entetes: Headers; signal: AbortSignal | null | undefined }[] = [];
+      const fetchFaux = (async (entree: string | URL | Request, init?: RequestInit) => {
+        const url = entree.toString();
+        appels.push({ url, entetes: new Headers(init?.headers), signal: init?.signal });
+        return reponse(url, init);
+      }) as typeof fetch;
+      const t = new Telechargeur({
+        agent: "Sovermap-bot/1",
+        fetch: fetchFaux,
+        dormir: async (ms) => void (horloge += ms),
+      });
+      return { t, appels, retablir: () => void (Date.now = vraieDate) };
+    };
+
+    it("keeps the caller's headers for the host it asked for, never sends them to the host of a redirect", async () => {
+      const f = avec((url) =>
+        url === "https://a.example/f"
+          ? new Response(null, { status: 302, headers: { location: "https://b.example/f" } })
+          : new Response(url.endsWith("/robots.txt") ? "" : "ok", { status: url.endsWith("/robots.txt") ? 404 : 200 }),
+      );
+      try {
+        await f.t.obtenir("https://a.example/f", { authorization: "jeton-d-essai", range: "bytes=0-9" });
+        const vers = (url: string) => f.appels.find((a) => a.url === url);
+        expect(vers("https://a.example/f")?.entetes.get("authorization")).toBe("jeton-d-essai");
+        expect(vers("https://b.example/f")?.entetes.get("authorization")).toBeNull();
+        // A range (the files of the directory are asked by ranges, on the CDN a redirect leads to) goes on to the new host.
+        expect(vers("https://a.example/f")?.entetes.get("range")).toBe("bytes=0-9");
+        expect(vers("https://b.example/f")?.entetes.get("range")).toBe("bytes=0-9");
+        expect(vers("https://b.example/f")?.entetes.get("user-agent")).toBe("Sovermap-bot/1");
+      } finally {
+        f.retablir();
+      }
+    });
+
+    it("reads a robots.txt within a time limit, refuses one that is too large or that came by plain http", async () => {
+      const f = avec((url) => {
+        if (url === "https://grand.example/robots.txt") return new Response("#".repeat(600 * 1024), { status: 200 });
+        if (url === "https://annonce.example/robots.txt")
+          return new Response("#", { status: 200, headers: { "content-length": String(600 * 1024) } });
+        if (url === "https://http.example/robots.txt") {
+          const r = new Response("User-agent: *\nDisallow:\n", { status: 200 });
+          Object.defineProperty(r, "url", { value: "http://http.example/robots.txt" });
+          return r;
+        }
+        return new Response(url.endsWith("/robots.txt") ? "" : "ok", {
+          status: url.endsWith("/robots.txt") ? 404 : 200,
+        });
+      });
+      try {
+        await expect(f.t.obtenir("https://grand.example/f")).rejects.toThrow(
+          /robots\.txt de grand\.example : fichier trop grand/,
+        );
+        await expect(f.t.obtenir("https://annonce.example/f")).rejects.toThrow(/octets annoncés/);
+        await expect(f.t.obtenir("https://http.example/f")).rejects.toThrow(/hors https/);
+        await f.t.obtenir("https://normal.example/f");
+        for (const a of f.appels.filter((x) => x.url.endsWith("/robots.txt"))) expect(a.signal, a.url).toBeDefined();
+      } finally {
+        f.retablir();
+      }
+    });
+  });
+
   it("refuses a body larger than its limit, announced or not", async () => {
     let horloge = 0;
     const vraieDate = Date.now;
