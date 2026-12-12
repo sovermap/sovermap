@@ -169,6 +169,9 @@ export const GROUPES_ROBOTS_GOURMANDS = [
     ],
   },
   { conditions: [{ type: "user_agent", op: "sub", value: "ElevenlabsCrawler" }] },
+  // Majestic's link-counting crawler: 251 requests an hour, each a page rendered in full, once Meta's network was
+  // refused (read in the firewall traffic on 12/12/2026); it brings no visitor and no search ranking.
+  { conditions: [{ type: "user_agent", op: "sub", value: "MJ12bot" }] },
 ] as const;
 
 /**
@@ -182,7 +185,7 @@ export const GROUPES_ROBOTS_GOURMANDS = [
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta et ElevenLabs.",
+    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot.",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [

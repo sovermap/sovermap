@@ -135,7 +135,7 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
 ```json
 {
   "name": "Robots d'entrainement et adresses nettoyees",
-  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta et ElevenLabs.",
+  "description": "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot.",
   "conditionGroup": [
     {
       "conditions": [
@@ -187,6 +187,11 @@ Non retenus : les robots de recherche et ceux qu'une personne déclenche (`Googl
     {
       "conditions": [
         { "type": "user_agent", "op": "sub", "value": "ElevenlabsCrawler" }
+      ]
+    },
+    {
+      "conditions": [
+        { "type": "user_agent", "op": "sub", "value": "MJ12bot" }
       ]
     }
   ],

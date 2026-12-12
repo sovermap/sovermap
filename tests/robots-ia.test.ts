@@ -233,6 +233,11 @@ describe("the training robots (lib/robots-ia.ts)", () => {
       expect(refuseeParLeQuota("36352", chemin, eleven), chemin).toBe(true);
     }
     expect(refuseeParLeQuota("36352", "/", "ElevenlabsBot/1.0")).toBe(false);
+    // Majestic's crawler, whatever the network and the address.
+    const mj12 = "Mozilla/5.0 (compatible; MJ12bot/v1.4.8; http://mj12bot.com/)";
+    for (const chemin of ["/", "/radiographie/impots.gouv.fr", "/communes/74098-cuvat"]) {
+      expect(refuseeParLeQuota("16276", chemin, mj12), chemin).toBe(true);
+    }
     // The request that probe:prod sends for this refusal is one that the groups refuse.
     for (const { chemin, entetes } of REFUS_DU_PARE_FEU_PAR_AGENT) {
       expect(refuseeParLeQuota("0", chemin, entetes?.["user-agent"] ?? ""), chemin).toBe(true);
