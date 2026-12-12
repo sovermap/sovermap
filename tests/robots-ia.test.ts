@@ -4,13 +4,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "../app/robots";
 import {
   agentEntrainement,
+  AS_META,
   CHEMINS_SANS_ENTRAINEMENT,
   CHEMINS_SANS_IA,
   GROUPES_ADRESSES_NETTOYEES,
   GROUPES_METHODES,
+  GROUPES_ROBOTS_GOURMANDS,
   MOTIF_AGENTS_ENTRAINEMENT,
   PASSAGES_DU_PARE_FEU,
   REFUS_DU_PARE_FEU,
+  REFUS_DU_PARE_FEU_PAR_AGENT,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
   ROBOTS_ASSISTANTS,
@@ -31,6 +34,7 @@ const ENTRAINEMENT = [
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36",
   "Mozilla/5.0 (compatible) AI2Bot (+https://www.allenai.org/crawler)",
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)",
+  "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)",
 ];
 
 const PERMIS = [
@@ -47,6 +51,7 @@ const PERMIS = [
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amzn-SearchBot/0.1) Chrome/119.0.6045.214 Safari/537.36",
   "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
+  "ElevenlabsBot/1.0",
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
   "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
 ];
@@ -82,6 +87,34 @@ function refuseeParLesGroupes(
     throw new Error(`opérateur inconnu : ${c.op}`);
   };
   return groupes.some((groupe) => groupe.conditions.every(vraie));
+}
+
+/** A condition of the quota groups: on the autonomous system, the path or the user agent. */
+type ConditionQuota = { readonly type: string; readonly op: string; readonly value?: string; readonly neg?: boolean };
+
+/**
+ * Whether the quota groups of the rule refuse a request, read as Vercel's firewall reads them: every condition of a
+ * group, any group; « neg » turns a condition over; its operators ignore letter case.
+ */
+function refuseeParLeQuota(asn: string, chemin: string, agent: string): boolean {
+  const lue = (type: string): string => {
+    if (type === "geo_as_number") return asn;
+    if (type === "path") return chemin;
+    if (type === "user_agent") return agent;
+    throw new Error(`type inconnu : ${type}`);
+  };
+  const vraie = (c: ConditionQuota): boolean => {
+    const valeur = lue(c.type);
+    const attendue = c.value ?? "";
+    let ok: boolean;
+    if (c.op === "eq") ok = valeur.toLowerCase() === attendue.toLowerCase();
+    else if (c.op === "neq") ok = valeur.toLowerCase() !== attendue.toLowerCase();
+    else if (c.op === "sub") ok = valeur.toLowerCase().includes(attendue.toLowerCase());
+    else if (c.op === "re") ok = new RegExp(attendue, "i").test(valeur);
+    else throw new Error(`opérateur inconnu : ${c.op}`);
+    return c.neg === true ? !ok : ok;
+  };
+  return GROUPES_ROBOTS_GOURMANDS.some((groupe) => (groupe.conditions as readonly ConditionQuota[]).every(vraie));
 }
 
 describe("the training robots (lib/robots-ia.ts)", () => {
@@ -136,6 +169,7 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     expect(REGLE_PARE_FEU_ENTRAINEMENT.conditionGroup.slice(CHEMINS_SANS_ENTRAINEMENT.length)).toEqual([
       ...GROUPES_ADRESSES_NETTOYEES,
       ...GROUPES_METHODES,
+      ...GROUPES_ROBOTS_GOURMANDS,
     ]);
     // The very groups sent to Vercel, read as its firewall reads them (the review of PR 11): an « eq » written for a
     // « neq » fails here.
@@ -162,6 +196,41 @@ describe("the training robots (lib/robots-ia.ts)", () => {
     for (const { chemin, entetes, methode } of PASSAGES_DU_PARE_FEU) {
       expect(refusee(new URL(chemin, "https://sovermap.com").search, entetes, methode), chemin).toBe(false);
     }
+  });
+
+  it("refuses Meta's network and ElevenLabs' crawler on every address, never a person's link preview (quota, 12/12/2026)", () => {
+    const navigateur =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+    // Meta's network, with the ordinary name of a browser: refused on the pages and on the other files alike.
+    for (const chemin of ["/radiographie/impots.gouv.fr", "/communes/74098-cuvat", "/", "/sitemap.xml", "/en"]) {
+      expect(refuseeParLeQuota(AS_META, chemin, navigateur), chemin).toBe(true);
+    }
+    // robots.txt stays readable, so that a robot that reads it knows where it stands; so do the previews of a link.
+    expect(refuseeParLeQuota(AS_META, "/robots.txt", navigateur)).toBe(false);
+    for (const apercu of [
+      "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+      "Facebot",
+      "meta-externalhit/1.1",
+      "WhatsApp/2.23.20.0 A",
+    ]) {
+      expect(refuseeParLeQuota(AS_META, "/", apercu), apercu).toBe(false);
+    }
+    // Any other network, with the same agent or any permitted one: untouched.
+    expect(refuseeParLeQuota("3215", "/radiographie/impots.gouv.fr", navigateur)).toBe(false);
+    for (const agent of PERMIS)
+      expect(refuseeParLeQuota("15169", "/radiographie/impots.gouv.fr", agent), agent).toBe(false);
+    // ElevenLabs' crawler, whatever the network and the address; its other robot, which a customer asks for, stays.
+    const eleven = "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)";
+    for (const chemin of ["/", "/radiographie/impots.gouv.fr", "/communes/74098-cuvat"]) {
+      expect(refuseeParLeQuota("36352", chemin, eleven), chemin).toBe(true);
+    }
+    expect(refuseeParLeQuota("36352", "/", "ElevenlabsBot/1.0")).toBe(false);
+    // The request that probe:prod sends for this refusal is one that the groups refuse.
+    for (const { chemin, entetes } of REFUS_DU_PARE_FEU_PAR_AGENT) {
+      expect(refuseeParLeQuota("0", chemin, entetes?.["user-agent"] ?? ""), chemin).toBe(true);
+    }
+    // The rule names what it refuses.
+    expect(REGLE_PARE_FEU_ENTRAINEMENT.description).toContain("quota");
   });
 
   it("refuses every method but GET and HEAD, which the site never needs (the simulated attack of 30/11/2026)", () => {
