@@ -64,7 +64,9 @@ jobs:
   # pinned (ubuntu-24.04, not ubuntu-latest, whose label moves to 26.04): the browsers it carries are what this job needs.
   e2e-public:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 11 to 12 minutes on a normal day; twice on 12/12/2026 a slow runner hit 15 minutes with every test passed, and a required
+    # check that is cancelled blocks the merge without saying anything about the code.
+    timeout-minutes: 25
     env:
       PW_CHANNEL: chrome
     steps:
