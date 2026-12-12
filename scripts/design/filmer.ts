@@ -23,7 +23,8 @@
 //                                          the click lands on that point of it (a country on a map, a place on the globe)
 //   { "survoler": <cible>, "depart": [0.4, 0.5], "vers": [0.6, 0.5], "images": 20 }   the mouse moves from a point of the
 //                                          target to another (hover; the computer only), one step per image ("vers" absent:
-//                                          it goes to the first point and stays)
+//                                          it goes to the first point and stays; "mouvement": false for a pointer over a still page (only the hand changes; no check); "constante": false when what the pointer passes over
+//                                          changes the image by itself (labels of a globe): the image must still change at every step)
 //   { "molette": -300, "cible": <cible>, "depart": [0.5, 0.5], "images": 36 }   the wheel turns by that many pixels in all
 //                                          (negative: away from the user, which zooms in on a globe or a map), spread over the
 //                                          images, the mouse at that point of the target (the computer only)
@@ -43,6 +44,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { APPAREILS, adresse, attendreGlobe, lancerEdge, type Appareil } from "./commun";
+import { CURSEUR } from "./curseur";
 import { HORLOGE } from "./horloge";
 
 type Valeur = number | Record<Appareil, number>;
@@ -54,7 +56,7 @@ type Etape = {
   attendre?: string;
   pause?: Valeur;
   images?: number;
-  mouvement?: string;
+  mouvement?: string | false;
   depuis?: number;
   constante?: boolean;
   glisser?: Cible;
@@ -93,6 +95,8 @@ const IMAGE = 1000 / 30;
 const navigateur = await lancerEdge();
 const ctx = await navigateur.newContext(APPAREILS[appareil]);
 await ctx.addInitScript({ content: HORLOGE });
+// The hand: drawn in the films of the proposals (the hover and the gesture must be seen); never in the checks of the site.
+if (process.env["PROFIL_FILM"] === "proposition") await ctx.addInitScript({ content: CURSEUR });
 const page = await ctx.newPage();
 const cdp = await ctx.newCDPSession(page);
 
@@ -162,7 +166,24 @@ async function pointDe(l: Locator, fraction: [Valeur, Valeur], n: number): Promi
   if (!b) throw new Error(`étape ${n + 1} : cible introuvable`);
   return [b.x + b.width * choisir(fraction[0]), b.y + b.height * choisir(fraction[1])];
 }
-const toucher = (l: Locator) => (tel ? l.tap() : l.click());
+let souris: [number, number] = [-1, -1];
+/** The mouse glides to a point in a dozen images (never a jump: the hand is seen coming), without counting as a movement. */
+async function glisserSouris(x: number, y: number, pas = 12) {
+  const [x0, y0] = souris[0] < 0 ? [x - 160, y - 90] : souris;
+  for (let i = 1; i <= pas; i += 1) {
+    const t = i / pas;
+    const douce = t * t * (3 - 2 * t);
+    await bouger(() => page.mouse.move(x0 + (x - x0) * douce, y0 + (y - y0) * douce));
+    await image();
+  }
+  souris = [x, y];
+}
+const toucher = async (l: Locator) => {
+  if (tel) return l.tap();
+  const b = await l.boundingBox();
+  if (b && process.env["PROFIL_FILM"] === "proposition") await glisserSouris(b.x + b.width / 2, b.y + b.height / 2);
+  return l.click();
+};
 function exiger<T>(v: T | undefined, n: number): T {
   if (v === undefined) throw new Error(`étape ${n + 1} incomplète`);
   return v;
@@ -181,9 +202,24 @@ for (const [n, e] of parcours.etapes.entries()) {
     case "aller":
       await page.goto(adresse(exiger(e.aller, n)), { waitUntil: "load" });
       break;
-    case "globe":
+    case "globe": {
+      // The page's animation frames are on the virtual clock: let it run, without recording, until the globe has drawn.
+      const fin = Date.now() + 30000;
+      while (Date.now() < fin) {
+        const pret = await page
+          .evaluate(async (ms) => {
+            const w = window as unknown as { __sovermap3d?: { pret: boolean }; __avancer?: (ms: number) => Promise<void> };
+            if (w.__sovermap3d?.pret === true) return true;
+            await w.__avancer?.(ms);
+            return false;
+          }, IMAGE)
+          .catch(() => false);
+        if (pret) break;
+        await page.waitForTimeout(40);
+      }
       await attendreGlobe(page);
       break;
+    }
     case "attendre":
       await page.waitForSelector(exiger(e.attendre, n), { state: "attached", timeout: 30000 });
       break;
@@ -192,7 +228,7 @@ for (const [n, e] of parcours.etapes.entries()) {
       const total = e.images ?? Math.round(choisir(e.pause ?? 0) * 30);
       const debut = images;
       await plusieurs(total);
-      if (e.mouvement !== undefined) segments.push({ nom: e.mouvement, debut: debut + Math.round((e.depuis ?? 0) * 30), fin: images - 1, constante: e.constante ?? false });
+      if (typeof e.mouvement === "string") segments.push({ nom: e.mouvement, debut: debut + Math.round((e.depuis ?? 0) * 30), fin: images - 1, constante: e.constante ?? false });
       break;
     }
     case "glisser": {
@@ -209,10 +245,12 @@ for (const [n, e] of parcours.etapes.entries()) {
         await mouvement(nom, pas, (i) => bouger(() => cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + dx * (i + 1), y: y0 }] })), true);
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       } else {
-        await page.mouse.move(x0, y0);
+        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x0, y0, 10);
+        else await page.mouse.move(x0, y0);
         await page.mouse.down();
         await mouvement(nom, pas, (i) => bouger(() => page.mouse.move(x0 + dx * (i + 1), y0)), true);
         await page.mouse.up();
+        souris = [x0 + dx * pas, y0];
       }
       break;
     }
@@ -220,25 +258,36 @@ for (const [n, e] of parcours.etapes.entries()) {
       const cible = localiser(exiger(e.toucher, n));
       if (e.depart === undefined) {
         await toucher(cible);
+        if (tel) await plusieurs(8);
         break;
       }
       // A point of the target (a country on a map): a click, or a tap, exactly there.
       const [x, y] = await pointDe(cible, e.depart, n);
-      if (tel) await page.touchscreen.tap(x, y);
-      else await page.mouse.click(x, y);
+      if (tel) {
+        await page.touchscreen.tap(x, y);
+        await plusieurs(8);
+      } else {
+        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x, y);
+        await page.mouse.click(x, y);
+      }
       break;
     }
     case "survoler": {
       const cible = localiser(exiger(e.survoler, n));
       const [x0, y0] = await pointDe(cible, e.depart ?? [0.5, 0.5], n);
       if (e.vers === undefined) {
-        await bouger(() => page.mouse.move(x0, y0));
+        if (process.env["PROFIL_FILM"] === "proposition") await glisserSouris(x0, y0);
+        else await bouger(() => page.mouse.move(x0, y0));
         await plusieurs(e.images ?? 12);
         break;
       }
+      await glisserSouris(x0, y0, 10);
       const [x1, y1] = await pointDe(cible, e.vers, n);
       const pas = e.images ?? 20;
-      await mouvement(e.nom ?? "survol", pas, (i) => bouger(() => page.mouse.move(x0 + ((x1 - x0) * (i + 1)) / pas, y0 + ((y1 - y0) * (i + 1)) / pas)), true);
+      await mouvement(e.nom ?? "survol", pas, (i) => bouger(() => page.mouse.move(x0 + ((x1 - x0) * (i + 1)) / pas, y0 + ((y1 - y0) * (i + 1)) / pas)), e.constante ?? true);
+      // A pointer over a still page changes almost nothing but the hand itself: "mouvement": false keeps the images, drops the check.
+      if (e.mouvement === false) segments.pop();
+      souris = [x1, y1];
       break;
     }
     case "molette": {
