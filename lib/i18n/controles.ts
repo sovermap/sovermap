@@ -230,6 +230,10 @@ export function controleSimple(cle: string, langue: Langue): string | null {
   return langue === "en" ? phrase[1] : typographie(phrase[0]);
 }
 
+/** The sentence of a public body (an établissement public, a groupement d'intérêt public, an organisme public…). */
+const ORGANISME_PUBLIC =
+  /^(?:Établissement public|Groupement d|Organisme public|National public|Local public|Public body|Public interest)/;
+
 /** English sentences that start with a proper adjective keep their capital. */
 const NOM_PROPRE = /^(?:French|Swiss|Austrian|Vietnamese|European|Spanish|Latvian|Japanese|Swedish)\b/;
 
@@ -253,5 +257,8 @@ export function phraseDeControle(
   if (PHRASES[tete] === SANS_MERE)
     return langue === "en" ? `Parent company: ${nom}${point}` : `Maison mère\u00a0: ${nom}${point}`;
   const suite = NOM_PROPRE.test(phrase) ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1);
+  // A public body at the head of a group is not a « parent company »: the tone of the site writes its nature, never « company ».
+  if (ORGANISME_PUBLIC.test(phrase))
+    return langue === "en" ? `${nom}, which controls it: ${suite}` : `${nom}, qui la contrôle\u00a0: ${suite}`;
   return langue === "en" ? `${nom}, its parent company: ${suite}` : `${nom}, sa maison mère\u00a0: ${suite}`;
 }
