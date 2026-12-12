@@ -103,9 +103,6 @@ for (const chemin of FAMILLES) {
         document
           .getAnimations()
           .filter((a) => a.playState === "running")
-          // A link's underline colour answers the pointer in 120 ms (DESIGN.md §7). Firefox with the Playwright trace on starts one
-          // of these on the journal's links while it records; the same page passes with the trace off: not a page that moves at rest.
-          .filter((a) => (a as CSSTransition).transitionProperty !== "text-decoration-color")
           .map((a) => `${(a.effect as KeyframeEffect | null)?.target?.className ?? "?"}:${(a as CSSTransition).transitionProperty ?? (a as CSSAnimation).animationName ?? "?"}`),
       );
       expect(mouvements, `${adresse} : rien ne bouge au repos`).toEqual([]);
@@ -231,7 +228,106 @@ test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async
   await page.waitForTimeout(200);
   expect(await bouton.evaluate((e) => e.style.getPropertyValue("--ax"))).toBe("");
   expect(await page.locator(".atlas-globe .scene").evaluate((e) => e.style.getPropertyValue("--gx"))).toBe("");
+  // Pressed, the key does not shrink either: reduced motion keeps its sink (a shadow) and drops the squeeze.
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  expect(await bouton.evaluate((e) => getComputedStyle(e).transform), "touche enfoncée en mouvement réduit").toBe("none");
+  await page.mouse.up();
   await contexte.close();
+});
+
+test("finition : une touche enfoncée rétrécit un peu, sauf pour qui demande moins d'animations", async ({ page }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await pret(page);
+  const bouton = page.locator(".scene-outils .bouton").last();
+  await bouton.hover();
+  await page.mouse.down();
+  await expect.poll(() => bouton.evaluate((e) => getComputedStyle(e).transform), "touche enfoncée").toMatch(/matrix\(0\.97/);
+  await page.mouse.up();
+});
+
+test("finition : une touche se redresse quand le pointeur sort de la fenêtre ou que la fenêtre perd le focus", async ({ page }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await pret(page);
+  const bouton = page.locator(".scene-outils .bouton").last();
+  const boite = await bouton.boundingBox();
+  if (!boite) throw new Error("pas de bouton");
+  const penche = () => bouton.evaluate((e) => e.style.getPropertyValue("--ax"));
+  for (const sortie of ["pointeur", "focus"] as const) {
+    // From elsewhere each time: a browser sends no move for a pointer that stays where it is.
+    await page.mouse.move(5, 5);
+    await page.mouse.move(boite.x + boite.width - 2, boite.y + boite.height - 2, { steps: 4 });
+    await expect.poll(penche, "penchée sous le pointeur").not.toBe("");
+    // The pointer leaves the page (its root element), or the window loses the focus: the key stands up at once.
+    if (sortie === "pointeur") await page.evaluate(() => document.documentElement.dispatchEvent(new PointerEvent("pointerleave")));
+    else await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect.poll(penche, `redressée (${sortie})`).toBe("");
+  }
+});
+
+// The hovered key, plate, row and list item are lit by a white gradient under a fine pointer, and by none in forced colours
+// and in reduced transparency (the text takes a system colour there, which a white light could make unreadable).
+const SURVOLS = [
+  { nom: "une touche", chemin: "/", selecteur: ".scene-outils .bouton", dernier: true },
+  { nom: "une plaque", chemin: "/radiographie/service.example", selecteur: ".couche", dernier: false },
+  { nom: "une rangée de tableau", chemin: "/ministeres", selecteur: ".releve-table tbody tr", dernier: false },
+  { nom: "un élément de liste", chemin: "/pays/etats-unis", selecteur: ".liste-societes li", dernier: false },
+] as const;
+
+async function fondSousLePointeur(page: Page, survol: (typeof SURVOLS)[number]): Promise<string> {
+  await page.goto(survol.chemin);
+  if (survol.chemin === "/") await pret(page);
+  else await page.evaluate(() => document.fonts.ready);
+  const cibles = page.locator(survol.selecteur);
+  const cible = survol.dernier ? cibles.last() : cibles.first();
+  await cible.scrollIntoViewIfNeeded();
+  await cible.hover();
+  return cible.evaluate((e) => getComputedStyle(e).backgroundImage);
+}
+
+test("finition : sous un pointeur fin, une touche, une plaque, une rangée et un élément de liste s'éclairent", async ({ page }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), survol.nom).toMatch(/radial-gradient/);
+});
+
+test("finition : en couleurs forcées, aucun dégradé blanc sous le pointeur", async ({ page, browserName }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  test.skip(browserName === "firefox", "Firefox n'émule pas les couleurs forcées");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ forcedColors: "active" });
+  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), `${survol.nom} en couleurs forcées`).toBe("none");
+});
+
+test("finition : en transparence réduite, aucun dégradé blanc sous le pointeur", async ({ page, browserName }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  test.skip(browserName !== "chromium", "la transparence réduite ne s'émule que par le protocole de Chromium");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), `${survol.nom} en transparence réduite`).toBe("none");
+});
+
+test("finition : la plaque de la carte des territoires ne reçoit pas la lumière du pointeur, seulement un bord plus net", async ({ page }, info) => {
+  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/territoires");
+  await page.evaluate(() => document.fonts.ready);
+  const zone = page.locator(".carte-zone").first();
+  await zone.scrollIntoViewIfNeeded();
+  const avant = await zone.evaluate((e) => getComputedStyle(e).borderTopColor);
+  const boite = await zone.boundingBox();
+  if (!boite) throw new Error("pas de plaque");
+  await page.mouse.move(boite.x + 20, boite.y + 20);
+  await page.mouse.move(boite.x + 60, boite.y + 40, { steps: 4 });
+  await page.waitForTimeout(150);
+  // No variable written on the plate (every shape of the map would inherit it), but its border still answers the pointer.
+  expect(await zone.evaluate((e) => [e.style.getPropertyValue("--lx"), e.style.getPropertyValue("--ly")])).toEqual(["", ""]);
+  expect(await zone.evaluate((e) => getComputedStyle(e).borderTopColor)).not.toBe(avant);
 });
 
 test("finition : une touche penche vers le pointeur fin de 3 px au plus, et la scène glisse de 3 px au plus", async ({ page }, info) => {

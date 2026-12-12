@@ -10,7 +10,8 @@ import { useEffect, useRef } from "react";
 //   - a key leans toward the pointer (--ax, --ay), 3 px at most.
 // Nothing runs at rest. Nothing is listened to without a fine pointer (a touch screen has none: the light stays where the
 // style puts it) and nothing moves for a visitor who asked for less motion. The styles are the end of app/globals.css.
-const CIBLES = ".bouton, .couche, .repartition, .carte-zone, .liste-societes li, .liste-par-ministere li, .releve-table tbody tr, .radiographie-modes a";
+// The plate of the territories map is not one of them: its variables would be inherited by every shape of the map.
+const CIBLES = ".bouton, .couche, .repartition, .liste-societes li, .liste-par-ministere li, .releve-table tbody tr, .radiographie-modes a";
 const SCENE = ".atlas-globe .scene";
 
 /** The pointer's light needs a mouse or a pen, and a visitor who did not ask for less motion. */
@@ -66,11 +67,21 @@ export function Geste() {
       if (trame === 0) trame = requestAnimationFrame(appliquer);
     };
 
+    // The pointer leaves the window, or the window loses the focus: no key stays leaned toward a pointer that is gone.
+    const surSortie = () => {
+      cible = null;
+      if (trame === 0) trame = requestAnimationFrame(appliquer);
+    };
+
     addEventListener("pointermove", surMouvement, { passive: true });
     addEventListener("pointerdown", surMouvement, { passive: true });
+    addEventListener("blur", surSortie);
+    document.documentElement.addEventListener("pointerleave", surSortie);
     return () => {
       removeEventListener("pointermove", surMouvement);
       removeEventListener("pointerdown", surMouvement);
+      removeEventListener("blur", surSortie);
+      document.documentElement.removeEventListener("pointerleave", surSortie);
       if (trame !== 0) cancelAnimationFrame(trame);
     };
   }, []);

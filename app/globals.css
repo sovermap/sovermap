@@ -109,11 +109,11 @@
     text-decoration-color: var(--color-accent);
   }
 
-  /* The links of a page are underlined finely, in a half of their colour, and take the accent under the pointer. */
+  /* The links of a page are underlined finely, in a half of their colour, and take the accent under the pointer, at once: no
+     transition, so that nothing moves while a page loads (the page comes all at once). */
   .contenu a:not(.bouton):not(.etiquette-pays) {
     text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
     text-underline-offset: 0.24em;
-    transition: text-decoration-color 120ms var(--ease-courbe);
   }
 
   .contenu a:not(.bouton):not(.etiquette-pays):hover {
@@ -2707,10 +2707,8 @@ a.etiquette-pays:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   .couche:hover,
-  .repartition:hover,
-  .carte-zone:hover {
+  .repartition:hover {
     background-image: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%);
-    border-color: var(--color-trait-fort);
   }
   .releve-table tbody tr:hover {
     background: radial-gradient(16rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%), var(--color-survol);
@@ -2728,7 +2726,9 @@ a.etiquette-pays:focus-visible {
     display: none;
   }
   .bouton,
-  .radiographie-modes a {
+  .radiographie-modes a,
+  .bouton:active,
+  .radiographie-modes a:active {
     transform: none;
   }
   .scene::before {
@@ -2746,5 +2746,16 @@ a.etiquette-pays:focus-visible {
   }
   .entete::after {
     display: none;
+  }
+  /* The hovered key, plate, row and list item keep their other answers (border, tint) but no white gradient: in forced colours
+     the text takes a system colour that a white light could make unreadable. */
+  .bouton:not([aria-pressed="true"]):hover,
+  .radiographie-modes a:not([aria-current="page"]):hover,
+  .couche:hover,
+  .repartition:hover,
+  .releve-table tbody tr:hover,
+  .liste-societes li:hover,
+  .liste-par-ministere li:hover {
+    background-image: none;
   }
 }
