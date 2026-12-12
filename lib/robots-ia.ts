@@ -21,6 +21,10 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
   { jeton: "Amazonbot", agent: true },
   { jeton: "AI2Bot", agent: true },
   { jeton: "MistralAI-Training", agent: true },
+  // ElevenLabs: « ElevenlabsCrawler » collects web content that may train its generative models (its page
+  // https://elevenlabs.io/docs/bots, read on 12/12/2026); « ElevenlabsBot », which fetches the pages a customer adds to
+  // an agent's knowledge base, is another robot and stays welcome.
+  { jeton: "ElevenlabsCrawler", agent: true },
   // Tokens of robots.txt only: these companies read them to decide what their search robots may give to training.
   { jeton: "Google-Extended", agent: false },
   { jeton: "Applebot-Extended", agent: false },
@@ -136,17 +140,49 @@ export const GROUPES_METHODES = [
   },
 ] as const;
 
+/** Meta's autonomous system (AS32934): the network that the quota rule refuses, but for the link previews below. */
+export const AS_META = "32934";
+
+/**
+ * The only requests of Meta's network that the quota rule lets through: the previews of a link that a person shared
+ * (« facebookexternalhit », « Facebot », « meta-externalhit », WhatsApp) and the two assistants that robots.txt welcomes
+ * (« meta-webindexer », « meta-externalfetcher »: the owner's decision of 04/12/2026, kept). The robots.txt file stays
+ * readable for all. What the quota measured was the same network under the ordinary names of browsers.
+ */
+export const MOTIF_EXCEPTIONS_META =
+  "facebookexternalhit|Facebot|meta-externalhit|WhatsApp|meta-webindexer|meta-externalfetcher";
+
+/**
+ * The greedy crawlers that the quota rule refuses on every address (chantier 6, 12/12/2026: the team's active CPU of
+ * Vercel's Hobby plan stood at 81 % of its 4 hours; read in the project's firewall traffic, the past day's 39,900
+ * requests held 20,300 from Meta's network, with the ordinary names of browsers and almost none served from the CDN's
+ * cache, and 6,400 from « ElevenlabsCrawler »; each page asked once is a page rendered in full). A decision to lift
+ * when the usage stays under half of the limit for seven days (docs/urgence.md, section 2); it does not change what a
+ * visitor sees.
+ */
+export const GROUPES_ROBOTS_GOURMANDS = [
+  {
+    conditions: [
+      { type: "geo_as_number", op: "eq", value: AS_META },
+      { type: "path", op: "neq", value: "/robots.txt" },
+      { type: "user_agent", op: "re", value: MOTIF_EXCEPTIONS_META, neg: true },
+    ],
+  },
+  { conditions: [{ type: "user_agent", op: "sub", value: "ElevenlabsCrawler" }] },
+] as const;
+
 /**
  * The permanent custom rule of Vercel's firewall (`vercel firewall rules update --data`, then `vercel firewall
  * publish`): one group per path, each a path that starts with it AND a training robot's user agent; then the groups of
- * the addresses that Next.js cleans, and of the methods that the CDN does not keep. Any group refuses the request,
- * which then costs nothing (decision 1 of the owner's advisor). Vercel's operators ignore letter case; its description
- * holds 256 characters at most. Its copy is in docs/referencement.md (a test keeps the two equal).
+ * the addresses that Next.js cleans, of the methods that the CDN does not keep, and of the greedy crawlers of the
+ * quota. Any group refuses the request, which then costs nothing (decision 1 of the owner's advisor). Vercel's
+ * operators ignore letter case; its description holds 256 characters at most. Its copy is in docs/referencement.md (a
+ * test keeps the two equal).
  */
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD.",
+    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire avant la page (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta et ElevenLabs.",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [
@@ -156,6 +192,7 @@ export const REGLE_PARE_FEU_ENTRAINEMENT = {
     })),
     ...GROUPES_ADRESSES_NETTOYEES,
     ...GROUPES_METHODES,
+    ...GROUPES_ROBOTS_GOURMANDS,
   ],
   action: { mitigate: { action: "deny" } },
 } as const;
@@ -185,6 +222,17 @@ export const REFUS_DU_PARE_FEU: readonly DemandePareFeu[] = [
   // A method that the CDN does not keep: a POST, and the OPTIONS of another origin's preflight.
   { chemin: "/", methode: "POST" },
   { chemin: "/", methode: "OPTIONS" },
+];
+
+/**
+ * The request that probe:prod alone sends, for a refusal that depends on the user agent, which a browser cannot set (the
+ * browser script of the door's list does not ask it): the greedy crawler of the quota (GROUPES_ROBOTS_GOURMANDS).
+ */
+export const REFUS_DU_PARE_FEU_PAR_AGENT: readonly DemandePareFeu[] = [
+  {
+    chemin: "/",
+    entetes: { "user-agent": "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)" },
+  },
 ];
 
 /**

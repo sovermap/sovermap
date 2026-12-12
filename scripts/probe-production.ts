@@ -23,7 +23,12 @@ import { ANCIENNES_ADRESSES } from "../lib/anciennes-adresses";
 import { LANGUES, chemin } from "../lib/i18n/langue";
 import { ADRESSES_PORTE } from "../lib/porte";
 import { lireIndexCommunes } from "../lib/territoires-recherche";
-import { PASSAGES_DU_PARE_FEU, POLITIQUE_ROBOTS, REFUS_DU_PARE_FEU } from "../lib/robots-ia";
+import {
+  PASSAGES_DU_PARE_FEU,
+  POLITIQUE_ROBOTS,
+  REFUS_DU_PARE_FEU,
+  REFUS_DU_PARE_FEU_PAR_AGENT,
+} from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
@@ -326,7 +331,7 @@ async function main() {
   // not keep: the firewall's permanent rule refuses them, whatever the door (I.0 bis, lib/robots-ia.ts): a 403 of the
   // firewall, never the page again. The browser script of the door's list asks the same requests (REFUS_DU_PARE_FEU)
   // and judges them the same way.
-  for (const adresse of REFUS_DU_PARE_FEU) {
+  for (const adresse of [...REFUS_DU_PARE_FEU, ...REFUS_DU_PARE_FEU_PAR_AGENT]) {
     const refus = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPareFeu(adresse, refus.status, refus.headers.get("x-vercel-mitigated"));
     if (ecart !== null) problems.push(ecart);
