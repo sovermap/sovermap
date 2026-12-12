@@ -40,7 +40,7 @@ export const TITRES = {
   echeance: "Échéance proche",
   majeure: "Mise à jour majeure en attente",
   donnees: "La branche donnees grossit",
-  cache: "Cache des Actions presque plein",
+  cache: "Cache des Actions : il se remplit",
   securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
@@ -146,7 +146,9 @@ export function workflowsFragiles(runs, seuil = 3) {
  */
 export function bulletinDejaEnvoye(autres, maintenant) {
   const mois = maintenant.toISOString().slice(0, 7);
-  return autres.some((r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime());
+  return autres.some(
+    (r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime(),
+  );
 }
 
 /**
@@ -212,7 +214,7 @@ export function majeuresEnAttente(dependances, dernieres) {
  * The monthly bulletin (E.7): always sent, even when all is well; without it a given month, something no longer runs
  * (guide d'entretien). `points`: one line per thing to look at (an issue's number in it).
  */
-export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points }) {
+export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points, rappels = [] }) {
   const collecte = derniereCollecte === null ? "aucune publiée" : dateFr(derniereCollecte);
   const deploiement = dernierDeploiement === null ? "inconnu" : dateFr(dernierDeploiement);
   const suite =
@@ -220,8 +222,10 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       ? "aucune échéance connue"
       : `prochaine échéance : ${prochaine.nom}, le ${dateFr(prochaine.fin)}`;
   const resume = `Dernière collecte : ${collecte}. Dernier déploiement : ${deploiement}. Pour la suite, ${suite}.`;
+  // The standing reminders of every month (the quotas): said in the body, never counted as a point to look at.
+  const chaqueMois = rappels.length === 0 ? "" : `\n\nChaque mois : ${rappels.join(" ; ")}`;
   if (points.length === 0) {
-    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.` };
+    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.${chaqueMois}` };
   }
   return {
     objet: points.length === 1 ? "1 point à regarder" : `${points.length} points à regarder`,
@@ -231,7 +235,7 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       ...points.map((p) => `- ${p}`),
       "",
       resume,
-    ].join("\n"),
+    ].join("\n") + chaqueMois,
   };
 }
 
@@ -263,6 +267,23 @@ export function touchePipeline(branche) {
 /** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
 export const SEUIL_CACHE_OCTETS = 7_000_000_000;
 export const LIMITE_CACHE_OCTETS = 10_000_000_000;
+
+/**
+ * The quotas that the token of the Actions can read (chantier 6, docs/quotas.md): over half of a limit, a line in the
+ * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase to say to Claude Code.
+ */
+export const SEUIL_MOITIE = 0.5;
+export const SEUIL_ALERTE = 0.7;
+/** GitHub's own mark for a repository, branch « donnees » included: under 1 GB (docs/quotas.md, section 2). */
+export const LIMITE_DEPOT_OCTETS = 1_000_000_000;
+export const GESTE_QUOTA = "Ouvre Claude Code dans sovermap et écris : applique l'urgence du quota.";
+
+/** « ok » under half of the limit, « moitie » from half, « alerte » from 70 %. */
+export function niveauQuota(octets, limite) {
+  if (!(limite > 0) || typeof octets !== "number" || !Number.isFinite(octets)) return "ok";
+  const part = octets / limite;
+  return part >= SEUIL_ALERTE ? "alerte" : part >= SEUIL_MOITIE ? "moitie" : "ok";
+}
 
 /** What the Actions cache holds, in gigabytes, in one decimal: « 3,2 Go ». */
 export const gigaoctets = (octets) => `${(octets / 1e9).toFixed(1).replace(".", ",")} Go`;
