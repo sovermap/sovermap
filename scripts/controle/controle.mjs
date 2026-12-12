@@ -292,9 +292,10 @@ async function entretien() {
 /** The size of the repository, branch « donnees » included (the whole repository): the daily and the monthly checks. */
 async function tailleDuDepot() {
   const taille = (await api(`repos/${DEPOT}`)).size; // in kilobytes, the whole repository
+  if (typeof taille !== "number" || !Number.isFinite(taille)) throw new Error("la taille du dépôt n'est pas lisible");
   const niveau = niveauQuota(taille * 1024, LIMITE_DEPOT_OCTETS);
   note(
-    `taille du dépôt : ${Math.round(taille / 1024)} Mo (${niveau === "ok" ? "moins de la moitié" : niveau === "moitie" ? "plus de la moitié" : "plus de 70 %"} du repère de 1 Go)`,
+    `taille du dépôt : ${Math.round((taille * 1024) / 1e6)} Mo (${niveau === "ok" ? "moins de la moitié" : niveau === "moitie" ? "plus de la moitié" : "plus de 70 %"} du repère de 1 Go)`,
   );
   // No live figure in the sentences (it would make each daily comment « new »): the figure is in the run's lines.
   if (niveau === "alerte") {
@@ -314,7 +315,7 @@ async function tailleDuDepot() {
       },
     );
   } else
-    await clore(TITRES.donnees, `Le dépôt pèse ${Math.round(taille / 1024)} Mo, sous la moitié du repère de 1 Go.`);
+    await clore(TITRES.donnees, `Le dépôt pèse ${Math.round((taille * 1024) / 1e6)} Mo, sous la moitié du repère de 1 Go.`);
 }
 
 /**
@@ -623,16 +624,18 @@ async function mensuel() {
   // The points that no issue carries (a workflow in red, one that keeps failing, a visitor's report, a control that could
   // not finish): a second bulletin in the month is sent when any exists, never silenced (the review of this change).
   pointsSansIssue = points.filter((p) => !p.startsWith("l'issue n° ")).length;
-  // Every month, the quotas that no token reads (docs/quotas.md): the page of usage of Vercel is read by hand. This point
-  // is after the count above, so that a second run of the month never sends a second bulletin for it alone.
-  points.push(
+  // Every month, the quotas that no token reads (docs/quotas.md): the page of usage of Vercel is read by hand. It is a
+  // standing reminder, not a point to look at: it never turns « Sovermap va bien » into a problem, and a second run of the
+  // month never sends a second bulletin for it alone.
+  const rappels = [
     "les quotas des services gratuits (la page Usage de Vercel ne se lit qu'à la main) : ouvre Claude Code dans sovermap et écris : fais le point des quotas.",
-  );
+  ];
   return bulletin({
     derniereCollecte,
     dernierDeploiement,
     prochaine: prochaineEcheance(echeances, maintenant),
     points,
+    rappels,
   });
 }
 

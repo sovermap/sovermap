@@ -214,7 +214,7 @@ export function majeuresEnAttente(dependances, dernieres) {
  * The monthly bulletin (E.7): always sent, even when all is well; without it a given month, something no longer runs
  * (guide d'entretien). `points`: one line per thing to look at (an issue's number in it).
  */
-export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points }) {
+export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points, rappels = [] }) {
   const collecte = derniereCollecte === null ? "aucune publiée" : dateFr(derniereCollecte);
   const deploiement = dernierDeploiement === null ? "inconnu" : dateFr(dernierDeploiement);
   const suite =
@@ -222,8 +222,10 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       ? "aucune échéance connue"
       : `prochaine échéance : ${prochaine.nom}, le ${dateFr(prochaine.fin)}`;
   const resume = `Dernière collecte : ${collecte}. Dernier déploiement : ${deploiement}. Pour la suite, ${suite}.`;
+  // The standing reminders of every month (the quotas): said in the body, never counted as a point to look at.
+  const chaqueMois = rappels.length === 0 ? "" : `\n\nChaque mois : ${rappels.join(" ; ")}`;
   if (points.length === 0) {
-    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.` };
+    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.${chaqueMois}` };
   }
   return {
     objet: points.length === 1 ? "1 point à regarder" : `${points.length} points à regarder`,
@@ -233,7 +235,7 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
       ...points.map((p) => `- ${p}`),
       "",
       resume,
-    ].join("\n"),
+    ].join("\n") + chaqueMois,
   };
 }
 

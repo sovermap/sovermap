@@ -444,6 +444,36 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=true");
   });
 
+  it("« quotidien » mails when a silent line of an issue reaches 70 %, and closes the issue under half (docs/quotas.md)", () => {
+    // The issue of the repository was opened silently at 50 %; the repository now holds 800 MB: the alert is new.
+    const monte = lancer("quotidien", {
+      workflows: ACTIFS,
+      taille: 781_250,
+      issues: [issue(13, "La branche donnees grossit", "github-actions[bot]")],
+    });
+    expect(monte.sortie).toContain("alerte=true");
+    expect(monte.sortie).toContain("applique l'urgence du quota");
+    expect(suite(monte, 13).length).toBeGreaterThan(0);
+    // The repository went back under half: the issue is closed, with a word.
+    const baisse = lancer("quotidien", {
+      workflows: ACTIFS,
+      taille: 400_000,
+      issues: [issue(13, "La branche donnees grossit", "github-actions[bot]")],
+    });
+    expect(baisse.appels.some((a) => a.methode === "PATCH" && a.chemin.endsWith("/issues/13"))).toBe(true);
+    expect(baisse.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » fails on a size it cannot read, and never closes the issue on a « NaN »", () => {
+    const illisible = lancer("quotidien", {
+      workflows: ACTIFS,
+      // The scenario goes through JSON (a NaN would become 1 MB): a word stands for a size that cannot be read.
+      taille: "illisible" as unknown as number,
+      issues: [issue(13, "La branche donnees grossit", "github-actions[bot]")],
+    });
+    expect(illisible.appels.some((a) => a.methode === "PATCH" && a.chemin.endsWith("/issues/13"))).toBe(false);
+  });
+
   it("« mensuel » reminds, every month, to say « fais le point des quotas » (Vercel's usage is read by hand)", () => {
     const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {

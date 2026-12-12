@@ -67,6 +67,7 @@ export function bulletin(etat: {
   dernierDeploiement: string | null;
   prochaine: Echeance | null;
   points: readonly string[];
+  rappels?: readonly string[];
 }): { objet: string; corps: string };
 export const PAQUETS_DE_LA_COLLECTE: readonly string[];
 export function touchePipeline(branche: string): boolean;

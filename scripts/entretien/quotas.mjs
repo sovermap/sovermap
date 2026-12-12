@@ -3,10 +3,9 @@
 // and the disk of the PC. Run with: node --env-file=.env.local scripts/entretien/quotas.mjs
 // It prints figures and labels only: never a value of the environment, an address, a path of a user's folder.
 // What a token cannot read stays by hand: Vercel's page of usage, in Edge (docs/quotas.md, « Qui lit quoi »).
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statfsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
-import { statfsSync } from "node:fs";
 
 const GO = 1024 ** 3;
 
@@ -66,20 +65,28 @@ const cle = process.env.BREVO_API_KEY ?? "";
 console.log(`clé : ${cle === "" ? "absente" : "présente"}`);
 if (cle !== "") {
   const entetes = { "api-key": cle, accept: "application/json" };
-  const compte = await fetch("https://api.brevo.com/v3/account", { headers: entetes });
-  console.log(`compte : HTTP ${compte.status}`);
-  if (compte.ok) {
-    const j = await compte.json();
-    // The plan's type and credits only: the account's name and address are never printed.
-    for (const p of j.plan ?? [])
-      console.log(`offre : ${p.type}, ${p.creditsType} ${p.credits} (limite par jour pour l'offre gratuite : 300)`);
+  // One line per failure, never a trace (it would carry the path of the script); 15 seconds at most per call.
+  const lire = (adresse) => fetch(adresse, { headers: entetes, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  const compte = await lire("https://api.brevo.com/v3/account");
+  if (compte === null) console.log("compte : injoignable");
+  else {
+    console.log(`compte : HTTP ${compte.status}`);
+    if (compte.ok) {
+      const j = await compte.json();
+      // The plan's type and credits only: the account's name and address are never printed.
+      for (const p of j.plan ?? [])
+        console.log(`offre : ${p.type}, ${p.creditsType} ${p.credits} (limite par jour pour l'offre gratuite : 300)`);
+    }
   }
-  const stats = await fetch("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=30", { headers: entetes });
-  console.log(`statistiques sur 30 jours : HTTP ${stats.status}`);
-  if (stats.ok) {
-    const j = await stats.json();
-    console.log(
-      `envois : ${j.requests} ; délivrés : ${j.delivered} ; rebonds : ${(j.hardBounces ?? 0) + (j.softBounces ?? 0)} ; bloqués : ${j.blocked}`,
-    );
+  const stats = await lire("https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=30");
+  if (stats === null) console.log("statistiques sur 30 jours : injoignables");
+  else {
+    console.log(`statistiques sur 30 jours : HTTP ${stats.status}`);
+    if (stats.ok) {
+      const j = await stats.json();
+      console.log(
+        `envois : ${j.requests} ; délivrés : ${j.delivered} ; rebonds : ${(j.hardBounces ?? 0) + (j.softBounces ?? 0)} ; bloqués : ${j.blocked}`,
+      );
+    }
   }
 }

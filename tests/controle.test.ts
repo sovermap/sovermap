@@ -292,6 +292,19 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     expect(alertesSecurite([{ ghsa_id: "GHSA-2", summary: "y".repeat(500) }])[0]?.length).toBeLessThan(160);
   });
 
+  it("keeps « Sovermap va bien » with the monthly reminder, never counted as a point to look at", () => {
+    const rappel = "les quotas : écris : fais le point des quotas.";
+    const base = { derniereCollecte: "2026-12-01T05:00:00Z", dernierDeploiement: "2026-12-01T06:00:00Z", prochaine: null };
+    const bien = bulletin({ ...base, points: [], rappels: [rappel] });
+    expect(bien.objet).toBe("Sovermap va bien");
+    expect(bien.corps).toContain("Rien à faire.");
+    expect(bien.corps).toContain(rappel);
+    const un = bulletin({ ...base, points: ["un point"], rappels: [rappel] });
+    expect(un.objet).toBe("1 point à regarder");
+    expect(un.corps).toContain(rappel);
+    expect(bulletin({ ...base, points: [] }).corps).not.toContain("Chaque mois");
+  });
+
   it("reads a quota's level: under half, over half, over 70 % (docs/quotas.md)", () => {
     expect(niveauQuota(499_999_999, 1_000_000_000)).toBe("ok");
     expect(niveauQuota(500_000_000, 1_000_000_000)).toBe("moitie");

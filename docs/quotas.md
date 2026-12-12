@@ -5,7 +5,7 @@
 **Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête aussi l'autre projet du propriétaire (l'équipe est commune). Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
-- **plus de 50 %** : une ligne dans une issue ouverte par le robot (« Quota : une limite dépasse la moitié ») ;
+- **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
 - **plus de 70 %** : l'e-mail d'alerte, avec la phrase à dire à Claude Code : « applique l'urgence du quota » ;
 - **à 100 %** : ce que dit la colonne « À 100 % » ; la marche à suivre est dans `docs/urgence.md` § 2.
 
