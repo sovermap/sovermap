@@ -3,16 +3,8 @@
 // served even behind the closed door (lib/porte.ts). The CI runs it after a build with the door closed.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { SECRET_PATTERNS } from "./lib/motifs-secrets";
 import { SIGNES_DE_DONNEES } from "./lib/porte-controle";
-
-const SECRET_PATTERNS: readonly [string, RegExp][] = [
-  ["clé privée", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-  ["jeton GitHub", /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/],
-  ["clé d'API (sk-)", /\bsk-[A-Za-z0-9_-]{24,}\b/],
-  ["clé AWS", /\bAKIA[0-9A-Z]{16}\b/],
-  ["jeton Slack", /\bxox[abpr]-[A-Za-z0-9-]{10,}\b/],
-  ["jeton JWT", /\beyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/],
-];
 
 function* walk(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

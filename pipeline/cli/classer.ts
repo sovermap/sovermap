@@ -6,9 +6,9 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { gunzipSync } from "node:zlib";
 import { estPlage, type PlagesOfficielles, type ReferentielCdn } from "../cdn";
 import { chiffreTitre, classer, type Classement, type Contexte } from "../classement";
+import { gunzipBorne } from "../gzip";
 import { coucheReseau, TableIpToAsn, TableRis } from "../reseau";
 import { chaineDepuisAs, type ReferentielAs, type ReferentielSocietes, validerReferentiels } from "../societes";
 import { niveauMin } from "../types";
@@ -36,7 +36,7 @@ const chemin = (
   cle: "observations" | "iptoasn" | "date-iptoasn" | "ris4" | "ris6" | "plages" | "sortie" | "referentiels",
 ) => o[cle] ?? "";
 const lireJson = <T>(fichier: string): T => JSON.parse(readFileSync(fichier, "utf8")) as T;
-const gz = (fichier: string) => gunzipSync(readFileSync(fichier)).toString("utf8");
+const gz = (fichier: string) => gunzipBorne(readFileSync(fichier)).toString("utf8");
 
 // Hand-kept tables, validated before any use.
 const dossier = chemin("referentiels");

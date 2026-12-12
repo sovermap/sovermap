@@ -54,6 +54,21 @@ describe("scanText", () => {
     expect(kinds).toContain("adresse e-mail non autorisée (@gmail.com)");
     for (const finding of findings) expect(finding.kind.toLowerCase()).not.toContain("exemplaire");
   });
+  it("finds a private key and the usual tokens, by their kind, without printing them (the security review of chantier 6)", () => {
+    // Assembled at run time: this file never holds a full secret and passes `npm run scan:prive`.
+    const cle = ["-----BEGIN", "PRIVATE KEY-----"].join(" ");
+    const github = ["ghp", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("_");
+    const aws = ["AKIA", "ABCDEFGHIJKLMNOP"].join("");
+    const jwt = [
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6",
+      "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6",
+      "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV",
+    ].join(".");
+    const trouves = scanText([cle, github, aws, jwt, "rien ici"].join("\n"), "f.md", ctx);
+    expect(trouves.map((f) => f.kind)).toEqual(["clé privée", "jeton GitHub", "clé AWS", "jeton JWT"]);
+    expect(trouves.map((f) => f.where)).toEqual(["f.md:1", "f.md:2", "f.md:3", "f.md:4"]);
+    expect(scanText("un mot-clé ordinaire, une clé étrangère, sk-court", "f.md", ctx)).toEqual([]);
+  });
   it("finds an address whose domain is accented, or written with a full-width at sign (G.9)", () => {
     expect(scanText(`écrire à ${mail("jean", "mairie-évry.fr")}`, "f.md", ctx)).toEqual([
       { where: "f.md:1", kind: "adresse e-mail non autorisée (@mairie-évry.fr)" },
@@ -64,7 +79,9 @@ describe("scanText", () => {
     expect(scanText(`écrire à ${mail("contact", "sovermap.com")}`, "f.md", ctx)).toEqual([]);
   });
   it("says where, line by line", () => {
-    expect(scanText("rien\nrien\nvu Exemplaire", "x.md", ctx)).toEqual([{ where: "x.md:3", kind: "mot interdit n° 1" }]);
+    expect(scanText("rien\nrien\nvu Exemplaire", "x.md", ctx)).toEqual([
+      { where: "x.md:3", kind: "mot interdit n° 1" },
+    ]);
   });
   it("matches a whole word only, whatever its case, and a phrase across any run of spaces", () => {
     expect(scanText("EXEMPLAIRE.", "x.md", ctx)).toHaveLength(1);
@@ -76,7 +93,10 @@ describe("scanText", () => {
   });
   it("finds a hash of the old repository by any prefix of 7 to 40 characters, and nothing shorter or longer", () => {
     for (const texte of [empreinte, empreinte.slice(0, 7), `commit ${empreinte.slice(0, 12).toUpperCase()}.`]) {
-      expect(scanText(texte, "x.md", ctx).map((f) => f.kind), texte).toEqual(["empreinte de l'ancien dépôt"]);
+      expect(
+        scanText(texte, "x.md", ctx).map((f) => f.kind),
+        texte,
+      ).toEqual(["empreinte de l'ancien dépôt"]);
     }
     expect(scanText(empreinte.slice(0, 6), "x.md", ctx)).toEqual([]);
     expect(scanText(`${empreinte}${"0".repeat(24)}`, "x.md", ctx)).toEqual([]);
@@ -106,7 +126,12 @@ describe("scanIdentity", () => {
         committerName: "GitHub",
         committerEmail: mail("noreply", "github.com"),
       },
-      { authorName: actions.name, authorEmail: actions.email, committerName: actions.name, committerEmail: actions.email },
+      {
+        authorName: actions.name,
+        authorEmail: actions.email,
+        committerName: actions.name,
+        committerEmail: actions.email,
+      },
       {
         authorName: "dependabot[bot]",
         authorEmail: noreply("49699333", "dependabot[bot]"),
@@ -125,9 +150,10 @@ describe("scanIdentity", () => {
       { authorName: "GitHub", authorEmail: robot.email },
     ];
     for (const b of bad) {
-      expect(scanIdentity({ ...b, committerName: robot.name, committerEmail: robot.email }, "c").length, b.authorName).toBe(
-        1,
-      );
+      expect(
+        scanIdentity({ ...b, committerName: robot.name, committerEmail: robot.email }, "c").length,
+        b.authorName,
+      ).toBe(1);
     }
   });
 });

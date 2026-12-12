@@ -5,8 +5,8 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { gunzipSync } from "node:zlib";
 import { lireDila } from "./dila";
+import { gunzipBorne } from "./gzip";
 import type { Telechargeur } from "./sources";
 import { validerListeFastly } from "./valider";
 import { lireZip } from "./zip";
@@ -25,7 +25,7 @@ export type Source = {
 
 /** A gzip file that opens and is not empty. */
 const gzip = (corps: Buffer): void => {
-  if (gunzipSync(corps).length === 0) throw new Error("fichier gzip vide");
+  if (gunzipBorne(corps).length === 0) throw new Error("fichier gzip vide");
 };
 /** The Référentiel of the DILA: a zip that holds its JSON file of services. */
 const archiveDila = (corps: Buffer): void => {
