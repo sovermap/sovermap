@@ -52,7 +52,7 @@ const PERMIS = [
   "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
   "ElevenlabsBot/1.0",
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
   "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
 ];
 
@@ -200,7 +200,7 @@ describe("the training robots (lib/robots-ia.ts)", () => {
 
   it("refuses Meta's network and ElevenLabs' crawler on every address, never a person's link preview (quota, 12/12/2026)", () => {
     const navigateur =
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
     // Meta's network, with the ordinary name of a browser: refused on the pages and on the other files alike.
     for (const chemin of ["/radiographie/impots.gouv.fr", "/communes/74098-cuvat", "/", "/sitemap.xml", "/en"]) {
       expect(refuseeParLeQuota(AS_META, chemin, navigateur), chemin).toBe(true);
@@ -250,6 +250,31 @@ describe("the training robots (lib/robots-ia.ts)", () => {
         "15169",
         "/communes/74098-cuvat",
         "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      ),
+    ).toBe(false);
+    // The stale Chromes of a fleet of scrapers (13/12/2026): a desktop agent that claims Chrome 140 to 154, refused on every
+    // address; the current ones, the phones and the search engines' robots stay.
+    for (const version of ["149", "150", "151", "152", "153", "154", "140"]) {
+      for (const plateforme of [
+        "Windows NT 10.0; Win64; x64",
+        "Macintosh; Intel Mac OS X 10_15_7",
+        "X11; Linux x86_64",
+      ]) {
+        const perime = `Mozilla/5.0 (${plateforme}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
+        for (const chemin of ["/", "/communes/74098-cuvat", "/en/radiographie/impots.gouv.fr"]) {
+          expect(refuseeParLeQuota("24940", chemin, perime), `${version} ${plateforme} ${chemin}`).toBe(true);
+        }
+      }
+    }
+    for (const version of ["139", "155", "156", "157", "158", "159"]) {
+      const courant = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
+      expect(refuseeParLeQuota("24940", "/communes/74098-cuvat", courant), version).toBe(false);
+    }
+    expect(
+      refuseeParLeQuota(
+        "24940",
+        "/",
+        "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
       ),
     ).toBe(false);
     // The request that probe:prod sends for this refusal is one that the groups refuse.
