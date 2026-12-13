@@ -266,7 +266,7 @@ describe("the training robots (lib/robots-ia.ts)", () => {
         }
       }
     }
-    for (const version of ["155", "156", "157", "158", "159"]) {
+    for (const version of ["139", "155", "156", "157", "158", "159"]) {
       const courant = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
       expect(refuseeParLeQuota("24940", "/communes/74098-cuvat", courant), version).toBe(false);
     }

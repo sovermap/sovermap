@@ -181,9 +181,10 @@ export const GROUPES_ROBOTS_GOURMANDS = [
   // The stale Chromes: about 890 requests in six hours (13/12/2026, read in the CDN's requests by user agent), each a page
   // rendered in full and none served from the cache, from many addresses, all claiming Chrome 149 to 154 on Windows or a
   // Mac (the current Chrome is 158, and a person's browser updates itself within weeks). Their TLS fingerprints (JA4) are
-  // several, one for each version shown, so the rule reads the declared agent. A person on a Chrome of more than three
-  // months ago is refused too: the price of a quota that stops both projects of the team. Googlebot and Bingbot have no
-  // such platform and version in their agent.
+  // several, one for each version shown, so the rule reads the declared agent. A person whose Chrome is several weeks
+  // behind is refused too, and so is a browser built on Chromium that announces itself so (Edge, Opera, Brave): the
+  // price of a quota that stops both projects of the team. Googlebot and Bingbot are spared: their agent carries a
+  // full version number, not the reduced « .0.0.0 » form.
   { conditions: [{ type: "user_agent", op: "re", value: MOTIF_CHROME_PERIME }] },
 ] as const;
 
