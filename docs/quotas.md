@@ -45,6 +45,15 @@
 | Journaux d'exécution | 1 heure de conservation (https://vercel.com/docs/limits) | — | — | l'observabilité garde 12 heures : relever vite après un pic |
 | Tâches planifiées de Vercel | une par jour au plus (https://vercel.com/docs/cron-jobs/usage-and-pricing) | 0 : l'horloge est un Worker de Cloudflare | le déploiement échoue | — |
 
+**Les relevés suivants** (Edge, page Usage de l'équipe ; à ajouter à chaque « fais le point des quotas ») :
+
+| Date (UTC) | CPU actif | Requêtes du CDN | Transfert du CDN vers les fonctions |
+|---|---|---|---|
+| 12/12/2026, 20:10 | 3 h 15 = 81 % | 505 000 = 51 % | 5,7 Go = 57 % |
+| 13/12/2026, 08:10 | 3 h 17 = 82 % | 508 000 = 51 % | 5,75 Go = 57 % |
+
+Sur la dernière heure du 13/12 au matin, après les quatre refus : 37 appels de fonctions et environ 7 secondes de CPU pour le projet (environ 19 secondes par heure avant). La fenêtre de 30 jours ne baisse que lentement : attendu 75 à 90 % vers le 31/12, puis une baisse dès le 09/01/2027, quand le pic du 10/12 en sort.
+
 **Alerte** : le contrôle quotidien ne lit pas ces lignes (aucun jeton ne le peut) : le CPU actif, les requêtes du CDN et le transfert vers les fonctions se relèvent à « fais le point des quotas » et après chaque alerte ; à plus de 50 % d'une ligne, une ligne au journal ; à plus de 70 %, « applique l'urgence du quota ».
 
 ## 2. GitHub (offre Free, organisation, dépôt public)
