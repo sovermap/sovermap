@@ -30,7 +30,7 @@
 |---|---|---|---|---|
 | CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | **3 h 15 = 81 %** de l'équipe ; Sovermap 2 h 26 (75 % de ce total), l'autre projet 48 min | pause de l'équipe | urgence du quota (`docs/urgence.md` § 2) ; la cause du 12/12 : le réseau de Meta et un robot d'ElevenLabs, 27 000 requêtes par jour sans cache ; refusés le soir du 12/12, puis MJ12bot (251 requêtes par heure) et GoogleOther (208 par heure) à leur tour, relevés au pare-feu le 12/12/2026 à 21:40 UTC ; le rythme des dernières heures est d'environ 5 à 8 minutes de CPU actif par jour (estimation, Observabilité de Vercel à 21:40 UTC : environ 85 secondes sur 6 heures et 19 secondes la dernière heure, pour les dix routes les plus lourdes), à relever de nouveau après la publication de la règle |
 | Invocations de fonctions | 1 000 000 (même page) | 394 000 = 39 % | pause | idem |
-| Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | 505 000 = **51 %** | pause | pare-feu ; le CDN garde les fiches 10 minutes |
+| Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | 505 000 = **50,5 %** | pause | pare-feu ; le CDN garde les fiches 10 minutes |
 | Données vers les visiteurs (Fast Data Transfer) | 100 Go (https://vercel.com/docs/plans/hobby) | 7,3 Go = 7 % | pause | pare-feu |
 | Transfert du CDN vers les fonctions (Fast Origin Transfer) | 10 Go (https://vercel.com/docs/plans/hobby) | 5,7 Go = **57 %** | pause | pare-feu ; moins d'appels de fonctions |
 | Mémoire des fonctions | 360 Go-heures (page des fonctions) | 22,5 = 6 % | pause | — |
@@ -49,10 +49,10 @@
 
 | Date (UTC) | CPU actif | Requêtes du CDN | Transfert du CDN vers les fonctions |
 |---|---|---|---|
-| 12/12/2026, 20:10 | 3 h 15 = 81 % | 505 000 = 51 % | 5,7 Go = 57 % |
-| 13/12/2026, 08:10 | 3 h 17 = 82 % | 508 000 = 51 % | 5,75 Go = 57 % |
+| 12/12/2026, 20:10 | 3 h 15 = 81 % | 505 000 = 50,5 % | 5,7 Go = 57 % |
+| 13/12/2026, 08:10 | 3 h 17 = 82 % | 508 000 = 50,8 % | 5,75 Go = 57,5 % |
 
-Sur la dernière heure du 13/12 au matin, après les quatre refus : 37 appels de fonctions et environ 7 secondes de CPU pour le projet (environ 19 secondes par heure avant). La fenêtre de 30 jours ne baisse que lentement : attendu 75 à 90 % vers le 31/12, puis une baisse dès le 09/01/2027, quand le pic du 10/12 en sort.
+CPU de Sovermap par jour (série de la page Usage, 30 jours) : 4 à 5 minutes du 06 au 09/12, 64 le 10/12 (le pic), 24 le 11/12, 14 le 12/12, 1,9 de minuit à 08:10 le 13/12 (après quatre refus) ; l'autre projet, environ 0,6 par jour. Le site n'a ouvert que le 02/12 : presque rien ne sort de la fenêtre de 30 jours avant le 01/01 (39 minutes en tout, du 13/11 au 01/12), donc le CPU de l'équipe ne peut que monter jusqu'à cette date. Au 31/12, l'usage vaut environ 169 + 19 × r minutes (r : CPU de Sovermap par jour ; 169 = les 197 minutes du 13/12, plus 11 pour l'autre projet, moins 39 qui sortent) : r = 4,5 → 255 min = 106 % (pause) ; r = 3 → 226 = 94 % ; r = 2 → 207 = 86 % ; r = 1 → 188 = 78 %. Le pic du 10/12 sort le 09/01/2027. Un cinquième refus (agent de bureau Chrome 140 à 154, ≈ 890 requêtes en six heures, aucune servie par le cache) est posé depuis le 13/12 à 08:33 UTC ; r est à relever dans Edge après lui. Un relevé par semaine jusqu'à la mi-janvier 2027.
 
 **Alerte** : le contrôle quotidien ne lit pas ces lignes (aucun jeton ne le peut) : le CPU actif, les requêtes du CDN et le transfert vers les fonctions se relèvent à « fais le point des quotas » et après chaque alerte ; à plus de 50 % d'une ligne, une ligne au journal ; à plus de 70 %, « applique l'urgence du quota ».
 
