@@ -346,7 +346,7 @@ Le chantier 4 suit `MEGA_C4_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 
 ## C5 — La version 1.2
 
-Le chantier 5 suit `MEGA_C5_sovermap.md` (copie : `Downloads\Sovermap-C3\consignes-C5.md`) ; le journal (`journal-C5.md`) donne le détail daté.
+Le chantier 5 suit `MEGA_C5_sovermap.md` (copie : `Downloads\Sovermap-C3\archives\C5\consignes-C5.md`) ; le journal (`journal-C5.md`) donne le détail daté.
 
 ### Palier 1 : A, B.1, B.3, C, E
 - [x] A.1 identité, copie des consignes, autorisations 38 à 44 et règles 0.2, 0.8, 0.9, 0.10 (PR n° 62) ; A.2 état réel ; A.3 l’e-mail « noindex » de la Search Console (voulu, aucun bogue) ; A.4 plan au journal.
@@ -394,7 +394,7 @@ Le chantier 5 suit `MEGA_C5_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 - [x] J.1 Six jours sur sept publiés avant 12:00 UTC (05 au 10/12/2026 ; fins à 09:15, 09:14, 09:13, 08:44, 05:44, 04:58).
 - [ ] J.1 (suite) Le septième jour (11/12) se lit le 11/12 avant 12:00 UTC (page Qualité, `etat.json`).
 - [x] J.2 Les pannes essayées à blanc (`J2-pannes-de-l-horloge.md`) : 43 tests de l'horloge contre un GitHub simulé ; `fraicheur.yml` lancé exprès en essai au nom du robot (issue d'essai n° 80, refermée) ; e-mail d'essai du Worker `sovermap-horloge` accepté par Cloudflare au tour de 19:00:04 UTC le 10/12/2026 (`ecouter.mjs`), essai retiré par un redéploiement sans essai ; le rejeu ajouté au calendrier du Worker (`horloge/horaires.mjs`).
-- [x] L.4 Ce qui ne se prouve pas ici est écrit dans `LISTE-RELECTURE-1.2.md` : vrai téléphone, lecteur d'écran réel, vrai Safari, INP sur du vrai matériel, bouton retour d'un vrai téléphone, arrivée de l'e-mail, sept jours de collecte.
+- [x] L.4 Ce qui ne se prouve pas ici est écrit dans `archives\C5\LISTE-RELECTURE-1.2.md` : vrai téléphone, lecteur d'écran réel, vrai Safari, INP sur du vrai matériel, bouton retour d'un vrai téléphone, arrivée de l'e-mail, sept jours de collecte.
 
 ### Palier 6 : N (l'audit final) et O (la livraison)
 - [x] N.1 Lighthouse mobile en production, médiane de 5, 12 pages (accueil, une radiographie, un ministère, une société, un département, le journal, en français et en anglais) : 97 à 100, accueil 98 (LCP 2,2 s, TBT 93 à 101 ms, CLS 0).
@@ -403,5 +403,48 @@ Le chantier 5 suit `MEGA_C5_sovermap.md` (copie : `Downloads\Sovermap-C3\consign
 - [x] N.4 Search Console (lue dans Edge) : 470 pages dans l'index ; 8 173 « noindex » voulus ; 2 clics et 1,21 k impressions du 29/11 au 08/12/2026 (les dernières données que l'outil donne). Bing : plan du site analysé sans erreur, chiffres sous 48 heures.
 - [x] N.5 Notes externes du 10/12/2026 : Observatory B+ 80, SSL Labs A+ / A, internet.nl 86 % (les mêmes notes qu'au chantier 4).
 - [x] N.6 Pages légales relues contre `docs/juridique.md` : rien à changer.
-- [x] O.1 à O.3 `rapport-C5.md`, `LISTE-RELECTURE-1.2.md` (18 gestes, éprouvés sur la production : 17 contrôles verts), `GUIDE-ENTRETIEN.md` (rejeu, jetons, règles 0.2, 0.8, 0.9, 0.10) dans `Downloads\Sovermap-C3\`.
-- [x] O.4 La série de questions à cliquer (10/12/2026) : lot 9 validé ; gestes hors du site « Oui » (indexation demandée à Google pour les deux pages clés qui n'étaient pas encore sur Google ; dix autres l'étaient déjà) ; ménage « Oui, tout » : 9 branches locales, l'ancien WebKit de Playwright, le cache de npm, `.next`, 14 fichiers de Téléchargements, 37 éléments archivés, 16 caches de PR fusionnées, 13 anciennes productions de Vercel (la production en cours et les trois précédentes gardées) ; `probe:prod` vert ensuite. Preuve : `MENAGE-C5.md`, `journal-C5.md` (`archives\C5\`).
+- [x] O.1 à O.3 `rapport-C5.md`, `LISTE-RELECTURE-1.2.md` (18 gestes, éprouvés sur la production : 17 contrôles verts), `GUIDE-ENTRETIEN.md` (rejeu, jetons, règles 0.2, 0.8, 0.9, 0.10) dans `Downloads\Sovermap-C3\archives\C5\` (les deux premiers) et `Downloads\Sovermap-C3\` (le guide).
+- [x] O.4 La série de questions à cliquer (10/12/2026) : lot 9 validé ; gestes hors du site « Oui » (indexation demandée à Google pour les deux pages clés qui n'étaient pas encore sur Google ; dix autres l'étaient déjà) ; ménage « Oui, tout » : 9 branches locales, l'ancien WebKit de Playwright, le cache de npm, `.next`, 14 fichiers de Téléchargements, 37 éléments archivés, 16 caches de PR fusionnées, 13 anciennes productions de Vercel (la production en cours et les trois précédentes gardées) ; `probe:prod` vert ensuite. Preuve : `archives\C5\MENAGE-C5.md`, `journal-C5.md` (`archives\C5\`).
+
+## C6 — La version 1.3
+
+Le chantier 6 suit `MEGA_C6_sovermap.md` (copie : `Downloads\Sovermap-C3\archives\C6\consignes-C6.md`) ; le journal (`journal-C6.md`, dans le même dossier) donne le détail daté.
+
+### Palier 1 : A et B (la reprise et l’horloge)
+- [x] A.0 Cause prouvée de la collecte du 11/12/2026 (même code que la veille, chemin réseau dégradé de GitHub : 1,1 à 1,5 domaine par seconde au lieu de 3,2 ; trois régions touchées) et réparation : premier départ de l’horloge à 00:00 UTC, un départ planifié annulé sous une exécution plus ancienne ne retarde plus la nouvelle tentative, le Worker ne se déploie que depuis `main` (PR n° 87 ; rejeu des vraies exécutions des 10 et 11/12 : la nouvelle tentative du 11/12 serait venue à 09:00, pas à 10:45).
+- [x] B.2 La ligne « collecte en retard » à 08:00 UTC dans l’issue et l’e-mail à 12:00 UTC (PR n° 89, script essayé contre un faux `gh`) ; le rejeu seulement de 12:00 UTC à minuit (PR n° 91). L’e-mail de 12:00 n’a pas été envoyé pour de vrai (pas de raison de t’écrire).
+- [x] B.3 Le contrôle quotidien lit la taille du dépôt, le cache des Actions (alerte à 7 Go) et les avis de sécurité de Next.js et de React (PR n° 90). Le retour arrière automatique de Vercel n’existe pas sur l’offre Hobby : remise du précédent à la main (`vercel.mjs rollback`, `docs/urgence.md`).
+- [ ] B.1 Sept jours de suite publiés avant 12:00 UTC : 12/12 à 05:58 et 13/12 à 07:51 UTC (la nuit du 13/12, GitHub a sauté le départ de 00:00 ; l’horloge a relancé à 00:15 puis à 03:30 ; publié à 07:51). Le septième se lit le 18/12/2026 sur la page Qualité. Le but « avant 05:00 » n’est pas tenu.
+- [x] B.6 Mises à jour de sécurité de Dependabot actives ; PR n° 93, 94 et 95 fusionnées (11/12) ; Next.js 16.5.1 n’est pas une version de sécurité d’après le blog de Next.js (lu le 12/12, non appliquée) ; la version de sécurité annoncée du mardi 15/12/2026 s’applique le jour même (`docs/urgence.md` § 5).
+
+### Palier 2 : C (l’incertitude)
+- [x] C.1 L’état de départ du 11/12/2026, par couche, pour l’État et pour tous les domaines (`scripts/mesures/incertitude-c6.ts`, fichier `baseline-c1-11-12-2026.json` du dossier de recherche).
+- [x] C.2 Le second avis quotidien de tous les noms web par Cloudflare 1.1.1.1, d’un autre opérateur que Quad9, après la publication (PR n° 99 ; premier passage le 12/12 : 22 741 noms demandés, 22 729 réponses). Pas de seconde source officielle du lien commune → site (BANATIC laissé de côté), PeeringDB écartée (son usage interdit de reproduire ses données sans permission) : raisons au registre des sources.
+- [x] C.3 L’INPI retenue au registre, depuis le PC seulement (PR n° 98) ; référentiels 0.16, 0.17 et 0.11, dont 63 réseaux et 62 sociétés au lot 13 (PR n° 104) ; un sommet de chaîne à un seul producteur reste « probable ». Lot 14 (PR n° 110, fusionnée le 13/12 à 12:01 UTC : référentiels 0.18 et 0.12, 26 réseaux étrangers dont 4 « confirmé » et 22 « probable », 3 mères trouvées ; il entre avec la collecte du 14/12). Le rejeu du 13/12 (14:32 UTC, règles du dernier état publié : sociétés 0.17, réseaux 0.11) laisse le chiffre de l’État à au moins 10,5 % les 10, 11, 12 et 13/12 ; « non déterminé » 26 → 14, « maison mère non trouvée » 41 → 51.
+- [x] C.4 Les fiches raccourcies gardent leur raison (`pipeline/borner.test.ts`, PR n° 104) : 984 fiches touchées, dont 89 de l’État, aucun champ ajouté au schéma.
+- [x] C.6 Avant / après (même script, les jours des 11 et 13/12/2026) : noms web de tous les domaines, non déterminé 3 325 → 935, confirmé 1 952 → 3 399 ; pour l’État, web confirmé 402 → 402 et non déterminé 26 → 15 ; serveurs de noms de l’État confirmé 486 → 466 (des hôtes passent à « probable » ; la cause n’est pas prouvée, au journal du chantier).
+
+### Palier 3 : D (le globe)
+- [x] D.1 à D.3 (PR n° 92) La France au centre du disque au repos (dérive de 14 à 1,5 degré), fils de 1 à 4 px, plus de fondu des plaques. Preuve : audit sur la production, écart de la France au centre 0,0027 à l’arrivée et 0,0000 après « Recentrer » (seuil 0,03), ordinateur et Pixel 7 ; 199 tests du globe sur Edge, Firefox et WebKit.
+- [x] D.4 Les boutons du globe font déjà 44 px (test) ; pas de refonte.
+
+### Palier 4 : E et F (le design et les défauts visibles)
+- [x] E.3 Menus sur une ligne, titres sur trois lignes au plus, plan du site, journal replié (PR n° 96).
+- [x] F.1 à F.8 La phrase de base, les titres d’onglet, 92 phrases de contrôle traduites, la page Qualité sans codes, recherche et tri des deux tableaux, un carré de niveau par couche, la FAQPage (PR n° 97 ; validateur schema.org : 0 erreur, 0 avertissement).
+- [x] E.1, E.2, E.4 « Brume geste » sur tout le site, sans contour clair autour du globe (choix du propriétaire du 12/12/2026 à la troisième manche, quatre films) : PR n° 103 ; axe 0 défaut sur 30 pages à 1280 et à 360 px, CLS 0, globe à 240 images par seconde avant et après ; relecture neuve, six points corrigés. PR n° 107 : un organisme public à la tête d’un groupe contrôle sa filiale, il n’en est pas la « société mère ».
+
+### Palier 5 : G, H et I (la vitesse, le référencement, les textes)
+- [x] G Lighthouse mobile en production, médiane de 5, poste calme : 12 pages sur 14 à 99 ou 100 (accueil 96 en français et 95 en anglais, pour 98 visé : la scène 3D de 143 ko n’est pas réécrite), CLS 0.
+- [x] H.1 Le titre « Sovermap — Qui héberge l’État ? », la description, « À propos » et le résumé de `llms.txt` (PR n° 101) ; H.4 `/llms-full.txt` en fichier statique, sans les mentions légales (PR n° 111, `tests/llms-full.test.ts`, `probe:prod`).
+- [x] H.3 Six messages sur huit permis (autorisation 46), listés dans `messages-envoyes-C6.md` ; les adresses s’effacent le 11/12/2027.
+- [x] I.1 La déclaration du propriétaire, mot pour mot, au § 2.6 de `docs/juridique.md` ; plus aucune mention de l’IA dans les pages du site. I.3 La relecture neuve de 15 fichiers et 36 pages, 45 constats (PR n° 102).
+
+### Palier 6 : J et K (la sécurité et l’audit)
+- [x] J.1 0 alerte (code scanning, Dependabot, secrets), `npm audit` 0 faille. J.6 La relecture de sécurité (PR n° 105 : `robots.txt` lu avec délai, 512 Kio, https ; les identifiants ne suivent pas une redirection vers un autre hôte ; plafond d’un gzip ; `scan:prive` cherche aussi clés et jetons) ; la limite de `e2e-public` portée de 15 à 25 minutes (PR n° 106).
+- [x] K L’audit neuf sur la production (12/12/2026) : aucun bloquant ; axe 0 défaut sur 34 pages à 1280 et 360 px ; 150 liens internes sur 2 360 tous en 200 ; 52 paires français / anglais sans écart ; Observatory B+ (80), SSL Labs A+ et A, internet.nl 86 % (rien n’a bougé). K.6 non fait.
+
+### Hors brief : le quota de Vercel (12/12/2026)
+- [x] Le CPU actif de l’équipe à 81 % (3 h 15 sur 4 h) : cinq refus au pare-feu, vérifiés en direct (PR n° 108 : le réseau de Meta et le robot d’ElevenLabs ; PR n° 112 : MJ12bot et GoogleOther ; PR n° 114 : les Chrome périmés, agent de bureau Chrome 140 à 154) ; `docs/quotas.md` et les seuils de 50 % et 70 % dans le contrôle quotidien (PR n° 109). Relevé du 13/12 à 08:10 UTC : 82 %. Prévision corrigée : le CPU monte jusqu’au 01/01 (le site a ouvert le 02/12), entre 78 et 106 % au 31/12 selon le CPU de chaque jour, environ 87 % d’après les relevés du 13/12 à 11:45 et 14:34 UTC ; relevé hebdomadaire jusqu’à la mi-janvier 2027.
+
+### L et M (le ménage et la livraison)
+- [x] L Le ménage de fin de chantier (13/12/2026, `points\menage-C6.md`, dans `archives\C6\` : 26 anciennes productions Vercel, 19 caches, environ 3 Go gagnés ; le cache de npm de Windows est signalé) ; M `rapport-C6.md`, `LISTE-RELECTURE-1.3.md` (18 gestes, éprouvés sur la production le 13/12/2026), `GUIDE-ENTRETIEN.md`.
