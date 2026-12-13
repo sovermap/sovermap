@@ -51,6 +51,7 @@
 |---|---|---|---|
 | 12/12/2026, 20:10 | 3 h 15 = 81 % | 505 000 = 50,5 % | 5,7 Go = 57 % |
 | 13/12/2026, 08:10 | 3 h 17 = 82 % | 508 000 = 50,8 % | 5,75 Go = 57,5 % |
+| 13/12/2026, 12:13 (après le ménage) | 3 h 17 = 82 % | 508 000 = 50,8 % | 5,76 Go = 57,6 % |
 
 CPU de Sovermap par jour (série de la page Usage, 30 jours) : 4 à 5 minutes du 06 au 09/12, 64 le 10/12 (le pic), 24 le 11/12, 14 le 12/12, 1,9 de minuit à 08:10 le 13/12 (après quatre refus) ; l'autre projet, environ 0,6 par jour. Le site n'a ouvert que le 02/12 : presque rien ne sort de la fenêtre de 30 jours avant le 01/01 (39 minutes en tout, du 13/11 au 01/12), donc le CPU de l'équipe ne peut que monter jusqu'à cette date. Au 31/12, l'usage vaut environ 169 + 19 × r minutes (r : CPU de Sovermap par jour ; 169 = les 197 minutes du 13/12, plus 11 pour l'autre projet, moins 39 qui sortent) : r = 4,5 → 255 min = 106 % (pause) ; r = 3 → 226 = 94 % ; r = 2 → 207 = 86 % ; r = 1 → 188 = 78 %. Le pic du 10/12 sort le 09/01/2027. Un cinquième refus (agent de bureau Chrome 140 à 154, ≈ 890 requêtes en six heures, aucune servie par le cache) est posé depuis le 13/12 à 08:33 UTC ; À 11:45 UTC le 13/12, Sovermap avait 2 min 11 s depuis minuit (1,9 à 08:10, avant lui), soit r ≈ 2 minutes par jour, et l'autre projet 15 s : prévu environ 205 minutes, 85 %, au 31/12 (90 % si r monte à 2,5), à confirmer sur une journée entière. Un relevé par semaine jusqu'à la mi-janvier 2027.
 
