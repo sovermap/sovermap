@@ -152,6 +152,9 @@ export const AS_META = "32934";
 export const MOTIF_EXCEPTIONS_META =
   "facebookexternalhit|Facebot|meta-externalhit|WhatsApp|meta-webindexer|meta-externalfetcher";
 
+/** A Windows, Mac or Linux desktop agent that claims a Chrome from 140 to 154, in the reduced form of Chrome's own agent. */
+export const MOTIF_CHROME_PERIME = "(Windows NT|Macintosh|X11).*Chrome/(14[0-9]|15[0-4])\\.0\\.0\\.0";
+
 /**
  * The greedy crawlers that the quota rule refuses on every address (chantier 6, 12/12/2026: the team's active CPU of
  * Vercel's Hobby plan stood at 81 % of its 4 hours; read in the project's firewall traffic, the past day's 39,900
@@ -175,6 +178,14 @@ export const GROUPES_ROBOTS_GOURMANDS = [
   // Google's generic crawler, for its teams' research and one-off crawls (it is not Googlebot: it feeds no search result,
   // and its page says it relieves Googlebot's load): 208 requests an hour, read in the firewall traffic on 12/12/2026.
   { conditions: [{ type: "user_agent", op: "sub", value: "GoogleOther" }] },
+  // The stale Chromes: about 890 requests in six hours (13/12/2026, read in the CDN's requests by user agent), each a page
+  // rendered in full and none served from the cache, from many addresses, all claiming Chrome 149 to 154 on Windows or a
+  // Mac (the current Chrome is 158, and a person's browser updates itself within weeks). Their TLS fingerprints (JA4) are
+  // several, one for each version shown, so the rule reads the declared agent. A person whose Chrome is several weeks
+  // behind is refused too, and so is a browser built on Chromium that announces itself so (Edge, Opera, Brave): the
+  // price of a quota that stops both projects of the team. Googlebot and Bingbot are spared: their agent carries a
+  // full version number, not the reduced « .0.0.0 » form.
+  { conditions: [{ type: "user_agent", op: "re", value: MOTIF_CHROME_PERIME }] },
 ] as const;
 
 /**
@@ -188,7 +199,7 @@ export const GROUPES_ROBOTS_GOURMANDS = [
 export const REGLE_PARE_FEU_ENTRAINEMENT = {
   name: "Robots d'entrainement et adresses nettoyees",
   description:
-    "C3-2 : les robots d'entrainement des IA ne lisent pas les radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther.",
+    "C3-2 : robots d'entrainement des IA hors radiographies ; I.0 bis : refus des cles que Next.js retire (__proto__, nextInternalLocale, _rsc sans RSC: 1) et des methodes autres que GET et HEAD ; quota : Meta, ElevenLabs, MJ12bot, GoogleOther, Chrome perime.",
   conditionGroup: [
     ...CHEMINS_SANS_ENTRAINEMENT.map((chemin) => ({
       conditions: [
@@ -238,6 +249,13 @@ export const REFUS_DU_PARE_FEU_PAR_AGENT: readonly DemandePareFeu[] = [
   {
     chemin: "/",
     entetes: { "user-agent": "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)" },
+  },
+  {
+    chemin: "/",
+    entetes: {
+      "user-agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+    },
   },
 ];
 

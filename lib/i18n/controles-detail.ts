@@ -201,6 +201,10 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "une famille (personnes physiques), d'après la seule déclaration « entreprise familiale » de la société elle-même (rapport de responsabilité sociétale de mars 2026) ; la famille n'est pas nommée, aucune société au-dessus n'est écrite",
     "a family (individuals), according to the company’s own “family business” statement alone (March 2026 corporate social responsibility report); the family is not named, no company above it is stated",
   ],
+  "retarus-gmbh": [
+    "une famille (personnes physiques), d'après la seule déclaration « family-owned company » de la société elle-même (rapport ESG de mars 2026) ; la famille n'est pas nommée, aucune société au-dessus n'est écrite",
+    "a family (individuals), according to the company’s own “family-owned company” statement alone (March 2026 ESG report); the family is not named, no company above it is stated",
+  ],
   "groupe-lws": ["personnes physiques", "individuals"],
   "tele2-ab": [
     "société cotée, capital dispersé : son premier actionnaire détient 27,0 % des droits de vote au 31/12/2025, sans majorité, et aucun autre plus de 10 % des actions (rapport annuel de la société)",
