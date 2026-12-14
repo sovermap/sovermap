@@ -64,6 +64,23 @@ test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page"
   expect(new URL(page.url()).pathname).toBe("/societes");
 });
 
+test("menu : rouvert aussitôt fermé, avant que son « retour » arrive, il reste ouvert", async ({ page }) => {
+  await page.goto("/methode");
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  // Closing asks the browser for « back », which arrives a moment later: opened again in between.
+  await sommaire(page).evaluate((s: HTMLElement) => {
+    s.click();
+    setTimeout(() => s.click(), 0);
+  });
+  await page.waitForTimeout(500);
+  expect(await ouvert(page)).not.toBeNull();
+  await page.goBack();
+  await expect.poll(() => ouvert(page)).toBeNull();
+  expect(new URL(page.url()).pathname).toBe("/societes");
+});
+
 test("menu : une page choisie dedans remplace le menu dans l'historique", async ({ page }) => {
   await page.goto("/methode");
   await page.goto("/societes");

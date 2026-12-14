@@ -47,14 +47,26 @@ export function MenuTelephone({ titre, children }: { titre: string; children: Re
             isoles.push(voisin);
           }
     };
+    // « back » arrives a moment after it is asked: the menu may be opened again, or closed once more, before it does.
+    let retour = false;
+    const marquer = () => window.history.pushState({ ...window.history.state, [MARQUE]: true }, "");
     const basculer = () => {
       isoler(details.open);
-      if (quitte.current) return;
-      if (details.open && !marquee()) window.history.pushState({ ...window.history.state, [MARQUE]: true }, "");
-      else if (!details.open && marquee()) window.history.back();
+      if (quitte.current || retour) return;
+      if (details.open && !marquee()) marquer();
+      else if (!details.open && marquee()) {
+        retour = true;
+        window.history.back();
+      }
     };
     const revenir = () => {
       quitte.current = false;
+      if (retour) {
+        // The « back » of a closing: a menu opened again meanwhile takes a new entry, and stays.
+        retour = false;
+        if (details.open && !marquee()) marquer();
+        return;
+      }
       if (details.open && !marquee()) details.open = false;
     };
     const touche = (e: KeyboardEvent) => {
