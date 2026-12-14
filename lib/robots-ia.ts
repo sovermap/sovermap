@@ -159,7 +159,7 @@ export const MOTIF_EXCEPTIONS_META =
  * cache, and 6,400 from « ElevenlabsCrawler »; each page asked once was then a page rendered in full). A decision to
  * lift when the usage stays under half of the limit for seven days (docs/urgence.md, section 2); it does not change
  * what a visitor sees. Never a refusal of a browser's version: the one of the stale Chromes (13/12/2026) also refused
- * real people, and was lifted on 14/12/2026 once a page view no longer cost CPU (chantier 7, B.1).
+ * real people, and became a challenge on the pages still computed on their first visit (14/12/2026, lib/pare-feu.ts).
  */
 export const GROUPES_ROBOTS_GOURMANDS = [
   {
