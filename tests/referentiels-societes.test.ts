@@ -547,7 +547,6 @@ const nouvellesLot15 = [
   "gmo-internet-group",
 ];
 const resolusLot15 = [
-  "namecheap-inc",
   "hexanet",
   "mipih",
   "sanef",
@@ -557,7 +556,15 @@ const resolusLot15 = [
   "squarespace-inc",
   "gmo-z-com-runsystem",
 ];
-const recherchesLot15 = ["tiggee-llc", "i3d-net-bv", "xefi-grand-lyon", "clever-cloud", "xserver-inc"];
+const recherchesLot15 = [
+  "tiggee-llc",
+  "i3d-net-bv",
+  "xefi-grand-lyon",
+  "clever-cloud",
+  "xserver-inc",
+  "namecheap-inc",
+  "gmo-internet-group",
+];
 const luSousLot15 = (cle: string, jour: string): boolean =>
   jour === "2026-12-14" &&
   [...nouvellesLot15, ...resolusLot15, ...recherchesLot15, "digicert-inc", "zayo-group-holdings", "keyyo"].includes(cle);
@@ -2115,10 +2122,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
 
   it("holds the Namecheap and the Afribone on what the registry and their own pages say, the parent not found", () => {
     expect(chaineDepuisAs(22612, tableAs, societes)).toMatchObject({ niveauAs: "probable", niveauSociete: "probable" });
-    // Lot 15 (0.19): a top on one producer (CVC's own page), so it stays « probable »; the project notified in Morocco is
-    // said in the note and not counted.
-    expect(societes.societes["namecheap-inc"]).toMatchObject({ mere: null });
-    expect(hotes("namecheap-inc", "sources_mere")).toEqual(["www.cvc.com"]);
+    // Lot 15 (0.19): an investor's page and a project notified in Morocco are said in the note and not counted.
+    expect(societes.societes["namecheap-inc"]).toMatchObject({ mere: MERE_INCONNUE, sources_mere: [] });
     expect(texteDe("namecheap-inc")).toContain("un projet, non une réalisation, cité ici, non compté");
     expect(chaineDepuisAs(36864, tableAs, societes)).toMatchObject({ niveauAs: "confirmé", niveauSociete: "confirmé" });
     expect(societes.societes["afribone-mali-sa"]).toMatchObject({ pays: "ML", mere: MERE_INCONNUE });
