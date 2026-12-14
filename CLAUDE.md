@@ -87,6 +87,12 @@ Un instrument de mesure public, exact, sobre et beau. En cas de doute : la versi
   - pas de dates de lecture de sources quand la licence ne les demande pas ;
   - pas de date de mesure figée ;
   - ce que la loi ou une licence impose reste, au plus court.
+- **Les quotas** (règle permanente du propriétaire, 14/12/2026, chantier 7, § 0.13) :
+  - Sovermap partage ses quotas gratuits avec mes autres sites. **Sur la fenêtre de chaque quota (jour, mois ou 30 jours glissants), Sovermap ne prend jamais plus de la moitié d'un quota partagé**, et le moins possible de tous. Le CPU de Vercel dépasse déjà ce plafond (2 h 30 sur 4 h, environ 62 %) : B.1 l'y ramène, et le rapport dit à quelle date.
+  - **Une page publique déjà publiée ne déclenche aucun rendu à la demande** : elle est préparée au build, ou rendue une fois par publication puis servie par le cache du CDN. Les routes qui coûtent encore (recherche, API, middleware) sont listées dans `docs/quotas.md`, avec leur coût.
+  - Avant toute action qui consomme un quota en masse (essai de charge, audit sur la production, redéploiement en série, collecte d'essai, téléchargement lourd), lis le quota et son reste ; choisis la voie qui en prend le moins ; écris au journal ce que l'action a pris.
+  - Aucun audit lourd sur la production : Lighthouse, axe et le tour complet se jouent sur une préversion ou en local quand c'est équivalent. Si la préversion est protégée, tu ne crées ni ne copies aucun jeton de contournement et tu ne touches pas à la protection : tu joues en local. Sur la production, seulement le minimum qui prouve (L).
+- **Le dernier chantier** (§ 0.14, 14/12/2026) : Tout ce que tu finis doit marcher sans toi : aucune tâche laissée à moitié, aucun « à faire plus tard » sans date ni alerte, chaque décision écrite là où une session future la trouvera (`CLAUDE.md`, `docs/`, le guide, la sauvegarde).
 
 ## Stack
 - Next.js 16.5 (App Router, Turbopack) · React 19.3 · TypeScript 6.0 strict (la 7 attend `typescript-eslint`) · Tailwind CSS v4 (`@tailwindcss/postcss`, jetons `@theme` dans `app/globals.css`).
@@ -195,3 +201,52 @@ Rien qui demande un compte.
 Tout est noté au journal. Ce qui change une règle va dans « Décisions à relire ».
 
 Ajout du 12/12/2026 (message « SUITE DU CHANTIER 6 », mot pour mot) : AUTORISATION PERMANENTE 51, en plus des 1 à 50, aux mêmes conditions : (51) **Les quotas** : dans Edge, en lecture seule, avec mes sessions déjà ouvertes : les pages d’usage et de limites de l’équipe Vercel (toutes les lignes, mon autre projet compris, sans jamais l’ouvrir ni le toucher), de l’organisation GitHub sovermap (Actions, stockage, cache), de Cloudflare (le Worker de l’horloge et la zone sovermap.com seulement), de Brevo par la clé déjà en place ; pour le seul projet sovermap sur Vercel : lire son observabilité et changer ce qui réduit sa consommation (cache, rendu à la construction, règles de son pare-feu, réglages de fonction comme la durée maximale ou la région), de préférence par le code et le workflow ; ajouter la lecture des usages aux contrôles quotidien et mensuel, avec les jetons déjà en place, sans jamais en créer un nouveau. Jamais : une offre payante, mon autre projet, les membres, la facturation, un jeton nouveau.
+
+Ajout du 14/12/2026 (consignes du chantier 7, mot pour mot) : AUTORISATIONS PERMANENTES 52 à 57, en plus des 1 à 51, aux mêmes conditions :
+
+(52) **Reprise de FINITIONS_C6_1412** :
+- de contact@, par Brevo, un seul message de demande de permission à PeeringDB, à l'adresse qu'il publie pour ce genre de demande : le texte déjà prêt dans les gestes, adapté. Fais de même pour France-IX si sa demande n'est jamais partie (vérifie aux journaux C5 et C6). Mêmes règles que l'autorisation 46 : une fois, jamais de relance, les liens des mentions, « non merci ». Une réponse suit l'autorisation 25 ;
+- Vercel, pour le seul projet sovermap : changer ses règles de pare-feu (retirer une règle, la transformer en limite de débit ou en défi) et ses réglages de cache et de rendu, comme l'autorisation 51.
+
+(53) **Les quotas** :
+- lire dans Edge, en lecture seule, les pages d'usage et de facturation de Vercel, de GitHub (l'organisation et mon compte), de Cloudflare et de Brevo, et l'observabilité du projet sovermap (B.1). Rien de personnel n'est noté (nom, adresse, paiement, nom d'un dépôt ou d'un autre projet). Si une page demande une confirmation d'identité (mode sudo, double facteur), tu n'y réponds pas et tu notes « non lu » ;
+- lire l'usage de Brevo par son API, avec la clé de `.env.local` lue par un tube seulement, jamais affichée (si A.2 la dit absente : par Edge, jamais une clé nouvelle) ;
+- écrire `docs/quotas.md` et les contrôles du workflow quotidien (C.2) ;
+- poser sur le seul projet sovermap le geste d'urgence de C.2, en production seulement quand le fusible s'est déclenché (90 %), et le retirer quand le total repasse sous 70 % ;
+- écrire la règle 0.13 dans `CLAUDE.md`, et le bloc « Quotas partagés » dans ta mémoire de niveau utilisateur (C.3), sans rien de privé.
+
+(54) **Tes outils** :
+- faire l'état des lieux de A.3 ;
+- retirer ou désactiver ce que M.3 permet, après avoir écrit comment le réinstaller ;
+- alléger le `CLAUDE.md` de Sovermap et, dans ta mémoire de niveau utilisateur, seulement ce que tu y as écrit pour Sovermap, selon M.3, sans retirer la substance d'aucune règle, en gardant la version d'avant dans la sauvegarde ;
+- rien de ce qui, au niveau utilisateur, sert aussi à mon autre projet n'est retiré : tu le signales ;
+- jamais l'intégration d'Edge, un crochet de sécurité, les réglages de permissions, ni Claude Code lui-même.
+
+(55) **Le ménage et la sauvegarde** :
+- créer `Sauvegarde Sovermap` sur mon Bureau, y écrire, en faire les PDF. Trouve le vrai chemin du Bureau ; s'il est synchronisé en ligne, dis-le et vérifie que la sauvegarde tient dans l'espace gratuit restant ; sinon, mets-la dans un dossier du PC non synchronisé et dis où ;
+- déplacer de mes Téléchargements vers `archives\` les seuls fichiers nommés en A.1 ;
+- dans Edge, en lecture seule avec ma session GitHub, enregistrer le ZIP de la branche principale de mon ancien dépôt privé dans la sauvegarde, et lire ses réglages pour C.5 ;
+- après la sauvegarde vérifiée, supprimer sur le PC tout ce qui est propre à Sovermap hors du kit de M.1 ;
+- Vercel (projet sovermap) : supprimer les préversions et les anciennes productions selon M.5 ;
+- GitHub (au nom du robot) : le ménage de M.4.
+
+Jamais : `.env.local`, un dossier de clé, le kit, la sauvegarde, un outil partagé, un réglage de compte, Cloudflare, Brevo.
+
+(56) **Le site (chantier 7)** :
+- comme l'autorisation 47 ;
+- en plus : E.3 (la lueur), E.4 (rien ne bouge), F.2 (le globe au pouce, sans le mode d'exploration), l'image fixe du globe refaite (E.1) ;
+- le menu du téléphone selon F.1, ses propositions écrites dans `Downloads\Sovermap-C3\propositions-1.4\`, puis mon choix ;
+- publier les textes nouveaux ou réécrits sans validation (J.5).
+
+(57) **L'autonomie maximale (chantier 7)** : en plus des autorisations 1 à 56, sans jamais sortir du § 0.7 du MEGA C6 et de ce fichier, et sans jamais te donner un droit d'administrateur :
+- **tout ce que ce fichier demande, tu le fais sans me demander**. Tu ne t'arrêtes que pour les cas du § 0.3 (modifié), la question du menu (F.1) et la série finale (O.4) ;
+- **un cas que rien ne prévoit** : choisis la voie la plus prudente qui se rattrape, fais-la, et écris au journal « Décision prise seul : …, parce que … ». Seul ce qui est irréversible et non couvert attend O.4 ;
+- **les sous-agents** : autant qu'il en faut pour les recherches, les lectures lourdes et les relectures neuves, dans le budget du § 0.2 ;
+- **les sources** : chercher et lire sur le web toute source publique et gratuite qui respecte D.2 et D.3 ; écrire ses fiches au registre ; publier les référentiels et la méthode, et les rejouer (règle 0.5) ;
+- **GitHub, au nom du robot** : tout ce que permet l'autorisation 50, et fusionner tes propres PR dès que la CI, CodeQL et les mots interdits sont verts, selon la règle 0.5 ; changer les workflows (déploiement après publication, contrôles de quotas, alertes) avec un essai réel ;
+- **Vercel, projet sovermap seulement** (par la CLI avec le jeton déjà en place, ou dans Edge) : lire l'observabilité et les journaux ; déployer, promouvoir, remettre une production précédente ; changer le rendu, le cache, les en-têtes et le pare-feu (autorisation 52) ; créer, si c'est la voie la plus simple pour B.1, un crochet de déploiement du seul projet sovermap, posé aussitôt comme secret GitHub par un tube, jamais affiché ni écrit ailleurs ; jamais un réglage de l'équipe, des membres, de l'offre ou de la facturation ;
+- **Cloudflare** : seulement le Worker `sovermap-horloge`, et seulement si K trouve un défaut (autorisation 12) ;
+- **Edge, avec mes sessions déjà ouvertes** : lire tout ce qui sert à ce chantier (usages, observabilité, Search Console, Bing, réglages de l'ancien dépôt privé) ; demander l'indexation et renvoyer les plans du site ; archiver mon ancien dépôt privé selon C.5. Jamais une confirmation d'identité, jamais un jeton, une clé ou un mot de passe créé, affiché ou copié (sauf le crochet de déploiement ci-dessus), jamais une suppression de dépôt, de projet, de zone ou de domaine ;
+- **le PC** : installer dans le projet des outils libres et gratuits ; lancer et arrêter tes programmes ; écrire, déplacer et supprimer ce qui est à toi selon M ; ouvrir pour moi, dans l'Explorateur de Windows, les vidéos du menu.
+
+Tout est noté au journal. Ce qui change une règle va dans « Décisions à relire ».
