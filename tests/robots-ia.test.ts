@@ -252,31 +252,20 @@ describe("the training robots (lib/robots-ia.ts)", () => {
         "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
       ),
     ).toBe(false);
-    // The stale Chromes of a fleet of scrapers (13/12/2026): a desktop agent that claims Chrome 140 to 154, refused on every
-    // address; the current ones, the phones and the search engines' robots stay.
-    for (const version of ["149", "150", "151", "152", "153", "154", "140"]) {
+    // No refusal of a browser's version (lifted on 14/12/2026): a desktop or a phone that claims any Chrome is let through.
+    for (const version of ["139", "149", "153", "154", "160"]) {
       for (const plateforme of [
         "Windows NT 10.0; Win64; x64",
         "Macintosh; Intel Mac OS X 10_15_7",
         "X11; Linux x86_64",
+        "Linux; Android 16; Pixel 7",
       ]) {
-        const perime = `Mozilla/5.0 (${plateforme}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
+        const agent = `Mozilla/5.0 (${plateforme}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
         for (const chemin of ["/", "/communes/74098-cuvat", "/en/radiographie/impots.gouv.fr"]) {
-          expect(refuseeParLeQuota("24940", chemin, perime), `${version} ${plateforme} ${chemin}`).toBe(true);
+          expect(refuseeParLeQuota("24940", chemin, agent), `${version} ${plateforme} ${chemin}`).toBe(false);
         }
       }
     }
-    for (const version of ["139", "155", "156", "157", "158", "159"]) {
-      const courant = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`;
-      expect(refuseeParLeQuota("24940", "/communes/74098-cuvat", courant), version).toBe(false);
-    }
-    expect(
-      refuseeParLeQuota(
-        "24940",
-        "/",
-        "Mozilla/5.0 (Linux; Android 16; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36",
-      ),
-    ).toBe(false);
     // The request that probe:prod sends for this refusal is one that the groups refuse.
     for (const { chemin, entetes } of REFUS_DU_PARE_FEU_PAR_AGENT) {
       expect(refuseeParLeQuota("0", chemin, entetes?.["user-agent"] ?? ""), chemin).toBe(true);

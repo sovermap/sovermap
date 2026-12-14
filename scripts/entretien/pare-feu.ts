@@ -4,9 +4,9 @@
 //   npx tsx scripts/entretien/pare-feu.ts regle            the permanent rule as the code defines it
 //                                                          (REGLE_PARE_FEU_ENTRAINEMENT, lib/robots-ia.ts), put in the
 //                                                          draft, over its own identifier only
-//   npx tsx scripts/entretien/pare-feu.ts urgence-a        the emergency rule (a) as the code defines it
-//                                                          (REGLE_URGENCE_ROBOTS, lib/pare-feu.ts: the French and the
-//                                                          English X-rays), over its own identifier only, in its state
+//   npx tsx scripts/entretien/pare-feu.ts defi             the challenge of the stale Chromes (REGLE_DEFI_CHROME,
+//                                                          lib/pare-feu.ts), turned on in the draft, in the slot of
+//                                                          the former emergency rule (a), over its identifier only
 //   npx tsx scripts/entretien/pare-feu.ts apercu           what publishing the draft would change: how many effects,
 //                                                          and their digest
 //   npx tsx scripts/entretien/pare-feu.ts publie <digest>  the draft published, only if its effects still have that
@@ -21,7 +21,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { REGLE_URGENCE_ROBOTS } from "../../lib/pare-feu";
+import { REGLE_DEFI_CHROME } from "../../lib/pare-feu";
 import { REGLE_PARE_FEU_ENTRAINEMENT } from "../../lib/robots-ia";
 import {
   changementsDuBrouillon,
@@ -101,31 +101,26 @@ function principal(): number {
       console.log(`rules update : code ${r.code} (dans le brouillon ; « apercu », puis « publie <empreinte> »)`);
       return r.code === 0 ? 0 : 1;
     }
-    case "urgence-a": {
-      // Rule (a) as the code defines it, over its own identifier only (« rule_urgence_a_… », its name checked), in the
-      // state it has (off, out of an emergency: docs/urgence.md, § 2): once K is online, it covers /en/radiographie/
-      // too (the fresh review of PR 23). Never mixed with another change waiting in the draft.
+    case "defi": {
+      // The challenge takes the slot of the former emergency rule (a) (« rule_urgence_a_… »: Vercel keeps an identifier
+      // when a rule is renamed), always on; its name checked, never mixed with another change waiting in the draft.
       const regles = liste();
       if (regles === null) return 1;
       if (regles.hasDraft !== false) {
-        console.log("pare-feu urgence-a : un brouillon attend déjà ; « apercu », puis le publier ou l'écarter d'abord");
+        console.log("pare-feu defi : un brouillon attend déjà ; « apercu », puis le publier ou l'écarter d'abord");
         return 1;
       }
       const a = (regles.rules ?? []).filter((r) => r.id.startsWith("rule_urgence_a_"));
       const cible = a.length === 1 ? a[0] : undefined;
-      if (cible === undefined || cible.name !== REGLE_URGENCE_ROBOTS.name) {
-        console.log("pare-feu urgence-a : la règle (a) est introuvable ; rien n'est changé");
+      if (
+        cible === undefined ||
+        !["Urgence (a) : robots hors des radiographies", REGLE_DEFI_CHROME.name].includes(cible.name)
+      ) {
+        console.log("pare-feu defi : la règle à remplacer est introuvable ; rien n'est changé");
         return 1;
       }
-      // Its state comes from the CLI's output, read as JSON: kept only when it is a real boolean (the fresh review of
-      // PR 23), never guessed, so the update can never turn the emergency rule on by mistake.
-      const active: unknown = cible.active;
-      if (typeof active !== "boolean") {
-        console.log("pare-feu urgence-a : l'état de la règle (a) n'est pas lisible ; rien n'est changé");
-        return 1;
-      }
-      const regle = JSON.stringify({ ...REGLE_URGENCE_ROBOTS, active });
-      const r = cli("urgence-a", ["rules", "update", cible.id, "--data", regle, "--yes"]);
+      const regle = JSON.stringify({ ...REGLE_DEFI_CHROME, active: true });
+      const r = cli("defi", ["rules", "update", cible.id, "--data", regle, "--yes"]);
       console.log(`rules update : code ${r.code} (dans le brouillon ; « apercu », puis « publie <empreinte> »)`);
       return r.code === 0 ? 0 : 1;
     }

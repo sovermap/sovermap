@@ -101,8 +101,8 @@ export const ID_REGLE_PERMANENTE = "rule_robots_d_entrainement_hors_des_radiogra
 /** What a value of an emergency's command may be: a pattern, or a test. */
 const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
 /**
- * An emergency rule, (a) or (b), by the start of its identifier (« rule_urgence_a_… », « rule_urgence_b_… », read on
- * 30/11/2026): the CLI finds a rule by its exact identifier, then its name, then any piece of either, whatever the case
+ * A rule these commands may change, by the start of its identifier (read on 30/11/2026): « rule_urgence_a_… », which the
+ * challenge of the stale Chromes took over (lib/pare-feu.ts), and the emergency « rule_urgence_b_… »: the CLI finds a rule by its exact identifier, then its name, then any piece of either, whatever the case
  * (its resolveRule), so a piece of the permanent rule's identifier would reach it (the third fresh review of PR 22).
  * @param {string} v
  */
