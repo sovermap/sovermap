@@ -217,6 +217,9 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   - si un texte devait contenir une affirmation sur une personne, ou un chiffre que la page ne prouve pas, il ne serait pas publié avant la relecture, et la question serait posée au propriétaire ;
   - aucune mention d'une IA ne reste sur le site, en français comme en anglais, ni dans `llms.txt`, ni dans les données (contrôlé le 11/12/2026) ; si la loi devait un jour en exiger une sur une page, ce serait la seule exception, et le propriétaire en serait prévenu ;
   - les pages de données (Atlas, radiographies, listes, cartes) sont produites par le code à partir des données, sans système d'IA au moment de la publication (point 130) ; leurs phrases fixes suivent la même règle de relecture.
+- **La déclaration du 14/12/2026** (chantier 7, J.5). Le propriétaire déclare, ce jour : « J'ai relu tous les textes du site publiés à ce jour. Ils sont publiés sous mon contrôle éditorial et ma responsabilité de directeur de la publication. Je relis en continu les textes nouveaux ou réécrits, à partir de `RELECTURE-TEXTES.md`, et je fais corriger sans délai ce qui doit l'être. » Elle s'ajoute à celle du 11/12/2026.
+  - **Le fondement** : le même (art. 50, § 4, exception) : un examen humain des textes publiés à ce jour, et une personne, nommée aux mentions légales, qui en assume la responsabilité éditoriale.
+  - **Le risque qui reste** : le même : un texte nouveau ou réécrit après le 14/12/2026 peut être en ligne avant que le propriétaire l'ait relu.
 - Jusqu'au 07/12/2026, la mention était sur les pages dont le texte informe le public sur une question d'intérêt public, parce que le propriétaire ne les avait pas relues (l'historique : celui du dépôt).
 - L'exclusion de l'usage « personnel et non professionnel » (art. 2, § 10 ; point 19) n'est pas invoquée.
 - Pour les visuels : jamais d'image réaliste d'un lieu, d'une personne ou d'une entité existants.

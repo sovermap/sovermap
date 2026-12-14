@@ -28,8 +28,10 @@ async function filmer(page: Page, agir: () => Promise<unknown>): Promise<string[
     void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
   });
   await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
+  // The image of the page as it stands is in hand before anything is done.
+  await expect.poll(() => vues.length).toBeGreaterThan(0);
   await page.waitForTimeout(300);
-  const depart = vues.length === 0 ? 0 : Math.max(...vues.map((v) => v.t));
+  const depart = Math.max(...vues.map((v) => v.t));
   const debut = Date.now() / 1000;
   await agir();
   await page.waitForTimeout(2000);
