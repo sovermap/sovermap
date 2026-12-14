@@ -10,6 +10,8 @@ const NBSP = " ";
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
 const REVISION_C5 = "2026-12-08";
+/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+const REVISION_C7 = "2026-12-14";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -854,7 +856,7 @@ export const confidentialite: PageDeTexte = soignee({
   // privacy policy; none gives a retention period; the two reviews of PR 11). 01/12/2026: the publisher named on the
   // legal notices; Brevo, read that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the
   // page).
-  revision: REVISION_C5,
+  revision: REVISION_C7,
 });
 
 /** Every text page, in the order of the site's footer. */
@@ -983,11 +985,11 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, sur Légifrance ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
       ],
       [
-        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026).",
+        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026), conditions (mise à jour du 19 octobre 2026) et page des droits d’auteur (vercel.com/legal/dmca-policy).",
       ],
       ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025)."],
     ],
-    revision: REVISION_C5,
+    revision: REVISION_C7,
     horsIndex: true,
   });
 }

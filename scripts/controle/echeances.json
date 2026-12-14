@@ -57,9 +57,9 @@
     },
     {
       "genre": "vie-privee",
-      "nom": "effacer les e-mails reçus et envoyés depuis plus d'un an (page Confidentialité)",
-      "fin": "2027-12-02",
-      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ ; Claude Code efface du journal les adresses des destinataires des messages envoyés ; puis la date avance d'un an"
+      "nom": "effacer les e-mails reçus et envoyés depuis plus de onze mois (page Confidentialité)",
+      "fin": "2027-11-02",
+      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ de plus de onze mois ; les adresses des destinataires sont effacées du journal ; puis la date avance d'un mois"
     }
   ]
 }

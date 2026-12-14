@@ -805,7 +805,7 @@ jobs:
           # (rejeu/), which rejeu.yml writes apart from the day's state.
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name journal ! -name territoires ! -name rejeu -exec rm -rf {} +
           # The artifact is data only: a .git folder slipped into it must never reach this checkout, which can write.
-          rm -rf ../collecte/sortie/.git
+          find ../collecte/sortie -name .git -prune -exec rm -rf {} +
           cp -a ../collecte/sortie/. ./
           git add --all -- README.md vercel.json etat.json noms domaines index agregats journal schemas
           if git diff --cached --quiet; then

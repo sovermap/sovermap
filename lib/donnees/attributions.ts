@@ -98,6 +98,7 @@ export function attributionsDe(
   // The territories: the local directory's state, written by the collection, and the COG, when the day has them.
   const territoires = objet(etat.brut["territoires"]);
   const annuaire = jour(territoires?.["annuaire"]);
+  const copieAnnuaire = jour(territoires?.["annuaireCopie"]);
   // IPtoASN and GLEIF are named when the day used them; no licence dates them (E.3 of chantier 5).
   const psl = jour(regles?.["psl"]);
   const premiere = listes[0];
@@ -114,7 +115,7 @@ export function attributionsDe(
       sig === undefined ? null : t.sig(date(sig)),
       mesr === undefined ? null : t.mesr(date(mesr)),
       demarches === null ? null : t.observatoire(String(demarches.edition), demarches.periode),
-      annuaire === null ? null : t.annuaire(date(annuaire)),
+      annuaire === null ? null : t.annuaire(date(annuaire), copieAnnuaire === null ? null : date(copieAnnuaire)),
       territoires === null ? null : t.cog,
       sirene === null ? null : t.sirene(sirene),
       ripe === undefined ? null : t.ripe(date(ripe)),

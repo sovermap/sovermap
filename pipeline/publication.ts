@@ -323,7 +323,12 @@ const disjoints = <T>(a: Set<T>, b: Set<T>): boolean => [...a].every((x) => !b.h
  * classified with today's rules, already said what today says. The networks are facts of the IPtoASN table: the caller
  * asks for this only when the published state and today were read with the same copy of it.
  */
-function demenagementsCertains(jour: Etat, veille: Etat, publie: Etat): Changement[] {
+function demenagementsCertains(
+  jour: Etat,
+  veille: Etat,
+  publie: Etat,
+  societeDe: (as: number) => string | undefined,
+): Changement[] {
   const changements: Changement[] = [];
   for (const [domaine, d] of jour.domaines) {
     const avant = publie.domaines.get(domaine);
@@ -343,6 +348,8 @@ function demenagementsCertains(jour: Etat, veille: Etat, publie: Etat): Changeme
       const x = faits(avant, webAvant, couche);
       const y = faits(d, web, couche);
       if (x === null || y === null || !disjoints(x.reseaux, y.reseaux) || !disjoints(x.societes, y.societes)) continue;
+      // An old network that today's table gives to one of today's companies: the company was only named otherwise.
+      if ([...x.reseaux].some((as) => y.societes.has(societeDe(as) ?? ""))) continue;
       changements.push({ domaine, couche, avant: a[couche], apres: b[couche] });
     }
   }
@@ -361,6 +368,7 @@ export function bilan(
   publie: Etat | null,
   reglesChangees: boolean,
   memesReseaux = false,
+  societeDe: (as: number) => string | undefined = () => undefined,
 ): Bilan {
   // Layer by layer, like the journal: a layer undetermined on either side (a failure, no MX…) is not compared.
   const comparer = (): Bilan["disjoncteur"] => {
@@ -424,8 +432,9 @@ export function bilan(
   for (const [domaine, d] of jour.domaines) domaines.set(domaine, garder(domaine, d, veille?.domaines, base.domaines));
 
   const certainsSeulement = reglesChangees && veille !== null && memesReseaux;
-  const changements: Changement[] = certainsSeulement ? demenagementsCertains(jour, veille, publie) : [];
-  if (!(reglesChangees && veille !== null)) {
+  const changements: Changement[] = certainsSeulement ? demenagementsCertains(jour, veille, publie, societeDe) : [];
+  // New rules and no yesterday (the cache lost): nothing to compare with that would not carry the rules' effect.
+  if (!reglesChangees) {
     for (const [domaine, d] of domaines) {
       const avant = base.domaines.get(domaine);
       if (avant === undefined) continue;

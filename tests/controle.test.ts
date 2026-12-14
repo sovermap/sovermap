@@ -128,7 +128,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
     expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
     // The yearly erasure the privacy page promises (chantier 7, J.4).
-    expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-12-02")).toBe(true);
+    expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-11-02")).toBe(true);
   });
 
   it("warns of a source read by hand 30 days before, like a token", () => {

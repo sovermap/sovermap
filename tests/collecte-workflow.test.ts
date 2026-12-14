@@ -137,8 +137,8 @@ describe("the collection's workflow", () => {
     const publier = tache("publier");
     expect(publier).toContain("cp -a ../collecte/sortie/. ./");
     // No .git folder of the artifact reaches the checkout that writes the data branch.
-    expect(publier.indexOf("rm -rf ../collecte/sortie/.git")).toBeGreaterThan(-1);
-    expect(publier.indexOf("rm -rf ../collecte/sortie/.git")).toBeLessThan(publier.indexOf("cp -a ../collecte/sortie/. ./"));
+    expect(publier.indexOf("find ../collecte/sortie -name .git -prune -exec rm -rf {} +")).toBeGreaterThan(-1);
+    expect(publier.indexOf("find ../collecte/sortie -name .git -prune -exec rm -rf {} +")).toBeLessThan(publier.indexOf("cp -a ../collecte/sortie/. ./"));
     expect(publier).not.toContain("diagnostic");
   });
 

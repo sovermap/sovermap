@@ -221,6 +221,11 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
       ["d2.example", "adresses"],
     ]);
     expect(JSON.parse(journal("2026-11-22", b)).certainsSeulement).toBe(true);
+    // Today's table gives the old network to the new company: only its name changed, nothing moved.
+    const memeSocieteNommee = bilan(demenage, demenage, publie, true, true, (as) => (as === 64496 ? "cloud-us" : undefined));
+    expect(memeSocieteNommee.changements).toEqual([]);
+    // New rules and the cache lost: nothing is journalled, the rules' effect would be in it.
+    expect(bilan(demenage, null, publie, true, true).changements).toEqual([]);
     // Seen today only: yesterday still said the published hosting.
     expect(bilan(demenage, publie, publie, true, true).changements).toEqual([]);
     // Another network table: nothing is compared, and the day's file does not say it was.

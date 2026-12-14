@@ -16,6 +16,8 @@ const NBSP = " ";
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
 const REVISION_C5 = "2026-12-08";
+/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+const REVISION_C7 = "2026-12-14";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -873,7 +875,7 @@ export const confidentialite: PageDeTexte = soignee({
   // 30/11/2026: as the French: what Vercel's documents say of the logs (the reviews of PR 11). 01/12/2026: as the
   // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
   // budget leave the page).
-  revision: REVISION_C5,
+  revision: REVISION_C7,
 });
 
 export const sources: PageDeTexte = soignee({
@@ -1002,10 +1004,10 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
       [
         "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
       ],
-      ["Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026)."],
+      ["Vercel, privacy policy (updated on 1 June 2026), terms (updated on 19 October 2026) and copyright policy page (vercel.com/legal/dmca-policy)."],
       ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ],
-    revision: REVISION_C5,
+    revision: REVISION_C7,
     horsIndex: true,
   });
 }

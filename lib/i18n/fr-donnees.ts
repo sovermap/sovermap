@@ -105,8 +105,8 @@ export const donneesOuvertes = {
     amf: (periode: string) =>
       `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), documents ${periode}, Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
     /** Card 50: the local directory the territories come from, with the date of its state. */
-    annuaire: (date: string) =>
-      `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales (copie retraitée par la DINUM), mise à jour du ${date}, Licence Ouverte${NBSP}2.0.`,
+    annuaire: (date: string, copie: string | null) =>
+      `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     /** Card 52: the official communes, departments and regions. */
     cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
     ueCcBy: (annee: string) =>

@@ -1044,7 +1044,7 @@ async function principal(): Promise<number> {
     publie !== null &&
     publie.meta.versions.regles.iptoasn === regles.iptoasn &&
     publie.meta.versions.regles.sousZoneInterne === regles.sousZoneInterne;
-  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux);
+  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux, (as) => ref.tableAs.as[String(as)]?.societe);
 
   // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
   // (territoires/annuaire/, published by annuaire.yml) and the official communes of the COG (referentiels/cog/). Not a
@@ -1059,10 +1059,13 @@ async function principal(): Promise<number> {
   );
   // The date of the directory's state (its own description of the copy), for the attribution (card 50).
   const copieAnnuaire = annuaire === null ? null : path.join(path.dirname(annuaire), "copie.json");
-  const etatAnnuaire =
+  const copieLue =
     copieAnnuaire !== null && existsSync(copieAnnuaire)
-      ? (lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8"))?.etat ?? null)
+      ? lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8"))
       : null;
+  const etatAnnuaire = copieLue?.etat ?? null;
+  // And the date of the DINUM's copy that was read (its latest commit), which the attribution names too.
+  const dateCopie = copieLue?.fichiers.map((f) => f.date.slice(0, 10)).sort().at(-1) ?? null;
   const nomsParDomaine = new Map<string, string[]>([...b.etat.domaines.keys()].map((d) => [d, [d]]));
   for (const [nom, e] of b.etat.noms) nomsParDomaine.get(e.domaine)?.push(nom);
   const territoires = territoiresDesDomaines(
@@ -1405,6 +1408,7 @@ async function principal(): Promise<number> {
       guichets: publies.guichets.length,
       lignesEcartees: publies.ecartees,
       ...(etatAnnuaire === null ? {} : { annuaire: etatAnnuaire }),
+      ...(dateCopie === null ? {} : { annuaireCopie: dateCopie }),
       domaines: territoires.size,
       communes: [...territoires.values()].filter((t) => t.commune !== null).length,
       groupements: [...territoires.values()].filter((t) => t.groupement !== null).length,

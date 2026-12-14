@@ -64,4 +64,6 @@ Sovermap est un site indépendant, sans lien avec l’État ni avec les sociét�
 
 ## In English
 
+Data: [Licence Ouverte 2.0](LICENCE-DONNEES.md) (the French Open Licence), except the organisation names taken from the RIPE database, which follow its terms.
+
 Sovermap (“Who hosts the French State?”) is an independent, open measuring instrument. Every day it records, for each French public-sector website, which network serves it, which company operates that network, the company’s ultimate parent and the country of each headquarters, and the share of State websites that depend on companies headquartered outside the European Union. It never geolocates IP addresses, publishes its sources and method, and sets no cookie. The site has been open since 2 December 2026 and its data is published daily. Code: EUPL 1.2. Data: Licence Ouverte 2.0 (Etalab).
