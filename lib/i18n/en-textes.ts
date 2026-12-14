@@ -711,7 +711,7 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version of the method: 0.5.1."] }],
+      blocs: [{ paragraphe: ["Version of the method: 0.5.2."] }],
     },
   ],
   sources: [
