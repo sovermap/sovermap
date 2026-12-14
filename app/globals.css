@@ -467,6 +467,12 @@
       display: block;
     }
 
+    /* The menu's target is 48 px (F.1): the header keeps the height it had, so that the first screen of the smallest phone
+       still holds the globe, its legend and « How to read it ». */
+    .entete {
+      padding-block: 0.375rem;
+    }
+
     html:has(.navigation-compacte[open]) {
       overflow: hidden;
     }
