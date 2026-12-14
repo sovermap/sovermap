@@ -347,10 +347,6 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "personnes physiques : deux familles détiennent l'essentiel du capital, selon le Groupe Chevrillon",
     "individuals: two families hold most of the capital, according to Groupe Chevrillon",
   ],
-  "worldstream-bv": [
-    "Freshstream (société de capital-investissement) détient la majorité depuis 2024, selon Worldstream ; les fondateurs, des personnes physiques, gardent une part minoritaire",
-    "Freshstream (a private equity firm) has held the majority since 2024, according to Worldstream; the founders, individuals, keep a minority stake",
-  ],
   ibm: [
     "cotée à New York ; aucune société ne la consolide, selon GLEIF",
     "listed in New York; no company consolidates it, according to GLEIF",

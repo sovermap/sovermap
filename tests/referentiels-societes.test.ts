@@ -576,10 +576,10 @@ const luSousLot15 = (cle: string, jour: string): boolean =>
 const nouvellesLot16 = [
   "chevrillon-compagnie",
   "groupe-alsatis",
-  "fiducial",
   "groupe-itp",
   "gplexpert",
   "worldstream-bv",
+  "watch-bidco",
   "nsone-inc",
   "ibm",
   "rackspace-technology-global",
@@ -600,7 +600,7 @@ const nouvellesLot16 = [
   "adsn",
   "grand-besancon-metropole",
 ];
-const resolusLot16 = ["heliaq", "alsatis-services", "fiducial-informatique"];
+const resolusLot16 = ["heliaq", "alsatis-services"];
 const asLot16 = [
   "7684",
   "8368",
@@ -3234,7 +3234,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     expect(cles("n-able-technologies-inc")).toEqual(["n-able-inc"]);
     expect(sourcesDe("n-able-technologies-inc")[1]?.titre).toContain("près de trois ans");
     expect(cles("ntirety-inc")).toEqual([]);
-    expect(cles("alienor-net-sarl")).toEqual(["aquitem", "fiducial-informatique", "fiducial"]);
+    expect(cles("alienor-net-sarl")).toEqual(["aquitem", "fiducial-informatique"]);
     expect(sourcesDe("alienor-net-sarl").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
     expect(sourcesDe("aquitem").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
     // A presidency read at Sirene is in the note and never a source of the link.
@@ -4468,12 +4468,13 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
     }
   });
 
-  it("writes each new link « probable » on one producer, and Heliaq's « confirmé » on the authority and the group", () => {
+  it("writes each new link « probable » on one producer", () => {
     const meres = {
       "alsatis-services": "groupe-alsatis",
-      "fiducial-informatique": "fiducial",
       gplexpert: "groupe-itp",
       "nsone-inc": "ibm",
+      heliaq: "chevrillon-compagnie",
+      "worldstream-bv": "watch-bidco",
       "rackspace-technology-global": "rackspace-technology",
       "tucows-com-co": "tucows-inc",
     };
@@ -4482,8 +4483,8 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
       expect(niveauSources(societes.societes[cle]?.sources_mere ?? []), cle).toBe("probable");
       expect(societes.societes[cle]?.note, cle).toMatch(/^Lien « probable »/);
     }
-    expect(societes.societes["heliaq"]).toMatchObject({ mere: "chevrillon-compagnie" });
-    expect(hotes("heliaq", "sources_mere")).toEqual(["www.autoritedelaconcurrence.fr", "www.groupechevrillon.com"]);
+    // The authority names « Koesio Corporate IT », never Heliaq: no permitted source outside the group bridges the two.
+    expect(hotes("heliaq", "sources_mere")).toEqual(["www.groupechevrillon.com"]);
     expect(recherchee("heliaq")).toBeUndefined();
   });
 
@@ -4491,7 +4492,6 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
     const sommets = nouvellesLot16.filter((cle) => societes.societes[cle]?.mere === null);
     expect(sommets).toEqual([
       "chevrillon-compagnie",
-      "worldstream-bv",
       "ibm",
       "rackspace-technology",
       "tucows-inc",
@@ -4504,8 +4504,8 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
     }
     for (const cle of ["adsn", "grand-besancon-metropole"])
       expect(societes.societes[cle]?.controle, cle).not.toMatch(/société/);
-    // The GLEIF record of Worldstream names an intermediate company: it stays in the note, never a second producer.
-    expect(hotes("worldstream-bv", "sources_mere")).toEqual(["www.worldstream.com"]);
+    // GLEIF names Worldstream's direct parent: no top is written above it.
+    expect(hotes("worldstream-bv", "sources_mere")).toEqual(["api.gleif.org"]);
   });
 
   it("dates the parents it did not find, and writes none that the pages only suggest", () => {

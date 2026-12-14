@@ -241,10 +241,6 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Détenue surtout par des familles, selon son groupe.",
     "Mostly owned by families, according to its group.",
   ],
-  "worldstream-bv": [
-    "Détenue en majorité par un investisseur, Freshstream, selon elle.",
-    "Majority held by an investor, Freshstream, by its own account.",
-  ],
   ibm: COTEE,
   "rackspace-technology": [
     "Société cotée, contrôlée par des fonds d’Apollo, selon elle.",
