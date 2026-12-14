@@ -86,6 +86,8 @@ export const DUREE_ETAT_S = 300;
 export const ATTENTE_MS = 60_000;
 export const FICHIERS_EN_MEMOIRE = 2000;
 const DELAI_LECTURE_MS = 8000;
+const ESSAIS_DE_CONSTRUCTION = 3;
+const ATTENTE_DE_CONSTRUCTION_MS = 500;
 const TAILLE_MAX = 2 * 1024 * 1024;
 /** The files published apart from the day's state (they carry their own checksum), and how long a copy is kept: six hours. */
 const FICHIERS_A_PART: ReadonlySet<string> = new Set(["rejeu/historique-rejoue.json"]);
@@ -225,7 +227,22 @@ export class LecteurDonnees {
     this.#pausesChemin.set(chemin, maintenant + ATTENTE_MS);
   }
 
+  /** While the pages are prepared, a read that fails is tried twice more: a passing fault would stop the whole build. */
   async #lire(chemin: string): Promise<string> {
+    if (this.#deps.exiger !== true) return this.#lireUneFois(chemin);
+    for (let essai = 1; ; essai++) {
+      try {
+        return await this.#lireUneFois(chemin);
+      } catch (erreur) {
+        if (essai === ESSAIS_DE_CONSTRUCTION) throw erreur;
+        await new Promise((fini) => setTimeout(fini, essai * ATTENTE_DE_CONSTRUCTION_MS));
+        this.#pause = 0;
+        this.#pausesChemin.delete(chemin);
+      }
+    }
+  }
+
+  async #lireUneFois(chemin: string): Promise<string> {
     const maintenant = this.#deps.maintenant();
     // Within a pause, nothing is asked (the failure that started it was logged).
     if (maintenant < this.#pause || maintenant < (this.#pausesChemin.get(chemin) ?? 0)) {

@@ -86,7 +86,13 @@ function partage(horloge: { t: number }) {
   return { entrees, memoriser };
 }
 
-type Options = { env?: Record<string, string>; memoriser?: Memoriser; horloge?: { t: number }; fichiers?: number };
+type Options = {
+  env?: Record<string, string>;
+  memoriser?: Memoriser;
+  horloge?: { t: number };
+  fichiers?: number;
+  exiger?: boolean;
+};
 
 function lecteur(g: GitHub, options: Options = {}) {
   const journal: string[] = [];
@@ -98,6 +104,7 @@ function lecteur(g: GitHub, options: Options = {}) {
     journal: (ligne) => journal.push(ligne),
     memoriser: options.memoriser ?? direct,
     ...(options.fichiers === undefined ? {} : { fichiersEnMemoire: options.fichiers }),
+    ...(options.exiger === undefined ? {} : { exiger: options.exiger }),
   });
   return { l, journal, horloge };
 }
@@ -246,6 +253,14 @@ describe("the site's reading of the data (B.9)", () => {
     horloge.t += ATTENTE_MS - 1000;
     await l.etat();
     expect(g.lus).toEqual(["etat.json"]);
+  });
+
+  it("while the pages are prepared, tries a failed read again, then stops the build", async () => {
+    const g = github();
+    g.fichiers.set("etat.json", 500);
+    const { l } = lecteur(g, { exiger: true });
+    await expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
+    expect(g.lus).toEqual(["etat.json", "etat.json", "etat.json"]);
   });
 
   it("reads a fragment through its folder's checksums, once per checksum", async () => {
