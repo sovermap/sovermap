@@ -28,7 +28,7 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
 /** The last seven days (B.4): published, when it ended and how long it took; a day not published is marked as such. */
 export function JoursRecents({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
-  const { date, heureUtc, minutes } = formats(langue);
+  const { dateCourte, heureUtc, minutes } = formats(langue);
   const jours = derniersJours(q);
   // No history published yet (the state of a day before the first collection of the new code): no section, never a
   // « not published » for days the page knows nothing about.
@@ -50,7 +50,7 @@ export function JoursRecents({ q, langue }: { q: Qualite; langue: Langue }) {
           {jours.map(({ date: jour, jour: collecte }) => (
             <tr key={jour}>
               <th scope="row" className="valeur">
-                {date(`${jour}T00:00:00Z`)}
+                {dateCourte(`${jour}T00:00:00Z`)}
               </th>
               <td>{collecte === null ? t.jours7.nonPublie : t.jours7.publiee}</td>
               <td className="valeur">{collecte === null ? "—" : t.heureUtc(heureUtc(collecte.fin))}</td>

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dateEn,
+  dateEnCourte,
   dateFr,
   formats,
   heureUtc,
@@ -31,6 +32,9 @@ describe("the English formats", () => {
     expect(dateEn("2026-11-21T23:59:59.000Z")).toBe(`21${INSECABLE}November${INSECABLE}2026`);
     expect(dateEn("2026-01-05")).toBe(`5${INSECABLE}January${INSECABLE}2026`);
     expect(dateEn("hier")).toBe("");
+    // For a narrow column (the last seven days of the Quality page on a small phone).
+    expect(dateEnCourte("2026-12-14")).toBe(`14${INSECABLE}Dec${INSECABLE}2026`);
+    expect(dateEnCourte("hier")).toBe("");
   });
 
   it("writes the days as Intl does, for every day from 2020 to 2035 (the months are written in the code, not built by Intl)", () => {

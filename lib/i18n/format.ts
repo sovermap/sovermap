@@ -68,12 +68,35 @@ export const minutesEn = (n: number): string => `${nombreEn(n)}${INSECABLE}min`;
  * first seconds (it was a constant of this module, made at its load), for a day written in three words (measured in Edge
  * on the home, 05/12/2026). `tests/i18n-format.test.ts` proves the same words as Intl's for every day from 2020 to 2035.
  */
-const MOIS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+const MOIS_EN = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
 
 /** « 2026-11-21 », or an ISO time → « 21 November 2026 » (its UTC day, never cut); an unreadable value → « ». */
 export function dateEn(iso: string): string {
   const d = jour(iso);
-  return d === null ? "" : `${d.getUTCDate()}${INSECABLE}${MOIS_EN[d.getUTCMonth()] ?? ""}${INSECABLE}${d.getUTCFullYear()}`;
+  return d === null
+    ? ""
+    : `${d.getUTCDate()}${INSECABLE}${MOIS_EN[d.getUTCMonth()] ?? ""}${INSECABLE}${d.getUTCFullYear()}`;
+}
+
+/** The same with the month cut to three letters, for a column of a narrow table: « 14 Dec 2026 ». */
+export function dateEnCourte(iso: string): string {
+  const d = jour(iso);
+  return d === null
+    ? ""
+    : `${d.getUTCDate()}${INSECABLE}${(MOIS_EN[d.getUTCMonth()] ?? "").slice(0, 3)}${INSECABLE}${d.getUTCFullYear()}`;
 }
 
 /** The formats of a language. */
@@ -82,12 +105,14 @@ export type Formats = {
   pourcent: (n: number, decimales?: number) => string;
   minutes: (n: number) => string;
   date: (iso: string) => string;
+  /** For a narrow column: the same day, in less room. */
+  dateCourte: (iso: string) => string;
   heureUtc: (iso: string) => string;
 };
 
 const FORMATS: Readonly<Record<Langue, Formats>> = {
-  fr: { nombre, pourcent, minutes, date: dateFr, heureUtc },
-  en: { nombre: nombreEn, pourcent: pourcentEn, minutes: minutesEn, date: dateEn, heureUtc },
+  fr: { nombre, pourcent, minutes, date: dateFr, dateCourte: dateFr, heureUtc },
+  en: { nombre: nombreEn, pourcent: pourcentEn, minutes: minutesEn, date: dateEn, dateCourte: dateEnCourte, heureUtc },
 };
 
 /** The formats of a language: the French ones above, or the English ones. */
