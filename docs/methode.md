@@ -436,6 +436,12 @@ Les maisons mères sont à confirmer par GLEIF et par un registre (partie C).
     - **un actionnaire minoritaire ou le portefeuille d'un investisseur ne sont pas un maillon** (DigiCert, Zayo) ;
     - **recherches sans résultat, datées du 14/12/2026** : Tiggee, i3D.net, Xefi Grand Lyon, Clever Cloud, XServer, Namecheap et GMO Internet Group restent « maison mère non trouvée ».
     **Effet attendu** : quelques dizaines de sites passent de « maison mère non trouvée » à « probable » ; la première collecte qui emploie ces versions (essai réel, puis rejeu) le mesure.
+30. **Les référentiels 0.20 et 0.13** (14/12/2026, la table des sociétés en 0.20 et celle des AS en 0.13 ; méthode 0.5.2) : des maisons mères trouvées depuis la version précédente, et les réseaux des domaines suivis que la table des AS ne reliait à aucune société.
+    - **trente-neuf réseaux** : des réseaux de sociétés déjà dans la table (« probable », un seul producteur à la ligne) ; « NSONE Inc » vers NSONE (NS1), puis IBM ; les deux réseaux de Rackspace ; et dix-sept réseaux de sociétés et d'organismes ajoutés, « confirmé » quand le registre et Sirene ou GLEIF concordent ;
+    - **maisons mères** : Heliaq vers Chevrillon & Compagnie, « confirmé » (la décision de l'Autorité de la concurrence et le groupe) ; « probable », un seul producteur chacune : Alsatis Services vers le Groupe Alsatis, FIDUCIAL Informatique vers FIDUCIAL, GPLExpert vers le groupe itp, NSONE vers IBM, Rackspace Technology Global vers Rackspace Technology, Tucows.com Co. vers Tucows Inc. ;
+    - **sommets**, chacun « probable » et avec sa nature : des particuliers (Chevrillon & Compagnie), un investisseur (Worldstream), des sociétés cotées (IBM, Rackspace Technology, contrôlée par des fonds d'Apollo, et Tucows, au capital dispersé), une association (ADSN) et une communauté urbaine (Grand Besançon Métropole) ;
+    - **non écrit**, faute de document qui tienne : une société qui se dit « indépendante » (IP-Max, Altinea) ; une page qui parle d'une marque ou d'un groupe sans nommer la société (IELO-LIAZO SERVICES, dont les pages disent « ielo ») ; une fiche de GLEIF que les dépôts d'une société contredisent (Tucows, Rackspace).
+    **Effet attendu** : des domaines passent d'« exploitant inconnu » à « maison mère non trouvée » ou à « probable » ; la première collecte qui emploie ces versions (essai réel, puis rejeu) le mesure.
 
 ## 10. Travaux voisins
 

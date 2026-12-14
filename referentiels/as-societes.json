@@ -1,7 +1,7 @@
 {
-  "version": "0.12",
-  "date": "2026-12-12",
-  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul. Version 0.12 (12/12/2026, méthode 0.5.1) : vingt-six réseaux étrangers de plus (hors RIPE : la copie d'IPtoASN du 20/11/2026 ; RIPE : le RDAP), « confirmé » quand GLEIF donne la même société (One.com A/S, STRATO GmbH, Wix.com Ltd., Squarespace, Inc.), « probable » quand le titulaire du registre est seul.",
+  "version": "0.13",
+  "date": "2026-12-14",
+  "statut": "Provisoire : les AS vus dans l'échantillon du chantier T1 (adresses servies, et serveurs de noms les plus fréquents), puis dans les collectes des jours 1 à 3 (version 0.4) ; version 0.5 (04/12/2026) : six AS du « non déterminé » de la fin du chantier 4, reliés à leur société d'après le titulaire du registre du RIPE (lu par RDAP, la même base que les fichiers « split ») et un second producteur (Sirene, la société elle-même) : AS209453 (Gandi), AS1921 et AS207021 (ipcom GmbH, service RcodeZero), AS39444 (Owentis), AS25091 (IP-Max), AS25394 (MK Netzdienste) ; l'identité de DRI (AS6738) est établie ; la note d'AS50954 (Eyona) est corrigée avec le lot 4 de la recherche (la société est identifiée). Version 0.6 (04/12/2026) : dix-huit AS de l'État qui n'avaient pas de société reliée (lot 5 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP comme en 0.5 ; IPtoASN, fiche 18, pour trois AS hors RIPE) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS8723, AS44407, AS30238, AS1307, AS16347, AS196763, AS16552, AS15418, AS2486, AS8362, AS39729, AS197816, AS8839, AS39588, AS52129, AS12008, AS206002, AS197033. Version 0.7 (04/12/2026) : vingt-neuf AS de l'État qui n'avaient pas de société reliée (lot 6 de la recherche), d'après le titulaire du registre (le RIPE, lu par RDAP ; IPtoASN, fiche 18, pour les six AS d'ARIN et d'AFRINIC, dont le registre n'est lu qu'en contrôle) et un second producteur quand il concorde (Sirene, GLEIF, un document de la société) : AS137, AS174, AS789, AS1241, AS1257, AS1303, AS1942, AS2088, AS2199, AS2471, AS2635, AS3257, AS6821, AS8399, AS12337, AS12566, AS12844, AS13223, AS15967, AS20473, AS22612, AS36864, AS36924, AS43249, AS44136, AS44297, AS49434, AS49544 et AS210403 ; six sont reliés à renater, un à sfr, un à bouygues-telecom, un à sewan, qui étaient déjà au référentiel. L'AS777 n'est pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.8 (04/12/2026) : trente et un AS de l'État qui n'avaient pas de société reliée (lot 7 de la recherche : les AS à deux couples, et l'AS42), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les quatre AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS42, AS16101, AS16128, AS20738, AS20900, AS21342, AS24961, AS28768, AS34235, AS34948, AS37963, AS39104, AS39790, AS42655, AS42848, AS43128, AS44273, AS47300, AS48854, AS50446, AS50897, AS60781, AS62371, AS198610, AS202933, AS203391, AS204818, AS204835, AS209136, AS328126 et AS328411 ; l'AS21342 est relié à akamai-international-bv, qui était déjà au référentiel. L'AS777 n'est toujours pas écrit : aucune organisation ne le détient au RIPE (fiche 23). Version 0.9 (04/12/2026) : quarante-six AS de l'État qui n'avaient pas de société reliée (lot 8 de la recherche : les AS restants de la liste, de AS766 à AS42929), d'après le titulaire du registre (le RIPE, lu par RDAP, un seul appel par AS puisque l'objet autnum donne déjà l'organisation ; IPtoASN, fiche 18, pour les seize AS hors RIPE, sans aucun RDAP) et un second producteur quand il concorde (Sirene, GLEIF, ARES, un document de la société) : AS766, AS1759, AS2187, AS2263, AS2450, AS3303, AS3356, AS4713, AS5538, AS7215, AS7393, AS7643, AS8218, AS8953, AS9036, AS9050, AS9180, AS9471, AS12025, AS12301, AS12417, AS12637, AS16633, AS19905, AS21351, AS22808, AS24679, AS25234, AS25248, AS29550, AS29605, AS30475, AS31034, AS31898, AS33763, AS34306, AS34762, AS34949, AS36351, AS38505, AS40934, AS42427, AS42612, AS42708, AS42845 et AS42929 ; six sont reliés à des sociétés déjà au référentiel (renater : AS2187, AS2263 et AS2450 ; vercara-llc : AS19905 ; combell-nv : AS34762 ; mimecast-services-limited : AS42427). L'AS777 (toujours) et l'AS1273 ne sont pas écrits : aucune organisation ne les détient au RIPE (fiche 23). Le titulaire d'un AS dit qui exploite le réseau, non qui édite le service qui s'y trouve. La table complète est établie en T3. Version 0.10 (08/12/2026, méthode 0.5) : sept réseaux de plus (AS48328, AS51013, AS51167, AS51955, AS63949, AS199524, AS205111), par le registre et une seconde source : les adresses que la société publie comme les siennes, vérifiées dans IPtoASN et RIS, ou la liste des membres d'un point d'échange (BIX, NaMeX). Version 0.11 (11/12/2026, méthode 0.5.1) : soixante-trois réseaux de France de plus (parties C.1 et C.2 du chantier 6), reliés à leur société après une relecture en direct du RIPE et de Sirene : « confirmé » quand le titulaire du RIPE et Sirene concordent, « probable » quand le titulaire du RIPE est seul. Version 0.12 (12/12/2026, méthode 0.5.1) : vingt-six réseaux étrangers de plus (hors RIPE : la copie d'IPtoASN du 20/11/2026 ; RIPE : le RDAP), « confirmé » quand GLEIF donne la même société (One.com A/S, STRATO GmbH, Wix.com Ltd., Squarespace, Inc.), « probable » quand le titulaire du registre est seul. Version 0.13 (14/12/2026, méthode 0.5.2) : trente-neuf réseaux de plus (lot 16) : des réseaux de sociétés déjà là (« probable », un seul producteur), NSONE, les deux réseaux de Rackspace et dix-sept réseaux de sociétés et d'organismes entrés au référentiel ; « confirmé » quand le registre et Sirene ou GLEIF concordent.",
   "regle": "Une ligne relie un AS à la société qui l'exploite. Première source : le titulaire inscrit au registre régional (lu dans IPtoASN, vérifiable par le RDAP du registre). Seconde source : l'identité de la société dans un registre d'entreprises (Sirene, GLEIF) ou une liste officielle. Les deux concordent : « confirmé ». Une seule : « probable ». Quand le nom inscrit ne suffit pas à dire quelle société exploite le réseau (méthode 0.5), la seconde source nomme la société pour ce réseau : ses pages, les adresses qu'elle publie comme les siennes, ou un point d'échange Internet.",
   "as": {
     "13335": {
@@ -4948,6 +4948,539 @@
         }
       ],
       "note": "Lien « probable » : le titulaire du registre seul (« OXAHOST », IPtoASN, copie du 20/11/2026, lu le 12/12/2026) ; aucun registre d'entreprises permis n'a été lu pour cette société."
+    },
+    "7684": {
+      "societe": "sakura-internet-inc",
+      "titulaire_registre": "SAKURA Internet Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS7684 « SAKURA-A - SAKURA Internet Inc. », JP",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, IPtoASN (fiche 18, copie du 20/11/2026). Le titulaire porte le même nom que celui de l'AS9371, déjà relié à sakura-internet-inc. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "8368": {
+      "societe": "dstny-be-nv",
+      "titulaire_registre": "Dstny BE N.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8368 DSTNY-BACKBONE, organisation ORG-DN490-RIPE « Dstny BE N.V. », BE, Zaventem",
+          "url": "https://rdap.db.ripe.net/autnum/8368",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Dstny BE N.V. », RIPE, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "8860": {
+      "societe": "delta-hightech-ltd",
+      "titulaire_registre": "Delta HighTech Ltd.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8860 DELTA-BG-AS, organisation ORG-DHL29-RIPE « Delta HighTech Ltd. », BG, Sofia",
+          "url": "https://rdap.db.ripe.net/autnum/8860",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Delta HighTech Ltd. », RIPE, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "8891": {
+      "societe": "orange",
+      "titulaire_registre": "Orange S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS8891 UNSPECIFIED, organisation ORG-FT2-RIPE « Orange S.A. », FR, Chatillon Cedex",
+          "url": "https://rdap.db.ripe.net/autnum/8891",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-FT2-RIPE) est la même que celle de l'AS3215, déjà relié à orange. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "9370": {
+      "societe": "sakura-internet-inc",
+      "titulaire_registre": "SAKURA Internet Inc.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS9370 « SAKURA-B - SAKURA Internet Inc. », JP",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, IPtoASN (fiche 18, copie du 20/11/2026). Le titulaire porte le même nom que celui de l'AS9371, déjà relié à sakura-internet-inc. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "12826": {
+      "societe": "cyllene-its",
+      "titulaire_registre": "CYLLENE ITS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS12826 CYLLENE-ITS, organisation ORG-CESI1-RIPE « CYLLENE ITS SAS », FR, NANTERRE",
+          "url": "https://rdap.db.ripe.net/autnum/12826",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : CYLLENE ITS, SAS, SIREN 337958698, siège à Nanterre (92000), active, activité 62.02A, créée le 29/05/1986",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=337958698",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« CYLLENE ITS SAS ») et Sirene (CYLLENE ITS, siège à Nanterre, active) concordent, lus le 14/12/2026."
+    },
+    "15348": {
+      "societe": "tucows-com-co",
+      "titulaire_registre": "Tucows.com Co.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS15348 « TUCOWS - Tucows.com Co. », CA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Tucows.com Co. », IPtoASN, copie du 20/11/2026, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "19994": {
+      "societe": "rackspace-technology-global",
+      "titulaire_registre": "Rackspace Hosting",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS19994 « RACKSPACE - Rackspace Hosting », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : RACKSPACE TECHNOLOGY GLOBAL, INC., ancienne dénomination « RACKSPACE HOSTING, INC. »",
+          "url": "https://api.gleif.org/api/v1/lei-records/549300QTYCKLMFSE8I97",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du registre (« Rackspace Hosting », IPtoASN) est l'ancienne dénomination de Rackspace Technology Global, Inc. d'après GLEIF, lus le 14/12/2026."
+    },
+    "21499": {
+      "societe": "host-europe-gmbh",
+      "titulaire_registre": "Host Europe GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS21499 GODADDY-SXB, organisation ORG-OG1-RIPE « Host Europe GmbH », DE, Köln",
+          "url": "https://rdap.db.ripe.net/autnum/21499",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-OG1-RIPE) est la même que celle de l'AS44273, déjà relié à host-europe-gmbh. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "23393": {
+      "societe": "nucdn-llc",
+      "titulaire_registre": "NuCDN LLC",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS23393 « NUCDN - NuCDN LLC », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« NuCDN LLC », IPtoASN, copie du 20/11/2026, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "24600": {
+      "societe": "orange",
+      "titulaire_registre": "Orange S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS24600 WANADOOPORTAILS-AS, organisation ORG-FT2-RIPE « Orange S.A. », FR, Chatillon Cedex",
+          "url": "https://rdap.db.ripe.net/autnum/24600",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-FT2-RIPE) est la même que celle de l'AS3215, déjà relié à orange. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "25540": {
+      "societe": "alphalink",
+      "titulaire_registre": "Alphalink SASU",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS25540 ALPHALINK-AS, organisation ORG-AA27-RIPE « Alphalink SASU », FR, Pornic",
+          "url": "https://rdap.db.ripe.net/autnum/25540",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : ALPHALINK, SAS, SIREN 423645688, siège à Pornic (44210), active, activité 61.10Z, créée le 01/07/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=423645688",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Alphalink SASU ») et Sirene (ALPHALINK, siège à Pornic, active) concordent, lus le 14/12/2026."
+    },
+    "27357": {
+      "societe": "rackspace-technology-global",
+      "titulaire_registre": "Rackspace Hosting",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS27357 « RACKSPACE - Rackspace Hosting », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : RACKSPACE TECHNOLOGY GLOBAL, INC., ancienne dénomination « RACKSPACE HOSTING, INC. »",
+          "url": "https://api.gleif.org/api/v1/lei-records/549300QTYCKLMFSE8I97",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du registre (« Rackspace Hosting », IPtoASN) est l'ancienne dénomination de Rackspace Technology Global, Inc. d'après GLEIF, lus le 14/12/2026."
+    },
+    "32491": {
+      "societe": "tucows-com-co",
+      "titulaire_registre": "Tucows.com Co.",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS32491 « TUCOWS-3 - Tucows.com Co. », CA",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Tucows.com Co. », IPtoASN, copie du 20/11/2026, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "35676": {
+      "societe": "la-poste",
+      "titulaire_registre": "La Poste S.A.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS35676 LA-POSTE, organisation ORG-LPS5-RIPE « La Poste S.A. », FR, NANTES",
+          "url": "https://rdap.db.ripe.net/autnum/35676",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE ; le titulaire « La Poste S.A. » porte le nom et la forme de la société inscrite à Sirene. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "41637": {
+      "societe": "hosting-de-gmbh",
+      "titulaire_registre": "Hosting.de GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS41637 ROUTING-ANYCAST, organisation ORG-GA187-RIPE « Hosting.de GmbH », DE, Aachen",
+          "url": "https://rdap.db.ripe.net/autnum/41637",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-GA187-RIPE) est la même que celle de l'AS12574, déjà relié à hosting-de-gmbh. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "44444": {
+      "societe": "forcepoint-uk-limited",
+      "titulaire_registre": "Forcepoint UK Limited",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS44444 Forcepoint-Cloud-AS, organisation ORG-FUL16-RIPE « Forcepoint UK Limited », GB, Harrogate",
+          "url": "https://rdap.db.ripe.net/autnum/44444",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« Forcepoint UK Limited », RIPE, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "48809": {
+      "societe": "hosteur-sas",
+      "titulaire_registre": "Hosteur SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48809 HOSTEUR-ANYCAST, organisation ORG-AC31-RIPE « Hosteur SAS », FR, Aix en Provence",
+          "url": "https://rdap.db.ripe.net/autnum/48809",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-AC31-RIPE) est la même que celle de l'AS204818, déjà relié à hosteur-sas. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "48823": {
+      "societe": "hosting-de-gmbh",
+      "titulaire_registre": "Hosting.de GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48823 AS48823, organisation ORG-GA187-RIPE « Hosting.de GmbH », DE, Aachen",
+          "url": "https://rdap.db.ripe.net/autnum/48823",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-GA187-RIPE) est la même que celle de l'AS12574, déjà relié à hosting-de-gmbh. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "49137": {
+      "societe": "adsn",
+      "titulaire_registre": "ADSN Association declaree",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49137 REALNOT, organisation ORG-AN35-RIPE « ADSN Association declaree », FR, VENELLES",
+          "url": "https://rdap.db.ripe.net/autnum/49137",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : ASSO DEVELOPPEMENT DU SERVICE NOTARIAL (ADSN), association déclarée (catégorie juridique 9220), SIREN 329325005, siège à Venelles (13770), active, activité 94.12Z",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=329325005",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« ADSN Association declaree ») et Sirene (l'association ADSN, siège à Venelles, active) concordent, lus le 14/12/2026."
+    },
+    "49981": {
+      "societe": "worldstream-bv",
+      "titulaire_registre": "WorldStream B.V.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS49981 WorldStream, organisation ORG-WA106-RIPE « WorldStream B.V. », NL, Naaldwijk",
+          "url": "https://rdap.db.ripe.net/autnum/49981",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : Worldstream B.V., siège à Naaldwijk (Pays-Bas), immatriculée sous 60223650, active, LEI valide (mis à jour le 28/07/2026)",
+          "url": "https://api.gleif.org/api/v1/lei-records/724500B3PHWOUXC1SY14",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« WorldStream B.V. ») et GLEIF (même nom, siège à Naaldwijk, active) concordent, lus le 14/12/2026."
+    },
+    "51110": {
+      "societe": "idom-technologies",
+      "titulaire_registre": "Idom Technologies SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS51110 idomtechnologies-as, organisation ORG-IT21-RIPE « Idom Technologies SAS », FR, Sainte Clotilde",
+          "url": "https://rdap.db.ripe.net/autnum/51110",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : IDOM TECHNOLOGIES, SAS, SIREN 442771044, siège à Ducos (97224), active, activité 61.90Z, créée le 15/07/2002",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=442771044",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Idom Technologies SAS ») et Sirene (IDOM TECHNOLOGIES, établissement actif à Sainte-Clotilde) concordent, lus le 14/12/2026."
+    },
+    "57633": {
+      "societe": "celeste",
+      "titulaire_registre": "Celeste SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS57633 TERANET2, organisation ORG-CA944-RIPE « Celeste SAS », FR, Champs-sur-Marne",
+          "url": "https://rdap.db.ripe.net/autnum/57633",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-CA944-RIPE) est la même que celle de l'AS34177, déjà relié à celeste. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "62597": {
+      "societe": "nsone-inc",
+      "titulaire_registre": "NSONE Inc",
+      "sources": [
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS62597 « NSONE - NSONE Inc », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : le titulaire du registre seul (« NSONE Inc », IPtoASN, copie du 20/11/2026, lu le 14/12/2026). L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "197133": {
+      "societe": "mediactive",
+      "titulaire_registre": "MEDIACTIVE SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197133 MEDIACTIVE-GROUP-AS, organisation ORG-MS89-RIPE « MEDIACTIVE SAS », FR, Montmorency",
+          "url": "https://rdap.db.ripe.net/autnum/197133",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-MS89-RIPE) est la même que celle de l'AS61236, déjà relié à mediactive. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "197495": {
+      "societe": "one-com-as",
+      "titulaire_registre": "One.com A/S",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197495 ONECOM-INFRA, organisation ORG-OA356-RIPE « One.com A/S », DK, Copenhagen V",
+          "url": "https://rdap.db.ripe.net/autnum/197495",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-OA356-RIPE) est la même que celle de l'AS51468, déjà relié à one-com-as. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "197653": {
+      "societe": "koesio-networks",
+      "titulaire_registre": "KOESIO Networks SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS197653 Alcatraz, organisation ORG-CIS15-RIPE « KOESIO Networks SAS », FR, Valence",
+          "url": "https://rdap.db.ripe.net/autnum/197653",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-CIS15-RIPE) est la même que celle de l'AS197033, déjà relié à koesio-networks. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "199636": {
+      "societe": "free-pro",
+      "titulaire_registre": "Free Pro SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199636 FREEBOXPRO, organisation ORG-JA30-RIPE « Free Pro SAS », FR, Marseille",
+          "url": "https://rdap.db.ripe.net/autnum/199636",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-JA30-RIPE) est la même que celle de l'AS30781, déjà relié à free-pro. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "200780": {
+      "societe": "eurofiber-france",
+      "titulaire_registre": "Eurofiber France SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200780 APPLIWAVE, organisation ORG-EFS19-RIPE « Eurofiber France SAS », FR, Issy-les-Moulineaux",
+          "url": "https://rdap.db.ripe.net/autnum/200780",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-EFS19-RIPE) est la même que celle de l'AS39405, déjà relié à eurofiber-france. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "201939": {
+      "societe": "heliaq",
+      "titulaire_registre": "Heliaq SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS201939 DSMI, organisation ORG-QS9-RIPE « Heliaq SAS », FR, Le Haillan",
+          "url": "https://rdap.db.ripe.net/autnum/201939",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-QS9-RIPE) est la même que celle de l'AS56403, déjà relié à heliaq. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "202089": {
+      "societe": "unimedia-services",
+      "titulaire_registre": "Unimedia Services SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS202089 UNIMEDIA-AS, organisation ORG-UA144-RIPE « Unimedia Services SAS », FR, BEAUCOUZE",
+          "url": "https://rdap.db.ripe.net/autnum/202089",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : UNIMEDIA SERVICES, SAS, SIREN 424005239, siège à Beaucouzé (49070), active, activité 63.11Z, créée le 02/08/1999",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=424005239",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« Unimedia Services SAS ») et Sirene (UNIMEDIA SERVICES, siège à Beaucouzé, active) concordent, lus le 14/12/2026."
+    },
+    "203386": {
+      "societe": "promatec",
+      "titulaire_registre": "PROMATEC SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS203386 PROMATEC-AS1, organisation ORG-PS229-RIPE « PROMATEC SARL », FR, BONDUES",
+          "url": "https://rdap.db.ripe.net/autnum/203386",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : PROMATEC, SARL, SIREN 405351404, siège à Bondues (59910), active, activité 62.02A, créée le 10/06/1996",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=405351404",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« PROMATEC SARL ») et Sirene (PROMATEC, siège à Bondues, active) concordent, lus le 14/12/2026."
+    },
+    "204426": {
+      "societe": "amedia-solutions",
+      "titulaire_registre": "AMEDIASOLUTIONS SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204426 Amediasolutions, organisation ORG-AS664-RIPE « AMEDIASOLUTIONS SARL », FR, brive",
+          "url": "https://rdap.db.ripe.net/autnum/204426",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : AMEDIA SOLUTIONS, SAS, SIREN 440718187, siège à Brive-la-Gaillarde (19100), active, activité 62.03Z, créée le 28/01/2002",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=440718187",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« AMEDIASOLUTIONS SARL ») et Sirene (AMEDIA SOLUTIONS, siège à Brive-la-Gaillarde, active) concordent, lus le 14/12/2026."
+    },
+    "204897": {
+      "societe": "grand-besancon-metropole",
+      "titulaire_registre": "COMMUNAUTE URBAINE GRAND BESANCON METROPOLE",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS204897 BESANCON, organisation ORG-CUGB1-RIPE « COMMUNAUTE URBAINE GRAND BESANCON METROPOLE », FR, Besançon cedex",
+          "url": "https://rdap.db.ripe.net/autnum/204897",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : CU GRAND BESANCON METROPOLE (CUGBM), communauté urbaine (catégorie juridique 7343), SIREN 242500361, siège à Besançon (25000), active, activité 84.11Z",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=242500361",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« COMMUNAUTE URBAINE GRAND BESANCON METROPOLE ») et Sirene (la communauté urbaine, siège à Besançon, active) concordent, lus le 14/12/2026."
+    },
+    "206782": {
+      "societe": "gplexpert",
+      "titulaire_registre": "GPLExpert SARL",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206782 as_gpl, organisation ORG-GS263-RIPE « GPLExpert SARL », FR, Paris",
+          "url": "https://rdap.db.ripe.net/autnum/206782",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : GPLEXPERT, SAS, SIREN 503102352, siège à Paris (75017), active, activité 62.02A, créée le 01/03/2008",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=503102352",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« GPLExpert SARL ») et Sirene (GPLEXPERT, siège à Paris, active) concordent, lus le 14/12/2026."
+    },
+    "206851": {
+      "societe": "nganalytics",
+      "titulaire_registre": "NGANALYTICS SAS",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS206851 NGANALYTICS-FR, organisation ORG-ECS1-RIPE « NGANALYTICS SAS », FR, RUAUDIN",
+          "url": "https://rdap.db.ripe.net/autnum/206851",
+          "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "Sirene : NGANALYTICS, SAS, SIREN 412960130, siège à Ruaudin (72230), active, activité 62.02A, créée le 08/07/1997",
+          "url": "https://recherche-entreprises.api.gouv.fr/search?q=412960130",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « confirmé » : le titulaire du RIPE (« NGANALYTICS SAS ») et Sirene (NGANALYTICS, siège à Ruaudin, active) concordent, lus le 14/12/2026."
+    },
+    "210770": {
+      "societe": "octopuce",
+      "titulaire_registre": "Octopuce s.a.r.l.",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS210770 OCTOPUCE-LYON, organisation ORG-OS113-RIPE « Octopuce s.a.r.l. », FR, Paris",
+          "url": "https://rdap.db.ripe.net/autnum/210770",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-OS113-RIPE) est la même que celle de l'AS28855, déjà relié à octopuce. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "212317": {
+      "societe": "hetzner-online",
+      "titulaire_registre": "Hetzner Online GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS212317 HETZNER-CLOUD3-AS, organisation ORG-HOA1-RIPE « Hetzner Online GmbH », DE, Gunzenhausen",
+          "url": "https://rdap.db.ripe.net/autnum/212317",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-HOA1-RIPE) est la même que celle de l'AS24940, déjà relié à hetzner-online. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
+    },
+    "213230": {
+      "societe": "hetzner-online",
+      "titulaire_registre": "Hetzner Online GmbH",
+      "sources": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS213230 HETZNER-CLOUD2-AS, organisation ORG-HOA1-RIPE « Hetzner Online GmbH », DE, Gunzenhausen",
+          "url": "https://rdap.db.ripe.net/autnum/213230",
+          "lu_le": "2026-12-14"
+        }
+      ],
+      "note": "Lien « probable » : un seul producteur à la ligne, le RIPE. L'organisation du RIPE (ORG-HOA1-RIPE) est la même que celle de l'AS24940, déjà relié à hetzner-online. L'AS dit qui exploite le réseau, pas qui édite le service qui s'y trouve."
     }
   }
 }

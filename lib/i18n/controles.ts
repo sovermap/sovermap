@@ -236,6 +236,26 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Contrôlée par des fonds conseillés par Permira depuis 2024.",
     "Controlled by funds advised by Permira since 2024.",
   ],
+  // The chantier 7, lot 16 (14/12/2026).
+  "chevrillon-compagnie": [
+    "Détenue surtout par des familles, selon son groupe.",
+    "Mostly owned by families, according to its group.",
+  ],
+  "worldstream-bv": [
+    "Détenue en majorité par un investisseur, Freshstream, selon elle.",
+    "Majority held by an investor, Freshstream, by its own account.",
+  ],
+  ibm: COTEE,
+  "rackspace-technology": [
+    "Société cotée, contrôlée par des fonds d’Apollo, selon elle.",
+    "Listed company, controlled by Apollo funds, by its own account.",
+  ],
+  "tucows-inc": SANS_MAJORITAIRE,
+  adsn: ["Association déclarée, sans actionnaires.", "Registered association with no shareholders."],
+  "grand-besancon-metropole": [
+    "Établissement public local (communauté urbaine).",
+    "Local public body (an urban community).",
+  ],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */
