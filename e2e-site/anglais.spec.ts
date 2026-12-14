@@ -340,13 +340,9 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
   request,
 }) => {
   for (const [sale, propre] of [
-    ["/en?fbclid=essai", "/en"],
-    ["/en/methode?n=1", "/en/methode"],
     ["/en/radiographie/NUAGE.example", "/en/radiographie/nuage.example"],
     ["/en/radiographie/nuage.example?mode=simple", "/en/radiographie/nuage.example"],
     ["/en/societes/hebergeur-fr?page=1", "/en/societes/hebergeur-fr"],
-    ["/en/recherche/index.json?n=1", "/en/recherche/index.json"],
-    ["/en/journal/flux.xml?n=1", "/en/journal/flux.xml"],
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(308);

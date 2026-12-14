@@ -138,7 +138,7 @@ export const en = {
     derniereCollecte: (date: string) => `Last collection: ${date}`,
     dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
     enRetard: "Data overdue",
-    retard: (heures: string) => `Last collection ${heures} hours ago, beyond 36 hours.`,
+    retard: "No collection for more than 36 hours.",
   },
   /** The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. */
   qualite: {

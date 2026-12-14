@@ -19,6 +19,8 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
+    // A run waits its turn, never replaced by a later one (the fresh review of PR 118).
+    expect(workflow).toMatch(/\n {2}queue: max\n/);
   });
 
   it("reads the served version through the redirects, without any right (a redirect read as « no version » would deploy every day)", () => {
@@ -28,8 +30,31 @@ describe("the production's workflow", () => {
     expect(decider).not.toMatch(/secrets\.|GH_TOKEN|github\.token/);
     // An unread version (Vercel's Checkpoint) never deploys blindly each day (the fresh review of PR 5).
     expect(decider).toMatch(
-      /elif \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
+      /if \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
     );
+  });
+
+  // Chantier 7, B.1: most pages are prepared at build from the day's publication.
+  it("follows each publication, builds from that very commit of « donnees », and checks that the pages come from it", () => {
+    expect(workflow).toMatch(
+      /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Rejeu, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
+    );
+    const decider = tache("decider");
+    expect(decider).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(decider).toContain('git ls-remote "https://github.com/$DEPOT" refs/heads/donnees');
+    expect(decider).toContain("revision: ${{ steps.decision.outputs.revision }}");
+    expect(tache("deployer")).toContain('--build-env "SOVERMAP_DONNEES_REVISION=$REVISION"');
+    expect(tache("sonder")).toContain('--donnees "$REVISION"');
+  });
+
+  it("names the workflows it follows as they name themselves", () => {
+    for (const [fichier, nom] of [
+      ["collecte.yml", "Collecte"],
+      ["rejeu.yml", "Rejeu"],
+      ["fraicheur.yml", "Fraîcheur"],
+    ] as const) {
+      expect(readFileSync(`.github/workflows/${fichier}`, "utf8")).toMatch(new RegExp(`^name: ${nom}$`, "m"));
+    }
   });
 
   it("says a probe unseen (code 3) as such: it closes nothing, and an interrupted run is said too", () => {
@@ -115,9 +140,11 @@ describe("the production's workflow", () => {
 
   it("checks the production in a job of its own, with npm but without any secret", () => {
     const sonder = tache("sonder");
-    expect(sonder).toContain("needs: deployer");
+    expect(sonder).toContain("needs: [decider, deployer]");
     expect(sonder).toContain("- run: npm ci");
-    expect(sonder).toContain('npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900');
+    expect(sonder).toContain(
+      'npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --donnees "$REVISION" --wait 900',
+    );
     expect(sonder).not.toMatch(/secrets\.|GH_TOKEN|github\.token|environment:/);
     const signaler = tache("signaler");
     expect(signaler).toContain("needs: [deployer, sonder]");

@@ -9,13 +9,13 @@ import type { Langue } from "@/lib/i18n/langue";
 export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
   const d = dictionnaire(langue);
   const t = d.qualite;
-  const { date, heureUtc, nombre } = formats(langue);
+  const { date, heureUtc } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
       {f.enRetard ? (
         <p className="bulletin-retard">
-          <strong>{d.fraicheur.enRetard}</strong> {d.fraicheur.retard(nombre(Math.floor(f.ageHeures)))}
+          <strong>{d.fraicheur.enRetard}</strong> {d.fraicheur.retard}
         </p>
       ) : null}
       <p className="bulletin-tete">

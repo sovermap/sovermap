@@ -86,7 +86,13 @@ function partage(horloge: { t: number }) {
   return { entrees, memoriser };
 }
 
-type Options = { env?: Record<string, string>; memoriser?: Memoriser; horloge?: { t: number }; fichiers?: number };
+type Options = {
+  env?: Record<string, string>;
+  memoriser?: Memoriser;
+  horloge?: { t: number };
+  fichiers?: number;
+  exiger?: boolean;
+};
 
 function lecteur(g: GitHub, options: Options = {}) {
   const journal: string[] = [];
@@ -98,6 +104,7 @@ function lecteur(g: GitHub, options: Options = {}) {
     journal: (ligne) => journal.push(ligne),
     memoriser: options.memoriser ?? direct,
     ...(options.fichiers === undefined ? {} : { fichiersEnMemoire: options.fichiers }),
+    ...(options.exiger === undefined ? {} : { exiger: options.exiger }),
   });
   return { l, journal, horloge };
 }
@@ -119,6 +126,9 @@ describe("the site's reading of the data (B.9)", () => {
   it("takes the account from the configuration, and reads only data paths", async () => {
     expect(adresseDonnees("etat.json", OUVERT)).toBe(`${RACINE}etat.json`);
     expect(adresseDonnees("noms/ab/cd.1.json", OUVERT)).toBe(`${RACINE}noms/ab/cd.1.json`);
+    // A deployment built from a publication reads that very commit, which never changes (chantier 7, B.1).
+    expect(adresseDonnees("etat.json", OUVERT, "a".repeat(40))).toBe(RACINE.replace("/donnees/", `/${"a".repeat(40)}/`) + "etat.json");
+    expect(adresseDonnees("etat.json", OUVERT, "main")).toBe(`${RACINE}etat.json`);
     for (const chemin of ["../etat.json", "noms/../etat.json", "Etat.json", "etat.txt", "/etat.json", "noms/ab/"]) {
       expect(adresseDonnees(chemin, OUVERT)).toBeNull();
     }
@@ -246,6 +256,32 @@ describe("the site's reading of the data (B.9)", () => {
     horloge.t += ATTENTE_MS - 1000;
     await l.etat();
     expect(g.lus).toEqual(["etat.json"]);
+  });
+
+  it("while the pages are prepared, tries a failed read again, then stops the build", async () => {
+    const g = github();
+    g.fichiers.set("etat.json", 500);
+    const { l } = lecteur(g, { exiger: true });
+    await expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
+    expect(g.lus).toEqual(["etat.json", "etat.json", "etat.json"]);
+  });
+
+  it("while the pages are prepared, stops at once on a rate limit, and marks each read as its own", async () => {
+    const g = github();
+    g.fichiers.set("etat.json", 429);
+    const marques: string[] = [];
+    const lire = g.fetch;
+    g.fetch = async (adresse, init) => {
+      marques.push(new Headers(init?.headers).get("X-Sovermap-Lecture") ?? "");
+      return lire(adresse, init);
+    };
+    const { l } = lecteur(g, { exiger: true });
+    await expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
+    expect(g.lus).toEqual(["etat.json"]);
+    g.fichiers.set("etat.json", 500);
+    await expect(lecteur(g, { exiger: true }).l.etat()).rejects.toThrow();
+    expect(new Set(marques).size).toBe(marques.length);
+    expect(marques.every((m) => m !== "")).toBe(true);
   });
 
   it("reads a fragment through its folder's checksums, once per checksum", async () => {

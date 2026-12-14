@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
@@ -39,9 +38,7 @@ export function metadonneesComparer(langue: Langue): Metadata {
 // « Comparer deux ministères » (R13; brief of chantier 3, E.3): a form of two closed lists (the day's ministries; no
 // free input), then the two ministries side by side. Behind a closed door, no data is read: « not found ».
 export async function PageComparer({ langue, searchParams }: PropsPage) {
-  // Rendered at each request, never at build time: connection() before any read (the review of PR 22). Without it, the
-  // build read the day's data, and failed when they could not be read (E.1, on the real data).
-  await connection();
+  // Rendered at each request (it reads the query), never at build time.
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.ministeres.comparer;

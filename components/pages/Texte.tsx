@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ListeAttributions } from "@/components/donnees/ListeAttributions";
 import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
 import { PageTexte } from "@/components/texte/PageTexte";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -18,19 +16,16 @@ type PropsTexte = PropsRoute & { page: PageDeTexte; langue: Langue };
 
 // A text page (part E; its words in lib/i18n/fr-textes.ts and lib/i18n/en-textes.ts): no data read. Behind a closed
 // door, « not found », like every page but the waiting one (lib/porte.ts).
-export async function PageDeTexteSimple({ page, langue, searchParams }: PropsTexte) {
+export async function PageDeTexteSimple({ page, langue }: PropsTexte) {
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(page.chemin, searchParams);
   return <PageTexte page={page} langue={langue} />;
 }
 
 // Sources and attributions (E.1, F.1): the rules of the registry of sources, in words, then what the day's state was
 // made from: its downloads, and the attributions with the real dates of their files (the démarches' edition included,
 // card 55, as on the open data's page). Behind a closed door, no data is read: « not found ».
-export async function PageSources({ page, langue, searchParams }: PropsTexte) {
+export async function PageSources({ page, langue }: PropsTexte) {
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(page.chemin, searchParams);
-  await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { Valeur } from "@/components/texte/Valeur";
@@ -57,8 +56,6 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
  * (plan K): the countries' names, the figures' formats, the links.
  */
 export async function Atlas({ langue }: { langue: Langue }) {
-  // Rendered on demand with the day's data, never frozen at build time (its caching: D.4).
-  await connection();
   const d = dictionnaire(langue);
   const t = d.atlas;
   const { nombre } = formats(langue);

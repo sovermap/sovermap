@@ -5,7 +5,6 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { cheminJour, estJour, joursPublies, lireJour, parCouche } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -45,13 +44,12 @@ export async function metadonneesJour(langue: Langue, { params }: PropsRouteA<"d
 // A day of the journal (D.2, R10): its confirmed changes by layer, each domain leading to its Radiographie (in English,
 // to the French one beyond the « État » perimeter: plan K). A day the state does not publish: « not found ». Behind a
 // closed door, no data is read: « not found ».
-export async function PageJour({ langue, params, searchParams }: PropsPageA<"date">) {
+export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const d = dictionnaire(langue);
   const t = d.journal;
   const { date: jourDe, nombre } = formats(langue);
   const { date } = await params;
   if (!estJour(date)) notFound();
-  await exigerAdressePropre(chemin(langue, `/journal/${date}`), searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();

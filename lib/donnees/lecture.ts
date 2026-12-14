@@ -15,7 +15,7 @@
 // written to the server's logs; after it, GitHub is left alone for a minute (all of it after a 429, a 5xx or a network
 // error; that file only otherwise). Behind the closed production door, nothing is read at all (lib/porte.ts).
 import "server-only";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
@@ -23,7 +23,7 @@ import paquet from "@/package.json";
 import { jsonStable } from "@/pipeline/publication";
 import { agentUtilisateur } from "@/pipeline/sources";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
-import { sitePublic } from "@/lib/site";
+import { enConstruction, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -68,6 +68,13 @@ export type Dependances = {
   memoriser: Memoriser;
   /** Files kept in memory at most (the least recently used one leaves first). */
   fichiersEnMemoire?: number;
+  /** The commit of « donnees » the build read, part of the shared cache key of what is read again after a while. */
+  revision?: string;
+  /**
+   * While the pages are prepared: data that cannot be read stops the build, so that the pages of the day before stay
+   * (a page that says the data cannot be read is never frozen).
+   */
+  exiger?: boolean;
 };
 
 /**
@@ -79,6 +86,8 @@ export const DUREE_ETAT_S = 300;
 export const ATTENTE_MS = 60_000;
 export const FICHIERS_EN_MEMOIRE = 2000;
 const DELAI_LECTURE_MS = 8000;
+const ESSAIS_DE_CONSTRUCTION = 3;
+const ATTENTE_DE_CONSTRUCTION_MS = 500;
 const TAILLE_MAX = 2 * 1024 * 1024;
 /** The files published apart from the day's state (they carry their own checksum), and how long a copy is kept: six hours. */
 const FICHIERS_A_PART: ReadonlySet<string> = new Set(["rejeu/historique-rejoue.json"]);
@@ -101,10 +110,14 @@ export function compteDonnees(env: Env): string {
 }
 
 /** The address of a published file, or null when the account (configuration) or the path is not as expected. */
-export function adresseDonnees(chemin: string, env: Env): string | null {
+export function adresseDonnees(chemin: string, env: Env, revision = ""): string | null {
   const compte = compteDonnees(env);
   if (!MOTIF_COMPTE.test(compte) || !MOTIF_CHEMIN.test(chemin) || chemin.includes("..")) return null;
-  return `https://raw.githubusercontent.com/${compte}/sovermap/donnees/${chemin}`;
+  // The very commit of the publication a deployment was built from (lib/site.ts), in the prepared pages and in those
+  // rendered on demand alike: it never changes, so a copy of GitHub is never half old and half new right after a
+  // publication, and every page of a deployment shows the same day. Without it, the branch.
+  const ref = /^[0-9a-f]{40}$/.test(revision) ? revision : "donnees";
+  return `https://raw.githubusercontent.com/${compte}/sovermap/${ref}/${chemin}`;
 }
 
 const sha256 = (texte: string) => createHash("sha256").update(texte, "utf8").digest("hex");
@@ -171,7 +184,10 @@ export class LecteurDonnees {
     // The keys name the account by a fingerprint (what is read depends on it; Next may print a key in the logs) and a
     // version, changed when what is kept changes: an entry kept by an older deployment is never misread.
     const compte = sha256(compteDonnees(deps.env)).slice(0, 16);
-    this.#etatPartage = deps.memoriser(() => this.#lireEtat(), ["sovermap-donnees", "etat", "3", compte], {
+    // What is read again after a while carries the build's revision in its key too: a new build never starts from the
+    // copy that the build before kept.
+    const construite = deps.revision ?? "";
+    this.#etatPartage = deps.memoriser(() => this.#lireEtat(), ["sovermap-donnees", "etat", "3", construite, compte], {
       revalidate: DUREE_ETAT_S,
     });
     this.#etatDuJourPartage = deps.memoriser(
@@ -186,7 +202,7 @@ export class LecteurDonnees {
     );
     this.#fichierAPartPartage = deps.memoriser(
       (chemin: string) => this.#lireFichierAPart(chemin),
-      ["sovermap-donnees", "a-part", "1", compte],
+      ["sovermap-donnees", "a-part", "1", construite, compte],
       {
         revalidate: DUREE_FICHIER_A_PART_S,
       },
@@ -196,7 +212,13 @@ export class LecteurDonnees {
   /** A failed read, written to the server's logs (a path and a code: nothing personal). */
   #echec(chemin: string, raison: string): Error {
     this.#deps.journal(`donnees : lecture en échec (${chemin} : ${raison})`);
-    return new Error(`lecture en échec : ${chemin}`);
+    return new Error(`lecture en échec : ${chemin}`, { cause: raison });
+  }
+
+  /** Nothing could be read: a page says it; while the pages are prepared, the build stops. */
+  #indisponible(quoi: string): { statut: "indisponible" } {
+    if (this.#deps.exiger === true) throw new Error(`données indisponibles à la construction : ${quoi}`);
+    return { statut: "indisponible" };
   }
 
   /** A pause on this path only: the file was there but wrong (unreadable, another checksum, missing). */
@@ -207,13 +229,29 @@ export class LecteurDonnees {
     this.#pausesChemin.set(chemin, maintenant + ATTENTE_MS);
   }
 
+  /** While the pages are prepared, a read that fails is tried twice more: a passing fault would stop the whole build. */
   async #lire(chemin: string): Promise<string> {
+    if (this.#deps.exiger !== true) return this.#lireUneFois(chemin);
+    for (let essai = 1; ; essai++) {
+      try {
+        return await this.#lireUneFois(chemin);
+      } catch (erreur) {
+        // Never past a rate limit (CLAUDE.md): a 429 stops the build at once.
+        if (essai === ESSAIS_DE_CONSTRUCTION || (erreur instanceof Error && erreur.cause === "HTTP 429")) throw erreur;
+        await new Promise((fini) => setTimeout(fini, essai * ATTENTE_DE_CONSTRUCTION_MS));
+        this.#pause = 0;
+        this.#pausesChemin.delete(chemin);
+      }
+    }
+  }
+
+  async #lireUneFois(chemin: string): Promise<string> {
     const maintenant = this.#deps.maintenant();
     // Within a pause, nothing is asked (the failure that started it was logged).
     if (maintenant < this.#pause || maintenant < (this.#pausesChemin.get(chemin) ?? 0)) {
       throw new Error(`en pause : ${chemin}`);
     }
-    const adresse = adresseDonnees(chemin, this.#deps.env);
+    const adresse = adresseDonnees(chemin, this.#deps.env, this.#deps.revision);
     if (adresse === null) {
       this.#pause = maintenant + ATTENTE_MS;
       throw this.#echec(chemin, "configuration");
@@ -224,7 +262,12 @@ export class LecteurDonnees {
         redirect: "error",
         // The site reads its data only behind an open door (lib/porte.ts): its agent names the method page, which then
         // answers (pipeline/sources.ts; the workflows' own downloads follow the variable PORTE instead).
-        headers: { "User-Agent": agentUtilisateur(paquet.version, { PORTE: "ouverte" }) },
+        headers: {
+          "User-Agent": agentUtilisateur(paquet.version, { PORTE: "ouverte" }),
+          // While the pages are prepared, Next keeps each answer of a fetch on disk, and the next build of the platform
+          // would find it: a key of its own keeps every read of a build a new one.
+          ...(this.#deps.exiger === true ? { "X-Sovermap-Lecture": randomUUID() } : {}),
+        },
         signal: AbortSignal.timeout(DELAI_LECTURE_MS),
       });
       if (reponse.ok) {
@@ -310,7 +353,12 @@ export class LecteurDonnees {
   async #lireFichier(chemin: string, somme: string): Promise<unknown> {
     // A version of another day is in the shared cache, or nowhere: GitHub only has today's.
     if (!this.#duJour(chemin, somme)) throw new Error(`pas en cache : ${chemin}`);
-    const texte = await this.#lire(chemin);
+    let texte = await this.#lire(chemin);
+    // While the pages are prepared, a file that does not match is read twice more before the build stops: one copy in
+    // transit did not match once (14/12/2026), and the next read did.
+    for (let essai = 0; this.#deps.exiger === true && essai < 2 && sha256(texte) !== somme; essai++) {
+      texte = await this.#lire(chemin);
+    }
     const maintenant = this.#deps.maintenant();
     if (sha256(texte) !== somme) {
       this.#pauserChemin(chemin, maintenant);
@@ -377,7 +425,9 @@ export class LecteurDonnees {
       await this.#etatEnCours;
     }
     const copie = this.#etat;
-    return copie === null ? { statut: "indisponible" } : { statut: "ok", donnees: copie.etat, date: copie.etat.date };
+    return copie === null
+      ? this.#indisponible("etat.json")
+      : { statut: "ok", donnees: copie.etat, date: copie.etat.date };
   }
 
   /** The state of the day before the one served: from memory, else from the shared cache; null if unknown. */
@@ -468,8 +518,11 @@ export class LecteurDonnees {
     if (!FICHIERS_A_PART.has(chemin)) return { statut: "absent" };
     try {
       return { statut: "ok", donnees: await this.#fichierAPartPartage(chemin), date: "" };
-    } catch {
-      // Not there yet, unreadable or wrong (logged by the read): the page goes on without it.
+    } catch (erreur) {
+      // Not there yet, unreadable or wrong (logged by the read): the page goes on without it. While the pages are
+      // prepared, only a file not published yet is left out: any other failure stops the build.
+      if (this.#deps.exiger === true && !(erreur instanceof Error && erreur.cause === "HTTP 404"))
+        return this.#indisponible(chemin);
       return { statut: "indisponible" };
     }
   }
@@ -491,7 +544,7 @@ export class LecteurDonnees {
     // Published today but unreadable: yesterday's version, if the caches have it.
     const veille = await this.#veille(etat.donnees);
     const lu = veille === null ? "illisible" : await this.#version(chemin, veille);
-    return typeof lu === "object" ? { statut: "ok", donnees: lu.valeur, date: lu.date } : { statut: "indisponible" };
+    return typeof lu === "object" ? { statut: "ok", donnees: lu.valeur, date: lu.date } : this.#indisponible(chemin);
   }
 }
 
@@ -527,5 +580,9 @@ export const lecteur = new LecteurDonnees({
   maintenant: () => Date.now(),
   env: process.env,
   journal: (ligne) => console.warn(ligne),
-  memoriser: (f, cle, options) => unstable_cache(f, cle, options),
+  // While the pages are prepared, nothing from the shared cache: it outlives a deployment, and its lifetime would make
+  // the prepared pages be made again at runtime.
+  memoriser: enConstruction() ? (f) => f : (f, cle, options) => unstable_cache(f, cle, options),
+  revision: process.env.SOVERMAP_REVISION ?? "",
+  exiger: enConstruction(),
 });

@@ -9,7 +9,6 @@ import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
@@ -26,15 +25,11 @@ import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
-export async function metadonneesMinistere(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"slug">,
-): Promise<Metadata> {
+export async function metadonneesMinistere(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.ministeres;
   const { slug } = await params;
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (!estSlug(slug) || !adressePropre(chemin(langue, `/ministeres/${slug}`), await searchParams).propre) return {};
+  if (!estSlug(slug)) return {};
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return {};
   const m = await ministereDe(slug);
@@ -44,7 +39,12 @@ export async function metadonneesMinistere(
         title: titreOnglet(t.ongletPage(m.nom), langue),
         description: t.descriptionPage(m.nom),
         alternates: alternatesDe(langue, `/ministeres/${slug}`),
-        openGraph: partageDe("ministere", d.meta.titre(titreOnglet(t.ongletPage(m.nom), langue)), t.descriptionPage(m.nom), langue),
+        openGraph: partageDe(
+          "ministere",
+          d.meta.titre(titreOnglet(t.ongletPage(m.nom), langue)),
+          t.descriptionPage(m.nom),
+          langue,
+        ),
       };
 }
 
@@ -52,13 +52,12 @@ export async function metadonneesMinistere(
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
 // perimeter: plan K). First version: each domain's records are read (cached); a per-ministry index will lighten it
 // (D.4). Behind a closed door, no data is read: « not found ».
-export async function PageMinistere({ langue, params, searchParams }: PropsPageA<"slug">) {
+export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   const d = dictionnaire(langue);
   const t = d.ministeres;
   const { nombre } = formats(langue);
   const { slug } = await params;
   if (!estSlug(slug)) notFound();
-  await exigerAdressePropre(chemin(langue, `/ministeres/${slug}`), searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();

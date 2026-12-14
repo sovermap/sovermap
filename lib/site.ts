@@ -14,6 +14,24 @@ export function servedVersion(env: Env = process.env): string {
 }
 
 /**
+ * True while « next build » prepares the pages (chantier 7, B.1): most of them are then made once, from the data of the
+ * day's publication, and served by Vercel's CDN until the next one (lib/donnees/lecture.ts).
+ */
+export function enConstruction(env: Env = process.env): boolean {
+  return env["NEXT_PHASE"] === "phase-production-build";
+}
+
+/**
+ * The commit of the branch « donnees » the pages are built from, given by the deployment's workflow
+ * (.github/workflows/deploiement.yml), or "" (the branch itself): a build then reads the very publication it was
+ * started for, never an older copy of the branch kept a few minutes by raw.githubusercontent.com.
+ */
+export function revisionDonnees(env: Env = process.env): string {
+  const sha = env["SOVERMAP_DONNEES_REVISION"] ?? "";
+  return /^[0-9a-f]{40}$/.test(sha) ? sha : "";
+}
+
+/**
  * The site's configured origin (NEXT_PUBLIC_SITE_URL), or null when none is set. A value that is not a bare origin
  * (a path, a typo) stops the build: the site never announces two different origins.
  */

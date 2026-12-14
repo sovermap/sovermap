@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Atlas } from "@/components/atlas/Atlas";
 import { Coque } from "@/components/coque/Coque";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import type { Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
@@ -33,12 +32,9 @@ export function metadonneesAccueil(langue: Langue): Metadata {
 // closed door, the French home page is the static waiting page and reads nothing, and the English one answers « not
 // found », like every English page (lib/porte.ts). Behind an open door (a local build or a protected preview, then the
 // launch), the Atlas (D.2), in its language.
-export async function PageAccueil({ langue, searchParams }: PropsPage) {
-  // The waiting page reads nothing, its query neither: it stays frozen at build time, served whole by the CDN.
-  if (sitePublic()) {
-    await exigerAdressePropre(chemin(langue, "/"), searchParams);
-    return <Atlas langue={langue} />;
-  }
+export async function PageAccueil({ langue }: PropsPage) {
+  // Behind a closed door, the waiting page, which reads nothing; behind an open one, the Atlas, prepared at build.
+  if (sitePublic()) return <Atlas langue={langue} />;
   if (langue !== "fr") notFound();
   return (
     <Coque langue="fr">

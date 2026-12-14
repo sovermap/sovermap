@@ -322,7 +322,7 @@ export function environnementCli(env) {
  * @param {string} sha
  * @param {string} mode
  */
-export function argumentsPreversion(jeton, sha, mode) {
+export function argumentsPreversion(jeton, sha, mode, revision = "") {
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("un sha complet est attendu");
   if (mode !== "fermee" && mode !== "ouverte") throw new Error("le mode est fermee ou ouverte");
   const porte =
@@ -336,6 +336,8 @@ export function argumentsPreversion(jeton, sha, mode) {
     `GITHUB_SHA=${sha}`,
     "--build-env",
     "NEXT_PUBLIC_SITE_URL=https://sovermap.com",
+    // As the production's workflow does (chantier 7, B.1): the commit of the publication the pages are built from.
+    ...(/^[0-9a-f]{40}$/.test(revision) ? ["--build-env", `SOVERMAP_DONNEES_REVISION=${revision}`] : []),
     ...porte,
   ];
 }

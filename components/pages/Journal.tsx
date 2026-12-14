@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { cheminJour, joursPublies, lireJour, partagerJours } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -34,12 +32,10 @@ export function metadonneesJournal(langue: Langue): Metadata {
 
 // The journal (D.2, R10): every published day, the latest first, with its number of confirmed changes, or why it has
 // none (the first day; a day of new rules). Behind a closed door, no data is read: « not found ».
-export async function PageJournal({ langue, searchParams }: PropsPage) {
-  // Behind a closed door, never rendered (« not found »); behind an open door, rendered on demand with the day's data,
-  // never frozen at build time (its caching: D.4).
+export async function PageJournal({ langue }: PropsPage) {
+  // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
+  // publication (chantier 7, B.1).
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(chemin(langue, "/journal"), searchParams);
-  await connection();
   const d = dictionnaire(langue);
   const t = d.journal;
   const { date: jourDe, nombre } = formats(langue);

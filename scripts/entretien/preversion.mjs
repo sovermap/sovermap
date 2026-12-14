@@ -120,7 +120,11 @@ async function principal() {
     refuse("la Preview ouvre la porte, ou ne la dit pas : préversion fermée impossible", 1);
   }
 
-  const deployer = lancer(argumentsPreversion(jeton, sha, mode));
+  // The publication the pages are prepared from, as in production (empty if it cannot be read: the branch then).
+  const tete = spawnSync("git", ["ls-remote", "origin", "refs/heads/donnees"], { encoding: "utf8" }).stdout ?? "";
+  const revision = tete.split("\t")[0] ?? "";
+  console.log(`publication lue : ${/^[0-9a-f]{40}$/.test(revision) ? revision.slice(0, 9) : "inconnue"}`);
+  const deployer = lancer(argumentsPreversion(jeton, sha, mode, revision));
   console.log(`porte de cette préversion : ${mode}`);
   console.log(`vercel deploy : code ${deployer.status}`);
   const adresse = adresseDeLaSortie(`${deployer.stdout ?? ""}\n${deployer.stderr ?? ""}`);

@@ -342,6 +342,9 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     }
     expect(fermee.some((a) => a.startsWith("SITE_"))).toBe(false);
     expect(argumentsPreversion("jeton", SHA, "ouverte").filter((a) => a === "SITE_PUBLIC=open")).toHaveLength(2);
+    // The publication the pages are prepared from, when it is a commit.
+    expect(argumentsPreversion("jeton", SHA, "ouverte", SHA)).toContain(`SOVERMAP_DONNEES_REVISION=${SHA}`);
+    expect(argumentsPreversion("jeton", SHA, "ouverte", "donnees").join(" ")).not.toContain("SOVERMAP_DONNEES");
     expect(() => argumentsPreversion("jeton", "main", "fermee")).toThrow();
     expect(() => argumentsPreversion("jeton", SHA, "prod")).toThrow();
   });

@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { PageTexte } from "@/components/texte/PageTexte";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { lireChiffres } from "@/lib/donnees/atlas";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -24,11 +22,8 @@ type PropsReponses = PropsRoute & { page: PageDeTexte; langue: Langue };
  * reponses.ts), and written into the sentence in the page's language; never a figure written by hand. Behind a closed
  * door, no data is read: « not found ». A file that does not read gives an error, never a page kept without its figures.
  */
-export async function PageDeReponses({ page, langue, searchParams }: PropsReponses) {
+export async function PageDeReponses({ page, langue }: PropsReponses) {
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(page.chemin, searchParams);
-  // Rendered at each request, never frozen at build time: connection() before any read.
-  await connection();
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
