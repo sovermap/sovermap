@@ -342,6 +342,31 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "fonds conseillés par Permira (société de gestion) depuis 2024, selon Squarespace",
     "funds advised by Permira (a management company) since 2024, according to Squarespace",
   ],
+  // The chantier 7, lot 16 (14/12/2026).
+  "chevrillon-compagnie": [
+    "personnes physiques : deux familles détiennent l'essentiel du capital, selon le Groupe Chevrillon",
+    "individuals: two families hold most of the capital, according to Groupe Chevrillon",
+  ],
+  ibm: [
+    "cotée à New York ; aucune société ne la consolide, selon GLEIF",
+    "listed in New York; no company consolidates it, according to GLEIF",
+  ],
+  "rackspace-technology": [
+    "cotée au Nasdaq ; des fonds gérés par des sociétés liées à Apollo ont environ 52,0 % des droits de vote, selon sa circulaire de vote 2026",
+    "listed on Nasdaq; funds managed by affiliates of Apollo hold about 52.0% of the voting rights, according to its 2026 proxy statement",
+  ],
+  "tucows-inc": [
+    "société cotée, capital dispersé : aucun actionnaire n'a la majorité (circulaire de vote 2026 : le premier actionnaire a 19,0 % ; dirigeants et administrateurs, ensemble, 8,4 %)",
+    "listed company, dispersed capital: no shareholder holds the majority (2026 proxy statement: the largest shareholder holds 19.0%; executives and directors together, 8.4%)",
+  ],
+  adsn: [
+    "association déclarée (catégorie juridique 9220) ; ses membres ne sont pas des actionnaires",
+    "registered association (legal category 9220); its members are not shareholders",
+  ],
+  "grand-besancon-metropole": [
+    "communauté urbaine, établissement public de coopération intercommunale (catégorie juridique 7343)",
+    "urban community, a public body for cooperation between municipalities (legal category 7343)",
+  ],
 };
 
 /**
