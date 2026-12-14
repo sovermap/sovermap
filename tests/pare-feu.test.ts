@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { A_LA_DEMANDE } from "../lib/cache";
+import { chemin as adresseDans, LANGUES } from "../lib/i18n/langue";
 import {
   MOTIF_CHROME_PERIME,
   MOTIF_PAGE_D_ATTENTE,
@@ -39,6 +41,15 @@ describe("the rules of the firewall (lib/pare-feu.ts)", () => {
       "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
     ]) {
       expect(perime.test(agent), agent).toBe(false);
+    }
+  });
+
+  it("covers every family the CDN keeps after a first visit, so a new one cannot escape the challenge", () => {
+    for (const langue of LANGUES) {
+      for (const source of A_LA_DEMANDE) {
+        const adresse = adresseDans(langue, source).replace(/:[a-z]+$/, "exemple");
+        expect(aLaDemande.test(adresse), adresse).toBe(true);
+      }
     }
   });
 

@@ -382,6 +382,8 @@ E.5 refait avec les pages anglaises (elles doublent les pages à parcourir), sur
 
 **Total : ≈ 333 000 par mois, 93 % de la cible de 357 000** : sous la cible, plus près d'elle. K part après l'ouverture si les premières mesures (I.5, la page Usage toutes les trois heures) le permettent ; la mesure des 30 premiers jours confirme, et la règle d'urgence (a) reste le garde-fou.
 
+*14/12/2026 (chantier 7, B.1)* : la règle d'urgence (a) n'existe plus. Sa place est prise par le défi des Chrome périmés sur les fiches (`lib/pare-feu.ts`, `REGLE_DEFI_CHROME`) ; les garde-fous sont le mode défi de Vercel, puis la règle (b) (`docs/urgence.md` § 2).
+
 ## 12. Données lues par le serveur, jamais par le navigateur (zéro tiers)
 
 - Le navigateur ne parle qu'au domaine du site. La CSP le garantit : `default-src 'self'`, `connect-src 'self'`, sans aucun autre domaine.
