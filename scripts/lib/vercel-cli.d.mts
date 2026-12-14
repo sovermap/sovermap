@@ -11,7 +11,7 @@ export declare const ID_REGLE_PERMANENTE: string;
 export declare function cibleRefusee(deploiement: unknown, projectId: unknown): string | null;
 export declare function argumentsRefuses(args: string[], contexte?: { ouverture?: boolean }): string | null;
 export declare function environnementCli(env: Record<string, string | undefined>): Record<string, string | undefined>;
-export declare function argumentsPreversion(jeton: string, sha: string, mode: string): string[];
+export declare function argumentsPreversion(jeton: string, sha: string, mode: string, revision?: string): string[];
 export declare function adresseDeLaSortie(sortie: string): string | null;
 export declare function etatVariable(texte: string, nom: string): EtatPorte;
 export declare function porteDesVariables(texte: string): { public: EtatPorte; indexation: EtatPorte };

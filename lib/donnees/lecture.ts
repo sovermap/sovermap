@@ -15,7 +15,7 @@
 // written to the server's logs; after it, GitHub is left alone for a minute (all of it after a 429, a 5xx or a network
 // error; that file only otherwise). Behind the closed production door, nothing is read at all (lib/porte.ts).
 import "server-only";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
@@ -23,7 +23,7 @@ import paquet from "@/package.json";
 import { jsonStable } from "@/pipeline/publication";
 import { agentUtilisateur } from "@/pipeline/sources";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
-import { enConstruction, revisionDonnees, sitePublic } from "@/lib/site";
+import { enConstruction, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -110,11 +110,13 @@ export function compteDonnees(env: Env): string {
 }
 
 /** The address of a published file, or null when the account (configuration) or the path is not as expected. */
-export function adresseDonnees(chemin: string, env: Env): string | null {
+export function adresseDonnees(chemin: string, env: Env, revision = ""): string | null {
   const compte = compteDonnees(env);
   if (!MOTIF_COMPTE.test(compte) || !MOTIF_CHEMIN.test(chemin) || chemin.includes("..")) return null;
-  // While the pages are prepared, the very commit of the publication (lib/site.ts); otherwise the branch.
-  const ref = enConstruction(env) ? revisionDonnees(env) || "donnees" : "donnees";
+  // The very commit of the publication a deployment was built from (lib/site.ts), in the prepared pages and in those
+  // rendered on demand alike: it never changes, so a copy of GitHub is never half old and half new right after a
+  // publication, and every page of a deployment shows the same day. Without it, the branch.
+  const ref = /^[0-9a-f]{40}$/.test(revision) ? revision : "donnees";
   return `https://raw.githubusercontent.com/${compte}/sovermap/${ref}/${chemin}`;
 }
 
@@ -210,7 +212,7 @@ export class LecteurDonnees {
   /** A failed read, written to the server's logs (a path and a code: nothing personal). */
   #echec(chemin: string, raison: string): Error {
     this.#deps.journal(`donnees : lecture en échec (${chemin} : ${raison})`);
-    return new Error(`lecture en échec : ${chemin}`);
+    return new Error(`lecture en échec : ${chemin}`, { cause: raison });
   }
 
   /** Nothing could be read: a page says it; while the pages are prepared, the build stops. */
@@ -234,7 +236,8 @@ export class LecteurDonnees {
       try {
         return await this.#lireUneFois(chemin);
       } catch (erreur) {
-        if (essai === ESSAIS_DE_CONSTRUCTION) throw erreur;
+        // Never past a rate limit (CLAUDE.md): a 429 stops the build at once.
+        if (essai === ESSAIS_DE_CONSTRUCTION || (erreur instanceof Error && erreur.cause === "HTTP 429")) throw erreur;
         await new Promise((fini) => setTimeout(fini, essai * ATTENTE_DE_CONSTRUCTION_MS));
         this.#pause = 0;
         this.#pausesChemin.delete(chemin);
@@ -248,7 +251,7 @@ export class LecteurDonnees {
     if (maintenant < this.#pause || maintenant < (this.#pausesChemin.get(chemin) ?? 0)) {
       throw new Error(`en pause : ${chemin}`);
     }
-    const adresse = adresseDonnees(chemin, this.#deps.env);
+    const adresse = adresseDonnees(chemin, this.#deps.env, this.#deps.revision);
     if (adresse === null) {
       this.#pause = maintenant + ATTENTE_MS;
       throw this.#echec(chemin, "configuration");
@@ -259,7 +262,12 @@ export class LecteurDonnees {
         redirect: "error",
         // The site reads its data only behind an open door (lib/porte.ts): its agent names the method page, which then
         // answers (pipeline/sources.ts; the workflows' own downloads follow the variable PORTE instead).
-        headers: { "User-Agent": agentUtilisateur(paquet.version, { PORTE: "ouverte" }) },
+        headers: {
+          "User-Agent": agentUtilisateur(paquet.version, { PORTE: "ouverte" }),
+          // While the pages are prepared, Next keeps each answer of a fetch on disk, and the next build of the platform
+          // would find it: a key of its own keeps every read of a build a new one.
+          ...(this.#deps.exiger === true ? { "X-Sovermap-Lecture": randomUUID() } : {}),
+        },
         signal: AbortSignal.timeout(DELAI_LECTURE_MS),
       });
       if (reponse.ok) {
@@ -510,8 +518,11 @@ export class LecteurDonnees {
     if (!FICHIERS_A_PART.has(chemin)) return { statut: "absent" };
     try {
       return { statut: "ok", donnees: await this.#fichierAPartPartage(chemin), date: "" };
-    } catch {
-      // Not there yet, unreadable or wrong (logged by the read): the page goes on without it.
+    } catch (erreur) {
+      // Not there yet, unreadable or wrong (logged by the read): the page goes on without it. While the pages are
+      // prepared, only a file not published yet is left out: any other failure stops the build.
+      if (this.#deps.exiger === true && !(erreur instanceof Error && erreur.cause === "HTTP 404"))
+        return this.#indisponible(chemin);
       return { statut: "indisponible" };
     }
   }

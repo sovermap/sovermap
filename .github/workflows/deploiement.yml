@@ -12,7 +12,8 @@ name: Déploiement
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI
 # (MEGA C3, C.6). Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
 # follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
-# commit of « donnees » that the run saw. That run, the daily one and the clock's deploy only when the production does
+# commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
+# one, each freshness check and the clock's deploy only when the production does
 # not serve the head of « main » (a merge made with GITHUB_TOKEN, Dependabot's automatic merge, starts no workflow) or
 # the head of « donnees », or when the data are late and the pages do not say so yet; the monthly check starts one when
 # the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec », with
@@ -24,9 +25,10 @@ on:
     branches: [main]
   schedule:
     - cron: "23 19 * * *"
-  # Each publication (chantier 7, B.1): the prepared pages are made again from it.
+  # Each publication (chantier 7, B.1): the prepared pages are made again from it. Each freshness check too, every six
+  # hours: late data are then said within six hours of the 36 h mark.
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
-    workflows: [Collecte, Rejeu]
+    workflows: [Collecte, Rejeu, Fraîcheur]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -43,6 +45,8 @@ permissions: {}
 concurrency:
   group: deploiement-production
   cancel-in-progress: false
+  # Runs wait their turn: a manual or a push run is never replaced by a later one that finds nothing to deploy.
+  queue: max
 
 jobs:
   # A push or a manual run always deploys; the other runs only when the production lags behind: another commit than
@@ -65,10 +69,11 @@ jobs:
           TETE: ${{ github.sha }}
           DEPOT: ${{ github.repository }}
           ORIGINE: https://sovermap.com
+          DECLENCHEUR: ${{ github.event.workflow_run.name }}
         run: |
           # After a publication, the copies of « donnees » kept five minutes (raw.githubusercontent.com, the data cache)
           # catch up first: the pages rendered on demand read the branch itself.
-          if [ "$EVENEMENT" = "workflow_run" ]; then sleep 300; fi
+          if [ "$EVENEMENT" = "workflow_run" ] && [ "$DECLENCHEUR" != "Fraîcheur" ]; then sleep 300; fi
           # The publication the build will read: the head of « donnees » (a public repository: no token).
           revision=$(git ls-remote "https://github.com/$DEPOT" refs/heads/donnees | cut -f1) || revision=""
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || revision=""
@@ -86,14 +91,15 @@ jobs:
           donnees=$(printf '%s' "$page" | grep -o 'data-donnees="[0-9a-f]\{40\}"' | head -n 1 | cut -d'"' -f2) || donnees=""
           collecte=$(printf '%s' "$page" | grep -o 'data-collecte="[^"]*"' | head -n 1 | cut -d'"' -f2) || collecte=""
           age=0
-          if [ -n "$collecte" ]; then age=$(( ($(date -u +%s) - $(date -u -d "$collecte" +%s)) / 3600 )); fi
+          if [ -n "$collecte" ]; then age=$(( $(date -u +%s) - $(date -u -d "$collecte" +%s) )); fi
           if [ "$servi" != "${TETE:0:7}" ]; then
             echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
-          elif [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+          elif [ -n "$collecte" ] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+            # (A closed door shows no day of collection: nothing to deploy for new data.)
             echo "Une publication plus récente que les pages servies : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
-          elif [ "$age" -gt 36 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
+          elif [ "$age" -gt 129600 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
             echo "Données en retard, et les pages ne le disent pas encore : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           else

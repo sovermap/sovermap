@@ -19,6 +19,8 @@ describe("the production's workflow", () => {
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
+    // A run waits its turn, never replaced by a later one (the fresh review of PR 118).
+    expect(workflow).toMatch(/\n {2}queue: max\n/);
   });
 
   it("reads the served version through the redirects, without any right (a redirect read as « no version » would deploy every day)", () => {
@@ -35,7 +37,7 @@ describe("the production's workflow", () => {
   // Chantier 7, B.1: most pages are prepared at build from the day's publication.
   it("follows each publication, builds from that very commit of « donnees », and checks that the pages come from it", () => {
     expect(workflow).toMatch(
-      /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Rejeu\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
+      /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Rejeu, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
     );
     const decider = tache("decider");
     expect(decider).toContain("github.event.workflow_run.conclusion == 'success'");
@@ -49,6 +51,7 @@ describe("the production's workflow", () => {
     for (const [fichier, nom] of [
       ["collecte.yml", "Collecte"],
       ["rejeu.yml", "Rejeu"],
+      ["fraicheur.yml", "Fraîcheur"],
     ] as const) {
       expect(readFileSync(`.github/workflows/${fichier}`, "utf8")).toMatch(new RegExp(`^name: ${nom}$`, "m"));
     }
