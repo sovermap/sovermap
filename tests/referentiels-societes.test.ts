@@ -3235,8 +3235,8 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     expect(sourcesDe("n-able-technologies-inc")[1]?.titre).toContain("près de trois ans");
     expect(cles("ntirety-inc")).toEqual([]);
     expect(cles("alienor-net-sarl")).toEqual(["aquitem", "fiducial-informatique", "fiducial"]);
-    expect(sourcesDe("alienor-net-sarl").some((x) => /près de quatre ans/.test(x.titre))).toBe(true);
-    expect(sourcesDe("aquitem").some((x) => /près de quatre ans/.test(x.titre))).toBe(true);
+    expect(sourcesDe("alienor-net-sarl").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
+    expect(sourcesDe("aquitem").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
     // A presidency read at Sirene is in the note and never a source of the link.
     expect(hotes("aquitem", "sources_mere")).toEqual(["www.fiducial.fr"]);
     expect(societes.societes["alienor-net-sarl"]?.note).toContain("une présidence n'est pas une détention");
