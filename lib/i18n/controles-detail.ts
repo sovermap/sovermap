@@ -172,10 +172,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "fonds gérés par Thoma Bravo (États-Unis) depuis 2021, selon Thoma Bravo",
     "funds managed by Thoma Bravo (United States) since 2021, according to Thoma Bravo",
   ],
-  "digicert-inc": [
-    "aucun parent qui la consolide, selon GLEIF",
-    "no parent that consolidates it, according to GLEIF",
-  ],
+  "digicert-inc": ["aucun parent qui la consolide, selon GLEIF", "no parent that consolidates it, according to GLEIF"],
   "koesio-groupe": [
     "contrôle conjoint de Montefiore Investment et d'une famille (personnes physiques), selon l'Autorité de la concurrence (décision du 17/11/2023) ; depuis 2023, des fonds minoritaires (25 % ensemble) et les salariés (6,14 %), d'après la société",
     "joint control by Montefiore Investment and a family (individuals), according to the Autorité de la concurrence (decision of 17 November 2023); since 2023, minority funds (25% together) and the employees (6.14%), according to the company",
@@ -327,6 +324,23 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   "claranet-international-limited": [
     "société de Jersey, mère ultime du groupe Claranet selon les administrateurs de Claranet Group Limited ; elle est contrôlée par des entités constituées au profit d'une famille (comptes de l'exercice clos le 30/06/2025)",
     "company of Jersey, ultimate parent of the Claranet group according to the directors of Claranet Group Limited; it is controlled by entities set up for the benefit of a family (accounts for the year ended 30 June 2025)",
+  ],
+  // The chantier 7, lot 15 (14/12/2026).
+  "france-retail-holdings": [
+    "holding luxembourgeoise ; au-dessus, des sociétés de détention contrôlées par une personne physique (document d'enregistrement universel 2024 de Casino)",
+    "Luxembourg holding company; above it, holding companies controlled by an individual (Casino's 2024 universal registration document)",
+  ],
+  "caisse-des-depots": [
+    "établissement public (personne morale de droit administratif, selon Sirene)",
+    "public institution (a legal person under administrative law, according to Sirene)",
+  ],
+  edizione: ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
+  "groupe-isa": ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
+  mipih: ["groupement d'intérêt public", "public interest group"],
+  "block-inc": ["aucune société ne la consolide, selon GLEIF", "no company consolidates it, according to GLEIF"],
+  "squarespace-inc": [
+    "fonds conseillés par Permira (société de gestion) depuis 2024, selon Squarespace",
+    "funds advised by Permira (a management company) since 2024, according to Squarespace",
   ],
 };
 

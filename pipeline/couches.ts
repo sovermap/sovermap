@@ -280,12 +280,16 @@ export function coucheHotes(
   perimetre: Perimetre,
   contexte: ContexteV1,
   heure: string,
+  /**
+   * How one host's addresses are read: with its control of the day, by default; the day's state also lets a host carry
+   * an agreement, as a web name does (B.6).
+   */
+  lire: (hote: string, m: MesureNom) => CoucheAdresses = (hote, m) =>
+    coucheAdresses(m, controles.get(hote) ?? null, perimetre, contexte, heure),
 ): CoucheHotes {
   const liste = hotes.flatMap((hote) => {
     const m = mesures.get(hote);
-    return m === undefined
-      ? []
-      : [{ hote, couche: coucheAdresses(m, controles.get(hote) ?? null, perimetre, contexte, heure) }];
+    return m === undefined ? [] : [{ hote, couche: lire(hote, m) }];
   });
   // A host that did not answer says nothing of the domain's dependencies: the verdict reads the hosts that answered.
   const muets = liste.filter((h) => h.couche.etat === "echec").map((h) => h.hote);

@@ -461,6 +461,70 @@ describe("the records of a day", () => {
     expect(accordsDuJour(jour2, controles2, "2026-12-06").get(WEB)?.le).toBe("2026-12-05");
   });
 
+  it("lets the hosts of name servers and mail exchangers carry an agreement, as a web name (chantier 7)", async () => {
+    let t = 0;
+    const mesures = await collecter(
+      new Map([["www.ministere.example", "ministere.example"]]),
+      new ResolveurSimule(zone, zoneDe),
+      { ...POLITESSE, zoneDe, horloge: { maintenant: () => t, dormir: async (ms) => void (t += ms) } },
+    );
+    const hote = (nom: string) => {
+      const mesure = mesures.hotes.get(nom);
+      if (mesure === undefined) throw new Error(`${nom} : mesure manquante`);
+      return mesure;
+    };
+    const ctx = contexteEssai();
+    const sansPanne = { noms: new Set<string>(), zones: new Set<string>(), resolveur: "quad9" };
+    const controlesDe = (noms: string[]) =>
+      new Map(noms.map((nom) => [nom, { resolveur: "cloudflare", mesure: hote(nom) }]));
+    const niveaux = (etat: Etat) => {
+      const d = etat.domaines.get("ministere.example");
+      return [d?.serveursDeNoms.niveau, d?.messagerie.niveau];
+    };
+    // Without any control, both layers rest on one source.
+    const sans = construireEtat(liste, mesures, { noms: new Map(), mx: new Map() }, ctx, "2026-12-13T03:17:00.000Z");
+    expect(niveaux(sans)).toEqual(["probable", "probable"]);
+    // Day 1: the second opinion agrees about both hosts, which the next day's names may then carry.
+    const veille: ObservationsDuJour = {
+      date: "2026-12-13",
+      mesures,
+      controles: { noms: controlesDe(["ns1.nuage.example", "mx.nuage.example"]), mx: new Map() },
+      pannes: sansPanne,
+    };
+    const v = veilleEtAccords(liste, veille, ctx, "2026-12-13T03:17:00.000Z");
+    expect(niveaux(v.etat!)).toEqual(["confirmé", "confirmé"]);
+    expect([...v.accords.keys()].sort()).toEqual(["mx.nuage.example", "ns1.nuage.example"]);
+    expect(v.accords.get("ns1.nuage.example")).toEqual({
+      resolveur: "cloudflare",
+      le: "2026-12-13",
+      servi: "|64501",
+    });
+    // Day 2: no control of either host; the agreements hold, with the day of their control.
+    const controles2 = { noms: new Map(), mx: new Map(), jour: "2026-12-14", reports: v.accords };
+    const accords2 = new Map();
+    const jour2 = construireEtat(
+      liste,
+      mesures,
+      controles2,
+      ctx,
+      "2026-12-14T03:17:00.000Z",
+      sansPanne,
+      undefined,
+      undefined,
+      accords2,
+    );
+    expect(niveaux(jour2)).toEqual(["confirmé", "confirmé"]);
+    expect(accords2.get("mx.nuage.example")).toMatchObject({ le: "2026-12-13" });
+    // A host that moved to another network carries nothing: what serves it is no longer what was agreed.
+    const deplaces = { ...mesures, hotes: new Map(mesures.hotes) };
+    deplaces.hotes.set("mx.nuage.example", {
+      ...hote("mx.nuage.example"),
+      a: [{ adresse: "192.0.2.25", ttl: 60 }],
+    });
+    const jour3 = construireEtat(liste, deplaces, controles2, ctx, "2026-12-14T03:17:00.000Z", sansPanne);
+    expect(niveaux(jour3)).toEqual(["confirmé", "probable"]);
+  });
+
   it("keeps the networks behind a CDN by their AS only, and the ranges of the others (B.6)", async () => {
     let t = 0;
     const horloge = { maintenant: () => t, dormir: async (ms: number) => void (t += ms) };

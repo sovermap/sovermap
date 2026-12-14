@@ -1,6 +1,6 @@
 // The second opinion of every name (chantier 6, C.2; methode § 5): after the day's publication, a pass of its own asks a
 // public resolver of another operator than Quad9 (Cloudflare 1.1.1.1, registry card 14) about the names the day's
-// controls did not reach. Its answers travel in the Actions cache, never published, to the next day's assembly, which
+// controls did not reach: the web names, and since chantier 7 the hosts of name servers and mail exchangers. Its answers travel in the Actions cache, never published, to the next day's assembly, which
 // reads them as the control of the day they were made for: the names that agree carry an agreement (etat-du-jour.ts,
 // B.6), and their level can be « confirmé » without waiting for the 33-day cycle of Quad9. The pass can never block,
 // delay or change a day's publication: it starts when the day is published, and what it leaves undone stays « probable ».
@@ -30,9 +30,8 @@ export function tourDeNom(nom: string, cycle: number, sel: string): number {
 /** What the day's observations say of a name, as the plan needs it. */
 export type EntreePlan = {
   /**
-   * The web names measured that day, with their state and, for a name answered by the fallback (Quad9), its path. Never the
-   * hosts of name servers and mail exchangers: their agreements are not carried from one day to the next (couches.ts),
-   * so that a second opinion on them could only make yesterday's record differ from today's (the fresh review of PR 99).
+   * The names measured that day, with their state and, for a name answered by the fallback (Quad9), its path: the web
+   * names, and the hosts of name servers and mail exchangers, whose agreements are carried as a web name's (etat-du-jour.ts).
    */
   noms: Iterable<readonly [string, { etat: Etat; chemin?: "quad9" }]>;
   /** The names the day's own controls (Quad9) answered; a control that failed does not count. */

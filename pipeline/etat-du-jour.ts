@@ -3,7 +3,7 @@
 // (brief B.7 bis): the list of today gives the units and the perimeter, the observations give the facts.
 import { bornerDomaine, bornerNom } from "./borner";
 import type { ResultatCollecte } from "./collecte";
-import { coucheAdresses, type ContexteV1, coucheHotes, coucheSpf } from "./couches";
+import { coucheAdresses, type ContexteV1, type CoucheAdresses, coucheHotes, coucheSpf } from "./couches";
 import type { MesureNom } from "./mesure";
 import type { ListeReference } from "./perimetre";
 import {
@@ -105,6 +105,48 @@ function controleDe(controles: Controles, nom: string): { resolveur: string; mes
   return c === undefined || c.mesure.etat === "echec" ? null : c;
 }
 
+/** One name's address layer as a day reads it, what serves it, and the agreement it holds that day (B.6). */
+type Lecture = { couche: CoucheAdresses; sert: string; accord: AccordReporte | null };
+
+/**
+ * Reads a name, web name or host, with the control it has that day: the control resolver's own answer, or else the
+ * agreement it carries. The control resolver is Quad9: a name whose answer came from Quad9 (the fallback) has no
+ * independent control that day (two sources must be two resolvers, methode § 5); a carried agreement still holds, as for
+ * a name not controlled that day: it was made by two resolvers, and what serves the name has not changed.
+ */
+function lireAvecAccord(
+  nom: string,
+  m: MesureNom,
+  controles: Controles,
+  perimetre: Parameters<typeof coucheAdresses>[2],
+  contexte: ContexteV1,
+  jour: string,
+  heure: string,
+): Lecture {
+  const duJour = m.chemin === "quad9" ? null : controleDe(controles, nom);
+  let couche = coucheAdresses(m, duJour, perimetre, contexte, heure);
+  const sert = servi(couche.cdn?.id ?? null, couche.reseaux);
+  const report = duJour === null ? controles.reports?.get(nom) : undefined;
+  const age = report === undefined ? Number.NaN : joursEntre(report.le, jour);
+  const reporte =
+    report !== undefined && couche.etat === "ok" && sert === report.servi && age >= 0 && age <= VALIDITE_ACCORD_JOURS;
+  if (reporte) {
+    // Its last control agreed, and what serves the name has not changed since: that agreement still holds, and the
+    // name is classified as if the control resolver had answered the same today (methode § 5).
+    couche = {
+      ...coucheAdresses(m, { resolveur: report.resolveur, mesure: m }, perimetre, contexte, heure),
+      controle: { resolveur: report.resolveur, accord: true },
+    };
+  }
+  const c = couche.controle;
+  const le = duJour !== null ? jour : report?.le;
+  const accord =
+    couche.etat === "ok" && c !== null && c.accord === true && le !== undefined && JOUR.test(le)
+      ? { resolveur: c.resolveur.slice(0, 60), le, servi: sert }
+      : null;
+  return { couche, sert, accord };
+}
+
 /**
  * The agreements a day's state lets the next day's names carry (B.6): each name whose control agreed that day (`jour`),
  * or that carried an agreement that day (with the day of its control), and what served it; never a disagreement, nor
@@ -151,10 +193,15 @@ export function veilleEtAccords(
   if (veille === null) return { etat: null, accords: new Map() };
   const controles = { ...veille.controles, jour: veille.date };
   // What served each name, from its whole address layer: the same base as today's comparison (a record keeps 20
-  // networks at most; the second review of B.6).
+  // networks at most; the second review of B.6). The hosts of name servers and mail exchangers have no record of their
+  // own: their agreements are read while the state is built.
   const servis = new Map<string, string>();
-  const etat = construireEtat(liste, veille.mesures, controles, contexte, heure, veille.pannes, undefined, servis);
-  return { etat, accords: accordsDuJour(etat, controles, veille.date, servis) };
+  const hotes = new Map<string, AccordReporte>();
+  const etat = construireEtat(liste, veille.mesures, controles, contexte, heure, veille.pannes, undefined, servis, hotes);
+  const accords = accordsDuJour(etat, controles, veille.date, servis);
+  // A name that is also a web name keeps its record's agreement.
+  for (const [hote, accord] of hotes) if (!etat.noms.has(hote)) accords.set(hote, accord);
+  return { etat, accords };
 }
 
 /** The failures the control resolver confirmed after every attempt (methode § 7): names and zones. */
@@ -172,6 +219,8 @@ export function construireEtat(
   rapport: RapportConstruction = { erreurs: 0, reduits: 0 },
   /** Filled, when given, with what serves each name from its whole address layer (B.6: the agreements' base). */
   servis?: Map<string, string>,
+  /** Filled, when given, with the agreement each host of a name server or of a mail exchanger holds that day. */
+  accordsHotes?: Map<string, AccordReporte>,
 ): Etat {
   const noms = new Map<string, EnregistrementNom>();
   const jour = controles.jour ?? heure.slice(0, 10);
@@ -201,28 +250,10 @@ export function construireEtat(
       reduit: true,
     });
     const construire = () => {
-      // The control resolver is Quad9: a name whose answer came from Quad9 (the fallback) has no independent control
-      // today (two sources must be two resolvers, methode § 5). A carried agreement still holds, as for a name not
-      // controlled today: it was made by two resolvers, and what serves the name has not changed.
-      const duJour = m.chemin === "quad9" ? null : controleDe(controles, entree.nom);
-      let c = coucheAdresses(m, duJour, domaine.perimetre, contexte, heure);
-      let controle = c.controle;
-      const sert = servi(c.cdn?.id ?? null, c.reseaux);
-      if (c.etat === "ok") servis?.set(entree.nom, sert);
-      const report = duJour === null ? controles.reports?.get(entree.nom) : undefined;
-      const age = report === undefined ? Number.NaN : joursEntre(report.le, jour);
-      if (
-        report !== undefined &&
-        c.etat === "ok" &&
-        sert === report.servi &&
-        age >= 0 &&
-        age <= VALIDITE_ACCORD_JOURS
-      ) {
-        // Its last control agreed, and what serves the name has not changed since: that agreement still holds, and the
-        // name is classified as if the control resolver had answered the same today (methode § 5).
-        c = coucheAdresses(m, { resolveur: report.resolveur, mesure: m }, domaine.perimetre, contexte, heure);
-        controle = { resolveur: report.resolveur, accord: true };
-      }
+      const lecture = lireAvecAccord(entree.nom, m, controles, domaine.perimetre, contexte, jour, heure);
+      const c = lecture.couche;
+      const controle = c.controle;
+      if (c.etat === "ok") servis?.set(entree.nom, lecture.sert);
       return bornerNom({
         nom: entree.nom,
         domaine: entree.domaine,
@@ -273,7 +304,12 @@ export function construireEtat(
       reduit: true,
     });
     const construire = () => {
-      const ns = coucheHotes(z.ns, mesures.hotes, controles.noms, d.perimetre, contexte, heure);
+      const lireHote = (hote: string, m: MesureNom) => {
+        const { couche, accord } = lireAvecAccord(hote, m, controles, d.perimetre, contexte, jour, heure);
+        if (accord !== null) accordsHotes?.set(hote, accord);
+        return couche;
+      };
+      const ns = coucheHotes(z.ns, mesures.hotes, controles.noms, d.perimetre, contexte, heure, lireHote);
       const mx = coucheHotes(
         z.mx.map((m) => m.hote),
         mesures.hotes,
@@ -281,6 +317,7 @@ export function construireEtat(
         d.perimetre,
         contexte,
         heure,
+        lireHote,
       );
       // The control resolver saw other mail exchangers: the disagreement is shown, never settled (methode § 5).
       // A zone answered by the fallback (Quad9) is compared with nothing: the control resolver is the same one.

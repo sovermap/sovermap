@@ -53,8 +53,8 @@ function lireObservations(fichier: string) {
       : [];
   return {
     date,
-    // The web names only (the hosts of name servers and mail exchangers are not asked: see EntreePlan).
-    noms: paires<{ etat: Etat; chemin?: "quad9" }>(o.noms),
+    // The web names, then the hosts of name servers and mail exchangers (a name that is both is asked once).
+    noms: [...paires<{ etat: Etat; chemin?: "quad9" }>(o.noms), ...paires<{ etat: Etat; chemin?: "quad9" }>(o.hotes)],
     // A control without its measure is not one (the file comes from a cache).
     controles: new Map(
       paires<{ mesure: { etat: Etat } }>(o.controleNoms).filter(
