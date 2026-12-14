@@ -199,20 +199,25 @@ export const JOURNAL: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "journal.schema.json",
   title: "Sovermap : les changements confirmés d'un jour",
-  ...objet({
-    date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
-    etatInitial: { type: "boolean" },
-    reglesChangees: { type: "boolean" },
-    changements: liste(
-      objet({
-        domaine: nomDns,
-        couche: { enum: ["adresses", "serveursDeNoms", "messagerie"] },
-        avant: texte(2000),
-        apres: texte(2000),
-      }),
-      100_000,
-    ),
-  }),
+  ...objet(
+    {
+      date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+      etatInitial: { type: "boolean" },
+      reglesChangees: { type: "boolean" },
+      /** Only on a day of new rules whose certain moves were looked for (method § 7). */
+      certainsSeulement: { type: "boolean" },
+      changements: liste(
+        objet({
+          domaine: nomDns,
+          couche: { enum: ["adresses", "serveursDeNoms", "messagerie"] },
+          avant: texte(2000),
+          apres: texte(2000),
+        }),
+        100_000,
+      ),
+    },
+    ["certainsSeulement"],
+  ),
 };
 
 export type Erreur = { chemin: string; attendu: string };

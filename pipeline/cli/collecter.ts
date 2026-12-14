@@ -1038,7 +1038,12 @@ async function principal(): Promise<number> {
       ? null
       : publie.meta.qualite.pannesConfirmeesPourcent / 100);
   const gardePannes = gardesPannes(tauxPannes, pannesVeille);
-  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees);
+  // On a day of new rules, a move is certain only when the networks were read with the same table (method § 7).
+  const memesReseaux =
+    publie !== null &&
+    publie.meta.versions.regles.iptoasn === regles.iptoasn &&
+    publie.meta.versions.regles.sousZoneInterne === regles.sousZoneInterne;
+  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux);
 
   // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
   // (territoires/annuaire/, published by annuaire.yml) and the official communes of the COG (referentiels/cog/). Not a
@@ -1450,7 +1455,7 @@ async function principal(): Promise<number> {
         ? `${liste.exclus.get("sous-zone interne") ?? 0} noms écartés`
         : `suspendue, ses ${nomsRegle.length} noms sont mesurés (à revoir au point suivant)`
     } ; noms reposés à Quad9 le ${regleInterne.controle.date} (liste du ${regleInterne.liste || "?"}) : ${regleInterne.controle.poses} noms, dont avec adresse ${regleInterne.controle.codes.avecAdresse}, NXDOMAIN ${regleInterne.controle.codes.nxdomain}, NOERROR sans adresse ${regleInterne.controle.codes.sansAdresse}, SERVFAIL ${regleInterne.controle.codes.servfail}, délais ${regleInterne.controle.codes.delai}, autres ${regleInterne.controle.codes.autre}.`,
-    `- Changements confirmés : ${b.changements.length}${b.etatInitial ? " (état initial)" : ""}${b.reglesChangees ? " (règles nouvelles : rien au journal)" : ""}.`,
+    `- Changements confirmés : ${b.changements.length}${b.etatInitial ? " (état initial)" : ""}${b.reglesChangees ? (b.certainsSeulement ? " (règles nouvelles : déménagements sûrs seulement)" : " (règles nouvelles : rien au journal)") : ""}.`,
     `- Débit maximal vers un même serveur faisant autorité : ${
       debitServeurs === null
         ? "non mesuré"

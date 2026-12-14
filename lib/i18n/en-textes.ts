@@ -667,6 +667,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["A change is published only after two successive collections that agree."],
             [
+              "On a day when a list or the method changes, the journal keeps only certain moves: the website, its name servers or its email changed both network and company, and the new answer was seen two days running.",
+            ],
+            [
               "If a collection changes more than 2% of the classifications, nothing is published, and the previous day’s state stays displayed.",
             ],
             ["Witness domains, whose behaviour is known, are checked at each collection."],

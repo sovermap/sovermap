@@ -210,6 +210,64 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
     expect(b.etat.noms.get("www.d0.example")?.horsUE).toBe(true);
   });
 
+  it("journals, on a day of new rules, the certain moves only: other networks and other companies, two days running", () => {
+    const publie = etat(10, 0);
+    const demenage = etat(10, 3);
+    const b = bilan(demenage, demenage, publie, true, true);
+    expect(b.certainsSeulement).toBe(true);
+    expect(b.changements.map((c) => [c.domaine, c.couche])).toEqual([
+      ["d0.example", "adresses"],
+      ["d1.example", "adresses"],
+      ["d2.example", "adresses"],
+    ]);
+    expect(JSON.parse(journal("2026-11-22", b)).certainsSeulement).toBe(true);
+    // Seen today only: yesterday still said the published hosting.
+    expect(bilan(demenage, publie, publie, true, true).changements).toEqual([]);
+    // Another network table: nothing is compared, and the day's file does not say it was.
+    const autreTable = bilan(demenage, demenage, publie, true);
+    expect(autreTable.certainsSeulement).toBe(false);
+    expect(autreTable.changements).toEqual([]);
+    expect(JSON.parse(journal("2026-11-22", autreTable))).not.toHaveProperty("certainsSeulement");
+  });
+
+  it("never takes a new name of the rules for a move: a shared network or a shared company keeps it out", () => {
+    const publie = etat(1, 0);
+    const changer = (champs: Partial<EnregistrementNom>): Etat => {
+      const e = etat(1, 1);
+      const web = e.noms.get("www.d0.example");
+      if (web === undefined) throw new Error("www.d0.example manque");
+      e.noms.set("www.d0.example", { ...web, ...champs });
+      return e;
+    };
+    // The companies are renamed by the rules, the networks are the same.
+    const memeReseau = changer({ reseaux: [{ as: 64496, plage: null }] });
+    expect(bilan(memeReseau, memeReseau, publie, true, true).changements).toEqual([]);
+    // A new network joins the old one.
+    const enPlus = changer({
+      reseaux: [
+        { as: 64496, plage: null },
+        { as: 64501, plage: null },
+      ],
+    });
+    expect(bilan(enPlus, enPlus, publie, true, true).changements).toEqual([]);
+    // Other networks, the same company.
+    const memeSociete = changer({
+      exploitants: [
+        {
+          role: "hébergé par",
+          societe: "hebergeur-fr",
+          preuve: "AS64501",
+          niveau: "confirmé",
+          niveauSociete: "confirmé",
+        },
+      ],
+    });
+    expect(bilan(memeSociete, memeSociete, publie, true, true).changements).toEqual([]);
+    // A name that no longer answers says nothing about a move.
+    const muet = changer({ etat: "echec", echec: { code: "SERVFAIL", confirmePar: null } });
+    expect(bilan(muet, muet, publie, true, true).changements).toEqual([]);
+  });
+
   it("measures the share of domains whose hosting changed between yesterday and today", () => {
     const b = bilan(etat(100, 3), etat(100, 0), etat(100, 0), false);
     expect(b.disjoncteur).toEqual({ compares: 100, changes: 3, part: 0.03 });

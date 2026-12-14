@@ -649,6 +649,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Un changement n’est publié qu’après deux collectes successives concordantes."],
             [
+              "Un jour où une liste ou la méthode change, le journal ne garde que les déménagements sûrs : le site, ses serveurs de noms ou son courriel ont changé à la fois de réseau et de société, et la nouvelle réponse a été vue deux jours de suite.",
+            ],
+            [
               "Si une collecte change plus de 2 % des classements, rien n’est publié, et l’état de la veille reste affiché.",
             ],
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],

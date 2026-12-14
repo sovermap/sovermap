@@ -1,7 +1,7 @@
 // The days of the journal's page, split in two (chantier 6, E.3): a day with changes stays listed, a day whose file cannot
 // be read never hides, the rest is folded.
 import { describe, expect, it } from "vitest";
-import { type Jour, partagerJours } from "@/lib/donnees/journal";
+import { type Jour, partagerJours, sansListe } from "@/lib/donnees/journal";
 
 const jour = (date: string, extra: Partial<Jour> = {}): { date: string; jour: Jour | null } => ({
   date,
@@ -10,16 +10,26 @@ const jour = (date: string, extra: Partial<Jour> = {}): { date: string; jour: Jo
 const changement = { domaine: "a.example", couche: "adresses", avant: "1", apres: "2" } as const;
 
 describe("the days of the journal", () => {
-  it("lists a day with changes, folds the first day, a day of new rules and a day with no change", () => {
+  it("lists a day with changes, certain moves of a day of new rules included, and folds the rest", () => {
     const jours = [
       jour("2026-12-05", { changements: [changement] }),
       jour("2026-12-04"),
-      jour("2026-12-03", { reglesChangees: true, changements: [changement] }),
+      jour("2026-12-03", { reglesChangees: true, certainsSeulement: true, changements: [changement] }),
+      jour("2026-12-01", { reglesChangees: true, certainsSeulement: true }),
       jour("2026-12-02", { etatInitial: true, changements: [changement] }),
     ];
     const { avecChangements, autres } = partagerJours(jours);
-    expect(avecChangements.map((j) => j.date)).toEqual(["2026-12-05"]);
-    expect(autres.map((j) => j.date)).toEqual(["2026-12-04", "2026-12-03", "2026-12-02"]);
+    expect(avecChangements.map((j) => j.date)).toEqual(["2026-12-05", "2026-12-03"]);
+    expect(autres.map((j) => j.date)).toEqual(["2026-12-04", "2026-12-01", "2026-12-02"]);
+  });
+
+  it("says why a day has no list: not compared, or compared with no certain move", () => {
+    const de = (extra: Partial<Jour>) => sansListe(jour("2026-12-05", extra).jour as Jour);
+    expect(de({ etatInitial: true })).toBe("etatInitial");
+    expect(de({ reglesChangees: true })).toBe("reglesChangees");
+    expect(de({ reglesChangees: true, certainsSeulement: true })).toBe("aucunDemenagement");
+    expect(de({ reglesChangees: true, certainsSeulement: true, changements: [changement] })).toBeNull();
+    expect(de({})).toBeNull();
   });
 
   it("never folds a day whose file cannot be read", () => {

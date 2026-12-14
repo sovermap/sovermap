@@ -3,7 +3,7 @@
 // sentence as the day's page); its address and the day's page. Built from the published days only
 // (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language (plan K),
 // at the journal's address in that language.
-import { parCouche, type Jour } from "@/lib/donnees/journal";
+import { parCouche, sansListe, type Jour } from "@/lib/donnees/journal";
 import type { IndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
@@ -30,13 +30,13 @@ const echapper = (texte: string): string =>
 /** What a day says, as the journal's pages say it. */
 function resume(jour: Jour, societes: IndexSocietes, langue: Langue): string {
   const t = dictionnaire(langue).journal;
-  if (jour.etatInitial) return t.etatInitial;
-  if (jour.reglesChangees) return t.reglesChangees;
+  const raison = sansListe(jour);
+  if (raison !== null) return t[raison];
   const compte = `${t.changements(jour.changements.length, formats(langue).nombre(jour.changements.length))}.`;
   const phrases = parCouche(jour.changements).flatMap(([, liste]) =>
     liste.map((c) => `${t.phrase.precise(c.domaine, phraseDuChangement(c, societes, langue))}.`),
   );
-  return [compte, ...phrases].join("\n");
+  return [compte, ...(jour.reglesChangees ? [t.seulsCertains] : []), ...phrases].join("\n");
 }
 
 export function fluxAtom(

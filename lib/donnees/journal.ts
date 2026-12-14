@@ -5,7 +5,21 @@ import type { EtatPublie } from "./lecture";
 
 export type Couche = "adresses" | "serveursDeNoms" | "messagerie";
 export type Changement = { domaine: string; couche: Couche; avant: string; apres: string };
-export type Jour = { date: string; etatInitial: boolean; reglesChangees: boolean; changements: Changement[] };
+export type Jour = {
+  date: string;
+  etatInitial: boolean;
+  reglesChangees: boolean;
+  /** On a day of new rules: its certain moves were looked for (method § 7). */
+  certainsSeulement?: boolean;
+  changements: Changement[];
+};
+
+/** What a day without a list to show says instead; null when its changes are listed. */
+export function sansListe(jour: Jour): "etatInitial" | "reglesChangees" | "aucunDemenagement" | null {
+  if (jour.etatInitial) return "etatInitial";
+  if (!jour.reglesChangees || jour.changements.length > 0) return null;
+  return jour.certainsSeulement === true ? "aucunDemenagement" : "reglesChangees";
+}
 
 const MOTIF_JOUR = /^journal\/(\d{4})\/(\d{2})\/(\d{4}-\d{2}-\d{2})\.json$/;
 
@@ -28,13 +42,14 @@ export function joursPublies(etat: EtatPublie): string[] {
 
 /**
  * The days of the journal's page, split in two (chantier 6, E.3): those that carry changes, listed in full (and a day whose file
- * cannot be read, which must never hide), and the others (no change, the first day, a day of new rules), folded.
+ * cannot be read, which must never hide), and the others (no change, the first day, a day of new rules with no certain
+ * move), folded.
  */
 export function partagerJours<T extends { jour: Jour | null }>(
   jours: readonly T[],
 ): { avecChangements: T[]; autres: T[] } {
   const avecChangements = jours.filter(
-    ({ jour }) => jour === null || (!jour.etatInitial && !jour.reglesChangees && jour.changements.length > 0),
+    ({ jour }) => jour === null || (sansListe(jour) === null && jour.changements.length > 0),
   );
   return { avecChangements, autres: jours.filter((j) => !avecChangements.includes(j)) };
 }

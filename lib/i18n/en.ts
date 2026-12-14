@@ -717,8 +717,10 @@ export const en = {
     chapo: "Changes in hosting confirmed by two successive collections, day by day.",
     etatInitial: "Initial state: the first day published, nothing to compare.",
     reglesChangees: "This day is not compared with the previous one: nothing enters the journal.",
+    aucunDemenagement: "A list or the method changed that day: no certain move to report.",
+    seulsCertains: "A list or the method changed that day: only certain moves are shown.",
     noteJours:
-      "A day on which the method or a list changes is not compared with the previous one: nothing enters the journal that day.",
+      "On a day when the method or a list changes, the journal shows only certain moves: another network and another company, seen two days running.",
     autresJours: (n: number, texte: string) =>
       n === 1 ? "1 other day, no change to show" : `${texte} other days, no change to show`,
     changements: (n: number, texte: string) =>

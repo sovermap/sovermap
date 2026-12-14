@@ -702,8 +702,10 @@ export const fr = {
     chapo: "Les changements d’hébergement confirmés par deux collectes successives, jour par jour.",
     etatInitial: `État initial${NBSP}: le premier jour publié, rien à comparer.`,
     reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
+    aucunDemenagement: `Une liste ou la méthode a changé ce jour-là${NBSP}: aucun déménagement sûr à signaler.`,
+    seulsCertains: `Une liste ou la méthode a changé ce jour-là${NBSP}: seuls les déménagements sûrs sont montrés.`,
     /** Said once at the top of the list: the days without a change are folded under it (chantier 6, E.3). */
-    noteJours: `Un jour où la méthode ou une liste change n’est pas comparé à la veille${NBSP}: rien n’y entre au journal.`,
+    noteJours: `Un jour où la méthode ou une liste change, le journal ne montre que les déménagements sûrs${NBSP}: un autre réseau et une autre société, vus deux jours de suite.`,
     autresJours: (n: number, texte: string) =>
       n === 1 ? "1 autre jour, sans changement à montrer" : `${texte}${NBSP}autres jours, sans changement à montrer`,
     changements: (n: number, texte: string) =>
