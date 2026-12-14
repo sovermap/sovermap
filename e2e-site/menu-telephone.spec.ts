@@ -28,6 +28,15 @@ test("menu : plein écran, opaque, la page bloquée, la page courante marquée, 
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => scrollY), "la page ne défile pas").toBe(0);
   await expect(panneau(page).locator('a[aria-current="page"]')).toHaveText(fr.coque.navigation.societes);
+  // The table of contents (the owner's choice of 14/12/2026): every target 48 px at least, nothing wider than the screen.
+  const cibles = await page
+    .locator(".navigation-compacte > summary, .navigation-compacte .familles a")
+    .evaluateAll((liens) =>
+      liens.map((a) => [a.textContent, a.getBoundingClientRect().width, a.getBoundingClientRect().height] as const),
+    );
+  expect(cibles.length).toBeGreaterThanOrEqual(15);
+  expect(cibles.filter(([, largeur, hauteur]) => largeur < 48 || hauteur < 48)).toEqual([]);
+  expect(await panneau(page).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   for (let i = 0; i < 25; i++) {
     await page.keyboard.press("Tab");
     expect(

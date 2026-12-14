@@ -405,10 +405,41 @@
     background: var(--color-surface);
   }
 
+  /* A, the table of contents (chosen on 14/12/2026): large names, the three families numbered, a rule between them;
+     every target 48 px at least. */
   .navigation-compacte .familles {
+    counter-reset: famille;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .navigation-compacte .famille {
+    counter-increment: famille;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-trait-fort);
+  }
+
+  .navigation-compacte .famille-nom::before {
+    content: counter(famille, upper-roman) " · ";
+    /* The number is a mark for the eye; a screen reader says the family's name alone. */
+    content: counter(famille, upper-roman) " · " / "";
+  }
+
+  .navigation-compacte > summary,
+  .navigation-compacte .familles a {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  .navigation-compacte .famille-liens a {
+    display: flex;
+    font-family: var(--police-titre), var(--police-titre-ext), sans-serif;
+    font-size: 1.375rem;
+  }
+
+  .navigation-compacte .langues a {
+    justify-content: center;
   }
 
   .famille-liens a[aria-current="page"] {
@@ -1922,19 +1953,31 @@
 .scene[data-reprise="oui"] .scene-poster {
   opacity: 0;
 }
-/* Hairlines and dots at the live scene's sizes, in screen pixels whatever the size of the globe. */
+/* Hairlines and dots that look as bright as the live scene's, in screen pixels whatever the size of the globe: the live
+   lines are one pixel of a canvas of density min(2, screen), blurred a little when the screen is denser still. These widths
+   leave no step of brightness when the live lines take over at the first movement (measured, chantier 7, E.1). */
 .poster-traits path {
   vector-effect: non-scaling-stroke;
-  stroke-width: 1px;
+  stroke-width: 1.2px;
 }
 .poster-traits .poster-quadrillage {
   stroke-linecap: square;
-  stroke-width: 0.95px;
+  stroke-width: 1.4px;
   stroke-opacity: 0.57;
+}
+@media (min-resolution: 1.25dppx) {
+  .poster-traits path:not(.poster-quadrillage) {
+    stroke-width: 1.05px;
+  }
 }
 @media (min-resolution: 1.5dppx) {
   .poster-traits path:not(.poster-quadrillage) {
-    stroke-width: 0.5px;
+    stroke-width: 0.9px;
+  }
+}
+@media (min-resolution: 2dppx) {
+  .poster-traits path:not(.poster-quadrillage) {
+    stroke-width: 0.65px;
   }
 }
 @media (min-width: 62rem) {

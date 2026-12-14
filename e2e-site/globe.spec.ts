@@ -871,7 +871,7 @@ test.describe("le globe arrive d'un coup", () => {
   /** What the page showed at two instants: the first image where it is visible, and the first image of the 3D. */
   type Arrivee = {
     visible: { pose: string | null; plaques: number[]; animations: number } | null;
-    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number } | null;
+    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number; lumiere: number; corps: string; mouvement: string | null } | null;
   };
   const SONDE = `
     window.__arrivee = { visible: null, dessin: null };
@@ -897,6 +897,9 @@ test.describe("le globe arrive d'un coup", () => {
           fils: window.__sovermap3d.avancementFils(),
           plaques: opacites(),
           poster: op(".scene-poster"),
+          lumiere: op(".poster-lumiere"),
+          corps: getComputedStyle(document.querySelector(".poster-corps")).display,
+          mouvement: scene.dataset.mouvement ?? null,
           toile: op(".scene-toile"),
           animations: animations(),
         };
@@ -916,10 +919,14 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.visible?.plaques.length).toBeGreaterThanOrEqual(2);
     expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.visible?.animations).toBe(0);
-    // The first image of the 3D: its threads whole, the plates unchanged, the poster gone and the canvas full, at once.
+    // The first image of the 3D: its threads whole, the plates unchanged, the sphere and its light taken over by the
+    // canvas at once; the poster's lines stay until the globe moves (chantier 7, E.1).
     expect(vu.dessin?.fils).toBe(1);
     expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
-    expect(vu.dessin?.poster).toBe(0);
+    expect(vu.dessin?.poster).toBe(1);
+    expect(vu.dessin?.lumiere).toBe(0);
+    expect(vu.dessin?.corps).toBe("none");
+    expect(vu.dessin?.mouvement).toBeNull();
     expect(vu.dessin?.toile).toBe(1);
     expect(vu.dessin?.animations).toBe(0);
     for (const selecteur of [".scene-toile", ".scene-poster"])
