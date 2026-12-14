@@ -480,7 +480,11 @@ export const en = {
       sans: "parent company not found",
       inconnue: "headquarters not determined",
     },
-    preuveSuite: ": ",
+    preuveLigne: {
+      trouvee: "headquarters established",
+      sans: "company’s own country, parent company not found",
+      inconnue: "company’s own country, parent company not found, headquarters undetermined",
+    },
     legendePreuve: "Marks of the headquarters",
     tris: { nom: "Name", domaines: "Domains served" },
     baseListe:

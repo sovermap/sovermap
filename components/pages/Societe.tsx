@@ -258,7 +258,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
                 >
                   {ministere.nom}
                 </Link>
-                <span className="valeur">{d.ministeres.domaines(n, nombre(n))}</span>
+                <span>{d.ministeres.domaines(n, nombre(n))}</span>
               </li>
             ))}
           </ul>

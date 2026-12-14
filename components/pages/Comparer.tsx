@@ -190,7 +190,7 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
                       </Link>
                     )}
                     {t.separateur}
-                    <span className="valeur">{t.domaines(s.domaines)}</span>
+                    <span>{t.domaines(s.domaines)}</span>
                   </li>
                 ))}
               </ul>

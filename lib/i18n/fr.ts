@@ -467,7 +467,12 @@ export const fr = {
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
     /** The mark drawn before the seat in the list (chantier 6, F.6), and said in words to the readers who do not see it. */
     preuve: { trouvee: "siège retenu établi", sans: "maison mère non trouvée", inconnue: "siège non déterminé" },
-    preuveSuite: `${NBSP}: `,
+    /** The same, under the seat on each line, with what the country is the country of. */
+    preuveLigne: {
+      trouvee: "siège retenu établi",
+      sans: "pays de la société, maison mère non trouvée",
+      inconnue: "pays de la société, maison mère non trouvée, siège retenu non déterminé",
+    },
     legendePreuve: "Repères du siège",
     tris: { nom: "Nom", domaines: "Domaines servis" },
     /** What the number of domains of each line counts (chantier 6, F.1). */

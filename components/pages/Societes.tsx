@@ -30,8 +30,8 @@ export function metadonneesSocietes(langue: Langue): Metadata {
 /**
  * The retained seat (the farther of the company's and its ultimate parent's), as the table says it, and the state of its
  * proof, drawn before it (chantier 6, F.6): the seat is established, or the parent company was not found (the company's
- * own country and its category stay), or the seat is not determined. The words of the state are said to the readers who
- * do not see the mark, and the legend above the table says them to everyone: the line no longer repeats them.
+ * own country and its category stay), or the seat is not determined. Under it, each line says in words what is known and
+ * what is not (chantier 7, G.1): a mark alone beside a country read as a contradiction.
  */
 function siegeDe(s: SocieteIndex, langue: Langue): { texte: string; etat: "trouvee" | "sans" | "inconnue" } {
   const d = dictionnaire(langue);
@@ -117,11 +117,8 @@ export async function PageSocietes({ langue }: PropsPage) {
                 </th>
                 <td>
                   <i className={`preuve preuve-${siege.etat}`} aria-hidden="true" />
-                  <span className="cache">
-                    {t.preuve[siege.etat]}
-                    {t.preuveSuite}
-                  </span>
                   {siege.texte}
+                  <span className="liste-controle">{t.preuveLigne[siege.etat]}</span>
                 </td>
                 <td className="nombre valeur">{nombre(s.domaines)}</td>
               </tr>
