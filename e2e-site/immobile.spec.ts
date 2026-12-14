@@ -42,19 +42,22 @@ const CONTROLES = "a[href], button, input, select, summary, [role=button], [tabi
 
 /** The first visible control of every kind: its tag and classes, and those of its parent. */
 async function unParSorte(page: Page): Promise<ElementHandle<HTMLElement>[]> {
+  // Sorted out in one pass in the page: a round trip for each of the home page's many links waits for a frame each time,
+  // and a runner without a graphics card draws the globe slowly.
   const tous = await page.$$(CONTROLES);
-  const vus = new Set<string>();
-  const gardes: ElementHandle<HTMLElement>[] = [];
-  for (const e of tous) {
-    const sorte = await e.evaluate((n) => {
-      const nom = (x: Element | null) => (x ? `${x.tagName}.${[...x.classList].sort().join(".")}` : "");
-      return `${nom(n.parentElement)}>${nom(n)}`;
+  const gardes = await page.evaluate((selecteur) => {
+    const nom = (x: Element | null) => (x ? `${x.tagName}.${[...x.classList].sort().join(".")}` : "");
+    const vus = new Set<string>();
+    return [...document.querySelectorAll(selecteur)].map((n) => {
+      const sorte = `${nom(n.parentElement)}>${nom(n)}`;
+      const r = n.getBoundingClientRect();
+      const visible = r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== "hidden";
+      if (vus.has(sorte) || !visible) return false;
+      vus.add(sorte);
+      return true;
     });
-    if (vus.has(sorte) || !(await e.isVisible())) continue;
-    vus.add(sorte);
-    gardes.push(e as ElementHandle<HTMLElement>);
-  }
-  return gardes;
+  }, CONTROLES);
+  return tous.filter((_, i) => gardes[i]) as ElementHandle<HTMLElement>[];
 }
 
 /** The box in the document and the styles that could move it. */
@@ -71,6 +74,8 @@ const mesurer = (e: ElementHandle<HTMLElement>) =>
 for (const chemin of PAGES) {
   test(`immobile : sur ${chemin}, rien ne bouge au survol, au focus ni à l'appui`, async ({ page }, info) => {
     test.skip(telephone(info), "le survol n'existe qu'avec un pointeur fin");
+    // The home's globe is drawn by software on a runner without a graphics card: every step waits for a frame.
+    test.slow(chemin === "/" || chemin === "/en");
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(chemin);
     await page.evaluate(() => document.fonts.ready);
