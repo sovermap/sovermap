@@ -77,7 +77,7 @@ export const aPropos: PageDeTexte = soignee({
         {
           paragraphe: [
             "Indépendant de l’État, Sovermap n’est pas pour autant sans lien avec les sociétés qu’il décrit : son hébergement, ses données et son nom de domaine dépendent de sociétés qui peuvent figurer parmi celles qu’il mesure (voir ",
-            { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
+            { lien: "Radiographie de Sovermap", vers: "/radiographie-de-sovermap" },
             ").",
           ],
         },
@@ -445,7 +445,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/radiographie-de-sovermap",
   court: "Radiographie de Sovermap",
-  titre: "Sovermap, passé à sa propre radiographie",
+  titre: "Radiographie de Sovermap",
   description:
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne : son hébergement, ses données, sa collecte.",
   chapo:
@@ -1541,7 +1541,9 @@ export const citer: PageDeTexte = soignee({
           paragraphe: [
             "Le fichier ",
             { valeur: "/llms.txt" },
-            " résume le site et renvoie aux fichiers complets du jour, qu’il vaut mieux prendre que de lire les pages une à une.",
+            " résume le site et renvoie aux fichiers complets du jour, qu’il vaut mieux prendre que de lire les pages une à une. Le fichier ",
+            { valeur: "/llms-full.txt" },
+            " réunit les pages de fond en un seul texte.",
           ],
         },
       ],

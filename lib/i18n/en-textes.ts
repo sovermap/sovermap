@@ -95,7 +95,7 @@ export const aPropos: PageDeTexte = soignee({
         {
           paragraphe: [
             "Independent of the State, Sovermap is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
-            { lien: "Sovermap, put through its own X-ray", vers: "/en/radiographie-de-sovermap" },
+            { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
             ").",
           ],
         },
@@ -464,7 +464,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
   court: "Sovermap’s own X-ray",
-  titre: "Sovermap, put through its own X-ray",
+  titre: "Sovermap’s own X-ray",
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
   chapo:
@@ -1163,9 +1163,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "auMoins" },
           " of the ",
           { donnee: "domaines" },
-          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. ",
+          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. Another ",
           { donnee: "probable" },
-          " more probably are (a single source). For ",
+          " are probably in the same case (a single source). For ",
           { donnee: "mereNonTrouvee" },
           ", the parent company was not found. For ",
           { donnee: "nonDetermine" },
@@ -1558,7 +1558,9 @@ export const citer: PageDeTexte = soignee({
           paragraphe: [
             "The file ",
             { valeur: "/llms.txt" },
-            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one.",
+            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one. The file ",
+            { valeur: "/llms-full.txt" },
+            " gathers the site’s main pages into a single text.",
           ],
         },
       ],
