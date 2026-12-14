@@ -444,6 +444,8 @@ Les maisons mères sont à confirmer par GLEIF et par un registre (partie C).
     - **non écrit**, faute de document qui tienne : FIDUCIAL Informatique vers « FIDUCIAL » (le groupe ne donne aucun numéro, et plusieurs sociétés inscrites portent ce nom) ; une société qui ne dit « indépendant » que de son métier (IP-Max : « opérateur Télécom indépendant » ; Altinea : « FAI local et indépendant »), car dans les télécoms le mot désigne un opérateur hors des grands, pas son capital, et il ne vaut pas le « indépendante, selon elle » du point 24 ; une page qui parle d'une marque ou d'un groupe sans nommer la société (IELO-LIAZO SERVICES, dont les pages disent « ielo ») ; une fiche de GLEIF que les dépôts d'une société contredisent (Tucows, Rackspace).
     **Effet attendu** : des domaines passent d'« exploitant inconnu » à « maison mère non trouvée » ou à « probable » ; la première collecte qui emploie ces versions (essai réel, puis rejeu) le mesure.
 
+31. **Les référentiels 0.21 et 0.14** (14/12/2026, la table des sociétés en 0.21 et celle des AS en 0.14 ; méthode 0.5.2) : deux liens « probables » reçoivent une seconde source d'un autre producteur, et deviennent « confirmés » : le réseau d'Infomaniak (AS29222), dont les plages d'adresses qu'elle publie comme les siennes sont toutes annoncées par ce réseau, et les syndicats mixtes Somme Numérique et Manche Numérique, que la base nationale sur l'intercommunalité (BANATIC, ministère de l'Intérieur) décrit elle aussi. Le RIPE, qu'IPtoASN relaie, n'est pas compté comme un second producteur.
+
 ## 10. Travaux voisins
 
 Vérifiés le 18/11/2026. Ces travaux sont cités pour situer Sovermap, pas copiés.

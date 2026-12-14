@@ -109,6 +109,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     annuaire: (date: string, copie: string | null) =>
       `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database, file all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) as of ${date}, taken from the copy processed by the DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copy of ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
+    banatic: (date: string) =>
+      `Source: DGCL, BANATIC (national database of inter-municipal bodies), file of ${date}, Licence Ouverte${NBSP}2.0 (the French Open Licence): the nature of public bodies noted for the companies’ reference table.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>

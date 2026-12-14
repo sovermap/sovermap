@@ -813,9 +813,9 @@ const hotesNonCitesLot8 = [
 ];
 
 describe("the companies' referential", () => {
-  it("is version 0.20, with the AS table in version 0.13, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.20");
-    expect(tableAs.version).toBe("0.13");
+  it("is version 0.21, with the AS table in version 0.14, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.21");
+    expect(tableAs.version).toBe("0.14");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
 
@@ -4531,5 +4531,36 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
       "**Lot 16 (14/12/2026, référentiels 0.20 pour les sociétés et 0.13 pour les AS)**",
     );
     expect(readFileSync("docs/methode.md", "utf8")).toContain("30. **Les référentiels 0.20 et 0.13**");
+  });
+});
+
+// Version 0.21, lot 17 (14/12/2026, chantier 7): two links at one producer get a second one; the RIPE, which IPtoASN
+// relays, never counts as a second producer.
+describe("the referentials 0.21 and 0.14, lot 17", () => {
+  it("makes Infomaniak's network and the two joint authorities « confirmé » on a producer of their own", () => {
+    const liens = tableAs.as["29222"]?.sources ?? [];
+    expect(liens.map((x) => new URL(x.url).hostname)).toEqual(["iptoasn.com", "prefixes.infomaniak.com"]);
+    expect(niveauSources(liens)).toBe("confirmé");
+    for (const cle of ["syndicat-mixte-somme-numerique", "syndicat-mixte-manche-numerique"]) {
+      expect(hotes(cle, "sources"), cle).toEqual(["recherche-entreprises.api.gouv.fr", "tabular-api.data.gouv.fr"]);
+      expect(hotes(cle, "sources_mere"), cle).toEqual([
+        "recherche-entreprises.api.gouv.fr",
+        "tabular-api.data.gouv.fr",
+      ]);
+      // Only four columns are asked for: the presidents' names are never received.
+      for (const x of societes.societes[cle]?.sources ?? [])
+        if (x.url.includes("tabular-api")) expect(new URL(x.url).searchParams.get("columns")).not.toMatch(/Président/);
+    }
+    for (const ligne of Object.values(tableAs.as)) {
+      const h = ligne.sources.map((x) => new URL(x.url).hostname);
+      expect(h.includes("iptoasn.com") && h.includes("rdap.db.ripe.net") && h.length === 2).toBe(false);
+    }
+  });
+
+  it("is described in the registry of the sources and in the method (point 31)", () => {
+    expect(readFileSync("docs/sources.md", "utf8")).toContain(
+      "**Lot 17 (14/12/2026, référentiels 0.21 pour les sociétés et 0.14 pour les AS)**",
+    );
+    expect(readFileSync("docs/methode.md", "utf8")).toContain("31. **Les référentiels 0.21 et 0.14**");
   });
 });

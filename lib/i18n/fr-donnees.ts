@@ -109,6 +109,9 @@ export const donneesOuvertes = {
       `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     /** Card 52: the official communes, departments and regions. */
     cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
+    /** Fiche 10: the nature of a public grouping, read for the companies' referential. */
+    banatic: (date: string) =>
+      `Source${NBSP}: DGCL, BANATIC (base nationale sur l’intercommunalité), fichier du ${date}, Licence Ouverte${NBSP}2.0${NBSP}: nature de groupements relevée pour le référentiel des sociétés.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
