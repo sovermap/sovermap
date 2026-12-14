@@ -200,6 +200,14 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     const refusee = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 40_000 })];
     expect(collecteARelancer(jour(2, 9, 0), refusee, HIER)).toBe(false);
     expect(collecteARelancer(jour(2, 10, 10), refusee, HIER)).toBe(true);
+    // A refusal of the day before says nothing about today: the day starts at midnight (on 11/12/2026 GitHub's late start
+    // came at 19:32, was refused in 18 seconds, and the start of the 12th waited until 01:45).
+    const refuseeLaVeille = [run({ cree: jour(1, 19, 32), conclusion: "success", dureeMs: 18_000 })];
+    expect(collecteARelancer(jour(2, 0, 0), refuseeLaVeille, HIER)).toBe(true);
+    // The common wait still holds across midnight: nothing on the heels of a run created just before it.
+    const refuseeTard = [run({ cree: jour(1, 23, 0), conclusion: "success", dureeMs: 18_000 })];
+    expect(collecteARelancer(jour(2, 1, 59), refuseeTard, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 2, 0), refuseeTard, HIER)).toBe(true);
     // A success of a few minutes: a probe that found the machine degraded: the day starts again 15 minutes later.
     const sonde = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 7 * M })];
     expect(collecteARelancer(jour(2, 4, 24), sonde, HIER)).toBe(false);
