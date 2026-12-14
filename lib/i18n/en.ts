@@ -483,7 +483,7 @@ export const en = {
     preuveLigne: {
       trouvee: "headquarters established",
       sans: "company’s own country, parent company not found",
-      inconnue: "company’s own country, parent company not found, headquarters undetermined",
+      inconnue: "parent company not found, headquarters undetermined",
     },
     legendePreuve: "Marks of the headquarters",
     tris: { nom: "Name", domaines: "Domains served" },
@@ -829,6 +829,9 @@ export const en = {
         : `${nombre} days, from ${premier} to ${dernier}, are recomputed: redone with today’s method and referentials, from the data published that day.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
+      entre: (jours: number, bas: string, haut: string) =>
+        `Over the ${jours} days shown, the figure stayed between ${bas} and ${haut}.`,
+      stable: (jours: number, valeur: string) => `Over the ${jours} days shown, the figure did not move: ${valeur}.`,
       valeurs: "The values, day by day",
       jour: (date: string, pourcent: string) => `${date}: at least ${pourcent}`,
       jourRecalcule: (date: string, pourcent: string) => `${date}: at least ${pourcent} (recomputed day)`,

@@ -939,7 +939,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact.`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Téléphone\u00a0: ${HEBERGEUR.telephone}, le numéro que Vercel publie sur sa page consacrée aux droits d’auteur.`,
             ],
           },
         ],

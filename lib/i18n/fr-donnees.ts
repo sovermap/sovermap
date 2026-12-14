@@ -55,14 +55,15 @@ export const donneesOuvertes = {
     fastly: "Adresses de Fastly",
     iptoasn: "IPtoASN",
   },
+  sourcesDates:
+    "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
   source: {
-    duJour: (date: string) => `fichier du ${date}, le plus récent au moment de la collecte.`,
-    deLaSemaine: (date: string) => `fichier du ${date}, relu une fois par semaine.`,
-    deLaVeille: (date: string) =>
-      `fichier du ${date}, gardé d’une lecture précédente${NBSP}: le téléchargement du jour a échoué.`,
-    aLaMain: (date: string) => `fichier du ${date}, relevé à la main.`,
+    duJour: (date: string) => `${date}.`,
+    deLaSemaine: (date: string) => `${date}, relu une fois par semaine.`,
+    deLaVeille: (date: string) => `${date}, gardé d’une lecture précédente${NBSP}: le téléchargement du jour a échoué.`,
+    aLaMain: (date: string) => `${date}, relevé à la main.`,
     enEchec: "aucun fichier ce jour-là\u00a0: le téléchargement a échoué.",
-    autre: (date: string) => `fichier du ${date}.`,
+    autre: (date: string) => `${date}.`,
   },
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",

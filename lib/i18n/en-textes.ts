@@ -959,7 +959,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Vercel publishes no telephone number in its privacy policy, in its terms or on its contact pages.`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Telephone: ${HEBERGEUR.telephone}, the number Vercel publishes on its copyright policy page.`,
             ],
           },
         ],

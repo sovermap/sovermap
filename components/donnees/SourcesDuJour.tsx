@@ -30,6 +30,7 @@ export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; l
     <section className="texte-section" aria-labelledby="sources-du-jour">
       <h2 id="sources-du-jour">{t.sources}</h2>
       {donnees.methode === null ? null : <p>{t.methode(donnees.methode)}</p>}
+      <p>{t.sourcesDates}</p>
       <ul>
         {donnees.sources.map((s) => (
           <li key={`${s.id}-${s.fiche}`}>

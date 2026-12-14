@@ -2686,15 +2686,60 @@ a.etiquette-pays:focus-visible {
   align-items: flex-end;
   text-align: end;
 }
-/* The bars share one scale that starts at zero; the only line is that zero. */
+/* The bars share one scale that starts at zero, with its graduations on the left and the dates under them (chantier 7,
+   G.3): a fine line for each graduation, zero a little stronger. */
+.hist-graphe {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.5rem;
+  padding-top: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--color-discret);
+  font-variant-numeric: tabular-nums;
+}
+.hist-graduations {
+  position: relative;
+  min-width: 3.5ch;
+}
+.hist-graduations span {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
 .hist-barres {
   display: block;
   width: 100%;
-  height: 5rem;
-  border-bottom: 1px solid var(--color-trait-fort);
+  height: 8rem;
+  overflow: visible;
+}
+.hist-barres line {
+  stroke: var(--color-trait);
+  stroke-width: 1px;
+}
+.hist-barres line:first-of-type {
+  stroke: var(--color-trait-fort);
 }
 .hist-barres rect {
   fill: var(--color-accent);
+}
+.hist-jours {
+  grid-column: 2;
+  position: relative;
+  height: 1.5rem;
+}
+.hist-jours span {
+  position: absolute;
+  top: 0.25rem;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.hist-jours span[data-bord="debut"] {
+  transform: none;
+}
+.hist-jours span[data-bord="fin"] {
+  inset-inline-end: 0;
+  transform: none;
 }
 
 /* The gesture (DESIGN.md §7): a soft light follows a fine pointer over the page. Nothing else moves (chantier 7, E.4):

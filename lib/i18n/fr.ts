@@ -471,7 +471,7 @@ export const fr = {
     preuveLigne: {
       trouvee: "siège retenu établi",
       sans: "pays de la société, maison mère non trouvée",
-      inconnue: "pays de la société, maison mère non trouvée, siège retenu non déterminé",
+      inconnue: "maison mère non trouvée, siège retenu non déterminé",
     },
     legendePreuve: "Repères du siège",
     tris: { nom: "Nom", domaines: "Domaines servis" },
@@ -833,6 +833,11 @@ export const fr = {
         : `${nombre} jours, du ${premier} au ${dernier}, sont recalculés${NBSP}: refaits avec la méthode et les référentiels d’aujourd’hui, à partir des données publiées ce jour-là.`,
     barres: {
       date: (date: string) => `au moins, le${NBSP}${date}`,
+      /** One sentence on how far the figure moved, over the days shown. */
+      entre: (jours: number, bas: string, haut: string) =>
+        `Sur les ${jours}${NBSP}jours montrés, le chiffre est resté entre ${bas} et ${haut}.`,
+      stable: (jours: number, valeur: string) =>
+        `Sur les ${jours}${NBSP}jours montrés, le chiffre n’a pas bougé${NBSP}: ${valeur}.`,
       valeurs: "Les valeurs, jour par jour",
       jour: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent}`,
       jourRecalcule: (date: string, pourcent: string) => `${date}${NBSP}: au moins ${pourcent} (jour recalculé)`,
