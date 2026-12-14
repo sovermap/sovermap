@@ -1,9 +1,10 @@
 // The early pose (DESIGN.md, « Tout d'un coup »): the globe's box shows itself, whole, once its plates are placed; they used to
 // be placed when the page's scripts had run (React's hydration), which on a slow phone is two seconds after the HTML is there.
-// This code runs as a small script inline in the page (pose-precoce.gen.ts is its bundle), as soon as the box and the fonts
-// are there: the same placement as the component's (plaques.ts), on the resting view, the static scene's. The component then
+// This code runs as a small script inline in the page (pose-precoce.gen.ts is its bundle), before the first paint
+// of the page: the same placement as the component's (plaques.ts), on the resting view, the static scene's. The component then
 // does the same work again from the same inputs, and nothing moves.
 import type { Fil } from "./geo";
+import { peindreLumiere } from "./lumiere";
 import { nouvelleMemoire } from "./placement";
 import { calculerPlaques, echantillonsDe, ecrirePlaques, plaquesDe } from "./plaques";
 import { distanceDeRepos, poseDeRepos } from "./vue";
@@ -78,14 +79,12 @@ export function poserLePoster(conteneur: HTMLElement): void {
     }
     // The layout is read so that what was written is settled before the box shows: no plate fades in.
     void conteneur.offsetWidth;
-    requestAnimationFrame(() => {
-      conteneur.dataset["pose"] = "oui";
-    });
+    conteneur.dataset["pose"] = "oui";
   };
-  // One frame first, and the layout read in it: the text is laid out, so the fonts it uses are loading, and « ready »
-  // waits for them (without that read, a page parsed in one piece may find « ready » already kept, with the fallback font).
-  requestAnimationFrame(() => {
-    void conteneur.offsetWidth;
-    void (document.fonts?.ready ?? Promise.resolve()).then(placer);
-  });
+  // At once, before the first paint: the page shows itself whole (chantier 7, E.2). Again once the fonts are there: a
+  // plate measured with the fallback font would be a little off.
+  placer();
+  void document.fonts?.ready.then(placer);
+  // The light of the sphere, with the live scene's own formulas (lumiere.ts).
+  peindreLumiere(conteneur, distance);
 }

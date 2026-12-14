@@ -5,7 +5,7 @@
 // and its figure placed so that they never overlap, the zoom (wheel, pinch, buttons, double click), the click that opens
 // the country's page. The view of the session is kept for the next page (the language switch): the same globe, at once.
 import { useRouter } from "next/navigation";
-import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { JETONS } from "@/lib/design/tokens";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -16,6 +16,7 @@ import type { Etat, Scene } from "./commun";
 import { estMonde, surSphere, type Fil } from "./geo";
 import type { PosterGlobe } from "./poster";
 import { nouvelleMemoire, type Place, type Point } from "./placement";
+import { poserLePoster } from "./pose-precoce";
 import { POSE_PRECOCE } from "./pose-precoce.gen";
 import { calculerPlaques, echantillonsDe, ecrirePlaques, plaquesDe, type PlaqueDom } from "./plaques";
 import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDeRepos, projeter, rayonFil, sitesMax, tangente, type Pose } from "./vue";
@@ -100,10 +101,12 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
           <circle cx={500} cy={500} r={rayon} />
         </clipPath>
       </defs>
-      <circle cx={500} cy={500} r={poster.halo.r} fill={`url(#${id}-halo)`} />
-      <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-mer)`} />
-      <g clipPath={`url(#${id}-disque)`}>
-        <path d={poster.terre} fill={`url(#${id}-sol)`} />
+      <g className="poster-corps">
+        <circle cx={500} cy={500} r={poster.halo.r} fill={`url(#${id}-halo)`} />
+        <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-mer)`} />
+        <g clipPath={`url(#${id}-disque)`}>
+          <path className="poster-terre" d={poster.terre} fill={`url(#${id}-sol)`} />
+        </g>
       </g>
       <g className="poster-traits" fill="none">
         <path className="poster-quadrillage" d={poster.points} stroke={c.graticule} />
@@ -150,17 +153,11 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   const bulle = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const [etat, setEtat] = useState<"attente" | "pret" | "repli">("attente");
-  const [tactile, setTactile] = useState(false);
-  const [actif, setActif] = useState(false);
   // The image of the previous page, as a blob: address made of its checked bytes (reprise.ts): no string that came from the
   // history goes into the page.
   const [imageReprise, setImageReprise] = useState<string | null>(null);
   const [repris, setRepris] = useState(false);
-  const actifRef = useRef(false);
   const majRef = useRef<(force?: boolean) => void>(() => {});
-  useEffect(() => {
-    actifRef.current = actif;
-  });
   const tous = useMemo(() => [origine, ...fils], [origine, fils]);
   /** What the early pose needs to place the plates before the scripts have run (pose-precoce.ts). */
   const donneesPose = useMemo(() => JSON.stringify({ origine, fils }), [origine, fils]);
@@ -178,6 +175,13 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   useEffect(() => {
     ouvrirRef.current = ouvrir;
   });
+
+  // After a click in the site the inline script does not run: the resting plates are placed here, before the first
+  // paint, and the page arrives whole (chantier 7, E.2).
+  useLayoutEffect(() => {
+    const conteneur = boite.current;
+    if (conteneur && conteneur.dataset["pose"] !== "oui") poserLePoster(conteneur);
+  }, []);
 
   useEffect(() => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
@@ -315,7 +319,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui") });
       if (annule) {
         s.liberer();
         return;
@@ -429,6 +433,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       creee = null;
       nettoyer = () => {
         delete conteneur.dataset["dessin"];
+        delete conteneur.dataset["mouvement"];
         arreter();
         ro.disconnect();
         io.disconnect();
@@ -448,7 +453,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         setEtat("repli");
         return;
       }
-      setTactile(window.matchMedia("(pointer: coarse)").matches);
       void demarrer().catch(() => {
         // Whatever failed (the map, the shaders, the context), the scene already built is given back ...
         creee?.liberer();
@@ -505,7 +509,15 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   // The pointers on the globe: a drag turns it, two fingers zoom it, a short touch chooses a country, hovering says its figure.
   const pointeurs = useRef(new Map<number, { x: number; y: number }>());
 
-  const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number } | null>(null);
+  /** `sens`: what a finger does, decided by its first move: across turns the globe, up or down scrolls the page. */
+  const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number; sens: "tourne" | "defile" | null } | null>(null);
+  /** When the page last scrolled: a touch that stops a scroll is not a choice (F.2). */
+  const dernierDefilement = useRef(-Infinity);
+  useEffect(() => {
+    const noter = () => (dernierDefilement.current = performance.now());
+    window.addEventListener("scroll", noter, { passive: true });
+    return () => window.removeEventListener("scroll", noter);
+  }, []);
   const position = (e: { clientX: number; clientY: number }) => {
     const r = boite.current?.getBoundingClientRect();
     if (!r) return { nx: 0, ny: 0 };
@@ -539,15 +551,17 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     pointeurs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // A touch that starts at the very edge of the screen belongs to the « back » gesture of the system.
     const bord = e.pointerType === "touch" && (e.clientX < 24 || e.clientX > window.innerWidth - 24);
-    geste.current = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: 0, type: e.pointerType, bord, ecart: 0 };
+    const sens = e.pointerType === "touch" ? null : "tourne";
+    geste.current = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: 0, type: e.pointerType, bord, ecart: 0, sens };
     if (bord) return;
-    if (e.pointerType !== "touch" || actifRef.current) {
-      e.currentTarget.setPointerCapture(e.pointerId);
-      scene.current?.calme();
-    }
+    // A finger is captured by the browser itself; the page may still take it back to scroll (touch-action: pan-y).
+    if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
+    scene.current?.calme();
     if (pointeurs.current.size === 2) {
       const [a, b] = [...pointeurs.current.values()];
       if (a && b && geste.current) geste.current.ecart = Math.hypot(a.x - b.x, a.y - b.y);
+      // Two fingers never choose a country, even without moving.
+      if (geste.current) geste.current.bouge = 99;
     }
   };
   const surMouvement = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -561,7 +575,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     }
     if (pointeurs.current.has(e.pointerId)) pointeurs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (g.bord) return;
-    if (g.type === "touch" && !actifRef.current) return;
     if (pointeurs.current.size >= 2) {
       // Two fingers: the distance between them zooms the globe.
       const [a, b] = [...pointeurs.current.values()];
@@ -573,9 +586,21 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         }
         g.ecart = ecart;
         g.bouge += 99;
+        g.sens = "tourne";
       }
       return;
     }
+    if (g.sens === null) {
+      const tx = e.clientX - g.x;
+      const ty = e.clientY - g.y;
+      if (Math.hypot(tx, ty) < 8) return;
+      g.sens = Math.abs(tx) >= Math.abs(ty) ? "tourne" : "defile";
+      // The turn starts from here: the globe never jumps by the distance it took to decide.
+      g.x = e.clientX;
+      g.y = e.clientY;
+      g.bouge += 99;
+    }
+    if (g.sens === "defile") return;
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     g.bouge += Math.abs(dx) + Math.abs(dy);
@@ -584,20 +609,29 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     dire(null);
     scene.current?.glisser(dx, dy);
   };
+  /** After one of two fingers leaves, the turn goes on from where the other one is: never a jump by the gap. */
+  const reprendreDuDoigt = () => {
+    const g = geste.current;
+    const reste = [...pointeurs.current.values()][0];
+    if (!g || !reste) return;
+    g.x = reste.x;
+    g.y = reste.y;
+    g.ecart = 0;
+  };
   const surRelache = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const g = geste.current;
     pointeurs.current.delete(e.pointerId);
-    if (pointeurs.current.size > 0) return;
+    if (pointeurs.current.size > 0) return reprendreDuDoigt();
     geste.current = null;
-    // Nothing to explore before the 3D is there: a tap then leaves the page's scroll alone.
+    // Nothing to choose before the 3D is there.
     if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
-    if (g.bouge < 8 && performance.now() - g.t < 600) {
+    const arretDeDefilement = g.type === "touch" && g.t - dernierDefilement.current < 150;
+    if (g.bouge < 8 && performance.now() - g.t < 600 && !arretDeDefilement) {
       const { nx, ny } = position(e);
       // A finger is less exact than a mouse: a wider reach.
       const code = scene.current?.trouver(nx, ny, g.type === "touch" ? 30 : 14) ?? null;
-      if (g.type === "touch" && !actifRef.current) setActif(true);
-      else if (code) {
+      if (code) {
         if (g.type === "touch") ouvrirRef.current(code);
         else {
           window.clearTimeout(minuterieClic);
@@ -608,6 +642,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   };
   const surAnnulation = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     pointeurs.current.delete(e.pointerId);
+    if (pointeurs.current.size > 0) return reprendreDuDoigt();
     geste.current = null;
     scene.current?.lacher();
   };
@@ -671,7 +706,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         ref={boite}
         className="scene"
         style={partSphere}
-        data-actif={actif ? "oui" : "non"}
         data-fils={donneesPose}
         data-etat={etat}
         data-reprise={imageReprise ? "oui" : "non"}
@@ -686,12 +720,15 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         <p id="scene-aide-clavier" className="cache">
           {mots.aideClavier}
         </p>
-        <Poster fils={fils} origine={origine} poster={poster} pose={repos} distance={distanceRepos} />
+        {/* The poster's light, painted before the first paint (lumiere.ts); the live canvas; the poster's lines over
+            both, until the globe moves. */}
+        <canvas className="poster-lumiere" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element -- the globe as the previous page left it, a blob address */}
         {imageReprise ? <img className="scene-instantane" src={imageReprise} alt="" /> : null}
         {repli ? null : (
           <canvas
             ref={toile}
+            className="scene-toile"
             aria-hidden="true"
             onPointerDown={surAppui}
             onPointerMove={surMouvement}
@@ -701,6 +738,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
             onDoubleClick={surDoubleClic}
           />
         )}
+        <Poster fils={fils} origine={origine} poster={poster} pose={repos} distance={distanceRepos} />
         <svg className="filets" aria-hidden="true">
           {tous.map((f) => (
             <g key={f.code}>
@@ -758,10 +796,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the 3D is ready. */}
         {etat !== "repli" ? (
           <div className="scene-outils">
-            {/* In the server's page, shown on a touch screen only (globals.css): nothing is added once the script runs. */}
-            <button type="button" className="bouton bouton-explorer" aria-disabled={etat === "pret" ? undefined : true} aria-pressed={actif} onClick={() => etat === "pret" && setActif((a) => !a)}>
-              {actif ? mots.terminer : mots.explorer}
-            </button>
             <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
               {mots.signeZoomMoins}
             </button>
@@ -777,7 +811,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         <script dangerouslySetInnerHTML={{ __html: POSE_PRECOCE }} />
       </div>
       {repli ? <p className="scene-aide">{mots.repli}</p> : null}
-      {etat === "pret" && tactile && actif ? <p className="scene-aide">{mots.aideTactile}</p> : null}
     </>
   );
 }

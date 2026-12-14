@@ -5,6 +5,7 @@
 // own, taken by scripts/design/filmer.ts (a virtual clock, Edge without a window).
 //   npx tsx scripts/design/proposition.ts --titre "Globe · proposition B" --parcours <parcours.json> --sortie <film.mp4>
 //     [--parcours-telephone <parcours.json>]   a route of its own for the phone (default: the same)
+//     [--telephones]  no computer: the phone at 360 px and at 412 px, side by side (a phone-only change: the menu)
 //     [--fond 0x0A0D12] [--texte 0xE6ECF3]     the colours of the cards, and of the band around the phone clip (default: Brume douce)
 // The route's format is filmer.ts's. The film ends up about 30 to 60 seconds long: the route decides.
 import { spawnSync } from "node:child_process";
@@ -20,6 +21,7 @@ if (titre === undefined || parcours === undefined || sortie === undefined) {
   throw new Error('usage : npx tsx scripts/design/proposition.ts --titre "…" --parcours <parcours.json> --sortie <film.mp4>');
 }
 const parcoursTelephone = option("parcours-telephone") ?? parcours;
+const telephones = process.argv.includes("--telephones");
 const POLICE = "C\\:/Windows/Fonts/segoeui.ttf";
 const FOND = option("fond") ?? "0x20252C";
 const TEXTE = option("texte") ?? "0xEEF2F6";
@@ -33,10 +35,11 @@ function lancer(commande: string, args: string[], env: NodeJS.ProcessEnv = proce
 
 try {
   const env = { ...process.env, PROFIL_FILM: "proposition", MSYS_NO_PATHCONV: "1" };
-  lancer("npx", ["tsx", "scripts/design/filmer.ts", parcours, "ordinateur", fichier("ordinateur.mp4")], env);
-  lancer("npx", ["tsx", "scripts/design/filmer.ts", parcoursTelephone, "telephone", fichier("telephone.mp4")], env);
+  const clips = telephones ? ["telephone-360", "telephone"] : ["ordinateur", "telephone"];
+  for (const clip of clips)
+    lancer("npx", ["tsx", "scripts/design/filmer.ts", clip === "ordinateur" ? parcours : parcoursTelephone, clip, fichier(`${clip}.mp4`)], env);
   // The clips as filmed, before the cards are added: every movement must change the image at every step, with no repeated image.
-  for (const clip of ["ordinateur", "telephone"]) lancer("npx", ["tsx", "scripts/design/verifier-film.ts", fichier(`${clip}.mp4`)], env);
+  for (const clip of clips) lancer("npx", ["tsx", "scripts/design/verifier-film.ts", fichier(`${clip}.mp4`)], env);
   // A card: a plain background and one or two lines of text, centred (the text goes through a file: no quoting trouble).
   const carte = (nom: string, lignes: string[], secondes: number) => {
     const texte = fichier(`${nom}.txt`);
@@ -53,19 +56,32 @@ try {
       fichier(`${nom}.mp4`),
     ]);
   };
-  carte("carte-titre", [titre, "", "Ordinateur · 1920 × 1080"], 2.5);
-  carte("carte-telephone", [titre, "", "Téléphone · Pixel 7"], 2);
+  carte("carte-titre", [titre, "", telephones ? "Téléphone · 360 px à gauche, 412 px à droite" : "Ordinateur · 1920 × 1080"], 2.5);
+  if (!telephones) carte("carte-telephone", [titre, "", "Téléphone · Pixel 7"], 2);
   // Every clip on the same 1920 × 1080 canvas (the phone's portrait clip centred on the background), 30 images a second.
   const cadre = `scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=${FOND},fps=30,format=yuv420p,setsar=1`;
   mkdirSync(path.dirname(path.resolve(sortie)), { recursive: true });
+  // With --telephones: the card, then the two phones side by side on the same canvas, for as long as the longer one.
+  const assemblage = telephones
+    ? [
+        "-i", fichier("carte-titre.mp4"),
+        "-i", fichier("telephone-360.mp4"),
+        "-i", fichier("telephone.mp4"),
+        "-filter_complex",
+        `[1:v]scale=-2:1040,fps=30,setsar=1[x];[2:v]scale=-2:1040,fps=30,setsar=1[y];[x]pad=iw+80:ih:0:0:color=${FOND}[g];` +
+          `[g][y]hstack=inputs=2:shortest=0,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=${FOND},format=yuv420p[t];[0:v]${cadre}[a];[a][t]concat=n=2:v=1:a=0[v]`,
+      ]
+    : [
+        "-i", fichier("carte-titre.mp4"),
+        "-i", fichier("ordinateur.mp4"),
+        "-i", fichier("carte-telephone.mp4"),
+        "-i", fichier("telephone.mp4"),
+        "-filter_complex",
+        `[0:v]${cadre}[a];[1:v]${cadre}[b];[2:v]${cadre}[c];[3:v]${cadre}[d];[a][b][c][d]concat=n=4:v=1:a=0[v]`,
+      ];
   lancer("ffmpeg", [
     "-hide_banner", "-loglevel", "error", "-y",
-    "-i", fichier("carte-titre.mp4"),
-    "-i", fichier("ordinateur.mp4"),
-    "-i", fichier("carte-telephone.mp4"),
-    "-i", fichier("telephone.mp4"),
-    "-filter_complex",
-    `[0:v]${cadre}[a];[1:v]${cadre}[b];[2:v]${cadre}[c];[3:v]${cadre}[d];[a][b][c][d]concat=n=4:v=1:a=0[v]`,
+    ...assemblage,
     "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-movflags", "+faststart",
     path.resolve(sortie),
   ]);

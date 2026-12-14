@@ -5,7 +5,7 @@ import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { CarteDescenteClient, type CommuneDeListe } from "./CarteDescenteClient";
-import { cadrer, type Plan } from "./vue-carte";
+import { cadrer, type Plan, zoomDe } from "./vue-carte";
 
 const PLAN: Plan = { l: LARGEUR_CARTE, h: HAUTEUR_CARTE };
 
@@ -61,7 +61,9 @@ export function CarteDescente({
         data-outre={outre ? "oui" : "non"}
       >
         <defs>
-          <pattern id="hachure-terr" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(45)">
+          {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
+              first paint (chantier 7, E.2). */}
+          <pattern id="hachure-terr" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform={`rotate(45) scale(${(1 / zoomDe(vue, PLAN)).toFixed(4)})`}>
             <rect width="12" height="12" className="hachure-fond" />
             <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
           </pattern>

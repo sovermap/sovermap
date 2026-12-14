@@ -10,6 +10,8 @@ import { expect, type Page, test } from "@playwright/test";
 // The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a
 // new icon). Sizes are in thousands of bytes (ko). The style sheet budget rose from 11 to 12.5 ko on 12/12/2026 (Brume
 // geste: 11.6 ko measured, 10.0 before; the finish of the plates, keys, rules and the pointer light, no new request).
+// The journal's font budget rose from 50 to 65 ko on 14/12/2026 (chantier 7, E.2): the figures' font is preloaded on
+// every page, so that no page changes after its first paint.
 
 type Budget = { js: number; css: number; polices: number; images: number };
 type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boolean };
@@ -35,7 +37,7 @@ const FAMILLES: readonly Famille[] = [
     chemin: "/radiographie/service.example",
     budget: { js: 155, css: 12.5, polices: 80, images: 0 },
   },
-  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 12.5, polices: 50, images: 0 } },
+  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 12.5, polices: 65, images: 0 } },
 ];
 
 const ko = (octets: number): number => Math.round(octets / 100) / 10;

@@ -9,6 +9,7 @@ import {
   BufferGeometry,
   Color,
   Float32BufferAttribute,
+  Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
@@ -99,10 +100,13 @@ export const creer: Fabrique = (o) =>
     });
 
     await respirer();
+    // The lines and the threads, apart from the sphere: hidden while the poster's stand in (moteur.ts).
+    const traits = new Group();
+    groupe.add(traits);
     // Coasts and borders: hairlines just above the surface.
     const surLaSphere = (lat: number, lon: number) => surSphere(lat, lon, 1.0015);
-    groupe.add(new LineSegments(segments(o.monde.cotes, surLaSphere), new LineBasicMaterial({ color: c.cote, transparent: true, opacity: 0.8 })));
-    groupe.add(new LineSegments(segments(o.monde.frontieres, surLaSphere), new LineBasicMaterial({ color: c.frontiere, transparent: true, opacity: 0.55 })));
+    traits.add(new LineSegments(segments(o.monde.cotes, surLaSphere), new LineBasicMaterial({ color: c.cote, transparent: true, opacity: 0.8 })));
+    traits.add(new LineSegments(segments(o.monde.frontieres, surLaSphere), new LineBasicMaterial({ color: c.frontiere, transparent: true, opacity: 0.55 })));
 
     await respirer();
     // Dotted graticule: one dot every 1.5 degrees along the 15-degree lines; finer and fainter on a small globe, where
@@ -112,7 +116,7 @@ export const creer: Fabrique = (o) =>
     const geometrieGraticule = new BufferGeometry();
     geometrieGraticule.setAttribute("position", new Float32BufferAttribute(points, 3));
     const materiauGraticule = new PointsMaterial({ color: c.graticule, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.85 });
-    groupe.add(new Points(geometrieGraticule, materiauGraticule));
+    traits.add(new Points(geometrieGraticule, materiauGraticule));
 
     await respirer();
     // A discreet atmospheric halo: light added on a dark page, a faint tint on a light one; stronger on the lit side.
@@ -151,7 +155,7 @@ export const creer: Fabrique = (o) =>
     const normaleFrance = new Vector3(...surSphere(o.origine.lat, o.origine.lon, 1));
     const point = new Mesh(new SphereGeometry(0.011, 16, 12), new MeshBasicMaterial({ color: c.filUE }));
     point.position.copy(normaleFrance.clone().multiplyScalar(1.002));
-    groupe.add(point);
+    traits.add(point);
 
     await respirer();
     // Threads, thicker with more sites, raised above the map like a trajectory, opaque in front, seen through the globe
@@ -168,7 +172,7 @@ export const creer: Fabrique = (o) =>
       devantLaTerre.renderOrder = 2;
       const derriere = new Mesh(geometrie, materiauFil(u, true));
       derriere.renderOrder = 3;
-      groupe.add(devantLaTerre, derriere);
+      traits.add(devantLaTerre, derriere);
       return { code: f.code, u, eclat: 0 };
     });
 
@@ -178,6 +182,9 @@ export const creer: Fabrique = (o) =>
         for (const tr of traces) tr.eclat = tr.code === code ? 1 : 0;
       },
       avancementFils: () => traces.reduce((m, tr) => Math.min(m, tr.u.progres.value), 1),
+      traits(visibles) {
+        traits.visible = visibles;
+      },
       animer(t, dt, regard) {
         traces.forEach((tr) => {
           const u = tr.u;

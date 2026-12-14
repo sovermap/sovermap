@@ -772,11 +772,6 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
     await page.locator(".navigation-compacte > summary").click();
     await page.locator(".navigation-compacte > summary").click();
   }
-  // « Explore the globe » exists where the pointer is coarse; Firefox's touch simulation does not make it so.
-  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) {
-    await page.getByRole("button", { name: fr.globe.explorer }).click();
-    await page.getByRole("button", { name: fr.globe.terminer }).click();
-  }
   await page.getByRole("button", { name: fr.globe.recentrer }).click();
   await saisir(page.getByLabel(fr.recherche.libelle), "serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();

@@ -61,6 +61,8 @@ export type Options = {
   fixe?: boolean;
   /** The view of the previous page of the session (the language switch keeps it), or null. */
   reprise: Etat | null;
+  /** The view left the resting one (or a thread was lit): the live lines have taken over from the poster's. */
+  surMouvement?: () => void;
 };
 /** The scene is built in steps (the main thread is given back between two of them): the page has to wait for it. */
 export type Fabrique = (o: Options) => Promise<Scene>;

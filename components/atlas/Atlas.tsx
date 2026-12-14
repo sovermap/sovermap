@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { Valeur } from "@/components/texte/Valeur";
 import { type Chiffres, filsDe, lireChiffres, origineDe } from "@/lib/donnees/atlas";
@@ -119,17 +118,8 @@ export async function Atlas({ langue }: { langue: Langue }) {
                     {lien === undefined ? (
                       <Valeur texte={f.nom} />
                     ) : (
-                      // The country's name flies into its page's title (DESIGN.md § 7), on this link only (« vole »).
-                      <Link href={lien} prefetch={false} transitionTypes={["vole"]}>
-                        <ViewTransition
-                          name={`pays-${f.code}`}
-                          share={{ vole: "vole", default: "none" }}
-                          default="none"
-                        >
-                          <span>
-                            <Valeur texte={f.nom} />
-                          </span>
-                        </ViewTransition>
+                      <Link href={lien} prefetch={false}>
+                        <Valeur texte={f.nom} />
                       </Link>
                     )}
                   </th>

@@ -42,7 +42,7 @@ export async function attendreGlobe(page: Page, delai = 30000): Promise<void> {
 }
 
 /** Does the page carry the globe? */
-export const aLeGlobe = async (page: Page) => (await page.locator(".scene canvas").count()) > 0;
+export const aLeGlobe = async (page: Page) => (await page.locator(".scene-toile").count()) > 0;
 
 /** The value given after --nom on the command line, or every value when the option is repeated. */
 export const option = (nom: string): string | undefined => valeursOption(nom)[0];

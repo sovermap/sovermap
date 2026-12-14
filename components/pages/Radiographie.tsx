@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
@@ -143,14 +142,11 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
     <Coque langue={langue} traduction={deLEtat(enregistrement) ? cheminFr : null} large>
       <FilAriane langue={langue} miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page radiographie-titre titre-vole titre-marque">
+      <h1 className="titre-page radiographie-titre titre-marque">
         <MarqueDeTitre horsUE={horsUE} />
-        {/* The name that flew from the search (DESIGN.md § 7). */}
-        <ViewTransition name={`domaine-${r.domaine}`} share="vole" default="none">
-          <span>
-            <Valeur texte={r.domaine} />
-          </span>
-        </ViewTransition>
+        <span>
+          <Valeur texte={r.domaine} />
+        </span>
       </h1>
       {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filHorsUE}</p> : null}
       <p className="chapo">{t.chapo}</p>

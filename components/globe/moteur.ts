@@ -18,6 +18,8 @@ export type Habit = {
   eclat?: (code: string | null) => void;
   /** How much of the threads is drawn, the least drawn one (1: all whole). */
   avancementFils?: () => number;
+  /** Shows or hides the lines (coasts, borders, graticule, France, threads): the poster's stand in until a movement. */
+  traits?: (visibles: boolean) => void;
   liberer?: () => void;
 };
 
@@ -91,6 +93,17 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   const cibles = [o.origine, ...o.fils].map((f) => ({ code: f.code, p: surSphere(f.lat, f.lon, 1) }));
   const echantillons = o.fils.map((f) => ({ code: f.code, points: arc(o.origine, f, 40, 1.006) }));
   const pose = (): Pose => ({ lat, lon });
+  // At the resting view the poster's own lines stay over the live sphere, so that nothing changes when the 3D starts
+  // (chantier 7, E.1); the live lines take over at the first movement, or at once on a kept view.
+  let bouge = o.reprise !== null;
+  habit.traits?.(bouge);
+  if (bouge) o.surMouvement?.();
+  const marquerMouvement = () => {
+    if (bouge) return;
+    bouge = true;
+    habit.traits?.(true);
+    o.surMouvement?.();
+  };
   /** The picking: the nearest point or thread within a few pixels (more for a finger), otherwise the country under the pointer. */
   function trouver(nx: number, ny: number, tolerance: number): string | null {
     const px = ((nx + 1) / 2) * largeur;
@@ -169,6 +182,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       ({ lat, lon } = garderEnVue({ lat, lon }, o.origine, distance(), zoom));
       orienter();
       groupe.updateMatrixWorld(true);
+      // A quarter of a pixel or so: from there the live lines are drawn, the poster's can no longer follow.
+      if (Math.abs(lat - repos.lat) > 0.05 || Math.abs(lon - repos.lon) > 0.05 || Math.abs(zoom - 1) > 0.001) marquerMouvement();
       regard.zoom = zoom;
       habit.animer?.(t, dt, regard);
       rendu.render(scene, camera);
@@ -201,6 +216,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     },
     trouver: (nx, ny, tolerance = 14) => trouver(nx, ny, tolerance),
     survoler(code) {
+      // A lit thread is a live one.
+      if (code !== null) marquerMouvement();
       habit.eclat?.(code);
     },
     centrer(code) {
@@ -253,7 +270,10 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       if (c.width < 2 || c.height < 2) return null;
       // The zoom's range: 1 shows the whole globe and its highest thread, the most is a camera DISTANCE_MIN radii from its centre.
       try {
+        // The kept image has its lines, even before any movement.
+        if (!bouge) habit.traits?.(true);
         rendu.render(scene, camera);
+        if (!bouge) habit.traits?.(false);
         const k = Math.min(1, largeurMax / c.width);
         const copie = document.createElement("canvas");
         copie.width = Math.max(1, Math.round(c.width * k));

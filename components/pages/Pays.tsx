@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
@@ -70,12 +69,9 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
     <Coque langue={langue} traduction={`/pays/${slug}`}>
       <FilAriane langue={langue} miettes={[{ nom: p.nom, chemin: chemin(langue, `/pays/${slug}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className={`titre-page titre-vole titre-marque${classeDeTitre(p.nom)}`}>
+      <h1 className={`titre-page titre-marque${classeDeTitre(p.nom)}`}>
         <MarqueDeTitre horsUE={horsUE} />
-        {/* The name that flew from the Atlas's table of countries (DESIGN.md § 7). */}
-        <ViewTransition name={`pays-${p.code}`} share={{ vole: "vole", default: "none" }} default="none">
-          <span>{p.nom}</span>
-        </ViewTransition>
+        <span>{p.nom}</span>
       </h1>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>

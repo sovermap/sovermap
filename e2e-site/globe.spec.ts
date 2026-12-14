@@ -213,7 +213,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await sansWebgl(page);
     await page.goto(accueil);
     await attendreScene(page, "repli");
-    await expect(page.locator(".scene canvas")).toHaveCount(0);
+    await expect(page.locator(".scene-toile")).toHaveCount(0);
     await expect(page.locator(".scene-poster")).toBeVisible();
     await expect(page.locator(".scene-outils")).toHaveCount(0);
     await expect(page.locator(".scene-aide")).toHaveText(mots.repli);
@@ -338,14 +338,14 @@ test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome
   for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
   await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBeGreaterThan(2);
   await page.waitForTimeout(1500);
-  const boite = await page.locator(".scene canvas").first().boundingBox();
+  const boite = await page.locator(".scene-toile").first().boundingBox();
   if (!boite) throw new Error("pas de scène");
   const centre = await surLaToile(page, boite.x + boite.width / 2, boite.y + boite.height / 2);
   if (info.project.name.startsWith("firefox")) {
     await page.mouse.click(centre.x, centre.y);
     await page.mouse.click(centre.x, centre.y);
     await page
-      .locator(".scene canvas")
+      .locator(".scene-toile")
       .first()
       .dispatchEvent("dblclick", { clientX: centre.x, clientY: centre.y, bubbles: true });
   } else {
@@ -510,7 +510,7 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
     // sent by hand after them, to the canvas, where a person's double click lands.
     await page.mouse.click(x, y);
     await page.mouse.click(x, y);
-    await page.locator(".scene canvas").first().dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true });
+    await page.locator(".scene-toile").first().dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true });
   } else {
     await page.mouse.dblclick(x, y);
   }
@@ -582,7 +582,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await page.waitForTimeout(400);
     await expect(page.locator(".scene-instantane")).toHaveCount(0);
     await expect(page.locator(".scene-poster")).toHaveCSS("opacity", "0");
-    await expect(page.locator(".scene canvas")).toHaveAttribute("data-pret", "oui");
+    await expect(page.locator(".scene-toile")).toHaveAttribute("data-pret", "oui");
   });
 }
 
@@ -871,7 +871,7 @@ test.describe("le globe arrive d'un coup", () => {
   /** What the page showed at two instants: the first image where it is visible, and the first image of the 3D. */
   type Arrivee = {
     visible: { pose: string | null; plaques: number[]; animations: number } | null;
-    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number } | null;
+    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number; lumiere: number; corps: string; mouvement: string | null } | null;
   };
   const SONDE = `
     window.__arrivee = { visible: null, dessin: null };
@@ -897,7 +897,10 @@ test.describe("le globe arrive d'un coup", () => {
           fils: window.__sovermap3d.avancementFils(),
           plaques: opacites(),
           poster: op(".scene-poster"),
-          toile: op(".scene canvas"),
+          lumiere: op(".poster-lumiere"),
+          corps: getComputedStyle(document.querySelector(".poster-corps")).display,
+          mouvement: scene.dataset.mouvement ?? null,
+          toile: op(".scene-toile"),
           animations: animations(),
         };
       }).observe(scene, { attributes: true, attributeFilter: ["data-dessin"] });
@@ -916,13 +919,17 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.visible?.plaques.length).toBeGreaterThanOrEqual(2);
     expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.visible?.animations).toBe(0);
-    // The first image of the 3D: its threads whole, the plates unchanged, the poster gone and the canvas full, at once.
+    // The first image of the 3D: its threads whole, the plates unchanged, the sphere and its light taken over by the
+    // canvas at once; the poster's lines stay until the globe moves (chantier 7, E.1).
     expect(vu.dessin?.fils).toBe(1);
     expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
-    expect(vu.dessin?.poster).toBe(0);
+    expect(vu.dessin?.poster).toBe(1);
+    expect(vu.dessin?.lumiere).toBe(0);
+    expect(vu.dessin?.corps).toBe("none");
+    expect(vu.dessin?.mouvement).toBeNull();
     expect(vu.dessin?.toile).toBe(1);
     expect(vu.dessin?.animations).toBe(0);
-    for (const selecteur of [".scene canvas", ".scene-poster"])
+    for (const selecteur of [".scene-toile", ".scene-poster"])
       await expect(page.locator(selecteur)).toHaveCSS("transition-duration", "0s");
   });
 

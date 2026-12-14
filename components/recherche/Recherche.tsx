@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, ViewTransition } from "react";
+import { useId, useRef, useState } from "react";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -59,23 +59,14 @@ export function Recherche({ langue }: { langue: Langue }) {
         <ul className="recherche-resultats">
           {resultats.map((r) => (
             <li key={r.adresse}>
-              {/* A domain's link carries the type « vole »: its Radiographie's chapô waits for the name to land. */}
               <Link
                 href={r.adresse}
                 prefetch={false}
                 className={r.type === "d" ? "valeur" : undefined}
-                transitionTypes={r.type === "d" ? ["vole"] : []}
                 // A ministry's official name stays in French on an English page (F.15; WCAG 3.1.2).
                 lang={r.type === "m" ? langueDesDonnees(langue) : undefined}
               >
-                {r.type === "d" ? (
-                  // The domain's name flies into the Radiographie's title (DESIGN.md § 7).
-                  <ViewTransition name={`domaine-${r.libelle}`} share="vole" default="none">
-                    <span>{r.libelle}</span>
-                  </ViewTransition>
-                ) : (
-                  r.libelle
-                )}
+                {r.libelle}
               </Link>
               <span>{r.etat ? t.categorieEtat : r.nature !== null ? t.natures[r.nature] : t.categories[r.type]}</span>
             </li>
