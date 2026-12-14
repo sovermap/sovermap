@@ -25,20 +25,17 @@
      blur (--color-gravure); a row or a link under the pointer takes a quiet tint (--color-survol). The plates (the layers,
      the splits, the map) are a step lighter than the page (--color-plaque), the keys another (--color-touche), the search
      field a third (--color-champ): each is the page's grey with 22, 40 and 28 % of white. The light is white, never
-     tinted: the lit edge of a plate (--color-reflet), the soft light that follows the pointer (--color-lueur). */
+     tinted: the lit edge of a plate (--color-reflet), the soft light that follows the pointer (--color-lueur), at 0.6 of its own strength (.geste-lueur). */
   --color-gravure: rgb(255 255 255 / 0.58);
   --color-survol: rgb(32 37 44 / 0.05);
   --color-plaque: #E0E2E4;
   --color-touche: #E7E9EB;
   --color-champ: #E2E4E7;
   --color-reflet: rgb(255 255 255 / 0.7);
-  --color-eclat: rgb(255 255 255);
   --color-lueur: rgb(255 255 255 / 0.62);
   /* The only shadows: under a key (a hairline, 12 %), under a key that the pointer lifts (45 %), hollowed (the field of
      search, 12 %; a key pressed, 30 %). Never on a text, never wide. */
   --color-ombre: rgb(32 37 44 / 0.12);
-  --color-ombre-haute: rgb(32 37 44 / 0.45);
-  --color-ombre-creuse: rgb(32 37 44 / 0.3);
 
   --font-titre: var(--police-titre), "Segoe UI", sans-serif;
   --font-texte: var(--police-texte), "Segoe UI", sans-serif;
@@ -68,6 +65,9 @@
     background: var(--color-fond);
     color: var(--color-encre);
     -webkit-text-size-adjust: 100%;
+    /* The room of the scrollbar is kept from the start: the page never narrows once it has read itself to the end
+       (the globe's plates are placed for its first paint, chantier 7, E.2), nor between a short page and a long one. */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -141,66 +141,6 @@
     }
   }
 
-  /* Transitions between pages (DESIGN.md § 7; correction 4 of the Brume douce videos): the name of a domain flies
-     from the search into the Radiographie's title (« vole »), and two pages are never both readable at once (no ghost
-     text). React's integration keeps the page itself out of the transition (filmed on 23/11/2026: the pages swap at
-     once); should the page ever be animated, the old one leaves before the new one comes. Without the browser's
-     support, no animation at all. */
-  ::view-transition-old(root) {
-    animation: 150ms var(--ease-courbe) both vt-sortie;
-  }
-
-  ::view-transition-new(root) {
-    animation: 210ms var(--ease-courbe) 150ms both vt-entree;
-  }
-
-  ::view-transition-group(.vole) {
-    animation-duration: 360ms;
-    animation-timing-function: var(--ease-courbe);
-  }
-
-  /* The flying name never passes as text over text (the owner's retouch at point 17: it crossed the chapô for four
-     frames, and its two renderings blended for as many): only its new image flies, on a solid ground of the page's
-     colour, and what follows a landing title (« titre-vole »: a Radiographie's, a country's) stays hidden while a
-     navigation of the type « vole » runs (set by the search's domain links and the Atlas's table of countries), then
-     appears in 200 ms, once the name has landed: wherever it starts (lower on a phone), it never passes over text. */
-  ::view-transition-old(.vole) {
-    animation: none;
-    opacity: 0;
-  }
-
-  ::view-transition-new(.vole) {
-    animation: none;
-    background-color: var(--color-fond);
-  }
-
-  .titre-vole ~ * {
-    transition: opacity 200ms var(--ease-courbe);
-  }
-
-  :root:active-view-transition-type(vole) .titre-vole ~ * {
-    opacity: 0;
-  }
-
-  @keyframes vt-sortie {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes vt-entree {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-      animation: none !important;
-    }
-  }
 }
 
 /* The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer with the
@@ -216,16 +156,19 @@
 
   .evitement {
     position: absolute;
-    top: -10rem;
+    top: 0.5rem;
     left: var(--marge);
     z-index: 50;
     padding: 0.75rem 1rem;
     background: var(--color-accent);
     color: var(--color-sur-accent);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .evitement:focus {
-    top: 0.5rem;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .entete {
@@ -440,23 +383,37 @@
       linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
   }
 
-  .navigation-compacte[open] > summary::after {
-    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  /* Open, the sign is a cross: the same button closes the menu. It stays above the panel. */
+  .navigation-compacte[open] > summary {
+    position: relative;
+    z-index: 30;
   }
 
-  /* Open, the menu is a panel under the header, the whole width: the three families one under the other, every name
-     flush left in one column, the header's « Menu » staying where it was. */
-  .navigation-compacte .familles {
-    position: absolute;
-    inset-inline: 0;
-    top: 100%;
+  .navigation-compacte[open] > summary::after {
+    rotate: 45deg;
+  }
+
+  /* Open, the menu is an opaque panel over the whole screen, with its own scroll, the page locked under it (chantier 7,
+     F.1): the three families one under the other, every name flush left in one column, « Menu » staying where it was. */
+  .navigation-compacte > .navigation {
+    position: fixed;
+    inset: 0;
     z-index: 20;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4.5rem var(--marge) 2rem;
+    background: var(--color-surface);
+  }
+
+  .navigation-compacte .familles {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-    padding: 0.75rem var(--marge) 1rem;
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-trait-fort);
+  }
+
+  .famille-liens a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: underline;
   }
 
   .famille-nom {
@@ -477,6 +434,10 @@
 
     .navigation-compacte {
       display: block;
+    }
+
+    html:has(.navigation-compacte[open]) {
+      overflow: hidden;
     }
   }
 
@@ -1490,6 +1451,11 @@
     vertical-align: 0.05em;
   }
 
+  /* Its words stay on one line on a narrow phone (chantier 7, F.3): the country's name takes the second line. */
+  .atlas-haut ~ .releve td:last-child {
+    white-space: nowrap;
+  }
+
   /* The search (D.2): a field, its state said aloud, its results with their categories. */
   .recherche {
     display: flex;
@@ -1876,8 +1842,6 @@
   border-radius: 50%;
   box-shadow: 0 0 var(--halo-flou) var(--halo-etendue) color-mix(in srgb, var(--color-accent) var(--halo-force), transparent);
   pointer-events: none;
-  transform: translate(calc(var(--gx, 0) * -1.5px), calc(var(--gy, 0) * -1.5px));
-  will-change: transform;
 }
 .scene:active {
   --halo-force: 44%;
@@ -1924,10 +1888,9 @@
 .scene canvas[data-pret="oui"] {
   opacity: 1;
 }
-.scene[data-actif="oui"] canvas,
-.scene[data-actif="oui"] .etiquette-pays {
-  /* Exploring: a finger that lands on a plate turns or pinches the globe, it does not scroll or zoom the page. */
-  touch-action: none;
+.scene .etiquette-pays {
+  /* As on the globe: a finger scrolls the page up and down; it never pinch-zooms the page from a plate. */
+  touch-action: pan-y;
 }
 /* The static first image of the scene (the poster), drawn by the server: the same picture as the live scene's first one.
    It stays until the live scene (or the previous page's image of it) takes its place, in one frame, with no fade: a fade
@@ -2113,7 +2076,9 @@ a.etiquette-pays:focus-visible {
 .scene[data-etat="repli"] {
   margin-bottom: 0;
 }
+/* Their own layer from the first paint: their letters are drawn the same way before and after the 3D is on the page. */
 .scene-outils {
+  will-change: transform;
   position: absolute;
   left: 0.25rem;
   right: 0.25rem;
@@ -2125,15 +2090,6 @@ a.etiquette-pays:focus-visible {
 }
 .scene-outils .bouton {
   pointer-events: auto;
-}
-.scene-outils .bouton-explorer {
-  display: none;
-  margin-right: auto;
-}
-@media (pointer: coarse) {
-  .scene-outils .bouton-explorer {
-    display: inline-flex;
-  }
 }
 .bouton-zoom {
   font-size: 1.25rem;
@@ -2183,10 +2139,6 @@ a.etiquette-pays:focus-visible {
   box-shadow:
     inset 0 1px 0 var(--color-reflet),
     0 1px 0 var(--color-ombre);
-  transform: translate(var(--ax, 0px), var(--ay, 0px));
-  transition:
-    transform 160ms var(--ease-courbe),
-    box-shadow 160ms var(--ease-courbe);
 }
 .bouton:hover {
   border-color: var(--color-accent);
@@ -2203,24 +2155,16 @@ a.etiquette-pays:focus-visible {
   background-color: var(--color-encre);
   color: var(--color-fond);
 }
+/* Nothing moves under the pointer or the finger (chantier 7, E.4): a key only changes colour. */
 @media (hover: hover) and (pointer: fine) {
   .bouton:not([aria-pressed="true"]):hover,
   .radiographie-modes a:not([aria-current="page"]):hover {
-    background-image: radial-gradient(5rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-eclat), transparent 80%);
-    box-shadow:
-      inset 0 1px 0 var(--color-eclat),
-      0 6px 14px -8px var(--color-ombre-haute);
+    background-color: var(--color-survol);
   }
 }
-.bouton:active,
-.radiographie-modes a:active {
-  transform: translate(var(--ax, 0px), calc(var(--ay, 0px) + 1px)) scale(0.97);
-  box-shadow: inset 0 1px 3px var(--color-ombre-creuse);
-}
-.recherche input:focus-visible {
-  box-shadow:
-    inset 0 1px 2px var(--color-ombre),
-    0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
+.bouton:not([aria-pressed="true"]):active,
+.radiographie-modes a:not([aria-current="page"]):active {
+  background-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-touche));
 }
 /* The help under the globe, never over a label. */
 .scene-aide {
@@ -2687,18 +2631,19 @@ a.etiquette-pays:focus-visible {
   fill: var(--color-accent);
 }
 
-/* The gesture (DESIGN.md §7): the page answers the pointer. A soft light follows a fine pointer over the page; under a plate,
-   a row or a key it lies under the pointer (--lx, --ly, set on that one element); the globe's glow slides by 3 px at most
-   (--gx, --gy, on the scene). Nothing here runs at rest. components/design/Geste.tsx carries the pointer; it listens to a
-   fine pointer only, never to a touch, and not at all for a visitor who asked for less motion. */
+/* The gesture (DESIGN.md §7): a soft light follows a fine pointer over the page. Nothing else moves (chantier 7, E.4):
+   under the pointer, a plate, a key or a row only changes colour. Nothing here runs at rest. components/design/Geste.tsx
+   carries the pointer; it listens to a fine pointer only, never to a touch, and not at all for a visitor who asked for
+   less motion. */
 .geste-lueur {
   position: fixed;
   top: 0;
   left: 0;
   z-index: -1;
-  inline-size: 64vmax;
-  block-size: 64vmax;
-  margin: -32vmax 0 0 -32vmax;
+  inline-size: 32vmax;
+  block-size: 32vmax;
+  margin: -16vmax 0 0 -16vmax;
+  opacity: 0.6;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--color-lueur), color-mix(in srgb, var(--color-lueur) 29%, transparent) 55%, transparent);
   transform: translate3d(26vw, 20vh, 0);
@@ -2706,38 +2651,26 @@ a.etiquette-pays:focus-visible {
   will-change: transform;
 }
 @media (hover: hover) and (pointer: fine) {
-  .couche:hover,
-  .repartition:hover {
-    background-image: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%);
-  }
   .releve-table tbody tr:hover {
-    background: radial-gradient(16rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%), var(--color-survol);
+    background: var(--color-survol);
   }
   .releve-table tbody tr:hover > * {
     background: transparent;
   }
   .liste-societes li:hover,
   .liste-par-ministere li:hover {
-    background: radial-gradient(14rem circle at var(--lx, 50%) var(--ly, 50%), var(--color-reflet), transparent 72%), var(--color-survol);
+    background: var(--color-survol);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .geste-lueur {
     display: none;
   }
-  .bouton,
-  .radiographie-modes a,
-  .bouton:active,
-  .radiographie-modes a:active {
-    transform: none;
-  }
-  .scene::before {
-    transform: none;
-  }
 }
-@media (hover: none) {
+/* No light on a touch screen (E.3). */
+@media (hover: none), (pointer: coarse) {
   .geste-lueur {
-    opacity: 0.7;
+    display: none;
   }
 }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce) {
@@ -2746,16 +2679,5 @@ a.etiquette-pays:focus-visible {
   }
   .entete::after {
     display: none;
-  }
-  /* The hovered key, plate, row and list item keep their other answers (border, tint) but no white gradient: in forced colours
-     the text takes a system colour that a white light could make unreadable. */
-  .bouton:not([aria-pressed="true"]):hover,
-  .radiographie-modes a:not([aria-current="page"]):hover,
-  .couche:hover,
-  .repartition:hover,
-  .releve-table tbody tr:hover,
-  .liste-societes li:hover,
-  .liste-par-ministere li:hover {
-    background-image: none;
   }
 }

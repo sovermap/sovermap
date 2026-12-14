@@ -5,7 +5,8 @@
 // Every movement (rotation, drag, scroll) advances by a regular step per image, whatever the time a capture takes.
 // The images go straight to ffmpeg (H.264, 30 images per second); the movements are written next to the film
 // (<film>.segments.json) for the image-by-image check (verifier-film.ts).
-//   npx tsx scripts/design/filmer.ts <parcours.json> <ordinateur|telephone> <film.mp4>
+//   npx tsx scripts/design/filmer.ts <parcours.json> <ordinateur|telephone|telephone-360> <film.mp4>
+// « telephone-360 » is the phone at 360 × 740 CSS px; its steps and values are the phone's.
 // The route: { "etapes": [ … ] }. A number may differ per device ({ "ordinateur": 520, "telephone": 900 }); a step
 // with "appareil" runs on that device only. A target: { "role": "button", "nom": "Recentrer" }, { "libelle": "…" } (a
 // field, by its label) or { "css": ".pays-bouton", "texte": "États-Unis" }. The steps:
@@ -86,14 +87,15 @@ type Etape = {
 const GENRES = ["aller", "globe", "attendre", "glisser", "toucher", "survoler", "molette", "pincer", "doubleclic", "retour", "defiler", "amener", "haut", "adresse", "taper", "pause", "images"] as const;
 
 const [fichierParcours = "", appareilDemande = "ordinateur", sortie = "film.mp4"] = process.argv.slice(2);
-if (appareilDemande !== "ordinateur" && appareilDemande !== "telephone") throw new Error("appareil : ordinateur ou telephone");
-const appareil: Appareil = appareilDemande;
+const etroit = appareilDemande === "telephone-360";
+if (!etroit && appareilDemande !== "ordinateur" && appareilDemande !== "telephone") throw new Error("appareil : ordinateur, telephone ou telephone-360");
+const appareil: Appareil = etroit ? "telephone" : (appareilDemande as Appareil);
 const tel = appareil === "telephone";
 const parcours = JSON.parse(readFileSync(fichierParcours, "utf8")) as { etapes: Etape[] };
 const IMAGE = 1000 / 30;
 
 const navigateur = await lancerEdge();
-const ctx = await navigateur.newContext(APPAREILS[appareil]);
+const ctx = await navigateur.newContext(etroit ? { ...APPAREILS.telephone, viewport: { width: 360, height: 740 } } : APPAREILS[appareil]);
 await ctx.addInitScript({ content: HORLOGE });
 // The hand: drawn in the films of the proposals (the hover and the gesture must be seen); never in the checks of the site.
 if (process.env["PROFIL_FILM"] === "proposition") await ctx.addInitScript({ content: CURSEUR });

@@ -6,6 +6,8 @@ import localFont from "next/font/local";
 // build time. Each family is declared twice under one name, latin then latin-ext, each half with its unicode-range: the
 // browser fetches latin-ext only for the characters that need it (the French ones are all in latin). next/font wants
 // every option written as a literal: the two ranges are repeated in each call (Fontsource's latin and latin-ext).
+// A font never arrives after the page (chantier 7, E.2): « optional » keeps the fallback, of the same measures, for a
+// page whose font was not there at its first paint, and the latin halves are preloaded.
 
 export const titre = localFont({
   src: [
@@ -13,7 +15,7 @@ export const titre = localFont({
     { path: "./fonts/chakra-petch-latin-600-normal.woff2", weight: "600" },
   ],
   variable: "--police-titre",
-  display: "swap",
+  display: "optional",
   declarations: [
     { prop: "font-family", value: "titre" },
     { prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" },
@@ -25,7 +27,7 @@ export const titreExt = localFont({
     { path: "./fonts/chakra-petch-latin-ext-600-normal.woff2", weight: "600" },
   ],
   variable: "--police-titre-ext",
-  display: "swap",
+  display: "optional",
   preload: false,
   declarations: [
     { prop: "font-family", value: "titre" },
@@ -37,7 +39,7 @@ export const texte = localFont({
   src: "./fonts/manrope-latin-wght-normal.woff2",
   weight: "200 800",
   variable: "--police-texte",
-  display: "swap",
+  display: "optional",
   declarations: [
     { prop: "font-family", value: "texte" },
     { prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" },
@@ -47,7 +49,7 @@ export const texteExt = localFont({
   src: "./fonts/manrope-latin-ext-wght-normal.woff2",
   weight: "200 800",
   variable: "--police-texte-ext",
-  display: "swap",
+  display: "optional",
   preload: false,
   declarations: [
     { prop: "font-family", value: "texte" },
@@ -55,13 +57,21 @@ export const texteExt = localFont({
   ],
 });
 
+// The figures of the pages: preloaded, so that they are there at the first paint. The bold of the Radiographie only is
+// fetched when a page uses it.
 export const mono = localFont({
-  src: [
-    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
-  ],
+  src: [{ path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" }],
   variable: "--police-mono",
-  display: "swap",
+  display: "optional",
+  declarations: [
+    { prop: "font-family", value: "mono" },
+    { prop: "unicode-range", value: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD" },
+  ],
+});
+export const monoFort = localFont({
+  src: [{ path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" }],
+  variable: "--police-mono-fort",
+  display: "optional",
   preload: false,
   declarations: [
     { prop: "font-family", value: "mono" },
@@ -74,7 +84,7 @@ export const monoExt = localFont({
     { path: "./fonts/ibm-plex-mono-latin-ext-500-normal.woff2", weight: "500" },
   ],
   variable: "--police-mono-ext",
-  display: "swap",
+  display: "optional",
   preload: false,
   declarations: [
     { prop: "font-family", value: "mono" },
@@ -83,4 +93,4 @@ export const monoExt = localFont({
 });
 
 /** Every font of the site, as the classes that declare their CSS variables (on <html>). */
-export const POLICES = [titre, titreExt, texte, texteExt, mono, monoExt].map((p) => p.variable).join(" ");
+export const POLICES = [titre, titreExt, texte, texteExt, mono, monoFort, monoExt].map((p) => p.variable).join(" ");

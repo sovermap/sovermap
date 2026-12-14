@@ -1,5 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { LienMenu } from "./LienMenu";
+import { MenuTelephone } from "./MenuTelephone";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { famillesDeMenu, type LienDeMenu } from "@/lib/navigation";
@@ -13,9 +14,7 @@ function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string 
     <ul className="famille-liens" role="list" aria-labelledby={nomme}>
       {liens.map((l) => (
         <li key={l.vers} role="listitem">
-          <Link href={l.vers} prefetch={false}>
-            {l.texte}
-          </Link>
+          <LienMenu vers={l.vers} texte={l.texte} />
         </li>
       ))}
     </ul>
@@ -25,8 +24,8 @@ function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string 
 /**
  * The menu of the site (chantier 5, F; DESIGN.md § 9): three families, Explorer, Comprendre, Données, then « FR · EN ».
  * On a computer, each family is a native disclosure that opens its pages in one column under its name (no script;
- * opening one closes the others); on a phone, a single « Menu » that opens the three families, one under the other, all
- * in the same column. Only one of the two is ever shown, so only one navigation is ever read.
+ * opening one closes the others); on a phone, a single « Menu » that opens the three families over the whole screen
+ * (MenuTelephone.tsx), one under the other, all in the same column. Only one of the two is ever shown, so only one navigation is ever read.
  */
 export function Navigation({ langue, bascule }: { langue: Langue; bascule: ReactNode }) {
   const d = dictionnaire(langue);
@@ -52,8 +51,7 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
           {langues}
         </ul>
       </nav>
-      <details className="navigation-compacte">
-        <summary>{d.coque.navigation.menu}</summary>
+      <MenuTelephone titre={d.coque.navigation.menu}>
         <nav className="navigation" aria-label={d.coque.navigation.libelle}>
           <ul className="familles" role="list">
             {familles.map((f) => (
@@ -67,7 +65,7 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
             {langues}
           </ul>
         </nav>
-      </details>
+      </MenuTelephone>
     </>
   );
 }

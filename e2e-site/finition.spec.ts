@@ -189,20 +189,18 @@ for (const accueil of ACCUEILS) {
   });
 }
 
-test("finition : la lueur du pointeur s'éteint en mouvement réduit et en couleurs forcées, et ne suit jamais un doigt", async ({ page }, info) => {
+test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin, et n'existe ni au doigt ni en couleurs forcées", async ({ page }, info) => {
   await page.goto("/");
   await pret(page);
+  const lueur = page.locator(".geste-lueur");
   if (telephone(info)) {
-    // A finger drags the globe: nothing of the pointer's gesture is written on a plate or a key.
-    const bouton = page.locator(".scene-outils .bouton").last();
-    const boite = await bouton.boundingBox();
-    if (!boite) throw new Error("pas de bouton");
-    await page.touchscreen.tap(boite.x + boite.width / 2, boite.y + boite.height / 2);
-    expect(await bouton.evaluate((e) => e.style.getPropertyValue("--ax"))).toBe("");
+    await expect(lueur).toBeHidden();
     return;
   }
-  const lueur = page.locator(".geste-lueur");
+  await page.setViewportSize({ width: 1440, height: 900 });
   await expect(lueur).toBeVisible();
+  // Half the radius it had, at 0.6 of its strength (chantier 7, E.3).
+  expect(await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity])).toEqual([461, "0.6"]);
   await page.mouse.move(300, 300);
   await page.mouse.move(420, 360, { steps: 4 });
   await expect.poll(() => lueur.evaluate((e) => (e as HTMLElement).style.transform)).toContain("420px");
@@ -221,98 +219,13 @@ test("finition : en mouvement réduit, la page n'écoute pas le pointeur", async
   const page = await contexte.newPage();
   await page.goto("/");
   await pret(page);
-  const bouton = page.locator(".scene-outils .bouton").last();
-  const boite = await bouton.boundingBox();
-  if (!boite) throw new Error("pas de bouton");
-  await page.mouse.move(boite.x + 4, boite.y + 4, { steps: 3 });
+  await page.mouse.move(420, 360, { steps: 3 });
   await page.waitForTimeout(200);
-  expect(await bouton.evaluate((e) => e.style.getPropertyValue("--ax"))).toBe("");
-  expect(await page.locator(".atlas-globe .scene").evaluate((e) => e.style.getPropertyValue("--gx"))).toBe("");
-  // Pressed, the key does not shrink either: reduced motion keeps its sink (a shadow) and drops the squeeze.
-  await page.mouse.down();
-  await page.waitForTimeout(300);
-  expect(await bouton.evaluate((e) => getComputedStyle(e).transform), "touche enfoncée en mouvement réduit").toBe("none");
-  await page.mouse.up();
+  expect(await page.locator(".geste-lueur").evaluate((e) => (e as HTMLElement).style.transform)).toBe("");
   await contexte.close();
 });
 
-test("finition : une touche enfoncée rétrécit un peu, sauf pour qui demande moins d'animations", async ({ page }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await pret(page);
-  const bouton = page.locator(".scene-outils .bouton").last();
-  await bouton.hover();
-  await page.mouse.down();
-  await expect.poll(() => bouton.evaluate((e) => getComputedStyle(e).transform), "touche enfoncée").toMatch(/matrix\(0\.97/);
-  await page.mouse.up();
-});
-
-test("finition : une touche se redresse quand le pointeur sort de la fenêtre ou que la fenêtre perd le focus", async ({ page }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await pret(page);
-  const bouton = page.locator(".scene-outils .bouton").last();
-  const boite = await bouton.boundingBox();
-  if (!boite) throw new Error("pas de bouton");
-  const penche = () => bouton.evaluate((e) => e.style.getPropertyValue("--ax"));
-  for (const sortie of ["pointeur", "focus"] as const) {
-    // From elsewhere each time: a browser sends no move for a pointer that stays where it is.
-    await page.mouse.move(5, 5);
-    await page.mouse.move(boite.x + boite.width - 2, boite.y + boite.height - 2, { steps: 4 });
-    await expect.poll(penche, "penchée sous le pointeur").not.toBe("");
-    // The pointer leaves the page (its root element), or the window loses the focus: the key stands up at once.
-    if (sortie === "pointeur") await page.evaluate(() => document.documentElement.dispatchEvent(new PointerEvent("pointerleave")));
-    else await page.evaluate(() => window.dispatchEvent(new Event("blur")));
-    await expect.poll(penche, `redressée (${sortie})`).toBe("");
-  }
-});
-
-// The hovered key, plate, row and list item are lit by a white gradient under a fine pointer, and by none in forced colours
-// and in reduced transparency (the text takes a system colour there, which a white light could make unreadable).
-const SURVOLS = [
-  { nom: "une touche", chemin: "/", selecteur: ".scene-outils .bouton", dernier: true },
-  { nom: "une plaque", chemin: "/radiographie/service.example", selecteur: ".couche", dernier: false },
-  { nom: "une rangée de tableau", chemin: "/ministeres", selecteur: ".releve-table tbody tr", dernier: false },
-  { nom: "un élément de liste", chemin: "/pays/etats-unis", selecteur: ".liste-societes li", dernier: false },
-] as const;
-
-async function fondSousLePointeur(page: Page, survol: (typeof SURVOLS)[number]): Promise<string> {
-  await page.goto(survol.chemin);
-  if (survol.chemin === "/") await pret(page);
-  else await page.evaluate(() => document.fonts.ready);
-  const cibles = page.locator(survol.selecteur);
-  const cible = survol.dernier ? cibles.last() : cibles.first();
-  await cible.scrollIntoViewIfNeeded();
-  await cible.hover();
-  return cible.evaluate((e) => getComputedStyle(e).backgroundImage);
-}
-
-test("finition : sous un pointeur fin, une touche, une plaque, une rangée et un élément de liste s'éclairent", async ({ page }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), survol.nom).toMatch(/radial-gradient/);
-});
-
-test("finition : en couleurs forcées, aucun dégradé blanc sous le pointeur", async ({ page, browserName }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  test.skip(browserName === "firefox", "Firefox n'émule pas les couleurs forcées");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ forcedColors: "active" });
-  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), `${survol.nom} en couleurs forcées`).toBe("none");
-});
-
-test("finition : en transparence réduite, aucun dégradé blanc sous le pointeur", async ({ page, browserName }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  test.skip(browserName !== "chromium", "la transparence réduite ne s'émule que par le protocole de Chromium");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
-  for (const survol of SURVOLS) expect(await fondSousLePointeur(page, survol), `${survol.nom} en transparence réduite`).toBe("none");
-});
-
-test("finition : la plaque de la carte des territoires ne reçoit pas la lumière du pointeur, seulement un bord plus net", async ({ page }, info) => {
+test("finition : la plaque de la carte des territoires change seulement de bord sous le pointeur", async ({ page }, info) => {
   test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/territoires");
@@ -325,32 +238,7 @@ test("finition : la plaque de la carte des territoires ne reçoit pas la lumièr
   await page.mouse.move(boite.x + 20, boite.y + 20);
   await page.mouse.move(boite.x + 60, boite.y + 40, { steps: 4 });
   await page.waitForTimeout(150);
-  // No variable written on the plate (every shape of the map would inherit it), but its border still answers the pointer.
-  expect(await zone.evaluate((e) => [e.style.getPropertyValue("--lx"), e.style.getPropertyValue("--ly")])).toEqual(["", ""]);
   expect(await zone.evaluate((e) => getComputedStyle(e).borderTopColor)).not.toBe(avant);
-});
-
-test("finition : une touche penche vers le pointeur fin de 3 px au plus, et la scène glisse de 3 px au plus", async ({ page }, info) => {
-  test.skip(telephone(info), "le pointeur fin n'existe pas sur un téléphone");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await pret(page);
-  const bouton = page.locator(".scene-outils .bouton").last();
-  const boite = await bouton.boundingBox();
-  if (!boite) throw new Error("pas de bouton");
-  await page.mouse.move(boite.x + boite.width - 2, boite.y + boite.height - 2, { steps: 4 });
-  await expect.poll(() => bouton.evaluate((e) => e.style.getPropertyValue("--ax"))).not.toBe("");
-  const pente = await bouton.evaluate((e) => [parseFloat(e.style.getPropertyValue("--ax")), parseFloat(e.style.getPropertyValue("--ay"))]);
-  expect(Math.abs(pente[0] ?? 99)).toBeLessThanOrEqual(3);
-  expect(Math.abs(pente[1] ?? 99)).toBeLessThanOrEqual(2.5);
-  const glisse = await page.locator(".atlas-globe .scene").evaluate((e) => {
-    const t = getComputedStyle(e, "::before").transform;
-    const m = /matrix\(([^)]+)\)/.exec(t);
-    const v = m?.[1]?.split(",").map(Number) ?? [1, 0, 0, 1, 0, 0];
-    return [Math.abs(v[4] ?? 0), Math.abs(v[5] ?? 0)];
-  });
-  expect(glisse[0]).toBeLessThanOrEqual(3.01);
-  expect(glisse[1]).toBeLessThanOrEqual(3.01);
 });
 
 for (const chemin of FAMILLES) {

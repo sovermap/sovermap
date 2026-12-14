@@ -1,0 +1,69 @@
+// The phone's menu (chantier 7, F.1): over the whole screen, the page locked under it, the focus kept inside, closed by
+// its button, Escape or « back », the current page marked; a page chosen there replaces the menu in the history.
+import { expect, type Page, test } from "@playwright/test";
+import { fr } from "../lib/i18n/fr";
+import { telephone } from "./appareil";
+
+const sommaire = (page: Page) => page.locator(".navigation-compacte > summary");
+const panneau = (page: Page) => page.locator(".navigation-compacte > .navigation");
+const ouvert = (page: Page) => page.locator(".navigation-compacte").getAttribute("open");
+
+test.beforeEach(({}, info) => {
+  test.skip(!telephone(info), "le menu compact n'existe qu'au téléphone");
+});
+
+test("menu : plein écran, opaque, la page bloquée, la page courante marquée, le focus dedans", async ({ page }) => {
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  const ecran = page.viewportSize()!;
+  expect(await panneau(page).boundingBox()).toEqual({ x: 0, y: 0, width: ecran.width, height: ecran.height });
+  // Nothing of the page shows or is reached through it; its own button stays above it.
+  const dessus = await page.evaluate(
+    ([l, h]) => !!document.elementFromPoint(l! / 2, h! - 5)?.closest(".navigation-compacte > .navigation"),
+    [ecran.width, ecran.height],
+  );
+  expect(dessus, "le panneau couvre le bas de l'écran").toBe(true);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY), "la page ne défile pas").toBe(0);
+  await expect(panneau(page).locator('a[aria-current="page"]')).toHaveText(fr.coque.navigation.societes);
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(
+        () => document.activeElement === document.body || !!document.activeElement?.closest(".navigation-compacte"),
+      ),
+      `focus après ${i + 1} tabulations`,
+    ).toBe(true);
+  }
+});
+
+test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page", async ({ page }) => {
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await sommaire(page).click();
+  expect(await ouvert(page)).toBeNull();
+  await sommaire(page).click();
+  await page.keyboard.press("Escape");
+  expect(await ouvert(page)).toBeNull();
+  await expect(sommaire(page)).toBeFocused();
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => ouvert(page)).toBeNull();
+  expect(new URL(page.url()).pathname).toBe("/societes");
+});
+
+test("menu : une page choisie dedans remplace le menu dans l'historique", async ({ page }) => {
+  await page.goto("/methode");
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await panneau(page).getByRole("link", { name: fr.coque.navigation.territoires, exact: true }).click();
+  await page.waitForURL("**/territoires");
+  expect(await ouvert(page)).toBeNull();
+  await page.goBack();
+  await page.waitForURL("**/societes");
+  await page.goBack();
+  await page.waitForURL("**/methode");
+});
