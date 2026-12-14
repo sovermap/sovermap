@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { adressePropre, requetePropre, type Regles } from "@/lib/adresse-propre";
-import { codeDeLaPage, codeDesMetadonnees, fichiers, pageDeLaRoute } from "./pages-du-site";
+import { adressePropre, type Regles } from "@/lib/adresse-propre";
+import { A_LA_DEMANDE } from "@/lib/cache";
+import { adresseDe, codeDeLaPage, codeDesMetadonnees, fichiers, pageDeLaRoute } from "./pages-du-site";
 
 const MODE: Regles = { mode: (v) => (v === "expert" ? v : null) };
 
@@ -60,28 +61,17 @@ describe("adressePropre", () => {
   });
 });
 
-describe("requetePropre", () => {
-  // What reaches the route: Next.js has already taken away an empty pair and its own keys (pieges-connus.md, 92), so
-  // this proves the route's answer to a query it sees, not that every made-up address reaches it.
-  it("answers a query that reaches the route with a 308 to the route's own path, never stored", () => {
-    expect(requetePropre(new Request("https://sovermap.com/recherche/index.json"))).toBeNull();
-    const reponse = requetePropre(new Request("https://sovermap.com/recherche/index.json?n=1"));
-    expect(reponse?.status).toBe(308);
-    expect(reponse?.headers.get("Location")).toBe("/recherche/index.json");
-    expect(reponse?.headers.get("Cache-Control")).toBe("no-store");
-    expect(requetePropre(new Request("https://sovermap.com/journal/flux.xml?"))).toBeNull();
-  });
-});
-
 /** The first read of the day's data in a file's code. */
 const LECTURE =
   /\b(?:lecteur\.\w+\(|listeMinisteres\(|ministereDe\(|domainesServis\(|indexTerritoiresDuJour\(|communeDe\(|groupementDe\()/;
 
-describe("every page and every route rendered on demand", () => {
+describe("every page rendered on demand (lib/cache.ts)", () => {
+  const aLaDemande = () => fichiers("page.tsx").filter((f) => A_LA_DEMANDE.includes(adresseDe(f)));
+
   // A page's code is its component's (components/pages/), which both its routes render, each with its language.
   it("answers an address that is not clean before its first read", () => {
-    const pages = fichiers("page.tsx");
-    expect(pages.length).toBeGreaterThanOrEqual(58);
+    const pages = aLaDemande();
+    expect(pages.length).toBe(A_LA_DEMANDE.length * 2);
     for (const fichier of pages) {
       const page = codeDeLaPage(fichier);
       const controle = page.search(/exigerAdressePropre\(|adressePropre\(/);
@@ -92,7 +82,7 @@ describe("every page and every route rendered on demand", () => {
   });
 
   it("does the same in its metadata, when they read the day's data", () => {
-    for (const fichier of fichiers("page.tsx")) {
+    for (const fichier of aLaDemande()) {
       const metadonnees = codeDesMetadonnees(fichier);
       const lecture = metadonnees.search(LECTURE);
       if (lecture < 0) continue;
@@ -111,19 +101,6 @@ describe("every page and every route rendered on demand", () => {
       expect(code, fichier).not.toContain(`langue="${langue === "fr" ? "en" : "fr"}"`);
       // A text page takes its words from its language's texts.
       expect(code, fichier).not.toContain(`@/lib/i18n/${langue === "fr" ? "en" : "fr"}-textes`);
-    }
-  });
-
-  it("checks the query of every route that is not frozen at build time", () => {
-    const routes = fichiers("route.ts");
-    const aLaDemande = routes.filter((f) => !readFileSync(f, "utf8").includes('export const dynamic = "force-static"'));
-    expect(aLaDemande.length).toBeGreaterThanOrEqual(4);
-    for (const fichier of aLaDemande) {
-      const code = readFileSync(fichier, "utf8");
-      const controle = code.indexOf("requetePropre(requete)");
-      expect(controle, fichier).toBeGreaterThan(0);
-      const lecture = code.search(LECTURE);
-      if (lecture >= 0) expect(controle, fichier).toBeLessThan(lecture);
     }
   });
 });

@@ -9,27 +9,27 @@ import type { Langue } from "@/lib/i18n/langue";
 import { fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
 import { CACHE_PLANS } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
+import { reponseIndisponible } from "@/lib/donnees/indisponible";
 
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
-const INDISPONIBLE = () => new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
 
 /** The answer of the feed's route in a language, once its address is checked. */
 export async function fluxDuJournal(langue: Langue): Promise<Response> {
   const etat = await lecteur.etat();
-  if (etat.statut !== "ok") return etat.statut === "indisponible" ? INDISPONIBLE() : ABSENT();
+  if (etat.statut !== "ok") return etat.statut === "indisponible" ? reponseIndisponible() : ABSENT();
   const dates = joursPublies(etat.donnees).slice(0, JOURS_DU_FLUX);
   const lus = await Promise.all(dates.map((date) => lecteur.fichier(cheminJour(date))));
   // A day published but unreadable is an error, never a day left out silently.
   const jours: Jour[] = [];
   for (const lu of lus) {
     const jour = lu.statut === "ok" ? lireJour(lu.donnees) : null;
-    if (jour === null) return INDISPONIBLE();
+    if (jour === null) return reponseIndisponible();
     jours.push(jour);
   }
   // The companies' names and seats, for the sentences.
   const index = await lecteur.fichier("index/exploitants.json");
   const societes = index.statut === "ok" ? lireIndexSocietes(index.donnees) : null;
-  if (societes === null) return INDISPONIBLE();
+  if (societes === null) return reponseIndisponible();
   return new Response(fluxAtom(origineDuSite(), jours, langue, societes), {
     headers: {
       "Content-Type": "application/atom+xml; charset=utf-8",

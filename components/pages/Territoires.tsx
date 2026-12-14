@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
 import { CommentLire } from "@/components/territoires/CommentLire";
 import { Legende } from "@/components/territoires/Legende";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { adresseDepartement, adresseRegion, lireIndexTerritoires, territoiresVides } from "@/lib/donnees/territoires";
@@ -38,10 +36,8 @@ const parNom = <T extends { nom: string }>(a: T, b: T) => a.nom.localeCompare(b.
 // The territories (D.2, decision C2-2): the map of France, then the régions and the overseas collectivities without a
 // région, in the order of their names (a list, never a ranking), each with its number of domains. Behind a closed
 // door, no data is read: « not found ».
-export async function PageTerritoires({ langue, searchParams }: PropsPage) {
+export async function PageTerritoires({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(chemin(langue, "/territoires"), searchParams);
-  await connection();
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { nombre } = formats(langue);

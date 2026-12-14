@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { ListeAttributions } from "@/components/donnees/ListeAttributions";
 import { SourcesDuJour } from "@/components/donnees/SourcesDuJour";
 import { AvecValeurFrancaise } from "@/components/texte/Francais";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { attributionsDe } from "@/lib/donnees/attributions";
 import { editionDemarches } from "@/lib/donnees/demarches";
 import { adresseFichierOuvert, donneesOuvertesDe, FICHIERS_OUVERTS } from "@/lib/donnees/ouvertes";
@@ -39,10 +37,8 @@ export function metadonneesDonnees(langue: Langue): Metadata {
 // The open data (F.1): the day's files in the « donnees-courant » release, their licences, the day's dated sources,
 // the method's version, the sources' attributions with the real dates of their files, how to check a file; and the
 // Dataset structured data (D.7). Behind a closed door: « not found ».
-export async function PageDonnees({ langue, searchParams }: PropsPage) {
+export async function PageDonnees({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(chemin(langue, "/donnees"), searchParams);
-  await connection();
   const t = motsDe(langue);
   const { date } = formats(langue);
   const etat = await lecteur.etat();

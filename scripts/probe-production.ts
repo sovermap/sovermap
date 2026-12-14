@@ -41,6 +41,8 @@ const { values } = parseArgs({
   options: {
     url: { type: "string", default: process.env["SOVERMAP_PRODUCTION_URL"] ?? "" },
     commit: { type: "string" },
+    // The commit of « donnees » the prepared pages must come from (chantier 7, B.1; deploiement.yml).
+    donnees: { type: "string", default: "" },
     wait: { type: "string", default: "0" },
     "porte-ouverte": { type: "boolean", default: false },
     "indexation-ouverte": { type: "boolean", default: false },
@@ -119,13 +121,22 @@ async function main() {
   if (alias.some((a) => !/^https?:\/\/[a-z0-9.-]+\/?$/i.test(a)))
     throw new ProbeFailure("--alias attend des origines http ou https.");
 
-  // 1. The expected commit.
+  // 1. The expected commit, and, behind an open door, the pages prepared from the expected publication: a deployment
+  // for new data alone keeps the commit (chantier 7, B.1).
+  const donnees = porteOuverte && /^[0-9a-f]{40}$/.test(values.donnees ?? "") ? `data-donnees="${values.donnees}"` : "";
+  const aJour = (texte: string) => servedVersion(texte) === commit && texte.includes(donnees);
   const deadline = Date.now() + waitSeconds * 1000;
   let home = await get(`${origin}/`);
-  while (servedVersion(home.text) !== commit && Date.now() < deadline) {
+  while (!aJour(home.text) && Date.now() < deadline) {
     console.log(`probe:prod : la production sert ${servedVersion(home.text) ?? "?"}, en attente de ${commit}…`);
     await pause(20_000);
     home = await get(`${origin}/`);
+  }
+  if (donnees !== "") {
+    for (const chemin of ["/", "/en"]) {
+      const page = chemin === "/" ? home : await get(`${origin}${chemin}`);
+      if (!page.text.includes(donnees)) problems.push(`${chemin} ne vient pas de la dernière publication attendue`);
+    }
   }
   if (home.status !== 200) problems.push(`/ répond ${home.status}`);
   if (servedVersion(home.text) !== commit)
@@ -298,15 +309,14 @@ async function main() {
     }
   }
 
-  // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address, never the
-  // page again (each would be a new entry of the CDN): on a text page, and on the search's index (about 750 KB).
+  // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address on the pages
+  // rendered on demand, never the page again (each would be a new entry of the CDN). The prepared ones ignore the query.
   if (porteOuverte) {
     for (const chemin of [
-      "/methode",
-      "/recherche/index.json",
-      "/territoires/communes.json",
-      "/en/methode",
-      "/en/recherche/index.json",
+      "/radiographie/gouvernement.fr",
+      "/en/radiographie/gouvernement.fr",
+      "/ministeres/comparer",
+      "/en/ministeres/comparer",
     ]) {
       const sale = await get(`${origin}${chemin}?sonde=1`);
       const cible = sale.headers.get("location") ?? "";

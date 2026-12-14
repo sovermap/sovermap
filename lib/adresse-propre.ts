@@ -62,14 +62,3 @@ export async function exigerAdressePropre(
   if (!propre) permanentRedirect(adresse);
   return valeurs;
 }
-
-/**
- * The same for a route of its own (an index, a feed, a sitemap): none reads a query, so a query that reaches the route
- * answers a 308 to the route's own path, with nothing read. The route sees the address that Next.js has rebuilt
- * (normalizeCdnUrl): an empty pair or one of Next.js's own keys is already gone (see the head of this file).
- */
-export function requetePropre(requete: Request): Response | null {
-  const url = new URL(requete.url);
-  if (url.search === "") return null;
-  return new Response(null, { status: 308, headers: { Location: url.pathname, "Cache-Control": "no-store" } });
-}

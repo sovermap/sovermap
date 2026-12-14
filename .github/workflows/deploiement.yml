@@ -10,17 +10,25 @@ name: Déploiement
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI
-# (MEGA C3, C.6). Every day, a scheduled run deploys only when the production does not serve the head of « main »: a
-# merge made with GITHUB_TOKEN (Dependabot's automatic merge, A.5) starts no workflow, and the monthly check starts one
-# when the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en
-# échec », with an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it cannot see (Vercel's
-# Security Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
+# (MEGA C3, C.6). Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
+# follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
+# commit of « donnees » that the run saw. That run, the daily one and the clock's deploy only when the production does
+# not serve the head of « main » (a merge made with GITHUB_TOKEN, Dependabot's automatic merge, starts no workflow) or
+# the head of « donnees », or when the data are late and the pages do not say so yet; the monthly check starts one when
+# the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec », with
+# an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it cannot see (Vercel's Security
+# Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
   push:
     branches: [main]
   schedule:
     - cron: "23 19 * * *"
+  # Each publication (chantier 7, B.1): the prepared pages are made again from it.
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
+    workflows: [Collecte, Rejeu]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       # The clock (horloge/, the owner's point 05) starts a skipped daily run with this input: it then deploys only when
@@ -37,36 +45,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # A push or a manual run always deploys; the daily run, only when the production serves another commit than main's.
-  # The production's own address (C.2); the redirects are followed all the same, so that a redirect is never read as
-  # « no version » (an unread version deploys nothing and says so: the review of PR 5).
+  # A push or a manual run always deploys; the other runs only when the production lags behind: another commit than
+  # main's, another commit than the data's, or late data not yet said so. The production's own address (C.2); the
+  # redirects are followed all the same, so that a redirect is never read as « no version » (an unread version deploys
+  # nothing and says so: the review of PR 5). A collection or a replay that failed or was cancelled publishes nothing new.
   decider:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions: {}
     outputs:
       deployer: ${{ steps.decision.outputs.deployer }}
+      revision: ${{ steps.decision.outputs.revision }}
     steps:
       - id: decision
         env:
           EVENEMENT: ${{ github.event_name }}
           RATTRAPAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.rattrapage == true }}
           TETE: ${{ github.sha }}
+          DEPOT: ${{ github.repository }}
           ORIGINE: https://sovermap.com
         run: |
-          if [ "$EVENEMENT" != "schedule" ] && [ "$RATTRAPAGE" != "true" ]; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          servi=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
-          if [ "$servi" = "${TETE:0:7}" ]; then
-            echo "La production sert déjà la tête de main ($servi) : rien à déployer."
-            echo "deployer=false" >> "$GITHUB_OUTPUT"
-          elif [ -z "$servi" ]; then
+          # After a publication, the copies of « donnees » kept five minutes (raw.githubusercontent.com, the data cache)
+          # catch up first: the pages rendered on demand read the branch itself.
+          if [ "$EVENEMENT" = "workflow_run" ]; then sleep 300; fi
+          # The publication the build will read: the head of « donnees » (a public repository: no token).
+          revision=$(git ls-remote "https://github.com/$DEPOT" refs/heads/donnees | cut -f1) || revision=""
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || revision=""
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          if [ "$EVENEMENT" = "push" ] || { [ "$EVENEMENT" = "workflow_dispatch" ] && [ "$RATTRAPAGE" != "true" ]; }; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          page=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/") || page=""
+          servi=$(printf '%s' "$page" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
+          if [ -z "$servi" ]; then
             # Unread (Vercel's Security Checkpoint, a network error): never a blind deployment each day; the daily check
             # sees the production (the fresh review of PR 5).
             echo "::warning::La version servie ne se lit pas : rien n'est déployé ; le contrôle quotidien regarde la production."
             echo "deployer=false" >> "$GITHUB_OUTPUT"
-          else
+            exit 0
+          fi
+          donnees=$(printf '%s' "$page" | grep -o 'data-donnees="[0-9a-f]\{40\}"' | head -n 1 | cut -d'"' -f2) || donnees=""
+          collecte=$(printf '%s' "$page" | grep -o 'data-collecte="[^"]*"' | head -n 1 | cut -d'"' -f2) || collecte=""
+          age=0
+          if [ -n "$collecte" ]; then age=$(( ($(date -u +%s) - $(date -u -d "$collecte" +%s)) / 3600 )); fi
+          if [ "$servi" != "${TETE:0:7}" ]; then
             echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+            echo "Une publication plus récente que les pages servies : déploiement."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ "$age" -gt 36 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
+            echo "Données en retard, et les pages ne le disent pas encore : déploiement."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "La production sert la tête de main et les données publiées : rien à déployer."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
           fi
 
   # The CLI of Vercel and nothing else: no npm, no package of the project, no build here. Of the checkout, only the
@@ -151,13 +183,15 @@ jobs:
       - name: Vercel deploy, construit par Vercel
         id: vercel
         env:
+          # The commit of « donnees » the pages are prepared from (decider); "" reads the branch itself.
+          REVISION: ${{ needs.decider.outputs.revision }}
           JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           journal="$RUNNER_TEMP/vercel.log"
           set +e
-          env -u JETON_VERCEL node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" > "$journal" 2>&1
+          env -u JETON_VERCEL node "$RUNNER_TEMP/cli-vercel/node_modules/vercel/dist/vc.js" deploy --prod --yes --token "$JETON_VERCEL" --build-env "GITHUB_SHA=$GITHUB_SHA" --build-env "NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL" --build-env "SOVERMAP_DONNEES_REVISION=$REVISION" > "$journal" 2>&1
           code=$?
           set -e
           rm -f "$journal"
@@ -172,7 +206,7 @@ jobs:
   # answered (403, a challenge) before any gap was found: neither green nor red (CLAUDE.md); the same list is then asked
   # in Edge. A gap found before the challenge is code 1, red.
   sonder:
-    needs: deployer
+    needs: [decider, deployer]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -197,6 +231,7 @@ jobs:
         id: sonde
         env:
           PORTE: ${{ needs.deployer.outputs.porte }}
+          REVISION: ${{ needs.decider.outputs.revision }}
           INDEXATION: ${{ needs.deployer.outputs.indexation }}
         run: |
           options=()
@@ -204,7 +239,7 @@ jobs:
           if [ "$INDEXATION" = ouverte ]; then options+=(--indexation-ouverte); fi
           for autre in $AUTRES_ADRESSES; do options+=(--alias "$autre"); done
           set +e
-          npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --wait 900 "${options[@]}"
+          npm run probe:prod -- --url "$ORIGINE" --commit "$GITHUB_SHA" --donnees "$REVISION" --wait 900 "${options[@]}"
           code=$?
           set -e
           if [ "$code" -eq 3 ]; then

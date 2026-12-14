@@ -13,6 +13,16 @@ export function fichiers(nom: string, dossier = "app"): string[] {
   });
 }
 
+/**
+ * The French address of a page or a route of app/, its values as « :x » (a route group and the English « en » add
+ * nothing to the French address: plan K).
+ */
+export function adresseDe(fichier: string): string {
+  const segments = fichier.split(path.sep).slice(1, -1);
+  const gardes = segments.filter((s, i) => !/^\(.*\)$/.test(s) && !(s === "en" && segments[i - 1] === "(en)"));
+  return `/${gardes.join("/")}`.replace(/\[(\w+)\]/g, ":$1");
+}
+
 /** The code of a function a module exports, from its declaration to its closing brace (at the start of a line). */
 export function codeDe(fichier: string, nom: string): string {
   const code = readFileSync(fichier, "utf8");

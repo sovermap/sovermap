@@ -132,7 +132,7 @@ describe("the page of answers (components/pages/Reponses.tsx)", () => {
 });
 
 describe("/llms.txt (app/llms.txt/route.ts)", () => {
-  const demander = (adresse = "https://sovermap.example/llms.txt") => GET(new Request(adresse));
+  const demander = () => GET();
 
   it("is one sentence, with no read, while indexing is closed", async () => {
     vi.stubEnv("SITE_INDEXING", "closed");
@@ -190,10 +190,9 @@ describe("/llms.txt (app/llms.txt/route.ts)", () => {
     expect(texte).not.toContain("À citer");
   });
 
-  it("answers a 308 to its own address to any query, with nothing read", async () => {
-    const reponse = await demander("https://sovermap.example/llms.txt?utm_source=x");
-    expect(reponse.status).toBe(308);
-    expect(reponse.headers.get("Location")).toBe("/llms.txt");
-    expect(lecteur.etat).not.toHaveBeenCalled();
+  it("stops the build rather than prepare the file without its figure", async () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    lecteur.etat.mockResolvedValue({ statut: "indisponible" });
+    await expect(demander()).rejects.toThrow();
   });
 });

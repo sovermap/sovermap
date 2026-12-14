@@ -15,6 +15,8 @@ export function slugPays(nom: string): string {
 }
 
 const PAR_SLUG = new Map(pays.pays.map((p) => [slugPays(p.fr), { code: p.a2, nom: p.fr, en: p.en }]));
+/** Every country of the referential has its page, with or without a domain: the slugs prepared at build. */
+export const SLUGS_PAYS: readonly string[] = [...PAR_SLUG.keys()];
 const HORS_UE = new Set(pays.pays.filter((p) => !p.ue).map((p) => p.a2));
 const PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { slug: slugPays(p.fr), nom: p.fr }]));
 

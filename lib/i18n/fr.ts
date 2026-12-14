@@ -136,7 +136,7 @@ export const fr = {
     derniereCollecte: (date: string) => `Dernière collecte${NBSP}: ${date}`,
     dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
     enRetard: "Données en retard",
-    retard: (heures: string) => `Dernière collecte il y a ${heures}${NBSP}h, au-delà de 36${NBSP}h.`,
+    retard: `Aucune collecte depuis plus de 36${NBSP}h.`,
   },
   /** The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. */
   qualite: {

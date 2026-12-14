@@ -4,12 +4,13 @@ import { enTetesDeCache } from "./lib/cache";
 import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
-import { indexingOpen, servedVersion, sitePublic } from "./lib/site";
+import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/site";
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
   // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA (the review of the first commit).
-  env: { SOVERMAP_VERSION: servedVersion() },
+  // With it, the commit of the data the pages were prepared from ("" outside the deployment's workflow).
+  env: { SOVERMAP_VERSION: servedVersion(), SOVERMAP_REVISION: revisionDonnees() },
   poweredByHeader: false,
   // No source map is ever served in production (cahier §6).
   productionBrowserSourceMaps: false,

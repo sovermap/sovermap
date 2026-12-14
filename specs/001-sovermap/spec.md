@@ -103,7 +103,7 @@ Ce qui distingue Sovermap :
 - **EX-13** La collecte ne garde aucune donnée personnelle.
 
 ### Publication
-- **EX-14** La mise à jour des données ne redéploie pas le site, et ne demande aucune clé si possible (`plan.md`).
+- **EX-14** La mise à jour des données ne redéploie pas le site, et ne demande aucune clé si possible (`plan.md`). **Modifiée le 14/12/2026** (chantier 7, B.1, quota du CPU de Vercel) : la plupart des pages sont désormais préparées à la construction à partir de la publication du jour, et le déploiement repart seul après chaque collecte et chaque rejeu (`deploiement.yml`) ; aucune clé de plus n’est demandée.
 - **EX-15** Les données sont lues par le serveur du site, jamais par le navigateur du visiteur depuis un autre domaine.
 - **EX-16** Chaque page affiche la date et l'heure de la dernière collecte. Une page d'état existe.
 - **EX-17** Les données se téléchargent en CSV et en JSON, avec un schéma documenté, la licence choisie en D4 et les attributions des sources.

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { langueDesDonnees } from "@/components/texte/Francais";
@@ -31,12 +29,10 @@ export function metadonneesMinisteres(langue: Langue): Metadata {
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of domains, in a table (point 11, Q2 A, chosen by the owner on 22/11/2026).
 // Behind a closed door, no data is read: « not found ».
-export async function PageMinisteres({ langue, searchParams }: PropsPage) {
-  // Behind a closed door, never rendered (« not found »); behind an open door, rendered on demand with the day's data,
-  // never frozen at build time (its caching: D.4).
+export async function PageMinisteres({ langue }: PropsPage) {
+  // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
+  // publication (chantier 7, B.1).
   if (!sitePublic()) notFound();
-  await exigerAdressePropre(chemin(langue, "/ministeres"), searchParams);
-  await connection();
   const d = dictionnaire(langue);
   const t = d.ministeres;
   const { nombre } = formats(langue);

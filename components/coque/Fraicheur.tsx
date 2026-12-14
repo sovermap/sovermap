@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
@@ -10,11 +9,10 @@ import type { Langue } from "@/lib/i18n/langue";
 /**
  * On every page of the full site (D.2; plan § 6), behind an open door only: the date of the last collection, and past
  * 36 hours the mention « données en retard », in words under a thick rule, never in red (DESIGN.md §1). Nothing when the
- * state cannot be read: the page says it in its own place. Rendered at each request, never at build time: connection()
- * comes before any read (the review of PR 22), and the page that carries it is kept by the CDN (lib/cache.ts).
+ * state cannot be read: the page says it in its own place. On a page prepared at build (chantier 7, B.1), it is computed
+ * then: the pages are made again after each publication, and once the data are late (deploiement.yml).
  */
 export async function Fraicheur({ langue }: { langue: Langue }) {
-  await connection();
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return null;
   const t = dictionnaire(langue).fraicheur;
@@ -22,12 +20,17 @@ export async function Fraicheur({ langue }: { langue: Langue }) {
   const { date: jour, heureUtc } = formats(langue);
   const date = t.dateHeure(jour(f.derniereCollecte), heureUtc(f.derniereCollecte));
   return (
-    <div className="fraicheur">
+    // What the deployment's workflow reads to know whether the pages served are the day's (deploiement.yml).
+    <div
+      className="fraicheur"
+      data-collecte={f.derniereCollecte}
+      data-donnees={process.env.SOVERMAP_REVISION || undefined}
+    >
       <p>{t.derniereCollecte(date)}</p>
       {f.enRetard ? (
         <p className="fraicheur-retard">
           <strong>{t.enRetard}</strong>
-          <span>{t.retard(String(Math.floor(f.ageHeures)))}</span>
+          <span>{t.retard}</span>
         </p>
       ) : null}
     </div>

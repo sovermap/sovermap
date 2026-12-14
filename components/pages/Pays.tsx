@@ -5,7 +5,6 @@ import { ViewTransition } from "react";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, paysDuSlug, paysHorsUE, societesDuPays } from "@/lib/donnees/pays";
@@ -20,16 +19,12 @@ import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
-export async function metadonneesPays(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"slug">,
-): Promise<Metadata> {
+export async function metadonneesPays(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.pays;
   const { slug } = await params;
   const p = paysDuSlug(slug, langue);
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (p === null || !adressePropre(chemin(langue, `/pays/${slug}`), await searchParams).propre) return {};
+  if (p === null) return {};
   // Indexable only when the country serves at least one domain: an empty page is never offered to the engines
   // (docs/referencement.md). Behind a closed door, the reader reads nothing.
   const etat = await lecteur.etat();
@@ -40,21 +35,25 @@ export async function metadonneesPays(
     description: t.descriptionPage(p.nom),
     alternates: alternatesDe(langue, `/pays/${slug}`),
     robots: robotsDe((index?.get(p.code)?.domaines ?? 0) > 0),
-    openGraph: partageDe("pays", d.meta.titre(titreOnglet(t.ongletPage(p.nom), langue)), t.descriptionPage(p.nom), langue),
+    openGraph: partageDe(
+      "pays",
+      d.meta.titre(titreOnglet(t.ongletPage(p.nom), langue)),
+      t.descriptionPage(p.nom),
+      langue,
+    ),
   };
 }
 
 // A country's page (D.2, R7): the domains served from companies whose ultimate parent has its seat there, and those
 // companies, each leading to its page. The country of a seat, never the place of the servers (DESIGN.md §8). Behind a
 // closed door, no data is read: « not found ». Its address keeps the French name in both languages (spec.md, EX-26).
-export async function PagePays({ langue, params, searchParams }: PropsPageA<"slug">) {
+export async function PagePays({ langue, params }: PropsPageA<"slug">) {
   const d = dictionnaire(langue);
   const t = d.pays;
   const { nombre } = formats(langue);
   const { slug } = await params;
   const p = paysDuSlug(slug, langue);
   if (p === null) notFound();
-  await exigerAdressePropre(chemin(langue, `/pays/${slug}`), searchParams);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   const [luPays, luSocietes] =
