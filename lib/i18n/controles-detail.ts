@@ -173,8 +173,8 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "funds managed by Thoma Bravo (United States) since 2021, according to Thoma Bravo",
   ],
   "digicert-inc": [
-    "aucun parent qui la consolide, selon GLEIF",
-    "no parent that consolidates it, according to GLEIF",
+    "aucune société ne la consolide, selon GLEIF ; des fonds d'investissement à son capital, dont ceux de TA Associates et de Crosspoint, selon eux",
+    "no company consolidates it, according to GLEIF; investment funds hold shares in it, including those of TA Associates and Crosspoint, according to them",
   ],
   "koesio-groupe": [
     "contrôle conjoint de Montefiore Investment et d'une famille (personnes physiques), selon l'Autorité de la concurrence (décision du 17/11/2023) ; depuis 2023, des fonds minoritaires (25 % ensemble) et les salariés (6,14 %), d'après la société",
@@ -327,6 +327,43 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   "claranet-international-limited": [
     "société de Jersey, mère ultime du groupe Claranet selon les administrateurs de Claranet Group Limited ; elle est contrôlée par des entités constituées au profit d'une famille (comptes de l'exercice clos le 30/06/2025)",
     "company of Jersey, ultimate parent of the Claranet group according to the directors of Claranet Group Limited; it is controlled by entities set up for the benefit of a family (accounts for the year ended 30 June 2025)",
+  ],
+  // The chantier 7, lot 15 (14/12/2026).
+  "france-retail-holdings": [
+    "holding luxembourgeoise ; au-dessus, des sociétés de détention contrôlées par une personne physique (document d'enregistrement universel 2024 de Casino)",
+    "Luxembourg holding company; above it, holding companies controlled by an individual (Casino's 2024 universal registration document)",
+  ],
+  "caisse-des-depots": [
+    "établissement public, personne morale de droit public",
+    "public institution, a legal person under public law",
+  ],
+  edizione: [
+    "personnes physiques, selon GLEIF",
+    "individuals, according to GLEIF",
+  ],
+  "groupe-isa": [
+    "personnes physiques, selon GLEIF",
+    "individuals, according to GLEIF",
+  ],
+  mipih: [
+    "groupement d'intérêt public",
+    "public interest group",
+  ],
+  "block-inc": [
+    "société cotée ; aucune société ne la consolide, selon GLEIF",
+    "listed company; no company consolidates it, according to GLEIF",
+  ],
+  "gmo-internet-group": [
+    "société cotée ; aucune société ne la consolide, selon GLEIF",
+    "listed company; no company consolidates it, according to GLEIF",
+  ],
+  "squarespace-inc": [
+    "fonds conseillés par Permira (société de gestion, Royaume-Uni) depuis 2024, selon Squarespace et Permira",
+    "funds advised by Permira (a management company, United Kingdom) since 2024, according to Squarespace and Permira",
+  ],
+  "namecheap-inc": [
+    "fonds de CVC (société de gestion) depuis 2026, selon CVC",
+    "CVC funds (a management company) since 2026, according to CVC",
   ],
 };
 

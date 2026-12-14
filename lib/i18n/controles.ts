@@ -219,6 +219,25 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Contrôle conjoint de fonds d’EQT et de Digital Colony, selon la Commission européenne.",
     "Jointly controlled by funds of EQT and Digital Colony, per the European Commission.",
   ],
+  // The chantier 7, lot 15 (14/12/2026).
+  "france-retail-holdings": [
+    "Holding luxembourgeoise, sous des sociétés d’une personne physique.",
+    "Luxembourg holding company, under companies of one individual.",
+  ],
+  "caisse-des-depots": [
+    "Établissement public, personne morale de droit public.",
+    "Public body, a legal person under public law.",
+  ],
+  edizione: PARTICULIERS,
+  "groupe-isa": PARTICULIERS,
+  mipih: ["Groupement d’intérêt public.", "Public interest group."],
+  "block-inc": COTEE,
+  "gmo-internet-group": COTEE,
+  "squarespace-inc": [
+    "Contrôlée par des fonds conseillés par Permira depuis 2024.",
+    "Controlled by funds advised by Permira since 2024.",
+  ],
+  "namecheap-inc": ["Contrôlée par des fonds de CVC depuis 2026, selon CVC.", "Controlled by CVC funds since 2026, per CVC."],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */

@@ -430,6 +430,12 @@ Les maisons mères sont à confirmer par GLEIF et par un registre (partie C).
     - **la déclaration d'une société sur elle-même ne fait pas un second producteur** : la page des personnes à contrôle notable de Team Blue Carrier nomme Team Blue Internet Services UK Ltd ; la société le déclare elle-même, la page n'est donc dite qu'en note et le lien n'est pas écrit ;
     - **ne sont pas écrits**, faute de document qui tienne : une marque d'un groupe n'est pas la société qui la porte (TransIP et Simply.com sur la page de team.blue), une appartenance de groupe qui ne nomme pas la société qui détient (GMO Internet, Paratus), une société qui se dit indépendante (IP-Max), et i3D.net vers Ubisoft (le document d'Ubisoft est fermé aux robots ; il est à télécharger à la main).
     **Effet attendu** : les domaines de ces réseaux passent de « exploitant inconnu » à « maison mère non trouvée » ou à « probable » ; la première collecte qui emploie ces versions (essai réel, puis rejeu) le mesure.
+29. **Les référentiels 0.19** (14/12/2026, la table des sociétés en 0.19, celle des AS reste en 0.12 ; méthode 0.5.2) : les maisons mères que les versions précédentes laissaient « non trouvées », reprises sur les documents des sociétés et des groupes, puis les vérifications des sources.
+    - **neuf maisons mères ou sommets écrits pour des sociétés déjà dans la table, et douze sociétés ajoutées** pour les chaînes au-dessus d'eux, chacun à « probable » (un seul producteur) sauf Numih France (l'ancien MIPIH), groupement d'intérêt public écrit au sommet sur deux producteurs : Cdiscount vers Cnova, Casino puis une holding luxembourgeoise ; Docaposte BPO vers La Poste puis la Caisse des Dépôts ; Sanef vers Abertis, Mundys puis Edizione ; Hexanet vers le groupe ISA ; Weebly vers Block ; GMO-Z.com Runsystem vers GMO internet puis GMO Internet Group ; Namecheap et Squarespace au sommet, contrôlés par des fonds ;
+    - **un projet n'est pas une opération** : la notification au Conseil de la concurrence du Maroc qui concerne Namecheap est dite en note et ne compte pas ;
+    - **un actionnaire minoritaire ou le portefeuille d'un investisseur ne sont pas un maillon** (DigiCert, Zayo) ;
+    - **recherches sans résultat, datées du 14/12/2026** : Tiggee, i3D.net, Xefi Grand Lyon, Clever Cloud et XServer restent « maison mère non trouvée ».
+    **Effet attendu** : quelques dizaines de sites passent de « maison mère non trouvée » à « probable » ; la première collecte qui emploie ces versions (essai réel, puis rejeu) le mesure.
 
 ## 10. Travaux voisins
 
