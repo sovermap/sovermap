@@ -76,3 +76,41 @@ test("menu : une page choisie dedans remplace le menu dans l'historique", async 
   await page.goBack();
   await page.waitForURL("**/methode");
 });
+
+test("menu : le téléphone tourné ferme le menu, la page reste utilisable", async ({ page }) => {
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  const ecran = page.viewportSize()!;
+  await page.setViewportSize({ width: ecran.height, height: ecran.width });
+  await expect.poll(() => ouvert(page)).toBeNull();
+  expect(await page.evaluate(() => !document.querySelector("main")!.closest("[inert]")), "page inerte").toBe(true);
+});
+
+test("menu : la page courante choisie le ferme, et « retour » garde son sens", async ({ page }) => {
+  await page.goto("/methode");
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await panneau(page).getByRole("link", { name: fr.coque.navigation.societes, exact: true }).click();
+  await expect.poll(() => ouvert(page)).toBeNull();
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => ouvert(page)).toBeNull();
+  expect(new URL(page.url()).pathname).toBe("/societes");
+  await page.goBack();
+  await page.waitForURL("**/methode");
+});
+
+test("menu : la langue changée depuis le menu, « retour » revient à la page lue, menu fermé", async ({ page }) => {
+  await page.goto("/methode");
+  await page.goto("/societes");
+  await sommaire(page).click();
+  await panneau(page).locator(".langues a[hreflang]").click();
+  await page.waitForURL("**/en/**");
+  await page.goBack();
+  await page.waitForURL("**/societes");
+  expect(await ouvert(page)).toBeNull();
+  await page.goBack();
+  await page.waitForURL("**/methode");
+});

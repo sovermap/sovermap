@@ -511,6 +511,13 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
 
   /** `sens`: what a finger does, decided by its first move: across turns the globe, up or down scrolls the page. */
   const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number; sens: "tourne" | "defile" | null } | null>(null);
+  /** When the page last scrolled: a touch that stops a scroll is not a choice (F.2). */
+  const dernierDefilement = useRef(-Infinity);
+  useEffect(() => {
+    const noter = () => (dernierDefilement.current = performance.now());
+    window.addEventListener("scroll", noter, { passive: true });
+    return () => window.removeEventListener("scroll", noter);
+  }, []);
   const position = (e: { clientX: number; clientY: number }) => {
     const r = boite.current?.getBoundingClientRect();
     if (!r) return { nx: 0, ny: 0 };
@@ -553,6 +560,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (pointeurs.current.size === 2) {
       const [a, b] = [...pointeurs.current.values()];
       if (a && b && geste.current) geste.current.ecart = Math.hypot(a.x - b.x, a.y - b.y);
+      // Two fingers never choose a country, even without moving.
+      if (geste.current) geste.current.bouge = 99;
     }
   };
   const surMouvement = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -600,15 +609,25 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     dire(null);
     scene.current?.glisser(dx, dy);
   };
+  /** After one of two fingers leaves, the turn goes on from where the other one is: never a jump by the gap. */
+  const reprendreDuDoigt = () => {
+    const g = geste.current;
+    const reste = [...pointeurs.current.values()][0];
+    if (!g || !reste) return;
+    g.x = reste.x;
+    g.y = reste.y;
+    g.ecart = 0;
+  };
   const surRelache = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const g = geste.current;
     pointeurs.current.delete(e.pointerId);
-    if (pointeurs.current.size > 0) return;
+    if (pointeurs.current.size > 0) return reprendreDuDoigt();
     geste.current = null;
     // Nothing to choose before the 3D is there.
     if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
-    if (g.bouge < 8 && performance.now() - g.t < 600) {
+    const arretDeDefilement = g.type === "touch" && g.t - dernierDefilement.current < 150;
+    if (g.bouge < 8 && performance.now() - g.t < 600 && !arretDeDefilement) {
       const { nx, ny } = position(e);
       // A finger is less exact than a mouse: a wider reach.
       const code = scene.current?.trouver(nx, ny, g.type === "touch" ? 30 : 14) ?? null;
@@ -623,6 +642,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   };
   const surAnnulation = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     pointeurs.current.delete(e.pointerId);
+    if (pointeurs.current.size > 0) return reprendreDuDoigt();
     geste.current = null;
     scene.current?.lacher();
   };

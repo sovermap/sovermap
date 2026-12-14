@@ -6,6 +6,8 @@ import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef } f
 /** The mark of the history entry added while the menu is open: the « back » gesture closes the menu. */
 const MARQUE = "sovermapMenu";
 const marquee = () => (window.history.state as Record<string, unknown> | null)?.[MARQUE] === true;
+/** The widths where the compact menu is the one shown (app/globals.css). */
+const ETROIT = "(max-width: 39.99rem)";
 
 /**
  * The phone's menu (chantier 7, F.1): a native disclosure, which opens and closes without any script, its panel over the
@@ -16,11 +18,15 @@ export function MenuTelephone({ titre, children }: { titre: string; children: Re
   const menu = useRef<HTMLDetailsElement>(null);
   const routeur = useRouter();
   const chemin = usePathname();
+  const cheminVu = useRef(chemin);
   /** True while a link of the menu is followed: the history is then the router's. */
   const quitte = useRef(false);
 
-  // Should the header live on into the next page, its menu closes with the first paint of that page.
+  // Should the header live on into the next page, its menu closes with the first paint of that page. Only on a change of
+  // page: a menu opened before the script arrived stays open.
   useLayoutEffect(() => {
+    if (cheminVu.current === chemin) return;
+    cheminVu.current = chemin;
     if (menu.current) menu.current.open = false;
     quitte.current = false;
   }, [chemin]);
@@ -48,6 +54,7 @@ export function MenuTelephone({ titre, children }: { titre: string; children: Re
       else if (!details.open && marquee()) window.history.back();
     };
     const revenir = () => {
+      quitte.current = false;
       if (details.open && !marquee()) details.open = false;
     };
     const touche = (e: KeyboardEvent) => {
@@ -55,30 +62,55 @@ export function MenuTelephone({ titre, children }: { titre: string; children: Re
       details.open = false;
       details.querySelector("summary")?.focus();
     };
+    // A phone turned on its side shows the wide menu: the compact one must not stay open unseen, the page inert under it.
+    const etroit = window.matchMedia(ETROIT);
+    const elargi = () => {
+      if (!etroit.matches && details.open) details.open = false;
+    };
+    // Back from another document with the page kept as it was (a language switch): the menu is closed.
+    const rendue = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      quitte.current = false;
+      details.open = false;
+    };
     details.addEventListener("toggle", basculer);
     window.addEventListener("popstate", revenir);
+    window.addEventListener("pageshow", rendue);
+    etroit.addEventListener("change", elargi);
     document.addEventListener("keydown", touche);
+    // Opened before the script arrived.
+    if (details.open) basculer();
     return () => {
       details.removeEventListener("toggle", basculer);
       window.removeEventListener("popstate", revenir);
+      window.removeEventListener("pageshow", rendue);
+      etroit.removeEventListener("change", elargi);
       document.removeEventListener("keydown", touche);
       isoler(false);
     };
   }, []);
 
   // A page chosen in the menu takes the place of the entry the menu added: « back » then leads to the page before it. The
-  // menu stays until that page is there: closed at once, it would show the old page again for a moment (E.2).
-  // The language switch is left to its own handling (components/design/LienLangue).
+  // menu stays until that page is there: closed at once, it would show the old page again for a moment (E.2). The language
+  // switch loads another document, in that same place; its link carries the view of the page (lib/etat-page.ts).
   const suivre = (e: MouseEvent) => {
     const lien = (e.target as Element).closest("a");
-    if (!lien || lien.closest(".langues") || !marquee()) return;
+    if (!lien || !marquee()) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    if (lien.closest(".langues")) {
+      quitte.current = true;
+      window.location.replace(lien.href);
+      return;
+    }
     const vers = lien.getAttribute("href") ?? "/";
+    // The page already read: nothing will arrive, the menu closes (and takes its history entry with it).
+    if (vers === chemin) {
+      if (menu.current) menu.current.open = false;
+      return;
+    }
     quitte.current = true;
     routeur.replace(vers);
-    // The page already read: nothing will arrive, the menu closes.
-    if (vers === chemin && menu.current) menu.current.open = false;
   };
 
   return (

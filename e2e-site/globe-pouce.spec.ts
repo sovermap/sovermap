@@ -73,3 +73,24 @@ test("pouce : aucun mode à activer, et des boutons d'au moins 44 px", async ({ 
     expect(Math.min(b.width, b.height), await bouton.innerText()).toBeGreaterThanOrEqual(44);
   }
 });
+
+test("pouce : après un pincement, le doigt qui reste ne fait pas sauter le globe", async ({ page }) => {
+  const { x, y } = await preparer(page);
+  // Chromium's protocol cannot lift one finger of two: the pointer events of the two fingers are sent to the globe.
+  const doigt = (type: string, pointerId: number, clientX: number, clientY: number) =>
+    page
+      .locator(".scene-toile")
+      .dispatchEvent(type, { pointerId, pointerType: "touch", clientX, clientY, isPrimary: pointerId === 1 });
+  await doigt("pointerdown", 1, x - 60, y - 40);
+  await doigt("pointerdown", 2, x + 60, y - 40);
+  await doigt("pointermove", 2, x + 80, y - 40);
+  await doigt("pointerup", 2, x + 80, y - 40); // the second finger leaves
+  await page.waitForTimeout(100);
+  const avant = await lireVue(page);
+  await doigt("pointermove", 1, x - 57, y - 40);
+  await page.waitForTimeout(100);
+  const apres = await lireVue(page);
+  await doigt("pointerup", 1, x - 57, y - 40);
+  expect(Math.abs(apres.lon - avant.lon) + Math.abs(apres.lat - avant.lat), "le saut").toBeLessThan(4);
+  expect(new URL(page.url()).pathname, "aucune page ouverte").toBe("/");
+});
