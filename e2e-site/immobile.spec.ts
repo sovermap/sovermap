@@ -74,8 +74,11 @@ const mesurer = (e: ElementHandle<HTMLElement>) =>
 for (const chemin of PAGES) {
   test(`immobile : sur ${chemin}, rien ne bouge au survol, au focus ni à l'appui`, async ({ page }, info) => {
     test.skip(telephone(info), "le survol n'existe qu'avec un pointeur fin");
+    const accueil = chemin === "/" || chemin === "/en";
     // The home's globe is drawn by software on a runner without a graphics card: every step waits for a frame.
-    test.slow(chemin === "/" || chemin === "/en");
+    test.slow(accueil);
+    // The globe swings by itself at rest. That is no answer to the pointer: it is held still for the measure.
+    if (accueil) await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(chemin);
     await page.evaluate(() => document.fonts.ready);
@@ -101,8 +104,9 @@ for (const chemin of PAGES) {
       if (centre !== null) {
         await page.mouse.move(centre.x, centre.y, { steps: 2 });
         expect(await mesurer(e), `${quoi} au survol`).toEqual(repos);
-        // A native list opens at the press: it is left closed.
-        if ((await e.evaluate((n) => n.tagName)) !== "SELECT") {
+        // Two presses are left alone: a native list would open, and a press held on the globe's scene drags the globe (a
+        // gesture, meant to turn it), which the rest of the measures would then follow.
+        if (!(await e.evaluate((n) => n.tagName === "SELECT" || n.querySelector("canvas") !== null))) {
           await page.mouse.down();
           await page.waitForTimeout(50);
           expect(await mesurer(e), `${quoi} à l'appui`).toEqual(repos);
