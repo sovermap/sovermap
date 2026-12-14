@@ -82,8 +82,12 @@ for (const chemin of PAGES) {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(chemin);
     await page.evaluate(() => document.fonts.ready);
-    if (chemin === "/" || chemin === "/en")
+    if (accueil) {
       await expect(page.locator(".scene")).toHaveAttribute("data-etat", /pret|repli/, { timeout: 20_000 });
+      // A software-drawn frame takes long, and every step waits for one: once drawn, the globe's loop is stopped, as
+      // in a hidden tab. Its image and its labels stay where they are.
+      await page.evaluate(() => Object.defineProperty(document, "hidden", { configurable: true, get: () => true }));
+    }
     for (const e of await unParSorte(page)) {
       const quoi = await e.evaluate(
         (n) => `${n.tagName} ${n.className} « ${(n.textContent ?? "").trim().slice(0, 40)} »`,
