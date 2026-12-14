@@ -213,7 +213,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await sansWebgl(page);
     await page.goto(accueil);
     await attendreScene(page, "repli");
-    await expect(page.locator(".scene canvas")).toHaveCount(0);
+    await expect(page.locator(".scene-toile")).toHaveCount(0);
     await expect(page.locator(".scene-poster")).toBeVisible();
     await expect(page.locator(".scene-outils")).toHaveCount(0);
     await expect(page.locator(".scene-aide")).toHaveText(mots.repli);
@@ -338,14 +338,14 @@ test("globe : à son zoom maximal, un double clic recentre le globe (il ne zoome
   for (let i = 0; i < 8; i += 1) await page.getByRole("button", { name: fr.globe.zoomPlus }).click();
   await expect.poll(async () => (await lireVue(page))?.zoom ?? 1, { timeout: 10_000 }).toBeGreaterThan(2);
   await page.waitForTimeout(1500);
-  const boite = await page.locator(".scene canvas").first().boundingBox();
+  const boite = await page.locator(".scene-toile").first().boundingBox();
   if (!boite) throw new Error("pas de scène");
   const centre = await surLaToile(page, boite.x + boite.width / 2, boite.y + boite.height / 2);
   if (info.project.name.startsWith("firefox")) {
     await page.mouse.click(centre.x, centre.y);
     await page.mouse.click(centre.x, centre.y);
     await page
-      .locator(".scene canvas")
+      .locator(".scene-toile")
       .first()
       .dispatchEvent("dblclick", { clientX: centre.x, clientY: centre.y, bubbles: true });
   } else {
@@ -510,7 +510,7 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
     // sent by hand after them, to the canvas, where a person's double click lands.
     await page.mouse.click(x, y);
     await page.mouse.click(x, y);
-    await page.locator(".scene canvas").first().dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true });
+    await page.locator(".scene-toile").first().dispatchEvent("dblclick", { clientX: x, clientY: y, bubbles: true });
   } else {
     await page.mouse.dblclick(x, y);
   }
@@ -582,7 +582,7 @@ for (const { code, accueil, mots } of LANGUES) {
     await page.waitForTimeout(400);
     await expect(page.locator(".scene-instantane")).toHaveCount(0);
     await expect(page.locator(".scene-poster")).toHaveCSS("opacity", "0");
-    await expect(page.locator(".scene canvas")).toHaveAttribute("data-pret", "oui");
+    await expect(page.locator(".scene-toile")).toHaveAttribute("data-pret", "oui");
   });
 }
 
@@ -897,7 +897,7 @@ test.describe("le globe arrive d'un coup", () => {
           fils: window.__sovermap3d.avancementFils(),
           plaques: opacites(),
           poster: op(".scene-poster"),
-          toile: op(".scene canvas"),
+          toile: op(".scene-toile"),
           animations: animations(),
         };
       }).observe(scene, { attributes: true, attributeFilter: ["data-dessin"] });
@@ -922,7 +922,7 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.dessin?.poster).toBe(0);
     expect(vu.dessin?.toile).toBe(1);
     expect(vu.dessin?.animations).toBe(0);
-    for (const selecteur of [".scene canvas", ".scene-poster"])
+    for (const selecteur of [".scene-toile", ".scene-poster"])
       await expect(page.locator(selecteur)).toHaveCSS("transition-duration", "0s");
   });
 

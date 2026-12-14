@@ -101,10 +101,12 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
           <circle cx={500} cy={500} r={rayon} />
         </clipPath>
       </defs>
-      <circle cx={500} cy={500} r={poster.halo.r} fill={`url(#${id}-halo)`} />
-      <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-mer)`} />
-      <g clipPath={`url(#${id}-disque)`}>
-        <path d={poster.terre} fill={`url(#${id}-sol)`} />
+      <g className="poster-corps">
+        <circle cx={500} cy={500} r={poster.halo.r} fill={`url(#${id}-halo)`} />
+        <circle cx={500} cy={500} r={rayon} fill={`url(#${id}-mer)`} />
+        <g clipPath={`url(#${id}-disque)`}>
+          <path className="poster-terre" d={poster.terre} fill={`url(#${id}-sol)`} />
+        </g>
       </g>
       <g className="poster-traits" fill="none">
         <path className="poster-quadrillage" d={poster.points} stroke={c.graticule} />
@@ -317,7 +319,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui") });
       if (annule) {
         s.liberer();
         return;
@@ -431,6 +433,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       creee = null;
       nettoyer = () => {
         delete conteneur.dataset["dessin"];
+        delete conteneur.dataset["mouvement"];
         arreter();
         ro.disconnect();
         io.disconnect();
@@ -697,12 +700,15 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         <p id="scene-aide-clavier" className="cache">
           {mots.aideClavier}
         </p>
-        <Poster fils={fils} origine={origine} poster={poster} pose={repos} distance={distanceRepos} />
+        {/* The poster's light, painted before the first paint (lumiere.ts); the live canvas; the poster's lines over
+            both, until the globe moves. */}
+        <canvas className="poster-lumiere" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element -- the globe as the previous page left it, a blob address */}
         {imageReprise ? <img className="scene-instantane" src={imageReprise} alt="" /> : null}
         {repli ? null : (
           <canvas
             ref={toile}
+            className="scene-toile"
             aria-hidden="true"
             onPointerDown={surAppui}
             onPointerMove={surMouvement}
@@ -712,6 +718,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
             onDoubleClick={surDoubleClic}
           />
         )}
+        <Poster fils={fils} origine={origine} poster={poster} pose={repos} distance={distanceRepos} />
         <svg className="filets" aria-hidden="true">
           {tous.map((f) => (
             <g key={f.code}>

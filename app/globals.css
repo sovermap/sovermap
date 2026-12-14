@@ -1885,7 +1885,7 @@
   touch-action: pan-y;
   opacity: 0;
 }
-.scene canvas[data-pret="oui"] {
+.scene canvas.scene-toile[data-pret="oui"] {
   opacity: 1;
 }
 .scene .etiquette-pays {
@@ -1901,7 +1901,24 @@
   width: 100%;
   height: 100%;
 }
-.scene[data-dessin="oui"] .scene-poster,
+/* The poster's lines lie over the live canvas and never take the pointer. */
+.scene-poster {
+  pointer-events: none;
+}
+/* The poster's light, painted by the early script: the live scene's own, pixel by pixel (chantier 7, E.1). */
+.scene canvas.poster-lumiere {
+  opacity: 1;
+  clip-path: none;
+  pointer-events: none;
+}
+.scene[data-lumiere="oui"] .poster-corps,
+.scene[data-dessin="oui"] .poster-corps {
+  display: none;
+}
+/* The live sphere takes the poster's light at its first image; the poster's lines stay until the globe moves. */
+.scene[data-dessin="oui"] canvas.poster-lumiere,
+.scene[data-reprise="oui"] canvas.poster-lumiere,
+.scene[data-dessin="oui"][data-mouvement="oui"] .scene-poster,
 .scene[data-reprise="oui"] .scene-poster {
   opacity: 0;
 }

@@ -4,6 +4,7 @@
 // of the page: the same placement as the component's (plaques.ts), on the resting view, the static scene's. The component then
 // does the same work again from the same inputs, and nothing moves.
 import type { Fil } from "./geo";
+import { peindreLumiere } from "./lumiere";
 import { nouvelleMemoire } from "./placement";
 import { calculerPlaques, echantillonsDe, ecrirePlaques, plaquesDe } from "./plaques";
 import { distanceDeRepos, poseDeRepos } from "./vue";
@@ -84,4 +85,6 @@ export function poserLePoster(conteneur: HTMLElement): void {
   // plate measured with the fallback font would be a little off.
   placer();
   void document.fonts?.ready.then(placer);
+  // The light of the sphere, with the live scene's own formulas (lumiere.ts).
+  peindreLumiere(conteneur, distance);
 }

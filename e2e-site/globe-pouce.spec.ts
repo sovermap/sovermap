@@ -16,7 +16,7 @@ async function preparer(page: Page): Promise<{ cdp: CDPSession; x: number; y: nu
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
   test.skip((await page.locator(".scene").getAttribute("data-etat")) === "repli", "pas de 3D dans ce navigateur");
-  const boite = (await page.locator(".scene canvas").boundingBox())!;
+  const boite = (await page.locator(".scene-toile").boundingBox())!;
   const x = boite.x + boite.width / 2;
   const y = boite.y + boite.height * 0.72;
   expect(await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.tagName, [x, y])).toBe("CANVAS");

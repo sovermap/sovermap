@@ -16,7 +16,7 @@ const page = await navigateur.newPage(APPAREILS.ordinateur);
 await page.goto(adresse(chemin), { waitUntil: "load" });
 await attendreGlobe(page);
 await page.waitForTimeout(5000);
-const r = await page.locator(".scene canvas").boundingBox();
+const r = await page.locator(".scene-toile").boundingBox();
 if (!r) throw new Error(`pas de globe : ${chemin}`);
 const fichier = path.join(tmpdir(), "sovermap-rendu-globe.png");
 await page.screenshot({ path: fichier, scale: "device" });
