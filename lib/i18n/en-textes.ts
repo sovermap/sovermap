@@ -493,7 +493,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); its server functions run in the Paris region (",
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in the Paris region (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -795,7 +795,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Retention: Vercel’s dashboard shows one hour of runtime logs for this site (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
             ],
             [
-              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal against the judgment of the General Court of the EU that upheld this decision is pending before the Court of Justice (case C-703/25 P; no judgment known as of 29 November 2026).",
+              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal has been brought before the Court of Justice against the judgment of the General Court of the EU that upheld this decision (case C-703/25 P). US law (18 U.S.C. § 2713, CLOUD Act) may require Vercel Inc. to disclose data it holds, even outside the United States.",
             ],
           ],
         },
@@ -807,7 +807,9 @@ export const confidentialite: PageDeTexte = soignee({
         {
           liste: [
             [
-              "A GitHub issue is public: anyone can read it. The privacy policy of GitHub, Inc. applies to it; it states that GitHub complies with the EU-U.S. Data Privacy Framework. Do not write any personal data in it.",
+              "A GitHub issue is public: anyone can read it. The privacy policy of GitHub, Inc. applies to it; it states that GitHub complies with the EU-U.S. Data Privacy Framework. Do not write any personal data in it. Issues are used to correct the site (legitimate interest, GDPR, Article 6(1)(f)) and stay public until they are deleted; you can ask for their deletion at ",
+              { valeur: CONTACT },
+              ".",
             ],
             [
               "Messages written to ",
@@ -819,7 +821,7 @@ export const confidentialite: PageDeTexte = soignee({
             [
               "The site’s replies go out from ",
               { valeur: CONTACT },
-              " through Brevo SAS, a company established in Paris, which sends them on the publisher’s behalf, as a processor (within the meaning of the GDPR): the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union, and that it uses Cloudflare (content delivery network and firewall); they give no period for keeping the sending logs.",
+              " through Brevo SAS, a company established in Paris, which sends them on the publisher’s behalf, as a processor (within the meaning of the GDPR): the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union, and that it uses Cloudflare (content delivery network and firewall), relying for that transfer on the EU-U.S. framework and standard contractual clauses; they give no period for keeping the sending logs.",
             ],
           ],
         },

@@ -1,6 +1,6 @@
 # Licence des données de Sovermap
 
-Les données publiées par Sovermap (fichiers de la branche `donnees`, archives mensuelles, téléchargements du site) sont mises à disposition sous la **Licence Ouverte 2.0 (Etalab)**, reproduite ci-dessous.
+Les données publiées par Sovermap (fichiers de la branche `donnees`, archives mensuelles, téléchargements du site) sont mises à disposition sous la **Licence Ouverte 2.0 (Etalab)**, reproduite ci-dessous, sauf les noms d’organisations tirés de la base du RIPE, qui restent soumis à ses conditions (RIPE Database Terms and Conditions).
 
 - Titulaire des droits : **Les contributeurs de Sovermap**.
 - Mention de paternité attendue : la référence que donne chaque état publié (le champ `citer` de `etat.json`), « Sovermap, état publié du <date>, https://sovermap.com/donnees, Licence Ouverte 2.0. » ; pour une archive mensuelle, celle de son propre champ `citer`.

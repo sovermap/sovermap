@@ -54,6 +54,12 @@
       "nom": "la copie d'IPtoASN relevée à la main (Release sources-iptoasn)",
       "fin": "2027-02-08",
       "note": "relevée le 20/11/2026, à refaire tous les 80 jours environ (registre, fiche 18) : le propriétaire télécharge le fichier du jour sur iptoasn.com, le dépose dans Téléchargements, puis écrit à Claude Code « verse la copie d'IPtoASN »"
+    },
+    {
+      "genre": "vie-privee",
+      "nom": "effacer les e-mails reçus et envoyés depuis plus d'un an (page Confidentialité)",
+      "fin": "2027-12-02",
+      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ ; Claude Code efface du journal les adresses des destinataires des messages envoyés ; puis la date avance d'un an"
     }
   ]
 }

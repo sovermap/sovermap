@@ -102,6 +102,7 @@ import { type EtatSource, releverManuel, telechargerSources } from "../telecharg
 import { joursDeCollecte } from "../collectes";
 import { ligneEchecsParRegistre } from "../echecs-par-registre";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
+import { lireCopieAnnuaire } from "../annuaire-local";
 import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
 import { validerListeFastly } from "../valider";
@@ -1056,6 +1057,12 @@ async function principal(): Promise<number> {
     annuaire !== null && existsSync(annuaire) ? readFileSync(annuaire, "utf8") : "",
     ecartsGuichets,
   );
+  // The date of the directory's state (its own description of the copy), for the attribution (card 50).
+  const copieAnnuaire = annuaire === null ? null : path.join(path.dirname(annuaire), "copie.json");
+  const etatAnnuaire =
+    copieAnnuaire !== null && existsSync(copieAnnuaire)
+      ? (lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8"))?.etat ?? null)
+      : null;
   const nomsParDomaine = new Map<string, string[]>([...b.etat.domaines.keys()].map((d) => [d, [d]]));
   for (const [nom, e] of b.etat.noms) nomsParDomaine.get(e.domaine)?.push(nom);
   const territoires = territoiresDesDomaines(
@@ -1397,6 +1404,7 @@ async function principal(): Promise<number> {
     territoires: {
       guichets: publies.guichets.length,
       lignesEcartees: publies.ecartees,
+      ...(etatAnnuaire === null ? {} : { annuaire: etatAnnuaire }),
       domaines: territoires.size,
       communes: [...territoires.values()].filter((t) => t.commune !== null).length,
       groupements: [...territoires.values()].filter((t) => t.groupement !== null).length,

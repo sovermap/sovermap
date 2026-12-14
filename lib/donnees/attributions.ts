@@ -40,6 +40,18 @@ function lectures(producteur: string): (string | null)[] {
   return lus;
 }
 
+/** The dates of the AMF's documents the companies' table cites (card 67): the date in each file's name. */
+function documentsAmf(): (string | null)[] {
+  const dates: (string | null)[] = [];
+  for (const s of Object.values(societes.societes)) {
+    for (const source of [...s.sources, ...("sources_mere" in s ? s.sources_mere : [])]) {
+      const m = /\/\/echanges\.dila\.gouv\.fr\/OPENDATA\/AMF\/.*_(\d{4})(\d{2})(\d{2})\.pdf/.exec(source.url);
+      if (m !== null) dates.push(`${m[1]}-${m[2]}-${m[3]}`);
+    }
+  }
+  return dates;
+}
+
 /**
  * The attributions of the day's state, those the licences or the conditions require first, then by courtesy, in a
  * language (plan K): their words and their dates; the sources' own names stay as they are.
@@ -82,6 +94,10 @@ export function attributionsDe(
   );
   const iptoasn = telecharges.get("iptoasn") ?? jour(regles?.["iptoasn"]);
   const gleif = periode(lectures("GLEIF"), langue);
+  const amf = periode(documentsAmf(), langue);
+  // The territories: the local directory's state, written by the collection, and the COG, when the day has them.
+  const territoires = objet(etat.brut["territoires"]);
+  const annuaire = jour(territoires?.["annuaire"]);
   // IPtoASN and GLEIF are named when the day used them; no licence dates them (E.3 of chantier 5).
   const psl = jour(regles?.["psl"]);
   const premiere = listes[0];
@@ -98,11 +114,13 @@ export function attributionsDe(
       sig === undefined ? null : t.sig(date(sig)),
       mesr === undefined ? null : t.mesr(date(mesr)),
       demarches === null ? null : t.observatoire(String(demarches.edition), demarches.periode),
+      annuaire === null ? null : t.annuaire(date(annuaire)),
+      territoires === null ? null : t.cog,
       sirene === null ? null : t.sirene(sirene),
       ripe === undefined ? null : t.ripe(date(ripe)),
       t.ue,
       t.ueCcBy(pays.version.slice(0, 4)),
-      t.amf,
+      amf === null ? null : t.amf(amf),
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),

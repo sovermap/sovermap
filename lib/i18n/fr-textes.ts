@@ -474,7 +474,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut l’obliger à communiquer des données qu’elle détient, même hors des États-Unis. Ses fonctions serveur tournent dans la région de Paris (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -775,7 +775,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution pour ce site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
             ],
             [
-              "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
+              "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi a été formé devant la Cour de justice contre l’arrêt du Tribunal de l’Union qui a validé cette décision (affaire C-703/25 P). Le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut obliger Vercel Inc. à communiquer des données qu’elle détient, même hors des États-Unis.",
             ],
           ],
         },
@@ -787,7 +787,9 @@ export const confidentialite: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Une issue GitHub est publique : tout le monde peut la lire. La politique de confidentialité de GitHub, Inc. s’y applique ; elle déclare que GitHub respecte le Data Privacy Framework UE–États-Unis. N’y écrivez aucune donnée personnelle.",
+              "Une issue GitHub est publique : tout le monde peut la lire. La politique de confidentialité de GitHub, Inc. s’y applique ; elle déclare que GitHub respecte le Data Privacy Framework UE–États-Unis. N’y écrivez aucune donnée personnelle. Les issues servent à corriger le site (intérêt légitime, RGPD, article 6, 1, f) et restent publiques tant qu’elles ne sont pas supprimées ; vous pouvez demander leur suppression à ",
+              { valeur: CONTACT },
+              ".",
             ],
             [
               "Les messages écrits à ",
@@ -799,7 +801,7 @@ export const confidentialite: PageDeTexte = soignee({
             [
               "Les réponses du site partent de ",
               { valeur: CONTACT },
-              " par Brevo SAS, une société établie à Paris, qui les envoie pour l’éditeur, comme sous-traitant (au sens du RGPD) : l’adresse du destinataire et le message passent par elle. Ses conditions disent qu’elle héberge les données chez OVH, en France, et chez Google Cloud, dans l’Union européenne, et qu’elle passe par Cloudflare (réseau de diffusion et pare-feu) ; elles ne chiffrent pas la durée de conservation des journaux d’envoi.",
+              " par Brevo SAS, une société établie à Paris, qui les envoie pour l’éditeur, comme sous-traitant (au sens du RGPD) : l’adresse du destinataire et le message passent par elle. Ses conditions disent qu’elle héberge les données chez OVH, en France, et chez Google Cloud, dans l’Union européenne, et qu’elle passe par Cloudflare (réseau de diffusion et pare-feu), en s’appuyant pour ce transfert sur le cadre UE–États-Unis et des clauses contractuelles types ; elles ne chiffrent pas la durée de conservation des journaux d’envoi.",
             ],
           ],
         },

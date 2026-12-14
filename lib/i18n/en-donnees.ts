@@ -104,9 +104,13 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     ripe: (date: string) =>
       `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
     ue: `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6).`,
-    amf: `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
+    amf: (periode: string) =>
+      `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), documents ${periode}, Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
+    annuaire: (date: string) =>
+      `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database (copy processed by the DINUM), updated ${date}, Licence Ouverte${NBSP}2.0.`,
+    cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
     ueCcBy: (annee: string) =>
-      `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
+      `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>
       `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
     iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,

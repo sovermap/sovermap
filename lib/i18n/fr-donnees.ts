@@ -102,9 +102,15 @@ export const donneesOuvertes = {
       `Noms des organisations de la région du RIPE${NBSP}: RIPE Database (RIPE NCC), copie du ${date}, soumise aux RIPE Database Terms and Conditions.`,
     ue: `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6).`,
     /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
-    amf: `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
+    amf: (periode: string) =>
+      `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), documents ${periode}, Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
+    /** Card 50: the local directory the territories come from, with the date of its state. */
+    annuaire: (date: string) =>
+      `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales (copie retraitée par la DINUM), mise à jour du ${date}, Licence Ouverte${NBSP}2.0.`,
+    /** Card 52: the official communes, departments and regions. */
+    cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
     ueCcBy: (annee: string) =>
-      `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
+      `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
       `Pays d’enregistrement des AS${NBSP}: fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
     iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,

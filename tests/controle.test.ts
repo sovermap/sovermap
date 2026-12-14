@@ -120,13 +120,15 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       echeances: { genre: string; nom: string; fin: string | null }[];
     };
     for (const e of fichier.echeances) {
-      expect(["jeton", "domaine", "node", "source"]).toContain(e.genre);
+      expect(["jeton", "domaine", "node", "source", "vie-privee"]).toContain(e.genre);
       if (e.fin !== null) expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(fichier.echeances.some((e) => e.genre === "node" && e.fin === "2029-04-30")).toBe(true);
     // The clock's token and the copy of IPtoASN read by hand (L, 02/12/2026).
     expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
     expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
+    // The yearly erasure the privacy page promises (chantier 7, J.4).
+    expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-12-02")).toBe(true);
   });
 
   it("warns of a source read by hand 30 days before, like a token", () => {

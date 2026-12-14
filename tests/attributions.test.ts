@@ -22,6 +22,7 @@ const complet = etat({
     },
     dila: "dila_refOrga_admin_Etat_fr_20261121.json",
   },
+  territoires: { annuaire: "2026-11-26" },
   sources: [
     { id: "dila", fiche: 4, etat: "du jour", date: "2026-11-21T03:32:02.000Z" },
     { id: "ripe-organisation", fiche: 22, etat: "du jour", date: "2026-11-20T23:22:51.000Z" },
@@ -57,7 +58,12 @@ describe("the sources' attributions (F.1)", () => {
     expect(courtoisie).toContain("Natural Earth (domaine public)");
     // A licence's name and its version are never cut at the end of a line.
     expect(exigees).toContain("Licence Ouverte 2.0.");
-    expect(exigees).toContain("CC BY 4.0.");
+    expect(exigees).toContain("(https://creativecommons.org/licenses/by/4.0/)");
+    // The territories' sources, with the date of the directory's state (cards 50 and 52).
+    expect(exigees).toContain("base de données locales (copie retraitée par la DINUM), mise à jour du 26/11/2026");
+    expect(exigees).toContain("Code officiel géographique au 01/01/2026");
+    // The AMF's documents, dated by their files (Licence Ouverte asks the date of the information reused).
+    expect(exigees).toMatch(/Autorité des marchés financiers \(AMF\).* documents du \d{2}\/\d{2}\/\d{4}/);
   });
 
   it("leaves out a source whose date or name the state does not give, never dating it wrong", () => {
@@ -73,8 +79,9 @@ describe("the sources' attributions (F.1)", () => {
     expect(tout).not.toMatch(
       /Service-Public\.gouv\.fr \/ DILA|SIG|RIPE Database|IPtoASN|Public Suffix|registres Internet/,
     );
-    // The AMF's documents (card 67) are credited without a date, in both languages: they serve the hand-written referentials.
+    // The AMF's documents (card 67) come with the companies' table: credited, dated, in both languages.
     expect(a.exigees.join("\n")).toContain("Autorité des marchés financiers (AMF)");
+    expect(tout).not.toMatch(/Code officiel géographique|base de données locales/);
     expect(attributionsDe(etat({}), null, "en").exigees.join("\n")).toMatch(
       /Autorité des marchés financiers \(AMF\), regulated information .* Licence Ouverte/,
     );
