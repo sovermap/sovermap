@@ -8,6 +8,12 @@ const sommaire = (page: Page) => page.locator(".navigation-compacte > summary");
 const panneau = (page: Page) => page.locator(".navigation-compacte > .navigation");
 const ouvert = (page: Page) => page.locator(".navigation-compacte").getAttribute("open");
 
+/** The page, its menu's script at work: without it, « back » leaves the page instead of closing the menu. */
+const aller = async (page: Page, adresse: string) => {
+  await page.goto(adresse);
+  await expect(page.locator(".navigation-compacte")).toHaveAttribute("data-pret", "oui");
+};
+
 /** Closing asks the browser for « back », which arrives a moment later, long on a busy runner: no one acts before it. */
 const revenu = (page: Page) =>
   expect
@@ -19,7 +25,7 @@ test.beforeEach(({}, info) => {
 });
 
 test("menu : plein écran, opaque, la page bloquée, la page courante marquée, le focus dedans", async ({ page }) => {
-  await page.goto("/societes");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   const ecran = page.viewportSize()!;
@@ -55,7 +61,7 @@ test("menu : plein écran, opaque, la page bloquée, la page courante marquée, 
 });
 
 test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page", async ({ page }) => {
-  await page.goto("/societes");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await sommaire(page).click();
   expect(await ouvert(page)).toBeNull();
@@ -73,8 +79,8 @@ test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page"
 });
 
 test("menu : rouvert aussitôt fermé, avant que son « retour » arrive, il reste ouvert", async ({ page }) => {
-  await page.goto("/methode");
-  await page.goto("/societes");
+  await aller(page, "/methode");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   // Closing asks the browser for « back », which arrives a moment later: opened again in between.
@@ -90,8 +96,8 @@ test("menu : rouvert aussitôt fermé, avant que son « retour » arrive, il res
 });
 
 test("menu : une page choisie dedans remplace le menu dans l'historique", async ({ page }) => {
-  await page.goto("/methode");
-  await page.goto("/societes");
+  await aller(page, "/methode");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await panneau(page).getByRole("link", { name: fr.coque.navigation.territoires, exact: true }).click();
   await page.waitForURL("**/territoires");
@@ -103,7 +109,7 @@ test("menu : une page choisie dedans remplace le menu dans l'historique", async 
 });
 
 test("menu : le téléphone tourné ferme le menu, la page reste utilisable", async ({ page }) => {
-  await page.goto("/societes");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   const ecran = page.viewportSize()!;
@@ -113,8 +119,8 @@ test("menu : le téléphone tourné ferme le menu, la page reste utilisable", as
 });
 
 test("menu : la page courante choisie le ferme, et « retour » garde son sens", async ({ page }) => {
-  await page.goto("/methode");
-  await page.goto("/societes");
+  await aller(page, "/methode");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await panneau(page).getByRole("link", { name: fr.coque.navigation.societes, exact: true }).click();
   await expect.poll(() => ouvert(page)).toBeNull();
@@ -129,8 +135,8 @@ test("menu : la page courante choisie le ferme, et « retour » garde son sens",
 });
 
 test("menu : la langue changée depuis le menu, « retour » revient à la page lue, menu fermé", async ({ page }) => {
-  await page.goto("/methode");
-  await page.goto("/societes");
+  await aller(page, "/methode");
+  await aller(page, "/societes");
   await sommaire(page).click();
   await panneau(page).locator(".langues a[hreflang]").click();
   await page.waitForURL("**/en/**");

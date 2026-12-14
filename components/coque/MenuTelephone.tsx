@@ -92,7 +92,10 @@ export function MenuTelephone({ titre, children }: { titre: string; children: Re
     document.addEventListener("keydown", touche);
     // Opened before the script arrived.
     if (details.open) basculer();
+    // From here « back » and Escape close the menu: said on it, as the maps say they are ready.
+    details.dataset["pret"] = "oui";
     return () => {
+      delete details.dataset["pret"];
       details.removeEventListener("toggle", basculer);
       window.removeEventListener("popstate", revenir);
       window.removeEventListener("pageshow", rendue);
