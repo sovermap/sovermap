@@ -8,6 +8,12 @@ const sommaire = (page: Page) => page.locator(".navigation-compacte > summary");
 const panneau = (page: Page) => page.locator(".navigation-compacte > .navigation");
 const ouvert = (page: Page) => page.locator(".navigation-compacte").getAttribute("open");
 
+/** Closing asks the browser for « back », which arrives a moment later, long on a busy runner: no one acts before it. */
+const revenu = (page: Page) =>
+  expect
+    .poll(() => page.evaluate(() => (history.state as { sovermapMenu?: boolean } | null)?.sovermapMenu === true))
+    .toBe(false);
+
 test.beforeEach(({}, info) => {
   test.skip(!telephone(info), "le menu compact n'existe qu'au téléphone");
 });
@@ -53,10 +59,12 @@ test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page"
   await sommaire(page).click();
   await sommaire(page).click();
   expect(await ouvert(page)).toBeNull();
+  await revenu(page);
   await sommaire(page).click();
   await page.keyboard.press("Escape");
   expect(await ouvert(page)).toBeNull();
   await expect(sommaire(page)).toBeFocused();
+  await revenu(page);
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   await page.goBack();
@@ -110,6 +118,7 @@ test("menu : la page courante choisie le ferme, et « retour » garde son sens",
   await sommaire(page).click();
   await panneau(page).getByRole("link", { name: fr.coque.navigation.societes, exact: true }).click();
   await expect.poll(() => ouvert(page)).toBeNull();
+  await revenu(page);
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   await page.goBack();
