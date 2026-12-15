@@ -14,6 +14,9 @@
     "reglesChangees": {
       "type": "boolean"
     },
+    "certainsSeulement": {
+      "type": "boolean"
+    },
     "changements": {
       "type": "array",
       "items": {
