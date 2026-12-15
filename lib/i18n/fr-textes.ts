@@ -1541,7 +1541,7 @@ export const citer: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Pour les assistants et les robots",
+      titre: "Pour les logiciels et les robots",
       ancre: "robots",
       blocs: [
         {
