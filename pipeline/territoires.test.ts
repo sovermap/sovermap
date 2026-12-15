@@ -1,15 +1,22 @@
 // Tests of the territory of a domain (C.6): made-up communes in a made-up copy of the COG (départements 96 and 99 do
 // not exist).
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Guichet } from "./annuaire-local";
 import type { Ecarts } from "./personnelles";
 import { DOMAINE, valider } from "./schemas";
 import {
+  COMMUNES_SIREN_MIN,
   communeDe,
+  communeDuGuichet,
+  type CommuneSiren,
+  communesSeules,
   departementsDuCodePostal,
   indexCommunes,
   lireGuichetsPublies,
+  lireListeCommunes,
   normaliserCommune,
+  sirensDe,
   territoireDe,
   territoiresDesDomaines,
 } from "./territoires";
@@ -140,9 +147,11 @@ describe("the territory of a domain (C.6)", () => {
       departement: "96",
       region: "97",
     });
+    // The town hall of the group's own seat declares the site too: the group holds it, and it counts for that commune.
     expect(territoireDe(["cc-et-mairie.example"], parHote, index)).toMatchObject({
-      commune: null,
+      commune: { code: "99001", nom: "Exemple-sur-Mer" },
       groupement: { nom: "Communauté Exemple" },
+      departement: "99",
     });
     // A départemental council outranks the town hall that lists its site: the département of its seat.
     expect(territoireDe(["dep.example"], parHote, index)).toEqual({
@@ -246,5 +255,209 @@ describe("the territories of the day's domains, in the collection (C.6)", () => 
     expect(valider({ ...bon, maire: "un nom" }, schema)).not.toEqual([]);
     // A domain without a territory has none: the property is optional.
     expect(DOMAINE.required ?? []).not.toContain("territoire");
+  });
+});
+
+// A second made-up world for the SIREN and the groups (départements 90, 95, 96, 99 and 2A, made-up SIREN).
+const COG_SIRENS = [
+  "typecom,com,dep,reg,ctcd,libelle,comparent",
+  "COM,99001,99,98,99D,Exemple-Ville,",
+  "COM,99002,99,98,99D,Exemple-le-Village,",
+  "COM,96001,96,97,96D,Rive-Exemple,",
+  "COM,95001,95,11,95D,Bois-Exemple-la-Forêt,",
+  "COM,95002,95,11,95D,Pré-Exemple,",
+  "COM,2A001,2A,94,20R,Port-Exemple,",
+  "COM,90001,90,98,90C,Cité-Seule,",
+].join("\n");
+/** Card 51's list, made up: each commune's INSEE code, SIREN and group's SIREN. */
+const LISTE: CommuneSiren[] = [
+  ["99001", "219900011", "200000001"],
+  ["99002", "219900029", "200000001"],
+  ["96001", "219600019", "200000002"],
+  ["95001", "219500011", "200000002"],
+  ["95002", "219500029", "200000002"],
+  ["2A001", "212000011", "200000003"],
+  ["90001", "219000010", ""],
+].map(([code = "", siren = "", epci = ""]) => ({ code, siren, epci }));
+
+/** A made-up office: its town and postcode as the directory writes them, its SIREN (and no other). */
+const office = (
+  type: string,
+  hote: string,
+  commune: string | null,
+  codePostal: string | null,
+  siren: string | null = null,
+  siret: string | null = null,
+): Guichet => ({ nom: "Guichet", type, hotes: [hote], siren, siret, commune, codePostal, modification: null });
+const parHote = (...guichets: Guichet[]) => {
+  const m = new Map<string, Guichet[]>();
+  for (const g of guichets) for (const h of g.hotes) m.set(h, [...(m.get(h) ?? []), g]);
+  return m;
+};
+
+describe("a town hall's commune by its SIREN (card 51), when its postal address does not say it", () => {
+  const index = indexCommunes(COG_SIRENS);
+  const sirens = sirensDe(LISTE, index);
+  const commune = (g: Guichet) => communeDuGuichet(g, index, sirens)?.code ?? null;
+  const mairie = (ville: string | null, cp: string | null, siren: string | null, siret: string | null = null) =>
+    office("mairie", "m.example", ville, cp, siren, siret);
+
+  it("reads a CEDEX postcode that reads as another département's, and a postal town that is no commune", () => {
+    expect(communeDe("Port-Exemple Cedex", "20538", index)).toBeNull();
+    expect(commune(mairie("Port-Exemple Cedex", "20538", "212000011"))).toBe("2A001");
+    expect(communeDe("Bois-Exemple", "95000", index)).toBeNull();
+    expect(commune(mairie("Bois-Exemple", "95000", "219500011"))).toBe("95001");
+    // Without a SIREN, its SIRET gives it (its first nine digits); with neither, the name alone: none here.
+    expect(commune(mairie("Bois-Exemple", "95000", null, "21950001100017"))).toBe("95001");
+    expect(commune(mairie("Bois-Exemple", "95000", null))).toBeNull();
+    // A postcode of a neighbouring département, no postcode at all: the SIREN says it.
+    expect(commune(mairie("Exemple-le-Village", "96000", "219900029"))).toBe("99002");
+    expect(commune(mairie("Nulle-Part", null, "219900029"))).toBe("99002");
+  });
+
+  it("takes the SIREN's commune over a neighbouring postal town, but not from another département than a found name", () => {
+    // The village's post goes through the city: the city's name and postcode, the village's SIREN.
+    expect(commune(mairie("Exemple-Ville", "99000", "219900029"))).toBe("99002");
+    // The directory's SIREN of another département's commune, while the town is found in the postcode's: the town.
+    expect(commune(mairie("Exemple-Ville", "99000", "219600019"))).toBe("99001");
+    // A SIREN the list does not know (an overseas collectivity's, a wrong one): the name, or nothing.
+    expect(commune(mairie("Exemple-Ville", "99000", "200000999"))).toBe("99001");
+    expect(commune(mairie("Nulle-Part", "99000", "200000999"))).toBeNull();
+  });
+});
+
+describe("a site shared by a group of communes and its seat's city", () => {
+  const index = indexCommunes(COG_SIRENS);
+  const sirens = sirensDe(LISTE, index);
+  const epci = (hote: string, ville: string | null, cp: string | null, siren = "200000001") =>
+    office("epci", hote, ville, cp, siren);
+  const mairie = (hote: string, ville: string, cp: string, siren: string) => office("mairie", hote, ville, cp, siren);
+  const de = (hote: string, ...guichets: Guichet[]) => territoireDe([hote], parHote(...guichets), index, sirens);
+
+  it("counts for the city too when the town hall of the group's seat declares the site, and only that one", () => {
+    const ville = mairie("v.example", "Exemple-Ville", "99000", "219900011");
+    const village = mairie("v.example", "Exemple-le-Village", "99000", "219900029");
+    const groupe = epci("v.example", "Exemple-Ville", "99000");
+    const attendu = {
+      commune: { code: "99001", nom: "Exemple-Ville" },
+      groupement: { nom: "Guichet", siren: "200000001" },
+      departement: "99",
+      region: "98",
+      niveau: "probable",
+    };
+    expect(de("v.example", groupe, ville)).toEqual(attendu);
+    // A village that lists the same site does not take the city's place, nor hide it.
+    expect(de("v.example", groupe, village, ville)).toEqual(attendu);
+    // A village alone that lists its group's site does not make it its own.
+    expect(de("v.example", groupe, village)).toEqual({ ...attendu, commune: null });
+  });
+
+  it("places a group whose postal address does not say its seat by its member communes' département", () => {
+    // A CEDEX postcode that reads as another département: the seat's town among the members' communes.
+    const corse = epci("c.example", "Port-Exemple Cedex", "20538", "200000003");
+    expect(de("c.example", corse)).toMatchObject({ commune: null, departement: "2A", region: "94" });
+    expect(de("c.example", corse, mairie("c.example", "Port-Exemple", "20130", "212000011"))).toMatchObject({
+      commune: { code: "2A001" },
+      departement: "2A",
+    });
+    // A postal town that is no commune: the only département of the members.
+    expect(de("c.example", epci("c.example", "Parc Exemple", null, "200000003"))).toMatchObject({
+      commune: null,
+      departement: "2A",
+    });
+    // A town and postcode that designate a commune outside every member's département are not the seat's.
+    expect(de("y.example", epci("y.example", "Bois-Exemple-la-Forêt", "95000", "200000003"))).toMatchObject({
+      commune: null,
+      departement: "2A",
+    });
+    // Members in two départements: the postcode's, among them; else none.
+    expect(de("g.example", epci("g.example", "Parc Exemple", "95027", "200000002"))).toMatchObject({
+      departement: "95",
+      region: "11",
+    });
+    expect(de("g.example", epci("g.example", "Parc Exemple", "99027", "200000002"))).toMatchObject({
+      departement: null,
+      region: null,
+    });
+    // A group whose SIREN the list does not know: its name and postcode alone, as before.
+    expect(de("x.example", epci("x.example", "Parc Exemple", "99000", "200000009"))).toMatchObject({
+      departement: null,
+      region: null,
+    });
+  });
+
+  it("publishes a territory with both a commune and a group: the schema allows it", () => {
+    const schema = DOMAINE.properties?.["territoire"];
+    if (schema === undefined) throw new Error("schéma absent");
+    expect(
+      valider(
+        {
+          commune: { code: "99001", nom: "Exemple-Ville" },
+          groupement: { nom: "Métropole Exemple", siren: "200000001" },
+          departement: "99",
+          region: "98",
+          niveau: "probable",
+        },
+        schema,
+      ),
+    ).toEqual([]);
+  });
+
+  it("gives each domain's territory with the SIREN, in the collection", () => {
+    const territoires = territoiresDesDomaines(
+      new Map([["m.example", ["m.example", "www.m.example"]]]),
+      [mairie("www.m.example", "Bois-Exemple", "95000", "219500011")],
+      index,
+      sirens,
+    );
+    expect(territoires.get("m.example")).toMatchObject({ commune: { code: "95001" }, departement: "95" });
+  });
+});
+
+describe("the list of the communes' SIREN (card 51), read with the day's sources", () => {
+  const index = indexCommunes(COG_SIRENS);
+  /** An answer of that size, made up: codes 10000 and on, each with a SIREN and a group. */
+  const reponse = (nombre: number) =>
+    Array.from({ length: nombre }, (_, i) => ({
+      code: String(10_000 + i),
+      nom: "Exemple",
+      siren: String(210_000_000 + i),
+      codeEpci: "200000001",
+    }));
+
+  it("keeps the three identifiers only, and refuses an answer cut short, or that is not the list", () => {
+    const liste = lireListeCommunes([...reponse(COMMUNES_SIREN_MIN), { code: "97501" }, { code: "x", siren: "1" }, 3]);
+    expect(liste).toHaveLength(COMMUNES_SIREN_MIN + 1);
+    expect(liste[0]).toEqual({ code: "10000", siren: "210000000", epci: "200000001" });
+    expect(liste.at(-1)).toEqual({ code: "97501", siren: "", epci: "" });
+    expect(() => lireListeCommunes(reponse(COMMUNES_SIREN_MIN - 1))).toThrow("avec un SIREN seulement");
+    // The same commune again and again does not make the list long enough.
+    expect(() => lireListeCommunes(Array(COMMUNES_SIREN_MIN).fill(reponse(1)[0]))).toThrow("avec un SIREN seulement");
+    // A list whose group codes are renamed or gone would take the groups placed through their members off the site.
+    const sansGroupes = reponse(COMMUNES_SIREN_MIN).map(({ code, siren }) => ({ code, siren }));
+    expect(() => lireListeCommunes(sansGroupes)).toThrow("avec un groupement seulement");
+    expect(() => lireListeCommunes({ erreur: 1 })).toThrow("illisible");
+  });
+
+  it("joins it with the COG only, never a SIREN two communes share, and gives each group's départements", () => {
+    const { communes, groupements } = sirensDe(
+      [
+        ...LISTE,
+        { code: "99999", siren: "219999999", epci: "200000001" },
+        { code: "95002", siren: "212000011", epci: "" },
+      ],
+      index,
+    );
+    // 212000011 is Port-Exemple's and, on the last line, another commune's: neither.
+    expect(communes.has("212000011")).toBe(false);
+    expect(communes.get("219900011")?.code).toBe("99001");
+    expect(communes.has("219999999")).toBe(false);
+    expect([...(groupements.get("200000001") ?? [])]).toEqual(["99"]);
+    expect([...(groupements.get("200000002") ?? [])].sort()).toEqual(["95", "96"]);
+  });
+
+  it("finds the départements made of a single commune in the official communes: Paris", () => {
+    const reel = indexCommunes(readFileSync("referentiels/cog/communes-2026.csv", "utf8"));
+    expect([...communesSeules(reel)]).toEqual([["75", { code: "75056", nom: "Paris" }]]);
   });
 });

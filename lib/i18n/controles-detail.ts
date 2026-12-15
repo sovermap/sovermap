@@ -5,6 +5,14 @@
 // is translated again, and tests/controles-detail.test.ts fails until then.
 /** [French as the referential writes it, English], by the company's key in the referential. */
 const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
+  "fbw-networks": [
+    "détenue à parts égales par deux sociétés, Rackway Holding et Quantum Pulse",
+    "held in equal shares by two companies, Rackway Holding and Quantum Pulse",
+  ],
+  fortytwo: [
+    "une personne physique, d'après ses statuts du 02/03/2026",
+    "one individual, according to its articles of association of 2 March 2026",
+  ],
   "cloudflare-inc": [
     "personnes physiques : les cofondateurs détiennent ensemble environ 52,8 % des droits de vote (10-K, exercice 2024)",
     "individuals: the co-founders together hold about 52.8% of the voting rights (10-K, fiscal year 2024)",

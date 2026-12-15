@@ -87,10 +87,15 @@ const trierCles = <T>(m: ReadonlyMap<string, T>) => [...m.keys()].sort();
  * number of domains, their répartition by category of seat, and the domains of its council) and
  * index/territoires/<département>.json (its communes and its groups of communes, each with its domains). A domain
  * counts in the région and the département of its territory; a council's domains are those whose territory stops at
- * the région or the département. A code the COG does not name keeps its code as its name, and is said so
- * (`nomInconnu`).
+ * the région or the département. A site shared by a group and its seat's commune is listed under both, and counted
+ * once in each total. In a département made of a single commune (`communesSeules`, Paris), the council's domains are
+ * that commune's too. A code the COG does not name keeps its code as its name, and is said so (`nomInconnu`).
  */
-export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
+export function indexTerritoires(
+  etat: Etat,
+  noms: NomsCog,
+  communesSeules: ReadonlyMap<string, { code: string; nom: string }> = new Map(),
+): Fichiers {
   const regions = new Map<string, { domaines: Set<string>; conseil: Set<string> }>();
   const departements = new Map<
     string,
@@ -117,16 +122,18 @@ export function indexTerritoires(etat: Etat, noms: NomsCog): Fichiers {
       groupements: new Map<string, { nom: string; siren: string | null; domaines: Set<string> }>(),
     }));
     dep.domaines.add(d.domaine);
-    if (t.commune !== null) {
-      const nom = t.commune.nom;
-      par(dep.communes, t.commune.code, () => ({ nom, domaines: new Set<string>() })).domaines.add(d.domaine);
-    } else if (t.groupement !== null) {
+    const dansLaCommune = ({ code, nom }: { code: string; nom: string }) =>
+      par(dep.communes, code, () => ({ nom, domaines: new Set<string>() })).domaines.add(d.domaine);
+    if (t.commune !== null) dansLaCommune(t.commune);
+    if (t.groupement !== null) {
       // A group by its SIREN, or by its name when the directory gives none.
       const { nom, siren } = t.groupement;
       const cle = siren ?? `nom:${nom}`;
       par(dep.groupements, cle, () => ({ nom, siren, domaines: new Set<string>() })).domaines.add(d.domaine);
-    } else {
+    } else if (t.commune === null) {
       dep.conseil.add(d.domaine);
+      const seule = communesSeules.get(t.departement);
+      if (seule !== undefined) dansLaCommune(seule);
     }
   }
   const liste = (domaines: Set<string>): DomaineListe[] =>

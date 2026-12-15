@@ -55,6 +55,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "cloudflare-ipv4": "Cloudflare’s addresses, IPv4",
     "cloudflare-ipv6": "Cloudflare’s addresses, IPv6",
     fastly: "Fastly’s addresses",
+    "communes-siren": "Communes’ SIREN numbers (API Découpage administratif)",
     iptoasn: "IPtoASN",
   },
   sourcesDates:
@@ -109,10 +110,15 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     annuaire: (date: string, copie: string | null) =>
       `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database, file all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) as of ${date}, taken from the copy processed by the DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copy of ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
+    banatic: (date: string) =>
+      `Source: DGCL, BANATIC (national database of inter-municipal bodies), file of ${date}, Licence Ouverte${NBSP}2.0 (the French Open Licence): the nature of public bodies noted for the companies’ reference table.`,
+    inpi: (periode: string) =>
+      `Source: INPI, French national business register (register information reuse licence), as read ${periode}: links between companies noted for the companies’ reference table, each with its document.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>
       `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
+    decoupage: "Commune links: API Découpage administratif (geo.api.gouv.fr), DINUM.",
     iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `LEI data: GLEIF.`,
     naturalEarth: "Base map: Natural Earth (public domain).",

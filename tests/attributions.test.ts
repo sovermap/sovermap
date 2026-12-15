@@ -28,6 +28,7 @@ const complet = etat({
     { id: "ripe-organisation", fiche: 22, etat: "du jour", date: "2026-11-20T23:22:51.000Z" },
     { id: "rir-arin", fiche: 21, etat: "du jour", date: "2026-11-21T14:00:27.000Z" },
     { id: "rir-ripencc", fiche: 21, etat: "du jour", date: "2026-11-20T23:13:04.000Z" },
+    { id: "communes-siren", fiche: 51, etat: "de la semaine", date: "2026-11-18T03:20:00.000Z" },
   ],
 });
 
@@ -49,6 +50,10 @@ describe("the sources' attributions (F.1)", () => {
       "fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du 26/11/2026",
     );
     expect(exigees).toContain("local-administrations-directory, copie du 01/12/2026)");
+    // BANATIC (lot 17): credited with the date of its file.
+    expect(exigees).toContain("BANATIC (base nationale sur l’intercommunalité), fichier du 27/01/2025");
+    // INPI (fiche 35): credited with the date of the state read.
+    expect(exigees).toContain("du registre national des entreprises), dans son état du 15/12/2026");
     // The Observatoire of the démarches (card 55): only when their page is published, with the edition and its period.
     expect(exigees).not.toContain("Observatoire de la qualité des démarches");
     expect(attributionsDe(complet, { edition: 15, periode: "octobre 2026" }).exigees.join("\n")).toContain(
@@ -67,6 +72,12 @@ describe("the sources' attributions (F.1)", () => {
     // The territories' sources, with the date of the directory's state (cards 50 and 52).
     expect(exigees).toContain("base de données locales, fichier all_latest.tar.bz2");
     expect(exigees).toContain("Code officiel géographique au 01/01/2026");
+    // And the communes' SIREN numbers, as a courtesy (card 51), only on a day that used them.
+    expect(courtoisie).toContain("API Découpage administratif (geo.api.gouv.fr), DINUM");
+    const sansListe = attributionsDe(
+      etat({ ...complet.brut, sources: [{ id: "communes-siren", fiche: 51, etat: "en échec", date: null }] }),
+    );
+    expect(sansListe.courtoisie.join("\n")).not.toContain("Découpage administratif");
     // The AMF's documents, dated by their files (Licence Ouverte asks the date of the information reused).
     expect(exigees).toMatch(/Autorité des marchés financiers \(AMF\).* documents du \d{2}\/\d{2}\/\d{4}/);
   });
@@ -86,7 +97,7 @@ describe("the sources' attributions (F.1)", () => {
     );
     // The AMF's documents (card 67) come with the companies' table: credited, dated, in both languages.
     expect(a.exigees.join("\n")).toContain("Autorité des marchés financiers (AMF)");
-    expect(tout).not.toMatch(/Code officiel géographique|base de données locales/);
+    expect(tout).not.toMatch(/Code officiel géographique|base de données locales|Découpage administratif/);
     expect(attributionsDe(etat({}), null, "en").exigees.join("\n")).toMatch(
       /Autorité des marchés financiers \(AMF\), regulated information .* Licence Ouverte/,
     );

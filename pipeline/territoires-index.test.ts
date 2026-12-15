@@ -334,3 +334,48 @@ describe("the territories' index (C.6, D.2)", () => {
     );
   });
 });
+
+describe("a site shared by a city and its group, and a département of one commune (Paris)", () => {
+  const etat = jour([
+    [
+      "metropole.example",
+      territoire({
+        commune: { code: "01053", nom: "Bourg" },
+        groupement: { nom: "Métropole Exemple", siren: "200000001" },
+        departement: "01",
+        region: "84",
+      }),
+      "hors d'Europe",
+      true,
+    ],
+    ["conseil.example", territoire({ departement: "69", region: "84" }), "France", false],
+  ]);
+  const fichiers = indexTerritoires(etat, NOMS, new Map([["69", { code: "69123", nom: "Lyon" }]]));
+  const lire = (chemin: string) =>
+    JSON.parse(fichiers.get(chemin) ?? "null") as {
+      communes: { code: string; domaines: { domaine: string }[] }[];
+      groupements: { siren: string; domaines: { domaine: string }[] }[];
+      conseil: { domaine: string }[];
+      departements: Record<string, { domaines: number; repartition: Repartition; conseil: string[] }>;
+      regions: Record<string, { domaines: number; repartition: Repartition }>;
+    };
+  const noms = (liste: { domaine: string }[]) => liste.map((d) => d.domaine);
+
+  it("lists it under the commune and under the group, and counts it once in each total", () => {
+    const ain = lire("index/territoires/01.json");
+    expect(ain.communes.map((c) => [c.code, noms(c.domaines)])).toEqual([["01053", ["metropole.example"]]]);
+    expect(ain.groupements.map((g) => [g.siren, noms(g.domaines)])).toEqual([["200000001", ["metropole.example"]]]);
+    expect(ain.conseil).toEqual([]);
+    const index = lire("index/territoires.json");
+    expect(index.departements["01"]).toMatchObject({ domaines: 1, repartition: { horsUE: 1, france: 0 } });
+    expect(index.regions["84"]).toMatchObject({ domaines: 2, repartition: { horsUE: 1, france: 1 } });
+  });
+
+  it("gives the council's site of a département of one commune to that commune too, still counted once", () => {
+    const rhone = lire("index/territoires/69.json");
+    expect(noms(rhone.conseil)).toEqual(["conseil.example"]);
+    expect(rhone.communes.map((c) => [c.code, noms(c.domaines)])).toEqual([["69123", ["conseil.example"]]]);
+    const index = lire("index/territoires.json");
+    expect(index.departements["69"]).toMatchObject({ domaines: 1, conseil: ["conseil.example"] });
+  });
+});

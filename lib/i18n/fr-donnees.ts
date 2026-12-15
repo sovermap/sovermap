@@ -53,6 +53,7 @@ export const donneesOuvertes = {
     "cloudflare-ipv4": "Adresses de Cloudflare, IPv4",
     "cloudflare-ipv6": "Adresses de Cloudflare, IPv6",
     fastly: "Adresses de Fastly",
+    "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
   },
   sourcesDates:
@@ -109,10 +110,18 @@ export const donneesOuvertes = {
       `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     /** Card 52: the official communes, departments and regions. */
     cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
+    /** Fiche 10: the nature of a public grouping, read for the companies' referential. */
+    banatic: (date: string) =>
+      `Source${NBSP}: DGCL, BANATIC (base nationale sur l’intercommunalité), fichier du ${date}, Licence Ouverte${NBSP}2.0${NBSP}: nature de groupements relevée pour le référentiel des sociétés.`,
+    /** Card 35: the national business register, read for the companies' referential. */
+    inpi: (periode: string) =>
+      `Source${NBSP}: INPI, registre national des entreprises (Licence de réutilisation des informations du registre national des entreprises), dans son état ${periode}${NBSP}: liens entre sociétés relevés pour le référentiel, chacun avec son document.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
       `Pays d’enregistrement des AS${NBSP}: fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
+    /** Card 51: the communes' SIREN numbers, by which a town hall is linked to its commune. */
+    decoupage: `Rattachements${NBSP}: API Découpage administratif (geo.api.gouv.fr), DINUM.`,
     iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `Données LEI${NBSP}: GLEIF.`,
     naturalEarth: `Fond de carte${NBSP}: Natural Earth (domaine public).`,
