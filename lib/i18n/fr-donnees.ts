@@ -53,6 +53,7 @@ export const donneesOuvertes = {
     "cloudflare-ipv4": "Adresses de Cloudflare, IPv4",
     "cloudflare-ipv6": "Adresses de Cloudflare, IPv6",
     fastly: "Adresses de Fastly",
+    "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
   },
   sourcesDates:
@@ -119,6 +120,8 @@ export const donneesOuvertes = {
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
       `Pays d’enregistrement des AS${NBSP}: fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
+    /** Card 51: the communes' SIREN numbers, by which a town hall is linked to its commune. */
+    decoupage: `Rattachements${NBSP}: API Découpage administratif (geo.api.gouv.fr), DINUM.`,
     iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `Données LEI${NBSP}: GLEIF.`,
     naturalEarth: `Fond de carte${NBSP}: Natural Earth (domaine public).`,

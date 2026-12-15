@@ -8,6 +8,7 @@ import path from "node:path";
 import { lireDila } from "./dila";
 import { gunzipBorne } from "./gzip";
 import type { Telechargeur } from "./sources";
+import { type IndexCommunes, lireListeCommunes, SANS_SIRENS, type Sirens, sirensDe } from "./territoires";
 import { validerListeFastly } from "./valider";
 import { lireZip } from "./zip";
 
@@ -43,6 +44,11 @@ const listePlages = (corps: Buffer): void => {
 };
 const listeFastly = (corps: Buffer): void => {
   if (validerListeFastly(JSON.parse(corps.toString("utf8")) as unknown).length === 0) throw new Error("liste vide");
+};
+
+/** The list of the communes with their SIREN (card 51): complete enough, or the last copy serves. */
+const listeCommunes = (corps: Buffer): void => {
+  lireListeCommunes(JSON.parse(corps.toString("utf8")) as unknown);
 };
 
 const RIR = (id: string, url: string): Source => ({
@@ -114,6 +120,14 @@ export const SOURCES: readonly Source[] = [
     url: "https://api.fastly.com/public-ip-list",
     frequence: "jour",
     verifier: listeFastly,
+  },
+  // Read once a week (its identifiers change with the communes), never republished (no written licence, card 51).
+  {
+    id: "communes-siren",
+    fiche: 51,
+    url: "https://geo.api.gouv.fr/communes?fields=nom,code,siren,codeEpci,codeDepartement&format=json",
+    frequence: "semaine",
+    verifier: listeCommunes,
   },
 ];
 
@@ -229,4 +243,21 @@ export async function telechargerSources(
     }
   }
   return etats;
+}
+
+/**
+ * The communes' SIREN of the day, from the copy among the day's sources. Without one (the download failed and no last
+ * copy serves), or with a copy that does not read, none: a town hall's commune is then found by its name and postcode
+ * only, and the source is said « en échec » among the day's readings.
+ */
+export function sirensDuJour(travail: string, etats: EtatSource[], index: IndexCommunes): Sirens {
+  const etat = etats.find((e) => e.id === "communes-siren");
+  if (etat === undefined || etat.etat === "en échec") return SANS_SIRENS;
+  try {
+    const corps = readFileSync(path.join(travail, "sources", etat.id), "utf8");
+    return sirensDe(lireListeCommunes(JSON.parse(corps) as unknown), index);
+  } catch {
+    Object.assign(etat, { etat: "en échec", date: null, octets: 0, sha256: null });
+    return SANS_SIRENS;
+  }
 }

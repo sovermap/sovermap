@@ -131,6 +131,7 @@ export function attributionsDe(
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
+      territoires === null || !telecharges.has("communes-siren") ? null : t.decoupage,
       iptoasn === null ? null : t.iptoasn,
       gleif === null ? null : t.gleif,
       t.naturalEarth,

@@ -55,6 +55,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "cloudflare-ipv4": "Cloudflare’s addresses, IPv4",
     "cloudflare-ipv6": "Cloudflare’s addresses, IPv6",
     fastly: "Fastly’s addresses",
+    "communes-siren": "Communes’ SIREN numbers (API Découpage administratif)",
     iptoasn: "IPtoASN",
   },
   sourcesDates:
@@ -117,6 +118,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>
       `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
+    decoupage: "Commune links: API Découpage administratif (geo.api.gouv.fr), DINUM.",
     iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
     gleif: `LEI data: GLEIF.`,
     naturalEarth: "Base map: Natural Earth (public domain).",

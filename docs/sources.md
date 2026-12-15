@@ -1362,6 +1362,7 @@ Chiffres du commit `6c62e508…` du 14/11/2026. Les positions changent à chaque
 - **Décision : retenue sous réserve, comme outil de rattachement** (SIREN → commune → EPCI → département → région).
   - Rien de l'API n'est republié tel quel : les codes et les noms affichés viennent du COG (fiche 52).
   - Jamais les contours, la position des mairies ni les codes postaux.
+  - **Lecture par la collecte** (15/12/2026, premier usage) : avec les autres sources du jour, au plus une fois par semaine, un seul appel (`/communes?fields=nom,code,siren,codeEpci,codeDepartement&format=json` ; `robots.txt` lu avant, rien d'interdit ; 3 633 570 octets le 15/12/2026, 34 969 entrées, un SIREN pour chacune des 34 875 communes du COG). Seuls trois identifiants sont utilisés (code INSEE, SIREN de la commune, SIREN de son EPCI), pour trouver la commune d'une mairie que son adresse ne dit pas. Rien n'en est gardé dans le dépôt, un artefact ni une donnée publiée : le fichier reste dans le cache des Actions, comme les autres sources. Réponse refusée si moins de 34 000 communes ont un SIREN ; une lecture en échec reprend la dernière copie gardée (dite « de la veille » dans `etat.json`) ; sans copie, la collecte s'en tient au nom et au code postal, et la source est dite « en échec ».
   - Réserve à lever : une licence écrite pour les données de l'API (question à la DINUM, plus tard, par une adresse sur sovermap.com).
 
 ### 52. Code officiel géographique au 01/01/2026 : communes, départements, régions, outre-mer (INSEE)

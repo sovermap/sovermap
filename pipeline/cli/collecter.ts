@@ -98,12 +98,12 @@ import {
 import { fusionnerSecondAvis, lireSecondAvis, type SecondAvis } from "../second-avis";
 import { agentUtilisateur, Telechargeur } from "../sources";
 import type { ResultatSpf } from "../spf";
-import { type EtatSource, releverManuel, telechargerSources } from "../telechargements";
+import { type EtatSource, releverManuel, sirensDuJour, telechargerSources } from "../telechargements";
 import { joursDeCollecte } from "../collectes";
 import { ligneEchecsParRegistre } from "../echecs-par-registre";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
 import { lireCopieAnnuaire } from "../annuaire-local";
-import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
+import { communesSeules, indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
 import { validerListeFastly } from "../valider";
 import { lireZip } from "../zip";
@@ -1047,9 +1047,10 @@ async function principal(): Promise<number> {
   const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux, (as) => ref.tableAs.as[String(as)]?.societe);
 
   // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
-  // (territoires/annuaire/, published by annuaire.yml) and the official communes of the COG (referentiels/cog/). Not a
-  // measured layer: computed again each day from these copies, after the comparison with yesterday, so it never enters
-  // the journal or the circuit breaker; a domain without a territory has none.
+  // (territoires/annuaire/, published by annuaire.yml), the official communes of the COG (referentiels/cog/) and their
+  // SIREN numbers (among the day's sources, card 51). Not a measured layer: computed again each day from these copies,
+  // after the comparison with yesterday, so it never enters the journal or the circuit breaker; a domain without a
+  // territory has none.
   const annuaire = o.donnees === undefined ? null : path.join(o.donnees, "territoires", "annuaire", "guichets.jsonl");
   // The offices' free text passes the control of personal data again (P13), counted with the others in etat.json.
   const ecartsGuichets: Ecarts = {};
@@ -1068,10 +1069,13 @@ async function principal(): Promise<number> {
   const dateCopie = copieLue?.fichiers.map((f) => f.date.slice(0, 10)).sort().at(-1) ?? null;
   const nomsParDomaine = new Map<string, string[]>([...b.etat.domaines.keys()].map((d) => [d, [d]]));
   for (const [nom, e] of b.etat.noms) nomsParDomaine.get(e.domaine)?.push(nom);
+  const cog = (fichier: string) => readFileSync(path.join(RACINE, "referentiels", "cog", fichier), "utf8");
+  const communesCog = indexCommunes(cog("communes-2026.csv"));
   const territoires = territoiresDesDomaines(
     nomsParDomaine,
     publies.guichets,
-    indexCommunes(readFileSync(path.join(RACINE, "referentiels", "cog", "communes-2026.csv"), "utf8")),
+    communesCog,
+    sirensDuJour(travail, sources, communesCog),
   );
   for (const [domaine, d] of b.etat.domaines) {
     const sans = { ...d };
@@ -1126,7 +1130,6 @@ async function principal(): Promise<number> {
   );
   // The territories' index (D.2): the régions and départements with their official names, then each département's
   // communes and groups of communes (pipeline/territoires-index.ts).
-  const cog = (fichier: string) => readFileSync(path.join(RACINE, "referentiels", "cog", fichier), "utf8");
   const nomsCog = lireNomsCog(cog("regions-2026.csv"), cog("departements-2026.csv"), cog("comer-2026.csv"));
   // Published, with the reference to cite, once the door of the site is open (the variable PORTE), never for a trial;
   // « en préparation » until then (pipeline/citer.ts).
@@ -1143,7 +1146,7 @@ async function principal(): Promise<number> {
   const fichiers: Fichiers = new Map([
     ...fragments("noms", b.etat.noms),
     ...fragments("domaines", b.etat.domaines),
-    ...indexTerritoires(b.etat, nomsCog),
+    ...indexTerritoires(b.etat, nomsCog, communesSeules(communesCog)),
     ...index(b.etat, {
       as: new Map(
         [...asVus].map((a) => {
@@ -1403,7 +1406,8 @@ async function principal(): Promise<number> {
             },
       disjoncteur: b.disjoncteur,
     },
-    // The territories' coverage (C.6): the published offices read, and the domains given a territory, by kind.
+    // The territories' coverage (C.6): the published offices read, and the domains given a territory, by kind. A site
+    // shared by a city and its group counts in both kinds, and once in `domaines`.
     territoires: {
       guichets: publies.guichets.length,
       lignesEcartees: publies.ecartees,

@@ -4,7 +4,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Reponse, Telechargeur } from "./sources";
-import { releverManuel, type Source, telechargerSources } from "./telechargements";
+import {
+  releverManuel,
+  sirensDuJour,
+  type Source,
+  SOURCES as SOURCES_DU_JOUR,
+  telechargerSources,
+} from "./telechargements";
+import { COMMUNES_SIREN_MIN, indexCommunes } from "./territoires";
 
 const dossiers: string[] = [];
 const temporaire = () => {
@@ -103,5 +110,44 @@ describe("the day's downloads", () => {
   it("says « en échec » when there is no copy at all", async () => {
     const r = await telechargerSources(faux({}), temporaire(), null, new Date(), SOURCES);
     expect(r.map((s) => s.etat)).toEqual(["en échec", "en échec"]);
+  });
+});
+
+describe("the communes' SIREN among the day's sources (card 51)", () => {
+  const source = SOURCES_DU_JOUR.filter((x) => x.id === "communes-siren");
+  const adresse = source[0]?.url ?? "";
+  const index = indexCommunes("typecom,com,dep,reg,ctcd,libelle,comparent\nCOM,10000,10,44,10D,Exemple-Ville,");
+  const liste = (nombre: number) =>
+    JSON.stringify(
+      Array.from({ length: nombre }, (_, i) => ({ code: String(10_000 + i), siren: String(210_000_000 + i) })),
+    );
+  const lire = async (reponse: string | null) => {
+    const travail = temporaire();
+    const etats = await telechargerSources(faux({ [adresse]: reponse }), travail, null, new Date(), source);
+    return { travail, etats, sirens: sirensDuJour(travail, etats, index) };
+  };
+
+  it("is read once a week, and serves the day's join", async () => {
+    expect(source.map((s) => `${s.fiche} ${s.frequence}`)).toEqual(["51 semaine"]);
+    const { etats, sirens } = await lire(liste(COMMUNES_SIREN_MIN));
+    expect(etats.map((s) => s.etat)).toEqual(["du jour"]);
+    expect(sirens.communes.get("210000000")?.code).toBe("10000");
+  });
+
+  it("gives no SIREN, and says the source failed, when the download fails or is too short, with no last copy", async () => {
+    for (const reponse of [null, liste(COMMUNES_SIREN_MIN - 1), "<html>Erreur</html>"]) {
+      const { etats, sirens } = await lire(reponse);
+      expect(etats.map((s) => s.etat)).toEqual(["en échec"]);
+      expect(sirens.communes.size).toBe(0);
+    }
+  });
+
+  it("gives none either, and says so, when the copy among the sources does not read", async () => {
+    const { travail, etats } = await lire(liste(COMMUNES_SIREN_MIN));
+    writeFileSync(path.join(travail, "sources", "communes-siren"), "[");
+    expect(sirensDuJour(travail, etats, index).communes.size).toBe(0);
+    expect(etats).toMatchObject([{ etat: "en échec", date: null, sha256: null }]);
+    // A day whose first half did not read the list has no such source at all.
+    expect(sirensDuJour(travail, [], index).communes.size).toBe(0);
   });
 });
