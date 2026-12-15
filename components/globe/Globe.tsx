@@ -276,6 +276,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
       placeesDans = "";
+      // Places held from the fallback font's sizes are not kept: placed afresh, as the early script does.
+      memoire.clear();
       mettreAJour(true);
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their

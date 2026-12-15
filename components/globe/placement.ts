@@ -37,11 +37,11 @@ const ECARTS = [9, 30, 54, 82, 114, 150] as const;
 /**
  * The room (px) a spot needs: between two plates, to another point, between a plate and a leader line, from a line to a
  * point, then to the frame (sides, top, bottom). A new spot asks for more than it takes to keep one already held: a
- * plate leaves it when it covers another plate or a point, never for a pixel more or less (a line that brushes it, a
- * point passing by, a slight slide past the frame).
+ * plate leaves it when it covers another plate or a point, or would pass the frame (the buttons sit just under it),
+ * never for a line that brushes it or a point passing by.
  */
 type Marges = readonly [plaque: number, point: number, trait: number, passe: number, cote: number, haut: number, bas: number];
-const GARDEE: Marges = [0, 2, -3, 0, -6, -6, -6];
+const GARDEE: Marges = [1, 2, -3, 0, 0, 0, 0];
 
 const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 /** Two segments cross (touching at an end does not count). */
