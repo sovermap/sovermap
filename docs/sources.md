@@ -1503,6 +1503,7 @@ Précisions de cette relecture :
 - **IGN** (fiche 53) : « Fond de carte : IGN, ADMIN EXPRESS COG CARTO PE, édition <mois année>, Licence Ouverte 2.0 ; contours simplifiés par Sovermap ».
 - **AMF, diffusée par la DILA** (fiche 67) : « Source : Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu « INFO-FINANCIERE » de data.gouv.fr), Licence Ouverte : faits relevés pour le référentiel des sociétés » ; suivie, depuis le 14/12/2026, de la période des documents cités (« documents du … au … » ; la collecte n'y lit rien ; clé `amf`). La version de la licence n'est pas affichée par le jeu : elle n'est pas écrite.
 - **DGCL, BANATIC** (fiche 10) : « Source : DGCL, BANATIC (base nationale sur l'intercommunalité), fichier du <date>, Licence Ouverte 2.0 : nature de groupements relevée pour le référentiel des sociétés » (clé `banatic`, 14/12/2026).
+- **INPI** (fiche 35) : « Source : INPI, registre national des entreprises (Licence de réutilisation des informations du registre national des entreprises), dans son état du <date> : liens entre sociétés relevés pour le référentiel, chacun avec son document » (clé `inpi`, 15/12/2026).
 - **DINUM** (fiche 55), si les démarches sont montrées : « Source : DINUM, Observatoire de la qualité des démarches en ligne, édition <n> (<mois année>), Licence Ouverte 2.0 ».
 
 **De courtoisie :**

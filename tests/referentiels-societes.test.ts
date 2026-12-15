@@ -4599,7 +4599,7 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
   });
 });
 
-// Version 0.21, lot 17 (14/12/2026, chantier 7): two links at one producer get a second one; the RIPE, which IPtoASN
+// Version 0.21, lot 17 (14/12/2026, chantier 7): three links at one producer get a second one; the RIPE, which IPtoASN
 // relays, never counts as a second producer.
 describe("the referentials 0.21 and 0.14, lot 17", () => {
   it("makes Infomaniak's network and the two joint authorities « confirmé » on a producer of their own", () => {

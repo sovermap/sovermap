@@ -23,10 +23,7 @@ const INDEPENDANTE = [
 
 /** [French, English], by the company's key in the referential. */
 const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
-  "fbw-networks": [
-    "Contrôlée à parts égales par deux sociétés.",
-    "Jointly controlled by two companies in equal shares.",
-  ],
+  "fbw-networks": ["Détenue à parts égales par deux sociétés.", "Owned in equal shares by two companies."],
   fortytwo: UNE_PERSONNE,
   "cloudflare-inc": ["Contrôlée par ses fondateurs.", "Controlled by its founders."],
   thales: [

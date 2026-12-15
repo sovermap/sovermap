@@ -3631,7 +3631,7 @@
           "lu_le": "2026-12-15"
         }
       ],
-      "note": "Au sommet, « probable » : deux associées à parts égales ; aucune ne la consolide seule, et un contrôle conjoint s'écrit comme un sommet (règle du 09/12/2026). Un seul producteur, la société. Depuis le 29/05/2026, la présidence est tenue par une société de SIREN 933222911, désignée par ce numéro (le registre et la fiche de Sirene écrivent 933222991, qui n'est pas valide) : une présidence n'est pas une détention. Quantum Pulse : SIREN 883890238. La marque est « Fiberway ».",
+      "note": "Au sommet, « probable » : deux associées à parts égales ; aucun document lu ne dit que l'une la consolide seule, et un contrôle conjoint s'écrit comme un sommet (règle du 09/12/2026). Un seul producteur, la société. Depuis le 29/05/2026, la présidence est tenue par une société de SIREN 933222911, désignée par ce numéro (le registre et la fiche de Sirene écrivent 933222991, qui n'est pas valide) : une présidence n'est pas une détention. Quantum Pulse : SIREN 883890238. La marque est « Fiberway ».",
       "controle": "détenue à parts égales par deux sociétés, Rackway Holding et Quantum Pulse"
     },
     "nova-telecommunications-media": {
@@ -4403,7 +4403,7 @@
           "lu_le": "2026-12-15"
         }
       ],
-      "note": "Maison mère : JB Concept (Échirolles), associée unique au 01/09/2023. Document de plus de deux ans : « probable ». Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer, et la présidence reste tenue par la société Ephigé, qui présidait aussi JB Concept en 2023. La direction générale (D.G.I.T. et Valor Concept) n'est pas une détention. La maison mère de JB Concept n'est pas établie."
+      "note": "Maison mère : JB Concept (Échirolles), associée unique au 01/09/2023. Document de plus de deux ans : « probable ». Les comptes clos le 30/06/2025 mentionnent toujours une associée unique, sans la nommer, et la présidence reste tenue par la société de SIREN 822644787, qui présidait aussi JB Concept en 2023. La direction générale (sociétés de SIREN 504956095 et 922695929) n'est pas une détention. La maison mère de JB Concept n'est pas établie."
     },
     "itinsell-cloud-sas": {
       "nom": "ITinSell Cloud",
@@ -6308,7 +6308,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 15/12/2026. Essayé : GLEIF (parent direct Adrenaline Holding, SIREN 882210040, relation « ENTITY_SUPPLIED_ONLY » : déclaration de l'entité, mise à jour le 11/02/2026, sans second producteur) et Sirene, qui inscrit la présidence à une autre société de portefeuille, Lucent Holding SAS (SIREN 102335361) : les deux déclarations ne concordent pas, et une présidence n'est pas une détention. Aucun lien n'est écrit (décision du 04/12/2026, maintenue le 15/12/2026). Lu au registre national des entreprises le 15/12/2026 : Adrenaline Holding la présidait en 2022 et en 2025, Lucent Holding la préside aujourd'hui, et a reçu le 18/06/2026 les actions d'Adrenaline Partners ; la déclaration à GLEIF, antérieure, n'est pas retenue seule. La relation GLEIF est relue ce jour, inchangée. À lire : les comptes consolidés de Lucent Holding SAS, quand ils existeront."
+      "note": "Maison mère non trouvée au 15/12/2026. Essayé : GLEIF (parent direct Adrenaline Holding, SIREN 882210040, relation « ENTITY_SUPPLIED_ONLY » : déclaration de l'entité, mise à jour le 11/02/2026, sans second producteur) et Sirene, qui inscrit la présidence à une autre société de portefeuille, Lucent Holding SAS (SIREN 102335361) : les deux déclarations ne concordent pas, et une présidence n'est pas une détention. Aucun lien n'est écrit (décision du 04/12/2026, maintenue le 15/12/2026). Lu au registre national des entreprises le 15/12/2026 : Adrenaline Holding la présidait en 2022 et en 2025, Lucent Holding la préside aujourd'hui, et a reçu le 18/06/2026 les actions d'Adrenaline Partners (sauf un reliquat) ; aucun document lu ne dit qu'Adrenaline Partners détient Adrenaline Holding ; la déclaration à GLEIF, antérieure, n'est pas retenue seule. La relation GLEIF est relue ce jour, inchangée. À lire : les comptes consolidés de Lucent Holding SAS, quand ils existeront."
     },
     "artefact-sarl": {
       "nom": "Artefact",
@@ -6767,7 +6767,7 @@
           "lu_le": "2026-12-14"
         }
       ],
-      "note": "Organisme public : aucune société au-dessus. Un syndicat mixte réunit par la loi des collectivités territoriales et des établissements publics (code général des collectivités territoriales) ; ses membres n'ont pas été lus. Deux producteurs : Sirene (INSEE) et BANATIC (DGCL)."
+      "note": "Organisme public : aucune société au-dessus. Un syndicat mixte réunit par la loi des collectivités territoriales et des établissements publics (code général des collectivités territoriales) ; ses membres n'ont pas été lus. Deux producteurs : Sirene (INSEE) et BANATIC (DGCL). Ils donnent des dates de création différentes (30/01/1998 à Sirene, 30/06/1998 à BANATIC) ; la nature du syndicat concorde."
     },
     "celeonet": {
       "nom": "Celeonet",
@@ -6952,7 +6952,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 15/12/2026. Essayé : Sirene (organes de direction inscrits : une présidence ou une direction n'est pas une détention). Les statuts, la liste des associés et les comptes déposés diraient qui la détient : non lus. Lu au registre national des entreprises le 15/12/2026 : en janvier 2013, une personne physique détenait les 800 actions ; les statuts déposés en 2018 ne nomment aucun actionnaire ; le registre inscrit toujours un associé unique, sans le nommer. Aucun document récent ne dit qui la détient."
+      "note": "Maison mère non trouvée au 15/12/2026. Essayé : Sirene (organes de direction inscrits : une présidence ou une direction n'est pas une détention). Lu au registre national des entreprises le 15/12/2026 : en janvier 2013, une personne physique détenait les 800 actions ; les statuts déposés en 2018 ne nomment aucun actionnaire ; le registre inscrit toujours un associé unique, sans le nommer. Aucun document récent ne dit qui la détient."
     },
     "covage-infra": {
       "nom": "Covage Infra",
@@ -9067,7 +9067,7 @@
         }
       ],
       "sources_mere": [],
-      "note": "Maison mère non trouvée au 15/12/2026. Numéro SIREN non relevé : aucun des documents lus ne le donne. Essayé : les décisions et les comptes déposés par Alpilink Cloud. La présidence de JB Concept était tenue par Ephigé en 2023 : une présidence n'est pas une détention."
+      "note": "Maison mère non trouvée au 15/12/2026. Numéro SIREN non relevé : aucun des documents lus ne le donne. Essayé : les décisions et les comptes déposés par Alpilink Cloud. La présidence de JB Concept était tenue en 2023 par la société de SIREN 822644787 : une présidence n'est pas une détention."
     }
   }
 }
