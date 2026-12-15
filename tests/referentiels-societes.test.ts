@@ -4617,8 +4617,9 @@ describe("the referentials 0.21 and 0.14, lot 17", () => {
         if (x.url.includes("tabular-api")) expect(new URL(x.url).searchParams.get("columns")).not.toMatch(/Président/);
     }
     for (const ligne of Object.values(tableAs.as)) {
-      const h = ligne.sources.map((x) => new URL(x.url).hostname);
-      expect(h.includes("iptoasn.com") && h.includes("rdap.db.ripe.net") && h.length === 2).toBe(false);
+      // Exact host names, as a set (not a search inside an address).
+      const h = new Set(ligne.sources.map((x) => new URL(x.url).hostname));
+      expect(h.has("iptoasn.com") && h.has("rdap.db.ripe.net") && ligne.sources.length === 2).toBe(false);
     }
   });
 
