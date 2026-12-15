@@ -20,6 +20,15 @@ const revenu = (page: Page) =>
     .poll(() => page.evaluate(() => (history.state as { sovermapMenu?: boolean } | null)?.sovermapMenu === true))
     .toBe(false);
 
+/** Opening marks the history a moment after the click (the disclosure's « toggle » comes later): « back » waits for it. */
+const ouvrir = async (page: Page) => {
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => (history.state as { sovermapMenu?: boolean } | null)?.sovermapMenu === true))
+    .toBe(true);
+};
+
 test.beforeEach(({}, info) => {
   test.skip(!telephone(info), "le menu compact n'existe qu'au téléphone");
 });
@@ -66,13 +75,12 @@ test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page"
   await sommaire(page).click();
   expect(await ouvert(page)).toBeNull();
   await revenu(page);
-  await sommaire(page).click();
+  await ouvrir(page);
   await page.keyboard.press("Escape");
   expect(await ouvert(page)).toBeNull();
   await expect(sommaire(page)).toBeFocused();
   await revenu(page);
-  await sommaire(page).click();
-  await expect(panneau(page)).toBeVisible();
+  await ouvrir(page);
   await page.goBack();
   await expect.poll(() => ouvert(page)).toBeNull();
   expect(new URL(page.url()).pathname).toBe("/societes");
@@ -81,8 +89,7 @@ test("menu : le bouton, Échap et « retour » le ferment, sans quitter la page"
 test("menu : rouvert aussitôt fermé, avant que son « retour » arrive, il reste ouvert", async ({ page }) => {
   await aller(page, "/methode");
   await aller(page, "/societes");
-  await sommaire(page).click();
-  await expect(panneau(page)).toBeVisible();
+  await ouvrir(page);
   // Closing asks the browser for « back », which arrives a moment later: opened again in between.
   await sommaire(page).evaluate((s: HTMLElement) => {
     s.click();
@@ -125,8 +132,7 @@ test("menu : la page courante choisie le ferme, et « retour » garde son sens",
   await panneau(page).getByRole("link", { name: fr.coque.navigation.societes, exact: true }).click();
   await expect.poll(() => ouvert(page)).toBeNull();
   await revenu(page);
-  await sommaire(page).click();
-  await expect(panneau(page)).toBeVisible();
+  await ouvrir(page);
   await page.goBack();
   await expect.poll(() => ouvert(page)).toBeNull();
   expect(new URL(page.url()).pathname).toBe("/societes");
