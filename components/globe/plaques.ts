@@ -32,6 +32,8 @@ export type EntreePlaques = {
   /** The country whose plate has the keyboard focus, if any. */
   codeActif: string | undefined;
   memoire: Memoire;
+  /** The globe swings by itself: the plates only follow their points, none comes and none goes. */
+  fige?: boolean;
 };
 
 export type SortiePlaques = {
@@ -61,7 +63,8 @@ export function calculerPlaques(e: EntreePlaques): SortiePlaques {
     const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
     // « Facing » from 0.05: with France at the centre, the United States stand at the very edge of the globe (about 70 degrees
     // away), and their plate stays on it (chantier 6, D.1) instead of leaving at the first grazing view.
-    const v = dedans && q.face > 0.05 ? 1 : 0;
+    // A plate that is there while the globe swings stays, were its country a hair past the edge.
+    const v = (dedans && q.face > 0.05) || (e.fige && e.memoire.has(f.code)) ? 1 : 0;
     visibilite.set(f.code, v);
     const t = e.taille(f.code);
     if (v === 1 && t) {
@@ -84,7 +87,7 @@ export function calculerPlaques(e: EntreePlaques): SortiePlaques {
     }
     if (morceau.length > 1) filsEcran.push(morceau);
   }
-  const places = placer(ancres, filsEcran, { largeur: w, hauteur: h, basLibre: 8 }, e.memoire, { x: w / 2, y: h / 2 });
+  const places = placer(ancres, filsEcran, { largeur: w, hauteur: h, basLibre: 8 }, e.memoire, { x: w / 2, y: h / 2 }, e.fige);
   return { places, visibilite, filsEcran };
 }
 

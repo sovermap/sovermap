@@ -12,6 +12,9 @@ import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
 
+/** The countries whose English name takes « the » after « in ». */
+const AVEC_ARTICLE: ReadonlySet<string> = new Set(["AE", "BS", "GB", "IM", "KY", "MV", "NL", "PH", "US", "VG"]);
+
 export const en = {
   site: {
     name: "Sovermap",
@@ -275,6 +278,9 @@ export const en = {
     niveaux: { confirmé: "confirmed", probable: "probable", "non déterminé": "undetermined" },
     /** A company and its country: “Celeste · France”. */
     societe: (nom: string, pays: string) => `${nom} · ${pays}`,
+    /** Beside a company whose parent's country gives its category: “Celeste · France (parent company in the Netherlands)”. */
+    societeSousMere: (societe: string, codeMere: string, paysMere: string) =>
+      `${societe} (parent company in ${AVEC_ARTICLE.has(codeMere) ? "the " : ""}${paysMere})`,
     /** An AS: “AS34177”, and its holder when the day's index publishes it. */
     as: (numero: number, titulaire: string | null) =>
       titulaire === null ? `AS${numero}` : `AS${numero} · ${titulaire}`,

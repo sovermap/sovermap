@@ -3,8 +3,10 @@
 // A label is a small plate with a solid ground: it stays readable over the page as over the globe. It stands beside its
 // point (a short gap, no line); when that spot is taken, it goes farther and a thin leader line joins it to its point.
 // Never two plates overlap, never a plate covers a point, a leader line never crosses another one nor a plate, and a
-// plate keeps off the threads. A plate keeps the way it was placed (its direction and its distance) while it stays
-// valid: the labels follow their points without any jump, and change place only when something comes in their way.
+// plate looks for a spot off the threads. Once placed, it keeps the way it was placed (its direction and its distance)
+// while it covers neither a plate nor a point: a thread that comes under it is no reason to move (the globe swings by
+// itself at rest, and nothing jumps by itself). The labels follow their points and change place only when something
+// comes in their way.
 
 export type Point = { x: number; y: number };
 export type Segment = { x1: number; y1: number; x2: number; y2: number };
@@ -32,7 +34,14 @@ const DIRECTIONS = [
 ] as const;
 /** The gaps between a point and its plate: the first touches it (no line), the others carry a leader line. */
 const ECARTS = [9, 30, 54, 82, 114, 150] as const;
-const MARGE = 3;
+/**
+ * The room (px) a spot needs: between two plates, to another point, between a plate and a leader line, from a line to a
+ * point, then to the frame (sides, top, bottom). A new spot asks for more than it takes to keep one already held: a
+ * plate leaves it when it covers another plate or a point, or would pass the frame (the buttons sit just under it),
+ * never for a line that brushes it or a point passing by.
+ */
+type Marges = readonly [plaque: number, point: number, trait: number, passe: number, cote: number, haut: number, bas: number];
+const GARDEE: Marges = [1, 2, -3, 0, 0, 0, 0];
 
 const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 /** Two segments cross (touching at an end does not count). */
@@ -89,24 +98,26 @@ export type Cadre = { largeur: number; hauteur: number; basLibre: number; haut?:
 /**
  * Places the plates, in the order of `ancres` (the first have the first choice of their spot). `centre` (the middle of the
  * globe or of the map) orients the preference: a plate goes first away from the centre, so that it sits on the page
- * rather than over the sphere. A plate that finds no spot at all is left out (the table below the scene lists every country).
+ * rather than over the sphere. The first of the list (France, or the plate that has the keyboard focus) is served before
+ * all; then the plates that hold a spot keep it before the others look for one: a plate that comes into view never pushes
+ * away one that is read. A plate that finds no spot at all is left out (the table below the scene lists every country).
+ * `fige` (the globe swings by itself): a plate that was not there does not come.
  */
-export function placer(ancres: readonly Ancre[], fils: readonly Point[][], cadre: Cadre, memoire: Memoire, centre: Point): Place[] {
+export function placer(ancres: readonly Ancre[], fils: readonly Point[][], cadre: Cadre, memoire: Memoire, centre: Point, fige = false): Place[] {
   const points = ancres.map((a) => ({ x: a.x, y: a.y }));
   const posees: Place[] = [];
-  const haut = cadre.haut ?? 4;
-  const dansLeCadre = (b: Boite) => b.x >= 4 && b.x + b.l <= cadre.largeur - 4 && b.y >= haut && b.y + b.h <= cadre.hauteur - cadre.basLibre;
+  const neuve: Marges = [3, 5, 2, 5, 4, cadre.haut ?? 4, cadre.basLibre];
   /** The hard rules: inside the frame, over no plate, no point, no leader line. */
-  const valide = (a: Ancre, b: Boite, ligne: Segment | null, souple: boolean): boolean => {
-    if (!dansLeCadre(b)) return false;
+  const valide = (a: Ancre, b: Boite, ligne: Segment | null, [plaque, point, trait, passe, cote, haut, bas]: Marges): boolean => {
+    if (b.x < cote || b.x + b.l > cadre.largeur - cote || b.y < haut || b.y + b.h > cadre.hauteur - bas) return false;
     for (const p of posees) {
-      if (chevauchent(b, p, MARGE)) return false;
-      if (ligne && toucheBoite(ligne.x1, ligne.y1, ligne.x2, ligne.y2, p, 2)) return false;
-      if (p.ligne && toucheBoite(p.ligne.x1, p.ligne.y1, p.ligne.x2, p.ligne.y2, b, 2)) return false;
+      if (chevauchent(b, p, plaque)) return false;
+      if (ligne && toucheBoite(ligne.x1, ligne.y1, ligne.x2, ligne.y2, p, trait)) return false;
+      if (p.ligne && toucheBoite(p.ligne.x1, p.ligne.y1, p.ligne.x2, p.ligne.y2, b, trait)) return false;
       if (ligne && p.ligne && seCroisent(ligne, p.ligne)) return false;
     }
-    for (const q of points) if ((q.x !== a.x || q.y !== a.y) && contient(q, b, 5)) return false;
-    if (contient({ x: a.x, y: a.y }, b, 3)) return false;
+    for (const q of points) if ((q.x !== a.x || q.y !== a.y) && contient(q, b, point)) return false;
+    if (contient(a, b, 3)) return false;
     if (ligne) {
       for (const q of points) {
         if (q.x === a.x && q.y === a.y) continue;
@@ -115,40 +126,57 @@ export function placer(ancres: readonly Ancre[], fils: readonly Point[][], cadre
         const dy = ligne.y2 - ligne.y1;
         const l2 = dx * dx + dy * dy || 1;
         const t = Math.max(0, Math.min(1, ((q.x - ligne.x1) * dx + (q.y - ligne.y1) * dy) / l2));
-        if (Math.hypot(q.x - (ligne.x1 + t * dx), q.y - (ligne.y1 + t * dy)) < 5) return false;
+        if (Math.hypot(q.x - (ligne.x1 + t * dx), q.y - (ligne.y1 + t * dy)) < passe) return false;
       }
     }
-    if (!souple && surUnFil(fils, b, 3)) return false;
     return true;
   };
-  for (const a of ancres) {
-    const sortant = Math.atan2(a.y - centre.y, a.x - centre.x);
+  const essayer = (a: Ancre, k: number, e: number, marges: Marges): Place | null => {
+    const b = boite(a, k, ECARTS[e] ?? 150);
+    const ligne = e === 0 ? null : ligneVers(a, b);
+    return valide(a, b, ligne, marges) ? { code: a.code, ...b, ligne, essai: e * 8 + k } : null;
+  };
+  // A plate with no leader line tries only the spots against its point, and forgets a remembered spot at the end of one.
+  const ecartsPermis = (a: Ancre) => (a.sansLigne === true ? 1 : ECARTS.length);
+  const garder = (a: Ancre): Place | null => {
+    const avant = memoire.get(a.code);
+    return avant !== undefined && Math.floor(avant / 8) < ecartsPermis(a) ? essayer(a, avant % 8, Math.floor(avant / 8), GARDEE) : null;
+  };
+  /** A new spot: off the threads if there is one, over them otherwise. */
+  const chercher = (a: Ancre): Place | null => {
+    // The point at the very centre (France, at rest) has no outward side: it is taken as east, never left to the last
+    // digit of a rounding, which would send its plate to the other side from one drawing to the next.
+    const dx = a.x - centre.x;
+    const dy = a.y - centre.y;
+    const sortant = Math.hypot(dx, dy) < 1 ? 0 : Math.atan2(dy, dx);
     // The directions by closeness to « away from the centre »: the plate goes outward first.
     const rang = DIRECTIONS.map((d, k) => {
       let delta = Math.abs(Math.atan2(d[1], d[0]) - sortant);
       if (delta > Math.PI) delta = 2 * Math.PI - delta;
       return { k, delta };
     }).sort((p, q) => p.delta - q.delta);
-    const essayer = (k: number, e: number, souple: boolean): Place | null => {
-      const b = boite(a, k, ECARTS[e] ?? 150);
-      const ligne = e === 0 ? null : ligneVers(a, b);
-      return valide(a, b, ligne, souple) ? { code: a.code, ...b, ligne, essai: e * 8 + k } : null;
-    };
-    let choix: Place | null = null;
-    // A plate with no leader line tries only the spots against its point, and forgets a remembered spot at the end of one.
-    const ecartsPermis = a.sansLigne === true ? 1 : ECARTS.length;
-    const avant = memoire.get(a.code);
-    const avantPermis = avant !== undefined && Math.floor(avant / 8) < ecartsPermis ? avant : undefined;
-    for (const souple of [false, true]) {
-      if (avantPermis !== undefined) choix = essayer(avantPermis % 8, Math.floor(avantPermis / 8), souple);
-      if (choix) break;
-      for (let e = 0; e < ecartsPermis && !choix; e += 1) for (const { k } of rang) if ((choix = essayer(k, e, souple))) break;
-      if (choix) break;
-    }
-    if (choix) {
-      memoire.set(a.code, choix.essai);
-      posees.push(choix);
-    } else memoire.delete(a.code);
+    for (const souple of [false, true])
+      for (let e = 0; e < ecartsPermis(a); e += 1)
+        for (const { k } of rang) {
+          const p = essayer(a, k, e, neuve);
+          if (p && (souple || !surUnFil(fils, p, 3))) return p;
+        }
+    return null;
+  };
+  const retenir = (p: Place) => {
+    posees.push(p);
+    memoire.set(p.code, p.essai);
+  };
+  const attente: Ancre[] = [];
+  for (const a of ancres) {
+    const p = garder(a) ?? (a === ancres[0] ? chercher(a) : null);
+    if (p) retenir(p);
+    else attente.push(a);
+  }
+  for (const a of attente) {
+    const p = fige && !memoire.has(a.code) ? null : chercher(a);
+    if (p) retenir(p);
+    else memoire.delete(a.code);
   }
   for (const code of [...memoire.keys()]) if (!ancres.some((a) => a.code === code)) memoire.delete(code);
   return posees;

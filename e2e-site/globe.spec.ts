@@ -393,6 +393,102 @@ test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une pla
   expect([...vus]).toEqual([]);
 });
 
+/** The plates that are seen, by country, where each stands in the scene's box. */
+type Releve = Record<string, { x: number; y: number }>;
+
+const releverLesPlaques = (page: Page) =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      [...document.querySelectorAll<HTMLElement>(".scene .etiquette-pays[data-visible='oui']")].map((p) => {
+        const m = new DOMMatrixReadOnly(p.style.transform);
+        return [p.dataset["code"] ?? "", { x: m.m41, y: m.m42 }];
+      }),
+    ),
+  );
+
+/** The plates that came, went, or stand more than `marge` px from where they were. */
+function ecartsEntre(avant: Releve, apres: Releve, marge: number): string[] {
+  return [...new Set([...Object.keys(avant), ...Object.keys(apres)])].flatMap((code) => {
+    const a = avant[code];
+    const b = apres[code];
+    if (!a) return [`${code} arrive`];
+    if (!b) return [`${code} part`];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    return d > marge ? [`${code} saute de ${Math.round(d)} px`] : [];
+  });
+}
+
+// Nothing moves by itself (chantier 7, the final audit): the swing at rest is left on here (the tests of the still image
+// and of the arrival switch it off). The made-up state crowds Europe (scripts/donnees-essai.ts).
+for (const taille of [
+  { nom: "1366 × 768", largeur: 1366, hauteur: 768 },
+  { nom: "1920 × 1080", largeur: 1920, hauteur: 1080 },
+  { nom: "téléphone", largeur: 0, hauteur: 0 },
+]) {
+  test(`globe (${taille.nom}) : quand le globe respire, aucune plaque ne saute, n'arrive ni ne part ; « Recentrer » les remet à leur place`, async ({
+    page,
+  }, info) => {
+    test.skip((taille.largeur === 0) !== telephone(info), "une taille par appareil");
+    test.slow();
+    if (taille.largeur > 0) await page.setViewportSize({ width: taille.largeur, height: taille.hauteur });
+    // The map is held back: the plates are noted on the still image, before the first image of the 3D.
+    let lacher = () => {};
+    const tenue = new Promise<void>((fin) => (lacher = fin));
+    await page.route("**/globe/monde.json", async (route) => {
+      await tenue;
+      await route.continue();
+    });
+    await page.goto("/");
+    const scene = page.locator(".scene");
+    await expect(scene).toHaveAttribute("data-pose", "oui");
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise((fin) => requestAnimationFrame(fin))));
+    const depart = await releverLesPlaques(page);
+    expect(Object.keys(depart).length).toBeGreaterThanOrEqual(3);
+    // Every writing of a plate is kept: a jump there and back between two looks would be seen too.
+    await page.evaluate(() => {
+      const vus: Record<string, { x: number; y: number } | null>[] = [];
+      (window as unknown as { __ecrits: typeof vus }).__ecrits = vus;
+      new MutationObserver(() => {
+        vus.push(
+          Object.fromEntries(
+            [...document.querySelectorAll<HTMLElement>(".scene .etiquette-pays")].map((p) => {
+              const m = new DOMMatrixReadOnly(p.style.transform);
+              return [p.dataset["code"] ?? "", p.dataset["visible"] === "oui" ? { x: m.m41, y: m.m42 } : null];
+            }),
+          ),
+        );
+      }).observe(document.querySelector(".scene")!, { subtree: true, attributeFilter: ["style", "data-visible"] });
+    });
+    lacher();
+    await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+    test.skip(
+      (await scene.getAttribute("data-etat")) === "repli",
+      "WebGL absent dans cet environnement : le globe ne respire pas (échec de l'environnement, pas du site)",
+    );
+    await page.waitForTimeout(6000);
+    // The globe did swing (else the proof would be empty) ...
+    const origine = JSON.parse((await scene.getAttribute("data-fils")) ?? "{}").origine as { lon: number };
+    expect(Math.abs(((await lireVue(page))?.lon ?? origine.lon) - origine.lon)).toBeGreaterThan(0.1);
+    // ... and no plate did anything but follow its point, by a few pixels at most.
+    const ecrits = await page.evaluate(
+      () => (window as unknown as { __ecrits: Record<string, { x: number; y: number } | null>[] }).__ecrits,
+    );
+    const vus = new Set(
+      ecrits.flatMap((e) =>
+        ecartsEntre(depart, Object.fromEntries(Object.entries(e).flatMap(([c, p]) => (p ? [[c, p]] : []))), 8),
+      ),
+    );
+    expect([...vus]).toEqual([]);
+    // A turn of the globe (the plates go with their countries), then « Recentrer »: every plate is back where it was.
+    await scene.focus();
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(800);
+    expect(ecartsEntre(depart, await releverLesPlaques(page), 8)).not.toEqual([]);
+    await page.getByRole("button", { name: fr.globe.recentrer }).click();
+    await expect.poll(async () => ecartsEntre(depart, await releverLesPlaques(page), 1.5), { timeout: 10_000 }).toEqual([]);
+  });
+}
+
 test("globe : « − », « + » et « Recentrer » (et « Explorer ») sont des cibles de 44 px au moins (D.4)", async ({
   page,
 }) => {

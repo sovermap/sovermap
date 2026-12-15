@@ -9,6 +9,26 @@ import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
 
+/** « in » before a country's name, for the countries of the parent companies of the tables (a test holds the list). */
+const DANS_LE_PAYS: Readonly<Record<string, string>> = {
+  AT: "en Autriche",
+  CA: "au Canada",
+  CH: "en Suisse",
+  CZ: "en Tchéquie",
+  DE: "en Allemagne",
+  FR: "en France",
+  GB: "au Royaume-Uni",
+  HU: "en Hongrie",
+  IT: "en Italie",
+  JE: "à Jersey",
+  JP: "au Japon",
+  LT: "en Lituanie",
+  LU: "au Luxembourg",
+  NL: "aux Pays-Bas",
+  SE: "en Suède",
+  US: "aux États-Unis",
+};
+
 export const fr = {
   site: {
     name: "Sovermap",
@@ -272,6 +292,14 @@ export const fr = {
     niveaux: { confirmé: "confirmé", probable: "probable", "non déterminé": "non déterminé" },
     /** A company and its country: « Celeste · France ». */
     societe: (nom: string, pays: string) => `${nom} · ${pays}`,
+    /**
+     * Beside a company whose parent's country gives its category: « Celeste · France (maison mère aux Pays-Bas) ». A
+     * country not listed above keeps the plain form, « maison mère : … ».
+     */
+    societeSousMere: (societe: string, codeMere: string, paysMere: string) => {
+      const dans = DANS_LE_PAYS[codeMere];
+      return `${societe} (maison mère${dans === undefined ? `${NBSP}: ${paysMere}` : ` ${dans}`})`;
+    },
     /** An AS: « AS34177 », and its holder when the day's index publishes it. */
     as: (numero: number, titulaire: string | null) =>
       titulaire === null ? `AS${numero}` : `AS${numero} · ${titulaire}`,

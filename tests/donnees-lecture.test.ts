@@ -1,7 +1,7 @@
 // Tests of the site's reading of the data (brief B.9, lib/donnees/lecture.ts): a made-up branch « donnees », no network,
 // a made-up account name, and a stand-in for Next's data cache.
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { jsonStable } from "@/pipeline/publication";
 import {
   adresseDonnees,
@@ -127,7 +127,9 @@ describe("the site's reading of the data (B.9)", () => {
     expect(adresseDonnees("etat.json", OUVERT)).toBe(`${RACINE}etat.json`);
     expect(adresseDonnees("noms/ab/cd.1.json", OUVERT)).toBe(`${RACINE}noms/ab/cd.1.json`);
     // A deployment built from a publication reads that very commit, which never changes (chantier 7, B.1).
-    expect(adresseDonnees("etat.json", OUVERT, "a".repeat(40))).toBe(RACINE.replace("/donnees/", `/${"a".repeat(40)}/`) + "etat.json");
+    expect(adresseDonnees("etat.json", OUVERT, "a".repeat(40))).toBe(
+      RACINE.replace("/donnees/", `/${"a".repeat(40)}/`) + "etat.json",
+    );
     expect(adresseDonnees("etat.json", OUVERT, "main")).toBe(`${RACINE}etat.json`);
     for (const chemin of ["../etat.json", "noms/../etat.json", "Etat.json", "etat.txt", "/etat.json", "noms/ab/"]) {
       expect(adresseDonnees(chemin, OUVERT)).toBeNull();
@@ -262,8 +264,38 @@ describe("the site's reading of the data (B.9)", () => {
     const g = github();
     g.fichiers.set("etat.json", 500);
     const { l } = lecteur(g, { exiger: true });
-    await expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
-    expect(g.lus).toEqual(["etat.json", "etat.json", "etat.json"]);
+    vi.useFakeTimers();
+    try {
+      const fin = expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
+      await vi.runAllTimersAsync();
+      await fin;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(g.lus).toEqual(["etat.json", "etat.json", "etat.json", "etat.json", "etat.json"]);
+  });
+
+  it("while the pages are prepared, a read that fails twice then answers does not stop the build", async () => {
+    const g = github();
+    publier(g, "2026-11-22");
+    const reponses = g.fetch;
+    let manquees = 2;
+    g.fetch = async (adresse, init) => {
+      if (manquees > 0) {
+        manquees -= 1;
+        throw new DOMException("timeout", "TimeoutError");
+      }
+      return reponses(adresse, init);
+    };
+    const { l } = lecteur(g, { exiger: true });
+    vi.useFakeTimers();
+    try {
+      const lu = l.etat();
+      await vi.runAllTimersAsync();
+      expect(await lu).toMatchObject({ statut: "ok" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("while the pages are prepared, stops at once on a rate limit, and marks each read as its own", async () => {
@@ -279,7 +311,14 @@ describe("the site's reading of the data (B.9)", () => {
     await expect(l.etat()).rejects.toThrow("données indisponibles à la construction : etat.json");
     expect(g.lus).toEqual(["etat.json"]);
     g.fichiers.set("etat.json", 500);
-    await expect(lecteur(g, { exiger: true }).l.etat()).rejects.toThrow();
+    vi.useFakeTimers();
+    try {
+      const fin = expect(lecteur(g, { exiger: true }).l.etat()).rejects.toThrow();
+      await vi.runAllTimersAsync();
+      await fin;
+    } finally {
+      vi.useRealTimers();
+    }
     expect(new Set(marques).size).toBe(marques.length);
     expect(marques.every((m) => m !== "")).toBe(true);
   });

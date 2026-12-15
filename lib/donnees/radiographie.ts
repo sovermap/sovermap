@@ -3,6 +3,7 @@
 // inputs too) and two referentials of the repository (the countries' names, the CDN's names). Pure: the page
 // reads the files, this module assembles them.
 import type { EnregistrementDomaine, EnregistrementNom, Hote } from "@/pipeline/publication";
+import { categorie } from "@/pipeline/societes";
 import type { Raison } from "@/pipeline/types";
 import cdn from "@/referentiels/cdn.json";
 import pays from "@/referentiels/pays.json";
@@ -278,6 +279,13 @@ export function societeVue(cle: string | null, societes: IndexSocietes): Societe
     mereCherchee: s.mereCherchee,
   };
 }
+
+/**
+ * The parent's country, when it and not the company's own seat gives the category (rule C2-4): a company of France filed
+ * « UE hors France » for its parent in the Netherlands. Null otherwise.
+ */
+export const paysMereQuiClasse = (s: Pick<SocieteVue, "pays" | "paysRetenu">): string | null =>
+  s.paysRetenu !== null && categorie(s.paysRetenu) !== categorie(s.pays) ? s.paysRetenu : null;
 
 const niveauDe = (v: string): Niveau => NIVEAUX.find((n) => n === v) ?? "non déterminé";
 const categorieDe = (v: string): Categorie => CATEGORIES.find((c) => c === v) ?? "non déterminé";

@@ -66,7 +66,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   // 3 % of its radius, at every instant (chantier 6, D.1; the swing was 14 degrees, which put France a quarter of the radius off).
   let derive = !o.reduit && !o.fixe && o.reprise === null;
   let phase = 0;
-  let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number } } | null = null;
+  // `retour`: the flight of « Recentrer », whose landing is told to the page.
+  let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number }; retour?: true } | null = null;
   let maintenant = 0;
   let largeur = 1;
   let hauteur = 1;
@@ -163,7 +164,10 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
         lat = cible.de.lat + (cible.lat - cible.de.lat) * k;
         zoom = cible.de.zoom + (cible.zoom - cible.de.zoom) * k;
         zoomCible = zoom;
-        if (k >= 1) cible = null;
+        if (k >= 1) {
+          if (cible.retour) o.surRetour?.();
+          cible = null;
+        }
       } else {
         // The zoom eases towards its target: a wheel turn or a pinch never jumps.
         zoom += (zoomCible - zoom) * (o.reduit ? 1 : 1 - Math.exp(-dt * 12));
@@ -238,7 +242,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       // « Recentrer » ends on France, not on France plus the momentum of a turn that was still running (chantier 6, D.1).
       vLon = 0;
       vLat = 0;
-      cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom } };
+      cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom }, retour: true };
     },
     zoomer(facteur, nx, ny) {
       derive = false;

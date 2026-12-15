@@ -86,8 +86,9 @@ export const DUREE_ETAT_S = 300;
 export const ATTENTE_MS = 60_000;
 export const FICHIERS_EN_MEMOIRE = 2000;
 const DELAI_LECTURE_MS = 8000;
-const ESSAIS_DE_CONSTRUCTION = 3;
-const ATTENTE_DE_CONSTRUCTION_MS = 500;
+// A passing fault of the path to GitHub lasts seconds, sometimes a minute: five tries, 2, 4, 6 and 8 seconds apart.
+const ESSAIS_DE_CONSTRUCTION = 5;
+const ATTENTE_DE_CONSTRUCTION_MS = 2000;
 const TAILLE_MAX = 2 * 1024 * 1024;
 /** The files published apart from the day's state (they carry their own checksum), and how long a copy is kept: six hours. */
 const FICHIERS_A_PART: ReadonlySet<string> = new Set(["rejeu/historique-rejoue.json"]);
@@ -229,7 +230,7 @@ export class LecteurDonnees {
     this.#pausesChemin.set(chemin, maintenant + ATTENTE_MS);
   }
 
-  /** While the pages are prepared, a read that fails is tried twice more: a passing fault would stop the whole build. */
+  /** While the pages are prepared, a read that fails is tried four times more: a passing fault would stop the whole build. */
   async #lire(chemin: string): Promise<string> {
     if (this.#deps.exiger !== true) return this.#lireUneFois(chemin);
     for (let essai = 1; ; essai++) {

@@ -1,18 +1,25 @@
 // Tests of the Radiographie's assembly (D.2): made-up records and indexes, documentation names (RFC 2606) and AS
 // numbers (RFC 5398), no network.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { VueRadiographie } from "@/components/radiographie/Radiographie";
 import type { EtatPublie } from "@/lib/donnees/lecture";
 import {
   lireIndexAs,
   lireIndexMinisteres,
   lireIndexSocietes,
   nomPays,
+  paysMereQuiClasse,
   provenanceDe,
   radiographieDe,
   societeVue,
   sourcesDe,
 } from "@/lib/donnees/radiographie";
+import { fr } from "@/lib/i18n/fr";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
+import { chaineDepuisSociete, type ReferentielSocietes } from "@/pipeline/societes";
+import referentiel from "@/referentiels/societes.json";
 
 const MINISTERE = "00000000-0000-4000-8000-000000000001";
 const societes = lireIndexSocietes({
@@ -185,6 +192,48 @@ describe("the Radiographie of a domain (D.2)", () => {
     expect(societeVue(null, index)).toBeNull();
     expect(nomPays("US")).toBe("États-Unis");
     expect(nomPays("EU")).toBeNull();
+  });
+
+  it("says beside a company's country that its parent is elsewhere, where the parent changes its category", () => {
+    const index = societes ?? new Map();
+    // Ireland, in the EU, under a parent of the United States: « hors d'Europe » by the parent.
+    expect(paysMereQuiClasse(societeVue("filiale-us", index)!)).toBe("US");
+    // Its own parent, a parent not found, and a parent whose country gives the same category: nothing to say.
+    for (const cle of ["hebergeur-fr", "groupe-us", "sans-mere", "filiale-groupe"])
+      expect(paysMereQuiClasse(societeVue(cle, index)!), cle).toBeNull();
+    expect(paysMereQuiClasse({ pays: "DE", paysRetenu: "NL" })).toBeNull();
+
+    const r = radiographieDe(
+      { ...domaine, messagerie: { ...domaine.messagerie, hotes: [hote("mx.service.example", "filiale-us")] } },
+      null,
+      { societes: index, as: new Map(), ministeres: new Map() },
+    );
+    const etat: EtatPublie = { date: "2026-11-21", statut: "preparation", jours: 1, sommes: {}, brut: {} };
+    const rendu = (langue: "fr" | "en") =>
+      renderToStaticMarkup(
+        createElement(VueRadiographie, {
+          r,
+          s: sourcesDe(etat),
+          dates: { domaine: etat.date, nom: etat.date },
+          slugs: new Map(),
+          mode: "simple",
+          langue,
+        }),
+      );
+    expect(rendu("fr")).toContain("<li>Filiale Exemple · Irlande (maison mère aux États-Unis)</li>");
+    expect(rendu("en")).toContain("<li>Filiale Exemple · Ireland (parent company in the United States)</li>");
+    // The name servers' company is its own parent: its line is left as it was.
+    expect(rendu("fr")).toContain("<li>Hébergeur Exemple · France</li>");
+  });
+
+  it("has the French words for the country of every parent company of the tables", () => {
+    const tables = referentiel as unknown as ReferentielSocietes;
+    for (const cle of Object.keys(tables.societes)) {
+      const { societe, mere } = chaineDepuisSociete(cle, tables);
+      if (societe === null || mere === null || mere.pays === societe.pays) continue;
+      // The plain form « maison mère : … » is the fallback for a country not in the list (lib/i18n/fr.ts).
+      expect(fr.radiographie.societeSousMere("", mere.pays, "?"), mere.pays).not.toContain("?");
+    }
   });
 
   it("reads where a name comes from, and when", () => {
