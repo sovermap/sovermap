@@ -40,9 +40,39 @@ export function barresDe(jours: readonly JourPublie[]): Barre[] {
   return visibles.map((j) => ({
     date: j.date,
     valeur: j.chiffreTitre.auMoinsPourcent,
-    x: arrondi(etendue === 0 ? (LARGEUR - largeur) / 2 : (joursEntre(premier.date, j.date) / etendue) * (LARGEUR - largeur)),
+    x: arrondi(
+      etendue === 0 ? (LARGEUR - largeur) / 2 : (joursEntre(premier.date, j.date) / etendue) * (LARGEUR - largeur),
+    ),
     largeur: arrondi(largeur),
     hauteur: haut <= 0 ? 0 : arrondi((j.chiffreTitre.auMoinsPourcent / haut) * HAUTEUR),
     ...(j.rejoue === true ? { rejoue: true as const } : {}),
   }));
+}
+
+/**
+ * The graduations of the scale, under the tallest value: zero and the round values below it, at most three of them, so
+ * that the lines read at a glance on a phone.
+ */
+export function graduationsDe(haut: number): number[] {
+  if (haut <= 0) return [0];
+  const pas = [1, 2, 5, 10, 20, 25, 50].find((p) => haut / p < 4) ?? 100;
+  const valeurs: number[] = [];
+  for (let v = 0; v <= haut; v += pas) valeurs.push(v);
+  return valeurs;
+}
+
+/** A date written under the bars: where its bar's middle stands, in percent; the ends hug the edges of the drawing. */
+export type Repere = { date: string; position: number; bord: "debut" | "milieu" | "fin" };
+
+/** At most this many bars each carry their date; beyond, the first, the middle and the last only. */
+export const REPERES_TOUS = 6;
+
+export function reperesDe(barres: readonly Barre[]): Repere[] {
+  const n = barres.length;
+  const gardes = barres.filter((_, i) => n <= REPERES_TOUS || i === 0 || i === n - 1 || i === Math.floor(n / 2));
+  return gardes.map((b, i): Repere => {
+    const position = Math.round(((b.x + b.largeur / 2) / LARGEUR) * 10000) / 100;
+    const bord = gardes.length === 1 ? "milieu" : i === 0 ? "debut" : i === gardes.length - 1 ? "fin" : "milieu";
+    return { date: b.date, position: bord === "debut" ? 0 : position, bord };
+  });
 }

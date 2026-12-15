@@ -16,6 +16,8 @@ const NBSP = " ";
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
 const REVISION_C5 = "2026-12-08";
+/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+const REVISION_C7 = "2026-12-14";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -95,7 +97,7 @@ export const aPropos: PageDeTexte = soignee({
         {
           paragraphe: [
             "Independent of the State, Sovermap is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
-            { lien: "Sovermap, put through its own X-ray", vers: "/en/radiographie-de-sovermap" },
+            { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
             ").",
           ],
         },
@@ -464,7 +466,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
   court: "Sovermap’s own X-ray",
-  titre: "Sovermap, put through its own X-ray",
+  titre: "Sovermap’s own X-ray",
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
   chapo:
@@ -493,7 +495,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); its server functions run in the Paris region (",
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in the Paris region (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -667,6 +669,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["A change is published only after two successive collections that agree."],
             [
+              "On a day when a list or the method changes, the journal keeps only certain moves: the website, its name servers or its email changed both network and company, and the new answer was seen two days running.",
+            ],
+            [
               "If a collection changes more than 2% of the classifications, nothing is published, and the previous day’s state stays displayed.",
             ],
             ["Witness domains, whose behaviour is known, are checked at each collection."],
@@ -792,7 +797,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Retention: Vercel’s dashboard shows one hour of runtime logs for this site (its documentation, updated on 28 August 2026). Neither its terms, nor its privacy notice, nor its data processing addendum (last updated on 17 March 2026, which says it applies to the Pro and Enterprise plans) gives a period for keeping these logs.",
             ],
             [
-              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal against the judgment of the General Court of the EU that upheld this decision is pending before the Court of Justice (case C-703/25 P; no judgment known as of 29 November 2026).",
+              "Transfer: Vercel Inc. has its headquarters in the United States (440 N Barranca Avenue #4133, Covina, CA 91723). Its privacy policy states that it complies with the EU-U.S. Data Privacy Framework, the subject of the European Commission’s adequacy decision (EU) 2023/1795. An appeal has been brought before the Court of Justice against the judgment of the General Court of the EU that upheld this decision (case C-703/25 P). US law (18 U.S.C. § 2713, CLOUD Act) may require Vercel Inc. to disclose data it holds, even outside the United States.",
             ],
           ],
         },
@@ -804,7 +809,9 @@ export const confidentialite: PageDeTexte = soignee({
         {
           liste: [
             [
-              "A GitHub issue is public: anyone can read it. The privacy policy of GitHub, Inc. applies to it; it states that GitHub complies with the EU-U.S. Data Privacy Framework. Do not write any personal data in it.",
+              "A GitHub issue is public: anyone can read it. The privacy policy of GitHub, Inc. applies to it; it states that GitHub complies with the EU-U.S. Data Privacy Framework. Do not write any personal data in it. Issues are used to correct the site (legitimate interest, GDPR, Article 6(1)(f)) and stay public until they are deleted; you can ask for their deletion at ",
+              { valeur: CONTACT },
+              ".",
             ],
             [
               "Messages written to ",
@@ -816,7 +823,7 @@ export const confidentialite: PageDeTexte = soignee({
             [
               "The site’s replies go out from ",
               { valeur: CONTACT },
-              " through Brevo SAS, a company established in Paris, which sends them on the publisher’s behalf, as a processor (within the meaning of the GDPR): the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union, and that it uses Cloudflare (content delivery network and firewall); they give no period for keeping the sending logs.",
+              " through Brevo SAS, a company established in Paris, which sends them on the publisher’s behalf, as a processor (within the meaning of the GDPR): the recipient’s address and the message pass through it. Its terms say that it hosts the data with OVH, in France, and with Google Cloud, in the European Union, and that it uses Cloudflare (content delivery network and firewall), relying for that transfer on the EU-U.S. framework and standard contractual clauses; they give no period for keeping the sending logs.",
             ],
           ],
         },
@@ -868,7 +875,7 @@ export const confidentialite: PageDeTexte = soignee({
   // 30/11/2026: as the French: what Vercel's documents say of the logs (the reviews of PR 11). 01/12/2026: as the
   // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
   // budget leave the page).
-  revision: REVISION_C5,
+  revision: REVISION_C7,
 });
 
 export const sources: PageDeTexte = soignee({
@@ -959,7 +966,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Vercel publishes no telephone number in its privacy policy, in its terms or on its contact pages.`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresseAnglaise}. Telephone: ${HEBERGEUR.telephone}, the number Vercel publishes on its copyright policy page.`,
             ],
           },
         ],
@@ -997,10 +1004,10 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
       [
         "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
       ],
-      ["Vercel, privacy policy (updated on 1 June 2026) and terms (updated on 19 October 2026)."],
+      ["Vercel, privacy policy (updated on 1 June 2026), terms (updated on 19 October 2026) and copyright policy page (vercel.com/legal/dmca-policy)."],
       ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ],
-    revision: REVISION_C5,
+    revision: REVISION_C7,
     horsIndex: true,
   });
 }
@@ -1163,9 +1170,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
           { donnee: "auMoins" },
           " of the ",
           { donnee: "domaines" },
-          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. ",
+          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. Another ",
           { donnee: "probable" },
-          " more probably are (a single source). For ",
+          " are probably in the same case (a single source). For ",
           { donnee: "mereNonTrouvee" },
           ", the parent company was not found. For ",
           { donnee: "nonDetermine" },
@@ -1558,7 +1565,9 @@ export const citer: PageDeTexte = soignee({
           paragraphe: [
             "The file ",
             { valeur: "/llms.txt" },
-            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one.",
+            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one. The file ",
+            { valeur: "/llms-full.txt" },
+            " gathers the site’s main pages into a single text.",
           ],
         },
       ],

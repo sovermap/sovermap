@@ -75,7 +75,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
       </h1>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>
-      <p className="valeur">{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
+      <p>{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
       <p className="releve-note">{t.base}</p>
       <section className="releve" aria-labelledby="titre-societes">
         <h2 id="titre-societes">{t.societes}</h2>
@@ -89,7 +89,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
                   {s.nom}
                 </Link>
                 {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
-                <p className="valeur">{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
+                <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
             ))}
           </ul>

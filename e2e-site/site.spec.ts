@@ -24,7 +24,8 @@ import { saisir, telephone } from "./appareil";
 for (const p of PAGES_DE_TEXTE) {
   test(`texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);
-    await expect(page.locator(".texte-sources li")).toHaveCount(p.sources.length);
+    // One source reads as a paragraph, several as a list.
+    await expect(page.locator(".texte-sources :is(li, p:not(.texte-revision))")).toHaveCount(p.sources.length);
     await expect(page.locator(".texte-revision")).toHaveCount(p.datee === true ? 1 : 0);
     if (p.datee === true) await expect(page.locator(".texte-revision")).toContainText(dateFr(p.revision));
   });

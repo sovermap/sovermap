@@ -5,7 +5,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
-import { cheminJour, estJour, joursPublies, lireJour, parCouche } from "@/lib/donnees/journal";
+import { cheminJour, estJour, joursPublies, lireJour, parCouche, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
@@ -64,6 +64,7 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const indexLu = jour.changements.length > 0 ? await lecteur.fichier("index/exploitants.json") : null;
   const societes = indexLu === null ? new Map() : indexLu.statut === "ok" ? lireIndexSocietes(indexLu.donnees) : null;
   if (societes === null) indisponible();
+  const raison = sansListe(jour);
   return (
     <Coque langue={langue} traduction={`/journal/${date}`}>
       <FilAriane
@@ -78,13 +79,12 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
         <MarqueDeTitre />
         {t.jour(jourDe(date))}
       </h1>
-      {jour.etatInitial ? (
-        <p className="chapo">{t.etatInitial}</p>
-      ) : jour.reglesChangees ? (
-        <p className="chapo">{t.reglesChangees}</p>
+      {raison !== null ? (
+        <p className="chapo">{t[raison]}</p>
       ) : (
         <>
           <p className="chapo">{t.changements(jour.changements.length, nombre(jour.changements.length))}</p>
+          {jour.reglesChangees ? <p>{t.seulsCertains}</p> : null}
           {parCouche(jour.changements).map(([couche, liste]) => (
             <section key={couche} className="releve" aria-labelledby={`couche-${couche}`}>
               <h2 id={`couche-${couche}`}>{t.couches[couche]}</h2>

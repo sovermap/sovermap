@@ -151,7 +151,7 @@ describe("HistoriqueBarres", () => {
       "Only one day is comparable for now.",
     );
   });
-  it("un seul jour comparable : son chiffre, une barre, une phrase qui le dit (et dit que les jours d'avant sont écartés)", () => {
+  it("un seul jour comparable : son chiffre sans graphique, une phrase qui le dit (et dit que les jours d'avant sont écartés)", () => {
     const unSeul = lireSerie({
       jours: [jour("2026-12-03", 10.4, "0.3.3", true), jour("2026-12-04", 10.5, "0.3.3", true)],
     });
@@ -163,7 +163,7 @@ describe("HistoriqueBarres", () => {
     expect(t).toContain("10,5 %au moins, le 04/12/2026");
     expect(t).not.toContain("10,4");
     expect(html.match(/class="hist-nombre"/g)).toHaveLength(1);
-    expect(html.match(/<rect/g)).toHaveLength(1);
+    expect(html).not.toContain("<rect");
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: unSeul, langue: "en" })))).toContain(
       "Only one day is comparable for now (method 0.3.3)",
     );

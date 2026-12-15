@@ -122,7 +122,7 @@ export const NAVIGATEUR_EN = {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
     definition: (domaines: string) =>
       `of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources.`,
-    probable: (pourcent: string) => `${pourcent} more probably are (a single source)`,
+    probable: (pourcent: string) => `Probably a further ${pourcent} (a single source)`,
     mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
     collecte: (date: string) => `Collection of ${date}`,

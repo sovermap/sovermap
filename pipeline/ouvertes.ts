@@ -462,9 +462,9 @@ export function fichiersOuverts(
   const paquet = {
     name: "sovermap",
     title: "Sovermap : qui héberge les sites publics français",
-    description: `L'état publié du ${jour.date} : pour chaque site public mesuré, l'exploitant qui le sert, et les pays de son siège et de celui de sa maison mère.`,
+    description: `L'état publié du ${jour.date} : pour chaque site public mesuré, l'exploitant qui le sert, et les pays de son siège et de celui de sa maison mère. Licence Ouverte 2.0, sauf les noms d'organisations tirés de la base du RIPE, soumis aux RIPE Database Terms and Conditions.`,
     title_en: "Sovermap: who hosts the French public websites",
-    description_en: `The state published on ${jour.date}: for each public website measured, the operator that serves it, and the countries of its headquarters and of its parent company's.`,
+    description_en: `The state published on ${jour.date}: for each public website measured, the operator that serves it, and the countries of its headquarters and of its parent company's. Licence Ouverte 2.0, except the organisation names taken from the RIPE Database, subject to the RIPE Database Terms and Conditions.`,
     version: jour.date,
     created: jour.heure,
     sovermap: { method: jour.methode, ...statut },

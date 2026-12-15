@@ -11,7 +11,7 @@
       "genre": "jeton",
       "nom": "le jeton Cloudflare du DNS de sovermap.com (sur le PC)",
       "fin": "2027-02-26",
-      "note": "valable 90 jours, jusqu'au 26/02/2027 à 22:59 UTC (sa vérification du 28/11/2026)"
+      "note": "valable jusqu'au 26/02/2027 à 22:59 UTC (sa vérification du 28/11/2026) ; rien à faire : le laisser s'éteindre, il ne sert qu'à changer le DNS (guide d'entretien, « Les jetons »)"
     },
     {
       "genre": "jeton",
@@ -29,7 +29,7 @@
       "genre": "jeton",
       "nom": "le jeton Cloudflare des Workers (l'horloge, sur le PC)",
       "fin": "2027-03-01",
-      "note": "valable jusqu'au 01/03/2027 à 22:59 UTC (sa vérification du 02/12/2026) ; l'horloge continue de tourner sans lui, seul son redéploiement l'attend"
+      "note": "valable jusqu'au 01/03/2027 à 22:59 UTC (sa vérification du 02/12/2026) ; rien à faire : l'horloge continue de tourner sans lui, on ne le recrée que pour la changer"
     },
     {
       "genre": "jeton",
@@ -54,6 +54,12 @@
       "nom": "la copie d'IPtoASN relevée à la main (Release sources-iptoasn)",
       "fin": "2027-02-08",
       "note": "relevée le 20/11/2026, à refaire tous les 80 jours environ (registre, fiche 18) : le propriétaire télécharge le fichier du jour sur iptoasn.com, le dépose dans Téléchargements, puis écrit à Claude Code « verse la copie d'IPtoASN »"
+    },
+    {
+      "genre": "vie-privee",
+      "nom": "effacer les e-mails reçus et envoyés depuis plus de onze mois (page Confidentialité)",
+      "fin": "2027-11-02",
+      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ de plus de onze mois ; les adresses des destinataires sont effacées du journal ; puis la date avance d'un mois"
     }
   ]
 }

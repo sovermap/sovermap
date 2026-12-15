@@ -102,6 +102,7 @@ import { type EtatSource, releverManuel, telechargerSources } from "../telecharg
 import { joursDeCollecte } from "../collectes";
 import { ligneEchecsParRegistre } from "../echecs-par-registre";
 import { fusionnerTranches, lireTranche, type ResultatTranche, type Tranche, trancheDe } from "../tranches";
+import { lireCopieAnnuaire } from "../annuaire-local";
 import { indexCommunes, lireGuichetsPublies, territoiresDesDomaines } from "../territoires";
 import { indexTerritoires, lireNomsCog } from "../territoires-index";
 import { validerListeFastly } from "../valider";
@@ -1038,7 +1039,12 @@ async function principal(): Promise<number> {
       ? null
       : publie.meta.qualite.pannesConfirmeesPourcent / 100);
   const gardePannes = gardesPannes(tauxPannes, pannesVeille);
-  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees);
+  // On a day of new rules, a move is certain only when the networks were read with the same table (method § 7).
+  const memesReseaux =
+    publie !== null &&
+    publie.meta.versions.regles.iptoasn === regles.iptoasn &&
+    publie.meta.versions.regles.sousZoneInterne === regles.sousZoneInterne;
+  const b = bilan(jour, veille, publie?.etat ?? null, reglesChangees, memesReseaux, (as) => ref.tableAs.as[String(as)]?.societe);
 
   // The territories (C.6): each domain's, from the local directory's offices whose websites are among its names
   // (territoires/annuaire/, published by annuaire.yml) and the official communes of the COG (referentiels/cog/). Not a
@@ -1051,6 +1057,15 @@ async function principal(): Promise<number> {
     annuaire !== null && existsSync(annuaire) ? readFileSync(annuaire, "utf8") : "",
     ecartsGuichets,
   );
+  // The date of the directory's state (its own description of the copy), for the attribution (card 50).
+  const copieAnnuaire = annuaire === null ? null : path.join(path.dirname(annuaire), "copie.json");
+  const copieLue =
+    copieAnnuaire !== null && existsSync(copieAnnuaire)
+      ? lireCopieAnnuaire(readFileSync(copieAnnuaire, "utf8"))
+      : null;
+  const etatAnnuaire = copieLue?.etat ?? null;
+  // And the date of the DINUM's copy that was read (its latest commit), which the attribution names too.
+  const dateCopie = copieLue?.fichiers.map((f) => f.date.slice(0, 10)).sort().at(-1) ?? null;
   const nomsParDomaine = new Map<string, string[]>([...b.etat.domaines.keys()].map((d) => [d, [d]]));
   for (const [nom, e] of b.etat.noms) nomsParDomaine.get(e.domaine)?.push(nom);
   const territoires = territoiresDesDomaines(
@@ -1392,6 +1407,8 @@ async function principal(): Promise<number> {
     territoires: {
       guichets: publies.guichets.length,
       lignesEcartees: publies.ecartees,
+      ...(etatAnnuaire === null ? {} : { annuaire: etatAnnuaire }),
+      ...(dateCopie === null ? {} : { annuaireCopie: dateCopie }),
       domaines: territoires.size,
       communes: [...territoires.values()].filter((t) => t.commune !== null).length,
       groupements: [...territoires.values()].filter((t) => t.groupement !== null).length,
@@ -1450,7 +1467,7 @@ async function principal(): Promise<number> {
         ? `${liste.exclus.get("sous-zone interne") ?? 0} noms écartés`
         : `suspendue, ses ${nomsRegle.length} noms sont mesurés (à revoir au point suivant)`
     } ; noms reposés à Quad9 le ${regleInterne.controle.date} (liste du ${regleInterne.liste || "?"}) : ${regleInterne.controle.poses} noms, dont avec adresse ${regleInterne.controle.codes.avecAdresse}, NXDOMAIN ${regleInterne.controle.codes.nxdomain}, NOERROR sans adresse ${regleInterne.controle.codes.sansAdresse}, SERVFAIL ${regleInterne.controle.codes.servfail}, délais ${regleInterne.controle.codes.delai}, autres ${regleInterne.controle.codes.autre}.`,
-    `- Changements confirmés : ${b.changements.length}${b.etatInitial ? " (état initial)" : ""}${b.reglesChangees ? " (règles nouvelles : rien au journal)" : ""}.`,
+    `- Changements confirmés : ${b.changements.length}${b.etatInitial ? " (état initial)" : ""}${b.reglesChangees ? (b.certainsSeulement ? " (règles nouvelles : déménagements sûrs seulement)" : " (règles nouvelles : rien au journal)") : ""}.`,
     `- Débit maximal vers un même serveur faisant autorité : ${
       debitServeurs === null
         ? "non mesuré"

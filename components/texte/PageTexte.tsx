@@ -158,13 +158,21 @@ export function PageTexte({
         aria-label={page.sources.length > 1 ? undefined : t.sources}
       >
         {page.sources.length > 1 ? <h2 id="texte-sources">{t.sources}</h2> : null}
-        <ul>
-          {page.sources.map((s, i) => (
-            <li key={i}>
+        {page.sources.length > 1 ? (
+          <ul>
+            {page.sources.map((s, i) => (
+              <li key={i}>
+                <Segments segments={s} donnees={donnees} langue={langue} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          page.sources.map((s, i) => (
+            <p key={i}>
               <Segments segments={s} donnees={donnees} langue={langue} />
-            </li>
-          ))}
-        </ul>
+            </p>
+          ))
+        )}
         {page.datee === true ? (
           <p className="releve-note texte-revision">{t.revision(formats(langue).date(page.revision))}</p>
         ) : null}

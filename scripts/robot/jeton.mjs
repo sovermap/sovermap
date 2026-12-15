@@ -25,6 +25,8 @@ const ATTENDUES = {
   issues: "write",
   pull_requests: "write",
   secrets: "write",
+  // For the Dependabot secret of the forbidden words (authorization 23, scripts/entretien/secret-dependabot.mjs).
+  dependabot_secrets: "write",
   actions_variables: "write",
   workflows: "write",
   checks: "read",

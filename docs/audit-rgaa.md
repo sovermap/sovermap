@@ -1,6 +1,6 @@
 # Audit d’accessibilité de Sovermap · RGAA 4.1.2
 
-Audit interne du **29 novembre 2026** (chantier 3, G.3), fait par l’éditeur avec l’outil d’intelligence artificielle qui a écrit le site, sur le build de production local, porte ouverte, avec les vraies données du jour 8 (28/11/2026). Référentiel : RGAA 4.1.2, critères et tests lus le 29/11/2026 sur accessibilite.numerique.gouv.fr (la version 5 y est annoncée pour la fin de 2026). La déclaration qui en découlait (la page `/accessibilite`) est retirée depuis le 04/12/2026 (`docs/juridique.md` § 2.4) ; l’audit et les tests restent.
+Audit interne du **29 novembre 2026** (chantier 3, G.3), auto-évaluation de l’éditeur, sur le build de production local, porte ouverte, avec les vraies données du jour 8 (28/11/2026). Référentiel : RGAA 4.1.2, critères et tests lus le 29/11/2026 sur accessibilite.numerique.gouv.fr (la version 5 y est annoncée pour la fin de 2026). La déclaration qui en découlait (la page `/accessibilite`) est retirée depuis le 04/12/2026 (`docs/juridique.md` § 2.4) ; l’audit et les tests restent.
 
 **Résultat : 69 critères applicables, 69 respectés (100 %) ; 37 sans objet ; aucune non-conformité, aucune dérogation.** Ce résultat est celui d’un audit interne, sans valeur de certification ; aucune déclaration n’en est tirée depuis le 04/12/2026 (`docs/juridique.md` § 2.4).
 

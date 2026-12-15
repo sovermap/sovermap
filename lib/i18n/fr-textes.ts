@@ -10,6 +10,8 @@ const NBSP = " ";
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
 const REVISION_C5 = "2026-12-08";
+/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+const REVISION_C7 = "2026-12-14";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -77,7 +79,7 @@ export const aPropos: PageDeTexte = soignee({
         {
           paragraphe: [
             "Indépendant de l’État, Sovermap n’est pas pour autant sans lien avec les sociétés qu’il décrit : son hébergement, ses données et son nom de domaine dépendent de sociétés qui peuvent figurer parmi celles qu’il mesure (voir ",
-            { lien: "Sovermap, passé à sa propre radiographie", vers: "/radiographie-de-sovermap" },
+            { lien: "Radiographie de Sovermap", vers: "/radiographie-de-sovermap" },
             ").",
           ],
         },
@@ -445,7 +447,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/radiographie-de-sovermap",
   court: "Radiographie de Sovermap",
-  titre: "Sovermap, passé à sa propre radiographie",
+  titre: "Radiographie de Sovermap",
   description:
     "Sovermap dépend lui aussi de sociétés dont la maison mère a son siège hors de l’Union européenne : son hébergement, ses données, sa collecte.",
   chapo:
@@ -474,7 +476,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; ses fonctions serveur tournent dans la région de Paris (",
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut l’obliger à communiquer des données qu’elle détient, même hors des États-Unis. Ses fonctions serveur tournent dans la région de Paris (",
               { valeur: "cdg1" },
               ").",
             ],
@@ -649,6 +651,9 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["Un changement n’est publié qu’après deux collectes successives concordantes."],
             [
+              "Un jour où une liste ou la méthode change, le journal ne garde que les déménagements sûrs : le site, ses serveurs de noms ou son courriel ont changé à la fois de réseau et de société, et la nouvelle réponse a été vue deux jours de suite.",
+            ],
+            [
               "Si une collecte change plus de 2 % des classements, rien n’est publié, et l’état de la veille reste affiché.",
             ],
             ["Des domaines témoins, au comportement connu, sont contrôlés à chaque collecte."],
@@ -772,7 +777,7 @@ export const confidentialite: PageDeTexte = soignee({
               "Durée : le tableau de bord de Vercel montre une heure de journaux d’exécution pour ce site (sa documentation, mise à jour le 28/08/2026). Ni ses conditions, ni sa politique de confidentialité, ni son accord de traitement des données (mis à jour le 17 mars 2026, qui dit s’appliquer aux offres Pro et Enterprise) ne chiffrent la durée de conservation de ces journaux.",
             ],
             [
-              "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi contre l’arrêt du Tribunal de l’Union qui a validé cette décision est pendant devant la Cour de justice (affaire C-703/25 P ; aucun arrêt connu au 29/11/2026).",
+              "Transfert : Vercel Inc. a son siège aux États-Unis (440 N Barranca Avenue #4133, Covina, CA 91723). Sa politique de confidentialité déclare qu’il respecte le Data Privacy Framework UE–États-Unis, objet de la décision d’adéquation (UE) 2023/1795 de la Commission européenne. Un pourvoi a été formé devant la Cour de justice contre l’arrêt du Tribunal de l’Union qui a validé cette décision (affaire C-703/25 P). Le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut obliger Vercel Inc. à communiquer des données qu’elle détient, même hors des États-Unis.",
             ],
           ],
         },
@@ -784,7 +789,9 @@ export const confidentialite: PageDeTexte = soignee({
         {
           liste: [
             [
-              "Une issue GitHub est publique : tout le monde peut la lire. La politique de confidentialité de GitHub, Inc. s’y applique ; elle déclare que GitHub respecte le Data Privacy Framework UE–États-Unis. N’y écrivez aucune donnée personnelle.",
+              "Une issue GitHub est publique : tout le monde peut la lire. La politique de confidentialité de GitHub, Inc. s’y applique ; elle déclare que GitHub respecte le Data Privacy Framework UE–États-Unis. N’y écrivez aucune donnée personnelle. Les issues servent à corriger le site (intérêt légitime, RGPD, article 6, 1, f) et restent publiques tant qu’elles ne sont pas supprimées ; vous pouvez demander leur suppression à ",
+              { valeur: CONTACT },
+              ".",
             ],
             [
               "Les messages écrits à ",
@@ -796,7 +803,7 @@ export const confidentialite: PageDeTexte = soignee({
             [
               "Les réponses du site partent de ",
               { valeur: CONTACT },
-              " par Brevo SAS, une société établie à Paris, qui les envoie pour l’éditeur, comme sous-traitant (au sens du RGPD) : l’adresse du destinataire et le message passent par elle. Ses conditions disent qu’elle héberge les données chez OVH, en France, et chez Google Cloud, dans l’Union européenne, et qu’elle passe par Cloudflare (réseau de diffusion et pare-feu) ; elles ne chiffrent pas la durée de conservation des journaux d’envoi.",
+              " par Brevo SAS, une société établie à Paris, qui les envoie pour l’éditeur, comme sous-traitant (au sens du RGPD) : l’adresse du destinataire et le message passent par elle. Ses conditions disent qu’elle héberge les données chez OVH, en France, et chez Google Cloud, dans l’Union européenne, et qu’elle passe par Cloudflare (réseau de diffusion et pare-feu), en s’appuyant pour ce transfert sur le cadre UE–États-Unis et des clauses contractuelles types ; elles ne chiffrent pas la durée de conservation des journaux d’envoi.",
             ],
           ],
         },
@@ -849,7 +856,7 @@ export const confidentialite: PageDeTexte = soignee({
   // privacy policy; none gives a retention period; the two reviews of PR 11). 01/12/2026: the publisher named on the
   // legal notices; Brevo, read that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the
   // page).
-  revision: REVISION_C5,
+  revision: REVISION_C7,
 });
 
 /** Every text page, in the order of the site's footer. */
@@ -939,7 +946,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         blocs: [
           {
             paragraphe: [
-              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Vercel ne publie de numéro de téléphone ni dans sa politique de confidentialité, ni dans ses conditions, ni sur ses pages de contact.`,
+              `${HEBERGEUR.nom}, ${HEBERGEUR.adresse}. Téléphone\u00a0: ${HEBERGEUR.telephone}, le numéro que Vercel publie sur sa page consacrée aux droits d’auteur.`,
             ],
           },
         ],
@@ -978,11 +985,11 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
         `Loi n°${NBSP}2004-575 du 21${NBSP}juin 2004 pour la confiance dans l’économie numérique, article 1-1 (I, II et III), version en vigueur, sur Légifrance ; décret n°${NBSP}2007-1527 du 24${NBSP}octobre 2007 (droit de réponse en ligne).`,
       ],
       [
-        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026) et conditions (mise à jour du 19 octobre 2026).",
+        "Vercel, politique de confidentialité (mise à jour du 1er juin 2026), conditions (mise à jour du 19 octobre 2026) et page des droits d’auteur (vercel.com/legal/dmca-policy).",
       ],
       ["Brevo : ses mentions légales et ses conditions générales (version du 1er octobre 2025)."],
     ],
-    revision: REVISION_C5,
+    revision: REVISION_C7,
     horsIndex: true,
   });
 }
@@ -1541,7 +1548,9 @@ export const citer: PageDeTexte = soignee({
           paragraphe: [
             "Le fichier ",
             { valeur: "/llms.txt" },
-            " résume le site et renvoie aux fichiers complets du jour, qu’il vaut mieux prendre que de lire les pages une à une.",
+            " résume le site et renvoie aux fichiers complets du jour, qu’il vaut mieux prendre que de lire les pages une à une. Le fichier ",
+            { valeur: "/llms-full.txt" },
+            " réunit les pages de fond en un seul texte.",
           ],
         },
       ],

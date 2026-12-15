@@ -11,6 +11,8 @@ export const HEBERGEUR = {
   nom: "Vercel Inc.",
   adresse: "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis",
   adresseAnglaise: "440 N Barranca Avenue #4133, Covina, CA 91723, United States",
+  /** Published by Vercel on its DMCA policy page (https://vercel.com/legal/dmca-policy, read on 14/12/2026). */
+  telephone: "+1 559 288 7060",
 } as const;
 
 /** The site's address for every message (routed by Cloudflare to the publisher's mailbox). */

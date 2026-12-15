@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
-import { cheminJour, joursPublies, lireJour, partagerJours } from "@/lib/donnees/journal";
+import { cheminJour, joursPublies, lireJour, partagerJours, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -50,22 +50,23 @@ export async function PageJournal({ langue }: PropsPage) {
   );
   // The days that carry changes come first, in full; the others (no change, the first day, a day of new rules) are folded.
   const { avecChangements, autres } = partagerJours(jours);
-  const ligne = ({ date, jour }: (typeof jours)[number]) => (
-    <li key={date}>
-      <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
-        {t.jour(jourDe(date))}
-      </Link>
-      <p>
-        {jour === null
-          ? d.radiographie.indisponible
-          : jour.etatInitial
-            ? t.etatInitial
-            : jour.reglesChangees
-              ? t.reglesChangees
+  const ligne = ({ date, jour }: (typeof jours)[number]) => {
+    const raison = jour === null ? null : sansListe(jour);
+    return (
+      <li key={date}>
+        <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
+          {t.jour(jourDe(date))}
+        </Link>
+        <p>
+          {jour === null
+            ? d.radiographie.indisponible
+            : raison !== null
+              ? t[raison]
               : t.changements(jour.changements.length, nombre(jour.changements.length))}
-      </p>
-    </li>
-  );
+        </p>
+      </li>
+    );
+  };
   return (
     <Coque langue={langue} traduction="/journal">
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />

@@ -276,6 +276,8 @@ export type Bilan = {
   changements: Changement[];
   etatInitial: boolean;
   reglesChangees: boolean;
+  /** A day of new rules whose certain moves were looked for (demenagementsCertains): false, nothing was compared. */
+  certainsSeulement: boolean;
   /** Share of the domains measured both days whose hosting changed between yesterday and today (same rules). */
   disjoncteur: { compares: number; changes: number; part: number | null };
 };
@@ -296,12 +298,78 @@ export function pourComparer<T extends EnregistrementNom | EnregistrementDomaine
   return e.etat === "echec" && e.echec !== null ? { ...e, echec: { ...e.echec, code: "" } } : e;
 }
 
+/** The networks and the companies of one layer of a domain; null when a name or a host of it is not whole. */
+function faits(
+  d: EnregistrementDomaine,
+  web: EnregistrementNom | undefined,
+  couche: Couche,
+): { reseaux: Set<number>; societes: Set<string> } | null {
+  const elements =
+    couche === "adresses"
+      ? web === undefined
+        ? []
+        : [{ etat: web.etat, as: web.reseaux.map((r) => r.as), exploitants: web.exploitants }]
+      : d[couche].hotes;
+  if (elements.length === 0 || elements.some((e) => e.etat !== "ok" || e.as.length === 0)) return null;
+  const societes = new Set(elements.flatMap((e) => e.exploitants.map((x) => x.societe ?? x.preuve)));
+  return societes.size === 0 ? null : { reseaux: new Set(elements.flatMap((e) => e.as)), societes };
+}
+
+const disjoints = <T>(a: Set<T>, b: Set<T>): boolean => [...a].every((x) => !b.has(x));
+
+/**
+ * On a day of new rules, the moves that are certain whatever the rules (method § 7; chantier 7, G.2), layer by layer:
+ * every network of the published record is gone, none of its companies serves the layer any more, and yesterday,
+ * classified with today's rules, already said what today says. The networks are facts of the IPtoASN table: the caller
+ * asks for this only when the published state and today were read with the same copy of it.
+ */
+function demenagementsCertains(
+  jour: Etat,
+  veille: Etat,
+  publie: Etat,
+  societeDe: (as: number) => string | undefined,
+): Changement[] {
+  const changements: Changement[] = [];
+  for (const [domaine, d] of jour.domaines) {
+    const avant = publie.domaines.get(domaine);
+    const hier = veille.domaines.get(domaine);
+    if (avant === undefined || hier === undefined) continue;
+    const [webAvant, webHier, web] = [
+      publie.noms.get(avant.nomWeb),
+      veille.noms.get(hier.nomWeb),
+      jour.noms.get(d.nomWeb),
+    ];
+    const [a, h, b] = [signatures(avant, webAvant), signatures(hier, webHier), signatures(d, web)];
+    for (const couche of ["adresses", "serveursDeNoms", "messagerie"] as const) {
+      // Another web name for the domain is another thing measured, not a move.
+      if (couche === "adresses" && (avant.nomWeb !== d.nomWeb || hier.nomWeb !== d.nomWeb)) continue;
+      if (indetermine(a[couche]) || indetermine(b[couche]) || a[couche] === b[couche] || h[couche] !== b[couche])
+        continue;
+      const x = faits(avant, webAvant, couche);
+      const y = faits(d, web, couche);
+      if (x === null || y === null || !disjoints(x.reseaux, y.reseaux) || !disjoints(x.societes, y.societes)) continue;
+      // An old network that today's table gives to one of today's companies: the company was only named otherwise.
+      if ([...x.reseaux].some((as) => y.societes.has(societeDe(as) ?? ""))) continue;
+      changements.push({ domaine, couche, avant: a[couche], apres: b[couche] });
+    }
+  }
+  return changements;
+}
+
 /**
  * The state to publish. `jour`: today's records; `veille`: yesterday's observations classified with today's rules
  * (null when the cache was lost); `publie`: the published state (null on the first day); `reglesChangees`: the
- * list, the referentials or the method changed since the published state (brief B.7 bis).
+ * list, the referentials or the method changed since the published state (brief B.7 bis); `memesReseaux`: the
+ * published state was read with the same network table as today.
  */
-export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, reglesChangees: boolean): Bilan {
+export function bilan(
+  jour: Etat,
+  veille: Etat | null,
+  publie: Etat | null,
+  reglesChangees: boolean,
+  memesReseaux = false,
+  societeDe: (as: number) => string | undefined = () => undefined,
+): Bilan {
   // Layer by layer, like the journal: a layer undetermined on either side (a failure, no MX…) is not compared.
   const comparer = (): Bilan["disjoncteur"] => {
     if (veille === null) return { compares: 0, changes: 0, part: null };
@@ -322,10 +390,11 @@ export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, regl
     return { compares, changes, part: compares === 0 ? null : changes / compares };
   };
   const disjoncteur = comparer();
-  if (publie === null) return { etat: jour, changements: [], etatInitial: true, reglesChangees, disjoncteur };
+  if (publie === null)
+    return { etat: jour, changements: [], etatInitial: true, reglesChangees, certainsSeulement: false, disjoncteur };
 
   // On a day of new rules, the published state is rebased on yesterday, classified with the new rules: nothing of the
-  // rules' effect ever enters the journal.
+  // rules' effect ever enters the journal, only the moves that are certain (demenagementsCertains).
   // A record of yesterday that was reduced is replaced by today's (the new rules), else left out: never the published
   // one, classified with the old rules (its difference would enter tomorrow's journal).
   const sansReduits = <T extends { reduit?: true }>(hier: Map<string, T>, aujourdhui: Map<string, T>) =>
@@ -362,8 +431,10 @@ export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, regl
   const domaines = new Map<string, EnregistrementDomaine>();
   for (const [domaine, d] of jour.domaines) domaines.set(domaine, garder(domaine, d, veille?.domaines, base.domaines));
 
-  const changements: Changement[] = [];
-  if (!(reglesChangees && veille !== null)) {
+  const certainsSeulement = reglesChangees && veille !== null && memesReseaux;
+  const changements: Changement[] = certainsSeulement ? demenagementsCertains(jour, veille, publie, societeDe) : [];
+  // New rules and no yesterday (the cache lost): nothing to compare with that would not carry the rules' effect.
+  if (!reglesChangees) {
     for (const [domaine, d] of domaines) {
       const avant = base.domaines.get(domaine);
       if (avant === undefined) continue;
@@ -376,7 +447,7 @@ export function bilan(jour: Etat, veille: Etat | null, publie: Etat | null, regl
       }
     }
   }
-  return { etat: { noms, domaines }, changements, etatInitial: false, reglesChangees, disjoncteur };
+  return { etat: { noms, domaines }, changements, etatInitial: false, reglesChangees, certainsSeulement, disjoncteur };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -810,6 +881,7 @@ export function journal(date: string, b: Bilan): string {
     date,
     etatInitial: b.etatInitial,
     reglesChangees: b.reglesChangees,
+    ...(b.certainsSeulement ? { certainsSeulement: true } : {}),
     changements: [...b.changements].sort((x, y) => (x.domaine + x.couche < y.domaine + y.couche ? -1 : 1)),
   })}\n`;
 }

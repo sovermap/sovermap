@@ -29,12 +29,12 @@ for (const langue of ["fr", "en"] as const) {
       const legende = page.getByRole("list", { name: t.legendePreuve });
       await expect(legende.locator("li")).toHaveCount(3);
       for (const mot of Object.values(t.preuve)) await expect(legende).toContainText(mot);
-      // Each line carries a mark, hidden from the readers of the screen, and its words, said to them and never seen.
+      // Each line carries a mark, hidden from the readers of the screen, and under its seat the words that say it.
       const lignes = page.locator("#societes-lignes > tr");
       const n = await lignes.count();
       expect(n).toBeGreaterThan(1);
       await expect(page.locator("#societes-lignes .preuve")).toHaveCount(n);
-      await expect(page.locator("#societes-lignes .cache")).toHaveCount(n);
+      await expect(page.locator("#societes-lignes td .liste-controle")).toHaveCount(n);
       // The old wording that repeated the state on every line is gone.
       await expect(page.locator("#societes-lignes")).not.toContainText(
         /\((maison mère non trouvée|parent company not found)\)/,
@@ -50,9 +50,10 @@ for (const langue of ["fr", "en"] as const) {
       const total = await lignes.count();
       const champ = page.getByLabel(t.outilsTableau.libelle);
       await expect(champ).toBeEnabled();
-      // The words said only to the screen readers are not searched: the words of a proof keep no row.
-      await saisir(champ, MOTS[langue].societes.preuve.trouvee);
-      await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(0);
+      // What is read can be searched: the words of an established seat keep its rows, and only them.
+      const etablis = await page.locator("#societes-lignes .preuve-trouvee").count();
+      await saisir(champ, MOTS[langue].societes.preuveLigne.trouvee);
+      await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(etablis);
       await saisir(champ, "Hébergeur");
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(1);
       // A filtered row is really out of sight, not only marked.

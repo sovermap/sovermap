@@ -480,7 +480,11 @@ export const en = {
       sans: "parent company not found",
       inconnue: "headquarters not determined",
     },
-    preuveSuite: ": ",
+    preuveLigne: {
+      trouvee: "headquarters established",
+      sans: "company’s own country, parent company not found",
+      inconnue: "parent company not found, headquarters undetermined",
+    },
     legendePreuve: "Marks of the headquarters",
     tris: { nom: "Name", domaines: "Domains served" },
     baseListe:
@@ -713,8 +717,10 @@ export const en = {
     chapo: "Changes in hosting confirmed by two successive collections, day by day.",
     etatInitial: "Initial state: the first day published, nothing to compare.",
     reglesChangees: "This day is not compared with the previous one: nothing enters the journal.",
+    aucunDemenagement: "A list or the method changed that day: no certain move to report.",
+    seulsCertains: "A list or the method changed that day: only certain moves are shown.",
     noteJours:
-      "A day on which the method or a list changes is not compared with the previous one: nothing enters the journal that day.",
+      "On a day when the method or a list changes, the journal shows only certain moves: another network and another company, seen two days running.",
     autresJours: (n: number, texte: string) =>
       n === 1 ? "1 other day, no change to show" : `${texte} other days, no change to show`,
     changements: (n: number, texte: string) =>
@@ -825,6 +831,9 @@ export const en = {
         : `${nombre} days, from ${premier} to ${dernier}, are recomputed: redone with today’s method and referentials, from the data published that day.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
+      entre: (jours: number, bas: string, haut: string) =>
+        `Over the ${jours} days shown, the figure stayed between ${bas} and ${haut}.`,
+      stable: (jours: number, valeur: string) => `Over the ${jours} days shown, the figure did not move: ${valeur}.`,
       valeurs: "The values, day by day",
       jour: (date: string, pourcent: string) => `${date}: at least ${pourcent}`,
       jourRecalcule: (date: string, pourcent: string) => `${date}: at least ${pourcent} (recomputed day)`,

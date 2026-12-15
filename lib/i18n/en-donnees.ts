@@ -41,7 +41,32 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
   ],
   sources: "The day’s sources",
   methode: (version: string) => `Version of the method: ${version}.`,
-  source: (id: string, date: string, etat: string) => `${id}: copy dated ${date}, ${etat}.`,
+  nomsDesSources: {
+    dila: "French government directory (DILA)",
+    "ris-ipv4": "Routes seen by RIPE, IPv4 addresses",
+    "ris-ipv6": "Routes seen by RIPE, IPv6 addresses",
+    "rir-ripencc": "Addresses allocated by the RIPE NCC (Europe)",
+    "rir-arin": "Addresses allocated by ARIN (North America)",
+    "rir-apnic": "Addresses allocated by APNIC (Asia and the Pacific)",
+    "rir-lacnic": "Addresses allocated by LACNIC (Latin America)",
+    "rir-afrinic": "Addresses allocated by AFRINIC (Africa)",
+    "ripe-aut-num": "Networks in the RIPE Database",
+    "ripe-organisation": "Organisations in the RIPE Database",
+    "cloudflare-ipv4": "Cloudflare’s addresses, IPv4",
+    "cloudflare-ipv6": "Cloudflare’s addresses, IPv6",
+    fastly: "Fastly’s addresses",
+    iptoasn: "IPtoASN",
+  },
+  sourcesDates:
+    "For each source, the date of the file read. Unless noted, it is the latest published at the time of the collection.",
+  source: {
+    duJour: (date: string) => `${date}.`,
+    deLaSemaine: (date: string) => `${date}, read once a week.`,
+    deLaVeille: (date: string) => `${date}, kept from an earlier reading: the day’s download failed.`,
+    aLaMain: (date: string) => `${date}, taken by hand.`,
+    enEchec: "no file that day: the download failed.",
+    autre: (date: string) => `${date}.`,
+  },
   sansDate: "date unknown",
   verifier: "Check a file",
   verifierTexte:
@@ -79,9 +104,13 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     ripe: (date: string) =>
       `Names of the organisations of the RIPE region: RIPE Database (RIPE${NBSP}NCC), copy dated ${date}, subject to the RIPE Database Terms and Conditions.`,
     ue: `Codes and names of the countries: Publications Office of the European Union, EU Vocabularies (table “Countries and territories”) and Interinstitutional Style Guide (annex A6).`,
-    amf: `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
+    amf: (periode: string) =>
+      `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), documents ${periode}, Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
+    annuaire: (date: string, copie: string | null) =>
+      `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database, file all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) as of ${date}, taken from the copy processed by the DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copy of ${copie}`}), Licence Ouverte${NBSP}2.0.`,
+    cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
     ueCcBy: (annee: string) =>
-      `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
+      `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>
       `Countries of registration of the ASes: statistics files of the Regional Internet Registries (RIPE${NBSP}NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
     iptoasn: `IP → AS: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
@@ -112,7 +141,7 @@ export const llms: typeof Francais.llms = {
     nonDetermine: string,
     mereNonTrouvee: string,
   ) =>
-    `On ${jour}: at least ${auMoins} of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources). ${probable} more probably are (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. The country of the headquarters, never where the servers are.`,
+    `On ${jour}: at least ${auMoins} of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources). Another ${probable} are probably in the same case (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. The country of the headquarters, never where the servers are.`,
   citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",

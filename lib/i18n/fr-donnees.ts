@@ -38,7 +38,33 @@ export const donneesOuvertes = {
   ],
   sources: "Les sources du jour",
   methode: (version: string) => `Version de la méthode${NBSP}: ${version}.`,
-  source: (id: string, date: string, etat: string) => `${id}${NBSP}: copie du ${date}, ${etat}.`,
+  /** One line per source of the day: its name, then what its file's date means. */
+  nomsDesSources: {
+    dila: "Annuaire des administrations (DILA)",
+    "ris-ipv4": "Routes vues par le RIPE, adresses IPv4",
+    "ris-ipv6": "Routes vues par le RIPE, adresses IPv6",
+    "rir-ripencc": "Adresses attribuées par le RIPE NCC (Europe)",
+    "rir-arin": "Adresses attribuées par l’ARIN (Amérique du Nord)",
+    "rir-apnic": "Adresses attribuées par l’APNIC (Asie et Pacifique)",
+    "rir-lacnic": "Adresses attribuées par le LACNIC (Amérique latine)",
+    "rir-afrinic": "Adresses attribuées par l’AFRINIC (Afrique)",
+    "ripe-aut-num": "Réseaux de la base du RIPE",
+    "ripe-organisation": "Organisations de la base du RIPE",
+    "cloudflare-ipv4": "Adresses de Cloudflare, IPv4",
+    "cloudflare-ipv6": "Adresses de Cloudflare, IPv6",
+    fastly: "Adresses de Fastly",
+    iptoasn: "IPtoASN",
+  },
+  sourcesDates:
+    "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
+  source: {
+    duJour: (date: string) => `${date}.`,
+    deLaSemaine: (date: string) => `${date}, relu une fois par semaine.`,
+    deLaVeille: (date: string) => `${date}, gardé d’une lecture précédente${NBSP}: le téléchargement du jour a échoué.`,
+    aLaMain: (date: string) => `${date}, relevé à la main.`,
+    enEchec: "aucun fichier ce jour-là\u00a0: le téléchargement a échoué.",
+    autre: (date: string) => `${date}.`,
+  },
   sansDate: "date inconnue",
   verifier: "Vérifier un fichier",
   verifierTexte: `Chaque fichier a sa somme de contrôle SHA-256 dans SHA256SUMS. Pour la vérifier, dans le dossier des fichiers téléchargés${NBSP}:`,
@@ -76,9 +102,15 @@ export const donneesOuvertes = {
       `Noms des organisations de la région du RIPE${NBSP}: RIPE Database (RIPE NCC), copie du ${date}, soumise aux RIPE Database Terms and Conditions.`,
     ue: `Codes et noms des pays${NBSP}: Office des publications de l’Union européenne, EU Vocabularies (table «${NBSP}Countries and territories${NBSP}») et Code de rédaction interinstitutionnel (annexe A6).`,
     /** Card 67: documents of the AMF, spread by the DILA; their facts serve the companies' referential (never read by the collection). */
-    amf: `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
+    amf: (periode: string) =>
+      `Source${NBSP}: Autorité des marchés financiers (AMF), informations réglementées et avis, diffusés en données ouvertes par la DILA (jeu «${NBSP}INFO-FINANCIERE${NBSP}» de data.gouv.fr), documents ${periode}, Licence Ouverte${NBSP}: faits relevés pour le référentiel des sociétés.`,
+    /** Card 50: the local directory the territories come from, with the date of its state. */
+    annuaire: (date: string, copie: string | null) =>
+      `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,
+    /** Card 52: the official communes, departments and regions. */
+    cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
     ueCcBy: (annee: string) =>
-      `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0.`,
+      `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>
       `Pays d’enregistrement des AS${NBSP}: fichiers statistiques des registres Internet régionaux (RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), ${periode}.`,
     iptoasn: `IP → AS${NBSP}: IPtoASN (iptoasn.com), PDDL${NBSP}1.0.`,
