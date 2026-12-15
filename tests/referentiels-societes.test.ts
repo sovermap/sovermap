@@ -376,7 +376,8 @@ const luSousLot9 = (cle: string, jour: string): boolean =>
   luSousLot13(cle, jour) ||
   luSousLot14(cle, jour) ||
   luSousLot15(cle, jour) ||
-  luSousLot16(cle, jour);
+  luSousLot16(cle, jour) ||
+  luSousLot19(cle, jour);
 // The parents of the stop lists written after the lots that listed them as not found.
 // Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by the owner. The two companies above
 // Claranet Group Limited (Jersey) are written, at the end of the file; two parents, not found on 04/12/2026, are written.
@@ -644,6 +645,27 @@ const asLot16 = [
 ];
 const luSousLot16 = (cle: string, jour: string): boolean =>
   jour === "2026-12-14" && [...nouvellesLot16, ...resolusLot16].includes(cle);
+// Lot 19 (version 0.21, 15/12/2026, chantier 7): the French business register (INPI). The companies it adds, at the end
+// of the file; those whose parent or top it found; those whose link it wrote again on a better source; and those it
+// searched again without finding (a new day of search, on which their note now opens).
+const nouvellesLot19 = ["altissimum", "fortytwo", "jb-concept"];
+const resolusLot19 = ["sewan", "datacampus-sas", "fbw-networks", "alpilink-cloud-sas"];
+const retouchesLot19 = ["ikoula-net", "aquitem", "heliaq"];
+const recherchesLot19 = [
+  "serinya-telecom",
+  "icodia",
+  "ontolia",
+  "ims-networks-sas",
+  "fiducial-informatique",
+  "blue-sas",
+];
+const luSousLot19 = (cle: string, jour: string): boolean =>
+  jour === "2026-12-15" && [...nouvellesLot19, ...resolusLot19, ...retouchesLot19].includes(cle);
+/** The opening of the note of a parent not found on 04/12/2026, or searched again by the lot 19. */
+const ouvertureDe = (cle: string): RegExp =>
+  recherchesLot19.includes(cle)
+    ? /^Maison mère non trouvée au 15\/12\/2026\. Essayé :/
+    : /^Maison mère non trouvée au 04\/12\/2026\. Essayé :/;
 const resolusApres = [
   ...resolusLot9,
   ...resolusLot10,
@@ -652,6 +674,7 @@ const resolusApres = [
   ...resolusLot14,
   ...resolusLot15,
   ...resolusLot16,
+  ...resolusLot19,
 ];
 // The companies written by the lot 8 of the research (version 0.11), in the order of the file: 207 before them.
 const nouvellesLot8 = [
@@ -935,7 +958,8 @@ describe("the companies' referential, version 0.7", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
     for (const cle of nouvelles) {
       const s = societes.societes[cle];
@@ -953,7 +977,9 @@ describe("the companies' referential, version 0.7", () => {
         expect(s.note, cle).toMatch(
           relancesLot9.includes(cle)
             ? /maison mère non trouvée au 08\/12\/2026/i
-            : /maison mère non trouvée au 04\/12\/2026/i,
+            : recherchesLot19.includes(cle)
+              ? /maison mère non trouvée au 15\/12\/2026/i
+              : /maison mère non trouvée au 04\/12\/2026/i,
         );
     }
     const textes = JSON.stringify(nouvelles.map((cle) => societes.societes[cle]));
@@ -1107,7 +1133,9 @@ describe("the companies' referential, version 0.7, lot 4", () => {
       expect(s, cle).toBeDefined();
       expect(s?.pays, cle).toBe("FR");
       expect(
-        [...(s?.sources ?? []), ...(s?.sources_mere ?? [])].every((x) => x.lu_le === "2026-12-04"),
+        [...(s?.sources ?? []), ...(s?.sources_mere ?? [])].every(
+          (x) => x.lu_le === "2026-12-04" || luSousLot19(cle, x.lu_le),
+        ),
         cle,
       ).toBe(true);
       if (s?.mere === null) expect(s.controle, cle).toBeDefined();
@@ -1186,16 +1214,18 @@ describe("the companies' referential, version 0.7, lot 4", () => {
     expect(hotes("boscop", "sources_mere")).toEqual(["boscop.fr"]);
   });
 
-  it("stops Ikoula Net's chain at Sewan, whose parent was not found, and keeps the link « probable »", () => {
-    expect(cles("ikoula-net")).toEqual(["sewan"]);
+  it("stops Ikoula Net's chain above Sewan, at Altissimum, whose parent was not found, and keeps the link « probable »", () => {
+    // Lot 19 (15/12/2026) read Sewan's parent at the INPI: the chain goes one link further, and still stops.
+    expect(cles("ikoula-net")).toEqual(["sewan", "altissimum"]);
     const chaine = chaineDepuisSociete("ikoula-net", societes);
     expect(chaine.mere).toBeNull();
     expect(chaine.categorie).toBe("non déterminé");
     expect(chaine.niveauSociete).toBe("confirmé");
-    expect(societes.societes["sewan"]).toMatchObject({ pays: "FR", mere: MERE_INCONNUE });
-    expect(societes.societes["sewan"]?.note).toMatch(/maison mère non trouvée au 04\/12\/2026/i);
+    expect(societes.societes["sewan"]).toMatchObject({ pays: "FR", mere: "altissimum" });
+    expect(societes.societes["altissimum"]).toMatchObject({ pays: "FR", mere: MERE_INCONNUE });
+    expect(societes.societes["altissimum"]?.note).toMatch(/maison mère non trouvée au 15\/12\/2026/i);
     // The company and its group are one producer (fiche 58), the press a control only (fiche 59).
-    expect(hotes("ikoula-net", "sources_mere")).toEqual(["www.sewan.fr"]);
+    expect(hotes("ikoula-net", "sources_mere")).toEqual(["data.inpi.fr"]);
     expect(niveauSources(societes.societes["ikoula-net"]?.sources_mere ?? [])).toBe("probable");
   });
 
@@ -1252,7 +1282,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         ...sansMereLot7,
         ...sansMereLot8,
       ]
-        .filter((cle) => !resolusApres.includes(cle) && !relancesLot9.includes(cle) && !recherchesLot15.includes(cle))
+        .filter((cle) => !resolusApres.includes(cle) && !relancesLot9.includes(cle))
+        .filter((cle) => !recherchesLot15.includes(cle) && !recherchesLot19.includes(cle))
         .sort(),
     );
     for (const cle of inconnues) expect(recherchee(cle), cle).toBe("2026-12-04");
@@ -1297,7 +1328,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
   });
 });
@@ -1381,7 +1413,8 @@ describe("the companies' referential, version 0.8, lot 5", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
     for (const cle of nouvellesLot5) {
       const s = societes.societes[cle];
@@ -1444,7 +1477,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     for (const cle of sansMereLot5.filter((c) => !resolusApres.includes(c) && !recherchesLot15.includes(c))) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
       expect(s?.mere, cle).toBe(MERE_INCONNUE);
-      expect(s?.mere_cherchee_le, cle).toBe("2026-12-04");
+      expect(s?.mere_cherchee_le, cle).toBe(recherchesLot19.includes(cle) ? "2026-12-15" : "2026-12-04");
       expect(s?.sources_mere, cle).toEqual([]);
       expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 04\/12\/2026\. Essayé :/);
       expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
@@ -1462,6 +1495,18 @@ describe("the companies' referential, version 0.8, lot 5", () => {
       expect(niveauSources(liens), cle).toBe("probable");
       expect(liens[0]?.titre, cle).toMatch(/plus de (cinq|six|sept|quatre) ans/);
       expect(s?.note, cle).toMatch(/convention d'âge de la fiche 58|plus de six ans/);
+    }
+  });
+
+  it("counts INPI as the company itself: a link with a filing there has no other producer beside it (fiche 35)", () => {
+    const inpi = (u: string) => new URL(u).hostname === "data.inpi.fr";
+    for (const [cle, s] of Object.entries(societes.societes)) {
+      const liens = s.sources_mere ?? [];
+      if (liens.some((l) => inpi(l.url)))
+        expect(
+          liens.filter((l) => !inpi(l.url)).map((l) => l.url),
+          cle,
+        ).toEqual([]);
     }
   });
 
@@ -1697,7 +1742,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
       "your-world-finco-i-bv",
       "strikwerda-investments-bv",
     ]);
-    expect(cles("ikoula-net")).toEqual(["sewan"]);
+    expect(cles("ikoula-net")).toEqual(["sewan", "altissimum"]);
     expect(societes.societes["united-internet"]?.mere).toBeNull();
     expect(societes.societes["ionos-se"]?.mere).toBe("united-internet");
     expect(societes.societes["renater"]?.sources_mere.map((x) => x.lu_le)).toEqual(["2026-11-19", "2026-11-21"]);
@@ -1943,7 +1988,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
     for (const cle of nouvellesLot6) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2035,9 +2081,9 @@ describe("the companies' referential, version 0.9, lot 6", () => {
     for (const cle of sansMereLot6.filter((c) => !resolusApres.includes(c) && !recherchesLot15.includes(c))) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
       expect(s?.mere, cle).toBe(MERE_INCONNUE);
-      expect(s?.mere_cherchee_le, cle).toBe("2026-12-04");
+      expect(s?.mere_cherchee_le, cle).toBe(recherchesLot19.includes(cle) ? "2026-12-15" : "2026-12-04");
       expect(s?.sources_mere, cle).toEqual([]);
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 04\/12\/2026\. Essayé :/);
+      expect(s?.note, cle).toMatch(ouvertureDe(cle));
       expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
     }
     // Nothing else of the lot carries a date of search.
@@ -2269,8 +2315,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
       "your-world-finco-i-bv",
       "strikwerda-investments-bv",
     ]);
-    expect(cles("ikoula-net")).toEqual(["sewan"]);
-    expect(societes.societes["sewan"]?.mere).toBe(MERE_INCONNUE);
+    expect(cles("ikoula-net")).toEqual(["sewan", "altissimum"]);
+    expect(societes.societes["sewan"]?.mere).toBe("altissimum");
     expect(cles("sfr")).toEqual(["altice-france", "next-alt"]);
     expect(cles("bouygues-telecom")).toEqual(["bouygues"]);
     expect(societes.societes["renater"]?.sources_mere.map((x) => x.lu_le)).toEqual(["2026-11-19", "2026-11-21"]);
@@ -2466,7 +2512,8 @@ describe("the companies' referential, version 0.10, lot 7", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
     for (const cle of nouvellesLot7) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2541,9 +2588,9 @@ describe("the companies' referential, version 0.10, lot 7", () => {
     for (const cle of sansMereLot7.filter((c) => !resolusApres.includes(c))) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
       expect(s?.mere, cle).toBe(MERE_INCONNUE);
-      expect(s?.mere_cherchee_le, cle).toBe("2026-12-04");
+      expect(s?.mere_cherchee_le, cle).toBe(recherchesLot19.includes(cle) ? "2026-12-15" : "2026-12-04");
       expect(s?.sources_mere, cle).toEqual([]);
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 04\/12\/2026\. Essayé :/);
+      expect(s?.note, cle).toMatch(ouvertureDe(cle));
       expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
     }
     for (const cle of nouvellesLot7.filter((c) => !sansMereLot7.includes(c)))
@@ -2796,7 +2843,7 @@ describe("the companies' referential, version 0.10, lot 7", () => {
       "your-world-finco-i-bv",
       "strikwerda-investments-bv",
     ]);
-    expect(cles("ikoula-net")).toEqual(["sewan"]);
+    expect(cles("ikoula-net")).toEqual(["sewan", "altissimum"]);
     expect(cles("akamai-international-bv")).toEqual(["akamai-technologies-inc"]);
     // Lot 11 (0.15): the accounts name its parent (Jersey); it is no longer a top.
     expect(societes.societes["claranet-group-limited"]?.mere).toBe("claranet-holdings-limited");
@@ -2958,6 +3005,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
       ...nouvellesLot14,
       ...nouvellesLot15,
       ...nouvellesLot16,
+      ...nouvellesLot19,
     ]);
     expect(Object.keys(societes.societes)).toHaveLength(
       259 +
@@ -2968,7 +3016,8 @@ describe("the companies' referential, version 0.11, lot 8", () => {
         nouvellesLot13.length +
         nouvellesLot14.length +
         nouvellesLot15.length +
-        nouvellesLot16.length,
+        nouvellesLot16.length +
+        nouvellesLot19.length,
     );
     for (const cle of nouvellesLot8) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -3108,9 +3157,9 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     for (const cle of sansMereLot8.filter((c) => !resolusApres.includes(c))) {
       const s = societes.societes[cle] as AvecRecherche | undefined;
       expect(s?.mere, cle).toBe(MERE_INCONNUE);
-      expect(s?.mere_cherchee_le, cle).toBe("2026-12-04");
+      expect(s?.mere_cherchee_le, cle).toBe(recherchesLot19.includes(cle) ? "2026-12-15" : "2026-12-04");
       expect(s?.sources_mere, cle).toEqual([]);
-      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 04\/12\/2026\. Essayé :/);
+      expect(s?.note, cle).toMatch(ouvertureDe(cle));
       expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
     }
     for (const cle of nouvellesLot8.filter((c) => !sansMereLot8.includes(c)))
@@ -3236,9 +3285,10 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     expect(cles("ntirety-inc")).toEqual([]);
     expect(cles("alienor-net-sarl")).toEqual(["aquitem", "fiducial-informatique"]);
     expect(sourcesDe("alienor-net-sarl").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
-    expect(sourcesDe("aquitem").some((x) => /plus de quatre ans/.test(x.titre))).toBe(true);
+    // Lot 19: Aquitem's link no longer rests on the old release, but on its parent's accounts of 30/09/2025.
+    expect(societes.societes["aquitem"]?.sources_mere[0]?.titre).toContain("comptes clos le 30/09/2025");
     // A presidency read at Sirene is in the note and never a source of the link.
-    expect(hotes("aquitem", "sources_mere")).toEqual(["www.fiducial.fr"]);
+    expect(hotes("aquitem", "sources_mere")).toEqual(["data.inpi.fr"]);
     expect(societes.societes["alienor-net-sarl"]?.note).toContain("une présidence n'est pas une détention");
     expect(societes.societes["aquitem"]?.note).toContain("sans prouver la détention");
   });
@@ -4050,8 +4100,11 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
       mere: { cle: "cloud-dns-ltd", pays: "BG" },
       niveau: "probable",
     });
-    // Datacampus: its legal notices say no shareholder; nothing is changed, and its parent stays not found.
-    expect(societes.societes["datacampus-sas"]?.mere).toBe("non-determinee");
+    // Datacampus: its legal notices say no shareholder, and nothing is written on them; the parent was found by the
+    // lot 19, at the INPI only.
+    expect(societes.societes["datacampus-sas"]?.mere).toBe("fortytwo");
+    expect(new Set(hotes("datacampus-sas", "sources_mere"))).toEqual(new Set(["data.inpi.fr"]));
+    expect(societes.societes["datacampus-sas"]?.note).toContain("ne nomment pas ses actionnaires");
   });
 
   it("has the register of sources first: a record for the Bulgarian register, and the decision on documents closed to robots", () => {
@@ -4237,8 +4290,14 @@ describe("the companies' referential, version 0.17, lot 13 (the networks of Fran
     );
     expect(sansMere).toHaveLength(47);
     for (const cle of sansMere) {
-      expect((societes.societes[cle] as AvecRecherche).mere_cherchee_le, cle).toBe("2026-12-11");
-      expect(societes.societes[cle]?.note, cle).toMatch(/^Maison mère non trouvée au 11\/12\/2026/);
+      expect((societes.societes[cle] as AvecRecherche).mere_cherchee_le, cle).toBe(
+        recherchesLot19.includes(cle) ? "2026-12-15" : "2026-12-11",
+      );
+      expect(societes.societes[cle]?.note, cle).toMatch(
+        recherchesLot19.includes(cle)
+          ? /^Maison mère non trouvée au 15\/12\/2026/
+          : /^Maison mère non trouvée au 11\/12\/2026/,
+      );
     }
   });
 
@@ -4480,11 +4539,17 @@ describe("the referentials 0.20 and 0.13, lot 16", () => {
     };
     for (const [cle, mere] of Object.entries(meres)) {
       expect(societes.societes[cle], cle).toMatchObject({ mere });
+      // Heliaq's link was made « confirmé » by the lot 19, checked below.
+      if (cle === "heliaq") continue;
       expect(niveauSources(societes.societes[cle]?.sources_mere ?? []), cle).toBe("probable");
       expect(societes.societes[cle]?.note, cle).toMatch(/^Lien « probable »/);
     }
-    // The authority names « Koesio Corporate IT », never Heliaq: no permitted source outside the group bridges the two.
-    expect(hotes("heliaq", "sources_mere")).toEqual(["www.groupechevrillon.com"]);
+    // The authority names « Koesio Corporate IT », never Heliaq: the bridge is the minutes read by the lot 19, an
+    // identity source of Heliaq.
+    expect(hotes("heliaq", "sources_mere")).toEqual(["www.groupechevrillon.com", "www.autoritedelaconcurrence.fr"]);
+    expect(hotes("heliaq", "sources")).toContain("data.inpi.fr");
+    expect(niveauSources(societes.societes["heliaq"]?.sources_mere ?? [])).toBe("confirmé");
+    expect(societes.societes["heliaq"]?.note).toMatch(/^Lien « confirmé »/);
     expect(recherchee("heliaq")).toBeUndefined();
   });
 
@@ -4562,5 +4627,115 @@ describe("the referentials 0.21 and 0.14, lot 17", () => {
       "**Lot 17 (14/12/2026, référentiels 0.21 pour les sociétés et 0.14 pour les AS)**",
     );
     expect(readFileSync("docs/methode.md", "utf8")).toContain("31. **Les référentiels 0.21 et 0.14**");
+  });
+});
+
+// Version 0.21, lot 19 (15/12/2026, chantier 7): the French business register (INPI), where the company's own filings
+// count for the company; a shareholder that no document names is not written.
+describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
+  const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;
+
+  it("adds three companies at the end of the file, in that order", () => {
+    expect(Object.keys(societes.societes).slice(-3)).toEqual(nouvellesLot19);
+  });
+
+  it("writes each new or changed link at its level: « confirmé » for Heliaq only, « probable » elsewhere", () => {
+    const liens = [
+      ["sewan", "altissimum", "probable", ["data.inpi.fr", "data.inpi.fr"]],
+      ["ikoula-net", "sewan", "probable", ["data.inpi.fr"]],
+      ["datacampus-sas", "fortytwo", "probable", ["data.inpi.fr", "data.inpi.fr"]],
+      ["alpilink-cloud-sas", "jb-concept", "probable", ["data.inpi.fr"]],
+      ["aquitem", "fiducial-informatique", "probable", ["data.inpi.fr"]],
+      ["heliaq", "chevrillon-compagnie", "confirmé", ["www.groupechevrillon.com", "www.autoritedelaconcurrence.fr"]],
+    ] as const;
+    for (const [cle, mere, niveau, producteurs] of liens) {
+      const s = fiche(cle);
+      expect(s?.mere, cle).toBe(mere);
+      expect(s?.mere_cherchee_le, cle).toBeUndefined();
+      expect(hotes(cle, "sources_mere"), cle).toEqual(producteurs);
+      expect(niveauSources(s?.sources_mere ?? []), cle).toBe(niveau);
+      expect(s?.note, cle).toContain(`« ${niveau} »`);
+      // Heliaq's two documents of the link were read the day before; every other link was read on 15/12/2026.
+      for (const x of s?.sources_mere ?? []) expect(x.lu_le, cle).toBe(cle === "heliaq" ? "2026-12-14" : "2026-12-15");
+    }
+    // Heliaq's link is « confirmé »; its chain keeps the level of its top.
+    expect(chaineDepuisSociete("heliaq", societes).niveau).toBe("probable");
+  });
+
+  it("writes FBW Networks and FortyTwo at the top, « probable », their control said with no person's name", () => {
+    const controles = {
+      "fbw-networks": "détenue à parts égales par deux sociétés, Rackway Holding et Quantum Pulse",
+      fortytwo: "une personne physique, d'après ses statuts du 02/03/2026",
+    };
+    for (const [cle, controle] of Object.entries(controles)) {
+      const s = fiche(cle);
+      expect(s, cle).toMatchObject({ pays: "FR", mere: null, controle });
+      expect(s?.mere_cherchee_le, cle).toBeUndefined();
+      expect(hotes(cle, "sources_mere"), cle).toEqual(["data.inpi.fr"]);
+      expect(niveauSources(s?.sources_mere ?? []), cle).toBe("probable");
+      expect(chaineDepuisSociete(cle, societes)).toMatchObject({
+        mere: { cle },
+        categorie: "France",
+        niveau: "probable",
+      });
+    }
+  });
+
+  it("stops Altissimum and JB Concept on « maison mère non trouvée au 15/12/2026 »", () => {
+    for (const cle of ["altissimum", "jb-concept"]) {
+      const s = fiche(cle);
+      expect(s, cle).toMatchObject({
+        pays: "FR",
+        mere: MERE_INCONNUE,
+        mere_cherchee_le: "2026-12-15",
+        sources_mere: [],
+      });
+      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 15\/12\/2026\./);
+      expect(s?.note, cle).toContain("Essayé :");
+      expect(hotes(cle, "sources"), cle).toEqual(["data.inpi.fr"]);
+      expect(chaineDepuisSociete(cle, societes).mere, cle).toBeNull();
+    }
+  });
+
+  it("dates on 15/12/2026 the six parents it searched again and did not find, saying what it read", () => {
+    for (const cle of recherchesLot19) {
+      const s = fiche(cle);
+      expect(s, cle).toMatchObject({ mere: MERE_INCONNUE, mere_cherchee_le: "2026-12-15", sources_mere: [] });
+      expect(s?.note, cle).toMatch(/^Maison mère non trouvée au 15\/12\/2026\. Essayé :/);
+      expect(s?.note, cle).toContain("Lu au registre national des entreprises le 15/12/2026 :");
+    }
+  });
+
+  it("writes no link for BLUE: the decision of 04/12/2026 stands, on a declaration alone", () => {
+    expect(fiche("blue-sas")?.note).toContain(
+      "Aucun lien n'est écrit (décision du 04/12/2026, maintenue le 15/12/2026)",
+    );
+    expect(fiche("blue-sas")?.note).toContain("ENTITY_SUPPLIED_ONLY");
+    expect(societes.societes["adrenaline-holding"]).toBeUndefined();
+  });
+
+  it("leaves the chains of Ikoula Net and Sewan « non déterminé », and makes Datacampus « France », « probable »", () => {
+    for (const cle of ["ikoula-net", "sewan"])
+      expect(chaineDepuisSociete(cle, societes).categorie, cle).toBe("non déterminé");
+    expect(chaineDepuisSociete("datacampus-sas", societes)).toMatchObject({
+      mere: { cle: "fortytwo", pays: "FR" },
+      categorie: "France",
+      niveau: "probable",
+    });
+  });
+
+  it("names no person", () => {
+    const textes = JSON.stringify(
+      [...nouvellesLot19, ...resolusLot19, ...retouchesLot19, ...recherchesLot19].map((cle) => fiche(cle)),
+      (cle, v) => (cle === "url" ? undefined : v),
+    );
+    expect(motifsPersonnels(textes)).toEqual([]);
+    expect(textes).not.toMatch(/\b(?:M\.|Mme|Monsieur|Madame)\s/);
+  });
+
+  it("is described in the registry of the sources, in the record of the register (fiche 35)", () => {
+    const registre = readFileSync("docs/sources.md", "utf8");
+    const fiche35 = registre.slice(registre.indexOf("### 35."), registre.indexOf("### 36."));
+    expect(fiche35).toContain("Lu le 15/12/2026 (lot 19, chantier 7)");
   });
 });

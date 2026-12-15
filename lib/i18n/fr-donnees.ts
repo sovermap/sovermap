@@ -112,6 +112,9 @@ export const donneesOuvertes = {
     /** Fiche 10: the nature of a public grouping, read for the companies' referential. */
     banatic: (date: string) =>
       `Source${NBSP}: DGCL, BANATIC (base nationale sur l’intercommunalité), fichier du ${date}, Licence Ouverte${NBSP}2.0${NBSP}: nature de groupements relevée pour le référentiel des sociétés.`,
+    /** Card 35: the national business register, read for the companies' referential. */
+    inpi: (periode: string) =>
+      `Source${NBSP}: INPI, registre national des entreprises (Licence de réutilisation des informations du registre national des entreprises), dans son état ${periode}${NBSP}: liens entre sociétés relevés pour le référentiel, chacun avec son document.`,
     ueCcBy: (annee: string) =>
       `Liste des États membres et décisions d’adéquation de la Commission${NBSP}: Copyright Union européenne, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/)${NBSP}; reprises et mises en forme par Sovermap.`,
     rir: (periode: string) =>

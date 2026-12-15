@@ -51,6 +51,8 @@ describe("the sources' attributions (F.1)", () => {
     expect(exigees).toContain("local-administrations-directory, copie du 01/12/2026)");
     // BANATIC (lot 17): credited with the date of its file.
     expect(exigees).toContain("BANATIC (base nationale sur l’intercommunalité), fichier du 27/01/2025");
+    // INPI (fiche 35): credited with the date of the state read.
+    expect(exigees).toContain("du registre national des entreprises), dans son état du 15/12/2026");
     // The Observatoire of the démarches (card 55): only when their page is published, with the edition and its period.
     expect(exigees).not.toContain("Observatoire de la qualité des démarches");
     expect(attributionsDe(complet, { edition: 15, periode: "octobre 2026" }).exigees.join("\n")).toContain(

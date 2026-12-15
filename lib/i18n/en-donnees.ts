@@ -111,6 +111,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
     banatic: (date: string) =>
       `Source: DGCL, BANATIC (national database of inter-municipal bodies), file of ${date}, Licence Ouverte${NBSP}2.0 (the French Open Licence): the nature of public bodies noted for the companies’ reference table.`,
+    inpi: (periode: string) =>
+      `Source: INPI, French national business register (register information reuse licence), as read ${periode}: links between companies noted for the companies’ reference table, each with its document.`,
     ueCcBy: (annee: string) =>
       `List of the Member States and the Commission’s adequacy decisions: Copyright European Union, ${annee}, CC${NBSP}BY${NBSP}4.0 (https://creativecommons.org/licenses/by/4.0/); reused and formatted by Sovermap.`,
     rir: (periode: string) =>

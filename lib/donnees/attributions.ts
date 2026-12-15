@@ -99,6 +99,8 @@ export function attributionsDe(
   const territoires = objet(etat.brut["territoires"]);
   const annuaire = jour(territoires?.["annuaire"]);
   const copieAnnuaire = jour(territoires?.["annuaireCopie"]);
+  // INPI's register and the filings read there (fiche 35): its licence asks for the source and the date of its state.
+  const inpi = periode(lectures("INPI, registre national des entreprises"), langue);
   // BANATIC's file, the one the referential cites (docs/sources.md, fiche 10).
   const banatic = lectures("DGCL, BANATIC (fichier du 27/01/2025)").length > 0;
   // IPtoASN and GLEIF are named when the day used them; no licence dates them (E.3 of chantier 5).
@@ -125,6 +127,7 @@ export function attributionsDe(
       t.ueCcBy(pays.version.slice(0, 4)),
       amf === null ? null : t.amf(amf),
       banatic ? t.banatic(date("2025-01-27")) : null,
+      inpi === null ? null : t.inpi(inpi),
     ].filter(presente),
     courtoisie: [
       rir === null ? null : t.rir(rir),
