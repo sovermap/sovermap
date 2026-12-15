@@ -209,6 +209,14 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const memoire = nouvelleMemoire();
     let poses = new Map<string, PlaqueDom>();
     let derniere = "";
+    // The box the plates were placed in: in the same box, while the globe swings by itself, they only follow their points.
+    let placeesDans = "";
+    // « Recentrer » has landed: the plates take back the places of the arrival, as placed afresh on the resting view.
+    const oublier = () => {
+      memoire.clear();
+      derniere = "";
+      placeesDans = "";
+    };
     // The static scene is the poster, a square drawn whole in the middle of the box (« meet »): the box may not be square
     // (a computer's screen limits its height), and the plates follow the box as the live scene does.
     const sourceStatique = (w: number, h: number) => ({ pose: repos, distance: distanceRepos, aspect: w / h });
@@ -250,7 +258,9 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         },
         codeActif,
         memoire,
+        fige: placeesDans === `${w}|${h}` && scene.current?.enRepos() === true,
       });
+      placeesDans = `${w}|${h}`;
       // The plate that has the focus stays: the keyboard brings its country into view, and it must be read there.
       ecrirePlaques(poses, { places, visibilite, filsEcran });
       const mesure = window.__sovermap3d;
@@ -265,6 +275,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (annule || !conteneur) return;
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
+      placeesDans = "";
       mettreAJour(true);
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
@@ -319,7 +330,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui") });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
       if (annule) {
         s.liberer();
         return;

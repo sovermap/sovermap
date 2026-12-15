@@ -63,6 +63,8 @@ export type Options = {
   reprise: Etat | null;
   /** The view left the resting one (or a thread was lit): the live lines have taken over from the poster's. */
   surMouvement?: () => void;
+  /** « Recentrer » has landed on the resting view. */
+  surRetour?: () => void;
 };
 /** The scene is built in steps (the main thread is given back between two of them): the page has to wait for it. */
 export type Fabrique = (o: Options) => Promise<Scene>;

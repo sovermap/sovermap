@@ -345,6 +345,12 @@ if (!fichiers.has("index/territoires.json")) {
     );
   }
 }
+// The globe's countries (index/pays.json): France and the United States come from the domains above. Austria, with one
+// « État » domain, crowds Europe a little, as the published data does: its plate has to share the room with France's
+// while the globe swings (e2e-site/globe.spec.ts). One country only: the other tests of the globe aim at its canvas.
+const paysDuGlobe = JSON.parse(fichiers.get("index/pays.json") ?? "{}") as Record<string, { domaines: number; domainesEtat: number }>;
+paysDuGlobe["AT"] ??= { domaines: 1, domainesEtat: 1 };
+fichiers.set("index/pays.json", `${jsonStable(paysDuGlobe)}\n`);
 // A domain whose record cannot be read: its file is altered after its checksum was taken, so that the reader finds
 // it unreadable, with no copy of the day before. Its Radiographie must answer an error, never a page that Vercel's
 // CDN would keep (lib/donnees/indisponible.ts, D.4). Its bucket holds no other domain of the state.

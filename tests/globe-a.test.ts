@@ -270,6 +270,41 @@ describe("placement of the labels", () => {
     }
   });
 
+  it("a thread that comes under a plate does not move it: it keeps its spot", () => {
+    const memoire = nouvelleMemoire();
+    const avant = placer(serrees, [], cadre, memoire, centre);
+    // A thread through the middle of every plate, as the swing of the globe would bring one.
+    const fils = avant.map((p) => [
+      { x: p.x - 10, y: p.y + p.h / 2 },
+      { x: p.x + p.l + 10, y: p.y + p.h / 2 },
+    ]);
+    expect(placer(serrees, fils, cadre, memoire, centre)).toEqual(avant);
+  });
+
+  it("a plate that comes into view never pushes away one that holds its spot, and none comes while the globe swings", () => {
+    const [france, ...autres] = serrees as [Ancre, ...Ancre[]];
+    const luxembourg = autres[0] as Ancre;
+    // Germany comes before Luxembourg in the order of priority, and arrives after it.
+    const allemagne = { code: "DE", x: luxembourg.x + 4, y: luxembourg.y, l: 70, h: 22 };
+    const memoire = nouvelleMemoire();
+    const avant = placer([france, luxembourg], [], cadre, memoire, centre);
+    const place = (places: Place[], code: string) => places.find((p) => p.code === code);
+    // While the globe swings, a plate that was not there does not come ...
+    expect(place(placer([france, allemagne, luxembourg], [], cadre, memoire, centre, true), "DE")).toBeUndefined();
+    // ... otherwise it takes what is left, and Luxembourg stays where it was.
+    const apres = placer([france, allemagne, luxembourg], [], cadre, memoire, centre);
+    expect(place(apres, "DE")).toBeDefined();
+    expect(place(apres, "LU")).toEqual(place(avant, "LU"));
+  });
+
+  it("the point at the centre of the view takes the same spot whatever the last digit of its coordinates", () => {
+    // France at rest stands at the very centre; « Recentrer » lands on it with a rounding of its own.
+    const posee = (dx: number, dy: number) =>
+      placer([{ code: "FR", x: centre.x + dx, y: centre.y + dy, l: 60, h: 22 }], [], cadre, nouvelleMemoire(), centre)[0]?.essai;
+    for (const [dx, dy] of [[1e-12, 0], [-1e-12, 0], [0, 1e-12], [0, -1e-12], [-1e-12, -1e-12]] as const)
+      expect(posee(dx, dy), `${dx} ${dy}`).toBe(posee(0, 0));
+  });
+
   it("a plate that finds no room at all is left out, never drawn over another", () => {
     const foule: Ancre[] = Array.from({ length: 60 }, (_, i) => ({ code: `P${i}`, x: 200 + (i % 8) * 12, y: 150 + Math.floor(i / 8) * 12, l: 90, h: 22 }));
     const places = placer(foule, [], cadre, nouvelleMemoire(), centre);
