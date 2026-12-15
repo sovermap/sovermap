@@ -11,6 +11,7 @@ import {
   type HoteVu,
   type Niveau,
   nomPays,
+  paysMereQuiClasse,
   type Provenance,
   type Radiographie,
   type SocieteVue,
@@ -171,15 +172,21 @@ function Valeurs({ valeurs }: { valeurs: readonly string[] }) {
   );
 }
 
+/**
+ * The companies of the name and email servers, each with its own country; where its parent's country gives the category
+ * instead, it is said beside it, so that « France » never reads against « UE hors France ».
+ */
 function Societes({ liste, m }: { liste: readonly SocieteVue[]; m: Mots }) {
   const { t, pays } = m;
   return liste.length === 0 ? (
     <p>{t.nonDetermine}</p>
   ) : (
     <ul className="couche-liste">
-      {liste.map((s) => (
-        <li key={s.cle}>{t.societe(s.nom, pays(s.pays))}</li>
-      ))}
+      {liste.map((s) => {
+        const societe = t.societe(s.nom, pays(s.pays));
+        const mere = paysMereQuiClasse(s);
+        return <li key={s.cle}>{mere === null ? societe : t.societeSousMere(societe, mere, pays(mere))}</li>;
+      })}
     </ul>
   );
 }
