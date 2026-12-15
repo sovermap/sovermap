@@ -365,6 +365,11 @@ describe("a site shared by a group of communes and its seat's city", () => {
       commune: null,
       departement: "2A",
     });
+    // A town and postcode that designate a commune outside every member's département are not the seat's.
+    expect(de("y.example", epci("y.example", "Bois-Exemple-la-Forêt", "95000", "200000003"))).toMatchObject({
+      commune: null,
+      departement: "2A",
+    });
     // Members in two départements: the postcode's, among them; else none.
     expect(de("g.example", epci("g.example", "Parc Exemple", "95027", "200000002"))).toMatchObject({
       departement: "95",
@@ -428,6 +433,9 @@ describe("the list of the communes' SIREN (card 51), read with the day's sources
     expect(() => lireListeCommunes(reponse(COMMUNES_SIREN_MIN - 1))).toThrow("avec un SIREN seulement");
     // The same commune again and again does not make the list long enough.
     expect(() => lireListeCommunes(Array(COMMUNES_SIREN_MIN).fill(reponse(1)[0]))).toThrow("avec un SIREN seulement");
+    // A list whose group codes are renamed or gone would take the groups placed through their members off the site.
+    const sansGroupes = reponse(COMMUNES_SIREN_MIN).map(({ code, siren }) => ({ code, siren }));
+    expect(() => lireListeCommunes(sansGroupes)).toThrow("avec un groupement seulement");
     expect(() => lireListeCommunes({ erreur: 1 })).toThrow("illisible");
   });
 

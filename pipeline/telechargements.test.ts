@@ -119,7 +119,11 @@ describe("the communes' SIREN among the day's sources (card 51)", () => {
   const index = indexCommunes("typecom,com,dep,reg,ctcd,libelle,comparent\nCOM,10000,10,44,10D,Exemple-Ville,");
   const liste = (nombre: number) =>
     JSON.stringify(
-      Array.from({ length: nombre }, (_, i) => ({ code: String(10_000 + i), siren: String(210_000_000 + i) })),
+      Array.from({ length: nombre }, (_, i) => ({
+        code: String(10_000 + i),
+        siren: String(210_000_000 + i),
+        codeEpci: "200000000",
+      })),
     );
   const lire = async (reponse: string | null) => {
     const travail = temporaire();

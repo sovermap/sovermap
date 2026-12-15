@@ -124,7 +124,7 @@ const CODE_COMMUNE = /^(\d{5}|2[AB]\d{3})$/;
 /** A commune's identifiers in card 51's list: its INSEE code, its SIREN and its group's ("" when not given). */
 export type CommuneSiren = { code: string; siren: string; epci: string };
 
-/** With fewer communes that have a SIREN (34 875 in 2026), the answer is cut short, or is not the list. */
+/** With fewer communes that have a SIREN, or a group (34 875 and 34 871 in 2026), the answer is not the whole list. */
 export const COMMUNES_SIREN_MIN = 34_000;
 
 /**
@@ -141,8 +141,13 @@ export function lireListeCommunes(valeur: unknown): CommuneSiren[] {
     if (typeof code !== "string" || !CODE_COMMUNE.test(code)) return [];
     return [{ code, siren: numero(siren), epci: numero(codeEpci) }];
   });
-  const avecSiren = new Set(liste.filter((c) => c.siren !== "").map((c) => c.code)).size;
-  if (avecSiren < COMMUNES_SIREN_MIN) throw new Error(`liste des communes : ${avecSiren} avec un SIREN seulement`);
+  for (const [champ, nom] of [
+    ["siren", "un SIREN"],
+    ["epci", "un groupement"],
+  ] as const) {
+    const n = new Set(liste.filter((c) => c[champ] !== "").map((c) => c.code)).size;
+    if (n < COMMUNES_SIREN_MIN) throw new Error(`liste des communes : ${n} avec ${nom} seulement`);
+  }
   return liste;
 }
 
@@ -193,8 +198,9 @@ type Siege = { commune: Commune | null; dep: string; reg: string };
 function siegeDuGroupement(g: Guichet, index: IndexCommunes, sirens: Sirens): Siege | null {
   const dit = (c: Commune): Siege => ({ commune: c, dep: c.dep, reg: c.reg });
   const parNom = g.commune === null ? null : communeDe(g.commune, g.codePostal, index);
-  if (parNom !== null) return dit(parNom);
   const membres = sirens.groupements.get(sirenDe(g) ?? "");
+  // A CEDEX postcode can read as another département, where a commune of the same name may sit: the members decide.
+  if (parNom !== null && (membres?.has(parNom.dep) ?? true)) return dit(parNom);
   if (membres === undefined) return null;
   const [homonyme, ...autres] = (g.commune === null ? [] : (index.get(normaliserCommune(g.commune)) ?? [])).filter(
     (c) => membres.has(c.dep),
