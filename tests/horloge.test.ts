@@ -200,14 +200,6 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     const refusee = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 40_000 })];
     expect(collecteARelancer(jour(2, 9, 0), refusee, HIER)).toBe(false);
     expect(collecteARelancer(jour(2, 10, 10), refusee, HIER)).toBe(true);
-    // A refusal of the day before says nothing about today: the day starts at midnight (on 11/12/2026 GitHub's late start
-    // came at 19:32, was refused in 18 seconds, and the start of the 12th waited until 01:45).
-    const refuseeLaVeille = [run({ cree: jour(1, 19, 32), conclusion: "success", dureeMs: 18_000 })];
-    expect(collecteARelancer(jour(2, 0, 0), refuseeLaVeille, HIER)).toBe(true);
-    // The common wait still holds across midnight: nothing on the heels of a run created just before it.
-    const refuseeTard = [run({ cree: jour(1, 23, 0), conclusion: "success", dureeMs: 18_000 })];
-    expect(collecteARelancer(jour(2, 1, 59), refuseeTard, HIER)).toBe(false);
-    expect(collecteARelancer(jour(2, 2, 0), refuseeTard, HIER)).toBe(true);
     // A success of a few minutes: a probe that found the machine degraded: the day starts again 15 minutes later.
     const sonde = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: 7 * M })];
     expect(collecteARelancer(jour(2, 4, 24), sonde, HIER)).toBe(false);
@@ -215,6 +207,36 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     // An unreadable duration keeps the common wait.
     const inconnue = [run({ cree: jour(2, 4, 10), conclusion: "success", dureeMs: null })];
     expect(collecteARelancer(jour(2, 4, 25), inconnue, HIER)).toBe(false);
+  });
+
+  it("a refused run of the day before never delays the day's first start (11/12 and 15/12/2026)", () => {
+    const refusee = (cree: number) => run({ cree, conclusion: "success", dureeMs: 18_000 });
+    // 11/12: the day published at 15:01, then GitHub's start of 15:17 came at 19:32 and was refused (the 12th waited
+    // until 01:45).
+    const onze = [run({ cree: jour(11, 10, 45), conclusion: "success", dureeMs: 4 * H }), refusee(jour(11, 19, 32))];
+    expect(collecteARelancer(jour(11, 23, 45), onze, "2026-12-11")).toBe(false);
+    expect(collecteARelancer(jour(12, 0, 0), onze, "2026-12-11")).toBe(true);
+    // 15/12: the clock's run of 00:15, two refused starts in the day, then GitHub's start of 15:17 at 23:05 (the 16th
+    // waited until 02:15).
+    const quinze = [
+      run({ cree: jour(15, 0, 15), conclusion: "success", dureeMs: 5 * H, evenement: "workflow_dispatch" }),
+      refusee(jour(15, 7, 4)),
+      refusee(jour(15, 11, 59)),
+      refusee(jour(15, 23, 5)),
+    ];
+    expect(collecteARelancer(jour(15, 23, 45), quinze, "2026-12-15")).toBe(false);
+    expect(collecteARelancer(jour(16, 0, 0), quinze, "2026-12-15")).toBe(true);
+    // Across midnight, the wait of a run that did something still holds, and a refusal after it neither lengthens it
+    // nor hides it.
+    const tard = [run({ cree: jour(1, 23, 0), conclusion: "failure" }), refusee(jour(1, 23, 10))];
+    expect(collecteARelancer(jour(2, 1, 59), tard, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 2, 0), tard, HIER)).toBe(true);
+    // Refusals of the day before only: nothing to wait for.
+    expect(collecteARelancer(jour(2, 0, 0), [refusee(jour(1, 23, 50))], HIER)).toBe(true);
+    // A refusal of today still holds 6 hours, whatever came the day before.
+    const matin = [refusee(jour(1, 23, 5)), refusee(jour(2, 3, 30))];
+    expect(collecteARelancer(jour(2, 9, 29), matin, HIER)).toBe(false);
+    expect(collecteARelancer(jour(2, 9, 30), matin, HIER)).toBe(true);
   });
 
   it("starts nothing after 17:45 UTC (the workflow refuses a mark written after 18:30), and at most eight runs a day", () => {
