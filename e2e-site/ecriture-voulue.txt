@@ -1,0 +1,4 @@
+Ce fichier annonce un changement d'écriture voulu : la branche qui le modifie n'est pas comparée image par image à main
+(.github/workflows/ci.yml, « Écritures comparées à main »). Une ligne par changement, la plus récente en haut.
+
+16/12/2026 : les polices de DESIGN.md §6 reviennent en toutes circonstances (font-display: block au lieu de optional).

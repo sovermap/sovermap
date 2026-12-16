@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+import { PAGES_ECRITURE } from "./ecritures";
+
+// The same pages, image by image, against references made from main in the same run, on the same machine (CI, pull
+// requests only): an update of Next.js or of any dependency that changes how a word is drawn turns the run red, and no
+// reference in the repository goes stale with a new version of a browser. A change of writing that is wanted says so in
+// e2e-site/ecriture-voulue.txt, which the CI reads.
+
+const REFERENCES = process.env["PW_REFERENCES"];
+const TAILLES = [
+  { width: 1280, height: 800 },
+  { width: 360, height: 780 },
+];
+
+test.skip(!REFERENCES, "comparées seulement aux références faites depuis main (CI, PR)");
+
+for (const taille of TAILLES)
+  for (const chemin of PAGES_ECRITURE)
+    test(`image : ${chemin} à ${taille.width} px comme sur main`, async ({ page }) => {
+      await page.setViewportSize(taille);
+      await page.addInitScript(() => (window.__sovermapSansDerive = true));
+      await page.goto(chemin);
+      await page.evaluate(() => document.fonts.ready);
+      const nom = chemin === "/" ? "accueil" : chemin.slice(1).replace(/[/.]/g, "-");
+      // The globe is left out: its picture depends on the machine's graphics, not on the writing.
+      await expect(page).toHaveScreenshot(`${nom}-${taille.width}.png`, {
+        animations: "disabled",
+        mask: [page.locator(".scene")],
+        maxDiffPixelRatio: 0.001,
+      });
+    });

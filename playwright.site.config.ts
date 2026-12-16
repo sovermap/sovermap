@@ -12,10 +12,16 @@ const channel = process.env["PW_CHANNEL"] ?? "msedge";
 // and a phone project (touch). Firefox is the poste's own (`moz-firefox`); WebKit is Playwright's. Never in the CI, which
 // runs the browser of its runner only.
 const autres = (process.env["PW_NAVIGATEURS"] ?? "").split(",").map((x) => x.trim());
+// The writing (ecritures*.spec.ts) is checked in Firefox too, always: it is where a font that comes late showed first. In the
+// CI it is the runner’s own Firefox, whose path PW_FIREFOX gives (moz-firefox looks for a snap on Linux).
+const firefoxDuRunner = process.env["PW_FIREFOX"];
+// The references of the pictures of the pages, made from main in the same CI run, never kept in the repository.
+const REFERENCES = process.env["PW_REFERENCES"];
 
 export default defineConfig({
   testDir: "./e2e-site",
   outputDir: "./test-results",
+  ...(REFERENCES ? { snapshotPathTemplate: `${REFERENCES}/{projectName}/{arg}{ext}` } : {}),
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   retries: process.env["CI"] ? 1 : 0,
@@ -47,7 +53,16 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Edge"], channel } },
-    { name: "pixel-7", use: { ...devices["Pixel 7"], channel } },
+    { name: "pixel-7", testIgnore: /ecritures/, use: { ...devices["Pixel 7"], channel } },
+    {
+      name: "ecritures-firefox",
+      testMatch: /ecritures.*\.spec\.ts/,
+      use: {
+        ...devices["Desktop Firefox"],
+        channel: "moz-firefox",
+        ...(firefoxDuRunner ? { launchOptions: { executablePath: firefoxDuRunner } } : {}),
+      },
+    },
     ...(autres.includes("firefox")
       ? [
           { name: "firefox", use: { ...devices["Desktop Firefox"], channel: "moz-firefox" } },
