@@ -194,9 +194,9 @@ export const COLLECTE_DEPARTS_MAX = 8;
  * after the last run of the day was created (never a second measurement on the heels of the first: the workflow counts
  * 150 minutes from its mark), while less than COLLECTE_DEPARTS_MAX runs were made that day. The workflow decides what is
  * left to measure (a day, or its second half only) and may refuse (« jour »). A refused run lasts seconds: the clock then
- * waits 6 hours (the day is probably done or capped: no more refused runs all day); a refusal of the day before says
- * nothing about today, and keeps the common wait only. A run that ended well after a few
- * minutes is a probe that found the machine's path degraded: the day starts again on another machine, 15 minutes later
+ * waits 6 hours (the day is probably done or capped: no more refused runs all day); a refusal of the day before measured
+ * nothing and says nothing about today: it does not count at all, the wait is that of the run before it. A run that ended
+ * well after a few minutes is a probe that found the machine's path degraded: the day starts again on another machine, 15 minutes later
  * (the workflow also starts itself again at once: this is its safety net). Never when the published day is unknown (the
  * caller then keeps the old reading by scheduled times). A published day in the future or impossible blocks nothing: only
  * today's day does (a corrupted value must never switch the clock off).
@@ -231,16 +231,20 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
         o.cree + o.dureeMs >= r.cree + r.dureeMs &&
         !(o.evenement === "schedule" && o.conclusion === "cancelled"),
     );
-  const derniere = siens.reduce((a, r) => (attendaitSeulement(r) || (a !== null && r.cree <= a.cree) ? a : r), null);
+  // A run the workflow refused at once the day before is not the last run whose wait counts: it measured nothing and laid
+  // no mark. On 11/12/2026 GitHub's start of 15:17 came at 19:32, on 15/12 at 23:05; each pushed the next day's first
+  // start back (to 01:45, then 02:15).
+  const refusee = (r) =>
+    r.conclusion === "success" && typeof r.dureeMs === "number" && r.dureeMs < COLLECTE_REFUS_MINUTES * MINUTE;
+  const oubliee = (r) => (r.cree < debutDuJour(maintenant) && refusee(r)) || attendaitSeulement(r);
+  const derniere = siens.reduce((a, r) => (oubliee(r) || (a !== null && r.cree <= a.cree) ? a : r), null);
   if (derniere === null) return true;
   let attente = COLLECTE_ECART_MINUTES;
   if (derniere.conclusion === "success" && derniere.dureeMs !== null && derniere.dureeMs !== undefined) {
     const minutesDeDuree = derniere.dureeMs / MINUTE;
-    if (minutesDeDuree < COLLECTE_REFUS_MINUTES) {
-      // On 11/12/2026 GitHub's start of 15:17 came at 19:32, was refused (the day was published), and the start of the
-      // 12th waited until 01:45.
-      if (derniere.cree >= debutDuJour(maintenant)) attente = COLLECTE_ECART_APRES_REFUS_MINUTES;
-    } else if (minutesDeDuree < COLLECTE_SONDE_MINUTES) attente = COLLECTE_ECART_APRES_SONDE_MINUTES;
+    // A refusal seen here is one of today's.
+    if (refusee(derniere)) attente = COLLECTE_ECART_APRES_REFUS_MINUTES;
+    else if (minutesDeDuree < COLLECTE_SONDE_MINUTES) attente = COLLECTE_ECART_APRES_SONDE_MINUTES;
   }
   return maintenant - derniere.cree >= attente * MINUTE;
 }
