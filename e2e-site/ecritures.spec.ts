@@ -59,6 +59,17 @@ const CONTROLES: Record<string, Controle[]> = {
       graisse: "600",
     },
   ],
+  "/radiographie/service.example": [
+    {
+      quoi: "une valeur brute",
+      selecteur: "main .valeur:not(.couche-numero)",
+      famille: "mono",
+      taille: "16px",
+      graisse: "400",
+    },
+    { quoi: "le numéro d’une couche", selecteur: ".couche-numero", famille: "mono", taille: "12px", graisse: "600" },
+  ],
+  "/qualite": [{ quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" }],
   "/societes": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
     {
@@ -122,10 +133,12 @@ const lire = (page: Page, selecteurs: string[]) =>
       while (fin > debut + 1 && /\s/.test(noeud.data[fin - 1] ?? "")) plage.setEnd(noeud, (fin -= 1));
       const largeur = plage.getBoundingClientRect().width;
       const graisse = Number(s.fontWeight);
-      const face = faces.find((f) => {
-        const [a = 0, b] = f.poids.split(" ").map(Number);
-        return f.famille === nom && (b === undefined ? graisse === a : graisse >= a && graisse <= b);
-      });
+      // The face a browser takes: the one that covers the weight, otherwise the closest one of the family.
+      const ecart = (poids: string) => {
+        const [a = 0, b = a] = poids.split(" ").map(Number);
+        return graisse < a ? a - graisse : graisse > b ? graisse - b : 0;
+      };
+      const face = faces.filter((f) => f.famille === nom).sort((x, y) => ecart(x.poids) - ecart(y.poids))[0];
       let duSite = false;
       if (face) {
         // A witness of the same file under another name, beside the text, inheriting all the rest of its writing.
@@ -153,6 +166,10 @@ const lire = (page: Page, selecteurs: string[]) =>
       if (![...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && /\S/.test(n.textContent ?? ""))) continue;
       const premiere = (getComputedStyle(e).fontFamily.split(",")[0] ?? "").replace(/["']/g, "").trim();
       if (!["texte", "titre", "mono"].includes(premiere)) autres.add(`${e.tagName.toLowerCase()} : ${premiere}`);
+      // A bold value needs the bold file of the monospace: without it the browser thickens the regular one itself.
+      const gras = premiere === "mono" && Number(getComputedStyle(e).fontWeight) >= 500;
+      if (gras && !faces.some((f) => f.famille === "mono" && f.poids === "500"))
+        autres.add(`${e.tagName.toLowerCase()} : gras sans sa police`);
     }
     const chargees = [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/["']/g, ""));
     return { lus, autres: [...autres], chargees, affichages: [...affichages] };

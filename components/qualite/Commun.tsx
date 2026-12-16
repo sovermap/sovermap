@@ -1,3 +1,4 @@
+import "@/app/fonts-gras";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
 import { derniersJours, type Qualite } from "@/lib/donnees/qualite";

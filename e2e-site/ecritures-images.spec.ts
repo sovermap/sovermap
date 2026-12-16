@@ -21,11 +21,15 @@ for (const taille of TAILLES)
       await page.addInitScript(() => (window.__sovermapSansDerive = true));
       await page.goto(chemin);
       await page.evaluate(() => document.fonts.ready);
+      // A scrollbar that fades in and out (Firefox, under a command line) is not writing: none is drawn.
+      await page.addStyleTag({ content: "* { scrollbar-width: none !important; }" });
       const nom = chemin === "/" ? "accueil" : chemin.slice(1).replace(/[/.]/g, "-");
       // The globe is left out: its picture depends on the machine's graphics, not on the writing.
       await expect(page).toHaveScreenshot(`${nom}-${taille.width}.png`, {
         animations: "disabled",
+        // The whole page (the country table of the home is under the globe), and a handful of pixels at most.
+        fullPage: true,
         mask: [page.locator(".scene")],
-        maxDiffPixelRatio: 0.001,
+        maxDiffPixels: 60,
       });
     });
