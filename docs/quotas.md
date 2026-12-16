@@ -92,6 +92,9 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | 14/12/2026, matin (avant la préparation à la construction) | 3 h 15 = 81 % | 490 000 = 49 % | 5,74 Go = 57 % |
 | 14/12/2026, 16:50 (après) | 3 h 14 = 81 % | 486 000 = 48,6 % | 5,75 Go = 57,5 % |
 | 15/12/2026, 08:00 (la journée du 14 complète) | 3 h 14 = 81 % | 489 000 = 48,9 % | 5,8 Go = 58 % |
+| 16/12/2026, 18:35 (après le dernier ménage) | 3 h 12 = 80 % | 429 000 = 42,9 % | 5,82 Go = 58 % |
+
+Après le dernier ménage (16/12/2026) : stockage des déploiements 1,57 Go sur 10 (4 déploiements gardés ; lu juste après le retrait de 9, je ne sais pas si la page l'avait déjà compté) ; cache des Actions 2,4 Go sur 10, tout sur `main` ; 29 artefacts, 0,5 Go ; dépôt 0,1 Go.
 
 CPU de Sovermap par jour (page Usage, relevé du 14/12/2026 vers 16:50) : 4 à 5 minutes du 06 au 09/12, 64 le 10/12 (le pic), 24 le 11/12, 14 le 12/12, 3 min 33 le 13/12, 2 min 26 le 14/12 (journée complète, relevée le 15/12), 39 s le 15/12 jusqu’à 08:00 UTC. Après la préparation à la construction (observabilité du projet, les six dernières heures) : environ 27 secondes en six heures, soit à peu près **2 minutes par jour** ; aucun passage par le middleware ; les fiches `/radiographie/` font l'essentiel. L'autre projet : environ 0,6 minute par jour.
 
