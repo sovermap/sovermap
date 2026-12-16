@@ -75,10 +75,17 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
         const g = c.getContext("2d")!;
         g.drawImage(bm, 0, 0);
         const k = bm.width / innerWidth;
+        // Only the background, nothing of the page yet (it waits for its fonts, components/design/PageEntiere.tsx). The
+        // right edge is left out: a scrollbar may be drawn there.
+        const brut = g.getImageData(0, 0, bm.width - Math.round(20 * k), bm.height).data;
+        let vide = true;
+        for (let i = 4; vide && i < brut.length; i += 4)
+          vide = [0, 1, 2].every((j) => Math.abs(brut[i + j]! - brut[j]!) <= 8);
         for (const m of masques) g.fillRect(m.x * k, m.y * k, m.l * k, m.h * k);
-        return g.getImageData(0, 0, bm.width, bm.height);
+        return { image: g.getImageData(0, 0, bm.width, bm.height), vide };
       };
-      const pixels = await Promise.all(images.map(lire));
+      const lues = await Promise.all(images.map(lire));
+      const pixels = lues.map((l) => l.image);
       const part = (a: ImageData, b: ImageData) => {
         if (a.width !== b.width || a.height !== b.height)
           return { part: 1, zone: `${a.width}×${a.height} puis ${b.width}×${b.height}` };
@@ -107,7 +114,8 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
       };
       const premier = pixels[0]!;
       const dernier = pixels[pixels.length - 1]!;
-      return pixels.map((p) => ({
+      return pixels.map((p, i) => ({
+        vide: lues[i]!.vide,
         depart: part(p, premier).part,
         fin: part(p, dernier).part,
         zone: part(p, dernier).zone,
@@ -117,14 +125,14 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
   );
 }
 
-/** Every frame that shows the new page (no longer the start) is already the last one. */
+/** Every frame that shows the new page (no longer the start, nor its bare background) is already the last one. */
 function toutEntiere(
-  mesures: { depart: number; fin: number; zone: string }[],
+  mesures: { vide: boolean; depart: number; fin: number; zone: string }[],
   quoi: string,
   images: string[],
   info: TestInfo,
 ) {
-  const nouvelles = mesures.findIndex((m) => m.depart > 0.02);
+  const nouvelles = mesures.findIndex((m) => m.depart > 0.02 && !m.vide);
   expect(nouvelles, `${quoi} : la nouvelle page est filmée`).toBeGreaterThan(0);
   const morceaux = mesures.slice(nouvelles).map((m) => Math.round(m.fin * 10_000) / 100);
   const zone = mesures[nouvelles]?.zone ?? "";

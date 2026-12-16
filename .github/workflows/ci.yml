@@ -65,20 +65,53 @@ jobs:
   e2e-public:
     runs-on: ubuntu-24.04
     # 11 to 12 minutes on a normal day; twice on 12/12/2026 a slow runner hit 15 minutes with every test passed, and a required
-    # check that is cancelled blocks the merge without saying anything about the code.
-    timeout-minutes: 25
+    # check that is cancelled blocks the merge without saying anything about the code. The writing checks add some five
+    # minutes (16/12/2026).
+    timeout-minutes: 35
     env:
       PW_CHANNEL: chrome
+      # The writing is checked in Firefox too (e2e-site/ecritures*.spec.ts), with the one the runner carries.
+      PW_FIREFOX: /usr/bin/firefox
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its first parent, main as merged: the pictures of the pages are compared with it.
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: google-chrome --version
+      - run: /usr/bin/firefox --version
       - run: npx playwright test --project=desktop --project=pixel-7
       # The full site, door open, on a made-up published state read from a local folder (D.8): no network, no real data.
       - run: npm run e2e:site
+      # The writing of the pages against main’s, picture by picture (e2e-site/ecritures-images.spec.ts): main is built here,
+      # its pages are photographed, then the branch’s are compared with them, on the same machine and browsers. An update of
+      # Next.js or of any dependency that changes how a word is drawn turns this red, and Dependabot then merges nothing.
+      # A change of writing that is wanted lists its pages in e2e-site/ecriture-voulue.txt: in the branch that creates or
+      # edits this file, those pages only are left out.
+      - name: Écritures comparées à main
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE_SHA="$(git rev-parse HEAD^1)"
+          if [ -f e2e-site/ecriture-voulue.txt ] && ! git diff --quiet "$BASE_SHA" HEAD -- e2e-site/ecriture-voulue.txt; then
+            echo "Pages au changement d’écriture annoncé, non comparées :"; grep "^/" e2e-site/ecriture-voulue.txt
+            export PW_ECRITURE_VOULUE="$PWD/e2e-site/ecriture-voulue.txt"
+          fi
+          git worktree add --detach ../reference "$BASE_SHA"
+          cp playwright.site.config.ts ../reference/
+          cp e2e-site/ecritures.ts e2e-site/ecritures-images.spec.ts ../reference/e2e-site/
+          export PW_REFERENCES="$RUNNER_TEMP/references"
+          (cd ../reference && npm ci && npx playwright test -c playwright.site.config.ts ecritures-images --update-snapshots=all --project=desktop --project=ecritures-firefox)
+          npx playwright test -c playwright.site.config.ts ecritures-images --project=desktop --project=ecritures-firefox
+      # What differs, to look at: the reference, the page and their difference.
+      - if: failure() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ecritures-ecarts
+          path: test-results/
+          retention-days: 3
+          if-no-files-found: ignore
