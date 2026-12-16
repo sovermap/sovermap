@@ -70,6 +70,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* Until its fonts are there, the page is not shown (components/design/PageEntiere.tsx). */
+  html[data-polices] body {
+    opacity: 0;
+  }
+
   body {
     min-height: 100dvh;
     margin: 0;

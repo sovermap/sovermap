@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { PageIntrouvable } from "@/components/coque/PageIntrouvable";
 import { Geste } from "@/components/design/Geste";
-import { AttendreLaPage, FinDePage } from "@/components/design/PageEntiere";
+import { AttendreLaPage, AttendreLesPolices, FinDePage } from "@/components/design/PageEntiere";
 import { Prechargement } from "@/components/design/Prechargement";
 import { fr } from "@/lib/i18n/fr";
 import { metadonneesDuSite, VIEWPORT } from "@/lib/referencement";
@@ -23,6 +23,7 @@ export default function GlobalNotFound() {
         <AttendreLaPage />
       </head>
       <body>
+        <AttendreLesPolices />
         <PageIntrouvable langue="fr" global />
         <FinDePage />
         <Geste />

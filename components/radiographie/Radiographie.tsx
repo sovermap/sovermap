@@ -1,4 +1,3 @@
-import "@/app/fonts-gras";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";

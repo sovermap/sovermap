@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Geste } from "@/components/design/Geste";
-import { AttendreLaPage, FinDePage } from "@/components/design/PageEntiere";
+import { AttendreLaPage, AttendreLesPolices, FinDePage } from "@/components/design/PageEntiere";
 import { Prechargement } from "@/components/design/Prechargement";
 import { metadonneesDuSite, VIEWPORT } from "@/lib/referencement";
 import { POLICES } from "../../fonts";
@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AttendreLaPage />
       </head>
       <body>
+        <AttendreLesPolices />
         {children}
         <FinDePage />
         <Geste />

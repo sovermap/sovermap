@@ -1,0 +1,5 @@
+# Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
+# 16/12/2026 : les numéros des couches d’une fiche étaient écrits avec la police de secours sur main ; ils le sont
+# maintenant avec le gras de la chasse fixe (IBM Plex Mono 500), comme DESIGN.md §6 le dit.
+/radiographie/service.example
+/en/radiographie/service.example

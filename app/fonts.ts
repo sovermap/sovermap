@@ -58,10 +58,13 @@ export const texteExt = localFont({
   ],
 });
 
-// The figures of the pages: preloaded, so that they are there at the first paint. Their bold has its own module
-// (fonts-gras.ts): preloaded only where it is used.
+// The figures of the pages and their bold (the layer numbers of a Radiographie, the journal, the « not found » label): both
+// preloaded, so that they are there at the first paint (some 15 KB more on a first visit, then in the cache).
 export const mono = localFont({
-  src: [{ path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" }],
+  src: [
+    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500" },
+  ],
   variable: "--police-mono",
   display: "block",
   declarations: [

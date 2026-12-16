@@ -91,15 +91,15 @@ jobs:
       # The writing of the pages against main’s, picture by picture (e2e-site/ecritures-images.spec.ts): main is built here,
       # its pages are photographed, then the branch’s are compared with them, on the same machine and browsers. An update of
       # Next.js or of any dependency that changes how a word is drawn turns this red, and Dependabot then merges nothing.
-      # A change of writing that is wanted is announced by creating or editing e2e-site/ecriture-voulue.txt in the same
-      # branch (one line saying why): the comparison is then left out.
+      # A change of writing that is wanted lists its pages in e2e-site/ecriture-voulue.txt: in the branch that creates or
+      # edits this file, those pages only are left out.
       - name: Écritures comparées à main
         if: github.event_name == 'pull_request'
         run: |
           BASE_SHA="$(git rev-parse HEAD^1)"
-          if ! git diff --quiet "$BASE_SHA" HEAD -- e2e-site/ecriture-voulue.txt; then
-            echo "Un changement d’écriture est annoncé (e2e-site/ecriture-voulue.txt) : pas de comparaison."
-            exit 0
+          if [ -f e2e-site/ecriture-voulue.txt ] && ! git diff --quiet "$BASE_SHA" HEAD -- e2e-site/ecriture-voulue.txt; then
+            echo "Pages au changement d’écriture annoncé, non comparées :"; grep "^/" e2e-site/ecriture-voulue.txt
+            export PW_ECRITURE_VOULUE="$PWD/e2e-site/ecriture-voulue.txt"
           fi
           git worktree add --detach ../reference "$BASE_SHA"
           cp playwright.site.config.ts ../reference/

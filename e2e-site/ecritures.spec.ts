@@ -178,6 +178,22 @@ const lire = (page: Page, selecteurs: string[]) =>
 test.describe("les écritures du site", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1000, "les tailles attendues sont celles de l’ordinateur");
 
+  test("écriture : la page ne se montre qu’avec ses polices", async ({ page }) => {
+    await page.route("**/*.woff2", async (route) => {
+      await new Promise((fini) => setTimeout(fini, RETARD));
+      await route.continue();
+    });
+    await page.goto("/donnees", { waitUntil: "domcontentloaded" });
+    const lue = () =>
+      page.evaluate(() => ({
+        visible: getComputedStyle(document.body).opacity === "1",
+        polices: ["600 1em titre", "400 1em texte", "400 1em mono"].every((f) => document.fonts.check(f)),
+      }));
+    expect(await lue(), "avant les polices").toEqual({ visible: false, polices: false });
+    await expect.poll(async () => (await lue()).visible).toBe(true);
+    expect(await lue(), "quand la page se montre").toEqual({ visible: true, polices: true });
+  });
+
   for (const chemin of PAGES_ECRITURE) {
     test(`écriture : ${chemin}, polices arrivées en retard, chaque mot dans la sienne`, async ({ page }) => {
       await page.route("**/*.woff2", async (route) => {
