@@ -55,6 +55,7 @@ export const donneesOuvertes = {
     fastly: "Adresses de Fastly",
     "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
+    "plages-oracle": "Plages d’adresses publiées par Oracle pour ses réseaux",
   },
   sourcesDates:
     "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
