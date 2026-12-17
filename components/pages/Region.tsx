@@ -5,8 +5,6 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
-import { CommentLire } from "@/components/territoires/CommentLire";
-import { Legende } from "@/components/territoires/Legende";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
@@ -90,12 +88,7 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       </h1>
       <section className="releve" aria-labelledby="region-carte">
         <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
-        <Legende langue={langue} sansPart={parts === null} />
-        <figure className="releve" role="figure" aria-label={t.fond}>
-          <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
-          <figcaption className="releve-note">{t.fond}</figcaption>
-        </figure>
-        <CommentLire langue={langue} sansPart={parts === null} />
+        <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />
       </section>
       <section className="releve" aria-labelledby="region-conseil">
         <h2 id="region-conseil">{t.conseilRegional}</h2>

@@ -47,9 +47,12 @@ export const CARTE_TERRITOIRES_FR = {
     section: "La carte des territoires",
     titre:
       "Carte de France colorée par la part des domaines servis hors de l’Union européenne, avec ses départements et les encarts de l’outre-mer",
-    aide: "Cliquez une région pour voir ses départements, puis un département pour voir ses communes. Molette ou boutons pour zoomer, glisser pour déplacer, double clic pour s’approcher.",
-    aideTactile:
-      "Touchez un territoire pour voir ses chiffres et descendre. Pincez avec deux doigts pour zoomer et déplacer la carte.",
+    invite: "Choisissez un territoire sur la carte ou dans la liste pour voir ses chiffres.",
+    commandes: "Commandes de la carte",
+    descendre: {
+      departements: (n: string) => `Voir les départements (${n})`,
+      communes: "Voir les communes",
+    },
     zoomer: "Zoomer",
     dezoomer: "Dézoomer",
     recentrer: "Recentrer",
@@ -105,8 +108,12 @@ export const CARTE_TERRITOIRES_EN = {
     section: "The map of the territories",
     titre:
       "Map of France coloured by the share of domains served outside the European Union, with its departments and the overseas insets",
-    aide: "Click a region to see its departments, then a department to see its communes. Wheel or buttons to zoom, drag to move, double click to get closer.",
-    aideTactile: "Tap a territory to see its figures and go down. Pinch with two fingers to zoom and move the map.",
+    invite: "Choose a territory on the map or in the list to see its figures.",
+    commandes: "Map controls",
+    descendre: {
+      departements: (n: string) => `See the departments (${n})`,
+      communes: "See the communes",
+    },
     zoomer: "Zoom in",
     dezoomer: "Zoom out",
     recentrer: "Recenter",

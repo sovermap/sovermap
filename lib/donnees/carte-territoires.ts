@@ -126,3 +126,18 @@ export function territoiresCarte(
 /** The base map's size, and the part of its height in its width. */
 export const LARGEUR_CARTE: number = fond.largeur;
 export const HAUTEUR_CARTE: number = fond.hauteur;
+
+/** An overseas département has a three-digit code: the map draws it in its own medallion, not on the plane of the metropole. */
+export const estOutreMer = (code: string): boolean => code.length === 3;
+
+/**
+ * The plane of the metropolitan map: the box of the metropole's outlines (Corsica included) with a small margin. The
+ * overseas insets are not on it (they are medallions, drawn apart: chantier 8, F, rule 4), so that the map never shows an
+ * empty column where they used to stand.
+ */
+export const PLAN_METROPOLE: { x0: number; y0: number; l: number; h: number } = (() => {
+  const boite = boiteDeChemins(fond.departements.filter((d) => !estOutreMer(d.code)).map((d) => d.d));
+  const [x, y, l, h] = boite ?? [0, 0, LARGEUR_CARTE, HAUTEUR_CARTE];
+  const marge = 12;
+  return { x0: Math.floor(x - marge), y0: Math.floor(y - marge), l: Math.ceil(l + 2 * marge), h: Math.ceil(h + 2 * marge) };
+})();

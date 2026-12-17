@@ -1,19 +1,30 @@
 import fond from "@/lib/carte/fond-de-carte.json";
-import { HAUTEUR_CARTE, LARGEUR_CARTE, territoiresCarte } from "@/lib/donnees/carte-territoires";
-import type { IndexTerritoires } from "@/lib/donnees/territoires";
+import {
+  dansLeFondDeCarte,
+  estOutreMer,
+  PLAN_METROPOLE,
+  territoiresCarte,
+} from "@/lib/donnees/carte-territoires";
+import { adresseDepartement, type IndexTerritoires } from "@/lib/donnees/territoires";
 import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
-import { CarteDescenteClient, type CommuneDeListe } from "./CarteDescenteClient";
-import { cadrer, type Plan, zoomDe } from "./vue-carte";
+import { CarteDescenteClient, type CommuneDeListe, type HorsCarte } from "./CarteDescenteClient";
+import { CommentLire } from "./CommentLire";
+import { Legende } from "./Legende";
+import { boiteSurLePlan, cadrer, type Plan, planEntier, zoomDe } from "./vue-carte";
 
-const PLAN: Plan = { l: LARGEUR_CARTE, h: HAUTEUR_CARTE };
+/** The plane of the map: the metropole alone (the overseas départements are medallions, drawn apart, over the frame). */
+const PLAN: Plan = PLAN_METROPOLE;
 
 /**
- * The territories' map that descends (chantier 4, choice of 04/12/2026): the map of France, drawn by the server from the IGN's
- * outlines (the base map, never changed), coloured by the share of each territory's domains served outside the EU;
- * the browser adds the zoom, the move and the descent (région, département, communes). The same widget stands on the
- * page of a région (framed on it) and on that of a département, so that the three pages share one logic.
+ * The territories' map that descends (chantier 4, choice of 04/12/2026; reworked in chantier 8, F): the map of France, drawn
+ * by the server from the IGN's outlines (the base map, never changed), each département in its own colour from the first
+ * view, coloured by the share of its domains served outside the EU; the overseas départements as medallions in the frame.
+ * The browser adds the zoom, the move and the descent (région, département, communes), which is a button of its own. The
+ * same widget stands on the page of a région (opened on it) and on that of a département (opened on its communes), so that
+ * the three pages share one logic. The frame holds everything about the map: its legend, « How to read this map » and the
+ * credit of the base map above it, its commands under it (nothing is left under the frame).
  */
 export function CarteDescente({
   langue,
@@ -21,6 +32,7 @@ export function CarteDescente({
   parts,
   depart = { region: null, dep: null },
   communes,
+  vide = false,
 }: {
   langue: Langue;
   index: IndexTerritoires;
@@ -30,18 +42,46 @@ export function CarteDescente({
   depart?: { region: string | null; dep: string | null };
   /** On a département's page: its communes, which the panel lists without loading anything. */
   communes?: readonly CommuneDeListe[];
+  /** The page has no local directory yet: the legend would promise shares that depend on it, so it is left out. */
+  vide?: boolean;
 }) {
-  const t = dictionnaire(langue).carteTerritoires.carte;
+  const d = dictionnaire(langue);
+  const t = d.carteTerritoires.carte;
   const { regions, departements } = territoiresCarte(index, parts);
-  const parCode = new Map(departements.map((d) => [d.code, d]));
+  const parCode = new Map(departements.map((x) => [x.code, x]));
   const boiteDepart =
     depart.dep === null ? regions.find((r) => r.code === depart.region)?.boite : parCode.get(depart.dep)?.boite;
   const vue =
-    boiteDepart === undefined ? { x: 0, y: 0, w: PLAN.l } : cadrer(boiteDepart, PLAN, depart.dep === null ? 0.1 : 0.45);
-  // An overseas région chosen: its shapes are the only ones drawn while the map is zoomed on it (globals.css, « carte-terr »).
-  const outre =
-    depart.region !== null && departements.some((d) => d.region === depart.region && d.code.length === 3);
+    boiteDepart === undefined || !boiteSurLePlan(boiteDepart, PLAN)
+      ? planEntier(PLAN)
+      : cadrer(boiteDepart, PLAN, depart.dep === null ? 0.1 : 0.45);
   const viewBox = `${vue.x.toFixed(1)} ${vue.y.toFixed(1)} ${vue.w.toFixed(1)} ${((vue.w * PLAN.h) / PLAN.l).toFixed(1)}`;
+  const horsCarte: HorsCarte[] = [...index.departements.values()]
+    .filter((x) => x.region === null && !dansLeFondDeCarte(x.code))
+    .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+    .map((x) => ({ code: x.code, nom: x.nom, adresse: adresseDepartement(x.code, x.nom), domaines: x.domaines }));
+  const attributs = (code: string, region: string) => {
+    const dep = parCode.get(code);
+    const reg = regions.find((r) => r.code === region);
+    return {
+      id: `t-${code}`,
+      fillRule: "evenodd" as const,
+      className: "carte-terr-forme",
+      "data-dep": code,
+      "data-reg": region,
+      "data-cr": reg?.classe ?? "peu",
+      "data-cd": dep?.classe ?? "peu",
+    };
+  };
+  const entete = (
+    <div className="carte-entete">
+      <div className="carte-entete-ligne">
+        {vide ? null : <Legende langue={langue} sansPart={parts === null} />}
+        {vide ? null : <CommentLire langue={langue} sansPart={parts === null} />}
+      </div>
+      <p className="carte-credit">{d.territoires.fond}</p>
+    </div>
+  );
   return (
     <CarteDescenteClient
       langue={langue}
@@ -50,6 +90,9 @@ export function CarteDescente({
       plan={PLAN}
       depart={depart}
       communesDuDepart={communes}
+      horsCarte={horsCarte}
+      titreHorsCarte={d.territoires.outreMer}
+      entete={entete}
     >
       <svg
         className="carte-terr"
@@ -57,42 +100,61 @@ export function CarteDescente({
         role="img"
         aria-label={t.titre}
         preserveAspectRatio="xMidYMid meet"
-        data-niveau={depart.region === null ? "region" : "departement"}
-        data-outre={outre ? "oui" : "non"}
+        data-choix="rien"
       >
         <defs>
           {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
               first paint (chantier 7, E.2). */}
-          <pattern id="hachure-terr" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform={`rotate(45) scale(${(1 / zoomDe(vue, PLAN)).toFixed(4)})`}>
+          <pattern
+            id="hachure-terr"
+            patternUnits="userSpaceOnUse"
+            width="12"
+            height="12"
+            patternTransform={`rotate(45) scale(${(1 / zoomDe(vue, PLAN)).toFixed(4)})`}
+          >
             <rect width="12" height="12" className="hachure-fond" />
             <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
           </pattern>
         </defs>
-        {fond.encarts.map((e) => (
-          <rect key={e.code} className="carte-encart" x={e.x} y={e.y} width={e.largeur} height={e.hauteur} />
-        ))}
-        {fond.departements.map((d) => {
-          const dep = parCode.get(d.code);
-          const reg = regions.find((r) => r.code === d.region);
+        {fond.departements
+          .filter((x) => !estOutreMer(x.code))
+          .map((x) => (
+            <path key={x.code} d={x.d} {...attributs(x.code, x.region)} />
+          ))}
+        {/* The outlines of what is chosen and pointed at, drawn over the shapes (components/territoires/CarteDescenteClient.tsx),
+            then the régions' borders over them: a border is never hidden by an outline. */}
+        <g className="carte-choix-region" />
+        <g className="carte-choix-dep" />
+        <g className="carte-survol" />
+        <path className="carte-regions" d={fond.frontieresRegions} />
+      </svg>
+      <div className="carte-medaillons" aria-hidden="true">
+        {fond.encarts.map((e, i) => {
+          const x = fond.departements.find((y) => y.code === e.code);
+          if (x === undefined) return null;
           return (
-            <path
-              key={d.code}
-              id={`t-${d.code}`}
-              d={d.d}
-              fillRule="evenodd"
-              className="carte-terr-forme"
-              data-dep={d.code}
-              data-reg={d.region}
-              data-cr={reg?.classe ?? "peu"}
-              data-cd={dep?.classe ?? "peu"}
-              data-focus={depart.region === null || depart.region === d.region ? "oui" : "non"}
-            />
+            <div key={e.code} className="carte-medaillon" data-medaillon={e.code}>
+              <svg
+                className="carte-medaillon-forme"
+                viewBox={`${e.x} ${e.y} ${e.largeur} ${e.hauteur}`}
+                preserveAspectRatio="xMidYMid meet"
+                focusable="false"
+              >
+                {i === 0 ? (
+                  <defs>
+                    <pattern id="hachure-terr-medaillon" patternUnits="userSpaceOnUse" width="40" height="40" patternTransform="rotate(45)">
+                      <rect width="40" height="40" className="hachure-fond" />
+                      <line x1="0" y1="0" x2="0" y2="40" className="hachure-trait" />
+                    </pattern>
+                  </defs>
+                ) : null}
+                <path d={x.d} {...attributs(e.code, x.region)} />
+              </svg>
+              <span className="carte-medaillon-nom">{parCode.get(e.code)?.nom ?? e.code}</span>
+            </div>
           );
         })}
-        <path className="carte-regions" d={fond.frontieresRegions} />
-        <g className="carte-contour" />
-        <g className="carte-choix" />
-      </svg>
+      </div>
     </CarteDescenteClient>
   );
 }

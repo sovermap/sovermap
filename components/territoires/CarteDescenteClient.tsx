@@ -1,11 +1,14 @@
 "use client";
 
-// The interactive layer of the territories' map that descends (chantier 4). The map itself is an SVG drawn by
-// the server (children: it is there, coloured, without a script); here it is moved (drag), zoomed (wheel, two fingers,
-// buttons, double click) by changing its `viewBox`, its territories are pointed at (a bubble with the figure) and chosen
-// (a click or a tap descends: région, département, then the list of its communes). Nothing navigates by itself: the
-// panel beside the map holds the links, and is the keyboard's way into the map (the shapes are not tab stops: the
-// panel's buttons do what a click on a shape does). On a phone one finger scrolls the page, two move the map.
+// The interactive layer of the territories' map that descends (chantier 4, chosen again in chantier 8, F). The map itself is
+// an SVG drawn by the server (children: it is there, coloured, without a script, each département in its own colour from the
+// view of France); here it is moved (drag), zoomed (wheel, two fingers, buttons, double click) by changing its `viewBox`,
+// its territories are pointed at (a bubble with the figure) and chosen: a click or a tap CHOOSES (the territory is
+// outlined and its figures are in the panel) and never moves the map. Going down (région → départements → communes) is a
+// button of its own, named, and only then is the map framed. The overseas départements are medallions in the frame (always
+// coloured, always clickable), not shapes of the plane. The panel holds the one list of the territories, the links, and is
+// the keyboard's way into the map (the shapes are not tab stops: the list's buttons do what a click on a shape does). On a
+// phone one finger scrolls the page, two move the map.
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { TerritoireCarte } from "@/lib/donnees/carte-territoires";
@@ -20,18 +23,29 @@ import { chargerIndexCommunes, RechercheCommune } from "./RechercheCommune";
 import {
   adoucir,
   borner,
+  boiteSurLePlan,
   cadrer,
   dansLePlan,
   entre,
+  memeVue,
   molettePourLaPage,
   type Plan,
+  planEntier,
   validerVue,
   type Vue,
   zoomDe,
   zoomerAutour,
 } from "./vue-carte";
 
-type Choix = { region: string | null; dep: string | null };
+/**
+ * What is chosen: nothing (France), a région, a département of it. `ouvert` is the explicit descent made one level further:
+ * a région opened lists its départements and the map is framed on it; a département opened lists its communes.
+ */
+type Choix = { region: string | null; dep: string | null; ouvert: boolean };
+/** What a page opens on: a région page is opened on its région, a département page on its communes. */
+type Depart = { region: string | null; dep: string | null };
+/** A territory that the map does not draw (an overseas collectivity): a row of the list that leads to its page. */
+export type HorsCarte = { code: string; nom: string; adresse: string; domaines: number };
 /** What the panel lists of a commune: its code, its name and its number of domains. */
 export type CommuneDeListe = { code: string; nom: string; n: number };
 type Props = {
@@ -39,16 +53,26 @@ type Props = {
   regions: TerritoireCarte[];
   departements: TerritoireCarte[];
   plan: Plan;
-  depart: Choix;
+  depart: Depart;
   /** The communes of the département the page is about (its page has them already): its list needs no load. */
   communesDuDepart?: readonly CommuneDeListe[] | undefined;
+  /** The overseas collectivities the map does not draw: rows of the list, links to their pages. */
+  horsCarte: readonly HorsCarte[];
+  /** The title of that group of rows (the page's own words). */
+  titreHorsCarte: string;
+  /** The top of the frame, drawn by the server: the legend, « How to read this map », the credit of the base map. */
+  entete: ReactNode;
+  /** The map (the SVG of the metropole and the overseas medallions), drawn by the server. */
   children: ReactNode;
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** The list of a département's communes comes from the index, unless it is the page's own département (already in the page). */
-const listeVientDeLIndex = (dep: string | null, depart: Choix, communesDuDepart: Props["communesDuDepart"]): boolean =>
-  dep !== null && !(dep === depart.dep && communesDuDepart !== undefined);
+const listeVientDeLIndex = (c: Choix, depart: Depart, communesDuDepart: Props["communesDuDepart"]): boolean =>
+  c.dep !== null && c.ouvert && !(c.dep === depart.dep && communesDuDepart !== undefined);
+/** A région is open when its départements are listed (explicit descent) or when one of them is chosen. */
+const regionOuverte = (c: Choix): boolean => c.region !== null && (c.ouvert || c.dep !== null);
+const memeChoix = (a: Choix, b: Choix): boolean => a.region === b.region && a.dep === b.dep && a.ouvert === b.ouvert;
 /** French alphabetical order, with one collator for all the sorts (`localeCompare(…, "fr")` builds one per call). */
 const COLLATEUR = new Intl.Collator("fr");
 const parNom = (a: string, b: string) => COLLATEUR.compare(a, b);
@@ -67,11 +91,11 @@ function validerEtat(
 ): { choix: Choix; vue: Vue | null } | null {
   if (typeof v !== "object" || v === null) return null;
   const { c, v: vue } = v as { c?: unknown; v?: unknown };
-  if (!Array.isArray(c) || c.length !== 2) return null;
-  const [r, d] = c as unknown[];
+  if (!Array.isArray(c) || c.length < 2 || c.length > 3) return null;
+  const [r, d, o] = c as unknown[];
   const dep = typeof d === "string" ? deps.get(d) : undefined;
   const region = dep !== undefined ? dep.region : typeof r === "string" && regions.has(r) ? r : null;
-  return { choix: { region, dep: dep?.code ?? null }, vue: validerVue(vue, plan) };
+  return { choix: { region, dep: dep?.code ?? null, ouvert: o === true && region !== null }, vue: validerVue(vue, plan) };
 }
 
 export function CarteDescenteClient({
@@ -81,25 +105,39 @@ export function CarteDescenteClient({
   plan,
   depart,
   communesDuDepart,
+  horsCarte,
+  titreHorsCarte,
+  entete,
   children,
 }: Props) {
   const t = CARTE_TERRITOIRES[langue];
   const { nombre } = formats(langue);
   const racine = useRef<HTMLDivElement>(null);
   const bulle = useRef<HTMLDivElement>(null);
-  const [choix, setChoixDirect] = useState<Choix>(depart);
+  /** The choice, and whether the gesture that made it frames the map on it (a descent, a step back up) or only outlines it. */
+  const [etat, setEtat] = useState<{ choix: Choix; cadrer: boolean }>({
+    choix: { ...depart, ouvert: depart.region !== null },
+    cadrer: false,
+  });
+  const choix = etat.choix;
+  const setChoixDirect = (c: Choix, cadrer = false) => setEtat({ choix: c, cadrer });
   /**
    * A choice made by the reader (a tap, a click, Enter) is applied after the frame that follows the gesture: that frame
    * shows what costs nothing (the bubble, the button pressed) and the browser is free again at once; then the colours,
-   * the panel and the framing follow (about 200 ms on a phone). Measured on 04/12/2026: the interaction used to wait for
+   * the panel and the outline follow (about 200 ms on a phone). Measured on 04/12/2026: the interaction used to wait for
    * all of it before its first paint (INP 300 ms, over the budget of 100).
    */
   const [pret, setPret] = useState(false);
-  const [tactile, setTactile] = useState(false);
+  /** Whether the map is no longer where its level puts it: « Recentrer » is then the one control that has something to do. */
+  const [decale, setDecale] = useState(false);
+  const decaleRef = useRef(false);
   const [communes, setCommunes] = useState<IndexCommunes | null>(null);
-  const setChoix = (c: Choix) => {
-    const appliquer = () => window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c), 0));
-    if (communes !== null || !listeVientDeLIndex(c.dep, depart, communesDuDepart)) appliquer();
+  const setChoix = (c: Choix, cadrerLaCarte = false) => {
+    const appliquer = () =>
+      window.requestAnimationFrame(() =>
+        window.setTimeout(() => setChoixDirect(c, cadrerLaCarte), 0),
+      );
+    if (communes !== null || !listeVientDeLIndex(c, depart, communesDuDepart)) appliquer();
     // The list of a département comes from the index of the communes: the choice waits for it (a moment, and only before
     // the page's own preload has finished), so that the panel appears whole, never with a « Chargement » line. On a
     // failure it applies at once: the panel says so and offers a new try.
@@ -116,21 +154,19 @@ export function CarteDescenteClient({
   const liste = useRef<HTMLUListElement>(null);
   const regionParCode = useMemo(() => new Map(regions.map((r) => [r.code, r])), [regions]);
   const depParCode = useMemo(() => new Map(departements.map((d) => [d.code, d])), [departements]);
-  const outreMer = useMemo(
-    () => departements.filter((d) => d.code.length === 3).sort((a, b) => parNom(a.nom, b.nom)),
-    [departements],
-  );
   const listeRegions = useMemo(() => [...regions].sort((a, b) => parNom(a.nom, b.nom)), [regions]);
 
   // What the handlers below read now, whatever the render they were made in.
-  const vueRef = useRef<Vue>({ x: 0, y: 0, w: plan.l });
-  const choixRef = useRef<Choix>(depart);
+  const vueRef = useRef<Vue>(planEntier(plan));
+  const choixRef = useRef<Choix>({ ...depart, ouvert: depart.region !== null });
   const api = useRef<{
     aller: (v: Vue, immediat?: boolean) => void;
     zoomer: (facteur: number) => void;
+    recentrer: () => void;
     surligner: (codes: readonly string[]) => void;
     cadrerChoix: (c: Choix, immediat?: boolean) => void;
     dessiner: (c: Choix) => void;
+    verifierDecalage: () => void;
   } | null>(null);
   /** Set when a choice comes from the kept state: the view comes with it, nothing is framed over it. */
   const saut = useRef(false);
@@ -144,19 +180,39 @@ export function CarteDescenteClient({
     if (x.classe === "peu") return t.commun.chiffrePeu(x.nom, domaines);
     return t.commun.chiffre(x.nom, domaines, formats(langue).pourcent(pourcentEntier(x) ?? 0, 0));
   };
+  /** A région of one département (an overseas one) is chosen as that département: there is nothing between the two. */
+  const uniqueDep = (region: string | null): TerritoireCarte | undefined => {
+    if (region === null) return undefined;
+    const deps = departements.filter((d) => d.region === region);
+    return deps.length === 1 ? deps[0] : undefined;
+  };
+  /** The view a level puts the map in (null: the level leaves the map where it is, or has no place on the plane). */
+  const cadrageDe = (c: Choix): Vue | null => {
+    if (c.region === null) return planEntier(plan);
+    if (c.dep !== null && c.ouvert) {
+      const d = depParCode.get(c.dep);
+      return d !== undefined && boiteSurLePlan(d.boite, plan) ? cadrer(d.boite, plan, MARGE_DEPARTEMENT) : null;
+    }
+    if (regionOuverte(c)) {
+      const r = regionParCode.get(c.region);
+      return r !== undefined && boiteSurLePlan(r.boite, plan) ? cadrer(r.boite, plan, MARGE_REGION) : null;
+    }
+    return null;
+  };
 
   useEffect(() => {
     const conteneur = racine.current;
-    const svg = conteneur?.querySelector("svg");
+    const svg = conteneur?.querySelector<SVGSVGElement>("svg.carte-terr");
     const cadre = conteneur?.querySelector<HTMLElement>(".carte-cadre");
     const bubble = bulle.current;
     const hachure = svg?.querySelector("pattern");
     if (!conteneur || !svg || !cadre || !bubble) return;
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTactile(window.matchMedia("(pointer: coarse)").matches);
-    const contour = svg.querySelector(".carte-contour");
-    const choisi = svg.querySelector(".carte-choix");
-    const formes = [...svg.querySelectorAll<SVGPathElement>("path[data-dep]")];
+    const traceSurvol = svg.querySelector(".carte-survol");
+    const traceRegion = svg.querySelector(".carte-choix-region");
+    const traceDep = svg.querySelector(".carte-choix-dep");
+    const formes = [...conteneur.querySelectorAll<SVGPathElement>("path[data-dep]")];
+    const medaillons = [...conteneur.querySelectorAll<HTMLElement>(".carte-medaillon")];
     let vue: Vue = (() => {
       const [x = 0, y = 0, w = plan.l] = (svg.getAttribute("viewBox") ?? "").split(" ").map(Number);
       return { x, y, w };
@@ -164,6 +220,14 @@ export function CarteDescenteClient({
     vueRef.current = vue;
     let image = 0;
 
+    const verifierDecalage = () => {
+      const cible = cadrageDe(choixRef.current) ?? planEntier(plan);
+      const decalee = !memeVue(vue, cible);
+      if (decalee !== decaleRef.current) {
+        decaleRef.current = decalee;
+        setDecale(decalee);
+      }
+    };
     const ecrire = (v: Vue) => {
       vue = borner(v, plan);
       vueRef.current = vue;
@@ -175,6 +239,7 @@ export function CarteDescenteClient({
       conteneur.dataset["zoom"] = z > 1.02 ? "oui" : "non";
       // The hatching keeps its spacing on screen, whatever the zoom.
       hachure?.setAttribute("patternTransform", `rotate(45) scale(${(1 / z).toFixed(4)})`);
+      verifierDecalage();
     };
     const aller = (cible: Vue, immediat = false) => {
       window.cancelAnimationFrame(image);
@@ -196,16 +261,7 @@ export function CarteDescenteClient({
         image = window.requestAnimationFrame(pas);
       });
     };
-    const cadrerChoix = (c: Choix, immediat = false) => {
-      const cible =
-        c.dep !== null ? depParCode.get(c.dep) : c.region !== null ? regionParCode.get(c.region) : undefined;
-      aller(
-        cible === undefined
-          ? { x: 0, y: 0, w: plan.l }
-          : cadrer(cible.boite, plan, c.dep !== null ? MARGE_DEPARTEMENT : MARGE_REGION),
-        immediat,
-      );
-    };
+    const cadrerChoix = (c: Choix, immediat = false) => aller(cadrageDe(c) ?? planEntier(plan), immediat);
 
     // The state of the page's other visit (the other language, the back button).
     const lu = lire("carte", (v) => validerEtat(v, new Set(regions.map((r) => r.code)), depParCode, plan));
@@ -213,7 +269,7 @@ export function CarteDescenteClient({
       saut.current = true;
       // Not in the effect's own body (a render of its own, after the page is hydrated); after the index of the
       // communes when the list needs it, so that the panel appears whole.
-      if (listeVientDeLIndex(lu.choix.dep, depart, communesDuDepart)) {
+      if (listeVientDeLIndex(lu.choix, depart, communesDuDepart)) {
         chargerIndexCommunes().then(
           (i) => {
             setCommunes(i);
@@ -227,51 +283,68 @@ export function CarteDescenteClient({
       else cadrerChoix(lu.choix, true);
     } else ecrire(vue);
     const arreter = enregistrer("carte", () => ({
-      c: [choixRef.current.region, choixRef.current.dep],
+      c: [choixRef.current.region, choixRef.current.dep, choixRef.current.ouvert],
       v: [Math.round(vue.x), Math.round(vue.y), Math.round(vue.w)],
     }));
 
-    /** The outlines drawn over the shapes: the hovered territory's, the chosen département's. */
+    /**
+     * The outline of some territories, drawn over the map: each shape twice, first as a wide stroke, then again with its own
+     * colour on top, so that only the outer half of the stroke is left: the outline of the whole group, never the borders
+     * inside it. A copy of the outline, never a <use>: a <use> would draw it with the fill of the shape under it.
+     */
     const tracer = (groupe: Element | null, codes: readonly string[]) => {
       if (!groupe) return;
-      groupe.replaceChildren(
-        ...codes.flatMap((code) => {
-          // A copy of the outline, never a <use>: a <use> would draw it with the fill of the shape under it.
-          const d = svg.querySelector(`#t-${code}`)?.getAttribute("d");
-          if (d === null || d === undefined) return [];
-          const trait = document.createElementNS(SVG_NS, "path");
-          trait.setAttribute("d", d);
-          trait.setAttribute("fill-rule", "evenodd");
-          return [trait];
-        }),
-      );
-    };
-    const surligner = (codes: readonly string[]) => tracer(contour, codes);
-    const dessiner = (c: Choix) => {
-      const niveau = c.region === null ? "region" : "departement";
-      if (svg.dataset["niveau"] !== niveau) svg.dataset["niveau"] = niveau;
-      let outre = false;
-      for (const f of formes) {
-        // Only the shapes whose focus changes are written: a write with the same value restyles it all the same.
-        const dedans = f.dataset["reg"] === c.region;
-        const focus = c.region === null || dedans ? "oui" : "non";
-        if (f.dataset["focus"] !== focus) f.dataset["focus"] = focus;
-        // The insets of the overseas départements (a three-digit code) sit on the plan beside metropolitan France.
-        if (dedans && (f.dataset["dep"]?.length ?? 0) === 3) outre = true;
+      const traits: SVGPathElement[] = [];
+      const dessus: SVGPathElement[] = [];
+      for (const code of codes) {
+        const origine = svg.querySelector<SVGPathElement>(`#t-${code}`);
+        const d = origine?.getAttribute("d");
+        if (origine === null || d === null || d === undefined) continue;
+        const trait = document.createElementNS(SVG_NS, "path");
+        trait.setAttribute("d", d);
+        trait.setAttribute("fill-rule", "evenodd");
+        trait.setAttribute("class", "carte-trait");
+        traits.push(trait);
+        const remplissage = document.createElementNS(SVG_NS, "path");
+        remplissage.setAttribute("d", d);
+        remplissage.setAttribute("fill-rule", "evenodd");
+        remplissage.setAttribute("class", "carte-terr-forme carte-dessus");
+        remplissage.setAttribute("data-cd", origine.dataset["cd"] ?? "peu");
+        dessus.push(remplissage);
       }
-      const marque = outre ? "oui" : "non";
-      if (svg.dataset["outre"] !== marque) svg.dataset["outre"] = marque;
-      tracer(choisi, c.dep === null ? [] : [c.dep]);
+      groupe.replaceChildren(...traits, ...dessus);
+    };
+    const marquer = (cle: "survol" | "choisi", codes: ReadonlySet<string>) => {
+      for (const m of medaillons) {
+        const dedans = codes.has(m.dataset["medaillon"] ?? "");
+        if ((m.dataset[cle] === "oui") !== dedans) {
+          if (dedans) m.dataset[cle] = "oui";
+          else delete m.dataset[cle];
+        }
+      }
+    };
+    const surligner = (codes: readonly string[]) => {
+      tracer(traceSurvol, codes);
+      marquer("survol", new Set(codes));
+    };
+    const dessiner = (c: Choix) => {
+      const niveau = c.dep !== null ? "dep" : c.region !== null ? "region" : "rien";
+      if (svg.dataset["choix"] !== niveau) svg.dataset["choix"] = niveau;
+      const deLaRegion = formes.filter((f) => c.region !== null && f.dataset["reg"] === c.region);
+      tracer(traceRegion, deLaRegion.map((f) => f.dataset["dep"] ?? ""));
+      tracer(traceDep, c.dep === null ? [] : [c.dep]);
+      marquer("choisi", new Set(deLaRegion.map((f) => f.dataset["dep"] ?? "")));
     };
     dessiner(choixRef.current);
 
-    /** The territory a shape stands for now: its département when it is in the chosen région, its région otherwise. */
-    const territoireDe = (forme: SVGPathElement): { x: TerritoireCarte; codes: string[] } | null => {
-      const code = forme.dataset["dep"];
+    /** The territory a shape stands for now: its département when it is in the opened région, its région otherwise. */
+    const territoireDe = (forme: Element): { x: TerritoireCarte; codes: string[] } | null => {
+      const code = forme instanceof SVGPathElement ? forme.dataset["dep"] : undefined;
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return null;
       const c = choixRef.current;
-      if (c.region !== null && dep.region === c.region) return { x: dep, codes: [dep.code] };
+      const seul = uniqueDep(dep.region);
+      if ((regionOuverte(c) && dep.region === c.region) || seul !== undefined) return { x: dep, codes: [dep.code] };
       const region = dep.region === null ? undefined : regionParCode.get(dep.region);
       if (region === undefined) return null;
       return {
@@ -312,9 +385,28 @@ export function CarteDescenteClient({
     let pincement: { d0: number; vue: Vue; cx: number; cy: number } | null = null;
     let ignorerClic = false;
     const rect = () => svg.getBoundingClientRect();
-    const fraction = (e: { clientX: number; clientY: number }): [number, number] => {
+    /**
+     * Where a view stands in the SVG's box, in pixels: the view is fitted in the box (the shape of the plane is kept), so a
+     * box wider than the plane has blank sides, and a pixel is `s` of a plane unit.
+     */
+    const contenuDe = (v: Vue) => {
       const r = rect();
-      return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+      const h = (v.w * plan.h) / plan.l;
+      const s = Math.min(r.width / v.w, r.height / h);
+      return { r, s, ox: (r.width - v.w * s) / 2, oy: (r.height - h * s) / 2, w: v.w * s, h: h * s };
+    };
+    /** A point of the screen as fractions (0 to 1) of the view's width and height. */
+    const fractionDans = (v: Vue, x: number, y: number): [number, number] => {
+      const c = contenuDe(v);
+      return [(x - c.r.left - c.ox) / c.w, (y - c.r.top - c.oy) / c.h];
+    };
+    const fraction = (e: { clientX: number; clientY: number }): [number, number] => fractionDans(vue, e.clientX, e.clientY);
+    /** What the pointer is over, shape of the map or medallion: the shape's territory, or null. */
+    const sousLePointeur = (cible: EventTarget | null) => {
+      if (!(cible instanceof Element)) return null;
+      const medaillon = cible.closest<HTMLElement>(".carte-medaillon");
+      const forme = medaillon !== null ? medaillon.querySelector("path[data-dep]") : cible;
+      return forme === null ? null : territoireDe(forme);
     };
 
     const surPointeurBouge = (e: PointerEvent) => {
@@ -323,13 +415,13 @@ export function CarteDescenteClient({
         const [a, b] = [...pointeurs.values()];
         if (!a || !b) return;
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const r = rect();
-        const [fx0, fy0] = [(pincement.cx - r.left) / r.width, (pincement.cy - r.top) / r.height];
+        const [fx0, fy0] = fractionDans(pincement.vue, pincement.cx, pincement.cy);
         const [px, py] = dansLePlan(pincement.vue, plan, fx0, fy0);
         // The zoom of the fingers' spread, and the move of their middle.
         let v = zoomerAutour(pincement.vue, d / pincement.d0, px, py, plan);
         const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-        v = { ...v, x: v.x - ((mx - pincement.cx) * v.w) / r.width, y: v.y - ((my - pincement.cy) * v.w) / r.width };
+        const echelle = contenuDe(v).s;
+        v = { ...v, x: v.x - (mx - pincement.cx) / echelle, y: v.y - (my - pincement.cy) / echelle };
         ecrire(v);
         ignorerClic = true;
         return;
@@ -343,15 +435,14 @@ export function CarteDescenteClient({
           cacherBulle();
         }
         if (glisse.actif) {
-          const k = glisse.vue.w / rect().width;
+          const k = 1 / contenuDe(glisse.vue).s;
           ecrire({ ...glisse.vue, x: glisse.vue.x - dx * k, y: glisse.vue.y - dy * k });
           ignorerClic = true;
         }
         return;
       }
       if (e.pointerType !== "mouse") return;
-      const cible = e.target instanceof SVGPathElement ? e.target : null;
-      const info = cible === null || cible.dataset["dep"] === undefined ? null : territoireDe(cible);
+      const info = sousLePointeur(e.target);
       if (info === null) {
         if (survole !== "") cacherBulle();
         return;
@@ -389,19 +480,22 @@ export function CarteDescenteClient({
         if (ignorerClic) window.setTimeout(() => (ignorerClic = false), 0);
       }
     };
-    /** What a click on a shape chooses: the shape's département inside the chosen région, its région otherwise. */
+    /**
+     * What a click on a shape chooses: its département inside the opened région (again: back to the région), its région
+     * otherwise. A click chooses and outlines; it never moves the map and never goes down (chantier 8, F, rule 2).
+     */
     const choisirForme = (dep: TerritoireCarte) => {
       const c = choixRef.current;
-      const suivant: Choix =
-        c.region !== null && dep.region === c.region
-          ? { region: dep.region, dep: c.dep === dep.code ? null : dep.code }
-          : { region: dep.region, dep: null };
-      // A région with a single département (an overseas one) goes straight down to it.
-      const seul =
-        suivant.dep === null &&
-        suivant.region !== null &&
-        departements.filter((d) => d.region === suivant.region).length === 1;
-      setChoix(seul ? { region: suivant.region, dep: dep.code } : suivant);
+      const seul = uniqueDep(dep.region);
+      let suivant: Choix;
+      if (regionOuverte(c) && dep.region === c.region)
+        suivant =
+          c.dep === dep.code
+            ? { region: c.region, dep: null, ouvert: true }
+            : { region: c.region, dep: dep.code, ouvert: false };
+      else if (seul !== undefined) suivant = { region: dep.region, dep: seul.code, ouvert: false };
+      else suivant = { region: dep.region, dep: null, ouvert: false };
+      if (!memeChoix(suivant, c)) setChoix(suivant);
     };
     let clicEnAttente = 0;
     // The tap's bubble is hidden by a timer of its own: the previous one is cancelled before a new tap sets another, so that a
@@ -428,6 +522,18 @@ export function CarteDescenteClient({
           window.clearTimeout(bulleEnAttente);
           bulleEnAttente = window.setTimeout(cacherBulle, 2600);
         }
+      }
+    };
+    /** A medallion is a choice at once (nothing to wait for: it does not zoom). */
+    const surMedaillon = (e: MouseEvent) => {
+      const m = e.target instanceof Element ? e.target.closest<HTMLElement>(".carte-medaillon") : null;
+      const dep = depParCode.get(m?.dataset["medaillon"] ?? "");
+      if (dep === undefined) return;
+      choisirForme(dep);
+      if ((e as PointerEvent).pointerType === "touch") {
+        montrerBulle(dep, e as PointerEvent);
+        window.clearTimeout(bulleEnAttente);
+        bulleEnAttente = window.setTimeout(cacherBulle, 2600);
       }
     };
     const surDoubleClic = (e: MouseEvent) => {
@@ -457,6 +563,7 @@ export function CarteDescenteClient({
     const surSortie = (e: PointerEvent) => {
       if (e.pointerType === "mouse") cacherBulle();
     };
+    const zoneMedaillons = conteneur.querySelector(".carte-medaillons");
     svg.addEventListener("pointermove", surPointeurBouge);
     svg.addEventListener("pointerdown", surPointeurBas);
     svg.addEventListener("pointerup", surPointeurHaut);
@@ -467,12 +574,17 @@ export function CarteDescenteClient({
     svg.addEventListener("wheel", surMolette, { passive: false });
     svg.addEventListener("touchstart", surDeuxDoigts, { passive: false });
     svg.addEventListener("touchmove", surDeuxDoigts, { passive: false });
+    zoneMedaillons?.addEventListener("pointermove", surPointeurBouge as EventListener);
+    zoneMedaillons?.addEventListener("pointerleave", surSortie as EventListener);
+    zoneMedaillons?.addEventListener("click", surMedaillon as EventListener);
 
     api.current = {
       aller,
       cadrerChoix,
       surligner,
       dessiner: () => {},
+      verifierDecalage,
+      recentrer: () => aller(cadrageDe(choixRef.current) ?? planEntier(plan)),
       zoomer: (facteur) => {
         const [px, py] = dansLePlan(vue, plan, 0.5, 0.5);
         aller(zoomerAutour(vue, facteur, px, py, plan));
@@ -492,6 +604,9 @@ export function CarteDescenteClient({
       svg.removeEventListener("wheel", surMolette);
       svg.removeEventListener("touchstart", surDeuxDoigts);
       svg.removeEventListener("touchmove", surDeuxDoigts);
+      zoneMedaillons?.removeEventListener("pointermove", surPointeurBouge as EventListener);
+      zoneMedaillons?.removeEventListener("pointerleave", surSortie as EventListener);
+      zoneMedaillons?.removeEventListener("click", surMedaillon as EventListener);
       window.clearTimeout(clicEnAttente);
       window.clearTimeout(bulleEnAttente);
       arreter();
@@ -501,10 +616,11 @@ export function CarteDescenteClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A choice made: the shapes are coloured for it, and the map is framed on it (not the first time: it opens framed).
+  // A choice made: the shapes are outlined for it, and the map is framed on it only when the gesture asked for it (a descent,
+  // a step back up; never the first time: it opens framed, and never a plain choice).
   const premier = useRef(true);
   useEffect(() => {
-    api.current?.dessiner(choix);
+    api.current?.dessiner(etat.choix);
     if (premier.current) {
       premier.current = false;
       return;
@@ -513,12 +629,14 @@ export function CarteDescenteClient({
       saut.current = false;
       return;
     }
-    api.current?.cadrerChoix(choix);
-  }, [choix]);
+    if (etat.cadrer) api.current?.cadrerChoix(etat.choix);
+    else api.current?.verifierDecalage();
+  }, [etat]);
 
-  // The list of the communes, once a département is chosen.
+  // The list of the communes, once a département is opened.
   const depChoisi = choix.dep === null ? undefined : depParCode.get(choix.dep);
   const codeChoisi = depChoisi?.code ?? null;
+  const communesVoulues = codeChoisi !== null && choix.ouvert;
   // The page of a département has its communes already: no load for its list. Every other list comes from the index, which
   // is fetched whole a moment after the page is shown, so that a click finds it there.
   const listeDeLaPage = codeChoisi !== null && codeChoisi === depart.dep && communesDuDepart !== undefined;
@@ -541,45 +659,50 @@ export function CarteDescenteClient({
     };
   }, []);
   useEffect(() => {
-    if (codeChoisi === null || listeDeLaPage || communes !== null || echec === codeChoisi) return;
+    if (!communesVoulues || listeDeLaPage || communes !== null || echec === codeChoisi) return;
     chargerIndexCommunes().then(setCommunes, () => setEchec(codeChoisi));
-  }, [codeChoisi, listeDeLaPage, communes, echec]);
-  const enEchec = codeChoisi !== null && echec === codeChoisi && !listeDeLaPage;
+  }, [communesVoulues, codeChoisi, listeDeLaPage, communes, echec]);
+  const enEchec = communesVoulues && echec === codeChoisi && !listeDeLaPage;
 
   useEffect(() => {
     const ul = liste.current;
     const li = commune === null ? null : ul?.querySelector<HTMLElement>(`[data-commune="${commune}"]`);
     if (ul && li) ul.scrollTop = Math.max(0, li.offsetTop - ul.offsetTop - ul.clientHeight / 3);
-  }, [commune, communes, choix.dep]);
+  }, [commune, communes, choix.dep, choix.ouvert]);
 
   const region = choix.region === null ? undefined : regionParCode.get(choix.region);
   const courant = depChoisi ?? region;
-  const enfants = useMemo(
+  const departementsDeLaRegion = useMemo(
     () =>
-      region === undefined || codeChoisi !== null
+      region === undefined
         ? []
         : departements.filter((d) => d.region === region.code).sort((a, b) => parNom(a.nom, b.nom)),
-    [departements, region, codeChoisi],
+    [departements, region],
   );
   // The commune list of a département: 20 000 communes filtered and sorted once per département, not at each render.
   const communesDuDep = useMemo((): CommuneDeListe[] => {
-    if (codeChoisi === null) return [];
+    if (!communesVoulues || codeChoisi === null) return [];
     if (listeDeLaPage) return [...(communesDuDepart ?? [])].sort((a, b) => parNom(a.nom, b.nom));
     return communes === null
       ? []
       : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom));
-  }, [communes, codeChoisi, listeDeLaPage, communesDuDepart]);
+  }, [communes, codeChoisi, communesVoulues, listeDeLaPage, communesDuDepart]);
+
+  // The one list of the territories, at the level the map is on: the régions, then the départements of the opened région,
+  // then the communes of the opened département.
+  const niveauListe = communesVoulues ? "communes" : regionOuverte(choix) ? "departements" : "regions";
 
   const choisirRegion = (code: string) => {
-    const seul = departements.filter((d) => d.region === code);
-    setChoix(seul.length === 1 && seul[0] ? { region: code, dep: seul[0].code } : { region: code, dep: null });
+    const seul = uniqueDep(code);
+    setChoix(seul === undefined ? { region: code, dep: null, ouvert: false } : { region: code, dep: seul.code, ouvert: false });
   };
-  const ligne = (x: TerritoireCarte, auClic: () => void, codes: string[]) => (
+  const ligne = (x: TerritoireCarte, auClic: () => void, codes: string[], choisie: boolean) => (
     <li key={x.code}>
       <button
         type="button"
         className="carte-ligne"
         onClick={auClic}
+        aria-current={choisie ? "true" : undefined}
         onMouseEnter={() => api.current?.surligner(codes)}
         onMouseLeave={() => api.current?.surligner([])}
         onFocus={() => api.current?.surligner(codes)}
@@ -596,21 +719,29 @@ export function CarteDescenteClient({
       </button>
     </li>
   );
+  const titreListe =
+    niveauListe === "regions"
+      ? t.carte.regions
+      : niveauListe === "departements"
+        ? t.carte.departements
+        : enEchec
+          ? t.commun.recherche.erreur
+          : communes === null && !listeDeLaPage
+            ? t.commun.recherche.chargement
+            : t.carte.communes(nombre(communesDuDep.length));
+  const Titre = courant === undefined ? "h3" : "h4";
+  const peutDescendreAuxDepartements = region !== undefined && depChoisi === undefined && !choix.ouvert && departementsDeLaRegion.length > 1;
+  const peutDescendreAuxCommunes = depChoisi !== undefined && !choix.ouvert;
 
   return (
-    <div
-      className="carte-descente"
-      ref={racine}
-      data-pret={pret ? "oui" : undefined}
-      data-zoom="non"
-      data-tactile={tactile ? "oui" : undefined}
-    >
+    <div className="carte-descente" ref={racine} data-pret={pret ? "oui" : undefined} data-zoom="non" data-niveau={niveauListe}>
       <div className="carte-zone">
+        {entete}
         <div className="carte-cadre">
           {children}
           <div className="carte-bulle" ref={bulle} aria-hidden="true" hidden />
         </div>
-        <div className="carte-outils">
+        <div className="carte-outils" role="group" aria-label={t.carte.commandes}>
           <button
             type="button"
             className="bouton"
@@ -622,24 +753,17 @@ export function CarteDescenteClient({
           <button type="button" className="bouton" aria-label={t.carte.zoomer} onClick={() => api.current?.zoomer(1.7)}>
             +
           </button>
-          <button type="button" className="bouton" onClick={() => setChoix({ region: null, dep: null })}>
+          <button
+            type="button"
+            className="bouton"
+            aria-disabled={decale ? undefined : "true"}
+            onClick={() => {
+              if (decale) api.current?.recentrer();
+            }}
+          >
             {t.carte.recentrer}
           </button>
         </div>
-        <div className="carte-outre-mer" role="group" aria-label={t.carte.outreMer}>
-          <span>{t.carte.outreMer}</span>
-          {outreMer.map((d) => (
-            <button
-              key={d.code}
-              type="button"
-              className="bouton bouton-petit"
-              onClick={() => setChoix({ region: d.region, dep: d.code })}
-            >
-              {d.nom}
-            </button>
-          ))}
-        </div>
-        <p className="releve-note">{tactile ? t.carte.aideTactile : t.carte.aide}</p>
       </div>
       <div className="carte-panneau">
         <p className="cache" role="status">
@@ -649,7 +773,7 @@ export function CarteDescenteClient({
           <button
             type="button"
             className="carte-fil-lien"
-            onClick={() => setChoix({ region: null, dep: null })}
+            onClick={() => setChoix({ region: null, dep: null, ouvert: false }, true)}
             aria-current={courant === undefined ? "location" : undefined}
           >
             {t.carte.racine}
@@ -660,7 +784,7 @@ export function CarteDescenteClient({
               <button
                 type="button"
                 className="carte-fil-lien"
-                onClick={() => choisirRegion(region.code)}
+                onClick={() => setChoix({ region: region.code, dep: null, ouvert: true }, true)}
                 aria-current={depChoisi === undefined ? "location" : undefined}
               >
                 {region.nom}
@@ -675,65 +799,93 @@ export function CarteDescenteClient({
           )}
         </nav>
         {courant === undefined ? (
-          <>
-            <h3>{t.carte.regions}</h3>
-            <ul className="carte-liste">
-              {listeRegions.map((r) => ligne(r, () => choisirRegion(r.code), formes(r, departements)))}
-            </ul>
-          </>
+          <p className="carte-invite">{t.carte.invite}</p>
         ) : (
-          <>
+          <div className="carte-fiche">
             <h3>{courant.nom}</h3>
             <p className="carte-chiffre">{texteDe(courant)}</p>
             <Repartition x={courant} langue={langue} />
-            {enfants.length > 0 ? (
-              <>
-                <h4>{t.carte.departements}</h4>
-                <ul className="carte-liste">
-                  {enfants.map((d) => ligne(d, () => setChoix({ region: d.region, dep: d.code }), [d.code]))}
-                </ul>
-              </>
+            {peutDescendreAuxDepartements ? (
+              <button
+                type="button"
+                className="bouton carte-descendre"
+                onClick={() => setChoix({ region: region.code, dep: null, ouvert: true }, true)}
+              >
+                {t.carte.descendre.departements(nombre(departementsDeLaRegion.length))}
+              </button>
             ) : null}
-            {depChoisi === undefined ? null : (
-              <>
-                <h4>
-                  {enEchec
-                    ? t.commun.recherche.erreur
-                    : communes === null && !listeDeLaPage
-                      ? t.commun.recherche.chargement
-                      : t.carte.communes(nombre(communesDuDep.length))}
-                </h4>
-                {enEchec ? (
-                  <button type="button" className="bouton bouton-petit" onClick={() => setEchec(null)}>
-                    {t.commun.recherche.reessayer}
-                  </button>
-                ) : null}
-                {communesDuDep.length > 0 ? (
-                  <ul
-                    className="carte-communes"
-                    tabIndex={0}
-                    ref={liste}
-                    aria-label={t.carte.communes(nombre(communesDuDep.length))}
-                  >
-                    {communesDuDep.map((c) => (
-                      <li key={c.code} data-commune={c.code} className={c.code === commune ? "choisie" : undefined}>
-                        <Link href={chemin(langue, adresseCommune(c.code, c.nom))} prefetch={false}>
-                          {c.nom}
-                        </Link>
-                        <span>{t.commun.domaines(c.n, nombre(c.n))}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </>
-            )}
+            {peutDescendreAuxCommunes ? (
+              <button
+                type="button"
+                className="bouton carte-descendre"
+                onClick={() => setChoix({ region: depChoisi.region, dep: depChoisi.code, ouvert: true }, true)}
+              >
+                {t.carte.descendre.communes}
+              </button>
+            ) : null}
             <p className="carte-liens">
               <Link href={chemin(langue, courant.adresse)} prefetch={false}>
                 {depChoisi === undefined ? t.carte.pageRegion : t.carte.pageDepartement}
               </Link>
             </p>
-          </>
+          </div>
         )}
+        <div className="carte-liste-bloc">
+          <Titre>{titreListe}</Titre>
+          {enEchec ? (
+            <button type="button" className="bouton bouton-petit" onClick={() => setEchec(null)}>
+              {t.commun.recherche.reessayer}
+            </button>
+          ) : null}
+          {niveauListe === "communes" ? (
+            communesDuDep.length > 0 ? (
+              <ul
+                className="carte-communes"
+                tabIndex={0}
+                ref={liste}
+                aria-label={t.carte.communes(nombre(communesDuDep.length))}
+              >
+                {communesDuDep.map((c) => (
+                  <li key={c.code} data-commune={c.code} className={c.code === commune ? "choisie" : undefined}>
+                    <Link href={chemin(langue, adresseCommune(c.code, c.nom))} prefetch={false}>
+                      {c.nom}
+                    </Link>
+                    <span>{t.commun.domaines(c.n, nombre(c.n))}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null
+          ) : (
+            <ul className="carte-liste">
+              {niveauListe === "regions"
+                ? listeRegions.map((r) =>
+                    ligne(r, () => choisirRegion(r.code), formes(r, departements), r.code === choix.region),
+                  )
+                : departementsDeLaRegion.map((d) =>
+                    ligne(
+                      d,
+                      () => setChoix({ region: d.region, dep: d.code, ouvert: false }),
+                      [d.code],
+                      d.code === choix.dep,
+                    ),
+                  )}
+              {niveauListe === "regions" && horsCarte.length > 0 ? (
+                <>
+                  <li className="carte-groupe">{titreHorsCarte}</li>
+                  {horsCarte.map((x) => (
+                    <li key={x.code}>
+                      <Link href={chemin(langue, x.adresse)} prefetch={false} className="carte-ligne carte-ligne-lien">
+                        <span aria-hidden="true" />
+                        <span className="carte-ligne-nom">{x.nom}</span>
+                        <span className="carte-ligne-chiffre">{t.commun.domaines(x.domaines, nombre(x.domaines))}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </>
+              ) : null}
+            </ul>
+          )}
+        </div>
         <RechercheCommune
           langue={langue}
           onChoisir={(c) => {
@@ -741,7 +893,7 @@ export function CarteDescenteClient({
             // A commune of a collectivity that the base map does not draw: its page opens.
             if (dep === undefined) return false;
             setCommune(c.code);
-            setChoix({ region: dep.region, dep: dep.code });
+            setChoix({ region: dep.region, dep: dep.code, ouvert: true }, true);
             return true;
           }}
         />

@@ -817,7 +817,7 @@ export const en = {
       "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
     hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
     usage:
-      "Choose a territory on the map, or with the keyboard in the list beside it, to see its figures and go down to the communes; on a phone, two fingers zoom and move the map.",
+      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom and move the map; “Recenter” puts it back.",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
