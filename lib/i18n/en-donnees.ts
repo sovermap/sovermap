@@ -174,7 +174,7 @@ export const llms: typeof Francais.llms = {
   ferme: "Sovermap is not yet open to robots.",
   complet: {
     invitation:
-      "This file gathers the main pages of Sovermap in a single text, in French and then in English: about, the method, why it matters, the questions and the glossary, how to cite, the data. The day’s numbers are not in it: the day’s headline figure is at the head of /llms.txt, and on the site.",
+      "This file gathers the main pages of Sovermap in a single text, in French and then in English: about, the method, what is at stake, the questions and the glossary, how to cite, the data. The day’s numbers are not in it: the day’s headline figure is at the head of /llms.txt, and on the site.",
     langue: "English",
     sources: "Sources",
     marqueJour: "[collection date]",

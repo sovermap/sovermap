@@ -323,7 +323,7 @@ test("accessibilité : un lien dans le texte se voit sans la couleur, souligné 
   // Tailwind's preflight sets « text-decoration: inherit » on links: a link in a paragraph, of the text's own colour,
   // could not be told from the words around it. The navigation and the buttons keep their own look.
   for (const [chemin, lien] of [
-    ["/methode", "Pourquoi ça compte"],
+    ["/methode", "Les enjeux"],
     ["/", fr.atlas.limites.lien],
     ["/radiographie/relais.example", fr.radiographie.limitesLien],
   ] as const) {

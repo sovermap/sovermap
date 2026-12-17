@@ -36,7 +36,7 @@ export const en = {
       "/donnees": "Open data: the hosting of public websites",
       "/methode": "The method: measuring who hosts a public site",
       "/demarches": "Online procedures: who hosts their websites?",
-      "/pourquoi-ca-compte": "Why the country of a host’s headquarters matters",
+      "/pourquoi-ca-compte": "What is at stake: where a host is headquartered",
     } as Readonly<Record<string, string>>,
   },
   coque: {
