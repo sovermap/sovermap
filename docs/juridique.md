@@ -108,7 +108,7 @@ Version du 18/11/2026 (chantier T1, partie A.4). Toutes les sources ont été lu
   - séance prévue le 10/12/2026 (https://www.assemblee-nationale.fr/dyn/17/dossiers/DLR5L17N52900).
 - **Assemblée nationale, rapport d'enquête n° 3054** du 8 juillet 2026, sur les dépendances structurelles et les vulnérabilités systémiques dans le secteur du numérique (https://www.assemblee-nationale.fr/dyn/docs/RAPPANR5L17B3054-t1.raw).
 
-### 1.11 Phrases proposées pour « Les enjeux » (ton neutre, une source par phrase)
+### 1.11 Phrases proposées pour « Les enjeux » (ton neutre, chaque fait a sa source)
 1. « Une loi des États-Unis prévoit que les fournisseurs soumis à ce droit communiquent, sur demande légale, les données qu'ils détiennent, même stockées hors des États-Unis (18 U.S.C. § 2713, issu du CLOUD Act de 2018). »
 2. « En droit européen, une demande d'un juge ou d'une autorité d'un pays tiers n'est reconnue que si elle repose sur un accord international (RGPD, art. 48). »
 3. « Depuis 2024, quand l'État, ses opérateurs et certains groupements confient à un cloud privé des données d'une sensibilité particulière, ils doivent veiller à leur protection contre tout accès d'autorités d'États tiers non autorisé par le droit européen (loi n° 2024-449, art. 31 ; décret n° 2026-272). »

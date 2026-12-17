@@ -94,7 +94,7 @@ Les recherches viennent du brief et du propriétaire, jamais d'un outil de Googl
 | qui héberge les sites de l'État | L'accueil (`/`) | Sa question est le titre ; le chiffre, sa définition et les pays des sièges suivent |
 | Ministère des Armées : qui héberge ses sites ? (et chaque ministère) | `/ministeres/<nom>` | Le titre est cette question ; la page donne chaque site, la société qui le sert et le pays du siège de sa maison mère |
 | qui héberge impots.gouv.fr (et chaque site de l'État) | `/radiographie/<domaine>` | Le titre est « <domaine> : qui héberge ce site ? » ; chaque couche a sa source et sa date |
-| sites publics hébergés par des sociétés américaines, CLOUD Act | `/pays/etats-unis`, puis « Les enjeux » (E) | La page dit le pays du siège, jamais l'emplacement des serveurs ; « Les enjeux » explique le CLOUD Act, une source par phrase |
+| sites publics hébergés par des sociétés américaines, CLOUD Act | `/pays/etats-unis`, puis « Les enjeux » (E) | La page dit le pays du siège, jamais l'emplacement des serveurs ; « Les enjeux » explique le CLOUD Act, chaque fait a sa source |
 | souveraineté numérique de l'État, SecNumCloud | « Les enjeux » et Méthode (E) | Les textes, cités et datés ; la couche SecNumCloud des Radiographies |
 | quels sites publics sert telle société (OVH, Cloudflare…) | `/societes/<clé>` | Les domaines servis, la chaîne de propriété et le pays du siège |
 

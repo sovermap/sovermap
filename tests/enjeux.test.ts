@@ -88,7 +88,7 @@ describe("the stakes page", () => {
       for (const f of factuelles) {
         const source = derniereParenthese(f);
         expect(source, `${langue}: ${f.slice(0, 80)}`).not.toBeNull();
-        expect(source, `${langue}: ${f.slice(0, 80)}`).toMatch(/\b20(1[5-9]|2[0-6])\b/);
+        expect(source, `${langue}: ${f.slice(0, 80)}`).toMatch(/\b20(1[5-9]|2\d)\b/);
       }
     }
   });
@@ -100,8 +100,18 @@ describe("the stakes page", () => {
     const toutEn = pageEn.sections.flatMap((s) => s.blocs.flatMap(phrasesDuBloc)).join("\n");
     expect(fr).toBe(pageFr);
     expect(en).toBe(pageEn);
-    for (const date of ["12 juin 2026", "16 décembre 2026", "17 juin 2027"]) expect(toutFr).toContain(date);
-    for (const date of ["12 June 2026", "16 December 2026", "17 June 2027"]) expect(toutEn).toContain(date);
+    for (const date of ["12 juin 2026", "16 décembre 2026", "17 juin 2027", "8 décembre 2026"]) {
+      expect(toutFr).toContain(date);
+    }
+    for (const date of ["12 June 2026", "16 December 2026", "17 June 2027", "8 December 2026"]) {
+      expect(toutEn).toContain(date);
+    }
+    // The designation of the two cloud services under the Digital Markets Act (8 December 2026) is stated, not only the preliminary position.
+    expect(toutFr).toMatch(/8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure/);
+    expect(toutEn).toMatch(/8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure/);
+    // A date that has to come is never written as a promise: the page is read after it.
+    expect(toutFr).not.toMatch(/\bseront (interdits|supprimés)\b|\bdoit maintenant\b|\bau stade déposé\b/);
+    expect(toutEn).not.toMatch(/\bwill be (banned|removed)\b|\bmust now\b|\bat the tabled stage\b/);
     for (const nom of ["Congressional Research Service", "Nextgov", "Associated Press", "CISPE", "CCIA", "AmCham EU"]) {
       expect(toutFr, nom).toContain(nom);
       expect(toutEn, nom).toContain(nom);
@@ -123,9 +133,14 @@ describe("the stakes page", () => {
     ].map((x) => x.join(""));
     for (const { langue, page } of PAGES) {
       const verdict = /\bconformes?\b|\bcompliant\b|dangereu|dangerous/i;
+      // Words that take a side in Sovermap's own voice: they may only appear in someone's quoted position, never here.
+      const charge = /menace|emprise|heureusement|hélas|threat|stranglehold|fortunately/i;
       for (const s of page.sections.slice(0, -1)) {
         for (const b of s.blocs) {
-          for (const f of phrasesDuBloc(b)) expect(f, `${langue}: ${f.slice(0, 60)}`).not.toMatch(verdict);
+          for (const f of phrasesDuBloc(b)) {
+            expect(f, `${langue}: ${f.slice(0, 60)}`).not.toMatch(verdict);
+            expect(f, `${langue}: ${f.slice(0, 60)}`).not.toMatch(charge);
+          }
         }
       }
       const tout = [
@@ -140,6 +155,14 @@ describe("the stakes page", () => {
       const derniere = phrasesDuBloc(page.sections.at(-1)?.blocs[0] ?? { paragraphe: [] }).join(" ");
       expect(derniere, langue).toMatch(
         langue === "fr" ? /« conforme » ou « non conforme »/ : /“compliant” or “non-compliant”/,
+      );
+      // It takes no side in the debate, and every fact (not every sentence) has its source.
+      expect(derniere, langue).toMatch(
+        langue === "fr" ? /ne prend parti dans aucune des positions du débat/ : /takes no side in any of the positions/,
+      );
+      expect(page.chapo, langue).toContain(langue === "fr" ? "Chaque fait a sa source" : "Every fact has its source");
+      expect(page.description, langue).toContain(
+        langue === "fr" ? "Chaque fait a sa source" : "Every fact has its source",
       );
     }
   });

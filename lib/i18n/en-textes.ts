@@ -318,26 +318,26 @@ export const pourquoi: PageDeTexte = soignee({
   court: "What is at stake",
   titre: "What is at stake",
   description:
-    "Law, economics, geopolitics and the debate: what is at stake when a government site depends on a host headquartered abroad. One source per sentence.",
+    "Law, economics, geopolitics and the debate: what is at stake when a government site depends on a host headquartered abroad. Every fact has its source.",
   chapo:
-    "Where is the headquarters of the company that hosts a site? It can affect which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every sentence has its source. Sovermap describes dependencies; it never says that a site is at fault.",
+    "Where is the headquarters of the company that hosts a site? It can affect which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies; it never says that a site is at fault.",
   sections: [
     {
       titre: "Law: the United States",
       blocs: [
         {
           paragraphe: [
-            "A United States law requires communications and storage providers subject to that law to preserve and disclose the data they hold or control, even when it is stored outside the United States (18 U.S.C. § 2713, added by Public Law 115-141 of 23 March 2018, known as the CLOUD Act).",
+            "A United States law says that communications and storage providers subject to that law must comply with the obligations of the chapter of the United States Code on access to stored communications: to preserve, back up or disclose, when legal process asks for it, the data of their customers that they hold or control, even when it is stored outside the United States (18 U.S.C. § 2713, added by Public Law 115-141 of 23 March 2018, known as the CLOUD Act).",
           ],
         },
         {
           paragraphe: [
-            "Section 702 of the United States Foreign Intelligence Surveillance Act (FISA) allows the targeting of non-US persons believed to be outside the United States, and the issuing of orders to communications service providers (Congressional Research Service, note LSB11444, 22 June 2026).",
+            "Section 702 of the United States Foreign Intelligence Surveillance Act (FISA) allowed the targeting of non-US persons believed to be outside the United States, and the issuing of orders to communications service providers (Congressional Research Service, note LSB11444, 22 June 2026).",
           ],
         },
         {
           paragraphe: [
-            "That section has been repealed since 12 June 2026: Public Law 119-87 of 30 April 2026 moved this date from 30 April to 12 June (Public Law 119-87, section 403; Congressional Research Service, 22 June 2026).",
+            "That section ended on 12 June 2026: Public Law 119-87 of 30 April 2026 had moved this end date from 30 April to 12 June, by amending section 403 of the 2008 law (Public Law 119-87, section 1; Congressional Research Service, 22 June 2026).",
           ],
         },
         {
@@ -347,12 +347,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A decision of the Foreign Intelligence Surveillance Court (FISC) dated 17 March 2026 allowed collection to continue for another year; the court’s approvals expire on 17 March 2027 (Nextgov, 16 December 2026).",
+            "A decision of the Foreign Intelligence Surveillance Court (FISC) dated 17 March 2026 allowed collection to continue for another year; the court’s approvals come to an end on 17 March 2027 (Nextgov, 16 December 2026).",
           ],
         },
         {
           paragraphe: [
-            "On 16 December 2026, the House of Representatives voted, by 333 votes to 88, for a bill that extends section 702 until 17 June 2027; the bill must now go before the Senate (Associated Press and Nextgov, 16 December 2026).",
+            "On 16 December 2026, the House of Representatives voted, by 333 votes to 88, for a bill that extends section 702 until 17 June 2027; the bill still had to go before the Senate (Associated Press and Nextgov, 16 December 2026).",
           ],
         },
         {
@@ -367,7 +367,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "A judgment of a court or a decision of an authority of a third country that asks for personal data to be transferred or disclosed can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty; the other grounds for transfer in the same chapter remain possible (Regulation (EU) 2016/679, Article 48).",
+            "A judgment of a court or a decision of an authority of a third country that asks for personal data to be transferred or disclosed can be recognised or enforced only if it is based on an international agreement in force, such as a mutual legal assistance treaty (Regulation (EU) 2016/679, Article 48).",
           ],
         },
         {
@@ -387,12 +387,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "It lets a customer switch cloud service provider; switching charges, data egress charges included, will be removed from 12 January 2027, after a transition period that began on 11 January 2024 (European Commission, 27 November 2026; Arcep, 24 July 2026).",
+            "It lets a customer switch cloud service provider; from 12 January 2027, switching charges, data egress charges included, are removed, after a transition period that began on 11 January 2024 (European Commission, 27 November 2026; Arcep, 24 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "Its Chapter VII protects non-personal data against unlawful access by governments of third countries (European Commission, pages on the Data Act, 27 November 2026).",
+            "According to the Commission, its Chapter VII protects non-personal data against unlawful access by governments of third countries (European Commission, pages on the Data Act, 27 November 2026).",
           ],
         },
       ],
@@ -402,12 +402,12 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The Court of Justice of the European Union invalidated two earlier Commission decisions on data transfers to the United States, by the judgment of 6 October 2015 (case C-362/14) and the one of 16 July 2020 (case C-311/18), because they did not ensure protection equivalent to that of Union law (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "The Court of Justice of the European Union invalidated two earlier Commission decisions on data transfers to the United States, by the judgment of 6 October 2015 (case C-362/14) and the one of 16 July 2020 (case C-311/18), because they did not ensure protection essentially equivalent to that of Union law (Court of Justice, press release No. 106/25, 3 September 2025).",
           ],
         },
         {
           paragraphe: [
-            "On 10 July 2023, the Commission adopted a new adequacy decision, for the EU-US Data Privacy Framework (Implementing Decision (EU) 2023/1795), after a United States presidential order of 7 October 2022 (Executive Order 14086) that strengthens the safeguards governing intelligence agencies (Court of Justice, press release No. 106/25, 3 September 2025).",
+            "On 10 July 2023, the Commission adopted a new adequacy decision, for the EU-US Data Privacy Framework (Implementing Decision (EU) 2023/1795), after a United States presidential order of 7 October 2022 (Executive Order 14086) that adds safeguards governing intelligence agencies (Court of Justice, press release No. 106/25, 3 September 2025).",
           ],
         },
         {
@@ -422,7 +422,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "An appeal, which can only concern points of law, was lodged on 31 October 2025 before the Court of Justice under number C-703/25 P (WilmerHale, note of 1 December 2025; Court of Justice, press release No. 106/25).",
+            "An appeal was lodged on 31 October 2025 before the Court of Justice under number C-703/25 P (WilmerHale, note of 1 December 2025); an appeal can only concern points of law (Court of Justice, press release No. 106/25, 3 September 2025).",
           ],
         },
       ],
@@ -432,12 +432,12 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Article 31 of the loi n° 2024-449 du 21 mai 2024 asks the State administration, its agencies and certain groupings to make sure, for data of particular sensitivity, that the cloud service protects that data against any access by public authorities of third States that Union law or the law of a Member State does not allow (report No. 3054 of the National Assembly, 8 July 2026).",
+            "Article 31 of the loi n° 2024-449 du 21 mai 2024 (law of 21 May 2024) asks the State administration, its agencies and certain groupings to make sure, for data of particular sensitivity, that the cloud service protects that data against any access by public authorities of third States that Union law or the law of a Member State does not allow (report No. 3054 of the National Assembly, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The décret n° 2026-272 du 14 avril 2026, published in the Journal officiel of 16 April 2026, makes this obligation applicable and brings six public interest groupings under it (Banque des Territoires, 16 April 2026).",
+            "The décret n° 2026-272 du 14 avril 2026 (decree of 14 April 2026) makes this obligation applicable and brings six public interest groupings under it (Banque des Territoires, 16 April 2026).",
           ],
         },
         {
@@ -452,7 +452,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "An ANSSI SecNumCloud qualification covers a designated service, not a company; among other things, it attests that this service offers protection against non-European law (qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, SecNumCloud 3.2 framework).",
+            "An ANSSI SecNumCloud qualification covers a designated service, not a company; a decision of 31 July 2026 finds, for an infrastructure service, that this service offers, among other things, protection against non-European law (qualification decision No. 3395/ANSSI/SDE/NP, 31 July 2026, SecNumCloud 3.2 framework).",
           ],
         },
         {
@@ -467,7 +467,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "These criteria do not rule out an offering built on technology from outside Europe if the European provider shows that it controls the operation and that the technology supplier has no access to the data; the S3NS offering, from Thales with Google Cloud, was qualified in December 2025 (report No. 3054, 8 July 2026).",
+            "The committee of inquiry notes that these criteria do not rule out an offering built on technology from outside Europe if the European provider shows that it controls the operation and that the technology supplier has no access to the data; the S3NS offering, from Thales with Google Cloud, was qualified in December 2025 (report No. 3054, 8 July 2026).",
           ],
         },
         {
@@ -492,12 +492,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "According to the same firm, the share of European providers in their market fell from 29% in 2017 to 15% in 2022 and has stayed at around 15% since; Amazon, Microsoft and Google together hold 70% of it (press release of 24 July 2025).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The firm estimates European cloud infrastructure revenues (IaaS, PaaS and hosted private cloud) at €36 billion in the first half of 2025 (press release of 24 July 2025).",
+            "According to the same firm, the share of European providers in their market fell from 29% in 2017 to 15% in 2022 and has stayed at around 15% since; Amazon, Microsoft and Google together held 70% of it (press release of 24 July 2025).",
           ],
         },
         {
@@ -507,12 +502,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On the hosting of data in the cloud, DINUM told the committee of inquiry that in 2025, for central administrations, 99% of the State’s public procurement went to European players, mostly French; according to the report, the figure is 89% when State agencies are added and 70% across the whole Ugap market (report No. 3054, 8 July 2026).",
+            "On the hosting of data in the cloud, DINUM told the committee of inquiry that in 2025, for the strict scope of central administrations, 99% of their cloud orders went to European players, mostly French; according to the report, the figure is 89% when State agencies are added and 70% across the whole Ugap market (report No. 3054, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The very large global cloud providers (the hyperscalers) took 45% of cloud orders on the Ugap market in 2022 and 25% in 2025; their amounts nevertheless rose, from €12.9 million in 2024 to €21.7 million in 2025 (report No. 3054, 8 July 2026, citing DINUM).",
+            "The very large global cloud providers (the hyperscalers) accounted for 45% of cloud orders on the Ugap market in 2022 and 25% in 2025; their amounts rose, from €12.9 million in 2024 to €21.7 million in 2025 (report No. 3054, 8 July 2026, citing DINUM).",
           ],
         },
         {
@@ -527,7 +522,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "From 12 January 2027, charges for switching cloud provider will be banned; until that date, they can be charged (Arcep, press release of 2 July 2026).",
+            "The Data Act bans charges for switching cloud provider from 12 January 2027; until that date, they can be charged (Arcep, press release of 2 July 2026).",
           ],
         },
         {
@@ -545,6 +540,11 @@ export const pourquoi: PageDeTexte = soignee({
             "On 25 June 2026, the Commission told Amazon and Microsoft that, in its preliminary position, these two services should be designated gatekeepers; among its reasons it cites customer lock-in effects and high switching costs (European Commission, page of 25 June 2026).",
           ],
         },
+        {
+          paragraphe: [
+            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act; it writes that they are the two largest cloud providers in the Union and that proprietary technical features make it difficult to switch provider; the two companies have six months to bring their services into compliance with the obligations of that law (European Commission, press release IP/26/2704, 8 December 2026).",
+          ],
+        },
       ],
     },
     {
@@ -557,22 +557,22 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "United States presidential Executive Order 14203 imposes sanctions on the International Criminal Court; among other things, it forbids American persons and companies, subsidiaries included, to supply goods and services to the people it targets (report No. 3054, 8 July 2026).",
+            "United States presidential Executive Order 14203, signed on 6 February 2025, allows sanctions on people linked to the International Criminal Court; among other things, it forbids providing funds, goods or services to the people it targets, and, according to the report, this ban falls on American persons and companies, subsidiaries included (Federal Register, 12 February 2025; report No. 3054, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "Two sanctioned judges testified that they had lost access to American digital services, sometimes without warning (report No. 3054, 8 July 2026).",
+            "According to the report, two sanctioned judges testified that they had lost access to American digital services, sometimes without warning (report No. 3054, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The European Commission has not added these sanctions to the blocking regulation, which protects European operators against the effect of certain foreign sanctions, for lack of consensus among the Member States (report No. 3054, 8 July 2026).",
+            "According to the committee of inquiry, the European Commission had not added these sanctions to the blocking regulation, which protects European operators against the effect of certain foreign sanctions, for lack of consensus among the Member States (report No. 3054, 8 July 2026).",
           ],
         },
         {
           paragraphe: [
-            "The United States says it has presented its concerns about European cloud certification to the WTO Committee on Government Procurement and in exchanges with Union officials (United States Trade Representative, report of 31 March 2026).",
+            "The United States Trade Representative says it has presented the concerns of the United States about European cloud certification to the WTO Committee on Government Procurement and in exchanges with Union officials (United States Trade Representative, report of 31 March 2026).",
           ],
         },
         {
@@ -592,12 +592,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The proposal provides that public buyers that need to protect public order use levels 2, 3 or 4, and the others level 1; in the European Parliament, it is at the tabled stage, before the committees on industry and on the internal market (European Parliament, Legislative Train, 20 November 2026).",
+            "The proposal provides that public buyers that need to protect public order use levels 2, 3 or 4, and the others level 1; the European Parliament follows this proposal under reference 2026/0138(COD), with the committees on industry and on the internal market (European Parliament, Legislative Train, 20 November 2026).",
           ],
         },
         {
           paragraphe: [
-            "The European cybersecurity certification scheme for cloud services (EUCS) had not been adopted in November 2025: Member States were divided over sovereignty criteria (headquarters in Europe, majority European ownership, data in the Union), which were dropped from a version of March 2024 (European Union Institute for Security Studies, brief of November 2025; United States Trade Representative, 31 March 2026).",
+            "According to a brief from the European Union Institute for Security Studies, which gives the views of its authors, the European cybersecurity certification scheme for cloud services (EUCS) had not been adopted in November 2025: Member States were divided over sovereignty criteria (headquarters in Europe, majority European ownership, data in the Union), which were dropped from a version of March 2024 (European Union Institute for Security Studies, brief of November 2025; United States Trade Representative, 31 March 2026).",
           ],
         },
       ],
@@ -607,11 +607,13 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Institutions and trade organisations take different positions. Here is what each one says, under its own name.",
+            "Institutions, trade organisations and providers take different positions. Here is what each one says, under its own name.",
           ],
         },
         {
-          paragraphe: ["Institutions that want to reduce dependence on providers from third countries say this."],
+          paragraphe: [
+            "Positions that take the provider’s country of headquarters, or the law it is subject to, as a criterion.",
+          ],
         },
         {
           liste: [
@@ -622,26 +624,29 @@ export const pourquoi: PageDeTexte = soignee({
               "The National Assembly’s committee of inquiry writes that a cut-off would have massive technical, economic and social effects, and recommends that a committee of economists assess the state of the dependencies and the effect of a generalised cut-off (report No. 3054, recommendation No. 6, 8 July 2026).",
             ],
             [
-              "The Director General of ANSSI told that committee that no purely technical answer can deal with these risks: encryption protects neither against the CLOUD Act nor against a cut-off, which leads to asking about the nationality of providers, without keeping to a binary reading (report No. 3054, 8 July 2026).",
+              "The same committee notes that so-called hybrid offerings, which pair a European operator with the technology of a foreign supplier, make their customer vulnerable to a lack of updates from the main technology supplier (report No. 3054, 8 July 2026).",
             ],
             [
-              "The organisation CISPE, which describes itself as the voice of cloud infrastructure service providers in Europe, sees in the Commission’s proposal a step towards Europe’s strategic autonomy, while noting difficulties; it asks that public buyers at least study European offerings, and that levels 1 and 2 not be called sovereign (CISPE, press release of 4 June 2026).",
+              "The Director General of ANSSI told that committee that no purely technological answer can deal with these risks: encryption protects neither against the CLOUD Act nor against a cut-off, which leads to asking about the nationality of providers, without keeping to a binary reading; the Director General also finds insufficient the argument, often put forward by some cloud players, of encrypting the data, because processing it requires the decryption key to be present in the cloud, alongside the data, which lets the provider access it (report No. 3054, 8 July 2026).",
+            ],
+            [
+              "The organisation CISPE, which describes itself as the voice of cloud infrastructure service providers in Europe, sees in the Commission’s proposal a step towards Europe’s strategic autonomy, while noting fundamental flaws and significant omissions in public procurement; it asks that public buyers at least study European offerings, and that levels 1 and 2 not be called sovereign (CISPE, press release of 4 June 2026).",
             ],
           ],
         },
         {
-          paragraphe: ["Organisations that defend the use of these providers say this."],
+          paragraphe: ["Positions that prefer technical and contractual safeguards to this criterion."],
         },
         {
           liste: [
             [
-              "The trade association CCIA, which describes itself as an international not-for-profit trade association, finds the Commission’s proposal discriminatory: it would exclude trusted international providers according to where they are headquartered or how they are organised, which would limit users’ choice and risk fragmenting the single market; it asks to replace these exclusions with verifiable technical security criteria (CCIA, press release of 3 June 2026).",
+              "The trade association CCIA, which describes itself as an international not-for-profit trade association, finds the Commission’s proposal discriminatory: it would exclude international providers that it calls “trusted” according to where they are headquartered or how they are organised, which would limit users’ choice and risk fragmenting the single market; it asks for the proposal to be dropped and for exclusions based on origin to be replaced with verifiable technical security criteria (CCIA, press release of 3 June 2026).",
             ],
             [
               "AmCham EU, which says it speaks for American companies committed to Europe, holds that sovereignty should be defined by the customer’s control over its data and systems rather than by the place of headquarters; that barriers based on origin raise costs, slow deployment and reduce innovation; and that technical, contractual and operational safeguards are better than blanket exclusions (AmCham EU, position paper of 7 October 2026).",
             ],
             [
-              "The United States Trade Representative says that the definition of sensitive data in the French circular of 31 May 2023 is vague and could increasingly shut foreign cloud providers out of French public purchasing (United States Trade Representative, report of 31 March 2026).",
+              "The United States Trade Representative says that the definition of sensitive data in the French circular of 31 May 2023 is vague and could increasingly preclude foreign cloud providers from French public purchasing (United States Trade Representative, report of 31 March 2026).",
             ],
             [
               "The three large American cloud providers heard by the National Assembly’s committee of inquiry say they have put in place technical protections (encryption keys held by the customer, confidential computing) that prevent their staff from accessing the data; one also says it has committed by contract to challenge requests from American authorities systematically in court, and another says it tries to redirect them to its customers (report No. 3054, 8 July 2026).",
@@ -650,12 +655,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On this last point, the Director General of ANSSI answers that, even when encrypted, data must be decrypted to be processed: the decryption key is then present in the cloud, which lets the provider access it (report No. 3054, 8 July 2026).",
-          ],
-        },
-        {
-          paragraphe: [
-            "The National Assembly’s committee of inquiry also notes that so-called hybrid offerings, which pair a European operator with the technology of a foreign supplier, leave their customer exposed to the technology supplier stopping its updates (report No. 3054, 8 July 2026).",
+            "None of the French or European institutions cited on this page takes the position of the second list; the “Cloud au centre” doctrine, for its part, asks for a SecNumCloud-qualified offering only for data of particular sensitivity (DINUM, rule R9; report No. 3054, 8 July 2026).",
           ],
         },
       ],
@@ -665,7 +665,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign, and it does not rank hosts.",
+            "Sovermap describes dependencies, with their sources. It never says that a site is “compliant” or “non-compliant”, nor that a host is dangerous or sovereign, and it does not rank hosts. It takes no side in any of the positions in the debate.",
           ],
         },
         {
@@ -675,17 +675,17 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The rules above depend on how sensitive the data is and on the contracts of a site’s publisher. Sovermap sees neither.",
+            "What these rules mean for a particular site depends on the nature of its data, the contracts of its publisher and the host’s link to the law in question. Sovermap sees none of this.",
           ],
         },
         {
           paragraphe: [
-            "A SecNumCloud qualification covers a service, not a company (decision No. 3395/ANSSI/SDE/NP of 31 July 2026). That a company has at least one qualified offering does not mean that this site uses it.",
+            "That a company has at least one SecNumCloud-qualified offering does not mean that this site uses it: the qualification covers a service.",
           ],
         },
         {
           paragraphe: [
-            "A dependency is not a fault. To see how Sovermap measures, and what each word means, read ",
+            "Sovermap does not treat a dependency as a fault. To see how Sovermap measures, and what each word means, read ",
             { lien: "the method", vers: "/en/methode" },
             " and the ",
             { lien: "glossary", vers: "/en/questions-frequentes#glossaire" },
@@ -718,7 +718,7 @@ export const pourquoi: PageDeTexte = soignee({
       "WilmerHale, “European Court of Justice to Review Challenge to EU-U.S. Data Privacy Framework”, 1 December 2025, on wilmerhale.com (appeal C-703/25 P).",
     ],
     [
-      "Assemblée nationale, report No. 3054 of the committee of inquiry on structural dependencies and systemic vulnerabilities in the digital sector, volume I, filed on 8 July 2026, on assemblee-nationale.fr.",
+      "Assemblée nationale (the National Assembly), report No. 3054 of the committee of inquiry on structural dependencies and systemic vulnerabilities in the digital sector, volume I, filed on 8 July 2026, on assemblee-nationale.fr.",
     ],
     [
       "Banque des Territoires, article on the six public interest groupings brought under SecNumCloud and the definition of sensitive data, 16 April 2026, on banquedesterritoires.fr.",
@@ -727,13 +727,16 @@ export const pourquoi: PageDeTexte = soignee({
       "DINUM, “Cloud au centre” doctrine, rule R9, on numerique.gouv.fr; ANSSI, qualification decision No. 3395/ANSSI/SDE/NP of 31 July 2026, on messervices.cyber.gouv.fr.",
     ],
     [
-      "Sénat, report No. 830 (2024-2025), volume I, committee of inquiry on public procurement, 8 July 2025, on senat.fr.",
+      "Sénat (the Senate), report No. 830 (2024-2025), volume I, committee of inquiry on public procurement, 8 July 2025, on senat.fr.",
     ],
     [
       "Synergy Research Group, “European Cloud Providers’ Local Market Share Now Holds Steady at 15%”, 24 July 2025, on srgresearch.com.",
     ],
     [
-      "European Commission, pages on the market investigations into cloud computing under the Digital Markets Act, 18 November 2025 and 25 June 2026, on digital-markets-act.ec.europa.eu.",
+      "European Commission, pages on the market investigations into cloud computing under the Digital Markets Act, 18 November 2025 and 25 June 2026, on digital-markets-act.ec.europa.eu; press release IP/26/2704, 8 December 2026, on europa.eu.",
+    ],
+    [
+      "Federal Register, volume 90, No. 28, 12 February 2025, pages 9369 to 9373 (presidential Executive Order 14203 of 6 February 2025), on govinfo.gov.",
     ],
     [
       "United States Trade Representative (USTR), 2026 National Trade Estimate Report on Foreign Trade Barriers, 31 March 2026, chapter on the European Union, on ustr.gov.",
