@@ -62,7 +62,6 @@ export const donneesOuvertes = {
     duJour: (date: string) => `${date}.`,
     deLaSemaine: (date: string) => `${date}, relu une fois par semaine.`,
     deLaVeille: (date: string) => `${date}, gardé d’une lecture précédente${NBSP}: le téléchargement du jour a échoué.`,
-    aLaMain: (date: string) => `${date}, relevé à la main.`,
     enEchec: "aucun fichier ce jour-là\u00a0: le téléchargement a échoué.",
     autre: (date: string) => `${date}.`,
   },

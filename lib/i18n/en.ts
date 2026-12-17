@@ -161,7 +161,6 @@ export const en = {
       echecs: "Failures",
       controles: "Checks",
       gardeFous: "Safeguards",
-      debit: "Politeness towards servers",
       sources: "Sources",
       jours: "The last 7 days",
     },
@@ -215,11 +214,6 @@ export const en = {
       controleRegle: (date: string, poses: string, avecAdresse: string) =>
         `${poses} names submitted again to Quad9 on ${date}; ${avecAdresse} with an address`,
     },
-    debit: {
-      maximum: "Peak queries in one second to any one server",
-      auDela: "Seconds above 10 queries",
-      surSecondes: (n: string, total: string, part: string) => `${n} of ${total} (${part})`,
-    },
     sources: {
       source: "Source",
       date: "Date",
@@ -229,16 +223,11 @@ export const en = {
     gardeFous: {
       echecs: "Failures not confirmed by the control resolver",
       pannes: "Domains with a confirmed outage",
-      debitPart: "Seconds above 10 queries to any one server",
-      debitMax: "Peak queries in one second to any one server",
       fraicheur: "Age of the last collection",
       heures: (h: string) => `${h}${NBSP}h`,
       limite: (s: string) => `limit: ${s}`,
       tenu: "within the limit",
       depasse: "beyond the limit",
-      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
-      limiteVisee: (s: string) => `target limit: ${s}`,
-      depasseEtudie: "beyond the limit, examined",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Check", valeur: "Value", limite: "Limit", resultat: "Result" },
     },
