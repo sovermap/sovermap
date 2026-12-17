@@ -65,8 +65,11 @@ export const fr = {
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Navigation principale",
-      /** The compact menu's button, on a phone (DESIGN.md § 9). */
+      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
       menu: "Menu",
+      fermer: "Fermer",
+      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
+      rechercher: "Rechercher",
       /** The breadcrumb's first crumb, on every page but the home page itself. */
       accueil: "Accueil",
       /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
