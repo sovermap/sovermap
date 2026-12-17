@@ -31,8 +31,6 @@ declare global {
     __sovermap3d?: Mesure;
     /** Set by the filming script only: a steady quality, whatever the frame rate. */
     __sovermapQualiteFixe?: boolean;
-    /** Set by the measuring script only: no swing at rest, so that two images of the same view compare. */
-    __sovermapSansDerive?: boolean;
   }
 }
 
@@ -332,7 +330,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
       if (annule) {
         s.liberer();
         return;
@@ -512,7 +510,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (molettePourLaPage(e.deltaY, s.etat().zoom, s.zoomMax)) return;
       e.preventDefault();
       const r = t.getBoundingClientRect();
-      s.calme();
       s.zoomer(Math.exp(-e.deltaY * 0.0022), ((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     };
     t.addEventListener("wheel", roue, { passive: false });
@@ -569,7 +566,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (bord) return;
     // A finger is captured by the browser itself; the page may still take it back to scroll (touch-action: pan-y).
     if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
-    scene.current?.calme();
     if (pointeurs.current.size === 2) {
       const [a, b] = [...pointeurs.current.values()];
       if (a && b && geste.current) geste.current.ecart = Math.hypot(a.x - b.x, a.y - b.y);
@@ -673,7 +669,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!s || e.target !== e.currentTarget) return;
     const pas = 6;
     const tourner = (dx: number, dy: number) => {
-      s.calme();
       s.glisser(dx, dy);
       s.lacher();
     };
@@ -692,12 +687,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         break;
       case "+":
       case "=":
-        s.calme();
         s.zoomer(1.4);
         break;
       case "-":
       case "_":
-        s.calme();
         s.zoomer(1 / 1.4);
         break;
       case "Home":

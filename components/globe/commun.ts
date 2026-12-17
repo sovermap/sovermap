@@ -47,7 +47,6 @@ export type Scene = {
   avancementFils(): number;
   /** A small image of the globe as drawn now (a data address), for the next page to show at once. */
   instantane(largeurMax: number): string | null;
-  calme(): void;
   liberer(): void;
 };
 export type Options = {
@@ -57,8 +56,6 @@ export type Options = {
   origine: Fil;
   jetons: Jetons;
   reduit: boolean;
-  /** No swing at rest (set by the measures only: scripts/design). */
-  fixe?: boolean;
   /** The view of the previous page of the session (the language switch keeps it), or null. */
   reprise: Etat | null;
   /** The view left the resting one (or a thread was lit): the live lines have taken over from the poster's. */

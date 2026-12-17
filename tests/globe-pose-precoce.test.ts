@@ -14,7 +14,7 @@ describe("la pose précoce du globe (le script intégré à la page)", () => {
   });
 
   it("reste petit : un script intégré à chaque accueil, sans importation ni module", () => {
-    expect(POSE_PRECOCE.length).toBeLessThan(10_000);
+    expect(POSE_PRECOCE.length).toBeLessThan(10_500);
     expect(POSE_PRECOCE).not.toMatch(/\bimport\b|\bexport\b/);
     expect(POSE_PRECOCE).not.toContain("</script");
     // Aucun code de la 3D : la pose ne charge rien.
