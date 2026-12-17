@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { FOURNISSEURS } from "./plages-fournisseurs";
-import type { Reponse, Telechargeur } from "./sources";
+import { RefusRobots, type Reponse, type Telechargeur } from "./sources";
 import {
+  type OptionsTelechargement,
   releverManuel,
   sirensDuJour,
   type Source,
@@ -13,6 +14,16 @@ import {
   telechargerSources,
 } from "./telechargements";
 import { COMMUNES_SIREN_MIN, indexCommunes } from "./territoires";
+
+/** The downloads without the waits between tries: the tests of the retries have their own (pipeline/telechargements.test.ts, « tries »). */
+const telecharger = (
+  t: Telechargeur,
+  travail: string,
+  veille: string | null,
+  quand: Date,
+  sources: readonly Source[] = SOURCES_DU_JOUR,
+  options: OptionsTelechargement = { attentesMs: [] },
+) => telechargerSources(t, travail, veille, quand, sources, options);
 
 const dossiers: string[] = [];
 const temporaire = () => {
@@ -50,7 +61,7 @@ function faux(reponses: Record<string, string | null>): Telechargeur & { demande
 describe("the day's downloads", () => {
   it("keeps the file and its date, then falls back on the last copy when a source fails", async () => {
     const hier = temporaire();
-    const premier = await telechargerSources(
+    const premier = await telecharger(
       faux({ "https://a.example/q": "q1", "https://a.example/h": "h1" }),
       hier,
       null,
@@ -63,7 +74,7 @@ describe("the day's downloads", () => {
     ]);
     const aujourdhui = temporaire();
     const t = faux({ "https://a.example/q": null, "https://a.example/h": "h2" });
-    const second = await telechargerSources(t, aujourdhui, hier, new Date("2026-11-21T03:17:00Z"), SOURCES);
+    const second = await telecharger(t, aujourdhui, hier, new Date("2026-11-21T03:17:00Z"), SOURCES);
     expect(second.map((s) => `${s.id} ${s.etat}`)).toEqual(["quotidien de la veille", "hebdo de la semaine"]);
     expect(t.demandes).toEqual(["https://a.example/q"]);
     expect(readFileSync(path.join(aujourdhui, "sources", "quotidien"), "utf8")).toBe("q1");
@@ -95,9 +106,9 @@ describe("the day's downloads", () => {
       },
     ];
     const hier = temporaire();
-    await telechargerSources(faux({ "https://a.example/plages": "192.0.2.0/24\n" }), hier, null, new Date(), verifiee);
+    await telecharger(faux({ "https://a.example/plages": "192.0.2.0/24\n" }), hier, null, new Date(), verifiee);
     const aujourdhui = temporaire();
-    const r = await telechargerSources(
+    const r = await telecharger(
       faux({ "https://a.example/plages": "<html>Erreur</html>" }),
       aujourdhui,
       hier,
@@ -109,7 +120,7 @@ describe("the day's downloads", () => {
   });
 
   it("says « en échec » when there is no copy at all", async () => {
-    const r = await telechargerSources(faux({}), temporaire(), null, new Date(), SOURCES);
+    const r = await telecharger(faux({}), temporaire(), null, new Date(), SOURCES);
     expect(r.map((s) => s.etat)).toEqual(["en échec", "en échec"]);
   });
 });
@@ -131,12 +142,12 @@ describe("the providers' own ranges among the day's sources (card 80 and followi
   it("keeps the file for six days and a half, then reads it again", async () => {
     const hier = temporaire();
     const adresses = Object.fromEntries(sources.map((s) => [s.url, fichier]));
-    await telechargerSources(faux(adresses), hier, null, new Date("2026-12-10T03:17:00Z"), sources);
+    await telecharger(faux(adresses), hier, null, new Date("2026-12-10T03:17:00Z"), sources);
     const t = faux(adresses);
-    const sixJours = await telechargerSources(t, temporaire(), hier, new Date("2026-12-16T03:17:00Z"), sources);
+    const sixJours = await telecharger(t, temporaire(), hier, new Date("2026-12-16T03:17:00Z"), sources);
     expect(sixJours.every((s) => s.etat === "de la semaine")).toBe(true);
     expect(t.demandes).toEqual([]);
-    const huitJours = await telechargerSources(t, temporaire(), hier, new Date("2026-12-18T03:17:00Z"), sources);
+    const huitJours = await telecharger(t, temporaire(), hier, new Date("2026-12-18T03:17:00Z"), sources);
     expect(huitJours.every((s) => s.etat === "du jour")).toBe(true);
     expect(t.demandes).toEqual(sources.map((s) => s.url));
   });
@@ -147,7 +158,7 @@ describe("the providers' own ranges among the day's sources (card 80 and followi
       JSON.stringify({ regions: [] }),
       JSON.stringify({ regions: [{ cidrs: [] }] }),
     ]) {
-      const r = await telechargerSources(
+      const r = await telecharger(
         faux(Object.fromEntries(sources.map((s) => [s.url, mauvais]))),
         temporaire(),
         null,
@@ -176,7 +187,7 @@ describe("the communes' SIREN among the day's sources (card 51)", () => {
     );
   const lire = async (reponse: string | null) => {
     const travail = temporaire();
-    const etats = await telechargerSources(faux({ [adresse]: reponse }), travail, null, new Date(), source);
+    const etats = await telecharger(faux({ [adresse]: reponse }), travail, null, new Date(), source);
     return { travail, etats, sirens: sirensDuJour(travail, etats, index) };
   };
 
@@ -202,5 +213,83 @@ describe("the communes' SIREN among the day's sources (card 51)", () => {
     expect(etats).toMatchObject([{ etat: "en échec", date: null, sha256: null }]);
     // A day whose first half did not read the list has no such source at all.
     expect(sirensDuJour(travail, [], index).communes.size).toBe(0);
+  });
+});
+
+describe("the tries of a failing source", () => {
+  const source: Source[] = [{ id: "rir-essai", fiche: 21, url: "https://a.example/delegations", frequence: "jour" }];
+  /** A downloader that gives, in turn, what the script says: a status, an error, or a body. */
+  function scenario(etapes: (number | Error | string)[]): Telechargeur & { demandes: number } {
+    const f = { demandes: 0 };
+    return Object.assign(f, {
+      obtenir: async (url: string): Promise<Reponse> => {
+        const etape = etapes[Math.min(f.demandes, etapes.length - 1)];
+        f.demandes += 1;
+        if (etape instanceof Error) throw etape;
+        const corps = typeof etape === "string" ? etape : "";
+        return {
+          url,
+          statut: typeof etape === "number" ? etape : 200,
+          entetes: new Headers(),
+          corps: Buffer.from(corps),
+        };
+      },
+    }) as unknown as Telechargeur & { demandes: number };
+  }
+  const essai = async (t: Telechargeur, veille: string | null = null) => {
+    const pauses: number[] = [];
+    const lignes: string[] = [];
+    const etats = await telechargerSources(t, temporaire(), veille, new Date(), source, {
+      pause: async (ms) => void pauses.push(ms),
+      rapport: (l) => lignes.push(l),
+    });
+    return { etats, pauses, lignes };
+  };
+
+  it("asks again after a wait when the server is busy, and keeps what the second try gives", async () => {
+    const t = scenario([503, "contenu"]);
+    const { etats, pauses, lignes } = await essai(t);
+    expect(etats.map((s) => s.etat)).toEqual(["du jour"]);
+    expect(t.demandes).toBe(2);
+    expect(pauses).toEqual([30_000]);
+    expect(lignes).toEqual(["source rir-essai : essai 1, HTTP 503, nouvel essai dans 30 s"]);
+  });
+
+  it("tries three times at most, waits 30 s then 2 min, tells each reason, and then says « en échec »", async () => {
+    const t = scenario([new Error("fetch failed", { cause: { code: "ECONNRESET" } }), 429, 502]);
+    const { etats, pauses, lignes } = await essai(t);
+    expect(etats.map((s) => s.etat)).toEqual(["en échec"]);
+    expect(t.demandes).toBe(3);
+    expect(pauses).toEqual([30_000, 120_000]);
+    expect(lignes).toEqual([
+      "source rir-essai : essai 1, ECONNRESET, nouvel essai dans 30 s",
+      "source rir-essai : essai 2, HTTP 429, nouvel essai dans 120 s",
+      "source rir-essai : essai 3, HTTP 502",
+    ]);
+  });
+
+  it("says a timeout as « délai dépassé », and a cut body is asked again", async () => {
+    const delai = Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+    const { lignes } = await essai(scenario([delai, ""]));
+    expect(lignes[0]).toBe("source rir-essai : essai 1, délai dépassé, nouvel essai dans 30 s");
+    expect(lignes[1]).toBe("source rir-essai : essai 2, taille 0, nouvel essai dans 120 s");
+  });
+
+  it("never asks again for what will answer the same: a refusal by robots.txt, a client error", async () => {
+    for (const refus of [new RefusRobots("a.example/delegations : interdit par robots.txt"), 404, 403]) {
+      const t = scenario([refus]);
+      const { etats, pauses, lignes } = await essai(t);
+      expect(etats.map((s) => s.etat)).toEqual(["en échec"]);
+      expect(t.demandes).toBe(1);
+      expect(pauses).toEqual([]);
+      expect(lignes).toHaveLength(1);
+    }
+  });
+
+  it("falls back on yesterday's copy after the last try, as before", async () => {
+    const hier = temporaire();
+    await telecharger(scenario(["contenu"]), hier, null, new Date("2026-12-16T03:17:00Z"), source);
+    const { etats } = await essai(scenario([503]), hier);
+    expect(etats.map((s) => s.etat)).toEqual(["de la veille"]);
   });
 });

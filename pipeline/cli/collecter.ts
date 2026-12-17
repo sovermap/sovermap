@@ -543,7 +543,9 @@ async function principal(): Promise<number> {
   const sources: EtatSource[] =
     repris !== null
       ? repris.sources
-      : await telechargerSources(new Telechargeur({ agent }), travail, o.veille ?? null, maintenant);
+      : await telechargerSources(new Telechargeur({ agent }), travail, o.veille ?? null, maintenant, undefined, {
+          rapport: (ligne) => console.log(`collecte : ${ligne}`),
+        });
   // IPtoASN: the copy surveyed by hand (the workflow takes the latest one from the release « sources-iptoasn »);
   // without it, the last copy kept in the cache; never a download from iptoasn.com.
   const copieVeille = o.veille === undefined ? null : path.join(o.veille, "sources", "iptoasn");
