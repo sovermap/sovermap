@@ -228,6 +228,7 @@ describe("etatListe", () => {
 describe("scanRenvoisInternes", () => {
   const phrases: [string, string][] = [
     ["a brief of a working package", ["ME", "GA C3, B.2"].join("")],
+    ["a section of a working package", ["(ME", "GA § 0.2)"].join("")],
     ["the owner's adviser", ["decision 3 of the owner's ", "advisor"].join("")],
     ["the adviser, in French", ["décision 1 du conseil", "ler du propriétaire"].join("")],
     ["another project, in French", ["le 3100 est à l'", "autre projet du ", "propriétaire"].join("")],
@@ -265,6 +266,7 @@ describe("scanRenvoisInternes", () => {
       "pipeline/source.ts",
       ".github/workflows/collecte.yml",
       "next.config.ts",
+      "lib/security/headers.ts",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(false);
       expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
@@ -275,6 +277,6 @@ describe("scanRenvoisInternes", () => {
   });
 
   it("keeps the files not yet cleaned in a short named list, to remove in one stroke", () => {
-    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(3);
+    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(4);
   });
 });

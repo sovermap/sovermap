@@ -448,3 +448,6 @@ Le chantier 6 suit ses consignes de chantier ; le journal (`journal-C6.md`, dans
 
 ### L et M (le ménage et la livraison)
 - [x] L Le ménage de fin de chantier (13/12/2026, `points\menage-C6.md`, dans `archives\C6\` : 26 anciennes productions Vercel, 19 caches, environ 3 Go gagnés ; le cache de npm de Windows est signalé) ; M `rapport-C6.md`, `LISTE-RELECTURE-1.3.md` (18 gestes, éprouvés sur la production le 13/12/2026), `GUIDE-ENTRETIEN.md`.
+
+### Restes de la discrétion (17/12/2026)
+- [ ] Retirer de `scripts/lib/private-scan.ts` la liste `RENVOIS_INTERNES_PAS_ENCORE_NETTOYES` : nettoyer les renvois de `pipeline/`, de `.github/workflows/collecte.yml` (l'envoi d'une retouche de `pipeline/` lance un essai de collecte : à pousser hors des créneaux de la collecte) et, à la prochaine retouche qui passe par une préversion, ceux de `next.config.ts` et de `lib/security/headers.ts`. Une retouche de commentaire ne se publie pas sans préversion pour ces deux fichiers.

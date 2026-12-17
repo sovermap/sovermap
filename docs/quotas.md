@@ -11,7 +11,7 @@
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total de l'équipe reste **sous 70 %**.
+**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
 
 | Quota partagé | Qui le partage | Plafond de Sovermap |
 |---|---|---|

@@ -294,7 +294,7 @@ Les quotas sont mensuels et partagés par toute l'équipe Vercel Hobby.
 | ISR Writes (unités de 8 Ko) | 200 000 | ≤ 100 000 | ≈ 60 000 (400 pages agrégées × 5 unités × 30 jours), et au plus 60 000 de plus depuis le 04/12/2026 (`etat.json` relu toutes les cinq minutes : 288 × 7 unités × 30 jours, si la page était visitée toute la nuit) : à relire sur la page Usage |
 | ISR Reads (unités de 8 Ko) | 1 000 000 | ≤ 500 000 | ≈ 60 000 |
 | Provisioned Memory | 360 Go-h | ≤ 180 Go-h | ≈ 30 Go-h (115 000 invocations × 1 s × 1 Go au plus, en comptant large) |
-| Déploiements par jour | 100 | ≤ 10 | Quelques-uns (fusions) ; depuis le 20/11/2026, aucune préversion automatique pour les branches `feat/c2-*` (`vercel.json`) : préversions à la demande (`scripts/entretien/preversion.mjs`, la CLI vérifiée ; jamais `npx vercel` ni `--prod`) |
+| Déploiements par jour | 100 | ≤ 30, dont 2 gardés pour une urgence | Quelques-uns (fusions) ; depuis le 20/11/2026, aucune préversion automatique pour les branches `feat/c2-*` (`vercel.json`) : préversions à la demande (`scripts/entretien/preversion.mjs`, la CLI vérifiée ; jamais `npx vercel` ni `--prod`) |
 | Durée d'un build | 45 min par build ; 1 build à la fois | ≤ 10 min | ≈ 3 min (**hypothèse** : fiches et agrégats rendus à la demande, donc rien de lourd au build) |
 
 Sources :
@@ -324,7 +324,7 @@ Sources :
 - **Limites connues du cache** (relecture neuve de la PR n° 22) : une réponse 404 est gardée comme la page qu'elle remplace (un jour pour une fiche : un jour du journal pas encore publié, un domaine nouveau) ; la mention « données en retard » peut donc tarder jusqu'à un jour sur une fiche gardée. Une lecture ratée répond une erreur, jamais gardée. La séparation des réponses HTML et RSC dans le cache du CDN se vérifie sur la préversion (une requête `RSC: 1` sans `_rsc`, puis une requête simple : la seconde doit rester du HTML). Deux limites mineures de la Radiographie restent : deux ministères au nom exactement identique mènent tous deux à la page du second ; et quand une fiche de la veille sert de secours, la couche 4 cite les dates d'IPtoASN et du RIS du jour, non celles de la veille.
 - **À vérifier dans la préversion** : `x-vercel-cache` (MISS, puis HIT), en HTML et en RSC. Si le CDN ne garde pas ces pages (Next.js leur met `Cache-Control: private`), repli : les pages agrégées en ISR d'une heure (≈ 60 000 écritures, sous la cible).
 - **Projection** (hypothèses du § 3 : 130 000 requêtes de visites, soit 5 000 visites de 4 pages, et 100 000 requêtes de robots par mois ; sur Vercel, 30 ms et 35 Ko par rendu, en comptant large) :
-  - sans le cache du CDN (chaque requête rendue) : 230 000 invocations (cible ≤ 439 000), 1 h 55 de CPU actif (cible ≤ 1 h 29 : **dépassée**), 7,7 Go de Fast Origin Transfer (cible ≤ 4,49 Go : **dépassée**) ;
+  - sans le cache du CDN (chaque requête rendue) : 230 000 invocations (cible ≤ 500 000), 1 h 55 de CPU actif (cible ≤ 2 h : sous la cible, de peu), 7,7 Go de Fast Origin Transfer (cible ≤ 5 Go : **dépassée**) ;
   - avec le cache du CDN, une requête sur deux rendue (115 000, l'estimation du tableau) : 58 min de CPU actif, 3,8 Go de Fast Origin Transfer : sous les cibles ;
   - l'index de recherche, gardé 6 heures : 4 rendus par jour et par région au plus, ≈ 0,2 Go par mois (≈ 1 Go s'il était gardé une heure).
 - **Conclusion** : le cache du CDN est nécessaire pour tenir le Fast Origin Transfer, le quota le plus tendu. La mesure réelle, sur 30 jours, se fera après l'ouverture.
@@ -337,17 +337,17 @@ Sources :
   - aucun préchargement de liens, ni au chargement ni au survol (listes, barre de navigation, pied de page) ;
   - un visiteur revenu : ses fichiers statiques restent dans son navigateur (`immutable`) ; seules la page et ses charges RSC repartent vers le CDN.
 - **Une visite** (hypothèse du § 3 : 4 pages) : environ 24 requêtes au CDN pour un nouveau visiteur (16, puis 3 × 2,5), environ 9 pour un visiteur revenu. Les 130 000 requêtes de visites du tableau (5 000 visites × 26) tiennent.
-- **Ce que la cible permet** (357 000 requêtes par mois, dont 100 000 de robots) : environ 10 700 visites par mois, soit 360 par jour.
-- **Le pic d'un article de presse** : 10 000 visites en un jour coûtent environ 240 000 requêtes, les deux tiers de la cible du mois. La limite dure (1 000 000 pour l'équipe) serait atteinte vers 37 000 visites dans le mois, robots compris, et **mettrait en pause tous les projets de l'équipe** (voir « Surveillance » ci-dessus).
+- **Ce que la cible permet** (500 000 requêtes par mois, dont 100 000 de robots) : environ 16 700 visites par mois, soit 555 par jour.
+- **Le pic d'un article de presse** : 10 000 visites en un jour coûtent environ 240 000 requêtes, près de la moitié de la cible du mois. La limite dure (1 000 000 pour l'équipe) serait atteinte vers 37 000 visites dans le mois, robots compris, et **mettrait en pause tous les projets de l'équipe** (voir « Surveillance » ci-dessus).
 - **Le plan, qui se défait** :
   1. avant l'ouverture (chantier 3) : alléger la première vue, à 10 requêtes au plus (moins de fichiers de police et de morceaux de script) ;
   2. après l'ouverture : relever la page Usage chaque semaine, et chaque jour pendant un pic ;
   3. à 70 % de la cible du mois : proposer au propriétaire de refermer la porte jusqu'au mois suivant (`SITE_PUBLIC`), ou une offre payante, annoncée comme payante et jamais choisie sans son accord.
-- **Les robots** (politique décidée au chantier 3, C3-2, `docs/referencement.md` § 6) : un passage complet d'un moteur sur le plan du site, environ 2 300 pages ; un robot qui suit tous les liens peut demander les 41 720 radiographies (une page `noindex` est quand même parcourue), environ 45 000 requêtes par passage (13 % de la cible). Les robots d'entraînement sont écartés des radiographies, par `robots.txt` et par une règle du pare-feu de Vercel : d'après la page « Usage & Pricing for Vercel WAF » (16/06/2026), une requête refusée par le pare-feu ne compte ni en requêtes ni en transfert (ce qui remplace l'hypothèse du 22/11/2026, « un robot bloqué compte quand même »).
+- **Les robots** (politique décidée au chantier 3, C3-2, `docs/referencement.md` § 6) : un passage complet d'un moteur sur le plan du site, environ 2 300 pages ; un robot qui suit tous les liens peut demander les 41 720 radiographies (une page `noindex` est quand même parcourue), environ 45 000 requêtes par passage (9 % de la cible). Les robots d'entraînement sont écartés des radiographies, par `robots.txt` et par une règle du pare-feu de Vercel : d'après la page « Usage & Pricing for Vercel WAF » (16/06/2026), une requête refusée par le pare-feu ne compte ni en requêtes ni en transfert (ce qui remplace l'hypothèse du 22/11/2026, « un robot bloqué compte quand même »).
 
 ### La projection des coûts (29/11/2026, brief du chantier 3, E.5)
 
-Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; la mesure réelle viendra des 30 premiers jours) :
+Par mois, face à la cible de 500 000 requêtes au CDN (hypothèses prudentes ; la mesure réelle viendra des 30 premiers jours) :
 
 | Origine | Hypothèse | Requêtes par mois |
 |---|---|---|
@@ -358,7 +358,7 @@ Par mois, face à la cible de 357 000 requêtes au CDN (hypothèses prudentes ; 
 | Assistants qui lisent une page pour une personne | ChatGPT-User, Claude-User, Perplexity-User… : quelques pages par question | ≈ 5 000 |
 | Robots d'entraînement | refusés par le pare-feu sur les radiographies : ne comptent pas ; ailleurs, chacun des 8 un passage sur les 2 300 autres pages | ≈ 18 000 |
 | « Comparer deux ministères » (E.3) | 24 ministères, 276 paires (une seule page par paire, les deux adresses dans l'ordre alphabétique : `/ministeres/comparer/<a>/<b>`), 24 pages « un ministère choisi » et le formulaire, en français et en anglais : tout est préparé à la construction (chantier 8, D.2) ; `noindex`, hors du plan du site ; l'ancienne adresse à paramètres et le formulaire sans JavaScript passent par `/ministeres/comparer/aller`, qui ne lit aucune donnée (307 vers la page de la paire, gardé un jour par le cache du CDN) | ≈ 0 de plus : plus aucun rendu à la demande |
-| **Total** | | **≈ 288 000 (81 % de la cible)** |
+| **Total** | | **≈ 288 000 (58 % de la cible)** |
 
 - **Ce que l'hypothèse centrale ne couvre pas** (la seconde relecture neuve du chantier 3) : si chaque petit moteur faisait son propre passage complet (9 × 45 000) et si quatre outils de référencement en faisaient un chacun (4 × 45 000), le mois dépasserait de loin la cible (≈ 820 000), et se rapprocherait de la limite de l'équipe (1 000 000) : les règles d'urgence (ci-dessous) et les e-mails d'usage de Vercel servent à l'éviter. Les radiographies (41 720 pages, dont environ 39 800 hors du périmètre « État ») font presque tout le risque.
 - **Décision** : aucune parade de plus avant l'ouverture ; la mesure d'abord (I.5 : la page Usage toutes les trois heures pendant les douze premières heures, puis chaque semaine du chantier). La parade la plus simple, si la mesure dépasse le rythme de la cible (interdire à tous les robots, dans `robots.txt`, les radiographies hors du périmètre « État ») cacherait leur `noindex` aux moteurs : leur adresse nue pourrait apparaître dans les résultats ; elle n'est donc prise que si la mesure l'exige, par une PR.
@@ -373,7 +373,7 @@ E.5 refait avec les pages anglaises (elles doublent les pages à parcourir), sur
 - les autres moteurs, un passage : ≈ +4 300 ; les assistants : ≈ +500 ;
 - les 8 robots d'entraînement, sur les 2 300 pages anglaises hors des radiographies : ≈ +18 400.
 
-**Total : ≈ 333 000 par mois, 93 % de la cible de 357 000** : sous la cible, plus près d'elle. K part après l'ouverture si les premières mesures (I.5, la page Usage toutes les trois heures) le permettent ; la mesure des 30 premiers jours confirme, et la règle d'urgence (a) reste le garde-fou.
+**Total : ≈ 333 000 par mois, 67 % de la cible de 500 000** : sous la cible. K part après l'ouverture si les premières mesures (I.5, la page Usage toutes les trois heures) le permettent ; la mesure des 30 premiers jours confirme, et la règle d'urgence (a) reste le garde-fou.
 
 *14/12/2026 (chantier 7, B.1)* : la règle d'urgence (a) n'existe plus. Sa place est prise par le défi des Chrome périmés sur les fiches (`lib/pare-feu.ts`, `REGLE_DEFI_CHROME`) ; les garde-fous sont le mode défi de Vercel, puis la règle (b) (`docs/urgence.md` § 2).
 

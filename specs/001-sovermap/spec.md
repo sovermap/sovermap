@@ -14,7 +14,7 @@ Pour chaque site public français, Sovermap montre, jour après jour :
 
 ## 2. Originalité (vérifiée en A.1)
 
-Aucun équivalent complet n'a été trouvé à l'ouverture (série au moins mensuelle de l'hébergement des sites publics français, de l'État et des collectivités, jusqu'à la maison mère). Le détail, daté, vit dans un fichier local.
+Aucun équivalent complet n'a été trouvé à l'ouverture (série au moins mensuelle de l'hébergement des sites publics français, de l'État et des collectivités, jusqu'à la maison mère).
 
 Ce que Sovermap fait :
 - l'État (ministères, services, opérateurs) en plus des collectivités, sur toute la liste officielle ;

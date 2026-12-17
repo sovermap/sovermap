@@ -121,7 +121,7 @@ export function etatListe(
 const assembler = (...morceaux: string[]) => morceaux.join("");
 
 const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
-  ["renvoi aux consignes internes d'un chantier", new RegExp(assembler("ME", "GA C", "\\d"))],
+  ["renvoi aux consignes internes d'un chantier", new RegExp(assembler("ME", "GA (?:C", "\\d|§)"))],
   [
     "renvoi à un conseiller",
     new RegExp(assembler("conseil", "ler du propri[ée]", "taire|owner's advis", "[eo]r"), "i"),
@@ -138,13 +138,15 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
 
 /**
  * Files that are not yet cleaned of those references: the collection's code and its workflow (another change cleans
- * them), and the build's configuration (a change to it goes through a preview first, so its one comment waits for the
- * next such change). The day they are clean, this list is emptied, in one stroke.
+ * them), and the files whose change goes through a preview first (the build's configuration, the security headers):
+ * their one comment each waits for the next such change. The day they are clean, this list is emptied, in one
+ * stroke.
  */
 export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
   /^pipeline\//,
   /^\.github\/workflows\/collecte\.yml$/,
   /^next\.config\.ts$/,
+  /^lib\/security\/headers\.ts$/,
 ];
 
 /** Files that the control leaves alone: the owner's working files, and the control with its own tests. */
