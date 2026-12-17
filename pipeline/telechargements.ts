@@ -7,7 +7,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from "node:path";
 import { lireDila } from "./dila";
 import { gunzipBorne } from "./gzip";
-import type { Telechargeur } from "./sources";
+import { FOURNISSEURS, lireFichier } from "./plages-fournisseurs";
+import { ErreurDefinitive, RefusRobots, type Telechargeur } from "./sources";
 import { type IndexCommunes, lireListeCommunes, SANS_SIRENS, type Sirens, sirensDe } from "./territoires";
 import { validerListeFastly } from "./valider";
 import { lireZip } from "./zip";
@@ -129,6 +130,17 @@ export const SOURCES: readonly Source[] = [
     frequence: "semaine",
     verifier: listeCommunes,
   },
+  // The ranges a provider publishes as its own networks (pipeline/plages-fournisseurs.ts): read once a week, since the
+  // files change at most weekly, and never republished (no written licence, cards 80 and following).
+  ...FOURNISSEURS.map((f): Source => ({
+    id: f.source,
+    fiche: f.fiche,
+    url: f.url,
+    frequence: "semaine",
+    verifier: (corps) => {
+      lireFichier(f, corps);
+    },
+  })),
 ];
 
 export type EtatSource = {
@@ -183,9 +195,69 @@ export function releverManuel(
   };
 }
 
+/** A response that is not a 200: the status tells whether trying again can help. */
+class ReponseHttp extends Error {
+  constructor(
+    readonly statut: number,
+    /** What the server asked for before the next try (Retry-After), in milliseconds, or null. */
+    readonly attenteDemandeeMs: number | null = null,
+  ) {
+    super(`HTTP ${statut}`);
+  }
+}
+
+/** The wait that a Retry-After header asks for (seconds, or a date), in milliseconds; null when there is none or it does not read. */
+export function attenteDemandee(valeur: string | null, maintenantMs: number): number | null {
+  if (valeur === null) return null;
+  const texte = valeur.trim();
+  if (/^\d{1,7}$/.test(texte)) return Number(texte) * 1000;
+  const date = Date.parse(texte);
+  return Number.isNaN(date) ? null : Math.max(0, date - maintenantMs);
+}
+
+/** Three tries at most, 30 s then 2 min apart: a registry's server that is slow or busy for a moment is not a failed day. */
+const ATTENTES_MS: readonly number[] = [30_000, 120_000];
+
+/**
+ * Can another try help? A refusal by robots.txt or a client error (a file that moved, a forbidden address) will answer
+ * the same; a timeout, a dropped connection, a busy server (5xx, 408, 429) may not, and a cut or malformed body may be
+ * a download that was interrupted.
+ */
+const reessayable = (e: unknown): boolean => {
+  if (e instanceof RefusRobots || e instanceof ErreurDefinitive) return false;
+  if (e instanceof ReponseHttp) return e.statut >= 500 || e.statut === 408 || e.statut === 429;
+  return true;
+};
+
+/** The waits of all the tries of the phase, together, stop at about this: a source that hangs does not hold the day. */
+const BUDGET_DES_ATTENTES_MS = 12 * 60_000;
+
+/** What went wrong, in a few words for the collection's log: a status, a timeout, the network's code or the check's message. */
+function raisonDe(e: unknown): string {
+  if (e instanceof ReponseHttp) return e.message;
+  if (e instanceof RefusRobots) return "interdit par robots.txt";
+  if (e instanceof Error) {
+    if (e.name === "TimeoutError" || e.name === "AbortError") return "délai dépassé";
+    const code = (e.cause as { code?: unknown } | undefined)?.code;
+    return typeof code === "string" ? code : e.message.slice(0, 120);
+  }
+  return "erreur inconnue";
+}
+
+export type OptionsTelechargement = {
+  /** Waits between two tries, in milliseconds (a try more than there are waits is not made). */
+  attentesMs?: readonly number[];
+  /** When this long has passed since the phase began (tries, timeouts and waits), no source is asked again. */
+  budgetMs?: number;
+  pause?: (ms: number) => Promise<void>;
+  /** A line of the collection's log for each failed try: the source, the try and the reason. */
+  rapport?: (ligne: string) => void;
+};
+
 /**
  * Downloads every source into `travail/sources/` (a file and its `.meta.json`). `veille` is the folder of the last
- * successful collection (its `sources/`), used for the weekly files that are still fresh and as the fallback.
+ * successful collection (its `sources/`), used for the weekly files that are still fresh and as the fallback. A source
+ * that fails for a reason that may pass is asked again after a wait, and each failed try is told with its reason.
  */
 export async function telechargerSources(
   telechargeur: Telechargeur,
@@ -193,7 +265,12 @@ export async function telechargerSources(
   veille: string | null,
   maintenant: Date,
   sources: readonly Source[] = SOURCES,
+  options: OptionsTelechargement = {},
 ): Promise<EtatSource[]> {
+  const attentes = options.attentesMs ?? ATTENTES_MS;
+  const pause = options.pause ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const budget = options.budgetMs ?? BUDGET_DES_ATTENTES_MS;
+  const debut = Date.now();
   const dossier = path.join(travail, "sources");
   mkdirSync(dossier, { recursive: true });
   const etats: EtatSource[] = [];
@@ -222,24 +299,51 @@ export async function telechargerSources(
     ) {
       continue;
     }
-    try {
-      const r = await telechargeur.obtenir(s.url);
-      if (r.statut !== 200) throw new Error(`HTTP ${r.statut}`);
-      if (r.corps.length === 0 || r.corps.length > AU_PLUS) throw new Error(`taille ${r.corps.length}`);
-      s.verifier?.(r.corps);
-      const derniere = r.entetes.get("last-modified");
-      const meta: Meta = {
-        date:
-          derniere && !Number.isNaN(Date.parse(derniere)) ? new Date(derniere).toISOString() : maintenant.toISOString(),
-        telecharge: maintenant.toISOString(),
-        octets: r.corps.length,
-        sha256: createHash("sha256").update(r.corps).digest("hex"),
-      };
-      writeFileSync(cible, r.corps);
-      writeFileSync(`${cible}.meta.json`, `${JSON.stringify(meta)}\n`);
-      etats.push({ ...s, etat: "du jour", date: meta.date, octets: meta.octets, sha256: meta.sha256 });
-    } catch {
-      if (!reprendre("de la veille")) etats.push({ ...s, etat: "en échec", date: null, octets: 0, sha256: null });
+    for (let essai = 1; ; essai += 1) {
+      try {
+        const r = await telechargeur.obtenir(s.url);
+        if (r.statut !== 200)
+          throw new ReponseHttp(r.statut, attenteDemandee(r.entetes.get("retry-after"), maintenant.getTime()));
+        if (r.corps.length === 0 || r.corps.length > AU_PLUS) throw new Error(`taille ${r.corps.length}`);
+        try {
+          s.verifier?.(r.corps);
+        } catch (e) {
+          // A file that does not read is what the provider serves now, not a download that was cut: asked again, it says the same.
+          throw new ErreurDefinitive(e instanceof Error ? e.message : String(e));
+        }
+        const derniere = r.entetes.get("last-modified");
+        const meta: Meta = {
+          date:
+            derniere && !Number.isNaN(Date.parse(derniere))
+              ? new Date(derniere).toISOString()
+              : maintenant.toISOString(),
+          telecharge: maintenant.toISOString(),
+          octets: r.corps.length,
+          sha256: createHash("sha256").update(r.corps).digest("hex"),
+        };
+        writeFileSync(cible, r.corps);
+        writeFileSync(`${cible}.meta.json`, `${JSON.stringify(meta)}\n`);
+        etats.push({ ...s, etat: "du jour", date: meta.date, octets: meta.octets, sha256: meta.sha256 });
+        break;
+      } catch (e) {
+        const attente = attentes[essai - 1];
+        // The server's own request for a longer wait than ours is respected as « not today »; and the phase has its budget.
+        const demande = e instanceof ReponseHttp ? e.attenteDemandeeMs : null;
+        const encore =
+          attente !== undefined &&
+          reessayable(e) &&
+          (demande === null || demande <= attente) &&
+          Date.now() - debut + attente <= budget;
+        options.rapport?.(
+          `source ${s.id} : essai ${essai}, ${raisonDe(e)}${encore ? `, nouvel essai dans ${Math.round(attente / 1000)} s` : ""}`,
+        );
+        if (encore) {
+          await pause(attente);
+          continue;
+        }
+        if (!reprendre("de la veille")) etats.push({ ...s, etat: "en échec", date: null, octets: 0, sha256: null });
+        break;
+      }
     }
   }
   return etats;

@@ -65,6 +65,8 @@ const HORODATAGE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/;
 export const LIMITE_PAR_SERVEUR = 10;
 /** How long a server is remembered as serving a zone (a shared server serves many: all wait when it is busy). */
 const MEMOIRE_SECONDES = 60;
+/** How long a zone's cost is remembered once it was known (a zone that cost much comes back within the run's minutes). */
+const MEMOIRE_COUT_SECONDES = 900;
 /** The brake engages at 7 questions within a second to one server (3 under the limit): the questions that would go to it wait. */
 export const SEUIL_FREIN = 7;
 /** At 9, one question more and the limit is near: every question waits, whatever its zone (a backstop). */
@@ -128,6 +130,8 @@ export class CompteurServeurs {
   #amont = new Map<string, Map<number, number>>();
   #envoisTotal = new Map<string, number>();
   #amontTotal = new Map<string, { n: number; parType: Map<string, number> }>();
+  /** Per registered zone, the highest cost seen (cout()) and the second it was last seen. */
+  #coutRetenu = new Map<string, { cout: number; seconde: number }>();
   /** Within the current second, per address: the registered zones of the names asked, and the question types. */
   #zonesParAdresse = new Map<string, Set<string>>();
   #typesParAdresse = new Map<string, Map<string, number>>();
@@ -306,7 +310,9 @@ export class CompteurServeurs {
 
   /**
    * How many questions one of ours to `zone` cost its servers over the last minute (the last 2 seconds left out: the
-   * logs may not have them yet); 1 while fewer than 8 of ours tell it.
+   * logs may not have them yet); 1 while fewer than 8 of ours tell it. A zone that cost more than 1 keeps its highest
+   * cost for 15 minutes: a quiet minute does not make it a new zone, whose first burst nothing would have held back
+   * (the burst of 39 questions of 16/12/2026 came from a zone met again after a pause).
    */
   cout(zone: string, maintenant: number): number {
     const fin = Math.floor(maintenant / 1000) - 2;
@@ -316,7 +322,19 @@ export class CompteurServeurs {
       return n;
     };
     const envois = somme(this.#envois.get(zone));
-    return envois < 8 ? 1 : Math.max(1, somme(this.#amont.get(zone)) / envois);
+    const vu = envois < 8 ? 1 : Math.max(1, somme(this.#amont.get(zone)) / envois);
+    const ancien = this.#coutRetenu.get(zone);
+    // A cost older than its 15 minutes is forgotten: a zone that costs again starts from what it costs now.
+    const retenu = ancien !== undefined && fin - ancien.seconde <= MEMOIRE_COUT_SECONDES ? ancien : undefined;
+    // A cost is renewed only by a zone that costs as much again: a zone that costs less keeps the old cost until its
+    // fifteen minutes end (it is not a ratchet that the zone's later questions could keep alive).
+    if (vu > 1)
+      this.#coutRetenu.set(zone, retenu !== undefined && vu < retenu.cout ? retenu : { cout: vu, seconde: fin });
+    if (retenu === undefined) {
+      if (ancien !== undefined && vu <= 1) this.#coutRetenu.delete(zone);
+      return vu;
+    }
+    return Math.max(vu, retenu.cout);
   }
 
   #frais(maintenant: number): boolean {
