@@ -57,6 +57,11 @@ describe("a country's page (D.2)", () => {
     expect(societesLiees("FR", index).map(([cle]) => cle)).toEqual(["a", "b"]);
     expect(societesDuPays("FR", index).map(([cle]) => cle)).toEqual(["c"]);
     expect(societesLiees("DE", index)).toEqual([]);
+    // A company whose parent was not found has no retained seat: tied to no country's page, whatever its own seat.
+    const sansMere = lireIndexSocietes({
+      e: { nom: "Epsilon SAS", pays: "FR", mere: null, paysMere: null, paysRetenu: null, categorie: "non déterminé" },
+    });
+    expect(societesLiees("FR", sansMere ?? new Map())).toEqual([]);
     expect(nomDuPays("US", "fr")).toBe("États-Unis");
     expect(nomDuPays("US", "en")).toBe("United States");
     expect(nomDuPays("ZZ", "fr")).toBeNull();

@@ -945,7 +945,6 @@
 
     .contenu:has(> .texte-sommaire) > * {
       grid-column: 1;
-      max-inline-size: none;
     }
 
     .contenu:has(> .texte-sommaire) > * + * {
