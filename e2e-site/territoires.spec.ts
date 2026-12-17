@@ -186,8 +186,8 @@ test("carte : l'outre-mer est en médaillons dans la carte, colorés et cliquabl
   const medaillon = page.locator('.carte-medaillon[data-medaillon="971"]');
   await expect(medaillon).toBeVisible();
   expect((await medaillon.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-  // The five medallions are inside the map's frame.
-  const cadre = await page.locator(".carte-cadre").boundingBox();
+  // The five medallions are inside the frame (the plate that holds the map, its legend and its commands).
+  const cadre = await page.locator(".carte-zone").boundingBox();
   for (const m of await page.locator(".carte-medaillon").all()) {
     const b = await m.boundingBox();
     expect(b?.x ?? -1).toBeGreaterThanOrEqual((cadre?.x ?? 0) - 1);
