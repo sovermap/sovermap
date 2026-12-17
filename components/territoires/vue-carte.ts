@@ -85,10 +85,12 @@ export function validerVue(valeur: unknown, plan: Plan): Vue | null {
   )
     return null;
   const [x = 0, y = 0, w = 0] = valeur as number[];
-  if (w < plan.l / ZOOM_MAX - 1e-6 || w > plan.l + 1e-6) return null;
+  // A kept view is rounded to whole units of the plane: two units of slack, so that it still reads back.
+  const marge = 2;
+  if (w < plan.l / ZOOM_MAX - marge || w > plan.l + marge) return null;
   const [x0, y0] = origine(plan);
-  if (x < x0 - 1e-6 || x + w > x0 + plan.l + 1e-6 || y < y0 - 1e-6 || y + (w * plan.h) / plan.l > y0 + plan.h + 1e-6) return null;
-  return { x, y, w };
+  if (x < x0 - marge || x + w > x0 + plan.l + marge || y < y0 - marge || y + (w * plan.h) / plan.l > y0 + plan.h + marge) return null;
+  return borner({ x, y, w }, plan);
 }
 
 /** The easing of a framing: slow at both ends. */
