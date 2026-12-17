@@ -21,6 +21,9 @@ next-env.d.ts
 # Liste locale des mots interdits (jamais versionnée ; en CI, le secret PRIVE_MOTS)
 .prive/
 
+# Consignes locales : jamais versionnées
+CLAUDE.local.md
+
 # Essais, échantillon et passation : hors du dépôt
 essais/
 echantillon/
