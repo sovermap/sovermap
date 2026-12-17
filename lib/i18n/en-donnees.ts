@@ -57,6 +57,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     fastly: "Fastly’s addresses",
     "communes-siren": "Communes’ SIREN numbers (API Découpage administratif)",
     iptoasn: "IPtoASN",
+    "plages-oracle": "Address ranges Oracle publishes for its own networks",
   },
   sourcesDates:
     "For each source, the date of the file read. Unless noted, it is the latest published at the time of the collection.",

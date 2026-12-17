@@ -179,10 +179,58 @@ describe("the pace towards each authoritative server", () => {
     expect(c.adressesDeCoupe("a.exemple.")).toEqual(["192.0.2.53"]);
     expect(c.adressesDeCoupe("exemple")).toEqual(["198.51.100.1"]);
     expect(c.cout("a.exemple", Date.parse("2026-11-21T03:17:13.000Z"))).toBe(2.5);
-    // Too few questions of ours tell nothing yet; a minute later, it is forgotten.
+    // Too few questions of ours tell nothing yet; a costly zone keeps its cost for 15 minutes, then it is forgotten.
     expect(c.cout("b.exemple", t)).toBe(1);
-    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:19:00.000Z"))).toBe(1);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:19:00.000Z"))).toBe(2.5);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:31:00.000Z"))).toBe(2.5);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:33:30.000Z"))).toBe(1);
     expect(c.resultat().amplifications).toEqual([{ zone: "a.exemple", envois: 20, amont: 50, parType: { A: 50 } }]);
+  });
+
+  it("does not keep a cost alive for a zone that costs less: it ends fifteen minutes after the zone last cost it", () => {
+    const c = new CompteurServeurs((nom) => nom.split(".").slice(-2).join("."));
+    const minute = (m: number) => Date.parse("2026-11-21T03:17:10.200Z") + m * 60_000;
+    // A zone costs 2.5 per question at the start, then 1.3 every minute after that.
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", minute(0));
+    for (let i = 0; i < 50; i += 1) {
+      c.lire(ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `n${i}.sous.a.exemple.`));
+    }
+    expect(c.cout("a.exemple", minute(0) + 3000)).toBe(2.5);
+    for (let m = 1; m <= 20; m += 1) {
+      for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", minute(m));
+      for (let i = 0; i < 26; i += 1) {
+        const l = ligne(
+          "10",
+          "192.0.2.53",
+          i % 2 === 0 ? "a.exemple." : "sous.a.exemple.",
+          `m${m}-${i}.sous.a.exemple.`,
+        );
+        c.lire(l.replace("T03:17:", `T03:${String(17 + m).padStart(2, "0")}:`));
+      }
+      const cout = c.cout("a.exemple", minute(m) + 3000);
+      // 2.5 is kept for its fifteen minutes, and not one more because the zone still costs 1.3.
+      expect(cout, `minute ${m}`).toBe(m <= 15 ? 2.5 : 1.3);
+    }
+  });
+
+  it("forgets a zone's old cost after its fifteen minutes, even when the zone costs again", () => {
+    const c = new CompteurServeurs((nom) => nom.split(".").slice(-2).join("."));
+    const t = Date.parse("2026-11-21T03:17:10.200Z");
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", t);
+    for (let i = 0; i < 50; i += 1) {
+      c.lire(ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `n${i}.sous.a.exemple.`));
+    }
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:17:13.000Z"))).toBe(2.5);
+    // Thirty-three minutes later the same zone costs 2 per question: the old 2.5 is not carried over, nor renewed.
+    const tard = Date.parse("2026-11-21T03:50:10.200Z");
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", tard);
+    for (let i = 0; i < 40; i += 1) {
+      const l = ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `m${i}.sous.a.exemple.`);
+      c.lire(l.replace("T03:17:", "T03:50:"));
+    }
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:50:13.000Z"))).toBe(2);
+    // And a quiet minute after it keeps that new cost (2), not the old one renewed (2.5).
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:52:00.000Z"))).toBe(2);
   });
 
   it("holds back only the questions that would go to a busy server, and every question near the limit", () => {

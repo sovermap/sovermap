@@ -109,6 +109,9 @@ export type Reponse = { url: string; statut: number; entetes: Headers; corps: Bu
 
 export class RefusRobots extends Error {}
 
+/** An error that another try would not change (an address that is not https, a redirect without an address or without end). */
+export class ErreurDefinitive extends Error {}
+
 /** What a redirect to another host must not carry: the credentials of the host asked for (as the standard fetch does). */
 const EN_TETES_D_IDENTIFICATION = new Set(["authorization", "cookie", "proxy-authorization"]);
 const sansIdentification = (entetes: Record<string, string>): Record<string, string> =>
@@ -227,7 +230,7 @@ export class Telechargeur {
     // or an accept stays: the files of the directory are asked by ranges, on the CDN a redirect leads to).
     const hoteDemande = url.host;
     for (let saut = 0; saut <= 5; saut += 1) {
-      if (url.protocol !== "https:") throw new Error(`adresse non https refusée : ${url.host}`);
+      if (url.protocol !== "https:") throw new ErreurDefinitive(`adresse non https refusée : ${url.host}`);
       const robots = await this.#robotsDe(url);
       if (!autorise(robots, url.pathname + url.search))
         throw new RefusRobots(`${url.host}${url.pathname} : interdit par robots.txt`);
@@ -239,7 +242,7 @@ export class Telechargeur {
       });
       if (reponse.status >= 300 && reponse.status < 400) {
         const suivante = reponse.headers.get("location");
-        if (suivante === null) throw new Error(`redirection sans adresse : ${url.host}`);
+        if (suivante === null) throw new ErreurDefinitive(`redirection sans adresse : ${url.host}`);
         url = new URL(suivante, url);
         continue;
       }
@@ -250,6 +253,6 @@ export class Telechargeur {
         corps: await this.#corps(reponse),
       };
     }
-    throw new Error(`plus de 5 redirections : ${adresse}`);
+    throw new ErreurDefinitive(`plus de 5 redirections : ${adresse}`);
   }
 }

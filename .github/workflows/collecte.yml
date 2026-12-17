@@ -10,7 +10,7 @@ name: Collecte
 # (LIMITE_ESSAI), as a trial: nothing is published, nothing is kept for tomorrow, no issue is opened; it never measures
 # during, or around the start of, a day's collection.
 # If GitHub disables this workflow after 60 days without activity, the job « entretien » of each run and the freshness
-# check enable it again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
+# check enable it again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
 on:
   schedule:
@@ -361,7 +361,7 @@ jobs:
           done
           {
             echo "mesurer : le témoin « mesure commencée » n'a pas pu être relu ; rien n'est mesuré."
-            echo "S'il apparaît plus tard, les départs suivants du jour (09:47, 15:17) croiront le jour commencé : Claude Code, en robot, supprime l'entrée « $CLE » du cache, puis relance la collecte avant 18:30 UTC."
+            echo "S'il apparaît plus tard, les départs suivants du jour (09:47, 15:17) croiront le jour commencé : le mainteneur, en robot, supprime l'entrée « $CLE » du cache, puis relance la collecte avant 18:30 UTC."
           } | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
       - id: collecte
@@ -1177,8 +1177,8 @@ jobs:
             if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès, rien n'a été publié, la série des jours n'est pas cassée)."; echo; fi
             publication_ratee=false
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi
-            if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
-            if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : ouvre Claude Code dans sovermap et écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
+            if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, dans ta session de travail du dépôt, écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
+            if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : dans ta session de travail du dépôt, écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
             if [ "$ABANDON" = "true" ]; then echo "**La collecte ne repart plus aujourd'hui** : les sondes ont jugé dégradé le chemin DNS des machines tirées, et la limite des relances est atteinte (18:00 UTC, ou huit exécutions dans le jour). Rien n'a été mesuré sur une machine dégradée ; le jour attend le lendemain."; fi
             if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ] && [ "$ABANDON" != "true" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
             echo
@@ -1253,7 +1253,7 @@ jobs:
     uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte bloquée
-      corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.alerter.outputs.nouvelle }}."
+      corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date.\nDans ta session de travail du dépôt, écris : regarde l'issue n° ${{ needs.alerter.outputs.nouvelle }}."
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

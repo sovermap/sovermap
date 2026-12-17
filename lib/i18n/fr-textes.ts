@@ -1040,7 +1040,7 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      blocs: [{ paragraphe: ["Version de la méthode : 0.5.2."] }],
+      blocs: [{ paragraphe: ["Version de la méthode : 0.6."] }],
     },
   ],
   sources: [
