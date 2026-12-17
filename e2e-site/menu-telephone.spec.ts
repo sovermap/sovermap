@@ -165,3 +165,19 @@ test("menu : la langue changée depuis le menu, « retour » revient à la page 
   await page.goBack();
   await page.waitForURL("**/methode");
 });
+
+test("menu : sous un en-tête à moitié défilé, le panneau commence où l'en-tête finit", async ({ page }) => {
+  await aller(page, "/societes");
+  await page.evaluate(() => window.scrollTo(0, 30));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(30);
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  const [entete, haut] = await page.evaluate(() => [
+    document.querySelector("header.entete")!.getBoundingClientRect().bottom,
+    document.querySelector(".navigation-compacte > .navigation")!.getBoundingClientRect().top,
+  ]);
+  expect(
+    Math.abs((haut ?? 0) - (entete ?? 0)),
+    "aucune bande de page entre l'en-tête et le panneau",
+  ).toBeLessThanOrEqual(1);
+});

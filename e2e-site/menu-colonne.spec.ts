@@ -72,3 +72,32 @@ for (const chemin of ["/", "/en"]) {
     await expect(familles.nth(0).locator("ul.famille-liens")).toBeHidden();
   });
 }
+
+// The bar's keys touch the bar's own menus, never the folds of the page (a fold that closes would move the text under it).
+test("menu de l'ordinateur : la recherche ne referme pas les volets de la page, Échap ne vole pas le focus", async ({
+  page,
+}, info) => {
+  test.skip(telephone(info), "la barre de l'ordinateur");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const volet = page.locator(".atlas-globe-bloc details");
+  await volet.locator("summary").click();
+  await expect(volet).toHaveAttribute("open", "");
+  await page.locator(".entete-recherche > button").click();
+  await expect(page.locator(".entete-recherche-panneau")).toBeVisible();
+  await expect(volet, "le volet de la page reste ouvert").toHaveAttribute("open", "");
+  // A family open in the bar, the focus in the page: Escape closes the family and the focus stays where it is.
+  await page.keyboard.press("Escape");
+  await page.locator(".navigation-barre li.famille summary").first().click();
+  await expect(page.locator(".navigation-barre li.famille ul.famille-liens").first()).toBeVisible();
+  await page
+    .locator("h1")
+    .first()
+    .evaluate((h) => {
+      h.tabIndex = -1;
+      h.focus();
+    });
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".navigation-barre li.famille ul.famille-liens").first()).toBeHidden();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("H1");
+});

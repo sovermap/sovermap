@@ -132,6 +132,12 @@ export function MenuTelephone({
     };
   }, []);
 
+  /** The panel starts where the header ends: the header scrolls with the page, so that is not always its full height. */
+  const placerSousEntete = () => {
+    const details = menu.current;
+    const bas = details?.closest("header")?.getBoundingClientRect().bottom;
+    if (details && bas !== undefined) details.style.setProperty("--haut-entete", `${Math.max(0, Math.round(bas))}px`);
+  };
   const champ = () => menu.current?.querySelector<HTMLInputElement>(".plein-recherche input");
   /** Opens the panel once the search is there; with `focus`, the field takes the focus (the keyboard of a phone rises). */
   const ouvrir = async (focus: boolean) => {
@@ -141,6 +147,7 @@ export function MenuTelephone({
       // The code of the search could not come: the menu opens all the same, without the field.
       const composant = Recherche ?? (await chargerRecherche().catch(() => null));
       if (composant !== null && Recherche === null) flushSync(() => setRecherche(() => composant));
+      placerSousEntete();
       details.open = true;
     }
     if (focus) {
@@ -149,10 +156,15 @@ export function MenuTelephone({
     }
   };
   const precharger = () => {
-    if (Recherche === null) void chargerRecherche().then((r) => setRecherche(() => r), () => undefined);
+    if (Recherche === null)
+      void chargerRecherche().then(
+        (r) => setRecherche(() => r),
+        () => undefined,
+      );
   };
   // The key opens the disclosure by itself when the field is there; otherwise it waits for it, then opens.
   const surLaTouche = (e: MouseEvent) => {
+    if (menu.current?.open !== true) placerSousEntete();
     if (menu.current?.open || Recherche !== null) return;
     e.preventDefault();
     void ouvrir(false);
@@ -208,7 +220,9 @@ export function MenuTelephone({
         </summary>
         <nav className="navigation plein" aria-label={libelle}>
           {langues}
-          <div className="plein-recherche">{Recherche === null ? null : <Recherche key={chemin} langue={langue} />}</div>
+          <div className="plein-recherche">
+            {Recherche === null ? null : <Recherche key={chemin} langue={langue} />}
+          </div>
           {familles}
         </nav>
       </details>

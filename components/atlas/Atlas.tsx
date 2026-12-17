@@ -18,7 +18,7 @@ import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
 import { posterDuGlobe } from "@/lib/donnees/poster-globe";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
-function ChiffreTitre({ c, langue, sousChiffres = true }: { c: Chiffres; langue: Langue; sousChiffres?: boolean }) {
+function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   const t = dictionnaire(langue).atlas;
   const { nombre, pourcent } = formats(langue);
   const pc = (n: number) => pourcent(n, 1);
@@ -35,12 +35,11 @@ function ChiffreTitre({ c, langue, sousChiffres = true }: { c: Chiffres; langue:
         {titre.mereNonTrouveePourcent > 0 ? <li>{t.mereNonTrouvee(pc(titre.mereNonTrouveePourcent))}</li> : null}
         <li>{t.nonDetermine(pc(titre.nonDeterminePourcent))}</li>
       </ul>
-      {sousChiffres ? <SousChiffres c={c} langue={langue} /> : null}
     </section>
   );
 }
 
-/** The three small figures (.gouv.fr, name servers, mail), under the headline figure or, in a proposal, on a line of their own. */
+/** The three small figures (.gouv.fr, name servers, mail), on a line of their own under the headline figure. */
 function SousChiffres({ c, langue }: { c: Chiffres; langue: Langue }) {
   const t = dictionnaire(langue).atlas;
   const { nombre, pourcent } = formats(langue);
@@ -93,8 +92,11 @@ export async function Atlas({ langue }: { langue: Langue }) {
         <div className="atlas-texte">
           <h1 className="question">{d.site.titreAccueil}</h1>
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }} />
-          <ChiffreTitre c={chiffres} langue={langue} sousChiffres={false} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }}
+          />
+          <ChiffreTitre c={chiffres} langue={langue} />
           <Demarche langue={langue} />
         </div>
         <div className="atlas-globe-bloc">

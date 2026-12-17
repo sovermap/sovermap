@@ -817,7 +817,7 @@ export const en = {
   accueil: {
     demarche: {
       mesure:
-        "Every day, Sovermap records, for each French public website, who hosts or delivers it, which company that host belongs to, and the country of both headquarters.",
+        "Every day, Sovermap records, for each French government website, who hosts or delivers it, which parent company that operator depends on, and the country of both headquarters.",
       comment:
         "It queries the public DNS and links each operator to its parent company from public sources, and never connects to the websites.",
       enjeu: "The country where a company is headquartered can decide which law applies to the data it holds.",

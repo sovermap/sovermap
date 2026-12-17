@@ -2078,7 +2078,8 @@
     font-size: var(--text-lg);
     font-weight: 600;
     line-height: 1.25;
-    white-space: nowrap;
+    /* One line from 360 px; at 320 px the name may take two rather than leave its key (measured: 131 px wide). */
+    text-wrap: balance;
     text-decoration: none;
   }
 
@@ -2351,7 +2352,7 @@
   .carte-regions {
     fill: none;
     stroke: var(--color-encre);
-    stroke-width: 2px;
+    stroke-width: 1.5px;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
     /* Drawn above the shapes: a click or a hover on a border reaches the territory under it, never a path without a code. */
@@ -3656,9 +3657,6 @@ a.etiquette-pays:focus-visible {
 .carte-entete .legende-mesure {
   font-family: var(--font-titre);
   font-weight: 600;
-}
-.carte-regions {
-  stroke-width: 1.5px;
 }
 .carte-panneau h3 {
   padding-top: 0.5rem;

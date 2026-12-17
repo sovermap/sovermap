@@ -1,14 +1,10 @@
+import Link from "next/link";
 import fond from "@/lib/carte/fond-de-carte.json";
-import {
-  dansLeFondDeCarte,
-  estOutreMer,
-  PLAN_METROPOLE,
-  territoiresCarte,
-} from "@/lib/donnees/carte-territoires";
+import { dansLeFondDeCarte, estOutreMer, PLAN_METROPOLE, territoiresCarte } from "@/lib/donnees/carte-territoires";
 import { adresseDepartement, type IndexTerritoires } from "@/lib/donnees/territoires";
 import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import type { Langue } from "@/lib/i18n/langue";
+import { chemin, type Langue } from "@/lib/i18n/langue";
 import { CarteDescenteClient, type CommuneDeListe, type HorsCarte } from "./CarteDescenteClient";
 import { CommentLire } from "./CommentLire";
 import { Legende } from "./Legende";
@@ -61,8 +57,7 @@ export function CarteDescente({
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
     .map((x) => ({ code: x.code, nom: x.nom, adresse: adresseDepartement(x.code, x.nom), domaines: x.domaines }));
   // The large view of an overseas territory: the box of its inset, with a margin, in the shape of the map's own box.
-  const largeurGrand =
-    Math.max(...fond.encarts.map((e) => Math.max(e.largeur, (e.hauteur * PLAN.l) / PLAN.h))) * 1.12;
+  const largeurGrand = Math.max(...fond.encarts.map((e) => Math.max(e.largeur, (e.hauteur * PLAN.l) / PLAN.h))) * 1.12;
   const hauteurGrand = (largeurGrand * PLAN.h) / PLAN.l;
   const attributs = (code: string, region: string) => {
     const dep = parCode.get(code);
@@ -164,7 +159,12 @@ export function CarteDescente({
                   </pattern>
                 </defs>
               ) : null}
-              <path d={x.d} fillRule="evenodd" className="carte-terr-forme" data-cd={parCode.get(e.code)?.classe ?? "peu"} />
+              <path
+                d={x.d}
+                fillRule="evenodd"
+                className="carte-terr-forme"
+                data-cd={parCode.get(e.code)?.classe ?? "peu"}
+              />
             </svg>
           );
         })}
@@ -184,7 +184,13 @@ export function CarteDescente({
               >
                 {i === 0 ? (
                   <defs>
-                    <pattern id="hachure-terr-medaillon" patternUnits="userSpaceOnUse" width="40" height="40" patternTransform="rotate(45)">
+                    <pattern
+                      id="hachure-terr-medaillon"
+                      patternUnits="userSpaceOnUse"
+                      width="40"
+                      height="40"
+                      patternTransform="rotate(45)"
+                    >
                       <rect width="40" height="40" className="hachure-fond" />
                       <line x1="0" y1="0" x2="0" y2="40" className="hachure-trait" />
                     </pattern>
@@ -197,6 +203,23 @@ export function CarteDescente({
           );
         })}
       </div>
+      {/* Without a script nothing is chosen on the map: the pages below it are one link away. */}
+      <noscript>
+        <ul className="carte-sans-script">
+          {(depart.region === null
+            ? regions
+            : depart.dep === null
+              ? departements.filter((x) => x.region === depart.region)
+              : []
+          ).map((x) => (
+            <li key={x.code}>
+              <Link href={chemin(langue, x.adresse)} prefetch={false}>
+                {x.nom}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </noscript>
     </CarteDescenteClient>
   );
 }

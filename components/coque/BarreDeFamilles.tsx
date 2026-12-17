@@ -13,9 +13,11 @@ export function BarreDeFamilles({ libelle, children }: { libelle: string; childr
     const ouverts = () => [...(barre.current?.querySelectorAll<HTMLDetailsElement>("details[open]") ?? [])];
     const echap = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      // The focus goes back to the name only if it was in the bar: an Escape pressed in the page leaves it where it is.
+      const dedans = barre.current?.contains(document.activeElement) ?? false;
       for (const d of ouverts()) {
         d.open = false;
-        d.querySelector("summary")?.focus();
+        if (dedans) d.querySelector("summary")?.focus();
       }
     };
     const ailleurs = (e: PointerEvent) => {

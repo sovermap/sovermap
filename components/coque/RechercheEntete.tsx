@@ -34,7 +34,8 @@ export function RechercheEntete({ langue, libelle }: { langue: Langue; libelle: 
     const composant = Recherche ?? (await chargerRecherche().catch(() => null));
     if (composant === null) return;
     setRecherche(() => composant);
-    for (const menu of document.querySelectorAll<HTMLDetailsElement>("details[open]")) menu.open = false;
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>(".navigation-barre details[open]"))
+      menu.open = false;
     setOuvert(true);
   };
 
@@ -51,7 +52,8 @@ export function RechercheEntete({ langue, libelle }: { langue: Langue; libelle: 
     };
     // A menu opened beside it takes its place.
     const menu = (e: Event) => {
-      if (e.target instanceof HTMLDetailsElement && e.target.open) setOuvert(false);
+      if (e.target instanceof HTMLDetailsElement && e.target.open && e.target.closest(".navigation-barre"))
+        setOuvert(false);
     };
     document.addEventListener("pointerdown", ailleurs);
     document.addEventListener("keydown", echap);

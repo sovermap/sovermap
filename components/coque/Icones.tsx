@@ -45,10 +45,3 @@ export const IconeRecherche = () => (
     <path d="M15.5 15.5L21 21" />
   </Dessin>
 );
-
-/** A chevron that points right: a link leads on. */
-export const IconeSuite = () => (
-  <Dessin>
-    <path d="M9 5l7 7-7 7" />
-  </Dessin>
-);

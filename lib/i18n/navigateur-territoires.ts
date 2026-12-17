@@ -45,8 +45,7 @@ export const CARTE_TERRITOIRES_FR = {
   },
   carte: {
     section: "La carte des territoires",
-    titre:
-      "Carte de France colorée par la part des domaines servis hors de l’Union européenne, avec ses départements et les encarts de l’outre-mer",
+    titre: "Carte de France colorée par la part des domaines servis hors de l’Union européenne, avec ses départements",
     invite: "Choisissez un territoire sur la carte ou dans la liste pour voir ses chiffres.",
     commandes: "Commandes de la carte",
     descendre: {
@@ -106,8 +105,7 @@ export const CARTE_TERRITOIRES_EN = {
   },
   carte: {
     section: "The map of the territories",
-    titre:
-      "Map of France coloured by the share of domains served outside the European Union, with its departments and the overseas insets",
+    titre: "Map of France coloured by the share of domains served outside the European Union, with its departments",
     invite: "Choose a territory on the map or in the list to see its figures.",
     commandes: "Map controls",
     descendre: {

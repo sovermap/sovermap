@@ -828,7 +828,8 @@ export const fr = {
    */
   accueil: {
     demarche: {
-      mesure: "Chaque jour, Sovermap relève, pour chaque site public français, qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient et le pays des deux sièges.",
+      mesure:
+        "Chaque jour, Sovermap relève, pour chaque site de l’État, qui l’héberge ou le diffuse, de quelle maison mère dépend cet exploitant et le pays des deux sièges.",
       comment:
         "Il interroge le DNS public et relie chaque exploitant à sa maison mère à partir de sources publiques, sans jamais se connecter aux sites.",
       enjeu: "Le pays du siège d’une société peut décider du droit qui s’applique aux données qu’elle détient.",
@@ -860,8 +861,7 @@ export const fr = {
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
     hachures: (seuil: string) =>
       `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
-    usage:
-      `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment et déplacent la carte${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
+    usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment et déplacent la carte${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
