@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { BarreDeFamilles } from "./BarreDeFamilles";
 import { LienMenu } from "./LienMenu";
 import { MenuTelephone } from "./MenuTelephone";
+import { RechercheEntete } from "./RechercheEntete";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { famillesDeMenu, type LienDeMenu } from "@/lib/navigation";
@@ -22,10 +24,12 @@ function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string 
 }
 
 /**
- * The menu of the site (chantier 5, F; DESIGN.md § 9): three families, Explorer, Comprendre, Données, then « FR · EN ».
- * On a computer, each family is a native disclosure that opens its pages in one column under its name (no script;
- * opening one closes the others); on a phone, a single « Menu » that opens the three families over the whole screen
- * (MenuTelephone.tsx), one under the other, all in the same column. Only one of the two is ever shown, so only one navigation is ever read.
+ * The menu of the site (chantier 5, F; DESIGN.md § 9; chantier 8, second round: the computer's bar and the phone's full
+ * screen, one art direction). A computer: the three families, Explorer, Comprendre, Données, each a native disclosure
+ * that opens its pages under its name (no script; opening one closes the others; Escape closes it), then the search
+ * (a key that opens the site's own search under the bar) and « FR · EN ». A phone: a lens and « Menu », which open one
+ * full screen with the search first and the three families under it (MenuTelephone.tsx). Only one of the two is ever
+ * shown, so only one navigation is ever read.
  */
 export function Navigation({ langue, bascule }: { langue: Langue; bascule: ReactNode }) {
   const d = dictionnaire(langue);
@@ -38,7 +42,7 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
     );
   return (
     <>
-      <nav className="navigation navigation-barre" aria-label={d.coque.navigation.libelle}>
+      <BarreDeFamilles libelle={d.coque.navigation.libelle}>
         <ul className="familles" role="list">
           {familles.map((f) => (
             <li key={f.cle} role="listitem" className="famille">
@@ -48,14 +52,21 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
               </details>
             </li>
           ))}
+          <li className="entete-outil" role="listitem">
+            <RechercheEntete langue={langue} libelle={d.coque.navigation.rechercher} />
+          </li>
           {langues}
         </ul>
-      </nav>
-      <MenuTelephone titre={d.coque.navigation.menu}>
-        <nav className="navigation" aria-label={d.coque.navigation.libelle}>
+      </BarreDeFamilles>
+      <MenuTelephone
+        titre={d.coque.navigation.menu}
+        fermer={d.coque.navigation.fermer}
+        rechercher={d.coque.navigation.rechercher}
+        libelle={d.coque.navigation.libelle}
+        langue={langue}
+        langues={bascule === undefined ? null : <div className="langues">{bascule}</div>}
+        familles={
           <ul className="familles" role="list">
-            {/* On a phone the header has no room for it: the language switch is the first thing of the menu (E.1). */}
-            {langues}
             {familles.map((f) => (
               <li key={f.cle} role="listitem" className="famille">
                 <p className="famille-nom" id={`famille-nom-${f.cle}`}>
@@ -65,8 +76,8 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
               </li>
             ))}
           </ul>
-        </nav>
-      </MenuTelephone>
+        }
+      />
     </>
   );
 }
