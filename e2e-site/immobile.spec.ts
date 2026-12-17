@@ -9,6 +9,7 @@ const PAGES = [
   "/ministeres",
   "/ministeres/ministere-de-l-exemple",
   "/ministeres/comparer",
+  "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
   "/societes",
   "/societes/hebergeur-fr",
   "/pays/etats-unis",

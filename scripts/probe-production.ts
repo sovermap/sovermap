@@ -310,14 +310,10 @@ async function main() {
   }
 
   // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address on the pages
-  // rendered on demand, never the page again (each would be a new entry of the CDN). The prepared ones ignore the query.
+  // rendered on demand, never the page again (each would be a new entry of the CDN). The prepared ones ignore the query
+  // (the comparison of two ministries too, since each pair has its own page).
   if (porteOuverte) {
-    for (const chemin of [
-      "/radiographie/gouvernement.fr",
-      "/en/radiographie/gouvernement.fr",
-      "/ministeres/comparer",
-      "/en/ministeres/comparer",
-    ]) {
+    for (const chemin of ["/radiographie/gouvernement.fr", "/en/radiographie/gouvernement.fr"]) {
       const sale = await get(`${origin}${chemin}?sonde=1`);
       const cible = sale.headers.get("location") ?? "";
       if (sale.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {

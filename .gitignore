@@ -14,7 +14,7 @@ next-env.d.ts
 # Vercel
 .vercel
 
-# Claude Code : réglages locaux du poste, et les arbres de travail de ses sous-agents
+# Réglages locaux du poste, et arbres de travail de ses sous-tâches
 .claude/settings.local.json
 # Consignes privées du propriétaire : chargées par Claude Code, jamais publiées
 CLAUDE.local.md
@@ -22,6 +22,10 @@ CLAUDE.local.md
 
 # Liste locale des mots interdits (jamais versionnée ; en CI, le secret PRIVE_MOTS)
 .prive/
+
+# Consignes et documents locaux : jamais versionnés
+CLAUDE.local.md
+local/
 
 # Essais, échantillon et passation : hors du dépôt
 essais/

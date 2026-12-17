@@ -64,7 +64,6 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     duJour: (date: string) => `${date}.`,
     deLaSemaine: (date: string) => `${date}, read once a week.`,
     deLaVeille: (date: string) => `${date}, kept from an earlier reading: the day’s download failed.`,
-    aLaMain: (date: string) => `${date}, taken by hand.`,
     enEchec: "no file that day: the download failed.",
     autre: (date: string) => `${date}.`,
   },
