@@ -87,6 +87,28 @@ export const MOTIF_AGENTS_ENTRAINEMENT = `(?:^|[^A-Za-z0-9-])(?:${ROBOTS_ENTRAIN
 
 const AGENTS_ENTRAINEMENT = new RegExp(MOTIF_AGENTS_ENTRAINEMENT, "i");
 
+/**
+ * The search engines' own robots (chantier 8, B.2): no rule of Vercel's firewall refuses or challenges them. Google drops
+ * an indexed address that answers a 4xx other than 429, 403 included, so a refusal or a challenge, even of the one
+ * robot's rare agent form, can take a page out of the index. Each token is the one the engine's own page gives (Google:
+ * developers.google.com/crawling/docs/crawlers-fetchers, Apple: support.apple.com/119829, DuckDuckGo, Yandex and Bing:
+ * their webmaster pages, all read on 17/12/2026; « Applebot/ » keeps « Applebot-Extended », a token of robots.txt only,
+ * out). The Hobby plan cannot tell a verified robot from a client that only names it (Vercel's `bot_name` is for the
+ * Priority plan), so a rule that could catch one of these agents leaves them out by this pattern, and a rule that could not
+ * (a method, a query key, a network) stays as it is: a name must never open a door that guards the quota
+ * (tests/pare-feu-moteurs.test.ts reads every group against real requests of each engine).
+ */
+export const MOTIF_MOTEURS_DE_RECHERCHE =
+  "Googlebot|Google-InspectionTool|Storebot-Google|bingbot|BingPreview|msnbot|Applebot/|DuckDuckBot|Qwantify|YandexBot";
+
+/** The condition that leaves those robots out of a group. */
+export const CONDITION_SANS_MOTEURS = {
+  type: "user_agent",
+  op: "re",
+  value: MOTIF_MOTEURS_DE_RECHERCHE,
+  neg: true,
+} as const;
+
 /** Whether a request's user agent is a training robot (what the firewall rule refuses on the radiographies). */
 export function agentEntrainement(agent: string): boolean {
   return AGENTS_ENTRAINEMENT.test(agent);

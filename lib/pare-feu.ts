@@ -5,6 +5,7 @@
 // they are the three custom rules of the Hobby plan. Their copies are in docs/referencement.md (a test keeps them equal).
 // Pure: no `@/` alias, scripts read this file too.
 import { LISTE_BLANCHE } from "./porte";
+import { CONDITION_SANS_MOTEURS } from "./robots-ia";
 
 /** The waiting page's addresses: the root, then the white list of the closed door (each entry ends with $ or /). */
 export const MOTIF_PAGE_D_ATTENTE = `^/$|^/(?:${LISTE_BLANCHE.join("|")})`;
@@ -31,6 +32,8 @@ export const REGLE_DEFI_CHROME = {
       conditions: [
         { type: "path", op: "re", value: MOTIF_PAGES_A_LA_DEMANDE },
         { type: "user_agent", op: "re", value: MOTIF_CHROME_PERIME },
+        // Googlebot has a rare agent form with « X11 » and a Chrome version: it never meets a challenge (chantier 8, B.2).
+        CONDITION_SANS_MOTEURS,
       ],
     },
   ],
@@ -41,6 +44,9 @@ export const REGLE_DEFI_CHROME = {
 export const REGLE_URGENCE_PORTE = {
   name: "Urgence (b) : seulement la page d'attente",
   description: "E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",
-  conditionGroup: [{ conditions: [{ type: "path", op: "re", value: MOTIF_PAGE_D_ATTENTE, neg: true }] }],
+  // The search engines' robots pass here too: a refusal of days would take pages out of the index (chantier 8, B.2).
+  conditionGroup: [
+    { conditions: [{ type: "path", op: "re", value: MOTIF_PAGE_D_ATTENTE, neg: true }, CONDITION_SANS_MOTEURS] },
+  ],
   action: { mitigate: { action: "deny" } },
 } as const;
