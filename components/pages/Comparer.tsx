@@ -50,7 +50,9 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
   const liste = await listeMinisteres();
   if (liste === "indisponible") indisponible();
   if (liste === null) notFound();
-  // A ministry the day's list does not have has no page (the routes prepare the day's ministries and nothing else).
+  // A ministry the day's list does not have has no page (the routes prepare the day's ministries and nothing else), and a
+  // pair has one page, its two addresses in order: the same page at another address would be a second entry of the CDN.
+  if (a !== undefined && b !== undefined && a >= b) notFound();
   if ([a, b].some((slug) => slug !== undefined && !liste.some((m) => m.slug === slug))) notFound();
   const paire = paireDe(a, b, liste);
   let cotes: [CoteComparaison, CoteComparaison] | null = null;

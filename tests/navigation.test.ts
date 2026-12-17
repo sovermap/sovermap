@@ -80,7 +80,7 @@ describe("the merged pages' old addresses", () => {
         source: "/ministeres/comparer",
         has: [{ type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" }],
         missing: [{ type: "query", key: "b" }],
-        destination: "/ministeres/comparer/:a",
+        destination: "/ministeres/comparer/aller?a=:a",
         statusCode: 307,
       },
       {
@@ -96,7 +96,7 @@ describe("the merged pages' old addresses", () => {
         source: "/en/ministeres/comparer",
         has: [{ type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" }],
         missing: [{ type: "query", key: "b" }],
-        destination: "/en/ministeres/comparer/:a",
+        destination: "/en/ministeres/comparer/aller?a=:a",
         statusCode: 307,
       },
     ]);

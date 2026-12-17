@@ -449,9 +449,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
   }
   // What the day's data decides is a 307, never read as final by a search engine: a page of a list past its end, a ministry
   // the day's list does not have (the review of PR 9).
-  for (const [sale, propre] of [
-    ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],
-  ] as const) {
+  for (const [sale, propre] of [["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"]] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(307);
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
@@ -706,7 +704,10 @@ test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancie
   }
   // One ministry in the old address: its own page.
   const seule = await request.get("/ministeres/comparer?a=ministere-de-l-exemple");
-  expect(new URL(seule.url()).pathname).toBe("/ministeres/comparer/ministere-de-l-exemple");
+  expect(new URL(seule.url()).pathname + new URL(seule.url()).search).toBe(
+    "/ministeres/comparer/ministere-de-l-exemple",
+  );
+  expect(seule.status()).toBe(200);
   // The answer reads no data and sends back nothing but a ministry's address.
   const aller = await request.get("/ministeres/comparer/aller?a=https://autre.example/&b=ministere-de-l-exemple", {
     maxRedirects: 0,

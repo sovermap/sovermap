@@ -218,6 +218,14 @@ describe("the comparison of two ministries", () => {
     expect(html).not.toContain(`lang="fr">${CULTURE}: the operators`);
   });
 
+  it("has no page for a pair out of order, nor for a ministry the day's list does not have", async () => {
+    jour.fichiers.set("index/ministeres.json", {});
+    const page = (a: string, b: string) => PageComparer({ langue: "fr", a, b });
+    await expect(page("un-service-sans-traduction", "ministere-de-la-culture")).rejects.toThrow("NOT_FOUND");
+    await expect(page("ministere-de-la-culture", "ministere-de-la-culture")).rejects.toThrow("NOT_FOUND");
+    await expect(page("ministere-de-la-culture", "inconnu")).rejects.toThrow("NOT_FOUND");
+  });
+
   it("marks nothing on the French page", async () => {
     jour.fichiers.set("index/ministeres.json", {});
     const html = rendre(await comparer("fr"));

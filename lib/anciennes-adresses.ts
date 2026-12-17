@@ -28,7 +28,8 @@ const MINISTERE = (nom: string) => ({ type: "query" as const, key: nom, value: `
 /**
  * « Comparer deux ministères » had its pair in a query (« ?a=…&b=… »); each pair now has its own page, prepared at build
  * (chantier 8, D.2). The old address with both ministries goes to the answer that puts the pair in the order of its page
- * (app/…/comparer/aller); with one ministry only, to the page of that one. A 307, not a 308: the day's list decides whether
+ * (app/…/comparer/aller); with one ministry only, to the same answer, which sends it to the page of that one, with no query
+ * left on the address (a carried query would be one more entry of the CDN). A 307, not a 308: the day's list decides whether
  * the page exists (trap 94). Any other value of the query (not an address of a ministry) is left to the form, which ignores it.
  */
 function redirectionsComparer(langue: Langue): Redirection[] {
@@ -44,7 +45,7 @@ function redirectionsComparer(langue: Langue): Redirection[] {
       source,
       has: [MINISTERE("a")],
       missing: [{ type: "query", key: "b" }],
-      destination: adresseComparer(langue, ":a"),
+      destination: `${adresseAller(langue)}?a=:a`,
       statusCode: 307,
     },
   ];
