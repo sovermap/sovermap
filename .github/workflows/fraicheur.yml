@@ -6,7 +6,7 @@ name: Fraîcheur
 # Before the first collection is published, nothing is checked.
 # The job « retard-du-jour » (chantier 6, B.2) is the day's delay: the clock starts it at 08:00 and at 12:00 UTC.
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
-# again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
+# again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
 on:
   schedule:
@@ -55,7 +55,7 @@ jobs:
           fi
           heures=$(( ($(date -u +%s) - $(date -u -d "$fin" +%s)) / 3600 ))
           echo "Dernière collecte publiée : $fin (il y a $heures h)."
-          # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words, which Claude Code would
+          # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words, which the maintainer would
           # read when the e-mail says « regarde l'issue » ; the step then ends in red, its e-mail sent (G.9).
           verrouiller() {
             for _ in 1 2; do
@@ -159,7 +159,7 @@ jobs:
   # job enables them all again (scripts/controle/controle.mjs, as the collection and the daily and monthly checks do),
   # never one disabled by hand. The issue « Workflow planifié désactivé » says when one was enabled again or could not
   # be, with an e-mail; it closes once every one is active. Its limit (README): GitHub disables them all at once, this
-  # job included; it only helps when one of them still runs, or is enabled again by Claude Code, as the robot.
+  # job included; it only helps when one of them still runs, or is enabled again by the maintainer, as the robot.
   entretien:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -194,7 +194,7 @@ jobs:
     uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte en retard
-      corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
+      corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nDans ta session de travail du dépôt, écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

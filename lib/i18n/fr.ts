@@ -177,7 +177,6 @@ export const fr = {
       echecs: "Les échecs",
       controles: "Les contrôles",
       gardeFous: "Les garde-fous",
-      debit: "La politesse envers les serveurs",
       sources: "Les sources",
       jours: `Les 7${NBSP}derniers jours`,
     },
@@ -232,11 +231,6 @@ export const fr = {
       controleRegle: (date: string, poses: string, avecAdresse: string) =>
         `${poses}${NBSP}noms soumis de nouveau à Quad9 le ${date}${NBSP}; ${avecAdresse} avec une adresse`,
     },
-    debit: {
-      maximum: "Pic de questions en une seconde vers un même serveur",
-      auDela: "Secondes au-delà de 10 questions",
-      surSecondes: (n: string, total: string, part: string) => `${n} sur ${total} (${part})`,
-    },
     sources: {
       source: "Source",
       date: "Date",
@@ -246,16 +240,11 @@ export const fr = {
     gardeFous: {
       echecs: "Échecs non confirmés par le résolveur de contrôle",
       pannes: "Domaines en panne confirmée",
-      debitPart: "Secondes au-delà de 10 questions vers un même serveur",
-      debitMax: "Pic de questions en une seconde vers un même serveur",
       fraicheur: "Âge de la dernière collecte",
       heures: (h: string) => `${h}${NBSP}h`,
       limite: (s: string) => `limite${NBSP}: ${s}`,
       tenu: "dans la limite",
       depasse: "au-delà de la limite",
-      /** The pace's limits are aimed at, never a reason not to publish the day: an overrun is published, and examined. */
-      limiteVisee: (s: string) => `limite visée${NBSP}: ${s}`,
-      depasseEtudie: "au-delà de la limite, étudié",
       lecture: (libelle: string, valeur: string, limite: string) => `${libelle}${NBSP}: ${valeur}, ${limite}.`,
       colonnes: { controle: "Contrôle", valeur: "Valeur", limite: "Limite", resultat: "Résultat" },
     },

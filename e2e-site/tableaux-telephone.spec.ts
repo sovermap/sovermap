@@ -13,6 +13,7 @@ const PAGES = [
   "/en/ministeres",
   "/ministeres/ministere-de-l-exemple",
   "/ministeres/comparer",
+  "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
   "/territoires",
   "/en/territoires",
   "/regions/53-bretagne",

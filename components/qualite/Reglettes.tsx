@@ -21,15 +21,13 @@ export function Reglettes({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: 
       <ul className="reglettes">
         {gardeFous(q, f, langue).map((gf) => {
           const x = gf.valeur === null ? null : Math.min(LARGEUR, (gf.valeur / (2 * gf.limite)) * LARGEUR);
-          // The pace's limits are aimed at: an overrun is published and examined, never a reason not to publish the day.
-          const essai = gf.juge === "essai";
-          const verdict = gf.tenu === null ? qualite.nonPublie : gf.tenu ? g.tenu : essai ? g.depasseEtudie : g.depasse;
+          const verdict = gf.tenu === null ? qualite.nonPublie : gf.tenu ? g.tenu : g.depasse;
           return (
             <li key={gf.cle} className="reglette">
               <p className="reglette-libelle">{gf.libelle}</p>
               <p className="reglette-chiffres">
                 <span className="valeur">{gf.texte ?? qualite.nonPublie}</span> ·{" "}
-                {essai ? g.limiteVisee(gf.texteLimite) : g.limite(gf.texteLimite)} · {verdict}
+                {g.limite(gf.texteLimite)} · {verdict}
               </p>
               <svg className="reglette-echelle" viewBox={`0 0 ${LARGEUR} 20`} aria-hidden="true" focusable="false">
                 <line className="reglette-base" x1="0" y1="10" x2={LARGEUR} y2="10" vectorEffect="non-scaling-stroke" />

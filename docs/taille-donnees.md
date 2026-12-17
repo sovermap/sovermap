@@ -1,6 +1,6 @@
 # La taille des données
 
-*Pour Claude Code, pendant l'entretien (chantier 5, J.4). Mesuré le 10/12/2026. Une estimation, pas une promesse : elle se refait à la main, avec les commandes ci-dessous.*
+*Pour l'entretien (chantier 5, J.4). Mesuré le 10/12/2026. Une estimation, pas une promesse : elle se refait à la main, avec les commandes ci-dessous.*
 
 ## 1. Où on en est
 

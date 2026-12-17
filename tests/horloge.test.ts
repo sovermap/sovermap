@@ -795,7 +795,7 @@ describe("one turn against a made-up GitHub", () => {
     expect(fraicheur(huit)).toHaveLength(1);
     expect(fraicheur(huit)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "08h" } });
     expect(send).not.toHaveBeenCalled();
-    // 12:00: the line again, and the e-mail, with the phrase to paste into Claude Code.
+    // 12:00: the line again, and the e-mail, with the phrase to paste into the work session.
     const midi = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 12, 0), env(send));
     expect(fraicheur(midi)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "12h" } });

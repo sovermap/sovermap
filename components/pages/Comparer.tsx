@@ -1,63 +1,59 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
+import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
-import { adressePropre, exigerAdressePropre, type Regles } from "@/lib/adresse-propre";
+import { adresseComparer } from "@/lib/comparer-adresse";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { libelleLigne, LIGNES } from "@/lib/donnees/ministeres";
-import { domainesServis, estSlug, listeMinisteres } from "@/lib/donnees/ministere-lecture";
+import { libelleLigne, LIGNES, nomCourt } from "@/lib/donnees/ministeres";
+import { domainesServis, listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
-import type { PropsPage } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
-/** Its two keys, each the address of a ministry (G.9); one the day's list does not have is dropped once it is read. */
-const REGLES: Regles = { a: (v) => (estSlug(v) ? v : null), b: (v) => (estSlug(v) ? v : null) };
+/** The ministries a page of « Comparer » names: none (the form), one (chosen), or two (their pair, in the order of their page). */
+export type ParametresComparer = { a?: string | undefined; b?: string | undefined };
 
-// Never indexed (E.3): one address for every pair, rendered on demand, its canonical address without the query.
-export function metadonneesComparer(langue: Langue): Metadata {
+// Never indexed (E.3): its canonical address is its own page, whether the form, a ministry chosen or a pair.
+export function metadonneesComparer(langue: Langue, { a, b }: ParametresComparer = {}): Metadata {
   const d = dictionnaire(langue);
   const t = d.ministeres.comparer;
   return {
     title: t.titre,
     description: t.description,
-    alternates: alternatesDe(langue, "/ministeres/comparer"),
+    alternates: alternatesDe(langue, adresseComparer("fr", a, b)),
     robots: robotsDe(false),
     openGraph: partageDe("ministere", d.meta.titre(t.titre), t.description, langue),
   };
 }
 
 // « Comparer deux ministères » (R13; brief of chantier 3, E.3): a form of two closed lists (the day's ministries; no
-// free input), then the two ministries side by side. Behind a closed door, no data is read: « not found ».
-export async function PageComparer({ langue, searchParams }: PropsPage) {
-  // Rendered at each request (it reads the query), never at build time.
+// free input), then the two ministries side by side. Prepared at build, one page for each pair at its own address
+// (chantier 8, D.2): nothing is computed when it is asked. Behind a closed door, no data is read: « not found ».
+export async function PageComparer({ langue, a, b }: { langue: Langue } & ParametresComparer) {
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.ministeres.comparer;
   const { nombre } = formats(langue);
   const adresse = chemin(langue, "/ministeres/comparer");
-  const valeurs = await exigerAdressePropre(adresse, searchParams, REGLES);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
   const liste = await listeMinisteres();
   if (liste === "indisponible") indisponible();
   if (liste === null) notFound();
-  // One entry of the CDN per real choice: a ministry the day's list does not have leaves the address (G.9). A 307, not a
-  // 308: the day's list decides it, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
-  const connus = Object.fromEntries(Object.entries(valeurs).filter(([, slug]) => liste.some((m) => m.slug === slug)));
-  if (Object.keys(connus).length !== Object.keys(valeurs).length) {
-    redirect(adressePropre(adresse, connus, REGLES).adresse);
-  }
-  const { a, b } = connus;
+  // A ministry the day's list does not have has no page (the routes prepare the day's ministries and nothing else), and a
+  // pair has one page, its two addresses in order: the same page at another address would be a second entry of the CDN.
+  if (a !== undefined && b !== undefined && a >= b) notFound();
+  if ([a, b].some((slug) => slug !== undefined && !liste.some((m) => m.slug === slug))) notFound();
   const paire = paireDe(a, b, liste);
   let cotes: [CoteComparaison, CoteComparaison] | null = null;
   if (paire !== null) {
@@ -78,26 +74,13 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
       indisponible();
     cotes = [coteDe(paire[0], domainesA, societes), coteDe(paire[1], domainesB, societes)];
   }
-  // The same pair in the other language (its query is the page's: two ministries' addresses, or none).
-  const requete = new URLSearchParams(connus).toString();
-  const choix = (nom: "a" | "b", valeur: string | string[] | undefined, libelle: string) => (
-    <p>
-      <label htmlFor={`comparer-${nom}`}>{libelle}</label>{" "}
-      {/* Both are needed (RGAA 11.10): the browser says so before sending, and the page's instruction says it in words. */}
-      <select id={`comparer-${nom}`} name={nom} required defaultValue={typeof valeur === "string" ? valeur : ""}>
-        <option value="" disabled>
-          {t.choixVide}
-        </option>
-        {liste.map((m) => (
-          <option key={m.id} value={m.slug} lang={langueDesDonnees(langue)}>
-            {m.nom}
-          </option>
-        ))}
-      </select>
-    </p>
-  );
+  // In the narrow header of the table, a ministry is named shortly; its full name is in the headings below. Two ministries
+  // whose short names are the same keep their full names, so that no header says the same thing twice.
+  const courts = cotes === null ? null : cotes.map((c) => nomCourt(c.ministere.nom));
+  const enTetes =
+    cotes === null || courts === null ? [] : courts[0] === courts[1] ? cotes.map((c) => c.ministere.nom) : courts;
   return (
-    <Coque langue={langue} traduction={`/ministeres/comparer${requete === "" ? "" : `?${requete}`}`}>
+    <Coque langue={langue} traduction={adresseComparer("fr", a, b)}>
       <FilAriane
         langue={langue}
         miettes={[
@@ -110,15 +93,16 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
         {t.titre}
       </h1>
       <p className="chapo">{t.chapo}</p>
-      <form className="releve comparer" method="get" action={adresse}>
-        {choix("a", a, t.premier)}
-        {choix("b", b, t.second)}
-        <p>
-          <button type="submit" className="bouton">
-            {t.bouton}
-          </button>
-        </p>
-      </form>
+      {/* A new form for each pair: the lists show what the page shows, whichever way one came. */}
+      <FormulaireComparer
+        key={`${a ?? ""}|${b ?? ""}`}
+        langue={langue}
+        options={liste.map((m) => ({ slug: m.slug, nom: m.nom }))}
+        a={a}
+        b={b}
+        langueDesNoms={langueDesDonnees(langue)}
+        textes={{ premier: t.premier, second: t.second, bouton: t.bouton, choixVide: t.choixVide }}
+      />
       {cotes === null ? (
         <p className="releve-note">{t.choisir}</p>
       ) : (
@@ -129,14 +113,14 @@ export async function PageComparer({ langue, searchParams }: PropsPage) {
               <thead>
                 <tr>
                   <th scope="col">{t.categorie}</th>
-                  {cotes.map((c) => (
+                  {cotes.map((c, i) => (
                     <th key={c.ministere.id} scope="col" className="nombre">
                       <Link
                         href={chemin(langue, `/ministeres/${c.ministere.slug}`)}
                         prefetch={false}
                         lang={langueDesDonnees(langue)}
                       >
-                        {c.ministere.nom}
+                        {enTetes[i]}
                       </Link>
                     </th>
                   ))}

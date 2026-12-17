@@ -4,6 +4,7 @@
 // domains, communes, groups and companies stay rendered on demand, then kept by the CDN until the next publication
 // (lib/cache.ts). Behind a closed door, nothing is read, so nothing is prepared (lib/porte.ts).
 import "server-only";
+import { toutesLesPaires } from "@/lib/comparer-adresse";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { joursPublies } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -29,4 +30,15 @@ export async function parametresJournal(): Promise<{ date: string }[]> {
   const etat = await lecteur.etat();
   if (etat.statut === "indisponible") indisponible();
   return etat.statut === "ok" ? joursPublies(etat.donnees).map((date) => ({ date })) : [];
+}
+
+// « Comparer deux ministères » (chantier 8, D.2): one page for the form with a ministry chosen, and one for each pair of the
+// day's list, each pair once, its two addresses in alphabetical order (lib/comparer-adresse.ts). For the 24 ministries of
+// the day, 24 and 276 pages in each language, and nothing computed when one is asked.
+export async function parametresComparerA(): Promise<{ a: string }[]> {
+  return (await parametresMinisteres()).map(({ slug }) => ({ a: slug }));
+}
+
+export async function parametresComparerPaires(): Promise<{ a: string; b: string }[]> {
+  return toutesLesPaires((await parametresMinisteres()).map(({ slug }) => slug)).map(([a, b]) => ({ a, b }));
 }
