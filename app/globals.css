@@ -297,7 +297,7 @@
     list-style: none;
   }
 
-  /* The strip of the open family is anchored to the whole bar, not to its name. */
+  /* The column of the open family hangs from the header (as the search's panel does), at the left edge of its name. */
   .famille > details {
     position: static;
   }
@@ -350,22 +350,28 @@
     transform: translateY(1px) rotate(225deg);
   }
 
-  /* The pages of the open family: a strip of keys under the whole bar, on the page's own grid, in the order of the menu; a
-     label never runs onto a second line (chantier 6, E.3), and the strip wraps rather than leaves the screen. */
+  /* The pages of the open family: one column of keys of the same width, one under the other, in the order of the menu, on a
+     plate that hangs 6 px under the header, its left edge on its family's key (it has no left: it keeps the place it
+     would have had). It covers the page and moves nothing; a label never runs onto a second line (chantier 6, E.3). */
   .navigation-barre .famille-liens {
     position: absolute;
-    inset-inline: 0;
-    top: 100%;
+    top: calc(100% + 6px);
     z-index: 20;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 0.5rem;
-    padding: 0.875rem max(var(--marge), calc((100% - 72rem) / 2 + var(--marge)));
+    min-inline-size: 11rem;
+    max-block-size: calc(100dvh - 6rem);
+    overflow-y: auto;
+    padding: 0.5rem;
     background: var(--color-surface);
-    border-bottom: 1px solid var(--color-trait-fort);
+    border: 1px solid var(--color-trait-fort);
+    border-radius: var(--radius-trait);
   }
 
   .navigation-barre .famille-liens a {
+    display: flex;
+    justify-content: center;
     white-space: nowrap;
   }
 
