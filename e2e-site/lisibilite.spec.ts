@@ -126,25 +126,22 @@ for (const { chemin, mots } of [
   { chemin: "/journal", mots: fr.journal },
   { chemin: "/en/journal", mots: en.journal },
 ] as const) {
-  test(`journal (${chemin}) : la règle se dit une fois en tête, les jours sans changement sont repliés en une ligne`, async ({
+  test(`journal (${chemin}) : la règle se dit une fois en tête, et aucun jour sans changement n'a d'entrée à lui`, async ({
     page,
   }) => {
     await page.goto(chemin);
     // Said once at the top, never beside each day.
     await expect(page.getByText(mots.noteJours)).toHaveCount(1);
-    await expect(page.getByText(mots.reglesChangees)).toHaveCount(
-      await page.locator(".journal-autres li p", { hasText: mots.reglesChangees }).count(),
-    );
-    // Every day is still a link: the shown ones carry changes, the folded ones none.
-    const montres = page.locator(".liste-societes:not(.journal-autres .liste-societes) li");
-    for (const texte of await montres.locator("p").allTextContents()) expect(texte).not.toBe(mots.reglesChangees);
-    const repli = page.locator("details.journal-autres");
-    if ((await repli.count()) > 0) {
-      await expect(repli.locator("summary")).toBeVisible();
-      // Folded: its days are in the page (links for the readers and the robots), shown at the opening.
-      expect(await repli.locator("a").count()).toBeGreaterThan(0);
-      await repli.locator("summary").click();
-      await expect(repli.locator("a").first()).toBeVisible();
+    // No fold, and every day of the list carries changes: none says « no change », « first day » or « new rules ».
+    await expect(page.locator("details.journal-autres")).toHaveCount(0);
+    const textes = await page.locator(".liste-societes li p").allTextContents();
+    for (const texte of textes) {
+      for (const sans of [mots.etatInitial, mots.reglesChangees, mots.aucunDemenagement, mots.changements(0, "0")]) {
+        expect(texte, "un jour sans changement n'a pas d'entrée").not.toBe(sans);
+      }
     }
+    // The other days are said once, in one sentence.
+    const phrase = page.locator("p.releve-note", { hasText: /(sans changement à montrer|no change to show)\.$/ });
+    expect(await phrase.count()).toBeLessThanOrEqual(1);
   });
 }

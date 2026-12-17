@@ -19,6 +19,7 @@ const PAR_SLUG = new Map(pays.pays.map((p) => [slugPays(p.fr), { code: p.a2, nom
 export const SLUGS_PAYS: readonly string[] = [...PAR_SLUG.keys()];
 const HORS_UE = new Set(pays.pays.filter((p) => !p.ue).map((p) => p.a2));
 const PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { slug: slugPays(p.fr), nom: p.fr }]));
+const NOM_PAR_CODE = new Map(pays.pays.map((p) => [p.a2, { fr: p.fr, en: p.en }]));
 
 /** The country an address names, with its name in a language (plan K), or null. */
 export function paysDuSlug(slug: string, langue: Langue = "fr"): { code: string; nom: string } | null {
@@ -43,6 +44,24 @@ export function lireIndexPays(valeur: unknown): Map<string, { domaines: number; 
     if (domaines !== null && domainesEtat !== null) index.set(code, { domaines, domainesEtat });
   }
   return index;
+}
+
+/** A country's name in a language, from its ISO code, or null. */
+export function nomDuPays(code: string, langue: Langue): string | null {
+  const p = NOM_PAR_CODE.get(code);
+  return p === undefined ? null : langue === "en" ? p.en : p.fr;
+}
+
+/**
+ * The companies tied to a country whose retained seat is elsewhere (chantier 8, E.1): those that have their own seat there
+ * and those whose parent company has its seat there, the farther seat having been retained. They are not on the country's
+ * list, which is of the retained seats, and they would otherwise be nowhere on its page. In alphabetical order of names.
+ */
+export function societesLiees(code: string, societes: IndexSocietes): [string, SocieteIndex][] {
+  const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+  return [...societes]
+    .filter(([, s]) => s.paysRetenu !== code && (s.pays === code || s.paysMere === code))
+    .sort(([, a], [, b]) => ordre.compare(a.nom, b.nom));
 }
 
 /** The companies whose ultimate parent has its seat in a country, in alphabetical order of their names (French). */
