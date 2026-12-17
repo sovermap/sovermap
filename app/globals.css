@@ -386,9 +386,11 @@
     display: block;
     flex: none;
     box-sizing: border-box;
-    inline-size: 1.5em;
-    block-size: 1em;
+    inline-size: 1.2em;
+    block-size: 0.8em;
     border: 1px solid var(--color-trait-fort);
+    /* Half the vividness of the country’s own colours (the owner’s choice of 17/12/2026): calmer beside the text. */
+    filter: saturate(0.5);
     forced-color-adjust: none;
   }
 
