@@ -46,6 +46,8 @@ Depuis le chantier 7, les listes, les textes, les ministères, les pays, le jour
 
 Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour) ; seule `/ministeres/comparer/aller` est calculée à la demande (formulaire envoyé sans JavaScript, ancienne adresse à paramètres) : elle ne lit aucune donnée, et le cache du CDN la garde un jour.
 
+**Pourquoi les fiches de l'État restent rendues à la demande** (mesuré en production le 17/12/2026, à la première visite, quand le CDN n'a pas encore la page) : trois fiches répondent en 0,45 à 1,13 s avant le premier octet, puis en 0,09 à 0,10 s dès la deuxième visite ; une fiche pèse environ 68 Ko avant compression. Les préparer toutes à la construction ferait 2 012 pages en deux langues, soit 4 024 pages (environ 274 Mo de HTML à chaque déploiement) et 4 000 à 5 000 lectures de GitHub à chaque construction, puisque chaque fiche est dans son propre fichier de la branche `donnees` ; avec jusqu'à 30 constructions par jour, c'est trop de lectures et de temps pour gagner 0,5 à 1 s sur la seule première visite de chaque fiche. Le choix reste donc : à la demande, puis le CDN. Pour raccourcir ce premier rendu, les trois index (exploitants, réseaux, ministères) se lisent en même temps que la fiche du domaine, et non après elle : un aller-retour de moins (une lecture de GitHub dure de 0,05 à 0,3 s, mesurée trois fois).
+
 ## Qui lit quoi
 
 | Ce qui se lit | Comment | Quand |
