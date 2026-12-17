@@ -819,6 +819,32 @@ export const fr = {
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_FR.atlas,
+  /**
+   * The home page's way in (chantier 8, E.3 and H.2): three sentences that say what is measured, how, and why it matters,
+   * with a link to the stakes and one to the method; and the main entrances, each in one short line.
+   */
+  accueil: {
+    demarche: {
+      mesure: "Chaque jour, Sovermap relève, pour chaque site public français, qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient et le pays des deux sièges.",
+      comment:
+        "Il interroge le DNS public et relie chaque exploitant à sa maison mère à partir de sources publiques, sans jamais se connecter aux sites.",
+      enjeu: "Le pays du siège d’une société peut décider du droit qui s’applique aux données qu’elle détient.",
+      lienEnjeux: "Les enjeux",
+      lienMethode: "La méthode",
+    },
+    entrees: {
+      titre: "Où aller",
+      nom: { pays: "Pays des sièges" },
+      phrase: {
+        ministeres: "Qui sert les sites de chaque ministère et de chaque service de l’État.",
+        societes: "Les sociétés et organismes qui servent les sites, et leur maison mère.",
+        territoires: "Les sites des régions, départements, communes et groupements de communes, sur une carte.",
+        demarches: "Les démarches en ligne les plus utilisées, et qui sert leur adresse.",
+        pays: "Le globe, et le tableau des pays où sont les sièges.",
+        journal: "Les changements d’hébergement confirmés, jour par jour.",
+      },
+    },
+  },
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_FR.recherche,
   /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
