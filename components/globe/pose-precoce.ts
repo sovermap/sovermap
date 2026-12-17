@@ -94,7 +94,8 @@ export function poserLePoster(conteneur: HTMLElement): void {
     const guet = new MutationObserver(() => {
       if (racine.hasAttribute("data-polices")) return;
       guet.disconnect();
-      placer();
+      // Once the component has taken the box over it measures the plates itself (components/globe/Globe.tsx).
+      if (conteneur.dataset["etat"] === "attente") placer();
     });
     guet.observe(racine, { attributes: true, attributeFilter: ["data-polices"] });
   }

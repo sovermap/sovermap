@@ -207,7 +207,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const memoire = nouvelleMemoire();
     let poses = new Map<string, PlaqueDom>();
     let derniere = "";
-    // The box the plates were placed in: in the same box, while the globe swings by itself, they only follow their points.
+    // The box the plates were placed in: in the same box, while the globe is at rest, they only follow their points.
     let placeesDans = "";
     // « Recentrer » has landed: the plates take back the places of the arrival, as placed afresh on the resting view.
     const oublier = () => {
@@ -269,7 +269,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     };
     majRef.current = mettreAJour;
     // The plates are measured again once the fonts are there (a plate measured before them would be too narrow).
-    void document.fonts?.ready.then(() => {
+    const remesurer = () => {
       if (annule || !conteneur) return;
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
@@ -277,6 +277,21 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // Places held from the fallback font's sizes are not kept: placed afresh, as the early script does.
       memoire.clear();
       mettreAJour(true);
+    };
+    // `fonts.ready` may settle before the fonts are asked for: the page is also measured at the very moment it is
+    // unveiled (its fonts are there then, components/design/PageEntiere.tsx), as the early script does (chantier 8, D.1).
+    const racinePage = document.documentElement;
+    const guetPolices = racinePage.hasAttribute("data-polices")
+      ? new MutationObserver(() => {
+          if (racinePage.hasAttribute("data-polices")) return;
+          guetPolices?.disconnect();
+          remesurer();
+        })
+      : null;
+    guetPolices?.observe(racinePage, { attributes: true, attributeFilter: ["data-polices"] });
+    void document.fonts?.ready.then(() => {
+      if (annule || !conteneur) return;
+      remesurer();
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
       // lines are then already at their opacity when the globe shows, none fades in.
@@ -478,6 +493,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     }, 0);
     return () => {
       annule = true;
+      guetPolices?.disconnect();
       window.clearTimeout(id);
       nettoyer();
       if (adresseImage !== null) URL.revokeObjectURL(adresseImage);

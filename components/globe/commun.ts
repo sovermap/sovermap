@@ -41,7 +41,7 @@ export type Scene = {
   etat(): Etat & { distance: number; aspect: number };
   /** The greatest zoom: the camera at its nearest (the round window on a region). */
   zoomMax: number;
-  /** Is the globe at rest, swinging by itself? */
+  /** Has nothing been asked of the globe yet (no turn, zoom, flight or recentring)? */
   enRepos(): boolean;
   /** How much of the threads is drawn, the least drawn one (1: all whole, as on the poster). */
   avancementFils(): number;

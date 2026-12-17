@@ -147,7 +147,6 @@ function toutEntiere(
   ).toBeLessThanOrEqual(0.1);
 }
 
-
 for (const [depuis, vers] of TRAJETS) {
   test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");

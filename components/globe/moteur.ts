@@ -1,4 +1,4 @@
-// The globe: camera that frames the threads, rotation with inertia, a gentle swing at rest, zoom (wheel, pinch, buttons),
+// The globe: camera that frames the threads, rotation with inertia, zoom (wheel, pinch, buttons),
 // centring, picking (the threads and the points first, then the land). The direction dresses it (matter, lines, threads)
 // through `habiller`. Proposal A of the globe (rule 0.4).
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
@@ -66,6 +66,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   // the poster's lines cannot follow even that: the live lines (a pixel wide, drawn by the GPU) take over from the poster's
   // (strokes drawn by the browser) at the first movement, and the two differ on one pixel of the disc in eight, so the
   // picture stepped by itself two seconds after the page showed (measured at 60 images a second). No step beats a swing.
+  // `auRepos`: nothing has been asked of the globe yet (no turn, zoom, flight or recentring); a hover is not a gesture.
+  let auRepos = !o.reduit && o.reprise === null;
   // `retour`: the flight of « Recentrer », whose landing is told to the page.
   let cible: { lat: number; lon: number; zoom: number; t0: number; de: { lat: number; lon: number; zoom: number }; retour?: true } | null = null;
   let maintenant = 0;
@@ -201,6 +203,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       habit.redimensionner?.(Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)), dpr);
     },
     glisser(dx, dy) {
+      auRepos = false;
       cible = null;
       tenu = true;
       // Slower when the globe is larger on the screen: a finger covers the same stretch of ground at any zoom.
@@ -222,6 +225,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     centrer(code) {
       const f = code === o.origine.code ? o.origine : o.fils.find((x) => x.code === code);
       if (!f) return;
+      auRepos = false;
       // The globe turns no more by its own momentum: it would carry on past the end of the move.
       vLon = 0;
       vLat = 0;
@@ -232,12 +236,14 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       cible = { lat: Math.max(-50, Math.min(60, milieu.lat)), lon: milieu.lon, zoom: zoomVoulu, t0: maintenant, de: { lat, lon, zoom } };
     },
     recentrer() {
+      auRepos = false;
       // « Recentrer » ends on France, not on France plus the momentum of a turn that was still running (chantier 6, D.1).
       vLon = 0;
       vLat = 0;
       cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom }, retour: true };
     },
     zoomer(facteur, nx, ny) {
+      auRepos = false;
       const avant = zoomCible;
       zoomCible = Math.min(zoomMax, Math.max(1, zoomCible * facteur));
       // Zooming in brings the spot under the pointer a little nearer to the centre of the view.
@@ -258,7 +264,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
       }
     },
     etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
-    enRepos: () => !bouge && !cible,
+    enRepos: () => auRepos && !cible,
     avancementFils: () => habit.avancementFils?.() ?? 1,
     instantane(largeurMax) {
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).

@@ -45,14 +45,18 @@ for (const taille of TAILLES) {
         void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
       });
       await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
-      await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
-      test.skip(
-        (await scene.getAttribute("data-etat")) === "repli",
-        "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
-      );
-      await page.waitForTimeout(3500);
-      await cdp.send("Page.stopScreencast");
-      await cdp.detach();
+      // However the test ends (a skip included), the recording is stopped.
+      try {
+        await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+        test.skip(
+          (await scene.getAttribute("data-etat")) === "repli",
+          "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
+        );
+        await page.waitForTimeout(3500);
+      } finally {
+        await cdp.send("Page.stopScreencast").catch(() => {});
+        await cdp.detach().catch(() => {});
+      }
       // The 3D did take over (the picture is not the still image's any more), and nothing moved it.
       await expect(scene).toHaveAttribute("data-dessin", "oui");
       await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
