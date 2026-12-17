@@ -65,8 +65,11 @@ export const fr = {
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Navigation principale",
-      /** The compact menu's button, on a phone (DESIGN.md § 9). */
+      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
       menu: "Menu",
+      fermer: "Fermer",
+      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
+      rechercher: "Rechercher",
       /** The breadcrumb's first crumb, on every page but the home page itself. */
       accueil: "Accueil",
       /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
@@ -819,6 +822,33 @@ export const fr = {
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_FR.atlas,
+  /**
+   * The home page's way in (chantier 8, E.3 and H.2): three sentences that say what is measured, how, and why it matters,
+   * with a link to the stakes and one to the method; and the main entrances, each in one short line.
+   */
+  accueil: {
+    demarche: {
+      mesure:
+        "Chaque jour, Sovermap relève, pour chaque site de l’État, qui l’héberge ou le diffuse, de quelle maison mère dépend cet exploitant et le pays des deux sièges.",
+      comment:
+        "Il interroge le DNS public et relie chaque exploitant à sa maison mère à partir de sources publiques, sans jamais se connecter aux sites.",
+      enjeu: "Le pays du siège d’une société peut décider du droit qui s’applique aux données qu’elle détient.",
+      lienEnjeux: "Les enjeux",
+      lienMethode: "La méthode",
+    },
+    entrees: {
+      titre: "Explorer",
+      nom: { pays: "Pays des sièges" },
+      phrase: {
+        ministeres: "Qui sert les sites de chaque ministère et de chaque service de l’État.",
+        societes: "Les sociétés et organismes qui servent les sites, et leur maison mère.",
+        territoires: "Les sites des régions, départements, communes et groupements de communes, sur une carte.",
+        demarches: "Les démarches en ligne les plus utilisées, et qui sert leur adresse.",
+        pays: "Le globe, et le tableau des pays où sont les sièges.",
+        donnees: "Les fichiers du jour, à télécharger et à réutiliser librement.",
+      },
+    },
+  },
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_FR.recherche,
   /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
@@ -831,11 +861,7 @@ export const fr = {
     // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
     hachures: (seuil: string) =>
       `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
-    usage:
-      "Choisissez un territoire sur la carte, ou au clavier dans la liste à côté, pour voir ses chiffres et descendre jusqu’aux communes ; au téléphone, deux doigts zooment et déplacent la carte.".replace(
-        " ;",
-        `${NBSP};`,
-      ),
+    usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment et déplacent la carte${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,

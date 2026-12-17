@@ -23,7 +23,30 @@ async function largeurDeVue(page: Page): Promise<number> {
   const [, , w] = ((await svg(page).getAttribute("viewBox")) ?? "").split(" ").map(Number);
   return w ?? 0;
 }
-const bouton = (page: Page, nom: RegExp | string) => panneau(page).getByRole("button", { name: nom });
+/**
+ * The width of the view once the map has stopped moving (the framing is animated). Three readings in a row, a quarter of a
+ * second apart: on a busy runner a frame can stall for 200 ms, and two equal readings would then be taken mid-animation.
+ */
+async function vueImmobile(page: Page): Promise<number> {
+  let derniere = -1;
+  let egales = 0;
+  await expect
+    .poll(
+      async () => {
+        const w = await largeurDeVue(page);
+        egales = Math.abs(w - derniere) < 0.01 ? egales + 1 : 0;
+        derniere = w;
+        return egales >= 2;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+  return derniere;
+}
+// A button of the panel: never the trail's (« Bretagne » is both a row of the list and a link of the trail).
+const bouton = (page: Page, nom: RegExp | string) =>
+  panneau(page).getByRole("button", { name: nom }).and(page.locator(":not(.carte-fil-lien)"));
+const fil = (page: Page) => panneau(page).getByRole("navigation");
 /** What the page says of a territory (the bubble's and the status line's text). */
 const dit = (langue: Langue, nom: string, total: number, pourcent: number) =>
   D[langue].commun.chiffre(
@@ -55,14 +78,16 @@ test("carte : colorée sans script, ses classes et ses hachures sont dans le HTM
   await expect(page.locator("#t-35")).toHaveAttribute("data-cd", "4");
   await expect(page.locator("#t-56")).toHaveAttribute("data-cd", "peu");
   await expect(page.locator("#t-971")).toHaveAttribute("data-cr", "peu");
-  // The legend and its reading help, in words; the table of the régions with its share column.
+  // The legend and its reading help, in words; the one list of the régions, with the share of each.
   for (const palier of D.fr.commun.paliers) await expect(page.locator(".legende-classes")).toContainText(palier);
   await expect(page.locator(".legende-classes")).toContainText(D.fr.commun.peu("20"));
-  await expect(page.getByRole("heading", { name: fr.carteLire.titre })).toBeVisible();
-  const ligneBretagne = page.locator("table.releve-table tbody tr", { hasText: "Bretagne" });
-  await expect(ligneBretagne.locator("td").nth(1)).toHaveText(formats("fr").pourcent(24, 0));
-  const ligneGuadeloupe = page.locator("table.releve-table tbody tr", { hasText: "Guadeloupe" });
-  await expect(ligneGuadeloupe.locator("td").nth(1)).toHaveText(D.fr.carte.sansChiffre);
+  await expect(page.locator(".carte-lire > summary")).toHaveText(fr.carteLire.titre);
+  await expect(page.locator("table.releve-table")).toHaveCount(0);
+  await expect(page.locator("ul.carte-liste")).toHaveCount(1);
+  await expect(page.locator(".carte-liste li", { hasText: "Bretagne" })).toContainText(formats("fr").pourcent(24, 0));
+  await expect(page.locator(".carte-liste li", { hasText: "Guadeloupe" })).not.toContainText("%");
+  // An overseas collectivity that the map does not draw is a row of the same list, a link to its page.
+  await expect(page.locator(".carte-liste a[href*='977']")).toHaveCount(1);
   await contexte.close();
 });
 
@@ -70,7 +95,7 @@ for (const langue of ["fr", "en"] as const) {
   const racine = langue === "fr" ? "/territoires" : "/en/territoires";
   const t = D[langue];
 
-  test(`carte (${langue}) : un clic descend de la région au département puis aux communes, « Recentrer » remonte`, async ({
+  test(`carte (${langue}) : un clic choisit sans bouger la carte, descendre est un bouton, « Recentrer » et le fil remontent`, async ({
     page,
     baseURL,
   }) => {
@@ -80,20 +105,37 @@ for (const langue of ["fr", "en"] as const) {
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(t.carte.regions);
     const largeurFrance = await largeurDeVue(page);
 
-    // A click on a shape chooses its région: the map frames it, the panel says its figures and lists its départements.
+    // A click on a shape CHOOSES its région: it is outlined and its figures are in the panel, and the map does not move.
     await page.locator("#t-35").click();
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
     await expect(panneau(page).getByRole("status")).toHaveText(dit(langue, "Bretagne", 25, 24));
+    await expect(carte(page)).toHaveAttribute("data-zoom", "non");
+    await page.waitForTimeout(700);
+    expect(await largeurDeVue(page)).toBeCloseTo(largeurFrance, 0);
+    await expect(svg(page).locator(".carte-choix-region path")).not.toHaveCount(0);
+    // The list is still the régions', the chosen one marked; going down is a button of its own, with its name.
+    await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.carte.regions);
+    await expect(bouton(page, /^Bretagne/)).toHaveAttribute("aria-current", "true");
+    const descendre = bouton(page, t.carte.descendre.departements(formats(langue).nombre(2)));
+    await descendre.click();
+
+    // Down one level, on purpose: the map is framed on the région and the list is its départements'.
     await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.carte.departements);
     await expect(bouton(page, /^Ille-et-Vilaine/)).toBeVisible();
     await expect(bouton(page, /^Morbihan/)).toBeVisible();
     await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
     await expect.poll(() => largeurDeVue(page)).toBeLessThan(largeurFrance / 2);
+    const largeurRegion = await vueImmobile(page);
+    // « Recentrer » has nothing to do while the map is where the level puts it.
+    await expect(page.getByRole("button", { name: t.carte.recentrer })).toHaveAttribute("aria-disabled", "true");
 
-    // Then its département: its communes, once the index is loaded, and the breakdown of its domains in words.
+    // A département is chosen like a région (outlined, its figures); its communes are one more explicit step.
     await bouton(page, /^Ille-et-Vilaine/).click();
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
     await expect(panneau(page).getByRole("status")).toHaveText(dit(langue, "Ille-et-Vilaine", 24, 25));
+    await expect(panneau(page).locator(".carte-communes")).toHaveCount(0);
+    expect(await largeurDeVue(page)).toBeCloseTo(largeurRegion, 0);
+    await bouton(page, t.carte.descendre.communes).click();
     await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(
       t.carte.communes(formats(langue).nombre(23)),
     );
@@ -109,8 +151,21 @@ for (const langue of ["fr", "en"] as const) {
     await expect(repartition).toContainText(`${t.commun.categories.nonDetermine}1`);
     await expect(repartition).toContainText(`${t.commun.categories.neRepondPas}0`);
 
-    // « Recentrer » goes back to France.
-    await page.getByRole("button", { name: t.carte.recentrer }).click();
+    // Moved away, the map is no longer where its level puts it: « Recentrer » wakes up and puts it back (the same level).
+    await expect.poll(() => largeurDeVue(page)).toBeLessThan(largeurRegion);
+    const largeurDepartement = await vueImmobile(page);
+    await page.getByRole("button", { name: t.carte.dezoomer, exact: true }).click();
+    await expect.poll(() => largeurDeVue(page)).toBeGreaterThan(largeurDepartement * 1.3);
+    const recentrer = page.getByRole("button", { name: t.carte.recentrer });
+    await expect(recentrer).not.toHaveAttribute("aria-disabled", "true");
+    await recentrer.click();
+    await expect.poll(() => largeurDeVue(page)).toBeCloseTo(largeurDepartement, 0);
+
+    // The trail goes back up: the région (its départements, framed on it), then France (the whole map).
+    await panneau(page).getByRole("navigation").getByRole("button", { name: "Bretagne" }).click();
+    await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.carte.departements);
+    await expect.poll(() => largeurDeVue(page)).toBeCloseTo(largeurRegion, 0);
+    await panneau(page).getByRole("navigation").getByRole("button", { name: t.carte.racine }).click();
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(t.carte.regions);
     await expect.poll(() => largeurDeVue(page)).toBeCloseTo(largeurFrance, 0);
     expect(etrangeres).toEqual([]);
@@ -125,6 +180,9 @@ test("carte : au clavier, le panneau fait ce que fait la carte, et le fil remont
   await region.focus();
   await page.keyboard.press("Enter");
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
+  // Going down is a button too: Tab leads to it, Enter takes it.
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).focus();
+  await page.keyboard.press("Enter");
   await bouton(page, /^Morbihan/).focus();
   await page.keyboard.press("Enter");
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Morbihan");
@@ -142,62 +200,136 @@ test("carte : au clavier, le panneau fait ce que fait la carte, et le fil remont
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
 });
 
-test("carte : l'outre-mer a ses boutons, un territoire de moins de 20 domaines ne dit aucune part", async ({
+test("carte : l'outre-mer est en médaillons dans la carte, colorés et cliquables, sans bouton ni vignette en double", async ({
   page,
 }) => {
   await page.goto("/territoires");
   await pret(page);
-  const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer });
-  await groupe.getByRole("button", { name: "Guadeloupe" }).click();
+  expect(await page.locator(".carte-outre-mer").count()).toBe(0);
+  const medaillon = page.locator('.carte-medaillon[data-medaillon="971"]');
+  await expect(medaillon).toBeVisible();
+  expect((await medaillon.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  // The five medallions are inside the frame (the plate that holds the map, its legend and its commands).
+  const cadre = await page.locator(".carte-zone").boundingBox();
+  for (const m of await page.locator(".carte-medaillon").all()) {
+    const b = await m.boundingBox();
+    expect(b?.x ?? -1).toBeGreaterThanOrEqual((cadre?.x ?? 0) - 1);
+    expect((b?.x ?? 0) + (b?.width ?? 0)).toBeLessThanOrEqual((cadre?.x ?? 0) + (cadre?.width ?? 0) + 1);
+    expect((b?.y ?? 0) + (b?.height ?? 0)).toBeLessThanOrEqual((cadre?.y ?? 0) + (cadre?.height ?? 0) + 1);
+  }
+  // Hatched on the map: the fill is the pattern's, not a class of the scale.
+  await expect(page.locator("#t-971")).toHaveCSS("fill", /url\(.*hachure-terr.*\)/);
+  await medaillon.click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Guadeloupe");
   await expect(panneau(page).getByRole("status")).toHaveText(
     fr.carteTerritoires.commun.chiffrePeu("Guadeloupe", fr.carteTerritoires.commun.domaines(1, "1")),
   );
-  // Hatched on the map: the fill is the pattern's, not a class of the scale.
-  await expect(page.locator("#t-971")).toHaveCSS("fill", /url\(.*hachure-terr.*\)/);
+  await expect(medaillon).toHaveAttribute("data-choisi", "oui");
   await expect(panneau(page).locator(".repartition-liste")).toContainText(
     `${fr.carteTerritoires.commun.categories.horsUE}1`,
   );
   await expect(panneau(page).locator(".repartition .releve-note")).toContainText("20");
+  // A choice never moves the map: still the whole of France.
+  await expect(carte(page)).toHaveAttribute("data-zoom", "non");
+  // Zoomed on a région, the medallions are still there and still a choice.
+  await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
+  await page.locator("#t-35").click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  await expect(medaillon).toBeVisible();
+  await medaillon.click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Guadeloupe");
 });
 
-test("carte : un clic n'importe où dans la vignette d'un territoire d'outre-mer le choisit (souris, toucher, clavier)", async ({
+test("carte : les départements gardent leur couleur à toutes les échelles, un choix ne repeint rien", async ({
   page,
-  hasTouch,
 }) => {
   await page.goto("/territoires");
   await pret(page);
-  const vignette = page.locator('rect[data-encart="971"]');
-  const titre = panneau(page).getByRole("heading", { level: 3 });
-  await expect(vignette).toHaveCSS("pointer-events", "all");
-  await vignette.scrollIntoViewIfNeeded();
-  const boite = await vignette.boundingBox();
-  if (boite === null) throw new Error("la vignette de la Guadeloupe n'a pas de boîte");
-  // A point of the inset that the island does not cover (its corner, in the sea): the click that the shape's own pixels missed.
-  const [x, y] = [boite.x + 4, boite.y + 4];
-  expect(
-    await page.evaluate(([px, py]) => document.elementFromPoint(px ?? 0, py ?? 0)?.getAttribute("data-encart"), [x, y]),
-  ).toBe("971");
-  if (hasTouch) await page.touchscreen.tap(x, y);
-  else await page.mouse.click(x, y);
-  await expect(titre).toHaveText("Guadeloupe");
-  await expect(panneau(page).getByRole("status")).toHaveText(
-    fr.carteTerritoires.commun.chiffrePeu("Guadeloupe", fr.carteTerritoires.commun.domaines(1, "1")),
-  );
-  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
-  // Zoomed on it, the open territory's own inset (its frame is not drawn once the map is zoomed): the sea around it is the map's again.
-  await expect(vignette).toHaveCSS("pointer-events", "none");
-  // The keyboard goes by the buttons under the map: from « Recentrer », Tab reaches the territory's button, Enter chooses it.
-  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
-  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
-  await expect(vignette).toHaveCSS("pointer-events", "all");
-  await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer }).getByRole("button", { name: "Guadeloupe" }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(titre).toHaveText("Guadeloupe");
+  const remplissage = (code: string) => page.locator(`#t-${code}`).evaluate((e) => getComputedStyle(e).fill);
+  // From the view of France: two départements of one région have each their own colour (Ille-et-Vilaine the last class,
+  // Morbihan hatched), not the région's.
+  const avant = [await remplissage("35"), await remplissage("56")];
+  expect(avant[0]).not.toBe(avant[1]);
+  await bouton(page, /^Bretagne/).click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
+  await bouton(page, /^Ille-et-Vilaine/).click();
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
+  expect([await remplissage("35"), await remplissage("56")]).toEqual(avant);
 });
+
+test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-delà de 48 px, une seule liste", async ({
+  page,
+}, info) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const vue = async () => {
+    const [x = 0, y = 0, w = 0] = ((await svg(page).getAttribute("viewBox")) ?? "").split(" ").map(Number);
+    return { x, y, w };
+  };
+  const plan = await vue();
+  const hauteurPlan = ((await svg(page).boundingBox())?.height ?? 0) / ((await svg(page).boundingBox())?.width ?? 1);
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).click();
+  await expect.poll(async () => (await vue()).w).toBeLessThan(plan.w * 0.8);
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer, exact: true }).click();
+  await expect.poll(async () => (await vue()).w).toBeLessThan(plan.w * 0.5);
+  if (!telephone(info)) {
+    const boite = await svg(page).boundingBox();
+    const [cx, cy] = [(boite?.x ?? 0) + (boite?.width ?? 0) / 2, (boite?.y ?? 0) + (boite?.height ?? 0) / 2];
+    // Dragged far to the four corners: the view stays on the plane, never on blank space around it.
+    for (const [dx, dy] of [
+      [900, 900],
+      [-1800, 0],
+      [0, -1800],
+      [1800, 0],
+    ] as const) {
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + dx, cy + dy, { steps: 6 });
+      await page.mouse.up();
+      const v = await vue();
+      expect(v.x).toBeGreaterThanOrEqual(plan.x - 0.5);
+      expect(v.y).toBeGreaterThanOrEqual(plan.y - 0.5);
+      expect(v.x + v.w).toBeLessThanOrEqual(plan.x + plan.w + 0.5);
+      expect(v.y + v.w * hauteurPlan).toBeLessThanOrEqual(plan.y + plan.w * hauteurPlan + 0.5);
+    }
+  }
+  await expect(page.locator("ul.carte-liste, ul.carte-communes")).toHaveCount(1);
+});
+
+for (const largeur of [360, 412, 1366, 1920]) {
+  test(`carte : aucune bande vide de plus de 48 px entre la carte et ce qui suit, à ${largeur} px`, async ({
+    page,
+  }, info) => {
+    test.skip(telephone(info), "la largeur est celle du téléphone : les autres sont essayées sur l'ordinateur");
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await page.goto("/territoires");
+    await pret(page);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const zone = document.querySelector(".carte-zone")?.getBoundingClientRect();
+      const panneau = document.querySelector(".carte-panneau")?.getBoundingClientRect();
+      const widget = document.querySelector(".carte-descente");
+      const suivant = widget?.closest("section")?.nextElementSibling?.getBoundingClientRect();
+      if (!zone || !panneau || !suivant) return null;
+      return {
+        // Under the map's frame: the panel when it comes under it, nothing when it stands beside it.
+        entreLaCarteEtLePanneau: panneau.top >= zone.bottom - 1 ? panneau.top - zone.bottom : 0,
+        avantLaSuite: suivant.top - Math.max(zone.bottom, panneau.bottom),
+        cote: panneau.top < zone.bottom - 1,
+      };
+    });
+    expect(m, "la carte, son panneau et ce qui suit").not.toBeNull();
+    expect(m?.entreLaCarteEtLePanneau ?? 999, "entre la carte et le panneau").toBeLessThanOrEqual(48);
+    expect(m?.avantLaSuite ?? 999, "entre la carte et la suite de la page").toBeLessThanOrEqual(48);
+    // The page is never wider than the screen.
+    const [total, visible] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(total).toBeLessThanOrEqual(visible ?? 0);
+  });
+}
 
 test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", async ({ page }, testInfo) => {
   await page.goto("/territoires");
@@ -209,6 +341,8 @@ test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", a
   await page.getByRole("button", { name: fr.carteTerritoires.carte.dezoomer, exact: true }).click();
   await expect.poll(() => largeurDeVue(page)).toBeCloseTo(large, 0);
   if (testInfo.project.name === "desktop") {
+    // The buttons are under the map: the page has scrolled to them; the map comes back in view first.
+    await svg(page).scrollIntoViewIfNeeded();
     const boite = await svg(page).boundingBox();
     await page.mouse.move((boite?.x ?? 0) + (boite?.width ?? 0) / 2, (boite?.y ?? 0) + (boite?.height ?? 0) / 2);
     await page.mouse.wheel(0, -400);
@@ -298,8 +432,11 @@ test("carte : l'état se garde sans rien écrire dans le navigateur, d'une langu
   await page.goto("/territoires");
   await pret(page);
   await page.locator("#t-35").click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
 
   // The other language's link carries the state in its fragment, which is read once then removed.
   if (telephone(testInfo)) await page.locator(".navigation-compacte > summary").click();
@@ -308,6 +445,7 @@ test("carte : l'état se garde sans rien écrire dans le navigateur, d'une langu
   await pret(page);
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
   await expect(panneau(page).getByRole("status")).toHaveText(dit("en", "Ille-et-Vilaine", 24, 25));
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
 
   // A page of the site, then the back button: the map is where it was left.
   await panneau(page).locator(".carte-communes").getByRole("link", { name: "Rennes" }).click();
@@ -358,10 +496,10 @@ test("carte : la page anglaise parle anglais, de la légende aux boutons", async
   for (const palier of en.carteTerritoires.commun.paliers)
     await expect(page.locator(".legende-classes")).toContainText(palier);
   await expect(page.getByRole("button", { name: en.carteTerritoires.carte.zoomer })).toBeVisible();
-  await expect(page.getByRole("heading", { name: en.carteLire.titre })).toBeVisible();
+  await expect(page.locator(".carte-lire > summary")).toHaveText(en.carteLire.titre);
   await expect(page.getByLabel(en.carteTerritoires.commun.recherche.libelle)).toBeVisible();
-  await expect(page.locator(".carte-zone .releve-note")).toContainText(/zoom|Zoom/);
-  await expect(page.locator("figcaption")).toContainText(TERR.en.fond);
+  await expect(page.locator(".carte-lire-corps")).toContainText(en.carteLire.usage);
+  await expect(page.locator(".carte-credit")).toContainText(TERR.en.fond);
   await expect(page.locator("main")).not.toContainText(fr.carteTerritoires.carte.regions);
 });
 
@@ -369,7 +507,7 @@ for (const [langue, racine] of [
   ["fr", "/territoires"],
   ["en", "/en/territoires"],
 ] as const) {
-  test(`carte (${langue}) : axe, aucun défilement horizontal et un tableau équivalent à chaque niveau`, async ({
+  test(`carte (${langue}) : axe, aucun défilement horizontal et une liste équivalente à chaque niveau`, async ({
     page,
   }) => {
     await page.goto(racine);
@@ -389,16 +527,19 @@ for (const [langue, racine] of [
       expect(largeur, etape).toBeLessThanOrEqual(visible ?? 0);
     };
     await sans("France");
-    // For a reader who does not see the map: the régions in a table, with their figures.
-    await expect(page.getByRole("table", { name: TERR[langue].regions })).toBeVisible();
-    await expect(page.locator("table.releve-table thead th")).toHaveCount(3);
+    // For a reader who does not see the map: the régions in one list, with their figures.
+    await expect(panneau(page).locator("ul.carte-liste")).toBeVisible();
+    await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(D[langue].carte.regions);
     await page.locator("#t-35").click();
     await sans("région");
+    await bouton(page, D[langue].carte.descendre.departements(formats(langue).nombre(2))).click();
     await bouton(page, /^Ille-et-Vilaine/).click();
+    await bouton(page, D[langue].carte.descendre.communes).click();
     await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
     await sans("département");
     // A figure is never told by the colour alone: every territory's row of the panel has its words.
-    await page.getByRole("button", { name: D[langue].carte.recentrer }).click();
+    await fil(page).getByRole("button", { name: D[langue].carte.racine }).click();
+    await expect(panneau(page).locator(".carte-ligne").first()).toBeVisible();
     for (const ligne of await panneau(page).locator(".carte-ligne").all()) {
       await expect(ligne.locator(".carte-ligne-chiffre")).toContainText(/\d/);
     }
@@ -443,7 +584,8 @@ test("carte : un double clic zoome et ne choisit rien, un clic simple choisit", 
   await page.locator("#t-35").dblclick();
   await page.waitForTimeout(700);
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  // A single click still chooses it.
+  // Down to the départements, a single click chooses one.
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await page.locator("#t-35").click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
 });
@@ -542,7 +684,9 @@ test("carte : si la liste des communes ne se charge pas, le panneau le dit et pr
   await page.goto("/territoires");
   await pret(page);
   await page.locator("#t-35").click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
   const t = fr.carteTerritoires.commun.recherche;
   await expect(panneau(page).getByRole("heading", { level: 4 })).toHaveText(t.erreur);
   // A new try while the file is still down: the same words.
@@ -574,39 +718,74 @@ test("carte : un département choisi avant l'arrivée de l'index attend l'index,
   await page.goto("/territoires");
   await pret(page);
   await page.locator("#t-35").click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
   await bouton(page, /^Ille-et-Vilaine/).click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
   await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
   expect(await page.evaluate(() => (window as unknown as { __chargementVu: boolean }).__chargementVu)).toBe(false);
 });
 
-test("carte : une région d'outre-mer choisie ne laisse aucune forme d'un autre territoire autour d'elle", async ({
+test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de la France (clic, toucher, clavier)", async ({
   page,
+  hasTouch,
 }) => {
   await page.goto("/territoires");
   await pret(page);
   const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer });
-  const normandie = page.locator('.carte-terr-forme[data-reg="28"]').first();
-  const martinique = page.locator("#t-972");
+  const medaillon = groupe.getByRole("button", { name: "Guadeloupe" });
+  const grande = page.locator('svg.carte-outre[data-grand="971"]');
+  const titre = panneau(page).getByRole("heading", { level: 3 });
   const visibilite = (cible: ReturnType<Page["locator"]>) => cible.evaluate((e) => getComputedStyle(e).visibility);
-  // Nothing chosen: the whole map is drawn.
-  await expect(svg(page)).toHaveAttribute("data-outre", "non");
-  expect(await visibilite(normandie)).toBe("visible");
-  // Guadeloupe: the frame holds the inset stacked under it (Martinique) and metropolitan France beside them, none drawn.
-  await groupe.getByRole("button", { name: "Guadeloupe" }).click();
-  await expect(svg(page)).toHaveAttribute("data-outre", "oui");
-  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
-  await expect.poll(() => visibilite(normandie)).toBe("hidden");
-  await expect.poll(() => visibilite(martinique)).toBe("hidden");
-  await expect.poll(() => visibilite(page.locator("#t-971"))).toBe("visible");
-  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("hidden");
-  // A métropolitan région: the shapes around it are back, pale, to be chosen.
-  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
+  const recentrer = page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer });
+  // Nothing chosen: the map of France is drawn, no large picture.
+  expect(await visibilite(svg(page))).toBe("visible");
+  expect(await visibilite(grande)).toBe("hidden");
+  // The keyboard: the medallion is a button, Tab leads to it, Enter chooses it.
+  await medaillon.focus();
+  await page.keyboard.press("Enter");
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect(medaillon).toHaveAttribute("aria-current", "true");
+  await expect.poll(() => visibilite(grande)).toBe("visible");
+  await expect.poll(() => visibilite(svg(page))).toBe("hidden");
+  // The large picture stands where the map of France stood (same height, same centre): nothing moves.
+  const [a, b] = [await svg(page).boundingBox(), await grande.boundingBox()];
+  expect(Math.abs((a?.y ?? 0) - (b?.y ?? 99))).toBeLessThan(1);
+  expect(Math.abs((a?.height ?? 0) - (b?.height ?? 99))).toBeLessThan(1);
+  expect(Math.abs((a?.x ?? 0) + (a?.width ?? 0) / 2 - ((b?.x ?? 99) + (b?.width ?? 0) / 2))).toBeLessThan(1);
+  // The zoom has nothing to do on it: « − » and « + » are dimmed; « Recentrer » goes back to the whole of France.
+  for (const nom of [fr.carteTerritoires.carte.zoomer, fr.carteTerritoires.carte.dezoomer]) {
+    await expect(page.getByRole("button", { name: nom, exact: true })).toHaveAttribute("aria-disabled", "true");
+  }
+  await expect(recentrer).not.toHaveAttribute("aria-disabled", "true");
+  await recentrer.click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await expect.poll(() => visibilite(svg(page))).toBe("visible");
+  await expect.poll(() => visibilite(grande)).toBe("hidden");
+  await expect(recentrer).toHaveAttribute("aria-disabled", "true");
+  // A click, or a tap, anywhere on the medallion (the frame as well as the shape): the same.
+  if (hasTouch) await medaillon.tap();
+  else await medaillon.click();
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect.poll(() => visibilite(grande)).toBe("visible");
+  // Going down to the communes is a button, and keeps the large picture; the trail brings the map of France back.
+  await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(1);
+  await expect.poll(() => visibilite(grande)).toBe("visible");
+  await fil(page).getByRole("button", { name: fr.carteTerritoires.carte.racine }).click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
   await page.locator("#t-35").click();
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  await expect(svg(page)).toHaveAttribute("data-outre", "non");
-  await expect.poll(() => visibilite(normandie)).toBe("visible");
-  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("visible");
+  await expect(titre).toHaveText("Bretagne");
+  await expect.poll(() => visibilite(svg(page))).toBe("visible");
+  await expect.poll(() => visibilite(grande)).toBe("hidden");
+});
+
+test("carte : la page d'une région d'outre-mer s'ouvre sur son territoire en grand", async ({ page }) => {
+  await page.goto("/regions/01-guadeloupe");
+  await pret(page);
+  await expect(page.locator('svg.carte-outre[data-grand="971"]')).toHaveCSS("visibility", "visible");
+  await expect(svg(page)).toHaveCSS("visibility", "hidden");
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Guadeloupe");
 });
 
 test("carte : la page d'un département a déjà la liste de ses communes : rien n'est chargé, aucun « Chargement »", async ({

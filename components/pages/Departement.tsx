@@ -4,9 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
-import { CommentLire } from "@/components/territoires/CommentLire";
 import { Domaines } from "@/components/territoires/Domaines";
-import { Legende } from "@/components/territoires/Legende";
 import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -103,18 +101,13 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
       {surLaCarte ? (
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>
-          <Legende langue={langue} sansPart={parts === null} />
-          <figure className="releve" role="figure" aria-label={t.fond}>
-            <CarteDescente
-              langue={langue}
-              index={territoires}
-              parts={parts}
-              depart={{ region: departement.region, dep: code }}
-              communes={fichier.communes.map((c) => ({ code: c.code, nom: c.nom, n: c.domaines.length }))}
-            />
-            <figcaption className="releve-note">{t.fond}</figcaption>
-          </figure>
-          <CommentLire langue={langue} sansPart={parts === null} />
+          <CarteDescente
+            langue={langue}
+            index={territoires}
+            parts={parts}
+            depart={{ region: departement.region, dep: code }}
+            communes={fichier.communes.map((c) => ({ code: c.code, nom: c.nom, n: c.domaines.length }))}
+          />
         </section>
       ) : null}
       <section className="releve" aria-labelledby="departement-conseil">

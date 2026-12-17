@@ -1,18 +1,22 @@
 // The territories' map that descends (chantier 4, 04/12/2026): the arithmetic of the view (wheel, pinch, framing) and the
 // boxes of the territories on the base map.
 import { describe, expect, it } from "vitest";
+import fond from "@/lib/carte/fond-de-carte.json";
 import {
   adoucir,
   borner,
+  boiteSurLePlan,
   cadrer,
   dansLePlan,
   entre,
+  memeVue,
+  planEntier,
   validerVue,
   zoomDe,
   zoomerAutour,
   ZOOM_MAX,
 } from "@/components/territoires/vue-carte";
-import { boiteDeChemins, territoiresCarte } from "@/lib/donnees/carte-territoires";
+import { boiteDeChemins, estOutreMer, PLAN_METROPOLE, territoiresCarte } from "@/lib/donnees/carte-territoires";
 import { lireIndexTerritoires } from "@/lib/donnees/territoires";
 
 const PLAN = { l: 2000, h: 1567 };
@@ -29,9 +33,53 @@ describe("the view of the map", () => {
   it("never goes past the whole plane nor closer than a sixtieth of it", () => {
     expect(borner({ x: 0, y: 0, w: 5000 }, PLAN).w).toBe(2000);
     expect(borner({ x: 0, y: 0, w: 1 }, PLAN).w).toBeCloseTo(2000 / ZOOM_MAX);
+    // Never a view outside the plane: the frame is always full of map (chantier 8, F, rule 5).
     const v = borner({ x: -9000, y: 9000, w: 500 }, PLAN);
-    expect(v.x).toBeGreaterThanOrEqual(-2000 * 0.04);
-    expect(v.y).toBeLessThanOrEqual(1567 * 1.04);
+    expect(v.x).toBe(0);
+    expect(v.y).toBeCloseTo(1567 - (500 * 1567) / 2000);
+    const w = borner({ x: 9000, y: -9000, w: 500 }, PLAN);
+    expect(w.x).toBe(2000 - 500);
+    expect(w.y).toBe(0);
+  });
+
+  it("keeps the same rules on a plane that does not start at the origin", () => {
+    const plan = { x0: 300, y0: 10, l: 1000, h: 800 };
+    expect(planEntier(plan)).toEqual({ x: 300, y: 10, w: 1000 });
+    const v = borner({ x: 0, y: 0, w: 400 }, plan);
+    expect(v).toEqual({ x: 300, y: 10, w: 400 });
+    const f = borner({ x: 5000, y: 5000, w: 400 }, plan);
+    expect(f.x).toBe(300 + 1000 - 400);
+    expect(f.y).toBe(10 + 800 - 320);
+    expect(validerVue([300, 10, 400], plan)).toEqual({ x: 300, y: 10, w: 400 });
+    expect(validerVue([100, 10, 400], plan)).toBeNull();
+    expect(validerVue([300, 10, 1000], plan)).toEqual({ x: 300, y: 10, w: 1000 });
+  });
+
+  it("knows whether a box is on the plane (an overseas inset is not) and whether a view is where a level puts it", () => {
+    expect(boiteSurLePlan([800, 600, 100, 60], PLAN_METROPOLE)).toBe(true);
+    expect(boiteSurLePlan([20, 20, 300, 289], PLAN_METROPOLE)).toBe(false);
+    expect(memeVue({ x: 100, y: 100, w: 1000 }, { x: 102, y: 99, w: 1001 })).toBe(true);
+    expect(memeVue({ x: 100, y: 100, w: 1000 }, { x: 140, y: 100, w: 1000 })).toBe(false);
+    expect(memeVue({ x: 100, y: 100, w: 1000 }, { x: 100, y: 100, w: 500 })).toBe(false);
+  });
+
+  it("draws the metropole alone on its plane: every outline of the mainland is inside it, no overseas one is", () => {
+    const [x0, y0, l, h] = [PLAN_METROPOLE.x0, PLAN_METROPOLE.y0, PLAN_METROPOLE.l, PLAN_METROPOLE.h];
+    for (const d of fond.departements) {
+      const boite = boiteDeChemins([d.d]);
+      expect(boite).not.toBeNull();
+      const [x, y, bl, bh] = boite ?? [0, 0, 0, 0];
+      if (estOutreMer(d.code)) {
+        expect(x + bl).toBeLessThan(x0);
+      } else {
+        expect(x).toBeGreaterThanOrEqual(x0);
+        expect(y).toBeGreaterThanOrEqual(y0);
+        expect(x + bl).toBeLessThanOrEqual(x0 + l);
+        expect(y + bh).toBeLessThanOrEqual(y0 + h);
+      }
+    }
+    // Every overseas département has its medallion (its inset box on the base map).
+    expect(fond.encarts.map((e) => e.code).sort()).toEqual(fond.departements.filter((d) => estOutreMer(d.code)).map((d) => d.code).sort());
   });
 
   it("zooms around a point so that the point stays where it is on screen", () => {

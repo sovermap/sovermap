@@ -826,7 +826,8 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
     await page.locator(".navigation-compacte > summary").click();
   }
   await page.getByRole("button", { name: fr.globe.recentrer }).click();
-  await saisir(page.getByLabel(fr.recherche.libelle), "serv");
+  // On a phone the closed menu's panel holds a field of the same name, once the search is loaded: the one in sight.
+  await saisir(page.getByLabel(fr.recherche.libelle).filter({ visible: true }), "serv");
   await page.locator(".recherche-resultats a", { hasText: "service.example" }).click();
   await page.waitForURL("**/radiographie/service.example");
   await page.getByRole("link", { name: fr.radiographie.modes.expert, exact: true }).click();
@@ -837,6 +838,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await page.goto("/territoires");
   await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
   await page.locator("#t-35").click();
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.descendre.departements("2") }).click();
   await page.getByRole("button", { name: /^Ille-et-Vilaine/ }).click();
   await saisir(page.getByLabel(fr.carteTerritoires.commun.recherche.libelle), "renn");
   await expect(page.locator(".recherche-commune .recherche-resultats")).toContainText("Rennes");

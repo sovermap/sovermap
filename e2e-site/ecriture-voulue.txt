@@ -28,3 +28,18 @@
 /en/qualite
 /donnees
 /en/donnees
+# 17/12/2026 (soir) : le menu de l’en-tête (touches, colonne verticale sous la famille ouverte, panneau du téléphone), les
+# drapeaux des langues plus petits et plus pâles, les flèches des touches de l’accueil et ses deux touches « Les enjeux » et
+# « La méthode » : toutes les pages changent d’en-tête et l’accueil change de place, voulu (chantier 8, E.3 et E.4).
+/
+/en
+/donnees
+/en/donnees
+/ministeres
+/en/ministeres
+/societes
+/en/societes
+/qualite
+/en/qualite
+/radiographie/service.example
+/en/radiographie/service.example

@@ -33,12 +33,21 @@ test.beforeEach(({}, info) => {
   test.skip(!telephone(info), "le menu compact n'existe qu'au téléphone");
 });
 
-test("menu : plein écran, opaque, la page bloquée, la page courante marquée, le focus dedans", async ({ page }) => {
+test("menu : tout l'écran sous l'en-tête, opaque, la page bloquée, la page courante marquée, le focus dedans", async ({
+  page,
+}) => {
   await aller(page, "/societes");
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   const ecran = page.viewportSize()!;
-  expect(await panneau(page).boundingBox()).toEqual({ x: 0, y: 0, width: ecran.width, height: ecran.height });
+  // The panel fills the screen under the header, whose lens and button stay above it (chantier 8, second round).
+  const entete = await page.locator("header.entete").evaluate((e) => e.getBoundingClientRect().bottom);
+  expect(await panneau(page).boundingBox()).toEqual({
+    x: 0,
+    y: entete,
+    width: ecran.width,
+    height: ecran.height - entete,
+  });
   // Nothing of the page shows or is reached through it; its own button stays above it.
   const dessus = await page.evaluate(
     ([l, h]) => !!document.elementFromPoint(l! / 2, h! - 5)?.closest(".navigation-compacte > .navigation"),
@@ -55,14 +64,18 @@ test("menu : plein écran, opaque, la page bloquée, la page courante marquée, 
     .evaluateAll((liens) =>
       liens.map((a) => [a.textContent, a.getBoundingClientRect().width, a.getBoundingClientRect().height] as const),
     );
-  expect(cibles.length).toBeGreaterThanOrEqual(15);
+  // The button and the thirteen pages of the three families (the language switch is at the foot of the menu, apart).
+  expect(cibles.length).toBeGreaterThanOrEqual(14);
   expect(cibles.filter(([, largeur, hauteur]) => largeur < 48 || hauteur < 48)).toEqual([]);
   expect(await panneau(page).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   for (let i = 0; i < 25; i++) {
     await page.keyboard.press("Tab");
     expect(
       await page.evaluate(
-        () => document.activeElement === document.body || !!document.activeElement?.closest(".navigation-compacte"),
+        // The lens stays alive beside the open menu (it puts the focus in the field): the focus may turn round to it.
+        () =>
+          document.activeElement === document.body ||
+          !!document.activeElement?.closest(".navigation-compacte, .touche-loupe"),
       ),
       `focus après ${i + 1} tabulations`,
     ).toBe(true);
@@ -151,4 +164,20 @@ test("menu : la langue changée depuis le menu, « retour » revient à la page 
   expect(await ouvert(page)).toBeNull();
   await page.goBack();
   await page.waitForURL("**/methode");
+});
+
+test("menu : sous un en-tête à moitié défilé, le panneau commence où l'en-tête finit", async ({ page }) => {
+  await aller(page, "/societes");
+  await page.evaluate(() => window.scrollTo(0, 30));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(30);
+  await sommaire(page).click();
+  await expect(panneau(page)).toBeVisible();
+  const [entete, haut] = await page.evaluate(() => [
+    document.querySelector("header.entete")!.getBoundingClientRect().bottom,
+    document.querySelector(".navigation-compacte > .navigation")!.getBoundingClientRect().top,
+  ]);
+  expect(
+    Math.abs((haut ?? 0) - (entete ?? 0)),
+    "aucune bande de page entre l'en-tête et le panneau",
+  ).toBeLessThanOrEqual(1);
 });

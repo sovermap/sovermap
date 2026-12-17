@@ -16,7 +16,17 @@ const TRAJETS = [
   // Back to the home page, whose globe places its plates in the browser.
   ["/societes", "/"],
 ] as const;
-const CHARGEMENTS = ["/", "/pays/etats-unis", "/societes", "/radiographie/service.example", "/en"] as const;
+// The pages of the territories' map arrive with what is chosen on them: the outline, the medallions' mark.
+const CHARGEMENTS = [
+  "/",
+  "/pays/etats-unis",
+  "/societes",
+  "/radiographie/service.example",
+  "/en",
+  "/regions/53-bretagne",
+  "/regions/01-guadeloupe",
+  "/departements/35-ille-et-vilaine",
+] as const;
 
 /** The compositor's frames while `agir` runs and two seconds after it. */
 async function filmer(page: Page, agir: () => Promise<unknown>): Promise<string[]> {
@@ -152,6 +162,11 @@ for (const [depuis, vers] of TRAJETS) {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
     await page.goto(depuis);
     await page.evaluate(() => document.fonts.ready);
+    // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
+    if (depuis === "/territoires") {
+      await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
+      await page.locator("#t-35").click();
+    }
     const liens = page.locator(`a[href="${vers}"]`);
     // A link in the menu: the lists around it that this screen shows are opened, the outer one first.
     if ((await liens.filter({ visible: true }).count()) === 0)

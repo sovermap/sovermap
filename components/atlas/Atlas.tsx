@@ -9,6 +9,8 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { Recherche } from "@/components/recherche/Recherche";
+import { Demarche } from "@/components/atlas/Demarche";
+import { Entrees } from "@/components/atlas/Entrees";
 import { jsonLdSite } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
 import { Globe } from "@/components/globe/Globe";
@@ -33,18 +35,27 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
         {titre.mereNonTrouveePourcent > 0 ? <li>{t.mereNonTrouvee(pc(titre.mereNonTrouveePourcent))}</li> : null}
         <li>{t.nonDetermine(pc(titre.nonDeterminePourcent))}</li>
       </ul>
-      <ul className="atlas-sous-chiffres" aria-label={t.sousChiffres}>
-        {c.sousChiffreGouvFr === null ? null : (
-          <li>{t.gouvFr(pc(c.sousChiffreGouvFr.auMoinsPourcent), nombre(c.sousChiffreGouvFr.domaines))}</li>
-        )}
-        {c.serveursDeNoms === null ? null : (
-          <li>{t.serveursDeNoms(pc(c.serveursDeNoms.auMoinsPourcent), nombre(c.serveursDeNoms.domaines))}</li>
-        )}
-        {c.messagerie === null ? null : (
-          <li>{t.messagerie(pc(c.messagerie.auMoinsPourcent), nombre(c.messagerie.domaines))}</li>
-        )}
-      </ul>
     </section>
+  );
+}
+
+/** The three small figures (.gouv.fr, name servers, mail), on a line of their own under the headline figure. */
+function SousChiffres({ c, langue }: { c: Chiffres; langue: Langue }) {
+  const t = dictionnaire(langue).atlas;
+  const { nombre, pourcent } = formats(langue);
+  const pc = (n: number) => pourcent(n, 1);
+  return (
+    <ul className="atlas-sous-chiffres" aria-label={t.sousChiffres}>
+      {c.sousChiffreGouvFr === null ? null : (
+        <li>{t.gouvFr(pc(c.sousChiffreGouvFr.auMoinsPourcent), nombre(c.sousChiffreGouvFr.domaines))}</li>
+      )}
+      {c.serveursDeNoms === null ? null : (
+        <li>{t.serveursDeNoms(pc(c.serveursDeNoms.auMoinsPourcent), nombre(c.serveursDeNoms.domaines))}</li>
+      )}
+      {c.messagerie === null ? null : (
+        <li>{t.messagerie(pc(c.messagerie.auMoinsPourcent), nombre(c.messagerie.domaines))}</li>
+      )}
+    </ul>
   );
 }
 
@@ -81,8 +92,12 @@ export async function Atlas({ langue }: { langue: Langue }) {
         <div className="atlas-texte">
           <h1 className="question">{d.site.titreAccueil}</h1>
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }}
+          />
           <ChiffreTitre c={chiffres} langue={langue} />
+          <Demarche langue={langue} />
         </div>
         <div className="atlas-globe-bloc">
           <div className="atlas-globe">
@@ -98,6 +113,12 @@ export async function Atlas({ langue }: { langue: Langue }) {
           <Recherche langue={langue} />
         </div>
       </div>
+      <Entrees
+        langue={langue}
+        cles={["ministeres", "societes", "territoires", "demarches", "pays", "donnees"]}
+        classe="entrees-grille"
+      />
+      <SousChiffres c={chiffres} langue={langue} />
       <section className="releve" aria-labelledby="atlas-tableau">
         <h2 id="atlas-tableau">{t.tableau}</h2>
         <p className="releve-note">{t.tableauBase}</p>

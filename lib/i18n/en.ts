@@ -47,8 +47,11 @@ export const en = {
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Main navigation",
-      /** The compact menu's button, on a phone (DESIGN.md § 9). */
+      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
       menu: "Menu",
+      fermer: "Close",
+      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
+      rechercher: "Search",
       /** The breadcrumb's first crumb, on every page but the home page itself. */
       accueil: "Home",
       /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
@@ -807,6 +810,33 @@ export const en = {
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_EN.atlas,
+  /**
+   * The home page's way in (chantier 8, E.3 and H.2): three sentences that say what is measured, how, and why it matters,
+   * with a link to the stakes and one to the method; and the main entrances, each in one short line.
+   */
+  accueil: {
+    demarche: {
+      mesure:
+        "Every day, Sovermap records, for each French government website, who hosts or delivers it, which parent company that operator depends on, and the country of both headquarters.",
+      comment:
+        "It queries the public DNS and links each operator to its parent company from public sources, and never connects to the websites.",
+      enjeu: "The country where a company is headquartered can decide which law applies to the data it holds.",
+      lienEnjeux: "The stakes",
+      lienMethode: "The method",
+    },
+    entrees: {
+      titre: "Explore",
+      nom: { pays: "Countries of headquarters" },
+      phrase: {
+        ministeres: "Who serves the websites of each ministry and each State service.",
+        societes: "The companies and bodies that serve the websites, and their parent companies.",
+        territoires: "The websites of regions, departments, communes and groups of communes, on a map.",
+        demarches: "The most used online procedures, and who serves their address.",
+        pays: "The globe, and the table of the countries where the headquarters are.",
+        donnees: "The day’s files, to download and reuse freely.",
+      },
+    },
+  },
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_EN.recherche,
   /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
@@ -817,7 +847,7 @@ export const en = {
       "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
     hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
     usage:
-      "Choose a territory on the map, or with the keyboard in the list beside it, to see its figures and go down to the communes; on a phone, two fingers zoom and move the map.",
+      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom and move the map; “Recenter” puts it back.",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
