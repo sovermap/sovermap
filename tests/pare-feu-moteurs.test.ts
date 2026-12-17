@@ -233,7 +233,7 @@ describe("the firewall never refuses or challenges a search engine's robot (chan
     // Their networks are shared with other clients (Microsoft's, Amazon's): sparing them by network would spare those too.
     for (const moteur of MOTEURS.filter((m) => !m.google)) {
       const requete: Requete = { chemin: "/ministeres/interieur", agent: moteur.agent, as: moteur.as };
-      expect(groupesQuiPrennent(URGENCE, requete), moteur.nom).toEqual([0]);
+      expect(groupesQuiPrennent(URGENCE, requete), moteur.nom).toEqual([0, 1]);
     }
   });
 
@@ -245,10 +245,14 @@ describe("the firewall never refuses or challenges a search engine's robot (chan
     // visit, refused by (b). The real one, from Google's network: neither.
     const copie: Requete = { chemin: "/communes/75056", agent, as: 16276 };
     expect(groupesQuiPrennent(DEFI, copie)).toEqual([1]);
-    expect(groupesQuiPrennent(URGENCE, copie)).toEqual([0]);
+    expect(groupesQuiPrennent(URGENCE, copie)).toEqual([1]);
     const vraie_: Requete = { chemin: "/communes/75056", agent, as: Number(AS_GOOGLE) };
     expect(groupesQuiPrennent(DEFI, vraie_)).toEqual([]);
     expect(groupesQuiPrennent(URGENCE, vraie_)).toEqual([]);
+    // Google's network carries other clients too (a script hosted there): with another agent, it is not spared either.
+    const hebergee: Requete = { chemin: "/communes/75056", agent: CHROME_PERIME, as: Number(AS_GOOGLE) };
+    expect(groupesQuiPrennent(DEFI, hebergee)).toEqual([0]);
+    expect(groupesQuiPrennent(URGENCE, hebergee)).toEqual([0]);
     // A network that Google does not use, with no agent of Google's: the challenge still takes a stale Chrome.
     expect(groupesQuiPrennent(DEFI, { chemin: "/communes/75056", agent: CHROME_PERIME, as: 16276 })).toEqual([0, 1]);
   });
@@ -279,6 +283,6 @@ describe("the firewall never refuses or challenges a search engine's robot (chan
       expect(groupesQuiPrennent(PERMANENTE, requete).length, JSON.stringify(requete)).toBeGreaterThan(0);
     }
     // The emergency rule (b) refuses a page that the waiting page does not serve, for any other client.
-    expect(groupesQuiPrennent(URGENCE, { chemin: "/ministeres/interieur", agent: "curl/8.0" })).toEqual([0]);
+    expect(groupesQuiPrennent(URGENCE, { chemin: "/ministeres/interieur", agent: "curl/8.0" })).toEqual([0, 1]);
   });
 });
