@@ -1774,35 +1774,38 @@
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
-    max-width: 42rem;
   }
 
-  .demarche p {
-    margin: 0;
-    font-size: var(--text-base);
-    line-height: 1.55;
-  }
-
+  /* Two keys side by side (the stakes, the method): a plate each, the name in the title face and a drawn arrow; under the
+     pointer the edge darkens and the arrow takes the accent, nothing moves (DESIGN.md §7). */
   .demarche-liens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.625rem 0 0;
+  }
+
+  .contenu a.demarche-lien:not(.bouton):not(.etiquette-pays) {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .demarche-liens a {
-    display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-trait);
+    border-radius: var(--radius-plaque);
+    background-color: var(--color-plaque);
+    box-shadow: inset 0 1px 0 var(--color-reflet);
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
     font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
   }
 
-  .entrees-liste {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .contenu a.demarche-lien:not(.bouton):not(.etiquette-pays):hover {
+    border-color: var(--color-trait-fort);
   }
 
   /* An entrance is one link: its name, one line, and an arrow that is drawn, never written (DESIGN.md §5). Under the
