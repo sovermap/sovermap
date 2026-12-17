@@ -5,7 +5,7 @@ import { origineDuSite } from "@/lib/site";
 import { Partager } from "./Partager";
 
 /**
- * « Citer cette page » (the owner's point 13, § 10): the page's title, the date of the data it shows and its canonical
+ * « Citer cette page »: the page's title, the date of the data it shows and its canonical
  * address, as plain text rendered by the server; then « Partager », the browser's own share sheet when it has one.
  * Nothing written in the browser. In the page's language (plan K): its words, its date, its address.
  */

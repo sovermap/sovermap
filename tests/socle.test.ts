@@ -31,7 +31,7 @@ describe("security headers", () => {
     expect(headers(true)["X-Robots-Tag"]).toBeUndefined();
   });
 
-  it("ask for HTTPS for two years, the subdomains too from the launch only, never preloaded (MEGA C3, C.5)", () => {
+  it("ask for HTTPS for two years, the subdomains too from the launch only, never preloaded", () => {
     expect(headers(false)["Strict-Transport-Security"]).toBe("max-age=63072000");
     expect(headers(false, true)["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
     expect(headers(true, true)["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains");
@@ -50,7 +50,7 @@ describe("site", () => {
     expect(servedVersion({})).toBe("local");
     expect(servedVersion({ VERCEL_GIT_COMMIT_SHA: "pas-un-sha" })).toBe("local");
   });
-  it("falls back on GITHUB_SHA when Vercel's variable is absent or empty (the deployment workflow, MEGA C3, B.5)", () => {
+  it("falls back on GITHUB_SHA when Vercel's variable is absent or empty (the deployment workflow)", () => {
     const sha = "0123456789abcdef0123456789abcdef01234567";
     expect(servedVersion({ GITHUB_SHA: sha })).toBe("0123456");
     expect(servedVersion({ VERCEL_GIT_COMMIT_SHA: "", GITHUB_SHA: sha })).toBe("0123456");

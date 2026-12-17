@@ -1,4 +1,4 @@
-// The monthly check of the pinned copies (the owner's answer to point 13, § 8): what is pinned is read from the
+// The monthly check of the pinned copies: what is pinned is read from the
 // repository's own files, what is newer from each source's answer (made-up answers here: no network in the tests).
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

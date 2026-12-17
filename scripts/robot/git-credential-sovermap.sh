@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Git credential helper of the Sovermap robot (MEGA C3, B.2). Answers only « get », and only for
+# Git credential helper of the Sovermap robot. Answers only « get », and only for
 # protocol=https, host=github.com and a path that starts with sovermap/ (credential.useHttpPath true).
 # Anything else: no answer at all. The token is made by jeton.mjs, as in ghs.sh, and kept nowhere.
 set -euo pipefail

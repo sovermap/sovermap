@@ -1,4 +1,4 @@
-// The production's workflow (MEGA C3, B.5 and E.7), read as text so that a later edit cannot drop a guard silently:
+// The production's workflow, read as text so that a later edit cannot drop a guard silently:
 // the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
 // the daily run deploys only when the production serves another commit than main's.
 import { existsSync, readFileSync } from "node:fs";

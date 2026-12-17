@@ -1,4 +1,4 @@
-// The CI's job « mots-interdits » (MEGA C3, B.1 point 3): the forbidden words and the old repository's hashes, read
+// The CI's job « mots-interdits »: the forbidden words and the old repository's hashes, read
 // from the secret PRIVE_MOTS, are searched in the tree, in the new commits (their hash, author, committer, message) and
 // in the pull request's title, text and branch. No dependency, no token: it prints numbers only, never a value nor a
 // place (the log of a public repository is public). Without the secret (a pull request of a fork), it

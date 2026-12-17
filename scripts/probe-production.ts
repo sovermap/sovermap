@@ -9,14 +9,13 @@
 //      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, the English pages included, and
 //      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones (plan K);
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
-//   6. each --alias (www, http, the project's default address: MEGA C3, C.6) sends to the same page of the origin,
+//   6. each --alias (www, http, the project's default address) sends to the same page of the origin,
 //      by permanent redirects (308), in two hops at most.
 // The two switches of the site are separate (SITE_PUBLIC, then SITE_INDEXING), and so are the two options.
 // Politeness (brief § 0.2, point 01 of chantier 2): one pass at a time, at least one second between two requests. When
 // Vercel answers with its « Security Checkpoint » (403, x-vercel-mitigated: challenge), the probe stops at once and
 // exits with code 3: neither green nor red; the same list is then asked in Edge (npm run porte:navigateur), and the
 // probe runs again at least 30 minutes later.
-// Adapted from a generic tool of another project of the owner.
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { ANCIENNES_ADRESSES } from "../lib/anciennes-adresses";
@@ -212,8 +211,7 @@ async function main() {
         }),
       );
     }
-    // Behind an open door, the legal notices name the publisher, and stay out of the indexes, in both languages (the
-    // owner's point 05; plan K).
+    // Behind an open door, the legal notices name the publisher, and stay out of the indexes, in both languages.
     for (const page of MENTIONS) {
       const mentions = await get(`${origin}${page.chemin}`);
       problems.push(

@@ -1,4 +1,4 @@
-// Does a start of the day's collection remain possible? (the owner's answer to point 12, 04/12/2026): the job « alerter »
+// Does a start of the day's collection remain possible? (04/12/2026): the job « alerter »
 // of collecte.yml opens the issue « Collecte bloquée » and sends its e-mail only when none does.
 //   node scripts/controle/depart-possible.mjs <jour AAAA-MM-JJ> <commit> <maintenant ISO> <executions.json> <caches.json>...
 // <caches.json>: one or more `gh cache list --key <prefix of the day> --json key,createdAt` (the job lists the four prefixes of

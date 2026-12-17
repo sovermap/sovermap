@@ -1,4 +1,4 @@
-// The forbidden words and the public identity (MEGA C3, B.1 points 2 and 3, and § 0.9), as pure functions without any
+// The forbidden words and the public identity, as pure functions without any
 // dependency, shared by `npm run scan:prive` (on the PC), the CI's job « mots-interdits » and the local pre-push guard.
 // The list itself is never in the repository: on the PC, the folder `.prive/` (ignored by Git); in the CI, the secret
 // PRIVE_MOTS. A result is a number or a place, never a value.
@@ -201,7 +201,7 @@ export function texteDe(octets) {
 }
 
 /**
- * The only identities allowed to sign a public commit (MEGA C3, § 0.9): the robot, the GitHub Actions robot,
+ * The only identities allowed to sign a public commit: the robot, the GitHub Actions robot,
  * Dependabot and GitHub itself, each with its own no-reply address. A name and an address that do not belong together
  * are refused. Assembled at run time, so that the file holds no full address.
  */

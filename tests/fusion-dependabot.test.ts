@@ -1,4 +1,4 @@
-// The automatic merge of Dependabot (A.5; the owner's answer to point 10, Q4 B), read as text so that a later edit
+// The automatic merge of Dependabot, read as text so that a later edit
 // cannot widen it silently: it only turns GitHub's automatic merge on, in squash and with a fixed message, for npm's
 // patch and minor versions opened by Dependabot in this repository; never a major version, never an update of GitHub
 // Actions; the action that reads the update never holds the right to write (the fresh review of PR 26).

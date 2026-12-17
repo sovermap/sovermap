@@ -1,4 +1,4 @@
-// The alert and the daily check (MEGA C3, E.7), read as text so that a later edit cannot drop a guard silently: the
+// The alert and the daily check, read as text so that a later edit cannot drop a guard silently: the
 // alert fails when Cloudflare delivers nothing and never shows the address; the probe of the production runs without
 // any token, and an unchecked production is said (the fresh review of PR 5).
 import { readFileSync } from "node:fs";

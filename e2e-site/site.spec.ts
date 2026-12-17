@@ -45,12 +45,12 @@ const ROBOTS: [string, string][] = [
   ["/departements/35-ille-et-vilaine", "index, follow"],
   ["/communes/35238-rennes", "noindex, follow"],
   ["/groupements/200000001-metropole-exemple", "noindex, follow"],
-  // The legal notices name the publisher (the owner's point 05): out of the indexes, their links still followed.
+  // The legal notices name the publisher: out of the indexes, their links still followed.
   ["/mentions-legales", "noindex, follow"],
   ["/a-propos", "index, follow"],
 ];
 
-// The publisher's name (the owner's point 05, (2)(c)): the made-up one of playwright.site.config.ts, on the legal
+// The publisher's name: the made-up one of playwright.site.config.ts, on the legal
 // notices and nowhere else: not in another page, nor in the sitemaps, the Atom feed or llms.txt.
 test("le nom de l'éditeur n'est que sur les mentions légales, en français et en anglais", async ({ page, request }) => {
   // Every page of the list, in both languages since plan K: more than the default 30 seconds.
@@ -928,7 +928,7 @@ test("plans du site : les pages qui répondent y sont, en français et en anglai
     expect(entree, page.chemin).toContain(`hreflang="en" href="http://localhost:3101/en${page.chemin}"`);
     expect(entree, page.chemin).toContain(`hreflang="x-default" href="http://localhost:3101${page.chemin}"`);
   }
-  // The legal notices stay out (the owner's point 05).
+  // The legal notices stay out.
   expect(xml).not.toContain("mentions-legales");
 });
 

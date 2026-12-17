@@ -1,4 +1,4 @@
-// The clean address of a page (G.9, the fresh audit of the whole site, MEGA C3). Vercel's CDN keeps one entry per whole
+// The clean address of a page (G.9, the fresh audit of the whole site). Vercel's CDN keeps one entry per whole
 // address, its query included: a key that a page does not read, or a value it does not use, would make a new entry at
 // each new value, and the page rendered again each time (a made-up key on the search's index: about 750 KB a request,
 // the team's whole Fast Origin Transfer in a few hours). So each page names the keys it reads and the one way it writes

@@ -1,6 +1,6 @@
 // Automated checks of the design bans (cahier §8.3 ; DESIGN.md §12). Line-based on purpose: fast, dependency-free, and
-// every violation points to an exact line. Paths are POSIX, relative to the root. Adapted from a generic tool of another
-// project of the owner. No folder is ignored: the one stylesheet (app/globals.css) is checked like any other file, and its
+// every violation points to an exact line. Paths are POSIX, relative to the root.
+// No folder is ignored: the one stylesheet (app/globals.css) is checked like any other file, and its
 // only exemption is the one the charter writes (§3): a raw colour is allowed where the tokens are defined, in the @theme
 // block of that stylesheet, and in the JavaScript mirror of the tokens for the 3D (lib/design/tokens.ts), with the bundle
 // of it that the globe inlines (components/globe/pose-precoce.gen.ts, written by the machine; a test keeps it in step). Everywhere else

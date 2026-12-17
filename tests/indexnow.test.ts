@@ -1,4 +1,4 @@
-// IndexNow (MEGA C3, H.5): the rules of the submissions (scripts/indexnow/regles.mjs), the script itself against a
+// IndexNow: the rules of the submissions (scripts/indexnow/regles.mjs), the script itself against a
 // made-up site and a made-up IndexNow (its fetch replaced by a module preloaded with --import), and the workflow's guards.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

@@ -1,4 +1,4 @@
-// The Crédits page lists every dependency, the collection's included (the owner's answer to point 13, § 7): this test
+// The Crédits page lists every dependency, the collection's included: this test
 // fails when lib/credits.ts no longer matches package.json, node_modules and the resolver's image.
 import { describe, expect, it } from "vitest";
 import { LOGICIELS } from "../lib/credits";

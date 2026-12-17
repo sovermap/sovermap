@@ -1,4 +1,4 @@
-// The clock (the owner's point 05, (4); docs/robot.md, « L'horloge »): a Cloudflare Worker, without any route, run
+// The clock (docs/robot.md, « L'horloge »): a Cloudflare Worker, without any route, run
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
 // owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be

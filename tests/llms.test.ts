@@ -73,7 +73,7 @@ describe("llms.txt", () => {
     );
   });
 
-  it("never names the legal notices, which name the publisher (the owner's point 05)", () => {
+  it("never names the legal notices, which name the publisher", () => {
     const ouvert = llmsTxt(ORIGINE, true, jour);
     expect(ouvert).not.toContain("mentions-legales");
     expect(ouvert).not.toMatch(/mentions légales|legal notice/i);

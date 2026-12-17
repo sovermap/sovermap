@@ -1,4 +1,4 @@
-// The clock's deployment (the owner's point 05, (4), and authorization 12; docs/robot.md, « L'horloge »): the Worker
+// The clock's deployment (docs/robot.md, « L'horloge »): the Worker
 // sovermap-horloge, and nothing else of the Cloudflare account (never a list of its Workers). By Cloudflare's API, with
 // the token CLOUDFLARE_WORKERS_TOKEN of .env.local (never « wrangler login », never shown); the account's identifier
 // from CLOUDFLARE_ACCOUNT_ID, or else read from the zone sovermap.com with the DNS token (never shown). It uploads

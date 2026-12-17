@@ -51,4 +51,4 @@ Ce que la partie K peut changer : le champ nouveau de la couche réseau (schéma
    - **Archiver et repartir.** L'historique entier de `donnees` est copié tel quel dans un dépôt public d'archive (création d'un dépôt : une autorisation nouvelle du propriétaire), puis `donnees` repart d'un seul commit qui garde l'état du jour et un fichier qui nomme l'archive. C'est une réécriture de la branche : à n'écrire qu'avec sa réponse, jamais par défaut. Le site ne lit que l'état du jour et ses fichiers (`lib/donnees/lecture.ts`) ; la série « Le chiffre dans le temps » et le journal liraient les jours anciens dans l'archive (à prévoir dans le code avant le geste, avec ses tests).
 4. **Les archives du mois** (`archives.yml`) restent une copie de sauvegarde, jamais un moyen d'alléger la branche : elles ne retirent rien de `donnees`.
 
-Ce qui ne se fait jamais : supprimer ou réécrire un fichier d'un jour déjà publié, ou réécrire `donnees`, sans la réponse du propriétaire à la question du point 3 (autorisation 39).
+Ce qui ne se fait jamais : supprimer ou réécrire un fichier d'un jour déjà publié, ou réécrire `donnees`, sans l'accord du propriétaire.

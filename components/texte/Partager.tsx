@@ -7,7 +7,7 @@ const partageDisponible = () => typeof navigator.share === "function";
 const jamaisSurLeServeur = () => false;
 
 /**
- * « Partager » (the owner's point 13, § 10): the browser's own share sheet, with the page's title and address, when the
+ * « Partager »: the browser's own share sheet, with the page's title and address, when the
  * browser has one; otherwise nothing is shown. No third party, nothing written in the browser. Its word comes from the
  * page's dictionary (Citer), so that the browser loads none for it.
  */

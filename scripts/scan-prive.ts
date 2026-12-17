@@ -1,4 +1,4 @@
-// npm run scan:prive : refuses anything personal in what goes to GitHub (MEGA C3, B.1 and § 0.9).
+// npm run scan:prive : refuses anything personal in what goes to GitHub.
 // Fails when a tracked file, or a commit absent from origin/main (the lines it adds, its message, its author and
 // committer) holds a personal path, the Windows user name, an e-mail address that is not allowed, a forbidden word or a
 // hash of the old repository, or is signed by anyone but the robot or one of GitHub's robots. The list lives in the
@@ -25,6 +25,7 @@ import {
   etatListe,
   scanCommitMessage,
   scanIdentity,
+  scanRenvoisInternes,
   scanText,
 } from "./lib/private-scan";
 
@@ -47,7 +48,9 @@ const texteListe = existsSync(fichiersListe[0] ?? "")
   ? fichiersListe.map((f) => (existsSync(f) ? readFileSync(f, "utf8") : "")).join("\n")
   : null;
 if (texteListe !== null && !listeLisible(texteListe)) {
-  console.error("scan:prive : ÉCHEC, la liste locale des mots interdits est mal encodée (UTF-8 attendu) : contrôle fermé.");
+  console.error(
+    "scan:prive : ÉCHEC, la liste locale des mots interdits est mal encodée (UTF-8 attendu) : contrôle fermé.",
+  );
   process.exit(1);
 }
 const listeLue = texteListe === null ? null : lireListe(texteListe);
@@ -70,6 +73,7 @@ function scanTrackedFiles(ctx: ScanContext): Finding[] {
     const texte = texteDe(readFileSync(file));
     if (texte === null) continue;
     findings.push(...scanText(texte, file, ctx, { donnees: estDonneePublique(file) }));
+    findings.push(...scanRenvoisInternes(texte, file));
   }
   return findings;
 }
@@ -128,6 +132,7 @@ const checks = [
   etat.texte,
   "adresses e-mail",
   "clés privées et jetons",
+  "renvois aux consignes internes",
   "identité des commits (le robot ou un robot de GitHub)",
 ];
 

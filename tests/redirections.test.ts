@@ -13,7 +13,7 @@ function site(reponses: Record<string, Saut>) {
 
 const ORIGINE = "https://sovermap.example";
 
-describe("the site's other addresses (MEGA C3, C.6)", () => {
+describe("the site's other addresses", () => {
   it("reach the same page of the origin in one or two permanent hops, the path kept", async () => {
     const s = site({
       "https://www.sovermap.example/methode": { status: 308, location: `${ORIGINE}/methode` },

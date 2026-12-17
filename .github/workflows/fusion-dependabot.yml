@@ -1,6 +1,6 @@
 name: Fusion automatique de Dependabot
 
-# The owner's answer to point 10, Q4 B (authorization 21, 02/12/2026; A.5 of the brief): a pull request of Dependabot
+# Decided on 02/12/2026: a pull request of Dependabot
 # for npm that is a patch or a minor version (a security update that is not a major one included) gets GitHub's
 # automatic merge, in squash: GitHub merges it only once every required check of main's ruleset is green. This workflow
 # merges nothing itself, never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may

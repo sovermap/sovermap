@@ -1,4 +1,4 @@
-// The legal notices behind an open door (the owner's point 05, (2)(c)), as probe:prod checks them, in French and in
+// The legal notices behind an open door, as probe:prod checks them, in French and in
 // English (plan K): they name the publisher (the line names someone, never the version without a name: the variable
 // EDITEUR_NOM of Vercel is there and reads as a name), checked without knowing the name; and, once indexing opens, their
 // header keeps them out of the indexes.

@@ -170,13 +170,12 @@ export const MOTIF_EXCEPTIONS_META =
   "facebookexternalhit|Facebot|meta-externalhit|WhatsApp|meta-webindexer|meta-externalfetcher";
 
 /**
- * The greedy crawlers that the quota rule refuses on every address (chantier 6, 12/12/2026: the team's active CPU of
- * Vercel's Hobby plan stood at 81 % of its 4 hours; read in the project's firewall traffic, the past day's 39,900
- * requests held 20,300 from Meta's network, with the ordinary names of browsers and almost none served from the CDN's
- * cache, and 6,400 from « ElevenlabsCrawler »; each page asked once was then a page rendered in full). A decision to
- * lift when the usage stays under half of the limit for seven days (docs/urgence.md, section 2); it does not change
- * what a visitor sees. Never a refusal of a browser's version: the one of the stale Chromes (13/12/2026) also refused
- * real people, and became a challenge on the pages still computed on their first visit (14/12/2026, lib/pare-feu.ts).
+ * The greedy crawlers that the quota rule refuses on every address (12/12/2026: the active CPU of Vercel's Hobby plan
+ * was over half of its limit, and these crawlers, some under the ordinary names of browsers, asked for pages that no
+ * cache held; each page asked once was then a page rendered in full). A decision to lift when the usage stays under
+ * half of the limit for seven days (docs/urgence.md, section 2); it does not change what a visitor sees. Never a
+ * refusal of a browser's version: the one of the stale Chromes (13/12/2026) also refused real people, and became a
+ * challenge on the pages still computed on their first visit (14/12/2026, lib/pare-feu.ts).
  */
 export const GROUPES_ROBOTS_GOURMANDS = [
   {
@@ -199,7 +198,7 @@ export const GROUPES_ROBOTS_GOURMANDS = [
  * The permanent custom rule of Vercel's firewall (`vercel firewall rules update --data`, then `vercel firewall
  * publish`): one group per path, each a path that starts with it AND a training robot's user agent; then the groups of
  * the addresses that Next.js cleans, of the methods that the CDN does not keep, and of the greedy crawlers of the
- * quota. Any group refuses the request, which then costs nothing (decision 1 of the owner's advisor). Vercel's
+ * quota. Any group refuses the request, which then costs nothing. Vercel's
  * operators ignore letter case; its description holds 256 characters at most. Its copy is in docs/referencement.md (a
  * test keeps the two equal).
  */

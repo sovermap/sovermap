@@ -2,7 +2,7 @@
 
 *Les limites que les pages officielles des services affichent, et ce que Sovermap s'impose en dessous. Quand une page ne chiffre pas une limite, la ligne dit « non publié » ; l'usage d'un compte n'est jamais écrit ici.*
 
-**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête aussi les autres projets de l'équipe (l'équipe est commune). Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
+**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête tous les projets de l'équipe (les quotas sont partagés). Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
 - **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
@@ -11,7 +11,7 @@
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total de tous les sites du même compte reste **sous 70 %**.
+**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
 
 | Quota partagé | Qui le partage | Plafond de Sovermap |
 |---|---|---|
@@ -37,11 +37,11 @@ Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le 
 
 Depuis le chantier 7, les listes, les textes, les ministères, les pays, le journal et les fichiers (plans, flux, `llms.txt`, index de recherche) sont préparés à la construction, après chaque publication. Seules ces fiches sont rendues à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`) :
 
-| Route (et sa version anglaise) | CPU d'un premier rendu, mesuré en production sur 12 heures (13 et 14/12/2026) |
+| Route (et sa version anglaise) | CPU d'un premier rendu, mesuré en production (14/12/2026) |
 |---|---|
-| `/radiographie/[domaine]` | environ 60 ms (930 appels, 53 s) |
-| `/communes/[cle]`, `/groupements/[cle]` | environ 40 ms (communes : 171 appels, 7 s) |
-| `/societes/[cle]` | environ 60 ms (98 appels, 6 s) |
+| `/radiographie/[domaine]` | environ 60 ms |
+| `/communes/[cle]`, `/groupements/[cle]` | environ 40 ms |
+| `/societes/[cle]` | environ 60 ms |
 | `/regions/[cle]`, `/departements/[cle]` | du même ordre |
 
 Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour) ; seule `/ministeres/comparer/aller` est calculée à la demande (formulaire envoyé sans JavaScript, ancienne adresse à paramètres) : elle ne lit aucune donnée, et le cache du CDN la garde un jour.
@@ -53,12 +53,12 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | Ce qui se lit | Comment | Quand |
 |---|---|---|
 | GitHub : taille du dépôt (branche `donnees` comprise), cache des Actions | par le jeton des Actions, dans le contrôle quotidien (`scripts/controle/controle.mjs`, `tailleDuDepot()` et `cacheDesActions()`) | chaque jour, 19:53 UTC |
-| Vercel : toutes les lignes de la page Usage de l'équipe | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | au point des quotas ; le contrôle mensuel le rappelle ; la page se relève aussi à chaque alerte et après chaque pic |
+| Vercel : toutes les lignes de la page Usage de l'équipe | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | une fois par semaine tant que l'équipe est au-dessus de la moitié de son quota de temps de calcul, et au point des quotas ; le contrôle mensuel le rappelle ; la page se relève aussi à chaque alerte et après chaque pic |
 | Brevo : plan, crédits, envois sur 30 jours | par la clé déjà en place sur le PC, en lecture seule (`scripts/entretien/quotas.mjs`) | au point des quotas |
 | Cloudflare : le Worker de l'horloge | tableau de bord de la zone et du Worker seulement, dans Edge, en lecture seule | au point des quotas |
 | Résolveurs et sources de la collecte | l'état du jour (`etat.json` : questions par résolveur, débit maximal par serveur, échecs) | chaque collecte ; la page Qualité l'affiche |
 
-## 1. Vercel (offre Hobby, équipe commune à plusieurs projets)
+## 1. Vercel (offre Hobby, quotas partagés par l'équipe)
 
 **La fenêtre** : l'offre Hobby n'a pas de cycle de facturation ; la page Usage dit que les limites portent sur les 30 derniers jours, et que l'usage d'un jour cesse de compter 30 jours plus tard (fenêtre glissante). Les pages d'aide disent « en général attendre 30 jours » après un dépassement et que l'équipe mise en pause « ne reprend pas toute seule ».
 **Au dépassement d'une limite** (page de tarification des fonctions, lue le 12/12/2026) : tous les déploiements de l'équipe sont mis en pause, la production répond 503 `DEPLOYMENT_PAUSED`, l'état dure tant que personne n'agit (le support, ou une offre payante : jamais choisie sans accord). Cas particuliers : images (402, les images déjà en cache restent), cache d'exécution (pause pour le reste de la période), stockage des déploiements (déploiements bloqués).
@@ -88,40 +88,40 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 
 ## 2. GitHub (offre Free, organisation, dépôt public)
 
-| Ligne | Limite (page lue le 12/12/2026) | Usage relevé le 12/12/2026 | À 100 % | Seuil et ce qui rattrape |
-|---|---|---|---|---|
-| Minutes des Actions | aucune minute comptée sur les exécuteurs standard d'un dépôt public (les dépôts privés du même compte se partagent 12 $ de calcul par mois sur l'offre Free) (https://docs.github.com/en/billing/concepts/product-billing/github-actions) | sans objet | sans objet | — |
-| Tâches en même temps | 20 pour l'offre Free (https://docs.github.com/en/actions/reference/limits) | bien moins de 20 (la collecte est une suite de tâches) | la page ne dit pas : non publié | — |
-| Durée d'une tâche | 6 heures ; un workflow 35 jours | la collecte du jour a duré 4 h 13 en tout, en plusieurs tâches | la tâche est arrêtée | la collecte reprend par le marqueur |
-| Cache des Actions | 10 Go par dépôt (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ; une entrée non lue depuis 7 jours est supprimée ; la limite peut être relevée, mais au-delà de 10 Go c'est payant : on ne la relève pas | 2,7 Go = 27 % le 17/12 (113 entrées : une par jour de la collecte, 53 Mo chacune, celles de CodeQL et de npm) ; 2,4 Go = 24 % le 16/12 ; 1,9 Go = 19 % (92 entrées) après le ménage du 15/12 (4,5 Go = 45 %, 204 entrées avant : 112 entrées retirées, celles des demandes de fusion fermées, des anciens caches de npm et de CodeQL 2.27.6) | GitHub efface les plus anciens, dont ceux de la collecte | alerte à 5 Go (50 %, une ligne) et à 7 Go (70 %, l'e-mail) ; vider ce que la collecte n'utilise pas |
-| Artefacts | 500 Mo pour l'offre Free, pour les dépôts privés ; pour un dépôt public la page ne dit pas : non publié (même page) ; conservation 90 jours | 30 artefacts (17/12/2026) ; chaque workflow règle sa durée de 1 à 7 jours, et la durée par défaut du dépôt est passée de 90 à **30 jours** le 17/12/2026 (réglage des Actions du dépôt) | non publié | le ménage supprime ceux de plus de 7 jours que la collecte n'utilise pas |
-| Taille du dépôt (branche `donnees` comprise) | 1 Go recommandé, 5 Go « fortement recommandé » ; 10 Go sur disque sur une autre page ; poussée de 2 Go au plus (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) | 154 Mo = 15 % de 1 Go (17/12/2026) ; la branche `donnees` grossit d'environ 8 Mo par jour : la moitié du repère vers fin janvier 2027, 70 % vers fin février, 1 Go vers avril 2027 | un courriel du support peut demander une correction ; lenteur | alerte à 500 Mo (50 %, une ligne) et à 700 Mo (70 %, l'e-mail) ; la décision de l'archive se prend vers 1 Go (guide d'entretien) |
-| Fichier | avertissement à 50 Mio, blocage à 100 Mio | le plus gros fichier de `donnees` : 7,1 Mo (83 265 fichiers, 143 Mo en tout) | blocage de la poussée | la collecte coupe en parquets |
-| Releases | 1 000 fichiers par Release, 2 Gio par fichier, pas de limite de taille totale ; nombre de Releases : non publié | 3 | non publié | — |
-| API, jeton de l'application | 5 000 requêtes par heure au moins (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) ; jeton des Actions : 1 000 par heure et par dépôt | 2 sur 5 000 à 20:10 UTC (relevé au repos) | 403 ou 429, attendre `x-ratelimit-reset` | — |
-| API, limites secondaires | 900 points par minute et par point d'accès ; 80 créations de contenu par minute, 500 par heure | loin | 403 ou 429 | attendre une minute |
-| Dependabot | 5 PR de versions, 10 PR de sécurité ouvertes au plus | 0 ouverte | il cesse d'ouvrir des PR | fusionner ou fermer |
-| Planification | les workflows d'un dépôt public sont désactivés après 60 jours sans activité ; les départs peuvent être en retard | un départ sauté le 22/11 ; retards connus | désactivation | le contrôle quotidien les réactive ; l'horloge relance |
+| Ligne | Limite (page lue le 12/12/2026) | À 100 % | Seuil et ce qui rattrape |
+|---|---|---|---|
+| Minutes des Actions | aucune minute comptée sur les exécuteurs standard d'un dépôt public (les dépôts privés du même compte se partagent 12 $ de calcul par mois sur l'offre Free) (https://docs.github.com/en/billing/concepts/product-billing/github-actions) | sans objet | — |
+| Tâches en même temps | 20 pour l'offre Free (https://docs.github.com/en/actions/reference/limits) | la page ne dit pas : non publié | — |
+| Durée d'une tâche | 6 heures ; un workflow 35 jours | la tâche est arrêtée | la collecte reprend par le marqueur |
+| Cache des Actions | 10 Go par dépôt (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ; une entrée non lue depuis 7 jours est supprimée ; la limite peut être relevée, mais au-delà de 10 Go c'est payant : on ne la relève pas | GitHub efface les plus anciens, dont ceux de la collecte | alerte à 5 Go (50 %, une ligne) et à 7 Go (70 %, l'e-mail) ; vider ce que la collecte n'utilise pas |
+| Artefacts | 500 Mo pour l'offre Free, pour les dépôts privés ; pour un dépôt public la page ne dit pas : non publié (même page) ; conservation 90 jours | non publié | le ménage supprime ceux de plus de 7 jours que la collecte n'utilise pas |
+| Taille du dépôt (branche `donnees` comprise) | 1 Go recommandé, 5 Go « fortement recommandé » ; 10 Go sur disque sur une autre page ; poussée de 2 Go au plus (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) | un courriel du support peut demander une correction ; lenteur | alerte à 500 Mo (50 %, une ligne) et à 700 Mo (70 %, l'e-mail) ; la décision de l'archive se prend vers 1 Go (guide d'entretien) |
+| Fichier | avertissement à 50 Mio, blocage à 100 Mio | blocage de la poussée | la collecte coupe en parquets |
+| Releases | 1 000 fichiers par Release, 2 Gio par fichier, pas de limite de taille totale ; nombre de Releases : non publié | non publié | — |
+| API, jeton de l'application | 5 000 requêtes par heure au moins (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) ; jeton des Actions : 1 000 par heure et par dépôt | 403 ou 429, attendre `x-ratelimit-reset` | — |
+| API, limites secondaires | 900 points par minute et par point d'accès ; 80 créations de contenu par minute, 500 par heure | 403 ou 429 | attendre une minute |
+| Dependabot | 5 PR de versions, 10 PR de sécurité ouvertes au plus | il cesse d'ouvrir des PR | fusionner ou fermer |
+| Planification | les workflows d'un dépôt public sont désactivés après 60 jours sans activité ; les départs peuvent être en retard | désactivation | le contrôle quotidien les réactive ; l'horloge relance |
 
 ## 3. Cloudflare (offre gratuite : la zone sovermap.com et le Worker de l'horloge)
 
-| Ligne | Limite (page lue le 12/12/2026) | Usage relevé le 12/12/2026 | À 100 % | Ce qui rattrape |
-|---|---|---|---|---|
-| Worker : requêtes par jour | 100 000, remise à zéro à minuit UTC (https://developers.cloudflare.com/workers/platform/limits/) | environ 96 déclenchements planifiés par jour (un toutes les 15 minutes) = 0,1 % ; la page ne dit pas si un déclenchement planifié compte | erreur 1027 | — |
-| Worker : CPU par appel | 10 ms par requête et par déclencheur planifié | quelques ms | erreur 1102 | — |
-| Worker : déclencheurs planifiés | 5 par compte | 1 | non publié | — |
-| Worker : sous-requêtes | 50 par appel | moins de 10 | non décrit | — |
-| E-mails depuis le Worker | destinataires vérifiés seulement (200 au plus) sur l'offre gratuite ; quota quotidien non publié (https://developers.cloudflare.com/email-service/platform/limits/, 07/12/2026) | une alerte par problème, rares | refus `E_DAILY_LIMIT_EXCEEDED` pour un destinataire non vérifié ; les envois vers les adresses vérifiées continuent | — |
-| DNS : enregistrements de la zone | 200 pour une zone créée depuis le 01/09/2024, 1 000 avant (https://developers.cloudflare.com/dns/manage-dns-records/) | à relever dans le tableau de bord de la zone | création refusée | ne supprimer rien : signaler les inutiles |
-| API de Cloudflare | 1 200 requêtes par 5 minutes et par jeton (https://developers.cloudflare.com/fundamentals/api/reference/limits/) | quelques-unes par jour | 429 pendant 5 minutes | attendre |
+| Ligne | Limite (page lue le 12/12/2026) | À 100 % | Ce qui rattrape |
+|---|---|---|---|
+| Worker : requêtes par jour | 100 000, remise à zéro à minuit UTC (https://developers.cloudflare.com/workers/platform/limits/) | erreur 1027 | — |
+| Worker : CPU par appel | 10 ms par requête et par déclencheur planifié | erreur 1102 | — |
+| Worker : déclencheurs planifiés | 5 par compte | non publié | — |
+| Worker : sous-requêtes | 50 par appel | non décrit | — |
+| E-mails depuis le Worker | destinataires vérifiés seulement (200 au plus) sur l'offre gratuite ; quota quotidien non publié (https://developers.cloudflare.com/email-service/platform/limits/, 07/12/2026) | refus `E_DAILY_LIMIT_EXCEEDED` pour un destinataire non vérifié ; les envois vers les adresses vérifiées continuent | — |
+| DNS : enregistrements de la zone | 200 pour une zone créée depuis le 01/09/2024, 1 000 avant (https://developers.cloudflare.com/dns/manage-dns-records/) | création refusée | ne supprimer rien : signaler les inutiles |
+| API de Cloudflare | 1 200 requêtes par 5 minutes et par jeton (https://developers.cloudflare.com/fundamentals/api/reference/limits/) | 429 pendant 5 minutes | attendre |
 
 ## 4. Brevo (offre gratuite)
 
-| Ligne | Limite (page lue le 12/12/2026) | Usage relevé le 12/12/2026 | À 100 % | Ce qui rattrape |
-|---|---|---|---|---|
-| E-mails par jour | 300 (https://help.brevo.com/hc/en-us/articles/208580669) ; pas de plafond par mois | au plus un quart d'une journée | jusqu'à 1 000 messages transactionnels gardés en file, puis perdus | — |
-| API transactionnelle | envoi : 3 600 000 requêtes par heure, 1 000 par seconde ; statistiques des envois : 5 par minute ; les autres adresses `/v3/smtp/` : 300 par heure (https://developers.brevo.com/docs/api-limits) | quelques-unes par mois | 429 | — |
-| Compte inactif | un compte gratuit non utilisé pendant 4 mois est supprimé ; des e-mails transactionnels réguliers comptent comme une activité | actif | suppression définitive | un envoi d'essai tous les trimestres si Sovermap n'envoie plus rien |
+| Ligne | Limite (page lue le 12/12/2026) | À 100 % | Ce qui rattrape |
+|---|---|---|---|
+| E-mails par jour | 300 (https://help.brevo.com/hc/en-us/articles/208580669) ; pas de plafond par mois | jusqu'à 1 000 messages transactionnels gardés en file, puis perdus | — |
+| API transactionnelle | envoi : 3 600 000 requêtes par heure, 1 000 par seconde ; statistiques des envois : 5 par minute ; les autres adresses `/v3/smtp/` : 300 par heure (https://developers.brevo.com/docs/api-limits) | 429 | — |
+| Compte inactif | un compte gratuit non utilisé pendant 4 mois est supprimé ; des e-mails transactionnels réguliers comptent comme une activité | suppression définitive | un envoi d'essai tous les trimestres si Sovermap n'envoie plus rien |
 
 ## 5. Les résolveurs et les sources de la collecte
 
@@ -144,12 +144,12 @@ La politesse du projet (`docs/sources.md`, `docs/methode.md`) est toujours plus 
 
 ## 6. Search Console, IndexNow, Bing
 
-| Ligne | Limite (page lue le 12/12/2026) | Usage | À 100 % | Ce qui rattrape |
-|---|---|---|---|---|
-| Search Console, inspection d'adresses (API) | 2 000 par jour et par site, 600 par minute (https://developers.google.com/webmaster-tools/limits) | 0 par l'API ; quelques-unes à la main | erreur « quota exceeded » | attendre 15 minutes, puis le lendemain |
-| « Demander une indexation » | une limite par jour, dont le chiffre n'est pas publié (https://support.google.com/webmasters/answer/9012289) | quelques-unes par jour au plus | l'outil refuse | envoyer le plan du site |
-| IndexNow | 10 000 adresses par envoi ; aucun chiffre par jour ; pas plus d'un envoi par jour de la même adresse sans changement (https://www.indexnow.org/documentation) | un envoi le soir (`indexnow.yml`) | 429 | attendre le lendemain |
-| Bing, adresses envoyées par jour | un quota existe, sa valeur n'est pas publiée (le titre d'un article de Bing de 2019 dit « jusqu'à 10 000 par jour », non confirmé par une page lue) | quelques-unes à la main | non publié | passer par IndexNow |
+| Ligne | Limite (page lue le 12/12/2026) | À 100 % | Ce qui rattrape |
+|---|---|---|---|
+| Search Console, inspection d'adresses (API) | 2 000 par jour et par site, 600 par minute (https://developers.google.com/webmaster-tools/limits) | erreur « quota exceeded » | attendre 15 minutes, puis le lendemain |
+| « Demander une indexation » | une limite par jour, dont le chiffre n'est pas publié (https://support.google.com/webmasters/answer/9012289) | l'outil refuse | envoyer le plan du site |
+| IndexNow | 10 000 adresses par envoi ; aucun chiffre par jour ; pas plus d'un envoi par jour de la même adresse sans changement (https://www.indexnow.org/documentation) | 429 | attendre le lendemain |
+| Bing, adresses envoyées par jour | un quota existe, sa valeur n'est pas publiée (le titre d'un article de Bing de 2019 dit « jusqu'à 10 000 par jour », non confirmé par une page lue) | non publié | passer par IndexNow |
 
 ## Ce qui reste à relever à la main (jamais lu par un robot)
 

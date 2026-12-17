@@ -1,4 +1,4 @@
-// The publisher's name (the owner's point 05, (2)(c)): on the legal notices only, in French and in English, pages kept
+// The publisher's name: on the legal notices only, in French and in English, pages kept
 // out of the engines' indexes. It is written in no file of the public repository, which the engines read too: the
 // server reads it from the environment, EDITEUR_NOM, a variable of the Vercel project (production and previews). Without
 // it (the tests, a build on a PC), the page says « a private individual », and probe:prod, behind an open door, sees it

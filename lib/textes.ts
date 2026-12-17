@@ -62,7 +62,7 @@ export type PageDeTexte = {
   datee?: true;
   /**
    * Kept out of the engines' indexes (« noindex, follow ») and out of the sitemaps; still linked from the footer. Only
-   * the legal notices, which name the publisher (the owner's point 05, (2)(c)).
+   * the legal notices, which name the publisher.
    */
   horsIndex?: true;
 };

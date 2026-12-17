@@ -1,4 +1,4 @@
-// The guards of what goes public (MEGA C3, B.1 and B.2), run as they run for real, in throwaway Git repositories, with a
+// The guards of what goes public, run as they run for real, in throwaway Git repositories, with a
 // made-up list (never the real words): scripts/garde-envoi.mjs (the local pre-push hook), scripts/mots-interdits-ci.mjs
 // (the CI's job) and scripts/scan-prive.ts. The scenarios of the two reviews of the first commit are here: the old
 // « main » pushed by mistake, a robot's commit laid on top of it, a remote renamed with its old remote-tracking

@@ -1,4 +1,4 @@
-// The clock's secrets but its key (the owner's point 05, (4), and authorization 12; docs/robot.md, « L'horloge »):
+// The clock's secrets but its key (docs/robot.md, « L'horloge »):
 // APP_CLIENT_ID and INSTALLATION_ID of the GitHub App sovermap-horloge, read from a local file outside the repository
 // (its path in HORLOGE_APP, by default %LOCALAPPDATA%\sovermap\horloge\app.json), and ALERTE_DESTINATION, the owner's
 // verified address, from .env.local. Each value goes to Cloudflare in the request's body, never in a command line,

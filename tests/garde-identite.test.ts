@@ -1,4 +1,4 @@
-// The working-tool hook that guards the robot's key and token and the public identity (MEGA C3, B.2): each case is sent
+// The working-tool hook that guards the robot's key and token and the public identity: each case is sent
 // on its standard input, as the working tool sends it, and its exit code is compared (2: refused). Made-up values only; the
 // file names that the hook refuses are assembled at run time.
 import { spawnSync } from "node:child_process";
@@ -101,7 +101,7 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Glob", { pattern: `**/*${P}` }, 2],
   ["Glob", { pattern: "*", path: path.join(racine, PRIVE) }, 0],
   ["Edit", { file_path: path.join(app, "ghs.sh"), old_string: "a", new_string: "b" }, 0],
-  // The clock's App (the owner's point 05, authorization 18): its folder only through its own range-cle.sh; its key set
+  // The clock's App: its folder only through its own range-cle.sh; its key set
   // by scripts/horloge/pose-cle.mjs; the Cloudflare account's Workers never listed, wrangler never run.
   ["Bash", { command: `bash "$USERPROFILE/.config/${HORLOGE}/range-cle.sh"` }, 0],
   ["Bash", { command: `bash "$USERPROFILE/.config/${HORLOGE}/range-cle.sh" --rotation` }, 0],

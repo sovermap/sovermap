@@ -1,4 +1,4 @@
-// Once a month (.github/workflows/copies.yml; the owner's answer to point 13, § 8): is a newer version out of a copy
+// Once a month (.github/workflows/copies.yml): is a newer version out of a copy
 // the collection pins? The Knot Resolver image (Docker Hub's tags, card 12), the Public Suffix List (publicsuffix.org,
 // card 42) and the INSEE's COG (data.gouv.fr's API, card 48). Each host's robots.txt is read first and obeyed, with a
 // second between two requests to a host and the project's user agent (pipeline/sources.ts). Writes a report in French

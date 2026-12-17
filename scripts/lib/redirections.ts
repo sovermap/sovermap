@@ -1,4 +1,4 @@
-// The site's other addresses (MEGA C3, C.6): www, http and the project's default address each send to the same page
+// The site's other addresses: www, http and the project's default address each send to the same page
 // of the origin, by permanent redirects (308), in two hops at most (http://www → https://www → the origin). Pure: the
 // answers come from the caller (probe:prod, one polite request at a time).
 
