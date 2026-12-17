@@ -539,6 +539,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number; sens: "tourne" | "defile" | null; plaque: boolean } | null>(null);
   /** A drag that began on a plate and turned the globe: the click the browser might still send to the plate's link is dropped. */
   const clicAbandonne = useRef(false);
+  const minuterieAbandon = useRef(0);
   /** When the page last scrolled: a touch that stops a scroll is not a choice (F.2). */
   const dernierDefilement = useRef(-Infinity);
   useEffect(() => {
@@ -581,6 +582,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
    * is the plate's own (its link opens the country's page).
    */
   const surAppui = (e: ReactPointerEvent<HTMLElement>, plaque = false) => {
+    window.clearTimeout(minuterieAbandon.current);
     clicAbandonne.current = false;
     pointeurs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // A touch that starts at the very edge of the screen belongs to the « back » gesture of the system.
@@ -660,10 +662,11 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
     // On a plate: a turn is the globe's (and the plate's click is dropped), a short touch is the plate's own, its link's.
+    // Before the 3D is there (or without it) nothing turns: the guard above lets the link win, on purpose.
     if (g.plaque) {
       if (g.bouge >= 8) {
         clicAbandonne.current = true;
-        window.setTimeout(() => (clicAbandonne.current = false), 400);
+        minuterieAbandon.current = window.setTimeout(() => (clicAbandonne.current = false), 400);
       }
       return;
     }
@@ -795,6 +798,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
           onClickCapture={(e) => {
             if (!clicAbandonne.current) return;
             clicAbandonne.current = false;
+            // A key's click (Enter on a focused plate) has no position: it is never the end of a drag.
+            if (e.detail === 0) return;
             e.preventDefault();
             e.stopPropagation();
           }}
