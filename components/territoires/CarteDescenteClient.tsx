@@ -611,9 +611,6 @@ export function CarteDescenteClient({
           <div className="carte-bulle" ref={bulle} aria-hidden="true" hidden />
         </div>
         <div className="carte-outils">
-          <button type="button" className="bouton" aria-label={t.carte.zoomer} onClick={() => api.current?.zoomer(1.7)}>
-            +
-          </button>
           <button
             type="button"
             className="bouton"
@@ -621,6 +618,9 @@ export function CarteDescenteClient({
             onClick={() => api.current?.zoomer(1 / 1.7)}
           >
             −
+          </button>
+          <button type="button" className="bouton" aria-label={t.carte.zoomer} onClick={() => api.current?.zoomer(1.7)}>
+            +
           </button>
           <button type="button" className="bouton" onClick={() => setChoix({ region: null, dep: null })}>
             {t.carte.recentrer}

@@ -58,14 +58,22 @@ for (const chemin of PAGES) {
     const nomDeFamille = telephone(testInfo)
       ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
       : `group\n${familles.explorer}\nlist`;
+    // On a phone the language switch opens the menu (« 1 of 4 »); on a computer it ends the bar (« 4 of 4 »).
+    const premiere = telephone(testInfo) ? 2 : 1;
     expect(phrases.join("\n"), chemin).toContain(
-      `navigation, ${fr.coque.navigation.libelle}\nlist\nlistitem, level 1, position 1, set size 4\n${nomDeFamille}\n` +
+      `navigation, ${fr.coque.navigation.libelle}\nlist\n` +
+        (telephone(testInfo) ? "" : `listitem, level 1, position 1, set size 4\n${nomDeFamille}\n`),
+    );
+    expect(phrases.join("\n"), chemin).toContain(
+      `listitem, level 1, position ${premiere}, set size 4\n${nomDeFamille}\n` +
         `listitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
     );
     const { fr: francais, en: anglais } = fr.coque.langues;
+    const position = telephone(testInfo) ? 1 : 4;
     expect(phrases.join("\n"), chemin).toContain(
-      `listitem, level 1, position 4, set size 4\ncurrent item\n${francais.code}\nend, current item\n` +
-        `link, ${anglais.code}, ${anglais.nom}\nend of listitem, level 1, position 4, set size 4`,
+      `listitem, level 1, position ${position}, set size 4\ncurrent item\n${francais.code}\n${francais.nom}\nend, current item\n` +
+        `link, ${anglais.code} ${anglais.nom}\n${anglais.code}\n${anglais.nom}\nend of link, ${anglais.code} ${anglais.nom}\n` +
+        `end of listitem, level 1, position ${position}, set size 4`,
     );
     expect(
       phrases.filter((p) => /^heading, .*, level 1$/.test(p)),

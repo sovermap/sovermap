@@ -6,7 +6,7 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
-import { lireIndexPays, paysDuSlug, paysHorsUE, societesDuPays } from "@/lib/donnees/pays";
+import { lireIndexPays, nomDuPays, paysDuSlug, paysHorsUE, societesDuPays, societesLiees } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
@@ -64,6 +64,8 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
   if (index === null || societes === null || etat.statut !== "ok") indisponible();
   const chiffres = index.get(p.code) ?? { domaines: 0, domainesEtat: 0 };
   const liste = societesDuPays(p.code, societes);
+  const liees = societesLiees(p.code, societes);
+  const nomPays = (code: string) => nomDuPays(code, langue) ?? code;
   const horsUE = paysHorsUE(p.code);
   return (
     <Coque langue={langue} traduction={`/pays/${slug}`}>
@@ -95,6 +97,42 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           </ul>
         )}
       </section>
+      {liees.length === 0 ? null : (
+        <section className="releve" aria-labelledby="titre-liees">
+          <h2 id="titre-liees">{t.liees}</h2>
+          <p className="releve-note">{t.lieesNote}</p>
+          <ul className="liste-societes">
+            {liees.map(([cle, s]) => (
+              <li key={cle}>
+                <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
+                  {s.nom}
+                </Link>
+                <p>
+                  {s.paysMere === null
+                    ? d.radiographie.pays.societeSeule(nomPays(s.pays), null)
+                    : d.radiographie.pays.deuxSieges(nomPays(s.pays), nomPays(s.paysMere))}
+                </p>
+                <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <nav className="releve" aria-label={t.voirAussi}>
+        <h2>{t.voirAussi}</h2>
+        <ul className="liste-societes">
+          <li>
+            <Link href={chemin(langue, "/")} prefetch={false}>
+              {d.coque.navigation.accueil}
+            </Link>
+          </li>
+          <li>
+            <Link href={chemin(langue, "/societes")} prefetch={false}>
+              {d.coque.navigation.societes}
+            </Link>
+          </li>
+        </ul>
+      </nav>
       <Citer
         titre={t.titrePage(p.nom)}
         chemin={chemin(langue, `/pays/${slug}`)}

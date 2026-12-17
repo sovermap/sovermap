@@ -54,6 +54,8 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
       <MenuTelephone titre={d.coque.navigation.menu}>
         <nav className="navigation" aria-label={d.coque.navigation.libelle}>
           <ul className="familles" role="list">
+            {/* On a phone the header has no room for it: the language switch is the first thing of the menu (E.1). */}
+            {langues}
             {familles.map((f) => (
               <li key={f.cle} role="listitem" className="famille">
                 <p className="famille-nom" id={`famille-nom-${f.cle}`}>
@@ -62,7 +64,6 @@ export function Navigation({ langue, bascule }: { langue: Langue; bascule: React
                 <Liens liens={f.liens} nomme={`famille-nom-${f.cle}`} />
               </li>
             ))}
-            {langues}
           </ul>
         </nav>
       </MenuTelephone>

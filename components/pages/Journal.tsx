@@ -48,7 +48,8 @@ export async function PageJournal({ langue }: PropsPage) {
       return { date, jour: lu.statut === "ok" ? lireJour(lu.donnees) : null };
     }),
   );
-  // The days that carry changes come first, in full; the others (no change, the first day, a day of new rules) are folded.
+  // The days that carry changes are listed, each with its link; the others (no change, the first day, a day of new rules)
+  // are said once, in one sentence, with no entry of their own (chantier 8, E.1).
   const { avecChangements, autres } = partagerJours(jours);
   const ligne = ({ date, jour }: (typeof jours)[number]) => {
     const raison = jour === null ? null : sansListe(jour);
@@ -83,12 +84,7 @@ export async function PageJournal({ langue }: PropsPage) {
       </p>
       <p className="releve-note">{t.noteJours}</p>
       {avecChangements.length > 0 ? <ul className="liste-societes">{avecChangements.map(ligne)}</ul> : null}
-      {autres.length > 0 ? (
-        <details className="journal-autres">
-          <summary>{t.autresJours(autres.length, nombre(autres.length))}</summary>
-          <ul className="liste-societes">{autres.map(ligne)}</ul>
-        </details>
-      ) : null}
+      {autres.length > 0 ? <p className="releve-note">{t.autresJours(autres.length, nombre(autres.length))}</p> : null}
     </Coque>
   );
 }
