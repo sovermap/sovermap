@@ -161,6 +161,44 @@ test("carte : l'outre-mer a ses boutons, un territoire de moins de 20 domaines n
   await expect(panneau(page).locator(".repartition .releve-note")).toContainText("20");
 });
 
+test("carte : un clic n'importe où dans la vignette d'un territoire d'outre-mer le choisit (souris, toucher, clavier)", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const vignette = page.locator('rect[data-encart="971"]');
+  const titre = panneau(page).getByRole("heading", { level: 3 });
+  await expect(vignette).toHaveCSS("pointer-events", "all");
+  await vignette.scrollIntoViewIfNeeded();
+  const boite = await vignette.boundingBox();
+  if (boite === null) throw new Error("la vignette de la Guadeloupe n'a pas de boîte");
+  // A point of the inset that the island does not cover (its corner, in the sea): the click that the shape's own pixels missed.
+  const [x, y] = [boite.x + 4, boite.y + 4];
+  expect(
+    await page.evaluate(([px, py]) => document.elementFromPoint(px ?? 0, py ?? 0)?.getAttribute("data-encart"), [x, y]),
+  ).toBe("971");
+  if (hasTouch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect(panneau(page).getByRole("status")).toHaveText(
+    fr.carteTerritoires.commun.chiffrePeu("Guadeloupe", fr.carteTerritoires.commun.domaines(1, "1")),
+  );
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  // Zoomed on it, the insets of the other territories are not drawn, so they are not to be clicked either.
+  await expect(page.locator('rect[data-encart="972"]')).toHaveCSS("pointer-events", "none");
+  // The keyboard goes by the buttons under the map: from « Recentrer », Tab reaches the territory's button, Enter chooses it.
+  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await expect(page.locator('rect[data-encart="972"]')).toHaveCSS("pointer-events", "all");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer }).getByRole("button", { name: "Guadeloupe" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(titre).toHaveText("Guadeloupe");
+});
+
 test("carte : les boutons + et − zooment, la molette aussi à l'ordinateur", async ({ page }, testInfo) => {
   await page.goto("/territoires");
   await pret(page);
