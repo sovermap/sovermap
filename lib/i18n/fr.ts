@@ -35,7 +35,9 @@ export const fr = {
     question: `Qui héberge l’État${NBSP}?`,
     /** The home's visible heading: the name leads (chantier 6, H.1). */
     titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
-    description: `Sovermap mesure chaque jour, pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays des deux sièges.`,
+    description: `Sovermap relève chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français${NBSP}: société, maison mère et pays de leurs sièges.`,
+    /** What Sovermap is, in one sentence: the same words on the About page, in the README, in llms.txt and in the journal's feed. */
+    definition: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et tous les domaines publics français, communes comprises, et montre la société, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */

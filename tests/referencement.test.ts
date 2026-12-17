@@ -1,5 +1,7 @@
 // Tests of the foundations of indexing (D.7): the robots rule, the sitemaps, the site's structured data, the domains'
 // index and the canonical page of a company's list. Made-up values, no network.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { CHEMINS_HORS_INDEX, enTetesHorsIndex } from "@/lib/hors-index";
@@ -106,10 +108,10 @@ describe("the site's structured data (D.7, H.3)", () => {
           "@type": "Organization",
           "@id": "https://sovermap.com/#organisation",
           name: "Sovermap",
-          description: fr.site.description,
+          description: fr.site.definition,
           url: "https://sovermap.com/",
           logo: "https://sovermap.com/apple-touch-icon.png",
-          sameAs: ["https://github.com/sovermap"],
+          sameAs: ["https://github.com/sovermap", "https://github.com/sovermap/sovermap"],
         },
       ],
     });
@@ -234,9 +236,20 @@ describe("the brand name leads where a search engine reads it (chantier 6, H.1)"
     expect(fr.meta.accueil).toMatch(/^Sovermap — /);
     expect(en.meta.accueil).toMatch(/^Sovermap — /);
     expect(fr.site.description).toMatch(/^Sovermap /);
-    expect(en.site.description).toMatch(/Sovermap measures/);
-    expect(llms.resume).toMatch(/^Sovermap est un site indépendant qui mesure chaque jour/);
-    expect(llmsEn.resume).toMatch(/^Sovermap is an independent site that measures every day/);
+    expect(en.site.description).toMatch(/^Sovermap /);
+    expect(llms.resume).toMatch(/^Sovermap est un instrument de mesure public/);
+    expect(llmsEn.resume).toMatch(/^Sovermap is a public measuring instrument/);
+  });
+
+  it("says what Sovermap is in the same sentence on the About page, in llms.txt and in the README (chantier 8, B.4)", () => {
+    const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
+    const aPropos = JSON.stringify(PAGES_DE_TEXTE.find((p) => p.chemin === "/a-propos"));
+    const aProposEn = JSON.stringify(PAGES_DE_TEXTE_EN.find((p) => p.chemin === "/en/a-propos"));
+    expect(llms.resume.startsWith(fr.site.definition)).toBe(true);
+    expect(llmsEn.resume.startsWith(en.site.definition)).toBe(true);
+    expect(aPropos).toContain(JSON.stringify(fr.site.definition).slice(1, -1));
+    expect(aProposEn).toContain(JSON.stringify(en.site.definition).slice(1, -1));
+    expect(lire("README.md").replaceAll("\u00a0", " ")).toContain(fr.site.definition.replaceAll("\u00a0", " "));
   });
 
   it("names the site as an application, and keeps the other pages' titles ending with the name", () => {

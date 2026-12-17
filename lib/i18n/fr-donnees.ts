@@ -138,7 +138,7 @@ export const donneesOuvertes = {
  */
 export const llms = {
   titre: "Sovermap",
-  resume: `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge l’État${NBSP}: pour chaque site public français, qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour. Il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
+  resume: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et tous les domaines publics français, communes comprises, et montre la société, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve. Il relie ensuite chaque réseau à sa société et à son pays par des registres ouverts.`,
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",

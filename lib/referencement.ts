@@ -270,10 +270,10 @@ export function jsonLdSite(origine: string): string {
         "@type": "Organization",
         "@id": organisation,
         name: fr.site.name,
-        description: fr.site.description,
+        description: fr.site.definition,
         url: `${origine}/`,
         logo: `${origine}/apple-touch-icon.png`,
-        sameAs: [`https://github.com/${ORGANISATION}`],
+        sameAs: [`https://github.com/${ORGANISATION}`, `https://github.com/${ORGANISATION}/sovermap`],
       },
     ],
   };
