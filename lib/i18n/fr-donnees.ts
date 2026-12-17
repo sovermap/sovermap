@@ -138,7 +138,7 @@ export const donneesOuvertes = {
  */
 export const llms = {
   titre: "Sovermap",
-  resume: `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge l’État${NBSP}: pour chaque site public français, qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays de chacun des deux sièges, jour après jour. Il mesure par le seul DNS, puis relie chaque réseau à sa société et à son pays par des registres ouverts.`,
+  resume: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve. Il relie ensuite chaque réseau à sa société et à son pays par des registres ouverts.`,
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",
@@ -174,11 +174,15 @@ export const llms = {
       "ceux qui servent les sites mesurés, leur chaîne de propriété, le pays de leur siège",
     ],
     territoires: ["Les territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
+    enjeux: [
+      "Les enjeux",
+      "le droit, l’économie et la géopolitique autour de l’hébergement des sites publics, et ce que Sovermap n’en conclut pas",
+    ],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
   /** /llms-full.txt (chantier 6, H.4): the main pages in one text; it holds no figure of the day, and says where it is. */
   complet: {
-    invitation: `Ce fichier réunit en un seul texte les pages de fond de Sovermap, en français puis en anglais${NBSP}: à propos, la méthode, pourquoi ça compte, les questions et le glossaire, comment citer, les données. Les nombres du jour n’y sont pas${NBSP}: le chiffre du jour est en tête de /llms.txt, et sur le site.`,
+    invitation: `Ce fichier réunit en un seul texte les pages de fond de Sovermap, en français puis en anglais${NBSP}: à propos, la méthode, les enjeux, les questions et le glossaire, comment citer, les données. Les nombres du jour n’y sont pas${NBSP}: le chiffre du jour est en tête de /llms.txt, et sur le site.`,
     langue: "Français",
     sources: "Sources",
     marqueJour: "[date de la collecte]",

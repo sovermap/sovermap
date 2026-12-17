@@ -54,7 +54,7 @@ export async function PageQualite({ langue }: PropsPage) {
   const f = q === null ? null : fraicheurDe(q, heure);
   return (
     <Coque langue={langue} traduction="/qualite">
-      <FilAriane langue={langue} miettes={[{ nom: t.titre, chemin: chemin(langue, "/qualite") }]} />
+      <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]} />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
       {q === null || f === null ? (

@@ -58,6 +58,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     lien(llms.liens.ministeres, `${origine}/ministeres`),
     lien(llms.liens.societes, `${origine}/societes`),
     lien(llms.liens.territoires, `${origine}/territoires`),
+    lien(llms.liens.enjeux, `${origine}/pourquoi-ca-compte`),
     "",
     `## ${llms.reference}`,
     "",
@@ -78,6 +79,9 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     lien(llmsEn.liens.citer, `${origine}/en/citer`),
     lien(llmsEn.liens.atlas, `${origine}/en`),
     lien(llmsEn.liens.ministeres, `${origine}/en/ministeres`),
+    lien(llmsEn.liens.societes, `${origine}/en/societes`),
+    lien(llmsEn.liens.territoires, `${origine}/en/territoires`),
+    lien(llmsEn.liens.enjeux, `${origine}/en/pourquoi-ca-compte`),
     lien(llmsEn.liens.complet, `${origine}/llms-full.txt`),
     "",
   ].join("\n");

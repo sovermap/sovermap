@@ -22,3 +22,9 @@
 /en/qualite
 /donnees
 /en/donnees
+# 17/12/2026 : le fil d’Ariane des pages Données et Qualité porte le nom du menu (« Données ouvertes », « Qualité »),
+# comme celui des autres pages.
+/qualite
+/en/qualite
+/donnees
+/en/donnees

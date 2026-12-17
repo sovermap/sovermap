@@ -53,7 +53,7 @@ export async function PageDonnees({ langue }: PropsPage) {
   const fichiers = FICHIERS_OUVERTS.map((f) => ({ fichier: f, adresse: adresseFichierOuvert(f, compte) }));
   return (
     <Coque langue={langue} traduction="/donnees">
-      <FilAriane langue={langue} miettes={[{ nom: t.titre, chemin: chemin(langue, "/donnees") }]} />
+      <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.donnees, chemin: chemin(langue, "/donnees") }]} />
       <h1 className="titre-page titre-marque">
         <MarqueDeTitre />
         {t.titre}

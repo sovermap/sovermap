@@ -136,7 +136,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
 export const llms: typeof Francais.llms = {
   titre: "Sovermap",
   resume:
-    "Sovermap is an independent site that measures every day, through the DNS, who hosts the French State: for each French public website, who hosts or delivers it, which company that host belongs to, and the country of each of the two headquarters, day after day. It measures through the DNS alone, then links each network to its company and its country through open registries.",
+    "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof. It then links each network to its company and its country through open registries.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   chiffres: "The day’s headline figure",
   chiffre: (
@@ -171,11 +171,15 @@ export const llms: typeof Francais.llms = {
       "those that serve the measured sites, their chain of ownership, the country of their headquarters",
     ],
     territoires: ["The territories", "the sites of the regions, departments, communes and groups of communes"],
+    enjeux: [
+      "What is at stake",
+      "the law, the economy and geopolitics around the hosting of public sites, and what Sovermap does not conclude from it",
+    ],
   },
   ferme: "Sovermap is not yet open to robots.",
   complet: {
     invitation:
-      "This file gathers the main pages of Sovermap in a single text, in French and then in English: about, the method, why it matters, the questions and the glossary, how to cite, the data. The day’s numbers are not in it: the day’s headline figure is at the head of /llms.txt, and on the site.",
+      "This file gathers the main pages of Sovermap in a single text, in French and then in English: about, the method, what is at stake, the questions and the glossary, how to cite, the data. The day’s numbers are not in it: the day’s headline figure is at the head of /llms.txt, and on the site.",
     langue: "English",
     sources: "Sources",
     marqueJour: "[collection date]",

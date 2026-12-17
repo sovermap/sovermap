@@ -13,9 +13,12 @@ export const MOTIF_PAGE_D_ATTENTE = `^/$|^/(?:${LISTE_BLANCHE.join("|")})`;
 /** A Windows, Mac or Linux desktop agent that claims a Chrome from 140 to 154, in the reduced form of Chrome's own agent. */
 export const MOTIF_CHROME_PERIME = "(Windows NT|Macintosh|X11).*Chrome/(14[0-9]|15[0-4])\\.0\\.0\\.0";
 
-/** The pages not prepared at the build: each one is computed on its first visit after a publication. */
+/**
+ * The pages not prepared at the build: each one is computed on its first visit after a publication. The pages of the
+ * comparison (one per pair of ministries) are prepared at the build; only the redirect that leads to them is not.
+ */
 export const MOTIF_PAGES_A_LA_DEMANDE =
-  "^/(en/)?((radiographie|communes|groupements|societes|regions|departements)/|ministeres/comparer)";
+  "^/(en/)?((radiographie|communes|groupements|societes|regions|departements)/|ministeres/comparer/aller)";
 
 /**
  * The challenge of the stale Chromes on those pages (chantier 7, B.1). A fleet claiming Chrome 140 to 154 asked about

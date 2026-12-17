@@ -68,9 +68,22 @@ export function CarteDescente({
             <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
           </pattern>
         </defs>
-        {fond.encarts.map((e) => (
-          <rect key={e.code} className="carte-encart" x={e.x} y={e.y} width={e.largeur} height={e.hauteur} />
-        ))}
+        {fond.encarts.map((e) => {
+          const region = fond.departements.find((d) => d.code === e.code)?.region;
+          return (
+            <rect
+              key={e.code}
+              className="carte-encart"
+              x={e.x}
+              y={e.y}
+              width={e.largeur}
+              height={e.hauteur}
+              data-encart={e.code}
+              data-reg={region}
+              data-focus={depart.region === null || depart.region === region ? "oui" : "non"}
+            />
+          );
+        })}
         {fond.departements.map((d) => {
           const dep = parCode.get(d.code);
           const reg = regions.find((r) => r.code === d.region);
