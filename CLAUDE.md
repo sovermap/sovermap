@@ -80,7 +80,7 @@ Un instrument de mesure public, exact, sobre et beau. En cas de doute : la versi
 - Entrées externes (fichiers de données, réponses DNS, API) validées à la frontière ; affichées en texte, jamais en HTML.
 - États en unions discriminées ; `switch` exhaustif (`never`).
 - Composants `PascalCase.tsx`, modules `kebab-case.ts`, constantes `SCREAMING_SNAKE` ; imports `@/…` ; `import type` pour les types.
-- Aucune chaîne en dur dans l’interface : tout texte passe par `lib/i18n/` (le français d’abord, l’anglais en T11).
+- Aucune chaîne en dur dans l’interface : tout texte passe par `lib/i18n/` (le français d’abord, l’anglais en T11). Un texte français qui change fait rougir `tests/i18n-empreintes.test.ts` tant que son anglais n’est pas relu ; ensuite `npm run i18n:empreintes` garde la nouvelle empreinte (`lib/i18n/empreintes-fr.json`). Les mots qui se traduisent toujours pareil sont dans `lib/i18n/glossaire.ts`.
 
 ## Workflow
 - spec → plan → tâches. Une tâche cochée dans `tasks.md` porte sa preuve.
