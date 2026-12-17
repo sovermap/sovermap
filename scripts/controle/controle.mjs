@@ -730,7 +730,7 @@ async function deploiement() {
         ]
       : [
           "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
-          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : L'erreur se reproduit en local.",
+          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : l'erreur se reproduit en local.",
         ],
   );
 }

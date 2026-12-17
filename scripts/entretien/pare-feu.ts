@@ -13,8 +13,8 @@
 //                                                          digest; the list read again
 // A draft holds every change waiting, not only this tool's (an emergency rule turned on, docs/urgence.md): « liste »
 // and « apercu » first, always. Identifiers, names, states, counts and codes only: the CLI's raw output can name the
-// team, so it goes to logs in the temporary folder, never shown. The owner's standing authorization 5 (CLAUDE.md): the
-// project sovermap's rules only, never the team's. After a publication, probe:prod and the door's list in Edge prove
+// team, so it goes to logs in the temporary folder, never shown. Only the
+// project sovermap's rules, never the team's. After a publication, probe:prod and the door's list in Edge prove
 // the rule (REFUS_DU_PARE_FEU, lib/robots-ia.ts); around a merge that changes what it refuses, the order of
 // specs/001-sovermap/tasks.md (I.0 bis).
 import { spawnSync } from "node:child_process";
