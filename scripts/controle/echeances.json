@@ -62,12 +62,6 @@
       "note": "relire chaque fait à sa source avant le 17/03/2027, fin annoncée des approbations de la cour de surveillance du renseignement étranger : textes `enjeux` de `lib/i18n/fr-textes.ts` et `en-textes.ts`, `docs/juridique.md` § 4 ; puis repousser cette date"
     },
     {
-      "genre": "source",
-      "nom": "les faits datés de la page « Les enjeux » (FISA 702, pourvoi C-703/25 P, droit français)",
-      "fin": "2027-02-15",
-      "note": "relire chaque fait à sa source avant le 17/03/2027, fin annoncée des approbations de la cour de surveillance du renseignement étranger : textes `enjeux` de `lib/i18n/fr-textes.ts` et `en-textes.ts`, `docs/juridique.md` § 4 ; puis repousser cette date"
-    },
-    {
       "genre": "vie-privee",
       "nom": "effacer les e-mails reçus et envoyés depuis plus de onze mois (page Confidentialité)",
       "fin": "2027-11-02",
