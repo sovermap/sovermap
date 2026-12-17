@@ -1,4 +1,4 @@
-// The fallback by Quad9 (the owner's answer to point 12, 04/12/2026): in the first pass, a domain that fails is asked to the
+// The fallback by Quad9 (04/12/2026): in the first pass, a domain that fails is asked to the
 // public resolver before the emergency stop counts it; what Quad9 answers is kept, marked « quad9 »; a domain it does not
 // answer stays a failure; the stop's threshold counts what still fails after it. A simulated resolver for each path, a
 // fake clock, documentation names only (RFC 2606, RFC 5737).

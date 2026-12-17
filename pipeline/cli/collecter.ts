@@ -1178,7 +1178,7 @@ async function principal(): Promise<number> {
       as: new Map(
         [...asVus].map((a) => {
           // A description or a holder's name may name a person (an AS held by an individual): both are published only
-          // for the AS of the companies of referentiels/ (MEGA § 0.2, no personal data), after the control (P13).
+          // for the AS of the companies of referentiels/ (no personal data), after the control (P13).
           const textes = textesAs(
             ref.tableAs.as[String(a)] !== undefined,
             descriptions.get(a) ?? null,

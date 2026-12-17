@@ -6,7 +6,7 @@
 import { porteOuverte } from "./citer";
 
 /**
- * The project's addresses in the agent string (MEGA C3, § 0.2 and I.3; CLAUDE.md): the site's method page once the
+ * The project's addresses in the agent string (CLAUDE.md): the site's method page once the
  * door of the site is open (the variable PORTE, pipeline/citer.ts); until then, the project's repository, which belongs
  * to its own organization and names no person (C3-1): an agent never names a page that answers 404 (the second fresh
  * review of the opening's branch).

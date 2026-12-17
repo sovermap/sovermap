@@ -254,7 +254,7 @@ describe("scanRenvoisInternes", () => {
     expect(scanRenvoisInternes(propre, "docs/x.md")).toEqual([]);
   });
 
-  it("leaves the owner's working files, the collection not yet cleaned, and the control itself alone", () => {
+  it("leaves the owner's working files, the files that wait for a preview, and the control itself alone", () => {
     const sale = ["ME", "GA C3"].join("");
     for (const fichier of [
       ".claude/rules/tests.md",
@@ -263,20 +263,25 @@ describe("scanRenvoisInternes", () => {
       "AGENTS.md",
       "scripts/lib/private-scan.ts",
       "tests/private-scan.test.ts",
-      "pipeline/source.ts",
-      ".github/workflows/collecte.yml",
       "next.config.ts",
       "lib/security/headers.ts",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(false);
       expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
     }
-    for (const fichier of ["lib/x.ts", "docs/methode.md", ".github/workflows/ci.yml", "scripts/scan-prive.ts"]) {
+    for (const fichier of [
+      "lib/x.ts",
+      "docs/methode.md",
+      ".github/workflows/ci.yml",
+      ".github/workflows/collecte.yml",
+      "pipeline/source.ts",
+      "scripts/scan-prive.ts",
+    ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(true);
     }
   });
 
   it("keeps the files not yet cleaned in a short named list, to remove in one stroke", () => {
-    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(4);
+    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(2);
   });
 });

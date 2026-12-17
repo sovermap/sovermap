@@ -22,7 +22,7 @@ export type OptionsCollecte = {
    * its parent for the delegation, and the resolver sends most of them to one of the parent's servers. Each opening
    * costs that server about 2.5 questions (its NS, its DS, the addresses of its glueless name servers: 6 zones, 9 questions
    * to the parent and 6 more in one second on 04/12/2026): 3 openings a second keep it near 7.5 questions a second, 6 gave
-   * 15 (brief B.3; the owner's answer to point 12, F.6, 04/12/2026).
+   * 15 (04/12/2026).
    */
   parentParSeconde: number;
   /**
@@ -110,7 +110,7 @@ export type OptionsCollecte = {
   /** The web name of a domain, for the emergency stop's count. */
   nomWebDe?: (domaine: string) => string | undefined;
   /**
-   * The fallback (the owner's answer to point 12, 04/12/2026; docs/methode.md § 7): the public resolver Quad9, already
+   * The fallback (04/12/2026; docs/methode.md § 7): the public resolver Quad9, already
    * held to its own pace by the caller (2 questions a second for everything the collection asks it). In the first pass,
    * a domain that fails (its zone, its mail exchangers' question or its web name, as the emergency stop counts it) is
    * asked to it, before it is counted: what it answers is kept as the domain's answer, marked « quad9 » (`chemin`);
