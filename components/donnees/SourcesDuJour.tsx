@@ -11,8 +11,6 @@ export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; l
   const noms: Readonly<Record<string, string>> = t.nomsDesSources;
   const ligne = (s: SourceDatee): string => {
     const jour = s.date === null ? t.sansDate : date(s.date);
-    // IPtoASN is read by hand: a kept copy says nothing about a failed download.
-    if (s.etat === "relevé manuel" || (s.id === "iptoasn" && s.etat !== "en échec")) return t.source.aLaMain(jour);
     switch (s.etat) {
       case "du jour":
         return t.source.duJour(jour);

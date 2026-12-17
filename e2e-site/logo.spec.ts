@@ -11,7 +11,7 @@ const FAMILLES = [
   "/",
   "/ministeres",
   "/ministeres/ministere-de-l-exemple",
-  "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple",
+  "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
   "/societes",
   "/societes/hebergeur-fr",
   "/territoires",

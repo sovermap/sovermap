@@ -105,7 +105,9 @@ export async function Atlas({ langue }: { langue: Langue }) {
           <thead>
             <tr>
               <th scope="col">{t.colonnes.pays}</th>
-              <th scope="col">{t.colonnes.domaines}</th>
+              <th scope="col" className="nombre">
+                {t.colonnes.domaines}
+              </th>
               <th scope="col">{t.colonnes.categorie}</th>
             </tr>
           </thead>
@@ -123,7 +125,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
                       </Link>
                     )}
                   </th>
-                  <td className="valeur">{nombre(f.sites)}</td>
+                  <td className="nombre valeur">{nombre(f.sites)}</td>
                   <td className={f.horsUE ? "hors-ue" : undefined}>{f.horsUE ? t.horsUE : t.dansUE}</td>
                 </tr>
               );

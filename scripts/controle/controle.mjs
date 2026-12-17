@@ -149,11 +149,11 @@ async function dernierMot(issue) {
 
 /**
  * Locks a new issue of our workflows: only the repository's collaborators may comment it, never a visitor whose words
- * the gesture « regarde l'issue n° X » would bring to Claude Code (the fresh review of the chantier's branches). A lock
+ * the gesture « regarde l'issue n° X » would bring to the maintainer (the fresh review of the chantier's branches). A lock
  * that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
-  // Twice at most: a lock that fails leaves the issue open to anyone's words, which Claude Code would read when the
+  // Twice at most: a lock that fails leaves the issue open to anyone's words, which the maintainer would read when the
   // e-mail says « regarde l'issue » ; the run then ends in red, its e-mail sent (the fresh audit of the whole site, G.9).
   for (let essai = 1; essai <= 2; essai++) {
     try {
@@ -568,7 +568,7 @@ async function mensuel() {
     const visiteurs = issues.filter((x) => x.user?.login !== NOS_WORKFLOWS && x.user?.login !== ROBOT).length;
     if (visiteurs > 0) {
       points.push(
-        `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements) : ouvre Claude Code dans sovermap et écris : regarde les signalements ouverts.`,
+        `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements) : dans ta session de travail du dépôt, écris : regarde les signalements ouverts.`,
       );
     }
   });
@@ -606,17 +606,17 @@ async function mensuel() {
     );
     if (coupee) {
       points.push(
-        "plus de 1 000 exécutions depuis un mois : la liste lue par l'API est coupée, les plus anciennes ne sont pas vues : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.",
+        "plus de 1 000 exécutions depuis un mois : la liste lue par l'API est coupée, les plus anciennes ne sont pas vues : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.",
       );
     }
     if (rouges.length > 0) {
       points.push(
-        `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}) : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
+        `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}) : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.`,
       );
     }
     for (const f of fragiles) {
       points.push(
-        `« ${f.nom} » a échoué ${f.echecs} fois depuis le ${depuis} (réparé chaque fois) : ouvre Claude Code dans sovermap et écris : regarde les exécutions en échec du mois.`,
+        `« ${f.nom} » a échoué ${f.echecs} fois depuis le ${depuis} (réparé chaque fois) : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.`,
       );
     }
   });
@@ -628,7 +628,7 @@ async function mensuel() {
   // standing reminder, not a point to look at: it never turns « Sovermap va bien » into a problem, and a second run of the
   // month never sends a second bulletin for it alone.
   const rappels = [
-    "les quotas des services gratuits (la page Usage de Vercel ne se lit qu'à la main) : ouvre Claude Code dans sovermap et écris : fais le point des quotas.",
+    "les quotas des services gratuits (la page Usage de Vercel ne se lit qu'à la main) : dans ta session de travail du dépôt, écris : fais le point des quotas.",
   ];
   return bulletin({
     derniereCollecte,
@@ -685,7 +685,7 @@ async function production() {
 async function nonConcluant() {
   await signaler(TITRES.nonConcluant, [
     "probe:prod n'a pas pu voir la production : Vercel a répondu par son « Security Checkpoint » (ni vert ni rouge).",
-    "Claude Code passe alors la même liste dans Edge (npm run porte:navigateur), puis relance le contrôle.",
+    "La même liste est alors passée dans Edge (npm run porte:navigateur), puis le contrôle est relancé.",
   ]);
 }
 
@@ -717,7 +717,7 @@ async function deploiement() {
   if (process.env.RESULTAT === "cancelled") {
     await signaler(TITRES.deploiement, [
       "Le déploiement de la production a été interrompu (son délai, ou à la main) : la production n'est pas vérifiée.",
-      "Claude Code regarde l'exécution, puis relance le déploiement.",
+      "L'exécution est regardée, puis le déploiement relancé.",
     ]);
     return;
   }
@@ -730,7 +730,7 @@ async function deploiement() {
         ]
       : [
           "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
-          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : Claude Code reproduit l'erreur en local.",
+          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : l'erreur se reproduit en local.",
         ],
   );
 }
@@ -787,7 +787,7 @@ if (MODE !== "mensuel" && nouvelles.length > 0) {
   // (the reviews of PR 5); the monthly bulletin says it in its own points.
   message = {
     objet: "Un contrôle n'a pas pu se faire jusqu'au bout",
-    corps: `Le contrôle « ${MODE} » n'a pas pu se faire jusqu'au bout (une erreur de l'API de GitHub) : une issue peut manquer.\nOuvre Claude Code dans sovermap et écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
+    corps: `Le contrôle « ${MODE} » n'a pas pu se faire jusqu'au bout (une erreur de l'API de GitHub) : une issue peut manquer.\nDans ta session de travail du dépôt, écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
   };
 }
 sortie(message);

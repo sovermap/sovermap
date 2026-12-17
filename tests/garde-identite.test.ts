@@ -1,5 +1,5 @@
-// The Claude Code hook that guards the robot's key and token and the public identity (MEGA C3, B.2): each case is sent
-// on its standard input, as Claude Code sends it, and its exit code is compared (2: refused). Made-up values only; the
+// The working-tool hook that guards the robot's key and token and the public identity (MEGA C3, B.2): each case is sent
+// on its standard input, as the working tool sends it, and its exit code is compared (2: refused). Made-up values only; the
 // file names that the hook refuses are assembled at run time.
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
@@ -153,7 +153,7 @@ const CAS: [string, Record<string, unknown>, number][] = [
   ["Grep", { pattern: "x", path: horloge }, 2],
 ];
 
-describe("the identity guard of Claude Code (garde-identite.mjs)", () => {
+describe("the identity guard of the working tool (garde-identite.mjs)", () => {
   it.each(CAS)("%s %j → %i", (outil, entree, attendu) => {
     expect(code(outil, entree)).toBe(attendu);
   });

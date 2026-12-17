@@ -1,4 +1,5 @@
-// Tests of the guards of the Quality page (proposals B and C): limits, verdicts, and no verdict without a value.
+// Tests of the guards of the Quality page: limits, verdicts, and no verdict without a value. The pace towards the servers
+// is not one of them: it stays in the published data and in the collection's own summary, never on the page.
 import { describe, expect, it } from "vitest";
 import { gardeFous } from "@/components/qualite/garde-fous";
 import { lireEtatPublie } from "@/lib/donnees/lecture";
@@ -18,27 +19,22 @@ describe("the guards of the Quality page", () => {
     expect(g.map((x) => [x.cle, x.tenu])).toEqual([
       ["echecs", true],
       ["pannes", true],
-      ["debitPart", true],
-      ["debitMax", false],
       ["fraicheur", true],
-    ]);
-    expect(g.find((x) => x.cle === "debitMax")).toMatchObject({ texte: "19", texteLimite: "15" });
-    // The pace's limits judge a trial of a new version; a day beyond them is still published (methode § 7).
-    expect(g.map((x) => [x.cle, x.juge])).toEqual([
-      ["echecs", "jour"],
-      ["pannes", "jour"],
-      ["debitPart", "essai"],
-      ["debitMax", "essai"],
-      ["fraicheur", "jour"],
     ]);
   });
 
+  it("never shows the pace towards the servers, in either language", () => {
+    const q = etat({ debitMaxParServeur: { secondes: 9204, secondesAuDela: 5, partAuDelaPourcent: 0.054, max: 19 } });
+    for (const langue of ["fr", "en"] as const) {
+      const g = gardeFous(q, { derniereCollecte: "2026-11-21T21:18:08.728Z", ageHeures: 3.5, enRetard: false }, langue);
+      expect(g.map((x) => x.libelle).join(" ")).not.toMatch(/serveur|server|politesse|politeness/i);
+    }
+  });
+
   it("gives no verdict when a value is not published, and holds the limit itself as within it where the rule says « at most »", () => {
-    const q = etat({ debitMaxParServeur: { secondes: 1000, secondesAuDela: 1, partAuDelaPourcent: 0.1, max: 15 } });
+    const q = etat({});
     const g = gardeFous(q, { derniereCollecte: "2026-11-21T00:00:00.000Z", ageHeures: 36, enRetard: false });
     expect(g.find((x) => x.cle === "echecs")).toMatchObject({ valeur: null, texte: null, tenu: null });
-    expect(g.find((x) => x.cle === "debitPart")?.tenu).toBe(true);
-    expect(g.find((x) => x.cle === "debitMax")?.tenu).toBe(true);
     expect(g.find((x) => x.cle === "fraicheur")?.tenu).toBe(true);
   });
 });

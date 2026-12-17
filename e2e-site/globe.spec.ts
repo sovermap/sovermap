@@ -78,9 +78,12 @@ const lireVue = (page: Page) =>
     return e ? { lat: e.lat, lon: e.lon, zoom: e.zoom } : null;
   });
 
-/** « Recentrer » stops the globe's swing and brings it back to its resting view; then the plates stand still. */
+/** « Recentrer » brings the globe back to its resting view; then the plates stand still. */
 async function immobiliser(page: Page, recentrer: string) {
   await page.getByRole("button", { name: recentrer }).click();
+  // The flight lasts 1.2 s. From the resting view it changes nothing the view could show (the globe does not swing any
+  // more), and a zoom asked during it would be taken back at the landing: it is waited out.
+  await page.waitForTimeout(1500);
   let avant = "";
   for (let i = 0; i < 30; i += 1) {
     const v = JSON.stringify(await lireVue(page));
@@ -296,7 +299,7 @@ test("globe : la France est au centre du disque à l'arrivée, puis après une r
     (await page.locator(".scene").getAttribute("data-etat")) === "repli",
     "WebGL absent dans cet environnement : pas de caméra à lire (échec de l'environnement, pas du site)",
   );
-  // After the load, the swing at rest running: France within 3 % of the radius of the centre, at every instant.
+  // After the load, at rest: France at the centre of the disc.
   expect(await ecartDeLaFrance(page)).toBeLessThan(0.03);
   await page.waitForTimeout(2500);
   expect(await ecartDeLaFrance(page)).toBeLessThan(0.03);
@@ -384,7 +387,7 @@ test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une pla
     });
   await page.locator(".scene").focus();
   const vus = new Set<string>();
-  // The swing at rest, then a turn by the keys (a country goes behind the globe, another comes round): at every look.
+  // A time at rest, then a turn by the keys (a country goes behind the globe, another comes round): at every look.
   for (let i = 0; i < 40; i += 1) {
     if (i >= 8) await page.keyboard.press(i < 28 ? "ArrowRight" : "ArrowLeft");
     for (const e of await lire()) vus.add(e);
@@ -418,14 +421,14 @@ function ecartsEntre(avant: Releve, apres: Releve, marge: number): string[] {
   });
 }
 
-// Nothing moves by itself (chantier 7, the final audit): the swing at rest is left on here (the tests of the still image
-// and of the arrival switch it off). The made-up state crowds Europe (scripts/donnees-essai.ts).
+// Nothing moves by itself (chantier 8, D.1): at rest the globe does not swing, and no plate moves by so much as a hundredth
+// of a pixel, before the first movement of the reader. The made-up state crowds Europe (scripts/donnees-essai.ts).
 for (const taille of [
   { nom: "1366 × 768", largeur: 1366, hauteur: 768 },
   { nom: "1920 × 1080", largeur: 1920, hauteur: 1080 },
   { nom: "téléphone", largeur: 0, hauteur: 0 },
 ]) {
-  test(`globe (${taille.nom}) : quand le globe respire, aucune plaque ne saute, n'arrive ni ne part ; « Recentrer » les remet à leur place`, async ({
+  test(`globe (${taille.nom}) : au repos, ni le globe ni aucune plaque ne bougent ; « Recentrer » les remet à leur place`, async ({
     page,
   }, info) => {
     test.skip((taille.largeur === 0) !== telephone(info), "une taille par appareil");
@@ -463,19 +466,23 @@ for (const taille of [
     await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
     test.skip(
       (await scene.getAttribute("data-etat")) === "repli",
-      "WebGL absent dans cet environnement : le globe ne respire pas (échec de l'environnement, pas du site)",
+      "WebGL absent dans cet environnement : la 3D n'est pas là (échec de l'environnement, pas du site)",
     );
     await page.waitForTimeout(6000);
-    // The globe did swing (else the proof would be empty) ...
+    // The globe stood where it was put (the view is the resting one: France at the centre, nothing zoomed), nothing moved
+    // by itself (the live lines never took over from the still image's) ...
+    const vue = await lireVue(page);
     const origine = JSON.parse((await scene.getAttribute("data-fils")) ?? "{}").origine as { lon: number };
-    expect(Math.abs(((await lireVue(page))?.lon ?? origine.lon) - origine.lon)).toBeGreaterThan(0.1);
-    // ... and no plate did anything but follow its point, by a few pixels at most.
+    expect(Math.abs((vue?.lon ?? 999) - origine.lon)).toBeLessThan(0.0001);
+    expect(vue?.zoom).toBe(1);
+    await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
+    // ... and no plate was written anew with a different place.
     const ecrits = await page.evaluate(
       () => (window as unknown as { __ecrits: Record<string, { x: number; y: number } | null>[] }).__ecrits,
     );
     const vus = new Set(
       ecrits.flatMap((e) =>
-        ecartsEntre(depart, Object.fromEntries(Object.entries(e).flatMap(([c, p]) => (p ? [[c, p]] : []))), 8),
+        ecartsEntre(depart, Object.fromEntries(Object.entries(e).flatMap(([c, p]) => (p ? [[c, p]] : []))), 0.01),
       ),
     );
     expect([...vus]).toEqual([]);
@@ -485,7 +492,9 @@ for (const taille of [
     await page.waitForTimeout(800);
     expect(ecartsEntre(depart, await releverLesPlaques(page), 8)).not.toEqual([]);
     await page.getByRole("button", { name: fr.globe.recentrer }).click();
-    await expect.poll(async () => ecartsEntre(depart, await releverLesPlaques(page), 1.5), { timeout: 10_000 }).toEqual([]);
+    await expect
+      .poll(async () => ecartsEntre(depart, await releverLesPlaques(page), 1.5), { timeout: 10_000 })
+      .toEqual([]);
   });
 }
 
@@ -967,7 +976,16 @@ test.describe("le globe arrive d'un coup", () => {
   /** What the page showed at two instants: the first image where it is visible, and the first image of the 3D. */
   type Arrivee = {
     visible: { pose: string | null; plaques: number[]; animations: number } | null;
-    dessin: { fils: number; plaques: number[]; poster: number; toile: number; animations: number; lumiere: number; corps: string; mouvement: string | null } | null;
+    dessin: {
+      fils: number;
+      plaques: number[];
+      poster: number;
+      toile: number;
+      animations: number;
+      lumiere: number;
+      corps: string;
+      mouvement: string | null;
+    } | null;
   };
   const SONDE = `
     window.__arrivee = { visible: null, dessin: null };

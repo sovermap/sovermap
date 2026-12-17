@@ -31,8 +31,6 @@ declare global {
     __sovermap3d?: Mesure;
     /** Set by the filming script only: a steady quality, whatever the frame rate. */
     __sovermapQualiteFixe?: boolean;
-    /** Set by the measuring script only: no swing at rest, so that two images of the same view compare. */
-    __sovermapSansDerive?: boolean;
   }
 }
 
@@ -209,7 +207,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const memoire = nouvelleMemoire();
     let poses = new Map<string, PlaqueDom>();
     let derniere = "";
-    // The box the plates were placed in: in the same box, while the globe swings by itself, they only follow their points.
+    // The box the plates were placed in: in the same box, while the globe is at rest, they only follow their points.
     let placeesDans = "";
     // « Recentrer » has landed: the plates take back the places of the arrival, as placed afresh on the resting view.
     const oublier = () => {
@@ -271,7 +269,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     };
     majRef.current = mettreAJour;
     // The plates are measured again once the fonts are there (a plate measured before them would be too narrow).
-    void document.fonts?.ready.then(() => {
+    const remesurer = () => {
       if (annule || !conteneur) return;
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
@@ -279,6 +277,21 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // Places held from the fallback font's sizes are not kept: placed afresh, as the early script does.
       memoire.clear();
       mettreAJour(true);
+    };
+    // `fonts.ready` may settle before the fonts are asked for: the page is also measured at the very moment it is
+    // unveiled (its fonts are there then, components/design/PageEntiere.tsx), as the early script does (chantier 8, D.1).
+    const racinePage = document.documentElement;
+    const guetPolices = racinePage.hasAttribute("data-polices")
+      ? new MutationObserver(() => {
+          if (racinePage.hasAttribute("data-polices")) return;
+          guetPolices?.disconnect();
+          remesurer();
+        })
+      : null;
+    guetPolices?.observe(racinePage, { attributes: true, attributeFilter: ["data-polices"] });
+    void document.fonts?.ready.then(() => {
+      if (annule || !conteneur) return;
+      remesurer();
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
       // lines are then already at their opacity when the globe shows, none fades in.
@@ -332,7 +345,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
       if (annule) {
         s.liberer();
         return;
@@ -480,6 +493,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     }, 0);
     return () => {
       annule = true;
+      guetPolices?.disconnect();
       window.clearTimeout(id);
       nettoyer();
       if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
@@ -512,7 +526,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (molettePourLaPage(e.deltaY, s.etat().zoom, s.zoomMax)) return;
       e.preventDefault();
       const r = t.getBoundingClientRect();
-      s.calme();
       s.zoomer(Math.exp(-e.deltaY * 0.0022), ((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     };
     t.addEventListener("wheel", roue, { passive: false });
@@ -523,7 +536,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   const pointeurs = useRef(new Map<number, { x: number; y: number }>());
 
   /** `sens`: what a finger does, decided by its first move: across turns the globe, up or down scrolls the page. */
-  const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number; sens: "tourne" | "defile" | null } | null>(null);
+  const geste = useRef<{ x: number; y: number; t: number; bouge: number; type: string; bord: boolean; ecart: number; sens: "tourne" | "defile" | null; plaque: boolean } | null>(null);
+  /** A drag that began on a plate and turned the globe: the click the browser might still send to the plate's link is dropped. */
+  const clicAbandonne = useRef(false);
+  const minuterieAbandon = useRef(0);
   /** When the page last scrolled: a touch that stops a scroll is not a choice (F.2). */
   const dernierDefilement = useRef(-Infinity);
   useEffect(() => {
@@ -560,16 +576,22 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const y = Math.max(4, e.clientY - r.top - b.offsetHeight - 12);
     b.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
   };
-  const surAppui = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  /**
+   * `plaque`: the finger landed on a country's plate, not on the globe. A plate never captures the gesture (G.1): a drag that
+   * begins on it turns the globe from its first to its last pixel, like one that begins on the disc; only a short touch
+   * is the plate's own (its link opens the country's page).
+   */
+  const surAppui = (e: ReactPointerEvent<HTMLElement>, plaque = false) => {
+    window.clearTimeout(minuterieAbandon.current);
+    clicAbandonne.current = false;
     pointeurs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     // A touch that starts at the very edge of the screen belongs to the « back » gesture of the system.
     const bord = e.pointerType === "touch" && (e.clientX < 24 || e.clientX > window.innerWidth - 24);
     const sens = e.pointerType === "touch" ? null : "tourne";
-    geste.current = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: 0, type: e.pointerType, bord, ecart: 0, sens };
+    geste.current = { x: e.clientX, y: e.clientY, t: performance.now(), bouge: 0, type: e.pointerType, bord, ecart: 0, sens, plaque };
     if (bord) return;
     // A finger is captured by the browser itself; the page may still take it back to scroll (touch-action: pan-y).
     if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
-    scene.current?.calme();
     if (pointeurs.current.size === 2) {
       const [a, b] = [...pointeurs.current.values()];
       if (a && b && geste.current) geste.current.ecart = Math.hypot(a.x - b.x, a.y - b.y);
@@ -577,7 +599,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (geste.current) geste.current.bouge = 99;
     }
   };
-  const surMouvement = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const surMouvement = (e: ReactPointerEvent<HTMLElement>) => {
     const g = geste.current;
     if (!g) {
       if (e.pointerType === "mouse") {
@@ -631,7 +653,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     g.y = reste.y;
     g.ecart = 0;
   };
-  const surRelache = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const surRelache = (e: ReactPointerEvent<HTMLElement>) => {
     const g = geste.current;
     pointeurs.current.delete(e.pointerId);
     if (pointeurs.current.size > 0) return reprendreDuDoigt();
@@ -639,6 +661,15 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     // Nothing to choose before the 3D is there.
     if (!g || g.bord || etat !== "pret") return;
     scene.current?.lacher();
+    // On a plate: a turn is the globe's (and the plate's click is dropped), a short touch is the plate's own, its link's.
+    // Before the 3D is there (or without it) nothing turns: the guard above lets the link win, on purpose.
+    if (g.plaque) {
+      if (g.bouge >= 8) {
+        clicAbandonne.current = true;
+        minuterieAbandon.current = window.setTimeout(() => (clicAbandonne.current = false), 400);
+      }
+      return;
+    }
     const arretDeDefilement = g.type === "touch" && g.t - dernierDefilement.current < 150;
     if (g.bouge < 8 && performance.now() - g.t < 600 && !arretDeDefilement) {
       const { nx, ny } = position(e);
@@ -653,7 +684,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       }
     }
   };
-  const surAnnulation = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const surAnnulation = (e: ReactPointerEvent<HTMLElement>) => {
     pointeurs.current.delete(e.pointerId);
     if (pointeurs.current.size > 0) return reprendreDuDoigt();
     geste.current = null;
@@ -673,7 +704,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!s || e.target !== e.currentTarget) return;
     const pas = 6;
     const tourner = (dx: number, dy: number) => {
-      s.calme();
       s.glisser(dx, dy);
       s.lacher();
     };
@@ -692,12 +722,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         break;
       case "+":
       case "=":
-        s.calme();
         s.zoomer(1.4);
         break;
       case "-":
       case "_":
-        s.calme();
         s.zoomer(1 / 1.4);
         break;
       case "Home":
@@ -760,7 +788,22 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
             </g>
           ))}
         </svg>
-        <nav className="etiquettes" aria-label={mots.etiquettes}>
+        <nav
+          className="etiquettes"
+          aria-label={mots.etiquettes}
+          onPointerDown={(e) => e.pointerType === "touch" && surAppui(e, true)}
+          onPointerMove={(e) => e.pointerType === "touch" && surMouvement(e)}
+          onPointerUp={(e) => e.pointerType === "touch" && surRelache(e)}
+          onPointerCancel={(e) => e.pointerType === "touch" && surAnnulation(e)}
+          onClickCapture={(e) => {
+            if (!clicAbandonne.current) return;
+            clicAbandonne.current = false;
+            // A key's click (Enter on a focused plate) has no position: it is never the end of a drag.
+            if (e.detail === 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
           <ul role="list">
             {tous.map((f) => {
               const lien = liens[f.code];

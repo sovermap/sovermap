@@ -7,21 +7,23 @@
 //   npx tsx scripts/entretien/pare-feu.ts defi             the challenge of the stale Chromes (REGLE_DEFI_CHROME,
 //                                                          lib/pare-feu.ts), turned on in the draft, in the slot of
 //                                                          the former emergency rule (a), over its identifier only
+//   npx tsx scripts/entretien/pare-feu.ts urgence          the emergency rule (b) as the code defines it (REGLE_URGENCE_PORTE),
+//                                                          in the draft, over its own identifier, in the state it has now
 //   npx tsx scripts/entretien/pare-feu.ts apercu           what publishing the draft would change: how many effects,
 //                                                          and their digest
 //   npx tsx scripts/entretien/pare-feu.ts publie <digest>  the draft published, only if its effects still have that
 //                                                          digest; the list read again
 // A draft holds every change waiting, not only this tool's (an emergency rule turned on, docs/urgence.md): « liste »
 // and « apercu » first, always. Identifiers, names, states, counts and codes only: the CLI's raw output can name the
-// team, so it goes to logs in the temporary folder, never shown. The owner's standing authorization 5 (CLAUDE.md): the
-// project sovermap's rules only, never the team's. After a publication, probe:prod and the door's list in Edge prove
+// team, so it goes to logs in the temporary folder, never shown. Only the
+// project sovermap's rules, never the team's. After a publication, probe:prod and the door's list in Edge prove
 // the rule (REFUS_DU_PARE_FEU, lib/robots-ia.ts); around a merge that changes what it refuses, the order of
 // specs/001-sovermap/tasks.md (I.0 bis).
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { REGLE_DEFI_CHROME } from "../../lib/pare-feu";
+import { REGLE_DEFI_CHROME, REGLE_URGENCE_PORTE } from "../../lib/pare-feu";
 import { REGLE_PARE_FEU_ENTRAINEMENT } from "../../lib/robots-ia";
 import {
   changementsDuBrouillon,
@@ -124,6 +126,26 @@ function principal(): number {
       console.log(`rules update : code ${r.code} (dans le brouillon ; « apercu », puis « publie <empreinte> »)`);
       return r.code === 0 ? 0 : 1;
     }
+    case "urgence": {
+      // The emergency rule (b) as the code defines it (REGLE_URGENCE_PORTE), over its own identifier only, and in the state
+      // it has now (on or off): this step never turns the emergency on. Never mixed with another change in the draft.
+      const regles = liste();
+      if (regles === null) return 1;
+      if (regles.hasDraft !== false) {
+        console.log("pare-feu urgence : un brouillon attend déjà ; « apercu », puis le publier ou l'écarter d'abord");
+        return 1;
+      }
+      const b = (regles.rules ?? []).filter((r) => r.id.startsWith("rule_urgence_b_"));
+      const cible = b.length === 1 ? b[0] : undefined;
+      if (cible === undefined || cible.name !== REGLE_URGENCE_PORTE.name) {
+        console.log("pare-feu urgence : la règle (b) est introuvable ; rien n'est changé");
+        return 1;
+      }
+      const regle = JSON.stringify({ ...REGLE_URGENCE_PORTE, active: cible.active });
+      const r = cli("urgence", ["rules", "update", cible.id, "--data", regle, "--yes"]);
+      console.log(`rules update : code ${r.code} (dans le brouillon ; « apercu », puis « publie <empreinte> »)`);
+      return r.code === 0 ? 0 : 1;
+    }
     case "apercu": {
       const { changements, empreinte } = apercu();
       console.log(
@@ -148,7 +170,7 @@ function principal(): number {
       return r.code === 0 && liste() !== null ? 0 : 1;
     }
     default:
-      console.log("pare-feu : liste | regle | apercu | publie <empreinte>");
+      console.log("pare-feu : liste | regle | defi | urgence | apercu | publie <empreinte>");
       return 2;
   }
 }

@@ -1,6 +1,6 @@
 // The shared cache of the pages rendered on demand (D.4; plan § 11; chantier 7, B.1). Most pages are prepared at build
-// from the day's publication and need no rule. The others — the many domains, communes, groups of communes, companies,
-// territories and « Comparer » — are rendered at their first visit, then kept by Vercel's CDN until the next
+// from the day's publication and need no rule (« Comparer deux ministères » too, one page for each pair: chantier 8, D.2).
+// The others — the many domains, communes, groups of communes, companies and territories — are rendered at their first visit, then kept by Vercel's CDN until the next
 // publication: the deployment's workflow makes a new deployment after each one (.github/workflows/deploiement.yml), and
 // a new deployment starts with an empty CDN cache (checked on 14/12/2026). So a visit costs no function invocation and
 // no CPU past the first, whatever the traffic. Vercel-CDN-Cache-Control is read by Vercel's CDN only, takes priority
@@ -27,9 +27,13 @@ export const A_LA_DEMANDE = [
   "/societes/:cle",
   "/regions/:cle",
   "/departements/:cle",
-  // « Comparer deux ministères » (E.3): one entry of the CDN for each pair of its query.
-  "/ministeres/comparer",
 ];
+
+/**
+ * The route handlers computed when asked, by their French address: they read the query, and no data, and answer the CDN's
+ * cache header themselves. Every other route of the site is prepared at build (tests/pages-preparees.test.ts).
+ */
+export const ROUTES_A_LA_DEMANDE = ["/ministeres/comparer/aller"];
 
 /** The cache rules of next.config.ts's headers(): none behind a closed door. */
 export function enTetesDeCache(env: Env = process.env): RegleEnTetes[] {

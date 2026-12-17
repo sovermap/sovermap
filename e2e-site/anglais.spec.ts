@@ -22,7 +22,7 @@ const PAGES: [string, string][] = [
   ["/en/societes/hebergeur-fr", "Hébergeur Exemple"],
   ["/en/ministeres", en.ministeres.titre],
   ["/en/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
-  ["/en/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", en.ministeres.comparer.titre],
+  ["/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple", en.ministeres.comparer.titre],
   ["/en/demarches", en.demarches.titre],
   ["/en/journal", en.journal.titre],
   ["/en/journal/2026-11-21", en.journal.jour(dateEn("2026-11-21"))],
@@ -81,9 +81,10 @@ for (const [chemin, titre] of PAGES) {
     expect(await lien('link[rel="alternate"][hreflang="x-default"]')).toBe(francaise(sansRequete));
     // The switch, the navigation's last item (« FR · EN »): English in text, French a link to the same page in French.
     const bascule = page.locator(".navigation-barre .langues");
-    await expect(bascule.locator('[aria-current="true"]')).toHaveText(en.coque.langues.en.code);
+    await expect(bascule.locator('[aria-current="true"]')).toContainText(en.coque.langues.en.code);
     const versFrancais = bascule.locator("a");
-    await expect(versFrancais).toHaveText(en.coque.langues.fr.code);
+    await expect(versFrancais).toContainText(en.coque.langues.fr.code);
+    await expect(versFrancais).toContainText(en.coque.langues.fr.nom);
     await expect(versFrancais).toHaveAttribute("lang", "fr");
     await expect(versFrancais).toHaveAttribute("hreflang", "fr");
     expect(new URL((await versFrancais.getAttribute("href")) ?? "", "http://exemple").pathname).toBe(
@@ -105,7 +106,7 @@ for (const [chemin, titre] of PAGES) {
   });
 }
 
-// The text pages (E.6), in English: their sources, the day of their revision in English, the AI line on the four pages that have it.
+// The text pages (E.6), in English: their sources and the day of their revision in English, only where they are asked for.
 for (const p of PAGES_DE_TEXTE) {
   test(`anglais, texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);
@@ -140,9 +141,10 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
   for (const chemin of ["/", "/ministeres", "/radiographie/service.example", "/societes/hebergeur-fr", "/methode"]) {
     await page.goto(chemin);
     const bascule = page.locator(".navigation-barre .langues");
-    await expect(bascule.locator('[aria-current="true"]'), chemin).toHaveText(fr.coque.langues.fr.code);
+    await expect(bascule.locator('[aria-current="true"]'), chemin).toContainText(fr.coque.langues.fr.code);
     const versAnglais = bascule.locator("a");
-    await expect(versAnglais, chemin).toHaveText(fr.coque.langues.en.code);
+    await expect(versAnglais, chemin).toContainText(fr.coque.langues.en.code);
+    await expect(versAnglais, chemin).toContainText(fr.coque.langues.en.nom);
     await expect(versAnglais, chemin).toHaveAttribute("lang", "en");
     await expect(versAnglais, chemin).toHaveAttribute("hreflang", "en");
     await expect(versAnglais, chemin).toHaveAttribute("href", chemin === "/" ? "/en" : `/en${chemin}`);
@@ -150,9 +152,9 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
   }
 });
 
-// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 40 rem (640 px), where it holds on one line
+// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 42 rem (672 px), where it holds on one line
 // with the three families in both languages, and in the compact menu below, never beside it.
-test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 640 à 1920 px", async ({
+test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 672 à 1920 px", async ({
   page,
 }, testInfo) => {
   if (telephone(testInfo)) {
@@ -161,12 +163,13 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
     await expect(menu.locator(".langues")).toBeHidden();
     await menu.locator("summary").click();
     await expect(menu.locator(".langues")).toBeVisible();
-    await expect(menu.locator("li").last()).toHaveClass(/langues/);
+    // On a phone the header has no room for the two flags beside the wordmark and « Menu »: the switch opens the menu.
+    await expect(menu.locator(".familles > li").first()).toHaveClass(/langues/);
     return;
   }
   for (const chemin of ["/", "/en"]) {
     await page.goto(chemin);
-    for (const largeur of [360, 480, 639, 640, 768, 1024, 1280, 1920]) {
+    for (const largeur of [360, 480, 671, 672, 768, 1024, 1280, 1920]) {
       await page.setViewportSize({ width: largeur, height: 800 });
       const mesure = await page.evaluate(() => {
         const barre = document.querySelector(".navigation-barre");
@@ -181,7 +184,7 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
       });
       const ou = `${chemin} à ${largeur} px`;
       expect(mesure.defile, ou).toBe(false);
-      expect(mesure.barre, ou).toBe(largeur >= 640);
+      expect(mesure.barre, ou).toBe(largeur >= 672);
       if (mesure.barre) {
         expect(mesure.derniere, ou).toBe(true);
         expect(mesure.uneLigne, ou).toBe(true);
@@ -350,12 +353,18 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  // What the day's data decides is a 307, as in French: a ministry the day's list does not have (trap 94).
+  // The old address of the comparison, with its query, leads to the page of its pair (a 307: the day's list decides, trap 94).
   {
-    const reponse = await request.get("/en/ministeres/comparer?a=inconnu", { maxRedirects: 0 });
+    const reponse = await request.get(
+      "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",
+      { maxRedirects: 0 },
+    );
     expect(reponse.status()).toBe(307);
-    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
-    expect(cible.pathname + cible.search).toBe("/en/ministeres/comparer");
+    const suite = await request.get(
+      "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",
+    );
+    expect(new URL(suite.url()).pathname).toBe("/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple");
+    expect(suite.status()).toBe(200);
   }
   for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {
     expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);

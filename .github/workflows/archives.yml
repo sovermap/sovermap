@@ -5,7 +5,7 @@ name: Archives
 # the daily fragments). Published with the reference to cite since the opening (until then: « pre-release » and
 # « en préparation »).
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
-# again; else Claude Code does, as the robot (`ghs workflow enable`): never a click of a personal account.
+# again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 # Once a month only: a start that finds the month's Release already made stops there, green (on 01/12/2026, GitHub started
 # the 00:13 run sixteen hours late, after the robot had made the archive by hand at 00:58 and after the day's collection:
 # the archiver refused the state of December, rightly, and the run was red; since 02/12/2026, the clock relaunches a
