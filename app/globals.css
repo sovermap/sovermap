@@ -2523,6 +2523,38 @@ a.etiquette-pays:focus-visible {
   line-height: 1.35;
   color: var(--color-discret);
 }
+/* The legend, compact (second round of the territories' map): the five classes are one scale, the swatches side by side with
+   their words under them, then the hatched class on a line of its own. On a phone it took 245 px with the header around it. */
+.carte-entete .legende-classes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem 0;
+  font-size: var(--text-xs);
+  line-height: 1.25;
+}
+.carte-entete .legende-classes li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding-right: 0.25rem;
+}
+.carte-entete .legende-classes .pastille {
+  width: 100%;
+  height: 0.625rem;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-trait);
+}
+.carte-entete .legende-classes li:last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.carte-entete .legende-classes li:last-child .pastille {
+  flex: none;
+  width: 1.25rem;
+  height: 0.75rem;
+}
 /* « How to read this map »: a native fold, its button a touch target; opened, its text lies over the map and moves nothing. */
 .carte-lire {
   flex: 0 0 auto;
