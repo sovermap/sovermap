@@ -1,4 +1,4 @@
-// The copies the collection pins, and whether a newer version exists (the owner's answer to point 13, § 8): the Knot
+// The copies the collection pins, and whether a newer version exists: the Knot
 // Resolver image (by its digest, its tag in the comment of its line in collecte.yml), the Public Suffix List (the
 // « VERSION » line of the copy in referentiels/psl/) and the INSEE's COG (the vintage in the id of its source in
 // referentiels/pays.json). Pure: scripts/copies-epinglees.ts does the reads.

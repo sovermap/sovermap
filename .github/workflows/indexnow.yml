@@ -1,6 +1,6 @@
 name: IndexNow
 
-# IndexNow (MEGA C3, H.5): every evening, the addresses of the sitemap changed since yesterday go to the search engines
+# IndexNow: every evening, the addresses of the sitemap changed since yesterday go to the search engines
 # that share IndexNow (Bing, Yandex, Seznam, Naver…), so that they read them again. Nothing is sent while the sitemap is
 # empty, the site closed to indexing: until the opening, this workflow sends nothing. At the opening, the maintainer runs it
 # once with « tout », as the robot, to send every address of the sitemap (I.3). No token, no package: plain Node.js.

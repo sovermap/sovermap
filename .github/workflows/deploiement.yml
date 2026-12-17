@@ -1,6 +1,6 @@
 name: Déploiement
 
-# The production (MEGA C3, B.5): deployed by the CLI of Vercel from « main », never by Vercel's Git integration, which
+# The production: deployed by the CLI of Vercel from « main », never by Vercel's Git integration, which
 # is unplugged (on the Hobby plan it would refuse a commit signed by the robot). Vercel builds the site on its own
 # machines, as it builds the previews: the job that holds the token runs no package of the project, and no npm. The CLI
 # itself is two exact files of the npm registry (its launcher and its native binary), checked by their pinned digests
@@ -9,8 +9,8 @@ name: Déploiement
 # the two reviews of PR 8). The CLI's output names the team and the deployment's address: it never enters this public
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
-# sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI
-# (MEGA C3, C.6). Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
+# sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
+# Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
 # follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
 # commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
 # one, each freshness check and the clock's deploy only when the production does
@@ -33,7 +33,7 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      # The clock (horloge/, the owner's point 05) starts a skipped daily run with this input: it then deploys only when
+      # The clock (horloge/) starts a skipped daily run with this input: it then deploys only when
       # the production lags behind « main », as the scheduled run does. A start by hand without it always deploys.
       rattrapage:
         description: "Comme le départ planifié : ne déployer que si la production ne sert pas la tête de main"

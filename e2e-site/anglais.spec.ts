@@ -9,7 +9,7 @@ import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
 import { saisir, telephone } from "./appareil";
 
-// The English pages (MEGA C3, part K), door and indexing open, on the made-up published state of
+// The English pages, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7: every kind of page under /en, in English (lang="en"), with its
 // status, its title, no request to another domain, no console error, no serious or critical axe violation, no horizontal
 // scroll; the alternates of both languages (hreflang), the language switch, the English Radiographies of the « État »

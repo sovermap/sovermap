@@ -1,4 +1,4 @@
-// The clock's key (the owner's point 05, (4), and authorizations 11, 12 and 18; docs/robot.md, « L'horloge »): the
+// The clock's key (docs/robot.md, « L'horloge »): the
 // private key of the GitHub App sovermap-horloge, put away by range-cle.sh in the App's own folder, converted to PKCS#8
 // (the form Cloudflare's WebCrypto imports) in memory, set as the Worker's secret CLE_APPLICATION in the request's body,
 // then the local copy deleted (only after Cloudflare said yes). The key is never shown, never written elsewhere. Run by

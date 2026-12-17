@@ -3771,7 +3771,7 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
       rang("17. **Les référentiels 0.12**"),
     );
     expect(rang("17. **Les référentiels 0.12**")).toBeLessThan(rang("18. **Cogent, la version 0.12 encore**"));
-    expect(rang("18. **Cogent, la version 0.12 encore**")).toBeLessThan(rang("## 10. Travaux voisins"));
+    expect(rang("18. **Cogent, la version 0.12 encore**")).toBeLessThan(rang("## 10. Ce que la méthode ne dit pas"));
     expect(methode).toContain("**Le lien d'AS174 vers Holdings est écrit, « probable »**");
     expect(methode).toContain("Holdings s'écrit « maison mère non trouvée au 04/12/2026 »");
     expect(readFileSync("docs/sources.md", "utf8")).toContain("**Lecture de Cogent, tour suivant**");

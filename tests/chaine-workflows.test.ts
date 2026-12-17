@@ -1,4 +1,4 @@
-// The supply chain of the workflows (MEGA C3, G.1), read as text so that a later edit cannot drop a guard silently:
+// The supply chain of the workflows, read as text so that a later edit cannot drop a guard silently:
 // every action pinned by the full hash of its commit, no checkout that keeps a token but the two that write « donnees »,
 // zizmor in the CI, the Scorecard workflow in the shape the OpenSSF's API accepts, and the attestation of the day's
 // open files in a job of its own.
@@ -33,7 +33,7 @@ const extractions = (texte: string) => {
   return pas;
 };
 
-describe("the supply chain of the workflows (MEGA C3, G.1)", () => {
+describe("the supply chain of the workflows", () => {
   it("pins every action to the full hash of its commit, its version beside it; calls its own workflows by « $/ »", () => {
     let vus = 0;
     for (const { fichier, texte } of WORKFLOWS) {

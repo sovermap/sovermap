@@ -5,7 +5,7 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 /**
  * The commit this build was made from, short form: Vercel's VERCEL_GIT_COMMIT_SHA for a build from Git, else GitHub's
- * GITHUB_SHA for the build of the deployment workflow (MEGA C3, B.5: « vercel pull » writes that Vercel variable
+ * GITHUB_SHA for the build of the deployment workflow (« vercel pull » writes that Vercel variable
  * empty, so an empty value falls through).
  */
 export function servedVersion(env: Env = process.env): string {

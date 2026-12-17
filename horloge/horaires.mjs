@@ -1,4 +1,4 @@
-// The clock's rules (the owner's point 05, (4); docs/robot.md, « L'horloge »): which scheduled runs of
+// The clock's rules (docs/robot.md, « L'horloge »): which scheduled runs of
 // sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, and when it writes
 // to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
 // (tests/horloge.test.ts) prove them, and prove that HORAIRES equals the « cron » lines of the workflows.
@@ -251,7 +251,7 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
 
 /**
  * Does a start of the collection remain possible today? The alert « Collecte bloquée » (issue and e-mail) is sent only
- * when none does (the owner's answer to point 12, 04/12/2026: on 04/12 it went at 07:11 and 10:58, Paris time, then the
+ * when none does (04/12/2026: on 04/12 it went at 07:11 and 10:58, Paris time, then the
  * day was published at 15:04); a run that failed while a start remains writes to its own summary only. The same rules as
  * the workflow's « jour » step and the clock's:
  *  - the day is not closed: no measurement of it is kept for tomorrow (a trustworthy measurement that no guard let

@@ -1,4 +1,4 @@
-// The rules of `npm run scan:prive` (MEGA C3, B.1 and § 0.9), as pure functions, tested in tests/.
+// The rules of `npm run scan:prive`, as pure functions, tested in tests/.
 // Nothing personal is ever written here: the Windows user name comes from the system at run time, and the forbidden
 // words and the old repository's hashes from the local folder `.prive/`, which Git never versions (in the CI, the job
 // « mots-interdits » reads them from a secret). A finding never prints the private value it matched. The shared rules
@@ -77,7 +77,7 @@ export function scanCommitMessage(message: string, where: string, context: ScanC
 export type CommitIdentity = { authorName: string; authorEmail: string; committerName: string; committerEmail: string };
 
 /**
- * Author and committer of a commit (MEGA C3, § 0.9): the robot, the GitHub Actions robot, Dependabot or GitHub itself,
+ * Author and committer of a commit: the robot, the GitHub Actions robot, Dependabot or GitHub itself,
  * each with its own no-reply address. Anything else is a finding; the value itself is never printed.
  */
 export function scanIdentity(identity: CommitIdentity, where: string): Finding[] {
@@ -96,7 +96,7 @@ export function scanIdentity(identity: CommitIdentity, where: string): Finding[]
 }
 
 /**
- * Closed by default (the owner's answer to point 13 of chantier 2): on the owner's PC, the scan refuses to pass when the
+ * Closed by default: on the owner's PC, the scan refuses to pass when the
  * list is missing, has no word or no hash of the old repository (without them, the old history would pass in silence);
  * in the CI, where it never is, it passes and says that the job « mots-interdits » reads it.
  */
@@ -112,4 +112,64 @@ export function etatListe(
   }
   const manque = liste === null ? "absente" : liste.mots === 0 ? "sans aucun mot" : "sans aucune empreinte";
   return { ok: false, texte: `liste des mots interdits ${manque} (.prive/ à la racine du dépôt) : contrôle fermé` };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The references to the owner's own instructions and to his other projects, which a public repository never holds
+// (« rien de privé ni d'interne dans le dépôt public »). The phrases are assembled at run time, so that this file does
+// not hold the words it refuses, and a finding names its kind, never the phrase.
+const assembler = (...morceaux: string[]) => morceaux.join("");
+
+const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
+  ["renvoi aux consignes internes d'un chantier", new RegExp(assembler("ME", "GA C", "\\d"))],
+  [
+    "renvoi à un conseiller",
+    new RegExp(assembler("conseil", "ler du propri[ée]", "taire|owner's advis", "[eo]r"), "i"),
+  ],
+  [
+    "existence d'un autre projet",
+    new RegExp(assembler("autres? projets? du propri[ée]", "taire|another projects? of the ", "owner"), "i"),
+  ],
+  [
+    "renvoi à un point numéroté",
+    new RegExp(assembler("point \\d+ du propri[ée]", "taire|owner's (?:answer to )?", "point \\d+"), "i"),
+  ],
+];
+
+/**
+ * Files that are not yet cleaned of those references: the collection's code and its workflow. Another change cleans
+ * them; the day it lands, this list is emptied, in one stroke.
+ */
+export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
+  /^pipeline\//,
+  /^\.github\/workflows\/collecte\.yml$/,
+];
+
+/** Files that the control leaves alone: the owner's working files, and the control with its own tests. */
+const RENVOIS_INTERNES_HORS_CONTROLE: readonly RegExp[] = [
+  /^\.claude\//,
+  /^\.specify\//,
+  /^CLAUDE\.md$/,
+  /^AGENTS\.md$/,
+  /^scripts\/lib\/private-scan\.ts$/,
+  /^tests\/private-scan\.test\.ts$/,
+];
+
+/** Whether the control reads this tracked file (by its path from the root of the repository, with « / »). */
+export function renvoisInternesLus(fichier: string): boolean {
+  return ![...RENVOIS_INTERNES_HORS_CONTROLE, ...RENVOIS_INTERNES_PAS_ENCORE_NETTOYES].some((motif) =>
+    motif.test(fichier),
+  );
+}
+
+/** The lines of a tracked file that refer to the owner's instructions or other projects; a finding says where and which kind. */
+export function scanRenvoisInternes(text: string, fichier: string): Finding[] {
+  if (!renvoisInternesLus(fichier)) return [];
+  const findings: Finding[] = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    for (const [kind, motif] of RENVOIS_INTERNES) {
+      if (motif.test(line)) findings.push({ where: `${fichier}:${index + 1}`, kind });
+    }
+  });
+  return findings;
 }

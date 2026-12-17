@@ -1,4 +1,4 @@
-// Who publishes Sovermap (brief of chantier 3, F.1; the owner's point 05, (2)(c)): a private individual, publishing as a
+// Who publishes Sovermap: a private individual, publishing as a
 // non-professional, named on the legal notices only, from the server's environment; his address and telephone private
 // (LCEN, article 1-1, II), his identity held by the host (C.11, done).
 import { readdirSync, readFileSync } from "node:fs";

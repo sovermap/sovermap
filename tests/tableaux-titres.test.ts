@@ -1,4 +1,4 @@
-// Every data table of the site is tied to its title (RGAA 4.1.2, criterion 5.4; MEGA C3, G.3): « aria-labelledby »
+// Every data table of the site is tied to its title (RGAA 4.1.2, criterion 5.4): « aria-labelledby »
 // naming the heading or the line that introduces it, « aria-label », or a caption. The audit of 29/11/2026 found three
 // tables whose title was only placed before them.
 import { readdirSync, readFileSync } from "node:fs";

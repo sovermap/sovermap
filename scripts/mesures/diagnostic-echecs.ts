@@ -1,4 +1,4 @@
-// A degraded run or trial (the owner's answer to point 17, § 3): its failing domains (its artifact's diagnostic.json),
+// A degraded run or trial: its failing domains (its artifact's diagnostic.json),
 // sorted by the operator of their zone's name servers, by the question that failed, by parent zone, and by what serves
 // their web name (its CNAME target's zone and its operator, from the run's own records, which keep the published day's
 // values for a failed name: trap 65). Does one operator hold the failures? Local files only; asks nothing.

@@ -107,7 +107,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 15. **PowerShell 5.1** : pas de `&&` ; écrire les fichiers JSON sans BOM.
 16. **Python** : `python3` est un faux exécutable du Microsoft Store, il faut taper `python`. En mode isolé (`-I`), `PYTHONIOENCODING` est ignoré : utiliser `sys.stdout.reconfigure(encoding='utf-8')`.
 17. **Git Bash** réécrit un argument qui commence par `/` en chemin Windows. Par exemple, `gh api /users/...` devient un chemin. Il faut écrire `gh api users/...`.
-18. **Le site local** tourne sur le port 3101 (depuis le chantier 3 ; avant, le 3100). Le 3100 et le 3000 servent à un autre projet du propriétaire. On n'arrête jamais un processus d'après son port, seulement par son PID.
+18. **Le site local** tourne sur le port 3101 (depuis le chantier 3 ; avant, le 3100). Le 3100 et le 3000 sont réservés. On n'arrête jamais un processus d'après son port, seulement par son PID.
 19. **Les pages GitHub protégées** (« Confirm access ») demandent un mot de passe : on ne les automatise pas.
 20. **`ubuntu-latest` passe à Ubuntu 26.04 en novembre 2026** (annonce d'actions/runner-images, lue le 18/11/2026). Parade : épingler `ubuntu-24.04` dans les workflows.
 21. **Cloudflare Registrar impose les serveurs de noms de Cloudflare.** Changer de DNS impose de transférer le domaine chez un autre registraire.
@@ -167,7 +167,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
 42. **Le dossier `node_modules` suit la dernière branche installée** : après un `npm install` sur une autre branche, `npm run check` ne juge plus la branche courante comme la CI.
     - Parade : `npm ci` après chaque changement de branche dont le fichier de verrouillage diffère.
 
-43. **Une branche `fix/c2-*` publie une préversion à chaque envoi** (21/11/2026) : `vercel.json` ne dispense que `feat/c2-*` (le MEGA ne nomme que celles-là) ; chaque envoi d'une branche `fix/c2-*` qui touche un fichier non inerte (`scripts/vercel-ignore.ts`) coûte donc un déploiement. Toutes les branches du chantier se nomment `feat/c2-…`, même pour une correction.
+43. **Une branche `fix/c2-*` publie une préversion à chaque envoi** (21/11/2026) : `vercel.json` ne dispense que `feat/c2-*` ; chaque envoi d'une branche `fix/c2-*` qui touche un fichier non inerte (`scripts/vercel-ignore.ts`) coûte donc un déploiement. Toutes les branches du chantier se nomment `feat/c2-…`, même pour une correction.
 
 44. **Un serveur de noms partagé reçoit la somme des rythmes de ses zones** (21/11/2026) : une cadence par zone ne borne pas la charge d'un serveur qui sert des centaines de domaines (hébergeurs, ministères) ; avec 128 domaines en vol, plusieurs de ses zones avançaient ensemble (19 questions en une seconde à l'essai 44861921566). Le rythme se règle par serveur de noms, et une question prend le même instant chez tous les serveurs de sa zone (`instantCommun`).
 
@@ -238,7 +238,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : chaque page et chaque route rendue à la demande répond 308 vers son adresse propre, avant toute lecture (`lib/adresse-propre.ts`) ; le pare-feu ne vise qu'une clé nommée.
 76. **Next.js décode un segment dynamique avant la page** (29/11/2026, build local) : `/pays/%65tats-unis` rendait la page de `/pays/etats-unis`, sous une seconde adresse ; une adresse fixe encodée (`/qualit%65`) répond 404.
     - Parade : une réécriture envoie un segment encodé des familles à paramètre vers la cible de la porte (`REECRITURE_ENCODEE`, `lib/porte.ts`).
-77. **Sur l'offre Hobby, les projets d'une équipe partagent la réserve du cache d'exécution et du cache de données** (vercel.com/docs/runtime-cache, lu le 29/11/2026) : les entrées restent rangées par projet, mais `vercel cache purge` viderait aussi celles de l'autre projet du propriétaire.
+77. **Sur l'offre Hobby, les projets d'une équipe partagent la réserve du cache d'exécution et du cache de données** (vercel.com/docs/runtime-cache, lu le 29/11/2026) : les entrées restent rangées par projet, mais `vercel cache purge` viderait aussi celles de toute l'équipe.
     - Parade : jamais de purge ; un cache se renouvelle par sa durée ou par une clé nouvelle.
 78. **Une application GitHub ne peut pas commenter une issue verrouillée** (28/11/2026), même avec « issues: write » : GitHub répond 403 « Unable to create comment because issue is locked ».
     - Parade : déverrouiller, commenter, reverrouiller, puis relire le verrou (un verrou raté laisse l'issue ouverte à tous : l'exécution finit en rouge) ; d'une issue, ne lire que les mots de nos robots.

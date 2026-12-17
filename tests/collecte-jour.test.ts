@@ -383,8 +383,8 @@ describe("the marker step of the first half, run (B.3 of chantier 4)", { timeout
   });
 });
 
-// The step of the job « alerter » that tells whether a start of the day remains possible (the owner's answer to point 12,
-// 04/12/2026): its real script, under bash, with a stand-in `gh` and `date`, and the real rule (horloge/horaires.mjs) through
+// The step of the job « alerter » that tells whether a start of the day remains possible (04/12/2026):
+// its real script, under bash, with a stand-in `gh` and `date`, and the real rule (horloge/horaires.mjs) through
 // scripts/controle/depart-possible.mjs. The alert « Collecte bloquée » goes only when none remains.
 type ScenarioDepart = {
   nom: string;

@@ -63,7 +63,7 @@ export async function GET(): Promise<Response> {
     { chemin: "/journal" },
     { chemin: "/qualite" },
     { chemin: "/donnees" },
-    // Never the legal notices, which name the publisher (the owner's point 05): out of the indexes (lib/textes.ts).
+    // Never the legal notices, which name the publisher: out of the indexes (lib/textes.ts).
     // Each with the day of its text's last revision (its French and English versions share it: tests/i18n-parite.test.ts),
     // so that IndexNow sends a text page the evening after it changes, new pages of answers included (chantier 4, G.3).
     ...PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true).map((p) => ({ chemin: p.chemin, date: p.revision })),

@@ -14,7 +14,7 @@ export const donneesOuvertes = {
   fichiersDate: (date: string) => `L’état publié du ${date}, remplacé chaque jour.`,
   /** « Citer Sovermap » on a day whose state is not published (a trial, a day « en préparation »): no reference to give. */
   sansReference: "La référence à écrire paraît quand l’état du jour est publié.",
-  /** The reference to cite the day's files (MEGA C3, I.3): etat.json's own, word for word (pipeline/citer.ts). */
+  /** The reference to cite the day's files: etat.json's own, word for word (pipeline/citer.ts). */
   citer: (reference: string) => `À citer${NBSP}: «${NBSP}${reference}${NBSP}»`,
   noms: {
     "sovermap-domains.csv": "les domaines, couche par couche (CSV)",

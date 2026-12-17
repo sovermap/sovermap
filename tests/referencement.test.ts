@@ -123,12 +123,12 @@ describe("the site's structured data (D.7, H.3)", () => {
     expect(graphe[1]?.["description"]).toBe(en.site.definition);
   });
 
-  it("names no person: the publisher is named on the legal notices only (the owner's point 05)", () => {
+  it("names no person: the publisher is named on the legal notices only", () => {
     expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Person|author|founder|employee/);
   });
 });
 
-describe("the legal notices, out of the indexes (the owner's point 05)", () => {
+describe("the legal notices, out of the indexes", () => {
   it("are « noindex, follow » once indexing opens, and the other text pages keep the site's rule", () => {
     const ancien = process.env["SITE_INDEXING"];
     const ancienne = process.env["SITE_PUBLIC"];

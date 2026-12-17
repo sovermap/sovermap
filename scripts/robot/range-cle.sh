@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sovermap robot (MEGA C3, B.2): moves the private key that the browser downloaded into the app folder, WITHOUT READING IT.
+# Sovermap robot: moves the private key that the browser downloaded into the app folder, WITHOUT READING IT.
 # Refuses when it finds zero or several keys in Downloads, and refuses to overwrite cle.pem without --rotation.
 # Shows only « 1 clé déplacée, 0 restante » or the reason of a refusal: never a path, never a content.
 set -euo pipefail

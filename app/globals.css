@@ -2046,7 +2046,7 @@
     max-width: 42rem;
   }
 
-  /* The home's way in (proposals of the home page, MEGA C8 E.3): the approach in three sentences, then the entrances. What
+  /* The home's way in (proposals of the home page): the approach in three sentences, then the entrances. What
      every proposal shares is here; each proposal's own rules are in its own block, further down. */
   .demarche {
     display: flex;

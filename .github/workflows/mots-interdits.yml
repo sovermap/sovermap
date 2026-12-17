@@ -1,6 +1,6 @@
 name: Mots interdits
 
-# The forbidden words (MEGA C3, B.1 point 3), in a workflow of its own, whose job « mots-interdits » is required by the
+# The forbidden words, in a workflow of its own, whose job « mots-interdits » is required by the
 # rules of « main »: the secret PRIVE_MOTS goes to this job only. It runs again when a pull request's title or text is
 # edited. No npm ci, no action, no token: the public repository is fetched anonymously, and the tool that reads the
 # secret is « main »'s own (a pull request's script cannot weaken the check of itself), or the pull request's while

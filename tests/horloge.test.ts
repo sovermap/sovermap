@@ -1,4 +1,4 @@
-// The clock (the owner's point 05, (4)): its table equals the « cron » lines of the workflows; its guards never start a
+// The clock: its table equals the « cron » lines of the workflows; its guards never start a
 // second measurement in a day, never an archive after the 1st's collection; it cancels only a late scheduled run it
 // already replaced; it writes once per outage (the data's age) and once a day at most (what it cannot read); and one turn, against a made-up GitHub, signs its token and starts
 // what GitHub skipped. No network: fetch is replaced.

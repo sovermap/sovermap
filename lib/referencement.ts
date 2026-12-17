@@ -213,7 +213,7 @@ export function titreDePage(chemin: string, titre: string, langue: Langue = "fr"
 /**
  * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image, in
  * its language (its address is already the one of its language: lib/i18n/en-textes.ts); for a page kept out of the
- * indexes (the legal notices, which name the publisher: the owner's point 05), « noindex, follow » once indexing opens.
+ * indexes (the legal notices, which name the publisher), « noindex, follow » once indexing opens.
  * Never the publisher's name: it is in the page's body only.
  */
 export function metadonneesTexte(
@@ -251,7 +251,7 @@ export function jsonLdQuestions(questions: readonly { question: string; reponse:
  * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
  * page, which Google reads for the site's name, with its alternate name: the name, a dash and the question, in each language) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
- * is named: the publisher's name is on the legal notices only, out of the indexes (the owner's point 05).
+ * is named: the publisher's name is on the legal notices only, out of the indexes.
  */
 export function jsonLdSite(origine: string, langue: Langue = "fr"): string {
   const organisation = `${origine}/#organisation`;

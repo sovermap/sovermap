@@ -10,7 +10,7 @@ import { Logo } from "./Logo";
 import { Navigation } from "./Navigation";
 
 /**
- * A menu is a list (RGAA 4.1.2, criterion 9.3; MEGA C3, G.3): a list and items that take no box (« liste-liens »), so
+ * A menu is a list (RGAA 4.1.2, criterion 9.3): a list and items that take no box (« liste-liens »), so
  * the links stay the items of the row or of the column, as before; their roles are said, should a browser drop them.
  */
 function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string }[] }) {

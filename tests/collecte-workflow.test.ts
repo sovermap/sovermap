@@ -18,7 +18,7 @@ const MESURE = ["mesurer-1", "mesurer-2", "assembler"] as const;
 describe("the collection's workflow", () => {
   it("enables the scheduled workflows again from each run, with the least rights, never on a pull request", () => {
     // One shared script (scripts/controle/controle.mjs, its rule decisionEntretien: tests/controle.test.ts), from the
-    // collection, the freshness check every 6 hours, and the daily and monthly checks (MEGA C3, E.7); plain Node.js,
+    // collection, the freshness check every 6 hours, and the daily and monthly checks; plain Node.js,
     // without npm ci, so the token never meets a package; a new issue sends its e-mail.
     const verifier = (texte: string, tacheEntretien: string) => {
       expect(tacheEntretien).toContain("run: node scripts/controle/controle.mjs entretien");

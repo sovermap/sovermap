@@ -14,13 +14,9 @@ Pour chaque site public français, Sovermap montre, jour après jour :
 
 ## 2. Originalité (vérifiée en A.1)
 
-Le détail des voisins, vérifié et daté, est dans `docs/methode.md` (§ 10).
+Aucun équivalent complet n'a été trouvé à l'ouverture (série au moins mensuelle de l'hébergement des sites publics français, de l'État et des collectivités, jusqu'à la maison mère). Le détail, daté, vit dans un fichier local.
 
-Au 18/11/2026, aucun équivalent complet n'a été trouvé, c'est-à-dire une série au moins mensuelle de l'hébergement des sites publics français, État et collectivités, jusqu'à la maison mère. Le cahier doit pourtant être nuancé, car deux voisins recouvrent une partie de l'idée :
-- **Bleu Blanc Cloud** : les collectivités (1 162), avec la même logique de maison mère et de pays du siège, des campagnes hebdomadaires et une note par organisation. Sa méthode est publique depuis le 29/09/2026.
-- **L'eGovernment Benchmark 2026** de la Commission européenne : la même chaîne, sur 7 332 sites européens, en un seul relevé.
-
-Ce qui distingue Sovermap :
+Ce que Sovermap fait :
 - l'État (ministères, services, opérateurs) en plus des collectivités, sur toute la liste officielle ;
 - une collecte chaque jour, avec un journal des changements confirmés ;
 - la maison mère ultime et le pays de son siège, jamais la géolocalisation ;
@@ -132,7 +128,7 @@ Ce qui distingue Sovermap :
   - `/territoires`, puis une région, un département, une commune ou un groupement par son code officiel et son nom : `/regions/53-bretagne`, `/departements/35-ille-et-vilaine`, `/communes/35238-rennes`, `/groupements/<SIREN>-<nom>` (le code officiel d'abord : deux communes peuvent porter le même nom ; un nom sans accents ni espaces) ;
   - `/demarches` : les démarches en ligne de l'Observatoire de la DINUM (C.8), sur une seule page ;
   - `/journal` et `/journal/<AAAA-MM-JJ>` ; `/qualite` ;
-  - la recherche, sur l'Atlas (point 10) : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
+  - la recherche, sur l'Atlas : pas de page à elle ; son index, chargé au premier usage, a son adresse : `/recherche/index.json` ;
   - la carte des territoires (chantier 4, 04/12/2026) : sur `/territoires` et sur les pages d’une région et d’un département ; la carte y charge, 1,5 s après son affichage (ou au premier choix d’un département), l’index des communes du jour, que la recherche d’une commune emploie aussi, qui a son adresse : `/territoires/communes.json` (fait à la demande à partir des fichiers de département publiés, mis en cache 6 heures par le CDN) ;
   - les plans du site (D.7) : `/sitemap.xml` (l'index), `/plans/pages.xml` et `/plans/radiographies.xml` ;
   - les pages de textes (E) : `/methode`, `/donnees`, `/sources` (avec les crédits), `/questions-frequentes` (avec le glossaire), `/pourquoi-ca-compte`, `/corrections`, `/mentions-legales`, `/confidentialite`, `/a-propos`, et `/radiographie-de-sovermap` ; les anciennes adresses `/glossaire` et `/credits` (et leurs pendants anglais) répondent une redirection permanente (301) vers la section, porte ouverte seulement (chantier 5, F) (Sovermap passé à sa propre radiographie) ;
@@ -148,7 +144,7 @@ Ce qui distingue Sovermap :
 - **CS-03** Exactitude : sur 10 domaines contre-vérifiés à la main par un chemin indépendant à chaque chantier, au moins 95 % des couches concordent, et chaque désaccord est expliqué.
 - **CS-04** Confiance : la part « non déterminé » du chiffre-titre est publiée. Objectif à l'ouverture : moins de 10 % (à confirmer par l'échantillon de la partie C).
 - **CS-05** Durée : une collecte complète tient en moins de 3 h, soit la moitié de la limite d'une tâche GitHub Actions.
-- **CS-06** Quotas : l'usage mensuel de Sovermap reste sous 50 % de ce que l'autre projet du propriétaire laisse de chaque quota Vercel Hobby, passage des robots compris (`plan.md`).
+- **CS-06** Quotas : l'usage mensuel de Sovermap reste sous la moitié de chaque quota Vercel Hobby (l'équipe les partage), passage des robots compris (`plan.md`).
 - **CS-07** Performance de l'accueil (Pixel 7, « Fast 4G », processeur × 4, cache froid, médiane de 5) : LCP ≤ 1,8 s ; CLS ≤ 0,02 ; INP ≤ 100 ms.
 - **CS-08** Accessibilité : 0 violation axe sérieuse ou critique ; contrastes d'au moins 4,5:1 (texte) et 3:1 (contrôles).
 - **CS-09** Vie privée : 0 cookie, 0 requête du navigateur vers un autre domaine (contrôle automatique en e2e).

@@ -1,6 +1,6 @@
 name: Copies épinglées
 
-# Once a month (the owner's answer to point 13, § 8): is a newer version out of a copy the collection pins, the Knot
+# Once a month: is a newer version out of a copy the collection pins, the Knot
 # Resolver image, the Public Suffix List or the INSEE's COG (scripts/copies-epinglees.ts; docs/sources.md, cards 12, 42
 # and 48)? When one is, the issue « Copie épinglée à renouveler » is opened, or commented when it is already open, with
 # the gesture. Each host's robots.txt is read first; one request per source and per month. Nothing is changed here: a

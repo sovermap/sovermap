@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # The workflows' static analysis (MEGA C3, G.1): zizmor, from PyPI, at a fixed version whose file is checked by
+      # The workflows' static analysis: zizmor, from PyPI, at a fixed version whose file is checked by
       # its hash (pip --require-hashes), offline (no token): red on any finding of high severity. Its findings of lower
       # severity and the two justified exceptions (« zizmor: ignore » comments) are in SECURITY.md.
       - name: zizmor

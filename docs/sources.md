@@ -18,7 +18,7 @@ Version du 18/11/2026 (chantier T1, partie A), mise à jour le 19/11/2026 avec l
   - l'agent utilisateur s'identifie sans adresse e-mail ;
   - les essais du cadrage (18/11/2026) ont utilisé `Sovermap-cadrage/0.1 (+https://sovermap.com)` ;
   - du 19/11/2026 au 20/11/2026, l'agent renvoyait au dépôt (`Sovermap-bot/<version> (+https://github.com/<compte>/sovermap)`), donc au nom d'un compte personnel ;
-  - du 21/11/2026 au déménagement du dépôt (décision du propriétaire, point 03 du chantier 2) : `Sovermap-bot/<version> (+https://sovermap.vercel.app)`, sans nom de compte, jamais construit à partir de git ;
+  - du 21/11/2026 au déménagement du dépôt (décision du propriétaire) : `Sovermap-bot/<version> (+https://sovermap.vercel.app)`, sans nom de compte, jamais construit à partir de git ;
   - **depuis le déménagement du dépôt dans l'organisation « sovermap »** (C3-1, chantier 3) : `Sovermap-bot/<version> (+https://github.com/sovermap/sovermap)`, puis, après l'ouverture, `Sovermap-bot/<version> (+https://sovermap.com/methode)` ; seule exception, SEC EDGAR (fiche 36), qui exige une adresse : `contact@sovermap.com`, rien d'autre.
 - **Données personnelles** : aucune n'entre dans les données de Sovermap. Plusieurs sources en contiennent ; elles sont signalées fiche par fiche.
 
@@ -376,7 +376,7 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
   - le même AS pour 4 485 adresses ;
   - un AS différent pour 2 ;
   - et 513 adresses sont « non routées » pour IPtoASN.
-- **Décision : retenue en relevé manuel par le propriétaire** (réponse au point 02 du chantier 2, 20/11/2026). La collecte ne télécharge jamais ce fichier depuis iptoasn.com.
+- **Décision : retenue en relevé manuel par le propriétaire** (20/11/2026). La collecte ne télécharge jamais ce fichier depuis iptoasn.com.
   - Le propriétaire le télécharge lui-même dans son navigateur, environ une fois par trimestre (à redemander au point qui suit ses 80 jours) ; la copie, datée du jour du relevé, est versée dans la Release `sources-iptoasn` du dépôt, d'où la collecte la prend, sans geste de sa part.
   - Premier relevé : 20/11/2026, `ip2asn-combined-2026-11-20.tsv.gz`, 10 955 454 octets, SHA-256 `1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e`, 719 149 lignes (la version servie portait la date du 01/11/2026).
   - L'âge de la copie est publié chaque jour (`etat.json`, `sources`, `ageJours`) et le sera sur la page Qualité ; quand RIS la contredit le jour même, le niveau est « non déterminé ».

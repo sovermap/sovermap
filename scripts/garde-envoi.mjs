@@ -1,4 +1,4 @@
-// The local guard of every push (MEGA C3, B.2), called by the Git hook « pre-push » with its arguments (the remote's name
+// The local guard of every push, called by the Git hook « pre-push » with its arguments (the remote's name
 // and address) and its standard input (one line per reference: local ref, local sha, remote ref, remote sha). It refuses:
 //   - a branch proto/* (brief of chantier 2, § 0.2), sent or aimed at;
 //   - an address that carries a credential; any address of the organization that is not exactly

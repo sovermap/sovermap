@@ -1,4 +1,4 @@
-// Every figure with a caption is a group named by its caption (RGAA 4.1.2, test 1.9.1; MEGA C3, G.3): role="group"
+// Every figure with a caption is a group named by its caption (RGAA 4.1.2, test 1.9.1): role="group"
 // (or "figure") and an aria-label with the caption's words. The audit of 29/11/2026 found the maps of the territories and
 // the groups of a ministry's page (since replaced by a table) without them.
 import { readdirSync, readFileSync } from "node:fs";

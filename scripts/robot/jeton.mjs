@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sovermap robot (MEGA C3, B.2): a GitHub App installation token, new at each call, kept nowhere on disk.
+// Sovermap robot: a GitHub App installation token, new at each call, kept nowhere on disk.
 // Generic: no secret and no personal name in this file. app.json (name, App ID, Client ID, installation id,
 // bot user id) is not secret; cle.pem is the private key, read only here, never shown.
 //   --statut  statuses only: the installation's account, its id, repository_selection, the permissions, the token's end.
@@ -16,7 +16,7 @@ const APP = join(DOSSIER, "app.json");
 const CLE = join(DOSSIER, "cle.pem");
 const API = "https://api.github.com";
 const ORGANISATION = "sovermap";
-// The permissions of the installation, and nothing more (MEGA C3, § 0.1, point 3), by their REST names.
+// The permissions of the installation, and nothing more, by their REST names.
 const ATTENDUES = {
   actions: "write",
   administration: "write",

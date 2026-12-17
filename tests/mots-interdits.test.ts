@@ -11,7 +11,7 @@ import {
   texteDe,
 } from "../scripts/lib/mots-interdits.mjs";
 
-// A made-up list (MEGA C3, B.1 point 3: the tests never use the real words).
+// A made-up list (the tests never use the real words).
 const empreinte = "0123456789abcdef0123456789abcdef01234567";
 
 describe("lireListe", () => {

@@ -1250,7 +1250,7 @@ export const sources: PageDeTexte = soignee({
 });
 
 /**
- * The legal notices (brief of chantier 3, F.1; the owner's point 05, (2)(c)): the publisher and director of the
+ * The legal notices: the publisher and director of the
  * publication, a private individual publishing as a non-professional, named here only (the name comes from the server's
  * environment, lib/editeur-nom.ts, never from the repository); their address and telephone private (LCEN, article 1-1,
  * II), their identity held by the host (C.11, done); the host, the other services, the right of reply. Without a name, the
@@ -1339,7 +1339,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
 export const mentionsLegales: PageDeTexte = mentionsLegalesAvec(null);
 
 /**
- * The site map (RGAA 4.1.2, criterion 12.1; MEGA C3, G.3): with the main menu, the second way to every page. The search
+ * The site map (RGAA 4.1.2, criterion 12.1): with the main menu, the second way to every page. The search
  * of the Atlas finds the domains, not the pages: a map, linked from the footer of every page, finds the pages.
  */
 export const planDuSite: PageDeTexte = soignee({

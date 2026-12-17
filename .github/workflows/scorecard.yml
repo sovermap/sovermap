@@ -1,6 +1,6 @@
 name: Scorecard
 
-# OpenSSF Scorecard (MEGA C3, G.1): the supply chain of this public repository, scored by the OpenSSF and published to
+# OpenSSF Scorecard: the supply chain of this public repository, scored by the OpenSSF and published to
 # api.scorecard.dev, which serves the README's badge and the public viewer. The shape is the official example of the
 # day (scorecard-action v2.6.0), whose rules the API enforces before it accepts the results: no workflow-level env,
 # defaults nor write permission; in the job, only these two steps. The results go to the OpenSSF only, never to code

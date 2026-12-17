@@ -1,4 +1,4 @@
-// What a screen reader says of the main pages (MEGA C3, G.3): the Virtual Screen Reader of Guidepup (a development
+// What a screen reader says of the main pages: the Virtual Screen Reader of Guidepup (a development
 // dependency), loaded into the page, walks the whole accessibility tree, item after item, as a reader's « next » does.
 // What a person hears must hold: the skip link first, the four regions (banner, main navigation, main, footer), the
 // menus read as lists, one heading of level 1, and no link, button or image without a name. No real screen reader is

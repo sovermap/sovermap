@@ -5,7 +5,7 @@
 //   - the production branch ALWAYS builds;
 //   - any other branch is skipped only when EVERY file changed since its last built commit is INERT.
 // When anything is unknown (no branch, no usable git history, an unreadable diff) the answer is « build ».
-// Adapted from a generic tool of another project of the owner. No dependency: Node runs this file as it is.
+// No dependency: Node runs this file as it is.
 import { execFileSync } from "node:child_process";
 
 /** Paths that cannot alter the site as served. */

@@ -1,4 +1,4 @@
-// The site's two languages (decision D5, chantier T11; MEGA C3, part K): French at the site's own addresses, English at
+// The site's two languages (decision D5, chantier T11): French at the site's own addresses, English at
 // the same addresses after /en, with the same segments (spec.md, EX-26: « /en/radiographie/<domaine> »). Pure, with no
 // dictionary: the server, the browser, next.config.ts and the tests share it. No « @/ » alias here: next.config.ts
 // imports it (lib/cache.ts).

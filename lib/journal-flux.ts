@@ -1,4 +1,4 @@
-// The Journal's Atom feed (the owner's point 13, § 10; RFC 4287): one entry per published day, the latest first, with
+// The Journal's Atom feed (RFC 4287): one entry per published day, the latest first, with
 // what the journal says of it (the initial state, new rules, or its confirmed changes, counted then each in the same
 // sentence as the day's page); its address and the day's page. Built from the published days only
 // (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language (plan K),

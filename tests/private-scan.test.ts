@@ -4,9 +4,12 @@ import {
   DEPENDABOT_SIGNOFF,
   emailAllowed,
   etatListe,
+  RENVOIS_INTERNES_PAS_ENCORE_NETTOYES,
+  renvoisInternesLus,
   type ScanContext,
   scanCommitMessage,
   scanIdentity,
+  scanRenvoisInternes,
   scanText,
 } from "../scripts/lib/private-scan";
 
@@ -217,5 +220,60 @@ describe("etatListe", () => {
       ok: true,
       texte: "liste locale : 2 mots, 5 empreintes",
     });
+  });
+});
+
+// The references to the owner's instructions and other projects (the discretion of the public files). The phrases are
+// assembled at run time, like the personal samples above: this file never holds one, and passes the control it tests.
+describe("scanRenvoisInternes", () => {
+  const phrases: [string, string][] = [
+    ["a brief of a working package", ["ME", "GA C3, B.2"].join("")],
+    ["the owner's adviser", ["decision 3 of the owner's ", "advisor"].join("")],
+    ["the adviser, in French", ["décision 1 du conseil", "ler du propriétaire"].join("")],
+    ["another project, in French", ["le 3100 est à l'", "autre projet du ", "propriétaire"].join("")],
+    ["another project, in English", ["a tool of ", "another project of the owner"].join("")],
+    ["a numbered point, in French", ["(", "point 05 du ", "propriétaire", ")"].join("")],
+    ["a numbered point, in English", ["(the owner's ", "point 05)"].join("")],
+  ];
+
+  it.each(phrases)("refuses %s, by its kind and never by the phrase", (_nom, phrase) => {
+    const findings = scanRenvoisInternes(["ligne propre", `// ${phrase}`, "autre ligne"].join("\n"), "lib/x.ts");
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.where).toBe("lib/x.ts:2");
+    expect(findings[0]?.kind).not.toContain(phrase);
+  });
+
+  it("lets a clean file pass, the ordinary words of the project included", () => {
+    const propre = [
+      "Sur décision du propriétaire, la porte est ouverte.",
+      "Un autre projet Vercel que sovermap est refusé.",
+      "MEGA est un préfixe d'unité (mégaoctet).",
+      "Voir le point 5 de la méthode.",
+    ].join("\n");
+    expect(scanRenvoisInternes(propre, "docs/x.md")).toEqual([]);
+  });
+
+  it("leaves the owner's working files, the collection not yet cleaned, and the control itself alone", () => {
+    const sale = ["ME", "GA C3"].join("");
+    for (const fichier of [
+      ".claude/rules/tests.md",
+      ".specify/memory/constitution.md",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "scripts/lib/private-scan.ts",
+      "tests/private-scan.test.ts",
+      "pipeline/source.ts",
+      ".github/workflows/collecte.yml",
+    ]) {
+      expect(renvoisInternesLus(fichier), fichier).toBe(false);
+      expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
+    }
+    for (const fichier of ["lib/x.ts", "docs/methode.md", ".github/workflows/ci.yml", "scripts/scan-prive.ts"]) {
+      expect(renvoisInternesLus(fichier), fichier).toBe(true);
+    }
+  });
+
+  it("keeps the files not yet cleaned in a short named list, to remove in one stroke", () => {
+    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(2);
   });
 });

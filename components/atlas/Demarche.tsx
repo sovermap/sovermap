@@ -4,7 +4,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 
 /**
- * The approach in three sentences (MEGA C8, H.2): what is measured, how, and why it matters, then the two ways to read on,
+ * The approach in three sentences: what is measured, how, and why it matters, then the two ways to read on,
  * the stakes and the method, as two keys side by side: each one is a link with its name and a drawn arrow.
  */
 export function Demarche({ langue }: { langue: Langue }) {
