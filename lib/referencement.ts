@@ -8,6 +8,7 @@ import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
 import { chemin, cheminFrancais, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
+import { DEPOT } from "@/lib/llms";
 import { indexingOpen, origineDuSite, servedVersion, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -252,7 +253,7 @@ export function jsonLdQuestions(questions: readonly { question: string; reponse:
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
  * is named: the publisher's name is on the legal notices only, out of the indexes (the owner's point 05).
  */
-export function jsonLdSite(origine: string): string {
+export function jsonLdSite(origine: string, langue: Langue = "fr"): string {
   const organisation = `${origine}/#organisation`;
   const donnees = {
     "@context": "https://schema.org",
@@ -261,7 +262,7 @@ export function jsonLdSite(origine: string): string {
         "@type": "WebSite",
         name: fr.site.name,
         alternateName: [`${fr.site.name} — ${fr.site.question}`, `${en.site.name} — ${en.site.question}`],
-        description: fr.site.description,
+        description: (langue === "en" ? en : fr).site.description,
         inLanguage: ["fr", "en"],
         url: `${origine}/`,
         publisher: { "@id": organisation },
@@ -270,10 +271,10 @@ export function jsonLdSite(origine: string): string {
         "@type": "Organization",
         "@id": organisation,
         name: fr.site.name,
-        description: fr.site.description,
+        description: (langue === "en" ? en : fr).site.definition,
         url: `${origine}/`,
         logo: `${origine}/apple-touch-icon.png`,
-        sameAs: [`https://github.com/${ORGANISATION}`],
+        sameAs: [`https://github.com/${ORGANISATION}`, DEPOT],
       },
     ],
   };

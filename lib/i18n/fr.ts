@@ -35,7 +35,9 @@ export const fr = {
     question: `Qui héberge l’État${NBSP}?`,
     /** The home's visible heading: the name leads (chantier 6, H.1). */
     titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
-    description: `Sovermap mesure chaque jour, pour chaque site public français${NBSP}: qui l’héberge ou le diffuse, à quelle société cet hébergeur appartient, et le pays des deux sièges.`,
+    description: `Sovermap relève chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français${NBSP}: société, maison mère et pays de leurs sièges.`,
+    /** What Sovermap is, in one sentence: the same words on the About page, in the README, and in llms.txt. */
+    definition: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
@@ -715,6 +717,27 @@ export const fr = {
       domaines: "Domaines",
     },
     aucun: "Aucun site rattaché à ce territoire ce jour-là.",
+    /** What a commune's page says first (chantier 8, E.1): how many sites, then how the retained seats divide. */
+    resume: {
+      sites: (n: number, texte: string) => (n === 1 ? "1 site mesuré" : `${texte} sites mesurés`),
+      /** The sentence: « 3 sites mesurés. Siège retenu : 2 en France, 1 hors d’Europe. » */
+      phrase: (sites: string, parts: string) => `${sites}. Siège retenu${NBSP}: ${parts}.`,
+      parts: {
+        France: (n: string) => `${n}${NBSP}en France`,
+        "UE hors France": (n: string) => `${n}${NBSP}dans l’Union européenne hors France`,
+        "Europe hors UE": (n: string) => `${n}${NBSP}en Europe hors Union européenne`,
+        "hors d'Europe": (n: string) => `${n}${NBSP}hors d’Europe`,
+        "non déterminé": (n: string) => `${n}${NBSP}non déterminé${n === "1" ? "" : "s"}`,
+        "ne répond pas": (n: string) => `${n}${NBSP}${n === "1" ? "ne répond" : "ne répondent"} pas ce jour-là`,
+      },
+    },
+    /** The territories above a commune, as links (chantier 8, E.1). */
+    liens: {
+      titre: "Voir aussi",
+      departement: (nom: string) => `${nom} (département)`,
+      region: (nom: string) => `${nom} (région)`,
+      tous: "Tous les territoires",
+    },
     /** A site whose web name did not answer that day: counted apart, never « non déterminé » (D.2). */
     neRepondPas: "ne répond pas ce jour-là",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
@@ -732,10 +755,10 @@ export const fr = {
     reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
     aucunDemenagement: `Une liste ou la méthode a changé ce jour-là${NBSP}: aucun déménagement sûr à signaler.`,
     seulsCertains: `Une liste ou la méthode a changé ce jour-là${NBSP}: seuls les déménagements sûrs sont montrés.`,
-    /** Said once at the top of the list: the days without a change are folded under it (chantier 6, E.3). */
+    /** Said once at the top of the list: the days without a change are said in one sentence under it (chantier 8, E.1). */
     noteJours: `Un jour où la méthode ou une liste change, le journal ne montre que les déménagements sûrs${NBSP}: un autre réseau et une autre société, vus deux jours de suite.`,
     autresJours: (n: number, texte: string) =>
-      n === 1 ? "1 autre jour, sans changement à montrer" : `${texte}${NBSP}autres jours, sans changement à montrer`,
+      n === 1 ? "1 autre jour, sans changement à montrer." : `${texte}${NBSP}autres jours, sans changement à montrer.`,
     changements: (n: number, texte: string) =>
       n === 0
         ? "Aucun changement confirmé"
@@ -800,6 +823,10 @@ export const fr = {
     societes: "Les exploitants",
     base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de confiance. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
+    /** The companies tied to the country whose retained seat is elsewhere (chantier 8, E.1). */
+    liees: "Les exploitants liés à ce pays, dont le siège retenu est ailleurs",
+    lieesNote: `Leur siège, ou celui de leur maison mère, est dans ce pays${NBSP}; le siège retenu est le plus éloigné des deux, donc un autre. Leurs domaines sont comptés dans l’autre pays.`,
+    voirAussi: "Voir aussi",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_FR.atlas,

@@ -5,6 +5,7 @@
 // they are the three custom rules of the Hobby plan. Their copies are in docs/referencement.md (a test keeps them equal).
 // Pure: no `@/` alias, scripts read this file too.
 import { LISTE_BLANCHE } from "./porte";
+import { AS_GOOGLE, MOTIF_ROBOTS_DE_GOOGLE } from "./robots-ia";
 
 /** The waiting page's addresses: the root, then the white list of the closed door (each entry ends with $ or /). */
 export const MOTIF_PAGE_D_ATTENTE = `^/$|^/(?:${LISTE_BLANCHE.join("|")})`;
@@ -26,11 +27,22 @@ export const REGLE_DEFI_CHROME = {
   name: "Defi sur les fiches pour les Chrome perimes",
   description:
     "Quota : un Chrome 140 a 154 en forme reduite passe un defi sur les pages calculees a la premiere visite.",
+  // Googlebot has a rare agent form with « X11 » and a Chrome version, which this pattern could catch: Google's robots never
+  // meet a challenge (chantier 8, B.2). « Not (Google's agent AND Google's network) » is two groups: not Google's agent,
+  // or not Google's network. A client that only copies the agent comes from another network and is challenged.
   conditionGroup: [
     {
       conditions: [
         { type: "path", op: "re", value: MOTIF_PAGES_A_LA_DEMANDE },
         { type: "user_agent", op: "re", value: MOTIF_CHROME_PERIME },
+        { type: "user_agent", op: "re", value: MOTIF_ROBOTS_DE_GOOGLE, neg: true },
+      ],
+    },
+    {
+      conditions: [
+        { type: "path", op: "re", value: MOTIF_PAGES_A_LA_DEMANDE },
+        { type: "user_agent", op: "re", value: MOTIF_CHROME_PERIME },
+        { type: "geo_as_number", op: "neq", value: AS_GOOGLE },
       ],
     },
   ],
@@ -41,6 +53,25 @@ export const REGLE_DEFI_CHROME = {
 export const REGLE_URGENCE_PORTE = {
   name: "Urgence (b) : seulement la page d'attente",
   description: "E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",
-  conditionGroup: [{ conditions: [{ type: "path", op: "re", value: MOTIF_PAGE_D_ATTENTE, neg: true }] }],
+  // Google's robots pass here too, by their agent AND their network: Google drops an indexed address that answers a 403,
+  // and an agent is written by the client, while a network that Google runs also carries other clients (a script hosted
+  // there). « Not (Google's agent AND Google's network) » is two groups (chantier 8, B.2). Known limit: the other engines
+  // (Bing, Apple, DuckDuckGo, Yandex, Qwant) share their networks with other clients (Microsoft's, Amazon's), so they
+  // wait out the hours of an emergency; Vercel's Attack Mode, which lets verified robots through, is the other answer
+  // (docs/urgence.md, section 2). The widened form of docs/urgence.md, section 3.1 (every path refused), has no exception.
+  conditionGroup: [
+    {
+      conditions: [
+        { type: "path", op: "re", value: MOTIF_PAGE_D_ATTENTE, neg: true },
+        { type: "user_agent", op: "re", value: MOTIF_ROBOTS_DE_GOOGLE, neg: true },
+      ],
+    },
+    {
+      conditions: [
+        { type: "path", op: "re", value: MOTIF_PAGE_D_ATTENTE, neg: true },
+        { type: "geo_as_number", op: "neq", value: AS_GOOGLE },
+      ],
+    },
+  ],
   action: { mitigate: { action: "deny" } },
 } as const;

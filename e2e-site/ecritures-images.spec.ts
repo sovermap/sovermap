@@ -28,7 +28,6 @@ for (const taille of TAILLES)
     test(`image : ${chemin} à ${taille.width} px comme sur main`, async ({ page }) => {
       test.skip(VOULUES.includes(chemin), "changement d’écriture voulu sur cette page, dans cette branche");
       await page.setViewportSize(taille);
-      await page.addInitScript(() => (window.__sovermapSansDerive = true));
       await page.goto(chemin);
       await page.evaluate(() => document.fonts.ready);
       // A scrollbar that fades in and out (Firefox, under a command line) is not writing: none is drawn.

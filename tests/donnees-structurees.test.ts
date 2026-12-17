@@ -110,6 +110,8 @@ describe("the structured data of the questions page (FAQPage)", () => {
       expect(d["@type"]).toBe("FAQPage");
       const entites = d["mainEntity"] as Record<string, unknown>[];
       expect(entites.length).toBe(questions.length);
+      // The first question is the definition: « What is Sovermap? » (chantier 8, B.4).
+      expect(String(entites[0]?.["name"]), langue).toMatch(langue === "fr" ? /Qu’est-ce que Sovermap/ : /What is Sovermap/);
       for (const e of entites) {
         expect(e["@type"]).toBe("Question");
         const reponse = e["acceptedAnswer"] as Record<string, unknown>;

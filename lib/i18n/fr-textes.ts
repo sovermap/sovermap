@@ -10,10 +10,9 @@ const NBSP = " ";
 const REVISION_G = "2026-12-04";
 /** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
 const REVISION_C5 = "2026-12-08";
+const REVISION_C8 = "2026-12-17";
 /** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
 const REVISION_C7 = "2026-12-14";
-/** The stakes page, rewritten on 17/12/2026. */
-const REVISION_C8 = "2026-12-17";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
@@ -67,7 +66,7 @@ export const aPropos: PageDeTexte = soignee({
   chemin: "/a-propos",
   court: "À propos",
   titre: "À propos de Sovermap",
-  description: `Sovermap est un site indépendant${NBSP}: chaque jour, il mesure, par le DNS, qui sert les sites publics français, avec ses sources et sa méthode.`,
+  description: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS, il relève qui sert les sites de l’État et les domaines publics français, avec ses sources et sa méthode.`,
   chapo: "Un site indépendant, sans lien avec l’État.",
   sections: [
     {
@@ -75,7 +74,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            `Sovermap est un site indépendant qui mesure chaque jour, par le DNS, qui héberge les sites publics français.`,
+            `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
           ],
         },
         {
@@ -122,6 +121,22 @@ export const aPropos: PageDeTexte = soignee({
         },
       ],
     },
+    {
+      titre: "Ce que Sovermap fait",
+      blocs: [
+        {
+          liste: [
+            ["Des faits, sans note ni classement : une dépendance se décrit, personne n’est jugé."],
+            [`Un niveau de preuve pour chaque lien${NBSP}: « confirmé » veut dire deux sources indépendantes, « probable » une seule.`],
+            ["La chaîne entière : serveurs de noms, adresses, réseau, exploitant, maison mère, et le pays de leurs sièges."],
+            ["Chaque jour, les sites de l’État et tous les domaines publics, communes comprises."],
+            ["Chaque mesure se refait à la main, avec la commande exacte."],
+            ["Le journal des changements, et les données ouvertes du jour, avec leurs sommes de contrôle."],
+            [`Ses limites, dites franchement${NBSP}: le pays du siège, pas l’emplacement des serveurs, ni un jugement sur le respect du droit.`],
+          ],
+        },
+      ],
+    },
   ],
   sources: [
     [
@@ -132,7 +147,7 @@ export const aPropos: PageDeTexte = soignee({
       " de Sovermap.",
     ],
   ],
-  revision: REVISION_C5,
+  revision: REVISION_C8,
 });
 
 export const corrections: PageDeTexte = soignee({
@@ -1025,27 +1040,11 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Sovermap et l’eGovernment Benchmark 2026",
-      blocs: [
-        {
-          paragraphe: [
-            "La Commission européenne publie, dans l’eGovernment Benchmark 2026, un indicateur pilote : 37,2 % des sites gouvernementaux étaient hébergés sur une infrastructure contrôlée en dernier ressort par une organisation dont le siège est hors de l’Union européenne (relevé de novembre 2025, agrégat européen). La chaîne de cet indicateur est la même que celle de Sovermap : adresse, réseau, organisation, propriétaire ultime, pays du siège, sans géolocalisation.",
-          ],
-        },
-        {
-          paragraphe: [
-            "Les deux chiffres diffèrent par leur périmètre (les sites gouvernementaux de l’Union, sans chiffre français publié ; ici, les domaines de l’État français), par leur date et leur rythme (un relevé ; ici, chaque jour), et par leur seuil de preuve (ici, deux sources par couche pour le « confirmé »). Ils ne se comparent donc pas directement.",
-          ],
-        },
-      ],
-    },
-    {
       blocs: [{ paragraphe: ["Version de la méthode : 0.5.2."] }],
     },
   ],
   sources: [
     ["La méthode détaillée, dans le dépôt public de Sovermap."],
-    ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0)."],
   ],
   // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
@@ -1444,6 +1443,26 @@ export const planDuSite: PageDeTexte = soignee({
  */
 const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
   {
+    ancre: "quest-ce-que-sovermap",
+    question: "Qu’est-ce que Sovermap ?",
+    blocs: [
+      {
+        paragraphe: [
+          `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
+        ],
+      },
+      {
+        paragraphe: [
+          "C’est un site indépendant, sans lien avec l’État. La page ",
+          { lien: "À propos", vers: "/a-propos" },
+          " dit ce qu’il fait et ce qu’il ne fait pas ; la ",
+          { lien: "méthode", vers: "/methode" },
+          " montre comment refaire chaque mesure à la main.",
+        ],
+      },
+    ],
+  },
+  {
     ancre: "qui-heberge",
     question: "Qui héberge les sites de l’État français ?",
     blocs: [
@@ -1796,7 +1815,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ],
     ["Pour les textes de droit : ", { lien: "Les enjeux", vers: "/pourquoi-ca-compte" }, " et ses sources."],
   ],
-  revision: REVISION_C5,
+  revision: REVISION_C8,
 });
 
 /**

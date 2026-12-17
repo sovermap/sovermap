@@ -138,8 +138,9 @@ const conditionToutLeSite = (v) => {
 };
 /**
  * « --data » replaces a whole rule (the CLI's help: « Replace rule with a JSON payload »): only a rule that refuses
- * (« deny »), with the keys of the code's rules (lib/pare-feu.ts), conditions on paths only; never a redirection, a
- * bypass or a challenge (the second fresh review of PR 22). Refusing too much shuts the site, which an emergency allows.
+ * (« deny »), with the keys of the code's rules (lib/pare-feu.ts), conditions on a path, an agent or a network (the
+ * code's rule (b) spares Google's robots by agent and network, chantier 8); never a redirection, a bypass or a
+ * challenge (the second fresh review of PR 22). Refusing too much shuts the site, which an emergency allows.
  * @param {string} v
  */
 const regleQuiRefuse = (v) => {
@@ -162,7 +163,7 @@ const regleQuiRefuse = (v) => {
         (c) =>
           c !== null &&
           typeof c === "object" &&
-          /** @type {{ type?: unknown }} */ (c).type === "path" &&
+          ["path", "user_agent", "geo_as_number"].includes(/** @type {{ type?: string }} */ (c).type ?? "") &&
           Object.keys(c).every((k) => ["type", "op", "value", "neg"].includes(k)),
       ),
   );

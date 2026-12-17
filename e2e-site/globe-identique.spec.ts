@@ -53,8 +53,7 @@ function essayer(langue: string, adresse: string, taille: Taille) {
     test.skip((taille.largeur === 0) !== telephone(info.project.name), "une taille par appareil");
     if (taille.largeur > 0) await page.setViewportSize({ width: taille.largeur, height: taille.hauteur });
     await page.addInitScript(() => {
-      // No swing at rest and a fixed quality: the two images are compared, not the motion.
-      window.__sovermapSansDerive = true;
+      // A fixed quality: the two images are compared, not the frame rate.
       window.__sovermapQualiteFixe = true;
     });
     let lacher = () => {};

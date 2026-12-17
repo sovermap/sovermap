@@ -8,11 +8,8 @@ type Vue = { lat: number; lon: number; zoom: number };
 const lireVue = (page: Page) =>
   page.evaluate(() => (window as unknown as { __sovermap3d: { etat: () => Vue } }).__sovermap3d.etat());
 
-/** The live globe, at rest (no drift), and a point of its canvas that no plate covers, below the middle. */
+/** The live globe, at rest, and a point of its canvas that no plate covers, below the middle. */
 async function preparer(page: Page): Promise<{ cdp: CDPSession; x: number; y: number }> {
-  await page.addInitScript(() => {
-    (window as unknown as { __sovermapSansDerive: boolean }).__sovermapSansDerive = true;
-  });
   await page.goto("/");
   await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
   test.skip((await page.locator(".scene").getAttribute("data-etat")) === "repli", "pas de 3D dans ce navigateur");

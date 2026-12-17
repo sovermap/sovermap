@@ -81,7 +81,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
         <div className="atlas-texte">
           <h1 className="question">{d.site.titreAccueil}</h1>
           {/* The site's structured data (D.7): its name and its home page, a script that is never executed. */}
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite()) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSite(origineDuSite(), langue) }} />
           <ChiffreTitre c={chiffres} langue={langue} />
         </div>
         <div className="atlas-globe-bloc">
@@ -105,7 +105,9 @@ export async function Atlas({ langue }: { langue: Langue }) {
           <thead>
             <tr>
               <th scope="col">{t.colonnes.pays}</th>
-              <th scope="col">{t.colonnes.domaines}</th>
+              <th scope="col" className="nombre">
+                {t.colonnes.domaines}
+              </th>
               <th scope="col">{t.colonnes.categorie}</th>
             </tr>
           </thead>
@@ -123,7 +125,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
                       </Link>
                     )}
                   </th>
-                  <td className="valeur">{nombre(f.sites)}</td>
+                  <td className="nombre valeur">{nombre(f.sites)}</td>
                   <td className={f.horsUE ? "hors-ue" : undefined}>{f.horsUE ? t.horsUE : t.dansUE}</td>
                 </tr>
               );

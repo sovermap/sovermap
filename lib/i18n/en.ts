@@ -21,7 +21,9 @@ export const en = {
     question: "Who hosts the French State?",
     titreAccueil: "Sovermap — Who hosts the French State?",
     description:
-      "Every day, Sovermap measures, for each French public website: who hosts or delivers it, which company that host belongs to, and the country of the two headquarters.",
+      "Sovermap records daily, through the DNS, who hosts French government websites and public domains: the company, its parent and the country of their headquarters.",
+    definition:
+      "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
@@ -706,6 +708,27 @@ export const en = {
       domaines: "Domains",
     },
     aucun: "No site attached to this territory that day.",
+    /** What a commune's page says first (chantier 8, E.1): how many sites, then how the retained seats divide. */
+    resume: {
+      sites: (n: number, texte: string) => (n === 1 ? "1 site measured" : `${texte} sites measured`),
+      /** The sentence: “3 sites measured. Retained headquarters: 2 in France, 1 outside Europe.” */
+      phrase: (sites: string, parts: string) => `${sites}. Retained headquarters: ${parts}.`,
+      parts: {
+        France: (n: string) => `${n} in France`,
+        "UE hors France": (n: string) => `${n} in the European Union outside France`,
+        "Europe hors UE": (n: string) => `${n} in Europe outside the European Union`,
+        "hors d'Europe": (n: string) => `${n} outside Europe`,
+        "non déterminé": (n: string) => `${n} undetermined`,
+        "ne répond pas": (n: string) => `${n} did not answer that day`,
+      },
+    },
+    /** The territories above a commune, as links (chantier 8, E.1). */
+    liens: {
+      titre: "See also",
+      departement: (nom: string) => `${nom} (département)`,
+      region: (nom: string) => `${nom} (region)`,
+      tous: "All territories",
+    },
     /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
     neRepondPas: "does not answer that day",
     /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
@@ -728,7 +751,7 @@ export const en = {
     noteJours:
       "On a day when the method or a list changes, the journal shows only certain moves: another network and another company, seen two days running.",
     autresJours: (n: number, texte: string) =>
-      n === 1 ? "1 other day, no change to show" : `${texte} other days, no change to show`,
+      n === 1 ? "1 other day, no change to show." : `${texte} other days, no change to show.`,
     changements: (n: number, texte: string) =>
       n === 0 ? "No confirmed changes" : n === 1 ? "1 confirmed change" : `${texte} confirmed changes`,
     jour: (date: string) => date,
@@ -787,6 +810,11 @@ export const en = {
     societes: "Operators",
     base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the confidence level. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",
+    /** The companies tied to the country whose retained seat is elsewhere (chantier 8, E.1). */
+    liees: "Operators tied to this country, whose retained headquarters is elsewhere",
+    lieesNote:
+      "Their headquarters, or their parent company’s, is in this country; the retained headquarters is the farther of the two, so another country. Their domains are counted in that other country.",
+    voirAussi: "See also",
   },
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_EN.atlas,
