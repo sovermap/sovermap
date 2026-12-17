@@ -273,7 +273,7 @@ describe("placement of the labels", () => {
   it("a thread that comes under a plate does not move it: it keeps its spot", () => {
     const memoire = nouvelleMemoire();
     const avant = placer(serrees, [], cadre, memoire, centre);
-    // A thread through the middle of every plate, as the swing of the globe would bring one.
+    // A thread through the middle of every plate, as a turn of the globe would bring one.
     const fils = avant.map((p) => [
       { x: p.x - 10, y: p.y + p.h / 2 },
       { x: p.x + p.l + 10, y: p.y + p.h / 2 },
@@ -281,7 +281,7 @@ describe("placement of the labels", () => {
     expect(placer(serrees, fils, cadre, memoire, centre)).toEqual(avant);
   });
 
-  it("a plate that comes into view never pushes away one that holds its spot, and none comes while the globe swings", () => {
+  it("a plate that comes into view never pushes away one that holds its spot, and none comes while the globe is at rest", () => {
     const [france, ...autres] = serrees as [Ancre, ...Ancre[]];
     const luxembourg = autres[0] as Ancre;
     // Germany comes before Luxembourg in the order of priority, and arrives after it.
@@ -289,7 +289,7 @@ describe("placement of the labels", () => {
     const memoire = nouvelleMemoire();
     const avant = placer([france, luxembourg], [], cadre, memoire, centre);
     const place = (places: Place[], code: string) => places.find((p) => p.code === code);
-    // While the globe swings, a plate that was not there does not come ...
+    // While the globe is at rest, a plate that was not there does not come ...
     expect(place(placer([france, allemagne, luxembourg], [], cadre, memoire, centre, true), "DE")).toBeUndefined();
     // ... otherwise it takes what is left, and Luxembourg stays where it was.
     const apres = placer([france, allemagne, luxembourg], [], cadre, memoire, centre);
