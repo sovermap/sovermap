@@ -4,13 +4,25 @@
 import type { BoiteCarte } from "@/lib/donnees/carte-territoires";
 
 export type Vue = { x: number; y: number; w: number };
-/** The plane (width, height) and how far a view may go into the margin around it, in plane units. */
-export type Plan = { l: number; h: number };
+/**
+ * The plane the map shows: its width and height, and its top left corner (the origin, 0 and 0 when left out). A view never
+ * leaves it: the map never shows a place that is not on it (chantier 8, F, rule 5).
+ */
+export type Plan = { l: number; h: number; x0?: number; y0?: number };
+const origine = (plan: Plan): [number, number] => [plan.x0 ?? 0, plan.y0 ?? 0];
 
 /** The widest view is the whole plane; the narrowest is one sixtieth of it (a département inside its région). */
 export const ZOOM_MAX = 60;
 
 export const hauteurDe = (v: Vue, plan: Plan) => (v.w * plan.h) / plan.l;
+
+/** Whether the centre of a box is on the plane: an overseas territory is drawn apart, in its own inset, not on it. */
+export function boiteSurLePlan(boite: BoiteCarte, plan: Plan): boolean {
+  const [x0, y0] = origine(plan);
+  const [x, y, l, h] = boite;
+  const [cx, cy] = [x + l / 2, y + h / 2];
+  return cx >= x0 && cx <= x0 + plan.l && cy >= y0 && cy <= y0 + plan.h;
+}
 
 /** The view that frames a box with a margin (a fraction of its larger side), centred on it. */
 export function cadrer(boite: BoiteCarte, plan: Plan, marge = 0.12): Vue {
@@ -20,14 +32,23 @@ export function cadrer(boite: BoiteCarte, plan: Plan, marge = 0.12): Vue {
   return borner(cadre, plan);
 }
 
-/** A view kept inside the plane (a little margin allowed) and between the two zoom limits. */
+/** A view kept inside the plane (no margin: the frame is always full of map) and between the two zoom limits. */
 export function borner(v: Vue, plan: Plan): Vue {
+  const [x0, y0] = origine(plan);
   const w = Math.min(plan.l, Math.max(plan.l / ZOOM_MAX, v.w));
   const h = (w * plan.h) / plan.l;
-  const marge = 0.04;
-  const x = Math.min(plan.l * (1 + marge) - w, Math.max(-plan.l * marge, v.x));
-  const y = Math.min(plan.h * (1 + marge) - h, Math.max(-plan.h * marge, v.y));
+  const x = Math.min(x0 + plan.l - w, Math.max(x0, v.x));
+  const y = Math.min(y0 + plan.h - h, Math.max(y0, v.y));
   return { x, y, w };
+}
+
+/** The whole plane as a view. */
+export const planEntier = (plan: Plan): Vue => ({ x: plan.x0 ?? 0, y: plan.y0 ?? 0, w: plan.l });
+
+/** Whether a view is, to a few thousandths of its width, another one (the map is where the framing put it). */
+export function memeVue(a: Vue, b: Vue): boolean {
+  const tolerance = Math.max(a.w, b.w) * 0.004;
+  return Math.abs(a.w - b.w) <= tolerance && Math.abs(a.x - b.x) <= tolerance && Math.abs(a.y - b.y) <= tolerance;
 }
 
 /** The view zoomed by `facteur` (above 1: closer) so that the point of the plane (px, py) stays where it is on screen. */
@@ -64,9 +85,12 @@ export function validerVue(valeur: unknown, plan: Plan): Vue | null {
   )
     return null;
   const [x = 0, y = 0, w = 0] = valeur as number[];
-  if (w < plan.l / ZOOM_MAX - 1e-6 || w > plan.l + 1e-6) return null;
-  if (x < -plan.l || x > 2 * plan.l || y < -plan.h || y > 2 * plan.h) return null;
-  return { x, y, w };
+  // A kept view is rounded to whole units of the plane: two units of slack, so that it still reads back.
+  const marge = 2;
+  if (w < plan.l / ZOOM_MAX - marge || w > plan.l + marge) return null;
+  const [x0, y0] = origine(plan);
+  if (x < x0 - marge || x + w > x0 + plan.l + marge || y < y0 - marge || y + (w * plan.h) / plan.l > y0 + plan.h + marge) return null;
+  return borner({ x, y, w }, plan);
 }
 
 /** The easing of a framing: slow at both ends. */
