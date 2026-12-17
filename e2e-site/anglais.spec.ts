@@ -154,7 +154,7 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
 
 // « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 42 rem (672 px), where it holds on one line
 // with the three families in both languages, and in the compact menu below, never beside it.
-test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 640 à 1920 px", async ({
+test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 672 à 1920 px", async ({
   page,
 }, testInfo) => {
   if (telephone(testInfo)) {

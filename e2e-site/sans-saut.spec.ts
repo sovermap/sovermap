@@ -4,7 +4,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 // one (a mark set on its window is still there), the page's scroll is where it was, and the address changes, to be shared.
 // « Simple / Expert » of a fiche, and the views of a company's list (« Tous », « Sites de l'État », « Autres sites »).
 
-async function sansSaut(page: Page, lien: Locator, adresse: RegExp) {
+/** `marque`: what carries « aria-current » once the choice is made (the link itself, or the span that takes its place). */
+async function sansSaut(page: Page, lien: Locator, adresse: RegExp, marque: Locator = lien) {
   await lien.scrollIntoViewIfNeeded();
   const avant = await page.evaluate(() => {
     (window as unknown as { __marque: number }).__marque = 42;
@@ -12,7 +13,7 @@ async function sansSaut(page: Page, lien: Locator, adresse: RegExp) {
   });
   await lien.click();
   await expect(page).toHaveURL(adresse);
-  await expect(lien).toHaveAttribute("aria-current", "page");
+  await expect(marque).toHaveAttribute("aria-current", "page");
   const apres = await page.evaluate(() => ({
     marque: (window as unknown as { __marque?: number }).__marque,
     defilement: window.scrollY,
@@ -53,7 +54,17 @@ test("sans saut : les vues d'une liste de sites (« tous », « sites de l'État
     const autres = page.locator(".filtres-perimetre a");
     if ((await autres.count()) === 0) continue;
     essayee += 1;
-    await sansSaut(page, autres.first(), /societes\//);
+    // The current view is a span, not a link: the first link is a view that is not the current one, and after the click it
+    // is the span that carries the mark. The address is the link's own.
+    const lien = autres.first();
+    const href = (await lien.getAttribute("href")) ?? "";
+    const libelle = ((await lien.textContent()) ?? "").trim();
+    await sansSaut(
+      page,
+      lien,
+      new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, (c) => `\\${c}`)),
+      page.locator(".filtres-perimetre [aria-current='page']").filter({ hasText: libelle }),
+    );
   }
   test.skip(essayee === 0, "aucune société de l'état d'essai ne sert à la fois des sites de l'État et d'autres");
 });

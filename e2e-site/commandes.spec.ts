@@ -46,6 +46,11 @@ for (const accueil of ["/", "/en"] as const) {
       await page.goto(accueil);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".scene")).toHaveAttribute("data-etat", /pret|repli/, { timeout: 20_000 });
+      // Without WebGL 2 the scene stays an image and has no commands to centre.
+      test.skip(
+        (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+        "pas de WebGL 2 sur ce poste : l'image fixe n'a pas de commandes",
+      );
       await attendrePlaques(page);
       const m = await centres(page, ".scene-outils .bouton", ".atlas-globe .scene");
       expect(m, "le globe a ses boutons").not.toBeNull();
