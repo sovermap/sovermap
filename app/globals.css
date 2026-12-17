@@ -1961,6 +1961,8 @@
     stroke: var(--color-trait-fort);
     stroke-width: 1px;
     vector-effect: non-scaling-stroke;
+  }
+  .carte-encart[data-encart] {
     pointer-events: all;
     cursor: pointer;
   }
@@ -2815,6 +2817,7 @@ a.etiquette-pays:focus-visible {
 }
 [data-zoom="oui"] .carte-encart {
   stroke: none;
+  pointer-events: none;
 }
 /* On a phone a row of the lists is a small grid (name, count): the share goes under the name, never over the count. */
 @media (max-width: 40rem) {

@@ -78,7 +78,7 @@ export function CarteDescente({
               y={e.y}
               width={e.largeur}
               height={e.hauteur}
-              data-encart={e.code}
+              data-encart={parCode.has(e.code) ? e.code : undefined}
               data-reg={region}
               data-focus={depart.region === null || depart.region === region ? "oui" : "non"}
             />

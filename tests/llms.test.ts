@@ -38,8 +38,10 @@ describe("llms.txt", () => {
       "/methode",
       "/sources",
       "/donnees",
+      "/pourquoi-ca-compte",
       "/en/questions-frequentes",
       "/en/citer",
+      "/en/pourquoi-ca-compte",
     ]) {
       expect(ouvert, chemin).toContain(`](${ORIGINE}${chemin})`);
     }
