@@ -21,9 +21,9 @@ export const en = {
     question: "Who hosts the French State?",
     titreAccueil: "Sovermap — Who hosts the French State?",
     description:
-      "Sovermap records daily, through the DNS, who hosts French government websites and public domains: the company, its parent and the country of their seats.",
+      "Sovermap records daily, through the DNS, who hosts French government websites and public domains: the company, its parent and the country of their headquarters.",
     definition:
-      "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and every French public domain, communes included, and shows the company, its parent company and the country of their headquarters, each with its level of proof.",
+      "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
   },
   meta: {
     /** The title of a page, followed by the name of the site. */

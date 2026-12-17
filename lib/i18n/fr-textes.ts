@@ -74,7 +74,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et tous les domaines publics français, communes comprises, et montre la société, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
+            `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
           ],
         },
         {
@@ -700,27 +700,11 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Sovermap et l’eGovernment Benchmark 2026",
-      blocs: [
-        {
-          paragraphe: [
-            "La Commission européenne publie, dans l’eGovernment Benchmark 2026, un indicateur pilote : 37,2 % des sites gouvernementaux étaient hébergés sur une infrastructure contrôlée en dernier ressort par une organisation dont le siège est hors de l’Union européenne (relevé de novembre 2025, agrégat européen). La chaîne de cet indicateur est la même que celle de Sovermap : adresse, réseau, organisation, propriétaire ultime, pays du siège, sans géolocalisation.",
-          ],
-        },
-        {
-          paragraphe: [
-            "Les deux chiffres diffèrent par leur périmètre (les sites gouvernementaux de l’Union, sans chiffre français publié ; ici, les domaines de l’État français), par leur date et leur rythme (un relevé ; ici, chaque jour), et par leur seuil de preuve (ici, deux sources par couche pour le « confirmé »). Ils ne se comparent donc pas directement.",
-          ],
-        },
-      ],
-    },
-    {
       blocs: [{ paragraphe: ["Version de la méthode : 0.5.2."] }],
     },
   ],
   sources: [
     ["La méthode détaillée, dans le dépôt public de Sovermap."],
-    ["Commission européenne, eGovernment Benchmark 2026 (rapport sous licence CC BY 4.0)."],
   ],
   // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
@@ -1124,7 +1108,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et tous les domaines publics français, communes comprises, et montre la société, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
+          `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
         ],
       },
       {

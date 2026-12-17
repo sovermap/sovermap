@@ -92,7 +92,7 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and every French public domain, communes included, and shows the company, its parent company and the country of their headquarters, each with its level of proof.",
+            "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
           ],
         },
         {
@@ -718,27 +718,11 @@ export const methode: PageDeTexte = soignee({
       ],
     },
     {
-      titre: "Sovermap and the eGovernment Benchmark 2026",
-      blocs: [
-        {
-          paragraphe: [
-            "The European Commission publishes, in the eGovernment Benchmark 2026, a pilot indicator: 37.2% of government websites were hosted on infrastructure ultimately controlled by an organisation whose headquarters is outside the European Union (snapshot of November 2025, European aggregate). This indicator’s chain is the same as Sovermap’s: address, network, organisation, ultimate owner, country of headquarters, without geolocation.",
-          ],
-        },
-        {
-          paragraphe: [
-            "The two figures differ in their scope (the Union’s government websites, with no French figure published; here, the French State’s domains), in their date and their frequency (a single snapshot; here, every day), and in their threshold of proof (here, two sources per layer for “confirmed”). They therefore cannot be compared directly.",
-          ],
-        },
-      ],
-    },
-    {
       blocs: [{ paragraphe: ["Version of the method: 0.5.2."] }],
     },
   ],
   sources: [
     ["The detailed method, in Sovermap’s public repository."],
-    ["European Commission, eGovernment Benchmark 2026 (report under the CC BY 4.0 licence)."],
   ],
   // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
@@ -1137,7 +1121,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and every French public domain, communes included, and shows the company, its parent company and the country of their headquarters, each with its level of proof.",
+          "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
         ],
       },
       {

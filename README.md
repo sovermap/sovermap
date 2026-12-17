@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sovermap/sovermap/actions/workflows/ci.yml/badge.svg)](https://github.com/sovermap/sovermap/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/sovermap/sovermap/badge)](https://scorecard.dev/viewer/?uri=github.com/sovermap/sovermap)
 
-Sovermap est un instrument de mesure public : chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et tous les domaines publics français, communes comprises, et montre la société, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve. Pour chaque site, il montre, jour après jour :
+Sovermap est un instrument de mesure public : chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve. Pour chaque site, il montre, jour après jour :
 - chez qui le site est hébergé ou diffusé ;
 - à quelle société appartient cet hébergeur, et quelle est sa maison mère ;
 - dans quel pays sont les sièges ;
