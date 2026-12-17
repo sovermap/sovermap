@@ -2584,6 +2584,33 @@ a.etiquette-pays:focus-visible {
 .carte-cadre {
   position: relative;
 }
+/* The map of France and, in the same box, the overseas territories' large pictures: only the one that is chosen is seen, and the
+   map of France is not seen then (visibility, never a change of size: nothing moves). */
+.carte-vues {
+  position: relative;
+}
+.carte-outre {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.carte-outre[data-sel="oui"] {
+  visibility: visible;
+}
+.carte-descente[data-grand] svg.carte-terr {
+  visibility: hidden;
+}
+.carte-outre .carte-terr-forme {
+  stroke: var(--color-encre);
+  stroke-width: 2px;
+  cursor: default;
+}
+.carte-outre .carte-terr-forme[data-cd="peu"] {
+  fill: url(#hachure-terr-grand);
+}
 .carte-terr {
   display: block;
   width: 100%;
@@ -2693,6 +2720,8 @@ a.etiquette-pays:focus-visible {
   border: 1px solid var(--color-trait);
   border-radius: var(--radius-touche);
   background-color: var(--color-champ);
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 .carte-medaillon[data-survol="oui"] {

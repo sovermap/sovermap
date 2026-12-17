@@ -11,7 +11,7 @@
 // phone one finger scrolls the page, two move the map.
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import type { TerritoireCarte } from "@/lib/donnees/carte-territoires";
+import { estOutreMer, type TerritoireCarte } from "@/lib/donnees/carte-territoires";
 import { pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
@@ -200,6 +200,12 @@ export function CarteDescenteClient({
     return null;
   };
 
+  /** The overseas territory a choice shows large (its département's code), or undefined: the map of France stays. */
+  const grandeVueDe = (c: Choix): string | undefined => {
+    const d = c.dep !== null ? depParCode.get(c.dep) : uniqueDep(c.region);
+    return d !== undefined && estOutreMer(d.code) ? d.code : undefined;
+  };
+
   useEffect(() => {
     const conteneur = racine.current;
     const svg = conteneur?.querySelector<SVGSVGElement>("svg.carte-terr");
@@ -213,6 +219,7 @@ export function CarteDescenteClient({
     const traceDep = svg.querySelector(".carte-choix-dep");
     const formes = [...conteneur.querySelectorAll<SVGPathElement>("path[data-dep]")];
     const medaillons = [...conteneur.querySelectorAll<HTMLElement>(".carte-medaillon")];
+    const grandes = [...conteneur.querySelectorAll<SVGElement>("svg.carte-outre")];
     let vue: Vue = (() => {
       const [x = 0, y = 0, w = plan.l] = (svg.getAttribute("viewBox") ?? "").split(" ").map(Number);
       return { x, y, w };
@@ -320,6 +327,10 @@ export function CarteDescenteClient({
         if ((m.dataset[cle] === "oui") !== dedans) {
           if (dedans) m.dataset[cle] = "oui";
           else delete m.dataset[cle];
+          if (cle === "choisi") {
+            if (dedans) m.setAttribute("aria-current", "true");
+            else m.removeAttribute("aria-current");
+          }
         }
       }
     };
@@ -334,6 +345,12 @@ export function CarteDescenteClient({
       tracer(traceRegion, deLaRegion.map((f) => f.dataset["dep"] ?? ""));
       tracer(traceDep, c.dep === null ? [] : [c.dep]);
       marquer("choisi", new Set(deLaRegion.map((f) => f.dataset["dep"] ?? "")));
+      // An overseas territory that is chosen is shown large, in the place of the map of France (the one picture that is its own).
+      const grand = grandeVueDe(c);
+      for (const g of grandes) {
+        const sel = g.dataset["grand"] === grand ? "oui" : "non";
+        if (g.dataset["sel"] !== sel) g.dataset["sel"] = sel;
+      }
     };
     dessiner(choixRef.current);
 
@@ -672,6 +689,7 @@ export function CarteDescenteClient({
 
   const region = choix.region === null ? undefined : regionParCode.get(choix.region);
   const courant = depChoisi ?? region;
+  const grandeVue = grandeVueDe(choix);
   const departementsDeLaRegion = useMemo(
     () =>
       region === undefined
@@ -734,7 +752,14 @@ export function CarteDescenteClient({
   const peutDescendreAuxCommunes = depChoisi !== undefined && !choix.ouvert;
 
   return (
-    <div className="carte-descente" ref={racine} data-pret={pret ? "oui" : undefined} data-zoom="non" data-niveau={niveauListe}>
+    <div
+      className="carte-descente"
+      ref={racine}
+      data-pret={pret ? "oui" : undefined}
+      data-zoom="non"
+      data-niveau={niveauListe}
+      data-grand={grandeVue}
+    >
       <div className="carte-zone">
         {entete}
         <div className="carte-cadre">
@@ -746,19 +771,32 @@ export function CarteDescenteClient({
             type="button"
             className="bouton"
             aria-label={t.carte.dezoomer}
-            onClick={() => api.current?.zoomer(1 / 1.7)}
+            aria-disabled={grandeVue === undefined ? undefined : "true"}
+            onClick={() => {
+              if (grandeVue === undefined) api.current?.zoomer(1 / 1.7);
+            }}
           >
             −
           </button>
-          <button type="button" className="bouton" aria-label={t.carte.zoomer} onClick={() => api.current?.zoomer(1.7)}>
+          <button
+            type="button"
+            className="bouton"
+            aria-label={t.carte.zoomer}
+            aria-disabled={grandeVue === undefined ? undefined : "true"}
+            onClick={() => {
+              if (grandeVue === undefined) api.current?.zoomer(1.7);
+            }}
+          >
             +
           </button>
           <button
             type="button"
             className="bouton"
-            aria-disabled={decale ? undefined : "true"}
+            aria-disabled={decale || grandeVue !== undefined ? undefined : "true"}
             onClick={() => {
-              if (decale) api.current?.recentrer();
+              // An overseas territory shown large: « Recentrer » goes back to the whole map of France.
+              if (grandeVue !== undefined) setChoix({ region: null, dep: null, ouvert: false }, true);
+              else if (decale) api.current?.recentrer();
             }}
           >
             {t.carte.recentrer}

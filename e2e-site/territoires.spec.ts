@@ -217,7 +217,9 @@ test("carte : l'outre-mer est en médaillons dans la carte, colorés et cliquabl
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Guadeloupe");
 });
 
-test("carte : les départements gardent leur couleur à toutes les échelles, un choix ne repeint rien", async ({ page }) => {
+test("carte : les départements gardent leur couleur à toutes les échelles, un choix ne repeint rien", async ({
+  page,
+}) => {
   await page.goto("/territoires");
   await pret(page);
   const remplissage = (code: string) => page.locator(`#t-${code}`).evaluate((e) => getComputedStyle(e).fill);
@@ -232,7 +234,9 @@ test("carte : les départements gardent leur couleur à toutes les échelles, un
   expect([await remplissage("35"), await remplissage("56")]).toEqual(avant);
 });
 
-test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-delà de 48 px, une seule liste", async ({ page }, info) => {
+test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-delà de 48 px, une seule liste", async ({
+  page,
+}, info) => {
   await page.goto("/territoires");
   await pret(page);
   const vue = async () => {
@@ -248,7 +252,12 @@ test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-del�
     const boite = await svg(page).boundingBox();
     const [cx, cy] = [(boite?.x ?? 0) + (boite?.width ?? 0) / 2, (boite?.y ?? 0) + (boite?.height ?? 0) / 2];
     // Dragged far to the four corners: the view stays on the plane, never on blank space around it.
-    for (const [dx, dy] of [[900, 900], [-1800, 0], [0, -1800], [1800, 0]] as const) {
+    for (const [dx, dy] of [
+      [900, 900],
+      [-1800, 0],
+      [0, -1800],
+      [1800, 0],
+    ] as const) {
       await page.mouse.move(cx, cy);
       await page.mouse.down();
       await page.mouse.move(cx + dx, cy + dy, { steps: 6 });
@@ -264,7 +273,9 @@ test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-del�
 });
 
 for (const largeur of [360, 412, 1366, 1920]) {
-  test(`carte : aucune bande vide de plus de 48 px entre la carte et ce qui suit, à ${largeur} px`, async ({ page }, info) => {
+  test(`carte : aucune bande vide de plus de 48 px entre la carte et ce qui suit, à ${largeur} px`, async ({
+    page,
+  }, info) => {
     test.skip(telephone(info), "la largeur est celle du téléphone : les autres sont essayées sur l'ordinateur");
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.goto("/territoires");
@@ -287,7 +298,10 @@ for (const largeur of [360, 412, 1366, 1920]) {
     expect(m?.entreLaCarteEtLePanneau ?? 999, "entre la carte et le panneau").toBeLessThanOrEqual(48);
     expect(m?.avantLaSuite ?? 999, "entre la carte et la suite de la page").toBeLessThanOrEqual(48);
     // The page is never wider than the screen.
-    const [total, visible] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    const [total, visible] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
     expect(total).toBeLessThanOrEqual(visible ?? 0);
   });
 }
@@ -677,33 +691,66 @@ test("carte : un département choisi avant l'arrivée de l'index attend l'index,
   expect(await page.evaluate(() => (window as unknown as { __chargementVu: boolean }).__chargementVu)).toBe(false);
 });
 
-test("carte : une région d'outre-mer choisie ne laisse aucune forme d'un autre territoire autour d'elle", async ({
+test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de la France (clic, toucher, clavier)", async ({
   page,
+  hasTouch,
 }) => {
   await page.goto("/territoires");
   await pret(page);
   const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer });
-  const normandie = page.locator('.carte-terr-forme[data-reg="28"]').first();
-  const martinique = page.locator("#t-972");
+  const medaillon = groupe.getByRole("button", { name: "Guadeloupe" });
+  const grande = page.locator('svg.carte-outre[data-grand="971"]');
+  const titre = panneau(page).getByRole("heading", { level: 3 });
   const visibilite = (cible: ReturnType<Page["locator"]>) => cible.evaluate((e) => getComputedStyle(e).visibility);
-  // Nothing chosen: the whole map is drawn.
-  await expect(svg(page)).toHaveAttribute("data-outre", "non");
-  expect(await visibilite(normandie)).toBe("visible");
-  // Guadeloupe: the frame holds the inset stacked under it (Martinique) and metropolitan France beside them, none drawn.
-  await groupe.getByRole("button", { name: "Guadeloupe" }).click();
-  await expect(svg(page)).toHaveAttribute("data-outre", "oui");
-  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
-  await expect.poll(() => visibilite(normandie)).toBe("hidden");
-  await expect.poll(() => visibilite(martinique)).toBe("hidden");
-  await expect.poll(() => visibilite(page.locator("#t-971"))).toBe("visible");
-  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("hidden");
-  // A métropolitan région: the shapes around it are back, pale, to be chosen.
-  await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
+  const recentrer = page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer });
+  // Nothing chosen: the map of France is drawn, no large picture.
+  expect(await visibilite(svg(page))).toBe("visible");
+  expect(await visibilite(grande)).toBe("hidden");
+  // The keyboard: the medallion is a button, Tab leads to it, Enter chooses it.
+  await medaillon.focus();
+  await page.keyboard.press("Enter");
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect(medaillon).toHaveAttribute("aria-current", "true");
+  await expect.poll(() => visibilite(grande)).toBe("visible");
+  await expect.poll(() => visibilite(svg(page))).toBe("hidden");
+  // The large picture stands exactly where the map of France stood (same box): nothing moves.
+  const [a, b] = [await svg(page).boundingBox(), await grande.boundingBox()];
+  expect(Math.abs((a?.x ?? 0) - (b?.x ?? 99))).toBeLessThan(1);
+  expect(Math.abs((a?.y ?? 0) - (b?.y ?? 99))).toBeLessThan(1);
+  expect(Math.abs((a?.width ?? 0) - (b?.width ?? 99))).toBeLessThan(1);
+  expect(Math.abs((a?.height ?? 0) - (b?.height ?? 99))).toBeLessThan(1);
+  // The zoom has nothing to do on it: « − » and « + » are dimmed; « Recentrer » goes back to the whole of France.
+  await expect(page.getByRole("button", { name: fr.carteTerritoires.carte.zoomer })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(recentrer).not.toHaveAttribute("aria-disabled", "true");
+  await recentrer.click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await expect.poll(() => visibilite(svg(page))).toBe("visible");
+  await expect.poll(() => visibilite(grande)).toBe("hidden");
+  await expect(recentrer).toHaveAttribute("aria-disabled", "true");
+  // A click, or a tap, anywhere on the medallion (the frame as well as the shape): the same.
+  if (hasTouch) await medaillon.tap();
+  else await medaillon.click();
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect.poll(() => visibilite(grande)).toBe("visible");
+  // Going down to the communes is a button, and keeps the large picture; a metropolitan shape brings the map of France back.
+  await bouton(page, fr.carteTerritoires.carte.descendre.communes).click();
+  await expect(panneau(page).locator(".carte-communes li")).toHaveCount(1);
+  await expect.poll(() => visibilite(grande)).toBe("visible");
   await page.locator("#t-35").click();
-  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
-  await expect(svg(page)).toHaveAttribute("data-outre", "non");
-  await expect.poll(() => visibilite(normandie)).toBe("visible");
-  await expect.poll(() => visibilite(page.locator(".carte-regions"))).toBe("visible");
+  await expect(titre).toHaveText("Bretagne");
+  await expect.poll(() => visibilite(svg(page))).toBe("visible");
+  await expect.poll(() => visibilite(grande)).toBe("hidden");
+});
+
+test("carte : la page d'une région d'outre-mer s'ouvre sur son territoire en grand", async ({ page }) => {
+  await page.goto("/regions/01-guadeloupe");
+  await pret(page);
+  await expect(page.locator('svg.carte-outre[data-grand="971"]')).toHaveCSS("visibility", "visible");
+  await expect(svg(page)).toHaveCSS("visibility", "hidden");
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Guadeloupe");
 });
 
 test("carte : la page d'un département a déjà la liste de ses communes : rien n'est chargé, aucun « Chargement »", async ({

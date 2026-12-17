@@ -60,6 +60,10 @@ export function CarteDescente({
     .filter((x) => x.region === null && !dansLeFondDeCarte(x.code))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
     .map((x) => ({ code: x.code, nom: x.nom, adresse: adresseDepartement(x.code, x.nom), domaines: x.domaines }));
+  // The large view of an overseas territory: the box of its inset, with a margin, in the shape of the map's own box.
+  const largeurGrand =
+    Math.max(...fond.encarts.map((e) => Math.max(e.largeur, (e.hauteur * PLAN.l) / PLAN.h))) * 1.12;
+  const hauteurGrand = (largeurGrand * PLAN.h) / PLAN.l;
   const attributs = (code: string, region: string) => {
     const dep = parCode.get(code);
     const reg = regions.find((r) => r.code === region);
@@ -94,50 +98,88 @@ export function CarteDescente({
       titreHorsCarte={d.territoires.outreMer}
       entete={entete}
     >
-      <svg
-        className="carte-terr"
-        viewBox={viewBox}
-        role="img"
-        aria-label={t.titre}
-        preserveAspectRatio="xMidYMid meet"
-        data-choix="rien"
-      >
-        <defs>
-          {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
-              first paint (chantier 7, E.2). */}
-          <pattern
-            id="hachure-terr"
-            patternUnits="userSpaceOnUse"
-            width="12"
-            height="12"
-            patternTransform={`rotate(45) scale(${(1 / zoomDe(vue, PLAN)).toFixed(4)})`}
-          >
-            <rect width="12" height="12" className="hachure-fond" />
-            <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
-          </pattern>
-        </defs>
-        {fond.departements
-          .filter((x) => !estOutreMer(x.code))
-          .map((x) => (
-            <path key={x.code} d={x.d} {...attributs(x.code, x.region)} />
-          ))}
-        {/* The outlines of what is chosen and pointed at, drawn over the shapes (components/territoires/CarteDescenteClient.tsx),
-            then the régions' borders over them: a border is never hidden by an outline. */}
-        <g className="carte-choix-region" />
-        <g className="carte-choix-dep" />
-        <g className="carte-survol" />
-        <path className="carte-regions" d={fond.frontieresRegions} />
-      </svg>
-      <div className="carte-medaillons" aria-hidden="true">
+      <div className="carte-vues">
+        <svg
+          className="carte-terr"
+          viewBox={viewBox}
+          role="img"
+          aria-label={t.titre}
+          preserveAspectRatio="xMidYMid meet"
+          data-choix="rien"
+        >
+          <defs>
+            {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
+                first paint (chantier 7, E.2). */}
+            <pattern
+              id="hachure-terr"
+              patternUnits="userSpaceOnUse"
+              width="12"
+              height="12"
+              patternTransform={`rotate(45) scale(${(1 / zoomDe(vue, PLAN)).toFixed(4)})`}
+            >
+              <rect width="12" height="12" className="hachure-fond" />
+              <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
+            </pattern>
+          </defs>
+          {fond.departements
+            .filter((x) => !estOutreMer(x.code))
+            .map((x) => (
+              <path key={x.code} d={x.d} {...attributs(x.code, x.region)} />
+            ))}
+          {/* The outlines of what is chosen and pointed at, drawn over the shapes (components/territoires/CarteDescenteClient.tsx),
+              then the régions' borders over them: a border is never hidden by an outline. */}
+          <g className="carte-choix-region" />
+          <g className="carte-choix-dep" />
+          <g className="carte-survol" />
+          <path className="carte-regions" d={fond.frontieresRegions} />
+        </svg>
+        {/* An overseas territory that is chosen is shown here, large, in the place of the map of France (same box, so nothing
+            moves): one picture per territory, the one that is chosen visible. */}
+        {fond.encarts.map((e, i) => {
+          const x = fond.departements.find((y) => y.code === e.code);
+          if (x === undefined) return null;
+          const [cx, cy] = [e.x + e.largeur / 2, e.y + e.hauteur / 2];
+          return (
+            <svg
+              key={e.code}
+              className="carte-outre"
+              viewBox={`${(cx - largeurGrand / 2).toFixed(1)} ${(cy - hauteurGrand / 2).toFixed(1)} ${largeurGrand.toFixed(1)} ${hauteurGrand.toFixed(1)}`}
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+              focusable="false"
+              data-grand={e.code}
+              data-sel={depart.dep === e.code || (depart.dep === null && depart.region === x.region) ? "oui" : "non"}
+            >
+              {i === 0 ? (
+                <defs>
+                  <pattern
+                    id="hachure-terr-grand"
+                    patternUnits="userSpaceOnUse"
+                    width="12"
+                    height="12"
+                    patternTransform={`rotate(45) scale(${(largeurGrand / PLAN.l).toFixed(4)})`}
+                  >
+                    <rect width="12" height="12" className="hachure-fond" />
+                    <line x1="0" y1="0" x2="0" y2="12" className="hachure-trait" />
+                  </pattern>
+                </defs>
+              ) : null}
+              <path d={x.d} fillRule="evenodd" className="carte-terr-forme" data-cd={parCode.get(e.code)?.classe ?? "peu"} />
+            </svg>
+          );
+        })}
+      </div>
+      <div className="carte-medaillons" role="group" aria-label={t.outreMer}>
         {fond.encarts.map((e, i) => {
           const x = fond.departements.find((y) => y.code === e.code);
           if (x === undefined) return null;
           return (
-            <div key={e.code} className="carte-medaillon" data-medaillon={e.code}>
+            <button key={e.code} type="button" className="carte-medaillon" data-medaillon={e.code}>
               <svg
                 className="carte-medaillon-forme"
                 viewBox={`${e.x} ${e.y} ${e.largeur} ${e.hauteur}`}
                 preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
                 focusable="false"
               >
                 {i === 0 ? (
@@ -151,7 +193,7 @@ export function CarteDescente({
                 <path d={x.d} {...attributs(e.code, x.region)} />
               </svg>
               <span className="carte-medaillon-nom">{parCode.get(e.code)?.nom ?? e.code}</span>
-            </div>
+            </button>
           );
         })}
       </div>
