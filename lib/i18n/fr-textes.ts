@@ -634,7 +634,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Aucune des institutions françaises ou européennes citées sur cette page ne prend la position de la seconde liste ; la doctrine Cloud au centre, elle, ne demande une offre qualifiée SecNumCloud que pour les données d’une sensibilité particulière (DINUM, règle R9 ; rapport n° 3054, 8 juillet 2026).",
+            "La doctrine Cloud au centre ne demande une offre qualifiée SecNumCloud que pour les données d’une sensibilité particulière (DINUM, règle R9 ; rapport n° 3054, 8 juillet 2026).",
           ],
         },
       ],

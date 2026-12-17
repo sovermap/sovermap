@@ -655,7 +655,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "None of the French or European institutions cited on this page takes the position of the second list; the “Cloud au centre” doctrine, for its part, asks for a SecNumCloud-qualified offering only for data of particular sensitivity (DINUM, rule R9; report No. 3054, 8 July 2026).",
+            "The “Cloud au centre” doctrine asks for a SecNumCloud-qualified offering only for data of particular sensitivity (DINUM, rule R9; report No. 3054, 8 July 2026).",
           ],
         },
       ],
