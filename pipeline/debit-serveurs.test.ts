@@ -179,9 +179,11 @@ describe("the pace towards each authoritative server", () => {
     expect(c.adressesDeCoupe("a.exemple.")).toEqual(["192.0.2.53"]);
     expect(c.adressesDeCoupe("exemple")).toEqual(["198.51.100.1"]);
     expect(c.cout("a.exemple", Date.parse("2026-11-21T03:17:13.000Z"))).toBe(2.5);
-    // Too few questions of ours tell nothing yet; a minute later, it is forgotten.
+    // Too few questions of ours tell nothing yet; a costly zone keeps its cost for 15 minutes, then it is forgotten.
     expect(c.cout("b.exemple", t)).toBe(1);
-    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:19:00.000Z"))).toBe(1);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:19:00.000Z"))).toBe(2.5);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:31:00.000Z"))).toBe(2.5);
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:33:30.000Z"))).toBe(1);
     expect(c.resultat().amplifications).toEqual([{ zone: "a.exemple", envois: 20, amont: 50, parType: { A: 50 } }]);
   });
 
