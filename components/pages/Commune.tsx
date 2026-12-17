@@ -12,9 +12,12 @@ import {
   adresseRegion,
   codeDeAdresse,
   departementDeCommune,
+  repartitionDesSites,
 } from "@/lib/donnees/territoires";
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import Link from "next/link";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
@@ -65,6 +68,7 @@ export async function metadonneesCommune(
 export async function PageCommune({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
+  const { nombre } = formats(langue);
   const { cle } = await params;
   await exigerAdressePropre(chemin(langue, `/communes/${cle}`), searchParams);
   const { commune, departement, region } = await communeDe(cle);
@@ -91,10 +95,43 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
         <MarqueDeTitre />
         {t.titreCommune(commune.nom)}
       </h1>
+      {/* What the page holds, in one sentence before the table: how many sites, and how their retained seats divide. */}
+      {commune.domaines.length > 0 ? (
+        <p className="chapo">
+          {t.resume.phrase(
+            t.resume.sites(commune.domaines.length, nombre(commune.domaines.length)),
+            repartitionDesSites(commune.domaines)
+              .map(([part, n]) => t.resume.parts[part](nombre(n)))
+              .join(", "),
+          )}
+        </p>
+      ) : null}
       <section className="releve" aria-labelledby="commune-sites">
         <h2 id="commune-sites">{t.sites}</h2>
         <Domaines domaines={commune.domaines} titre="commune-sites" langue={langue} etat={deLEtat} />
       </section>
+      <nav className="releve" aria-labelledby="commune-liens">
+        <h2 id="commune-liens">{t.liens.titre}</h2>
+        <ul className="liste-societes">
+          <li>
+            <Link href={chemin(langue, adresseDepartement(departement.code, departement.nom))} prefetch={false}>
+              {t.liens.departement(departement.nom)}
+            </Link>
+          </li>
+          {region === undefined ? null : (
+            <li>
+              <Link href={chemin(langue, adresseRegion(region.code, region.nom))} prefetch={false}>
+                {t.liens.region(region.nom)}
+              </Link>
+            </li>
+          )}
+          <li>
+            <Link href={chemin(langue, "/territoires")} prefetch={false}>
+              {t.liens.tous}
+            </Link>
+          </li>
+        </ul>
+      </nav>
       <p className="releve-note">{t.source}</p>
     </Coque>
   );
