@@ -347,7 +347,7 @@ if (!fichiers.has("index/territoires.json")) {
 }
 // The globe's countries (index/pays.json): France and the United States come from the domains above. Austria, with one
 // « État » domain, crowds Europe a little, as the published data does: its plate has to share the room with France's
-// while the globe swings (e2e-site/globe.spec.ts). One country only: the other tests of the globe aim at its canvas.
+// while the globe is at rest (e2e-site/globe.spec.ts). One country only: the other tests of the globe aim at its canvas.
 const paysDuGlobe = JSON.parse(fichiers.get("index/pays.json") ?? "{}") as Record<string, { domaines: number; domainesEtat: number }>;
 paysDuGlobe["AT"] ??= { domaines: 1, domainesEtat: 1 };
 fichiers.set("index/pays.json", `${jsonStable(paysDuGlobe)}\n`);

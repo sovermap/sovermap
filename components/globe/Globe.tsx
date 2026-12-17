@@ -31,8 +31,6 @@ declare global {
     __sovermap3d?: Mesure;
     /** Set by the filming script only: a steady quality, whatever the frame rate. */
     __sovermapQualiteFixe?: boolean;
-    /** Set by the measuring script only: no swing at rest, so that two images of the same view compare. */
-    __sovermapSansDerive?: boolean;
   }
 }
 
@@ -209,7 +207,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const memoire = nouvelleMemoire();
     let poses = new Map<string, PlaqueDom>();
     let derniere = "";
-    // The box the plates were placed in: in the same box, while the globe swings by itself, they only follow their points.
+    // The box the plates were placed in: in the same box, while the globe is at rest, they only follow their points.
     let placeesDans = "";
     // « Recentrer » has landed: the plates take back the places of the arrival, as placed afresh on the resting view.
     const oublier = () => {
@@ -271,7 +269,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     };
     majRef.current = mettreAJour;
     // The plates are measured again once the fonts are there (a plate measured before them would be too narrow).
-    void document.fonts?.ready.then(() => {
+    const remesurer = () => {
       if (annule || !conteneur) return;
       for (const el of conteneur.querySelectorAll<HTMLElement>(".etiquette-pays")) tailles.delete(el);
       poses = new Map();
@@ -279,6 +277,21 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // Places held from the fallback font's sizes are not kept: placed afresh, as the early script does.
       memoire.clear();
       mettreAJour(true);
+    };
+    // `fonts.ready` may settle before the fonts are asked for: the page is also measured at the very moment it is
+    // unveiled (its fonts are there then, components/design/PageEntiere.tsx), as the early script does (chantier 8, D.1).
+    const racinePage = document.documentElement;
+    const guetPolices = racinePage.hasAttribute("data-polices")
+      ? new MutationObserver(() => {
+          if (racinePage.hasAttribute("data-polices")) return;
+          guetPolices?.disconnect();
+          remesurer();
+        })
+      : null;
+    guetPolices?.observe(racinePage, { attributes: true, attributeFilter: ["data-polices"] });
+    void document.fonts?.ready.then(() => {
+      if (annule || !conteneur) return;
+      remesurer();
       // The poster, the threads and the plates are placed: the globe shows itself, whole, at once (globals.css, « .scene »).
       // The layout is read first, so that the style written above is settled while no transition is allowed: the plates and their
       // lines are then already at their opacity when the globe shows, none fades in.
@@ -332,7 +345,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
       // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, fixe: window.__sovermapSansDerive === true, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
+      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
       if (annule) {
         s.liberer();
         return;
@@ -480,6 +493,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     }, 0);
     return () => {
       annule = true;
+      guetPolices?.disconnect();
       window.clearTimeout(id);
       nettoyer();
       if (adresseImage !== null) URL.revokeObjectURL(adresseImage);
@@ -512,7 +526,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       if (molettePourLaPage(e.deltaY, s.etat().zoom, s.zoomMax)) return;
       e.preventDefault();
       const r = t.getBoundingClientRect();
-      s.calme();
       s.zoomer(Math.exp(-e.deltaY * 0.0022), ((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
     };
     t.addEventListener("wheel", roue, { passive: false });
@@ -569,7 +582,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (bord) return;
     // A finger is captured by the browser itself; the page may still take it back to scroll (touch-action: pan-y).
     if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
-    scene.current?.calme();
     if (pointeurs.current.size === 2) {
       const [a, b] = [...pointeurs.current.values()];
       if (a && b && geste.current) geste.current.ecart = Math.hypot(a.x - b.x, a.y - b.y);
@@ -673,7 +685,6 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     if (!s || e.target !== e.currentTarget) return;
     const pas = 6;
     const tourner = (dx: number, dy: number) => {
-      s.calme();
       s.glisser(dx, dy);
       s.lacher();
     };
@@ -692,12 +703,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         break;
       case "+":
       case "=":
-        s.calme();
         s.zoomer(1.4);
         break;
       case "-":
       case "_":
-        s.calme();
         s.zoomer(1 / 1.4);
         break;
       case "Home":

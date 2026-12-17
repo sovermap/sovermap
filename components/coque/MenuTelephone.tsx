@@ -7,7 +7,7 @@ import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef } f
 const MARQUE = "sovermapMenu";
 const marquee = () => (window.history.state as Record<string, unknown> | null)?.[MARQUE] === true;
 /** The widths where the compact menu is the one shown (app/globals.css). */
-const ETROIT = "(max-width: 39.99rem)";
+const ETROIT = "(max-width: 41.99rem)";
 
 /**
  * The phone's menu (chantier 7, F.1): a native disclosure, which opens and closes without any script, its panel over the

@@ -85,6 +85,20 @@ export function poserLePoster(conteneur: HTMLElement): void {
   // plate measured with the fallback font would be a little off.
   placer();
   void document.fonts?.ready.then(placer);
+  // The page is kept unseen until its fonts are there (components/design/PageEntiere.tsx: `data-polices` on the root). The
+  // plates are placed again at that very moment, in the same task, before the first paint: `fonts.ready` may have settled
+  // before the fonts were asked for, and a plate placed with the fallback font would then show half a pixel off for an
+  // instant (measured, chantier 8, D.1).
+  const racine = document.documentElement;
+  if (racine.hasAttribute("data-polices")) {
+    const guet = new MutationObserver(() => {
+      if (racine.hasAttribute("data-polices")) return;
+      guet.disconnect();
+      // Once the component has taken the box over it measures the plates itself (components/globe/Globe.tsx).
+      if (conteneur.dataset["etat"] === "attente") placer();
+    });
+    guet.observe(racine, { attributes: true, attributeFilter: ["data-polices"] });
+  }
   // The light of the sphere, with the live scene's own formulas (lumiere.ts).
   peindreLumiere(conteneur, distance);
 }
