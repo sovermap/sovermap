@@ -41,6 +41,8 @@ describe("the production's workflow", () => {
     );
     const decider = tache("decider");
     expect(decider).toContain("github.event.workflow_run.conclusion == 'success'");
+    // A trial run of a pull request (a collection started by a pull request) never leads to a deployment.
+    expect(decider).toContain("github.event.workflow_run.event != 'pull_request'");
     expect(decider).toContain('git ls-remote "https://github.com/$DEPOT" refs/heads/donnees');
     expect(decider).toContain("revision: ${{ steps.decision.outputs.revision }}");
     expect(tache("deployer")).toContain('--build-env "SOVERMAP_DONNEES_REVISION=$REVISION"');
