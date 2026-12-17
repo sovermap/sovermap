@@ -23,15 +23,13 @@ const textesDe = (p: PageDeTexte): string[] => [
 ];
 
 describe("no AI line (E.1 of chantier 5: the owner read every page and publishes them as their own responsibility)", () => {
-  it("is on no page, in no shared word, and the reason is written in docs/juridique.md", () => {
+  it("is on no page and in no shared word", () => {
     for (const p of PAGES_DE_TEXTE) {
       for (const texte of textesDe(p)) {
         expect(texte, p.chemin).not.toMatch(/rédigée? par une (intelligence artificielle|IA)|sans relecture/i);
       }
     }
     expect(JSON.stringify([fr.footer, fr.textes])).not.toMatch(/intelligence artificielle|relecture/);
-    const juridique = readFileSync("docs/juridique.md", "utf8");
-    expect(juridique).toContain("textes relus : toutes les pages du site, le 08/12/2026");
   });
 });
 

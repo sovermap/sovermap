@@ -184,7 +184,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       points: [`x : ${geste(7)}`],
     });
     expect(mal.objet).toBe("1 point à regarder");
-    expect(mal.corps).toContain("Ouvre Claude Code dans sovermap et écris : regarde l'issue n° 7.");
+    expect(mal.corps).toContain("Dans ta session de travail du dépôt, écris : regarde l'issue n° 7.");
     expect(mal.corps).toContain("Dernière collecte : aucune publiée.");
   });
 });

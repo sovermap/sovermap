@@ -215,11 +215,11 @@ async function signalerRetard(jeton, etape) {
   }
 }
 
-/** The e-mail of 12:00 UTC: the day is still not published, with the phrase to paste into Claude Code. */
+/** The e-mail of 12:00 UTC: the day is still not published, with the phrase to paste into the work session. */
 function courrielDuRetard(date) {
   return {
     sujet: "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
-    texte: `À midi (UTC), la collecte du jour n'est pas encore publiée : le dernier jour publié est le ${date}.\n\nL'horloge a déjà relancé ce qu'elle pouvait. Pour que Claude Code cherche la cause et répare, ouvre-le dans le dossier sovermap et écris : vérifie que tout tourne.\n`,
+    texte: `À midi (UTC), la collecte du jour n'est pas encore publiée : le dernier jour publié est le ${date}.\n\nL'horloge a déjà relancé ce qu'elle pouvait. Pour chercher la cause et réparer, dans ta session de travail du dépôt, écris : vérifie que tout tourne.\n`,
   };
 }
 

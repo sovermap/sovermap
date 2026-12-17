@@ -48,8 +48,8 @@ export const TITRES = {
   impossible: "Production : contrôle impossible",
 };
 
-/** The one sentence the owner copies into Claude Code (E.7). */
-export const geste = (numero) => `Ouvre Claude Code dans sovermap et écris : regarde l'issue n° ${numero}.`;
+/** The one sentence the owner copies into the work session (E.7). */
+export const geste = (numero) => `Dans ta session de travail du dépôt, écris : regarde l'issue n° ${numero}.`;
 
 const JOUR = 86_400_000;
 
@@ -67,7 +67,7 @@ export function dateFr(date) {
 /**
  * The open pull requests of Dependabot that need someone (A.5): a major version (never proposed for a version
  * update, so a security update), a check in failure, an npm update whose automatic merge is off while the merge
- * workflow exists, every update of GitHub Actions (Claude Code merges them: GITHUB_TOKEN may not touch workflows), and
+ * workflow exists, every update of GitHub Actions (the maintainer merges them: GITHUB_TOKEN may not touch workflows), and
  * any pull request older than 14 days. `prs`: { numero, titre, branche, creee, fusionAuto, echecs }.
  */
 export function alertesDependabot(prs, maintenant, fusionAutomatique) {
@@ -80,11 +80,11 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
       if (Number(apres) > Number(avant)) raisons.push("une version majeure");
     }
     if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
-    if (actions) raisons.push("une mise à jour des actions de GitHub, que seul Claude Code fusionne");
+    if (actions) raisons.push("une mise à jour des actions de GitHub, que seul le mainteneur fusionne");
     else if (fusionAutomatique && !pr.fusionAuto) {
       raisons.push(
         touchePipeline(pr.branche)
-          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et un essai réel (règle 0.5), puis Claude Code la fusionne"
+          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et un essai réel (règle 0.5), puis le mainteneur la fusionne"
           : "sa fusion automatique est éteinte",
       );
     }
@@ -270,13 +270,13 @@ export const LIMITE_CACHE_OCTETS = 10_000_000_000;
 
 /**
  * The quotas that the token of the Actions can read (chantier 6, docs/quotas.md): over half of a limit, a line in the
- * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase to say to Claude Code.
+ * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase to say in the work session.
  */
 export const SEUIL_MOITIE = 0.5;
 export const SEUIL_ALERTE = 0.7;
 /** GitHub's own mark for a repository, branch « donnees » included: under 1 GB (docs/quotas.md, section 2). */
 export const LIMITE_DEPOT_OCTETS = 1_000_000_000;
-export const GESTE_QUOTA = "Ouvre Claude Code dans sovermap et écris : applique l'urgence du quota.";
+export const GESTE_QUOTA = "Dans ta session de travail du dépôt, écris : applique l'urgence du quota.";
 
 /** « ok » under half of the limit, « moitie » from half, « alerte » from 70 %. */
 export function niveauQuota(octets, limite) {

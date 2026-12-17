@@ -19,8 +19,7 @@ import { saisir, telephone } from "./appareil";
 // H1, a title that ends with the site's name, a description, an absolute canonical address without its query, the
 // robots rule of the indexing policy, the sitemaps and the site's structured data.
 
-// The text pages (E.6): their sources, the day of their revision, and the AI's line under the title on the pages that
-// need it (AI Act, article 50, § 4; docs/juridique.md, § 2.6), nowhere else.
+// The text pages (E.6): their sources and the day of their revision, only where the law or a licence asks for them.
 for (const p of PAGES_DE_TEXTE) {
   test(`texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);

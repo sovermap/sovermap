@@ -22,7 +22,7 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
-    // The working trees Claude Code makes for its sub-agents: another copy of the repository, checked there.
+    // The working trees that the working tool makes for its sub-tasks: another copy of the repository, checked there.
     ".claude/worktrees/**",
   ]),
 ]);

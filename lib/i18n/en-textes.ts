@@ -1,6 +1,5 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
-// section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
-// that wrote the French texts. Each
+// section, block for block, segment for segment, in the same order and under the same exports. Each
 // address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
 // notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French

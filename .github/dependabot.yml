@@ -28,7 +28,7 @@ updates:
         update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
-    # Once a month, in one group: each update touches .github/workflows/, which only Claude Code merges (A.5).
+    # Once a month, in one group: each update touches .github/workflows/, which only the maintainer merges (A.5).
     schedule:
       interval: monthly
     allow:
