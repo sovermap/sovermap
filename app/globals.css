@@ -1832,6 +1832,7 @@
 
   .entree-fleche {
     position: relative;
+    flex: none;
     grid-column: 2;
     grid-row: 1 / span 2;
     inline-size: 1.25rem;
@@ -1861,14 +1862,16 @@
     transform-origin: 70% 30%;
   }
 
-  .entree:hover .entree-nom {
+  .entree:hover .entree-nom,
+  .demarche-lien:hover .demarche-nom {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.24em;
   }
 
-  .entree:hover .entree-fleche {
+  .entree:hover .entree-fleche,
+  .demarche-lien:hover .entree-fleche {
     color: var(--color-accent);
   }
 
