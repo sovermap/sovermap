@@ -113,7 +113,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
       </div>
       <Entrees
         langue={langue}
-        cles={["ministeres", "societes", "territoires", "demarches", "pays", "journal"]}
+        cles={["ministeres", "societes", "territoires", "demarches", "pays", "donnees"]}
         classe="entrees-grille"
       />
       <SousChiffres c={chiffres} langue={langue} />

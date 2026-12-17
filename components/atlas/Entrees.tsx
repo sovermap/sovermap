@@ -9,7 +9,7 @@ const ADRESSES = {
   territoires: "/territoires",
   demarches: "/demarches",
   pays: "#atlas-tableau",
-  journal: "/journal",
+  donnees: "/donnees",
 } as const;
 
 export type EntreeCle = keyof typeof ADRESSES;

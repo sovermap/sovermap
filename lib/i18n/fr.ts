@@ -833,7 +833,7 @@ export const fr = {
       lienMethode: "La méthode",
     },
     entrees: {
-      titre: "Où aller",
+      titre: "Explorer",
       nom: { pays: "Pays des sièges" },
       phrase: {
         ministeres: "Qui sert les sites de chaque ministère et de chaque service de l’État.",
@@ -841,7 +841,7 @@ export const fr = {
         territoires: "Les sites des régions, départements, communes et groupements de communes, sur une carte.",
         demarches: "Les démarches en ligne les plus utilisées, et qui sert leur adresse.",
         pays: "Le globe, et le tableau des pays où sont les sièges.",
-        journal: "Les changements d’hébergement confirmés, jour par jour.",
+        donnees: "Les fichiers du jour, à télécharger et à réutiliser librement.",
       },
     },
   },

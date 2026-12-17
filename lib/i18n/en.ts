@@ -822,7 +822,7 @@ export const en = {
       lienMethode: "The method",
     },
     entrees: {
-      titre: "Where to go",
+      titre: "Explore",
       nom: { pays: "Countries of headquarters" },
       phrase: {
         ministeres: "Who serves the websites of each ministry and each State service.",
@@ -830,7 +830,7 @@ export const en = {
         territoires: "The websites of regions, departments, communes and groups of communes, on a map.",
         demarches: "The most used online procedures, and who serves their address.",
         pays: "The globe, and the table of the countries where the headquarters are.",
-        journal: "Confirmed changes of hosting, day by day.",
+        donnees: "The day’s files, to download and reuse freely.",
       },
     },
   },
