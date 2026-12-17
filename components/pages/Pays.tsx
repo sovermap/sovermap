@@ -127,6 +127,11 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
             </Link>
           </li>
           <li>
+            <Link href={chemin(langue, "/ministeres")} prefetch={false}>
+              {d.coque.navigation.ministeres}
+            </Link>
+          </li>
+          <li>
             <Link href={chemin(langue, "/societes")} prefetch={false}>
               {d.coque.navigation.societes}
             </Link>
