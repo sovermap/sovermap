@@ -440,9 +440,6 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     ["/radiographie/NUAGE.example", "/radiographie/nuage.example"],
     ["/societes/hebergeur-fr?page=1", "/societes/hebergeur-fr"],
     ["/societes/hebergeur-fr?page=01", "/societes/hebergeur-fr"],
-    ["/ministeres/comparer?a=ministere-de-l-exemple&x=1", "/ministeres/comparer?a=ministere-de-l-exemple"],
-    // The keys in another order, seen with the real searchParams of Next.js, before any read (the reviews of PR 9).
-    ["/ministeres/comparer?b=inconnu&a=autre", "/ministeres/comparer?a=autre&b=inconnu"],
     ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
@@ -454,7 +451,6 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
   // the day's list does not have (the review of PR 9).
   for (const [sale, propre] of [
     ["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"],
-    ["/ministeres/comparer?a=inconnu", "/ministeres/comparer"],
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(307);
@@ -656,23 +652,79 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   await page.getByRole("link", { name: t.lien }).click();
   await expect(page).toHaveURL(/\/ministeres\/comparer$/);
   await expect(page.locator("main")).toContainText(t.choisir);
-  await page.getByLabel(t.premier).selectOption("ministere-de-l-exemple");
-  await page.getByLabel(t.second).selectOption("ministere-du-second-exemple");
+  // The two lists in the reverse order of the pair's page: the page of the pair is the same (D.2).
+  await page.getByLabel(t.premier).selectOption("ministere-du-second-exemple");
+  await page.getByLabel(t.second).selectOption("ministere-de-l-exemple");
   await page.getByRole("button", { name: t.bouton }).click();
-  await expect(page).toHaveURL(/a=ministere-de-l-exemple&b=ministere-du-second-exemple$/);
+  await expect(page).toHaveURL(/\/ministeres\/comparer\/ministere-de-l-exemple\/ministere-du-second-exemple$/);
+  // The page shows the pair in the order of its two addresses, whichever way it was asked.
+  await expect(page.getByLabel(t.premier)).toHaveValue("ministere-de-l-exemple");
+  await expect(page.getByLabel(t.second)).toHaveValue("ministere-du-second-exemple");
   const tableau = page.locator("main table");
   await expect(tableau.locator("thead th")).toHaveCount(3);
+  // Short names in the narrow header, the full name in the headings below (D.2).
+  await expect(tableau.locator("thead th").nth(1)).toHaveText("Exemple");
+  await expect(tableau.locator("thead th").nth(2)).toHaveText("Second Exemple");
   await expect(tableau.locator("tfoot td").nth(0)).toHaveText("3");
   await expect(tableau.locator("tfoot td").nth(1)).toHaveText("1");
   await expect(page.getByRole("heading", { name: t.exploitants("Ministère du Second Exemple") })).toBeVisible();
-  // The same ministry twice, or an unknown one: the form only, never an error.
-  for (const adresse of [
-    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-de-l-exemple",
-    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-inconnu",
+  // The same ministry twice: its own page, the form with it chosen, never an error.
+  await page.goto("/ministeres/comparer/aller?a=ministere-de-l-exemple&b=ministere-de-l-exemple");
+  await expect(page).toHaveURL(/\/ministeres\/comparer\/ministere-de-l-exemple$/);
+  await expect(page.locator("main table")).toHaveCount(0);
+  await expect(page.locator("main")).toContainText(t.choisir);
+  await expect(page.getByLabel(t.premier)).toHaveValue("ministere-de-l-exemple");
+});
+
+// The pages of « Comparer » are prepared at build, one for each pair in the order of its two addresses (chantier 8, D.2):
+// any other address is « not found », the old address with its query leads to the page of its pair, and the form works
+// without JavaScript too, through the answer that puts the pair in order.
+test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancienne adresse et le formulaire sans script y mènent", async ({
+  browser,
+  request,
+}) => {
+  const t = fr.ministeres.comparer;
+  const paire = "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple";
+  expect((await request.get(paire)).status()).toBe(200);
+  for (const absente of [
+    "/ministeres/comparer/ministere-du-second-exemple/ministere-de-l-exemple",
+    "/ministeres/comparer/ministere-inconnu",
+    "/ministeres/comparer/ministere-de-l-exemple/ministere-inconnu",
+    "/ministeres/comparer/ministere-de-l-exemple/ministere-de-l-exemple",
   ]) {
-    await page.goto(adresse);
-    await expect(page.locator("main table")).toHaveCount(0);
-    await expect(page.locator("main")).toContainText(t.choisir);
+    expect((await request.get(absente)).status(), absente).toBe(404);
+  }
+  for (const ancienne of [
+    "/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple",
+    "/ministeres/comparer?b=ministere-de-l-exemple&a=ministere-du-second-exemple&x=1",
+  ]) {
+    const premiere = await request.get(ancienne, { maxRedirects: 0 });
+    expect(premiere.status(), ancienne).toBe(307);
+    const suite = await request.get(ancienne);
+    expect(new URL(suite.url()).pathname + new URL(suite.url()).search, ancienne).toBe(paire);
+    expect(suite.status()).toBe(200);
+  }
+  // One ministry in the old address: its own page.
+  const seule = await request.get("/ministeres/comparer?a=ministere-de-l-exemple");
+  expect(new URL(seule.url()).pathname).toBe("/ministeres/comparer/ministere-de-l-exemple");
+  // The answer reads no data and sends back nothing but a ministry's address.
+  const aller = await request.get("/ministeres/comparer/aller?a=https://autre.example/&b=ministere-de-l-exemple", {
+    maxRedirects: 0,
+  });
+  expect(aller.status()).toBe(307);
+  expect(aller.headers()["location"]).toBe("/ministeres/comparer/ministere-de-l-exemple");
+  // Without JavaScript: the form is sent to that answer, which sends the pair to its page.
+  const contexte = await browser.newContext({ javaScriptEnabled: false });
+  const sansScript = await contexte.newPage();
+  try {
+    await sansScript.goto("/ministeres/comparer");
+    await sansScript.getByLabel(t.premier).selectOption("ministere-du-second-exemple");
+    await sansScript.getByLabel(t.second).selectOption("ministere-de-l-exemple");
+    await sansScript.getByRole("button", { name: t.bouton }).click();
+    await expect(sansScript).toHaveURL(/\/ministeres\/comparer\/ministere-de-l-exemple\/ministere-du-second-exemple$/);
+    await expect(sansScript.locator("main table")).toHaveCount(1);
+  } finally {
+    await contexte.close();
   }
 });
 

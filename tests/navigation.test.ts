@@ -56,11 +56,49 @@ describe("the merged pages' old addresses", () => {
   });
 
   it("are permanent redirects (301) in both languages to the section that took their place", () => {
-    expect(redirections({ SITE_PUBLIC: "open" })).toEqual([
+    expect(redirections({ SITE_PUBLIC: "open" }).filter((r) => r.statusCode === 301)).toEqual([
       { source: "/glossaire", destination: "/questions-frequentes#glossaire", statusCode: 301 },
       { source: "/credits", destination: "/sources#credits", statusCode: 301 },
       { source: "/en/glossaire", destination: "/en/questions-frequentes#glossaire", statusCode: 301 },
       { source: "/en/credits", destination: "/en/sources#credits", statusCode: 301 },
+    ]);
+  });
+
+  it("send the old « Comparer » address with its query to the page of its pair, by a 307, in both languages (D.2)", () => {
+    const comparer = redirections({ SITE_PUBLIC: "open" }).filter((r) => r.statusCode === 307);
+    expect(comparer).toEqual([
+      {
+        source: "/ministeres/comparer",
+        has: [
+          { type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" },
+          { type: "query", key: "b", value: "(?<b>[a-z0-9-]{1,100})" },
+        ],
+        destination: "/ministeres/comparer/aller?a=:a&b=:b",
+        statusCode: 307,
+      },
+      {
+        source: "/ministeres/comparer",
+        has: [{ type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" }],
+        missing: [{ type: "query", key: "b" }],
+        destination: "/ministeres/comparer/:a",
+        statusCode: 307,
+      },
+      {
+        source: "/en/ministeres/comparer",
+        has: [
+          { type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" },
+          { type: "query", key: "b", value: "(?<b>[a-z0-9-]{1,100})" },
+        ],
+        destination: "/en/ministeres/comparer/aller?a=:a&b=:b",
+        statusCode: 307,
+      },
+      {
+        source: "/en/ministeres/comparer",
+        has: [{ type: "query", key: "a", value: "(?<a>[a-z0-9-]{1,100})" }],
+        missing: [{ type: "query", key: "b" }],
+        destination: "/en/ministeres/comparer/:a",
+        statusCode: 307,
+      },
     ]);
   });
 

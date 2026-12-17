@@ -71,8 +71,8 @@ describe("le formulaire « Comparer deux ministères » (DESIGN.md §9, point 06
   // Its two lists and its button take the chart's border and their 44 px from these classes (app/globals.css,
   // « .comparer select » and « .bouton »): the English pages had lost them once (the fresh review of PR 23).
   it("keeps the classes that give its controls their height and border, in both languages", () => {
-    const source = readFileSync("components/pages/Comparer.tsx", "utf8");
-    expect(source).toMatch(/<form className="releve comparer"/);
+    const source = readFileSync("components/comparer/FormulaireComparer.tsx", "utf8");
+    expect(source).toMatch(/<form\s+className="releve comparer"/);
     expect(source).toMatch(/<button type="submit" className="bouton">/);
     const css = readFileSync("app/globals.css", "utf8");
     expect(css).toContain(".comparer select");

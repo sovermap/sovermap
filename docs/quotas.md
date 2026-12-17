@@ -42,9 +42,9 @@ Depuis le chantier 7, les listes, les textes, les ministères, les pays, le jour
 | `/radiographie/[domaine]` | environ 60 ms (930 appels, 53 s) |
 | `/communes/[cle]`, `/groupements/[cle]` | environ 40 ms (communes : 171 appels, 7 s) |
 | `/societes/[cle]` | environ 60 ms (98 appels, 6 s) |
-| `/regions/[cle]`, `/departements/[cle]`, `/ministeres/comparer` | du même ordre |
+| `/regions/[cle]`, `/departements/[cle]` | du même ordre |
 
-Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur.
+Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour) ; seule `/ministeres/comparer/aller` est calculée à la demande (formulaire envoyé sans JavaScript, ancienne adresse à paramètres) : elle ne lit aucune donnée, et le cache du CDN la garde un jour.
 
 ## Qui lit quoi
 

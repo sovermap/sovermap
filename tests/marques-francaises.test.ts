@@ -43,6 +43,7 @@ vi.mock("@/lib/donnees/ministere-lecture", async (original) => ({
   domainesServis: async () => [{ domaine: "a.gouv.example", societe: "exemple", categorie: "France" }],
 }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: () => undefined, prefetch: () => undefined }),
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
@@ -201,7 +202,8 @@ describe("the comparison of two ministries", () => {
   const comparer = (langue: "fr" | "en") =>
     PageComparer({
       langue,
-      searchParams: Promise.resolve({ a: "ministere-de-la-culture", b: "un-service-sans-traduction" }),
+      a: "ministere-de-la-culture",
+      b: "un-service-sans-traduction",
     });
 
   it("marks the names of its options, its column headings and its operators heading on the English page", async () => {

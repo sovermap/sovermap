@@ -202,9 +202,19 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/journal/2026-11-21", famille: "jour du journal, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "pages des ministères", attendu: "introuvable" },
   {
-    // Two ministries of the published list (day 8, by slugMinistere): a real comparison, not only the form.
-    chemin: "/ministeres/comparer?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    // Two ministries of the published list (day 8, by slugMinistere), in the order of their page (chantier 8, D.2).
+    chemin: "/ministeres/comparer/ministere-de-l-interieur/ministere-de-la-culture",
     famille: "comparaison de deux ministères",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/ministeres/comparer/ministere-de-la-culture",
+    famille: "comparaison, un ministère choisi",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/ministeres/comparer/aller?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    famille: "envoi de deux ministères vers leur comparaison, et ancienne adresse à paramètres",
     attendu: "introuvable",
   },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "page d'un ministère, navigation interne", attendu: "introuvable", entetes: RSC },
@@ -248,8 +258,13 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/journal/2026-11-21", famille: "jours anglais du journal", attendu: "introuvable" },
   { chemin: "/en/communes/35238-rennes", famille: "pages anglaises des communes", attendu: "introuvable" },
   {
-    chemin: "/en/ministeres/comparer?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    chemin: "/en/ministeres/comparer/ministere-de-l-interieur/ministere-de-la-culture",
     famille: "comparaison anglaise de deux ministères",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/en/ministeres/comparer/aller?a=ministere-de-la-culture&b=ministere-de-l-interieur",
+    famille: "envoi anglais de deux ministères vers leur comparaison",
     attendu: "introuvable",
   },
   { chemin: "/en/mentions-legales", famille: "mentions légales anglaises", attendu: "introuvable" },
