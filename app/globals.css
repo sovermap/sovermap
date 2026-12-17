@@ -3167,3 +3167,60 @@ a.etiquette-pays:focus-visible {
     margin-inline: auto;
   }
 }
+
+/* Territories' map, proposal C « Champ » (second round): the map lies in a hollow field of the plate (as a search field is
+   hollowed), with a small mark in two opposite corners; the overseas medallions are keys on that field; the legend's title is set
+   in the titles' face; the panel keeps the page's tone, a heavy ink rule above its title. */
+.carte-cadre {
+  padding: 1rem 1rem 0.75rem;
+  border: 1px solid var(--color-trait);
+  border-radius: var(--radius-touche);
+  background-color: var(--color-champ);
+  box-shadow: inset 0 1px 2px var(--color-ombre);
+}
+.carte-cadre::before,
+.carte-cadre::after {
+  content: "";
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 0 solid var(--color-trait-fort);
+  pointer-events: none;
+}
+.carte-cadre::before {
+  top: 0.375rem;
+  left: 0.375rem;
+  border-width: 1px 0 0 1px;
+}
+.carte-cadre::after {
+  right: 0.375rem;
+  bottom: 0.375rem;
+  border-width: 0 1px 1px 0;
+}
+.carte-medaillon {
+  background-color: var(--color-touche);
+  box-shadow:
+    inset 0 1px 0 var(--color-reflet),
+    0 1px 0 var(--color-ombre);
+}
+.carte-medaillon .carte-terr-forme {
+  stroke: var(--color-touche);
+}
+.carte-medaillon[data-choisi="oui"] {
+  box-shadow: inset 0 0 0 2px var(--color-encre);
+}
+.carte-entete .legende-mesure {
+  font-family: var(--font-titre);
+  font-weight: 600;
+}
+.carte-regions {
+  stroke-width: 1.5px;
+}
+.carte-panneau h3 {
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--color-encre);
+}
+.carte-liste,
+.carte-communes {
+  border-top-color: var(--color-trait-fort);
+}
