@@ -119,7 +119,7 @@ const VERSION_CLASSEMENT = 2;
 const CONFIRMATIONS_APRES_ARRET = 50;
 
 /** The method's version (docs/methode.md § 11): 0.5, what « independent » means and the second source of a network. */
-const METHODE = "0.5.2";
+const METHODE = "0.6";
 const RACINE = process.cwd();
 
 const { values: o } = parseArgs({
