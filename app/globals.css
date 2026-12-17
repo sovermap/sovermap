@@ -386,9 +386,11 @@
     display: block;
     flex: none;
     box-sizing: border-box;
-    inline-size: 1.5em;
-    block-size: 1em;
+    inline-size: 1.2em;
+    block-size: 0.8em;
     border: 1px solid var(--color-trait-fort);
+    /* Half the vividness of the country’s own colours (the owner’s choice of 17/12/2026): calmer beside the text. */
+    filter: saturate(0.5);
     forced-color-adjust: none;
   }
 
@@ -1764,6 +1766,129 @@
   .atlas-lire p {
     margin: 0 0 0.5rem;
     max-width: 42rem;
+  }
+
+  /* The home's way in (proposals of the home page, MEGA C8 E.3): the approach in three sentences, then the entrances. What
+     every proposal shares is here; each proposal's own rules are in its own block, further down. */
+  .demarche {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  /* Two keys side by side (the stakes, the method): a plate each, the name in the title face and a drawn arrow; under the
+     pointer the edge darkens and the arrow takes the accent, nothing moves (DESIGN.md §7). */
+  .demarche-liens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.625rem 0 0;
+  }
+
+  .contenu a.demarche-lien:not(.bouton):not(.etiquette-pays) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-trait);
+    border-radius: var(--radius-plaque);
+    background-color: var(--color-plaque);
+    box-shadow: inset 0 1px 0 var(--color-reflet);
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .contenu a.demarche-lien:not(.bouton):not(.etiquette-pays):hover {
+    border-color: var(--color-trait-fort);
+  }
+
+  /* An entrance is one link: its name, one line, and an arrow that is drawn, never written (DESIGN.md §5). Under the
+     pointer it changes colour and underline only: nothing moves (DESIGN.md §7). */
+  .contenu a.entree:not(.bouton):not(.etiquette-pays) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: center;
+    min-height: 48px;
+    text-decoration: none;
+  }
+
+  .entree-nom {
+    font-family: var(--font-titre);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .entree-phrase {
+    grid-column: 1;
+    font-size: var(--text-base);
+    line-height: 1.45;
+    color: var(--color-discret);
+  }
+
+  /* The arrow itself is drawn in the markup (components/atlas/Fleche.tsx), the same in every key and plate: here only its
+     place, its size (it never shrinks) and its colour, which is all the pointer changes. */
+  .entree-fleche {
+    flex: none;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--color-encre);
+  }
+
+  .entree:hover .entree-nom,
+  .demarche-lien:hover .demarche-nom {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+  }
+
+  .entree:hover .entree-fleche,
+  .demarche-lien:hover .entree-fleche {
+    color: var(--color-accent);
+  }
+
+  /* Proposal A, « Chiffre et recherche » (the home page, chantier 8, E.3): the figure, the three sentences and the search lead
+     on the left, the globe on the right as it is; under them, the way in is six plates in two columns (never three
+     cards in a row), then the small figures on a line of their own. On a phone the three sentences follow the globe. */
+  .entrees-grille .entrees-liste {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .entrees-grille .entrees-liste {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays) {
+    min-height: 5rem;
+    padding: 0.75rem 1.125rem;
+    border: 1px solid var(--color-trait);
+    border-radius: var(--radius-plaque);
+    background-color: var(--color-plaque);
+    box-shadow: inset 0 1px 0 var(--color-reflet);
+  }
+
+  .contenu .entrees-grille a.entree:not(.bouton):not(.etiquette-pays):hover {
+    border-color: var(--color-trait-fort);
+  }
+
+  @media (max-width: 61.99rem) {
+    .atlas-haut .demarche {
+      order: 6;
+    }
   }
 
   /* The accent says « outside the European Union », everywhere (DESIGN.md §1). */
