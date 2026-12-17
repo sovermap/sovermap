@@ -72,6 +72,32 @@ export function CarteDescente({
       "data-cd": dep?.classe ?? "peu",
     };
   };
+  /**
+   * The outline of the territories chosen when the page opens, drawn by the server as the browser draws it afterwards
+   * (CarteDescenteClient.tsx, `tracer`): each shape twice, a wide stroke then its own colour on top. The page of a région
+   * or of a département arrives with its outline: nothing is added to the picture once it shows.
+   */
+  const traces = (codes: readonly string[]) => {
+    const formes = codes.flatMap((code) => {
+      const x = fond.departements.find((y) => y.code === code);
+      return x === undefined ? [] : [x];
+    });
+    return [
+      ...formes.map((x) => <path key={`trait-${x.code}`} d={x.d} fillRule="evenodd" className="carte-trait" />),
+      ...formes.map((x) => (
+        <path
+          key={`dessus-${x.code}`}
+          d={x.d}
+          fillRule="evenodd"
+          className="carte-terr-forme carte-dessus"
+          data-cd={parCode.get(x.code)?.classe ?? "peu"}
+        />
+      )),
+    ];
+  };
+  const departsDeLaRegion = fond.departements
+    .filter((x) => depart.region !== null && !estOutreMer(x.code) && x.region === depart.region)
+    .map((x) => x.code);
   const entete = (
     <div className="carte-entete">
       <div className="carte-entete-ligne">
@@ -100,7 +126,7 @@ export function CarteDescente({
           role="img"
           aria-label={t.titre}
           preserveAspectRatio="xMidYMid meet"
-          data-choix="rien"
+          data-choix={depart.dep !== null ? "dep" : depart.region !== null ? "region" : "rien"}
         >
           <defs>
             {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
@@ -123,8 +149,10 @@ export function CarteDescente({
             ))}
           {/* The outlines of what is chosen and pointed at, drawn over the shapes (components/territoires/CarteDescenteClient.tsx),
               then the régions' borders over them: a border is never hidden by an outline. */}
-          <g className="carte-choix-region" />
-          <g className="carte-choix-dep" />
+          <g className="carte-choix-region">{traces(departsDeLaRegion)}</g>
+          <g className="carte-choix-dep">
+            {depart.dep === null || estOutreMer(depart.dep) ? null : traces([depart.dep])}
+          </g>
           <g className="carte-survol" />
           <path className="carte-regions" d={fond.frontieresRegions} />
         </svg>
@@ -173,8 +201,17 @@ export function CarteDescente({
         {fond.encarts.map((e, i) => {
           const x = fond.departements.find((y) => y.code === e.code);
           if (x === undefined) return null;
+          // Chosen when the page opens, as the browser marks it afterwards: the medallions of the chosen région.
+          const choisi = depart.region !== null && x.region === depart.region;
           return (
-            <button key={e.code} type="button" className="carte-medaillon" data-medaillon={e.code}>
+            <button
+              key={e.code}
+              type="button"
+              className="carte-medaillon"
+              data-medaillon={e.code}
+              data-choisi={choisi ? "oui" : undefined}
+              aria-current={choisi ? "true" : undefined}
+            >
               <svg
                 className="carte-medaillon-forme"
                 viewBox={`${e.x} ${e.y} ${e.largeur} ${e.hauteur}`}

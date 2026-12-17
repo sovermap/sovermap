@@ -219,11 +219,11 @@ export function MenuTelephone({
           </span>
         </summary>
         <nav className="navigation plein" aria-label={libelle}>
-          {langues}
           <div className="plein-recherche">
             {Recherche === null ? null : <Recherche key={chemin} langue={langue} />}
           </div>
           {familles}
+          {langues}
         </nav>
       </details>
     </div>

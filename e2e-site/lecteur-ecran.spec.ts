@@ -50,31 +50,42 @@ for (const chemin of PAGES) {
     for (const region of ["banner", `navigation, ${fr.coque.navigation.libelle}`, "main", "contentinfo"]) {
       expect(phrases, `${chemin} : ${region}`).toContain(region);
     }
-    // The menu is read as a list (plan K; chantier 5, F): three families, each a group with its name and its list of
-    // links, then « FR · EN » (« 1 of 4 » to « 4 of 4 »): the page's language as the current item, the other a link.
-    // On a phone the three families are the headings of the compact menu's panel, not disclosures: each list is named
-    // by its heading.
-    const { familles, ministeres } = fr.coque.navigation;
-    const nomDeFamille = telephone(testInfo)
+    // The menu is read as a list, in the order the eye follows (DESIGN.md § 9). On a computer, the bar: three families,
+    // each a group with its name and its list of links, then the search key (« 4 of 5 »), then « FR · EN » (« 5 of 5 »):
+    // the page's language as the current item, the other a link. On a phone the three families are the headings of the
+    // compact menu's panel, each list named by its heading, and the language switch comes last, after the list, as it
+    // is drawn: the search key sits in the header, outside the panel.
+    const { familles, ministeres, rechercher } = fr.coque.navigation;
+    const mobile = telephone(testInfo);
+    const nomDeFamille = mobile
       ? `paragraph\n${familles.explorer}\nend of paragraph\nlist, ${familles.explorer}`
       : `group\n${familles.explorer}\nlist`;
-    // On a phone the language switch opens the menu (« 1 of 4 »); on a computer it ends the bar (« 4 of 4 »).
-    const premiere = telephone(testInfo) ? 2 : 1;
-    expect(phrases.join("\n"), chemin).toContain(
-      `navigation, ${fr.coque.navigation.libelle}\nlist\n` +
-        (telephone(testInfo) ? "" : `listitem, level 1, position 1, set size 4\n${nomDeFamille}\n`),
+    const taille = mobile ? 3 : 5;
+    const lecture = phrases.join("\n");
+    expect(lecture, chemin).toContain(
+      `navigation, ${fr.coque.navigation.libelle}\nlist\nlistitem, level 1, position 1, set size ${taille}\n${nomDeFamille}\n`,
     );
-    expect(phrases.join("\n"), chemin).toContain(
-      `listitem, level 1, position ${premiere}, set size 4\n${nomDeFamille}\n` +
+    expect(lecture, chemin).toContain(
+      `listitem, level 1, position 1, set size ${taille}\n${nomDeFamille}\n` +
         `listitem, level 2, position 1, set size 4\nlink, ${ministeres}`,
     );
     const { fr: francais, en: anglais } = fr.coque.langues;
-    const position = telephone(testInfo) ? 1 : 4;
-    expect(phrases.join("\n"), chemin).toContain(
-      `listitem, level 1, position ${position}, set size 4\ncurrent item\n${francais.code}\n${francais.nom}\nend, current item\n` +
-        `link, ${anglais.code} ${anglais.nom}\n${anglais.code}\n${anglais.nom}\nend of link, ${anglais.code} ${anglais.nom}\n` +
-        `end of listitem, level 1, position ${position}, set size 4`,
-    );
+    const bascule =
+      `current item\n${francais.code}\n${francais.nom}\nend, current item\n` +
+      `link, ${anglais.code} ${anglais.nom}\n${anglais.code}\n${anglais.nom}\nend of link, ${anglais.code} ${anglais.nom}`;
+    if (mobile) {
+      // The search key is the header's own button, read before the menu; the switch closes the panel's list.
+      expect(lecture, chemin).toContain(`button, ${rechercher}\ngroup\n${fr.coque.navigation.menu}`);
+      expect(lecture, chemin).toContain(`end of list\n${bascule}`);
+    } else {
+      expect(lecture, chemin).toContain(
+        `listitem, level 1, position 4, set size 5\nbutton, ${rechercher}, not expanded\n` +
+          `end of listitem, level 1, position 4, set size 5\n`,
+      );
+      expect(lecture, chemin).toContain(
+        `listitem, level 1, position 5, set size 5\n${bascule}\nend of listitem, level 1, position 5, set size 5`,
+      );
+    }
     expect(
       phrases.filter((p) => /^heading, .*, level 1$/.test(p)),
       chemin,
