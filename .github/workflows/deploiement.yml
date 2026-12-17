@@ -54,7 +54,8 @@ jobs:
   # redirects are followed all the same, so that a redirect is never read as « no version » (an unread version deploys
   # nothing and says so: the review of PR 5). A collection or a replay that failed or was cancelled publishes nothing new.
   decider:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # A trial run of a pull request (a collection started by a change to pipeline/) never leads to a deployment.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions: {}
