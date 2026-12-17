@@ -64,18 +64,20 @@ export function lirePlagesOracle(corps: string): string[] {
   const brut: unknown = JSON.parse(corps);
   if (!estObjet(brut) || !Array.isArray(brut["regions"])) throw new Error("public_ip_ranges.json : « regions » absent");
   if (brut["regions"].length > 500) throw new Error("public_ip_ranges.json : trop de régions");
-  const plages = new Set<string>();
+  // Keyed by the range's first address and length: « 192.0.2.1/24 » and « 192.0.2.0/24 » are one network, counted once.
+  const plages = new Map<string, string>();
   for (const region of brut["regions"] as unknown[]) {
     if (!estObjet(region) || !Array.isArray(region["cidrs"]))
       throw new Error("public_ip_ranges.json : région illisible");
     for (const ligne of region["cidrs"] as unknown[]) {
       const plage = estObjet(ligne) ? plageUtile(ligne["cidr"]) : null;
-      if (plage !== null) plages.add(plage);
+      const bornes = plage === null ? null : bornesDePlage(plage);
+      if (plage !== null && bornes !== null) plages.set(`${bornes[0]}/${plage.split("/")[1] ?? ""}`, plage);
     }
     if (plages.size > PLAGES_AU_PLUS) throw new Error("public_ip_ranges.json : trop de plages");
   }
   if (plages.size === 0) throw new Error("public_ip_ranges.json : aucune plage");
-  return [...plages];
+  return [...plages.values()];
 }
 
 /** The ranges of a provider's file (a body of the downloader or a copy among the sources): bounded, then read. */
@@ -184,6 +186,7 @@ export function lireDeclarations(
       const meta: unknown = JSON.parse(readFileSync(`${fichier}.meta.json`, "utf8"));
       const date = estObjet(meta) && typeof meta["date"] === "string" ? meta["date"].slice(0, 10) : "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new Error("date illisible");
+      if (Date.parse(date) > maintenant.getTime()) throw new Error("date dans le futur");
       if (maintenant.getTime() - Date.parse(date) > AGE_MAXIMUM_JOURS * JOUR) {
         ecartes.push({ source: fournisseur.source, raison: "trop ancien" });
         continue;

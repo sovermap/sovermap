@@ -8,7 +8,7 @@ import path from "node:path";
 import { lireDila } from "./dila";
 import { gunzipBorne } from "./gzip";
 import { FOURNISSEURS, lireFichier } from "./plages-fournisseurs";
-import { RefusRobots, type Telechargeur } from "./sources";
+import { ErreurDefinitive, RefusRobots, type Telechargeur } from "./sources";
 import { type IndexCommunes, lireListeCommunes, SANS_SIRENS, type Sirens, sirensDe } from "./territoires";
 import { validerListeFastly } from "./valider";
 import { lireZip } from "./zip";
@@ -197,9 +197,22 @@ export function releverManuel(
 
 /** A response that is not a 200: the status tells whether trying again can help. */
 class ReponseHttp extends Error {
-  constructor(readonly statut: number) {
+  constructor(
+    readonly statut: number,
+    /** What the server asked for before the next try (Retry-After), in milliseconds, or null. */
+    readonly attenteDemandeeMs: number | null = null,
+  ) {
     super(`HTTP ${statut}`);
   }
+}
+
+/** The wait that a Retry-After header asks for (seconds, or a date), in milliseconds; null when there is none or it does not read. */
+export function attenteDemandee(valeur: string | null, maintenantMs: number): number | null {
+  if (valeur === null) return null;
+  const texte = valeur.trim();
+  if (/^\d{1,7}$/.test(texte)) return Number(texte) * 1000;
+  const date = Date.parse(texte);
+  return Number.isNaN(date) ? null : Math.max(0, date - maintenantMs);
 }
 
 /** Three tries at most, 30 s then 2 min apart: a registry's server that is slow or busy for a moment is not a failed day. */
@@ -211,10 +224,13 @@ const ATTENTES_MS: readonly number[] = [30_000, 120_000];
  * a download that was interrupted.
  */
 const reessayable = (e: unknown): boolean => {
-  if (e instanceof RefusRobots) return false;
+  if (e instanceof RefusRobots || e instanceof ErreurDefinitive) return false;
   if (e instanceof ReponseHttp) return e.statut >= 500 || e.statut === 408 || e.statut === 429;
   return true;
 };
+
+/** The waits of all the tries of the phase, together, stop at about this: a source that hangs does not hold the day. */
+const BUDGET_DES_ATTENTES_MS = 12 * 60_000;
 
 /** What went wrong, in a few words for the collection's log: a status, a timeout, the network's code or the check's message. */
 function raisonDe(e: unknown): string {
@@ -231,6 +247,8 @@ function raisonDe(e: unknown): string {
 export type OptionsTelechargement = {
   /** Waits between two tries, in milliseconds (a try more than there are waits is not made). */
   attentesMs?: readonly number[];
+  /** When this long has passed since the phase began (tries, timeouts and waits), no source is asked again. */
+  budgetMs?: number;
   pause?: (ms: number) => Promise<void>;
   /** A line of the collection's log for each failed try: the source, the try and the reason. */
   rapport?: (ligne: string) => void;
@@ -251,6 +269,8 @@ export async function telechargerSources(
 ): Promise<EtatSource[]> {
   const attentes = options.attentesMs ?? ATTENTES_MS;
   const pause = options.pause ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const budget = options.budgetMs ?? BUDGET_DES_ATTENTES_MS;
+  const debut = Date.now();
   const dossier = path.join(travail, "sources");
   mkdirSync(dossier, { recursive: true });
   const etats: EtatSource[] = [];
@@ -282,9 +302,15 @@ export async function telechargerSources(
     for (let essai = 1; ; essai += 1) {
       try {
         const r = await telechargeur.obtenir(s.url);
-        if (r.statut !== 200) throw new ReponseHttp(r.statut);
+        if (r.statut !== 200)
+          throw new ReponseHttp(r.statut, attenteDemandee(r.entetes.get("retry-after"), maintenant.getTime()));
         if (r.corps.length === 0 || r.corps.length > AU_PLUS) throw new Error(`taille ${r.corps.length}`);
-        s.verifier?.(r.corps);
+        try {
+          s.verifier?.(r.corps);
+        } catch (e) {
+          // A file that does not read is what the provider serves now, not a download that was cut: asked again, it says the same.
+          throw new ErreurDefinitive(e instanceof Error ? e.message : String(e));
+        }
         const derniere = r.entetes.get("last-modified");
         const meta: Meta = {
           date:
@@ -301,7 +327,13 @@ export async function telechargerSources(
         break;
       } catch (e) {
         const attente = attentes[essai - 1];
-        const encore = attente !== undefined && reessayable(e);
+        // The server's own request for a longer wait than ours is respected as « not today »; and the phase has its budget.
+        const demande = e instanceof ReponseHttp ? e.attenteDemandeeMs : null;
+        const encore =
+          attente !== undefined &&
+          reessayable(e) &&
+          (demande === null || demande <= attente) &&
+          Date.now() - debut + attente <= budget;
         options.rapport?.(
           `source ${s.id} : essai ${essai}, ${raisonDe(e)}${encore ? `, nouvel essai dans ${Math.round(attente / 1000)} s` : ""}`,
         );

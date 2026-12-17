@@ -98,6 +98,21 @@ describe("the file of a provider, read at the border", () => {
     expect(lirePlagesOracle(corps).sort()).toEqual(["192.0.2.0/24", "198.51.100.0/24", "2001:db8::/32"]);
   });
 
+  it("counts one network once, whatever its host bits (it is not three announcements)", () => {
+    const corps = fichier([
+      {
+        region: "r-1",
+        cidrs: [
+          { cidr: "192.0.2.0/24" },
+          { cidr: "192.0.2.1/24" },
+          { cidr: "192.0.2.77/24" },
+          { cidr: "192.0.3.0/24" },
+        ],
+      },
+    ]);
+    expect(lirePlagesOracle(corps)).toHaveLength(2);
+  });
+
   it("skips what is not a range, and a range that would claim a continent", () => {
     const corps = fichier([
       {
@@ -321,6 +336,14 @@ describe("the files among the day's sources", () => {
     expect(declarations[0]?.date).toBe("2026-12-10");
     expect(declarations[0]?.plages).toBe(4);
     expect([...(declarations[0]?.parAs ?? [])]).toEqual([[64496, 4]]);
+  });
+
+  it("does not read a file dated in the future", () => {
+    const dossier = temporaire();
+    poser(dossier, EXEMPLE.source, fichierExemple, "2026-12-19");
+    const { declarations, ecartes } = lireDeclarations(dossier, IPTOASN, RIS, maintenant, [EXEMPLE]);
+    expect(declarations).toEqual([]);
+    expect(ecartes).toEqual([{ source: EXEMPLE.source, raison: "illisible" }]);
   });
 
   it("sets aside a file that is absent, unreadable or too old, and says why", () => {

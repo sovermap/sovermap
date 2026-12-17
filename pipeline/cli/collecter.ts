@@ -118,7 +118,7 @@ const VERSION_CLASSEMENT = 2;
 /** After an emergency stop, the failures asked again to Quad9, for the diagnosis only (the day is never published). */
 const CONFIRMATIONS_APRES_ARRET = 50;
 
-/** The method's version (docs/methode.md § 11): 0.5, what « independent » means and the second source of a network. */
+/** The method's version (docs/methode.md § 11): 0.6, the ranges that a company publishes as its own (cards 80 and following). */
 const METHODE = "0.6";
 const RACINE = process.cwd();
 
@@ -1044,7 +1044,7 @@ async function principal(): Promise<number> {
   // day. When the day could not read them all (no RIS table of the day, a file missing), the published ones are kept:
   // a degraded day is never a day of new rules (its levels pass the usual hysteresis).
   const fournisseurs: unknown =
-    risDuJour && ecartes.length === 0
+    risDuJour && ecartes.every((e) => e.raison === "trop ancien")
       ? marqueurRegles(effets)
       : (publie?.meta.versions.regles["fournisseurs"] ?? marqueurRegles(effets));
   const regles = {

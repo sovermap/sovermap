@@ -326,7 +326,10 @@ export class CompteurServeurs {
     const ancien = this.#coutRetenu.get(zone);
     // A cost older than its 15 minutes is forgotten: a zone that costs again starts from what it costs now.
     const retenu = ancien !== undefined && fin - ancien.seconde <= MEMOIRE_COUT_SECONDES ? ancien : undefined;
-    if (vu > 1) this.#coutRetenu.set(zone, { cout: Math.max(vu, retenu?.cout ?? 1), seconde: fin });
+    // A cost is renewed only by a zone that costs as much again: a zone that costs less keeps the old cost until its
+    // fifteen minutes end (it is not a ratchet that the zone's later questions could keep alive).
+    if (vu > 1)
+      this.#coutRetenu.set(zone, retenu !== undefined && vu < retenu.cout ? retenu : { cout: vu, seconde: fin });
     if (retenu === undefined) {
       if (ancien !== undefined && vu <= 1) this.#coutRetenu.delete(zone);
       return vu;

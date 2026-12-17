@@ -4,8 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { FOURNISSEURS } from "./plages-fournisseurs";
-import { RefusRobots, type Reponse, type Telechargeur } from "./sources";
+import { ErreurDefinitive, RefusRobots, type Reponse, type Telechargeur } from "./sources";
 import {
+  attenteDemandee,
   type OptionsTelechargement,
   releverManuel,
   sirensDuJour,
@@ -284,6 +285,75 @@ describe("the tries of a failing source", () => {
       expect(pauses).toEqual([]);
       expect(lignes).toHaveLength(1);
     }
+  });
+
+  it("never asks again for a file that does not read, nor for a redirect that cannot end", async () => {
+    const mauvaise: Source[] = [
+      {
+        id: "rir-mauvaise",
+        fiche: 21,
+        url: "https://a.example/delegations",
+        frequence: "jour",
+        verifier: () => {
+          throw new Error("format inconnu");
+        },
+      },
+    ];
+    const t = scenario(["contenu"]);
+    const lignes: string[] = [];
+    const etats = await telechargerSources(t, temporaire(), null, new Date(), mauvaise, {
+      pause: async () => undefined,
+      rapport: (l) => lignes.push(l),
+    });
+    expect(etats.map((s) => s.etat)).toEqual(["en échec"]);
+    expect(t.demandes).toBe(1);
+    expect(lignes).toEqual(["source rir-mauvaise : essai 1, format inconnu"]);
+    const redirection = scenario([new ErreurDefinitive("plus de 5 redirections : https://a.example/delegations")]);
+    const { etats: apres } = await essai(redirection);
+    expect(apres.map((s) => s.etat)).toEqual(["en échec"]);
+    expect(redirection.demandes).toBe(1);
+  });
+
+  it("does not ask again before the wait that the server itself asked for, when it is longer than ours", async () => {
+    const avec = (retryAfter: string) => {
+      const f = { demandes: 0 };
+      return Object.assign(f, {
+        obtenir: async (url: string): Promise<Reponse> => {
+          f.demandes += 1;
+          return {
+            url,
+            statut: f.demandes === 1 ? 503 : 200,
+            entetes: new Headers({ "retry-after": retryAfter }),
+            corps: Buffer.from("contenu"),
+          };
+        },
+      }) as unknown as Telechargeur & { demandes: number };
+    };
+    const court = avec("20");
+    expect((await essai(court)).etats.map((s) => s.etat)).toEqual(["du jour"]);
+    expect(court.demandes).toBe(2);
+    const long = avec("3600");
+    expect((await essai(long)).etats.map((s) => s.etat)).toEqual(["en échec"]);
+    expect(long.demandes).toBe(1);
+  });
+
+  it("reads a Retry-After in seconds or as a date, and nothing else", () => {
+    const maintenant = Date.parse("2026-12-17T10:00:00Z");
+    expect(attenteDemandee("120", maintenant)).toBe(120_000);
+    expect(attenteDemandee("Thu, 17 Dec 2026 10:01:00 GMT", maintenant)).toBe(60_000);
+    expect(attenteDemandee("Thu, 17 Dec 2026 09:00:00 GMT", maintenant)).toBe(0);
+    expect(attenteDemandee("bientôt", maintenant)).toBeNull();
+    expect(attenteDemandee(null, maintenant)).toBeNull();
+  });
+
+  it("stops asking again when the phase has used its budget of waiting", async () => {
+    const t = scenario([503]);
+    const etats = await telechargerSources(t, temporaire(), null, new Date(), source, {
+      pause: async () => undefined,
+      budgetMs: 0,
+    });
+    expect(etats.map((s) => s.etat)).toEqual(["en échec"]);
+    expect(t.demandes).toBe(1);
   });
 
   it("falls back on yesterday's copy after the last try, as before", async () => {

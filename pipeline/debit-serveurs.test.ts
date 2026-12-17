@@ -187,6 +187,32 @@ describe("the pace towards each authoritative server", () => {
     expect(c.resultat().amplifications).toEqual([{ zone: "a.exemple", envois: 20, amont: 50, parType: { A: 50 } }]);
   });
 
+  it("does not keep a cost alive for a zone that costs less: it ends fifteen minutes after the zone last cost it", () => {
+    const c = new CompteurServeurs((nom) => nom.split(".").slice(-2).join("."));
+    const minute = (m: number) => Date.parse("2026-11-21T03:17:10.200Z") + m * 60_000;
+    // A zone costs 2.5 per question at the start, then 1.3 every minute after that.
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", minute(0));
+    for (let i = 0; i < 50; i += 1) {
+      c.lire(ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `n${i}.sous.a.exemple.`));
+    }
+    expect(c.cout("a.exemple", minute(0) + 3000)).toBe(2.5);
+    for (let m = 1; m <= 20; m += 1) {
+      for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", minute(m));
+      for (let i = 0; i < 26; i += 1) {
+        const l = ligne(
+          "10",
+          "192.0.2.53",
+          i % 2 === 0 ? "a.exemple." : "sous.a.exemple.",
+          `m${m}-${i}.sous.a.exemple.`,
+        );
+        c.lire(l.replace("T03:17:", `T03:${String(17 + m).padStart(2, "0")}:`));
+      }
+      const cout = c.cout("a.exemple", minute(m) + 3000);
+      // 2.5 is kept for its fifteen minutes, and not one more because the zone still costs 1.3.
+      expect(cout, `minute ${m}`).toBe(m <= 15 ? 2.5 : 1.3);
+    }
+  });
+
   it("forgets a zone's old cost after its fifteen minutes, even when the zone costs again", () => {
     const c = new CompteurServeurs((nom) => nom.split(".").slice(-2).join("."));
     const t = Date.parse("2026-11-21T03:17:10.200Z");
