@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fleche } from "@/components/atlas/Fleche";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 
@@ -40,7 +41,7 @@ export function Entrees({
             <Link className="entree" href={c === "pays" ? ADRESSES[c] : chemin(langue, ADRESSES[c])} prefetch={false}>
               <span className="entree-nom">{nom(c)}</span>
               <span className="entree-phrase">{t.phrase[c]}</span>
-              <span className="entree-fleche" aria-hidden="true" />
+              <Fleche />
             </Link>
           </li>
         ))}
