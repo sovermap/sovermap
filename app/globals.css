@@ -764,10 +764,10 @@
     color: var(--color-discret);
   }
 
-  /* Under 48 rem (768 px) the compact menu: the wordmark, three families, the search key (the lens alone) and the language
-     switch need about 740 px in French, the widest (measured in Edge on 17/12/2026); under that, they would wrap
-     (DESIGN.md § 9). */
-  @media (max-width: 47.99rem) {
+  /* Under 52 rem (832 px) the compact menu: the wordmark, three families, the search key and the language switch need
+     796 px in French, the widest (measured in Edge on 17/12/2026: the switch wraps onto a second line at 792 px); the
+     threshold keeps a margin above that (DESIGN.md § 9). */
+  @media (max-width: 51.99rem) {
     .navigation-barre {
       display: none;
     }
@@ -793,9 +793,10 @@
     }
   }
 
-  /* From 320 px (the width the reflow criterion asks for) to 359 px, the wordmark, the lens and « Menu » no longer fit on one
-     line: « Menu » keeps its sign alone (its word stays read by assistive technologies), so the header stays one line. */
-  @media (max-width: 22.49rem) {
+  /* From 320 px (the width the reflow criterion asks for) to 379 px, the wordmark, the lens and « Menu » no longer fit on one
+     line (measured in Edge on 17/12/2026: two lines, 105 px, at 360 and 370 px): « Menu » keeps its sign alone (its word
+     stays read by assistive technologies), so the header stays one line. */
+  @media (max-width: 23.74rem) {
     .navigation-compacte > summary {
       min-inline-size: 48px;
       padding-inline: 0;

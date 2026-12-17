@@ -11,7 +11,7 @@ import { IconeFermer, IconeMenu, IconeRecherche } from "./Icones";
 const MARQUE = "sovermapMenu";
 const marquee = () => (window.history.state as Record<string, unknown> | null)?.[MARQUE] === true;
 /** The widths where the compact menu is the one shown (app/globals.css). */
-const ETROIT = "(max-width: 47.99rem)";
+const ETROIT = "(max-width: 51.99rem)";
 
 /**
  * The phone's menu (chantier 7, F.1; chantier 8, second round): a lens and « Menu », which open one full screen under the

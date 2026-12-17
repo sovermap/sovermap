@@ -83,7 +83,10 @@ for (const accueil of ["/", "/en"] as const) {
     expect(m).toHaveLength(2);
     for (const l of m) {
       expect(Math.abs(l.centreDrapeau - l.centreCode), JSON.stringify(l)).toBeLessThanOrEqual(1);
-      expect(l.hauteurDrapeau, "un drapeau de la hauteur du texte, à 25 % près").toBeGreaterThan(l.hauteurTexte * 0.6);
+      // A flag a little smaller than the line of text (1.2 em by 0.8 em, the owner's choice of 17/12/2026), never larger.
+      expect(l.hauteurDrapeau, "un drapeau un peu plus petit que la ligne de texte").toBeGreaterThan(
+        l.hauteurTexte * 0.5,
+      );
       expect(l.hauteurDrapeau).toBeLessThanOrEqual(l.hauteurTexte * 1.25);
     }
     expect(

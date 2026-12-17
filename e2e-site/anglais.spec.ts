@@ -152,9 +152,9 @@ test("anglais : chaque page française mène à sa version anglaise, en anglais"
   }
 });
 
-// « FR · EN », the navigation's last item (DESIGN.md § 9): in the bar from 42 rem (672 px), where it holds on one line
-// with the three families in both languages, and in the compact menu below, never beside it.
-test("anglais : « FR · EN » finit la navigation, et la barre tient sur une ligne de 672 à 1920 px", async ({
+// « FR | EN », the navigation's last item (DESIGN.md § 9): in the bar from 52 rem (832 px), where it holds on one line
+// with the three families in both languages, and in the full-screen menu below, never beside it.
+test("anglais : « FR | EN » finit la navigation, et la barre tient sur une ligne de 832 à 1920 px", async ({
   page,
 }, testInfo) => {
   if (telephone(testInfo)) {
@@ -163,13 +163,18 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
     await expect(menu.locator(".langues")).toBeHidden();
     await menu.locator("summary").click();
     await expect(menu.locator(".langues")).toBeVisible();
-    // On a phone the header has no room for the two flags beside the wordmark and « Menu »: the switch opens the menu.
-    await expect(menu.locator(".familles > li").first()).toHaveClass(/langues/);
+    // On a phone the header has no room for the two flags beside the wordmark and « Menu »: the switch is at the foot of the
+    // open menu, under the three families.
+    const bas = await menu.evaluate((m) => ({
+      famille: Math.max(...[...m.querySelectorAll(".familles > li")].map((li) => li.getBoundingClientRect().bottom)),
+      langues: m.querySelector(".langues")!.getBoundingClientRect().top,
+    }));
+    expect(bas.langues).toBeGreaterThanOrEqual(bas.famille);
     return;
   }
   for (const chemin of ["/", "/en"]) {
     await page.goto(chemin);
-    for (const largeur of [360, 480, 671, 672, 768, 1024, 1280, 1920]) {
+    for (const largeur of [360, 480, 768, 800, 831, 832, 1024, 1280, 1920]) {
       await page.setViewportSize({ width: largeur, height: 800 });
       const mesure = await page.evaluate(() => {
         const barre = document.querySelector(".navigation-barre");
@@ -184,7 +189,7 @@ test("anglais : « FR · EN » finit la navigation, et la barre tient sur une li
       });
       const ou = `${chemin} à ${largeur} px`;
       expect(mesure.defile, ou).toBe(false);
-      expect(mesure.barre, ou).toBe(largeur >= 672);
+      expect(mesure.barre, ou).toBe(largeur >= 832);
       if (mesure.barre) {
         expect(mesure.derniere, ou).toBe(true);
         expect(mesure.uneLigne, ou).toBe(true);
@@ -360,10 +365,10 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
       { maxRedirects: 0 },
     );
     expect(reponse.status()).toBe(307);
-    const suite = await request.get(
-      "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",
+    const suite = await request.get("/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple");
+    expect(new URL(suite.url()).pathname).toBe(
+      "/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
     );
-    expect(new URL(suite.url()).pathname).toBe("/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple");
     expect(suite.status()).toBe(200);
   }
   for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {

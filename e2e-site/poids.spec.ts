@@ -12,6 +12,9 @@ import { expect, type Page, test } from "@playwright/test";
 // geste: 11.6 ko measured, 10.0 before; the finish of the plates, keys, rules and the pointer light, no new request).
 // The journal's font budget rose from 50 to 65 ko on 14/12/2026 (chantier 7, E.2): the figures' font is preloaded on
 // every page, so that no page changes after its first paint.
+// The style sheet budget rose from 12.5 to 14.5 ko on 17/12/2026 (chantier 8, E.4; one style sheet for every family): the owner's choices for the home
+// (the way in, the arrows), the menu (a bar with its column of keys, a full-screen panel) and the map of the territories
+// (round medallions, compact controls) measured 13.9 ko in every family.
 
 type Budget = { js: number; css: number; polices: number; images: number };
 // Fonts: the two weights of the monospace are preloaded on every page since 16/12/2026 (app/fonts.ts).
@@ -19,26 +22,31 @@ type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boo
 
 const FAMILLES: readonly Famille[] = [
   // The home: the page's own code, then the 3D scene's (loaded after the first image has shown).
-  { nom: "accueil", chemin: "/", budget: { js: 325, css: 12.5, polices: 80, images: 0 }, sceneVivante: true },
-  { nom: "accueil (anglais)", chemin: "/en", budget: { js: 325, css: 12.5, polices: 80, images: 0 }, sceneVivante: true },
+  { nom: "accueil", chemin: "/", budget: { js: 325, css: 14.5, polices: 80, images: 0 }, sceneVivante: true },
+  {
+    nom: "accueil (anglais)",
+    chemin: "/en",
+    budget: { js: 325, css: 14.5, polices: 80, images: 0 },
+    sceneVivante: true,
+  },
   {
     nom: "ministère",
     chemin: "/ministeres/ministere-de-l-exemple",
-    budget: { js: 155, css: 12.5, polices: 80, images: 0 },
+    budget: { js: 155, css: 14.5, polices: 80, images: 0 },
   },
-  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 12.5, polices: 80, images: 0 } },
-  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 12.5, polices: 80, images: 0 } },
+  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 14.5, polices: 80, images: 0 } },
+  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 14.5, polices: 80, images: 0 } },
   {
     nom: "département",
     chemin: "/departements/35-ille-et-vilaine",
-    budget: { js: 163, css: 12.5, polices: 80, images: 0 },
+    budget: { js: 163, css: 14.5, polices: 80, images: 0 },
   },
   {
     nom: "radiographie",
     chemin: "/radiographie/service.example",
-    budget: { js: 155, css: 12.5, polices: 80, images: 0 },
+    budget: { js: 155, css: 14.5, polices: 80, images: 0 },
   },
-  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 12.5, polices: 80, images: 0 } },
+  { nom: "journal", chemin: "/journal", budget: { js: 155, css: 14.5, polices: 80, images: 0 } },
 ];
 
 const ko = (octets: number): number => Math.round(octets / 100) / 10;

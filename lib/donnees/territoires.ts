@@ -252,6 +252,12 @@ export function slugTerritoire(nom: string): string {
 export const adresseRegion = (code: string, nom: string) => `/regions/${code}-${slugTerritoire(nom)}`;
 export const adresseDepartement = (code: string, nom: string) =>
   `/departements/${code.toLowerCase()}-${slugTerritoire(nom)}`;
+/**
+ * An overseas département has a three-digit code: the map draws it in its own medallion, not on the plane of the metropole.
+ * Here, not beside the base map: the browser's map reads it, and the base map's outlines must not go to the browser with it.
+ */
+export const estOutreMer = (code: string): boolean => code.length === 3;
+
 export const adresseCommune = (code: string, nom: string) => `/communes/${code.toLowerCase()}-${slugTerritoire(nom)}`;
 export const adresseGroupement = (siren: string, nom: string) => `/groupements/${siren}-${slugTerritoire(nom)}`;
 

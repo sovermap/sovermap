@@ -23,18 +23,22 @@ async function largeurDeVue(page: Page): Promise<number> {
   const [, , w] = ((await svg(page).getAttribute("viewBox")) ?? "").split(" ").map(Number);
   return w ?? 0;
 }
-/** The width of the view once the map has stopped moving (the framing is animated). */
+/**
+ * The width of the view once the map has stopped moving (the framing is animated). Three readings in a row, a quarter of a
+ * second apart: on a busy runner a frame can stall for 200 ms, and two equal readings would then be taken mid-animation.
+ */
 async function vueImmobile(page: Page): Promise<number> {
   let derniere = -1;
+  let egales = 0;
   await expect
     .poll(
       async () => {
         const w = await largeurDeVue(page);
-        const immobile = Math.abs(w - derniere) < 0.01;
+        egales = Math.abs(w - derniere) < 0.01 ? egales + 1 : 0;
         derniere = w;
-        return immobile;
+        return egales >= 2;
       },
-      { intervals: [200] },
+      { intervals: [250] },
     )
     .toBe(true);
   return derniere;

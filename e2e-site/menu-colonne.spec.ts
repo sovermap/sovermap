@@ -1,0 +1,74 @@
+// The computer's menu (chantier 8, second round, the owner's choice of 17/12/2026): the pages of the open family unfold in a
+// column under its name, one key under the other, never in a band across the bar; the page does not move, Escape and a
+// click elsewhere close it.
+import { expect, test } from "@playwright/test";
+import { telephone } from "./appareil";
+
+for (const chemin of ["/", "/en"]) {
+  test(`menu de l'ordinateur : sur ${chemin}, les pages d'une famille s'ouvrent en colonne, sans rien déplacer`, async ({
+    page,
+  }, info) => {
+    test.skip(telephone(info), "la barre de l'ordinateur");
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(chemin);
+    const entete = page.locator("header.entete");
+    const titre = page.locator("h1").first();
+    const enteteAvant = await entete.boundingBox();
+    const titreAvant = await titre.boundingBox();
+    const familles = page.locator(".navigation-barre li.famille");
+    expect(await familles.count()).toBe(3);
+    for (let i = 0; i < 3; i++) {
+      const famille = familles.nth(i);
+      const nom = famille.locator("summary");
+      await nom.click();
+      const plaque = famille.locator("ul.famille-liens");
+      await expect(plaque).toBeVisible();
+      const cases = await famille.locator("ul.famille-liens a").evaluateAll((liens) =>
+        liens.map((a) => {
+          const r = a.getBoundingClientRect();
+          return { gauche: r.left, haut: r.top, bas: r.bottom, largeur: r.width, hauteur: r.height };
+        }),
+      );
+      expect(cases.length, `famille ${i + 1}`).toBeGreaterThanOrEqual(4);
+      for (const [j, c] of cases.entries()) {
+        // One column: the same left edge and width for every key, each one under the one before.
+        expect(
+          Math.abs(c.gauche - (cases[0]?.gauche ?? 0)),
+          `famille ${i + 1}, touche ${j + 1} : le bord gauche`,
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(c.largeur - (cases[0]?.largeur ?? 0)),
+          `famille ${i + 1}, touche ${j + 1} : la largeur`,
+        ).toBeLessThanOrEqual(1);
+        if (j > 0)
+          expect(c.haut, `famille ${i + 1}, touche ${j + 1} : sous la précédente`).toBeGreaterThanOrEqual(
+            (cases[j - 1]?.bas ?? 0) - 1,
+          );
+        expect(c.hauteur, `famille ${i + 1}, touche ${j + 1} : une cible d'au moins 44 px`).toBeGreaterThanOrEqual(44);
+      }
+      // Under the header, inside the screen, and under the name of its family (its left edge is the name's).
+      const nomBoite = await nom.boundingBox();
+      const dernier = cases.at(-1);
+      expect(cases[0]?.haut ?? 0, `famille ${i + 1} : sous l'en-tête`).toBeGreaterThanOrEqual(
+        (enteteAvant?.y ?? 0) + (enteteAvant?.height ?? 0),
+      );
+      expect(dernier?.bas ?? 9999, `famille ${i + 1} : dans l'écran`).toBeLessThanOrEqual(768);
+      expect(
+        Math.abs((cases[0]?.gauche ?? 0) - (nomBoite?.x ?? 0)),
+        `famille ${i + 1} : sous son nom`,
+      ).toBeLessThanOrEqual(12);
+      // Nothing moves under it.
+      expect(await entete.boundingBox(), `famille ${i + 1} : l'en-tête`).toEqual(enteteAvant);
+      expect(await titre.boundingBox(), `famille ${i + 1} : le titre de la page`).toEqual(titreAvant);
+      // Escape closes it and gives the focus back to its name.
+      await page.keyboard.press("Escape");
+      await expect(plaque).toBeHidden();
+      await expect(nom).toBeFocused();
+    }
+    // A click elsewhere closes it too.
+    await familles.nth(0).locator("summary").click();
+    await expect(familles.nth(0).locator("ul.famille-liens")).toBeVisible();
+    await page.mouse.click(700, 500);
+    await expect(familles.nth(0).locator("ul.famille-liens")).toBeHidden();
+  });
+}

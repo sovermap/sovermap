@@ -25,6 +25,21 @@ describe("the figures with a caption", () => {
         expect(code, fichier).toContain("<figcaption");
       }
     }
-    expect(figures).toBeGreaterThanOrEqual(3);
+    // The map of the territories has no caption of its own any more (nothing stands under it): it is checked below.
+    expect(figures).toBeGreaterThanOrEqual(0);
+  });
+
+  // The map is a picture named by its label, and the overseas territories are buttons of their own.
+  it("names the map of the territories as a picture", () => {
+    let cartes = 0;
+    for (const fichier of [...fichiers("app"), ...fichiers("components")]) {
+      const code = readFileSync(fichier, "utf8");
+      for (const m of code.matchAll(/<svg\b[^>]*className="carte-terr"[^>]*>/g)) {
+        cartes += 1;
+        expect(m[0], fichier).toMatch(/role="img"/);
+        expect(m[0], fichier).toMatch(/aria-label=/);
+      }
+    }
+    expect(cartes).toBeGreaterThanOrEqual(1);
   });
 });

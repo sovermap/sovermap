@@ -11,12 +11,12 @@
 // phone one finger scrolls the page, two move the map.
 import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { estOutreMer, type TerritoireCarte } from "@/lib/donnees/carte-territoires";
+import type { TerritoireCarte } from "@/lib/donnees/carte-territoires";
 import { pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
-import { adresseCommune } from "@/lib/donnees/territoires";
+import { adresseCommune, estOutreMer } from "@/lib/donnees/territoires";
 import type { IndexCommunes } from "@/lib/territoires-recherche";
 import { enregistrer, lire } from "./etat-vue";
 import { chargerIndexCommunes, RechercheCommune } from "./RechercheCommune";
@@ -95,7 +95,10 @@ function validerEtat(
   const [r, d, o] = c as unknown[];
   const dep = typeof d === "string" ? deps.get(d) : undefined;
   const region = dep !== undefined ? dep.region : typeof r === "string" && regions.has(r) ? r : null;
-  return { choix: { region, dep: dep?.code ?? null, ouvert: o === true && region !== null }, vue: validerVue(vue, plan) };
+  return {
+    choix: { region, dep: dep?.code ?? null, ouvert: o === true && region !== null },
+    vue: validerVue(vue, plan),
+  };
 }
 
 export function CarteDescenteClient({
@@ -134,9 +137,7 @@ export function CarteDescenteClient({
   const [communes, setCommunes] = useState<IndexCommunes | null>(null);
   const setChoix = (c: Choix, cadrerLaCarte = false) => {
     const appliquer = () =>
-      window.requestAnimationFrame(() =>
-        window.setTimeout(() => setChoixDirect(c, cadrerLaCarte), 0),
-      );
+      window.requestAnimationFrame(() => window.setTimeout(() => setChoixDirect(c, cadrerLaCarte), 0));
     if (communes !== null || !listeVientDeLIndex(c, depart, communesDuDepart)) appliquer();
     // The list of a département comes from the index of the communes: the choice waits for it (a moment, and only before
     // the page's own preload has finished), so that the panel appears whole, never with a « Chargement » line. On a
@@ -342,7 +343,10 @@ export function CarteDescenteClient({
       const niveau = c.dep !== null ? "dep" : c.region !== null ? "region" : "rien";
       if (svg.dataset["choix"] !== niveau) svg.dataset["choix"] = niveau;
       const deLaRegion = formes.filter((f) => c.region !== null && f.dataset["reg"] === c.region);
-      tracer(traceRegion, deLaRegion.map((f) => f.dataset["dep"] ?? ""));
+      tracer(
+        traceRegion,
+        deLaRegion.map((f) => f.dataset["dep"] ?? ""),
+      );
       tracer(traceDep, c.dep === null ? [] : [c.dep]);
       marquer("choisi", new Set(deLaRegion.map((f) => f.dataset["dep"] ?? "")));
       // An overseas territory that is chosen is shown large, in the place of the map of France (the one picture that is its own).
@@ -417,7 +421,8 @@ export function CarteDescenteClient({
       const c = contenuDe(v);
       return [(x - c.r.left - c.ox) / c.w, (y - c.r.top - c.oy) / c.h];
     };
-    const fraction = (e: { clientX: number; clientY: number }): [number, number] => fractionDans(vue, e.clientX, e.clientY);
+    const fraction = (e: { clientX: number; clientY: number }): [number, number] =>
+      fractionDans(vue, e.clientX, e.clientY);
     /** What the pointer is over, shape of the map or medallion: the shape's territory, or null. */
     const sousLePointeur = (cible: EventTarget | null) => {
       if (!(cible instanceof Element)) return null;
@@ -712,7 +717,9 @@ export function CarteDescenteClient({
 
   const choisirRegion = (code: string) => {
     const seul = uniqueDep(code);
-    setChoix(seul === undefined ? { region: code, dep: null, ouvert: false } : { region: code, dep: seul.code, ouvert: false });
+    setChoix(
+      seul === undefined ? { region: code, dep: null, ouvert: false } : { region: code, dep: seul.code, ouvert: false },
+    );
   };
   const ligne = (x: TerritoireCarte, auClic: () => void, codes: string[], choisie: boolean) => (
     <li key={x.code}>
@@ -748,7 +755,8 @@ export function CarteDescenteClient({
             ? t.commun.recherche.chargement
             : t.carte.communes(nombre(communesDuDep.length));
   const Titre = courant === undefined ? "h3" : "h4";
-  const peutDescendreAuxDepartements = region !== undefined && depChoisi === undefined && !choix.ouvert && departementsDeLaRegion.length > 1;
+  const peutDescendreAuxDepartements =
+    region !== undefined && depChoisi === undefined && !choix.ouvert && departementsDeLaRegion.length > 1;
   const peutDescendreAuxCommunes = depChoisi !== undefined && !choix.ouvert;
 
   return (
