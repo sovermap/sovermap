@@ -115,7 +115,7 @@ export function etatListe(
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The references to the owner's own instructions and to his other projects, which a public repository never holds
+// The references to the owner's own instructions and to other projects of theirs, which a public repository never holds
 // (« rien de privé ni d'interne dans le dépôt public »). The phrases are assembled at run time, so that this file does
 // not hold the words it refuses, and a finding names its kind, never the phrase.
 const assembler = (...morceaux: string[]) => morceaux.join("");
