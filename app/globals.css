@@ -481,7 +481,8 @@
   }
 
   .navigation-compacte > summary,
-  .navigation-compacte .familles a {
+  .navigation-compacte .familles a,
+  .navigation-compacte .familles .langue {
     min-height: 48px;
     min-width: 48px;
   }
@@ -867,7 +868,30 @@
   .releve-table :is(th, td).nombre {
     padding-inline-start: 1rem;
     text-align: right;
+  }
+
+  /* Only a figure stays on one line: the heading of a number column may wrap, or a long one (« French government
+     domains ») would push the next column out of a phone (audit of chantier 8, E.2). */
+  .releve-table td.nombre {
     white-space: nowrap;
+  }
+
+  /* A column of text that follows a column of numbers has its own space, and the last cell ends on the rule. */
+  .releve-table .nombre + :is(th, td):not(.nombre) {
+    padding-inline-start: 1rem;
+  }
+
+  .releve-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  /* On a phone the spaces round a number are half as wide: the home table must hold in 328 px with its short words on
+     one line. */
+  @media (max-width: 40rem) {
+    .releve-table :is(th, td).nombre,
+    .releve-table .nombre + :is(th, td):not(.nombre) {
+      padding-inline-start: 0.5rem;
+    }
   }
 
   .releve-table thead th {
@@ -940,7 +964,7 @@
       column-gap: 4rem;
       row-gap: 0;
       align-content: start;
-      justify-content: start;
+      justify-content: space-between;
     }
 
     .contenu:has(> .texte-sommaire) > * {
@@ -1302,6 +1326,21 @@
       border-bottom: 0;
     }
 
+    /* Beaten by nothing above: the card has no column space, and its headings carry no engraved line of their own. */
+    .releve-table.liste-releve tr > :is(th, td, .nombre, .nombre + *) {
+      padding-inline: 0;
+    }
+
+    .releve-table.liste-releve thead th {
+      box-shadow: none;
+      white-space: normal;
+    }
+
+    .liste-releve tbody th a {
+      display: inline-block;
+      padding-block: max(0px, calc((44px - 1lh) / 2));
+    }
+
     .liste-releve th:not(.nombre),
     .liste-releve td:not(.nombre) {
       grid-column: 1;
@@ -1319,6 +1358,24 @@
     .liste-releve .nombre {
       grid-column: 2;
       grid-row: 1;
+    }
+  }
+
+  /* A touch target is 44 px at least (.claude/rules/ui.md): the links of the foot, of a chain, of a list of companies, of a
+     role line and of a table's first column, on a phone and with a coarse pointer (audit of chantier 8, E.2). */
+  @media (pointer: coarse), (max-width: 48rem) {
+    .pied-liens a,
+    .chaine-b a,
+    .liste-societes a,
+    .ligne-role a,
+    .releve-table tbody th a {
+      /* Never a flex box: it would drop the spaces between the words' spans (components/texte/Valeur.tsx). */
+      display: inline-block;
+      padding-block: max(0px, calc((44px - 1lh) / 2));
+    }
+
+    .pied-liens {
+      gap: 0 1.25rem;
     }
   }
 
@@ -1620,6 +1677,7 @@
     box-shadow: inset 0 1px 2px var(--color-ombre);
     color: var(--color-encre);
     font: inherit;
+    text-overflow: ellipsis;
   }
 
   /* The two lists of « Comparer deux ministères », like the search's field: 44 px, the controls' border. */
@@ -2599,6 +2657,9 @@ a.etiquette-pays:focus-visible {
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
+.carte-fil > .carte-fil-lien:first-child {
+  margin-inline-start: -0.25rem;
+}
 .carte-fil-lien[aria-current] {
   font-weight: 600;
   text-decoration: none;
@@ -2667,7 +2728,7 @@ a.etiquette-pays:focus-visible {
 /* A commune's link is a touch target of 44 px at least (.claude/rules/ui.md): the row's own padding gives way to it. */
 .carte-communes li {
   align-items: center;
-  padding-block: 0;
+  padding: 0;
 }
 .carte-communes li a {
   display: inline-flex;
