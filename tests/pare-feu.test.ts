@@ -62,7 +62,8 @@ describe("the rules of the firewall (lib/pare-feu.ts)", () => {
       "/departements/69",
       "/regions/84",
       "/groupements/200046977",
-      "/ministeres/comparer",
+      "/ministeres/comparer/aller",
+      "/en/ministeres/comparer/aller",
     ]) {
       expect(aLaDemande.test(chemin), chemin).toBe(true);
     }
@@ -72,6 +73,9 @@ describe("the rules of the firewall (lib/pare-feu.ts)", () => {
       "/radiographie",
       "/communes",
       "/ministeres/interieur",
+      "/ministeres/comparer",
+      "/ministeres/comparer/interieur/justice",
+      "/en/ministeres/comparer/interieur/justice",
       "/pays/france",
       "/donnees",
     ]) {
