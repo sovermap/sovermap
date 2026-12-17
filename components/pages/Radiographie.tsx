@@ -97,17 +97,23 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   const vue: Mode = valeurs.mode === "expert" ? "expert" : "simple";
   const lire = (c: string) => lecteur.fichier(c);
+  // The three indexes do not depend on the domain's record: their reads start with it, so that a first visit waits for
+  // one round trip less (chantier 8, D.3). A read that fails is handled where the indexes are used, as before.
+  const lecturesIndex =
+    etat.statut === "ok"
+      ? Promise.all([lire("index/exploitants.json"), lire("index/as.json"), lire("index/ministeres.json")])
+      : null;
+  lecturesIndex?.catch(() => undefined);
   const lu = etat.statut === "ok" ? await fiche(lire, "domaines", domaine, etat.donnees.date) : etat;
   if (lu.statut === "absent" || lu.statut === "porte fermée") notFound();
   if (lu.statut !== "ok" || etat.statut !== "ok") indisponible();
   // The records were checked against their schemas (lib/donnees/fiches.ts); the indexes are checked here.
   const enregistrement = lu.donnees as unknown as EnregistrementDomaine;
   if (langue === "en" && !deLEtat(enregistrement)) notFound();
-  const [web, societes, as, ministeres] = await Promise.all([
+  if (lecturesIndex === null) indisponible();
+  const [web, [societes, as, ministeres]] = await Promise.all([
     fiche(lire, "noms", enregistrement.nomWeb, etat.donnees.date),
-    lire("index/exploitants.json"),
-    lire("index/as.json"),
-    lire("index/ministeres.json"),
+    lecturesIndex,
   ]);
   // A read that failed, or an index that does not pass its checks, is an error, never kept by the CDN: it would show
   // « non déterminé » or « aucun réseau » as facts. Only a file that does not exist yet stands for « not published »
