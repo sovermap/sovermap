@@ -2492,13 +2492,13 @@ a.etiquette-pays:focus-visible {
     padding: 0.625rem;
   }
 }
+/* The header's two parts are the frame's own rows: the legend and « How to read this map » on top, the credit at the very foot
+   of the frame (the licence asks for it to be there, not that it be the first thing read: 50 px less above the map on a phone). */
 .carte-entete {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: contents;
 }
 .carte-entete-ligne {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -2518,6 +2518,7 @@ a.etiquette-pays:focus-visible {
   height: 0.75rem;
 }
 .carte-credit {
+  order: 9;
   margin: 0;
   font-size: var(--text-xs);
   line-height: 1.35;
