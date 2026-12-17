@@ -320,7 +320,7 @@ export const pourquoi: PageDeTexte = soignee({
   description:
     "Law, economics, geopolitics and the debate: what is at stake when a government site depends on a host headquartered abroad. Every fact has its source.",
   chapo:
-    "Where is the headquarters of the company that hosts a site? It can affect which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies; it never says that a site is at fault.",
+    "Where is the headquarters of the company or body that hosts a site? It can affect which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies; it never says that a site is at fault.",
   sections: [
     {
       titre: "Law: the United States",
@@ -643,7 +643,7 @@ export const pourquoi: PageDeTexte = soignee({
               "The trade association CCIA, which describes itself as an international not-for-profit trade association, finds the Commission’s proposal discriminatory: it would exclude international providers that it calls “trusted” according to where they are headquartered or how they are organised, which would limit users’ choice and risk fragmenting the single market; it asks for the proposal to be dropped and for exclusions based on origin to be replaced with verifiable technical security criteria (CCIA, press release of 3 June 2026).",
             ],
             [
-              "AmCham EU, which says it speaks for American companies committed to Europe, holds that sovereignty should be defined by the customer’s control over its data and systems rather than by the place of headquarters; that barriers based on origin raise costs, slow deployment and reduce innovation; and that technical, contractual and operational safeguards are better than blanket exclusions (AmCham EU, position paper of 7 October 2026).",
+              "AmCham EU, which says it speaks for American companies committed to Europe, holds that sovereignty should be defined by the customer’s control over its data and systems rather than by the place of headquarters; that barriers based on origin raise costs, slow deployment and reduce innovation; and that technical, contractual and operational safeguards are preferable to blanket exclusions (AmCham EU, position paper of 7 October 2026).",
             ],
             [
               "The United States Trade Representative says that the definition of sensitive data in the French circular of 31 May 2023 is vague and could increasingly preclude foreign cloud providers from French public purchasing (United States Trade Representative, report of 31 March 2026).",
@@ -651,11 +651,6 @@ export const pourquoi: PageDeTexte = soignee({
             [
               "The three large American cloud providers heard by the National Assembly’s committee of inquiry say they have put in place technical protections (encryption keys held by the customer, confidential computing) that prevent their staff from accessing the data; one also says it has committed by contract to challenge requests from American authorities systematically in court, and another says it tries to redirect them to its customers (report No. 3054, 8 July 2026).",
             ],
-          ],
-        },
-        {
-          paragraphe: [
-            "The “Cloud au centre” doctrine asks for a SecNumCloud-qualified offering only for data of particular sensitivity (DINUM, rule R9; report No. 3054, 8 July 2026).",
           ],
         },
       ],

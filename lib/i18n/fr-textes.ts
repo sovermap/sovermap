@@ -299,7 +299,7 @@ export const pourquoi: PageDeTexte = soignee({
   description:
     "Droit, économie, géopolitique et débat : ce qui est en jeu quand un site de l’État dépend d’un hébergeur dont le siège est à l’étranger. Chaque fait a sa source.",
   chapo:
-    "Où est le siège de la société qui héberge un site ? Cela peut jouer sur le droit qui s’applique aux données. Cette page expose le droit, l’économie, la géopolitique et le débat, dans cet ordre. Chaque fait a sa source. Sovermap décrit des dépendances ; il ne dit jamais qu’un site est en faute.",
+    "Où est le siège de la société ou de l’organisme qui héberge un site ? Cela peut jouer sur le droit qui s’applique aux données. Cette page expose le droit, l’économie, la géopolitique et le débat, dans cet ordre. Chaque fait a sa source. Sovermap décrit des dépendances ; il ne dit jamais qu’un site est en faute.",
   sections: [
     {
       titre: "Le droit : les États-Unis",
@@ -622,7 +622,7 @@ export const pourquoi: PageDeTexte = soignee({
               "L’association professionnelle CCIA, qui se présente comme une association internationale à but non lucratif, juge la proposition de la Commission discriminatoire : elle écarterait des fournisseurs internationaux qu’elle dit « de confiance » selon le lieu de leur siège ou leur organisation, ce qui limiterait le choix des utilisateurs et risquerait de fragmenter le marché unique ; elle demande d’abandonner cette proposition et de remplacer les exclusions fondées sur l’origine par des critères techniques de sécurité vérifiables (CCIA, communiqué du 3 juin 2026).",
             ],
             [
-              "AmCham EU, qui dit parler pour des entreprises américaines engagées en Europe, estime que la souveraineté devrait se définir par le contrôle du client sur ses données et ses systèmes plutôt que par le lieu du siège ; que des barrières fondées sur l’origine augmentent les coûts, ralentissent les déploiements et réduisent l’innovation ; et que des garanties techniques, contractuelles et opérationnelles valent mieux que des exclusions générales (AmCham EU, position du 7 octobre 2026).",
+              "AmCham EU, qui dit parler pour des entreprises américaines engagées en Europe, estime que la souveraineté devrait se définir par le contrôle du client sur ses données et ses systèmes plutôt que par le lieu du siège ; que des barrières fondées sur l’origine augmentent les coûts, ralentissent les déploiements et réduisent l’innovation ; et que des garanties techniques, contractuelles et opérationnelles sont préférables à des exclusions générales (AmCham EU, position du 7 octobre 2026).",
             ],
             [
               "Le représentant américain au commerce dit que la définition des données sensibles dans la circulaire française du 31 mai 2023 est vague et pourrait écarter de plus en plus les fournisseurs de cloud étrangers des achats publics français (rapport du représentant américain au commerce, 31 mars 2026).",
@@ -630,11 +630,6 @@ export const pourquoi: PageDeTexte = soignee({
             [
               "Les trois grands fournisseurs américains de cloud entendus par la commission d’enquête de l’Assemblée nationale disent avoir mis en place des protections techniques (clés de chiffrement gardées par le client, informatique confidentielle) qui empêchent leur personnel d’accéder aux données ; l’un dit aussi s’être engagé par contrat à contester systématiquement les demandes des autorités américaines devant les tribunaux, un autre dit chercher à les rediriger vers ses clients (rapport n° 3054, 8 juillet 2026).",
             ],
-          ],
-        },
-        {
-          paragraphe: [
-            "La doctrine Cloud au centre ne demande une offre qualifiée SecNumCloud que pour les données d’une sensibilité particulière (DINUM, règle R9 ; rapport n° 3054, 8 juillet 2026).",
           ],
         },
       ],
