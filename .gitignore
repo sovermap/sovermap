@@ -16,6 +16,8 @@ next-env.d.ts
 
 # Claude Code : réglages locaux du poste, et les arbres de travail de ses sous-agents
 .claude/settings.local.json
+# Consignes privées du propriétaire : chargées par Claude Code, jamais publiées
+CLAUDE.local.md
 .claude/worktrees/
 
 # Liste locale des mots interdits (jamais versionnée ; en CI, le secret PRIVE_MOTS)

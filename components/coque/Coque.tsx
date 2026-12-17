@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { liensDuPied } from "@/lib/navigation";
 import { sitePublic } from "@/lib/site";
+import { Drapeau } from "./Drapeau";
 import { Fraicheur } from "./Fraicheur";
 import { Logo } from "./Logo";
 import { Navigation } from "./Navigation";
@@ -27,24 +28,32 @@ function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string
 }
 
 /**
- * The language switch (plan K; DESIGN.md §9): « FR · EN », the page's language in text, the other a plain link (it has
- * its own root layout: the browser loads the whole page anyway) to the same page in that language, with its language
- * (lang, hreflang) and its name (title).
+ * The language switch (plan K; DESIGN.md §9; chantier 8, E.1): each language is its flag and its code, « FR » and « EN »;
+ * the page's language is marked (bold and underlined, `aria-current`), the other is a plain link (it has its own root
+ * layout: the browser loads the whole page anyway) to the same page in that language, with its language (lang, hreflang).
+ * The flag is for the eye only; the code is the visible label, and the language's name follows it for a screen reader
+ * (« EN English »), so that the name always holds what is written (WCAG 2.5.3).
  */
 function Bascule({ langue, vers }: { langue: Langue; vers: string }) {
   const d = dictionnaire(langue);
-  return LANGUES.map((l, i) => (
-    <Fragment key={l}>
-      {i > 0 ? <span aria-hidden="true">·</span> : null}
-      {l === langue ? (
-        <span aria-current="true">{d.coque.langues[l].code}</span>
-      ) : (
-        <a href={vers} hrefLang={l} lang={l} title={d.coque.langues[l].nom}>
-          {d.coque.langues[l].code}
-        </a>
-      )}
-    </Fragment>
-  ));
+  return LANGUES.map((l) => {
+    const contenu = (
+      <>
+        <Drapeau langue={l} />
+        <span>{d.coque.langues[l].code}</span>
+        <span className="cache"> {d.coque.langues[l].nom}</span>
+      </>
+    );
+    return l === langue ? (
+      <span key={l} className="langue" aria-current="true" lang={l}>
+        {contenu}
+      </span>
+    ) : (
+      <a key={l} className="langue" href={vers} hrefLang={l} lang={l}>
+        {contenu}
+      </a>
+    );
+  });
 }
 
 /**

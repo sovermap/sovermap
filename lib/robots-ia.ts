@@ -87,6 +87,23 @@ export const MOTIF_AGENTS_ENTRAINEMENT = `(?:^|[^A-Za-z0-9-])(?:${ROBOTS_ENTRAIN
 
 const AGENTS_ENTRAINEMENT = new RegExp(MOTIF_AGENTS_ENTRAINEMENT, "i");
 
+/**
+ * Google's own autonomous system (AS15169), where Googlebot, the Search Console's inspection tool and Google's other
+ * search robots run (chantier 8, B.2). Google drops an indexed address that answers a 4xx other than 429, 403 included, so
+ * a refusal or a challenge of its robots can take a page out of the index. Vercel's Hobby plan cannot tell a verified
+ * robot from a client that only names it (its `bot_name` condition is for the Priority plan), and an agent name is
+ * written by the client: a rule that spared a robot by its agent alone would spare any client that copies it. A network
+ * is not written by the client, so a rule spares Google by its agent AND its network, or by its network alone.
+ */
+export const AS_GOOGLE = "15169";
+
+/**
+ * The agents of Google's search robots, as Google writes them (developers.google.com/crawling/docs/crawlers-fetchers, read
+ * on 17/12/2026): « Googlebot » (smartphone, desktop, image, news, video), « Google-InspectionTool » (the Search Console's
+ * live test) and « Storebot-Google ». « GoogleOther » is another robot, with no search result: it stays refused.
+ */
+export const MOTIF_ROBOTS_DE_GOOGLE = "Googlebot|Google-InspectionTool|Storebot-Google";
+
 /** Whether a request's user agent is a training robot (what the firewall rule refuses on the radiographies). */
 export function agentEntrainement(agent: string): boolean {
   return AGENTS_ENTRAINEMENT.test(agent);

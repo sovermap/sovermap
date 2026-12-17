@@ -25,7 +25,8 @@
     "probe:prod": "tsx scripts/probe-production.ts",
     "format": "prettier --write .",
     "porte:navigateur": "tsx scripts/porte-navigateur.ts",
-    "globe:pose": "tsx scripts/globe-pose-precoce.ts"
+    "globe:pose": "tsx scripts/globe-pose-precoce.ts",
+    "i18n:empreintes": "node scripts/i18n-empreintes.mjs"
   },
   "dependencies": {
     "dns-packet": "5.6.1",

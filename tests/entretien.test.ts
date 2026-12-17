@@ -5,6 +5,7 @@ import { tmpdir, userInfo } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterAll, describe, expect, it } from "vitest";
+import { REGLE_URGENCE_PORTE } from "../lib/pare-feu";
 import { membresTar, nomLong, texteSur } from "../scripts/lib/fichiers-publies.mjs";
 import {
   adresseDeLaSortie,
@@ -215,6 +216,10 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       action: { mitigate: { action: "deny" } },
     };
     expect(argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(refuse)))).toBeNull();
+    // The rule (b) of the code, as docs/urgence.md, section 3.1, restores it (it spares Google's robots by agent and network).
+    expect(
+      argumentsRefuses(mettre("rule_urgence_b_exemple", "--data", JSON.stringify(REGLE_URGENCE_PORTE))),
+    ).toBeNull();
     expect(
       argumentsRefuses(
         mettre("rule_urgence_b_exemple", "--condition", '{ "value": "/", "op": "pre", "type": "path" }'),

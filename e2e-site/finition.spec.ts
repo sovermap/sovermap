@@ -199,8 +199,8 @@ test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin,
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(lueur).toBeVisible();
-  // Half the radius it had, at 0.6 of its strength (chantier 7, E.3).
-  expect(await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity])).toEqual([461, "0.6"]);
+  // Half the radius it had, at 0.36 of its strength: 0.6 of the 0.6 it had (chantier 8, E.1).
+  expect(await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity])).toEqual([461, "0.36"]);
   await page.mouse.move(300, 300);
   await page.mouse.move(420, 360, { steps: 4 });
   await expect.poll(() => lueur.evaluate((e) => (e as HTMLElement).style.transform)).toContain("420px");
