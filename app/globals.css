@@ -1954,11 +1954,15 @@
     pointer-events: none;
   }
 
+  /* The whole inset is the territory's place on the map: a click anywhere in it (in the sea of Guadeloupe, between its two
+     islands, as on the island) chooses the territory, not only on the shape's own pixels. */
   .carte-encart {
     fill: none;
     stroke: var(--color-trait-fort);
     stroke-width: 1px;
     vector-effect: non-scaling-stroke;
+    pointer-events: all;
+    cursor: pointer;
   }
 
   /* Printing a record (point 13, § 10): the content alone; the skip link, the header and its navigation, the footer,
@@ -2560,6 +2564,11 @@ a.etiquette-pays:focus-visible {
 [data-zoom="oui"] .carte-terr[data-outre="oui"] .carte-terr-forme[data-focus="non"],
 [data-zoom="oui"] .carte-terr[data-outre="oui"] .carte-regions {
   visibility: hidden;
+}
+/* The insets of the other territories, while one overseas région is open and the map zoomed on it: not drawn, so not to be
+   clicked either. */
+[data-zoom="oui"] .carte-terr[data-outre="oui"] .carte-encart[data-focus="non"] {
+  pointer-events: none;
 }
 /* The régions around the one that is open: pale, still there to be chosen. */
 .carte-terr[data-niveau="departement"] .carte-terr-forme[data-focus="non"] {

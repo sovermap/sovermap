@@ -52,6 +52,12 @@ const listeVientDeLIndex = (dep: string | null, depart: Choix, communesDuDepart:
 /** French alphabetical order, with one collator for all the sorts (`localeCompare(…, "fr")` builds one per call). */
 const COLLATEUR = new Intl.Collator("fr");
 const parNom = (a: string, b: string) => COLLATEUR.compare(a, b);
+/** What the map answers to: a département's shape, or the inset that holds an overseas one (the whole inset, not only the island's pixels). */
+const elementDeCarte = (cible: EventTarget | null): SVGElement | null =>
+  cible instanceof SVGPathElement || (cible instanceof SVGRectElement && cible.dataset["encart"] !== undefined)
+    ? cible
+    : null;
+const codeDe = (forme: SVGElement): string | undefined => forme.dataset["dep"] ?? forme.dataset["encart"];
 const DUREE_CADRAGE = 420;
 const MARGE_REGION = 0.1;
 const MARGE_DEPARTEMENT = 0.45;
@@ -157,6 +163,7 @@ export function CarteDescenteClient({
     const contour = svg.querySelector(".carte-contour");
     const choisi = svg.querySelector(".carte-choix");
     const formes = [...svg.querySelectorAll<SVGPathElement>("path[data-dep]")];
+    const encarts = [...svg.querySelectorAll<SVGRectElement>("rect[data-encart]")];
     let vue: Vue = (() => {
       const [x = 0, y = 0, w = plan.l] = (svg.getAttribute("viewBox") ?? "").split(" ").map(Number);
       return { x, y, w };
@@ -259,6 +266,10 @@ export function CarteDescenteClient({
         // The insets of the overseas départements (a three-digit code) sit on the plan beside metropolitan France.
         if (dedans && (f.dataset["dep"]?.length ?? 0) === 3) outre = true;
       }
+      for (const r of encarts) {
+        const focus = c.region === null || r.dataset["reg"] === c.region ? "oui" : "non";
+        if (r.dataset["focus"] !== focus) r.dataset["focus"] = focus;
+      }
       const marque = outre ? "oui" : "non";
       if (svg.dataset["outre"] !== marque) svg.dataset["outre"] = marque;
       tracer(choisi, c.dep === null ? [] : [c.dep]);
@@ -266,8 +277,8 @@ export function CarteDescenteClient({
     dessiner(choixRef.current);
 
     /** The territory a shape stands for now: its département when it is in the chosen région, its région otherwise. */
-    const territoireDe = (forme: SVGPathElement): { x: TerritoireCarte; codes: string[] } | null => {
-      const code = forme.dataset["dep"];
+    const territoireDe = (forme: SVGElement): { x: TerritoireCarte; codes: string[] } | null => {
+      const code = codeDe(forme);
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return null;
       const c = choixRef.current;
@@ -350,8 +361,8 @@ export function CarteDescenteClient({
         return;
       }
       if (e.pointerType !== "mouse") return;
-      const cible = e.target instanceof SVGPathElement ? e.target : null;
-      const info = cible === null || cible.dataset["dep"] === undefined ? null : territoireDe(cible);
+      const cible = elementDeCarte(e.target);
+      const info = cible === null ? null : territoireDe(cible);
       if (info === null) {
         if (survole !== "") cacherBulle();
         return;
@@ -410,8 +421,8 @@ export function CarteDescenteClient({
     const surClic = (e: MouseEvent) => {
       // The second click of a double click chooses nothing: the double click zooms.
       if (ignorerClic || e.detail > 1) return;
-      const cible = e.target instanceof SVGPathElement ? e.target : null;
-      const code = cible?.dataset["dep"];
+      const cible = elementDeCarte(e.target);
+      const code = cible === null ? undefined : codeDe(cible);
       const dep = code === undefined ? undefined : depParCode.get(code);
       if (dep === undefined) return;
       if ((e as PointerEvent).pointerType === "mouse") {
