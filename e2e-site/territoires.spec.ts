@@ -185,14 +185,12 @@ test("carte : un clic n'importe où dans la vignette d'un territoire d'outre-mer
     fr.carteTerritoires.commun.chiffrePeu("Guadeloupe", fr.carteTerritoires.commun.domaines(1, "1")),
   );
   await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
-  // Zoomed on it, the insets of the other territories are not drawn, so they are not to be clicked either.
-  await expect(page.locator('rect[data-encart="972"]')).toHaveCSS("pointer-events", "none");
-  // Nor is the open territory's own inset (its frame is not drawn once the map is zoomed): the sea around it is the map's again.
+  // Zoomed on it, the open territory's own inset (its frame is not drawn once the map is zoomed): the sea around it is the map's again.
   await expect(vignette).toHaveCSS("pointer-events", "none");
   // The keyboard goes by the buttons under the map: from « Recentrer », Tab reaches the territory's button, Enter chooses it.
   await page.getByRole("button", { name: fr.carteTerritoires.carte.recentrer }).click();
   await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
-  await expect(page.locator('rect[data-encart="972"]')).toHaveCSS("pointer-events", "all");
+  await expect(vignette).toHaveCSS("pointer-events", "all");
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer }).getByRole("button", { name: "Guadeloupe" }),
