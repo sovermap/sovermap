@@ -264,6 +264,7 @@ describe("scanRenvoisInternes", () => {
       "tests/private-scan.test.ts",
       "pipeline/source.ts",
       ".github/workflows/collecte.yml",
+      "next.config.ts",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(false);
       expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
@@ -274,6 +275,6 @@ describe("scanRenvoisInternes", () => {
   });
 
   it("keeps the files not yet cleaned in a short named list, to remove in one stroke", () => {
-    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(2);
+    expect(RENVOIS_INTERNES_PAS_ENCORE_NETTOYES).toHaveLength(3);
   });
 });

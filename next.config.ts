@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   // Switched off, so that Vercel's image service never answers before the production door (lib/porte.ts).
   images: { unoptimized: true },
   experimental: {
-    // Every build starts cold: a restored build cache once served a stale stylesheet
+    // Every build starts cold: a restored build cache once served a stale stylesheet in another project of the owner
     // (specs/001-sovermap/pieges-connus.md).
     turbopackFileSystemCacheForBuild: false,
     // Two root layouts, one per language (app/(fr)/, app/(en)/en/): an address no route serves, the closed door's
