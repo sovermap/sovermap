@@ -3121,3 +3121,23 @@ a.etiquette-pays:focus-visible {
     display: none;
   }
 }
+
+/* Territories' map, proposal A (chantier 8, F): the panel at the right of the frame, the list under the figures. The panel is as
+   tall as the frame, never taller: its list scrolls inside it, so that nothing hangs under the map. Régions' borders: a plain
+   ink line; the medallions: framed squares in a row under the map. */
+@media (min-width: 62rem) {
+  .carte-descente {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .carte-panneau {
+    contain: size;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+  /* The whole frame stays on a screen: the map is as high as 78 % of it at most, never letterboxed (its width follows). */
+  .carte-terr {
+    width: min(100%, 83.7vh, 55.8rem);
+    margin-inline: auto;
+  }
+}
