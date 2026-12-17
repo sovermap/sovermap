@@ -1504,7 +1504,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ],
     ["For the legal texts: ", { lien: "Why it matters", vers: "/en/pourquoi-ca-compte" }, " and its sources."],
   ],
-  revision: REVISION_C5,
+  revision: REVISION_C8,
 });
 
 /**

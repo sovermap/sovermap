@@ -8,6 +8,7 @@ import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
 import { chemin, cheminFrancais, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
+import { DEPOT } from "@/lib/llms";
 import { indexingOpen, origineDuSite, servedVersion, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -273,7 +274,7 @@ export function jsonLdSite(origine: string): string {
         description: fr.site.definition,
         url: `${origine}/`,
         logo: `${origine}/apple-touch-icon.png`,
-        sameAs: [`https://github.com/${ORGANISATION}`, `https://github.com/${ORGANISATION}/sovermap`],
+        sameAs: [`https://github.com/${ORGANISATION}`, DEPOT],
       },
     ],
   };

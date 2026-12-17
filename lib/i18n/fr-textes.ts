@@ -1491,7 +1491,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ],
     ["Pour les textes de droit : ", { lien: "Pourquoi ça compte", vers: "/pourquoi-ca-compte" }, " et ses sources."],
   ],
-  revision: REVISION_C5,
+  revision: REVISION_C8,
 });
 
 /**
