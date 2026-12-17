@@ -323,10 +323,12 @@ export class CompteurServeurs {
     };
     const envois = somme(this.#envois.get(zone));
     const vu = envois < 8 ? 1 : Math.max(1, somme(this.#amont.get(zone)) / envois);
-    const retenu = this.#coutRetenu.get(zone);
+    const ancien = this.#coutRetenu.get(zone);
+    // A cost older than its 15 minutes is forgotten: a zone that costs again starts from what it costs now.
+    const retenu = ancien !== undefined && fin - ancien.seconde <= MEMOIRE_COUT_SECONDES ? ancien : undefined;
     if (vu > 1) this.#coutRetenu.set(zone, { cout: Math.max(vu, retenu?.cout ?? 1), seconde: fin });
-    if (retenu === undefined || fin - retenu.seconde > MEMOIRE_COUT_SECONDES) {
-      if (retenu !== undefined && vu <= 1) this.#coutRetenu.delete(zone);
+    if (retenu === undefined) {
+      if (ancien !== undefined && vu <= 1) this.#coutRetenu.delete(zone);
       return vu;
     }
     return Math.max(vu, retenu.cout);

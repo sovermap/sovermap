@@ -187,6 +187,26 @@ describe("the pace towards each authoritative server", () => {
     expect(c.resultat().amplifications).toEqual([{ zone: "a.exemple", envois: 20, amont: 50, parType: { A: 50 } }]);
   });
 
+  it("forgets a zone's old cost after its fifteen minutes, even when the zone costs again", () => {
+    const c = new CompteurServeurs((nom) => nom.split(".").slice(-2).join("."));
+    const t = Date.parse("2026-11-21T03:17:10.200Z");
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", t);
+    for (let i = 0; i < 50; i += 1) {
+      c.lire(ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `n${i}.sous.a.exemple.`));
+    }
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:17:13.000Z"))).toBe(2.5);
+    // Thirty-three minutes later the same zone costs 2 per question: the old 2.5 is not carried over, nor renewed.
+    const tard = Date.parse("2026-11-21T03:50:10.200Z");
+    for (let i = 0; i < 20; i += 1) c.noterEnvoi("a.exemple", tard);
+    for (let i = 0; i < 40; i += 1) {
+      const l = ligne("10", "192.0.2.53", i % 2 === 0 ? "a.exemple." : "sous.a.exemple.", `m${i}.sous.a.exemple.`);
+      c.lire(l.replace("T03:17:", "T03:50:"));
+    }
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:50:13.000Z"))).toBe(2);
+    // And a quiet minute after it keeps that new cost (2), not the old one renewed (2.5).
+    expect(c.cout("a.exemple", Date.parse("2026-11-21T03:52:00.000Z"))).toBe(2);
+  });
+
   it("holds back only the questions that would go to a busy server, and every question near the limit", () => {
     const t = Date.parse("2026-11-21T03:17:05.500Z");
     const zone = new CompteurServeurs();
