@@ -117,6 +117,12 @@ describe("the site's structured data (D.7, H.3)", () => {
     });
   });
 
+  it("says the same in English on the English pages: the description and the definition", () => {
+    const graphe = (JSON.parse(jsonLdSite("https://sovermap.com", "en")) as { "@graph": Record<string, unknown>[] })["@graph"];
+    expect(graphe[0]?.["description"]).toBe(en.site.description);
+    expect(graphe[1]?.["description"]).toBe(en.site.definition);
+  });
+
   it("names no person: the publisher is named on the legal notices only (the owner's point 05)", () => {
     expect(jsonLdSite("https://sovermap.com")).not.toMatch(/Person|author|founder|employee/);
   });
