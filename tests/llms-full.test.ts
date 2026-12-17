@@ -21,12 +21,12 @@ describe("/llms-full.txt", () => {
   });
 
   it("opens with the sentence that defines Sovermap, then holds French, then English", () => {
-    expect(texte.startsWith("# Sovermap\n\n> Sovermap est un site indépendant qui mesure chaque jour")).toBe(true);
+    expect(texte.startsWith("# Sovermap\n\n> Sovermap est un instrument de mesure public")).toBe(true);
     const fr = texte.indexOf("\n## Français\n");
     const en = texte.indexOf("\n## English\n");
     expect(fr).toBeGreaterThan(0);
     expect(en).toBeGreaterThan(fr);
-    expect(texte.slice(en)).toContain("> Sovermap is an independent site that measures every day");
+    expect(texte.slice(en)).toContain("> Sovermap is a public measuring instrument");
   });
 
   it("holds the six pages in each language, in order, from the words of the pages themselves", () => {

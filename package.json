@@ -2,7 +2,7 @@
   "name": "sovermap",
   "version": "0.1.0",
   "private": true,
-  "description": "Sovermap · Qui héberge l’État ? Mesure ouverte et quotidienne de l’hébergement des sites publics français.",
+  "description": "Sovermap · Qui héberge l’État ? Instrument de mesure public : chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français.",
   "license": "EUPL-1.2",
   "author": "",
   "type": "module",
