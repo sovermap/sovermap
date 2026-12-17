@@ -147,11 +147,6 @@ function toutEntiere(
   ).toBeLessThanOrEqual(0.1);
 }
 
-// The globe stands still: its drift would flood the film with frames, and it is left out of the comparison anyway.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => (window.__sovermapSansDerive = true));
-});
-
 for (const [depuis, vers] of TRAJETS) {
   test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");

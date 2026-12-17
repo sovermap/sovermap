@@ -4,8 +4,8 @@
 // point (a short gap, no line); when that spot is taken, it goes farther and a thin leader line joins it to its point.
 // Never two plates overlap, never a plate covers a point, a leader line never crosses another one nor a plate, and a
 // plate looks for a spot off the threads. Once placed, it keeps the way it was placed (its direction and its distance)
-// while it covers neither a plate nor a point: a thread that comes under it is no reason to move (the globe swings by
-// itself at rest, and nothing jumps by itself). The labels follow their points and change place only when something
+// while it covers neither a plate nor a point: a thread that comes under it is no reason to move (nothing jumps by
+// itself). The labels follow their points and change place only when something
 // comes in their way.
 
 export type Point = { x: number; y: number };
@@ -101,7 +101,7 @@ export type Cadre = { largeur: number; hauteur: number; basLibre: number; haut?:
  * rather than over the sphere. The first of the list (France, or the plate that has the keyboard focus) is served before
  * all; then the plates that hold a spot keep it before the others look for one: a plate that comes into view never pushes
  * away one that is read. A plate that finds no spot at all is left out (the table below the scene lists every country).
- * `fige` (the globe swings by itself): a plate that was not there does not come.
+ * `fige` (the globe has not been touched): a plate that was not there does not come.
  */
 export function placer(ancres: readonly Ancre[], fils: readonly Point[][], cadre: Cadre, memoire: Memoire, centre: Point, fige = false): Place[] {
   const points = ancres.map((a) => ({ x: a.x, y: a.y }));
