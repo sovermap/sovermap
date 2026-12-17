@@ -170,6 +170,10 @@ export const llms: typeof Francais.llms = {
       "those that serve the measured sites, their chain of ownership, the country of their headquarters",
     ],
     territoires: ["The territories", "the sites of the regions, departments, communes and groups of communes"],
+    enjeux: [
+      "What is at stake",
+      "the law, the economy and geopolitics around the hosting of public sites, and what Sovermap does not conclude from it",
+    ],
   },
   ferme: "Sovermap is not yet open to robots.",
   complet: {

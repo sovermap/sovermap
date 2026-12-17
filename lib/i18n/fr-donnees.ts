@@ -173,6 +173,10 @@ export const llms = {
       "ceux qui servent les sites mesurés, leur chaîne de propriété, le pays de leur siège",
     ],
     territoires: ["Les territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
+    enjeux: [
+      "Les enjeux",
+      "le droit, l’économie et la géopolitique autour de l’hébergement des sites publics, et ce que Sovermap n’en conclut pas",
+    ],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
   /** /llms-full.txt (chantier 6, H.4): the main pages in one text; it holds no figure of the day, and says where it is. */

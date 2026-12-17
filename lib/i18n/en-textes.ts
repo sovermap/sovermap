@@ -1366,7 +1366,7 @@ export const planDuSite: PageDeTexte = soignee({
   court: "Site map",
   titre: "Site map",
   description:
-    "All of Sovermap’s pages: the data (the Atlas, the ministries, the operators, the territories, the procedures, the journal), the method and the site.",
+    "All of Sovermap’s pages: the data (the Atlas, the ministries, the companies and organisations, the territories, the procedures, the journal), the method and the site.",
   chapo: "All of Sovermap’s pages, by section.",
   sections: [
     {
@@ -1573,7 +1573,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "cloud-act",
-    question: "What does the CLOUD Act say about public websites served by a company of the United States?",
+    question: "What does the CLOUD Act say about public websites served by an operator whose retained headquarters is in the United States?",
     blocs: [
       {
         paragraphe: [
@@ -1606,7 +1606,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
       },
       {
         paragraphe: [
-          "The “Cloud au centre” doctrine (rule R9) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and today the published data do not link the qualification to the company: the layer says so. The texts are in ",
+          "The “Cloud au centre” doctrine (rule R9 of the DINUM) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and today the published data do not link the qualification to the company: the layer says so. The texts are in ",
           { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
           ".",
         ],
@@ -1766,16 +1766,44 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     ],
   },
   {
+    ancre: "sources-des-donnees",
+    question: "Where does Sovermap’s data come from?",
+    blocs: [
+      {
+        paragraphe: [
+          "From the public DNS, which is the open directory of the internet, and from public lists and registers: the official lists of public domains and their attachment, the registers of networks and of companies. Sovermap visits none of the sites it measures. The page ",
+          { lien: "Sources and licences", vers: "/en/sources" },
+          " gives each source and its licence; the page ",
+          { lien: "The method", vers: "/en/methode" },
+          " says how they are used.",
+        ],
+      },
+    ],
+  },
+  {
     ancre: "donnees",
     question: "Is the data free to use, and how do I cite it?",
     blocs: [
       {
         paragraphe: [
           "Yes: the data can be reused freely (Licence Ouverte 2.0, except the organisation names taken from the RIPE database, which stay under its terms) and the code is under the EUPL 1.2 licence. The page ",
-          { lien: "The open data", vers: "/en/donnees" },
+          { lien: "Open data", vers: "/en/donnees" },
           " gives the day’s files in CSV and JSON, with their checksums. The page ",
           { lien: "Cite Sovermap", vers: "/en/citer" },
           " gives the reference to write, for the site, for a figure and for the data.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "donnee-fausse",
+    question: "A figure looks wrong: what can I do?",
+    blocs: [
+      {
+        paragraphe: [
+          "Report it. The page ",
+          { lien: "Report an error", vers: "/en/corrections" },
+          " says how to do it, what happens next and the right of reply. If the error is confirmed, the data is corrected at the next collection, and the correction is dated.",
         ],
       },
     ],
@@ -1817,7 +1845,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
       "Sovermap’s published data, state of ",
       { donnee: "jour" },
       " (",
-      { lien: "The open data", vers: "/en/donnees" },
+      { lien: "Open data", vers: "/en/donnees" },
       ").",
     ],
     [
@@ -1858,7 +1886,7 @@ export const citer: PageDeTexte = soignee({
         {
           paragraphe: [
             "It gives the source, the date of the published state and the licence, as the Licence Ouverte 2.0 asks. It must not suggest that Sovermap, or the producers of its sources, endorse your work. The files themselves are on the page ",
-            { lien: "The open data", vers: "/en/donnees" },
+            { lien: "Open data", vers: "/en/donnees" },
             ".",
           ],
         },
@@ -1943,7 +1971,7 @@ export const citer: PageDeTexte = soignee({
       ", field ",
       { valeur: "citer" },
       ", and the page ",
-      { lien: "The open data", vers: "/en/donnees" },
+      { lien: "Open data", vers: "/en/donnees" },
       ".",
     ],
   ],

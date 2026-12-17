@@ -35,6 +35,6 @@ for (const [prefixe] of [[""], ["/en"]] as const) {
     await expect(section).toContainText(prefixe === "" ? "Siège de la société" : "Headquarters of the company");
     await expect(
       page.locator("nav[aria-label='" + (prefixe === "" ? fr.pays.voirAussi : en.pays.voirAussi) + "'] a"),
-    ).toHaveCount(2);
+    ).toHaveCount(3);
   });
 }

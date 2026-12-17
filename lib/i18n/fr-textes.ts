@@ -1347,7 +1347,7 @@ export const planDuSite: PageDeTexte = soignee({
   court: "Plan du site",
   titre: "Plan du site",
   description:
-    "Toutes les pages de Sovermap : les données (l’Atlas, les ministères, les exploitants, les territoires, les démarches, le journal), la méthode et le site.",
+    "Toutes les pages de Sovermap : les données (l’Atlas, les ministères, les sociétés et organismes, les territoires, les démarches, le journal), la méthode et le site.",
   chapo: "Toutes les pages de Sovermap, par rubrique.",
   sections: [
     {
@@ -1559,7 +1559,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
   },
   {
     ancre: "cloud-act",
-    question: "Que dit le CLOUD Act des sites publics servis par une société des États-Unis ?",
+    question: "Que dit le CLOUD Act des sites publics servis par un exploitant dont le siège retenu est aux États-Unis ?",
     blocs: [
       {
         paragraphe: [
@@ -1752,16 +1752,44 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     ],
   },
   {
+    ancre: "sources-des-donnees",
+    question: "D’où viennent les données de Sovermap ?",
+    blocs: [
+      {
+        paragraphe: [
+          "Du DNS public, qui est l’annuaire ouvert d’Internet, et de listes et de registres publics : les listes officielles des domaines publics et de leur rattachement, les registres des réseaux et des sociétés. Sovermap ne visite aucun des sites mesurés. La page ",
+          { lien: "Sources et licences", vers: "/sources" },
+          " donne chaque source et sa licence ; la page ",
+          { lien: "La méthode", vers: "/methode" },
+          " dit comment elles servent.",
+        ],
+      },
+    ],
+  },
+  {
     ancre: "donnees",
     question: "Les données sont-elles libres, et comment les citer ?",
     blocs: [
       {
         paragraphe: [
           "Oui : les données se réutilisent librement (Licence Ouverte 2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions) et le code est sous licence EUPL 1.2. La page ",
-          { lien: "Les données", vers: "/donnees" },
+          { lien: "Données ouvertes", vers: "/donnees" },
           " donne les fichiers du jour en CSV et en JSON, avec leurs sommes de contrôle. La page ",
           { lien: "Citer Sovermap", vers: "/citer" },
           " donne la référence à écrire, pour le site, pour un chiffre et pour les données.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "donnee-fausse",
+    question: "Une donnée me semble fausse : que faire ?",
+    blocs: [
+      {
+        paragraphe: [
+          "La signaler. La page ",
+          { lien: "Signaler une erreur", vers: "/corrections" },
+          " dit comment le faire, ce qui se passe ensuite et le droit de réponse. Si l’erreur est confirmée, la donnée est corrigée à la collecte suivante, et la correction est datée.",
         ],
       },
     ],
@@ -1803,7 +1831,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
       "Les données publiées de Sovermap, état du ",
       { donnee: "jour" },
       " (",
-      { lien: "Les données", vers: "/donnees" },
+      { lien: "Données ouvertes", vers: "/donnees" },
       ").",
     ],
     [
@@ -1840,7 +1868,7 @@ export const citer: PageDeTexte = soignee({
         {
           paragraphe: [
             "Elle donne la source, la date de l’état publié et la licence, comme la Licence Ouverte 2.0 le demande. Elle ne doit pas laisser croire que Sovermap, ou les producteurs de ses sources, approuvent votre travail. Les fichiers eux-mêmes sont sur la page ",
-            { lien: "Les données", vers: "/donnees" },
+            { lien: "Données ouvertes", vers: "/donnees" },
             ".",
           ],
         },
@@ -1925,7 +1953,7 @@ export const citer: PageDeTexte = soignee({
       ", champ ",
       { valeur: "citer" },
       ", et la page ",
-      { lien: "Les données", vers: "/donnees" },
+      { lien: "Données ouvertes", vers: "/donnees" },
       ".",
     ],
   ],
