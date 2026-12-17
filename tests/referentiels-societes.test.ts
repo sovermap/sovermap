@@ -4117,10 +4117,10 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
     );
     // The sheet 58 carries the owner's decision of 10/12/2026 for a document that a robots.txt closes to robots.
     expect(registre).toContain("**Décision du 10/12/2026 (réponse du propriétaire à la question à cliquer du lot 11");
-    // Who did what is the same everywhere: downloaded by the owner, read by Claude Code, never by a robot.
+    // Who did what is the same everywhere: downloaded by the owner, read by hand, never by a robot.
     expect(registre).toContain("téléchargés à la main par le propriétaire et posés dans `entrees`");
     expect(readFileSync("docs/methode.md", "utf8")).toContain(
-      "téléchargés à la main par le propriétaire et lus par Claude Code",
+      "téléchargés à la main par le propriétaire et lus un à un",
     );
   });
 

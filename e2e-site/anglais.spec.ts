@@ -106,7 +106,7 @@ for (const [chemin, titre] of PAGES) {
   });
 }
 
-// The text pages (E.6), in English: their sources, the day of their revision in English, the AI line on the four pages that have it.
+// The text pages (E.6), in English: their sources and the day of their revision in English, only where they are asked for.
 for (const p of PAGES_DE_TEXTE) {
   test(`anglais, texte : ${p.chemin} donne ses sources et sa date seulement s'il le doit`, async ({ page }) => {
     await page.goto(p.chemin);

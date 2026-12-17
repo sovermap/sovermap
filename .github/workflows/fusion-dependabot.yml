@@ -4,7 +4,7 @@ name: Fusion automatique de Dependabot
 # for npm that is a patch or a minor version (a security update that is not a major one included) gets GitHub's
 # automatic merge, in squash: GitHub merges it only once every required check of main's ruleset is green. This workflow
 # merges nothing itself, never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may
-# not touch .github/workflows/: GitHub would turn the automatic merge off without a word; Claude Code merges those).
+# not touch .github/workflows/: GitHub would turn the automatic merge off without a word; the maintainer merges those).
 # What the required checks hold for a pull request of Dependabot (the fresh review of PR 26): the CI runs in full
 # (« check »: lint, types, tests, npm audit; « e2e-public »); « mots-interdits » reads its list (a run started by
 # Dependabot gets Dependabot's secrets only: PRIVE_MOTS is written there too, scripts/entretien/secret-dependabot.mjs);
@@ -13,7 +13,7 @@ name: Fusion automatique de Dependabot
 # package-lock.json and the pull request's title (« Bump … from … to … »). The delay of 7 days is Dependabot's own
 # (.github/dependabot.yml); a security update is never delayed, and never waits for a fresh review (chantier 6, B.6) unless it
 # touches the collection: dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild, fsevents and @esbuild/* are what its code runs on (pipeline/ and its runtime dependencies in
-# package-lock.json), so an update of one of them gets no automatic merge, and waits for the day's publication and a real trial (rule 0.5), merged by Claude Code. Its merge starts no workflow (an event of
+# package-lock.json), so an update of one of them gets no automatic merge, and waits for the day's publication and a real trial (rule 0.5), merged by the maintainer. Its merge starts no workflow (an event of
 # GITHUB_TOKEN): the daily run of the deployment ships it (deploiement.yml), and the daily check says what waits (a
 # pull request of Dependabot whose automatic merge is off while this file exists, or open for more than 14 days:
 # scripts/controle/controle.mjs). Never « pull_request_target »; no checkout; no code of the pull request runs.

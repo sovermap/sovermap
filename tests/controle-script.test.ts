@@ -396,7 +396,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
     expect(String(creee?.corps?.["body"])).toContain("dépassé le seuil de 7,0 Go (sa limite chez GitHub : 10,0 Go)");
-    // Over 70 %: the e-mail carries the phrase to say to Claude Code (docs/quotas.md).
+    // Over 70 %: the e-mail carries the phrase to say in the work session (docs/quotas.md).
     expect(plein.sortie).toContain("alerte=true");
     expect(plein.sortie).toContain("applique l'urgence du quota");
     // No live figure in the sentence: a figure that moves would make each daily comment « new », an e-mail a day.
