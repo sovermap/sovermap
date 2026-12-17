@@ -53,7 +53,7 @@ export async function PageMinisteres({ langue }: PropsPage) {
         {t.titre}
       </h1>
       <p className="chapo">{t.chapo}</p>
-      {/* The démarches' page (C.8, D.2) is reached from here, not from the navigation, which keeps its seven items; only
+      {/* The démarches' page (C.8, D.2) is also reached from here, but only
           once their index is published, so that the link never leads to « not found ». */}
       {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
         <p className="releve-note">

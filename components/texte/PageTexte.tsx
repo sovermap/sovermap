@@ -98,7 +98,7 @@ export function PageTexte({
       : null;
   return (
     <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
-      <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
+      <FilAriane langue={langue} miettes={[{ nom: page.court, chemin: page.chemin }]} />
       {questions === null ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />
       )}
