@@ -1,6 +1,5 @@
 // The words of the text pages in English (part E; plan K, step 2): lib/i18n/fr-textes.ts page for page, section for
-// section, block for block, segment for segment, in the same order and under the same exports. Translated by the AI
-// that wrote the French texts. Each
+// section, block for block, segment for segment, in the same order and under the same exports. Each
 // address is the French one after /en (spec.md, EX-26). The three legal pages (Report an error, Privacy, Legal
 // notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
@@ -1039,7 +1038,7 @@ export const methode: PageDeTexte = soignee({
               "When the collection’s resolver does not answer for a domain, the collection asks Quad9, a public resolver, the same questions before counting the domain as failed: its answer is kept and says its path (“quad9”, on the record and in the open data, instead of “knot-local”, the collection’s own resolver). A “the name does not exist” answer from Quad9 is never kept (it blocks some domains that way). The collection stops only if 15% of the domains still fail after this fallback. The fallback is limited: at most 800 are asked to Quad9 per half of the collection, and it is suspended for ten minutes when ten domains in a row get no answer; beyond that, a failing domain is counted as failed at once.",
             ],
             [
-              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the Quality page publishes the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), which are then examined.",
+              "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), are published in the open data, then examined.",
             ],
           ],
         },

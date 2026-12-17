@@ -16,3 +16,9 @@
 /en/qualite
 /radiographie/service.example
 /en/radiographie/service.example
+# 17/12/2026 : les pages Qualité et Données ne montrent plus le débit vers les serveurs ni la façon dont une source est
+# lue ; elles sont plus courtes que sur main.
+/qualite
+/en/qualite
+/donnees
+/en/donnees

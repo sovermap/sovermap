@@ -70,7 +70,7 @@ describe("the automatic merge of Dependabot", () => {
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
   });
 
-  it("leaves to Claude Code an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
+  it("leaves to the maintainer an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
     const lire = travail("lire");
     // The names reach a script through the environment only, split and trimmed, compared exactly; an empty list is « yes ».
     expect(lire).toContain("NOMS: ${{ steps.metadonnees.outputs.dependency-names }}");

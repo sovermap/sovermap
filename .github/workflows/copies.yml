@@ -138,7 +138,7 @@ jobs:
     uses: $/.github/workflows/alerte.yml
     with:
       objet: Copie épinglée à renouveler
-      corps: "Une copie que la collecte épingle a une version plus récente (image du résolveur, liste des suffixes publics ou code officiel géographique).\nOuvre Claude Code dans sovermap et écris : regarde l'issue n° ${{ needs.signaler.outputs.nouvelle }}."
+      corps: "Une copie que la collecte épingle a une version plus récente (image du résolveur, liste des suffixes publics ou code officiel géographique).\nDans ta session de travail du dépôt, écris : regarde l'issue n° ${{ needs.signaler.outputs.nouvelle }}."
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

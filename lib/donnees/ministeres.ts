@@ -14,6 +14,19 @@ export function estUnMinistere(nom: string): boolean {
   return /^Ministère\b/.test(nom);
 }
 
+/**
+ * A ministry's short name, for a narrow header: the official name without « Ministère de la », « Ministère des »,
+ * « Ministère de l’ », « Ministère du » or « Ministère de », cut at its first comma, its « et des » made « et » (« Ministère de la Transition
+ * écologique, de la Biodiversité… » gives « Transition écologique »). A name that does not start so (« Premier
+ * ministre ») stays whole. The official name stays where the page names the ministry in full (chantier 8, D.2).
+ */
+export function nomCourt(nom: string): string {
+  const reste = nom.replace(/^Ministère (?:de la |de l['’]|des |du |de )/u, "");
+  if (reste === nom) return nom;
+  const premier = (reste.split(",")[0] ?? reste).replace(/ et (?:des |du |de la |de l['’]|de )/u, " et ").trim();
+  return premier === "" ? nom : premier.charAt(0).toLocaleUpperCase("fr") + premier.slice(1);
+}
+
 /** A ministry's address: its name without accents, apostrophes or spaces (« ministere-de-la-culture »), 90 characters. */
 export function slugMinistere(nom: string): string {
   const s = nom

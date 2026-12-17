@@ -1,9 +1,8 @@
-// /ministeres/comparer, in French: the page itself is components/pages/Comparer.tsx, which receives its language.
+// /ministeres/comparer, in French: the page itself is components/pages/Comparer.tsx, which receives its language. The form alone.
 import { metadonneesComparer, PageComparer } from "@/components/pages/Comparer";
-import type { PropsRoute } from "@/components/pages/proprietes";
 
 export const metadata = metadonneesComparer("fr");
 
-export default function Page(props: PropsRoute) {
-  return <PageComparer langue="fr" {...props} />;
+export default function Page() {
+  return <PageComparer langue="fr" />;
 }
