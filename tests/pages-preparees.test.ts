@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { A_LA_DEMANDE } from "@/lib/cache";
+import { A_LA_DEMANDE, ROUTES_A_LA_DEMANDE } from "@/lib/cache";
 import { adresseDe, codeDeLaPage, codeDesMetadonnees, fichiers } from "./pages-du-site";
 
 /** What would make a page computed at each visit. */
@@ -48,8 +48,15 @@ describe("the pages prepared at build", () => {
     }
   });
 
-  it("come with every route of the site's files, prepared at build too", () => {
-    for (const fichier of fichiers("route.ts")) {
+  it("come with every route of the site's files, prepared at build too, but the ones computed when asked", () => {
+    const routes = fichiers("route.ts");
+    expect(
+      routes
+        .filter((f) => ROUTES_A_LA_DEMANDE.includes(adresseDe(f)))
+        .map(adresseDe)
+        .sort(),
+    ).toEqual([...ROUTES_A_LA_DEMANDE, ...ROUTES_A_LA_DEMANDE].sort());
+    for (const fichier of routes.filter((f) => !ROUTES_A_LA_DEMANDE.includes(adresseDe(f)))) {
       expect(readFileSync(fichier, "utf8"), fichier).toContain('export const dynamic = "force-static";');
     }
   });

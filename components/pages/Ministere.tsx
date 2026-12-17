@@ -5,6 +5,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
+import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { LienDuSite } from "@/components/texte/LienDuSite";
@@ -99,7 +100,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
       <p className="releve-note">
-        <Link href={chemin(langue, `/ministeres/comparer?a=${m.slug}`)} prefetch={false}>
+        <Link href={adresseComparer(langue, m.slug)} prefetch={false}>
           {t.comparer.lienDepuis}
         </Link>
       </p>

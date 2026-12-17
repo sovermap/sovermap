@@ -22,7 +22,7 @@ const PAGES: [string, string][] = [
   ["/en/societes/hebergeur-fr", "Hébergeur Exemple"],
   ["/en/ministeres", en.ministeres.titre],
   ["/en/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
-  ["/en/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", en.ministeres.comparer.titre],
+  ["/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple", en.ministeres.comparer.titre],
   ["/en/demarches", en.demarches.titre],
   ["/en/journal", en.journal.titre],
   ["/en/journal/2026-11-21", en.journal.jour(dateEn("2026-11-21"))],
@@ -353,12 +353,18 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  // What the day's data decides is a 307, as in French: a ministry the day's list does not have (trap 94).
+  // The old address of the comparison, with its query, leads to the page of its pair (a 307: the day's list decides, trap 94).
   {
-    const reponse = await request.get("/en/ministeres/comparer?a=inconnu", { maxRedirects: 0 });
+    const reponse = await request.get(
+      "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",
+      { maxRedirects: 0 },
+    );
     expect(reponse.status()).toBe(307);
-    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
-    expect(cible.pathname + cible.search).toBe("/en/ministeres/comparer");
+    const suite = await request.get(
+      "/en/ministeres/comparer?a=ministere-du-second-exemple&b=ministere-de-l-exemple",
+    );
+    expect(new URL(suite.url()).pathname).toBe("/en/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple");
+    expect(suite.status()).toBe(200);
   }
   for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {
     expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);

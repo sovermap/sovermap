@@ -12,7 +12,7 @@ export const PAGES: [string, string][] = [
   ["/societes/hebergeur-fr", "Hébergeur Exemple"],
   ["/ministeres", fr.ministeres.titre],
   ["/ministeres/ministere-de-l-exemple", "Ministère de l’Exemple"],
-  ["/ministeres/comparer?a=ministere-de-l-exemple&b=ministere-du-second-exemple", fr.ministeres.comparer.titre],
+  ["/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple", fr.ministeres.comparer.titre],
   ["/demarches", fr.demarches.titre],
   ["/journal", fr.journal.titre],
   ["/journal/2026-11-21", fr.journal.jour("21/11/2026")],
