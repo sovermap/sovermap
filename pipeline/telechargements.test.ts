@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { FOURNISSEURS } from "./plages-fournisseurs";
 import type { Reponse, Telechargeur } from "./sources";
 import {
   releverManuel,
@@ -110,6 +111,54 @@ describe("the day's downloads", () => {
   it("says « en échec » when there is no copy at all", async () => {
     const r = await telechargerSources(faux({}), temporaire(), null, new Date(), SOURCES);
     expect(r.map((s) => s.etat)).toEqual(["en échec", "en échec"]);
+  });
+});
+
+describe("the providers' own ranges among the day's sources (card 80 and following)", () => {
+  const sources = SOURCES_DU_JOUR.filter((s) => FOURNISSEURS.some((f) => f.source === s.id));
+  const fichier = JSON.stringify({ regions: [{ region: "r", cidrs: [{ cidr: "192.0.2.0/24", tags: ["OCI"] }] }] });
+
+  it("downloads each provider's file once a week, at the address the link cites", () => {
+    expect(sources.map((s) => s.id)).toEqual(FOURNISSEURS.map((f) => f.source));
+    for (const s of sources) {
+      const f = FOURNISSEURS.find((x) => x.source === s.id);
+      expect(s.frequence).toBe("semaine");
+      expect(s.url).toBe(f?.url);
+      expect(s.fiche).toBe(f?.fiche);
+    }
+  });
+
+  it("keeps the file for six days and a half, then reads it again", async () => {
+    const hier = temporaire();
+    const adresses = Object.fromEntries(sources.map((s) => [s.url, fichier]));
+    await telechargerSources(faux(adresses), hier, null, new Date("2026-12-10T03:17:00Z"), sources);
+    const t = faux(adresses);
+    const sixJours = await telechargerSources(t, temporaire(), hier, new Date("2026-12-16T03:17:00Z"), sources);
+    expect(sixJours.every((s) => s.etat === "de la semaine")).toBe(true);
+    expect(t.demandes).toEqual([]);
+    const huitJours = await telechargerSources(t, temporaire(), hier, new Date("2026-12-18T03:17:00Z"), sources);
+    expect(huitJours.every((s) => s.etat === "du jour")).toBe(true);
+    expect(t.demandes).toEqual(sources.map((s) => s.url));
+  });
+
+  it("takes a page of errors, or an empty list, as a failure: the last copy serves, or none", async () => {
+    for (const mauvais of [
+      "<html>Erreur</html>",
+      JSON.stringify({ regions: [] }),
+      JSON.stringify({ regions: [{ cidrs: [] }] }),
+    ]) {
+      const r = await telechargerSources(
+        faux(Object.fromEntries(sources.map((s) => [s.url, mauvais]))),
+        temporaire(),
+        null,
+        new Date(),
+        sources,
+      );
+      expect(
+        r.every((s) => s.etat === "en échec"),
+        mauvais,
+      ).toBe(true);
+    }
   });
 });
 

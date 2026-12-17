@@ -53,6 +53,7 @@ import {
   lireCopiePerimetre,
 } from "../perimetre";
 import { ajouterEcarts, donneesPersonnelles, type Ecarts, textesAs } from "../personnelles";
+import { appliquerDeclarations, lireDeclarations, marqueurRegles, resumeDeclarations } from "../plages-fournisseurs";
 import {
   controleDu,
   type EtatRegleInterne,
@@ -316,8 +317,15 @@ type Referentiels = ReturnType<typeof referentiels>;
 // The classification context, from a folder of downloaded sources (today's or yesterday's).
 
 // IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules (brief B.7 bis), never
-// a move of the hosting.
-function contexteDe(dossier: string, ref: Referentiels, risDuJour: boolean, iptoasn: string): ContexteV1 {
+// a move of the hosting. So is the AS table of the day, with the links that the providers' own files corroborate
+// (pipeline/plages-fournisseurs.ts): a new file of a provider is never a move either.
+function contexteDe(
+  dossier: string,
+  ref: Referentiels,
+  risDuJour: boolean,
+  iptoasn: string,
+  tableAs: ReferentielAs = ref.tableAs,
+): ContexteV1 {
   const fichier = (id: string) => path.join(dossier, "sources", id);
 
   const texte = (id: string) => (existsSync(fichier(id)) ? readFileSync(fichier(id), "utf8") : "");
@@ -347,7 +355,7 @@ function contexteDe(dossier: string, ref: Referentiels, risDuJour: boolean, ipto
     cdn: ref.cdn,
     plages,
     coucheReseau: coucheReseauPubliable,
-    tableAs: ref.tableAs,
+    tableAs,
     societes: ref.societes,
     paysAs: paysDesAs(["ripencc", "arin", "apnic", "lacnic", "afrinic"].map((r) => texte(`rir-${r}`))),
     titulairesRipe: new Map(),
@@ -916,13 +924,21 @@ async function principal(): Promise<number> {
   if (veilleObs !== null && !(veilleObs.date < date)) {
     throw new Error(`veille du ${veilleObs.date} pour le jour du ${date} : jamais le jour comparé à lui-même`);
   }
+  // Today's context first: the providers' own files are read with today's IPtoASN and RIS (pipeline/plages-fournisseurs.ts),
+  // and the AS table they give serves yesterday's context too.
+  const risDuJour = source("ris-ipv4")?.etat === "du jour" && source("ris-ipv6")?.etat === "du jour";
+  const copieIptoasn = path.join(travail, "sources", "iptoasn");
+  const contexteBrut = contexteDe(travail, ref, risDuJour, copieIptoasn);
+  const { declarations, ecartes } = lireDeclarations(travail, contexteBrut.iptoasn, contexteBrut.ris, maintenant);
+  const { tableAs: tableAsDuJour, effets } = appliquerDeclarations(ref.tableAs, declarations);
+  const contexte = { ...contexteBrut, tableAs: tableAsDuJour };
   const { etat: veille, accords } =
     veilleObs === null || o.veille === undefined
       ? { etat: null, accords: new Map<string, AccordReporte>() }
       : veilleEtAccords(
           liste,
           veilleObs,
-          contexteDe(o.veille, ref, true, path.join(travail, "sources", "iptoasn")),
+          contexteDe(o.veille, ref, true, path.join(travail, "sources", "iptoasn"), tableAsDuJour),
           heure,
         );
   const controles: Controles = {
@@ -949,9 +965,6 @@ async function principal(): Promise<number> {
   };
 
   // Today's state.
-  const risDuJour = source("ris-ipv4")?.etat === "du jour" && source("ris-ipv6")?.etat === "du jour";
-  const copieIptoasn = path.join(travail, "sources", "iptoasn");
-  const contexte = contexteDe(travail, ref, risDuJour, copieIptoasn);
   const rapportJour = { erreurs: 0, reduits: 0 };
   const jour = construireEtat(liste, mesures, controles, contexte, heure, pannes, rapportJour);
 
@@ -1025,7 +1038,19 @@ async function principal(): Promise<number> {
 
   // The rules: the lists and referentials of the repository, and the date of the IPtoASN copy.
   // A suspended fourth rule changes the rules of the day (B.7 bis): its names coming back are never moves.
-  const regles = { ...ref.regles, iptoasn: source("iptoasn")?.date ?? null, sousZoneInterne: regleInterne.etat };
+  // The links the providers' files raised are a rule of the day, like the referentials: a change of them rebases the
+  // day. When the day could not read them all (no RIS table of the day, a file missing), the published ones are kept:
+  // a degraded day is never a day of new rules (its levels pass the usual hysteresis).
+  const fournisseurs: unknown =
+    risDuJour && ecartes.length === 0
+      ? marqueurRegles(effets)
+      : (publie?.meta.versions.regles["fournisseurs"] ?? marqueurRegles(effets));
+  const regles = {
+    ...ref.regles,
+    iptoasn: source("iptoasn")?.date ?? null,
+    sousZoneInterne: regleInterne.etat,
+    ...(Array.isArray(fournisseurs) && fournisseurs.length > 0 ? { fournisseurs } : {}),
+  };
   const reglesChangees = publie !== null && jsonStable(publie.meta.versions.regles) !== jsonStable(regles);
   // New rules without yesterday (the cache was lost): the records keep the published classification, so etat.json keeps
   // the published rules too, and the rebase happens on the next day that has a yesterday (brief B.7 bis).
@@ -1545,6 +1570,7 @@ async function principal(): Promise<number> {
     }.`,
     `- Sources lues de la veille ou en échec : ${etatJson.lecturesEnEchec}.`,
     `- Enregistrements réduits (schéma) : ${rapportJour.reduits} ; en erreur : ${rapportJour.erreurs}.`,
+    `- Plages publiées par les fournisseurs (fiches 80 et suivantes) : ${resumeDeclarations(declarations, effets, ecartes)}.`,
     `- IPtoASN (relevé manuel) : ${(() => {
       const ip = sources.find((s) => s.id === "iptoasn");
       const age = ageJours(ip?.date ?? null);

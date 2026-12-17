@@ -7,6 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import path from "node:path";
 import { lireDila } from "./dila";
 import { gunzipBorne } from "./gzip";
+import { FOURNISSEURS, lireFichier } from "./plages-fournisseurs";
 import type { Telechargeur } from "./sources";
 import { type IndexCommunes, lireListeCommunes, SANS_SIRENS, type Sirens, sirensDe } from "./territoires";
 import { validerListeFastly } from "./valider";
@@ -129,6 +130,17 @@ export const SOURCES: readonly Source[] = [
     frequence: "semaine",
     verifier: listeCommunes,
   },
+  // The ranges a provider publishes as its own networks (pipeline/plages-fournisseurs.ts): read once a week, since the
+  // files change at most weekly, and never republished (no written licence, cards 80 and following).
+  ...FOURNISSEURS.map((f): Source => ({
+    id: f.source,
+    fiche: f.fiche,
+    url: f.url,
+    frequence: "semaine",
+    verifier: (corps) => {
+      lireFichier(f, corps);
+    },
+  })),
 ];
 
 export type EtatSource = {
