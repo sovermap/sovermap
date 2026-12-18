@@ -1,10 +1,14 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 18/12/2026 : une seule colonne de contenu, centrée sur la page, pour les pages de données : leur texte était au bord gauche de
-# la grille et se lit maintenant au milieu, dans 42 rem (voulu, décision du propriétaire du 18/12/2026). Les huit autres pages
-# comparées ne changent pas, mesuré contre main.
+# 18/12/2026 : le titre de chaque section porte un trait d’encre court au-dessus d’un grand titre, sans filet dessous (voulu, choix du
+# propriétaire du 18/12/2026, « Chapitres »). Mesuré contre main : l’accueil, les données, la qualité et la radiographie changent ;
+# les deux pages de liste (ministères, sociétés) ne changent pas.
+/
+/en
 /donnees
 /en/donnees
 /qualite
 /en/qualite
+/radiographie/service.example
+/en/radiographie/service.example
