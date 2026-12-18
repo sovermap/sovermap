@@ -1,6 +1,6 @@
 name: Alerte
 
-# The e-mail alert of the project's workflows (brief of chantier 3, E.7): a short e-mail, in plain text, from
+# The e-mail alert of the project's workflows: a short e-mail, in plain text, from
 # alertes@sovermap.com to the owner's mailbox, the verified destination of the domain's e-mail routing at Cloudflare.
 # Sending to a verified destination is free, on any plan, from a routing domain, with no onboarded sending domain
 # (Cloudflare's documentation of its Email Service, « Limits », read on 29/11/2026). Each workflow that opens an issue

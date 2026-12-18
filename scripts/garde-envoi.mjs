@@ -1,6 +1,6 @@
 // The local guard of every push, called by the Git hook « pre-push » with its arguments (the remote's name
 // and address) and its standard input (one line per reference: local ref, local sha, remote ref, remote sha). It refuses:
-//   - a branch proto/* (brief of chantier 2, § 0.2), sent or aimed at;
+//   - a branch proto/*, sent or aimed at;
 //   - an address that carries a credential; any address of the organization that is not exactly
 //     « https://github.com/sovermap/… » (another case, a port or SSH would push under a person's account);
 //   - a push to the organization unless the robot's credential helper is set exactly (an empty helper first, so that the

@@ -134,16 +134,20 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
     "renvoi à un point numéroté",
     new RegExp(assembler("point \\d+ du propri[ée]", "taire|owner's (?:answer to )?", "point \\d+"), "i"),
   ],
+  ["renvoi à un brief de chantier", new RegExp(assembler("\\bbr", "ief (?:of chantier \\d|[A-Z]\\.\\d|§)"))],
+  ["renvoi à un point numéroté d'un brief", /\bpoint \d+(?:, § \d|, Q\d| of chantier \d)/],
+  ["renvoi à une correction du propriétaire", /owner['’]s corrections?\b/i],
+  ["renvoi à une autorisation numérotée", /\b(?:authori[sz]ation|autorisation|permission) \d+\b/i],
 ];
 
 /**
- * Files that are not yet cleaned of those references: the files whose change goes through a preview first (the
- * build's configuration, the security headers): the references they still hold wait for the next such change. The day they
- * are clean, this list is emptied, in one stroke.
+ * Files that are not yet cleaned of those references: the files whose change starts a trial of the collection (the
+ * collection's code and its workflow): the references they still hold wait for the next change that goes through a
+ * trial. The day they are clean, this list is emptied, in one stroke.
  */
 export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
-  /^next\.config\.ts$/,
-  /^lib\/security\/headers\.ts$/,
+  /^pipeline\//,
+  /^\.github\/workflows\/collecte\.yml$/,
 ];
 
 /** Files that the control leaves alone: the owner's working files, and the control with its own tests. */

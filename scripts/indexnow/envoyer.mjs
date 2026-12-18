@@ -1,4 +1,4 @@
-// IndexNow (brief of chantier 3, H.5): sends to the engines that share IndexNow the addresses of the site's sitemap
+// IndexNow: sends to the engines that share IndexNow the addresses of the site's sitemap
 // changed since yesterday (TOUT=true: every address, once, at the opening). Nothing is sent while the sitemap is empty:
 // the site closed to indexing (lib/porte.ts). Plain Node.js, no dependency, no token; it prints counts and HTTP codes.
 //   node scripts/indexnow/envoyer.mjs

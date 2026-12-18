@@ -1,4 +1,4 @@
-// /llms.txt (the llms.txt convention, https://llmstxt.org; brief of chantier 3, E.4, and of chantier 4, G.4): what Sovermap
+// /llms.txt (the llms.txt convention, https://llmstxt.org): what Sovermap
 // is, the day's headline figure, where an AI finds the day's whole files, and the pages that answer the questions it is
 // asked, in Markdown. Only with indexing open; before, one sentence. Pure: the route and the tests share it.
 import { FICHIERS_OUVERTS, ORGANISATION } from "@/lib/donnees/ouvertes";

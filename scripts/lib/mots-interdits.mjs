@@ -7,7 +7,7 @@
 const EMPREINTE = /^[0-9a-f]{40}$/;
 /** A hexadecimal word of 7 to 40 characters, bounded by anything that is neither a letter nor a digit. */
 const HEXA = /(?<![\p{L}\p{N}])[0-9a-f]{7,40}(?![\p{L}\p{N}])/giu;
-/** Shorter entries are never searched (the comparison rule, B.1 point 2). */
+/** Shorter entries are never searched. */
 export const LONGUEUR_MIN = 4;
 
 /**
@@ -97,8 +97,7 @@ export function chercher(texte, compilee, options = {}) {
 export const estCommitAncien = (sha, compilee) => /^[0-9a-f]{40}$/i.test(sha) && compilee.prefixes.has(sha.toLowerCase());
 
 /**
- * The one line a commit message may hold with GitHub's support address: Dependabot's sign-off, exactly (brief of
- * chantier 2, A.1). Assembled at run time, so that this file itself holds no full address.
+ * The one line a commit message may hold with GitHub's support address: Dependabot's sign-off, exactly. Assembled at run time, so that this file itself holds no full address.
  */
 export const SIGNATURE_DEPENDABOT = `Signed-off-by: dependabot[bot] <support${"@"}github.com>`;
 
@@ -180,7 +179,7 @@ export function lignesAjouteesParFichier(diff) {
   return [...parFichier.entries()].map(([fichier, lignes]) => [fichier, lignes.join("\n")]);
 }
 
-/** The copies of public referentials (DINUM's lists, the COG, the PSL…) are data (B.1, point 2). */
+/** The copies of public referentials (DINUM's lists, the COG, the PSL…) are data. */
 export const estDonneePublique = (/** @type {string} */ fichier) => fichier.startsWith("referentiels/");
 
 /**

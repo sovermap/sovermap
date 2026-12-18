@@ -1,4 +1,4 @@
-# The issue form of the Corrections page (brief E.1): it warns that an issue is public, and asks for the page, what
+# The issue form of the Corrections page: it warns that an issue is public, and asks for the page, what
 # seems wrong, and a source. No label: creating one is a setting of the repository.
 name: Signaler une erreur
 description: "Une donnée de Sovermap vous semble fausse ? Dites-le ici. Attention : une issue est publique."

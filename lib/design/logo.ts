@@ -21,7 +21,7 @@ export const LOGO_FIDELE: Proportions = { trait: 0.0735, point: 0.0865 };
 
 /**
  * For the tab icon, drawn 16 to 32 pixels wide: thicker strokes, much bigger dots, and the arc a little lower, so that
- * the dots stay visible and a gap stays visible under the ring at 16 pixels (point 02 of chantier 2).
+ * the dots stay visible and a gap stays visible under the ring at 16 pixels.
  */
 export const LOGO_PETIT: Proportions = { trait: 0.16, point: 0.28, sommet: 0.52 };
 

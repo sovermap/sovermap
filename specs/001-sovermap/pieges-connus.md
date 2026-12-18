@@ -299,7 +299,7 @@ Chaque piège est noté avec sa date, ce qu'on a vu et la parade. On complète c
     - Parade : les outils d'entretien vérifient la CLI avant de s'en servir et refusent sans elle ; la refaire par `bash scripts/entretien/cli-vercel-pc.sh <dossier>` (deux minutes, empreintes vérifiées) ; la chercher avant une suite d'étapes (préversion, pare-feu), pas au milieu.
 
 101. **Le déclencheur planifié d'un Worker Cloudflare exige le sous-domaine `workers.dev` du compte** (02/12/2026) : sans lui, la pose du `cron` répond HTTP 403, erreur 10063 (« You need a workers.dev subdomain »), même quand le Worker n'a ni route ni adresse `workers.dev`. Ce sous-domaine est un réglage du compte entier.
-    - Parade : le créer une fois, avec un nom neutre, sur autorisation du propriétaire (autorisation 20), par l'API ; garder ensuite `workers_dev` et `preview_urls` à `false` sur le Worker (`scripts/horloge/deployer.mjs` les éteint à chaque déploiement).
+    - Parade : le créer une fois, avec un nom neutre, sur autorisation du propriétaire, par l'API ; garder ensuite `workers_dev` et `preview_urls` à `false` sur le Worker (`scripts/horloge/deployer.mjs` les éteint à chaque déploiement).
 
 102. **Le crochet `garde-identite` refuse toute commande qui écrit le nom du Worker de l'horloge** (02/12/2026) : ce nom désigne aussi le dossier de sa clé, que le crochet protège ; même un `sed` sur un en-tête est refusé.
     - Parade : les outils construisent ce nom à partir de ses parties (une constante) ; un texte qui le contient se change avec l'outil d'édition, jamais par une commande du shell ; ne jamais affaiblir le crochet.

@@ -1,4 +1,4 @@
-// The companies' referential (referentiels/societes.json), version by version (brief of chantier 3, D.5): each new
+// The companies' referential (referentiels/societes.json), version by version: each new
 // confirmation is a version, and its chains are checked here with the real file.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

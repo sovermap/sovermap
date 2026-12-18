@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 
-// The pages of a commune and of a country say more than a list (chantier 8, E.1, point 8), on the made-up published state of
+// The pages of a commune and of a country say more than a list, on the made-up published state of
 // scripts/donnees-essai.ts: a commune says how many sites it has and how their retained seats divide, and leads up to its
 // département, its région and every territory; a country lists apart the companies tied to it whose retained seat is
 // elsewhere (here, the American subsidiary of a French group), each with both seats and its domains.

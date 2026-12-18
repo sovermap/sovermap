@@ -1069,7 +1069,7 @@
     color: var(--color-discret);
   }
 
-  /* « Citer cette page » (point 13, § 10): a reference to copy; its address alone may wrap anywhere on a phone. */
+  /* « Citer cette page »: a reference to copy; its address alone may wrap anywhere on a phone. */
   .citer p {
     margin: 0;
     font-size: var(--text-sm);
@@ -1471,7 +1471,7 @@
     color: var(--color-encre);
   }
 
-  /* The chain, « le fil » (point 10, Q2 B, chosen on 22/11/2026): a thread with a node per step, like the globe's. */
+  /* The chain, « le fil »: a thread with a node per step, like the globe's. */
   .chaine-b li {
     position: relative;
     display: grid;
@@ -1556,7 +1556,7 @@
     font-size: var(--text-sm);
   }
 
-  /* The lists' proposed forms (point 11): A the table, B the groups, C the index. Alphabetical, never a ranking. */
+  /* The lists' proposed forms: A the table, B the groups, C the index. Alphabetical, never a ranking. */
   .liste-releve {
     margin-top: 1rem;
     font-variant-numeric: tabular-nums;
@@ -2371,7 +2371,7 @@
     pointer-events: none;
   }
 
-  /* Printing a record (point 13, § 10): the content alone; the skip link, the header and its navigation, the footer,
+  /* Printing a record: the content alone; the skip link, the header and its navigation, the footer,
      the modes, the search and the buttons are left out; the chain follows the layers instead of standing beside them;
      a layer, a reference or a statement is never cut across two pages. Nothing changes on screen. */
   @media print {
@@ -3617,8 +3617,8 @@ a.etiquette-pays:focus-visible {
   .carte-panneau {
     contain: size;
     overflow-y: auto;
-    /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (owner's correction of
-       18/12/2026: at least 12 px). The bar sits outside the client area, so these 16 px are all gap. */
+    /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (at least 12 px, 18/12/2026).
+       The bar sits outside the client area, so these 16 px are all gap. */
     padding-inline-end: 1rem;
   }
   /* The whole frame stays on a screen: the map is as high as 78 % of it at most, never letterboxed (its width follows). */

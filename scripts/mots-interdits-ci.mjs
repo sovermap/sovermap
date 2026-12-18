@@ -55,7 +55,7 @@ const git = (...args) =>
 /** @param {{ mots: number[], empreintes: number }} r */
 const touche = (r) => r.mots.length > 0 || r.empreintes > 0;
 
-// The tree: every tracked text file (UTF-16 read too); the copies of public referentials are data (B.1, point 2).
+// The tree: every tracked text file (UTF-16 read too); the copies of public referentials are data.
 const fichiers = git("ls-files", "-z")
   .split("\0")
   .filter((f) => f !== "");

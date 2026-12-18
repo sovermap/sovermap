@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
-// One column of content, centred, for every family of pages, and the language switch drawn straight (owner's decision of
-// 18/12/2026, replacing the single left edge of chantier 8, E.1, point 5), on the made-up published state of
-// scripts/donnees-essai.ts.
+// One column of content, centred, for every family of pages, and the language switch drawn straight (decision of 18/12/2026),
+// on the made-up published state of scripts/donnees-essai.ts.
 //
 // The column: the content of each page (its title, its text, its tables and maps) sits in one block, centred on the page at
 // 1366, 1920 and 2560 px, and nothing sits at the side of it: no contents list. A page of text reads in a narrow column; a

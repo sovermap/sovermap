@@ -1,4 +1,4 @@
-// The rules of the daily and monthly checks (brief of chantier 3, A.5 and E.7), pure: no network, no file, no clock
+// The rules of the daily and monthly checks, pure: no network, no file, no clock
 // (each function takes « maintenant »). scripts/controle/controle.mjs applies them; tests/controle.test.ts checks them.
 // Plain JavaScript without any dependency: the checks run with no `npm ci` (their token never meets a package).
 
@@ -20,7 +20,7 @@ export const WORKFLOWS_PLANIFIES = [
 /**
  * What each check does with a scheduled workflow (E.7), from its state: an active one is enabled again, as prevention
  * (« enable »); one GitHub disabled for inactivity is enabled again and said (« reactiver »); one disabled by hand is a
- * decision (the collection's politeness lever, point 17 of chantier 2, § 3) and is left as it is (« laisser »), except
+ * decision (the collection's politeness lever) and is left as it is (« laisser »), except
  * the workflow of a trial, disabled on purpose to prove the enabling; any other state is read again next time.
  */
 export function decisionEntretien(etat, fichier, essai) {

@@ -1,4 +1,4 @@
-// First screen of a page (owner's corrections a, b, c, ARRÊT 2): the elements named on the command line must stand
+// First screen of a page: the elements named on the command line must stand
 // entirely in the first screen, at 1366 × 768, 1707 × 799 and 1920 × 1080 on a computer and at 412 × 915 (Pixel 7) and
 // 360 × 732 on a phone, without horizontal scrolling. With the globe: the whole disc (with its halo) and « Recentrer » too, and its labels without
 // overlap. --ordre-telephone a,b,c: on a phone, these elements stacked in that order (« globe » is the scene);

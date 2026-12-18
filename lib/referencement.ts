@@ -248,7 +248,7 @@ export function jsonLdQuestions(questions: readonly { question: string; reponse:
 }
 
 /**
- * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
+ * The site's structured data, on the home page: schema.org WebSite (its name and its home
  * page, which Google reads for the site's name, with its alternate name: the name, a dash and the question, in each language) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
  * is named: the publisher's name is on the legal notices only, out of the indexes.

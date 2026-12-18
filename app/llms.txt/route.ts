@@ -7,7 +7,7 @@ import { llmsTxt } from "@/lib/llms";
 import { CACHE_PLANS } from "@/lib/referencement";
 import { enConstruction, indexingOpen, origineDuSite } from "@/lib/site";
 
-// /llms.txt (brief of chantier 3, E.4, and of chantier 4, G.4): with indexing closed, one sentence, made at build time
+// /llms.txt: with indexing closed, one sentence, made at build time
 // and read from nothing. With indexing open, rendered on demand with the day's headline figure, read from the day's
 // data by the functions the pages use, and shared an hour by the CDN like the sitemaps (D.4). Behind a closed door it
 // answers 404 like any other address (lib/porte.ts). When the day's data cannot be read, the file is served without

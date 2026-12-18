@@ -27,7 +27,7 @@ export function metadonneesMinisteres(langue: Langue): Metadata {
 }
 
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
-// never a ranking), each with its number of domains, in a table (point 11, Q2 A, chosen by the owner on 22/11/2026).
+// never a ranking), each with its number of domains, in a table.
 // Behind a closed door, no data is read: « not found ».
 export async function PageMinisteres({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's

@@ -35,7 +35,7 @@ export function metadonneesComparer(langue: Langue, { a, b }: ParametresComparer
   };
 }
 
-// « Comparer deux ministères » (R13; brief of chantier 3, E.3): a form of two closed lists (the day's ministries; no
+// « Comparer deux ministères » (R13): a form of two closed lists (the day's ministries; no
 // free input), then the two ministries side by side. Prepared at build, one page for each pair at its own address
 // (chantier 8, D.2): nothing is computed when it is asked. Behind a closed door, no data is read: « not found ».
 export async function PageComparer({ langue, a, b }: { langue: Langue } & ParametresComparer) {

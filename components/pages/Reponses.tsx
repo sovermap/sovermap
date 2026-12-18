@@ -16,7 +16,7 @@ import type { PropsRoute } from "./proprietes";
 type PropsReponses = PropsRoute & { page: PageDeTexte; langue: Langue };
 
 /**
- * A page of answers (the frequently asked questions, « Citer Sovermap »; brief of chantier 4, G.2): a text page, its
+ * A page of answers (the frequently asked questions, « Citer Sovermap »): a text page, its
  * words in lib/i18n/fr-textes.ts and lib/i18n/en-textes.ts, whose sentences name figures of the day. Each figure is read
  * from the day's published files, by the functions the other pages use, only the files the page names (lib/donnees/
  * reponses.ts), and written into the sentence in the page's language; never a figure written by hand. Behind a closed

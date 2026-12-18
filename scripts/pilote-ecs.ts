@@ -1,4 +1,4 @@
-// The measurement point's pilot (brief B.4; plan § 9, point 6), run once on GitHub's runners by its own workflow
+// The measurement point's pilot, run once on GitHub's runners by its own workflow
 // (.github/workflows/pilote-ecs.yml), never on the owner's PC. It reads the published state (the « donnees » branch),
 // the IPtoASN copy and the referentials, downloads the CDNs' official ranges as the collection does (card 27), then
 // asks Google Public DNS's JSON API (card 15, control only) for the A records of each drawn web name, once per

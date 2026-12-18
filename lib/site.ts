@@ -59,7 +59,7 @@ export function origineDuSite(env: Env = process.env): string {
 }
 
 /**
- * The production door (brief of chantier 2, A.6): open only on the exact value SITE_PUBLIC=open, set at the launch on
+ * The production door: open only on the exact value SITE_PUBLIC=open, set at the launch on
  * the owner's decision. Absent, empty or any other value keeps it closed: only the waiting page answers (lib/porte.ts),
  * and no data is read: every data reader checks this function before any read, at build time as at request time.
  */

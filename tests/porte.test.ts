@@ -29,7 +29,7 @@ const fermee = (chemin: string) => correspond(chemin) !== false;
 /** The door's target, as a name: no file, folder or route may ever carry it. */
 const CIBLE = CHEMIN_FERME.slice(1);
 
-describe("the production door (brief of chantier 2, A.6)", () => {
+describe("the production door", () => {
   it("opens only on the exact value SITE_PUBLIC=open", () => {
     expect(sitePublic({ SITE_PUBLIC: "open" })).toBe(true);
     for (const valeur of [undefined, "", "OPEN", "open ", " open", "1", "true", "yes", "closed", "ouvert"]) {

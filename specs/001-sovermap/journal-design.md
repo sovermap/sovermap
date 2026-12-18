@@ -2,7 +2,7 @@
 
 Les mesures de design, avec leur date, leur protocole et leur résultat. Seules les mesures de la direction choisie entrent dans `feat/t1-socle` (E.2). Les mesures des prototypes restent sur la branche locale `proto/t1`.
 
-## Protocole (brief D.4, cahier §8.9)
+## Protocole (cahier §8.9)
 
 - **Largeurs**, sans défilement horizontal : 360, 390, 412, 768, 1024, 1280, 1440, 1707 × 799 et 1920 px.
 - **Navigateurs** : Edge (`channel: 'msedge'`), Firefox, WebKit (Playwright).

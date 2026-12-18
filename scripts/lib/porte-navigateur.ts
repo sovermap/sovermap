@@ -1,4 +1,4 @@
-// The script that asks the production door's list in a browser tab of the site (rule of point 01, chantier 2): in
+// The script that asks the production door's list in a browser tab of the site: in
 // Edge, through Claude in Chrome, as a visitor's browser does — it passes Vercel's Security Checkpoint and the
 // protection of the previews, which a script from the command line cannot and must not get round. Every address of
 // lib/porte.ts, one at a time and one second apart, judged by the very functions probe:prod uses: their source is
@@ -51,7 +51,7 @@ export function enArrierePlan(script: string): string {
  * (lib/robots-ia.ts, REFUS_DU_PARE_FEU) and those it must let through (PASSAGES_DU_PARE_FEU), judged as probe:prod
  * judges them, one problem each where the rule does not do so (the reviews of PR 11 and PR 13). A `checkpoint` stops the
  * run there, named with its method and headers: what follows is not checked.
- * `espacementMs`: the pause between two requests to the site (one second at least, brief § 0.2; the tests use 0).
+ * `espacementMs`: the pause between two requests to the site (one second at least; the tests use 0).
  */
 export function scriptNavigateur(espacementMs = 1_000): string {
   return enAscii(`await (async () => {

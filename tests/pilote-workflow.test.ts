@@ -1,4 +1,4 @@
-// The measurement point's pilot workflow (brief B.4): read as text, so that a later edit cannot let it run by itself,
+// The measurement point's pilot workflow: read as text, so that a later edit cannot let it run by itself,
 // write to the repository, keep a token or run outside its slot.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

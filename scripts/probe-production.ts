@@ -1,18 +1,18 @@
 // npm run probe:prod -- --url <origin> [--commit <sha>] [--wait <seconds>] [--porte-ouverte] [--indexation-ouverte]
 //                       [--alias <origin>]…
-// The deployed site as a stranger and a robot see it (brief B.5 and E.7):
+// The deployed site as a stranger and a robot see it:
 //   1. it serves the expected commit (meta « sovermap-version »), waiting up to --wait seconds;
 //   2. the security headers of cahier §6, and a CSP without any third party;
 //   3. until indexing opens (unless --indexation-ouverte): X-Robots-Tag and meta robots noindex, robots.txt that
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
-//   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts (brief of
-//      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, the English pages included, and
+//   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts: the waiting
+//      page at the root, the 404 page everywhere else, the English pages included, and
 //      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones (plan K);
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
 //   6. each --alias (www, http, the project's default address) sends to the same page of the origin,
 //      by permanent redirects (308), in two hops at most.
 // The two switches of the site are separate (SITE_PUBLIC, then SITE_INDEXING), and so are the two options.
-// Politeness (brief § 0.2, point 01 of chantier 2): one pass at a time, at least one second between two requests. When
+// Politeness: one pass at a time, at least one second between two requests. When
 // Vercel answers with its « Security Checkpoint » (403, x-vercel-mitigated: challenge), the probe stops at once and
 // exits with code 3: neither green nor red; the same list is then asked in Edge (npm run porte:navigateur), and the
 // probe runs again at least 30 minutes later.

@@ -76,7 +76,7 @@ async function executer(fausses: Faux[], appels: Appel[] = []): Promise<Resultat
   return new AsyncFunction("fetch", "document", "location", corps)(fetch, document, location);
 }
 
-describe("the browser script of the door's list (point 01 of chantier 2)", () => {
+describe("the browser script of the door's list", () => {
   it("finds nothing when every address gets the closed door's answer, and the firewall refuses its requests", async () => {
     const appels: Appel[] = [];
     const resultat = await executer([...ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)), ...REFUS], appels);

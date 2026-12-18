@@ -1,4 +1,4 @@
-// The daily and monthly checks (brief of chantier 3, A.5 and E.7):
+// The daily and monthly checks:
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests,
 //                                                    the certificates of the domain, the size of the repository, the
 //                                                    Actions cache, the security advisories of Next.js and React;

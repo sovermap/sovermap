@@ -1,6 +1,6 @@
 name: Annuaire local
 
-# The DILA's local administrations directory (brief C.6; docs/sources.md, card 50), through the DINUM's copy on Hugging
+# The DILA's local administrations directory (docs/sources.md, card 50), through the DINUM's copy on Hugging
 # Face: once a week, a new copy is read (useful columns only, by byte ranges, pipeline/annuaire-local.ts) and published
 # in the « donnees » branch (territoires/annuaire/). The reading job has read-only rights; only the publishing job may
 # write « donnees », in the same concurrency group as the collection's publication, so that the two writers never

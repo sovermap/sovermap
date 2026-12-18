@@ -1,8 +1,8 @@
 name: Fraîcheur
 
-# Every 6 hours (brief B.8): if the last published collection (etat.json of the « donnees » branch) is more than 36
+# Every 6 hours: if the last published collection (etat.json of the « donnees » branch) is more than 36
 # hours old, the issue « Collecte en retard » is opened, or commented when it is already open; once a collection is
-# fresh again, the issue is closed. A manual run in trial mode opens it whatever the age (brief B.11) and says so.
+# fresh again, the issue is closed. A manual run in trial mode opens it whatever the age and says so.
 # Before the first collection is published, nothing is checked.
 # The job « retard-du-jour » (chantier 6, B.2) is the day's delay: the clock starts it at 08:00 and at 12:00 UTC.
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it

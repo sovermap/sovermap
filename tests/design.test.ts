@@ -67,7 +67,7 @@ describe("appels de note et carte du globe", () => {
   });
 });
 
-describe("le formulaire « Comparer deux ministères » (DESIGN.md §9, point 06)", () => {
+describe("le formulaire « Comparer deux ministères »", () => {
   // Its two lists and its button take the chart's border and their 44 px from these classes (app/globals.css,
   // « .comparer select » and « .bouton »): the English pages had lost them once (the fresh review of PR 23).
   it("keeps the classes that give its controls their height and border, in both languages", () => {

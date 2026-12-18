@@ -12,7 +12,7 @@ const tache = (nom: string) => {
   const suite = workflow.slice(debut + 1).search(/\n {2}[a-z0-9-]+:\n/);
   return suite === -1 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
 };
-/** The three jobs that measure and build the day (brief B.8). */
+/** The three jobs that measure and build the day. */
 const MESURE = ["mesurer-1", "mesurer-2", "assembler"] as const;
 
 describe("the collection's workflow", () => {
@@ -71,7 +71,7 @@ describe("the collection's workflow", () => {
     expect(collecter).toContain("const origine = o.essai ? Date.now() : debutJob.getTime();");
   });
 
-  it("measures the list in two halves, one job after the other, then builds the day from both (brief B.8)", () => {
+  it("measures the list in two halves, one job after the other, then builds the day from both", () => {
     const [premiere, seconde, assemblage] = MESURE.map(tache);
     expect(premiere).toContain("args=(--tranche 1 ");
     expect(seconde).toContain("args=(--tranche 2 ");
@@ -503,7 +503,7 @@ describe("the collection's workflow", () => {
     expect(tache("alerter")).toContain("needs.relancer.result == 'failure'");
   });
 
-  it("opens the issue and sends the e-mail only when no start of the day remains possible (point 12, 04/12/2026)", () => {
+  it("opens the issue and sends the e-mail only when no start of the day remains possible", () => {
     const alerte = tache("alerter");
     // The rule is the clock's, in one place (horloge/horaires.mjs), read by a plain Node.js script: no npm ci, no secret.
     expect(alerte).toContain("node scripts/controle/depart-possible.mjs");

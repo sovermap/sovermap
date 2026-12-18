@@ -487,7 +487,7 @@ const SCENARIOS_DEPART: ScenarioDepart[] = [
 ];
 
 describe(
-  "the « depart » step of the alerting job, run (point 12 of chantier 4: no alert while a start remains)",
+  "the « depart » step of the alerting job, run (no alert while a start remains)",
   { timeout: 30_000 },
   () => {
     let dossier = "";

@@ -5,7 +5,7 @@ import { ecartsPorte } from "../scripts/lib/porte-controle";
 
 test.skip(sitePublic(), "la porte est ouverte pour ce build (SITE_PUBLIC=open)");
 
-// The production door, closed (brief of chantier 2, A.6): the local build answers each address of the list exactly as
+// The production door, closed: the local build answers each address of the list exactly as
 // `npm run probe:prod` requires from the production. playwright.config.ts builds with SITE_PUBLIC=closed unless the
 // shell says otherwise: these tests then check the closed door.
 for (const adresse of ADRESSES_PORTE) {

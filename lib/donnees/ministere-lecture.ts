@@ -1,5 +1,4 @@
-// How the server reads a ministry for its pages (D.2, R8) and for « Comparer deux ministères » (R13; brief of
-// chantier 3, E.3): the ministry of an address, then the company that serves each of its domains. Behind a closed door,
+// How the server reads a ministry for its pages (D.2, R8) and for « Comparer deux ministères » (R13): the ministry of an address, then the company that serves each of its domains. Behind a closed door,
 // nothing is read (lib/donnees/lecture.ts).
 import "server-only";
 import { fiche } from "@/lib/donnees/fiches";

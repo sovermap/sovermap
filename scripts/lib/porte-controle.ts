@@ -1,4 +1,4 @@
-// What a closed production door must answer at each address of lib/porte.ts (brief of chantier 2, A.6). One pure
+// What a closed production door must answer at each address of lib/porte.ts. One pure
 // function, shared by `npm run probe:prod` (the production, from outside) and the e2e tests (the local build), so that
 // both ask the same addresses and expect the same answers.
 import { fr } from "../../lib/i18n/fr";

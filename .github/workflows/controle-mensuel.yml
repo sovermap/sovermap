@@ -1,6 +1,6 @@
 name: Contrôle mensuel
 
-# Once a month, the day after the monthly archive (brief of chantier 3, E.7 and A.5): every scheduled workflow enabled
+# Once a month, the day after the monthly archive: every scheduled workflow enabled
 # again; the deadlines of scripts/controle/echeances.json (a token at least 30 days before, the domain's renewal 60, the
 # end of life of Node.js 90: said at the last monthly check before that time, 31 days more); security.txt of the
 # production, whose Expires date gives the last deployment (none for 25 days:

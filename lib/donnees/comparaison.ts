@@ -1,4 +1,4 @@
-// « Comparer deux ministères » (R13; brief of chantier 3, E.3): the two ministries of an address, then, for each, its
+// « Comparer deux ministères » (R13): the two ministries of an address, then, for each, its
 // number of domains, the count of each category of seat, and the companies that serve the most of its domains. Facts
 // side by side, never a ranking nor a verdict. Pure: the page and the tests share it.
 import { type DomaineServi, groupesDe, type Ligne, type Ministere, parCategorie } from "@/lib/donnees/ministeres";

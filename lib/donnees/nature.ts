@@ -1,4 +1,4 @@
-// The nature of a public body that serves sites (brief D.3, correction 1; CLAUDE.md: a public body is never called
+// The nature of a public body that serves sites (CLAUDE.md: a public body is never called
 // « société », its nature is written instead). The operators' referential writes it at the start of their « controle »
 // (« groupement d'intérêt public, opérateur de l'État », « établissement public de santé »…); a company's « controle »
 // never starts so (« société cotée », « personnes physiques »…). Pure: shared by the server and the browser.

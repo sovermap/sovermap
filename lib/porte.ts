@@ -1,4 +1,4 @@
-// The production door (brief of chantier 2, A.6), in ONE place. While it is closed, only the waiting page's addresses
+// The production door, in ONE place. While it is closed, only the waiting page's addresses
 // answer: the root, its files and icons, robots.txt and the empty sitemap. Every other address is rewritten, before any
 // file or route is looked up, to an address that nothing serves, so the 404 page answers every kind of request (a
 // page, an internal navigation or a prefetch of Next.js): search index, share images, sitemaps, API routes and data
@@ -27,7 +27,7 @@ export const LISTE_BLANCHE: readonly string[] = [
   "partage\\.png$",
   // The licences of the fonts it uses (SIL OFL 1.1), for example manrope-OFL.txt.
   "licenses/[A-Za-z0-9-]+\\.txt$",
-  // security.txt (RFC 9116; brief of chantier 3, C.8): how to report a flaw, which holds no data.
+  // security.txt (RFC 9116): how to report a flaw, which holds no data.
   "\\.well-known/security\\.txt$",
   // Its scripts, styles and fonts: files of the build, which hold no data.
   "_next/static/",
@@ -39,7 +39,7 @@ export const LISTE_BLANCHE: readonly string[] = [
  * The target of the rewrite: an address that nothing serves. A folder whose name starts with « _ » is private in the
  * App Router (never a route); tests/porte.test.ts refuses a file of that name in public/ and any dynamic segment at the
  * root of app/ (it would take the target for a value and serve a page). A real page that only calls notFound() would
- * not do: on Vercel, its internal format answers 200 to a navigation or a prefetch (point 01, 20/11/2026).
+ * not do: on Vercel, its internal format answers 200 to a navigation or a prefetch.
  */
 export const CHEMIN_FERME = "/_porte-fermee";
 
@@ -144,7 +144,7 @@ const PRECHARGEMENT_SEGMENTS = { RSC: "1", "Next-Router-Prefetch": "1", "Next-Ro
 /**
  * The addresses that `npm run probe:prod` and the e2e tests ask while the door is closed: at least one REAL address of
  * every family the site has. A PR that adds a family (pages, data files, search index, share images, sitemaps, API
- * routes) adds one of its real addresses here, in the same PR (brief A.6).
+ * routes) adds one of its real addresses here, in the same PR.
  */
 export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/", famille: "page d'attente", attendu: "attente" },

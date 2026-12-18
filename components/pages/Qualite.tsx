@@ -28,8 +28,8 @@ export function metadonneesQualite(langue: Langue): Metadata {
 }
 
 // The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
-// data is read: the page answers « not found ». Its form is the guards' scales (point 09, Q1 B, chosen by the owner on
-// 22/11/2026), then the figures of the day as term-value rows.
+// data is read: the page answers « not found ». Its form is the guards' scales,
+// then the figures of the day as term-value rows.
 export async function PageQualite({ langue }: PropsPage) {
   const t = dictionnaire(langue).qualite;
   const lu = await lecteur.etat();

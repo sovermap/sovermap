@@ -3,7 +3,7 @@ import { formats } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import { saisir } from "./appareil";
 
-// Reading comfort (owner's corrections of 18/12/2026), on the made-up published state of scripts/donnees-essai.ts.
+// Reading comfort, on the made-up published state of scripts/donnees-essai.ts.
 //
 // 1. A scrolling list keeps room between the end of its text (the « % » of the territories' list) and its scrollbar:
 //    12 px at least, at every width, in Edge and in Firefox (PW_NAVIGATEURS="firefox"). The scrollbar sits outside the client area:

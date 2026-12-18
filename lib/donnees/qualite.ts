@@ -1,4 +1,4 @@
-// The figures of the Quality page (part D, D.2; plan § 15, point 05): what etat.json publishes about the day's
+// The figures of the Quality page: what etat.json publishes about the day's
 // collection, checked at the border. A field that is missing or malformed gives null (the page says « non publié »),
 // never an error, and every text is bounded: etat.json is an outside input.
 import { type JourCollecte, lireJoursCollecte } from "@/pipeline/collectes";

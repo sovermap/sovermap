@@ -226,7 +226,7 @@ export function lireFichierDepartement(valeur: unknown, code: string): FichierDe
 }
 
 /**
- * No site attached to any territory yet (brief of chantier 3, E.1): the page then says how sites are attached, and when
+ * No site attached to any territory yet: the page then says how sites are attached, and when
  * they will come, rather than a list of zeros. It never claims a cause it only infers from the zeros.
  */
 export function territoiresVides(index: IndexTerritoires): boolean {

@@ -268,7 +268,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
   });
 });
 
-describe("a start of the day that remains possible: the alert « Collecte bloquée » waits for none (point 12, 04/12/2026)", () => {
+describe("a start of the day that remains possible: the alert « Collecte bloquée » waits for none", () => {
   const J = "2026-12-04";
   const SHA = "a".repeat(40);
   const cache = (cle: string, h: number, m = 0) => ({

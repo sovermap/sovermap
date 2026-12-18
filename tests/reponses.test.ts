@@ -275,7 +275,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
     }
   });
 
-  it("have each a real address in the door's list, in both languages: probe:prod and the e2e tests ask them (brief A.6)", () => {
+  it("have each a real address in the door's list, in both languages: probe:prod and the e2e tests ask them", () => {
     const chemins = new Set(ADRESSES_PORTE.map((a) => a.chemin));
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes, fr.citer, en.citer]) {
       expect(chemins, page.chemin).toContain(page.chemin);

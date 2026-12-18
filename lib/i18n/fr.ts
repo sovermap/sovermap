@@ -146,17 +146,17 @@ export const fr = {
     lead: "Cette adresse ne correspond à aucune page de Sovermap.",
     back: "Retour à l’accueil",
   },
-  /** « Citer cette page » (point 13, § 10): the page's title, the date of its data and its address, as plain text. */
+  /** « Citer cette page »: the page's title, the date of its data and its address, as plain text. */
   citer: {
     titre: "Citer cette page",
     /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
     modele: (titre: string, date: string) => `Sovermap, «${NBSP}${titre}${NBSP}», données du ${date}, `,
     fin: ".",
-    /** The browser's own share sheet, when it has one (point 13, § 10). */
+    /** The browser's own share sheet, when it has one. */
     partager: "Partager",
   },
   globe: NAVIGATEUR_FR.globe,
-  /** Every page of the full site (plan § 6, point 2). */
+  /** Every page of the full site. */
   fraicheur: {
     derniereCollecte: (date: string) => `Dernière collecte${NBSP}: ${date}`,
     dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
@@ -483,7 +483,7 @@ export const fr = {
     siegeExplication: `Le siège retenu est celui de la société ou celui de sa maison mère, selon le plus éloigné de la France${NBSP}: hors de l’Union européenne avant l’Union, l’Union avant la France. C’est lui qui fait la catégorie.`,
     /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
     siegeSansMere: (pays: string) => `${pays} (maison mère non trouvée)`,
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
@@ -580,7 +580,7 @@ export const fr = {
     traductionNote: `Les noms officiels restent en français${NBSP}; la traduction sous chaque nom est descriptive, ce n’est pas un nom officiel.`,
     traduction: (en: string) => `En anglais, description${NBSP}: ${en}. Ce n’est pas un nom officiel.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domaine" : `${texte}${NBSP}domaines`),
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { ministere: "Ministère ou service", domaines: "Domaines" },
     surtitre: "Ministère",
     /**
@@ -622,7 +622,7 @@ export const fr = {
         `Premier exploitant${NBSP}: ${nom}, ${n === 1 ? "1 site" : `${texte}${NBSP}sites`}.`,
     },
     source: `Source${NBSP}: Référentiel de l’organisation administrative de l’État (DILA), et collecte du jour.`,
-    /** « Comparer deux ministères » (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
+    /** « Comparer deux ministères » (R13): facts side by side, never a ranking. */
     comparer: {
       titre: "Comparer deux ministères",
       description: `Deux ministères ou services de l’État côte à côte${NBSP}: le nombre de leurs domaines, le pays du siège retenu pour chacun, et les exploitants qui en servent le plus.`,
@@ -732,7 +732,7 @@ export const fr = {
     },
     /** A site whose web name did not answer that day: counted apart, never « non déterminé » (D.2). */
     neRepondPas: "ne répond pas ce jour-là",
-    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    /** While the local directory has published no office: why, and when it will come. */
     attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; chaque rattachement est «${NBSP}probable${NBSP}» (une seule source).`,
@@ -788,7 +788,7 @@ export const fr = {
       precise: (phrase: string, detail: string) => `${phrase}${NBSP}: ${detail}`,
     },
     retour: "Tous les jours",
-    /** The Journal's Atom feed (point 13, § 10). */
+    /** The Journal's Atom feed. */
     flux: {
       titre: "Sovermap, le journal",
       auteur: "Sovermap",

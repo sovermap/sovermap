@@ -1,4 +1,4 @@
-// Tests of the freshness of the data (plan § 6, point 2): late past 36 hours, never earlier.
+// Tests of the freshness of the data: late past 36 hours, never earlier.
 import { describe, expect, it } from "vitest";
 import { fraicheurDe, RETARD_HEURES } from "@/lib/donnees/fraicheur";
 

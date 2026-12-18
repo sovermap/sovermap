@@ -188,7 +188,7 @@ export const COLLECTE_ECART_APRES_SONDE_MINUTES = 15;
 export const COLLECTE_DEPARTS_MAX = 8;
 
 /**
- * The collection's own rule (brief of chantier 4, B.3): the clock is its main starter, and GitHub's scheduler (3 times a
+ * The collection's own rule: the clock is its main starter, and GitHub's scheduler (3 times a
  * day, never on time: 4 h 42 late on average, never before the 03:17 it was written for) the second. It starts the
  * collection when the day is not published, from 00:00 to 18:00 UTC, when no run of it runs or waits, and COLLECTE_ECART_MINUTES
  * after the last run of the day was created (never a second measurement on the heels of the first: the workflow counts
@@ -413,7 +413,7 @@ export function aAnnuler(executions) {
 }
 
 /**
- * Should the clock write to the owner now about the data's age? Once per outage (brief of chantier 4, B.3: an outage
+ * Should the clock write to the owner now about the data's age? Once per outage (an outage
  * that is known and under repair must not write every day): in the clock's first turn after VIEILLE_HEURES (36 h), and
  * once more after 72 hours, if the outage lasts (no state: the time alone decides, one turn of TOUR_MINUTES each).
  * @param {number} maintenant
@@ -421,7 +421,7 @@ export function aAnnuler(executions) {
  */
 export function alerteVieille(maintenant, finDeLaCollecte) {
   if (finDeLaCollecte === null) return false;
-  // Once per outage (brief of chantier 4, B.3): in the first turn after 36 hours, and once more after 72 hours.
+  // Once per outage: in the first turn after 36 hours, and once more after 72 hours.
   return [VIEILLE_HEURES, 2 * VIEILLE_HEURES].some((heures) => {
     const depuis = maintenant - (finDeLaCollecte + heures * HEURE);
     return depuis >= 0 && depuis < TOUR_MINUTES * MINUTE;

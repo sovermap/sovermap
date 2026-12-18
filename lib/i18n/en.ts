@@ -131,17 +131,17 @@ export const en = {
     lead: "This address does not match any page on Sovermap.",
     back: "Back to the home page",
   },
-  /** “Cite this page” (point 13, § 10): the page's title, the date of its data and its address, as plain text. */
+  /** “Cite this page”: the page's title, the date of its data and its address, as plain text. */
   citer: {
     titre: "Cite this page",
     /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
     modele: (titre: string, date: string) => `Sovermap, “${titre}”, data of ${date}, `,
     fin: ".",
-    /** The browser's own share sheet, when it has one (point 13, § 10). */
+    /** The browser's own share sheet, when it has one. */
     partager: "Share",
   },
   globe: NAVIGATEUR_EN.globe,
-  /** Every page of the full site (plan § 6, point 2). */
+  /** Every page of the full site. */
   fraicheur: {
     derniereCollecte: (date: string) => `Last collection: ${date}`,
     dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
@@ -471,7 +471,7 @@ export const en = {
       "The retained headquarters is the company’s or its parent company’s, whichever is farther from France: outside the European Union before the Union, the Union before France. It is the one that sets the category.",
     /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
     siegeSansMere: (pays: string) => `${pays} (parent company not found)`,
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
@@ -573,7 +573,7 @@ export const en = {
       "Official names stay in French; the translation under each name is descriptive, not an official name.",
     traduction: (en: string) => `In English, descriptively: ${en}. Not an official name.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { ministere: "Ministry or service", domaines: "Domains" },
     surtitre: "Ministry",
     /**
@@ -614,7 +614,7 @@ export const en = {
         `Largest operator: ${nom}, ${n === 1 ? "1 site" : `${texte} sites`}.`,
     },
     source: "Source: Référentiel de l’organisation administrative de l’État (DILA), and the day’s collection.",
-    /** “Compare two ministries” (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
+    /** “Compare two ministries” (R13): facts side by side, never a ranking. */
     comparer: {
       titre: "Compare two ministries",
       description:
@@ -723,7 +723,7 @@ export const en = {
     },
     /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
     neRepondPas: "does not answer that day",
-    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    /** While the local directory has published no office: why, and when it will come. */
     attenteAnnuaire:
       "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday.",
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
@@ -775,7 +775,7 @@ export const en = {
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
     },
     retour: "All days",
-    /** The Journal's Atom feed (point 13, § 10). */
+    /** The Journal's Atom feed. */
     flux: {
       titre: "Sovermap, the journal",
       auteur: "Sovermap",

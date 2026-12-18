@@ -1,4 +1,4 @@
-// The freshness of the data (plan § 6, point 2; spec, CS-01): every page of the full site shows the date of the last
+// The freshness of the data: every page of the full site shows the date of the last
 // collection, and past 36 hours, the mention « données en retard ». It is computed from what etat.json says, never
 // from GitHub Actions: it stays visible even if every scheduled task is switched off.
 import type { Qualite } from "./qualite";

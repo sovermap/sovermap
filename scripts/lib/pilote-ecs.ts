@@ -1,11 +1,11 @@
-// The measurement point's pilot (brief B.4; plan § 9, point 6): on domains behind a CDN, does the company that serves a
+// The measurement point's pilot: on domains behind a CDN, does the company that serves a
 // web name change with where its visitor is? Asked once, on GitHub's runners, to Google Public DNS's JSON API (card
 // 15, control only), always with an explicit client subnet (EDNS Client Subnet: without one, part of the caller's own
 // address would be passed on), through the project's polite downloader (pipeline/sources.ts: robots.txt first and
 // obeyed, one second at least between two requests, a time limit). Each answer is classified by the method itself
 // (pipeline/classement.ts: the CDN first, by its CNAME suffix, an official range or a dedicated AS; the address's AS
 // only without a CDN), and a domain « changes » when the method's own comparison of two observations (its control)
-// disagrees. The decision (brief B.4): beyond 1 % of the compared domains, the options of a European control go to a
+// disagrees. The decision: beyond 1 % of the compared domains, the options of a European control go to a
 // point.
 import { isIP } from "node:net";
 import { estPlage, type PlagesOfficielles } from "@/pipeline/cdn";
@@ -36,7 +36,7 @@ export const SOUS_RESEAUX: readonly SousReseau[] = [
 ];
 
 export const API_GOOGLE = "https://dns.google";
-/** At most this many domains behind a CDN, drawn at random (brief B.4). */
+/** At most this many domains behind a CDN, drawn at random. */
 export const DOMAINES_DU_PILOTE = 300;
 /** Below this many compared domains, one domain alone would weigh more than 1 %: the share is not judged. */
 export const COMPARES_AU_MOINS = 100;

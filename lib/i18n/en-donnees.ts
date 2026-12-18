@@ -129,7 +129,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
 };
 
 /**
- * The words of /llms.txt in English (brief of chantier 3, E.4): what Sovermap is, and where an AI finds the day's whole
+ * The words of /llms.txt in English: what Sovermap is, and where an AI finds the day's whole
  * files rather than reading 41,720 pages. They name the day's files: only the server reads them, and the address
  * answers 404 behind a closed door (lib/porte.ts).
  */

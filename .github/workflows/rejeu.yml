@@ -1,6 +1,6 @@
 name: Rejeu
 
-# Every day at 13:43 UTC, after the day's collection (brief K.2): the days published before today's rules, replayed with them
+# Every day at 13:43 UTC, after the day's collection: the days published before today's rules, replayed with them
 # (scripts/historique/rejeu.ts), so that the figure's history is comparable from the first day. Offline: no DNS, no HTTP, only
 # git. The result is one file, rejeu/historique-rejoue.json in the « donnees » branch, replaced as a whole when it changes, with
 # its own checksum; no file of a published day is ever touched (the collection keeps this folder, collecte.yml).

@@ -235,6 +235,12 @@ describe("scanRenvoisInternes", () => {
     ["another project, in English", ["a tool of ", "another project of the owner"].join("")],
     ["a numbered point, in French", ["(", "point 05 du ", "propriétaire", ")"].join("")],
     ["a numbered point, in English", ["(the owner's ", "point 05)"].join("")],
+    ["a brief of a chantier", ["(br", "ief of chantier 3, B.2)"].join("")],
+    ["a brief section", ["(br", "ief B.8)"].join("")],
+    ["a numbered point of a brief", ["(point 13", ", § 10)"].join("")],
+    ["a numbered point with its question", ["(point 11", ", Q2 A)"].join("")],
+    ["a correction of the owner", ["the owner", "'s correction 7"].join("")],
+    ["a numbered authorisation", ["the rule of 09/12/2026, authori", "sation 45"].join("")],
   ];
 
   it.each(phrases)("refuses %s, by its kind and never by the phrase", (_nom, phrase) => {
@@ -250,11 +256,13 @@ describe("scanRenvoisInternes", () => {
       "Un autre projet Vercel que sovermap est refusé.",
       "MEGA est un préfixe d'unité (mégaoctet).",
       "Voir le point 5 de la méthode.",
+      "// Reads the index (point 5 of the method, § 9).",
+      "// According to a brief of November 2025 from a research institute.",
     ].join("\n");
     expect(scanRenvoisInternes(propre, "docs/x.md")).toEqual([]);
   });
 
-  it("leaves the owner's working files, the files that wait for a preview, and the control itself alone", () => {
+  it("leaves the owner's working files, the files that wait for a trial, and the control itself alone", () => {
     const sale = ["ME", "GA C3"].join("");
     for (const fichier of [
       ".claude/rules/tests.md",
@@ -263,8 +271,8 @@ describe("scanRenvoisInternes", () => {
       "AGENTS.md",
       "scripts/lib/private-scan.ts",
       "tests/private-scan.test.ts",
-      "next.config.ts",
-      "lib/security/headers.ts",
+      "pipeline/source.ts",
+      ".github/workflows/collecte.yml",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(false);
       expect(scanRenvoisInternes(sale, fichier), fichier).toEqual([]);
@@ -273,8 +281,8 @@ describe("scanRenvoisInternes", () => {
       "lib/x.ts",
       "docs/methode.md",
       ".github/workflows/ci.yml",
-      ".github/workflows/collecte.yml",
-      "pipeline/source.ts",
+      "next.config.ts",
+      "lib/security/headers.ts",
       "scripts/scan-prive.ts",
     ]) {
       expect(renvoisInternesLus(fichier), fichier).toBe(true);

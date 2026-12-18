@@ -83,7 +83,7 @@ describe("the text pages (E.6)", () => {
     }
   });
 
-  it("never writes a count of domains by hand: the day's counts are on the Quality page (point 13, § 7)", () => {
+  it("never writes a count of domains by hand: the day's counts are on the Quality page", () => {
     for (const p of PAGES_DE_TEXTE) {
       expect(textesDe(p).join("\n"), p.chemin).not.toMatch(/[0-9][0-9\s\u00a0\u202f]*domaines/);
     }

@@ -1,4 +1,4 @@
-// Tests of the site's reading of the data (brief B.9, lib/donnees/lecture.ts): a made-up branch « donnees », no network,
+// Tests of the site's reading of the data (lib/donnees/lecture.ts): a made-up branch « donnees », no network,
 // a made-up account name, and a stand-in for Next's data cache.
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";

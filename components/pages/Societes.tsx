@@ -48,7 +48,7 @@ function siegeDe(s: SocieteIndex, langue: Langue): { texte: string; etat: "trouv
 
 // The companies (D.2, R9): those that host or deliver the measured sites that day, in alphabetical order (a list,
 // never a ranking), each with its retained seat (ARRÊT 2: the farther of its own and its ultimate parent's) and the
-// number of domains it serves, in a table (point 11, Q2 A, chosen by the owner on 22/11/2026). Behind a closed door, no
+// number of domains it serves, in a table. Behind a closed door, no
 // data is read: « not found ».
 export async function PageSocietes({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's

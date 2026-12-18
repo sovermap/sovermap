@@ -585,7 +585,7 @@ test("site complet : la recherche de l'accueil n'écrit rien pendant que son ind
   await expect(page.locator(".recherche-resultats")).toContainText("service.example");
 });
 
-// « Citer cette page » (point 13, § 10): each kind of record gives its title, the date of its data and its address.
+// « Citer cette page »: each kind of record gives its title, the date of its data and its address.
 test("citer : une Radiographie, un ministère, une société et un pays donnent la date de leurs données et leur adresse", async ({
   page,
 }) => {
@@ -728,7 +728,7 @@ test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancie
   }
 });
 
-// The Journal's Atom feed (point 13, § 10): served as Atom, well formed, announced by the journal's page.
+// The Journal's Atom feed: served as Atom, well formed, announced by the journal's page.
 test("flux : le journal a un flux Atom bien formé, annoncé par sa page", async ({ page, request }) => {
   const reponse = await request.get("/journal/flux.xml");
   expect(reponse.status()).toBe(200);
@@ -751,7 +751,7 @@ test("flux : le journal a un flux Atom bien formé, annoncé par sa page", async
   await expect(page.getByRole("link", { name: fr.journal.flux.lien })).toHaveAttribute("href", "/journal/flux.xml");
 });
 
-// « Partager » (point 13, § 10): the browser's own share sheet only; no button without one.
+// « Partager »: the browser's own share sheet only; no button without one.
 test("partager : le bouton n'apparaît qu'avec la feuille de partage du navigateur, et lui passe l'adresse de la page", async ({
   context,
 }) => {
@@ -782,7 +782,7 @@ test("partager : le bouton n'apparaît qu'avec la feuille de partage du navigate
   expect(partages[0]?.url).toMatch(/[/]radiographie[/]service[.]example$/);
 });
 
-// Printing a Radiographie (point 13, § 10): the layers and the reference, without the header, the modes or the footer.
+// Printing a Radiographie: the layers and the reference, without the header, the modes or the footer.
 test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de page, ses couches et sa référence gardées", async ({
   page,
   browserName,
@@ -801,7 +801,7 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: no cookie, nothing in localStorage,
 // sessionStorage or IndexedDB. Proved on every kind of page, then after what a visitor does: the menu (on a phone), the
-// globe, the search and its result, the Expert mode (the owner's correction 7 at point 17).
+// globe, the search and its result, the Expert mode.
 test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de page", async ({
   page,
   context,

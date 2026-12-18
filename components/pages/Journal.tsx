@@ -21,7 +21,7 @@ export function metadonneesJournal(langue: Langue): Metadata {
   return {
     title: titre,
     description: d.journal.description,
-    // The Atom feed of the journal (point 13, § 10), announced to feed readers, in the page's language.
+    // The Atom feed of the journal, announced to feed readers, in the page's language.
     alternates: {
       ...alternatesDe(langue, "/journal"),
       types: { "application/atom+xml": [{ url: cheminFlux(langue), title: d.journal.flux.titre }] },
