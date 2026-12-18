@@ -1,69 +1,28 @@
-import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
-/**
- * One « term : value » row; a value not published says so (`nonPublie`, in the page's language); a value the
- * collection writes in French (`langueValeur`) says its language on a page in another one.
- */
-function Ligne({
-  terme,
-  valeur,
-  nonPublie,
-  langueValeur,
-}: {
-  terme: string;
-  valeur: string | null;
-  nonPublie: string;
-  langueValeur?: "fr" | undefined;
-}) {
+/** One « term : value » row; a value not published says so (`nonPublie`, in the page's language). */
+function Ligne({ terme, valeur, nonPublie }: { terme: string; valeur: string | null; nonPublie: string }) {
   return (
     <div className="releve-ligne">
       <dt>{terme}</dt>
-      <dd className="valeur" lang={valeur === null ? undefined : langueValeur}>
-        {valeur ?? nonPublie}
-      </dd>
+      <dd className="valeur">{valeur ?? nonPublie}</dd>
     </div>
   );
 }
 
-/** The figures of the day's collection as term-value rows (its run, coverage, failures, controls), under the scales. */
+/** The figures of the day's collection as term-value rows (its method, coverage, failures, controls), under the scales. */
 export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
   const t = dictionnaire(langue).qualite;
-  const { heureUtc, minutes, nombre, pourcent } = formats(langue);
+  const { nombre, pourcent } = formats(langue);
   const n = (v: number | null) => (v === null ? null : nombre(v));
-  const fin = q.collecte.fin;
-  // The collection writes its point of measure as « serveur de GitHub Actions (system) »: said in words, never with the name
-  // of a system (F.4); any other value is shown as it is.
-  const pointEnMots = q.collecte.pointDeMesure?.startsWith("serveur de GitHub Actions") === true;
   return (
     <>
       <section className="releve" aria-labelledby="q-collecte">
         <h2 id="q-collecte">{t.sections.collecte}</h2>
         <dl>
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.collecte.debut}
-            valeur={q.collecte.debut === null ? null : t.heureUtc(heureUtc(q.collecte.debut))}
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.collecte.fin}
-            valeur={fin === null ? null : t.heureUtc(heureUtc(fin))}
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.collecte.duree}
-            valeur={q.collecte.dureeMinutes === null ? null : minutes(q.collecte.dureeMinutes)}
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.collecte.point}
-            valeur={pointEnMots ? t.collecte.pointGithub : q.collecte.pointDeMesure}
-            langueValeur={pointEnMots ? undefined : langueDesDonnees(langue)}
-          />
           <Ligne nonPublie={t.nonPublie} terme={t.collecte.methode} valeur={q.methode} />
         </dl>
       </section>
@@ -99,16 +58,6 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
           ))}
           <Ligne
             nonPublie={t.nonPublie}
-            terme={t.echecs.repliDomaines}
-            valeur={q.repli?.domaines == null ? null : nombre(q.repli.domaines)}
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.echecs.repliNoms}
-            valeur={q.repli?.noms == null ? null : nombre(q.repli.noms)}
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
             terme={t.echecs.pannes}
             valeur={
               q.echecs.pannesConfirmees === null
@@ -132,11 +81,6 @@ export function Details({ q, langue }: { q: Qualite; langue: Langue }) {
                   ? t.controles.concordants
                   : t.controles.discordants
             }
-          />
-          <Ligne
-            nonPublie={t.nonPublie}
-            terme={t.controles.regle}
-            valeur={q.regleInterne?.noms == null ? null : t.controles.nomsEcartes(nombre(q.regleInterne.noms))}
           />
         </dl>
       </section>

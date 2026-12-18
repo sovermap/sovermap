@@ -169,10 +169,8 @@ export const fr = {
     description: `La qualité des données du jour${NBSP}: la date de la dernière collecte, l’âge de chaque source, la couverture, les échecs et les contrôles qui ont validé la collecte.`,
     chapo: "Ce que la collecte du jour a mesuré, comment elle a été contrôlée, et l’âge de chacune de ses sources.",
     nonPublie: "non publié",
-    /** The day and the end of the collection (the day's state says when it ended, not when it was published). */
-    entete: (date: string, heure: string) => `Collecte du ${date}, finie à ${heure}${NBSP}UTC`,
-    /** A time in UTC, never cut from its zone. */
-    heureUtc: (heure: string) => `${heure}${NBSP}UTC`,
+    /** The day of the collection and the day it was published. */
+    entete: (date: string, publiee: string) => `Collecte du ${date}, publiée le ${publiee}`,
     jours: (n: number) => (n === 1 ? "1er jour publié" : `${n}${NBSP}jours publiés de suite`),
     sections: {
       collecte: "La collecte",
@@ -181,25 +179,8 @@ export const fr = {
       controles: "Les contrôles",
       gardeFous: "Les garde-fous",
       sources: "Les sources",
-      jours: `Les 7${NBSP}derniers jours`,
-    },
-    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours7: {
-      intro: `Une ligne par jour${NBSP}: la collecte publiée ce jour-là, son heure de fin et sa durée. Un jour sans collecte publiée est marqué comme tel. La durée va du début de la collecte à la publication, les attentes entre deux départs comprises.`,
-      jour: "Jour",
-      etat: "État",
-      fin: "Fin de la collecte",
-      duree: "Durée",
-      publiee: "publiée",
-      nonPublie: "non publiée",
     },
     collecte: {
-      debut: "Début",
-      fin: "Fin",
-      duree: "Durée",
-      point: "Point de mesure",
-      /** What the data call « serveur de GitHub Actions (…) », said in plain words (chantier 6, F.4). */
-      pointGithub: "Un serveur de GitHub, qui lance la mesure tout seul",
       methode: "Méthode",
     },
     couverture: {
@@ -210,8 +191,6 @@ export const fr = {
     },
     echecs: {
       noms: "Noms en échec",
-      repliDomaines: "Domaines auxquels Quad9 a répondu après un échec",
-      repliNoms: "Noms de sites auxquels Quad9 a répondu après un échec",
       parCode: "Par code",
       /** The codes of a failure, in plain words: the codes themselves stay in the published data (chantier 6, F.4). */
       codes: {
@@ -229,15 +208,18 @@ export const fr = {
       temoins: "Résolveurs de contrôle (Quad9 et Cloudflare)",
       concordants: "concordants",
       discordants: "en désaccord",
-      regle: `Règle «${NBSP}sous-zone interne${NBSP}»`,
-      nomsEcartes: (n: string) => `${n}${NBSP}noms écartés`,
-      controleRegle: (date: string, poses: string, avecAdresse: string) =>
-        `${poses}${NBSP}noms soumis de nouveau à Quad9 le ${date}${NBSP}; ${avecAdresse} avec une adresse`,
     },
     sources: {
       source: "Source",
       date: "Date",
       etat: "État",
+      /** What the collection says of a source's file, in words; a source it does not say is shown by its date alone. */
+      etats: {
+        "du jour": "du jour",
+        "de la semaine": "de la semaine",
+        "de la veille": "de la veille",
+        "en échec": "en échec",
+      } as Readonly<Record<string, string>>,
     },
     /** The guards of the day's collection and their limits (proposals B and C). */
     gardeFous: {

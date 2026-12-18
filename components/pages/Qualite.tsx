@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { HistoriqueBarres } from "@/components/historique/Barres";
-import { EnTete, JoursRecents, Sources } from "@/components/qualite/Commun";
+import { EnTete, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
@@ -65,7 +65,6 @@ export async function PageQualite({ langue }: PropsPage) {
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
           <HistoriqueBarres serie={serie} langue={langue} />
-          <JoursRecents q={q} langue={langue} />
           <Sources q={q} langue={langue} />
         </>
       )}

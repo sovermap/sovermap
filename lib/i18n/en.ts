@@ -155,10 +155,8 @@ export const en = {
       "The quality of the day’s data: the date of the last collection, the age of each source, the coverage, the failures and the checks that validated the collection.",
     chapo: "What the day’s collection measured, how it was checked, and the age of each of its sources.",
     nonPublie: "not published",
-    /** The day and the end of the collection (the day's state says when it ended, not when it was published). */
-    entete: (date: string, heure: string) => `Collection of ${date}, ended at ${heure}${NBSP}UTC`,
-    /** A time in UTC, never cut from its zone. */
-    heureUtc: (heure: string) => `${heure}${NBSP}UTC`,
+    /** The day of the collection and the day it was published. */
+    entete: (date: string, publiee: string) => `Collection of ${date}, published on ${publiee}`,
     jours: (n: number) => (n === 1 ? "First day published" : `${n} consecutive days published`),
     sections: {
       collecte: "Collection",
@@ -167,25 +165,8 @@ export const en = {
       controles: "Checks",
       gardeFous: "Safeguards",
       sources: "Sources",
-      jours: "The last 7 days",
-    },
-    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours7: {
-      intro:
-        "One row a day: the collection published that day, the time it ended and how long it took. A day with no collection published is marked as such. The duration runs from the start of the collection to its publication, the waits between two starts included.",
-      jour: "Day",
-      etat: "Status",
-      fin: "Collection ended",
-      duree: "Duration",
-      publiee: "published",
-      nonPublie: "not published",
     },
     collecte: {
-      debut: "Start",
-      fin: "End",
-      duree: "Duration",
-      point: "Measurement point",
-      pointGithub: "A GitHub server that runs the measurement on its own",
       methode: "Method",
     },
     couverture: {
@@ -196,8 +177,6 @@ export const en = {
     },
     echecs: {
       noms: "Failed names",
-      repliDomaines: "Domains answered by Quad9 after a failure",
-      repliNoms: "Website names answered by Quad9 after a failure",
       parCode: "By code",
       codes: {
         SERVFAIL: "The name server could not answer",
@@ -214,15 +193,17 @@ export const en = {
       temoins: "Control resolvers (Quad9 and Cloudflare)",
       concordants: "in agreement",
       discordants: "in disagreement",
-      regle: "“Internal subzone” rule",
-      nomsEcartes: (n: string) => `${n} names excluded`,
-      controleRegle: (date: string, poses: string, avecAdresse: string) =>
-        `${poses} names submitted again to Quad9 on ${date}; ${avecAdresse} with an address`,
     },
     sources: {
       source: "Source",
       date: "Date",
       etat: "Status",
+      etats: {
+        "du jour": "today",
+        "de la semaine": "this week",
+        "de la veille": "from the day before",
+        "en échec": "failed",
+      } as Readonly<Record<string, string>>,
     },
     /** The guards of the day's collection and their limits (proposals B and C). */
     gardeFous: {
