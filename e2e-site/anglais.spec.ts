@@ -203,7 +203,9 @@ test("anglais : les mots français des données sont dits en français, sur les 
   page,
 }) => {
   await page.goto("/en/qualite");
-  await expect(page.locator('section[aria-labelledby="q-sources"] td[lang="fr"]').first()).toHaveText("du jour");
+  // The Quality page's own words (the state of a source) are English there; the data's French is only a name left as is.
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "today" }).first()).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "du jour" })).toHaveCount(0);
   await page.goto("/en/demarches");
   await expect(page.locator('main [lang="fr"]', { hasText: "octobre 2026" })).toHaveCount(2);
   await page.goto("/en/donnees");
