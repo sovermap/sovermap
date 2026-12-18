@@ -4,7 +4,7 @@
 // No loop: when `stop_hook_active` is true, Claude is ALREADY stopping after one refusal: exit 0 at once. A wanted stop
 // (a question to the owner, an ARRÊT of the brief) therefore always goes through: at most one refusal in a row.
 // Nothing to check (no code file changed since the last success) = exit 0 without running anything.
-// Adapted from a generic hook of another project of the owner. The full check stays `npm run check`, before each commit.
+// A generic stop hook. The full check stays `npm run check`, before each commit.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
