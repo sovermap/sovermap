@@ -1,4 +1,4 @@
-// The reference to cite (MEGA C3, I.3). Once the door of the site is open, everything the collection publishes says it
+// The reference to cite. Once the door of the site is open, everything the collection publishes says it
 // is published and gives this reference, in place of the « en préparation » warning it carried until then: the state of
 // the day (etat.json), its figures, its open files, the month's archive, and their Releases. The door, not the code,
 // decides (the fresh review of the opening's branch, 01/12/2026): the code may be merged before the door opens, and

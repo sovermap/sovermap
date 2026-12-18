@@ -8,7 +8,7 @@ export type Etat = "ok" | "nxdomain" | "nodata" | "echec";
 export type AdresseTtl = { adresse: string; ttl: number };
 
 /**
- * The path an answer came by (the owner's answer to point 12, 04/12/2026): « knot-local », the collection's own
+ * The path an answer came by (04/12/2026): « knot-local », the collection's own
  * resolver, which asks the authoritative servers itself; « quad9 », the public resolver the collection asks for a
  * domain that failed in the first pass, in place of the emergency stop (collecte.ts, `repli`). A measurement that
  * carries no path was made by « knot-local »: only the other path is written down.

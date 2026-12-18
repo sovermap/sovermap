@@ -14,7 +14,7 @@ import {
   statutDe,
 } from "./citer";
 
-// The reference to cite (MEGA C3, I.3): the door of the site, not the code, decides when the data say they are
+// The reference to cite: the door of the site, not the code, decides when the data say they are
 // published (the fresh review of the opening's branch, 01/12/2026).
 describe("the reference to cite (I.3)", () => {
   it("says the data published only once the door of the site is open, and never for a trial", () => {

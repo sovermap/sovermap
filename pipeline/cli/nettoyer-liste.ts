@@ -1,6 +1,6 @@
 // npx tsx pipeline/cli/nettoyer-liste.ts <sortie.csv> < domains.csv
 // Turns an official list of public-sector domain names (DINUM) into the clean copy kept in referentiels/listes/:
-// `name,type`, sorted, one line per name (brief C.5, owner's answer to point 01). The columns are read first; only the
+// `name,type`, sorted, one line per name. The columns are read first; only the
 // name and the type are kept (the file's date goes into the copy's name); the « sources » column, which names
 // contributors, is never written anywhere — not on disk, not in a log, not in any metadata. The list arrives on the
 // standard input and is read once, in memory: no raw copy ever touches the disk.

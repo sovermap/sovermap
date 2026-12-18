@@ -186,8 +186,8 @@ export function lieuDe(adresses: unknown): { commune: string | null; codePostal:
 }
 
 /**
- * The kinds of office the territories read (territoires.ts): the only values of the « types » column ever kept (the
- * owner's answer to point 13, P13: a category column keeps its known values; an office of another kind is never
+ * The kinds of office the territories read (territoires.ts): the only values of the « types » column ever kept (a category
+ * column keeps its known values; an office of another kind is never
  * copied, and counted).
  */
 export const TYPE_MAIRIE = "mairie";
@@ -214,7 +214,7 @@ export function nomDeRemplacement(type: string, commune: string | null): string 
 
 /**
  * One office from the values of its row (the useful columns only); null without a name, or of another kind. Its free
- * text (its name, its commune) passes the control of personal data (the owner's answer to point 13, P13): a name that
+ * text (its name, its commune) passes the control of personal data (P13): a name that
  * holds an e-mail address, a phone or a person's name is never kept, and counted in `ecarts`; the office is then named
  * by its kind and its commune. Each text is controlled whole (2,000 characters at most), then cut (300 for the name,
  * 120 for the commune): a datum cut in two is never published.

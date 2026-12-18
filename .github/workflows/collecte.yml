@@ -857,7 +857,7 @@ jobs:
               echo "::warning::La Release donnees-courant n'a pas pu prendre son titre et ses notes de l'état en préparation."
           fi
 
-  # The day's open files, attested (MEGA C3, G.1): a provenance statement, signed through Sigstore and kept by GitHub,
+  # The day's open files, attested: a provenance statement, signed through Sigstore and kept by GitHub,
   # that says these very files were built by this workflow from this commit. Anyone checks a downloaded file with
   # « gh attestation verify <file> -R sovermap/sovermap --signer-workflow sovermap/sovermap/.github/workflows/collecte.yml
   # --source-ref refs/heads/main » (docs/methode.md): the repository alone would also let another workflow's
@@ -1123,7 +1123,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # The alert goes only when no start of the day remains possible (the owner's answer to point 12, 04/12/2026: on
+      # The alert goes only when no start of the day remains possible (04/12/2026: on
       # 04/12 it went at 07:11 and 10:58, Paris time, and the day was published at 15:04). The rule is the clock's and the
       # workflow's own (horloge/horaires.mjs, `departRestePossible`): the day is not closed, fewer than three starts (or three
       # second halves, when a first half is kept), fewer than eight runs, and a turn of the clock before 18:00 UTC. Plain

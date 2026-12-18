@@ -1,4 +1,4 @@
-// The failures of a day, for the diagnosis of a degraded collection (the owner's answer to point 17, § 3): each failing
+// The failures of a day, for the diagnosis of a degraded collection: each failing
 // domain with the layers that failed and their codes, whether Quad9 shared the failure, whether the domain was still
 // under way when the collection stopped, and the operators of its zone's authoritative name servers. A trial's written
 // state cannot tell them (its failed layers keep the published day's values: trap 65), and the run's summary names no

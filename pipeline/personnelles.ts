@@ -99,7 +99,7 @@ function personneQuiExerce(texte: string): boolean {
 export type MotifPersonnel = "adresse e-mail" | "téléphone" | "nom de personne";
 
 /**
- * The personal data that a free text holds, by kind: the forms this file knows (the owner's answer to point 13).
+ * The personal data that a free text holds, by kind: the forms this file knows.
  * `registre`: a registry's text (the RIPE, IPtoASN, the referentials), where a person who trades is written by a
  * mention rather than a civility.
  */
@@ -114,7 +114,7 @@ export function motifsPersonnels(texte: string, registre = false): MotifPersonne
 
 /**
  * The free text of an AS as published (index/as.json): its description and its holder's name, only for an AS of the
- * companies of referentiels/ (an AS held by an individual would name a person; MEGA § 0.2), each passing the control
+ * companies of referentiels/ (an AS held by an individual would name a person), each passing the control
  * (P13).
  */
 export function textesAs(
