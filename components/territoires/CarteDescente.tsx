@@ -1,5 +1,6 @@
 import Link from "next/link";
 import fond from "@/lib/carte/fond-de-carte.json";
+import silhouette from "@/lib/carte/silhouette-metropole.json";
 import { dansLeFondDeCarte, estOutreMer, PLAN_METROPOLE, territoiresCarte } from "@/lib/donnees/carte-territoires";
 import { adresseDepartement, type IndexTerritoires } from "@/lib/donnees/territoires";
 import type { PartsDuJour } from "@/lib/donnees/territoires-parts";
@@ -95,6 +96,10 @@ export function CarteDescente({
       )),
     ];
   };
+  // The overseas régions are the ones of the large pictures: the map of France is shown unless the page opens on one of them.
+  const metropoleChoisie = !fond.encarts.some(
+    (e) => depart.region !== null && fond.departements.find((y) => y.code === e.code)?.region === depart.region,
+  );
   const departsDeLaRegion = fond.departements
     .filter((x) => depart.region !== null && !estOutreMer(x.code) && x.region === depart.region)
     .map((x) => x.code);
@@ -197,7 +202,27 @@ export function CarteDescente({
           );
         })}
       </div>
-      <div className="carte-medaillons" role="group" aria-label={t.outreMer}>
+      <div className="carte-medaillons" role="group" aria-label={t.medaillons}>
+        {/* Metropolitan France comes first, in the same style: its outline, its name for a screen reader and at a touch. It is the
+            chosen one while the map of France is the one shown, that is, unless the page opens on an overseas territory. */}
+        <button
+          type="button"
+          className="carte-medaillon"
+          data-medaillon="metropole"
+          data-choisi={metropoleChoisie ? "oui" : undefined}
+          aria-current={metropoleChoisie ? "true" : undefined}
+        >
+          <svg
+            className="carte-medaillon-forme"
+            viewBox={`${silhouette.x} ${silhouette.y} ${silhouette.largeur} ${silhouette.hauteur}`}
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={silhouette.d} fillRule="evenodd" className="carte-silhouette" />
+          </svg>
+          <span className="carte-medaillon-nom">{t.metropole}</span>
+        </button>
         {fond.encarts.map((e, i) => {
           const x = fond.departements.find((y) => y.code === e.code);
           if (x === undefined) return null;

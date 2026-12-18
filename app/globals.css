@@ -3083,6 +3083,8 @@ a.etiquette-pays:focus-visible {
 }
 [data-zoom="oui"] .carte-terr {
   cursor: grab;
+  /* Zoomed, one finger moves the map (the page scrolls by everything outside it); at the starting scale it scrolls the page. */
+  touch-action: none;
 }
 /* Every département keeps its own colour, from the view of France to the closest zoom: a choice outlines, it never repaints. */
 .carte-terr-forme {
@@ -3162,18 +3164,19 @@ a.etiquette-pays:focus-visible {
 .carte-bulle[hidden] {
   display: none;
 }
-/* The overseas départements, medallions in the frame: always coloured, always a choice (a click or a tap), never moved by the
-   zoom of the map. Nothing of them moves under the pointer: only the colour of their edge changes. */
+/* Metropolitan France and the overseas départements, medallions in the frame, on one line: always a choice (a click or a tap),
+   never moved by the zoom of the map. Nothing of them moves under the pointer: only the colour of their edge changes. */
 .carte-medaillons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 0.5rem;
   margin-top: 0.625rem;
 }
 .carte-medaillon {
   display: flex;
-  flex: 0 0 4.75rem;
+  flex: 0 1 4.75rem;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 0.125rem;
@@ -3185,6 +3188,9 @@ a.etiquette-pays:focus-visible {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.carte-medaillon[data-medaillon="metropole"] {
+  flex-basis: 8.75rem;
 }
 .carte-medaillon[data-survol="oui"] {
   border-color: var(--color-encre);
@@ -3201,6 +3207,13 @@ a.etiquette-pays:focus-visible {
 }
 .carte-medaillon .carte-terr-forme {
   stroke: var(--color-champ);
+  pointer-events: none;
+}
+.carte-silhouette {
+  fill: var(--color-discret);
+  stroke: var(--color-champ);
+  stroke-width: 0.75px;
+  vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
 .carte-medaillon-nom {
@@ -3228,18 +3241,21 @@ a.etiquette-pays:focus-visible {
   color: var(--color-discret);
   cursor: default;
 }
-/* On a phone: the five overseas keys are one row of 44 px keys, the island alone (its name stays in the key for a screen reader,
-   and the bubble shows it at a touch: at 12 px the five names are 276 px wide, more than the row, 232 to 324 px); the three
-   commands are a fifth smaller, their touch area kept at 44 px by an invisible margin (6 px from the padding edge, 5 px beyond
-   the border) that meets the next one's without crossing it. The gap of the row is what a 320 px screen leaves between five
-   44 px keys, 8 px at most. */
+/* On a phone: the six keys (metropolitan France, then the five overseas islands) are one row of keys, the shape alone (the name
+   stays in the key for a screen reader, and the bubble shows it at a touch); the three commands are a fifth smaller, their
+   touch area kept at 44 px by an invisible margin (6 px from the padding edge, 5 px beyond the border) that meets the next
+   one's without crossing it. The row may reach 8 px into the frame's padding on each side, still centred on the map: a key is
+   what the width leaves after five gaps of 4 px, 44 px at most and 36 px at least (42 px at 360 px). */
 @media (max-width: 40rem) {
   .carte-medaillons {
+    --cle: clamp(2.25rem, calc((100vw - 6.6875rem) / 6), 2.75rem);
     flex-wrap: nowrap;
-    gap: clamp(0.1875rem, calc((100vw - 19.25rem) / 4), 0.5rem);
+    gap: 0.25rem;
+    margin-inline: -0.5rem;
   }
-  .carte-medaillon {
-    flex: 0 0 2.75rem;
+  .carte-medaillon,
+  .carte-medaillon[data-medaillon="metropole"] {
+    flex: 0 0 var(--cle);
     justify-content: center;
     padding: 0.1875rem;
   }

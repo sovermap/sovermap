@@ -586,6 +586,7 @@ test("carte : un double clic zoome et ne choisit rien, un clic simple choisit", 
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
   // Down to the départements, a single click chooses one.
   await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
+  await vueImmobile(page);
   await page.locator("#t-35").click();
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Ille-et-Vilaine");
 });
@@ -630,48 +631,75 @@ test("carte : la molette ne retient jamais le défilement de la page", async ({ 
   await expect.poll(defilement).toBeLessThan(bas);
 });
 
-test("carte : au téléphone, deux doigts zooment la carte et un doigt fait défiler la page", async ({
+test("carte : au téléphone, un doigt fait défiler la page à l'échelle de départ et déplace la carte une fois zoomée, deux doigts zooment", async ({
   page,
   browserName,
 }, testInfo) => {
   test.skip(!telephone(testInfo), "les gestes tactiles sont ceux du téléphone");
-  // The two fingers are sent through the Chrome DevTools protocol, which only Chromium has.
-  test.skip(browserName !== "chromium", "les deux doigts passent par le protocole de Chromium");
+  // The fingers are sent through the Chrome DevTools protocol, which only Chromium has.
+  test.skip(browserName !== "chromium", "les doigts passent par le protocole de Chromium");
   await page.goto("/territoires");
   await pret(page);
   await svg(page).scrollIntoViewIfNeeded();
   const cdp = await page.context().newCDPSession(page);
+  // A slow phone: the processor four times slower.
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const b = await svg(page).boundingBox();
   const [cx, cy] = [(b?.x ?? 0) + (b?.width ?? 0) / 2, (b?.y ?? 0) + (b?.height ?? 0) / 2];
   const toucher = (type: "touchStart" | "touchMove" | "touchEnd", points: { x: number; y: number; id: number }[]) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
   const defilement = () => page.evaluate(() => window.scrollY);
+  const vueDe = async () => (await svg(page).getAttribute("viewBox")) ?? "";
   const large = await largeurDeVue(page);
 
-  // Two fingers moving apart: the map zooms, the page does not scroll (real touch events, through the browser's own
-  // handling of touch-action; the pointers are not cancelled).
+  // At the starting scale one finger swiping up over the map scrolls the page, and the map does not move.
   const avant = await defilement();
-  await toucher("touchStart", [
-    { x: cx - 30, y: cy, id: 0 },
-    { x: cx + 30, y: cy, id: 1 },
-  ]);
-  for (let i = 1; i <= 14; i += 1) {
-    await toucher("touchMove", [
-      { x: cx - 30 - i * 8, y: cy, id: 0 },
-      { x: cx + 30 + i * 8, y: cy, id: 1 },
-    ]);
-  }
-  await toucher("touchEnd", []);
-  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
-  expect(await defilement()).toBe(avant);
-
-  // One finger swiping up over the map: the page scrolls, the view of the map does not move.
-  const vue = await svg(page).getAttribute("viewBox");
+  const vue0 = await vueDe();
   await toucher("touchStart", [{ x: cx, y: cy + 90, id: 0 }]);
   for (let i = 1; i <= 12; i += 1) await toucher("touchMove", [{ x: cx, y: cy + 90 - i * 14, id: 0 }]);
   await toucher("touchEnd", []);
   await expect.poll(defilement).toBeGreaterThan(avant);
-  expect(await svg(page).getAttribute("viewBox")).toBe(vue);
+  expect(await vueDe()).toBe(vue0);
+
+  // Two fingers moving apart: the map zooms, the page does not scroll (real touch events, through the browser's own
+  // handling of touch-action; the pointers are not cancelled).
+  await svg(page).scrollIntoViewIfNeeded();
+  const b2 = await svg(page).boundingBox();
+  const [px, py] = [(b2?.x ?? 0) + (b2?.width ?? 0) / 2, (b2?.y ?? 0) + (b2?.height ?? 0) / 2];
+  const avantZoom = await defilement();
+  await toucher("touchStart", [
+    { x: px - 30, y: py, id: 0 },
+    { x: px + 30, y: py, id: 1 },
+  ]);
+  for (let i = 1; i <= 14; i += 1) {
+    await toucher("touchMove", [
+      { x: px - 30 - i * 8, y: py, id: 0 },
+      { x: px + 30 + i * 8, y: py, id: 1 },
+    ]);
+  }
+  await toucher("touchEnd", []);
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  expect(await defilement()).toBe(avantZoom);
+
+  // Zoomed, one finger drags the map and the page stays where it is; the map never leaves its frame.
+  const vue1 = await vueDe();
+  const avantGlisse = await defilement();
+  await toucher("touchStart", [{ x: px, y: py + 60, id: 0 }]);
+  for (let i = 1; i <= 12; i += 1) await toucher("touchMove", [{ x: px - i * 6, y: py + 60 - i * 10, id: 0 }]);
+  await toucher("touchEnd", []);
+  await expect.poll(vueDe).not.toBe(vue1);
+  expect(await defilement()).toBe(avantGlisse);
+  const [x = 0, y = 0, w = 0] = (await vueDe()).split(" ").map(Number);
+  const [x0 = 0, y0 = 0, w0 = 0] = vue0.split(" ").map(Number);
+  const h = (w0 * (b?.height ?? 1)) / (b?.width ?? 1);
+  expect(x).toBeGreaterThanOrEqual(x0 - 0.5);
+  expect(y).toBeGreaterThanOrEqual(y0 - 0.5);
+  expect(x + w).toBeLessThanOrEqual(x0 + w0 + 0.5);
+  expect(y + (w * h) / w0).toBeLessThanOrEqual(y0 + h + 0.5);
+  // A short touch on the zoomed map chooses the département under the finger (a drag did not choose anything).
+  await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 });
 
 test("carte : si la liste des communes ne se charge pas, le panneau le dit et propose de réessayer", async ({
@@ -732,7 +760,7 @@ test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de
 }) => {
   await page.goto("/territoires");
   await pret(page);
-  const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.outreMer });
+  const groupe = page.getByRole("group", { name: fr.carteTerritoires.carte.medaillons });
   const medaillon = groupe.getByRole("button", { name: "Guadeloupe" });
   const grande = page.locator('svg.carte-outre[data-grand="971"]');
   const titre = panneau(page).getByRole("heading", { level: 3 });
@@ -800,3 +828,150 @@ test("carte : la page d'un département a déjà la liste de ses communes : rien
   await expect(panneau(page).locator(".carte-communes li")).toHaveCount(23);
   await expect(page.getByText(t.chargement)).toHaveCount(0);
 });
+
+// ---- Chantier 9, D: the level of a click follows the zoom; the first medallion is metropolitan France; six on one line.
+
+test("carte : un clic choisit la région à l'échelle de départ, le département une fois zoomée, et le survol dit le même niveau", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "le survol et le double clic sont des gestes de souris");
+  await page.goto("/territoires");
+  await pret(page);
+  const titre = panneau(page).getByRole("heading", { level: 3 });
+  const bulle = page.locator(".carte-bulle");
+  const large = await largeurDeVue(page);
+  // At the starting scale: the bubble and the click are the région's.
+  await page.locator("#t-35").hover();
+  await expect(bulle).toHaveText(dit("fr", "Bretagne", 25, 24));
+  await page.locator("#t-35").click();
+  await expect(titre).toHaveText("Bretagne");
+  // Zoomed (a double click zooms and chooses nothing): the bubble and the click are the département's.
+  await page.locator("#t-35").dblclick();
+  await expect.poll(() => largeurDeVue(page)).toBeLessThan(large * 0.7);
+  await vueImmobile(page);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  await page.locator("#t-35").hover();
+  await expect(bulle).toHaveText(dit("fr", "Ille-et-Vilaine", 24, 25));
+  await page.locator("#t-35").click();
+  await expect(titre).toHaveText("Ille-et-Vilaine");
+  const miettes = fil(page);
+  await expect(miettes).toContainText(fr.carteTerritoires.carte.racine);
+  await expect(miettes).toContainText("Bretagne");
+  await expect(miettes).toContainText("Ille-et-Vilaine");
+  expect((await miettes.innerText()).replace(/\s+/g, " ")).toMatch(/France\s*›\s*Bretagne\s*›\s*Ille-et-Vilaine/);
+  // Back to the starting scale: the choice is kept, and the next click is the région's again.
+  const moins = page.getByRole("button", { name: fr.carteTerritoires.carte.dezoomer, exact: true });
+  await moins.click();
+  await vueImmobile(page);
+  await moins.click();
+  await expect.poll(() => largeurDeVue(page)).toBeCloseTo(large, 0);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "non");
+  await expect(titre).toHaveText("Ille-et-Vilaine");
+  await page.locator("#t-56").click();
+  await expect(titre).toHaveText("Bretagne");
+});
+
+test("carte : le médaillon France métropolitaine ramène la métropole entière et choisit la France, comme ceux de l'outre-mer", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/territoires");
+  await pret(page);
+  const medaillons = page.getByRole("group", { name: fr.carteTerritoires.carte.medaillons });
+  const metropole = medaillons.getByRole("button", { name: fr.carteTerritoires.carte.metropole });
+  const guadeloupe = medaillons.getByRole("button", { name: "Guadeloupe" });
+  const titre = panneau(page).getByRole("heading", { level: 3 });
+  // The first of the six, with its name for a screen reader; chosen at the start, since the map of France is the one shown.
+  await expect(page.locator(".carte-medaillon").first()).toHaveAttribute("data-medaillon", "metropole");
+  await expect(page.locator(".carte-medaillon")).toHaveCount(6);
+  await expect(metropole).toHaveAttribute("aria-current", "true");
+  await expect(guadeloupe).not.toHaveAttribute("aria-current", "true");
+  if (testInfo.project.name === "desktop") {
+    await metropole.hover();
+    await expect(page.locator(".carte-bulle")).toHaveText(fr.carteTerritoires.carte.metropole);
+  }
+  const large = await largeurDeVue(page);
+  // Down on a région and a département: zoomed and chosen, so the médaillon is no longer the chosen one's... it is the
+  // map of France that is shown, so it stays marked; the way back is to the whole metropole, at the starting scale.
+  await page.locator("#t-35").click();
+  await bouton(page, fr.carteTerritoires.carte.descendre.departements("2")).click();
+  await vueImmobile(page);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "oui");
+  await metropole.click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await expect.poll(() => largeurDeVue(page)).toBeCloseTo(large, 0);
+  await expect(carte(page)).toHaveAttribute("data-zoom", "non");
+  await expect(metropole).toHaveAttribute("aria-current", "true");
+  // An overseas territory shown large: it is the chosen one, the metropole is not; the metropole brings the map of France back.
+  await guadeloupe.click();
+  await expect(titre).toHaveText("Guadeloupe");
+  await expect(guadeloupe).toHaveAttribute("aria-current", "true");
+  await expect(metropole).not.toHaveAttribute("aria-current", "true");
+  await metropole.click();
+  await expect(titre).toHaveText(fr.carteTerritoires.carte.regions);
+  await expect(metropole).toHaveAttribute("aria-current", "true");
+  await expect(guadeloupe).not.toHaveAttribute("aria-current", "true");
+});
+
+test("carte : la page d'une région d'outre-mer s'ouvre avec son médaillon choisi, pas celui de la métropole", async ({
+  page,
+}) => {
+  await page.goto("/regions/01-guadeloupe");
+  await pret(page);
+  const medaillons = page.getByRole("group", { name: fr.carteTerritoires.carte.medaillons });
+  await expect(medaillons.getByRole("button", { name: "Guadeloupe" })).toHaveAttribute("aria-current", "true");
+  await expect(medaillons.getByRole("button", { name: fr.carteTerritoires.carte.metropole })).not.toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+for (const langue of ["fr", "en"] as const) {
+  for (const largeur of [360, 393, 412, 768, 1366, 1920]) {
+    test(`carte : les six médaillons sont sur une seule ligne, centrés sous la carte, à ${largeur} px, en ${langue}`, async ({
+      page,
+    }, info) => {
+      test.skip(telephone(info), "la largeur est celle du téléphone : les autres sont essayées sur l'ordinateur");
+      await page.setViewportSize({ width: largeur, height: 900 });
+      await page.goto(langue === "fr" ? "/territoires" : "/en/territoires");
+      await pret(page);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const boite = (e: Element | null) => {
+          const r = e?.getBoundingClientRect();
+          return r ? { x: r.x, y: r.y, l: r.width, h: r.height } : null;
+        };
+        return {
+          carte: boite(document.querySelector("svg.carte-terr")),
+          cadre: boite(document.querySelector(".carte-cadre")),
+          medaillons: [...document.querySelectorAll(".carte-medaillon")].map((e) => boite(e)),
+          largeurPage: [document.documentElement.scrollWidth, document.documentElement.clientWidth],
+        };
+      });
+      const cles = m.medaillons.flatMap((x) => (x === null ? [] : [x]));
+      expect(cles).toHaveLength(6);
+      // One line: the same top for all of them.
+      for (const x of cles) expect(Math.abs(x.y - (cles[0]?.y ?? 0)), "même ligne").toBeLessThanOrEqual(1);
+      // Targets of 40 px at least, 4 px apart at least, never over one another.
+      for (const x of cles) {
+        expect(x.l, "largeur de la cible").toBeGreaterThanOrEqual(40);
+        expect(x.h, "hauteur de la cible").toBeGreaterThanOrEqual(40);
+      }
+      for (let i = 1; i < cles.length; i += 1) {
+        const [a, b] = [cles[i - 1], cles[i]];
+        expect((b?.x ?? 0) - ((a?.x ?? 0) + (a?.l ?? 0)), `écart entre ${i} et ${i + 1}`).toBeGreaterThanOrEqual(3.5);
+      }
+      // Centred under the map, to 2 px.
+      const gauche = Math.min(...cles.map((x) => x.x));
+      const droite = Math.max(...cles.map((x) => x.x + x.l));
+      const centreRangee = (gauche + droite) / 2;
+      const centreCarte = (m.carte?.x ?? 0) + (m.carte?.l ?? 0) / 2;
+      expect(Math.abs(centreRangee - centreCarte), "centre de la rangée et de la carte").toBeLessThanOrEqual(2);
+      // Inside the frame and the screen: no side scroll.
+      expect(gauche).toBeGreaterThanOrEqual((m.cadre?.x ?? 0) - 1);
+      expect(droite).toBeLessThanOrEqual((m.cadre?.x ?? 0) + (m.cadre?.l ?? 0) + 1);
+      expect(m.largeurPage[0] ?? 0).toBeLessThanOrEqual(m.largeurPage[1] ?? 0);
+      // The first one is metropolitan France, named in the language of the page.
+      await expect(page.getByRole("button", { name: D[langue].carte.metropole })).toBeVisible();
+    });
+  }
+}
