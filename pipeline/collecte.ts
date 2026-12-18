@@ -22,7 +22,7 @@ export type OptionsCollecte = {
    * its parent for the delegation, and the resolver sends most of them to one of the parent's servers. Each opening
    * costs that server about 2.5 questions (its NS, its DS, the addresses of its glueless name servers: 6 zones, 9 questions
    * to the parent and 6 more in one second on 04/12/2026): 3 openings a second keep it near 7.5 questions a second, 6 gave
-   * 15 (04/12/2026).
+   * 15.
    */
   parentParSeconde: number;
   /**

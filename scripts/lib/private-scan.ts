@@ -138,7 +138,7 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
 
 /**
  * Files that are not yet cleaned of those references: the files whose change goes through a preview first (the
- * build's configuration, the security headers): their one comment each waits for the next such change. The day they
+ * build's configuration, the security headers): the references they still hold wait for the next such change. The day they
  * are clean, this list is emptied, in one stroke.
  */
 export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
