@@ -48,7 +48,8 @@ export async function metadonneesSociete(
   const t = d.societes;
   const { cle } = await params;
   // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (!estCleSociete(cle)) return {};
+  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
+  if (!estCleSociete(cle)) return { robots: robotsDe(false) };
   const { propre, valeurs } = adressePropre(chemin(langue, `/societes/${cle}`), await searchParams, REGLES_SOCIETE);
   if (!propre) return {};
   // The name comes from the day's index; the metadata never reads data behind a closed door (the page answers 404).
@@ -56,7 +57,7 @@ export async function metadonneesSociete(
   if (etat.statut !== "ok") return {};
   const lu = await lecteur.fichier("index/exploitants.json");
   const s = lu.statut === "ok" ? lireIndexSocietes(lu.donnees)?.get(cle) : undefined;
-  if (s === undefined) return {};
+  if (s === undefined) return { robots: robotsDe(false) };
   // A page of the list past the first is its own canonical address, with its number in its title, and stays out of the
   // engines' index while they follow its links to the radiographies: one page per company is offered to a search
   // (docs/referencement.md; the walk of the real day found the first page's title on each of them). A page that is not

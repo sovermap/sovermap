@@ -61,7 +61,7 @@ export async function metadonneesRadiographie(
   const lu = etat.statut === "ok" ? await fiche((c) => lecteur.fichier(c), "domaines", domaine) : etat;
   const estDeLEtat = lu.statut === "ok" && deLEtat(lu.donnees);
   // Beyond the « État » perimeter, no English Radiographie: the page answers « not found ».
-  if (langue === "en" && !estDeLEtat) return {};
+  if (langue === "en" && !estDeLEtat) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletPage(domaine), langue),
     description: t.description(domaine),

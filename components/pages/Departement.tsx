@@ -38,7 +38,8 @@ export async function metadonneesDepartement(
   if (!adressePropre(chemin(langue, `/departements/${cle}`), await searchParams).propre) return {};
   const code = codeDeAdresse(cle, "departement");
   const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
-  if (code === null || departement === undefined) return {};
+  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
+  if (code === null || departement === undefined) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletDepartement(departement.nom), langue),
     description: t.descriptionPage(departement.nom),

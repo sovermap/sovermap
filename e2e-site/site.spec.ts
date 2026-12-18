@@ -378,6 +378,40 @@ test("site complet : un domaine que l'état du jour ne publie pas répond 404", 
   expect(reponse?.status()).toBe(404);
 });
 
+// A 404 page never carries an index rule: the one Next writes is `noindex`, and a second tag saying « index, follow » would
+// contradict it. An address that no route serves has that one tag alone; a page that finds nothing may carry another
+// « noindex » rule beside it, never an « index » one.
+test("site complet : l'adresse qu'aucune route ne sert (404) ne porte qu'une balise robots, noindex", async ({
+  page,
+}) => {
+  for (const chemin of ["/page-qui-n-existe-pas", "/en/page-qui-n-existe-pas"]) {
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status(), chemin).toBe(404);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveAttribute("content", "noindex");
+  }
+});
+
+test("site complet : une page qui ne trouve rien (404) ne porte jamais une règle index", async ({ page }) => {
+  for (const chemin of [
+    "/radiographie/inconnu.example",
+    "/en/radiographie/mairie.example",
+    "/societes/inconnu",
+    "/en/societes/inconnu",
+    "/regions/99-inconnue",
+    "/departements/99-inconnu",
+    "/ministeres/inconnu",
+  ]) {
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status(), chemin).toBe(404);
+    const regles = await page
+      .locator('meta[name="robots"]')
+      .evaluateAll((l) => l.map((m) => m.getAttribute("content")));
+    expect(regles.length, chemin).toBeGreaterThan(0);
+    for (const regle of regles) expect(regle, chemin).toMatch(/^noindex/);
+  }
+});
+
 test("site complet : un site servi par la filiale américaine d'un groupe français montre ses deux sièges (C2-4)", async ({
   page,
 }) => {
