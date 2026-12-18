@@ -1009,14 +1009,35 @@
     gap: 0.5rem;
   }
 
-  .releve h2 {
-    margin: 0;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--color-trait-fort);
-    box-shadow: 0 1px 0 var(--color-gravure);
+  .releve:has(> h2) {
+    margin-top: 3.25rem;
+  }
+
+  /* The title of a section, on every page, in both languages (owner's choice of 18/12/2026): a short rule of ink above a
+     large title. No rule under the title and no plate: the room around the section does the separating. */
+  .releve h2,
+  .texte-section h2,
+  .texte-sources h2 {
+    margin: 0 0 0.875rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
     font-family: var(--font-titre);
-    font-size: var(--text-xl);
+    font-size: var(--text-2xl);
     font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* The rule is a border, not a fill: forced colours keep it, and so does the paper. */
+  .releve h2::before,
+  .texte-section h2::before,
+  .texte-sources h2::before {
+    content: "";
+    display: block;
+    inline-size: 2.5rem;
+    block-size: 0;
+    margin-block-end: 0.75rem;
+    border-block-start: 2px solid var(--color-encre);
   }
 
   .releve dl {
@@ -1239,6 +1260,11 @@
     display: flex;
     flex-direction: column;
     gap: 2.5rem;
+  }
+
+  /* Its own gap is 2.5 rem: a titled section there keeps 2 rem of margin, so that two sections stay 4.5 rem apart, as on every page. */
+  .radiographie .releve:has(> h2) {
+    margin-top: 2rem;
   }
 
   .radiographie-modes {
@@ -1626,6 +1652,10 @@
     margin-top: 2rem;
   }
 
+  .texte-section:has(> h2) {
+    margin-top: 3.25rem;
+  }
+
   /* The contents of a long text page (F.9): a short numbered list under the chapo, in the reading column. */
   .texte-sommaire {
     margin-top: 1.5rem;
@@ -1657,12 +1687,6 @@
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
-  }
-
-  .texte-section h2,
-  .texte-sources h2 {
-    margin: 0 0 0.75rem;
-    font-size: var(--text-xl);
   }
 
   .texte-section p,
@@ -1725,6 +1749,12 @@
     padding-top: 1rem;
     border-top: 1px solid var(--color-trait);
     font-size: var(--text-sm);
+  }
+
+  .texte-sources:has(> h2) {
+    margin-top: 3.25rem;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .texte-revision {
