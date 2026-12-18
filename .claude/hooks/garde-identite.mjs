@@ -82,7 +82,7 @@ if (outil === "Bash" || outil === "PowerShell" || outil === "Monitor") {
       /\b(?:cd|pushd|Set-Location|sl)\s+[^;&|\n]*\.config\b/i,
       "on n'entre pas dans le dossier .config : un nom relatif y contournerait les règles",
     ],
-    // The Workers token is the whole Cloudflare account's, where another project lives (the owner's point 05, (4), iv):
+    // The Workers token is the whole Cloudflare account's:
     // the account's Workers are touched only by scripts/horloge/, which name the clock's Worker alone; a command that
     // names a Workers address is refused (a tripwire: an encoded or built address can still pass it, see the header).
     [/\bwrangler\b/i, "wrangler est interdit : l'horloge se déploie par scripts/horloge/, avec son seul jeton"],

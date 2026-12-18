@@ -19,5 +19,5 @@ paths:
 - WCAG 2.2 AA : texte ≥ 4,5:1, contrôles ≥ 3:1, focus toujours visible, tout au clavier, cibles tactiles ≥ 44 px, axe sans violation.
 - Téléphone d’abord : `dvh`/`svh`, zones sûres (`env(safe-area-inset-*)`), aucun défilement horizontal de 360 à 1920 px, rien qui ne marche qu’au survol.
 - Aucune chaîne en dur : `lib/i18n/fr.ts` (l’anglais suivra clé pour clé en T11). Aucun tic d’écriture d’IA (§8.3, « Contenus »).
-- Aucun logo de société, aucun drapeau : des noms en texte simple. Aucune image de banque d’images.
+- Aucun logo de société, aucun drapeau, sauf les deux petits drapeaux du sélecteur de langue (`DESIGN.md`) : des noms en texte simple. Aucune image de banque d’images.
 - La 3D (une seule scène, sur l’accueil) : WebGL 2, repli statique, pause hors écran, densité de pixels ≤ 2, ne piège jamais le défilement ni le geste « retour » au téléphone (cahier §8.4).
