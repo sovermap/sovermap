@@ -888,9 +888,9 @@
     gap: 1.25rem;
     width: 100%;
     /* One column of content, centred on the page, for every family of pages (owner's decision of 18/12/2026, replacing the
-       single left edge of chantier 8): 42 rem to read in; a page of tables and maps (.contenu-large, below) takes 72 rem.
-       Nothing sits at the side of it, no contents list included. */
-    max-width: 42rem;
+       single left edge of chantier 8): 42 rem of text to read in (its two margins come on top); a page of tables and maps
+       (.contenu-large, below) takes 72 rem. Nothing sits at the side of it, no contents list included. */
+    max-width: calc(42rem + 2 * var(--marge));
     margin: 0 auto;
     padding: 4rem var(--marge);
     box-sizing: border-box;
@@ -3587,8 +3587,8 @@ a.etiquette-pays:focus-visible {
   .carte-panneau {
     contain: size;
     overflow-y: auto;
-    /* Room between the end of the figures (the « % ») and the scrollbar, classic or overlay, in Edge and in Firefox
-       (owner's correction of 18/12/2026: at least 12 px). */
+    /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (owner's correction of
+       18/12/2026: at least 12 px). The bar sits outside the client area, so these 16 px are all gap. */
     padding-inline-end: 1rem;
   }
   /* The whole frame stays on a screen: the map is as high as 78 % of it at most, never letterboxed (its width follows). */

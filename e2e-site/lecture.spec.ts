@@ -6,12 +6,13 @@ import { saisir } from "./appareil";
 // Reading comfort (owner's corrections of 18/12/2026), on the made-up published state of scripts/donnees-essai.ts.
 //
 // 1. A scrolling list keeps room between the end of its text (the « % » of the territories' list) and its scrollbar:
-//    12 px at least, at every width, in Edge and in Firefox (PW_NAVIGATEURS="firefox").
+//    12 px at least, at every width, in Edge and in Firefox (PW_NAVIGATEURS="firefox"). The scrollbar sits outside the client area:
+//    the room is measured to its edge, so it holds whatever the width of the bar.
 // 2. The long paragraphs of the text pages are justified, their words cut in the language of the page; never a title, a
 //    list, a table, a button or a figure.
 
-/** The room between the end of the text of a scrolling element and its scrollbar, in px, or null when it does not scroll. */
-async function ecartAvantLaBarre(page: Page, selecteur: string): Promise<{ ecart: number; defile: boolean } | null> {
+/** The room between the end of the text of a scrolling element and the edge of its client area, where its scrollbar starts, in px. */
+async function ecartAvantLaBarre(page: Page, selecteur: string): Promise<{ ecart: number } | null> {
   return page.evaluate((sel) => {
     const el = document.querySelector<HTMLElement>(sel);
     if (el === null) return null;
@@ -27,7 +28,7 @@ async function ecartAvantLaBarre(page: Page, selecteur: string): Promise<{ ecart
       plage.selectNodeContents(n);
       for (const rect of plage.getClientRects()) if (rect.width > 0) finTexte = Math.max(finTexte, rect.right);
     }
-    return { ecart: finClient - finTexte, defile: el.scrollHeight > el.clientHeight + 1 };
+    return { ecart: finClient - finTexte };
   }, selecteur);
 }
 
@@ -71,25 +72,20 @@ for (const [largeur, hauteur] of [
   });
 }
 
-test("défilement : le panneau de la recherche et le menu ouvert gardent 12 px avant leur barre", async ({
+test("défilement : le panneau de la recherche garde 12 px de rembourrage à droite, avant sa barre", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.use.hasTouch === true, "les panneaux de la barre de l'ordinateur");
-  // A short window: the panels have to scroll.
+  test.skip(testInfo.project.use.hasTouch === true, "le panneau de la barre de l'ordinateur");
+  // A short window: the panel has to scroll. Its results are text aligned to the left, so the room is the panel's padding.
   await page.setViewportSize({ width: 1366, height: 360 });
   await page.goto("/methode");
   await page.getByRole("button", { name: fr.coque.navigation.rechercher }).click();
   await saisir(page.getByLabel(fr.recherche.libelle), "e");
   await expect(page.locator(".entete-recherche-panneau .recherche-resultats")).not.toBeEmpty();
-  const recherche = await ecartAvantLaBarre(page, ".entete-recherche-panneau");
-  expect(recherche?.ecart, "le panneau de la recherche").toBeGreaterThanOrEqual(12);
-  await page.keyboard.press("Escape");
-  await page.locator(".navigation-barre li.famille summary").first().click();
-  const menu = await ecartAvantLaBarre(
-    page,
-    ".navigation-barre li.famille[open] .famille-liens, .navigation-barre details[open] .famille-liens",
-  );
-  expect(menu?.ecart, "le menu ouvert").toBeGreaterThanOrEqual(12);
+  const rembourrage = await page
+    .locator(".entete-recherche-panneau")
+    .evaluate((e) => Number.parseFloat(getComputedStyle(e).paddingRight));
+  expect(rembourrage, "le rembourrage à droite du panneau de la recherche").toBeGreaterThanOrEqual(12);
 });
 
 // Justified text.

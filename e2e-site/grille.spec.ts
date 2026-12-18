@@ -34,20 +34,29 @@ for (const largeur of [1366, 1920, 2560]) {
           return { g: r.left, d: r.right, h: r.top, b: r.bottom };
         };
         // The blocks of the page, as drawn: a hidden one or a fixed one (the veil, the skip link) is not content.
-        const blocs = [...contenu.children].filter((e) => {
+        const dessines = [...contenu.children].filter((e) => {
           const r = e.getBoundingClientRect();
           return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== "fixed";
         });
-        const boites = blocs.map(boite);
-        const sommaire = document.querySelector(".texte-sommaire");
-        const titre = document.querySelector("main.contenu h1");
+        // The column is what the page says: its blocks of text, tables and maps. The title, the trail, the freshness line and
+        // the contents list are in it, on its edges (below).
+        const entete = "h1, .fil-ariane, .fraicheur, .texte-sommaire";
+        const corps = dessines.filter((e) => !e.matches(entete));
+        const colonne = (corps.length > 0 ? corps : dessines).map(boite);
+        const sommaire = contenu.querySelector(".texte-sommaire");
         return {
           vue,
           contenu: boite(contenu),
-          gauche: Math.min(...boites.map((b) => b.g)),
-          droite: Math.max(...boites.map((b) => b.d)),
+          gauche: Math.min(...colonne.map((b) => b.g)),
+          droite: Math.max(...colonne.map((b) => b.d)),
+          entetes: dessines
+            .filter((e) => e.matches("h1, .fil-ariane, .fraicheur"))
+            .map((e) => ({ nom: e.className || e.tagName, ...boite(e) })),
           sommaire: sommaire === null ? null : boite(sommaire),
-          titre: titre === null ? null : boite(titre),
+          titre: (() => {
+            const t = contenu.querySelector("h1");
+            return t === null ? null : boite(t);
+          })(),
         };
       });
       expect(m, `${chemin} : le contenu`).not.toBeNull();
@@ -55,14 +64,22 @@ for (const largeur of [1366, 1920, 2560]) {
       const centre = (m.gauche + m.droite) / 2;
       expect(
         Math.abs(centre - m.vue / 2),
-        `${chemin} : le contenu va de ${m.gauche} à ${m.droite} pour une page de ${m.vue} px`,
+        `${chemin} : la colonne va de ${m.gauche} à ${m.droite} pour une page de ${m.vue} px`,
       ).toBeLessThanOrEqual(2);
-      expect(Math.abs((m.contenu.g + m.contenu.d) / 2 - m.vue / 2), `${chemin} : la colonne`).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs((m.contenu.g + m.contenu.d) / 2 - m.vue / 2),
+        `${chemin} : la boîte du contenu`,
+      ).toBeLessThanOrEqual(1);
       // Never wider than the wide column (72 rem = 1152 px).
-      expect(m.droite - m.gauche, `${chemin} : la largeur du contenu`).toBeLessThanOrEqual(1153);
-      // A contents list, where a page has one, is in the column, under the title: never at its side.
+      expect(m.droite - m.gauche, `${chemin} : la largeur de la colonne`).toBeLessThanOrEqual(1153);
+      // The title, the trail and the freshness line keep to the column: the text is not left of them nor they of it.
+      for (const e of m.entetes) {
+        expect(Math.abs(e.g - m.gauche), `${chemin} : ${e.nom}, bord gauche`).toBeLessThanOrEqual(1);
+        expect(e.d, `${chemin} : ${e.nom} ne dépasse pas la colonne`).toBeLessThanOrEqual(m.droite + 1);
+      }
+      // A contents list, where a page has one, is in the column, under the title, on the text's own edges: never at its side.
       if (m.sommaire !== null) {
-        expect(m.sommaire.g, `${chemin} : le sommaire ne dépasse pas à gauche`).toBeGreaterThanOrEqual(m.gauche - 1);
+        expect(Math.abs(m.sommaire.g - m.gauche), `${chemin} : le sommaire, bord gauche`).toBeLessThanOrEqual(1);
         expect(m.sommaire.d, `${chemin} : le sommaire ne dépasse pas à droite`).toBeLessThanOrEqual(m.droite + 1);
         expect(m.sommaire.h, `${chemin} : le sommaire est sous le titre`).toBeGreaterThanOrEqual(m.titre?.b ?? 0);
       }

@@ -450,8 +450,8 @@ Le chantier 6 suit ses consignes de chantier ; le journal (`journal-C6.md`, dans
 - [x] L Le ménage de fin de chantier (13/12/2026, `points\menage-C6.md`, dans `archives\C6\` : 26 anciennes productions Vercel, 19 caches, environ 3 Go gagnés ; le cache de npm de Windows est signalé) ; M `rapport-C6.md`, `LISTE-RELECTURE-1.3.md` (18 gestes, éprouvés sur la production le 13/12/2026), `GUIDE-ENTRETIEN.md`.
 
 ### Corrections du propriétaire (18/12/2026)
-- [x] Une seule colonne de contenu, centrée, sur toutes les familles de pages ; plus de sommaire sur le côté (`DESIGN.md` § 9, `e2e-site/grille.spec.ts` : le contenu de 30 pages est centré à 1366, 1920 et 2560 px, au pixel près, et aucun sommaire n'est sur le côté ; vert dans Edge et dans Firefox).
-- [x] La fin des chiffres d'une liste qui défile est à 12 px au moins de sa barre, à toutes les largeurs (`e2e-site/lecture.spec.ts` : la liste des territoires à chaque niveau, la liste des communes ; la recherche et le menu ouvert avaient déjà la place ; Edge et Firefox).
+- [x] Une seule colonne de contenu, centrée, sur toutes les familles de pages ; plus de sommaire sur le côté (`DESIGN.md` § 9, `e2e-site/grille.spec.ts` : le contenu de 32 pages, anglais compris, est centré à 1366, 1920 et 2560 px à 2 px près ; le titre, le fil d'Ariane et le sommaire gardent les bords du texte ; vert dans Edge et dans Firefox).
+- [x] La fin des chiffres d'une liste qui défile est à 12 px au moins de sa barre, à toutes les largeurs (`e2e-site/lecture.spec.ts` : la liste des territoires à chaque niveau, la liste des communes ; le panneau de la recherche a déjà son rembourrage, le texte des clés du menu est centré ; Edge et Firefox ; vu dans l'Edge du propriétaire : 16 px entre le « % » et la barre).
 - [x] Les longs paragraphes des pages de texte sont justifiés, leurs mots coupés dans la langue de la page, à partir de 40 rem ; au téléphone le texte reste aligné à gauche (mesure dans `DESIGN.md` § 6 ; `e2e-site/lecture.spec.ts`).
 
 ### Restes de la discrétion (17/12/2026)
