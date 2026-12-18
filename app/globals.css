@@ -887,18 +887,13 @@
     justify-content: center;
     gap: 1.25rem;
     width: 100%;
-    /* One width and one left edge for every family of pages (chantier 8, E.1): the title of each page starts at the same
-       place, from 1366 to 2560 px. A page of text keeps a column to read in (below), not a narrower page. */
-    max-width: 72rem;
+    /* One column of content, centred on the page, for every family of pages (owner's decision of 18/12/2026, replacing the
+       single left edge of chantier 8): 42 rem of text to read in (its two margins come on top); a page of tables and maps
+       (.contenu-large, below) takes 72 rem. Nothing sits at the side of it, no contents list included. */
+    max-width: calc(42rem + 2 * var(--marge));
     margin: 0 auto;
     padding: 4rem var(--marge);
     box-sizing: border-box;
-  }
-
-  /* A page that is not wide keeps its column, flush left in the page: the title, the breadcrumb and the freshness line take
-     the whole width, so that a short title is never broken for want of room. */
-  .contenu:not(.contenu-large) > :not(h1, .fil-ariane, .fraicheur) {
-    max-inline-size: 42rem;
   }
 
   /* Spaced capitals only for the question of the home page and for labels of three words at most (owner, ARRÊT 2). */
@@ -1230,44 +1225,11 @@
     fill: var(--color-encre);
   }
 
-  /* A page whose blocks take the whole width: the Radiographie, the lists, the territories, the home. */
+  /* A page whose blocks take the whole width: the Radiographie, the lists, the territories, the home. Still one column,
+     centred: wider, never moved to a side. */
   .contenu-large {
+    max-width: 72rem;
     justify-content: flex-start;
-  }
-
-  /* A long text page (the method, the questions, the sources…) reads in a column of 42 rem with its contents beside it,
-     on the right and kept in view, on a wide screen (chantier 8, E.1). Under 62 rem the contents stay under the lead-in. */
-  @media (min-width: 62rem) {
-    .contenu:has(> .texte-sommaire) {
-      display: grid;
-      grid-template-columns: minmax(0, 42rem) 16rem;
-      column-gap: 4rem;
-      row-gap: 0;
-      align-content: start;
-      justify-content: space-between;
-    }
-
-    .contenu:has(> .texte-sommaire) > * {
-      grid-column: 1;
-    }
-
-    .contenu:has(> .texte-sommaire) > * + * {
-      margin-top: 1.25rem;
-    }
-
-    .contenu:has(> .texte-sommaire) > h1,
-    .contenu:has(> .texte-sommaire) > .fil-ariane {
-      grid-column: 1 / -1;
-    }
-
-    .contenu:has(> .texte-sommaire) > .texte-sommaire {
-      grid-column: 2;
-      grid-row: 4 / span 200;
-      position: sticky;
-      top: 1.5rem;
-      align-self: start;
-      margin-top: 0;
-    }
   }
 
   /* The Radiographie (DESIGN.md §5 and §8): numbered layers, each with its source, its date and its level; at the
@@ -1713,6 +1675,26 @@
     max-width: 68ch;
     font-size: var(--text-lecture);
     line-height: 1.6;
+  }
+
+  /* The long paragraphs of the text pages are justified, their words cut at the end of a line in the language of the page
+     (owner's decision of 18/12/2026): never a title, a list, a table, a key or a figure. A value, an address or a name
+     that must stay whole is never cut (« .nb », « .valeur », DESIGN.md §6). Only from 40 rem: on a phone the lines are too
+     short, and justifying them leaves wide gaps between words (measured in Firefox, which cuts words: from 640 px one
+     line in twenty has a gap twice the usual one; at 360 and 390 px, one in five), so there the text stays left-aligned. */
+  @media (min-width: 40rem) {
+    .texte-section p {
+      text-align: justify;
+      text-justify: inter-word;
+      hyphens: auto;
+      hyphenate-limit-chars: 7 3 3;
+    }
+
+    .texte-section .valeur,
+    .texte-section .nb,
+    .texte-section code {
+      hyphens: manual;
+    }
   }
 
   /* The reset leaves paragraphs and lists without space or bullets: a reading text needs both. */
@@ -3356,6 +3338,7 @@ a.etiquette-pays:focus-visible {
 .carte-communes {
   max-height: 20rem;
   overflow: auto;
+  padding-inline-end: 1rem;
 }
 .carte-communes li {
   display: flex;
@@ -3604,7 +3587,9 @@ a.etiquette-pays:focus-visible {
   .carte-panneau {
     contain: size;
     overflow-y: auto;
-    padding-right: 0.25rem;
+    /* Room between the end of the figures (the « % ») and the scrollbar, in Edge and in Firefox (owner's correction of
+       18/12/2026: at least 12 px). The bar sits outside the client area, so these 16 px are all gap. */
+    padding-inline-end: 1rem;
   }
   /* The whole frame stays on a screen: the map is as high as 78 % of it at most, never letterboxed (its width follows). */
   .carte-terr {

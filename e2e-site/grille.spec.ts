@@ -1,55 +1,89 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
-// One grid for every family of pages, and the language switch drawn straight (chantier 8, E.1, points 3 and 5), on the
-// made-up published state of scripts/donnees-essai.ts.
+// One column of content, centred, for every family of pages, and the language switch drawn straight (owner's decision of
+// 18/12/2026, replacing the single left edge of chantier 8, E.1, point 5), on the made-up published state of
+// scripts/donnees-essai.ts.
 //
-// The left edge: the wordmark, the page's title and the foot of the page start at the same place, on every family of
-// pages, at 1366 and 1920 px (and the title of a short page is not broken for want of room).
+// The column: the content of each page (its title, its text, its tables and maps) sits in one block, centred on the page at
+// 1366, 1920 and 2560 px, and nothing sits at the side of it: no contents list. A page of text reads in a narrow column; a
+// page of tables and maps is wider; both are centred. The home page (the globe and its question) draws its own first screen.
 
-for (const largeur of [1366, 1920]) {
-  test(`grille : le mot-symbole, le titre et le pied de chaque page commencent au même bord gauche à ${largeur} px`, async ({
+const PAGES_DE_LA_COLONNE: [string, string][] = [
+  ...PAGES.filter(([chemin]) => chemin !== "/"),
+  ["/en/methode", "The method"],
+  ["/en/ministeres", "Ministries"],
+];
+
+for (const largeur of [1366, 1920, 2560]) {
+  test(`colonne : le contenu de chaque page est centré, sans sommaire sur le côté, à ${largeur} px`, async ({
     page,
   }, testInfo) => {
-    test.skip(testInfo.project.use.hasTouch === true, "la grille de l'ordinateur");
+    test.skip(testInfo.project.use.hasTouch === true, "la colonne de l'ordinateur");
     test.setTimeout(240_000);
     await page.setViewportSize({ width: largeur, height: 900 });
-    const bords = new Map<string, string>();
-    for (const [chemin] of PAGES) {
+    for (const [chemin] of PAGES_DE_LA_COLONNE) {
       await page.goto(chemin);
       const m = await page.evaluate(() => {
-        const gauche = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().left;
-        // The text of the foot, not its box: the box has its padding.
-        const pied = document.querySelector<HTMLElement>(".pied > *:not(:empty)");
+        const contenu = document.querySelector<HTMLElement>("main.contenu");
+        if (contenu === null) return null;
+        // The width the page is laid out in: the window less the room kept for the scrollbar.
+        const vue = document.documentElement.getBoundingClientRect().width;
+        const boite = (e: Element) => {
+          const r = e.getBoundingClientRect();
+          return { g: r.left, d: r.right, h: r.top, b: r.bottom };
+        };
+        // The blocks of the page, as drawn: a hidden one or a fixed one (the veil, the skip link) is not content.
+        const dessines = [...contenu.children].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== "fixed";
+        });
+        // The column is what the page says: its blocks of text, tables and maps. The title, the trail, the freshness line and
+        // the contents list are in it, on its edges (below).
+        const entete = "h1, .fil-ariane, .fraicheur, .texte-sommaire";
+        const corps = dessines.filter((e) => !e.matches(entete));
+        const colonne = (corps.length > 0 ? corps : dessines).map(boite);
+        const sommaire = contenu.querySelector(".texte-sommaire");
         return {
-          logo: gauche(".entete .logo"),
-          titre: gauche(".contenu h1"),
-          pied: pied?.getBoundingClientRect().left,
-          // A short title stays on one line when it fits (a long one may take two or three).
-          lignesDuTitre: (() => {
-            const h1 = document.querySelector<HTMLElement>(".contenu h1");
-            if (h1 === null) return 0;
-            const hauteurLigne = Number.parseFloat(getComputedStyle(h1).lineHeight) || 1;
-            return Math.round(h1.getBoundingClientRect().height / hauteurLigne);
+          vue,
+          contenu: boite(contenu),
+          gauche: Math.min(...colonne.map((b) => b.g)),
+          droite: Math.max(...colonne.map((b) => b.d)),
+          entetes: dessines
+            .filter((e) => e.matches("h1, .fil-ariane, .fraicheur"))
+            .map((e) => ({ nom: e.className || e.tagName, ...boite(e) })),
+          sommaire: sommaire === null ? null : boite(sommaire),
+          titre: (() => {
+            const t = contenu.querySelector("h1");
+            return t === null ? null : boite(t);
           })(),
-          largeurTitre: document.querySelector<HTMLElement>(".contenu h1")?.textContent?.length ?? 0,
         };
       });
-      expect(m.logo, `${chemin} : mot-symbole`).toBeDefined();
-      expect(m.titre, `${chemin} : titre`).toBeDefined();
-      for (const [nom, valeur] of [
-        ["titre", m.titre],
-        ["pied", m.pied],
-      ] as const) {
-        expect(
-          Math.abs((valeur ?? -1000) - (m.logo ?? 1000)),
-          `${chemin} : ${nom} ${valeur} contre mot-symbole ${m.logo}`,
-        ).toBeLessThanOrEqual(2);
+      expect(m, `${chemin} : le contenu`).not.toBeNull();
+      if (m === null) continue;
+      const centre = (m.gauche + m.droite) / 2;
+      expect(
+        Math.abs(centre - m.vue / 2),
+        `${chemin} : la colonne va de ${m.gauche} à ${m.droite} pour une page de ${m.vue} px`,
+      ).toBeLessThanOrEqual(2);
+      expect(
+        Math.abs((m.contenu.g + m.contenu.d) / 2 - m.vue / 2),
+        `${chemin} : la boîte du contenu`,
+      ).toBeLessThanOrEqual(1);
+      // Never wider than the wide column (72 rem = 1152 px).
+      expect(m.droite - m.gauche, `${chemin} : la largeur de la colonne`).toBeLessThanOrEqual(1153);
+      // The title, the trail and the freshness line keep to the column: the text is not left of them nor they of it.
+      for (const e of m.entetes) {
+        expect(Math.abs(e.g - m.gauche), `${chemin} : ${e.nom}, bord gauche`).toBeLessThanOrEqual(1);
+        expect(e.d, `${chemin} : ${e.nom} ne dépasse pas la colonne`).toBeLessThanOrEqual(m.droite + 1);
       }
-      if (m.largeurTitre < 30) expect(m.lignesDuTitre, `${chemin} : un titre court tient sur une ligne`).toBe(1);
-      bords.set(chemin, String(Math.round(m.titre ?? 0)));
+      // A contents list, where a page has one, is in the column, under the title, on the text's own edges: never at its side.
+      if (m.sommaire !== null) {
+        expect(Math.abs(m.sommaire.g - m.gauche), `${chemin} : le sommaire, bord gauche`).toBeLessThanOrEqual(1);
+        expect(m.sommaire.d, `${chemin} : le sommaire ne dépasse pas à droite`).toBeLessThanOrEqual(m.droite + 1);
+        expect(m.sommaire.h, `${chemin} : le sommaire est sous le titre`).toBeGreaterThanOrEqual(m.titre?.b ?? 0);
+      }
     }
-    expect(new Set(bords.values()).size, `bords gauches des titres : ${JSON.stringify([...bords])}`).toBe(1);
   });
 }
 
