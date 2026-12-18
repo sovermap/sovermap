@@ -1701,13 +1701,18 @@
     line-height: 1.6;
   }
 
-  /* The long paragraphs of the text pages are justified, their words cut at the end of a line in the language of the page
-     (owner's decision of 18/12/2026): never a title, a list, a table, a key or a figure. A value, an address or a name
-     that must stay whole is never cut (« .nb », « .valeur », DESIGN.md §6). Only from 40 rem: on a phone the lines are too
-     short, and justifying them leaves wide gaps between words (measured in Firefox, which cuts words: from 640 px one
-     line in twenty has a gap twice the usual one; at 360 and 390 px, one in five), so there the text stays left-aligned. */
+  /* Running text is justified, its words cut at the end of a line in the language of the page (DESIGN.md §6): the
+     paragraphs of the text pages (the answers, the glossary and the method included), the lead of each page (« .chapo »)
+     and the home's definition and approach. Never a title, a list, a table, a key, a label, a note, a caption, a figure, an
+     address or a name. A value, an address or a name that must stay whole is never cut (« .nb », « .valeur »). Only from
+     40 rem: on a phone the lines are too short, and justifying them leaves wide gaps between words (measured in Firefox,
+     which cuts words: from 640 px one line in twenty has a gap twice the usual one; at 360 and 390 px, one in five), so
+     there the text stays left-aligned. */
   @media (min-width: 40rem) {
-    .texte-section p {
+    .texte-section p,
+    .chapo,
+    .atlas-definition,
+    .demarche > p {
       text-align: justify;
       text-justify: inter-word;
       hyphens: auto;
@@ -1716,7 +1721,12 @@
 
     .texte-section .valeur,
     .texte-section .nb,
-    .texte-section code {
+    .texte-section code,
+    .chapo .valeur,
+    .chapo .nb,
+    .chapo code,
+    .atlas-definition .valeur,
+    .atlas-definition .nb {
       hyphens: manual;
     }
   }
@@ -2013,8 +2023,10 @@
     color: var(--color-discret);
   }
 
-  /* How to read the globe: a native disclosure under the scene's one sentence. */
+  /* How to read the globe: a native disclosure under the scene's one sentence. Opened, its text is a bubble over the page,
+     attached to its button and above it: it leaves the flow, so that nothing else moves (the button keeps its size). */
   .atlas-lire {
+    position: relative;
     font-size: var(--text-sm);
     color: var(--color-discret);
   }
@@ -2054,8 +2066,18 @@
   }
 
   .atlas-lire p {
-    margin: 0 0 0.5rem;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    z-index: 3;
+    box-sizing: border-box;
     max-width: 42rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-trait-fort);
+    border-radius: var(--radius-plaque);
+    background-color: var(--color-plaque);
+    box-shadow: inset 0 1px 0 var(--color-reflet);
   }
 
   /* The home's way in (proposals of the home page): the approach in three sentences, then the entrances. What

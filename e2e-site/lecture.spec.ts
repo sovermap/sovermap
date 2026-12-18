@@ -2,14 +2,16 @@ import { expect, type Page, test } from "@playwright/test";
 import { formats } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import { saisir } from "./appareil";
+import { PAGES } from "./pages";
 
 // Reading comfort, on the made-up published state of scripts/donnees-essai.ts.
 //
 // 1. A scrolling list keeps room between the end of its text (the « % » of the territories' list) and its scrollbar:
 //    12 px at least, at every width, in Edge and in Firefox (PW_NAVIGATEURS="firefox"). The scrollbar sits outside the client area:
 //    the room is measured to its edge, so it holds whatever the width of the bar.
-// 2. The long paragraphs of the text pages are justified, their words cut in the language of the page; never a title, a
-//    list, a table, a button or a figure.
+// 2. The running text is justified (the paragraphs of the text pages, the lead of each page, the home's definition and
+//    approach), its words cut in the language of the page; never a title, a list, a table, a button or a figure. On every
+//    family of pages, at three widths, in both languages, nothing else is; on a phone, nothing.
 
 /** The room between the end of the text of a scrolling element and the edge of its client area, where its scrollbar starts, in px. */
 async function ecartAvantLaBarre(page: Page, selecteur: string): Promise<{ ecart: number } | null> {
@@ -114,15 +116,10 @@ for (const [chemin, langue] of [
     expect(p.alignement).toBe("justify");
     expect(p.coupure).toBe("auto");
     expect(p.langue).toBe(langue);
-    // Never the titles, the lists, the buttons and the lead-in.
-    for (const sel of [
-      "h1",
-      ".texte-section h2",
-      ".texte-section li",
-      ".chapo",
-      ".navigation-barre button",
-      "summary",
-    ]) {
+    // The lead of the page is running text too.
+    if ((await page.locator(".chapo").count()) > 0) expect((await style(page, ".chapo")).alignement).toBe("justify");
+    // Never the titles, the lists, the buttons and the summaries.
+    for (const sel of ["h1", ".texte-section h2", ".texte-section li", ".navigation-barre button", "summary"]) {
       if ((await page.locator(sel).count()) === 0) continue;
       expect((await style(page, sel)).alignement, `${chemin} : ${sel}`).not.toBe("justify");
     }
@@ -152,4 +149,70 @@ test("texte justifié : au téléphone, le texte reste aligné à gauche (des li
   test.skip(testInfo.project.use.hasTouch !== true, "le téléphone");
   await page.goto("/methode");
   expect((await style(page, ".texte-section p")).alignement).not.toBe("justify");
+});
+
+// The one rule, on every family of pages: what is justified is the running text, and nothing else. The list is the
+// stylesheet's own (app/globals.css); a new running text enters both.
+const TEXTE_COURANT = ".texte-section p, .chapo, .atlas-definition, .demarche > p";
+
+/** The elements of the page that are justified without being running text, by their tag and class. */
+async function justifiesEnTrop(page: Page): Promise<string[]> {
+  return page.evaluate((courant) => {
+    const trop: string[] = [];
+    for (const e of document.querySelectorAll("body *")) {
+      if (getComputedStyle(e).textAlign !== "justify") continue;
+      if (e.closest(courant) === null)
+        trop.push(
+          e.tagName.toLowerCase() + (e.className ? "." + String(e.className).trim().split(/\s+/).join(".") : ""),
+        );
+    }
+    return trop;
+  }, TEXTE_COURANT);
+}
+
+const EN = (chemin: string) => (chemin === "/" ? "/en" : `/en${chemin}`);
+
+for (const [largeur, hauteur] of [
+  [1366, 768],
+  [1920, 1080],
+  [2560, 1300],
+] as const) {
+  test(`texte justifié : sur chaque famille de pages, à ${largeur} px, en français et en anglais, seul le texte courant l'est`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.use.hasTouch === true, "l'ordinateur ; le téléphone a son propre essai");
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    let paragraphes = 0;
+    for (const [chemin] of PAGES) {
+      for (const adresse of [chemin, EN(chemin)]) {
+        await page.goto(adresse);
+        expect(await justifiesEnTrop(page), adresse).toEqual([]);
+        paragraphes += await page.locator(TEXTE_COURANT).count();
+        // No forced line break inside the running text.
+        expect(
+          await page.locator(".texte-section p br, .chapo br, .atlas-definition br, .demarche > p br").count(),
+          adresse,
+        ).toBe(0);
+      }
+    }
+    expect(paragraphes, "des paragraphes de texte courant ont été vus").toBeGreaterThan(100);
+  });
+}
+
+test("texte justifié : à 360 px, sur chaque famille de pages, rien n'est justifié", async ({ page }, testInfo) => {
+  test.skip(
+    testInfo.project.use.hasTouch === true,
+    "la fenêtre étroite de l'ordinateur ; le téléphone a son propre essai",
+  );
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [chemin] of PAGES) {
+    for (const adresse of [chemin, EN(chemin)]) {
+      await page.goto(adresse);
+      const justifies = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("body *")].filter((e) => getComputedStyle(e).textAlign === "justify").length,
+      );
+      expect(justifies, adresse).toBe(0);
+    }
+  }
 });

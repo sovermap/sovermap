@@ -10,6 +10,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { Recherche } from "@/components/recherche/Recherche";
 import { Demarche } from "@/components/atlas/Demarche";
+import { CommentLireGlobe } from "@/components/atlas/CommentLireGlobe";
 import { Entrees } from "@/components/atlas/Entrees";
 import { jsonLdSite } from "@/lib/referencement";
 import { origineDuSite } from "@/lib/site";
@@ -104,10 +105,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
             <Globe fils={fils} origine={origine} liens={liens} poster={poster} langue={langue} />
           </div>
           <p className="releve-note">{d.globe.honnetete}</p>
-          <details className="atlas-lire">
-            <summary>{d.globe.lireTitre}</summary>
-            <p>{d.globe.lire}</p>
-          </details>
+          <CommentLireGlobe titre={d.globe.lireTitre} texte={d.globe.lire} />
         </div>
         <div className="atlas-recherche">
           <Recherche langue={langue} />
