@@ -457,3 +457,12 @@ Le chantier 6 suit ses consignes de chantier ; le journal (`journal-C6.md`, dans
 
 ### Restes de la discrétion (17/12/2026)
 - [ ] Retirer de `scripts/lib/private-scan.ts` la liste `RENVOIS_INTERNES_PAS_ENCORE_NETTOYES` : à la prochaine retouche qui passe par une préversion, nettoyer les renvois de `next.config.ts` et de `lib/security/headers.ts`. Une retouche de commentaire ne se publie pas sans préversion pour ces deux fichiers.
+
+### Palier 2 (18/12/2026) : le texte justifié, la note du globe, la page Qualité, la carte des territoires, la page 404
+- [x] Le texte courant est justifié à partir de 40 rem, sur toutes les pages (`DESIGN.md` § 6 ; `e2e-site/lecture.spec.ts`).
+- [x] « Comment lire ce globe » s'ouvre en bulle et ne déplace rien (`components/atlas/CommentLireGlobe.tsx` ; `e2e-site/globe-lire.spec.ts` : 34 réussis avec `lecture.spec.ts`).
+- [x] La page Qualité ne garde que ce qu'un lecteur utilise (`tests/qualite-mots.test.ts`, `tests/donnees-qualite.test.ts`).
+- [x] La carte des territoires : un clic choisit la région à l'échelle de départ et le département une fois zoomée ; un doigt déplace la carte zoomée et fait défiler la page à l'échelle de départ ; le médaillon « France métropolitaine » ; six médaillons sur une seule ligne de 360 à 1920 px (`e2e-site/territoires.spec.ts` : 68 réussis, 20 sautés ; `tests/silhouette-metropole.test.ts`).
+- [x] Une page 404 ne porte pas de règle `index` à côté du `noindex` de Next (`e2e-site/site.spec.ts` : deux essais ; `docs/referencement.md`). La canonique de l'accueil sans barre finale : la même adresse, confirmée par la Search Console.
+- [x] Aucune mention d'IA sur le site, ni dans les fichiers publics (balayage de 70 adresses et des fichiers du dépôt, 18/12/2026) ; l'article 50 du règlement (UE) 2024/1689 relu.
+- [ ] La vitesse : mesure en local à refaire quand le PC est calme.
