@@ -4,9 +4,11 @@ name: Fusion planifiée de Dependabot
 # the moment the checks are green, with no trial and at any hour, and the names that a pull request announces are not
 # what its lock file holds. This workflow merges a patch or minor update of npm, one at a time, from what its files show
 # (scripts/fusion/regles.mjs), and only when ALL of this is true at that moment:
-#   - every commit of the pull request has the bot's own account for its author (never a name written in the commit) and a
-#     signature that GitHub verified, and the list ends at the head that was read (a commit by another hand, an unsigned
-#     one or a list that may be cut short refuses it: the job « lire » reads it, with a token that cannot write);
+#   - every commit of the pull request has the bot's own account for its author (never a name written in the commit),
+#     GitHub's web service (« web-flow ») for its committer, and a signature that GitHub verified with the reason « valid »
+#     (the author alone is written by whoever makes the commit), and the list ends at the head that was read (a commit by
+#     another hand, an unsigned one or a list that may be cut short refuses it: the job « lire » reads it, with a token
+#     that cannot write);
 #   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
 #     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
 #   - if it touches nothing of the collection: the checks have been green for two hours (any hour of the day);
@@ -21,7 +23,9 @@ name: Fusion planifiée de Dependabot
 #         package-lock.json or .github/workflows/collecte.yml: an older trial proves nothing about the main that the merge
 #         would change. A run made again keeps its first merge commit, so such a trial is not run again: only a new commit
 #         of the bot (a rebase, which Dependabot makes on a conflict) brings a current one; until then the pull request
-#         waits, and if nothing comes, the close at 60 days ends it and Dependabot opens a new one;
+#         waits, and if nothing comes, the close at 60 days ends it and Dependabot opens a new one. Every update that is
+#         merged here changes package-lock.json on main, so every other pull request that is waiting on a trial has a trial
+#         that is stale from then on, until Dependabot pushes a new commit to it (nothing here asks it to);
 #       - it is between 12:00 and 01:30 UTC, never from 02:00 to 12:00: those are the hours of the collection and of its
 #         trials, and a merge moves main under them (this holds for what touches the collection only; the job that
 #         merges reads the hour again), the day's collection is published (before 12:00 UTC: the day just ended), and no
@@ -42,7 +46,12 @@ name: Fusion planifiée de Dependabot
 # Never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may not touch
 # .github/workflows/), never a pull request that changes another file than package.json and package-lock.json, that adds a
 # dependency or a script, or that takes a package from elsewhere than npm's registry: all of it is read from the files,
-# never from the title, the text or the commit message of the pull request, which are words of third parties.
+# never from the title, the text or the commit message of the pull request, which are words of third parties. For each
+# entry of the lock file that changes or enters: a plain package of the registry at the exact address of its name and
+# version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script;
+# the same names of dependencies (dependencies, optionalDependencies, peerDependencies), the same commands (« bin ») and
+# the same carried packages (« bundleDependencies ») as the version it replaces, every range of them a plain range of
+# versions (never an address, a path, an alias or a workspace), or the very one that the package already wrote.
 # Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
 # the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
 # its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
