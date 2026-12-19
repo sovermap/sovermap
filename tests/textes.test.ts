@@ -40,6 +40,13 @@ describe("what the screen no longer says (E.3 of chantier 5)", () => {
       expect(texte, ou).not.toMatch(/\blue?s? (sur Légifrance )?le \d|docs\/\w|\.md\b|fiche \d|^0\.\d(\.\d)? \(\d/i);
     }
   });
+  it("names no tool of the build, no region code of the host and no manual retrieval: the page says what the site depends on, not how it is made", () => {
+    for (const [ou, texte] of phrases()) {
+      expect(texte, ou).not.toMatch(
+        /GitHub Actions|\bcdg1\b|relevé manuel|manual retrieval|dans un navigateur ordinaire/i,
+      );
+    }
+  });
   it("writes the method's version once, the one the collection applies", () => {
     const version = /const METHODE = "([^"]+)"/.exec(readFileSync("pipeline/cli/collecter.ts", "utf8"))?.[1];
     const ecrites = textesDe(methode)

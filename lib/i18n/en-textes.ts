@@ -853,9 +853,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in the Paris region (",
-              { valeur: "cdg1" },
-              ").",
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in Paris.",
             ],
             [
               "Mail: the messages written to the site’s addresses are routed by Cloudflare (",
@@ -875,7 +873,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
             ],
             ["Domain name: registered with Cloudflare, Inc., its registrar."],
             [
-              "Data and collection, outside this chain: the data is published on GitHub, and the collection runs on the servers of GitHub Actions; GitHub belongs to Microsoft Corporation, whose headquarters is in the United States.",
+              "Data and collection, outside this chain: the data and the collection are at GitHub, which belongs to Microsoft Corporation, whose headquarters is in the United States.",
             ],
             ["In your browser: nothing but the site itself. No font, no script, no image comes from another domain."],
           ],
@@ -1234,12 +1232,12 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word with the date they were read, its robots.txt file, its limits, its attribution and the decision taken.",
+            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word, its robots.txt file, its limits, its attribution and the decision taken.",
           ],
         },
         {
           paragraphe: [
-            "A new source, or a change of decision, enters the register first, before any use. A site’s robots.txt file is read before any other request to it. An anti-bot protection is never circumvented: a file closed to bots is retrieved by hand, in an ordinary browser, and dated.",
+            "A new source, or a change of decision, enters the register first, before any use. A site’s robots.txt file is read before any other request to it. An anti-bot protection is never circumvented: a file closed to bots is never downloaded by a program.",
           ],
         },
       ],
@@ -1254,7 +1252,7 @@ export const sources: PageDeTexte = soignee({
               "Retained for checks only: it serves to verify, never to classify on its own; nothing from it is republished.",
             ],
             ["Set aside, sometimes for now: it is not used; its entry says why, and what it would take to reopen it."],
-            ["Pending: it requires a contact address or a manual retrieval."],
+            ["Pending: it requires a contact address or another step before any use."],
           ],
         },
       ],

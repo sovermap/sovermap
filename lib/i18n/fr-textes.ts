@@ -833,9 +833,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut l’obliger à communiquer des données qu’elle détient, même hors des États-Unis. Ses fonctions serveur tournent dans la région de Paris (",
-              { valeur: "cdg1" },
-              ").",
+              ") qu’IPtoASN rattache au réseau AS16509 d’Amazon.com, Inc., dont le siège est aux États-Unis : la méthode classe donc le site chez Amazon. Elle ne voit pas Vercel Inc., qui l’héberge et le sert depuis ces adresses (siège aux États-Unis) ; le droit des États-Unis (18 U.S.C. § 2713, CLOUD Act) peut l’obliger à communiquer des données qu’elle détient, même hors des États-Unis. Ses fonctions serveur tournent à Paris.",
             ],
             [
               "Courrier : les messages écrits aux adresses du site sont routés par Cloudflare (",
@@ -855,7 +853,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
             ],
             ["Nom de domaine : enregistré chez Cloudflare, Inc., son bureau d’enregistrement."],
             [
-              "Données et collecte, hors de cette chaîne : les données sont publiées sur GitHub, et la collecte tourne sur les serveurs de GitHub Actions ; GitHub appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
+              "Données et collecte, hors de cette chaîne : les données et la collecte sont chez GitHub, qui appartient à Microsoft Corporation, dont le siège est aux États-Unis.",
             ],
             [
               "Dans votre navigateur : rien d’autre que le site lui-même. Aucune police, aucun script, aucune image ne vient d’un autre domaine.",
@@ -1215,12 +1213,12 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Chaque source est décrite dans un registre public, dans le dépôt de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot avec leur date de lecture, son fichier robots.txt, ses limites, son attribution et la décision prise.",
+            "Chaque source est décrite dans un registre public, dans le dépôt de Sovermap : son producteur, son adresse, ce que Sovermap en tire, sa licence ou ses conditions citées mot pour mot, son fichier robots.txt, ses limites, son attribution et la décision prise.",
           ],
         },
         {
           paragraphe: [
-            "Une source nouvelle, ou un changement de décision, entre d’abord au registre, avant tout usage. Le fichier robots.txt d’un site se lit avant toute autre requête vers lui. Une protection anti-robots n’est jamais contournée : un fichier fermé aux robots est relevé à la main, dans un navigateur ordinaire, et daté.",
+            "Une source nouvelle, ou un changement de décision, entre d’abord au registre, avant tout usage. Le fichier robots.txt d’un site se lit avant toute autre requête vers lui. Une protection anti-robots n’est jamais contournée : un fichier fermé aux robots n’est jamais téléchargé par un programme.",
           ],
         },
       ],
@@ -1235,7 +1233,7 @@ export const sources: PageDeTexte = soignee({
             [
               "Écartée, parfois pour l’instant : elle n’est pas employée ; sa fiche dit pourquoi, et ce qu’il faudrait pour la rouvrir.",
             ],
-            ["En attente : elle demande une adresse de contact ou un relevé manuel."],
+            ["En attente : elle demande une adresse de contact ou une autre démarche avant tout usage."],
           ],
         },
       ],
