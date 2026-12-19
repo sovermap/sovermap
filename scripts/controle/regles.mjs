@@ -50,7 +50,6 @@ export const TITRES = {
   domaine: "Domaine : l'échéance approche",
   pause: "Production : Vercel a mis le projet en pause",
   mois: "Contrôle mensuel : points ouverts",
-  jeton: "Jeton du déploiement : il ne passe plus ou touche à sa fin",
 };
 
 const JOUR = 86_400_000;
@@ -169,9 +168,9 @@ export function workflowsFragiles(runs, seuil = 3) {
  */
 export function alertesEcheances(echeances, maintenant) {
   const delais = { jeton: 30, node: 90 };
-  // The token that deploys the site is read live (JETON_VERCEL_ISSUE_JOURS): its window is its own, whatever the cadence.
+  // The token that deploys the site has a window of its own (JETON_VERCEL_ISSUE_JOURS), whatever the cadence.
   const fenetre = (e) =>
-    e.genre === "jeton-vercel" ? JETON_VERCEL_ISSUE_JOURS : (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS;
+    e.id === JETON_VERCEL_ID ? JETON_VERCEL_ISSUE_JOURS : (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS;
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
@@ -181,42 +180,42 @@ export function alertesEcheances(echeances, maintenant) {
 
 /**
  * A deadline that only the account's holder can meet (a token to make again in a service's settings): the only kind of
- * the list that sends an e-mail (the monthly workflow's alert job). The token that deploys the site, read live, sends it
- * from JETON_VERCEL_COURRIEL_JOURS days before its end (the entry must carry its `jours`, as alertesEcheances gives it).
- * A token whose note says « rien à faire » is left to run out; the end of life of Node.js is a piece of work, an issue.
+ * the list that sends an e-mail (the monthly workflow's alert job). The token that deploys the site sends it from
+ * JETON_VERCEL_COURRIEL_JOURS days before its end (the entry must carry its `jours`, as alertesEcheances gives it).
+ * Any other token is an e-mail while its time is near, unless its note says « rien à faire » (it is left to run out); the
+ * end of life of Node.js is a piece of work, an issue.
  */
 export function echeanceDuTitulaire(echeance) {
-  if (echeance.genre === "jeton-vercel")
+  if (echeance.id === JETON_VERCEL_ID)
     return typeof echeance.jours === "number" && echeance.jours <= JETON_VERCEL_COURRIEL_JOURS;
   return echeance.genre === "jeton" && !/rien à faire/i.test(String(echeance.note ?? ""));
 }
 
 /**
- * The token that deploys the site (the secret VERCEL_TOKEN) is read live from Vercel, never from a date written in the
- * repository: its end may change the day a new one is made, and a token without an end has none to say. From
- * JETON_VERCEL_ISSUE_JOURS days before the end, the monthly check says it in the issue of the deadlines; from
- * JETON_VERCEL_COURRIEL_JOURS days, it also writes an e-mail (once a month); from JETON_VERCEL_RAPPEL_JOURS days, the
- * daily check repeats the e-mail every Monday, as it does for a token Vercel no longer accepts.
+ * The token that deploys the site (the secret VERCEL_TOKEN) ends on the date of its entry in
+ * scripts/controle/echeances.json (`id` « jeton-vercel »): the team-scoped token cannot be asked when it ends, so the
+ * date is written down. From JETON_VERCEL_ISSUE_JOURS days before the end, the monthly check says it in the issue of the
+ * deadlines; from JETON_VERCEL_COURRIEL_JOURS days, it also writes an e-mail.
  */
+export const JETON_VERCEL_ID = "jeton-vercel";
 export const JETON_VERCEL_ISSUE_JOURS = 60;
 export const JETON_VERCEL_COURRIEL_JOURS = 45;
-export const JETON_VERCEL_RAPPEL_JOURS = 21;
 
 /**
- * What Vercel answers about the token of the request (GET /v5/user/tokens/current, read on 19/12/2026): « mort » when the
- * token is refused (401, 403, 410) or marked revoked; « sans-fin » when it has no `expiresAt`; « fin » with its end as an
- * ISO date; « illisible » for anything else (the caller then fails visibly: an unreadable token is no answer).
+ * The end of that token, from the Actions variable VERCEL_JETON_FIN (plain text, not a secret) and the file's date: the
+ * variable `aucune` says the token has no end (`fin` null: nothing to follow); a date AAAA-MM-JJ replaces the file's;
+ * empty or absent keeps the file's; anything else keeps the file's too, and `source` says « illisible » so that the check
+ * writes a line (never the value itself).
  */
-export function etatJetonVercel(statut, json) {
-  if (statut === 401 || statut === 403 || statut === 410) return { etat: "mort" };
-  if (statut !== 200) return { etat: "illisible" };
-  const jeton = json?.token;
-  if (jeton === null || typeof jeton !== "object") return { etat: "illisible" };
-  if (jeton.revokedAt !== undefined && jeton.revokedAt !== null) return { etat: "mort" };
-  if (jeton.expiresAt === undefined || jeton.expiresAt === null) return { etat: "sans-fin" };
-  const ms = Number(jeton.expiresAt);
-  if (!Number.isFinite(ms) || ms <= 0) return { etat: "illisible" };
-  return { etat: "fin", fin: new Date(ms).toISOString() };
+export function finDuJetonVercel(variable, finDuFichier) {
+  const valeur = String(variable ?? "").trim();
+  if (valeur === "") return { fin: finDuFichier, source: "fichier" };
+  if (valeur === "aucune") return { fin: null, source: "aucune" };
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.test(valeur) ? new Date(`${valeur}T00:00:00Z`) : null;
+  if (date !== null && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(valeur)) {
+    return { fin: valeur, source: "variable" };
+  }
+  return { fin: finDuFichier, source: "illisible" };
 }
 
 /** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */

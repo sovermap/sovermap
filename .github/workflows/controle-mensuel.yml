@@ -1,11 +1,13 @@
 name: Contrôle mensuel
 
-# Once a month, the day after the monthly archive: every scheduled workflow enabled again; the token that deploys the
-# site, whose end Vercel tells live (60 days before: the issue of the deadlines; 45 days before, or when Vercel refuses the
-# token: an e-mail, through the job « alerte-mensuelle »); the deadlines of scripts/controle/echeances.json (the end of
-# life of Node.js 90 days before, said at the last monthly check before that time, 31 days more; the domain's renewal is
-# read daily from the registry); security.txt of the production, whose Expires date gives the last deployment (none for
-# 25 days: a deployment is started, so that the date is never passed); the major versions waiting; the size of the
+# Once a month, the day after the monthly archive: every scheduled workflow enabled again; the deadlines of
+# scripts/controle/echeances.json (the token that deploys the site: 60 days before its end, the issue of the deadlines, and
+# 45 days before, an e-mail through the job « alerte-mensuelle »; the end of life of Node.js 90 days before, said at the
+# last monthly check before that time, 31 days more; the domain's renewal is read daily from the registry). The end of the
+# token is the file's date, unless the Actions variable VERCEL_JETON_FIN (plain text, not a secret) says `aucune` (a token
+# with no end) or another date AAAA-MM-JJ; it is set with `node scripts/entretien/poser-secret.mjs vercel --fin
+# aucune|AAAA-MM-JJ`. Then: security.txt of the production, whose Expires date gives the last deployment (none for 25
+# days: a deployment is started, so that the date is never passed); the major versions waiting; the size of the
 # repository; the month's archive; the runs in red. What no other issue carries goes in one issue, « Contrôle mensuel :
 # points ouverts », closed when nothing is left. An e-mail (alerte.yml) goes only for what the owner alone can do: the
 # robot repairs what it can, and each issue says what happened.
@@ -26,8 +28,6 @@ jobs:
   controles:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # The secret VERCEL_TOKEN belongs to this environment, which only main may use (as the deployment's job).
-    environment: production
     permissions:
       actions: write # enables the scheduled workflows; starts a deployment after 25 days
       contents: read
@@ -43,12 +43,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # Plain Node.js, without npm ci: the tokens never meet a package. VERCEL_TOKEN stays in the environment of this
-      # step: never in a command line, never printed.
+      # Plain Node.js, without npm ci: the token never meets a package.
       - id: controle
         env:
           GH_TOKEN: ${{ github.token }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # The end of the token that deploys the site, if the file's date is not the right one (plain variable, no secret).
+          VERCEL_JETON_FIN: ${{ vars.VERCEL_JETON_FIN }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}

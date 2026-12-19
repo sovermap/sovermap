@@ -7,9 +7,8 @@ name: Contrôle quotidien
 # advisories of Next.js and React, then the production seen from outside (probe:prod, in the door's mode given by the
 # variable PORTE, set at the launch). The freshness of the last collection has its own workflow, every 6 hours
 # (fraicheur.yml). Each problem opens an issue, or comments the one already open, and says what the robot did. An e-mail
-# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel,
-# a token that deploys the site that Vercel refuses or that ends within three weeks. It goes once, then again each Monday
-# while the condition lasts.
+# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel.
+# It goes once, then again each Monday while the condition lasts.
 
 on:
   schedule:
@@ -32,8 +31,6 @@ jobs:
   controles:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # The secret VERCEL_TOKEN belongs to this environment, which only main may use (as the deployment's job).
-    environment: production
     permissions:
       actions: write # enables again a scheduled workflow GitHub has turned off; empties npm's caches over 70 %
       checks: read # reads the CI of Dependabot's pull requests
@@ -55,8 +52,6 @@ jobs:
       - id: controle
         env:
           GH_TOKEN: ${{ github.token }}
-          # Asks Vercel when the token that deploys the site ends: in the environment of this step only, never printed.
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}

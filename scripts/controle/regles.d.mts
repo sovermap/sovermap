@@ -15,8 +15,7 @@ export const TITRES: Readonly<
     | "archive"
     | "domaine"
     | "pause"
-    | "mois"
-    | "jeton",
+    | "mois",
     string
   >
 >;
@@ -42,7 +41,7 @@ export function alertesDependabot(
   fusionAutomatique: boolean,
 ): { numero: number; titre: string; raisons: string[] }[];
 
-export type Echeance = { genre: string; nom: string; fin: string | null; note?: string };
+export type Echeance = { id?: string; genre: string; nom: string; fin: string | null; note?: string };
 export const CADENCE_MENSUELLE_JOURS: number;
 export type ExecutionDeWorkflow = { workflow_id: number; name: string; conclusion: string | null; created_at: string };
 export function workflowsEnEchec(runs: readonly ExecutionDeWorkflow[]): { nom: string; date: string }[];
@@ -78,14 +77,14 @@ export function cachesAVider(
 ): { ids: number[]; octets: number };
 export const DEPENDABOT_FERMER_JOURS: number;
 export function dependabotAFermer(prs: readonly { numero: number; creee: string }[], maintenant: Date): number[];
-export function echeanceDuTitulaire(echeance: { genre: string; note?: string; jours?: number }): boolean;
+export function echeanceDuTitulaire(echeance: { id?: string; genre: string; note?: string; jours?: number }): boolean;
+export const JETON_VERCEL_ID: string;
 export const JETON_VERCEL_ISSUE_JOURS: number;
 export const JETON_VERCEL_COURRIEL_JOURS: number;
-export const JETON_VERCEL_RAPPEL_JOURS: number;
-export function etatJetonVercel(
-  statut: number,
-  json: unknown,
-): { etat: "mort" } | { etat: "sans-fin" } | { etat: "illisible" } | { etat: "fin"; fin: string };
+export function finDuJetonVercel(
+  variable: string | undefined,
+  finDuFichier: string | null,
+): { fin: string | null; source: "fichier" | "aucune" | "variable" | "illisible" };
 export function expirationRdap(reponse: unknown): string | null;
 export const DOMAINE_ISSUE_JOURS: number;
 export const DOMAINE_COURRIEL_JOURS: number;

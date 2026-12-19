@@ -2,6 +2,13 @@
   "lu": "2026-12-19",
   "echeances": [
     {
+      "id": "jeton-vercel",
+      "genre": "jeton",
+      "nom": "le jeton Vercel du déploiement (VERCEL_TOKEN)",
+      "fin": "2027-11-27",
+      "note": "Le jeton qui déploie le site finit à cette date : sans un jeton neuf dans les secrets de l'environnement production, plus aucun déploiement ne part ; si le jeton a une autre date, ou aucune, la variable VERCEL_JETON_FIN des Actions la dit"
+    },
+    {
       "genre": "node",
       "nom": "la fin de vie de Node.js 26 (Lithium)",
       "fin": "2029-04-30",

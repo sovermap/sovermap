@@ -25,8 +25,8 @@
 // titles, never an answer's body. The production's answers come from our own site only.
 // Environment: GH_TOKEN, REPO (owner/name), ORIGINE (the production's origin), DOMAINES (hosts whose certificates are
 // read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN,
-// VERCEL_TOKEN (the secret of the environment « production »: read here to ask Vercel when it ends, never printed, never
-// in a command line).
+// VERCEL_JETON_FIN (the Actions variable, plain text: `aucune` or a date AAAA-MM-JJ, to replace the end of the token that
+// deploys the site written in echeances.json; the monthly check only).
 import { appendFileSync, readFileSync } from "node:fs";
 import tls from "node:tls";
 import {
@@ -42,10 +42,9 @@ import {
   echeanceDuTitulaire,
   deploiementTropAncien,
   expirationRdap,
-  etatJetonVercel,
   gigaoctets,
-  JETON_VERCEL_RAPPEL_JOURS,
-  joursAvant,
+  finDuJetonVercel,
+  JETON_VERCEL_ID,
   LIMITE_CACHE_OCTETS,
   LIMITE_DEPOT_OCTETS,
   niveauDomaine,
@@ -77,8 +76,6 @@ const maintenant = new Date();
 const AGENT = `Sovermap-bot/${JSON.parse(readFileSync("package.json", "utf8")).version} (+https://sovermap.com/methode)`;
 /** The registry's public answer for the domain (RDAP, no account). */
 const RDAP_DOMAINE = "https://rdap.verisign.com/com/v1/domain/sovermap.com";
-/** Vercel's answer about the token of the request (its metadata: when it ends, if it does). */
-const VERCEL_JETON = "https://api.vercel.com/v5/user/tokens/current";
 /** The time limit of each read of a service of the outside, and the wait before its second try. */
 const DELAI_MS = 20_000;
 const PAUSE_ESSAI_MS = 1000;
@@ -612,66 +609,6 @@ async function pause() {
   }
 }
 
-/**
- * The token that deploys the site (VERCEL_TOKEN), read live from Vercel: no date of the repository can know when it ends,
- * nor that it was replaced by one without an end. Refused (401, 403, 410): nothing deploys any more, and only the
- * account's holder can make a new one: an issue and an e-mail, again each Monday. Within JETON_VERCEL_RAPPEL_JOURS days
- * of its end (the daily check only): the same. Otherwise the issue closes. Returns the deadline for the monthly list
- * (« jeton-vercel ») when the token has an end, else null. A token that cannot be read at all ends the run in red.
- */
-async function jetonDuDeploiement({ quotidien }) {
-  const jeton = process.env.VERCEL_TOKEN ?? "";
-  if (jeton === "") throw new Error("VERCEL_TOKEN absent : la fin du jeton du déploiement ne se lit pas");
-  const reponse = await lire(
-    VERCEL_JETON,
-    { headers: { Authorization: `Bearer ${jeton}`, Accept: "application/json", "User-Agent": AGENT } },
-    { reprise: true },
-  );
-  const lu = etatJetonVercel(reponse.status, reponse.status === 200 ? await reponse.json().catch(() => null) : null);
-  if (lu.etat === "illisible") throw new Error(`Vercel répond HTTP ${reponse.status} sur le jeton`);
-  const sansDeploiement =
-    "Sans lui, aucun déploiement ne part : le site garde sa dernière version et ses données vieillissent.";
-  const geste =
-    "Seul le titulaire du compte Vercel peut créer un jeton neuf et le poser dans le secret VERCEL_TOKEN de l'environnement production du dépôt.";
-  if (lu.etat === "mort") {
-    note("jeton du déploiement : refusé par Vercel");
-    await signaler(
-      TITRES.jeton,
-      ["Le jeton du déploiement ne passe plus : Vercel le refuse.", sansDeploiement, geste],
-      { courriel: true, rappel: LUNDI },
-    );
-    return null;
-  }
-  const jours = lu.etat === "fin" ? joursAvant(lu.fin, maintenant) : null;
-  note(
-    lu.etat === "fin" ? `jeton du déploiement : jusqu'au ${dateFr(lu.fin)}` : "jeton du déploiement : sans date de fin",
-  );
-  const urgent = jours !== null && jours <= JETON_VERCEL_RAPPEL_JOURS;
-  if (urgent && quotidien) {
-    await signaler(
-      TITRES.jeton,
-      [
-        jours < 0
-          ? `Le jeton du déploiement a fini le ${dateFr(lu.fin)}.`
-          : `Le jeton du déploiement finit le ${dateFr(lu.fin)}, dans moins de trois semaines.`,
-        sansDeploiement,
-        geste,
-      ],
-      { courriel: true, rappel: LUNDI },
-    );
-  } else if (!urgent) {
-    await clore(TITRES.jeton, "Le jeton du déploiement passe, et sa fin n'est pas proche (ou n'existe pas).");
-  }
-  return lu.etat === "fin"
-    ? {
-        genre: "jeton-vercel",
-        nom: "le jeton Vercel du déploiement (secret VERCEL_TOKEN)",
-        fin: lu.fin,
-        note: "passé cette date, aucun déploiement ne part plus : le site garde sa dernière version et ses données vieillissent ; seul le titulaire du compte Vercel peut créer un jeton neuf et le poser dans le secret VERCEL_TOKEN de l'environnement production du dépôt",
-      }
-    : null;
-}
-
 /** security.txt of the production: its Expires date (the last deployment plus DUREE_SECURITY_TXT_JOURS), or null. */
 async function expirationSecurityTxt() {
   const reponse = await lire(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
@@ -683,6 +620,18 @@ async function expirationSecurityTxt() {
 async function mensuel() {
   const points = [];
   const echeances = JSON.parse(readFileSync(new URL("./echeances.json", import.meta.url), "utf8")).echeances;
+  // The end of the token that deploys the site: the file's date, unless the Actions variable VERCEL_JETON_FIN says
+  // otherwise (`aucune`: a token with no end, nothing to follow; or another date). Its value is never printed.
+  const jeton = echeances.findIndex((e) => e.id === JETON_VERCEL_ID);
+  if (jeton >= 0) {
+    const { fin, source } = finDuJetonVercel(process.env.VERCEL_JETON_FIN, echeances[jeton].fin);
+    if (source === "illisible") note("VERCEL_JETON_FIN : valeur illisible, la date du fichier est gardée");
+    else if (source === "aucune") note("VERCEL_JETON_FIN : le jeton du déploiement n'a pas de date de fin");
+    else if (source === "variable")
+      note("VERCEL_JETON_FIN : la date de fin du jeton du déploiement vient de la variable");
+    if (fin === null) echeances.splice(jeton, 1);
+    else echeances[jeton] = { ...echeances[jeton], fin };
+  }
 
   await controle("security.txt", async () => {
     const expires = await expirationSecurityTxt();
@@ -706,11 +655,6 @@ async function mensuel() {
         note("aucun déploiement depuis 25 jours : un déploiement est lancé");
       }
     }
-  });
-
-  await controle("jeton du déploiement", async () => {
-    const echeance = await jetonDuDeploiement({ quotidien: false });
-    if (echeance !== null) echeances.push(echeance);
   });
 
   await controle("échéances", async () => {
@@ -944,7 +888,6 @@ switch (MODE) {
     await controle("Dependabot", dependabot);
     await controle("certificats", certificats);
     await controle("domaine", domaine);
-    await controle("jeton du déploiement", () => jetonDuDeploiement({ quotidien: true }));
     await controle("production en pause", pause);
     await controle("taille", tailleDuDepot);
     await controle("cache", cacheDesActions);

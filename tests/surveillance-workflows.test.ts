@@ -118,27 +118,34 @@ describe("the monthly check (.github/workflows/controle-mensuel.yml)", () => {
     }
   });
 
-  it("reads the Vercel token live in the environment that holds it, by its environment only, never in a command line", () => {
-    for (const nom of ["controle-mensuel.yml", "controle-quotidien.yml"]) {
-      const fichier = lire(nom);
-      const controles = tache(fichier, "controles");
-      // The environment « production », as the deployment's job: only main may use its secrets.
-      expect(controles, nom).toMatch(/\n {4}environment: production\n/);
-      const etape = controles.slice(controles.indexOf("- id: controle"));
-      expect(etape, nom).toMatch(/\n {10}VERCEL_TOKEN: \$\{\{ secrets\.VERCEL_TOKEN \}\}\n/);
-      // The token appears once in the file, as an environment variable of the step that runs the script; no « run » line
-      // nor flag carries it, and no echo.
-      expect(fichier.match(/secrets\.VERCEL_TOKEN/g), nom).toHaveLength(1);
-      expect(fichier, nom).not.toMatch(/--token|echo[^\n]*VERCEL_TOKEN|\$VERCEL_TOKEN|set -x/);
-    }
-    // The other jobs never see it: the probe and the alert hold no secret of Vercel's.
-    expect(tache(lire("controle-quotidien.yml"), "production")).not.toContain("VERCEL");
+  it("takes the deploy token's end from a plain variable of the Actions, for the monthly step only, never from a secret", () => {
+    const controles = tache(mensuel, "controles");
+    const etape = controles.slice(controles.indexOf("- id: controle"));
+    expect(etape).toMatch(/\n {10}VERCEL_JETON_FIN: \$\{\{ vars\.VERCEL_JETON_FIN \}\}\n/);
+    expect(mensuel.match(/VERCEL_JETON_FIN: /g)).toHaveLength(1);
+    // A variable, not a secret: it is read by the check and written nowhere else.
+    expect(mensuel).not.toMatch(/secrets\.VERCEL|VERCEL_JETON_FIN: \$\{\{ secrets/);
     expect(tache(mensuel, "alerte-mensuelle")).not.toContain("VERCEL");
+    // The header says what the variable holds and how it is set.
+    expect(mensuel).toContain("poser-secret.mjs vercel --fin");
+    expect(lire("controle-quotidien.yml")).not.toContain("VERCEL_JETON_FIN");
   });
 
-  it("keeps no date of the Vercel token in its list: the token says it, live", () => {
-    expect(readFileSync("scripts/controle/echeances.json", "utf8")).not.toMatch(/VERCEL_TOKEN|jeton Vercel/i);
-    expect(mensuel).toContain("the token that deploys the");
+  it("holds no secret of Vercel's and no protected environment in any check: a team-scoped token cannot be asked", () => {
+    for (const nom of ["controle-mensuel.yml", "controle-quotidien.yml"]) {
+      const fichier = lire(nom);
+      expect(fichier, nom).not.toMatch(/VERCEL_TOKEN|secrets\.VERCEL|\n\s+environment:/);
+    }
+  });
+
+  it("keeps the deploy token in its list of deadlines, with its date and its id: the variable only replaces the date", () => {
+    const liste = JSON.parse(readFileSync("scripts/controle/echeances.json", "utf8")) as {
+      echeances: { id?: string; genre: string; fin: string | null }[];
+    };
+    const jeton = liste.echeances.filter((e) => e.id === "jeton-vercel");
+    expect(jeton).toHaveLength(1);
+    expect(jeton[0]).toMatchObject({ genre: "jeton", fin: "2027-11-27" });
+    expect(mensuel).toContain("the token that deploys the site");
   });
 });
 
