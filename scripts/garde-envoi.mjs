@@ -6,9 +6,8 @@
 //   - a push to the organization unless the robot's credential helper is set exactly (an empty helper first, so that the
 //     personal account's credential manager never answers, then the robot's script);
 //   - in the WHOLE history that the pushed commit reaches, whatever the remote-tracking references say: a commit of the
-// archived repository (its hash in the list), an author or committer who is neither the robot nor one of GitHub's
-// robots,
-//     and, toward the organization, more than one root;
+//     archived repository (its hash in the list), an author or committer who is neither the robot nor one of GitHub's
+//     robots, and, toward the organization, more than one root;
 //   - in the commits the target remote does not have: a forbidden word or an old hash in a message; in the lines they add
 //     (except on « donnees », whose contents are proven when the history is rebuilt and checked by the collection), a
 //     forbidden word, an old hash, a personal path or an e-mail address that is not allowed.
