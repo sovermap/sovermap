@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
@@ -45,8 +45,8 @@ export async function metadonneesRegion(langue: Langue, { params }: PropsRouteSt
 }
 
 // A région (D.2; address: spec EX-26): its map with its départements, its council's sites, and its départements in the
-// order of their names, each with its number of domains. An address whose name is not the région's answers with a
-// permanent redirect to the right one.
+// order of their names, each with its number of domains. The build prepares the right address of each région only
+// (generateStaticParams, dynamicParams = false): any other name answers « not found » before this page runs.
 export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
@@ -58,7 +58,6 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
   const region = territoires.regions.get(code);
   if (region === undefined) notFound();
   const adresse = adresseRegion(code, region.nom);
-  if (`/regions/${cle}` !== adresse) permanentRedirect(chemin(langue, adresse));
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
   const deLEtat = langue === "en" && region.conseil.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();

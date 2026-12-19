@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
@@ -49,8 +49,9 @@ export async function metadonneesDepartement(langue: Langue, { params }: PropsRo
 }
 
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
-// its groups of communes in the order of their names, each with its sites. An address whose name is not the
-// département's answers with a permanent redirect to the right one.
+// its groups of communes in the order of their names, each with its sites. The build prepares the right address of each
+// département only (generateStaticParams, dynamicParams = false): any other name answers « not found » before this page
+// runs.
 export async function PageDepartement({ langue, params }: PropsPageStatique<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
@@ -62,7 +63,6 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
   const departement = territoires.departements.get(code);
   if (departement === undefined) notFound();
   const adresse = adresseDepartement(code, departement.nom);
-  if (`/departements/${cle}` !== adresse) permanentRedirect(chemin(langue, adresse));
   const fichier = await fichierDepartementDuJour(code);
   const region = departement.region === null ? undefined : territoires.regions.get(departement.region);
   // The English page leads each domain to its English Radiographie when it has one (the « État » perimeter).
