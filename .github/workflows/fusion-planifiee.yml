@@ -49,9 +49,10 @@ name: Fusion planifiée de Dependabot
 # never from the title, the text or the commit message of the pull request, which are words of third parties. For each
 # entry of the lock file that changes or enters: a plain package of the registry at the exact address of its name and
 # version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script;
-# the same names of dependencies (dependencies, optionalDependencies, peerDependencies), the same commands (« bin ») and
-# the same carried packages (« bundleDependencies ») as the version it replaces, every range of them a plain range of
-# versions (never an address, a path, an alias or a workspace), or the very one that the package already wrote.
+# no name of dependency (dependencies, optionalDependencies, peerDependencies) and no name of command (« bin ») that
+# the version it replaces did not have (dropping one is plain), the same carried packages (« bundleDependencies »), every
+# range a plain range of versions (never an address, a path, a tag or a workspace; an alias of npm for a package that the
+# lock file holds stays, in the place where that package already wrote one).
 # Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
 # the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
 # its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
