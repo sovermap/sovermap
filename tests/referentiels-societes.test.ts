@@ -4783,9 +4783,10 @@ describe("the companies' referential, version 0.22, lot 20 (corrections of truth
         "search.gleif.org",
       ]);
       const gleif = (fiche(cle)?.sources ?? []).filter(estGleif);
-      expect(gleif.map((x) => x.url), `${cle} : la fiche de son propre LEI`).toEqual([
-        `https://search.gleif.org/#/record/${lei}`,
-      ]);
+      expect(
+        gleif.map((x) => x.url),
+        `${cle} : la fiche de son propre LEI`,
+      ).toEqual([`https://search.gleif.org/#/record/${lei}`]);
       // The same SIREN in both records: the registry's search and the record's own title.
       const sirene = (fiche(cle)?.sources ?? [])[0]?.url.split("q=")[1];
       expect(gleif[0]?.titre, `${cle} : le même SIREN`).toContain(`SIREN ${sirene}`);
@@ -4793,6 +4794,19 @@ describe("the companies' referential, version 0.22, lot 20 (corrections of truth
     // Their links are not touched: the identity is the only thing a second record settles.
     expect(fiche("casino")?.mere).toBe("france-retail-holdings");
     expect(hotes("groupe-isa", "sources_mere")).toEqual(["api.gleif.org"]);
+  });
+
+  it("does not count the GLEIF record of a lapsed LEI as a producer of the identity of ITS Group and ITS Participations", () => {
+    for (const cle of ["its-group", "its-participations"]) {
+      expect((fiche(cle)?.sources ?? []).some(estGleif), cle).toBe(false);
+      expect(niveauSources(fiche(cle)?.sources ?? []), cle).toBe("probable");
+      expect(fiche(cle)?.note, cle).toContain("LEI échu");
+    }
+    // No link and no chain level moves: the chain of ITS Integra stays on one producer per link.
+    expect(chaineDepuisSociete("its-integra", societes)).toMatchObject({
+      mere: { cle: "its-participations" },
+      niveau: "probable",
+    });
   });
 
   it("links Owentis to OzInvest by the presidency read at Sirene, Ozitem Développement being ceased since 03/12/2026", () => {

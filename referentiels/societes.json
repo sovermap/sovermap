@@ -2953,11 +2953,6 @@
           "titre": "Sirene : ITS GROUP (ITS SERVICES), SAS, SIREN 404536922, siège à Boulogne-Billancourt (92100), active, activité 62.03Z, créée le 20/03/1996",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=404536922",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "GLEIF : ITS GROUP (autre nom ITS SERVICES), siège à Boulogne-Billancourt (France), LEI échu depuis le 29/10/2026, fiche mise à jour le 13/11/2026",
-          "url": "https://api.gleif.org/api/v1/lei-records/9695005B9HPFU23KUB73",
-          "lu_le": "2026-12-04"
         }
       ],
       "sources_mere": [
@@ -2967,7 +2962,7 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "note": "Le lien vers ITS Participations n'a qu'un document, l'avis de l'AMF du 10/01/2020, vieux de six ans : au plus « probable » (exception du lot 5 à la convention d'âge de la fiche 58). Sirene (04/12/2026) : la présidence d'ITS Group est tenue par ITS Participations : indice concordant, non compté. GLEIF (LEI échu depuis le 29/10/2026, déclaration de l'entité) : parent direct et parent ultime en exception « NATURAL_PERSONS » : cette exception ne dit pas qui détient le capital et ne contredit pas l'avis. Un retrait obligatoire annoncé pour janvier 2020 n'est lu dans aucun document : la détention d'aujourd'hui n'est pas établie. Relu le 18/12/2026 : l'avis de l'AMF du 10/01/2020 écrit que le seuil de 90 % a été franchi le 08/01/2020 (92,61 % du capital, 92,27 % des droits de vote). D'après des résumés de recherche (les avis, n° 220C0149 du 13/01/2020 et n° 220C0170 du 14/01/2020, ne sont que sur la base de l'AMF, jamais ouverte), le retrait obligatoire des 4,65 % restants prenait effet le 21/01/2020 : non lu, plus de six ans. Le LEI de la société est échu depuis le 29/10/2026."
+      "note": "Le lien vers ITS Participations n'a qu'un document, l'avis de l'AMF du 10/01/2020, vieux de six ans : au plus « probable » (exception du lot 5 à la convention d'âge de la fiche 58). Sirene (04/12/2026) : la présidence d'ITS Group est tenue par ITS Participations : indice concordant, non compté. GLEIF (LEI échu depuis le 29/10/2026, déclaration de l'entité) : parent direct et parent ultime en exception « NATURAL_PERSONS » : cette exception ne dit pas qui détient le capital et ne contredit pas l'avis. Un retrait obligatoire annoncé pour janvier 2020 n'est lu dans aucun document : la détention d'aujourd'hui n'est pas établie. Relu le 18/12/2026 : l'avis de l'AMF du 10/01/2020 écrit que le seuil de 90 % a été franchi le 08/01/2020 (92,61 % du capital, 92,27 % des droits de vote). D'après des résumés de recherche (les avis, n° 220C0149 du 13/01/2020 et n° 220C0170 du 14/01/2020, ne sont que sur la base de l'AMF, jamais ouverte), le retrait obligatoire des 4,65 % restants prenait effet le 21/01/2020 : non lu, plus de six ans. Le LEI de la société est échu depuis le 29/10/2026. La fiche de GLEIF de cette société porte un LEI échu : elle n'est pas comptée comme source d'identité (règle des identifiants échus)."
     },
     "its-participations": {
       "nom": "ITS Participations",
@@ -2979,11 +2974,6 @@
           "titre": "Sirene : ITS PARTICIPATIONS, SAS, SIREN 878312248, siège à Boulogne-Billancourt (92100), active, activité 64.20Z, créée le 16/10/2019",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=878312248",
           "lu_le": "2026-12-04"
-        },
-        {
-          "titre": "GLEIF : ITS PARTICIPATIONS, siège à Boulogne-Billancourt (France), LEI échu depuis le 28/07/2023, fiche mise à jour le 22/05/2024",
-          "url": "https://api.gleif.org/api/v1/lei-records/969500V0VHQH656R7415",
-          "lu_le": "2026-12-04"
         }
       ],
       "sources_mere": [
@@ -2993,7 +2983,7 @@
           "lu_le": "2026-12-04"
         }
       ],
-      "note": "Société de portefeuille. Au sommet d'après le seul avis de l'AMF du 10/01/2020, vieux de six ans : au plus « probable » (exception du lot 5 à la convention d'âge de la fiche 58). Le titulaire d'une action de préférence (une personne physique) et ses affiliés disposent de 50,01 % des droits de vote présents ou représentés en assemblée, et les associés agissent de concert (même avis). GLEIF (LEI échu depuis le 28/07/2023, déclaration de l'entité) : parent direct et parent ultime en exception « NATURAL_PERSONS » : même déclaration que l'avis, non comptée. Sirene (04/12/2026) : neuf dirigeants personnes physiques et deux commissaires aux comptes (personnes morales) ; aucune autre société au-dessus. BNP Paribas Développement (minorité de 29,28 %) : sa propre maison mère n'a pas été cherchée. La répartition d'aujourd'hui n'est pas lue."
+      "note": "Société de portefeuille. Au sommet d'après le seul avis de l'AMF du 10/01/2020, vieux de six ans : au plus « probable » (exception du lot 5 à la convention d'âge de la fiche 58). Le titulaire d'une action de préférence (une personne physique) et ses affiliés disposent de 50,01 % des droits de vote présents ou représentés en assemblée, et les associés agissent de concert (même avis). GLEIF (LEI échu depuis le 28/07/2023, déclaration de l'entité) : parent direct et parent ultime en exception « NATURAL_PERSONS » : même déclaration que l'avis, non comptée. Sirene (04/12/2026) : neuf dirigeants personnes physiques et deux commissaires aux comptes (personnes morales) ; aucune autre société au-dessus. BNP Paribas Développement (minorité de 29,28 %) : sa propre maison mère n'a pas été cherchée. La répartition d'aujourd'hui n'est pas lue. La fiche de GLEIF de cette société porte un LEI échu : elle n'est pas comptée comme source d'identité (règle des identifiants échus)."
     },
     "linkt": {
       "nom": "Linkt",
