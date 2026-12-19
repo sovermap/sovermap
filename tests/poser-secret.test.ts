@@ -3,10 +3,13 @@
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  DEPOT,
+  envoyer,
   formeDeLaCle,
   jetonDuPressePapiers,
   principal,
   questionnerVercel,
+  ressembleAUnAutreService,
   type Cible,
 } from "../scripts/entretien/poser-secret.mjs";
 
@@ -61,6 +64,81 @@ describe("the shapes", () => {
     expect(jetonDuPressePapiers("deux mots collés ensemble")).toBeNull();
     expect(jetonDuPressePapiers(`${JETON}\nautre ligne`)).toBeNull();
     expect(jetonDuPressePapiers("court")).toBeNull();
+  });
+});
+
+describe("the tokens of other services", () => {
+  // Assembled at run time: no string of the shape of a real token appears in the file.
+  const AUTRES = [
+    "ghp_",
+    "gho_",
+    "ghs_",
+    "ghu_",
+    "ghr_",
+    "github_pat_",
+    "sk-",
+    "xoxb-",
+    "xoxp-",
+    "AKIA",
+    "glpat-",
+    "npm_",
+  ].map((debut) => `${debut}${"x1".repeat(12)}`);
+
+  it("knows how the tokens of other well-known services begin, and not how Vercel's do", () => {
+    for (const autre of AUTRES) expect(ressembleAUnAutreService(autre), autre.slice(0, 6)).toBe(true);
+    expect(ressembleAUnAutreService(JETON)).toBe(false);
+    expect(ressembleAUnAutreService("a".repeat(24))).toBe(false);
+  });
+
+  it("vercel: a clipboard that holds such a token is refused with a clear message, before anything is asked or sent", async () => {
+    for (const autre of AUTRES) {
+      let appels = 0;
+      const fetchFn = (async () => {
+        appels += 1;
+        return new Response("{}", { status: 200 });
+      }) as unknown as typeof fetch;
+      const d = dispositif({ lirePressePapiers: () => `${autre}\r\n`, fetchFn });
+      expect(await principal(["vercel"], d.deps)).toBe(1);
+      expect(appels).toBe(0);
+      expect(d.envois).toHaveLength(0);
+      expect(d.vides()).toBe(0);
+      expect(d.lignes.join("\n")).toMatch(/commence comme celui d'un autre service que Vercel/);
+      expect(d.lignes.join("\n")).not.toContain(autre);
+    }
+  });
+});
+
+describe("what goes to the robot's tool", () => {
+  it("the value goes in its standard input and nowhere in its arguments; the arguments are constants", () => {
+    const valeur = ["valeur", "secrete", "de", "l", "essai"].join("-");
+    const vus: { commande: string; arguments_: string[]; options: Record<string, unknown> }[] = [];
+    const lancer = (commande: string, arguments_: string[], options: Record<string, unknown>) => {
+      vus.push({ commande, arguments_, options });
+      return { status: 0, error: undefined };
+    };
+    expect(envoyer({ nom: "CLE_ROBOT", environnement: "rotation" }, valeur, lancer)).toBeNull();
+    expect(vus).toHaveLength(1);
+    const { commande, arguments_, options } = vus[0]!;
+    expect(commande).toBe("bash");
+    // The script, then the constants of the command; no element holds the value, nor any part of it.
+    expect(arguments_.slice(1)).toEqual(["secret", "set", "CLE_ROBOT", "--env", "rotation", "-R", DEPOT]);
+    expect(arguments_[0]).toMatch(/ghs\.sh$/);
+    for (const a of arguments_) expect(a).not.toContain(valeur.slice(0, 8));
+    expect(options["input"]).toBe(valeur);
+    // The tool's output stays in the pipes this process reads and drops: nothing is inherited, so nothing is shown.
+    expect(options["stdio"]).toBeUndefined();
+  });
+
+  it("says why it failed and never what the tool answered, nor the value", () => {
+    const valeur = ["valeur", "secrete", "de", "l", "essai"].join("-");
+    const rate = () => ({ status: 1, error: undefined, stdout: valeur, stderr: valeur });
+    const message = envoyer({ nom: "VERCEL_TOKEN", environnement: "production" }, valeur, rate as never);
+    expect(message).toMatch(/code 1/);
+    expect(message).not.toContain(valeur);
+    const nonLance = () => ({ status: null, error: Object.assign(new Error(valeur), { code: "ENOENT" }) });
+    const autre = envoyer({ nom: "VERCEL_TOKEN", environnement: "production" }, valeur, nonLance as never);
+    expect(autre).toMatch(/ENOENT/);
+    expect(autre).not.toContain(valeur);
   });
 });
 

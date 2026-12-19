@@ -1,4 +1,4 @@
-// Puts one secret into the repository's settings by a pipe, from a place that only the owner's own session can reach.
+// Puts one secret into the repository's settings by a pipe, from a place that only the account holder's own computer can reach.
 // Run by hand from the repository's root; it prints « écrit » or the failure's reason, never a value, never a length.
 //   node scripts/entretien/poser-secret.mjs rotation
 //       the private key of the robot's application, read from its folder on this PC, becomes the secret CLE_ROBOT of the
@@ -8,7 +8,7 @@
 //       deployment reads). The token is first asked of Vercel who it is and whether it ever ends: a token with an end date is
 //       refused, because the deployment would stop that day with nobody to renew it. The clipboard is emptied after.
 // Nothing goes through an argument or a file: the value is read here and handed to the robot's tool (« ghs ») on its standard
-// input. The robot's tool is the application sovermap, whose rights « Secrets » and « Environments » the owner gave.
+// input. The robot's tool is the application sovermap, whose rights « Secrets » and « Environments » the account holder gave.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -33,6 +33,26 @@ export function formeDeLaCle(texte) {
 export function jetonDuPressePapiers(brut) {
   const texte = String(brut).trim();
   return /^[A-Za-z0-9_.-]{20,300}$/.test(texte) ? texte : null;
+}
+
+/** How the tokens of other well-known services begin: such a value is never sent to Vercel. */
+const DEBUTS_D_AUTRES_SERVICES = [
+  "ghp_",
+  "gho_",
+  "ghs_",
+  "ghu_",
+  "ghr_",
+  "github_pat_",
+  "sk-",
+  "xoxb-",
+  "xoxp-",
+  "AKIA",
+  "glpat-",
+  "npm_",
+];
+/** Does this value begin like the token of another service (GitHub, GitLab, npm, Slack, AWS, an API key)? */
+export function ressembleAUnAutreService(jeton) {
+  return DEBUTS_D_AUTRES_SERVICES.some((debut) => String(jeton).startsWith(debut));
 }
 
 /**
@@ -74,9 +94,12 @@ function lireCle() {
     return "";
   }
 }
-/** The robot's tool writes the secret; nothing of its output is shown (it could echo what it was given). */
-function envoyer({ nom, environnement }, valeur) {
-  const envoi = spawnSync(
+/**
+ * The robot's tool writes the secret; nothing of its output is shown (it could echo what it was given). The value goes in
+ * « input », which is the tool's standard input, and nowhere in the arguments. « lancer » is spawnSync (a test gives its own).
+ */
+export function envoyer({ nom, environnement }, valeur, lancer = spawnSync) {
+  const envoi = lancer(
     "bash",
     [path.join(DOSSIER_ROBOT, "ghs.sh"), "secret", "set", nom, "--env", environnement, "-R", DEPOT],
     { input: valeur, encoding: "utf8" },
@@ -117,6 +140,9 @@ export async function principal(argv, deps = {}) {
 
   const jeton = jetonDuPressePapiers((deps.lirePressePapiers ?? lirePressePapiers)());
   if (jeton === null) return echec("le presse-papiers ne contient pas un jeton (une seule ligne, sans espace)");
+  if (ressembleAUnAutreService(jeton)) {
+    return echec("le presse-papiers contient un jeton qui commence comme celui d'un autre service que Vercel");
+  }
   const reponse = await questionnerVercel(deps.fetchFn ?? fetch, jeton);
   if (reponse.refus !== undefined) {
     return echec(`Vercel n'accepte pas ce jeton (réponse ${String(reponse.refus)})`);

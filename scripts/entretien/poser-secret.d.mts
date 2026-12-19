@@ -6,7 +6,17 @@ export function questionnerVercel(
   fetchFn: typeof fetch,
   jeton: string,
 ): Promise<{ refus: number; fin?: undefined } | { fin: string | null; refus?: undefined }>;
+export function ressembleAUnAutreService(jeton: string): boolean;
 export type Cible = { nom: string; environnement: string };
+export function envoyer(
+  cible: Cible,
+  valeur: string,
+  lancer?: (
+    commande: string,
+    arguments_: string[],
+    options: { input: string; encoding: "utf8" },
+  ) => { error?: (Error & { code?: string }) | undefined; status: number | null },
+): string | null;
 export function principal(
   argv: string[],
   deps?: {
