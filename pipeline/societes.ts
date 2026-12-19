@@ -231,7 +231,7 @@ function verifierSources(sources: unknown, ou: string, erreurs: string[], auMoin
     erreurs.push(`${ou} : sources absentes`);
     return;
   }
-  // No link without a dated source (brief C.10); two producers make it « confirmé » (niveauSources).
+  // No link without a dated source; two producers make it « confirmé » (niveauSources).
   if (sources.length < auMoins) erreurs.push(`${ou} : aucune source datée`);
   sources.forEach((s: Partial<Source>, i) => {
     if (typeof s.titre !== "string" || s.titre === "") erreurs.push(`${ou}, source ${i + 1} : titre absent`);

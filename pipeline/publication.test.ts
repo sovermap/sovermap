@@ -116,7 +116,7 @@ describe("the fragments", () => {
   });
 });
 
-describe("a lasting failure (method 0.3.3, brief of chantier 3, A.1)", () => {
+describe("a lasting failure (method 0.3.3)", () => {
   /** A copy of a state where the web name of d0.example fails, with a failure code. */
   const enEchec = (base: Etat, code: string): Etat => {
     const noms = new Map(base.noms);

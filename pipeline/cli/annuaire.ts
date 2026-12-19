@@ -1,4 +1,4 @@
-// The local administrations directory (brief C.6; docs/sources.md, card 50). At each new copy of the DINUM's
+// The local administrations directory (docs/sources.md, card 50). At each new copy of the DINUM's
 // publication, reads its useful columns by byte ranges (pipeline/annuaire-local.ts) and writes, for the « donnees »
 // branch, territoires/annuaire/guichets.jsonl (one office per line, sorted) and territoires/annuaire/copie.json (the
 // copy's files with their SHA-256, commits and dates, its number of offices, the date of its state, when it was read).

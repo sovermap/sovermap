@@ -1,8 +1,8 @@
-// The reference list of a collection (brief B.1): every dated copy of the official lists (referentiels/listes/) and the
+// The reference list of a collection: every dated copy of the official lists (referentiels/listes/) and the
 // websites of the DILA Référentiel. Each name keeps its provenances and types; its unit is its registrable domain
 // (Public Suffix List; a name on a third-party platform is its own unit); internal and technical names are left out
 // (methode § 3). Each unit gets its web name (« www. » if listed, else the apex) and its perimeter: « État » for
-// .gouv.fr, the DILA's websites, the SIG's sites and the MESR's public institutions (decision D1, a2; brief C.5),
+// .gouv.fr, the DILA's websites, the SIG's sites and the MESR's public institutions (decision D1, a2),
 // « hors État » otherwise.
 import { createHash } from "node:crypto";
 import type { ReferentielDila } from "./dila";
@@ -61,7 +61,7 @@ export function cleDemarches(edition: number, demarches: AdressesDemarches): str
   return `observatoire:${edition}:${demarches.date}:${empreinte}`;
 }
 
-/** The reasons of the « État » perimeter (decision D1, a2; brief C.5). */
+/** The reasons of the « État » perimeter (decision D1, a2). */
 export type RaisonEtat = "gouv.fr" | "dila" | "sig" | "mesr";
 
 /**
@@ -141,12 +141,12 @@ export function construireListe(
   suffixeEtat = ".gouv.fr",
   /** The rules in force (the fourth one may be suspended). */
   regles: ReglesExclusion = REGLES_EXCLUSION,
-  /** The dated copies of the perimeter's open lists (brief C.5). */
+  /** The dated copies of the perimeter's open lists. */
   perimetre: readonly CopiePerimetre[] = [],
   /**
    * The addresses of the démarches of the DINUM's Observatoire (fiche 55, C.8), with their edition's publication date:
-   * measured, so that each démarche says who serves its address. A change of list when an edition brings new ones
-   * (brief B.7 bis), never a move; they add no reason to a unit's perimeter.
+   * measured, so that each démarche says who serves its address. A change of list when an edition brings new ones,
+   * never a move; they add no reason to a unit's perimeter.
    */
   demarches: AdressesDemarches | null = null,
 ): ListeReference {
@@ -154,7 +154,7 @@ export function construireListe(
   const ecartes = new Map<Exclusion, Set<string>>();
   const exclure = (raison: Exclusion, nom: string) =>
     ecartes.set(raison, (ecartes.get(raison) ?? new Set<string>()).add(nom));
-  // A site the SIG's Observatoire lists is never set aside as a technical tool (point 09 of chantier 2, Q3): its first label
+  // A site the SIG's Observatoire lists is never set aside as a technical tool: its first label
   // may be a country's code (`mx.`) or a public service's name (`pop.`). The other rules still apply to it.
   const sitesSig = new Set(
     perimetre
@@ -201,7 +201,7 @@ export function construireListe(
   if (dila) {
     for (const service of dila.services.values()) {
       // « dila » without its file: the Référentiel's file is dated each day, and a date in a name's provenance rewrote
-      // almost every fragment of « donnees » every day (6.3 MB on day 2, brief B.6); its file is in etat.json.
+      // almost every fragment of « donnees » every day (6.3 MB on day 2); its file is in etat.json.
       for (const hote of service.hotes) ajouter(hote, "dila", null, service.id);
       if (service.ministere !== null) ministereDe.set(service.id, service.ministere);
     }

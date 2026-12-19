@@ -1,4 +1,4 @@
-// The index of the territories (brief C.6 and D.2): what the site's pages of régions, départements, communes and groups
+// The index of the territories: what the site's pages of régions, départements, communes and groups
 // of communes read, built each day from the domains' « territoire » (pipeline/territoires.ts) and the official names of
 // the Code officiel géographique (referentiels/cog/). Facts, never a ranking: every list in the order of its codes,
 // never by a share outside the EU. Pure: no files, no network.

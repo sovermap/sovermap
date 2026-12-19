@@ -1,4 +1,4 @@
-// The open data of the day (brief F.1): the day's published state as CSV and JSON files, by domain, by operator, by
+// The open data of the day: the day's published state as CSV and JSON files, by domain, by operator, by
 // ministry and by country, with English field names (decision D5) described in French in their Table Schema
 // (datapackage.json), with the licences, the method's version and the files' checksums. They go to the
 // « donnees-courant » release, next to the backup file, never into the history of the « donnees » branch.
@@ -515,7 +515,7 @@ export function fichiersOuverts(
 }
 
 /**
- * The open files checked against their own data package, before anything is sent (brief F.3): each CSV's header is its
+ * The open files checked against their own data package, before anything is sent: each CSV's header is its
  * schema's fields, and each JSON row has those fields, each of its type (or null). The errors, a few of them.
  */
 export function verifierOuvertes(fichiers: ReadonlyMap<string, string>): string[] {

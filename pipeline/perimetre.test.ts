@@ -246,7 +246,7 @@ describe("the reference list", () => {
     }
   });
 
-  it("never sets aside a site the SIG lists as a technical tool, and only for that rule (point 09, Q3)", () => {
+  it("never sets aside a site the SIG lists as a technical tool, and only for that rule", () => {
     const avecSig = construireListe(
       [{ date: "2026-11-19", csv: "name,type\nmx.ambassade.example,\nmx.mairie.example,Commune\n" }],
       null,

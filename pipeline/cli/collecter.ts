@@ -244,7 +244,7 @@ function referentiels() {
       return date === undefined ? [] : [{ date, csv: lire(RACINE, "referentiels/listes", f) }];
     })
     .sort((a, b) => (a.date < b.date ? -1 : 1));
-  // The dated copies of the « État » perimeter's open lists (brief C.5): the latest of each source, read and checked
+  // The dated copies of the « État » perimeter's open lists: the latest of each source, read and checked
   // (pipeline/perimetre.ts, lireCopiePerimetre).
   const FICHIERS_PERIMETRE = {
     sig: /^sig-(\d{4}-\d{2}-\d{2})\.csv$/,
@@ -316,7 +316,7 @@ type Referentiels = ReturnType<typeof referentiels>;
 // ---------------------------------------------------------------------------------------------------------------
 // The classification context, from a folder of downloaded sources (today's or yesterday's).
 
-// IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules (brief B.7 bis), never
+// IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules, never
 // a move of the hosting. So is the AS table of the day, with the links that the providers' own files corroborate
 // (pipeline/plages-fournisseurs.ts): a new file of a provider is never a move either.
 function contexteDe(
@@ -373,7 +373,7 @@ type Observations = {
   spf: [string, ResultatSpf][];
   controleNoms: [string, { resolveur: string; mesure: MesureNom }][];
   controleMx: [string, string[] | null][];
-  /** The failures Quad9 confirmed (point 02, Q2). */
+  /** The failures Quad9 confirmed. */
   pannes?: { noms: string[]; zones: string[] };
   /** The day's share of domains with a confirmed breakdown: tomorrow's guard compares with it. */
   tauxPannes?: number;
@@ -465,7 +465,7 @@ function lirePublie(dossier: string | undefined): { etat: Etat; meta: EtatJson }
 
 // ---------------------------------------------------------------------------------------------------------------
 
-/** The brake's waits, for the summary: how many questions waited, and for how long in all (brief B.3). */
+/** The brake's waits, for the summary: how many questions waited, and for how long in all. */
 type Attentes = { ouvertures: number; questions: number; secondes: number };
 
 function suivreDebit(
@@ -493,7 +493,7 @@ function suivreDebit(
     enErreur = true;
   });
   return {
-    // The brake (brief B.3, point 02): a question that would go to a server already at SEUIL_FREIN questions within
+    // The brake: a question that would go to a server already at SEUIL_FREIN questions within
     // the current second waits, and every question waits at SEUIL_ARRET (debit-serveurs.ts); 10 seconds at most, so
     // a stalled log never stops the collection.
     frein: async (nom, zone, ouverture) => {
@@ -970,7 +970,7 @@ async function principal(): Promise<number> {
   const rapportJour = { erreurs: 0, reduits: 0 };
   const jour = construireEtat(liste, mesures, controles, contexte, heure, pannes, rapportJour);
 
-  // The guards (brief B.7): witnesses, DNS failures, circuit breaker, schemas.
+  // The guards: witnesses, DNS failures, circuit breaker, schemas.
   const profil = (m: MesureNom) => {
     const c = coucheAdresses(m, null, "hors État", contexte, heure);
     return { etat: m.etat, cdn: c.cdn?.id ?? null, as: [...new Set(c.reseaux.map((r) => r.as))] };
@@ -1055,7 +1055,7 @@ async function principal(): Promise<number> {
   };
   const reglesChangees = publie !== null && jsonStable(publie.meta.versions.regles) !== jsonStable(regles);
   // New rules without yesterday (the cache was lost): the records keep the published classification, so etat.json keeps
-  // the published rules too, and the rebase happens on the next day that has a yesterday (brief B.7 bis).
+  // the published rules too, and the rebase happens on the next day that has a yesterday.
   const reglesPubliees = reglesChangees && veille === null ? (publie?.meta.versions.regles ?? regles) : regles;
   // The confirmed breakdowns of the day before, for the second safety of point 02 (Q2): yesterday's kept measurement
   // when there is one (a day stopped by this guard alone is kept: a lasting change passes the next day), else the last
@@ -1229,7 +1229,7 @@ async function principal(): Promise<number> {
     return schema === null ? [] : valider(JSON.parse(texte), schema).map((e) => `${chemin} ${e.chemin} : ${e.attendu}`);
   });
 
-  // The open files of the day (brief F.1), made here so that the guards see them: the publishing job puts them in the
+  // The open files of the day, made here so that the guards see them: the publishing job puts them in the
   // « donnees-courant » release, never into the history of the « donnees » branch.
   const ouvertes = fichiersOuverts(
     b.etat,
@@ -1249,7 +1249,7 @@ async function principal(): Promise<number> {
     o.donnees !== undefined &&
     existsSync(path.join(o.donnees, "agregats", "historique.json")) &&
     !historiqueRelu(lireJsonPublie(o.donnees, "agregats/historique.json"));
-  // No personal data in anything published (brief F.3): the state's files and the open files (etat.json, written
+  // No personal data in anything published: the state's files and the open files (etat.json, written
   // below, holds only the run's counters and these guards).
   const personnelles = donneesPersonnelles([...fichiers, ...ouvertes]);
 

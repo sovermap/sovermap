@@ -1,4 +1,4 @@
-// The cross-check of a published state by an independent path (brief C.9; docs/contre-verification.md), run from a
+// The cross-check of a published state by an independent path (docs/contre-verification.md), run from a
 // person's computer, never on the collection's runners: 30 domains drawn by strata (pipeline/contre-verification.ts),
 // then their layers asked again elsewhere:
 // - the web name's CNAME chain, the domain's name servers and mail exchangers, by the computer's own resolver (never

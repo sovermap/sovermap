@@ -1,4 +1,4 @@
-// The DNS measurement of a whole collection (brief B.2 and B.3, plan § 5 and § 9). Every name of the list is asked in
+// The DNS measurement of a whole collection (plan § 5 and § 9). Every name of the list is asked in
 // random order, 25 names per second at most; the first name of a registrable domain « opens » it — NS, SOA, CAA,
 // MX and TXT, then the addresses of its name servers and mail exchangers (once per host for the whole collection) and
 // its SPF record expanded — and at most 8 domains open per second, so that the servers of a top-level domain (.fr)
@@ -28,8 +28,8 @@ export type OptionsCollecte = {
   /**
    * Questions per second to one name server (a host named in a zone's NS records), counted over every zone it serves:
    * a question of a delegated zone takes the same instant at each of its zone's name servers, so that no server, shared
-   * by hundreds of domains or not, gets more of our questions than this in a second, whichever one the resolver picks
-   * (brief B.3). A zone whose servers are not known keeps a pace of its own. 4 since 04/12/2026 (5 before; F.6): a server kept
+   * by hundreds of domains or not, gets more of our questions than this in a second, whichever one the resolver picks.
+   * A zone whose servers are not known keeps a pace of its own. 4 since 04/12/2026 (5 before; F.6): a server kept
    * saturated at 5 questions of ours a second, each costing it up to 1.6 (AMPLIFICATION_PERMISE), is asked 8 a second on
    * average, and the chance of a second above 10 is then near one in five (a Poisson count of mean 8); at 4, 6.4 on
    * average: one in sixteen (the chance falls to a third; below 5 on average it is one in seventy).
@@ -62,7 +62,7 @@ export type OptionsCollecte = {
   /** The domains' rate climbs from `depart` per second to `domainesParSeconde` (a cold cache never bursts). */
   montee: Montee | null;
   /**
-   * The brake (brief B.3, debit-serveurs.ts), waited before every question and every opening of a domain: it resolves
+   * The brake (debit-serveurs.ts), waited before every question and every opening of a domain: it resolves
    * when a question about `nom`, in the registered zone `zone`, may go, with true when it held it; `ouverture`: a
    * question that also goes to the zone's parents (the opening of a domain, the first question of a zone).
    */

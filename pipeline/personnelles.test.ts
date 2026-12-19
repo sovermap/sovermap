@@ -1,4 +1,4 @@
-// Tests of the guard against personal data in what is published (brief F.3). The examples are assembled at run time,
+// Tests of the guard against personal data in what is published. The examples are assembled at run time,
 // so that the repository's privacy scan never meets an address written whole.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

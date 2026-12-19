@@ -1,4 +1,4 @@
-// Tests of the open data of the day (brief F.1): made-up records, documentation names and AS numbers only (RFC 2606,
+// Tests of the open data of the day: made-up records, documentation names and AS numbers only (RFC 2606,
 // RFC 5398), no network.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";

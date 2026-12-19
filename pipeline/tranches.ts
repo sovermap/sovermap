@@ -1,5 +1,5 @@
-// The collection split into jobs of one run (brief B.8, « découpage en tâches d'une même exécution si une collecte
-// approche 3 h »; day 3 took 216 minutes): each half of the list is measured in its own job, one after the other,
+// The collection split into jobs of one run (a collection that approaches 3 hours is split; day 3 took
+// 216 minutes): each half of the list is measured in its own job, one after the other,
 // never two at once (the load on the servers stays the same); then a last job puts the two halves together and runs
 // the guards on the whole day. This module is pure: the half of a domain, what a half's job hands on, and the merging
 // of the two halves.
@@ -37,7 +37,7 @@ export type ResultatTranche = {
   spf: [string, ResultatSpf][];
   controleNoms: [string, { resolveur: string; mesure: MesureNom }][];
   controleMx: [string, string[] | null][];
-  /** The failures Quad9 confirmed (point 02, Q2). */
+  /** The failures Quad9 confirmed. */
   pannes: { noms: string[]; zones: string[] };
   /** The domains whose MX question alone failed, and Quad9's too. */
   pannesMx: string[];

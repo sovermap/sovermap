@@ -1,4 +1,4 @@
-// The territory of a domain (brief C.6), among the INSEE's official communes (referentiels/cog/, card 52), with its
+// The territory of a domain, among the INSEE's official communes (referentiels/cog/, card 52), with its
 // département and région. A town hall's commune: first the one its SIREN designates, in card 51's list of communes as
 // the day read it (the directory holds no INSEE code, card 50); else its town, as the local directory writes it (its
 // name and its postcode). The postcode only narrows the candidates to its département: it is not an INSEE code, and a

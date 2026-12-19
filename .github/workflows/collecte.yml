@@ -2,8 +2,8 @@ name: Collecte
 
 # The daily collection (brief B of chantier 2, plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
 # which do nothing once the day is published, nor within 150 minutes of a start, and measure again when the earlier
-# start published nothing (brief of chantier 4, B.3: three starts a day at most). The measurement runs in three jobs
-# that follow one another (brief B.8):
+# start published nothing (three starts a day at most). The measurement runs in three jobs
+# that follow one another:
 # the first half of the list, the second half, then the assembly of the day; they have read-only rights; only the
 # publishing job may write (the « donnees » branch and the « donnees-courant » release), and only the alerting job may
 # open or comment an issue. A pull request that touches the collection runs the three measuring jobs alone, on a sample
@@ -92,12 +92,12 @@ jobs:
           echo "Dernier jour publié : ${publie:-aucun}"
           # A trustworthy measurement of today, kept for tomorrow but not published (stopped by the circuit breaker,
           # or a failed publication), also ends the day: a change of more than 2 % is confirmed by tomorrow's
-          # measurement, never by the run of 09:47 (brief B.7). A failed publication is redone by « Re-run failed jobs ».
+          # measurement, never by the run of 09:47. A failed publication is redone by « Re-run failed jobs ».
           gardees=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-veille-$DATE-" --json key --jq 'length')
           echo "Mesures du jour gardées pour demain : ${gardees:-0}"
-          # A day is measured at most three times (brief of chantier 4, B.3; it replaces the owner's rule of point 13, § 8,
-          # « a day is measured once », which lost the whole day to a single network incident on days 6, 9 and 13 and on
-          # 03/12/2026): a measurement that a guard stopped, or a time limit cut, without publishing does not end the
+          # A day is measured at most three times (it replaces the earlier rule « a day is measured once », which lost
+          # the whole day to a single network incident on days 6, 9 and 13 and on 03/12/2026): a measurement that a
+          # guard stopped, or a time limit cut, without publishing does not end the
           # day; the next departure measures again, once the last one started at least 150 minutes before (never a
           # second measurement on the heels of the first), up to three starts a day (the schedule's three departures).
           # The marks of the second halves (« moitie2 ») are not starts of the day.
@@ -116,7 +116,7 @@ jobs:
             age=$(( $(date -u +%s) - $(date -u -d "$derniere" +%s) ))
             if [ "$age" -lt 9000 ]; then nouvelle=false; fi
           fi
-          # The first half of the day, kept (brief of chantier 4, B.3, the resumption): an earlier start whose first half
+          # The first half of the day, kept (the resumption): an earlier start whose first half
           # ended well left its mark « complete »; the next start measures the second half only, on another machine
           # (the first half is never measured twice). The mark is trusted only while that start's half still exists
           # (the Actions cache may have dropped it). A trial never resumes.
@@ -152,7 +152,7 @@ jobs:
           echo "reprise1=$reprise1" >> "$GITHUB_OUTPUT"
           if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
-  # The measurement, in jobs of one run that follow one another (brief B.8: a collection that approaches 3 hours is
+  # The measurement, in jobs of one run that follow one another (a collection that approaches 3 hours is
   # split; day 3 took 216 minutes): each half of the list is measured in its own job, never two at once (the load on
   # the servers stays the same), then the assembly builds the day from both halves and runs the guards on the whole
   # day. Each job has its own time limits, well under GitHub's 6 hours, and a failed job can be re-run alone. The first
@@ -172,7 +172,7 @@ jobs:
     # One measurement at a time of each kind, both halves included: a trial never takes the place of a day's waiting
     # measurement (GitHub keeps one waiting job per group). A trial never measures during, or around the start of, a
     # day's collection (its first step below): two measurements at once would double the questions to the shared
-    # servers (brief B.3). The day's runs are also one at a time (the workflow's group).
+    # servers. The day's runs are also one at a time (the workflow's group).
     concurrency:
       group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}
       cancel-in-progress: false
@@ -216,7 +216,7 @@ jobs:
           done
           echo "Un essai mesure encore après 15 minutes : la collecte du jour part." >&2
 
-      # The resolver: the official image, pinned by its digest, kept in the Actions cache (brief B.2).
+      # The resolver: the official image, pinned by its digest, kept in the Actions cache.
       - id: image
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -238,7 +238,7 @@ jobs:
             -v "$PWD/pipeline/knot/config.yaml:/etc/knot-resolver/config.yaml:ro" knot-resolver:epingle
           npx tsx pipeline/cli/attendre-resolveur.ts 127.0.0.1:5300
 
-      # The health probe of this machine (brief of chantier 4, B.3; pipeline/sonde.ts): 4 of the 29 measuring jobs ran on a
+      # The health probe of this machine (pipeline/sonde.ts): 4 of the 29 measuring jobs ran on a
       # machine whose path to the DNS servers lost 19 to 27 % of the questions (the others 1.6 to 9.3 %), and each of them
       # lost its day. 300 domains drawn at random are measured at a gentle pace; above 12 % of them in failure, nothing
       # of the day starts on this machine: no mark « measurement started » (a probe that failed is no start of the day),
@@ -295,7 +295,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download sources-iptoasn --repo "$GITHUB_REPOSITORY" --pattern 'ip2asn-combined-*.tsv.gz' --dir releves || true
-      # A day is measured at most three times (brief of chantier 4, B.3, which replaces the rule « once », point 13, § 8):
+      # A day is measured at most three times (it replaces the earlier rule « once »):
       # the mark « measurement started » is saved before the first question, so that no run asks the servers again
       # within 150 minutes of the last start, nor a fourth time that day (the « jour » job reads the same marks), nor a
       # second time in the same run (a re-run of its jobs). An error of GitHub's API stops here; so does a re-run after
@@ -424,7 +424,7 @@ jobs:
           done
           echo "mesurer : la première moitié n'a pas pu être gardée pour la suite ; la seconde ne part pas." | tee -a "$GITHUB_STEP_SUMMARY" >&2
           exit 1
-      # The mark « first half complete » (brief of chantier 4, B.3, the resumption), only for a half that ended well
+      # The mark « first half complete » (the resumption), only for a half that ended well
       # (no emergency stop) and was kept above: a later start of the day, after a second half that failed, measures the
       # second half only, from this half (« jour » reads the mark and checks that the half itself is still there).
       - if: env.ESSAI != 'true' && steps.collecte.outputs.arret == 'false'
@@ -823,7 +823,7 @@ jobs:
           octets=$(printf '%s\n' "$revs" | git pack-objects --revs --thin --stdout -q | wc -c)
           git push -q origin donnees
           echo "Taille ajoutée à la branche donnees : $octets octets (paquet compressé)." >> "$GITHUB_STEP_SUMMARY"
-      # The fallback channel (brief B.9 bis): one compressed file, replaced every day.
+      # The fallback channel: one compressed file, replaced every day.
       - name: Remplacer la Release donnees-courant
         working-directory: depot
         run: |
@@ -844,7 +844,7 @@ jobs:
             gh release create donnees-courant --prerelease --target donnees --title "$titre" --notes "$notes"
           fi
           gh release upload donnees-courant ../donnees-courant.tar.gz --clobber
-          # The open files of the day (brief F.1): CSV and JSON tables, their data package and their checksums,
+          # The open files of the day: CSV and JSON tables, their data package and their checksums,
           # replaced every day beside the backup file; never in the history of the « donnees » branch.
           gh release upload donnees-courant ../collecte/ouvertes/* --clobber
           # The day is published already (the « donnees » branch, the files above): a Release whose words could not be set
@@ -1058,7 +1058,7 @@ jobs:
           npx tsx pipeline/cli/second-avis.ts --veille veille --sortie second-avis --limite 200 --duree-minutes 5 | tee -a "$GITHUB_STEP_SUMMARY"
           test -f second-avis/second-avis.json.gz
 
-  # A probe that found a machine's path degraded measured nothing (brief of chantier 4, B.3): the collection starts again
+  # A probe that found a machine's path degraded measured nothing: the collection starts again
   # in five minutes, on another machine (every job of a new run gets a fresh one), and the day's first half, if it ended
   # well, is kept for it. The clock is the safety net (it starts the collection again 15 minutes after a short success:
   # horloge/horaires.mjs). At most eight runs of the collection a day, none after 18:00 UTC. Never for a trial.
@@ -1208,15 +1208,15 @@ jobs:
           fi
           echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
           verrouiller "$n" || true
-          # Nothing was published: the run ends in red, beside the issue (brief B.7).
+          # Nothing was published: the run ends in red, beside the issue.
           echo "Rien n'a été publié : l'exécution finit en rouge." >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
-  # GitHub disables the scheduled workflows of a public repository after 60 days without activity (brief of chantier 3,
-  # E.7): each scheduled run enables them all again (scripts/controle/controle.mjs, as the freshness check does every 6
-  # hours, and the daily and monthly checks), never one disabled by hand: a decision (the collection's politeness lever,
-  # point 17 of chantier 2, § 3). The issue « Workflow planifié désactivé » says when one was enabled again or could not
-  # be, with an e-mail. This job never turns the collection red. Never on a pull request.
+  # GitHub disables the scheduled workflows of a public repository after 60 days without activity: each scheduled run
+  # enables them all again (scripts/controle/controle.mjs, as the freshness check does every 6 hours, and the daily and
+  # monthly checks), never one disabled by hand: a decision (the collection's politeness lever). The issue
+  # « Workflow planifié désactivé » says when one was enabled again or could not be, with an e-mail. This job never
+  # turns the collection red. Never on a pull request.
   entretien:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04

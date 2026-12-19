@@ -1,6 +1,6 @@
 // The records of a day (publication.ts), from the reference list, the measurement, the controls and the context of
-// classification. The same function builds today's state and yesterday's, classified again with today's rules
-// (brief B.7 bis): the list of today gives the units and the perimeter, the observations give the facts.
+// classification. The same function builds today's state and yesterday's, classified again with today's rules:
+// the list of today gives the units and the perimeter, the observations give the facts.
 import { bornerDomaine, bornerNom } from "./borner";
 import type { ResultatCollecte } from "./collecte";
 import { coucheAdresses, type ContexteV1, type CoucheAdresses, coucheHotes, coucheSpf } from "./couches";

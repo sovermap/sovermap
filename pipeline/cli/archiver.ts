@@ -1,4 +1,4 @@
-// The monthly archive (brief B.8 and F.2):
+// The monthly archive:
 //   npx tsx pipeline/cli/archiver.ts --donnees <dir> --veille <dir> --mois AAAA-MM --sortie <dir>
 // The published state of the last day (the « donnees » branch) with what the daily fragments leave out: each name's
 // exact addresses and their TTL, from the last collection's observations (the Actions cache). Two compressed files,
@@ -48,7 +48,7 @@ function principal(): void {
     throw new Error("options : --donnees <dossier> --veille <dossier> --mois AAAA-MM --sortie <dossier>");
   }
   const etat = JSON.parse(readFileSync(path.join(donnees, "etat.json"), "utf8")) as { date: string; statut?: string };
-  // The archive of a month holds a day of that month, never the next one's (brief B.8).
+  // The archive of a month holds a day of that month, never the next one's.
   if (!etat.date.startsWith(`${mois}-`)) throw new Error(`l'état publié est du ${etat.date}, hors du mois ${mois}`);
   const observations = JSON.parse(
     gunzipSync(readFileSync(path.join(veille, "observations.json.gz"))).toString("utf8"),

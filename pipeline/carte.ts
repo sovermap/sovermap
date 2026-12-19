@@ -1,4 +1,4 @@
-// The base map of the territories (brief C.6; docs/sources.md, card 53): the IGN's ADMIN EXPRESS COG CARTO PE
+// The base map of the territories (docs/sources.md, card 53): the IGN's ADMIN EXPRESS COG CARTO PE
 // departments, read at the border, kept as a dated copy (referentiels/fond-de-carte/), then derived into the drawing
 // the site shows. Pure functions: no network, no files.
 

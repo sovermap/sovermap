@@ -1,4 +1,4 @@
-// The cross-check of the published data by an independent path (brief C.9): 30 domains drawn at random by strata,
+// The cross-check of the published data by an independent path: 30 domains drawn at random by strata,
 // with a written seed (the day of the state), then each layer asked again elsewhere and compared. Pure: the draw, the
 // comparisons and the report; pipeline/cli/contre-verifier.ts asks the questions (another resolver, RIPEstat and Team
 // Cymru, kept for control only, and the registries).

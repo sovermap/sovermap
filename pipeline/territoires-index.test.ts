@@ -1,4 +1,4 @@
-// Tests of the territories' index (brief C.6 and D.2): made-up domains (RFC 2606) and made-up COG lines; no network.
+// Tests of the territories' index: made-up domains (RFC 2606) and made-up COG lines; no network.
 import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "../lib/donnees/lecture";
 import type { EnregistrementDomaine, EnregistrementNom, Etat } from "./publication";

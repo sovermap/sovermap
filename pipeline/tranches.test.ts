@@ -1,4 +1,4 @@
-// Tests of the collection's split into halves (brief B.8): made-up names (RFC 2606), no network.
+// Tests of the collection's split into halves: made-up names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import type { DebitServeurs } from "./debit-serveurs";
 import type { MesureNom, MesureZone } from "./mesure";

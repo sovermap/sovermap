@@ -1,4 +1,4 @@
-// Tests of the base map (brief C.6; docs/sources.md, card 53): made-up squares, then the dated copy of the repository.
+// Tests of the base map (docs/sources.md, card 53): made-up squares, then the dated copy of the repository.
 // No network.
 import { readFileSync } from "node:fs";
 import path from "node:path";

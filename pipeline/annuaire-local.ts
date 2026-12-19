@@ -12,7 +12,7 @@ import type { Reponse } from "./sources";
 
 export const JEU = "AgentPublic/local-administrations-directory";
 export const DOSSIER = "data/local-administrations-directory-latest";
-/** The useful columns (brief C.6), and nothing else. */
+/** The useful columns, and nothing else. */
 export const COLONNES = ["name", "types", "urls", "siren", "siret", "addresses", "modification_date"] as const;
 type Colonne = (typeof COLONNES)[number];
 

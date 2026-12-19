@@ -1,4 +1,4 @@
-// No personal data in what is published (brief F.3). The collection never reads the fields that would hold some (the
+// No personal data in what is published. The collection never reads the fields that would hold some (the
 // SOA's RNAME, the CAA's iodef, the registries' contacts, the people in charge listed by the directories); this guard
 // proves it, file by file, before anything is sent: an e-mail address, a « mailto: » or a « tel: » link stops the
 // publication. What it reports is masked, since the logs are public.

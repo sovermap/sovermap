@@ -3,7 +3,7 @@
 // safeguards: the number of names it sets aside is published with the rule (etat.json, the Quality page); at each new
 // official list, 20 of them drawn at random are asked again to Quad9, and if one answers — it has an address (point 05)
 // — the rule is suspended: its names come back into the measurement until the rule is reviewed at the next point. A
-// suspension changes the rules of the day (brief B.7 bis): it never enters the journal as a move.
+// suspension changes the rules of the day: it never enters the journal as a move.
 import type { ClientDns, Reponse } from "./dns-bas";
 import { melanger } from "./politesse";
 

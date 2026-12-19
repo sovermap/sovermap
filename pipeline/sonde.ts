@@ -1,4 +1,4 @@
-// The health probe of a measuring machine (brief of chantier 4, B.3; the analysis of B.2): 4 of the 29 measuring jobs
+// The health probe of a measuring machine: 4 of the 29 measuring jobs
 // ran on a machine whose path to the DNS servers lost 19 to 27 % of the questions put to the parent servers, the 25
 // others 1.6 to 9.3 %; the four degraded ones were lost days (the 03/12/2026 job: two pauses and a stop in 71
 // minutes, 1 domain a second instead of 6.5). Before its first question, a half measures 300 domains drawn at random

@@ -1,4 +1,4 @@
-// The collection refuses more than 200 names outside GitHub Actions (brief B.10).
+// The collection refuses more than 200 names outside GitHub Actions.
 import { describe, expect, it } from "vitest";
 import { type Garde, gardesPannes, gardeTerme, veilleUtilisable, verifierLimite } from "./garde";
 

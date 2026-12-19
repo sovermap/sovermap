@@ -1,4 +1,4 @@
-// Tests of the reading of the local directory (brief C.6, card 50): made-up offices and addresses, no network.
+// Tests of the reading of the local directory (docs/sources.md, card 50): made-up offices and addresses, no network.
 import type { FileMetaData } from "hyparquet";
 import { describe, expect, it } from "vitest";
 import {

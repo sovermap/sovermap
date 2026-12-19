@@ -112,7 +112,7 @@ export function raisonExclusion(
   name: string,
   registrable = domaineEnregistre(name),
   regles: ReglesExclusion = REGLES_EXCLUSION,
-  /** A site the SIG lists: the « outil technique » rule alone does not apply (point 09, Q3). */
+  /** A site the SIG lists: the « outil technique » rule alone does not apply. */
   sansOutils = false,
 ): RaisonExclusion | null {
   const n = normaliser(name);

@@ -1,4 +1,4 @@
-// The day's state as published in the « donnees » branch (brief B.6, B.7 and B.7 bis, plan § 10). Records hold only
+// The day's state as published in the « donnees » branch (plan § 10). Records hold only
 // stable values (no time, no TTL, no exact address: the AS and its IPtoASN range), sorted; the details of an AS or a
 // company live once in an index. Records go into fragments of 8 KB at most — the bucket is the first four hex digits
 // of the SHA-256 of the name, so a record never moves — in folders of 256 entries at most. A record changes only when
@@ -13,7 +13,7 @@ import type { Territoire } from "./territoires";
 import { type Categorie, type Niveau, niveauMin, type Raison } from "./types";
 
 /**
- * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr » (brief C.5). 3 with
+ * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr ». 3 with
  * method 0.3: each exploitant gains `niveauSociete` (rule C2-4); a record of schema 2 reads again with its `niveau`
  * (aJour, below). B.6 keeps it: the day of a control travels in the day's observations, never in a record. 4 (chantier 5,
  * K): each network of a name's record gains its `niveau`, the level of the network layer (whether RIS agrees with
@@ -283,7 +283,7 @@ export type Bilan = {
 };
 
 /**
- * A record as the publication compares it (method 0.3.3; brief of chantier 3, A.1): the code of a failure (SERVFAIL,
+ * A record as the publication compares it (method 0.3.3): the code of a failure (SERVFAIL,
  * ZONE_MUETTE, TIMEOUT…) is left out of the comparison while the name or the zone keeps failing. That code often
  * changes from one failing day to the next, and its change alone rewrote a record and its whole fragment every few
  * days: the growth of « donnees ». A failing record therefore keeps the code of the day it was published; the day's
@@ -359,7 +359,7 @@ function demenagementsCertains(
 /**
  * The state to publish. `jour`: today's records; `veille`: yesterday's observations classified with today's rules
  * (null when the cache was lost); `publie`: the published state (null on the first day); `reglesChangees`: the
- * list, the referentials or the method changed since the published state (brief B.7 bis); `memesReseaux`: the
+ * list, the referentials or the method changed since the published state; `memesReseaux`: the
  * published state was read with the same network table as today.
  */
 export function bilan(
@@ -529,7 +529,7 @@ export type Societe = {
 };
 export type Organisme = { nom: string; sigle: string | null; ministere: string | null };
 
-/** The indexes (brief B.6): by AS, company, country, ministry and body. */
+/** The indexes: by AS, company, country, ministry and body. */
 export function index(
   etat: Etat,
   details: {
@@ -875,7 +875,7 @@ export function joursDeChangement(
   return jours;
 }
 
-/** The journal of the day (brief B.6): the confirmed changes; on the first day, the initial state only. */
+/** The journal of the day: the confirmed changes; on the first day, the initial state only. */
 export function journal(date: string, b: Bilan): string {
   return `${jsonStable({
     date,

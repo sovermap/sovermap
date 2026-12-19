@@ -1,5 +1,5 @@
 // The failures of a measurement by registry (the last label of the domain: « fr », « com », « org »…), for the line of
-// the collection's log (brief of chantier 4, B.2/C of the point 12: the log did not say where the failures are, so that
+// the collection's log (the log did not say where the failures are, so that
 // the day of 04/12/2026, stopped at 15 % of the domains in failure, could not be told apart from a registry that limits
 // the rate of a shared address). Pure: the measured zones in, a sentence out; nothing is published.
 import type { MesureZone } from "./mesure";
