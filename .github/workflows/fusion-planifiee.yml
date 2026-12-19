@@ -48,11 +48,14 @@ name: Fusion planifiée de Dependabot
 # dependency or a script, or that takes a package from elsewhere than npm's registry: all of it is read from the files,
 # never from the title, the text or the commit message of the pull request, which are words of third parties. For each
 # entry of the lock file that changes or enters: a plain package of the registry at the exact address of its name and
-# version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script;
+# version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script
+# (any value that npm reads as true counts as one: a value that is no real boolean is refused), no field that this
+# repository's own lock file does not carry;
 # no name of dependency (dependencies, optionalDependencies, peerDependencies) and no name of command (« bin ») that
-# the version it replaces did not have (dropping one is plain), the same carried packages (« bundleDependencies »), every
-# range a plain range of versions (never an address, a path, a tag or a workspace; an alias of npm for a package that the
-# lock file holds stays, in the place where that package already wrote one).
+# the version it replaces did not have (dropping one is plain; a path of a command may move when « bin » is an object),
+# the same carried packages (« bundleDependencies »), the same platforms or fewer (« os », « cpu », « libc »), the same
+# flags (« dev », « optional », « peer »), every range a plain range of versions (never an address, a path, a tag or a
+# workspace; an alias of npm stays only in the place where that package already wrote one, for the same package).
 # Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
 # the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
 # its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
