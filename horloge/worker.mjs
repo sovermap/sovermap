@@ -281,7 +281,11 @@ async function reactiver(jeton, c) {
         method: "PUT",
         headers: entetes(jeton),
       });
-      console.log(`réactivé : ${fichier}, coupé par GitHub faute d'activité (HTTP ${r.status})`);
+      if (r.status >= 200 && r.status < 300) {
+        console.log(`réactivé : ${fichier}, coupé par GitHub faute d'activité (HTTP ${r.status})`);
+      } else {
+        console.log(`réactivation refusée (HTTP ${r.status}) : ${fichier}, refaite au prochain tour`);
+      }
     } catch {
       console.log(`réactivation : échec (${fichier}), refaite au prochain tour`);
     }
@@ -361,7 +365,11 @@ async function lireEtat(c) {
  */
 async function signalerRetard(jeton, etape, c) {
   if (!c.libre()) {
-    console.log(`retard du jour (${etape} UTC) : sous-requêtes épuisées, la demande attend le prochain tour`);
+    // A stage is told only in the first quarter of an hour (etapeDuRetard): the next turn will not ask it again, and the
+    // next stage, if there is one, will tell the day's delay.
+    console.log(
+      `retard du jour (${etape} UTC) : sous-requêtes épuisées, la demande n'est pas envoyée (une étape ne se dit qu'au premier quart d'heure de son heure)`,
+    );
     return;
   }
   try {
@@ -370,7 +378,11 @@ async function signalerRetard(jeton, etape, c) {
       headers: { ...entetes(jeton), "Content-Type": "application/json" },
       body: JSON.stringify({ ref: "main", inputs: { etape } }),
     });
-    console.log(`retard du jour (${etape} UTC) : ligne demandée au workflow Fraîcheur (HTTP ${r.status})`);
+    console.log(
+      r.status >= 200 && r.status < 300
+        ? `retard du jour (${etape} UTC) : ligne demandée au workflow Fraîcheur (HTTP ${r.status})`
+        : `retard du jour (${etape} UTC) : demande refusée (HTTP ${r.status}), rien n'est refait dans ce tour`,
+    );
   } catch {
     console.log(`retard du jour (${etape} UTC) : échec de la demande, rien n'est refait dans ce tour`);
   }

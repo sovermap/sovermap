@@ -701,6 +701,8 @@ describe("one turn against a made-up GitHub", () => {
     jetonReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
     /** Every list of runs answers with this (a rate limit: 403 and the headers of the limit). */
     executionsReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
+    /** The answer to the request that enables a workflow again (204 when GitHub accepts it). */
+    activerStatut?: number;
     /** The first lists of runs that answer 502: a whole first reading lost (every list of the first try), to make the second one count. */
     executionsEnPanne?: number;
   };
@@ -755,7 +757,7 @@ describe("one turn against a made-up GitHub", () => {
           return new Response(JSON.stringify({ total_count: 0, workflows: pannes.workflows ?? [] }), { status: 200 });
         }
         if (methode === "PUT" && /\/actions\/workflows\/\d+\/enable$/.test(adresse))
-          return new Response(null, { status: 204 });
+          return new Response(null, { status: pannes.activerStatut ?? 204 });
         const liste = /\/actions\/workflows\/([a-z-]+\.yml)\/runs\?/.exec(adresse);
         if (liste) {
           expect(decodeURIComponent(adresse)).toMatch(/created=>=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
@@ -914,6 +916,35 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).not.toHaveBeenCalled();
     expect(appels.length).toBeLessThanOrEqual(50);
   });
+
+  it("never says « réactivé » for an enabling that GitHub did not accept, and tries it again at the next turn", async () => {
+    const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+    const chemin = (f: string) => `.github/workflows/${f}`;
+    for (const statut of [403, 404, 422, 500]) {
+      journal.mockClear();
+      const appels = github({}, "2026-12-01T10:01:57Z", {
+        etatDate: "2026-12-01",
+        activerStatut: statut,
+        workflows: [{ id: 11, path: chemin("collecte.yml"), state: "disabled_inactivity" }],
+      });
+      const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+      await tour(jour(2, 4, 5), env(send));
+      const lignes = journal.mock.calls.flat().map(String);
+      expect(
+        appels.filter((a) => a.methode === "PUT"),
+        String(statut),
+      ).toHaveLength(1);
+      expect(
+        lignes.some((l) => l.startsWith("réactivé :")),
+        String(statut),
+      ).toBe(false);
+      expect(lignes, String(statut)).toContain(
+        `réactivation refusée (HTTP ${statut}) : collecte.yml, refaite au prochain tour`,
+      );
+      // An enabling that fails is no refusal of the application for good, and no e-mail.
+      expect(send, String(statut)).not.toHaveBeenCalled();
+    }
+  }, 30_000);
 
   it("stays under 50 subrequests with twelve workflows to enable and every start and stage of the day's delay", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -1164,6 +1195,11 @@ describe("one turn against a made-up GitHub", () => {
     expect(appels.some((a) => a.adresse.endsWith("/dispatches"))).toBe(false);
     expect(lignes.some((l) => l.startsWith("sous-requêtes épuisées"))).toBe(true);
     expect(lignes).toContain(`sous-requêtes du tour : ${SOUS_REQUETES_OPTIONNELLES}`);
+    // The day's delay (08:00 UTC, the day not published) was not asked, and the log says what really happens: a stage is
+    // told only in the first quarter of its hour, so it does not wait for the next turn.
+    const retard = lignes.find((l) => l.startsWith("retard du jour (08h UTC) : sous-requêtes épuisées"));
+    expect(retard).toContain("la demande n'est pas envoyée");
+    expect(retard).not.toContain("attend le prochain tour");
     // The e-mail's binding is not a subrequest of the count, and is never refused: nothing here asked for it.
     expect(send).not.toHaveBeenCalled();
   }, 30_000);
