@@ -1729,6 +1729,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     collectes: Record<string, Record<string, unknown>[]>;
     /** The latest commit of main that touched each path of the collection: its date, or null when none did. */
     changements: Record<string, string | null>;
+    /** How many other trials, of other commits, ended after the one of the pull request (newest first in the list). */
+    autresEssais: number;
   };
   const scenario = (extra: Partial<Scenario> = {}): Scenario => ({
     pulls: [unePr()],
@@ -1740,6 +1742,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     commits: {},
     collectes: {},
     changements: {},
+    autresEssais: 0,
     ...extra,
   });
   const commitDeDependabot = (sha: string, extra: Record<string, unknown> = {}) => ({
@@ -1796,20 +1799,30 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       if (p === depotComplet("actions/runs")) return { workflow_runs: [] };
       if (p === depotComplet("actions/workflows/collecte.yml/runs")) {
         if (url.searchParams.get("event") === "pull_request") {
-          return {
-            workflow_runs: [
-              {
-                id: 77,
-                run_attempt: 1,
-                status: "completed",
-                conclusion: s.conclusion,
-                head_sha: SHA,
-                head_repository: { full_name: DEPOT },
-                created_at: "2026-12-19T09:00:00Z",
-                updated_at: "2026-12-19T11:00:00Z",
-              },
-            ],
+          const duJour = {
+            id: 77,
+            run_attempt: 1,
+            status: "completed",
+            conclusion: s.conclusion,
+            head_sha: SHA,
+            head_repository: { full_name: DEPOT },
+            created_at: "2026-12-19T09:00:00Z",
+            updated_at: "2026-12-19T11:00:00Z",
           };
+          const autres = Array.from({ length: s.autresEssais }, (_, i) => ({
+            id: 1000 + i,
+            run_attempt: 1,
+            status: "completed",
+            conclusion: "success",
+            head_sha: (i + 1).toString(16).padStart(40, "e"),
+            head_repository: { full_name: DEPOT },
+            created_at: "2026-12-19T09:30:00Z",
+            updated_at: "2026-12-19T11:30:00Z",
+          }));
+          // Newest first, as GitHub gives them; `head_sha` keeps the runs of that commit alone; a hundred a page.
+          const sha = url.searchParams.get("head_sha");
+          const tous = [...autres, duJour].filter((r) => sha === null || r.head_sha === sha);
+          return { workflow_runs: tous.slice((page - 1) * 100, page * 100) };
         }
         // The runs that have not ended, by status, and none that has (a finished one is never asked for).
         const statut = url.searchParams.get("status");
@@ -2276,6 +2289,31 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     await expect(recueillirAvec(scenario({ pulls: neufCentQuatreVingtDixNeuf })).lu).resolves.toMatchObject({
       lues: { ouvertes: 999, dependabot: 999 },
     });
+  });
+
+  it("reads the newest trials only, so that a long history of trials never stops the turn", async () => {
+    // Three hundred and fifty trials of other commits ended after the one of the pull request: it is not on the first page.
+    const { lu, appels } = recueillirAvec(scenario({ autresEssais: 350 }));
+    const donnees = await lu;
+    expect(donnees.avertissements).toEqual([]);
+    expect(donnees.essais).toEqual({ enCours: 0, derniereFin: "2026-12-19T11:30:00.000Z" });
+    // Its own trial is asked for by its commit, and the plan still merges on it.
+    expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, essai: { etat: "vert", id: 77 } });
+    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    // One page of the trials, never a second, and no error for a page that is full.
+    const essais = appels.filter((a) => a.includes("event=pull_request"));
+    expect(essais).toEqual([
+      depotComplet("actions/workflows/collecte.yml/runs?event=pull_request&per_page=100"),
+      depotComplet(`actions/workflows/collecte.yml/runs?event=pull_request&head_sha=${SHA}&per_page=100`),
+    ]);
+    // A trial that is on the first page is not asked for again.
+    const peu = recueillirAvec(scenario({ autresEssais: 0 }));
+    await peu.lu;
+    expect(peu.appels.filter((a) => a.includes("event=pull_request"))).toHaveLength(1);
+    // A commit that has no trial at all (none on the first page, none of its own): no trial yet, never a merge.
+    const sans = await recueillirAvec(scenario({ autresEssais: 350, pulls: [unePr({}, "c".repeat(40))] })).lu;
+    expect(sans.prs[0]?.essai).toMatchObject({ etat: "absent" });
+    expect(decider(sans).fusionner).toEqual([]);
   });
 
   it("counts the collections of the day that run or wait by their status, and never the trials, whoever is newer", async () => {

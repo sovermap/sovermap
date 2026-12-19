@@ -164,6 +164,17 @@ const nomsDesFichiers = (fichiers) =>
   );
 
 /**
+ * The first hundred runs of collecte.yml of the event « pull_request » (the trials), newest first; `filtre`: more of the
+ * query (« &head_sha=… »). One page, never more, and no error for a full one; an answer that is no list stops the turn.
+ */
+async function essaisDe(api, depot, filtre) {
+  const chemin = `repos/${depot}/actions/workflows/collecte.yml/runs`;
+  const reponse = await api(`${chemin}?event=pull_request${filtre}&per_page=100`);
+  if (!Array.isArray(reponse?.workflow_runs)) throw new Error(`la réponse de ${chemin} n'est pas une liste`);
+  return reponse.workflow_runs;
+}
+
+/**
  * What one pull request of npm needs to be judged: the change of its files, the checks of its exact commit, and, when it
  * touches the collection, the trial of that commit. It fills `pr`; any failure is for the caller to hold.
  */
@@ -211,7 +222,9 @@ async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollec
 
   // The trial of the collection, for this exact commit, only for what touches the collection.
   if (pr.maj.ok === true && pr.maj.collecte === true) {
-    const run = essaisDeCollecte.find((r) => r.head_sha === sha && r.head_repository?.full_name === depot) ?? null;
+    const dePr = (r) => r.head_sha === sha && r.head_repository?.full_name === depot;
+    // The newest trials hold it, or else it is older than they are: asked for by the commit itself.
+    const run = essaisDeCollecte.find(dePr) ?? (await essaisDe(api, depot, `&head_sha=${sha}`)).find(dePr) ?? null;
     let jobs = null;
     let artefact = null;
     let lecture = null;
@@ -270,14 +283,10 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
     );
     collectesEnCours += executions.filter((r) => r.event !== "pull_request").length;
   }
-  const essaisDeCollecte = await toutesLesPages(
-    api,
-    `repos/${depot}/actions/workflows/collecte.yml/runs?event=pull_request`,
-    {
-      cle: "workflow_runs",
-      max: 3,
-    },
-  );
+  // The trials, newest first: the first hundred only. « A trial runs » and « when did the last one end » need no more, and
+  // a history of trials that grows with the years must never stop the turn (a list that is cut here is no danger, unlike
+  // the commits, the checks or the pull requests); the trial of one commit is asked for by its own hash, in `lirePr`.
+  const essaisDeCollecte = await essaisDe(api, depot, "");
   const finis = essaisDeCollecte.filter((r) => r.status === "completed").map((r) => Date.parse(r.updated_at));
   const essais = {
     enCours: essaisDeCollecte.filter((r) => r.status !== "completed").length,
