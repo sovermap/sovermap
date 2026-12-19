@@ -2,6 +2,7 @@
 // at build (lib/donnees/lecture.ts): a made-up archive built here, never the network. What is written and where, what is
 // refused (a path that leaves the folder, a file that does not match its checksum, an archive that holds no state), that a
 // failure of any kind removes the folder and lets the reader go back to GitHub, and that the closed door downloads nothing.
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,6 +17,7 @@ import {
   extraireArchive,
   lireTar,
   MARQUE,
+  MOTIF_CHEMIN_DONNEES,
   TAILLE_MAX_FICHIER,
   verifierArbre,
 } from "../scripts/donnees/arbre";
@@ -124,6 +126,25 @@ describe("the names of the files an archive brings", () => {
       "x/.github/workflows/x.json",
     ]) {
       expect(cheminDeDonnees(nom), nom).toBeNull();
+    }
+  });
+});
+
+describe("the pattern of a data path", () => {
+  it("accepts the published paths and no folder named « . » or « .. »", () => {
+    for (const chemin of ["etat.json", "domaines/57/d6.json", "index/domaines.v2.json", "noms/fc/sommes.json"]) {
+      expect(MOTIF_CHEMIN_DONNEES.test(chemin), chemin).toBe(true);
+    }
+    for (const chemin of [
+      "index/../etat.json",
+      "a/../../x.json",
+      "a/b/../../../x.json",
+      "a/./b.json",
+      "a/..",
+      "../x.json",
+      "index/Domaines.json",
+    ]) {
+      expect(MOTIF_CHEMIN_DONNEES.test(chemin), chemin).toBe(false);
     }
   });
 });
@@ -314,9 +335,14 @@ describe("the download of the tree for a build (scripts/donnees/telecharger.ts)"
     expect(r.ligne).toContain("robots.txt");
     expect(demandes).toHaveLength(1);
     demandes = [];
+    attentes = [];
     const panne = faux({ "https://codeload.github.com/robots.txt": () => new Response("", { status: 503 }) });
-    expect((await telecharger.telechargerArbre(env, panne, attente)).etat).toBe("echec");
-    expect(demandes).toHaveLength(1);
+    const sansReponse = await telecharger.telechargerArbre(env, panne, attente);
+    expect(sansReponse.etat).toBe("echec");
+    expect(sansReponse.ligne).toContain("après 3 essais");
+    // Tried three times in all, never the archive.
+    expect(demandes).toHaveLength(3);
+    expect(attentes).toEqual([2000, 4000]);
     // A rule for another robot, or an empty Disallow, forbids nothing.
     demandes = [];
     const autre = faux({
@@ -358,6 +384,79 @@ describe("the download of the tree for a build (scripts/donnees/telecharger.ts)"
       throw new Error("réseau coupé");
     }) as unknown as typeof fetch;
     expect((await telecharger.telechargerArbre(env, panne, attente)).ligne).toContain("réseau coupé");
+  });
+
+  it("tries three times, a few seconds apart, and takes the first that works", async () => {
+    let appels = 0;
+    const f = faux({
+      "https://codeload.github.com/robots.txt": ROBOTS_LIBRE,
+      [ARCHIVE]: () => {
+        appels += 1;
+        return appels < 3 ? new Response("", { status: 502 }) : octets(archive(arbre(), { commit: COMMIT }));
+      },
+    });
+    const r = await telecharger.telechargerArbre(env, f, attente);
+    expect(r.etat).toBe("fait");
+    expect(appels).toBe(3);
+    // A second before each archive, then 2 s and 4 s between the tries: never two requests less than a second apart.
+    expect(attentes).toEqual([1000, 2000, 1000, 4000, 1000]);
+    expect(demandes.map((d) => d.adresse)).toEqual([
+      "https://codeload.github.com/robots.txt",
+      ARCHIVE,
+      "https://codeload.github.com/robots.txt",
+      ARCHIVE,
+      "https://codeload.github.com/robots.txt",
+      ARCHIVE,
+    ]);
+    expect(existsSync(path.join(dossier, MARQUE))).toBe(true);
+  });
+
+  it("gives up after three tries, says so, and leaves no folder; a failure no new try can change is not tried again", async () => {
+    const f = faux({
+      "https://codeload.github.com/robots.txt": ROBOTS_LIBRE,
+      [ARCHIVE]: () => new Response("", { status: 500 }),
+    });
+    const r = await telecharger.telechargerArbre(env, f, attente);
+    expect(r.etat).toBe("echec");
+    expect(r.ligne).toContain("après 3 essais");
+    expect(r.ligne).toContain("HTTP 500");
+    expect(demandes.filter((d) => d.adresse === ARCHIVE)).toHaveLength(3);
+    expect(existsSync(dossier)).toBe(false);
+    // Another commit, a refusal of the robots.txt, a wrong account name: once.
+    demandes = [];
+    const autre = faux({
+      "https://codeload.github.com/robots.txt": ROBOTS_LIBRE,
+      [ARCHIVE]: () => octets(archive(arbre(), { commit: AUTRE_COMMIT })),
+    });
+    expect((await telecharger.telechargerArbre(env, autre, attente)).etat).toBe("echec");
+    expect(demandes.filter((d) => d.adresse === ARCHIVE)).toHaveLength(1);
+  });
+
+  it("is never a reason to fail the build: the script exits 0 and says why, whatever goes wrong", () => {
+    const script = path.join("scripts", "donnees", "telecharger.ts");
+    const lancer = (variables: Record<string, string>) =>
+      spawnSync(process.execPath, [script], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          VERCEL: "",
+          SITE_PUBLIC: "",
+          SOVERMAP_TELECHARGER_ARBRE: "",
+          SOVERMAP_DONNEES_LOCALES: "",
+          SOVERMAP_GITHUB_OWNER: "",
+          SOVERMAP_DONNEES_CONSTRUCTION: dossier,
+          ...variables,
+        },
+      });
+    // Outside a build of Vercel: nothing to do.
+    const hors = lancer({});
+    expect(hors.status).toBe(0);
+    expect(hors.stdout).toContain("rien à télécharger");
+    // Forced, the door open, an account name that is not one: no request is made, the line says it, the exit code is 0.
+    const echec = lancer({ SOVERMAP_TELECHARGER_ARBRE: "1", SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: "../x" });
+    expect(echec.status).toBe(0);
+    expect(echec.stdout).toContain("non téléchargé");
+    expect(existsSync(dossier)).toBe(false);
   });
 
   it("downloads nothing behind a closed door, outside a build of Vercel, or with a local folder of data", async () => {

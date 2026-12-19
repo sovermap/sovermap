@@ -3,6 +3,11 @@
 // checks each of them against the checksums the day's state publishes (etat.json: the folders' sommes.json and the
 // top-level files; each folder's sommes.json: its fragments). The site's reader then reads that folder while the pages
 // are prepared (lib/donnees/lecture.ts); at runtime it reads GitHub as before.
+// What the checks are worth: the integrity of the data rests on TLS and on the pinned commit of a public repository. The
+// checksums only catch a corrupted or truncated archive: etat.json and the checksums it lists come from the same
+// archive, so they prove nothing against someone who could change the archive itself. When the download or a check
+// fails, the build reads each file by its address, which is a heavy build (about 6,000 reads of GitHub), not the build
+// the site had before its pages were prepared.
 // No dependency: Node runs this file as it is (scripts/donnees/telecharger.ts), and the tests import it. Pure, but for
 // the files it writes.
 import { createHash } from "node:crypto";
@@ -10,8 +15,11 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 
-/** What the reader accepts as a data path (lib/donnees/lecture.ts, MOTIF_CHEMIN): lower case, folders, « .json ». */
-export const MOTIF_CHEMIN_DONNEES = /^[a-z0-9_-]+(?:\/[a-z0-9_.-]+)*\.json$/;
+/**
+ * What the reader accepts as a data path (lib/donnees/lecture.ts, MOTIF_CHEMIN): lower case, folders, « .json ». No
+ * folder is « . » or « .. »: a path never climbs out of its folder, whatever the platform makes of it.
+ */
+export const MOTIF_CHEMIN_DONNEES = /^[a-z0-9_-]+(?:\/(?!\.\.?(?:\/|$))[a-z0-9_.-]+)*\.json$/;
 const MOTIF_SOMME = /^[0-9a-f]{64}$/;
 const MOTIF_FRAGMENT = /^((?:noms|domaines)\/[0-9a-f]{2})\/sommes\.json$/;
 
