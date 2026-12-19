@@ -86,7 +86,7 @@ jobs:
                 gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
               fi
             else
-              # A new issue is locked: only the robot comments it (the fresh review of chantier 3).
+              # A new issue is locked: only the robot comments it.
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
               n="${adresse##*/}"
             fi

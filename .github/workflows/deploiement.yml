@@ -10,7 +10,7 @@ name: Déploiement
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
-# Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
+# Most pages are prepared at build from the day's publication: a run therefore also
 # follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
 # commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
 # one, each freshness check and the clock's deploy only when the production does
@@ -47,7 +47,7 @@ on:
       - "!*.md"
   schedule:
     - cron: "23 19 * * *"
-  # Each publication (chantier 7, B.1): the prepared pages are made again from it. Each freshness check too, every six
+  # Each publication: the prepared pages are made again from it. Each freshness check too, every six
   # hours: late data are then said within six hours of the 36 h mark.
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
     workflows: [Collecte, Rejeu, Fraîcheur]

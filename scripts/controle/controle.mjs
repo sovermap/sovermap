@@ -1,13 +1,14 @@
 // The daily and monthly checks (A.5 and E.7):
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests (the
 //                                                    ones open for too long are closed), the certificates and the expiry
-//                                                    of the domain, a production paused by Vercel, the size of the
-//                                                    repository, the Actions cache (emptied of npm's caches over 70 %),
-//                                                    the security advisories of Next.js and React;
-//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines, security.txt
-//                                                    (and a deployment when the last one is too old), the major versions
-//                                                    waiting, the size of the repository, the month's archive, the
-//                                                    runs in red; what is left goes in one issue;
+//                                                    of the domain, the token that deploys the site, a production paused
+//                                                    by Vercel, the size of the repository, the Actions cache (emptied of
+//                                                    npm's caches over 70 %), the security advisories of Next.js and React;
+//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the token that deploys the site
+//                                                    (read live, never from a date), the deadlines, security.txt (and a
+//                                                    deployment when the last one is too old), the major versions waiting,
+//                                                    the size of the repository, the month's archive, the runs in red; what
+//                                                    is left goes in one issue;
 //   node scripts/controle/controle.mjs entretien   the scheduled workflows enabled again, alone (each collection, and
 //                                                    the freshness check every 6 hours);
 //   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
@@ -15,12 +16,17 @@
 //   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
 // whose problem is gone is closed. What the robot can repair, it repairs, and the issue says what it did. An e-mail goes
-// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel): this script writes
-// its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow (.github/workflows/alerte.yml).
+// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a token to make
+// again): this script writes its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow
+// (.github/workflows/alerte.yml). An issue is commented every day while its problem lasts, but its e-mail goes once,
+// then again each Monday: a condition that lasts is never forgotten, and never sent every day. A service that does not
+// answer (a time limit of 20 seconds, one more try) ends the run in red: nothing stays silent.
 // Plain Node.js, without any dependency and without `npm ci`: GITHUB_TOKEN never meets a package. It prints counts and
 // titles, never an answer's body. The production's answers come from our own site only.
 // Environment: GH_TOKEN, REPO (owner/name), ORIGINE (the production's origin), DOMAINES (hosts whose certificates are
-// read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN.
+// read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN,
+// VERCEL_TOKEN (the secret of the environment « production »: read here to ask Vercel when it ends, never printed, never
+// in a command line).
 import { appendFileSync, readFileSync } from "node:fs";
 import tls from "node:tls";
 import {
@@ -36,7 +42,10 @@ import {
   echeanceDuTitulaire,
   deploiementTropAncien,
   expirationRdap,
+  etatJetonVercel,
   gigaoctets,
+  JETON_VERCEL_RAPPEL_JOURS,
+  joursAvant,
   LIMITE_CACHE_OCTETS,
   LIMITE_DEPOT_OCTETS,
   niveauDomaine,
@@ -68,6 +77,13 @@ const maintenant = new Date();
 const AGENT = `Sovermap-bot/${JSON.parse(readFileSync("package.json", "utf8")).version} (+https://sovermap.com/methode)`;
 /** The registry's public answer for the domain (RDAP, no account). */
 const RDAP_DOMAINE = "https://rdap.verisign.com/com/v1/domain/sovermap.com";
+/** Vercel's answer about the token of the request (its metadata: when it ends, if it does). */
+const VERCEL_JETON = "https://api.vercel.com/v5/user/tokens/current";
+/** The time limit of each read of a service of the outside, and the wait before its second try. */
+const DELAI_MS = 20_000;
+const PAUSE_ESSAI_MS = 1000;
+/** Monday (UTC): the day a condition that lasts is said again by e-mail. */
+const LUNDI = maintenant.getUTCDay() === 1;
 
 if (!["quotidien", "mensuel", "entretien", "production", "deploiement"].includes(MODE ?? "")) {
   throw new Error("mode attendu : quotidien, mensuel, entretien, production ou deploiement");
@@ -98,6 +114,28 @@ async function api(chemin, { methode = "GET", corps } = {}) {
   if (!reponse.ok) throw new ErreurApi(reponse.status, chemin);
   const texte = await reponse.text();
   return texte === "" ? null : JSON.parse(texte);
+}
+
+/**
+ * One read of a service of the outside, with a time limit: a hang never holds the run until its own limit. With
+ * `reprise`, a network error, a time limit, a 429 or a 5xx is tried once more after a pause; the last failure is thrown
+ * (its message, never an answer's body), so that the check ends in red. Any other answer is returned to the caller.
+ */
+async function lire(adresse, init = {}, { reprise = false } = {}) {
+  let echec = new Error("aucune réponse");
+  for (let essai = 1; essai <= (reprise ? 2 : 1); essai += 1) {
+    try {
+      const reponse = await fetch(adresse, { ...init, signal: AbortSignal.timeout(DELAI_MS) });
+      if (!reprise || (reponse.status !== 429 && reponse.status < 500)) return reponse;
+      echec = new Error(`HTTP ${reponse.status}`);
+    } catch (erreur) {
+      echec = new Error(
+        erreur instanceof Error && erreur.name === "TimeoutError" ? "délai dépassé" : "service injoignable",
+      );
+    }
+    if (essai === 1 && reprise) await new Promise((fin) => setTimeout(fin, PAUSE_ESSAI_MS));
+  }
+  throw echec;
 }
 
 const resume = [];
@@ -147,7 +185,7 @@ async function dernierMot(issue) {
 
 /**
  * Locks a new issue of our workflows: only the repository's collaborators may comment it, never a visitor whose words
- * would then sit beside the robot's (the fresh review of the chantier's branches). A lock that fails is said, never an alarm.
+ * would then sit beside the robot's. A lock that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
   // Twice at most: a lock that fails leaves the issue open to anyone's words; the run then ends in red (the fresh audit
@@ -187,9 +225,11 @@ async function commenter(issue, texte) {
 /**
  * Opens the issue, or comments the one already open. With `courriel` (only what the owner alone can do), an e-mail goes
  * with a new issue, and with a comment that says something new (another problem than the last one said): never the same
- * alert twice. Without it, the issue is the whole alert.
+ * alert twice in a row. With `rappel` too (the Mondays, LUNDI), the e-mail goes again while the problem lasts: a
+ * condition that only a person can mend is never forgotten, and never sent every day. Without `courriel`, the issue is
+ * the whole alert.
  */
-async function signaler(titre, lignes, { courriel = false } = {}) {
+async function signaler(titre, lignes, { courriel = false, rappel = false } = {}) {
   const pied = `Exécution n° ${RUN} (Actions › ${WORKFLOW}).`;
   const probleme = lignes.join("\n");
   const corps = `${probleme}\n\n${pied}`;
@@ -197,8 +237,10 @@ async function signaler(titre, lignes, { courriel = false } = {}) {
   if (ouverte !== null) {
     const nouveau = !(await dernierMot(ouverte)).startsWith(probleme);
     await commenter(ouverte, corps);
-    note(`issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : ""} : ${titre}`);
-    if (nouveau && courriel) nouvelles.push({ numero: ouverte.number, titre, lignes });
+    note(
+      `issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : courriel && rappel ? " (rappel du lundi)" : ""} : ${titre}`,
+    );
+    if ((nouveau || rappel) && courriel) nouvelles.push({ numero: ouverte.number, titre, lignes });
     return ouverte.number;
   }
   const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
@@ -514,25 +556,19 @@ async function certificats() {
  * The domain's expiry, read from the registry's public answer (RDAP, one request a day). The registrar renews by itself
  * about 30 days before the end: the issue opens at 45 days (the normal course, said without an e-mail), and the e-mail
  * goes under 21 days and under 7 days, when the renewal and its retries have failed and only the owner can pay.
- * No live figure in the e-mail's sentences: the same words are never sent twice. A registry that does not answer says
- * so in the run's lines and never fails the run: the registrar writes to its customer on its own.
+ * No live figure in the e-mail's sentences: the same words are never sent twice in a row, and the e-mail comes again
+ * each Monday while the renewal has not happened. A registry that does not answer (a time limit, a 429 or a 5xx twice, an
+ * answer without an end date) fails the check: the run ends in red, and the monthly check lists it among the red runs.
  */
 async function domaine() {
-  let fin = null;
-  try {
-    const reponse = await fetch(RDAP_DOMAINE, {
-      headers: { Accept: "application/rdap+json", "User-Agent": AGENT },
-      redirect: "follow",
-    });
-    if (reponse.ok) fin = expirationRdap(await reponse.json());
-    else note(`domaine : le registre répond HTTP ${reponse.status}`);
-  } catch {
-    note("domaine : le registre ne répond pas");
-  }
-  if (fin === null) {
-    note("domaine : l'échéance ne se lit pas aujourd'hui");
-    return;
-  }
+  const reponse = await lire(
+    RDAP_DOMAINE,
+    { headers: { Accept: "application/rdap+json", "User-Agent": AGENT }, redirect: "follow" },
+    { reprise: true },
+  );
+  if (!reponse.ok) throw new Error(`le registre répond HTTP ${reponse.status}`);
+  const fin = expirationRdap(await reponse.json().catch(() => null));
+  if (fin === null) throw new Error("le registre ne donne pas de date de fin");
   const niveau = niveauDomaine(fin, maintenant);
   note(
     `domaine sovermap.com : jusqu'au ${dateFr(fin)} (${niveau === "ok" ? "rien à dire" : niveau === "proche" ? "le renouvellement automatique va se faire" : "le renouvellement n'a pas eu lieu"})`,
@@ -552,7 +588,7 @@ async function domaine() {
             ? "Il reste moins de sept jours : sans renouvellement, le site cesse de répondre à sa fin."
             : "Cloudflare retente seul plusieurs fois ; si la carte bancaire est refusée, seul le titulaire du compte peut renouveler le domaine, à la main, à la page du domaine dans le tableau de bord de Cloudflare.",
         ];
-  await signaler(TITRES.domaine, lignes, { courriel: niveau !== "proche" });
+  await signaler(TITRES.domaine, lignes, { courriel: niveau !== "proche", rappel: LUNDI });
 }
 
 /**
@@ -561,7 +597,7 @@ async function domaine() {
  * an unreadable answer says nothing (the daily probe tells the production's state).
  */
 async function pause() {
-  const reponse = await fetch(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } });
+  const reponse = await lire(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } });
   if (pauseVercel(reponse.status, reponse.headers.get("x-vercel-error"))) {
     await signaler(
       TITRES.pause,
@@ -569,16 +605,76 @@ async function pause() {
         "La production répond 503 « DEPLOYMENT_PAUSED » : Vercel a mis le projet en pause, sans doute parce qu'une limite du plan gratuit de l'équipe est atteinte.",
         "Vercel ne reprend pas seul une équipe gratuite en pause : le titulaire de l'équipe la reprend dans le tableau de bord de Vercel (bouton « Resume Project » du bandeau du projet, d'après la documentation de Vercel).",
       ],
-      { courriel: true },
+      { courriel: true, rappel: LUNDI },
     );
   } else if (reponse.status < 400) {
     await clore(TITRES.pause, "La production répond de nouveau.");
   }
 }
 
+/**
+ * The token that deploys the site (VERCEL_TOKEN), read live from Vercel: no date of the repository can know when it ends,
+ * nor that it was replaced by one without an end. Refused (401, 403, 410): nothing deploys any more, and only the
+ * account's holder can make a new one: an issue and an e-mail, again each Monday. Within JETON_VERCEL_RAPPEL_JOURS days
+ * of its end (the daily check only): the same. Otherwise the issue closes. Returns the deadline for the monthly list
+ * (« jeton-vercel ») when the token has an end, else null. A token that cannot be read at all ends the run in red.
+ */
+async function jetonDuDeploiement({ quotidien }) {
+  const jeton = process.env.VERCEL_TOKEN ?? "";
+  if (jeton === "") throw new Error("VERCEL_TOKEN absent : la fin du jeton du déploiement ne se lit pas");
+  const reponse = await lire(
+    VERCEL_JETON,
+    { headers: { Authorization: `Bearer ${jeton}`, Accept: "application/json", "User-Agent": AGENT } },
+    { reprise: true },
+  );
+  const lu = etatJetonVercel(reponse.status, reponse.status === 200 ? await reponse.json().catch(() => null) : null);
+  if (lu.etat === "illisible") throw new Error(`Vercel répond HTTP ${reponse.status} sur le jeton`);
+  const sansDeploiement =
+    "Sans lui, aucun déploiement ne part : le site garde sa dernière version et ses données vieillissent.";
+  const geste =
+    "Seul le titulaire du compte Vercel peut créer un jeton neuf et le poser dans le secret VERCEL_TOKEN de l'environnement production du dépôt.";
+  if (lu.etat === "mort") {
+    note("jeton du déploiement : refusé par Vercel");
+    await signaler(
+      TITRES.jeton,
+      ["Le jeton du déploiement ne passe plus : Vercel le refuse.", sansDeploiement, geste],
+      { courriel: true, rappel: LUNDI },
+    );
+    return null;
+  }
+  const jours = lu.etat === "fin" ? joursAvant(lu.fin, maintenant) : null;
+  note(
+    lu.etat === "fin" ? `jeton du déploiement : jusqu'au ${dateFr(lu.fin)}` : "jeton du déploiement : sans date de fin",
+  );
+  const urgent = jours !== null && jours <= JETON_VERCEL_RAPPEL_JOURS;
+  if (urgent && quotidien) {
+    await signaler(
+      TITRES.jeton,
+      [
+        jours < 0
+          ? `Le jeton du déploiement a fini le ${dateFr(lu.fin)}.`
+          : `Le jeton du déploiement finit le ${dateFr(lu.fin)}, dans moins de trois semaines.`,
+        sansDeploiement,
+        geste,
+      ],
+      { courriel: true, rappel: LUNDI },
+    );
+  } else if (!urgent) {
+    await clore(TITRES.jeton, "Le jeton du déploiement passe, et sa fin n'est pas proche (ou n'existe pas).");
+  }
+  return lu.etat === "fin"
+    ? {
+        genre: "jeton-vercel",
+        nom: "le jeton Vercel du déploiement (secret VERCEL_TOKEN)",
+        fin: lu.fin,
+        note: "passé cette date, aucun déploiement ne part plus : le site garde sa dernière version et ses données vieillissent ; seul le titulaire du compte Vercel peut créer un jeton neuf et le poser dans le secret VERCEL_TOKEN de l'environnement production du dépôt",
+      }
+    : null;
+}
+
 /** security.txt of the production: its Expires date (the last deployment plus DUREE_SECURITY_TXT_JOURS), or null. */
 async function expirationSecurityTxt() {
-  const reponse = await fetch(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
+  const reponse = await lire(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
   if (!reponse.ok) return null;
   const expires = /^Expires: (\S+)$/m.exec(await reponse.text())?.[1];
   return expires !== undefined && !Number.isNaN(Date.parse(expires)) ? expires : null;
@@ -594,7 +690,7 @@ async function mensuel() {
       points.push("security.txt ne se lit pas sur la production.");
       return;
     }
-    echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
+    echeances.push({ genre: "securite-txt", nom: "la date Expires de security.txt", fin: expires });
     if (deploiementTropAncien(expires, maintenant)) {
       // A deployment that runs or waits renews security.txt itself: never a second one (the second fresh review of PR
       // 17: with the clock, a late start of this control may fall during the daily deployment). Runs that cannot be
@@ -612,13 +708,18 @@ async function mensuel() {
     }
   });
 
+  await controle("jeton du déploiement", async () => {
+    const echeance = await jetonDuDeploiement({ quotidien: false });
+    if (echeance !== null) echeances.push(echeance);
+  });
+
   await controle("échéances", async () => {
     const proches = alertesEcheances(echeances, maintenant);
     note(`échéances : ${echeances.length} suivies, ${proches.length} proche(s)`);
     if (proches.length === 0) await clore(TITRES.echeance, "Plus aucune échéance n'est proche.");
     else
-      // An e-mail only when one of them is for the owner alone (a token to make again, the mailbox to empty); the
-      // others (a source read by hand, the end of a version of Node.js) are an issue.
+      // An e-mail only when one of them is for the owner alone (the token that deploys the site, from 45 days before
+      // its end); the others (the end of a version of Node.js) are an issue.
       await signaler(
         TITRES.echeance,
         proches.map(
@@ -635,7 +736,7 @@ async function mensuel() {
     const dernieres = {};
     for (const nom of Object.keys(dependances)) {
       // A scoped name (« @scope/name ») keeps its « @ » and has its slash encoded, as the registry wants: every slash.
-      const reponse = await fetch(`https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`);
+      const reponse = await lire(`https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`);
       if (reponse.ok) dernieres[nom] = (await reponse.json()).version;
     }
     const majeures = majeuresEnAttente(dependances, dernieres);
@@ -843,6 +944,7 @@ switch (MODE) {
     await controle("Dependabot", dependabot);
     await controle("certificats", certificats);
     await controle("domaine", domaine);
+    await controle("jeton du déploiement", () => jetonDuDeploiement({ quotidien: true }));
     await controle("production en pause", pause);
     await controle("taille", tailleDuDepot);
     await controle("cache", cacheDesActions);

@@ -2,12 +2,6 @@
   "lu": "2026-12-19",
   "echeances": [
     {
-      "genre": "jeton",
-      "nom": "le jeton Vercel du déploiement (secret VERCEL_TOKEN du dépôt)",
-      "fin": "2027-11-27",
-      "note": "créé le 28/11/2026 pour un an ; passé cette date, aucun déploiement ne part plus : le site garde sa dernière version et ses données vieillissent ; seul le titulaire du compte Vercel peut créer un jeton neuf et le poser dans ce secret ; la date passée n'est dite qu'à un ou deux contrôles du mois, puis l'issue « Déploiement en échec » prend le relais"
-    },
-    {
       "genre": "node",
       "nom": "la fin de vie de Node.js 26 (Lithium)",
       "fin": "2029-04-30",

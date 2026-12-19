@@ -15,7 +15,8 @@ export const TITRES: Readonly<
     | "archive"
     | "domaine"
     | "pause"
-    | "mois",
+    | "mois"
+    | "jeton",
     string
   >
 >;
@@ -77,7 +78,14 @@ export function cachesAVider(
 ): { ids: number[]; octets: number };
 export const DEPENDABOT_FERMER_JOURS: number;
 export function dependabotAFermer(prs: readonly { numero: number; creee: string }[], maintenant: Date): number[];
-export function echeanceDuTitulaire(echeance: { genre: string; note?: string }): boolean;
+export function echeanceDuTitulaire(echeance: { genre: string; note?: string; jours?: number }): boolean;
+export const JETON_VERCEL_ISSUE_JOURS: number;
+export const JETON_VERCEL_COURRIEL_JOURS: number;
+export const JETON_VERCEL_RAPPEL_JOURS: number;
+export function etatJetonVercel(
+  statut: number,
+  json: unknown,
+): { etat: "mort" } | { etat: "sans-fin" } | { etat: "illisible" } | { etat: "fin"; fin: string };
 export function expirationRdap(reponse: unknown): string | null;
 export const DOMAINE_ISSUE_JOURS: number;
 export const DOMAINE_COURRIEL_JOURS: number;

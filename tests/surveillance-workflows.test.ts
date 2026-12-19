@@ -46,15 +46,39 @@ describe("who may write an e-mail", () => {
     expect(envoyer).toContain("EXIGE: ${{ inputs.exige_une_main }}");
   });
 
-  it("is called with the flag by the daily check only; the collection's own calls send nothing", () => {
+  it("fails, in red, when an e-mail that only the owner can answer has no secret to go with: never silent", () => {
+    const envoyer = tache(lire("alerte.yml"), "envoyer");
+    const debut = envoyer.indexOf('if [ -z "$JETON" ]');
+    const branche = envoyer.slice(debut, envoyer.indexOf("\n          fi\n", debut));
+    expect(branche).toContain("::error::");
+    expect(branche).toContain("exit 1");
+    expect(branche).not.toContain("exit 0");
+    expect(branche).not.toContain("::notice::");
+  });
+
+  it("is called with the flag by the daily and the monthly checks only; the collection's own calls send nothing", () => {
     const appelants = fichiers.filter((f) => lire(f).includes("alerte.yml") && f !== "alerte.yml");
-    expect(appelants).toEqual(["collecte.yml", "controle-quotidien.yml"]);
+    expect(appelants).toEqual(["collecte.yml", "controle-mensuel.yml", "controle-quotidien.yml"]);
     expect(lire("collecte.yml")).not.toContain("exige_une_main");
     expect(lire("controle-quotidien.yml").match(/exige_une_main: true/g)).toHaveLength(1);
-    // The monthly check, the freshness check, the copies and the deployment write no e-mail.
-    for (const f of ["controle-mensuel.yml", "fraicheur.yml", "copies.yml", "deploiement.yml"]) {
+    expect(lire("controle-mensuel.yml").match(/exige_une_main: true/g)).toHaveLength(1);
+    // The freshness check, the copies and the deployment write no e-mail.
+    for (const f of ["fraicheur.yml", "copies.yml", "deploiement.yml"]) {
       expect(lire(f), f).not.toContain("alerte.yml");
     }
+  });
+
+  it("holds no number of a work package in the comments of the clock, the checks and the alert workflows", () => {
+    const fichiersCodes = [
+      ...["alerte", "controle-mensuel", "controle-quotidien", "copies", "deploiement", "fraicheur"].map(
+        (f) => `${dossier}/${f}.yml`,
+      ),
+      "horloge/worker.mjs",
+      "horloge/horaires.mjs",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+    ];
+    for (const f of fichiersCodes) expect(readFileSync(f, "utf8"), f).not.toMatch(/chantier \d/i);
   });
 
   it("holds no phrase for a work session in the clock, the checks and the workflows but the collection's", () => {
@@ -70,6 +94,51 @@ describe("who may write an e-mail", () => {
         /session de travail|dans ta session|regarde l['’]issue|applique l['’]urgence|fais le point des quotas|écris : /i,
       );
     }
+  });
+});
+
+describe("the monthly check (.github/workflows/controle-mensuel.yml)", () => {
+  const mensuel = lire("controle-mensuel.yml");
+
+  it("writes an e-mail, for what only the owner can do, through a job that calls the alert", () => {
+    const controles = tache(mensuel, "controles");
+    for (const sortie of ["alerte", "objet", "corps"]) {
+      expect(controles).toContain(sortie + ": ${{ steps.controle.outputs." + sortie + " }}");
+    }
+    const alerte = tache(mensuel, "alerte-mensuelle");
+    expect(alerte).toContain("needs: controles");
+    expect(alerte).toContain("if: always() && needs.controles.outputs.alerte == 'true'");
+    expect(alerte).toMatch(/permissions: \{\}/);
+    expect(alerte).toContain("objet: ${{ needs.controles.outputs.objet }}");
+    expect(alerte).toContain("corps: ${{ needs.controles.outputs.corps }}");
+    expect(alerte).toContain("exige_une_main: true");
+    // Its three secrets, passed by name: the alert reads nothing else.
+    for (const secret of ["CLOUDFLARE_EMAIL_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "ALERTE_DESTINATION"]) {
+      expect(alerte).toContain(secret + ": ${{ secrets." + secret + " }}");
+    }
+  });
+
+  it("reads the Vercel token live in the environment that holds it, by its environment only, never in a command line", () => {
+    for (const nom of ["controle-mensuel.yml", "controle-quotidien.yml"]) {
+      const fichier = lire(nom);
+      const controles = tache(fichier, "controles");
+      // The environment « production », as the deployment's job: only main may use its secrets.
+      expect(controles, nom).toMatch(/\n {4}environment: production\n/);
+      const etape = controles.slice(controles.indexOf("- id: controle"));
+      expect(etape, nom).toMatch(/\n {10}VERCEL_TOKEN: \$\{\{ secrets\.VERCEL_TOKEN \}\}\n/);
+      // The token appears once in the file, as an environment variable of the step that runs the script; no « run » line
+      // nor flag carries it, and no echo.
+      expect(fichier.match(/secrets\.VERCEL_TOKEN/g), nom).toHaveLength(1);
+      expect(fichier, nom).not.toMatch(/--token|echo[^\n]*VERCEL_TOKEN|\$VERCEL_TOKEN|set -x/);
+    }
+    // The other jobs never see it: the probe and the alert hold no secret of Vercel's.
+    expect(tache(lire("controle-quotidien.yml"), "production")).not.toContain("VERCEL");
+    expect(tache(mensuel, "alerte-mensuelle")).not.toContain("VERCEL");
+  });
+
+  it("keeps no date of the Vercel token in its list: the token says it, live", () => {
+    expect(readFileSync("scripts/controle/echeances.json", "utf8")).not.toMatch(/VERCEL_TOKEN|jeton Vercel/i);
+    expect(mensuel).toContain("the token that deploys the");
   });
 });
 

@@ -1,12 +1,14 @@
 name: Contrôle mensuel
 
-# Once a month, the day after the monthly archive: every scheduled workflow enabled again; the deadlines of
-# scripts/controle/echeances.json (a token at least 30 days before, the end of life of Node.js 90: said at the last
-# monthly check before that time, 31 days more; the domain's renewal is read daily from the registry); security.txt of the production, whose Expires date
-# gives the last deployment (none for 25 days: a deployment is started, so that the date is never passed); the major
-# versions waiting; the size of the repository; the month's archive; the runs in red. What no other issue carries goes
-# in one issue, « Contrôle mensuel : points ouverts », closed when nothing is left. No e-mail: the robot repairs what it
-# can, and each issue says what happened.
+# Once a month, the day after the monthly archive: every scheduled workflow enabled again; the token that deploys the
+# site, whose end Vercel tells live (60 days before: the issue of the deadlines; 45 days before, or when Vercel refuses the
+# token: an e-mail, through the job « alerte-mensuelle »); the deadlines of scripts/controle/echeances.json (the end of
+# life of Node.js 90 days before, said at the last monthly check before that time, 31 days more; the domain's renewal is
+# read daily from the registry); security.txt of the production, whose Expires date gives the last deployment (none for
+# 25 days: a deployment is started, so that the date is never passed); the major versions waiting; the size of the
+# repository; the month's archive; the runs in red. What no other issue carries goes in one issue, « Contrôle mensuel :
+# points ouverts », closed when nothing is left. An e-mail (alerte.yml) goes only for what the owner alone can do: the
+# robot repairs what it can, and each issue says what happened.
 
 on:
   schedule:
@@ -24,10 +26,16 @@ jobs:
   controles:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # The secret VERCEL_TOKEN belongs to this environment, which only main may use (as the deployment's job).
+    environment: production
     permissions:
       actions: write # enables the scheduled workflows; starts a deployment after 25 days
       contents: read
       issues: write # opens the issues of the due dates and of the monthly checks
+    outputs:
+      alerte: ${{ steps.controle.outputs.alerte }}
+      objet: ${{ steps.controle.outputs.objet }}
+      corps: ${{ steps.controle.outputs.corps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,12 +43,28 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # Plain Node.js, without npm ci: the token never meets a package.
+      # Plain Node.js, without npm ci: the tokens never meet a package. VERCEL_TOKEN stays in the environment of this
+      # step: never in a command line, never printed.
       - id: controle
         env:
           GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
           ORIGINE: https://sovermap.com
         run: node scripts/controle/controle.mjs mensuel
+
+  alerte-mensuelle:
+    needs: controles
+    if: always() && needs.controles.outputs.alerte == 'true'
+    permissions: {}
+    uses: $/.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.controles.outputs.objet }}
+      corps: ${{ needs.controles.outputs.corps }}
+      exige_une_main: true
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

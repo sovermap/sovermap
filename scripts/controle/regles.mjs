@@ -1,4 +1,4 @@
-// The rules of the daily and monthly checks (brief of chantier 3, A.5 and E.7), pure: no network, no file, no clock
+// The rules of the daily and monthly checks, pure: no network, no file, no clock
 // (each function takes « maintenant »). scripts/controle/controle.mjs applies them; tests/controle.test.ts checks them.
 // Plain JavaScript without any dependency: the checks run with no `npm ci` (their token never meets a package).
 
@@ -21,7 +21,7 @@ export const WORKFLOWS_PLANIFIES = [
 /**
  * What each check does with a scheduled workflow (E.7), from its state: an active one is enabled again, as prevention
  * (« enable »); one GitHub disabled for inactivity is enabled again and said (« reactiver »); one disabled by hand is a
- * decision (the collection's politeness lever, point 17 of chantier 2, § 3) and is left as it is (« laisser »), except
+ * decision (the collection's politeness lever) and is left as it is (« laisser »), except
  * the workflow of a trial, disabled on purpose to prove the enabling; any other state is read again next time.
  */
 export function decisionEntretien(etat, fichier, essai) {
@@ -50,6 +50,7 @@ export const TITRES = {
   domaine: "Domaine : l'échéance approche",
   pause: "Production : Vercel a mis le projet en pause",
   mois: "Contrôle mensuel : points ouverts",
+  jeton: "Jeton du déploiement : il ne passe plus ou touche à sa fin",
 };
 
 const JOUR = 86_400_000;
@@ -124,7 +125,7 @@ const ROUGES = new Set(["failure", "timed_out", "startup_failure"]);
 const VERDICTS = new Set(["success", ...ROUGES]);
 
 /**
- * The workflows still red (C.3 of chantier 4): those whose latest run with a verdict ended in red. A red run that a
+ * The workflows still red: those whose latest run with a verdict ended in red. A red run that a
  * later run of the same workflow repaired (a day lost, explained, then published) is no point of the monthly issue: it
  * rang for a month. A workflow whose last verdict is red always counts. `runs`: the runs of « main » read from the
  * API (`workflow_id`, `name`, `conclusion`, `created_at`).
@@ -168,21 +169,54 @@ export function workflowsFragiles(runs, seuil = 3) {
  */
 export function alertesEcheances(echeances, maintenant) {
   const delais = { jeton: 30, node: 90 };
+  // The token that deploys the site is read live (JETON_VERCEL_ISSUE_JOURS): its window is its own, whatever the cadence.
+  const fenetre = (e) =>
+    e.genre === "jeton-vercel" ? JETON_VERCEL_ISSUE_JOURS : (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS;
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
-    .filter((e) => e.jours >= -CADENCE_MENSUELLE_JOURS && e.jours <= (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS)
+    .filter((e) => e.jours >= -CADENCE_MENSUELLE_JOURS && e.jours <= fenetre(e))
     .sort((a, b) => a.jours - b.jours);
 }
 
 /**
  * A deadline that only the account's holder can meet (a token to make again in a service's settings): the only kind of
- * the list that asks for a person. A token whose note says « rien à faire » is left to run out; the end of life of
- * Node.js is a piece of work. Today the monthly workflow has no job that sends an e-mail: the issue is the whole alert,
- * and this flag only marks what a person must do.
+ * the list that sends an e-mail (the monthly workflow's alert job). The token that deploys the site, read live, sends it
+ * from JETON_VERCEL_COURRIEL_JOURS days before its end (the entry must carry its `jours`, as alertesEcheances gives it).
+ * A token whose note says « rien à faire » is left to run out; the end of life of Node.js is a piece of work, an issue.
  */
 export function echeanceDuTitulaire(echeance) {
+  if (echeance.genre === "jeton-vercel")
+    return typeof echeance.jours === "number" && echeance.jours <= JETON_VERCEL_COURRIEL_JOURS;
   return echeance.genre === "jeton" && !/rien à faire/i.test(String(echeance.note ?? ""));
+}
+
+/**
+ * The token that deploys the site (the secret VERCEL_TOKEN) is read live from Vercel, never from a date written in the
+ * repository: its end may change the day a new one is made, and a token without an end has none to say. From
+ * JETON_VERCEL_ISSUE_JOURS days before the end, the monthly check says it in the issue of the deadlines; from
+ * JETON_VERCEL_COURRIEL_JOURS days, it also writes an e-mail (once a month); from JETON_VERCEL_RAPPEL_JOURS days, the
+ * daily check repeats the e-mail every Monday, as it does for a token Vercel no longer accepts.
+ */
+export const JETON_VERCEL_ISSUE_JOURS = 60;
+export const JETON_VERCEL_COURRIEL_JOURS = 45;
+export const JETON_VERCEL_RAPPEL_JOURS = 21;
+
+/**
+ * What Vercel answers about the token of the request (GET /v5/user/tokens/current, read on 19/12/2026): « mort » when the
+ * token is refused (401, 403, 410) or marked revoked; « sans-fin » when it has no `expiresAt`; « fin » with its end as an
+ * ISO date; « illisible » for anything else (the caller then fails visibly: an unreadable token is no answer).
+ */
+export function etatJetonVercel(statut, json) {
+  if (statut === 401 || statut === 403 || statut === 410) return { etat: "mort" };
+  if (statut !== 200) return { etat: "illisible" };
+  const jeton = json?.token;
+  if (jeton === null || typeof jeton !== "object") return { etat: "illisible" };
+  if (jeton.revokedAt !== undefined && jeton.revokedAt !== null) return { etat: "mort" };
+  if (jeton.expiresAt === undefined || jeton.expiresAt === null) return { etat: "sans-fin" };
+  const ms = Number(jeton.expiresAt);
+  if (!Number.isFinite(ms) || ms <= 0) return { etat: "illisible" };
+  return { etat: "fin", fin: new Date(ms).toISOString() };
 }
 
 /** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */
@@ -221,7 +255,7 @@ export function majeuresEnAttente(dependances, dernieres) {
 }
 
 /**
- * The packages the collection runs on (chantier 6, B.6): what pipeline/ imports (dns-packet, hyparquet) and runs under
+ * The packages the collection runs on: what pipeline/ imports (dns-packet, hyparquet) and runs under
  * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
  * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
  * and .github/dependabot.yml gives them a group of their own, so they never hold back the others.
@@ -245,7 +279,7 @@ export function touchePipeline(branche) {
   );
 }
 
-/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
+/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries: warned at 7 GB. */
 export const SEUIL_CACHE_OCTETS = 7_000_000_000;
 export const LIMITE_CACHE_OCTETS = 10_000_000_000;
 
@@ -343,7 +377,7 @@ export function pauseVercel(statut, enteteErreur) {
   return statut === 503 && String(enteteErreur ?? "").trim() === "DEPLOYMENT_PAUSED";
 }
 
-/** The packages whose security advisories the daily check reads (chantier 6, B.6): the framework and the library. */
+/** The packages whose security advisories the daily check reads: the framework and the library. */
 export const PAQUETS_SECURITE = ["next", "react", "react-dom"];
 
 /**

@@ -15,8 +15,12 @@ import {
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
   echeanceDuTitulaire,
+  etatJetonVercel,
   expirationRdap,
   gigaoctets,
+  JETON_VERCEL_COURRIEL_JOURS,
+  JETON_VERCEL_ISSUE_JOURS,
+  JETON_VERCEL_RAPPEL_JOURS,
   LIMITE_CACHE_OCTETS,
   niveauDomaine,
   niveauQuota,
@@ -137,14 +141,70 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       // Each says, in its note, what happens once its date has passed.
       expect(e.note ?? "").not.toBe("");
     }
-    // Only the token that deploys the site (the one expiry that stops the deployments) and the end of Node.js. The domain
-    // is read daily from the registry, a source copy keeps its age on the site, and a token used from a PC only is no
-    // part of what runs.
-    expect(fichier.echeances.map((e) => [e.genre, e.fin])).toEqual([
-      ["jeton", "2027-11-27"],
-      ["node", "2029-04-30"],
-    ]);
+    // Only the end of Node.js. The token that deploys the site is read live from Vercel (it may be replaced today by one
+    // with no end, or by one with another), the domain is read daily from the registry, a source copy keeps its age on
+    // the site, and a token used from a PC only is no part of what runs.
+    expect(fichier.echeances.map((e) => [e.genre, e.fin])).toEqual([["node", "2029-04-30"]]);
+    expect(JSON.stringify(fichier)).not.toMatch(/VERCEL_TOKEN|Vercel du déploiement/);
     expect(fichier.echeances.every((e) => !/rien à faire/i.test(e.note ?? ""))).toBe(true);
+  });
+
+  it("reads the token that deploys the site live: its own window, an issue at 60 days, a deadline in the list", () => {
+    expect([JETON_VERCEL_ISSUE_JOURS, JETON_VERCEL_COURRIEL_JOURS, JETON_VERCEL_RAPPEL_JOURS]).toEqual([60, 45, 21]);
+    const jetonA = (fin: string) => ({ genre: "jeton-vercel", nom: "t", fin });
+    // 2026-12-02 + 60 days = 2027-01-31: the last day inside the window; 61 days, not yet.
+    expect(alertesEcheances([jetonA("2027-01-31T20:23:00Z")], maintenant).map((e) => e.jours)).toEqual([60]);
+    expect(alertesEcheances([jetonA("2027-02-01T20:23:00Z")], maintenant)).toEqual([]);
+    // Passed for a month at most, as every deadline.
+    expect(alertesEcheances([jetonA("2026-11-29T20:23:00Z")], maintenant).map((e) => e.jours)).toEqual([-3]);
+  });
+
+  it("writes an e-mail for that token only from 45 days before its end, and never for a deadline of another kind", () => {
+    const e = (jours: number | undefined) => ({
+      genre: "jeton-vercel",
+      nom: "t",
+      ...(jours === undefined ? {} : { jours }),
+    });
+    expect(echeanceDuTitulaire(e(60))).toBe(false);
+    expect(echeanceDuTitulaire(e(46))).toBe(false);
+    expect(echeanceDuTitulaire(e(45))).toBe(true);
+    expect(echeanceDuTitulaire(e(10))).toBe(true);
+    expect(echeanceDuTitulaire(e(-3))).toBe(true);
+    // Without its remaining days the rule says nothing: never an e-mail by default.
+    expect(echeanceDuTitulaire(e(undefined))).toBe(false);
+    // The date of security.txt is renewed by every deployment: an issue at the most.
+    expect(echeanceDuTitulaire({ genre: "securite-txt", jours: 3 })).toBe(false);
+  });
+
+  it("reads what Vercel says of the token: refused, without an end, or with its end as a date", () => {
+    // Refused: the token no longer passes, or is revoked.
+    for (const statut of [401, 403, 410]) expect(etatJetonVercel(statut, null)).toEqual({ etat: "mort" });
+    expect(etatJetonVercel(200, { token: { id: "x", revokedAt: 1_700_000_000_000 } })).toEqual({ etat: "mort" });
+    // Without `expiresAt`, the token never ends: nothing to say.
+    expect(etatJetonVercel(200, { token: { id: "x", name: "deploiement" } })).toEqual({ etat: "sans-fin" });
+    expect(etatJetonVercel(200, { token: { id: "x", expiresAt: null } })).toEqual({ etat: "sans-fin" });
+    // With it, in milliseconds (a number, or its text as the documentation's example writes it).
+    const fin = Date.UTC(2027, 10, 27, 12, 0, 0);
+    expect(etatJetonVercel(200, { token: { expiresAt: fin } })).toEqual({
+      etat: "fin",
+      fin: "2027-11-27T12:00:00.000Z",
+    });
+    expect(etatJetonVercel(200, { token: { expiresAt: String(fin) } })).toEqual({
+      etat: "fin",
+      fin: "2027-11-27T12:00:00.000Z",
+    });
+    // Anything else is no answer: the check fails visibly instead of closing its issue.
+    for (const lu of [
+      etatJetonVercel(404, null),
+      etatJetonVercel(500, null),
+      etatJetonVercel(200, null),
+      etatJetonVercel(200, {}),
+      etatJetonVercel(200, { token: "x" }),
+      etatJetonVercel(200, { token: { expiresAt: "bientôt" } }),
+      etatJetonVercel(200, { token: { expiresAt: 0 } }),
+    ])
+      expect(lu).toEqual({ etat: "illisible" });
+    expect(TITRES.jeton).toBe("Jeton du déploiement : il ne passe plus ou touche à sa fin");
   });
 
   it("warns 20 days before a certificate ends, and when the last deployment is 25 days old", () => {

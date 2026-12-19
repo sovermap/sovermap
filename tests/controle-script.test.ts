@@ -36,16 +36,33 @@ if (scenario.horloge) {
 const reponse = (status, corps) =>
   new Response(corps === null ? null : JSON.stringify(corps), { status, headers: { "content-type": "application/json" } });
 const introuvable = () => reponse(404, { message: "Not Found" });
+// The answers of the registry and of Vercel, one after the other (the last one repeats): { statut, corps }, { statut,
+// texte } for an answer that is no JSON, or { delai: true } for a read that hits its time limit.
+const suites = { rdap: [...(scenario.rdapReponses ?? [])], vercel: [...(scenario.vercelReponses ?? [])] };
+const repondre = (nom) => {
+  const r = suites[nom].length > 1 ? suites[nom].shift() : suites[nom][0];
+  if (r.delai) throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  if (r.texte !== undefined) return new Response(r.texte, { status: r.statut });
+  return reponse(r.statut, r.corps ?? null);
+};
+// A quiet registry by default: the domain ends in 300 days.
+const rdapCalme = { events: [{ eventAction: "expiration", eventDate: new Date(Date.now() + 300 * 86400000).toISOString() }] };
 globalThis.fetch = async (adresse, init = {}) => {
   const u = new URL(String(adresse));
   const chemin = u.pathname.replace(/^\\//, "");
   const methode = init.method ?? "GET";
-  appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin, corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
+  appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin, corps: init.body ? JSON.parse(init.body) : null, signal: init.signal !== undefined, jeton: init.headers?.Authorization === "Bearer jeton-vercel-d-essai" }) + "\\n");
   // Outside GitHub's API: the production's security.txt, the production's answer and the registry's, when the scenario
   // has them; nothing else (the npm registry).
   if (u.hostname !== "api.github.com") {
     if (chemin === ".well-known/security.txt" && scenario.securityTxt) return new Response(scenario.securityTxt, { status: 200 });
-    if (u.hostname === "rdap.verisign.com") return scenario.rdap ? reponse(200, scenario.rdap) : introuvable();
+    if (u.hostname === "rdap.verisign.com") {
+      return suites.rdap.length > 0 ? repondre("rdap") : reponse(200, scenario.rdap ?? rdapCalme);
+    }
+    // Vercel's metadata of the token: without an end by default.
+    if (u.hostname === "api.vercel.com") {
+      return suites.vercel.length > 0 ? repondre("vercel") : reponse(200, scenario.vercel ?? { token: { id: "t", name: "deploiement" } });
+    }
     if (u.hostname === "sovermap.com" && chemin === "" && scenario.production) {
       return new Response("", { status: scenario.production.statut, headers: scenario.production.entetes ?? {} });
     }
@@ -129,8 +146,17 @@ globalThis.fetch = async (adresse, init = {}) => {
 const MODULE = path.join(DOSSIER, "faux-github.mjs");
 writeFileSync(MODULE, FAUX_GITHUB);
 
-type Appel = { hote: string; methode: string; chemin: string; corps: Record<string, unknown> | null };
+type Appel = {
+  hote: string;
+  methode: string;
+  chemin: string;
+  corps: Record<string, unknown> | null;
+  signal: boolean;
+  jeton: boolean;
+};
 let n = 0;
+/** The token of Vercel the runs hold: it must appear nowhere (not in a line, an issue, an e-mail, a summary). */
+const JETON_VERCEL = "jeton-vercel-d-essai";
 
 /** Runs the script in a mode against a scenario: its exit code, its calls, and what it wrote for the e-mail. */
 function lancer(mode: string, scenario: Record<string, unknown>, env: Record<string, string> = {}) {
@@ -154,6 +180,7 @@ function lancer(mode: string, scenario: Record<string, unknown>, env: Record<str
         APPELS: fichier("appels.jsonl"),
         GITHUB_OUTPUT: fichier("sortie.txt"),
         GITHUB_STEP_SUMMARY: path.join(DOSSIER, `${n}-resume.md`),
+        VERCEL_TOKEN: JETON_VERCEL,
         ...env,
       },
     },
@@ -162,7 +189,15 @@ function lancer(mode: string, scenario: Record<string, unknown>, env: Record<str
     .split("\n")
     .filter(Boolean)
     .map((l) => JSON.parse(l) as Appel);
-  return { code: r.status, appels, sortie: readFileSync(fichier("sortie.txt"), "utf8"), erreurs: r.stderr };
+  const resume = readFileSync(path.join(DOSSIER, `${n}-resume.md`), "utf8");
+  return {
+    code: r.status,
+    appels,
+    sortie: readFileSync(fichier("sortie.txt"), "utf8"),
+    erreurs: r.stderr,
+    stdout: r.stdout,
+    resume,
+  };
 }
 
 /** Every scheduled workflow of the repository, active. */
@@ -558,10 +593,6 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(tard.sortie).toContain("son renouvellement automatique n'a pas eu lieu");
     expect(tard.sortie).toContain("tableau de bord de Cloudflare");
     expect(tard.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
-    // The registry does not answer: a line in the log, no issue, no e-mail, a green run.
-    const muet = lancer("quotidien", { workflows: ACTIFS });
-    expect(muet.code, muet.erreurs).toBe(0);
-    expect(muet.appels.filter((a) => a.methode === "POST")).toEqual([]);
     // Renewed: the issue of the domain closes.
     const renouvele = lancer("quotidien", {
       workflows: ACTIFS,
@@ -875,13 +906,275 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.appels.some((a) => a.chemin.startsWith("repos/exemple/depot/issues/5"))).toBe(false);
   });
 
+  // The domain's expiry, as the registry says it: `jours` days after the clock of the scenario.
+  const LUNDI = "2026-12-21T12:00:00Z";
+  const MARDI = "2026-12-22T12:00:00Z";
+  const rdapDans = (horloge: string, jours: number) => ({
+    events: [
+      { eventAction: "expiration", eventDate: new Date(Date.parse(horloge) + jours * 86_400_000).toISOString() },
+    ],
+  });
+  /** The body of the first issue a run opened with this title, or an empty text. */
+  const corpsOuvert = (r: ReturnType<typeof lancer>, titre: string) =>
+    String(
+      r.appels.find(
+        (a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues" && a.corps?.["title"] === titre,
+      )?.corps?.["body"] ?? "",
+    );
+
+  it("reads the registry with a time limit and one more try: a 429 then an answer is a green run", () => {
+    const r = lancer("quotidien", {
+      workflows: ACTIFS,
+      rdapReponses: [{ statut: 429 }, { statut: 200, corps: rdapDans(CALME, 300) }],
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    const lectures = r.appels.filter((a) => a.hote === "rdap.verisign.com");
+    expect(lectures).toHaveLength(2);
+    expect(lectures.every((a) => a.signal)).toBe(true);
+    expect(r.appels.filter((a) => a.methode === "POST")).toEqual([]);
+  });
+
+  it("ends in red, with no issue and no e-mail, when the registry answers nothing usable: a 5xx twice, a hang, garbage, no date", () => {
+    const cas: { nom: string; reponses: Record<string, unknown>[]; lectures: number }[] = [
+      { nom: "5xx twice", reponses: [{ statut: 503 }, { statut: 502 }], lectures: 2 },
+      { nom: "429 twice", reponses: [{ statut: 429 }], lectures: 2 },
+      { nom: "a hang twice", reponses: [{ delai: true }], lectures: 2 },
+      { nom: "garbage", reponses: [{ statut: 200, texte: "<html>pas du JSON</html>" }], lectures: 1 },
+      { nom: "no end date", reponses: [{ statut: 200, corps: { events: [] } }], lectures: 1 },
+      { nom: "not found", reponses: [{ statut: 404 }], lectures: 1 },
+    ];
+    for (const { nom, reponses, lectures } of cas) {
+      const r = lancer("quotidien", { workflows: ACTIFS, rdapReponses: reponses });
+      expect(r.code, nom).toBe(1);
+      expect(
+        r.appels.filter((a) => a.hote === "rdap.verisign.com"),
+        nom,
+      ).toHaveLength(lectures);
+      expect(
+        r.appels.filter((a) => a.methode === "POST"),
+        nom,
+      ).toEqual([]);
+      expect(r.sortie, nom).toContain("alerte=false");
+      expect(r.resume, nom).toMatch(/domaine : illisible \(/);
+      // The answer's words never reach the run's lines.
+      expect(r.resume + r.stdout, nom).not.toContain("pas du JSON");
+    }
+  }, 60_000);
+
+  it("gives a time limit to every read of the outside: the registry, Vercel, the production, security.txt, npm", () => {
+    const code = readFileSync("scripts/controle/controle.mjs", "utf8");
+    expect(code).toContain("const DELAI_MS = 20_000;");
+    expect(code).toContain("signal: AbortSignal.timeout(DELAI_MS)");
+    // No other fetch than GitHub's API (its own function) and the one that carries the limit.
+    expect([...code.matchAll(/\bfetch\(/g)]).toHaveLength(2);
+    const quotidien = lancer("quotidien", { workflows: ACTIFS, production: { statut: 200 } });
+    const mensuel = lancer("mensuel", {
+      horloge: CALME,
+      workflows: ACTIFS,
+      securityTxt: "Expires: 2027-11-01T00:00:00Z\n",
+    });
+    for (const r of [quotidien, mensuel]) {
+      const dehors = r.appels.filter((a) => a.hote !== "api.github.com");
+      expect(dehors.length).toBeGreaterThan(2);
+      expect(dehors.every((a) => a.signal)).toBe(true);
+    }
+    expect(quotidien.appels.some((a) => a.hote === "api.vercel.com")).toBe(true);
+    expect(quotidien.appels.some((a) => a.hote === "sovermap.com")).toBe(true);
+    expect(mensuel.appels.some((a) => a.hote === "registry.npmjs.org")).toBe(true);
+  });
+
+  it("says the domain's e-mail again each Monday while the renewal has not happened, never on another day", () => {
+    const registre = { rdap: rdapDans(LUNDI, 15) };
+    const premiere = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, ...registre });
+    const corps = corpsOuvert(premiere, "Domaine : l'échéance approche");
+    expect(premiere.sortie).toContain("alerte=true");
+    const ouverte = { ...issue(30, "Domaine : l'échéance approche", "github-actions[bot]"), body: corps };
+    // The issue says the same thing as the day before: Tuesday, a comment and no e-mail.
+    const mardi = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, ...registre, issues: [ouverte] });
+    expect(suite(mardi, 30)).toContain("POST /comments");
+    expect(mardi.sortie).toContain("alerte=false");
+    // Monday, the same words are sent again.
+    const lundi = lancer("quotidien", { horloge: LUNDI, workflows: ACTIFS, ...registre, issues: [ouverte] });
+    expect(lundi.sortie).toContain("alerte=true");
+    expect(lundi.sortie).toContain("objet=Domaine : l'échéance approche");
+    expect(lundi.stdout).toContain("rappel du lundi");
+    // Thirty-five days left: an issue, never an e-mail, whatever the day.
+    const normal = lancer("quotidien", { horloge: LUNDI, workflows: ACTIFS, rdap: rdapDans(LUNDI, 35) });
+    expect(normal.sortie).toContain("alerte=false");
+  });
+
+  it("says a paused production again each Monday, and only then", () => {
+    const pause = { production: { statut: 503, entetes: { "x-vercel-error": "DEPLOYMENT_PAUSED" } } };
+    const premiere = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, ...pause });
+    const ouverte = {
+      ...issue(31, "Production : Vercel a mis le projet en pause", "github-actions[bot]"),
+      body: corpsOuvert(premiere, "Production : Vercel a mis le projet en pause"),
+    };
+    expect(premiere.sortie).toContain("alerte=true");
+    expect(lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, ...pause, issues: [ouverte] }).sortie).toContain(
+      "alerte=false",
+    );
+    expect(lancer("quotidien", { horloge: LUNDI, workflows: ACTIFS, ...pause, issues: [ouverte] }).sortie).toContain(
+      "alerte=true",
+    );
+  });
+
+  describe("the token that deploys the site, read live from Vercel", () => {
+    const expireDans = (jours: number) => ({
+      token: { id: "t", name: "deploiement", expiresAt: JOUR_CALME + jours * 86_400_000 },
+    });
+    const baseMensuel = (extra: Record<string, unknown> = {}) => ({
+      horloge: CALME,
+      workflows: ACTIFS,
+      securityTxt: `Preferred-Languages: fr, en\nExpires: ${new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z")}\n`,
+      releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
+      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
+      ...extra,
+    });
+    const tout = (r: ReturnType<typeof lancer>) => JSON.stringify(r);
+
+    it("asks Vercel with the token only in a header, and says nothing of a token that has no end", () => {
+      for (const mode of ["quotidien", "mensuel"] as const) {
+        const r = lancer(mode, mode === "mensuel" ? baseMensuel() : { workflows: ACTIFS, horloge: CALME });
+        expect(r.code, r.erreurs).toBe(0);
+        const lectures = r.appels.filter((a) => a.hote === "api.vercel.com");
+        expect(lectures.map((a) => [a.methode, a.chemin, a.jeton, a.signal])).toEqual([
+          ["GET", "v5/user/tokens/current", true, true],
+        ]);
+        expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
+        expect(r.sortie, mode).toContain("alerte=false");
+        expect(r.resume, mode).toContain("jeton du déploiement : sans date de fin");
+        // The token itself: in no line, no issue, no e-mail, no summary, no call's record.
+        expect(tout(r), mode).not.toContain(JETON_VERCEL);
+      }
+    });
+
+    it("monthly: an issue of the deadlines from 60 days before the end, an e-mail from 45 days", () => {
+      const lointain = lancer("mensuel", baseMensuel({ vercel: expireDans(80) }));
+      expect(lointain.code, lointain.erreurs).toBe(0);
+      expect(lointain.appels.filter((a) => a.methode === "POST")).toEqual([]);
+      const d55 = lancer("mensuel", baseMensuel({ vercel: expireDans(55) }));
+      expect(corpsOuvert(d55, "Échéance proche")).toContain("le jeton Vercel du déploiement (secret VERCEL_TOKEN)");
+      expect(d55.sortie).toContain("alerte=false");
+      const d40 = lancer("mensuel", baseMensuel({ vercel: expireDans(40) }));
+      expect(corpsOuvert(d40, "Échéance proche")).toContain("dans 40 jours");
+      expect(d40.sortie).toContain("alerte=true");
+      expect(d40.sortie).toContain("objet=Échéance proche");
+      expect(d40.sortie).toContain("VERCEL_TOKEN");
+      expect(d40.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+      // From 21 days, the daily check owns the Monday reminders: the monthly check opens no issue of its own for it.
+      const d15 = lancer("mensuel", baseMensuel({ vercel: expireDans(15) }));
+      expect(d15.sortie).toContain("alerte=true");
+      expect(corpsOuvert(d15, "Jeton du déploiement : il ne passe plus ou touche à sa fin")).toBe("");
+      // The static list no longer holds the token: nothing at 80 days, as the file says.
+      expect(tout(d40)).not.toContain(JETON_VERCEL);
+    });
+
+    it("daily: nothing before 21 days; within three weeks, an issue and an e-mail, again each Monday only", () => {
+      const d40 = lancer("quotidien", { workflows: ACTIFS, horloge: CALME, vercel: expireDans(40) });
+      expect(d40.appels.filter((a) => a.methode === "POST")).toEqual([]);
+      const proche = {
+        workflows: ACTIFS,
+        horloge: MARDI,
+        vercel: { token: { expiresAt: Date.parse(MARDI) + 15 * 86_400_000 } },
+      };
+      const premiere = lancer("quotidien", proche);
+      const titre = "Jeton du déploiement : il ne passe plus ou touche à sa fin";
+      expect(corpsOuvert(premiere, titre)).toContain("dans moins de trois semaines");
+      expect(corpsOuvert(premiere, titre)).toContain("VERCEL_TOKEN");
+      expect(premiere.sortie).toContain("alerte=true");
+      expect(premiere.sortie).toContain(`objet=${titre}`);
+      const ouverte = { ...issue(32, titre, "github-actions[bot]"), body: corpsOuvert(premiere, titre) };
+      expect(lancer("quotidien", { ...proche, issues: [ouverte] }).sortie).toContain("alerte=false");
+      expect(lancer("quotidien", { ...proche, horloge: LUNDI, issues: [ouverte] }).sortie).toContain("alerte=true");
+      // Passed already: said as passed, not as to come.
+      const passe = lancer("quotidien", { workflows: ACTIFS, horloge: CALME, vercel: expireDans(-2) });
+      expect(corpsOuvert(passe, titre)).toContain("a fini le");
+      expect(passe.sortie).toContain("alerte=true");
+    });
+
+    it("a token Vercel refuses (401, 403, 410) is an issue and an e-mail, in both checks, and again on Mondays", () => {
+      const titre = "Jeton du déploiement : il ne passe plus ou touche à sa fin";
+      for (const statut of [401, 403, 410]) {
+        for (const mode of ["quotidien", "mensuel"] as const) {
+          const scenario = mode === "mensuel" ? baseMensuel() : { workflows: ACTIFS, horloge: MARDI };
+          const r = lancer(mode, { ...scenario, vercelReponses: [{ statut }] });
+          expect(r.code, `${statut} ${mode}`).toBe(0);
+          expect(corpsOuvert(r, titre), `${statut} ${mode}`).toContain("Le jeton du déploiement ne passe plus");
+          expect(r.sortie, `${statut} ${mode}`).toContain("alerte=true");
+          expect(r.sortie).toContain("Seul le titulaire du compte Vercel peut créer un jeton neuf");
+          expect(r.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+          expect(tout(r)).not.toContain(JETON_VERCEL);
+        }
+      }
+      const premiere = lancer("quotidien", { workflows: ACTIFS, horloge: MARDI, vercelReponses: [{ statut: 401 }] });
+      const ouverte = { ...issue(33, titre, "github-actions[bot]"), body: corpsOuvert(premiere, titre) };
+      const suiv = (horloge: string) =>
+        lancer("quotidien", { workflows: ACTIFS, horloge, vercelReponses: [{ statut: 401 }], issues: [ouverte] });
+      expect(suiv(MARDI).sortie).toContain("alerte=false");
+      expect(suiv(LUNDI).sortie).toContain("alerte=true");
+    });
+
+    it("closes its issue once the token passes again with an end far away, or none", () => {
+      const titre = "Jeton du déploiement : il ne passe plus ou touche à sa fin";
+      const ouverte = issue(34, titre, "github-actions[bot]");
+      for (const vercel of [expireDans(300), { token: { id: "t" } }]) {
+        const r = lancer("quotidien", { workflows: ACTIFS, horloge: CALME, vercel, issues: [ouverte] });
+        expect(suite(r, 34)).toContain("PATCH /");
+      }
+      // The monthly check closes it too, but never one that the daily check owns (within three weeks).
+      const mensuel = lancer("mensuel", baseMensuel({ vercel: expireDans(300), issues: [ouverte] }));
+      expect(suite(mensuel, 34)).toContain("PATCH /");
+      const urgent = lancer("mensuel", baseMensuel({ vercel: expireDans(10), issues: [ouverte] }));
+      expect(suite(urgent, 34)).toEqual([]);
+    });
+
+    it("fails visibly, never silently: an outage twice, an unknown answer, an absent token; one more try on a 5xx", () => {
+      // One more try: a 502, then an answer.
+      const reessai = lancer("quotidien", {
+        workflows: ACTIFS,
+        horloge: CALME,
+        vercelReponses: [{ statut: 502 }, { statut: 200, corps: { token: { id: "t" } } }],
+      });
+      expect(reessai.code, reessai.erreurs).toBe(0);
+      expect(reessai.appels.filter((a) => a.hote === "api.vercel.com")).toHaveLength(2);
+      const cas: { nom: string; reponses: Record<string, unknown>[]; lectures: number }[] = [
+        { nom: "5xx twice", reponses: [{ statut: 502 }, { statut: 503 }], lectures: 2 },
+        { nom: "429 twice", reponses: [{ statut: 429 }], lectures: 2 },
+        { nom: "hang twice", reponses: [{ delai: true }], lectures: 2 },
+        { nom: "not found", reponses: [{ statut: 404 }], lectures: 1 },
+        { nom: "garbage", reponses: [{ statut: 200, texte: "pas du JSON" }], lectures: 1 },
+      ];
+      for (const { nom, reponses, lectures } of cas) {
+        for (const mode of ["quotidien", "mensuel"] as const) {
+          const scenario = mode === "mensuel" ? baseMensuel() : { workflows: ACTIFS, horloge: CALME };
+          const r = lancer(mode, { ...scenario, vercelReponses: reponses });
+          expect(r.code, `${nom} ${mode}`).toBe(1);
+          expect(
+            r.appels.filter((a) => a.hote === "api.vercel.com"),
+            `${nom} ${mode}`,
+          ).toHaveLength(lectures);
+          expect(r.sortie, `${nom} ${mode}`).toContain("alerte=false");
+          expect(r.resume, `${nom} ${mode}`).toMatch(/jeton du déploiement : illisible \(/);
+          expect(tout(r), `${nom} ${mode}`).not.toContain(JETON_VERCEL);
+        }
+      }
+      // The secret absent: the check says so, in red, and asks Vercel nothing.
+      const absent = lancer("quotidien", { workflows: ACTIFS, horloge: CALME }, { VERCEL_TOKEN: "" });
+      expect(absent.code).toBe(1);
+      expect(absent.appels.some((a) => a.hote === "api.vercel.com")).toBe(false);
+      expect(absent.resume).toContain("VERCEL_TOKEN absent");
+    }, 120_000);
+  });
+
   it("writes no e-mail in any mode but for what the owner alone can do, and no phrase for a work session", () => {
     const code =
       readFileSync("scripts/controle/controle.mjs", "utf8") + readFileSync("scripts/controle/regles.mjs", "utf8");
     expect(code).not.toMatch(
       /session de travail|dans ta session|regarde l'issue|applique l'urgence|fais le point des quotas/i,
     );
-    // Each call of the e-mail is a choice made on one line: the domain, the pause, the deadlines of the owner's.
-    expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(3);
+    // Each call of the e-mail is a choice made on one line: the domain, the pause, the token that deploys the site (refused,
+    // and ending within three weeks), and the deadlines of the owner's.
+    expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(5);
   });
 });
