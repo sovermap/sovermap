@@ -1,7 +1,8 @@
-// The automatic merge of Dependabot, read as text so that a later edit
-// cannot widen it silently: it only turns GitHub's automatic merge on, in squash and with a fixed message, for npm's
-// patch and minor versions opened by Dependabot in this repository; never a major version, never an update of GitHub
-// Actions; the action that reads the update never holds the right to write (the fresh review of PR 26).
+// The first workflow of Dependabot, read as text so that a later edit cannot widen it silently: it only reads what
+// Dependabot updates, with a token that cannot write. It no longer turns GitHub's automatic merge on (that merge comes
+// the moment the checks are green, with no trial and at any hour, from the names a pull request announces and not from
+// its lock file): .github/workflows/fusion-planifiee.yml merges, and its own test pins it. Never a major version, never
+// an update of GitHub Actions; the action that reads the update never holds the right to write (the fresh review of PR 26).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -19,13 +20,13 @@ const travail = (nom: string): string => {
   return suite < 0 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
 };
 
-describe("the automatic merge of Dependabot", () => {
-  it("runs on a pull request, without any right but in its jobs", () => {
+describe("the first workflow of Dependabot", () => {
+  it("runs on a pull request, without any right to write", () => {
     expect(workflow).toMatch(/^on:\n {2}pull_request:\n/m);
     expect(workflow).not.toMatch(/pull_request_target|workflow_run|schedule:|actions\/checkout/);
     expect(workflow).toMatch(/^permissions: \{\}$/m);
-    expect(workflow.match(/contents: write/g)).toHaveLength(1);
-    expect(workflow.match(/pull-requests: write/g)).toHaveLength(1);
+    expect(workflow).not.toMatch(/: write/);
+    expect(workflow.match(/pull-requests: read/g)).toHaveLength(1);
   });
 
   it("reads the update with a token that cannot write, by an action pinned by the full hash of its commit", () => {
@@ -47,30 +48,17 @@ describe("the automatic merge of Dependabot", () => {
     expect(workflow).not.toContain("github.actor");
   });
 
-  it("only turns the automatic merge on, in squash, for npm's patch and minor versions, with a fixed message", () => {
-    const activer = travail("activer");
-    expect(activer).toContain("needs: lire");
-    // The whole condition, word for word: an « && » turned into « || » would merge a major version of npm alone.
-    expect(activer).toContain(
-      [
-        "    if: >-",
-        "      needs.lire.outputs.ecosysteme == 'npm_and_yarn' &&",
-        "      (needs.lire.outputs.genre == 'version-update:semver-patch' ||",
-        "      needs.lire.outputs.genre == 'version-update:semver-minor')",
-      ].join("\n"),
-    );
-    expect(workflow).not.toContain("semver-major");
-    expect(activer).not.toContain("uses:");
-    // One command only, the one with the fixed message.
-    expect(workflow.match(/gh pr merge/g)).toHaveLength(1);
-    expect(activer).toContain('run: gh pr merge --auto --squash --body "$MESSAGE" "$PR"');
-    // The pull request's address goes through a variable, never into the command itself; the message is fixed.
-    expect(activer).toContain("PR: ${{ github.event.pull_request.html_url }}");
-    expect(activer).toMatch(/MESSAGE: "Dependabot: [^"$]+"\n/);
+  it("turns no automatic merge on and merges nothing: the reading is all there is, and the other workflow merges", () => {
+    // One job only: the one that reads. The job that turned the merge on is gone, with its two rights to write.
+    const jobs = workflow.slice(workflow.indexOf("\njobs:\n") + "\njobs:\n".length);
+    expect([...jobs.matchAll(/^ {2}([a-z]+):\n/gm)].map((m) => m[1])).toEqual(["lire"]);
+    expect(workflow).not.toMatch(/gh pr|--auto|\bmerge\b|semver-major/);
+    expect(texte).toContain(".github/workflows/fusion-planifiee.yml");
+    // Nothing of the pull request's text runs in a command.
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
   });
 
-  it("leaves to the maintainer an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
+  it("reads the names of what the collection runs on from those that Dependabot gives, and never runs the pull request", () => {
     const lire = travail("lire");
     // The names reach a script through the environment only, split and trimmed, compared exactly; an empty list is « yes ».
     expect(lire).toContain("NOMS: ${{ steps.metadonnees.outputs.dependency-names }}");
@@ -82,7 +70,6 @@ describe("the automatic merge of Dependabot", () => {
       'case "$nom" in dns-packet | @leichtgewicht/ip-codec | hyparquet | tsx | esbuild | fsevents | @esbuild/*) touche=true ;; esac',
     );
     expect(lire).toContain("collecte: ${{ steps.collecte.outputs.touche }}");
-    expect(travail("activer")).toContain("needs.lire.outputs.collecte == 'false'");
   });
 
   it("is the file the daily check looks for", () => {

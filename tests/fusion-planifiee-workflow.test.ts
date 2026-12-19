@@ -81,11 +81,12 @@ describe("the planned merge of Dependabot", () => {
     }
   });
 
-  it("gives each job that writes one right, and a start only when the plan has something for it", () => {
+  it("gives each job that writes the rights its commands need, and a start only when the plan has something for it", () => {
     expect(droits("fusionner")).toEqual(["contents: write", "pull-requests: write"]);
     expect(droits("relancer")).toEqual(["actions: write"]);
     expect(droits("fermer")).toEqual(["pull-requests: write"]);
-    expect(droits("desarmer")).toEqual(["pull-requests: write"]);
+    // The documentation does not say which right turning the automatic merge off needs; turning it on needed these two.
+    expect(droits("desarmer")).toEqual(["contents: write", "pull-requests: write"]);
     for (const [nom, liste] of [
       ["fusionner", "fusionner"],
       ["relancer", "relancer"],
@@ -96,8 +97,9 @@ describe("the planned merge of Dependabot", () => {
       expect(travail(nom)).toContain(`if: needs.lire.result == 'success' && needs.lire.outputs.${liste} != '[]'`);
       expect(travail(nom)).not.toMatch(/uses: |npm ci|npm install|npx /);
     }
-    // Only the job that reads holds the right to read what the others have no use of.
-    expect((workflow.match(/contents: write/g) ?? []).length).toBe(1);
+    // Two jobs hold the right to write the repository's contents (the one that merges, the one that turns a merge off),
+    // one holds the right on the runs; the job that reads holds none.
+    expect((workflow.match(/contents: write/g) ?? []).length).toBe(2);
     expect((workflow.match(/actions: write/g) ?? []).length).toBe(1);
   });
 
@@ -140,16 +142,24 @@ describe("the planned merge of Dependabot", () => {
     expect(desarmer).toContain("::error::La fusion automatique de la PR n° $numero n'a pas pu être retirée.");
     expect(desarmer).toContain('exit "$echec"');
     expect(desarmer).not.toMatch(/--squash|--match-head-commit|--body|--admin|::warning::/);
+    // A pull request merged or closed since the plan (by GitHub itself, say) is a notice, never a red job: its state is
+    // read before the command and again when the command fails.
+    expect(desarmer).toContain('gh pr view "$1" --repo "$REPO" --json state --jq .state');
+    expect(desarmer).toContain('[ "$etat" != MERGED ] && [ "$etat" != CLOSED ]');
+    expect(desarmer.match(/ouverte "\$numero"/g)).toHaveLength(2);
+    expect(desarmer.match(/::notice::/g)).toHaveLength(2);
   });
 
-  it("holds no other command that writes than the five that are named", () => {
+  it("holds no other command that writes than the ones that are named", () => {
     const commandes = [...workflow.matchAll(/^ +(?:- )?run: \|\n((?: {10,}[^\n]*\n?)+)/gm)]
       .map((m) => m[1] ?? "")
       .join("\n");
     const gh = [...commandes.matchAll(/(?<![\w:/-])gh (\S+)(?: (\S+))?/g)].map((m) => `${m[1]} ${m[2] ?? ""}`.trim());
-    expect([...new Set(gh)].sort()).toEqual(["api --method", "pr close", "pr merge", "run rerun"]);
+    // « pr view » only reads the state of a pull request.
+    expect([...new Set(gh)].sort()).toEqual(["api --method", "pr close", "pr merge", "pr view", "run rerun"]);
     // « gh pr merge »: two commands only, the squash and the disarming; no « git », no « curl », no « api » but the delete.
     expect(commandes.match(/gh pr merge/g)).toHaveLength(2);
+    expect(commandes.match(/gh pr view/g)).toHaveLength(1);
     expect(commandes).not.toMatch(/\bgit |\bcurl |\bwget |\bnpm |\bnode /);
     expect(commandes.match(/gh api --method DELETE/g)).toHaveLength(1);
     expect(commandes.match(/gh api/g)).toHaveLength(1);
@@ -190,11 +200,29 @@ describe("the planned merge of Dependabot", () => {
     const dossier = mkdtempSync(path.join(tmpdir(), "fusion-bash-"));
     const journal = path.join(dossier, "journal.txt");
     // The block of a job, with a made-up « gh » that writes its arguments down, and the plan as its input.
-    const lance = (nom: string, lignes: string[], heure = "13:00") => {
+    const lance = (
+      nom: string,
+      lignes: string[],
+      heure = "13:00",
+      // « pr view » says each of these states in turn (the last one for ever); « pr merge » fails when `echecDeFusion`.
+      { etats = "OPEN", echecDeFusion = false }: { etats?: string; echecDeFusion?: boolean } = {},
+    ) => {
       const bloc = (/ {6}- run: \|\n((?: {10,}[^\n]*\n?)+)/.exec(travail(nom))?.[1] ?? "").replace(/^ {10}/gm, "");
       expect(bloc, nom).toContain("done < <(jq ");
       const script = [
-        `gh() { printf '%s\\n' "gh $*" >> "$JOURNAL"; }`,
+        `gh() {`,
+        `  printf '%s\\n' "gh $*" >> "$JOURNAL"`,
+        `  case "$*" in`,
+        `    "pr view"*)`,
+        `      local lus=0 liste=($ETATS) i`,
+        `      while IFS= read -r l; do case "$l" in "gh pr view"*) lus=$((lus + 1)) ;; esac; done < "$JOURNAL"`,
+        `      if [ "\${#liste[@]}" -gt 0 ]; then`,
+        `        i=$((lus - 1)); [ "$i" -lt "\${#liste[@]}" ] || i=$((\${#liste[@]} - 1))`,
+        `        printf '%s\\n' "\${liste[$i]}"`,
+        `      fi ;;`,
+        `    "pr merge"*) [ -z "$ECHEC_DE_FUSION" ] || return 1 ;;`,
+        `  esac`,
+        `}`,
         // The hour of the test: « date -u +%H » and « date -u +%M », nothing else is read of the clock.
         `date() { case "$*" in *%H*) echo "\${HEURE%%:*}" ;; *%M*) echo "\${HEURE##*:}" ;; *) return 1 ;; esac; }`,
         bloc.replace(/done < <\(jq [^\n]*\)/, 'done <<< "$LIGNES"'),
@@ -211,6 +239,8 @@ describe("the planned merge of Dependabot", () => {
           JOURNAL: journal,
           HEURE: heure,
           LIGNES: lignes.join("\n"),
+          ETATS: etats,
+          ECHEC_DE_FUSION: echecDeFusion ? "1" : "",
         },
       });
       return { statut: lu.status, appels: readFileSync(journal, "utf8").split("\n").filter(Boolean) };
@@ -243,16 +273,33 @@ describe("the planned merge of Dependabot", () => {
       // An update that touches nothing of the collection may be merged at any hour.
       expect(lance("fusionner", [`163 ${bon} false`], heure), heure).toEqual({ statut: 0, appels: merge });
     }
+    const vue = (n: number) => `gh pr view ${n} --repo exemple/depot --json state --jq .state`;
+    const desarme = (n: number) => `gh pr merge ${n} --repo exemple/depot --disable-auto`;
     expect(lance("desarmer", ["163", "170"])).toEqual({
       statut: 0,
-      appels: [
-        "gh pr merge 163 --repo exemple/depot --disable-auto",
-        "gh pr merge 170 --repo exemple/depot --disable-auto",
-      ],
+      appels: [vue(163), desarme(163), vue(170), desarme(170)],
     });
     for (const mauvaise of ["163;id", "x", "1 2", "163 true"]) {
       expect(lance("desarmer", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
     }
+    // Merged or closed since the plan: nothing to turn off, and the job stays green.
+    for (const etat of ["MERGED", "CLOSED"]) {
+      expect(lance("desarmer", ["163"], "13:00", { etats: etat }), etat).toEqual({ statut: 0, appels: [vue(163)] });
+    }
+    // The command fails: red when the pull request is still open; green when it was merged or closed meanwhile.
+    expect(lance("desarmer", ["163", "170"], "13:00", { echecDeFusion: true })).toEqual({
+      statut: 1,
+      appels: [vue(163), desarme(163), vue(163), vue(170), desarme(170), vue(170)],
+    });
+    expect(lance("desarmer", ["163"], "13:00", { etats: "OPEN MERGED", echecDeFusion: true })).toEqual({
+      statut: 0,
+      appels: [vue(163), desarme(163), vue(163)],
+    });
+    // A state that cannot be read is taken as open: the command is tried.
+    expect(lance("desarmer", ["163"], "13:00", { etats: "" })).toEqual({
+      statut: 0,
+      appels: [vue(163), desarme(163)],
+    });
     expect(lance("relancer", ["77 echecs -", "78 tout 900", "79 echecs 901"])).toEqual({
       statut: 0,
       appels: [
@@ -273,11 +320,16 @@ describe("the planned merge of Dependabot", () => {
     expect(lance("fermer", ["99;x"])).toEqual({ statut: 1, appels: [] });
   }, 30_000);
 
-  it("is the second path of the automatic merge: the first leaves it what touches the collection", () => {
-    const premiere = readFileSync(".github/workflows/fusion-dependabot.yml", "utf8");
-    expect(premiere).toContain("needs.lire.outputs.collecte == 'false'");
-    expect(premiere).toContain(".github/workflows/fusion-planifiee.yml");
-    expect(texte).toContain("fusion-dependabot.yml");
+  it("is the only path of the merge: the other workflow of Dependabot turns nothing on and writes nothing", () => {
+    // GitHub merges the moment the checks are green, from the names a pull request announces: no trial, any hour.
+    const autre = readFileSync(".github/workflows/fusion-dependabot.yml", "utf8");
+    expect(autre).toContain(".github/workflows/fusion-planifiee.yml");
+    const sansCommentaires = autre
+      .split("\n")
+      .filter((ligne) => !ligne.trimStart().startsWith("#"))
+      .join("\n");
+    expect(sansCommentaires).not.toMatch(/gh pr|--auto|: write|merge/);
+    expect(sansCommentaires).not.toMatch(/^ {2}activer:/m);
   });
 });
 
@@ -298,21 +350,54 @@ describe("what Dependabot is asked to propose", () => {
     expect(npm).toMatch(/interval: weekly/);
   });
 
-  it("keeps the collection's packages in a group of their own, first, so that their trial never holds back the others", () => {
+  /** The groups of the npm block, in the order that the file gives them: name, patterns, update types. */
+  const groupes = () => {
     const npm = bloc("npm");
-    expect(npm.indexOf("collecte:")).toBeGreaterThan(-1);
-    expect(npm.indexOf("collecte:")).toBeLessThan(npm.indexOf(" npm:"));
-    for (const nom of [
-      "dns-packet",
-      "@leichtgewicht/ip-codec",
-      "hyparquet",
-      "tsx",
-      "esbuild",
-      "fsevents",
-      "@esbuild/*",
-    ]) {
-      expect(npm).toContain(`"${nom}"`);
-    }
+    const debut = npm.indexOf("\n    groups:\n");
+    expect(debut).toBeGreaterThan(-1);
+    const texteDesGroupes = npm.slice(debut + "\n    groups:\n".length);
+    return [...texteDesGroupes.matchAll(/^ {6}([a-z-]+):\n((?: {8}[^\n]+\n?)+)/gm)].map((m) => ({
+      nom: m[1] ?? "",
+      appliqueA: /applies-to: ([a-z-]+)/.exec(m[2] ?? "")?.[1],
+      motifs: [...(/patterns: \[([^\]]*)\]/.exec(m[2] ?? "")?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((x) => x[1] ?? ""),
+      types: [...(/update-types: \[([^\]]*)\]/.exec(m[2] ?? "")?.[1] ?? "").matchAll(/"([^"]+)"/g)].map(
+        (x) => x[1] ?? "",
+      ),
+    }));
+  };
+  const LA_COLLECTE = [
+    "dns-packet",
+    "@leichtgewicht/ip-codec",
+    "hyparquet",
+    "tsx",
+    "esbuild",
+    "fsevents",
+    "@esbuild/*",
+  ];
+
+  it("keeps the collection's packages in groups of their own, first, so that their trial never holds back the others", () => {
+    const lus = groupes();
+    expect(lus.map((g) => g.nom)).toEqual(["collecte-correctifs", "collecte", "correctifs", "npm"]);
+    // A dependency goes to the first group that it matches: the order is what makes the split.
+    expect(lus[0]?.motifs).toEqual(LA_COLLECTE);
+    expect(lus[1]?.motifs).toEqual(LA_COLLECTE);
+    expect(lus[2]?.motifs).toEqual(["*"]);
+    expect(lus[3]?.motifs).toEqual(["*"]);
+    // The daily check tells a branch of these packages by the start of the group's name.
+    expect(lus[0]?.nom.startsWith("collecte-")).toBe(true);
+    expect(lus[1]?.nom.startsWith("collecte")).toBe(true);
+  });
+
+  it("keeps the patches apart from the minors: a minor version that is refused never holds back the patches", () => {
+    const lus = groupes();
+    expect(lus.map((g) => g.types)).toEqual([["patch"], ["minor"], ["patch"], ["minor"]]);
+    for (const g of lus) expect(g.appliqueA, g.nom).toBe("version-updates");
+    // Never a major version in a group, and four groups at most make four pull requests, under the limit of five.
+    expect(bloc("npm")).not.toMatch(/"major"/);
+    expect(lus).toHaveLength(4);
+    expect(bloc("npm")).toMatch(/open-pull-requests-limit: 5\n/);
+    // The group names are Dependabot's: they start and end with a letter.
+    for (const g of lus) expect(g.nom, g.nom).toMatch(/^[a-z](?:[a-z-]*[a-z])?$/);
   });
 
   it("proposes the updates of GitHub Actions once a month, in one group: they stay open and are closed after 60 days", () => {

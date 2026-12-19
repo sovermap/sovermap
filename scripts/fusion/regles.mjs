@@ -47,9 +47,13 @@ export const TENTATIVES_MAX = 4;
 export const PAUSE_ENTRE_ESSAIS_MINUTES = 60;
 /** A pull request of Dependabot open this long is closed: GitHub pauses Dependabot after 90 days of an untouched one. */
 export const FERMETURE_JOURS = 60;
-/** An update that needs no trial, whose checks are green but whose automatic merge is off, waits this long, then is merged. */
+/** An update that touches nothing of the collection is merged once its checks have been green for this long. */
 export const ATTENTE_AVANT_RATTRAPAGE_HEURES = 2;
-/** What a merge that touches the collection may do: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00 (the rule 0.5). */
+/**
+ * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
+ * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
+ * collection is merged at any hour.
+ */
 export const DEBUT_DE_LA_FENETRE_MINUTES = 12 * 60;
 export const FIN_DE_LA_FENETRE_MINUTES = 90;
 
@@ -140,18 +144,37 @@ const texte = (valeur) => JSON.stringify(trier(valeur));
 
 /** The address that every archive of the lock file must start with. */
 const REGISTRE_DE_NPM = "https://registry.npmjs.org/";
-/** The key of a package in the lock file: « node_modules/a », « node_modules/a/node_modules/@b/c », nothing else. */
-const CLE_DE_PAQUET = /^node_modules\/(?:@[\w.~-]+\/)?[\w.~-]+(?:\/node_modules\/(?:@[\w.~-]+\/)?[\w.~-]+)*$/;
+/**
+ * The key of a package in the lock file: « node_modules/a », « node_modules/a/node_modules/@b/c », nothing else. Each part
+ * of the name starts with a letter, a digit or an underscore (« node_modules/.. » is a way out of the folder, not a package).
+ */
+const PARTIE_DE_NOM = "[A-Za-z0-9_][\\w.~-]*";
+const NOM_DE_PAQUET = `(?:@${PARTIE_DE_NOM}/)?${PARTIE_DE_NOM}`;
+const CLE_DE_PAQUET = new RegExp(`^node_modules/${NOM_DE_PAQUET}(?:/node_modules/${NOM_DE_PAQUET})*$`);
 /** What an entry may change without changing its version: where it is needed (the graph moved), never what it is. */
 const DRAPEAUX_DU_GRAPHE = ["dev", "optional", "devOptional", "peer"];
 const sansDrapeaux = (entree) =>
   Object.fromEntries(Object.entries(entree).filter(([cle]) => !DRAPEAUX_DU_GRAPHE.includes(cle)));
 
+/** The name of the package of an entry: the real one when the key is an alias (« name »), else the key's. */
+const nomReel = (cle, entree) => (typeof entree?.name === "string" ? entree.name : nomDuPaquet(cle));
+
+/** The names of the packages that a lock file already holds, under any key (the entries of a plain shape only). */
+function nomsDuVerrou(paquets) {
+  const noms = new Set();
+  for (const [cle, entree] of Object.entries(paquets)) {
+    if (CLE_DE_PAQUET.test(cle) && estUnObjet(entree)) noms.add(nomReel(cle, entree));
+  }
+  return noms;
+}
+
 /**
- * What is wrong, if anything, with one changed entry of the lock file (`x`: before, `y`: after; undefined when absent):
- * the first reason, or null. Anything that is not the plain shape npm writes is refused, never skipped.
+ * What is wrong, if anything, with one changed entry of the lock file (`x`: before, `y`: after; undefined when absent;
+ * `nomsAvant`: the names that the lock file held before): the first reason, or null. Anything that is not the plain shape
+ * npm writes is refused, never skipped, and so is a package that the lock file did not hold under any key before: a patch
+ * or a minor version that brings a package of a new name is how a trapped dependency enters.
  */
-function anomalieDeLEntree(cle, x, y) {
+function anomalieDeLEntree(cle, x, y, nomsAvant) {
   if (!CLE_DE_PAQUET.test(cle)) return "une entrée du verrou n'est pas un paquet de node_modules";
   for (const entree of [x, y]) {
     if (entree === undefined) continue;
@@ -181,10 +204,13 @@ function anomalieDeLEntree(cle, x, y) {
       return "un paquet n'a pas d'empreinte sha512";
     // The name that the lock file gives and the archive that it fetches must be one package (an alias says its real
     // name in « name »): a key that wears another package's name, or an archive of another package, is never merged.
-    if (nomDansLAdresse(y.resolved) !== (y.name ?? nomDuPaquet(cle))) {
+    if (nomDansLAdresse(y.resolved) !== nomReel(cle, y)) {
       return "le nom d'un paquet ne correspond pas à son archive";
     }
   }
+  // Added under this key: another copy of a package that the lock file held (a layout that moved) is plain; a package of
+  // a name that it did not hold is not.
+  if (x === undefined && !nomsAvant.has(nomReel(cle, y))) return "un paquet de plus entre dans le verrou";
   if (y.hasInstallScript === true && x?.hasInstallScript !== true)
     return "un paquet nouveau a un script d'installation";
   return null;
@@ -199,6 +225,7 @@ export function changementsDuVerrou(avant, apres) {
   const a = estUnObjet(avant?.packages) ? avant.packages : {};
   const b = estUnObjet(apres?.packages) ? apres.packages : {};
   const lignes = [];
+  const nomsAvant = nomsDuVerrou(a);
   for (const cle of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (cle === "") continue; // the root: read by `examinerMiseAJour`
     const x = a[cle];
@@ -217,7 +244,7 @@ export function changementsDuVerrou(avant, apres) {
       embarque: y?.inBundle === true,
       scriptAvant: x?.hasInstallScript === true,
       scriptApres: y?.hasInstallScript === true,
-      anomalie: anomalieDeLEntree(cle, x, y),
+      anomalie: anomalieDeLEntree(cle, x, y, nomsAvant),
     });
   }
   return lignes;
@@ -314,12 +341,14 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
 /**
  * The state of the checks that main requires, for one commit: `controles` are its check runs. A check run of another
  * app, or of another name, never counts; of several runs of the same name (a re-run), the latest counts.
- * `verts`: all of them ended well, at `vertDepuis` (the latest end).
+ * `verts`: all of them ended well, at `vertDepuis` (the latest end; null when one end has no readable date: it is then
+ * not known how long they have been green, and nothing waits on it as if it were long).
  */
 export function etatDesControles(controles) {
   const rouges = [];
   const attente = [];
   let vertDepuis = 0;
+  let dateInconnue = false;
   for (const nom of CONTROLES_EXIGES) {
     const dernier = controles
       .filter((c) => c.name === nom && c.app?.id === ID_APPLICATION_ACTIONS)
@@ -329,11 +358,18 @@ export function etatDesControles(controles) {
     } else if (dernier.conclusion !== "success") {
       rouges.push(nom);
     } else {
-      vertDepuis = Math.max(vertDepuis, instant(dernier.completed_at));
+      const fin = instant(dernier.completed_at);
+      if (fin > 0) vertDepuis = Math.max(vertDepuis, fin);
+      else dateInconnue = true; // missing or unreadable (NaN, 0)
     }
   }
   const verts = rouges.length === 0 && attente.length === 0;
-  return { verts, rouges, attente, vertDepuis: verts && vertDepuis > 0 ? new Date(vertDepuis).toISOString() : null };
+  return {
+    verts,
+    rouges,
+    attente,
+    vertDepuis: verts && !dateInconnue && vertDepuis > 0 ? new Date(vertDepuis).toISOString() : null,
+  };
 }
 
 /**
@@ -421,8 +457,8 @@ const joursDepuis = (creee, maintenant) =>
  *   or null), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai, or null) }.
  * Returns { fusionner: [{ numero, sha, collecte }] (`collecte`: it touches the collection, so its merge is made only in the
  * window), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
- * (an update whose GitHub automatic merge is on while this plan refuses or holds it), notes: [text] }. Each `notes` line
- * is public: numbers and states only, never a title or a text.
+ * (an update whose GitHub automatic merge is on while this plan refuses or holds it; never one that this turn merges),
+ * notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
  */
 export function decider(donnees) {
   const { maintenant, jourPublie, collectesEnCours, essais, prs } = donnees;
@@ -436,6 +472,7 @@ export function decider(donnees) {
     maintenant.getTime() - instant(essais.derniereFin) >= PAUSE_ENTRE_ESSAIS_MINUTES * MINUTE_MS;
   const essaiPossible = creneauEssaiLibre(maintenant, collectesEnCours) && essais.enCours === 0 && pauseFinie;
   let aRelancer = null;
+  const aDesarmer = [];
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
 
   for (const pr of ordre) {
@@ -450,14 +487,12 @@ export function decider(donnees) {
       note(pr, "mise à jour des actions de GitHub ou autre : jamais fusionnée seule");
       continue;
     }
-    // GitHub's automatic merge is armed from the names that the pull request announces (fusion-dependabot.yml), and merges
-    // as soon as the checks are green: a pull request that this plan holds for a trial and the window, or refuses, is
-    // disarmed, whatever else is waiting. A reading that failed is not a refusal: nothing is changed on it.
+    // GitHub's automatic merge, on for a pull request that was armed before (nothing arms one any more), merges as soon
+    // as the checks are green, with no trial and at any hour: one that this plan holds for a trial and the window, or
+    // refuses, is disarmed (below, once the merges of the turn are known). A reading that failed is not a refusal: nothing
+    // is changed on it.
     const refusee = pr.maj?.ok === false && pr.maj.raison !== "illisible";
-    if (pr.fusionAuto && (refusee || (pr.maj?.ok === true && pr.maj.collecte === true))) {
-      plan.desarmer.push(pr.numero);
-      note(pr, "la fusion automatique de GitHub est retirée : ce n'est pas à elle de la fusionner");
-    }
+    if (pr.fusionAuto && (refusee || (pr.maj?.ok === true && pr.maj.collecte === true))) aDesarmer.push(pr);
     if (pr.maj === null || pr.maj === undefined || pr.maj.ok !== true) {
       note(pr, `jamais fusionnée seule (${pr.maj?.raison ?? "non examinée"})`);
       continue;
@@ -483,15 +518,18 @@ export function decider(donnees) {
       continue;
     }
     if (pr.maj.collecte !== true) {
-      // Nothing of the collection: GitHub's automatic merge does it when the checks are green. One that stays unarmed
-      // for hours (the workflow that arms it failed) is merged here.
+      // Nothing of the collection: merged here, any hour, once its checks have been green for two hours. An end date that
+      // cannot be read is no proof of that long: it waits. One that GitHub's automatic merge has (armed before) is left to it.
       const verts = instant(pr.controles.vertDepuis);
       if (pr.fusionAuto) note(pr, "contrôles verts, la fusion automatique de GitHub la fait");
-      else if (maintenant.getTime() - verts < ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS)
-        note(pr, "contrôles verts, la fusion automatique va la faire");
+      else if (!(verts > 0) || maintenant.getTime() - verts < ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS)
+        note(
+          pr,
+          "contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
+        );
       else if (plan.fusionner.length === 0) {
         plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: false });
-        note(pr, "contrôles verts sans fusion automatique : fusionnée");
+        note(pr, "contrôles verts depuis plus de deux heures : fusionnée");
       }
       continue;
     }
@@ -522,6 +560,15 @@ export function decider(donnees) {
     } else {
       note(pr, `essai à refaire (${essai.etat}) : un autre essai passe avant, au prochain tour`);
     }
+  }
+
+  // The automatic merge is turned off for each pull request that is held back, never for the one that this turn merges
+  // itself: the two jobs run side by side, and one of them would find the pull request already merged.
+  const fusionnees = new Set(plan.fusionner.map((f) => f.numero));
+  for (const pr of aDesarmer) {
+    if (fusionnees.has(pr.numero)) continue;
+    plan.desarmer.push(pr.numero);
+    note(pr, "la fusion automatique de GitHub est retirée : ce n'est pas à elle de la fusionner");
   }
 
   // One trial at a time, never when a merge is planned (the merge moves main: a trial begun now would be made on the

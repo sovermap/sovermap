@@ -185,7 +185,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
 
   const refuse = (
     apres: Verrou,
-    options: { fichiers?: string[]; avant?: Manifeste; apresManifeste?: Manifeste } = {},
+    options: { fichiers?: string[]; avant?: Manifeste; apresManifeste?: Manifeste; verrouAvant?: Verrou } = {},
   ) =>
     examinerMiseAJour({
       fichiers: options.fichiers ?? FICHIERS,
@@ -193,7 +193,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
         avant: options.avant ?? manifeste({ hyparquet: "1.34.2" }),
         apres: options.apresManifeste ?? manifeste({ hyparquet: "1.35.0" }),
       },
-      verrou: { avant, apres },
+      verrou: { avant: options.verrouAvant ?? avant, apres },
     });
 
   it("never merges a major version, even a transitive one", () => {
@@ -258,37 +258,37 @@ describe("what an update of Dependabot changes, read from its files", () => {
   });
 
   it("refuses a key that wears the name of one package and fetches the archive of another", () => {
-    // An alias says its real name in « name »: the archive must be that package's.
-    const alias = refuse(
+    // The lock file before holds the key, so that only what is wrong with the archive is in question.
+    const deja = (extra: Record<string, unknown> = {}) =>
+      verrou({
+        "node_modules/hyparquet": entree("1.34.2"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/inoffensif": entree("1.0.0", extra),
+      });
+    const puis = (extra: Record<string, unknown>) =>
       verrou({
         "node_modules/hyparquet": entree("1.35.0"),
         "node_modules/next": entree("16.5.2"),
-        "node_modules/inoffensif": entree("1.0.0", {
+        "node_modules/inoffensif": entree("1.0.1", extra),
+      });
+    // An alias says its real name in « name »: the archive must be that package's.
+    const alias = refuse(
+      puis({ name: "dns-packet", resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.1.tgz" }),
+      {
+        verrouAvant: deja({
           name: "dns-packet",
           resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz",
         }),
-      }),
+      },
     );
     expect(alias).toMatchObject({ ok: true, collecte: true });
-    const trompeur = refuse(
-      verrou({
-        "node_modules/hyparquet": entree("1.35.0"),
-        "node_modules/next": entree("16.5.2"),
-        "node_modules/inoffensif": entree("1.0.0", {
-          resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz",
-        }),
-      }),
-    );
+    const trompeur = refuse(puis({ resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz" }), {
+      verrouAvant: deja(),
+    });
     expect(trompeur).toMatchObject({ ok: false, raison: "le nom d'un paquet ne correspond pas à son archive" });
-    const sansNom = refuse(
-      verrou({
-        "node_modules/hyparquet": entree("1.35.0"),
-        "node_modules/next": entree("16.5.2"),
-        "node_modules/inoffensif": entree("1.0.0", {
-          resolved: "https://registry.npmjs.org/inoffensif/-/../dns-packet-1.0.0.tgz",
-        }),
-      }),
-    );
+    const sansNom = refuse(puis({ resolved: "https://registry.npmjs.org/inoffensif/-/../dns-packet-1.0.0.tgz" }), {
+      verrouAvant: deja(),
+    });
     expect(sansNom.ok).toBe(false);
     expect(nomDansLAdresse("https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.3.tgz")).toBe(
       "@esbuild/linux-x64",
@@ -452,20 +452,119 @@ describe("what an update of Dependabot changes, read from its files", () => {
   });
 
   it("takes a package that is bundled in another's archive only with no address and no hash of its own", () => {
-    expect(refuse(avecEntree("node_modules/next/node_modules/enfant", bundle))).toMatchObject({ ok: true });
+    // Another copy of a package that the lock file held (hyparquet): a new name is refused whatever its shape.
+    const copie = "node_modules/next/node_modules/hyparquet";
+    expect(refuse(avecEntree(copie, bundle))).toMatchObject({ ok: true });
     for (const extra of [
-      { resolved: "https://registry.npmjs.org/enfant/-/enfant-1.0.0.tgz" },
+      { resolved: "https://registry.npmjs.org/hyparquet/-/hyparquet-1.0.0.tgz" },
       { integrity: "sha512-x" },
-      { resolved: "https://exemple.invalid/enfant.tgz" },
+      { resolved: "https://exemple.invalid/hyparquet.tgz" },
     ]) {
-      const lu = refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, ...extra }));
+      const lu = refuse(avecEntree(copie, { ...bundle, ...extra }));
       expect(lu).toMatchObject({ ok: false, raison: "un paquet embarqué porte une adresse" });
     }
-    expect(refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, inBundle: "oui" })).ok).toBe(false);
+    expect(refuse(avecEntree(copie, { ...bundle, inBundle: "oui" })).ok).toBe(false);
     // Said bundled, but it brings an install script of its own: refused like any other.
+    expect(refuse(avecEntree(copie, { ...bundle, hasInstallScript: true }))).toMatchObject({
+      ok: false,
+      raison: "un paquet nouveau a un script d'installation",
+    });
+  });
+
+  it("refuses a package of a name that the lock file did not hold, even a plain one from npm's registry", () => {
+    // A patch that brings a dependency of its own is how a trapped package enters: the whole update is refused.
+    const nouveau = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/nouveau": entree("1.0.0"),
+      }),
+    );
+    expect(nouveau).toMatchObject({ ok: false, raison: "un paquet de plus entre dans le verrou" });
+    const emboite = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/next/node_modules/nouveau": entree("1.0.0"),
+      }),
+    );
+    expect(emboite).toMatchObject({ ok: false, raison: "un paquet de plus entre dans le verrou" });
+    // An alias is judged by its real name: one that says the name of a package already there is another copy of it.
+    const alias = (nom: string) =>
+      refuse(
+        avecEntree("node_modules/inoffensif", {
+          ...entree("1.0.0"),
+          name: nom,
+          resolved: `https://registry.npmjs.org/${nom}/-/${nom}-1.0.0.tgz`,
+        }),
+      );
+    expect(alias("next")).toMatchObject({ ok: true });
+    expect(alias("inconnu")).toMatchObject({ ok: false, raison: "un paquet de plus entre dans le verrou" });
+    // Another copy of a package that the lock file held, at another place (a layout that moved), is plain.
+    const copie = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/hyparquet/node_modules/next": entree("16.5.2"),
+      }),
+    );
+    expect(copie).toMatchObject({ ok: true });
+    // A package that moves (its old key goes, a new one comes) keeps its name: not a new package.
+    const avantDeplace = verrou({
+      "node_modules/hyparquet": entree("1.34.2"),
+      "node_modules/a/node_modules/enfant": entree("2.0.0"),
+    });
+    const apresDeplace = verrou({
+      "node_modules/hyparquet": entree("1.35.0"),
+      "node_modules/enfant": entree("2.0.0"),
+    });
+    expect(refuse(apresDeplace, { verrouAvant: avantDeplace })).toMatchObject({ ok: true });
+    // The lines say which entry is new, and why it is refused.
     expect(
-      refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, hasInstallScript: true })),
-    ).toMatchObject({ ok: false, raison: "un paquet nouveau a un script d'installation" });
+      changementsDuVerrou(
+        avant,
+        verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/nouveau": entree("1.0.0") }),
+      )
+        .filter((l) => l.ajoute)
+        .map((l) => [l.nom, l.anomalie]),
+    ).toEqual([["nouveau", "un paquet de plus entre dans le verrou"]]);
+  });
+
+  it("refuses a key that leaves node_modules or that no package has, whatever it holds", () => {
+    for (const cle of [
+      "node_modules/..",
+      "node_modules/.",
+      "node_modules/a/node_modules/..",
+      "node_modules/../x",
+      "node_modules/.bin",
+      "node_modules/-x",
+      "node_modules/~x",
+      "node_modules/@/x",
+      "node_modules/@scope",
+      "node_modules/@.x/y",
+      "node_modules/a//b",
+      "node_modules/a/node_modules/",
+    ]) {
+      const lignes = changementsDuVerrou(avant, avecEntree(cle, entree("1.0.0")));
+      const ligne = lignes.find((l) => l.cle === cle);
+      expect(ligne, cle).toMatchObject({
+        nom: null,
+        anomalie: "une entrée du verrou n'est pas un paquet de node_modules",
+      });
+      expect(refuse(avecEntree(cle, entree("1.0.0"))).ok, cle).toBe(false);
+    }
+    // The shapes that npm does write are all taken: scopes, dots, an underscore, digits, tildes.
+    for (const cle of [
+      "node_modules/a",
+      "node_modules/@scope/pkg",
+      "node_modules/a/node_modules/@b/c",
+      "node_modules/_x",
+      "node_modules/a.b-c~d_e",
+      "node_modules/1to3",
+      "node_modules/@types/node",
+    ]) {
+      expect(changementsDuVerrou(verrou({}), verrou({ [cle]: entree("1.0.0") }))[0]?.nom, cle).not.toBeNull();
+    }
   });
 
   it("counts a new minor version below 1.0 as a major one: it breaks, as esbuild's does", () => {
@@ -511,6 +610,20 @@ describe("the checks that main requires", () => {
   it("are green only when all three ended well, and say since when", () => {
     const lu = etatDesControles(TOUS_VERTS);
     expect(lu).toMatchObject({ verts: true, rouges: [], attente: [], vertDepuis: "2026-12-19T10:30:00.000Z" });
+  });
+
+  it("do not say since when they are green when an end date is missing or cannot be read: never « long enough »", () => {
+    for (const fin of [null, undefined, "", "pas une date", 0]) {
+      const lu = etatDesControles([controle("check", "success", { completed_at: fin }), ...TOUS_VERTS.slice(1)]);
+      expect(lu, String(fin)).toMatchObject({ verts: true, rouges: [], attente: [], vertDepuis: null });
+      // One date that is there does not stand for the one that is not: the unknown one may be the latest.
+      const dernier = etatDesControles([
+        controle("check", "success", { completed_at: fin }),
+        controle("e2e-public", "success", { completed_at: "2026-12-19T04:00:00Z" }),
+        controle("mots-interdits", "success"),
+      ]);
+      expect(dernier.vertDepuis, String(fin)).toBeNull();
+    }
   });
 
   it("are not green while one runs, is missing, or ended badly; the latest run of a name counts", () => {
@@ -853,14 +966,25 @@ describe("the plan of a turn", () => {
     expect(deja.notes.join("\n")).toContain("déjà relancé");
   });
 
-  it("merges an update that touches nothing of the collection only when GitHub's automatic merge failed to", () => {
+  it("merges an update that touches nothing of the collection once its checks have been green for two hours", () => {
     expect(ATTENTE_AVANT_RATTRAPAGE_HEURES).toBe(2);
+    // One that GitHub's automatic merge already has (turned on before) is left to it.
     const arme = tour([pr({ maj: SANS_COLLECTE, fusionAuto: true, essai: null })]);
     expect(arme.fusionner).toEqual([]);
     const recent = tour([
       pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T12:00:00.000Z" } }),
     ]);
     expect(recent.fusionner).toEqual([]);
+    expect(recent.notes.join("\n")).toContain("la fusion attend le tour suivant");
+    // The limit, to the minute: 11:00 is two hours before 13:00.
+    const limite = (fin: string) =>
+      tour([pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: fin } })]).fusionner;
+    expect(limite("2026-12-19T11:00:01.000Z")).toEqual([]);
+    expect(limite("2026-12-19T11:00:00.000Z")).toHaveLength(1);
+    // An end date that is missing is no proof of two hours: it waits, whatever else holds.
+    const sansDate = tour([pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: null } })]);
+    expect(sansDate.fusionner).toEqual([]);
+    expect(sansDate.notes.join("\n")).toContain("date de fin illisible");
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
     expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
     // Whatever the hour or the day: nothing of the collection is touched.
@@ -917,10 +1041,32 @@ describe("the plan of a turn", () => {
     expect(tour([pr({ fusionAuto: true, ecosysteme: "actions", maj: null, essai: null })]).desarmer).toEqual([]);
   });
 
-  it("turns off the automatic merge of an update of the collection and still merges it itself when everything holds", () => {
+  it("never turns the automatic merge off for the pull request that it merges itself in the same turn", () => {
+    // The two jobs run side by side: one would find the pull request merged by the other.
     const plan = tour([pr({ fusionAuto: true })]);
-    expect(plan.desarmer).toEqual([163]);
     expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(plan.desarmer).toEqual([]);
+    expect(plan.notes.join("\n")).not.toContain("retirée");
+    // The same pull request one hour before the window: held back, so disarmed, and not merged.
+    const tot = tour([pr({ fusionAuto: true })], { maintenant: utc("2026-12-19T11:00:00") });
+    expect(tot.fusionner).toEqual([]);
+    expect(tot.desarmer).toEqual([163]);
+    // Two armed pull requests: the one that is merged keeps the number out of the list, the other is disarmed.
+    const deux = tour([pr({ fusionAuto: true }), pr({ numero: 170, creee: "2026-12-13T05:00:00Z", fusionAuto: true })]);
+    expect(deux.fusionner.map((f) => f.numero)).toEqual([163]);
+    expect(deux.desarmer).toEqual([170]);
+    // No number is ever in both lists.
+    for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00", "2026-12-20T00:30:00"]) {
+      const p = tour(
+        [pr({ fusionAuto: true }), pr({ numero: 171, fusionAuto: true, maj: SANS_COLLECTE, essai: null })],
+        { maintenant: utc(maintenant) },
+      );
+      for (const n of p.desarmer)
+        expect(
+          p.fusionner.map((f) => f.numero),
+          maintenant,
+        ).not.toContain(n);
+    }
   });
 
   it("marks a merge that touches the collection, so that the job that merges reads the hour again", () => {
@@ -1288,7 +1434,13 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     const armee = scenario({ pulls: [unePr({ auto_merge: { merge_method: "squash" } })] });
     const donnees = await recueillirAvec(armee).lu;
     expect(donnees.prs[0]).toMatchObject({ fusionAuto: true, maj: { ok: true, collecte: true } });
-    expect(decider(donnees).desarmer).toEqual([163]);
+    // Held for the window: disarmed. Merged by the plan itself in the same turn: left out of the list, never both.
+    const tot = decider({ ...donnees, maintenant: utc("2026-12-19T08:00:00") });
+    expect(tot.fusionner).toEqual([]);
+    expect(tot.desarmer).toEqual([163]);
+    const bon = decider(donnees);
+    expect(bon.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    expect(bon.desarmer).toEqual([]);
   });
 
   it("writes the plan as four lines of JSON for the jobs that follow, and its notes in the summary", async () => {

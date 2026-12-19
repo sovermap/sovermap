@@ -43,6 +43,7 @@ on:
       - "!e2e/**"
       - "!e2e-site/**"
       - "!scripts/entretien/**"
+      - "!scripts/fusion/**"
       - "!*.md"
   schedule:
     - cron: "23 19 * * *"
