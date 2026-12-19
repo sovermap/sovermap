@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "next dev -p 3101",
-    "build": "next build",
+    "build": "node scripts/donnees/telecharger.ts && next build",
     "start": "next start -p 3101",
     "lint": "eslint . && npm run lint:design",
     "lint:design": "tsx scripts/lint-design.ts",

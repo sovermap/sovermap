@@ -14,9 +14,13 @@
 // 429, a 5xx, a network error, a file that does not match) is
 // written to the server's logs; after it, GitHub is left alone for a minute (all of it after a 429, a 5xx or a network
 // error; that file only otherwise). Behind the closed production door, nothing is read at all (lib/porte.ts).
+// While the pages are prepared, the build reads the published tree it downloaded once (scripts/donnees/telecharger.ts),
+// each file checked against its checksum all the same; when that download did not succeed, GitHub, file by file.
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import paquet from "@/package.json";
@@ -549,17 +553,20 @@ export class LecteurDonnees {
   }
 }
 
+/** The path of a published file in the address the reader builds: after the account, « sovermap » and the branch or commit. */
+const MOTIF_ADRESSE_LOCALE = /^\/[^/]+\/sovermap\/(?:donnees|[0-9a-f]{40})\/(.+)$/;
+
 /**
- * A fetch that reads a local folder of published data instead of GitHub, for the end-to-end tests of the full site
- * (D.8; the folder written by scripts/donnees-essai.ts): only the path after « /donnees/ » of the address the reader
- * builds, never a path that leaves the folder; an absent file answers 404. Never used on Vercel (VERCEL is always set
- * there), whatever the variable says.
+ * A fetch that reads a local folder of published data instead of GitHub: the end-to-end tests of the full site (D.8; the
+ * folder written by scripts/donnees-essai.ts), and the pages prepared at build (the tree the build downloaded once,
+ * below). Only the path after the branch or the commit in the address the reader builds, never a path that leaves the
+ * folder; an absent file answers 404.
  */
 export function fetchLocal(dossier: string): typeof fetch {
   const racine = path.resolve(dossier);
   return async (entree) => {
     const adresse = new URL(String(entree instanceof Request ? entree.url : entree));
-    const chemin = decodeURIComponent(adresse.pathname).split("/sovermap/donnees/")[1] ?? "";
+    const chemin = MOTIF_ADRESSE_LOCALE.exec(decodeURIComponent(adresse.pathname))?.[1] ?? "";
     const fichier = path.resolve(racine, chemin);
     if (!MOTIF_CHEMIN.test(chemin) || !fichier.startsWith(`${racine}${path.sep}`))
       return new Response(null, { status: 404 });
@@ -571,13 +578,45 @@ export function fetchLocal(dossier: string): typeof fetch {
   };
 }
 
+/** The folder the build step writes the published tree into: its name is the one of scripts/donnees/telecharger.ts. */
+export const NOM_DOSSIER_CONSTRUCTION = "sovermap-donnees-construction";
+
+/**
+ * The folder of the published tree the build downloaded once (scripts/donnees/telecharger.ts), while the pages are
+ * prepared and only when that step marked it complete and checked, and the very commit this build was started for (the
+ * branch when none was). Anything else: undefined, and every file is read from GitHub by its address, as it was.
+ */
+export function dossierDeConstruction(env: Env, revision: string): string | undefined {
+  if (!enConstruction(env)) return undefined;
+  const voulu = env["SOVERMAP_DONNEES_CONSTRUCTION"]?.trim();
+  const dossier =
+    voulu === undefined || voulu === "" ? path.join(tmpdir(), NOM_DOSSIER_CONSTRUCTION) : path.resolve(voulu);
+  try {
+    const marque = JSON.parse(readFileSync(path.join(dossier, "pret.json"), "utf8")) as {
+      version?: unknown;
+      ref?: unknown;
+    };
+    const attendue = /^[0-9a-f]{40}$/.test(revision) ? revision : "donnees";
+    return marque.version === 1 && marque.ref === attendue ? dossier : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// A local folder of data is never used on Vercel (VERCEL is always set there), whatever the variable says.
 const DONNEES_LOCALES = process.env["VERCEL"]
   ? undefined
   : process.env["SOVERMAP_DONNEES_LOCALES"]?.trim() || undefined;
+const ARBRE_DE_CONSTRUCTION = dossierDeConstruction(process.env, process.env.SOVERMAP_REVISION ?? "");
 
 /** The server's reader: one per function instance, in front of Next's data cache. */
 export const lecteur = new LecteurDonnees({
-  fetch: DONNEES_LOCALES === undefined ? (entree, init) => fetch(entree, init) : fetchLocal(DONNEES_LOCALES),
+  fetch:
+    DONNEES_LOCALES !== undefined
+      ? fetchLocal(DONNEES_LOCALES)
+      : ARBRE_DE_CONSTRUCTION !== undefined
+        ? fetchLocal(ARBRE_DE_CONSTRUCTION)
+        : (entree, init) => fetch(entree, init),
   maintenant: () => Date.now(),
   env: process.env,
   journal: (ligne) => console.warn(ligne),
