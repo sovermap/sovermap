@@ -616,7 +616,8 @@ describe("its one e-mail and its enablings", () => {
 
   it("keeps the optional work of a turn under the free plan's limit of 50 subrequests", () => {
     expect(SOUS_REQUETES_PLAFOND).toBe(50);
-    // The reads of a turn (the published day twice, the token and the ten lists of runs twice) come to 24 at the most.
+    // The reads of a turn (the published day twice, the token and one list of runs for each workflow the clock may start,
+    // twice) are counted from the real table: 26 with eleven workflows.
     const lectures = 2 + 2 * (1 + HORAIRES.filter((h) => h.relance).length);
     expect(lectures).toBeLessThanOrEqual(SOUS_REQUETES_OPTIONNELLES);
     expect(SOUS_REQUETES_OPTIONNELLES + 1).toBeLessThan(SOUS_REQUETES_PLAFOND);
@@ -700,7 +701,7 @@ describe("one turn against a made-up GitHub", () => {
     jetonReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
     /** Every list of runs answers with this (a rate limit: 403 and the headers of the limit). */
     executionsReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
-    /** The first lists of runs that answer 502: a whole first reading lost (ten lists), to make the second one count. */
+    /** The first lists of runs that answer 502: a whole first reading lost (every list of the first try), to make the second one count. */
     executionsEnPanne?: number;
   };
   const dates: number[] = [];
@@ -1093,8 +1094,13 @@ describe("one turn against a made-up GitHub", () => {
 
   it("counts every subrequest and stops the optional work at 40, never the reads: a worst turn ends at 40", async () => {
     const journal = vi.spyOn(console, "log").mockImplementation(() => {});
-    // The first reading of the runs lost (ten lists), twelve workflows to enable and a late scheduled run to cancel for
-    // each workflow the clock replaced: more optional work than the 16 subrequests left after the reads.
+    // The first reading of the runs lost (every list of the first try), twelve workflows to enable and a late scheduled run
+    // to cancel for each workflow the clock replaced: more optional work than the subrequests left after the reads.
+    const listes = HORAIRES.filter((h) => h.relance).length; // a list of runs for each workflow the clock may start
+    // Spent before the first cancellation: the published day (1), the token and the lists twice, the list of workflows (1)
+    // and its enablings.
+    const depensees = 1 + 2 * (1 + listes) + 1 + REACTIVATIONS_MAX;
+    expect(depensees).toBeLessThan(SOUS_REQUETES_OPTIONNELLES);
     const workflows = Array.from({ length: 20 }, (_, i) => ({
       id: 100 + i,
       path: `.github/workflows/w${i}.yml`,
@@ -1137,23 +1143,23 @@ describe("one turn against a made-up GitHub", () => {
         ),
       ),
     );
-    expect(demandees.length).toBeGreaterThan(SOUS_REQUETES_OPTIONNELLES - 36);
+    expect(demandees.length).toBeGreaterThan(SOUS_REQUETES_OPTIONNELLES - depensees);
     const appels = github(courses, "2026-12-06T05:00:00Z", {
       workflows,
       etatDate: "2026-12-06",
-      executionsEnPanne: 10,
+      executionsEnPanne: listes,
     });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
     await tour(jour(7, 8, 0), env(send));
     const lignes = journal.mock.calls.flat().map(String);
-    // The published day (1), the token and the ten lists twice (22), the list of workflows and its twelve enablings (13).
+    // The published day (1), the token and the lists twice, the list of workflows and its twelve enablings.
     expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
-    expect(appels.filter((a) => /\/runs\?/.test(a.adresse))).toHaveLength(20);
+    expect(appels.filter((a) => /\/runs\?/.test(a.adresse))).toHaveLength(2 * listes);
     expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(REACTIVATIONS_MAX);
     expect(appels).toHaveLength(SOUS_REQUETES_OPTIONNELLES);
     // Only the cancellations that fit were sent; the rest, the starts and the day's delay wait for the next turn.
     const annulees = appels.filter((a) => a.adresse.endsWith("/cancel")).length;
-    expect(annulees).toBe(SOUS_REQUETES_OPTIONNELLES - 36);
+    expect(annulees).toBe(SOUS_REQUETES_OPTIONNELLES - depensees);
     expect(annulees).toBeLessThan(demandees.length);
     expect(appels.some((a) => a.adresse.endsWith("/dispatches"))).toBe(false);
     expect(lignes.some((l) => l.startsWith("sous-requêtes épuisées"))).toBe(true);

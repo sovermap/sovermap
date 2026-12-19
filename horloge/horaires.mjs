@@ -468,7 +468,8 @@ export function statutLu(statut, { retryAfter = null, restant = null, message = 
 
 /**
  * The free plan allows 50 subrequests a turn (Cloudflare, « Workers limits »). The reads (the published day, the token,
- * the runs: 24 at the very most) are never refused; the optional work (enabling again, starting, cancelling, the day's
+ * the runs: 26 at the very most with the eleven workflows the clock may start, a test counts them in HORAIRES) are
+ * never refused; the optional work (enabling again, starting, cancelling, the day's
  * delay) stops when this many are spent, so that a turn never goes past the limit and loses the rest.
  */
 export const SOUS_REQUETES_PLAFOND = 50;
