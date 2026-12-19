@@ -28,15 +28,14 @@ on:
     # A change that no page, no data, no build step and no step of this workflow reads (the other workflows, the documents,
     # the tests, the tools of upkeep) deploys nothing by itself: the next freshness check, or the daily run, deploys once
     # when the production lags behind « main ». Every other path deploys at its merge, and so does a change to this workflow,
-    # to the alert it calls, to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the
-    # Vercel CLI it installs (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
+    # to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the Vercel CLI it installs
+    # (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
     # plain one puts it back. tests/deploiement-workflow.test.ts applies the list to sample paths and checks that the site
     # imports nothing from the folders taken out.
     paths:
       - "**"
       - "!.github/**"
       - ".github/workflows/deploiement.yml"
-      - ".github/workflows/alerte.yml"
       - "!.claude/**"
       - "!docs/**"
       - "!specs/**"

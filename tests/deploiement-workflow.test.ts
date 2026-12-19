@@ -281,7 +281,6 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
       "scripts/controle/regles.mjs",
       "scripts/deploiement/cli-vercel.sh",
       ".github/workflows/deploiement.yml",
-      ".github/workflows/alerte.yml",
       "next.config.ts",
       "vercel.json",
       "package.json",
@@ -296,6 +295,7 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
     }
     // Read by nothing the site is made of: they wait for the next freshness check.
     for (const chemin of [
+      ".github/workflows/alerte.yml",
       ".github/workflows/rotation.yml",
       ".github/workflows/collecte.yml",
       ".github/dependabot.yml",
@@ -319,11 +319,8 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
     // Only « folder/** » or the root's « *.md » may be taken out: never « ** », « lib/*.ts », « **/*.json ».
     for (const exclu of exclus)
       expect(exclu, exclu).toMatch(/^(?:[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\/\*\*|\*\.md)$/);
-    // The only plain patterns after the first are two named workflow files.
-    expect(modeles.slice(1).filter((m) => !m.startsWith("!"))).toEqual([
-      ".github/workflows/deploiement.yml",
-      ".github/workflows/alerte.yml",
-    ]);
+    // The only plain pattern after the first is this very workflow file: it calls no other workflow.
+    expect(modeles.slice(1).filter((m) => !m.startsWith("!"))).toEqual([".github/workflows/deploiement.yml"]);
     // What the build reads is never taken out.
     const lus = [
       "app",
