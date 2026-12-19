@@ -252,6 +252,17 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
   { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
   { chemin: "/en/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte anglaise d'une fiche", attendu: "introuvable" },
+  // The page prepared at build for a domain that ends in « .gouv.fr », at the address the routing sends its own to.
+  {
+    chemin: "/preparees/radiographie/impots.gouv.fr",
+    famille: "page préparée d'une fiche de domaine, adresse interne",
+    attendu: "introuvable",
+  },
+  {
+    chemin: "/en/preparees/radiographie/impots.gouv.fr",
+    famille: "page préparée anglaise d'une fiche de domaine, adresse interne",
+    attendu: "introuvable",
+  },
   { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
   { chemin: "/en/regions/53-bretagne", famille: "pages anglaises des régions", attendu: "introuvable" },
   { chemin: "/en/departements/35-ille-et-vilaine", famille: "pages anglaises des départements", attendu: "introuvable" },

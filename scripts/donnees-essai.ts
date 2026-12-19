@@ -14,6 +14,7 @@ import {
   fragments,
   index,
   jsonStable,
+  seau,
   sha256,
 } from "../pipeline/publication";
 import { repartitionDe } from "../pipeline/territoires-index";
@@ -84,7 +85,7 @@ const etat: Etat = {
   domaines: new Map([
     ["service.example", domaine("service.example", "État", [MINISTERE])],
     ["nuage.example", domaine("nuage.example", "État", [MINISTERE])],
-    ["relais.example", domaine("relais.example", "État", [MINISTERE, MINISTERE_2])],
+    ["relais.gouv.fr", domaine("relais.gouv.fr", "État", [MINISTERE, MINISTERE_2])],
     ["mairie.example", domaine("mairie.example", "hors État", [])],
     ["bouclier.example", domaine("bouclier.example", "hors État", [])],
     ["panne.example", domaine("panne.example", "hors État", [])],
@@ -94,7 +95,7 @@ const etat: Etat = {
     ["www.service.example", nom("www.service.example", "service.example", "hebergeur-fr", "hébergé par", "France")],
     ["www.nuage.example", nom("www.nuage.example", "nuage.example", "cdn-us", "diffusé par", "hors d'Europe")],
     // The Imperva case (rule C2-4): served by an American subsidiary of a French group, « hors d'Europe » by its seat.
-    ["www.relais.example", nom("www.relais.example", "relais.example", "relais-us", "hébergé par", "hors d'Europe")],
+    ["www.relais.gouv.fr", nom("www.relais.gouv.fr", "relais.gouv.fr", "relais-us", "hébergé par", "hors d'Europe")],
     ["www.mairie.example", nom("www.mairie.example", "mairie.example", null, "hébergé par", "non déterminé")],
     // A company outside Europe whose parent is unknown: « hors d'Europe » whatever that parent, but no retained seat.
     [
@@ -350,6 +351,23 @@ if (!fichiers.has("index/territoires.json")) {
 const paysDuGlobe = JSON.parse(fichiers.get("index/pays.json") ?? "{}") as Record<string, { domaines: number; domainesEtat: number }>;
 paysDuGlobe["AT"] ??= { domaines: 1, domainesEtat: 1 };
 fichiers.set("index/pays.json", `${jsonStable(paysDuGlobe)}\n`);
+// A domain whose record cannot be read: its file is altered after its checksum was taken, so that the reader finds
+// it unreadable, with no copy of the day before. Its Radiographie must answer an error, never a page that Vercel's
+// CDN would keep (lib/donnees/indisponible.ts, D.4). Its bucket holds no other domain of the state.
+const [hautPanne, basPanne] = seau("panne.example").split("/");
+const fichierPanne = `domaines/${hautPanne}/${basPanne}.json`;
+if ([...etat.domaines.keys()].some((d) => d !== "panne.example" && seau(d) === seau("panne.example"))) {
+  throw new Error("données d'essai : panne.example partage son fichier avec un autre domaine");
+}
+fichiers.set(fichierPanne, `${fichiers.get(fichierPanne) ?? ""} `);
+// A domain whose own record reads, but not its web name's: its Radiographie must answer an error too, never its layers
+// « non déterminé » as facts. Its web name's bucket holds no other name of the state.
+const [hautNomPanne, basNomPanne] = seau("www.nompanne.example").split("/");
+const fichierNomPanne = `noms/${hautNomPanne}/${basNomPanne}.json`;
+if ([...etat.noms.keys()].some((n) => n !== "www.nompanne.example" && seau(n) === seau("www.nompanne.example"))) {
+  throw new Error("données d'essai : www.nompanne.example partage son fichier avec un autre nom");
+}
+fichiers.set(fichierNomPanne, `${fichiers.get(fichierNomPanne) ?? ""} `);
 const sommes = Object.fromEntries(
   [...fichiers]
     .filter(([c]) => /^(noms|domaines)\/[0-9a-f]{2}\/sommes\.json$/.test(c) || /^(index|agregats|journal)\//.test(c))

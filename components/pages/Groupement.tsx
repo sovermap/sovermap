@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Domaines } from "@/components/territoires/Domaines";
+import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { adresseDepartement, adresseGroupement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
@@ -11,7 +12,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
+import type { PropsPageA, PropsRouteA } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
@@ -29,10 +30,15 @@ async function groupementDe(cle: string) {
   return { siren, groupement, departement, region };
 }
 
-export async function metadonneesGroupement(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
+export async function metadonneesGroupement(
+  langue: Langue,
+  { params, searchParams }: PropsRouteA<"cle">,
+): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { cle } = await params;
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (!adressePropre(chemin(langue, `/groupements/${cle}`), await searchParams).propre) return {};
   const { siren, groupement } = await groupementDe(cle);
   return {
     title: titreOnglet(t.ongletGroupement(groupement.nom), langue),
@@ -51,10 +57,11 @@ export async function metadonneesGroupement(langue: Langue, { params }: PropsRou
 
 // A group of communes (D.2; address: spec EX-26, by its SIREN): its sites, each with the category of its retained
 // seat. An address whose name is not the group's answers with a permanent redirect to the right one.
-export async function PageGroupement({ langue, params }: PropsPageStatique<"cle">) {
+export async function PageGroupement({ langue, params, searchParams }: PropsPageA<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { cle } = await params;
+  await exigerAdressePropre(chemin(langue, `/groupements/${cle}`), searchParams);
   const { siren, groupement, departement, region } = await groupementDe(cle);
   const adresse = adresseGroupement(siren, groupement.nom);
   if (`/groupements/${cle}` !== adresse) permanentRedirect(chemin(langue, adresse));

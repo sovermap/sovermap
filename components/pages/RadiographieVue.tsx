@@ -1,8 +1,9 @@
-// The Radiographie of a domain in its Expert view (address « /radiographie/<domaine>?mode=expert »): the one view that
-// depends on the query, so the one page of a domain that is not prepared at build. The routing sends the address here
-// (lib/vues.ts: a rewrite that reads the key « mode », never the page); the page is computed at its first visit after a
-// publication and kept by the CDN until the next one (lib/cache.ts). Its content, its metadata and its canonical address
-// are the Radiographie's (components/pages/Radiographie.tsx).
+// The Radiographie of a domain prepared at build (one that ends in « .gouv.fr ») in its Expert view (address
+// « /radiographie/<domaine>?mode=expert »): the one view that depends on the query, which the page prepared at build does
+// not read. The routing sends the address here (lib/vues.ts: a rewrite that reads the key « mode », never the page); the
+// page is computed at its first visit after a publication and kept by the CDN until the next one (lib/cache.ts). Any other
+// domain answers its Expert view itself (components/pages/Radiographie.tsx). Its content, its metadata and its canonical
+// address are the Radiographie's.
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { adressePropre } from "@/lib/adresse-propre";

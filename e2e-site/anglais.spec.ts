@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { en } from "../lib/i18n/en";
 import { donneesOuvertes } from "../lib/i18n/en-donnees";
+import { erreur } from "../lib/i18n/en-erreur";
 import { PAGES_DE_TEXTE } from "../lib/i18n/en-textes";
 import { dateEn } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
@@ -241,6 +242,14 @@ test("anglais : une page inconnue répond 404, en français puis en anglais", as
   await expect(anglais.getByRole("link", { name: en.notFound.back })).toHaveAttribute("href", "/en");
 });
 
+test("anglais : une page dont les données ne se lisent pas répond une erreur, en anglais", async ({ page }) => {
+  // A record that cannot be read says nothing of its perimeter: an error, never kept by the CDN, as in French.
+  const reponse = await page.goto("/en/radiographie/panne.example");
+  expect(reponse?.status()).toBeGreaterThanOrEqual(500);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(erreur.titre);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
 test("anglais : les liens internes de chaque type de page anglaise mènent à une page qui répond", async ({
   page,
   request,
@@ -342,7 +351,7 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
   request,
 }) => {
   for (const [sale, propre] of [
-    ["/en/radiographie/NUAGE.example?mode=expert", "/en/radiographie/nuage.example?mode=expert"],
+    ["/en/radiographie/NUAGE.example", "/en/radiographie/nuage.example"],
     ["/en/radiographie/nuage.example?mode=simple", "/en/radiographie/nuage.example"],
     ["/en/societes/hebergeur-fr?page=1", "/en/societes/hebergeur-fr"],
   ] as const) {
@@ -364,11 +373,7 @@ test("anglais : une clé inventée ou une valeur inutile renvoie vers l'adresse 
     );
     expect(suite.status()).toBe(200);
   }
-  for (const encodee of [
-    "/en/pays/%65tats-unis",
-    "/en/radiographie/nuage%2Eexample",
-    "/en/radiographie/NUAGE.example",
-  ]) {
+  for (const encodee of ["/en/pays/%65tats-unis", "/en/radiographie/nuage%2Eexample"]) {
     expect((await request.get(encodee, { maxRedirects: 0 })).status(), encodee).toBe(404);
   }
 });
@@ -393,14 +398,14 @@ test("anglais : le journal a son flux Atom anglais, bien formé, annoncé par sa
 });
 
 test("anglais : la Radiographie dit ses dates et ses pays en anglais", async ({ page }) => {
-  await page.goto("/en/radiographie/relais.example");
+  await page.goto("/en/radiographie/relais.gouv.fr");
   const pays = en.radiographie.pays;
   await expect(
     page.getByText(pays.valeur("United States", en.radiographie.categories["hors d'Europe"])).first(),
   ).toBeVisible();
   await expect(page.getByText(pays.deuxSieges("United States", "France"))).toBeVisible();
   await expect(page.locator("section.citer")).toContainText(`data of ${dateEn("2026-11-21")}`);
-  await expect(page.locator("section.citer .citer-adresse")).toContainText("/en/radiographie/relais.example");
+  await expect(page.locator("section.citer .citer-adresse")).toContainText("/en/radiographie/relais.gouv.fr");
 });
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: proved on every kind of English page too,

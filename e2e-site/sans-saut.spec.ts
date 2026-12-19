@@ -22,19 +22,26 @@ async function sansSaut(page: Page, lien: Locator, adresse: RegExp, marque: Loca
   expect(Math.abs(apres.defilement - avant), "la page n'a pas bougé").toBeLessThanOrEqual(1);
 }
 
-for (const prefixe of ["", "/en"] as const) {
-  test(`sans saut : « simple » et « expert » d'une fiche (${prefixe || "fr"}) ne rechargent ni ne déplacent la page`, async ({
+// A domain computed at its first visit answers its two views itself; one prepared at build (« .gouv.fr ») has a page of its
+// own for each view: the page does not move for either.
+for (const [prefixe, domaine] of [
+  ["", "service.example"],
+  ["/en", "service.example"],
+  ["", "relais.gouv.fr"],
+  ["/en", "relais.gouv.fr"],
+] as const) {
+  test(`sans saut : « simple » et « expert » d'une fiche (${prefixe || "fr"}, ${domaine}) ne rechargent ni ne déplacent la page`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1366, height: 600 });
-    await page.goto(`${prefixe}/radiographie/service.example`);
+    await page.goto(`${prefixe}/radiographie/${domaine}`);
     // A page lower down: the choice is made with the page scrolled.
     await page.evaluate(() => window.scrollTo(0, 120));
     const modes = page.locator(".radiographie-modes a");
     await expect(modes).toHaveCount(2);
     await sansSaut(page, modes.nth(1), /mode=expert/);
     await expect(modes.nth(0)).not.toHaveAttribute("aria-current", "page");
-    await sansSaut(page, modes.nth(0), /service\.example$/);
+    await sansSaut(page, modes.nth(0), new RegExp(`${domaine.replaceAll(".", "\\.")}$`));
   });
 }
 

@@ -5,7 +5,7 @@ import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
 import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/site";
-import { reecrituresDeVues } from "./lib/vues";
+import { reecrituresDeVues, reecrituresPreparees } from "./lib/vues";
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
       },
       // The pages that name the publisher, out of the indexes by a header too, once indexing opens (lib/hors-index.ts).
       ...enTetesHorsIndex(indexingOpen()),
-      // The views computed on demand, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
+      // The pages computed on demand, kept by Vercel's CDN behind an open door (lib/cache.ts; D.4).
       ...enTetesDeCache(),
     ];
   },
@@ -48,9 +48,14 @@ const nextConfig: NextConfig = {
     return redirections();
   },
   // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
-  // Then the views of the record pages that depend on the query, which are not prepared at build (lib/vues.ts).
+  // Then the views of the record pages that depend on the query, which are not prepared at build, and the addresses that
+  // go to a page prepared at build for part of the values of its route (lib/vues.ts).
   async rewrites() {
-    return { beforeFiles: [...reecritures(), ...reecrituresDeVues()], afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: [...reecritures(), ...reecrituresDeVues(), ...reecrituresPreparees()],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

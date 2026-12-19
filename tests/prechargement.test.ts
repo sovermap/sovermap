@@ -1,6 +1,6 @@
 // The pages a link's intent loads ahead (lib/prechargement.ts): the prepared ones only.
 import { describe, expect, it } from "vitest";
-import { A_LA_DEMANDE, FICHES_PREPAREES } from "@/lib/cache";
+import { A_LA_DEMANDE, TOUTES_LES_FICHES } from "@/lib/cache";
 import { chemin, LANGUES } from "@/lib/i18n/langue";
 import { aPrecharger } from "@/lib/prechargement";
 
@@ -15,7 +15,7 @@ describe("aPrecharger", () => {
 
   it("never loads a record page or a view computed on demand: every family of lib/cache.ts", () => {
     for (const langue of LANGUES)
-      for (const motif of [...FICHES_PREPAREES, ...A_LA_DEMANDE]) {
+      for (const motif of [...TOUTES_LES_FICHES, ...A_LA_DEMANDE]) {
         const adresse = chemin(langue, motif.replace(/:\w+/, "exemple.example"));
         expect(aPrecharger(adresse, ICI), adresse).toBeNull();
       }

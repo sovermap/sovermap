@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
 import { Valeur } from "@/components/texte/Valeur";
-import type { Regles } from "@/lib/adresse-propre";
+import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -24,7 +24,7 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
-import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
+import type { PropsPageA, PropsPageStatique, PropsRouteA, PropsRouteStatique } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
@@ -72,12 +72,23 @@ export async function metadonneesDuDomaine(langue: Langue, domaine: string): Pro
   };
 }
 
-/**
- * The page of a domain, prepared at build for its simple view (address without a query): one page for each registered
- * domain, nothing computed at a visit, and the query, if any, never read. The Expert view, which is its own address
- * (« ?mode=expert »), is the page of components/pages/RadiographieVue.tsx.
- */
 export async function metadonneesRadiographie(
+  langue: Langue,
+  { params, searchParams }: PropsRouteA<"domaine">,
+): Promise<Metadata> {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (domaine === null || brut !== domaine) return {};
+  if (!adressePropre(chemin(langue, `/radiographie/${domaine}`), await searchParams, REGLES).propre) return {};
+  return metadonneesDuDomaine(langue, domaine);
+}
+
+/**
+ * The metadata of the page prepared at build for a domain (address without a query: the simple view). The query, if any,
+ * is never read: the Expert view is the page of components/pages/RadiographieVue.tsx.
+ */
+export async function metadonneesRadiographiePreparee(
   langue: Langue,
   { params }: PropsRouteStatique<"domaine">,
 ): Promise<Metadata> {
@@ -91,11 +102,31 @@ export async function metadonneesRadiographie(
 // its source, its date and its level. Behind a closed door, no data is read: the page answers « not found » (the door's
 // rewrite already sends the address there in production). A domain the day's state does not publish: « not found »;
 // in English, a domain beyond the « État » perimeter too (plan K: its French Radiographie is the one there is).
-export async function PageRadiographie({ langue, params }: PropsPageStatique<"domaine">) {
+// This page is the one computed at its first visit; the domains of lib/vues.ts (PREPAREES_EN_PARTIE) are prepared at
+// build, each at an address of its own that the routing sends their address to (PageRadiographiePreparee).
+export async function PageRadiographie({ langue, params, searchParams }: PropsPageA<"domaine">) {
   const brut = (await params).domaine;
   const domaine = domaineDe(brut);
-  // The domain in lower case: the only way the prepared addresses are written (an encoded one never reaches the page:
-  // lib/porte.ts).
+  if (domaine === null) notFound();
+  // One address per domain and view (G.9): the domain in lower case (an encoded one never reaches the page: lib/porte.ts),
+  // then only « mode=expert ». Any other answers a 308 to it before any read: each would be a new entry of the CDN.
+  const { adresse, propre, valeurs } = adressePropre(
+    chemin(langue, `/radiographie/${domaine}`),
+    await searchParams,
+    REGLES,
+  );
+  if (brut !== domaine || !propre) permanentRedirect(adresse);
+  return rendreRadiographie({ langue, domaine, mode: valeurs.mode === "expert" ? "expert" : "simple" });
+}
+
+/**
+ * The page prepared at build for a domain, its simple view (address without a query): nothing computed at a visit, and
+ * the query, if any, never read. A domain that is not written in lower case, or that the day does not publish, is « not
+ * found » (the route's dynamicParams = false does the same for any value the build did not prepare).
+ */
+export async function PageRadiographiePreparee({ langue, params }: PropsPageStatique<"domaine">) {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
   if (domaine === null || brut !== domaine) notFound();
   return rendreRadiographie({ langue, domaine, mode: "simple" });
 }

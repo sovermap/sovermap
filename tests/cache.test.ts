@@ -1,11 +1,18 @@
-// Tests of the views computed on demand and of their shared cache (D.4): nothing behind a closed door; behind an open
-// door, kept by Vercel's CDN only, until the deployment that follows the next publication. The routing that sends their
-// addresses to them is lib/vues.ts.
+// Tests of the pages computed on demand and of their shared cache (D.4): nothing behind a closed door; behind an open
+// door, kept by Vercel's CDN only, until the deployment that follows the next publication. The routing that sends the
+// addresses of the views to them is lib/vues.ts.
 import { describe, expect, it } from "vitest";
-import { A_LA_DEMANDE, CACHE_A_LA_DEMANDE, enTetesDeCache, FICHES_PREPAREES } from "@/lib/cache";
-import { reecrituresDeVues, VUES } from "@/lib/vues";
+import {
+  A_LA_DEMANDE,
+  CACHE_A_LA_DEMANDE,
+  enTetesDeCache,
+  FICHES_A_LA_DEMANDE,
+  FICHES_PREPAREES,
+  TOUTES_LES_FICHES,
+} from "@/lib/cache";
+import { PREPAREES_EN_PARTIE, reecrituresDeVues, reecrituresPreparees, SUFFIXE_PREPARE, VUES } from "@/lib/vues";
 
-describe("the shared cache of the views computed on demand (D.4)", () => {
+describe("the shared cache of the pages computed on demand (D.4)", () => {
   it("adds nothing behind a closed door", () => {
     expect(enTetesDeCache({})).toEqual([]);
     expect(enTetesDeCache({ SITE_PUBLIC: "closed" })).toEqual([]);
@@ -13,11 +20,16 @@ describe("the shared cache of the views computed on demand (D.4)", () => {
 
   it("keeps each of them, in both languages, until the next publication, through Vercel's CDN header only", () => {
     const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
+    // The pages computed on demand by their address; then, for a prepared page, only the addresses whose query carries the
+    // key of a view.
+    const entieres = A_LA_DEMANDE;
     const attendues = [
-      ...A_LA_DEMANDE,
-      ...VUES.flatMap((v) => v.cles.map(() => v.publique)),
-      ...A_LA_DEMANDE.map((s) => `/en${s}`),
-      ...VUES.flatMap((v) => v.cles.map(() => `/en${v.publique}`)),
+      ...entieres,
+      ...VUES.filter((v) => !FICHES_A_LA_DEMANDE.includes(v.publique)).flatMap((v) => v.cles.map(() => v.publique)),
+      ...entieres.map((s) => `/en${s}`),
+      ...VUES.filter((v) => !FICHES_A_LA_DEMANDE.includes(v.publique)).flatMap((v) =>
+        v.cles.map(() => `/en${v.publique}`),
+      ),
     ];
     expect(regles.map((r) => r.source).sort()).toEqual(attendues.sort());
     for (const regle of regles) {
@@ -27,7 +39,7 @@ describe("the shared cache of the views computed on demand (D.4)", () => {
     expect(CACHE_A_LA_DEMANDE).toBe("max-age=86400, stale-while-revalidate=3600");
   });
 
-  it("keeps a record page's address only when its query carries the key of a view: the page prepared at build has no rule", () => {
+  it("keeps a company, a région or a département's address only when its query carries the key of a view: those prepared at build have no rule", () => {
     const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
     for (const fiche of FICHES_PREPAREES) {
       const siennes = regles.filter((r) => r.source === fiche || r.source === `/en${fiche}`);
@@ -47,11 +59,14 @@ describe("the routing of the views (lib/vues.ts)", () => {
 
   it("rewrites an address to its view only when its query carries one of the view's keys, in both languages", () => {
     const reecritures = reecrituresDeVues({ SITE_PUBLIC: "open" });
+    // The Expert view is a page of its own for the domains prepared at build only: any other domain answers it itself, so
+    // that the router keeps the scroll of a page that goes to another view of the same route.
     expect(reecritures).toContainEqual({
-      source: "/radiographie/:domaine",
+      source: "/radiographie/:domaine(.+\\.gouv\\.fr)",
       destination: "/vues/radiographie/:domaine",
       has: [{ type: "query", key: "mode" }],
     });
+    expect(reecritures.map((x) => x.source)).not.toContain("/radiographie/:domaine");
     expect(reecritures).toContainEqual({
       source: "/en/societes/:cle",
       destination: "/en/vues/societes/:cle",
@@ -61,8 +76,56 @@ describe("the routing of the views (lib/vues.ts)", () => {
     for (const r of reecritures) expect(r.has).toHaveLength(1);
   });
 
-  it("names a record page prepared at build as the public address of each view", () => {
-    for (const v of VUES) expect(FICHES_PREPAREES).toContain(v.publique);
-    for (const source of A_LA_DEMANDE) expect(source.startsWith("/vues/")).toBe(true);
+  it("names a record page as the public address of each view", () => {
+    for (const v of VUES) expect(TOUTES_LES_FICHES).toContain(v.publique);
+    for (const v of VUES) expect(A_LA_DEMANDE).toContain(v.vue);
+  });
+
+  it("keeps the communes, the groups of communes and the Radiographies on demand, and no record page both prepared and on demand", () => {
+    expect(A_LA_DEMANDE).toEqual(
+      expect.arrayContaining(["/communes/:cle", "/groupements/:cle", "/radiographie/:domaine"]),
+    );
+    for (const fiche of FICHES_PREPAREES) expect(A_LA_DEMANDE).not.toContain(fiche);
+    expect(FICHES_PREPAREES.filter((f) => FICHES_A_LA_DEMANDE.includes(f))).toEqual([]);
+    expect(TOUTES_LES_FICHES).toHaveLength(FICHES_PREPAREES.length + FICHES_A_LA_DEMANDE.length);
+  });
+});
+
+describe("the routing of the Radiographies prepared at build (lib/vues.ts)", () => {
+  it("sends nothing anywhere behind a closed door", () => {
+    expect(reecrituresPreparees({})).toEqual([]);
+    expect(reecrituresPreparees({ SITE_PUBLIC: "closed" })).toEqual([]);
+  });
+
+  it("sends the domains that end in « .gouv.fr » to their prepared page, in both languages, and no other", () => {
+    const reecritures = reecrituresPreparees({ SITE_PUBLIC: "open" });
+    expect(reecritures).toEqual([
+      { source: "/radiographie/:domaine(.+\\.gouv\\.fr)", destination: "/preparees/radiographie/:domaine" },
+      { source: "/en/radiographie/:domaine(.+\\.gouv\\.fr)", destination: "/en/preparees/radiographie/:domaine" },
+    ]);
+    // The regular expression of the routing and the end the build prepares are the same.
+    const motif = new RegExp(`^${PREPAREES_EN_PARTIE[0].motif}$`);
+    expect(motif.test("impots.gouv.fr")).toBe(true);
+    expect(motif.test("a.b.gouv.fr")).toBe(true);
+    for (const autre of [
+      "gouv.fr",
+      "service-public.fr",
+      "impots.gouv.fr.example",
+      "gouv.fr.example",
+      "xgouv.fr",
+      "mairie.example",
+    ]) {
+      expect(motif.test(autre), autre).toBe(false);
+    }
+    expect("impots.gouv.fr".endsWith(SUFFIXE_PREPARE)).toBe(true);
+    expect("gouv.fr".endsWith(SUFFIXE_PREPARE)).toBe(false);
+  });
+
+  it("holds a view's key above the routing to the prepared page: an address with a key goes to its view first", () => {
+    const vues = reecrituresDeVues({ SITE_PUBLIC: "open" });
+    const toutes = [...vues, ...reecrituresPreparees({ SITE_PUBLIC: "open" })];
+    expect(toutes.findIndex((r) => r.destination.startsWith("/vues/"))).toBeLessThan(
+      toutes.findIndex((r) => r.destination.startsWith("/preparees/")),
+    );
   });
 });

@@ -4,7 +4,7 @@
 // demand (lib/cache.ts, A_LA_DEMANDE: its render would cost the quota too), never a file, never the page already shown,
 // never another site. Pure.
 const A_LA_DEMANDE =
-  /^(?:\/en)?\/(?:(?:radiographie|communes|groupements|societes|regions|departements|vues)\/|ministeres\/comparer\/aller$)/;
+  /^(?:\/en)?\/(?:(?:radiographie|communes|groupements|societes|regions|departements|vues|preparees)\/|ministeres\/comparer\/aller$)/;
 const FICHIER = /\.(?:xml|json|txt|csv|parquet|png|svg|pdf|zip)$/i;
 
 export function aPrecharger(adresse: string, courante: string): string | null {

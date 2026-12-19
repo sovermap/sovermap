@@ -1,32 +1,28 @@
-// The pages with a value that are prepared at build: every ministry and journal day the day's
-// publication holds, every country of the referential, and every record page: each registered domain, company,
-// région, département, commune and group of communes, in both languages (the English Radiographie of the « État »
-// perimeter's domains only: plan K). Their routes answer « not found » to any other value, with nothing computed
-// (dynamicParams = false). Behind a closed door, nothing is read, so nothing is prepared (lib/porte.ts). The keys are
-// those of the day's indexes, written as the pages write their own addresses.
+// The pages with a value that are prepared at build: every ministry and journal day the day's publication holds,
+// every country of the referential, and the record pages the search engines may index: each company, région and
+// département (every one of them: their routes answer « not found » to any other value, with nothing computed), and
+// the Radiographies of the domains that end in « .gouv.fr », in both languages. The other domains, the communes and the
+// groups of communes are rendered at their first visit and kept by the CDN (docs/quotas.md). Behind a closed door,
+// nothing is read, so nothing is prepared (lib/porte.ts). The keys are those of the day's indexes, written as the pages
+// write their own addresses.
 import "server-only";
 import { toutesLesPaires } from "@/lib/comparer-adresse";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { joursPublies } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
-import { enLots } from "@/lib/donnees/lots";
 import { listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { SLUGS_PAYS } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import {
-  adresseCommune,
   adresseDepartement,
-  adresseGroupement,
   adresseRegion,
-  type FichierDepartement,
   type IndexTerritoires,
-  lireFichierDepartement,
   lireIndexTerritoires,
 } from "@/lib/donnees/territoires";
-import { LECTURES_EN_MEME_TEMPS } from "@/lib/donnees/territoires-lecture";
 import type { Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
+import { SUFFIXE_PREPARE } from "@/lib/vues";
 
 export async function parametresMinisteres(): Promise<{ slug: string }[]> {
   if (!sitePublic()) return [];
@@ -72,8 +68,11 @@ function cles(adresses: readonly string[], debut: string): { cle: string }[] {
 }
 
 /**
- * Every registered domain of the day's index, for the French Radiographie; for the English one, the « État » perimeter's
- * domains only: beyond it, its French page is the one there is (components/pages/Radiographie.tsx).
+ * The domains whose Radiographie is prepared at build: those that end in « .gouv.fr » (lib/vues.ts), which carry the
+ * routing's own rule, almost all of them of the « État » perimeter, the only one the search engines may index
+ * (docs/referencement.md). In English, those of that perimeter only: beyond it, its French page is the one there is
+ * (components/pages/Radiographie.tsx). Every other domain keeps its page computed at its first visit and kept by the CDN
+ * (docs/quotas.md).
  */
 export async function parametresRadiographies(langue: Langue): Promise<{ domaine: string }[]> {
   if (!sitePublic()) return [];
@@ -81,7 +80,9 @@ export async function parametresRadiographies(langue: Langue): Promise<{ domaine
   if (brut === null) return [];
   const domaines = lireIndexDomaines(brut);
   if (domaines === null) indisponible();
-  const retenus = domaines.filter((d) => langue === "fr" || d.etat).map((d) => d.domaine);
+  const retenus = domaines
+    .filter((d) => d.domaine.endsWith(SUFFIXE_PREPARE) && (langue === "fr" || d.etat))
+    .map((d) => d.domaine);
   return [...new Set(retenus)].map((domaine) => ({ domaine }));
 }
 
@@ -95,34 +96,18 @@ export async function parametresSocietes(): Promise<{ cle: string }[]> {
   return [...societes.keys()].map((cle) => ({ cle }));
 }
 
-type Territoires = { index: IndexTerritoires; departements: FichierDepartement[] };
+/** The territories' index of the day, read once by this process. */
+let territoiresLus: Promise<IndexTerritoires | null> | null = null;
 
-/** The territories' indexes of the day, read once by this process: the files of the départements hold the communes and groups. */
-let territoiresLus: Promise<Territoires | null> | null = null;
-
-async function territoiresDuJour(): Promise<Territoires | null> {
+async function territoiresDuJour(): Promise<IndexTerritoires | null> {
   const brut = await fichierDuJour("index/territoires.json");
   if (brut === null) return null;
   const index = lireIndexTerritoires(brut);
   if (index === null) indisponible();
-  const codes = [...index.departements.keys()];
-  const lus = await enLots(codes, LECTURES_EN_MEME_TEMPS, async (code) => {
-    const fichier = await fichierDuJour(`index/territoires/${code.toLowerCase()}.json`);
-    if (fichier === null) return null;
-    const departement = lireFichierDepartement(fichier, code);
-    if (departement === null) indisponible();
-    return departement;
-  });
-  const departements: FichierDepartement[] = [];
-  for (const lu of lus) {
-    // One that cannot be read stops the build: a page prepared without its département would be frozen « not found ».
-    if (lu.status === "rejected") throw lu.reason;
-    if (lu.value !== null) departements.push(lu.value);
-  }
-  return { index, departements };
+  return index;
 }
 
-function territoires(): Promise<Territoires | null> {
+function territoires(): Promise<IndexTerritoires | null> {
   territoiresLus ??= territoiresDuJour().catch((erreur: unknown) => {
     territoiresLus = null;
     throw erreur;
@@ -132,39 +117,18 @@ function territoires(): Promise<Territoires | null> {
 
 export async function parametresRegions(): Promise<{ cle: string }[]> {
   if (!sitePublic()) return [];
-  const lus = await territoires();
+  const index = await territoires();
   return cles(
-    [...(lus?.index.regions.values() ?? [])].map((r) => adresseRegion(r.code, r.nom)),
+    [...(index?.regions.values() ?? [])].map((r) => adresseRegion(r.code, r.nom)),
     "/regions/",
   );
 }
 
 export async function parametresDepartements(): Promise<{ cle: string }[]> {
   if (!sitePublic()) return [];
-  const lus = await territoires();
+  const index = await territoires();
   return cles(
-    [...(lus?.index.departements.values() ?? [])].map((d) => adresseDepartement(d.code, d.nom)),
+    [...(index?.departements.values() ?? [])].map((d) => adresseDepartement(d.code, d.nom)),
     "/departements/",
-  );
-}
-
-export async function parametresCommunes(): Promise<{ cle: string }[]> {
-  if (!sitePublic()) return [];
-  const lus = await territoires();
-  return cles(
-    (lus?.departements ?? []).flatMap((d) => d.communes.map((c) => adresseCommune(c.code, c.nom))),
-    "/communes/",
-  );
-}
-
-/** The groups of communes that have a SIREN (the key of their address). */
-export async function parametresGroupements(): Promise<{ cle: string }[]> {
-  if (!sitePublic()) return [];
-  const lus = await territoires();
-  return cles(
-    (lus?.departements ?? []).flatMap((d) =>
-      d.groupements.flatMap((g) => (g.siren === null ? [] : [adresseGroupement(g.siren, g.nom)])),
-    ),
-    "/groupements/",
   );
 }
