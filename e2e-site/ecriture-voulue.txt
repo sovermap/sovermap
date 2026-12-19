@@ -1,14 +1,19 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 18/12/2026 : le titre de chaque section porte un trait d’encre court au-dessus d’un grand titre, sans filet dessous (voulu, choix du
-# propriétaire du 18/12/2026, « Chapitres »). Mesuré contre main : l’accueil, les données, la qualité et la radiographie changent ;
-# les deux pages de liste (ministères, sociétés) ne changent pas.
+# 19/12/2026 : à 1280 px, l’en-tête et le pied vont d’un bord à l’autre de l’écran (voulu, choix du propriétaire du 19/12/2026,
+# « Une colonne large ») : les douze pages comparées changent de hauteur et de bords ; la page Qualité est aussi refaite à
+# 360 px (elle ne garde que ce qu’un lecteur utilise). Mesuré contre main, build local de production, Edge : à 360 px, les dix
+# autres pages sont identiques pixel pour pixel.
 /
 /en
 /donnees
 /en/donnees
-/qualite
-/en/qualite
+/ministeres
+/en/ministeres
+/societes
+/en/societes
 /radiographie/service.example
 /en/radiographie/service.example
+/qualite
+/en/qualite

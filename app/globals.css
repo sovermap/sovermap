@@ -160,10 +160,19 @@
 @layer components {
   .coque {
     --marge: max(16px, env(safe-area-inset-left));
+    /* The margin of the header and the footer: the page's own below 62 rem; on a computer the bar and the foot go from
+       one edge of the screen to the other, the same margin on both sides (owner's choice of 19/12/2026, chantier 9, F). */
+    --marge-bord: var(--marge);
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
     overflow-x: clip;
+  }
+
+  @media (min-width: 62rem) {
+    .coque {
+      --marge-bord: clamp(1.5rem, 3.5vw, 5rem);
+    }
   }
 
   .evitement {
@@ -190,8 +199,8 @@
     gap: 0 1.5rem;
     align-items: center;
     min-height: 3.5rem;
-    /* The wordmark starts where the page's title starts: the same grid as .contenu, whatever the width of the screen. */
-    padding: 0.5rem max(var(--marge), calc((100% - 72rem) / 2 + var(--marge)));
+    /* From edge to edge: the wordmark on the left, the search and the languages on the right, the same margin each side. */
+    padding: 0.5rem var(--marge-bord);
     border-bottom: 1px solid var(--color-trait-fort);
   }
 
@@ -569,7 +578,7 @@
     position: absolute;
     z-index: 25;
     top: calc(100% + 6px);
-    inset-inline-end: max(var(--marge), calc((100% - 72rem) / 2 + var(--marge)));
+    inset-inline-end: var(--marge-bord);
     inline-size: min(32rem, calc(100% - 2 * var(--marge)));
     max-block-size: min(34rem, calc(100dvh - 7rem));
     overflow-y: auto;
@@ -887,9 +896,10 @@
     justify-content: center;
     gap: 1.25rem;
     width: 100%;
-    /* One column of content, centred on the page, for every family of pages (owner's decision of 18/12/2026, replacing the
-       single left edge of chantier 8): 42 rem of text to read in (its two margins come on top); a page of tables and maps
-       (.contenu-large, below) takes 72 rem. Nothing sits at the side of it, no contents list included. */
+    /* One column of content, centred on the page, for every family of pages (owner's decisions of 18/12/2026, then of
+       19/12/2026): below 62 rem a page of text reads in 42 rem (its two margins come on top); from 62 rem, on a computer,
+       every page takes 72 rem, the width of the lists and the maps (the rule just after). Nothing sits at the side of it,
+       no contents list included. */
     max-width: calc(42rem + 2 * var(--marge));
     margin: 0 auto;
     padding: 4rem var(--marge);
@@ -970,7 +980,7 @@
   }
 
   .pied {
-    padding: 1.5rem max(var(--marge), calc((100% - 72rem) / 2 + var(--marge))) calc(1.5rem + env(safe-area-inset-bottom));
+    padding: 1.5rem var(--marge-bord) calc(1.5rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--color-trait-fort);
     box-shadow: inset 0 1px 0 var(--color-gravure);
     font-size: var(--text-sm);
@@ -979,6 +989,32 @@
 
   .pied p {
     margin: 0.25rem 0;
+  }
+
+  /* A computer: the wordmark on the left, the links in the middle, the line of independence on the right, on one row. */
+  @media (min-width: 62rem) {
+    .pied {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0 3rem;
+    }
+
+    .pied > :first-child {
+      grid-column: 1;
+    }
+
+    .pied > .pied-liens {
+      grid-column: 2;
+      justify-content: center;
+      max-inline-size: 52rem;
+      margin: 0;
+    }
+
+    .pied > :last-child {
+      grid-column: 3;
+      text-align: end;
+    }
   }
 
   /* The links to the text pages (part E), behind an open door: a wrapping row, never a horizontal scroll. */
@@ -1759,6 +1795,49 @@
     padding-top: 1rem;
     border-top: 1px solid var(--color-trait);
     font-size: var(--text-sm);
+  }
+
+  /* A computer, from 62 rem (owner's choice A of 19/12/2026, chantier 9, F): every page takes the 72 rem of the lists and the
+     maps, the same edges as the ministries' page. A page of text keeps ONE column, across the whole width; its text grows
+     with the screen, from 17 to 22 px, so that the line stays readable, and its contents run on three columns. A page of
+     figures puts the name of a row and its value side by side, not at the two ends of a line 70 rem long. Nothing else
+     changes, and nothing at all below 62 rem. */
+  @media (min-width: 62rem) {
+    .contenu {
+      max-width: 72rem;
+    }
+
+    .contenu:not(.contenu-large) .chapo,
+    .contenu:not(.contenu-large) .texte-section p,
+    .contenu:not(.contenu-large) .texte-section li {
+      font-size: clamp(1.0625rem, 0.75rem + 0.5vw, 1.375rem);
+      line-height: 1.65;
+    }
+
+    .contenu:not(.contenu-large) .texte-section li {
+      max-width: none;
+    }
+
+    .contenu:not(.contenu-large) .texte-sommaire ol {
+      columns: 3;
+      column-gap: 3rem;
+    }
+
+    .contenu:not(.contenu-large) .texte-sommaire li {
+      max-width: none;
+      break-inside: avoid;
+    }
+
+    .contenu:not(.contenu-large) .releve-ligne {
+      display: grid;
+      grid-template-columns: minmax(14rem, 22rem) 1fr;
+      justify-content: start;
+      gap: 0.25rem 2rem;
+    }
+
+    .contenu:not(.contenu-large) .releve-ligne dd {
+      text-align: start;
+    }
   }
 
   .texte-sources:has(> h2) {

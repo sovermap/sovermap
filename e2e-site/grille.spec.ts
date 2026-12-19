@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
-// One column of content, centred, for every family of pages, and the language switch drawn straight (decision of 18/12/2026),
-// on the made-up published state of scripts/donnees-essai.ts.
+// One column of content, centred, for every family of pages, the same width on all of them, the bar and the foot from one edge
+// of the screen to the other, and the language switch drawn straight (decisions of 18/12/2026 and of 19/12/2026, « Une colonne
+// large »), on the made-up published state of scripts/donnees-essai.ts.
 //
 // The column: the content of each page (its title, its text, its tables and maps) sits in one block, centred on the page at
-// 1366, 1920 and 2560 px, and nothing sits at the side of it: no contents list. A page of text reads in a narrow column; a
-// page of tables and maps is wider; both are centred. The home page (the globe and its question) draws its own first screen.
+// 1366, 1920 and 2560 px, and nothing sits at the side of it: no contents list. On a computer every page, of text or of
+// tables and maps, takes the 72 rem of the ministries' page: the same left and right edges. The home page (the globe and its
+// question) draws its own first screen. The header and the footer go from edge to edge, the same margin on both sides.
 
 const PAGES_DE_LA_COLONNE: [string, string][] = [
   ...PAGES.filter(([chemin]) => chemin !== "/"),
@@ -21,8 +23,37 @@ for (const largeur of [1366, 1920, 2560]) {
     test.skip(testInfo.project.use.hasTouch === true, "la colonne de l'ordinateur");
     test.setTimeout(240_000);
     await page.setViewportSize({ width: largeur, height: 900 });
+    // The edges of the ministries' page: the good width, which every other page takes (owner's choice of 19/12/2026).
+    await page.goto("/ministeres");
+    const reference = await page.evaluate(() => {
+      const r = document.querySelector<HTMLElement>("main.contenu")!.getBoundingClientRect();
+      return { g: r.left, d: r.right };
+    });
     for (const [chemin] of PAGES_DE_LA_COLONNE) {
       await page.goto(chemin);
+      // The bar and the foot: from edge to edge, the same margin on both sides, wider than the column.
+      const bords = await page.evaluate(() => {
+        const vue = document.documentElement.getBoundingClientRect().width;
+        const gauche = (s: string) => document.querySelector(s)?.getBoundingClientRect().left ?? NaN;
+        const droite = (s: string) => {
+          const tous = document.querySelectorAll(s);
+          return tous.length === 0 ? NaN : (tous[tous.length - 1] as Element).getBoundingClientRect().right;
+        };
+        return {
+          vue,
+          barreG: gauche(".entete .logo"),
+          barreD: droite(".entete .navigation-barre .langue"),
+          piedG: gauche(".pied .pied-marque"),
+          piedD: droite(".pied > :last-child"),
+          colonneG: document.querySelector<HTMLElement>("main.contenu")!.getBoundingClientRect().left,
+        };
+      });
+      expect(Math.abs(bords.barreG - (bords.vue - bords.barreD)), `${chemin} : la barre, mêmes marges`).toBeLessThanOrEqual(
+        2,
+      );
+      expect(Math.abs(bords.piedG - (bords.vue - bords.piedD)), `${chemin} : le pied, mêmes marges`).toBeLessThanOrEqual(2);
+      expect(bords.barreG, `${chemin} : la barre va plus loin que la colonne`).toBeLessThan(bords.colonneG);
+      expect(bords.piedG, `${chemin} : le pied va plus loin que la colonne`).toBeLessThan(bords.colonneG);
       const m = await page.evaluate(() => {
         const contenu = document.querySelector<HTMLElement>("main.contenu");
         if (contenu === null) return null;
@@ -69,7 +100,10 @@ for (const largeur of [1366, 1920, 2560]) {
         Math.abs((m.contenu.g + m.contenu.d) / 2 - m.vue / 2),
         `${chemin} : la boîte du contenu`,
       ).toBeLessThanOrEqual(1);
-      // Never wider than the wide column (72 rem = 1152 px).
+      // The same edges as the ministries' page, on every page: 72 rem = 1152 px, the two margins included.
+      expect(Math.abs(m.contenu.g - reference.g), `${chemin} : le bord gauche, comme les ministères`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.contenu.d - reference.d), `${chemin} : le bord droit, comme les ministères`).toBeLessThanOrEqual(1);
+      // Never wider than the wide column.
       expect(m.droite - m.gauche, `${chemin} : la largeur de la colonne`).toBeLessThanOrEqual(1153);
       // The title, the trail and the freshness line keep to the column: the text is not left of them nor they of it.
       for (const e of m.entetes) {

@@ -100,6 +100,10 @@ for (const langue of ["fr", "en"] as const) {
     baseURL,
   }) => {
     const { etrangeres, erreurs } = surveiller(page, new URL(baseURL ?? "http://127.0.0.1:3101").origin);
+    // This test is about what a choice does to the framing, not about the animation of it: the page writes the final framing
+    // at once. A software-drawn browser (the CI, a headless one) can stall for half a second in the last frames of the
+    // animation, and two equal readings in a row then pass for a map that has stopped.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(racine);
     await pret(page);
     await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(t.carte.regions);

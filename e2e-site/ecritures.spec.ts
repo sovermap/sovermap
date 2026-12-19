@@ -33,12 +33,14 @@ const CONTROLES: Record<string, Controle[]> = {
   ],
   "/donnees": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
-    { quoi: "un nom de fichier", selecteur: "main li .valeur", famille: "mono", taille: "17px", graisse: "400" },
+    // The text of a page of text grows with the screen on a computer (owner's choice of 19/12/2026, « Une colonne large »):
+    // 17 px on a phone, 18.4 px at 1280 px, 22 px at most.
+    { quoi: "un nom de fichier", selecteur: "main li .valeur", famille: "mono", taille: "18.4px", graisse: "400" },
     {
       quoi: "le texte à côté du nom de fichier",
       selecteur: "main li:has(.valeur)",
       famille: "texte",
-      taille: "17px",
+      taille: "18.4px",
       graisse: "400",
     },
   ],
