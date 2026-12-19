@@ -4774,6 +4774,27 @@ describe("the companies' referential, version 0.22, lot 20 (corrections of truth
     expect(fiche("dif-value-add-iv")?.note).toContain("DIF Management");
   });
 
+  it("gives Casino, La Poste, the Caisse des dépôts and Groupe ISA the record of GLEIF as a second producer of their identity", () => {
+    for (const cle of ["casino", "la-poste", "caisse-des-depots", "groupe-isa"]) {
+      const lei = (societes.societes[cle] as { lei?: string } | undefined)?.lei;
+      expect(lei, `${cle} : un LEI écrit`).toMatch(/^[0-9A-Z]{20}$/);
+      expect(hotes(cle, "sources"), `${cle} : deux producteurs d'identité`).toEqual([
+        "recherche-entreprises.api.gouv.fr",
+        "search.gleif.org",
+      ]);
+      const gleif = (fiche(cle)?.sources ?? []).filter(estGleif);
+      expect(gleif.map((x) => x.url), `${cle} : la fiche de son propre LEI`).toEqual([
+        `https://search.gleif.org/#/record/${lei}`,
+      ]);
+      // The same SIREN in both records: the registry's search and the record's own title.
+      const sirene = (fiche(cle)?.sources ?? [])[0]?.url.split("q=")[1];
+      expect(gleif[0]?.titre, `${cle} : le même SIREN`).toContain(`SIREN ${sirene}`);
+    }
+    // Their links are not touched: the identity is the only thing a second record settles.
+    expect(fiche("casino")?.mere).toBe("france-retail-holdings");
+    expect(hotes("groupe-isa", "sources_mere")).toEqual(["api.gleif.org"]);
+  });
+
   it("links Owentis to OzInvest by the presidency read at Sirene, Ozitem Développement being ceased since 03/12/2026", () => {
     const owentis = fiche("owentis");
     expect(owentis?.mere).toBe("ozinvest");

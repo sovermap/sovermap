@@ -8265,6 +8265,11 @@
           "titre": "Sirene : CASINO, GUICHARD-PERRACHON, SA, SIREN 554501171, siège à Saint-Étienne (42000), active",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=554501171",
           "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : CASINO, GUICHARD-PERRACHON, SIREN 554501171, siège à Saint-Étienne (France), LEI actif, mis à jour le 09/09/2026",
+          "url": "https://search.gleif.org/#/record/969500VHL8F83GBL6L29",
+          "lu_le": "2026-12-19"
         }
       ],
       "sources_mere": [
@@ -8308,6 +8313,11 @@
           "titre": "Sirene : LA POSTE, SA, SIREN 356000000, siège à Paris (75015), active",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=356000000",
           "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : LA POSTE, SIREN 356000000, siège à Paris (France), LEI actif, mis à jour le 12/05/2026",
+          "url": "https://search.gleif.org/#/record/9695000YG7TR7PAP0L59",
+          "lu_le": "2026-12-19"
         }
       ],
       "sources_mere": [
@@ -8330,6 +8340,11 @@
           "titre": "Sirene : CAISSE DES DEPOTS ET CONSIGNATIONS, SIREN 180020026, siège à Paris, active",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=180020026",
           "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : CAISSE DES DEPOTS ET CONSIGNATIONS, SIREN 180020026, siège à Paris (France), LEI actif, mis à jour le 18/03/2026",
+          "url": "https://search.gleif.org/#/record/969500Q2PFTTP0Y5QL44",
+          "lu_le": "2026-12-19"
         }
       ],
       "sources_mere": [
@@ -8416,6 +8431,11 @@
           "titre": "Sirene : GROUPE - ISA (GROUPE ISAGRI), SAS, SIREN 379163546, siège à Tillé (60000), active",
           "url": "https://recherche-entreprises.api.gouv.fr/search?q=379163546",
           "lu_le": "2026-12-14"
+        },
+        {
+          "titre": "GLEIF : GROUPE - ISA, SIREN 379163546, siège à Tillé (France), LEI actif, mis à jour le 16/02/2026",
+          "url": "https://search.gleif.org/#/record/969500XAUJ8B65D2FW58",
+          "lu_le": "2026-12-19"
         }
       ],
       "sources_mere": [
