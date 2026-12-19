@@ -155,7 +155,7 @@ export const corrections: PageDeTexte = soignee({
   court: "Signaler une erreur",
   titre: "Signaler une erreur",
   description: `Une donnée de Sovermap vous semble fausse${NBSP}? Comment la signaler, ce qui se passe ensuite, et le droit de réponse.`,
-  chapo: `Sovermap peut se tromper${NBSP}: une source en retard, une société mal rattachée à sa maison mère, un site mal classé. Signalez-le${NBSP}: chaque signalement est lu, et chaque correction est datée.`,
+  chapo: `Sovermap peut se tromper${NBSP}: une source en retard, une société mal rattachée à sa maison mère, un site mal classé. Signalez-le${NBSP}: chaque correction est datée, et aucun délai de réponse n’est garanti.`,
   sections: [
     {
       titre: "Comment signaler",
@@ -184,7 +184,7 @@ export const corrections: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["Le signalement est lu, et confronté aux sources de la couche concernée."],
+            ["Un signalement attend qu’une personne le lise, sans délai garanti ; il est alors confronté aux sources de la couche concernée."],
             ["Si l’erreur est confirmée, la donnée est corrigée à la collecte suivante, et la correction est datée."],
             [
               `Si la règle elle-même est en cause, la méthode change de version, et ce jour-là est marqué «${NBSP}règles nouvelles${NBSP}».`,
@@ -341,12 +341,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Une décision de la cour de surveillance du renseignement étranger (FISC) datée du 17 mars 2026 a permis à la collecte de continuer un an de plus ; les approbations de la cour arrivent à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
+            "Une décision de la cour de surveillance du renseignement étranger (FISC) datée du 17 mars 2026 a permis à la collecte de continuer un an de plus ; au 16 décembre 2026, les approbations de la cour devaient arriver à échéance le 17 mars 2027 (Nextgov, 16 décembre 2026).",
           ],
         },
         {
           paragraphe: [
-            "Le 16 décembre 2026, la Chambre des représentants a voté, par 333 voix contre 88, un texte qui prolonge la section 702 jusqu’au 17 juin 2027 ; ce texte devait ensuite être examiné par le Sénat (Associated Press et Nextgov, 16 décembre 2026).",
+            "Le 16 décembre 2026, la Chambre des représentants a voté, par 333 voix contre 88, un texte prévoyant de prolonger la section 702 jusqu’au 17 juin 2027 ; ce texte devait ensuite être examiné par le Sénat (Associated Press et Nextgov, 16 décembre 2026).",
           ],
         },
         {
@@ -516,7 +516,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le règlement sur les données interdit les frais de changement de fournisseur de cloud à compter du 12 janvier 2027 ; jusqu’à cette date, ils peuvent être facturés (Arcep, communiqué du 2 juillet 2026).",
+            "Le règlement sur les données interdit les frais de changement de fournisseur de cloud à compter du 12 janvier 2027 ; avant cette date, ils pouvaient être facturés (Arcep, communiqué du 2 juillet 2026).",
           ],
         },
         {
@@ -526,7 +526,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 18 novembre 2025, la Commission européenne a lancé trois enquêtes de marché sur le cloud au titre de la loi sur les marchés numériques : elles examinent si Amazon Web Services et Microsoft Azure doivent être désignés contrôleurs d’accès, et si les obligations de cette loi conviennent au cloud (Commission européenne, page du 18 novembre 2025).",
+            "Le 18 novembre 2025, la Commission européenne a lancé trois enquêtes de marché sur le cloud au titre de la loi sur les marchés numériques, pour examiner si Amazon Web Services et Microsoft Azure doivent être désignés contrôleurs d’accès, et si les obligations de cette loi conviennent au cloud (Commission européenne, page du 18 novembre 2025).",
           ],
         },
         {
@@ -536,7 +536,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure contrôleurs d’accès au titre de la loi sur les marchés numériques ; elle écrit que ce sont les deux plus grands fournisseurs de cloud de l’Union et que des fonctions techniques propriétaires rendent difficile le changement de fournisseur ; les deux entreprises ont six mois pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, communiqué de presse IP/26/2704, 8 décembre 2026).",
+            "Le 8 décembre 2026, la Commission a désigné Amazon Web Services et Microsoft Azure contrôleurs d’accès au titre de la loi sur les marchés numériques ; elle écrit que ce sont les deux plus grands fournisseurs de cloud de l’Union et que des fonctions techniques propriétaires rendent difficile le changement de fournisseur ; les deux entreprises avaient six mois pour mettre leurs services en conformité avec les obligations de cette loi (Commission européenne, communiqué de presse IP/26/2704, 8 décembre 2026).",
           ],
         },
       ],
@@ -670,6 +670,11 @@ export const pourquoi: PageDeTexte = soignee({
         {
           paragraphe: [
             "Qu’une société ait au moins une offre qualifiée SecNumCloud ne veut pas dire que ce site l’utilise : la qualification porte sur un service.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Chaque fait de cette page est écrit à la date de sa source. Le site ne suit pas la suite des textes cités, comme celle du texte voté par la Chambre des représentants le 16 décembre 2026 : ce qui a changé depuis ne s’y lit pas.",
           ],
         },
         {
