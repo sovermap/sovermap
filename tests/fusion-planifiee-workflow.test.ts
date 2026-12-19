@@ -7,6 +7,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  dansLaFenetreDeFusion,
+  DEBUT_DE_LA_FENETRE_MINUTES,
+  FIN_DE_LA_FENETRE_MINUTES,
+} from "../scripts/fusion/regles.mjs";
 
 /** Is there a bash here? The CI's runner has one. */
 const bashDisponible = (): boolean => {
@@ -71,7 +76,7 @@ describe("the planned merge of Dependabot", () => {
     expect(lire).toContain("run: node scripts/fusion/tour.mjs");
     expect(lire).not.toMatch(/npm (ci|install)|npx/);
     expect(lire).toContain("GH_TOKEN: ${{ github.token }}");
-    for (const sortie of ["fusionner", "relancer", "fermer"]) {
+    for (const sortie of ["fusionner", "relancer", "fermer", "desarmer"]) {
       expect(lire).toContain(`${sortie}: \${{ steps.tour.outputs.${sortie} }}`);
     }
   });
@@ -80,10 +85,12 @@ describe("the planned merge of Dependabot", () => {
     expect(droits("fusionner")).toEqual(["contents: write", "pull-requests: write"]);
     expect(droits("relancer")).toEqual(["actions: write"]);
     expect(droits("fermer")).toEqual(["pull-requests: write"]);
+    expect(droits("desarmer")).toEqual(["pull-requests: write"]);
     for (const [nom, liste] of [
       ["fusionner", "fusionner"],
       ["relancer", "relancer"],
       ["fermer", "fermer"],
+      ["desarmer", "desarmer"],
     ] as const) {
       expect(travail(nom)).toContain("needs: lire");
       expect(travail(nom)).toContain(`if: needs.lire.result == 'success' && needs.lire.outputs.${liste} != '[]'`);
@@ -96,23 +103,61 @@ describe("the planned merge of Dependabot", () => {
 
   it("merges in squash, the head that was read only, with a fixed message, after checking what it was handed", () => {
     const fusionner = travail("fusionner");
-    expect(workflow.match(/gh pr merge/g)).toHaveLength(1);
+    expect(fusionner.match(/gh pr merge/g)).toHaveLength(1);
     expect(fusionner).toContain(
       'gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --body "$MESSAGE"',
     );
-    expect(fusionner).toContain('[[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]');
+    expect(fusionner).toContain(
+      '[[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]',
+    );
     expect(fusionner).toMatch(/MESSAGE: "Dependabot: [^"$]+"\n/);
-    expect(fusionner).not.toMatch(/--auto|--admin|--delete-branch/);
+    expect(fusionner).not.toMatch(/--auto|--admin|--delete-branch|--disable-auto/);
     // What a command receives comes from the environment, never from an expression written into it.
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
     const commandes = [...workflow.matchAll(/^ +(?:- )?run: \|\n((?: {10,}[^\n]*\n?)+)/gm)].map((m) => m[1] ?? "");
-    expect(commandes).toHaveLength(3); // the three jobs that write
+    expect(commandes).toHaveLength(4); // the four jobs that write
     for (const bloc of commandes) expect(bloc, bloc).not.toContain("${{");
+  });
+
+  it("reads the hour again in the job that merges what touches the collection, with the window's own numbers", () => {
+    const fusionner = travail("fusionner");
+    expect(fusionner).toContain('if [ "$collecte" = true ]; then');
+    expect(fusionner).toContain("minutes=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))");
+    expect(fusionner).toContain(
+      `if [ "$minutes" -ge ${FIN_DE_LA_FENETRE_MINUTES} ] && [ "$minutes" -lt ${DEBUT_DE_LA_FENETRE_MINUTES} ]; then`,
+    );
+    // The hour is read before the merge, and the merge is not made when it is wrong.
+    expect(fusionner.indexOf("date -u +%H")).toBeLessThan(fusionner.indexOf("gh pr merge"));
+  });
+
+  it("turns the automatic merge off with a single command, on numbers it checks, and says when it could not", () => {
+    const desarmer = travail("desarmer");
+    expect(desarmer.match(/gh pr merge/g)).toHaveLength(1);
+    expect(desarmer).toContain('gh pr merge "$numero" --repo "$REPO" --disable-auto');
+    expect(desarmer).toContain('[[ "$numero" =~ ^[0-9]+$ ]]');
+    expect(desarmer).toContain("jq -r '.[]' <<< \"$LISTE\"");
+    // A merge that could not be turned off is an error and ends the job in red: it is never a warning.
+    expect(desarmer).toContain("::error::La fusion automatique de la PR n° $numero n'a pas pu être retirée.");
+    expect(desarmer).toContain('exit "$echec"');
+    expect(desarmer).not.toMatch(/--squash|--match-head-commit|--body|--admin|::warning::/);
+  });
+
+  it("holds no other command that writes than the five that are named", () => {
+    const commandes = [...workflow.matchAll(/^ +(?:- )?run: \|\n((?: {10,}[^\n]*\n?)+)/gm)]
+      .map((m) => m[1] ?? "")
+      .join("\n");
+    const gh = [...commandes.matchAll(/(?<![\w:/-])gh (\S+)(?: (\S+))?/g)].map((m) => `${m[1]} ${m[2] ?? ""}`.trim());
+    expect([...new Set(gh)].sort()).toEqual(["api --method", "pr close", "pr merge", "run rerun"]);
+    // « gh pr merge »: two commands only, the squash and the disarming; no « git », no « curl », no « api » but the delete.
+    expect(commandes.match(/gh pr merge/g)).toHaveLength(2);
+    expect(commandes).not.toMatch(/\bgit |\bcurl |\bwget |\bnpm |\bnode /);
+    expect(commandes.match(/gh api --method DELETE/g)).toHaveLength(1);
+    expect(commandes.match(/gh api/g)).toHaveLength(1);
   });
 
   it("runs again with a fixed set of commands, deleting the artifact of a trial that is made whole again", () => {
     const relancer = travail("relancer");
-    expect(workflow.match(/gh run rerun/g)).toHaveLength(2);
+    expect(relancer.match(/gh run rerun/g)).toHaveLength(2);
     expect(relancer).toContain('gh run rerun "$id" --repo "$REPO" --failed');
     expect(relancer).toContain('gh run rerun "$id" --repo "$REPO" ||');
     expect(relancer).toContain('gh api --method DELETE "repos/$REPO/actions/artifacts/$artefact"');
@@ -123,14 +168,12 @@ describe("the planned merge of Dependabot", () => {
 
   it("closes with a fixed word and deletes nothing else", () => {
     const fermer = travail("fermer");
-    expect(workflow.match(/gh pr close/g)).toHaveLength(1);
+    expect(fermer.match(/gh pr close/g)).toHaveLength(1);
     expect(fermer).toContain('gh pr close "$numero" --repo "$REPO" --comment "$MOT"');
     expect(fermer).toContain('[[ "$numero" =~ ^[0-9]+$ ]]');
     expect(fermer).toMatch(/MOT: "Fermée par le robot : [^"$]+"\n/);
     expect(fermer).not.toContain("--delete-branch");
-    expect(workflow).not.toMatch(
-      /gh (api|issue|release|workflow|cache|secret|variable)\b(?! --method DELETE "repos\/\$REPO\/actions\/artifacts)/,
-    );
+    expect(fermer).not.toMatch(/gh (api|issue|release|workflow|cache|secret|variable)\b/);
   });
 
   it("has shell blocks that bash can read", () => {
@@ -147,12 +190,14 @@ describe("the planned merge of Dependabot", () => {
     const dossier = mkdtempSync(path.join(tmpdir(), "fusion-bash-"));
     const journal = path.join(dossier, "journal.txt");
     // The block of a job, with a made-up « gh » that writes its arguments down, and the plan as its input.
-    const lance = (nom: string, lignes: string[]) => {
+    const lance = (nom: string, lignes: string[], heure = "13:00") => {
       const bloc = (/ {6}- run: \|\n((?: {10,}[^\n]*\n?)+)/.exec(travail(nom))?.[1] ?? "").replace(/^ {10}/gm, "");
       expect(bloc, nom).toContain("done < <(jq ");
       const script = [
         `gh() { printf '%s\\n' "gh $*" >> "$JOURNAL"; }`,
-        bloc.replace(/done < <\(jq [^\n]*\)\s*$/, 'done <<< "$LIGNES"'),
+        // The hour of the test: « date -u +%H » and « date -u +%M », nothing else is read of the clock.
+        `date() { case "$*" in *%H*) echo "\${HEURE%%:*}" ;; *%M*) echo "\${HEURE##*:}" ;; *) return 1 ;; esac; }`,
+        bloc.replace(/done < <\(jq [^\n]*\)/, 'done <<< "$LIGNES"'),
       ].join("\n");
       writeFileSync(journal, "");
       const lu = spawnSync("bash", ["-e", "-c", script], {
@@ -164,24 +209,58 @@ describe("the planned merge of Dependabot", () => {
           MESSAGE: "m",
           MOT: "mot",
           JOURNAL: journal,
+          HEURE: heure,
           LIGNES: lignes.join("\n"),
         },
       });
       return { statut: lu.status, appels: readFileSync(journal, "utf8").split("\n").filter(Boolean) };
     };
-    expect(lance("fusionner", [`163 ${bon}`])).toEqual({
+    expect(lance("fusionner", [`163 ${bon} true`])).toEqual({
       statut: 0,
       appels: [`gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --body m`],
     });
-    for (const mauvaise of ["163 abc", `163 ${bon}; echo x`, `1x ${bon}`, `$(echo 1) ${bon}`, "163"]) {
+    for (const mauvaise of [
+      `163 abc true`,
+      `163 ${bon}; echo x true`,
+      `1x ${bon} true`,
+      `$(echo 1) ${bon} true`,
+      "163",
+      `163 ${bon}`,
+      `163 ${bon} oui`,
+      `163 ${bon} true; id`,
+    ]) {
       expect(lance("fusionner", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
     }
-    expect(lance("relancer", ["77 echecs -", "78 tout 900"])).toEqual({
+    // What touches the collection is merged in the window only, read again when the job runs, at the very minute.
+    const merge = [`gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --body m`];
+    for (const heure of ["00:00", "01:29", "12:00", "12:41", "18:41", "23:59"]) {
+      expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(true);
+      expect(lance("fusionner", [`163 ${bon} true`], heure), heure).toEqual({ statut: 0, appels: merge });
+    }
+    for (const heure of ["01:30", "02:00", "03:17", "06:41", "09:47", "11:59"]) {
+      expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(false);
+      expect(lance("fusionner", [`163 ${bon} true`], heure), heure).toEqual({ statut: 1, appels: [] });
+      // An update that touches nothing of the collection may be merged at any hour.
+      expect(lance("fusionner", [`163 ${bon} false`], heure), heure).toEqual({ statut: 0, appels: merge });
+    }
+    expect(lance("desarmer", ["163", "170"])).toEqual({
+      statut: 0,
+      appels: [
+        "gh pr merge 163 --repo exemple/depot --disable-auto",
+        "gh pr merge 170 --repo exemple/depot --disable-auto",
+      ],
+    });
+    for (const mauvaise of ["163;id", "x", "1 2", "163 true"]) {
+      expect(lance("desarmer", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
+    }
+    expect(lance("relancer", ["77 echecs -", "78 tout 900", "79 echecs 901"])).toEqual({
       statut: 0,
       appels: [
         "gh run rerun 77 --repo exemple/depot --failed",
         "gh api --method DELETE repos/exemple/depot/actions/artifacts/900",
         "gh run rerun 78 --repo exemple/depot",
+        "gh api --method DELETE repos/exemple/depot/actions/artifacts/901",
+        "gh run rerun 79 --repo exemple/depot --failed",
       ],
     });
     for (const mauvaise of ["77 jamais -", "77 echecs 9;x", "x echecs -", "77 tout"]) {

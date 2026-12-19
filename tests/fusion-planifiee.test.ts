@@ -15,10 +15,12 @@ import {
   etatDesControles,
   examinerMiseAJour,
   FERMETURE_JOURS,
+  GARDES_DE_L_ESSAI,
   GARDES_SANS_OBJET_A_L_ESSAI,
   genreDeMiseAJour,
   ID_APPLICATION_ACTIONS,
   jourAttendu,
+  LECTURE_ILLISIBLE_HEURES_MAX,
   manifesteSeulementMisAJour,
   nomDuPaquet,
   PHRASE_ESSAI_PARTIEL,
@@ -31,7 +33,7 @@ import {
   type PrAExaminer,
   type Verrou,
 } from "../scripts/fusion/regles.mjs";
-import { clientGithub, ecrireSorties, recueillir } from "../scripts/fusion/tour.mjs";
+import { clientGithub, ecrireSorties, ErreurApi, recueillir, toutesLesPages } from "../scripts/fusion/tour.mjs";
 import { PAQUETS_DE_LA_COLLECTE } from "../scripts/controle/regles.mjs";
 
 const SHA = "a".repeat(40);
@@ -299,6 +301,187 @@ describe("what an update of Dependabot changes, read from its files", () => {
     expect(refuse(avant).ok).toBe(false);
     expect(refuse({ ...avant, lockfileVersion: 4 }).ok).toBe(false);
   });
+
+  // The lock file of an update that is good, to which a trap is added: whatever the trap is, the whole update is refused.
+  const bonne = () => verrou({ "node_modules/hyparquet": entree("1.35.0"), "node_modules/next": entree("16.5.2") });
+  const avecEntree = (cle: string, valeur: unknown): Verrou => {
+    const v = bonne();
+    return { ...v, packages: { ...v.packages, [cle]: valeur } } as Verrou;
+  };
+  const sans = (cle: string): Verrou => {
+    const v = bonne();
+    const packages = { ...v.packages };
+    delete packages[cle];
+    return { ...v, packages };
+  };
+  /** The same pull request, but its « avant » holds the entry too (so that a change of it is a change). */
+  const refuseSurEntree = (cle: string, avantEntree: unknown, apresEntree: unknown) => {
+    const b = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
+    const deAvant = {
+      ...b,
+      packages: { ...b.packages, ...(avantEntree === undefined ? {} : { [cle]: avantEntree }) },
+    } as Verrou;
+    return examinerMiseAJour({
+      fichiers: FICHIERS,
+      manifeste: { avant: manifeste({ hyparquet: "1.34.2" }), apres: manifeste({ hyparquet: "1.35.0" }) },
+      verrou: { avant: deAvant, apres: avecEntree(cle, apresEntree) },
+    });
+  };
+  const bundle = { version: "1.0.0", inBundle: true };
+
+  it("refuses the whole update for one entry that is not a plain package of node_modules, wherever it is", () => {
+    const lien = { version: "1.0.0", resolved: "vendor/evil", link: true };
+    for (const [cle, valeur] of [
+      ["vendor/evil", entree("1.0.0")], // a workspace, a link's target: not a package of node_modules
+      ["node_modules/", entree("1.0.0")],
+      ["node_modules/a/../../x", entree("1.0.0")],
+      ["packages/a/node_modules/x", entree("1.0.0")],
+      ["node_modules/lien", lien],
+      ["node_modules/vide", null],
+      ["node_modules/texte", "1.0.0"],
+      ["node_modules/liste", [entree("1.0.0")]],
+      ["node_modules/sans-version", { resolved: "https://registry.npmjs.org/x/-/x-1.0.0.tgz", integrity: "sha512-x" }],
+      ["node_modules/version-nombre", { ...entree("1.0.0"), version: 1 }],
+      ["node_modules/adresse-nombre", { ...entree("1.0.0"), resolved: 42 }],
+      [
+        "node_modules/sans-empreinte",
+        { version: "1.0.0", resolved: "https://registry.npmjs.org/sans-empreinte/-/sans-empreinte-1.0.0.tgz" },
+      ],
+      ["node_modules/vieille-empreinte", { ...entree("1.0.0"), integrity: "sha1-abc" }],
+    ] as const) {
+      const lu = refuse(avecEntree(cle, valeur));
+      expect(lu.ok, cle).toBe(false);
+    }
+    // The root of the lock file and its other fields may only repeat the manifest.
+    expect(refuse({ ...bonne(), name: "autre" } as Verrou).ok).toBe(false);
+    expect(refuse({ ...bonne(), requires: false } as Verrou).ok).toBe(false);
+    expect(
+      refuse({ ...bonne(), packages: { ...bonne().packages, "": { version: "0.1.0", engines: { node: "99" } } } }).ok,
+    ).toBe(false);
+    expect(refuse({ lockfileVersion: 3 } as Verrou).ok).toBe(false);
+  });
+
+  it("leaves alone an entry of an odd key that is exactly the same before and after, and refuses one that changed", () => {
+    const etranger = { version: "1.0.0", resolved: "vendor/evil", link: true };
+    const v = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
+    const sur = bonne();
+    const pareil = {
+      avant: { ...v, packages: { ...v.packages, "vendor/evil": etranger } } as Verrou,
+      apres: { ...sur, packages: { ...sur.packages, "vendor/evil": etranger } } as Verrou,
+    };
+    expect(
+      examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: { avant: manifeste({ hyparquet: "1.34.2" }), apres: manifeste({ hyparquet: "1.35.0" }) },
+        verrou: pareil,
+      }),
+    ).toMatchObject({ ok: true });
+    const change = {
+      ...pareil,
+      apres: {
+        ...pareil.apres,
+        packages: { ...pareil.apres.packages, "vendor/evil": { ...etranger, version: "1.0.1" } },
+      } as Verrou,
+    };
+    expect(
+      examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: { avant: manifeste({ hyparquet: "1.34.2" }), apres: manifeste({ hyparquet: "1.35.0" }) },
+        verrou: change,
+      }),
+    ).toMatchObject({ ok: false, raison: "une entrée du verrou n'est pas un paquet de node_modules" });
+  });
+
+  it("tells a removed entry from a changed one: a removal is a line of its own, with no archive to fetch", () => {
+    expect(refuse(sans("node_modules/next"))).toMatchObject({ ok: true });
+    expect(changementsDuVerrou(avant, sans("node_modules/next")).find((l) => l.nom === "next")).toMatchObject({
+      supprime: true,
+      apres: null,
+      anomalie: null,
+    });
+    // A package of the collection that goes away is still a change of the collection.
+    const b = verrou({ "node_modules/hyparquet": entree("1.35.0"), "node_modules/next": entree("16.5.2") });
+    const avecDns = { ...b, packages: { ...b.packages, "node_modules/dns-packet": entree("5.6.1") } } as Verrou;
+    const lignes = changementsDuVerrou(avecDns, b);
+    expect(lignes.find((l) => l.nom === "dns-packet")).toMatchObject({ supprime: true, ajoute: false, apres: null });
+    expect(
+      examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: { avant: manifeste({ hyparquet: "1.34.2" }), apres: manifeste({ hyparquet: "1.35.0" }) },
+        verrou: { avant: avecDns, apres: b },
+      }),
+    ).toMatchObject({ ok: true, collecte: true });
+    expect(changementsDuVerrou(avant, bonne()).find((l) => l.nom === "hyparquet")).toMatchObject({
+      supprime: false,
+      ajoute: false,
+      anomalie: null,
+    });
+  });
+
+  it("sees a change of any field of an entry, not of its version alone", () => {
+    const sain = {
+      version: "1.34.2",
+      resolved: "https://registry.npmjs.org/a/-/a-1.34.2.tgz",
+      integrity: "sha512-abc",
+    };
+    expect(changementsDuVerrou(verrou({ "node_modules/a": sain }), verrou({ "node_modules/a": { ...sain } }))).toEqual(
+      [],
+    );
+    // Same version, but another archive, a link, a bundle flag, an install script, another hash: each is refused.
+    for (const [champ, valeur] of [
+      ["resolved", "https://registry.npmjs.org/a/-/a-9.9.9.tgz"],
+      ["link", true],
+      ["inBundle", true],
+      ["hasInstallScript", true],
+      ["integrity", "sha512-autre"],
+      ["engines", { node: ">=99" }],
+    ] as const) {
+      const lignes = changementsDuVerrou(
+        verrou({ "node_modules/a": sain }),
+        verrou({ "node_modules/a": { ...sain, [champ]: valeur } }),
+      );
+      expect(lignes, champ).toHaveLength(1);
+      expect(refuseSurEntree("node_modules/a", sain, { ...sain, [champ]: valeur }), champ).toMatchObject({
+        ok: false,
+        raison: "un paquet change sans changer de version",
+      });
+    }
+    // Where the package is needed (dev, optional, peer) may move without its version moving.
+    expect(refuseSurEntree("node_modules/a", { ...sain, dev: true }, sain)).toMatchObject({ ok: true });
+    expect(refuseSurEntree("node_modules/a", sain, { ...sain, peer: true })).toMatchObject({ ok: true });
+  });
+
+  it("takes a package that is bundled in another's archive only with no address and no hash of its own", () => {
+    expect(refuse(avecEntree("node_modules/next/node_modules/enfant", bundle))).toMatchObject({ ok: true });
+    for (const extra of [
+      { resolved: "https://registry.npmjs.org/enfant/-/enfant-1.0.0.tgz" },
+      { integrity: "sha512-x" },
+      { resolved: "https://exemple.invalid/enfant.tgz" },
+    ]) {
+      const lu = refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, ...extra }));
+      expect(lu).toMatchObject({ ok: false, raison: "un paquet embarqué porte une adresse" });
+    }
+    expect(refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, inBundle: "oui" })).ok).toBe(false);
+    // Said bundled, but it brings an install script of its own: refused like any other.
+    expect(
+      refuse(avecEntree("node_modules/next/node_modules/enfant", { ...bundle, hasInstallScript: true })),
+    ).toMatchObject({ ok: false, raison: "un paquet nouveau a un script d'installation" });
+  });
+
+  it("counts a new minor version below 1.0 as a major one: it breaks, as esbuild's does", () => {
+    expect(genreDeMiseAJour("0.28.2", "0.29.0")).toBe("majeure");
+    expect(genreDeMiseAJour("0.28.2", "0.28.3")).toBe("corrective");
+    expect(genreDeMiseAJour("0.28.2", "0.27.9")).toBe("inconnu");
+    expect(genreDeMiseAJour("1.28.2", "1.29.0")).toBe("mineure");
+    const apres = verrou({ "node_modules/esbuild": entree("0.29.0"), "node_modules/next": entree("16.5.2") });
+    const avantEsbuild = verrou({ "node_modules/esbuild": entree("0.28.2"), "node_modules/next": entree("16.5.2") });
+    const lu = examinerMiseAJour({
+      fichiers: FICHIERS,
+      manifeste: { avant: manifeste({ esbuild: "0.28.2" }), apres: manifeste({ esbuild: "0.29.0" }) },
+      verrou: { avant: avantEsbuild, apres },
+    });
+    expect(lu).toMatchObject({ ok: false, raison: "une version majeure", genre: "majeure" });
+  });
 });
 
 const controle = (nom: string, conclusion: string | null, extra: Record<string, unknown> = {}) => ({
@@ -385,17 +568,14 @@ describe("the checks that main requires", () => {
 });
 
 const rapport = (gardes: { nom: string; ok: boolean }[]) => ({ date: "2026-12-19", publiable: false, gardes });
-const BONNES_GARDES = [
-  { nom: "collecte menée à son terme", ok: true },
-  { nom: "échecs non confirmés sous 2 %", ok: true },
-  { nom: "témoins concordants", ok: true },
-];
+const BONNES_GARDES = GARDES_DE_L_ESSAI.map((nom) => ({ nom, ok: true }));
 const TRAVAUX_VERTS = TRAVAUX_DE_L_ESSAI.map((nom) => ({ name: nom, conclusion: "success" }));
 const run = (extra: Record<string, unknown> = {}) => ({
   id: 77,
   run_attempt: 1,
   status: "completed",
   conclusion: "success",
+  updated_at: "2026-12-19T11:00:00Z",
   ...extra,
 });
 const essai = (extra: Partial<Parameters<typeof etatDeLEssai>[0]> = {}) =>
@@ -404,6 +584,7 @@ const essai = (extra: Partial<Parameters<typeof etatDeLEssai>[0]> = {}) =>
     jobs: TRAVAUX_VERTS,
     artefact: { id: 900, expired: false },
     lecture: { rapport: rapport(BONNES_GARDES), resume: "## Collecte du 2026-12-19 (essai)\n" },
+    maintenant: utc("2026-12-19T13:00:00"),
     ...extra,
   });
 
@@ -418,6 +599,24 @@ describe("the trial of the collection, for the exact commit of a pull request", 
     expect(essai({ lecture: { rapport: sansTemoins, resume: "" } }).etat).toBe("vert");
     const rouge = rapport(BONNES_GARDES.map((g) => (g.nom.startsWith("échecs") ? { ...g, ok: false } : g)));
     expect(essai({ lecture: { rapport: rouge, resume: "" } })).toMatchObject({ etat: "rouge", artefact: 900 });
+  });
+
+  it("wants every guard of the collection in the report: a report that lacks one is no proof", () => {
+    // One guard only, though green, is not the report of a whole trial (the old rule took any list that was not empty).
+    const une = rapport([{ nom: "collecte menée à son terme", ok: true }]);
+    expect(essai({ lecture: { rapport: une, resume: "" } })).toMatchObject({
+      etat: "rouge",
+      raison: "un garde-fou attendu manque au rapport de l'essai",
+    });
+    for (const absente of GARDES_DE_L_ESSAI.filter((nom) => !GARDES_SANS_OBJET_A_L_ESSAI.includes(nom))) {
+      const sans = rapport(BONNES_GARDES.filter((g) => g.nom !== absente));
+      expect(essai({ lecture: { rapport: sans, resume: "" } }).etat, absente).toBe("rouge");
+    }
+    // The witnesses may be absent as well as red; a guard that is not in the list but is red still counts.
+    const sansTemoins = rapport(BONNES_GARDES.filter((g) => g.nom !== "témoins concordants"));
+    expect(essai({ lecture: { rapport: sansTemoins, resume: "" } }).etat).toBe("vert");
+    const inconnue = rapport([...BONNES_GARDES, { nom: "une garde nouvelle", ok: false }]);
+    expect(essai({ lecture: { rapport: inconnue, resume: "" } }).etat).toBe("rouge");
   });
 
   it("is not a proof when it stopped at its deadline (the partial trial), whatever its guards say", () => {
@@ -438,8 +637,35 @@ describe("the trial of the collection, for the exact commit of a pull request", 
     expect(essai({ run: run({ conclusion: "cancelled" }) }).etat).toBe("echec");
     expect(essai({ artefact: { id: 900, expired: true } }).etat).toBe("expire");
     expect(essai({ artefact: null }).etat).toBe("expire");
-    expect(essai({ lecture: null }).etat).toBe("rouge");
     expect(essai({ lecture: { rapport: { gardes: [] }, resume: "" } }).etat).toBe("rouge");
+    // A report that downloads but that is no report: red, the trial is made again.
+    expect(essai({ lecture: { rapport: null, resume: "" } }).etat).toBe("rouge");
+    expect(essai({ lecture: { rapport: rapport(BONNES_GARDES), resume: null } }).etat).toBe("rouge");
+  });
+
+  it("keeps the artifact of a run that failed, for it to be deleted before the run is made again", () => {
+    const rate = essai({ run: run({ conclusion: "failure" }), artefact: { id: 901, expired: false } });
+    expect(rate).toMatchObject({ etat: "echec", artefact: 901 });
+    expect(essai({ run: run({ conclusion: "failure" }), artefact: { id: 901, expired: true } })).toMatchObject({
+      etat: "echec",
+      artefact: null,
+    });
+    expect(essai({ run: run({ conclusion: "failure" }), artefact: null })).toMatchObject({ artefact: null });
+  });
+
+  it("reads a report that cannot be downloaded again at the next turn, and as red only after 18 hours", () => {
+    expect(LECTURE_ILLISIBLE_HEURES_MAX).toBe(18);
+    // The run ended at 11:00 UTC: at 13:00 it is two hours old.
+    expect(essai({ lecture: null })).toMatchObject({ etat: "illisible", id: 77, tentative: 1, artefact: 900 });
+    expect(essai({ lecture: undefined }).etat).toBe("illisible");
+    expect(essai({ lecture: null, maintenant: utc("2026-12-20T04:59:00") }).etat).toBe("illisible");
+    expect(essai({ lecture: null, maintenant: utc("2026-12-20T05:00:00") })).toMatchObject({
+      etat: "rouge",
+      artefact: 900,
+    });
+    // Without a clock or a date nothing is read as red on the time.
+    expect(essai({ lecture: null, maintenant: undefined }).etat).toBe("illisible");
+    expect(essai({ lecture: null, run: run({ updated_at: undefined }) }).etat).toBe("illisible");
   });
 
   it("is partial when a job that must measure was skipped, though the run ended well", () => {
@@ -451,8 +677,17 @@ describe("the trial of the collection, for the exact commit of a pull request", 
   it("names the jobs and the guards that collecte.yml and collecter.ts really have", () => {
     const collecte = readFileSync(".github/workflows/collecte.yml", "utf8");
     for (const nom of TRAVAUX_DE_L_ESSAI) expect(collecte, nom).toMatch(new RegExp(`^ {2}${nom}:$`, "m"));
+    // Every guard of the collection, and no other: the list that the collection writes (its first guard, the stop at the
+    // deadline, comes from pipeline/garde.ts).
     const collecter = readFileSync("pipeline/cli/collecter.ts", "utf8");
-    for (const nom of GARDES_SANS_OBJET_A_L_ESSAI) expect(collecter).toContain(`nom: "${nom}"`);
+    const liste = collecter.slice(
+      collecter.indexOf("const gardes: Garde[] = ["),
+      collecter.indexOf("const publiable = gardes.every"),
+    );
+    const ecrits = [...liste.matchAll(/\bnom: "([^"]+)"/g)].map((m) => m[1]);
+    expect(readFileSync("pipeline/garde.ts", "utf8")).toContain('nom: "collecte menée à son terme"');
+    expect(["collecte menée à son terme", ...ecrits].sort()).toEqual([...GARDES_DE_L_ESSAI].sort());
+    for (const nom of GARDES_SANS_OBJET_A_L_ESSAI) expect(GARDES_DE_L_ESSAI).toContain(nom);
     expect(collecter).toContain(PHRASE_ESSAI_PARTIEL);
     // The artifact and the files the report is read from.
     expect(collecte).toContain("name: collecte");
@@ -491,7 +726,7 @@ const echec = (extra: Partial<Essai> = {}) => ({ etat: "echec", id: 77, tentativ
 describe("the plan of a turn", () => {
   it("merges an update of the collection whose checks and real trial are green, in the window, the day published", () => {
     const plan = tour([pr()]);
-    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA }]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
     expect(plan.relancer).toEqual([]);
     expect(plan.fermer).toEqual([]);
   });
@@ -553,7 +788,7 @@ describe("the plan of a turn", () => {
       pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "c".repeat(40) }),
       pr({ numero: 163, creee: "2026-12-12T05:00:00Z" }),
     ]);
-    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA }]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
     expect(plan.notes.join("\n")).toContain("n° 170 : essai vert ; une autre fusion passe avant");
   });
 
@@ -604,7 +839,7 @@ describe("the plan of a turn", () => {
     const recente = pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "e".repeat(40), essai: echec({ id: 70 }) });
     expect(tour([recente, vieille]).relancer).toEqual([{ id: 60, mode: "echecs", artefact: null }]);
     const avecFusion = tour([vieille, pr()]);
-    expect(avecFusion.fusionner).toEqual([{ numero: 163, sha: SHA }]);
+    expect(avecFusion.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
     expect(avecFusion.relancer).toEqual([]);
   });
 
@@ -627,7 +862,7 @@ describe("the plan of a turn", () => {
     ]);
     expect(recent.fusionner).toEqual([]);
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
-    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA }]);
+    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
     // Whatever the hour or the day: nothing of the collection is touched.
     expect(
       tour([pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T05:00:00.000Z" } })], {
@@ -659,47 +894,147 @@ describe("the plan of a turn", () => {
     const plan = tour([pr(), pr({ numero: 99, creee: "2026-10-19T05:00:00Z", ecosysteme: "actions", maj: null })]);
     for (const note of plan.notes) expect(note).toMatch(/^n° \d+ : /);
   });
+
+  it("turns the automatic merge off for what GitHub would merge with no trial, in any hour, and says it", () => {
+    // Armed from the names that the pull request announces, while the lock file shows a package of the collection.
+    for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00", "2026-12-20T03:00:00"]) {
+      const plan = tour([pr({ fusionAuto: true, essai: { etat: "absent" } })], { maintenant: utc(maintenant) });
+      expect(plan.desarmer, maintenant).toEqual([163]);
+      expect(plan.notes.join("\n")).toContain("n° 163 : la fusion automatique de GitHub est retirée");
+    }
+    // Whatever the trial says, and with a red check, a conflict or a waiting check: the merge is GitHub's to make, not here.
+    const rouge: Controles = { verts: false, rouges: ["check"], attente: [], vertDepuis: null };
+    expect(tour([pr({ fusionAuto: true, controles: rouge })]).desarmer).toEqual([163]);
+    expect(tour([pr({ fusionAuto: true, mergeable: false })]).desarmer).toEqual([163]);
+    // One that this plan refuses (a major, a file that is not a dependency file) is turned off too.
+    const majeure = { ok: false, raison: "une version majeure", genre: "majeure" } as const;
+    expect(tour([pr({ fusionAuto: true, maj: majeure, essai: null })]).desarmer).toEqual([163]);
+    // Not one that touches nothing of the collection and that this plan lets GitHub merge, not one that is not armed, not
+    // one that could not be read (a failed call is no refusal), not one of another ecosystem.
+    expect(tour([pr({ fusionAuto: true, maj: SANS_COLLECTE, essai: null })]).desarmer).toEqual([]);
+    expect(tour([pr({ fusionAuto: false })]).desarmer).toEqual([]);
+    expect(tour([pr({ fusionAuto: true, maj: { ok: false, raison: "illisible" }, essai: null })]).desarmer).toEqual([]);
+    expect(tour([pr({ fusionAuto: true, ecosysteme: "actions", maj: null, essai: null })]).desarmer).toEqual([]);
+  });
+
+  it("turns off the automatic merge of an update of the collection and still merges it itself when everything holds", () => {
+    const plan = tour([pr({ fusionAuto: true })]);
+    expect(plan.desarmer).toEqual([163]);
+    expect(plan.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+  });
+
+  it("marks a merge that touches the collection, so that the job that merges reads the hour again", () => {
+    expect(tour([pr()]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
+    expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
+  });
+
+  it("holds an update whose report could not be downloaded, without a trial made again, and keeps its artifact", () => {
+    const illisible = pr({ essai: { etat: "illisible", id: 77, tentative: 1, artefact: 900 } });
+    for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T18:00:00"]) {
+      const plan = tour([illisible], { maintenant: utc(maintenant) });
+      expect(plan.fusionner).toEqual([]);
+      expect(plan.relancer).toEqual([]);
+      expect(plan.notes.join("\n")).toContain("nouvelle lecture au prochain tour");
+    }
+  });
+
+  it("runs again only what failed, and deletes the artifact that an attempt already uploaded", () => {
+    const ratee = pr({ essai: echec({ artefact: 900 }) });
+    expect(tour([ratee]).relancer).toEqual([{ id: 77, mode: "echecs", artefact: 900 }]);
+    expect(tour([pr({ essai: echec() })]).relancer).toEqual([{ id: 77, mode: "echecs", artefact: null }]);
+  });
+
+  it("closes nothing on a creation date that is missing or unreadable, and says so", () => {
+    for (const creee of ["", "pas une date", undefined as unknown as string]) {
+      const plan = tour([pr({ creee, ecosysteme: "actions", maj: null, essai: null })]);
+      expect(plan.fermer, String(creee)).toEqual([]);
+      expect(plan.notes.join("\n")).toContain("n° 163 : date de création illisible : rien n'est fermé");
+    }
+    // A date in the future closes nothing either.
+    expect(tour([pr({ creee: "2027-01-01T00:00:00Z", ecosysteme: "actions", maj: null, essai: null })]).fermer).toEqual(
+      [],
+    );
+    // Every other pull request is judged on its own date.
+    const plan = tour([
+      pr({ numero: 1, creee: "", ecosysteme: "actions", maj: null, essai: null }),
+      pr({ numero: 2, creee: "2026-10-01T00:00:00Z", ecosysteme: "actions", maj: null, essai: null }),
+    ]);
+    expect(plan.fermer).toEqual([{ numero: 2, jours: 79 }]);
+  });
+
+  it("passes on what could not be read, and how many pull requests were read, to the summary", () => {
+    const plan = tour([], {
+      avertissements: ["le jour publié ne se lit pas (HTTP 500 sur x) : aucune fusion qui touche la collecte"],
+      lues: { ouvertes: 7, dependabot: 0 },
+    });
+    expect(plan.notes).toEqual([
+      "le jour publié ne se lit pas (HTTP 500 sur x) : aucune fusion qui touche la collecte",
+    ]);
+    expect(plan.lues).toEqual({ ouvertes: 7, dependabot: 0 });
+    expect(tour([]).lues).toBeNull();
+  });
 });
 
 describe("the turn that gathers the facts, from a made-up GitHub", () => {
   const DEPOT = "exemple/depot";
   const BASE = "b".repeat(40);
+  const SHA2 = "c".repeat(40);
   const depotComplet = (chemin: string) => `repos/${DEPOT}/${chemin}`;
+  const MAINTENANT = utc("2026-12-19T13:00:00");
 
   const lockAvant = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
   const lockApres = verrou({ "node_modules/hyparquet": entree("1.35.0"), "node_modules/next": entree("16.5.2") });
+  const modifies = (...noms: string[]) => noms.map((filename) => ({ filename, status: "modified" }));
 
-  const scenario = (extra: Record<string, unknown> = {}) => ({
-    pulls: [
-      {
-        number: 163,
-        user: { login: "dependabot[bot]", type: "Bot" },
-        base: { ref: "main" },
-        head: { sha: SHA, ref: "dependabot/npm_and_yarn/collecte-abc123", repo: { full_name: DEPOT } },
-        created_at: "2026-12-12T05:00:00Z",
-        auto_merge: null,
-      },
-    ],
-    fichiers: ["package.json", "package-lock.json"],
+  const unePr = (extra: Record<string, unknown> = {}, sha = SHA) => ({
+    number: 163,
+    user: { login: "dependabot[bot]", type: "Bot" },
+    base: { ref: "main" },
+    head: { sha, ref: "dependabot/npm_and_yarn/collecte-abc123", repo: { full_name: DEPOT } },
+    created_at: "2026-12-12T05:00:00Z",
+    auto_merge: null,
+    ...extra,
+  });
+  type Scenario = {
+    pulls: Record<string, unknown>[];
+    /** The files that GitHub's comparison of the pull request lists. */
+    fichiers: Record<string, unknown>[];
+    /** A call whose path holds one of these words fails with this HTTP status. */
+    echecs: Record<string, number>;
+    /** A call whose path holds one of these words answers a text that is no JSON. */
+    invalide: readonly string[];
+    /** The state of the published day: its date, or the HTTP status of the failed read. */
+    etat: string | number;
+    conclusion: string;
+  };
+  const scenario = (extra: Partial<Scenario> = {}): Scenario => ({
+    pulls: [unePr()],
+    fichiers: modifies("package.json", "package-lock.json"),
+    echecs: {},
+    invalide: [],
+    etat: "2026-12-19",
+    conclusion: "success",
     ...extra,
   });
 
   /** A GitHub that answers from the scenario, and writes down every path asked. */
-  const fauxGithub = (s: ReturnType<typeof scenario>) => {
+  const fauxGithub = (s: Scenario) => {
     const appels: string[] = [];
     const api = async (chemin: string, options: { brut?: boolean } = {}): Promise<unknown> => {
       appels.push(chemin);
       const url = new URL(`https://exemple.invalid/${chemin}`);
       const p = url.pathname.replace(/^\//, "");
-      const introuvable = () => {
-        throw Object.assign(new Error("HTTP 404"), { statut: 404 });
-      };
-      if (p === depotComplet("pulls")) return s.pulls;
+      for (const [mot, statut] of Object.entries(s.echecs))
+        if (chemin.includes(mot)) throw new ErreurApi(statut, chemin);
+      if (s.invalide.some((mot) => chemin.includes(mot))) return "{ ceci n'est pas du JSON";
+      const page = Number(url.searchParams.get("page") ?? "1");
+      if (p === depotComplet("pulls")) return s.pulls.slice((page - 1) * 100, page * 100);
       if (/\/pulls\/\d+$/.test(p)) return { mergeable: true };
-      if (/\/pulls\/\d+\/files$/.test(p)) return s.fichiers.map((filename) => ({ filename }));
-      if (p.startsWith(depotComplet("compare/"))) return { merge_base_commit: { sha: BASE } };
+      if (p.startsWith(depotComplet("compare/"))) return { merge_base_commit: { sha: BASE }, files: s.fichiers };
       if (p === depotComplet("contents/etat.json")) {
-        return { content: Buffer.from(JSON.stringify({ date: "2026-12-19" })).toString("base64") };
+        if (typeof s.etat === "number") throw new ErreurApi(s.etat, chemin);
+        return { content: Buffer.from(JSON.stringify({ date: s.etat })).toString("base64") };
       }
       if (p === depotComplet("contents/package.json") || p === depotComplet("contents/package-lock.json")) {
         expect(options.brut).toBe(true);
@@ -712,7 +1047,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
               : lockApres,
         );
       }
-      if (p === depotComplet(`commits/${SHA}/check-runs`)) return { check_runs: TOUS_VERTS };
+      if (/\/commits\/[0-9a-f]{40}\/check-runs$/.test(p)) return { check_runs: TOUS_VERTS };
+      if (p === depotComplet("actions/runs")) return { workflow_runs: [] };
       if (p === depotComplet("actions/workflows/collecte.yml/runs")) {
         if (url.searchParams.get("event") === "pull_request") {
           return {
@@ -721,7 +1057,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
                 id: 77,
                 run_attempt: 1,
                 status: "completed",
-                conclusion: "success",
+                conclusion: s.conclusion,
                 head_sha: SHA,
                 head_repository: { full_name: DEPOT },
                 updated_at: "2026-12-19T11:00:00Z",
@@ -732,20 +1068,30 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
         return { workflow_runs: [{ id: 5, event: "schedule", status: "completed", head_sha: "f".repeat(40) }] };
       }
       if (p === depotComplet("actions/runs/77/jobs")) return { jobs: TRAVAUX_VERTS };
-      if (p === depotComplet("actions/runs/77/artifacts"))
+      if (p === depotComplet("actions/runs/77/artifacts")) {
         return { artifacts: [{ id: 900, name: "collecte", expired: false }] };
-      return introuvable();
+      }
+      throw new ErreurApi(404, chemin);
     };
     return { api, appels };
   };
   const lire = () => ({ rapport: rapport(BONNES_GARDES), resume: "## Collecte (essai)\n" });
+  const recueillirAvec = (s: Scenario, lireArtefact: (numeroDeRun: number) => unknown = lire) => {
+    const { api, appels } = fauxGithub(s);
+    return {
+      appels,
+      lu: recueillir({ api, lireArtefact: lireArtefact as typeof lire, maintenant: MAINTENANT, depot: DEPOT }),
+    };
+  };
 
   it("reads a Dependabot update of the collection, its checks and its trial, and the plan merges it", async () => {
-    const { api, appels } = fauxGithub(scenario());
-    const donnees = await recueillir({ api, lireArtefact: lire, maintenant: utc("2026-12-19T13:00:00"), depot: DEPOT });
+    const { lu, appels } = recueillirAvec(scenario());
+    const donnees = await lu;
     expect(donnees.jourPublie).toBe("2026-12-19");
     expect(donnees.collectesEnCours).toBe(0);
     expect(donnees.essais).toEqual({ enCours: 0, derniereFin: "2026-12-19T11:00:00.000Z" });
+    expect(donnees.lues).toEqual({ ouvertes: 1, dependabot: 1 });
+    expect(donnees.avertissements).toEqual([]);
     expect(donnees.prs).toHaveLength(1);
     expect(donnees.prs[0]).toMatchObject({
       numero: 163,
@@ -753,64 +1099,237 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       maj: { ok: true, genre: "mineure", collecte: true },
       essai: { etat: "vert", id: 77 },
     });
-    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA }]);
-    // The two sides of the change are read at the merge base and at the head, raw.
+    expect(decider(donnees).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    // The two sides of the change are read at the merge base and at the head, raw; the files come from the comparison,
+    // pinned to the commit, never from the pull request's own list.
     expect(appels).toContain(depotComplet(`contents/package-lock.json?ref=${BASE}`));
     expect(appels).toContain(depotComplet(`contents/package-lock.json?ref=${SHA}`));
+    expect(appels).toContain(depotComplet(`compare/main...${SHA}?per_page=100`));
+    expect(appels.some((a) => /\/pulls\/\d+\/files/.test(a))).toBe(false);
   });
 
-  it("ignores a pull request that is not Dependabot's, not into main, or from another repository", async () => {
-    const base = scenario().pulls[0]!;
+  it("ignores a pull request that is not Dependabot's, not into main, or from another repository, and counts them", async () => {
     const autres = [
-      { ...base, number: 1, user: { login: "quelquun", type: "User" } },
-      { ...base, number: 2, user: { login: "dependabot[bot]", type: "User" } },
-      { ...base, number: 3, base: { ref: "donnees" } },
-      { ...base, number: 4, head: { ...base.head, repo: { full_name: "autre/depot" } } },
-      { ...base, number: 5, head: { ...base.head, repo: null } },
+      unePr({ number: 1, user: { login: "quelquun", type: "User" } }),
+      unePr({ number: 2, user: { login: "dependabot[bot]", type: "User" } }),
+      unePr({ number: 3, base: { ref: "donnees" } }),
+      unePr({ number: 4, head: { sha: SHA, ref: "x", repo: { full_name: "autre/depot" } } }),
+      unePr({ number: 5, head: { sha: SHA, ref: "x", repo: null } }),
     ];
-    const { api } = fauxGithub(scenario({ pulls: autres }));
-    const donnees = await recueillir({ api, lireArtefact: lire, maintenant: utc("2026-12-19T13:00:00"), depot: DEPOT });
+    const donnees = await recueillirAvec(scenario({ pulls: autres })).lu;
     expect(donnees.prs).toEqual([]);
+    // Five were read, none is Dependabot's: a renamed field would look just the same, and the count says it.
+    expect(donnees.lues).toEqual({ ouvertes: 5, dependabot: 0 });
   });
 
   it("reads nothing of the files of an update of GitHub Actions, and says the trial is absent when there is none", async () => {
-    const base = scenario().pulls[0]!;
-    const { api, appels } = fauxGithub(
+    const { lu, appels } = recueillirAvec(
       scenario({
-        pulls: [{ ...base, number: 9, head: { ...base.head, ref: "dependabot/github_actions/actions-abc" } }],
+        pulls: [
+          unePr({
+            number: 9,
+            head: { sha: SHA, ref: "dependabot/github_actions/actions-abc", repo: { full_name: DEPOT } },
+          }),
+        ],
       }),
     );
-    const donnees = await recueillir({ api, lireArtefact: lire, maintenant: utc("2026-12-19T13:00:00"), depot: DEPOT });
+    const donnees = await lu;
     expect(donnees.prs[0]).toMatchObject({ ecosysteme: "actions", maj: null, essai: null });
     expect(appels.some((a) => a.includes("/files") || a.includes("compare/"))).toBe(false);
   });
 
   it("refuses an update that changes another file, without reading its lock file", async () => {
-    const { api, appels } = fauxGithub(scenario({ fichiers: ["package.json", "package-lock.json", "app/page.tsx"] }));
-    const donnees = await recueillir({ api, lireArtefact: lire, maintenant: utc("2026-12-19T13:00:00"), depot: DEPOT });
+    const { lu, appels } = recueillirAvec(
+      scenario({ fichiers: modifies("package.json", "package-lock.json", "app/page.tsx") }),
+    );
+    const donnees = await lu;
     expect(donnees.prs[0]?.maj).toMatchObject({ ok: false });
-    expect(appels.some((a) => a.includes("compare/"))).toBe(false);
+    expect(appels.some((a) => a.includes("contents/package-lock.json"))).toBe(false);
     expect(decider(donnees).fusionner).toEqual([]);
   });
 
-  it("writes the plan as three lines of JSON for the jobs that follow, and its notes in the summary", async () => {
+  it("refuses a file that is added, removed or renamed, and a comparison that may be cut short", async () => {
+    for (const fichiers of [
+      [
+        { filename: "package.json", status: "modified" },
+        { filename: "package-lock.json", status: "added" },
+      ],
+      [
+        { filename: "package.json", status: "modified" },
+        { filename: "package-lock.json", status: "removed" },
+      ],
+      [
+        { filename: "package.json", status: "modified" },
+        { filename: "package-lock.json", status: "renamed", previous_filename: "vendor/x.json" },
+      ],
+      modifies(...Array.from({ length: 100 }, (_, i) => (i === 0 ? "package.json" : "package-lock.json"))),
+    ]) {
+      const donnees = await recueillirAvec(scenario({ fichiers })).lu;
+      expect(donnees.prs[0]?.maj, JSON.stringify(fichiers).slice(0, 80)).toMatchObject({ ok: false });
+    }
+  });
+
+  it("holds a pull request that cannot be read, and goes on with the others", async () => {
+    const deux = [unePr({ number: 163 }, SHA), unePr({ number: 164, created_at: "2026-12-13T05:00:00Z" }, SHA2)];
+    for (const [mot, panne] of [
+      [`package-lock.json?ref=${SHA}`, { echecs: { [`package-lock.json?ref=${SHA}`]: 404 } }],
+      [`package.json?ref=${SHA}`, { invalide: [`contents/package.json?ref=${SHA}`] }],
+      ["compare", { echecs: { [`compare/main...${SHA}`]: 500 } }],
+      ["pulls/163", { echecs: { "pulls/163": 502 } }],
+      ["check-runs", { echecs: { [`commits/${SHA}/check-runs`]: 500 } }],
+    ] as const) {
+      const donnees = await recueillirAvec(scenario({ pulls: deux, ...panne })).lu;
+      const [cassee, bonne] = donnees.prs;
+      expect(cassee, mot).toMatchObject({ numero: 163, maj: { ok: false, raison: "illisible" }, essai: null });
+      expect(bonne, mot).toMatchObject({ numero: 164, maj: { ok: true } });
+      expect(donnees.avertissements, mot).toHaveLength(1);
+      expect(donnees.avertissements[0], mot).toMatch(/^n° 163 : lecture impossible \(/);
+      const plan = decider(donnees);
+      expect(plan.notes.join("\n"), mot).toContain("n° 163 : jamais fusionnée seule (illisible)");
+      expect(plan.desarmer, mot).toEqual([]);
+    }
+    // A text that is no JSON is told by the kind of error, never by what the text says.
+    const donnees = await recueillirAvec(scenario({ invalide: [`contents/package-lock.json?ref=${SHA}`] })).lu;
+    expect(donnees.avertissements).toEqual(["n° 163 : lecture impossible (SyntaxError)"]);
+  });
+
+  it("closes a pull request that cannot be read once it is 60 days old: the reading is not needed to close", async () => {
+    const vieille = unePr({ number: 50, created_at: "2026-10-01T05:00:00Z" }, SHA2);
+    const donnees = await recueillirAvec(scenario({ pulls: [vieille], echecs: { compare: 500 } })).lu;
+    expect(donnees.prs[0]?.maj).toEqual({ ok: false, raison: "illisible" });
+    expect(decider(donnees).fermer).toEqual([{ numero: 50, jours: 79 }]);
+  });
+
+  it("stops the turn when what every pull request depends on cannot be read", async () => {
+    await expect(
+      recueillirAvec(scenario({ echecs: { "repos/exemple/depot/pulls?state=open": 500 } })).lu,
+    ).rejects.toThrow("HTTP 500");
+    await expect(recueillirAvec(scenario({ echecs: { "collecte.yml/runs?per_page=50": 500 } })).lu).rejects.toThrow(
+      "HTTP 500",
+    );
+  });
+
+  it("holds the merges that touch the collection, and says why, when the published day cannot be read", async () => {
+    const donnees = await recueillirAvec(scenario({ etat: 500 })).lu;
+    expect(donnees.jourPublie).toBeNull();
+    expect(donnees.avertissements).toEqual([
+      "le jour publié ne se lit pas (HTTP 500 sur repos/exemple/depot/contents/etat.json) : aucune fusion qui touche la collecte",
+    ]);
+    // The pull request itself is read; the plan only holds its merge, and the warning reaches the summary.
+    expect(donnees.prs[0]?.maj).toMatchObject({ ok: true });
+    const plan = decider(donnees);
+    expect(plan.fusionner).toEqual([]);
+    expect(plan.notes[0]).toBe(donnees.avertissements[0]);
+    // Before the first day (no file): nothing is wrong, nothing is said.
+    const avant = await recueillirAvec(scenario({ etat: 404 })).lu;
+    expect(avant.jourPublie).toBeNull();
+    expect(avant.avertissements).toEqual([]);
+  });
+
+  it("reads every page of the open pull requests, so that the oldest ones, at the end, are closed too", async () => {
+    // GitHub lists the newest first: the pull request of 2026-09, the oldest, comes on the second page.
+    const recentes = Array.from({ length: 119 }, (_, i) =>
+      unePr({ number: 1000 + i, user: { login: "quelquun", type: "User" }, created_at: "2026-12-18T05:00:00Z" }),
+    );
+    const vieille = unePr(
+      {
+        number: 7,
+        created_at: "2026-09-01T05:00:00Z",
+        head: { sha: SHA2, ref: "dependabot/github_actions/x", repo: { full_name: DEPOT } },
+      },
+      SHA2,
+    );
+    const { lu, appels } = recueillirAvec(scenario({ pulls: [...recentes, vieille] }));
+    const donnees = await lu;
+    expect(donnees.lues).toEqual({ ouvertes: 120, dependabot: 1 });
+    expect(appels.filter((a) => a.startsWith(`repos/${DEPOT}/pulls?state=open`))).toEqual([
+      `repos/${DEPOT}/pulls?state=open&per_page=100&page=1`,
+      `repos/${DEPOT}/pulls?state=open&per_page=100&page=2`,
+    ]);
+    expect(decider(donnees).fermer).toEqual([{ numero: 7, jours: 109 }]);
+  });
+
+  it("goes through the pages of a list one by one, 100 at a time, and stops at the first that is not full", async () => {
+    const vues: string[] = [];
+    const api = async (chemin: string): Promise<unknown> => {
+      vues.push(chemin);
+      const page = Number(/&page=(\d+)/.exec(chemin)?.[1]);
+      return { liste: Array.from({ length: page < 3 ? 100 : 5 }, (_, i) => ({ page, i })) };
+    };
+    expect(await toutesLesPages(api, "a/b?x=1", { cle: "liste" })).toHaveLength(205);
+    expect(vues).toEqual(["a/b?x=1&per_page=100&page=1", "a/b?x=1&per_page=100&page=2", "a/b?x=1&per_page=100&page=3"]);
+    // A limit of pages, and an answer that is no list stops the turn.
+    expect(await toutesLesPages(api, "a/b", { cle: "liste", max: 2 })).toHaveLength(200);
+    await expect(toutesLesPages(async () => ({}), "a/b", { cle: "liste" })).rejects.toThrow("n'est pas une liste");
+  });
+
+  it("reads again, at the next turn, a report that cannot be downloaded, and runs no trial again for that", async () => {
+    const donnees = await recueillirAvec(scenario(), () => null).lu;
+    expect(donnees.prs[0]?.essai).toMatchObject({ etat: "illisible", id: 77, artefact: 900 });
+    const plan = decider(donnees);
+    expect(plan.relancer).toEqual([]);
+    expect(plan.fusionner).toEqual([]);
+    expect(plan.notes.join("\n")).toContain("nouvelle lecture au prochain tour");
+  });
+
+  it("holds as red a report that downloads but is no report, and makes the whole trial again with its artifact deleted", async () => {
+    const donnees = await recueillirAvec(scenario(), () => ({ rapport: null, resume: null })).lu;
+    expect(donnees.prs[0]?.essai).toMatchObject({ etat: "rouge", artefact: 900 });
+    expect(decider(donnees).relancer).toEqual([{ id: 77, mode: "tout", artefact: 900 }]);
+  });
+
+  it("finds the artifact of a trial that failed, so that run again, it does not upload twice", async () => {
+    const donnees = await recueillirAvec(scenario({ conclusion: "failure" })).lu;
+    expect(donnees.prs[0]?.essai).toMatchObject({ etat: "echec", artefact: 900 });
+    expect(decider(donnees).relancer).toEqual([{ id: 77, mode: "echecs", artefact: 900 }]);
+  });
+
+  it("turns the automatic merge off for an update of the collection that GitHub was told to merge", async () => {
+    const armee = scenario({ pulls: [unePr({ auto_merge: { merge_method: "squash" } })] });
+    const donnees = await recueillirAvec(armee).lu;
+    expect(donnees.prs[0]).toMatchObject({ fusionAuto: true, maj: { ok: true, collecte: true } });
+    expect(decider(donnees).desarmer).toEqual([163]);
+  });
+
+  it("writes the plan as four lines of JSON for the jobs that follow, and its notes in the summary", async () => {
     const { mkdtempSync, readFileSync: lireFichier, rmSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const dossier = mkdtempSync(`${tmpdir()}/fusion-`);
     try {
       ecrireSorties(
         {
-          fusionner: [{ numero: 163, sha: SHA }],
+          fusionner: [{ numero: 163, sha: SHA, collecte: true }],
           relancer: [{ id: 77, mode: "tout", artefact: 900 }],
           fermer: [],
+          desarmer: [164],
           notes: ["n° 163 : fusionnée"],
+          lues: { ouvertes: 12, dependabot: 2 },
         },
         { sortie: `${dossier}/sortie.txt`, resume: `${dossier}/resume.md` },
       );
       expect(lireFichier(`${dossier}/sortie.txt`, "utf8")).toBe(
-        `fusionner=[{"numero":163,"sha":"${SHA}"}]\nrelancer=[{"id":77,"mode":"tout","artefact":900}]\nfermer=[]\n`,
+        `fusionner=[{"numero":163,"sha":"${SHA}","collecte":true}]\nrelancer=[{"id":77,"mode":"tout","artefact":900}]\nfermer=[]\ndesarmer=[164]\n`,
       );
-      expect(lireFichier(`${dossier}/resume.md`, "utf8")).toContain("- n° 163 : fusionnée");
+      const resume = lireFichier(`${dossier}/resume.md`, "utf8");
+      expect(resume).toContain("- n° 163 : fusionnée");
+      // The count of what was read comes first, and stands when there is nothing to say.
+      expect(resume).toContain("- PR ouvertes lues : 12 ; de Dependabot : 2\n- n° 163 : fusionnée");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("says how many pull requests it read even when it has nothing to say about them", async () => {
+    const { mkdtempSync, readFileSync: lireFichier, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dossier = mkdtempSync(`${tmpdir()}/fusion-`);
+    try {
+      const donnees = await recueillirAvec(scenario({ pulls: [] })).lu;
+      ecrireSorties(decider(donnees), { sortie: `${dossier}/sortie.txt`, resume: `${dossier}/resume.md` });
+      expect(lireFichier(`${dossier}/resume.md`, "utf8")).toContain(
+        "- PR ouvertes lues : 0 ; de Dependabot : 0\n- Aucune PR de Dependabot à examiner.",
+      );
+      expect(lireFichier(`${dossier}/sortie.txt`, "utf8")).toBe("fusionner=[]\nrelancer=[]\nfermer=[]\ndesarmer=[]\n");
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }

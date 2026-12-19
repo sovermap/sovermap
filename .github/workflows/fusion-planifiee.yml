@@ -1,16 +1,21 @@
 name: Fusion planifiée de Dependabot
 
-# What GitHub's automatic merge cannot do alone (fusion-dependabot.yml turns it on at once for the updates that touch
-# nothing of the collection). This workflow merges, one at a time and at the hours that are allowed, a patch or minor
+# What GitHub's automatic merge cannot do alone (fusion-dependabot.yml turns it on at once, from the names that a pull
+# request announces, for the updates that touch nothing of the collection; this workflow turns it off again for one whose
+# lock file shows a package of the collection or that it refuses, because GitHub merges the moment the checks are green).
+# It merges, one at a time and at the hours that are allowed, a patch or minor
 # update of npm that touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild,
 # fsevents, @esbuild/*: scripts/controle/regles.mjs), and only when ALL of this is true at that moment:
 #   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
 #     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
 #   - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs
-#     « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green, every guard of its report is green (but the
-#     witnesses, which the sample may miss), and it is not a partial trial (scripts/fusion/regles.mjs, `etatDeLEssai`);
-#   - it is between 12:00 and 01:30 UTC (never from 02:00 to 12:00: the rule 0.5), the day's collection is published
-#     (before 12:00 UTC: the day just ended), and no collection of the day runs or waits.
+#     « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green, its report holds every guard of the collection
+#     and every one is green (but the witnesses, which the sample may miss), and it is not a partial trial
+#     (scripts/fusion/regles.mjs, `etatDeLEssai`); a report that cannot be downloaded is read again at the next turn,
+#     without any trial made again for it, and is read as red only after 18 hours;
+#   - it is between 12:00 and 01:30 UTC (never from 02:00 to 12:00: the rule 0.5; the job that merges reads the hour
+#     again), the day's collection is published (before 12:00 UTC: the day just ended), and no collection of the day
+#     runs or waits.
 # The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
 # comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
 # (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
@@ -61,6 +66,7 @@ jobs:
       fusionner: ${{ steps.tour.outputs.fusionner }}
       relancer: ${{ steps.tour.outputs.relancer }}
       fermer: ${{ steps.tour.outputs.fermer }}
+      desarmer: ${{ steps.tour.outputs.desarmer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,15 +96,24 @@ jobs:
       MESSAGE: "Dependabot: a patch or minor update of npm that touches the collection, merged on its own after a real trial of the collection (.github/workflows/fusion-planifiee.yml)."
     steps:
       - run: |
-          while read -r numero sha; do
-            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error::fusion : une ligne du plan n'est pas un numéro et une empreinte."
+          while read -r numero sha collecte; do
+            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]; then
+              echo "::error::fusion : une ligne du plan n'est pas un numéro, une empreinte et un booléen."
               exit 1
+            fi
+            # What touches the collection is merged from 12:00 to 01:30 UTC only (the rule 0.5): the hour is read again
+            # here, the turn that made the plan may have started a long time ago.
+            if [ "$collecte" = true ]; then
+              minutes=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))
+              if [ "$minutes" -ge 90 ] && [ "$minutes" -lt 720 ]; then
+                echo "::error::fusion : la PR n° $numero touche la collecte et il n'est pas entre 12:00 et 01:30 UTC ; rien n'est fusionné."
+                exit 1
+              fi
             fi
             # Only the head that was read: a push that came since is never merged.
             gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --body "$MESSAGE" ||
               echo "::warning::La PR n° $numero n'a pas pu être fusionnée ; le prochain tour réessaie."
-          done < <(jq -r '.[] | "\(.numero) \(.sha)"' <<< "$LISTE")
+          done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte)"' <<< "$LISTE")
 
   # The trial or the check to run again: one trial a turn, never in a closed slot (the rules decided it before).
   relancer:
@@ -154,3 +169,31 @@ jobs:
             gh pr close "$numero" --repo "$REPO" --comment "$MOT" ||
               echo "::warning::La PR n° $numero n'a pas pu être fermée."
           done < <(jq -r '.[] | .numero' <<< "$LISTE")
+
+  # The pull requests whose automatic merge GitHub must not make: it merges the moment the checks are green, with no trial
+  # and at any hour. Nothing else is written here.
+  desarmer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.desarmer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write # turns the automatic merge off
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.desarmer }}
+    steps:
+      - run: |
+          echec=0
+          while read -r numero; do
+            if ! [[ "$numero" =~ ^[0-9]+$ ]]; then
+              echo "::error::désarmement : une ligne du plan n'est pas un numéro."
+              exit 1
+            fi
+            gh pr merge "$numero" --repo "$REPO" --disable-auto || {
+              echo "::error::La fusion automatique de la PR n° $numero n'a pas pu être retirée."
+              echec=1
+            }
+          done < <(jq -r '.[]' <<< "$LISTE")
+          exit "$echec"
