@@ -52,7 +52,9 @@ export function clientGithub(jeton, appeler = fetch) {
 
 /**
  * Every item of a list that GitHub gives page by page, 100 at a time, up to `max` pages. `cle`: the field of the answer
- * that holds the list (« workflow_runs », « check_runs »), or null when the answer is the list.
+ * that holds the list (« workflow_runs », « check_runs »), or null when the answer is the list. A list that still fills
+ * the last page it may read is not read in full: it throws (the turn does nothing) and never hands back a part as if it
+ * were the whole.
  */
 export async function toutesLesPages(api, chemin, { cle = null, max = 10 } = {}) {
   const items = [];
@@ -61,9 +63,9 @@ export async function toutesLesPages(api, chemin, { cle = null, max = 10 } = {})
     const liste = cle === null ? reponse : reponse?.[cle];
     if (!Array.isArray(liste)) throw new Error(`la réponse de ${chemin.split("?")[0]} n'est pas une liste`);
     items.push(...liste);
-    if (liste.length < 100) break;
+    if (liste.length < 100) return items;
   }
-  return items;
+  throw new Error(`la liste ${chemin.split("?")[0]} remplit ses ${max} pages : elle ne se lit pas en entier`);
 }
 
 /**

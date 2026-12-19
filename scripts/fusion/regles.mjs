@@ -104,14 +104,19 @@ export function estPaquetDeLaCollecte(nom) {
 
 /** The login of the bot that writes the updates: every commit of one of its pull requests is its own. */
 export const AUTEUR_DES_MISES_A_JOUR = "dependabot[bot]";
+/** The committer of the bot's commits: GitHub's web service, which signs them (a commit made by hand has another one). */
+export const VALIDEUR_DES_COMMITS = "web-flow";
 
 /**
  * Whether the commits of a pull request are all the bot's own, and signed: `null` when they are, else the sentence of the
  * refusal. `commits`: the list that GitHub gives for the pull request (`GET /pulls/{n}/commits`, at most 250);
  * `sha`: the head that was read. Each commit must have the bot as its author (the account's login and type, never a name
- * or an address written in the commit) and a signature that GitHub verified; a field that is missing refuses, and so does a
- * list that is empty, that does not end at the head that was read, or that may have been cut short (a hand's commit pushed
- * on a branch of the bot is the way a trapped file would enter, with the bot's name on the pull request).
+ * or an address written in the commit), GitHub's own web service as its committer (`web-flow`: the author alone can be
+ * written by anyone, a hand's commit that wears the bot's address is linked to the bot's account all the same), and a
+ * signature that GitHub verified with the reason « valid » (`verified` says only that the committer's signature holds, the
+ * pusher's own key included); a field that is missing refuses, and so does a list that is empty, that does not end at the
+ * head that was read, or that may have been cut short (a hand's commit pushed on a branch of the bot is the way a trapped
+ * file would enter, with the bot's name on the pull request).
  */
 export function refusDesCommits(commits, sha) {
   if (!Array.isArray(commits) || commits.length === 0) return "les commits de la PR ne se lisent pas";
@@ -122,14 +127,17 @@ export function refusDesCommits(commits, sha) {
     if (c?.author?.login !== AUTEUR_DES_MISES_A_JOUR || c.author.type !== "Bot") {
       return "un commit de la PR n'est pas de Dependabot";
     }
-    if (c.commit?.verification?.verified !== true) return "un commit de la PR n'est pas signé et vérifié par GitHub";
+    if (c.committer?.login !== VALIDEUR_DES_COMMITS) return "un commit de la PR n'est pas validé par GitHub";
+    if (c.commit?.verification?.verified !== true || c.commit.verification.reason !== "valid") {
+      return "un commit de la PR n'est pas signé et vérifié par GitHub";
+    }
   }
   return null;
 }
 
-/** The three numbers of a release version (« 1.2.3 »); null for anything else, a pre-release included. */
+/** The three numbers of a release version (« 1.2.3 »), without a leading zero; null for anything else, a pre-release included. */
 function lireVersion(texte) {
-  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(texte));
+  const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(String(texte));
   return m === null ? null : { majeure: Number(m[1]), mineure: Number(m[2]), corrective: Number(m[3]) };
 }
 
@@ -184,18 +192,66 @@ const sansDrapeaux = (entree) =>
 /** The name of the package of an entry: the real one when the key is an alias (« name »), else the key's. */
 const nomReel = (cle, entree) => (typeof entree?.name === "string" ? entree.name : nomDuPaquet(cle));
 
+/** The lists of an entry that name the packages it needs. */
+const CHAMPS_DE_DEPENDANCES = ["dependencies", "optionalDependencies", "peerDependencies"];
+
 /**
- * The packages that a lock file already holds, under any key (the entries of a plain shape only): for each real name, the
- * versions that it has there.
+ * What an entry needs and what it runs, as one text: the names that it depends on in each of its three lists, its
+ * commands (`bin`) and the packages it carries inside its own archive. Two entries that have the same text bring nothing
+ * more to the install than one another does.
+ */
+function empreinteDesLiens(entree) {
+  const noms = (champ) => (estUnObjet(entree[champ]) ? Object.keys(entree[champ]).sort() : null);
+  return texte({
+    dependances: Object.fromEntries(CHAMPS_DE_DEPENDANCES.map((champ) => [champ, noms(champ)])),
+    bin: entree.bin ?? null,
+    embarques: [entree.bundleDependencies ?? null, entree.bundledDependencies ?? null],
+  });
+}
+
+const NOMBRE = "(?:0|[1-9]\\d*)";
+const PARTIE_DE_VERSION = `(?:${NOMBRE}|[xX*])`;
+const ETIQUETTE = "[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*";
+const VERSION_PARTIELLE = `${PARTIE_DE_VERSION}(?:\\.${PARTIE_DE_VERSION}(?:\\.${PARTIE_DE_VERSION}(?:-${ETIQUETTE})?(?:\\+${ETIQUETTE})?)?)?`;
+const COMPARATEUR = `(?:(?:\\^|~|>=|<=|>|<|=) ?)?${VERSION_PARTIELLE}`;
+const ENSEMBLE_DE_COMPARATEURS = `(?:${VERSION_PARTIELLE} - ${VERSION_PARTIELLE}|${COMPARATEUR}(?: ${COMPARATEUR})*)`;
+const INTERVALLE_SIMPLE = new RegExp(`^${ENSEMBLE_DE_COMPARATEURS}(?: \\|\\| ${ENSEMBLE_DE_COMPARATEURS})*$`);
+
+/**
+ * Is it a plain range of versions (« 1.2.3 », « ^1.2.3 », « ~1.2 », « >=1 <3 », « ^17 || ^18 », « 1.x », « * », « 1.0.0 -
+ * 2.0.0 »)? Never an address, a path, a tag, an alias (« npm: ») or a workspace: those fetch something else than a version
+ * of the registry.
+ */
+export function estUnIntervalleSimple(valeur) {
+  return typeof valeur === "string" && valeur.length <= 120 && INTERVALLE_SIMPLE.test(valeur);
+}
+
+/** A range that a package of the lock file already writes, as one text: where, for which name, and what it says. */
+const plageEcrite = (champ, dependance, plage) => `${champ}\u0000${dependance}\u0000${plage}`;
+
+/**
+ * The packages that a lock file already holds, under any key (the entries of a plain shape only): for each real name, its
+ * `versions` (and for each version the dependencies and commands, `empreinteDesLiens`, of the entries that have it) and
+ * the ranges that it already writes that are no plain ones (`horsRegle`: a package keeps what it had, never takes a new one).
  */
 function versionsDuVerrou(paquets) {
   const noms = new Map();
   for (const [cle, entree] of Object.entries(paquets)) {
     if (!CLE_DE_PAQUET.test(cle) || !estUnObjet(entree)) continue;
     const nom = nomReel(cle, entree);
-    const versions = noms.get(nom) ?? new Set();
-    if (typeof entree.version === "string") versions.add(entree.version);
-    noms.set(nom, versions);
+    const connu = noms.get(nom) ?? { versions: new Map(), horsRegle: new Set() };
+    if (typeof entree.version === "string") {
+      const empreintes = connu.versions.get(entree.version) ?? new Set();
+      empreintes.add(empreinteDesLiens(entree));
+      connu.versions.set(entree.version, empreintes);
+    }
+    for (const champ of CHAMPS_DE_DEPENDANCES) {
+      if (!estUnObjet(entree[champ])) continue;
+      for (const [dependance, plage] of Object.entries(entree[champ])) {
+        if (!estUnIntervalleSimple(plage)) connu.horsRegle.add(plageEcrite(champ, dependance, plage));
+      }
+    }
+    noms.set(nom, connu);
   }
   return noms;
 }
@@ -213,12 +269,20 @@ export function adresseDeLArchive(nom, version) {
 
 /**
  * What is wrong, if anything, with one changed entry of the lock file (`x`: before, `y`: after; undefined when absent;
- * `avantParNom`: the packages that the lock file held before, by real name, with their versions): the first reason, or
+ * `avantParNom`: the packages that the lock file held before, by real name, with their versions and ranges): the first reason, or
  * null. Anything that is not the plain shape npm writes is refused, never skipped. So is an entry that is not tied to one
  * package: under the same key the real name must not change, and it must be the one of the key's place (an alias is
- * never taken); the archive must be exactly the one of that name at that version on npm's registry. And so is a package
- * that the lock file did not hold under any key before (a patch or a minor version that brings a package of a new name is
- * how a trapped dependency enters), or a new copy of one that it held at a version that jumps from all of its versions.
+ * never taken); the archive must be exactly the one of that name at that version on npm's registry. A package that is
+ * carried inside another one's archive (`inBundle`) is refused when it enters, as a new copy or as an entry that did not
+ * have it (it has no address and no hash to pin it); one that already was is left as it is. And so is a package that the
+ * lock file did not hold under any key before (a patch or a minor version that brings a package of a new name is how a
+ * trapped dependency enters), or a new copy of one that it held at a version that jumps from all of its versions.
+ * A new or a changed version must not change what it needs and runs: the names of its dependencies (in `dependencies`,
+ * `optionalDependencies` and `peerDependencies`), its `bin` and its `bundleDependencies` are those of the version it
+ * replaces (for a new copy: of one of the versions of that name from which it steps), and every range that it writes
+ * for them is a plain one of the registry (never an address, a path, an alias or a workspace), or the very range that
+ * the package already wrote, under the same name and in the same list, in the lock file before (the one peer dependency
+ * of this repository's lock file that is an alias is written by its package itself, and stays).
  */
 function anomalieDeLEntree(cle, x, y, avantParNom) {
   if (!CLE_DE_PAQUET.test(cle)) return "une entrée du verrou n'est pas un paquet de node_modules";
@@ -248,6 +312,7 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
   if (y === undefined) return null; // removed: nothing is fetched
   if ("link" in y) return "un paquet du verrou est un lien";
   if (y.inBundle !== undefined && y.inBundle !== true) return "une entrée du verrou n'a pas la forme attendue";
+  if (y.inBundle === true && x?.inBundle !== true) return "un paquet entre dans l'archive d'un autre paquet";
   if (y.inBundle === true) {
     // Inside another package's archive: it has no address and no hash of its own.
     if (y.resolved !== undefined || y.integrity !== undefined) return "un paquet embarqué porte une adresse";
@@ -267,16 +332,41 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
       return "l'archive d'un paquet n'est pas celle de son nom et de sa version";
     }
   }
+  // What it needs: every range that a new or a changed version writes is a plain one, or the very one that the package
+  // already wrote in the lock file before (a peer dependency that is an alias, written by the package itself).
+  if (x === undefined || x.version !== y.version) {
+    const gardees = avantParNom.get(nomReel(cle, y))?.horsRegle ?? new Set();
+    for (const champ of CHAMPS_DE_DEPENDANCES) {
+      const liste = y[champ];
+      if (liste === undefined) continue;
+      if (!estUnObjet(liste) || Object.values(liste).some((valeur) => typeof valeur !== "string")) {
+        return "les dépendances d'un paquet n'ont pas la forme attendue";
+      }
+      for (const [dependance, plage] of Object.entries(liste)) {
+        if (!estUnIntervalleSimple(plage) && !gardees.has(plageEcrite(champ, dependance, plage))) {
+          return "une dépendance d'un paquet n'est pas une version du registre";
+        }
+      }
+    }
+  }
   if (x === undefined) {
     // Added under this key: another copy of a package that the lock file held (a layout that moved) is plain, at a version
-    // that it already had or that goes forward by a patch or a minor step from one of them; a package of a name that it did
-    // not hold is not, and a copy that jumps to another major version is not either.
-    const versions = avantParNom.get(nomReel(cle, y));
+    // that it already had or that goes forward by a patch or a minor step from one of them, with what that one needs and
+    // runs; a package of a name that it did not hold is not, and a copy that jumps to another major version is not either.
+    const versions = avantParNom.get(nomReel(cle, y))?.versions;
     if (versions === undefined) return "un paquet de plus entre dans le verrou";
-    const genres = [...versions].map((v) => (v === y.version ? "egale" : genreDeMiseAJour(v, y.version)));
-    if (!genres.some((g) => g === "egale" || g === "corrective" || g === "mineure")) {
+    const origines = [...versions].filter(
+      ([v]) => v === y.version || ["corrective", "mineure"].includes(genreDeMiseAJour(v, y.version)),
+    );
+    if (origines.length === 0) {
+      const genres = [...versions.keys()].map((v) => genreDeMiseAJour(v, y.version));
       return genres.includes("majeure") ? RAISON_MAJEURE : "une version qui n'est pas une version simple";
     }
+    if (!origines.some(([, empreintes]) => empreintes.has(empreinteDesLiens(y)))) {
+      return "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
+    }
+  } else if (x.version !== y.version && empreinteDesLiens(x) !== empreinteDesLiens(y)) {
+    return "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
   }
   if (y.hasInstallScript === true && x?.hasInstallScript !== true)
     return "un paquet nouveau a un script d'installation";
@@ -354,8 +444,11 @@ export function manifesteSeulementMisAJour(avant, apres) {
 /**
  * What a pull request of Dependabot changes, read from its files and from the lock file before and after (never from
  * its title, its text or its commit message, which are words of third parties). `ok` only for a corrective or minor
- * update that touches package.json and package-lock.json alone, takes every package from npm's registry, adds no
- * install script and no package that has one. `collecte`: it changes a package the collection runs on.
+ * update that touches package.json and package-lock.json alone and whose every changed entry of the lock file is a plain
+ * one (`anomalieDeLEntree`): a package of the registry, at the address of its name and version, with no new install
+ * script, no package carried inside another's archive, no package of a new name, and the same dependency names, commands
+ * and carried packages as the version it replaces, every range a plain one (or one that the package already wrote).
+ * `collecte`: it changes a package the collection runs on.
  * `fichiers`: the names of the changed files; `manifeste`, `verrou`: { avant, apres } as parsed.
  */
 export function examinerMiseAJour({ fichiers, manifeste, verrou }) {

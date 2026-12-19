@@ -13,6 +13,7 @@ import {
   dansLaFenetreDeFusion,
   decider,
   estPaquetDeLaCollecte,
+  estUnIntervalleSimple,
   etatDeLEssai,
   etatDesControles,
   examinerMiseAJour,
@@ -31,6 +32,7 @@ import {
   relancesDeControles,
   TENTATIVES_MAX,
   TRAVAUX_DE_L_ESSAI,
+  VALIDEUR_DES_COMMITS,
   type Controles,
   type Essai,
   type Manifeste,
@@ -116,6 +118,21 @@ describe("what a package is", () => {
     ] as const) {
       expect(genreDeMiseAJour(avant, apres), `${avant} → ${apres}`).toBe("inconnu");
     }
+  });
+
+  it("reads no version that has a leading zero: « 01.0.1 » is no release, whatever it stands for", () => {
+    for (const mauvaise of ["01.0.1", "1.00.1", "1.0.01", "00.0.1", "001.2.3", "1.2.03"]) {
+      expect(genreDeMiseAJour("1.0.0", mauvaise), mauvaise).toBe("inconnu");
+      expect(genreDeMiseAJour(mauvaise, "9.9.9"), mauvaise).toBe("inconnu");
+    }
+    expect(manifesteSeulementMisAJour(manifeste({ a: "1.0.0" }), manifeste({ a: "01.0.1" }))).toMatchObject({
+      ok: false,
+      raison: "package.json donne une version qui n'est pas exacte",
+    });
+    // Zero itself is a number, and so is a long one.
+    expect(genreDeMiseAJour("0.0.0", "0.0.1")).toBe("corrective");
+    expect(genreDeMiseAJour("1.0.0", "1.10.20")).toBe("mineure");
+    expect(genreDeMiseAJour("10.20.30", "10.20.31")).toBe("corrective");
   });
 });
 
@@ -466,23 +483,41 @@ describe("what an update of Dependabot changes, read from its files", () => {
     expect(refuseSurEntree("node_modules/a", sain, { ...sain, peer: true })).toMatchObject({ ok: true });
   });
 
-  it("takes a package that is bundled in another's archive only with no address and no hash of its own", () => {
-    // Another copy of a package that the lock file held (hyparquet): a new name is refused whatever its shape.
+  it("refuses a package that enters another's archive, as a new copy or as an entry that was not bundled", () => {
+    // A bundled copy has no address and no hash to pin it: it never enters, whatever its shape and its version.
     const copie = "node_modules/next/node_modules/hyparquet";
-    expect(refuse(avecEntree(copie, bundle))).toMatchObject({ ok: true });
+    const entre = "un paquet entre dans l'archive d'un autre paquet";
+    expect(refuse(avecEntree(copie, bundle))).toMatchObject({ ok: false, raison: entre });
+    expect(refuse(avecEntree(copie, { ...bundle, hasInstallScript: true }))).toMatchObject({
+      ok: false,
+      raison: entre,
+    });
     for (const extra of [
       { resolved: "https://registry.npmjs.org/hyparquet/-/hyparquet-1.0.0.tgz" },
       { integrity: "sha512-x" },
       { resolved: "https://exemple.invalid/hyparquet.tgz" },
     ]) {
-      const lu = refuse(avecEntree(copie, { ...bundle, ...extra }));
-      expect(lu).toMatchObject({ ok: false, raison: "un paquet embarqué porte une adresse" });
+      expect(refuse(avecEntree(copie, { ...bundle, ...extra })).ok).toBe(false);
     }
     expect(refuse(avecEntree(copie, { ...bundle, inBundle: "oui" })).ok).toBe(false);
-    // Said bundled, but it brings an install script of its own: refused like any other.
-    expect(refuse(avecEntree(copie, { ...bundle, hasInstallScript: true }))).toMatchObject({
+    // An entry that held a package of the registry and now says it is carried inside another archive: refused too, at
+    // another version (the line says why).
+    const registre = { ...entree("1.34.2"), resolved: adresseDeLArchive("hyparquet", "1.34.2") };
+    const emboite = { version: "1.35.0", inBundle: true };
+    expect(refuseSurEntree("node_modules/hyparquet/node_modules/next", registre, emboite)).toMatchObject({
       ok: false,
-      raison: "un paquet nouveau a un script d'installation",
+      raison: entre,
+    });
+    expect(changementsDuVerrou(avant, avecEntree(copie, bundle)).find((l) => l.ajoute)?.anomalie).toBe(entre);
+    // One that already was carried inside an archive may follow it by a patch or a minor step, still with no address.
+    expect(refuseSurEntree(copie, bundle, { version: "1.35.0", inBundle: true })).toMatchObject({ ok: true });
+    expect(refuseSurEntree(copie, bundle, { version: "1.35.0", inBundle: true, resolved: "x" })).toMatchObject({
+      ok: false,
+      raison: "un paquet embarqué porte une adresse",
+    });
+    expect(refuseSurEntree(copie, bundle, { version: "9.0.0", inBundle: true })).toMatchObject({
+      ok: false,
+      raison: RAISON_MAJEURE,
     });
   });
 
@@ -727,14 +762,6 @@ describe("what an update of Dependabot changes, read from its files", () => {
         raison: "une version qui n'est pas une version simple",
       });
     }
-    // The same for a copy that is bundled (it has no archive, so its version is all that there is to read).
-    expect(
-      refuse(avecEntree("node_modules/next/node_modules/hyparquet", { version: "9.0.0", inBundle: true })),
-    ).toMatchObject({
-      ok: false,
-      raison: RAISON_MAJEURE,
-      genre: "majeure",
-    });
     // A package of a name that it did not hold, nested or not, at any version, is refused by its name.
     expect(copie("1.0.0", {}, "node_modules/next/node_modules/nouveau")).toMatchObject({
       ok: false,
@@ -775,6 +802,191 @@ describe("what an update of Dependabot changes, read from its files", () => {
         }),
       ).find((l) => l.ajoute)?.anomalie,
     ).toBe(RAISON_MAJEURE);
+  });
+
+  it("keeps what a changed version needs and runs: the same dependency names, commands and carried packages", () => {
+    const lien = "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
+    const hy = (version: string, extra: Record<string, unknown> = {}) => ({
+      version,
+      resolved: adresseDeLArchive("hyparquet", version),
+      integrity: `sha512-${version}`,
+      ...extra,
+    });
+    const pas = (avantExtra: Record<string, unknown>, apresExtra: Record<string, unknown>) =>
+      refuseSurEntree("node_modules/hyparquet", hy("1.34.2", avantExtra), hy("1.35.0", apresExtra));
+    // The ranges may move, and the names stay: a plain update.
+    expect(pas({}, {})).toMatchObject({ ok: true });
+    expect(pas({ dependencies: { a: "^1.0.0" } }, { dependencies: { a: "^1.1.0" } })).toMatchObject({ ok: true });
+    expect(
+      pas(
+        { dependencies: { a: "1.0.0" }, optionalDependencies: { b: "~2.0.0" }, peerDependencies: { c: ">=1 <3" } },
+        { dependencies: { a: "1.0.1" }, optionalDependencies: { b: "~2.1.0" }, peerDependencies: { c: "^17 || ^18" } },
+      ),
+    ).toMatchObject({ ok: true });
+    expect(pas({ bin: { h: "bin/h.js" } }, { bin: { h: "bin/h.js" } })).toMatchObject({ ok: true });
+    // A name that is added, removed or replaced, or that moves from one list to another: refused.
+    for (const [avantExtra, apresExtra] of [
+      [{}, { dependencies: { a: "^1.0.0" } }],
+      [{ dependencies: { a: "^1.0.0" } }, {}],
+      [{ dependencies: { a: "^1.0.0" } }, { dependencies: { a: "^1.0.0", b: "^1.0.0" } }],
+      [{ dependencies: { a: "^1.0.0" } }, { dependencies: { b: "^1.0.0" } }],
+      [{ dependencies: { a: "^1.0.0" } }, { optionalDependencies: { a: "^1.0.0" } }],
+      [{ optionalDependencies: { a: "^1.0.0" } }, { dependencies: { a: "^1.0.0" } }],
+      [{}, { optionalDependencies: { a: "^1.0.0" } }],
+      [{}, { peerDependencies: { a: "^1.0.0" } }],
+      [{ peerDependencies: { a: "^1.0.0" } }, {}],
+    ] as const) {
+      expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
+        ok: false,
+        raison: lien,
+      });
+    }
+    // A command that is added, removed or changed, and the packages that it carries inside its archive.
+    for (const [avantExtra, apresExtra] of [
+      [{}, { bin: { h: "bin/h.js" } }],
+      [{ bin: { h: "bin/h.js" } }, {}],
+      [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/autre.js" } }],
+      [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/h.js", plus: "bin/plus.js" } }],
+      [{}, { bundleDependencies: ["a"] }],
+      [{}, { bundleDependencies: true }],
+      [{}, { bundledDependencies: ["a"] }],
+      [{ bundleDependencies: ["a"] }, {}],
+      [{ bundleDependencies: ["a"] }, { bundleDependencies: ["a", "b"] }],
+    ] as const) {
+      expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
+        ok: false,
+        raison: lien,
+      });
+    }
+    // Every range that a changed version writes is a plain one of the registry, in each of the three lists.
+    const pasPlats = [
+      "git+https://exemple.invalid/a.git",
+      "git://exemple.invalid/a.git#1.0.0",
+      "github:exemple/a",
+      "exemple/a",
+      "http://exemple.invalid/a.tgz",
+      "https://exemple.invalid/a.tgz",
+      "file:../a",
+      "link:../a",
+      "../a",
+      "/tmp/a",
+      "npm:b@1.0.0",
+      "workspace:*",
+      "latest",
+      "",
+      "v1.0.0",
+      "1.0.0 || file:x",
+      "^1.0.0 ; x",
+      "1.0.0\n",
+      "^01.0.0",
+      "1.0.0-",
+      `^1.${"0".repeat(200)}`,
+    ];
+    for (const champ of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+      for (const valeur of pasPlats) {
+        expect(pas({ [champ]: { a: "^1.0.0" } }, { [champ]: { a: valeur } }), `${champ}: ${valeur}`).toMatchObject({
+          ok: false,
+          raison: "une dépendance d'un paquet n'est pas une version du registre",
+        });
+      }
+    }
+    // A list that is not a plain object of texts is refused as a shape, never skipped.
+    for (const forme of [["a"], "a", 3, { a: 1 }, { a: { b: "1.0.0" } }, { a: null }]) {
+      expect(pas({}, { dependencies: forme }), JSON.stringify(forme)).toMatchObject({
+        ok: false,
+        raison: "les dépendances d'un paquet n'ont pas la forme attendue",
+      });
+    }
+    // The grammar itself.
+    for (const plat of [
+      "1.2.3",
+      "^1.2.3",
+      "~1.2",
+      "~1",
+      ">=1 <3",
+      ">= 1.2.3",
+      "<=2",
+      "=1.2.3",
+      "^17 || ^18",
+      "^17.0.0 || ^18.0.0 || ^19.0.0",
+      "1.x",
+      "1.2.x",
+      "x",
+      "*",
+      "1.0.0 - 2.0.0",
+      "^1.0.0-beta.1",
+      ">=1.0.0 <2.0.0-0 || >=3.0.0",
+      "1.2.3+build.5",
+      "0.0.0",
+    ]) {
+      expect(estUnIntervalleSimple(plat), plat).toBe(true);
+    }
+    for (const autre of [...pasPlats, 42, null, undefined, ["1.0.0"], {}, " 1.0.0", "1.0.0 ", "1.0.0  - 2.0.0"]) {
+      expect(estUnIntervalleSimple(autre), String(autre)).toBe(false);
+    }
+    // A new copy of a package that the lock file held brings what that one had, and nothing else.
+    const avecDeps = (extra: Record<string, unknown>) =>
+      verrou({
+        "node_modules/a": entree("1.0.0"),
+        "node_modules/hyparquet": entree("1.34.2", { dependencies: { a: "^1.0.0" } }),
+        "node_modules/next": entree("16.5.2"),
+        ...Object.fromEntries(Object.entries(extra).map(([cle, valeur]) => [cle, valeur as ReturnType<typeof entree>])),
+      });
+    const apresAvecDeps = (copie: Record<string, unknown>) =>
+      verrou({
+        "node_modules/a": entree("1.0.0"),
+        "node_modules/hyparquet": entree("1.35.0", { dependencies: { a: "^1.0.0" } }),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/next/node_modules/hyparquet": entree(String(copie.version ?? "1.34.2"), copie),
+      });
+    const copieAvec = (copie: Record<string, unknown>) => refuse(apresAvecDeps(copie), { verrouAvant: avecDeps({}) });
+    expect(copieAvec({ dependencies: { a: "^1.0.0" } })).toMatchObject({ ok: true });
+    expect(copieAvec({ dependencies: { a: "^1.0.0" }, version: "1.35.0" })).toMatchObject({ ok: true });
+    for (const copie of [
+      {},
+      { dependencies: { a: "^1.0.0", b: "^1.0.0" } },
+      { dependencies: { b: "^1.0.0" } },
+      { optionalDependencies: { a: "^1.0.0" } },
+      { dependencies: { a: "^1.0.0" }, bin: { h: "bin/h.js" } },
+      { dependencies: { a: "^1.0.0" }, bundleDependencies: ["a"] },
+    ]) {
+      expect(copieAvec(copie), JSON.stringify(copie)).toMatchObject({ ok: false, raison: lien });
+    }
+    expect(copieAvec({ dependencies: { a: "git+https://exemple.invalid/a.git" } })).toMatchObject({
+      ok: false,
+      raison: "une dépendance d'un paquet n'est pas une version du registre",
+    });
+    // The line says why.
+    expect(
+      changementsDuVerrou(avecDeps({}), apresAvecDeps({ dependencies: { b: "^1.0.0" } })).find((l) => l.ajoute)
+        ?.anomalie,
+    ).toBe(lien);
+    // A range that is no plain one but that the package itself already wrote, under the same name and in the same list,
+    // stays (a peer dependency that is an alias, as one package of this repository's lock file has): never a new one.
+    const alias = { peerDependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } };
+    expect(pas(alias, alias)).toMatchObject({ ok: true });
+    for (const apresExtra of [
+      { peerDependencies: { natif: "npm:typescript@>=8.0.0" } },
+      { peerDependencies: { autre: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } },
+      { dependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } },
+      { peerDependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta", b: "github:exemple/b" } },
+    ]) {
+      expect(pas(alias, apresExtra), JSON.stringify(apresExtra)).toMatchObject({ ok: false });
+    }
+    expect(pas({}, alias)).toMatchObject({ ok: false });
+    // The lock file of this very repository holds plain ranges, but for a handful of peer dependencies that are aliases.
+    const reel = JSON.parse(readFileSync("package-lock.json", "utf8")) as Verrou;
+    const horsRegle: string[] = [];
+    for (const [cle, e] of Object.entries(reel.packages ?? {})) {
+      for (const champ of ["dependencies", "optionalDependencies", "peerDependencies"]) {
+        const liste = (e as Record<string, unknown> | null)?.[champ];
+        if (liste === undefined) continue;
+        for (const [nom, plage] of Object.entries(liste as Record<string, string>)) {
+          if (!estUnIntervalleSimple(plage)) horsRegle.push(`${cle} → ${champ}: ${nom} ${plage}`);
+        }
+      }
+    }
+    expect(horsRegle.length, horsRegle.join("\n")).toBeLessThanOrEqual(5);
   });
 
   it("refuses a key that leaves node_modules or that no package has, whatever it holds", () => {
@@ -1532,7 +1744,9 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
   });
   const commitDeDependabot = (sha: string, extra: Record<string, unknown> = {}) => ({
     sha,
+    // As GitHub gives the bot's own commits: written by the bot, committed by GitHub's web service, signed by it.
     author: { login: "dependabot[bot]", type: "Bot" },
+    committer: { login: "web-flow", type: "User" },
     commit: { verification: { verified: true, reason: "valid" } },
     ...extra,
   });
@@ -1553,7 +1767,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       if (/\/pulls\/\d+\/commits$/.test(p)) {
         const numero = Number(/\/pulls\/(\d+)\/commits$/.exec(p)?.[1]);
         const tete = (s.pulls.find((x) => x["number"] === numero) as { head: { sha: string } } | undefined)?.head.sha;
-        return s.commits[numero] ?? [commitDeDependabot(tete ?? SHA)];
+        const liste = (s.commits[numero] ?? [commitDeDependabot(tete ?? SHA)]) as unknown[];
+        return Array.isArray(liste) ? liste.slice((page - 1) * 100, page * 100) : liste;
       }
       if (p === depotComplet("commits")) {
         // The latest commit of main that touched a path: an old one, unless the scenario says another date (or none).
@@ -1793,8 +2008,30 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     expect(await toutesLesPages(api, "a/b?x=1", { cle: "liste" })).toHaveLength(205);
     expect(vues).toEqual(["a/b?x=1&per_page=100&page=1", "a/b?x=1&per_page=100&page=2", "a/b?x=1&per_page=100&page=3"]);
     // A limit of pages, and an answer that is no list stops the turn.
-    expect(await toutesLesPages(api, "a/b", { cle: "liste", max: 2 })).toHaveLength(200);
+    expect(await toutesLesPages(api, "a/b", { cle: "liste", max: 3 })).toHaveLength(205);
     await expect(toutesLesPages(async () => ({}), "a/b", { cle: "liste" })).rejects.toThrow("n'est pas une liste");
+  });
+
+  it("never hands back a part of a list as if it were the whole: a last page that is still full stops the turn", async () => {
+    const pages =
+      (pleines: number, reste: number) =>
+      async (chemin: string): Promise<unknown> => {
+        const page = Number(/&page=(\d+)/.exec(chemin)?.[1]);
+        return { liste: Array.from({ length: page <= pleines ? 100 : reste }, (_, i) => ({ page, i })) };
+      };
+    // Two full pages and a limit of two: there may be more, and it is never guessed.
+    await expect(toutesLesPages(pages(2, 5), "a/b", { cle: "liste", max: 2 })).rejects.toThrow(
+      "la liste a/b remplit ses 2 pages : elle ne se lit pas en entier",
+    );
+    await expect(toutesLesPages(pages(10, 0), "a/b", { cle: "liste" })).rejects.toThrow("remplit ses 10 pages");
+    await expect(toutesLesPages(pages(1, 0), "a/b?x=1", { cle: "liste", max: 1 })).rejects.toThrow(
+      "a/b remplit ses 1 pages",
+    );
+    // A last page that is not full ends the walk, within the limit or on its edge.
+    expect(await toutesLesPages(pages(1, 99), "a/b", { cle: "liste", max: 2 })).toHaveLength(199);
+    expect(await toutesLesPages(pages(2, 99), "a/b", { cle: "liste", max: 3 })).toHaveLength(299);
+    expect(await toutesLesPages(pages(2, 0), "a/b", { cle: "liste", max: 3 })).toHaveLength(200);
+    expect(await toutesLesPages(pages(0, 0), "a/b", { cle: "liste", max: 1 })).toEqual([]);
   });
 
   it("reads again, at the next turn, a report that cannot be downloaded, and runs no trial again for that", async () => {
@@ -1855,15 +2092,61 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
         "un commit de la PR n'est pas de Dependabot",
       ],
       [
+        "the bot's address written by hand, committed and signed by the pusher's own key",
+        [signe({ committer: { login: "quelquun", type: "User" } })],
+        "un commit de la PR n'est pas validé par GitHub",
+      ],
+      [
+        "a committer that is the bot itself",
+        [signe({ committer: { login: "dependabot[bot]", type: "Bot" } })],
+        "un commit de la PR n'est pas validé par GitHub",
+      ],
+      [
+        "a committer whose name only starts like GitHub's",
+        [signe({ committer: { login: "web-flow2", type: "User" } })],
+        "un commit de la PR n'est pas validé par GitHub",
+      ],
+      [
+        "no committer (an address with no account)",
+        [signe({ committer: null })],
+        "un commit de la PR n'est pas validé par GitHub",
+      ],
+      ["no committer field", [signe({ committer: undefined })], "un commit de la PR n'est pas validé par GitHub"],
+      [
+        "a foreign committer on the first commit only",
+        [commitDeDependabot("d".repeat(40), { committer: { login: "quelquun", type: "User" } }), signe()],
+        "un commit de la PR n'est pas validé par GitHub",
+      ],
+      [
         "not verified",
         [signe({ commit: { verification: { verified: false, reason: "unsigned" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      [
+        "a signature that is not « valid », though it is said verified",
+        [signe({ commit: { verification: { verified: true, reason: "gpgverify_unavailable" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      [
+        "another reason of a verified commit",
+        [signe({ commit: { verification: { verified: true, reason: "unknown_key" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      [
+        "a reason in capitals",
+        [signe({ commit: { verification: { verified: true, reason: "VALID" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      [
+        "no reason",
+        [signe({ commit: { verification: { verified: true } } })],
         "un commit de la PR n'est pas signé et vérifié par GitHub",
       ],
       ["no verification field", [signe({ commit: {} })], "un commit de la PR n'est pas signé et vérifié par GitHub"],
       ["no commit field", [signe({ commit: undefined })], "un commit de la PR n'est pas signé et vérifié par GitHub"],
       [
         "verified as a text",
-        [signe({ commit: { verification: { verified: "true" } } })],
+        [signe({ commit: { verification: { verified: "true", reason: "valid" } } })],
         "un commit de la PR n'est pas signé et vérifié par GitHub",
       ],
       [
@@ -1924,13 +2207,42 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
 
   it("knows which commits are the bot's own and signed, from the list that GitHub gives", () => {
     expect(AUTEUR_DES_MISES_A_JOUR).toBe("dependabot[bot]");
-    const bon = (sha: string) => ({
+    expect(VALIDEUR_DES_COMMITS).toBe("web-flow");
+    const bon = (sha: string, extra: Record<string, unknown> = {}) => ({
       sha,
       author: { login: "dependabot[bot]", type: "Bot" },
-      commit: { verification: { verified: true } },
+      committer: { login: "web-flow", type: "User" },
+      commit: { verification: { verified: true, reason: "valid" } },
+      ...extra,
     });
     expect(refusDesCommits([bon(SHA)], SHA)).toBeNull();
     expect(refusDesCommits([bon(SHA2), bon(SHA)], SHA)).toBeNull();
+    // The author alone is no proof: it is written by whoever makes the commit. The committer must be GitHub's web
+    // service and the signature must be the valid one, as the bot's real commits show.
+    const faux = (extra: Record<string, unknown>) => refusDesCommits([bon(SHA, extra)], SHA);
+    expect(faux({ committer: { login: "quelquun", type: "User" } })).toBe(
+      "un commit de la PR n'est pas validé par GitHub",
+    );
+    expect(faux({ committer: null })).toBe("un commit de la PR n'est pas validé par GitHub");
+    expect(faux({ committer: undefined })).toBe("un commit de la PR n'est pas validé par GitHub");
+    expect(faux({ committer: {} })).toBe("un commit de la PR n'est pas validé par GitHub");
+    for (const reason of [
+      "unsigned",
+      "gpgverify_unavailable",
+      "unknown_key",
+      "bad_email",
+      "expired_key",
+      "VALID",
+      "",
+      undefined,
+    ]) {
+      expect(faux({ commit: { verification: { verified: true, reason } } }), String(reason)).toBe(
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      );
+    }
+    expect(faux({ commit: { verification: { verified: false, reason: "valid" } } })).toBe(
+      "un commit de la PR n'est pas signé et vérifié par GitHub",
+    );
     for (const mauvaise of [
       undefined,
       null,
@@ -1944,6 +2256,26 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     ]) {
       expect(refusDesCommits(mauvaise, SHA), JSON.stringify(mauvaise)).not.toBeNull();
     }
+  });
+
+  it("holds a pull request whose commits fill every page it may read, and stops the turn on a list of pull requests that does", async () => {
+    // GitHub lists 250 commits at most: 300 is not a list that was ever read in full.
+    const trop = Array.from({ length: 300 }, (_, i) =>
+      commitDeDependabot(i === 299 ? SHA : String(i).padStart(40, "0")),
+    );
+    const donnees = await recueillirAvec(scenario({ commits: { 163: trop } })).lu;
+    expect(donnees.prs[0]).toMatchObject({ maj: { ok: false, raison: "illisible" } });
+    expect(donnees.avertissements).toEqual(["n° 163 : lecture impossible (Error)"]);
+    expect(decider(donnees).fusionner).toEqual([]);
+    // The open pull requests: a thousand of them fill the ten pages, and nothing is decided on the first nine hundred.
+    const mille = Array.from({ length: 1000 }, (_, i) =>
+      unePr({ number: 1000 + i, head: { sha: SHA, ref: "dependabot/github_actions/x", repo: { full_name: DEPOT } } }),
+    );
+    await expect(recueillirAvec(scenario({ pulls: mille })).lu).rejects.toThrow("remplit ses 10 pages");
+    const neufCentQuatreVingtDixNeuf = mille.slice(0, 999);
+    await expect(recueillirAvec(scenario({ pulls: neufCentQuatreVingtDixNeuf })).lu).resolves.toMatchObject({
+      lues: { ouvertes: 999, dependabot: 999 },
+    });
   });
 
   it("counts the collections of the day that run or wait by their status, and never the trials, whoever is newer", async () => {

@@ -20,6 +20,8 @@ export function nomDuPaquet(cle: string): string | null;
 export function nomDansLAdresse(adresse: unknown): string | null;
 export function estPaquetDeLaCollecte(nom: string): boolean;
 export const AUTEUR_DES_MISES_A_JOUR: string;
+export const VALIDEUR_DES_COMMITS: string;
+export function estUnIntervalleSimple(valeur: unknown): boolean;
 export function refusDesCommits(commits: unknown, sha: string): string | null;
 export const RAISON_MAJEURE: string;
 export function adresseDeLArchive(nom: string, version: string): string;
