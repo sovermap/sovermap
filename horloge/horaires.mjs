@@ -1,6 +1,6 @@
 // The clock's rules (docs/robot.md, « L'horloge »): which scheduled runs of
-// sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, and when it writes
-// to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
+// sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, which workflows
+// GitHub disabled for inactivity and the clock enables again, and the one case in which it writes to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
 // (tests/horloge.test.ts) prove them, and prove that HORAIRES equals the « cron » lines of the workflows.
 // Plain JavaScript, so that Cloudflare runs it as it is (no build); its types: horaires.d.mts. Cheap on purpose: the
 // free plan gives a turn 10 ms of processor (the fresh review of PR 17): a time is searched hour by hour, never minute
@@ -38,9 +38,10 @@ export const FENETRE_MINUTES = 5 * 60;
 export const AVANCE_MINUTES = 30;
 /** The clock's own turn (its Cloudflare cron, every 15 minutes): one e-mail at most falls in each such slot. */
 export const TOUR_MINUTES = 15;
-/** The owner is told when the last published collection ended this long ago. */
-export const VIEILLE_HEURES = 36;
-/** When GitHub or the published state cannot be read, the e-mail goes at this time of the UTC day (once a day). */
+/**
+ * The clock's one e-mail, when GitHub refuses the clock's own application (its key, the application or its installation):
+ * only its owner can mend that. It goes in the first turn of this hour (UTC), on a Monday: once a week at most.
+ */
 export const HEURE_ALERTE = 7;
 
 /** A run that has not ended: it runs, or waits in a queue. */
@@ -417,27 +418,10 @@ export function aAnnuler(executions) {
 }
 
 /**
- * Should the clock write to the owner now about the data's age? Once per outage (brief of chantier 4, B.3: an outage
- * that is known and under repair must not write every day): in the clock's first turn after VIEILLE_HEURES (36 h), and
- * once more after 72 hours, if the outage lasts (no state: the time alone decides, one turn of TOUR_MINUTES each).
- * @param {number} maintenant
- * @param {number | null} finDeLaCollecte when the last published collection ended (milliseconds), or null if unread
- */
-export function alerteVieille(maintenant, finDeLaCollecte) {
-  if (finDeLaCollecte === null) return false;
-  // Once per outage (brief of chantier 4, B.3): in the first turn after 36 hours, and once more after 72 hours.
-  return [VIEILLE_HEURES, 2 * VIEILLE_HEURES].some((heures) => {
-    const depuis = maintenant - (finDeLaCollecte + heures * HEURE);
-    return depuis >= 0 && depuis < TOUR_MINUTES * MINUTE;
-  });
-}
-
-/**
- * The hours (UTC) at which a day that is not published yet is told (chantier 6, B.2): at 08:00 the clock writes a line
- * in the issue « Collecte du jour en retard » (by the workflow « Fraîcheur »), at 12:00 it writes the owner an e-mail, and the
- * same issue is told again. The first turn of the hour only (a quarter of an hour), so each goes once a day, without any
- * state kept: a turn that Cloudflare would skip loses its e-mail, which the 36-hour e-mail, the freshness workflow and
- * the collection's own alert double.
+ * The hours (UTC) at which a day that is not published yet is told: at 08:00 and at 12:00 the clock asks the workflow
+ * « Fraîcheur » for a line in the issue « Collecte du jour en retard ». The first turn of the hour only (a quarter of an
+ * hour), so each goes once a day, without any state kept; the workflow « Fraîcheur » itself opens the issue « Collecte
+ * en retard » every 6 hours when the data are older than 36 hours. No e-mail: nobody can do more than the robot does.
  */
 export const RETARD_ETAPES = [
   { heure: 8, etape: "08h" },
@@ -447,7 +431,7 @@ export const RETARD_ETAPES = [
 /**
  * The stage of the day's delay this turn tells, or null: « 08h » or « 12h » in the first turn of that UTC hour, while the
  * day is not published (the published day is not today's: a date from the future silences nothing, the careful reading),
- * and never when the published day is unknown (the clock's own morning e-mail says that).
+ * and never when the published day is unknown.
  * @param {number} maintenant
  * @param {string | null} jourPublie the published day (« AAAA-MM-JJ »), or null if unread
  * @returns {"08h" | "12h" | null}
@@ -461,10 +445,44 @@ export function etapeDuRetard(maintenant, jourPublie) {
 }
 
 /**
- * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
- * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
+ * GitHub's answers to the request for the clock's token that no retry mends: 401 (the key or the application's identity
+ * is refused), 403 (the installation is suspended) and 404 (the application or its installation is gone). Any other
+ * answer (a 5xx, a rate limit, a lost connection) is an outage of GitHub's, which ends by itself.
  */
-export function alerteDuMatin(maintenant) {
+export function refusDefinitif(statut) {
+  return statut === 401 || statut === 403 || statut === 404;
+}
+
+/**
+ * Should the clock write to the owner now, because GitHub refuses its application for good? In its first turn of
+ * HEURE_ALERTE (UTC) on a Monday, after a second try: once a week while the refusal lasts.
+ */
+export function alerteDeLaSemaine(maintenant) {
   const d = new Date(maintenant);
-  return d.getUTCHours() === HEURE_ALERTE && d.getUTCMinutes() < TOUR_MINUTES;
+  return d.getUTCDay() === 1 && d.getUTCHours() === HEURE_ALERTE && d.getUTCMinutes() < TOUR_MINUTES;
+}
+
+/** The state GitHub gives a workflow it turned off by itself after 60 days without activity (REST API, « List repository workflows »). */
+export const ETAT_INACTIVITE = "disabled_inactivity";
+/** At most this many workflows are enabled again in one turn: the free plan allows 50 subrequests a turn. */
+export const REACTIVATIONS_MAX = 12;
+
+/**
+ * The workflows to enable again, from the list GitHub gives (`id`, `path`, `state`): those GitHub turned off for
+ * inactivity, and no other. Never one disabled by hand (« disabled_manually »: the collection's politeness lever, or an
+ * emergency), never a deleted one, a fork's, nor an unknown state; only the files of .github/workflows/.
+ * @param {unknown} workflows
+ * @returns {{ id: number, fichier: string }[]}
+ */
+export function aReactiver(workflows) {
+  if (!Array.isArray(workflows)) return [];
+  return workflows
+    .filter(
+      (w) =>
+        w?.state === ETAT_INACTIVITE &&
+        Number.isInteger(w.id) &&
+        /^\.github\/workflows\/[\w.-]+\.ya?ml$/.test(String(w.path)),
+    )
+    .slice(0, REACTIVATIONS_MAX)
+    .map((w) => ({ id: w.id, fichier: String(w.path).split("/").pop() ?? "" }));
 }

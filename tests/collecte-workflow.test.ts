@@ -19,14 +19,16 @@ describe("the collection's workflow", () => {
   it("enables the scheduled workflows again from each run, with the least rights, never on a pull request", () => {
     // One shared script (scripts/controle/controle.mjs, its rule decisionEntretien: tests/controle.test.ts), from the
     // collection, the freshness check every 6 hours, and the daily and monthly checks; plain Node.js,
-    // without npm ci, so the token never meets a package; a new issue sends its e-mail.
-    const verifier = (texte: string, tacheEntretien: string) => {
+    // without npm ci, so the token never meets a package. The robot enables the workflows again itself: no e-mail.
+    const verifier = (texte: string, tacheEntretien: string, avecAlerte = true) => {
       expect(tacheEntretien).toContain("run: node scripts/controle/controle.mjs entretien");
       expect(tacheEntretien).toMatch(
         /permissions:\n {6}actions: write(?: #[^\n]*)?\n {6}contents: read\n {6}issues: write(?: #[^\n]*)?\n/,
       );
       expect(tacheEntretien).not.toMatch(/run: npm ci/);
-      expect(texte).toMatch(/needs: entretien\n {4}if: always\(\) && needs\.entretien\.outputs\.alerte == 'true'/);
+      if (avecAlerte) {
+        expect(texte).toMatch(/needs: entretien\n {4}if: always\(\) && needs\.entretien\.outputs\.alerte == 'true'/);
+      } else expect(texte).not.toContain("alerte.yml");
     };
     const entretien = tache("entretien");
     expect(entretien).toContain("if: github.event_name != 'pull_request'");
@@ -36,7 +38,8 @@ describe("the collection's workflow", () => {
     const fraicheur = readFileSync(".github/workflows/fraicheur.yml", "utf8");
     const debut = fraicheur.indexOf("\n  entretien:\n");
     expect(debut).toBeGreaterThan(0);
-    verifier(fraicheur, fraicheur.slice(debut, fraicheur.indexOf("\n  alerte-", debut)));
+    // (the freshness check writes no e-mail any more: its job is the last of the file)
+    verifier(fraicheur, fraicheur.slice(debut), false);
     for (const controle of ["controle-quotidien.yml", "controle-mensuel.yml"]) {
       expect(readFileSync(`.github/workflows/${controle}`, "utf8")).toMatch(
         /run: node scripts\/controle\/controle\.mjs (quotidien|mensuel)/,

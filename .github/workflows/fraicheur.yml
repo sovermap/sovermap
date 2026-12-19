@@ -4,9 +4,11 @@ name: Fraîcheur
 # hours old, the issue « Collecte en retard » is opened, or commented when it is already open; once a collection is
 # fresh again, the issue is closed. A manual run in trial mode opens it whatever the age (brief B.11) and says so.
 # Before the first collection is published, nothing is checked.
-# The job « retard-du-jour » (chantier 6, B.2) is the day's delay: the clock starts it at 08:00 and at 12:00 UTC.
-# If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
-# again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
+# The job « retard-du-jour » is the day's delay: the clock starts it at 08:00 and at 12:00 UTC. Each issue gets one
+# line a day at most, and closes by itself once the data are fresh; no e-mail goes from here: the robot relaunches what
+# it can (the clock, the collection's three starts a day), and the issue says the rest.
+# If GitHub disables this workflow after 60 days without activity, the clock (every 15 minutes), each collection's job
+# « entretien » and the daily check enable it again.
 
 on:
   schedule:
@@ -36,9 +38,6 @@ jobs:
     permissions:
       contents: read
       issues: write # opens or closes the issue « Collecte en retard »
-    outputs:
-      nouvelle: ${{ steps.age.outputs.nouvelle }}
-      fin: ${{ steps.age.outputs.fin }}
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -55,8 +54,9 @@ jobs:
           fi
           heures=$(( ($(date -u +%s) - $(date -u -d "$fin" +%s)) / 3600 ))
           echo "Dernière collecte publiée : $fin (il y a $heures h)."
-          # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words, which the maintainer would
-          # read when the e-mail says « regarde l'issue » ; the step then ends in red, its e-mail sent (G.9).
+          # Each lock is checked: a lock that fails twice leaves the issue open to anyone's words; the step then ends in
+          # red (G.9).
+          jour=$(date -u +%F)
           verrouiller() {
             for _ in 1 2; do
               gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
@@ -72,20 +72,23 @@ jobs:
               if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès) : la collecte n'est pas en retard."; echo; fi
               echo "La dernière collecte publiée date de $fin, il y a $heures heures (le seuil est de 36 heures)."
               echo
-              echo "Le site sert l'état publié le plus récent, avec sa date. Exécution n° $RUN (Actions › Fraîcheur)."
+              echo "Le site sert l'état publié le plus récent, avec sa date. Le robot relance la collecte seul (jusqu'à trois départs par jour, et l'horloge en plus) ; cette issue se ferme seule dès que la collecte est de nouveau à jour. Exécution n° $RUN (Actions › Fraîcheur)."
             } > corps.md
-            # Our issues are locked, and an app cannot comment a locked issue (the second fresh review): unlocked for
-            # the comment, locked again after.
+            # One line a day at most: an issue already written today (opened, or commented) is left as it is. Our issues
+            # are locked, and an app cannot comment a locked issue (the second fresh review): unlocked for the comment,
+            # locked again after.
             if [ -n "$n" ]; then
-              gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
-              gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              maj=$(gh api "repos/$REPO/issues/$n" --jq .updated_at 2> /dev/null | cut -c1-10)
+              if [ "$ESSAI" != "true" ] && [ "$maj" = "$jour" ]; then
+                echo "L'issue n° $n a déjà une ligne d'aujourd'hui : rien n'est ajouté."
+              else
+                gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+                gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              fi
             else
-              # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints. It is locked: only
-              # the robot comments it (the fresh review of chantier 3).
+              # A new issue is locked: only the robot comments it (the fresh review of chantier 3).
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
               n="${adresse##*/}"
-              echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
-              echo "fin=$fin" >> "$GITHUB_OUTPUT"
             fi
             verrouiller "$n"
           elif [ -n "$n" ]; then
@@ -94,10 +97,10 @@ jobs:
             verrouiller "$n"
           fi
 
-  # The day's delay (chantier 6, B.2): the clock (horloge/) starts this workflow at 08:00 and at 12:00 UTC when the day is
-  # not published, with the input « etape »; it then writes one line in the issue « Collecte du jour en retard » (opened
-  # when it is not, locked after each line, like the other issues of the robots). No e-mail from here: the clock writes
-  # its own at 12:00. Run by the schedule (every 6 hours, no input), it only closes the issue once the day is published.
+  # The day's delay: the clock (horloge/) starts this workflow at 08:00 and at 12:00 UTC when the day is not published,
+  # with the input « etape »; it then writes one line in the issue « Collecte du jour en retard » (opened when it is
+  # not, locked after each line, like the other issues of the robots), one line a day at most. No e-mail. Run by the
+  # schedule (every 6 hours, no input), it only closes the issue once the day is published.
   retard-du-jour:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -116,7 +119,7 @@ jobs:
           jour=$(date -u +%F)
           publie=$( (gh api "repos/$REPO/contents/etat.json?ref=donnees" --jq .content | base64 -d | jq -r '.date // ""') 2>/dev/null || true)
           if ! printf '%s' "$publie" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
-            echo "Le jour publié n'a pas pu être lu : rien n'est écrit (l'horloge le dit dans son e-mail du matin)."
+            echo "Le jour publié n'a pas pu être lu : rien n'est écrit."
             exit 0
           fi
           echo "Jour publié : $publie ; aujourd'hui (UTC) : $jour."
@@ -135,11 +138,17 @@ jobs:
             {
               echo "À $heure:00 UTC, la collecte du $jour n'est pas encore publiée (dernier jour publié : $publie)."
               echo
-              echo "L'horloge a relancé ce qu'elle pouvait. Exécution n° $RUN (Actions › Fraîcheur)."
+              echo "L'horloge a relancé ce qu'elle pouvait ; la collecte a d'autres départs aujourd'hui. Cette issue se ferme seule quand le jour est publié. Exécution n° $RUN (Actions › Fraîcheur)."
             } > ligne.md
             if [ -n "$n" ]; then
-              gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
-              gh issue comment "$n" --repo "$REPO" --body-file ligne.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              # One line a day at most: an issue already written today is left as it is.
+              maj=$(gh api "repos/$REPO/issues/$n" --jq .updated_at 2> /dev/null | cut -c1-10)
+              if [ "$maj" = "$jour" ]; then
+                echo "L'issue n° $n a déjà une ligne d'aujourd'hui : rien n'est ajouté."
+              else
+                gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+                gh issue comment "$n" --repo "$REPO" --body-file ligne.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              fi
             else
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file ligne.md)
               n="${adresse##*/}"
@@ -158,8 +167,8 @@ jobs:
   # GitHub disables the scheduled workflows of a public repository after 60 days without activity: every 6 hours, this
   # job enables them all again (scripts/controle/controle.mjs, as the collection and the daily and monthly checks do),
   # never one disabled by hand. The issue « Workflow planifié désactivé » says when one was enabled again or could not
-  # be, with an e-mail; it closes once every one is active. Its limit (README): GitHub disables them all at once, this
-  # job included; it only helps when one of them still runs, or is enabled again by the maintainer, as the robot.
+  # be, without an e-mail; it closes once every one is active. Its limit: GitHub disables them all at once, this job
+  # included; the clock (horloge/), which runs at Cloudflare, enables them again every 15 minutes.
   entretien:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -167,10 +176,6 @@ jobs:
       actions: write # enables again a scheduled workflow GitHub has turned off
       contents: read
       issues: write # opens or closes the issue « Workflow planifié désactivé »
-    outputs:
-      alerte: ${{ steps.entretien.outputs.alerte }}
-      objet: ${{ steps.entretien.outputs.objet }}
-      corps: ${{ steps.entretien.outputs.corps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -186,29 +191,3 @@ jobs:
           RUN: ${{ github.run_number }}
           WORKFLOW: ${{ github.workflow }}
         run: node scripts/controle/controle.mjs entretien
-
-  alerte-retard:
-    needs: verifier
-    if: always() && needs.verifier.outputs.nouvelle != ''
-    permissions: {}
-    uses: $/.github/workflows/alerte.yml
-    with:
-      objet: Collecte en retard
-      corps: "La dernière collecte publiée date de ${{ needs.verifier.outputs.fin }}, il y a plus de 36 heures.\nDans ta session de travail du dépôt, écris : regarde l'issue n° ${{ needs.verifier.outputs.nouvelle }}."
-    secrets:
-      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
-
-  alerte-entretien:
-    needs: entretien
-    if: always() && needs.entretien.outputs.alerte == 'true'
-    permissions: {}
-    uses: $/.github/workflows/alerte.yml
-    with:
-      objet: ${{ needs.entretien.outputs.objet }}
-      corps: ${{ needs.entretien.outputs.corps }}
-    secrets:
-      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

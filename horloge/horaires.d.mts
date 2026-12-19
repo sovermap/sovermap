@@ -20,7 +20,6 @@ export const RETARD_MINUTES: number;
 export const FENETRE_MINUTES: number;
 export const AVANCE_MINUTES: number;
 export const TOUR_MINUTES: number;
-export const VIEILLE_HEURES: number;
 export const HEURE_ALERTE: number;
 export const COLLECTE_DEBUT_MINUTES: number;
 export const COLLECTE_FIN_MINUTES: number;
@@ -55,7 +54,10 @@ export function aRelancer(
   jourPublie?: string | null,
 ): { fichier: string; depart: number; entrees: Record<string, string> }[];
 export function aAnnuler(executions: Map<string, Execution[]>): { fichier: string; id: number }[];
-export function alerteVieille(maintenant: number, finDeLaCollecte: number | null): boolean;
-export function alerteDuMatin(maintenant: number): boolean;
+export function refusDefinitif(statut: number): boolean;
+export function alerteDeLaSemaine(maintenant: number): boolean;
+export const ETAT_INACTIVITE: string;
+export const REACTIVATIONS_MAX: number;
+export function aReactiver(workflows: unknown): { id: number; fichier: string }[];
 export const RETARD_ETAPES: { heure: number; etape: "08h" | "12h" }[];
 export function etapeDuRetard(maintenant: number, jourPublie: string | null): "08h" | "12h" | null;

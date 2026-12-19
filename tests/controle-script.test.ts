@@ -41,9 +41,14 @@ globalThis.fetch = async (adresse, init = {}) => {
   const chemin = u.pathname.replace(/^\\//, "");
   const methode = init.method ?? "GET";
   appendFileSync(process.env.APPELS, JSON.stringify({ hote: u.hostname, methode, chemin, corps: init.body ? JSON.parse(init.body) : null }) + "\\n");
-  // Outside GitHub's API: the production's security.txt, when the scenario has one; nothing else (the npm registry).
+  // Outside GitHub's API: the production's security.txt, the production's answer and the registry's, when the scenario
+  // has them; nothing else (the npm registry).
   if (u.hostname !== "api.github.com") {
     if (chemin === ".well-known/security.txt" && scenario.securityTxt) return new Response(scenario.securityTxt, { status: 200 });
+    if (u.hostname === "rdap.verisign.com") return scenario.rdap ? reponse(200, scenario.rdap) : introuvable();
+    if (u.hostname === "sovermap.com" && chemin === "" && scenario.production) {
+      return new Response("", { status: scenario.production.statut, headers: scenario.production.entetes ?? {} });
+    }
     return introuvable();
   }
   const numero = Number(/^repos\\/exemple\\/depot\\/issues\\/(\\d+)/.exec(chemin)?.[1] ?? 0);
@@ -87,6 +92,11 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin === "repos/exemple/depot/contents/etat.json" && scenario.etat) {
     return reponse(200, { content: Buffer.from(JSON.stringify(scenario.etat)).toString("base64") });
   }
+  if (methode === "GET" && chemin === "repos/exemple/depot/actions/caches") {
+    if (scenario.cachesIllisibles) return reponse(500, { message: "Server Error" });
+    return reponse(200, { total_count: (scenario.caches ?? []).length, actions_caches: scenario.caches ?? [] });
+  }
+  if (methode === "DELETE" && /^repos\\/exemple\\/depot\\/actions\\/caches\\/\\d+$/.test(chemin)) return reponse(204, null);
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/cache/usage") {
     return reponse(200, { active_caches_size_in_bytes: scenario.cache ?? 1000000000, active_caches_count: 12 });
   }
@@ -164,6 +174,16 @@ const issue = (numero: number, titre: string, login: string, locked = false) => 
   comments: 0,
   locked,
 });
+/** The body of the monthly issue « Contrôle mensuel : points ouverts », or an empty text when the run opened none. */
+const pointsDuMois = (r: ReturnType<typeof lancer>) =>
+  String(
+    r.appels.find(
+      (a) =>
+        a.methode === "POST" &&
+        a.chemin === "repos/exemple/depot/issues" &&
+        a.corps?.["title"] === "Contrôle mensuel : points ouverts",
+    )?.corps?.["body"] ?? "",
+  );
 /** The calls made to one issue, in their order, as « METHOD path-end ». */
 const suite = (r: ReturnType<typeof lancer>, numero: number) =>
   r.appels
@@ -186,13 +206,15 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=false");
   });
 
-  it("« entretien » says a workflow GitHub disabled, in a locked issue, with an e-mail", () => {
+  it("« entretien » enables again a workflow GitHub disabled, says so in a locked issue, and writes no e-mail", () => {
     const r = lancer("entretien", { workflows: { ...ACTIFS, "copies.yml": "disabled_inactivity" } });
     const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Workflow planifié désactivé");
     expect(String(creee?.corps?.["body"])).toContain("Exécution n° 7 (Actions › Fraîcheur).");
     expect(r.appels.some((a) => a.methode === "PUT" && a.chemin === "repos/exemple/depot/issues/41/lock")).toBe(true);
-    expect(r.sortie).toContain("alerte=true");
+    // Enabled again by the robot: nothing is left for the owner to do.
+    expect(r.appels.some((a) => a.methode === "PUT" && a.chemin.endsWith("/workflows/copies.yml/enable"))).toBe(true);
+    expect(r.sortie).toContain("alerte=false");
   });
 
   it("« deploiement » says what failed: Vercel, or probe:prod on the new production", () => {
@@ -201,8 +223,11 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const texte = (r: ReturnType<typeof lancer>) =>
       String(r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST")?.corps?.["body"]);
     expect(texte(avant)).toContain("la production sert encore le déploiement précédent");
+    expect(texte(avant)).toContain("Le robot réessaie");
     expect(texte(apres)).toContain("probe:prod la trouve en écart");
     expect(texte(apres)).not.toContain("sert encore le déploiement précédent");
+    // The words say facts: no session, no number to look at, no gesture to copy.
+    for (const t of [texte(avant), texte(apres)]) expect(t).not.toMatch(/session|Edge|I\.4|regarde|écris/i);
   });
 
   it("« deploiement » closes its own issue on a success, never a visitor's of the same title", () => {
@@ -232,10 +257,11 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = r.appels.find((a) => a.chemin === "repos/exemple/depot/issues" && a.methode === "POST");
     expect(creee?.corps?.["title"]).toBe("Production : contrôle non concluant");
     expect(String(creee?.corps?.["body"])).toContain("Security Checkpoint");
-    expect(r.sortie).toContain("alerte=true");
+    expect(String(creee?.corps?.["body"])).not.toMatch(/Edge|session|regarde|écris/i);
+    expect(r.sortie).toContain("alerte=false");
   });
 
-  it("« deploiement » failing again after an unseen success sends its e-mail again (the second review of PR 5)", () => {
+  it("« deploiement » failing again after an unseen success is a new comment of its issue, with no e-mail (the second review of PR 5)", () => {
     const r = lancer(
       "deploiement",
       {
@@ -250,7 +276,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       { RESULTAT: "failure", DEPLOYE: "" },
     );
     expect(suite(r, 9)).toEqual(["POST /comments", "PUT /lock"]);
-    expect(r.sortie).toContain("alerte=true");
+    expect(r.sortie).toContain("alerte=false");
   });
 
   it("« deploiement » whose probe said nothing (a broken wiring) is unseen, never green", () => {
@@ -290,14 +316,13 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(creee?.corps?.["title"]).toBe("Production : contrôle impossible");
     expect(String(creee?.corps?.["body"])).toContain("n'a pas pu tourner");
     expect(String(creee?.corps?.["body"])).not.toContain("probe:prod est rouge");
-    expect(r.sortie).toContain("objet=Production : contrôle impossible");
+    expect(r.sortie).toContain("alerte=false");
   });
 
-  it("a check that cannot finish (GitHub's API down) still sends its e-mail, and ends in red", () => {
+  it("a check that cannot finish (GitHub's API down) ends in red, with no e-mail: the next run does it again", () => {
     const r = lancer("production", { panne: true }, { CODE: "1", LIGNES: "probe:prod : /qualite répond 200, pas 404" });
     expect(r.code).toBe(1);
-    expect(r.sortie).toContain("alerte=true");
-    expect(r.sortie).toContain("objet=Un contrôle n'a pas pu se faire jusqu'au bout");
+    expect(r.sortie).toContain("alerte=false");
   });
 
   it("« production » on the Checkpoint opens « contrôle non concluant », and a green probe closes it", () => {
@@ -342,7 +367,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock", "PUT /lock", "PATCH /"]);
   });
 
-  it("comments a locked issue still open with a new problem, and sends its e-mail", () => {
+  it("comments a locked issue still open with a new problem, and writes no e-mail", () => {
     const r = lancer(
       "production",
       { issues: [issue(9, "Production : probe:prod rouge", "github-actions[bot]", true)] },
@@ -350,7 +375,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     );
     expect(r.code).toBe(1);
     expect(suite(r, 9)).toEqual(["DELETE /lock", "POST /comments", "PUT /lock"]);
-    expect(r.sortie).toContain("alerte=true");
+    expect(r.sortie).toContain("alerte=false");
   });
 
   it("« quotidien », when all is well: the workflows enabled again, no issue, no e-mail", () => {
@@ -371,7 +396,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=false");
   });
 
-  it("« quotidien » opens an issue, with an e-mail, when an advisory touches Next.js (B.6)", () => {
+  it("« quotidien » opens an issue, with no e-mail, when an advisory touches Next.js, and says Dependabot proposes the fix (B.6)", () => {
     const avis = [
       {
         ghsa_id: "GHSA-aaaa-bbbb-cccc",
@@ -384,36 +409,71 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const r = lancer("quotidien", { workflows: ACTIFS, avis });
     const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Next.js ou React : une alerte de sécurité");
-    expect(String(creee?.corps?.["body"])).toContain("GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; versions qui corrigent : 16.5.9");
-    expect(r.sortie).toContain("alerte=true");
+    expect(String(creee?.corps?.["body"])).toContain(
+      "GHSA-aaaa-bbbb-cccc (high) : Denial of service in a route handler ; versions qui corrigent : 16.5.9",
+    );
+    expect(String(creee?.corps?.["body"])).toContain("Dependabot propose la version qui corrige");
+    expect(String(creee?.corps?.["body"])).not.toMatch(/session|propriétaire|regarde/i);
+    expect(r.sortie).toContain("alerte=false");
     // A withdrawn advisory says nothing.
-    const retire = lancer("quotidien", { workflows: ACTIFS, avis: [{ ...avis[0], withdrawn_at: "2026-12-01T00:00:00Z" }] });
+    const retire = lancer("quotidien", {
+      workflows: ACTIFS,
+      avis: [{ ...avis[0], withdrawn_at: "2026-12-01T00:00:00Z" }],
+    });
     expect(retire.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
-  it("« quotidien » warns at 7 GB of the Actions cache, and ends in red when the versions cannot be read (B.3)", () => {
-    const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000 });
+  it("« quotidien » deletes npm's caches over 7 GB of the Actions cache, never a marker of the collection, and says so (B.3)", () => {
+    const go = 1_000_000_000;
+    const caches = [
+      { id: 1, key: "node-cache-Linux-x64-npm-aaa", size_in_bytes: 2 * go, last_accessed_at: "2026-12-10T00:00:00Z" },
+      { id: 2, key: "collecte-temoin-2026-12-18", size_in_bytes: 3 * go, last_accessed_at: "2026-11-01T00:00:00Z" },
+      { id: 3, key: "node-cache-Linux-x64-npm-bbb", size_in_bytes: 1 * go, last_accessed_at: "2026-11-20T00:00:00Z" },
+      { id: 4, key: "knot-resolver-1.2.3", size_in_bytes: 1 * go, last_accessed_at: "2026-11-01T00:00:00Z" },
+    ];
+    const plein = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000, caches });
     const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
     expect(String(creee?.corps?.["body"])).toContain("dépassé le seuil de 7,0 Go (sa limite chez GitHub : 10,0 Go)");
-    // Over 70 %: the e-mail carries the phrase to say in the work session (docs/quotas.md).
-    expect(plein.sortie).toContain("alerte=true");
-    expect(plein.sortie).toContain("applique l'urgence du quota");
-    // No live figure in the sentence: a figure that moves would make each daily comment « new », an e-mail a day.
+    // The robot deletes npm's caches, the least recently read first, until it is back under half: 7.5 - 1 - 2 = 4.5 GB.
+    expect(plein.appels.filter((a) => a.methode === "DELETE").map((a) => a.chemin)).toEqual([
+      "repos/exemple/depot/actions/caches/3",
+      "repos/exemple/depot/actions/caches/1",
+    ]);
+    expect(String(creee?.corps?.["body"])).toContain("Le robot a supprimé 2 cache(s) de paquets npm");
+    // No e-mail, no phrase to say: nobody can do more than the robot did.
+    expect(plein.sortie).toContain("alerte=false");
+    expect(String(creee?.corps?.["body"])).not.toMatch(/session|urgence du quota|regarde/i);
+    // No live figure in the sentence: a figure that moves would make each daily comment « new ».
     expect(String(creee?.corps?.["body"])).not.toContain("7,5");
+    // Nothing disposable: nothing deleted, and the issue says so.
+    const rien = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000, caches: [caches[1], caches[3]] });
+    expect(rien.appels.filter((a) => a.methode === "DELETE")).toEqual([]);
+    expect(
+      String(rien.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
+    ).toContain("aucun cache de paquets npm à supprimer");
+    // A list of caches that cannot be read: the issue opens all the same, and the check stays green.
+    const muet = lancer("quotidien", { workflows: ACTIFS, cache: 7_500_000_000, cachesIllisibles: true });
+    expect(muet.code, muet.erreurs).toBe(0);
+    expect(
+      String(muet.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
+    ).toContain("n'a pas pu lire la liste des caches");
     const sous = lancer("quotidien", { workflows: ACTIFS, cache: 4_900_000_000 });
     expect(sous.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    expect(sous.appels.filter((a) => a.methode === "DELETE")).toEqual([]);
+    // Versions that cannot be read: the run ends in red, with no e-mail.
     const illisible = lancer("quotidien", { workflows: ACTIFS, dependances: { next: "latest" } });
     expect(illisible.code).toBe(1);
-    expect(illisible.sortie).toContain("alerte=true");
+    expect(illisible.sortie).toContain("alerte=false");
   });
 
-  it("« quotidien » puts a line in an issue over half of a quota, without an e-mail, and mails over 70 % (docs/quotas.md)", () => {
+  it("« quotidien » puts a line in an issue over half of a quota and over 70 %, and never writes an e-mail (docs/quotas.md)", () => {
     // The cache: 6.9 GB of 10 GB is over half and under 70 %: the issue opens, silently.
     const moitie = lancer("quotidien", { workflows: ACTIFS, cache: 6_900_000_000 });
     const ouverte = moitie.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(ouverte?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
     expect(String(ouverte?.corps?.["body"])).toContain("dépassé la moitié");
+    expect(moitie.appels.filter((a) => a.methode === "DELETE")).toEqual([]);
     expect(moitie.sortie).toContain("alerte=false");
     // The repository: 600 MB of the 1 GB mark is over half, 800 MB is over 70 %.
     const depotMoitie = lancer("quotidien", { workflows: ACTIFS, taille: 585_938 });
@@ -421,14 +481,18 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(d1?.corps?.["title"]).toBe("La branche donnees grossit");
     expect(depotMoitie.sortie).toContain("alerte=false");
     const depotPlein = lancer("quotidien", { workflows: ACTIFS, taille: 781_250 });
-    expect(depotPlein.sortie).toContain("alerte=true");
-    expect(depotPlein.sortie).toContain("applique l'urgence du quota");
+    // Over 70 %: the issue says the facts (GitHub's mark does not cut anything), and no e-mail goes.
+    const d2 = depotPlein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(d2?.corps?.["title"]).toBe("La branche donnees grossit");
+    expect(String(d2?.corps?.["body"])).toContain("dépassé 70 %");
+    expect(String(d2?.corps?.["body"])).not.toMatch(/session|urgence du quota|regarde/i);
+    expect(depotPlein.sortie).toContain("alerte=false");
     // Under half: nothing.
     const calme = lancer("quotidien", { workflows: ACTIFS, taille: 400_000 });
     expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
-  it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with an e-mail", () => {
+  it("« quotidien » says a pull request of Dependabot whose CI is red, in a new issue, with no e-mail", () => {
     const pr = {
       number: 12,
       title: "chore(deps-dev): bump vitest from 5.1.2 to 5.1.3",
@@ -441,18 +505,106 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Dependabot : une mise à jour attend");
     expect(String(creee?.corps?.["body"])).toContain("1 contrôle(s) en échec");
-    expect(r.sortie).toContain("alerte=true");
+    expect(r.sortie).toContain("alerte=false");
+    // Young: nothing is closed.
+    expect(r.appels.some((a) => a.methode === "PATCH" && a.chemin === "repos/exemple/depot/pulls/12")).toBe(false);
   });
 
-  it("« quotidien » mails when a silent line of an issue reaches 70 %, and closes the issue under half (docs/quotas.md)", () => {
-    // The issue of the repository was opened silently at 50 %; the repository now holds 800 MB: the alert is new.
+  it("« quotidien » closes the pull requests of Dependabot open for 80 days, with a word, and says so in its issue", () => {
+    const ancienne = (numero: number, jours: number) => ({
+      number: numero,
+      title: `chore(deps): bump next from 16.5.2 to 17.0.0 (${numero})`,
+      user: { login: "dependabot[bot]" },
+      head: { sha: "b".repeat(40), ref: `dependabot/npm_and_yarn/next-${numero}` },
+      created_at: new Date(Date.now() - jours * 86_400_000).toISOString(),
+      auto_merge: null,
+    });
+    const r = lancer("quotidien", { workflows: ACTIFS, prs: [ancienne(20, 85), ancienne(21, 30)] });
+    expect(r.code, r.erreurs).toBe(0);
+    // The old one: a word, then closed; the young one stays open.
+    const ferme = r.appels.filter((a) => a.methode === "PATCH" && a.chemin.startsWith("repos/exemple/depot/pulls/"));
+    expect(ferme.map((a) => a.chemin)).toEqual(["repos/exemple/depot/pulls/20"]);
+    expect(ferme[0]?.corps).toEqual({ state: "closed" });
+    const mot = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues/20/comments");
+    expect(String(mot?.corps?.["body"])).toContain("80 jours");
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(String(creee?.corps?.["body"])).toContain("Le robot a fermé 1 mise(s) à jour");
+    expect(String(creee?.corps?.["body"])).toContain("n° 20");
+    expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » reads the domain's expiry from the registry: nothing for a year, an issue at 45 days, an e-mail under 21", () => {
+    const rdap = (jours: number) => ({
+      events: [
+        { eventAction: "registration", eventDate: "2026-11-18T15:10:52Z" },
+        { eventAction: "expiration", eventDate: new Date(Date.now() + jours * 86_400_000).toISOString() },
+      ],
+    });
+    const calme = lancer("quotidien", { workflows: ACTIFS, rdap: rdap(300) });
+    expect(calme.appels.some((a) => a.hote === "rdap.verisign.com" && a.chemin === "com/v1/domain/sovermap.com")).toBe(
+      true,
+    );
+    expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    expect(calme.sortie).toContain("alerte=false");
+    // 35 days: the registrar's automatic renewal is due; an issue, no e-mail.
+    const proche = lancer("quotidien", { workflows: ACTIFS, rdap: rdap(35) });
+    const issueProche = proche.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(issueProche?.corps?.["title"]).toBe("Domaine : l'échéance approche");
+    expect(proche.sortie).toContain("alerte=false");
+    // 15 days: the renewal and its retries have failed, and only the owner can pay: the e-mail goes, in plain words.
+    const tard = lancer("quotidien", { workflows: ACTIFS, rdap: rdap(15) });
+    expect(tard.sortie).toContain("alerte=true");
+    expect(tard.sortie).toContain("objet=Domaine : l'échéance approche");
+    expect(tard.sortie).toContain("son renouvellement automatique n'a pas eu lieu");
+    expect(tard.sortie).toContain("tableau de bord de Cloudflare");
+    expect(tard.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+    // The registry does not answer: a line in the log, no issue, no e-mail, a green run.
+    const muet = lancer("quotidien", { workflows: ACTIFS });
+    expect(muet.code, muet.erreurs).toBe(0);
+    expect(muet.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    // Renewed: the issue of the domain closes.
+    const renouvele = lancer("quotidien", {
+      workflows: ACTIFS,
+      rdap: rdap(380),
+      issues: [issue(30, "Domaine : l'échéance approche", "github-actions[bot]")],
+    });
+    expect(suite(renouvele, 30)).toContain("PATCH /");
+  });
+
+  it("« quotidien » writes to the owner when the production answers 503 DEPLOYMENT_PAUSED, and closes the issue when it answers", () => {
+    const pause = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: { statut: 503, entetes: { "x-vercel-error": "DEPLOYMENT_PAUSED" } },
+    });
+    const creee = pause.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Production : Vercel a mis le projet en pause");
+    expect(String(creee?.corps?.["body"])).toContain("Resume Project");
+    expect(pause.sortie).toContain("alerte=true");
+    expect(pause.sortie).not.toMatch(/session|Claude|regarde|écris|propriétaire/i);
+    // A challenge or an ordinary 503 is not a pause.
+    const defi = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: { statut: 403, entetes: { "x-vercel-mitigated": "challenge" } },
+    });
+    expect(defi.appels.filter((a) => a.methode === "POST")).toEqual([]);
+    // Answering again: the issue closes.
+    const repris = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: { statut: 200 },
+      issues: [issue(31, "Production : Vercel a mis le projet en pause", "github-actions[bot]")],
+    });
+    expect(suite(repris, 31)).toContain("PATCH /");
+    expect(repris.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » comments the issue when the repository reaches 70 %, with no e-mail, and closes it under half (docs/quotas.md)", () => {
+    // The issue of the repository was opened at 50 %; the repository now holds 800 MB: its line says it.
     const monte = lancer("quotidien", {
       workflows: ACTIFS,
       taille: 781_250,
       issues: [issue(13, "La branche donnees grossit", "github-actions[bot]")],
     });
-    expect(monte.sortie).toContain("alerte=true");
-    expect(monte.sortie).toContain("applique l'urgence du quota");
+    expect(monte.sortie).toContain("alerte=false");
     expect(suite(monte, 13).length).toBeGreaterThan(0);
     // The repository went back under half: the issue is closed, with a word.
     const baisse = lancer("quotidien", {
@@ -474,107 +626,113 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(illisible.appels.some((a) => a.methode === "PATCH" && a.chemin.endsWith("/issues/13"))).toBe(false);
   });
 
-  it("« mensuel » reminds, every month, to say « fais le point des quotas » (Vercel's usage is read by hand)", () => {
-    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  it("« mensuel » writes no e-mail and opens no issue of its own when nothing is left to say", () => {
+    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {
+      horloge: CALME,
       workflows: ACTIFS,
       securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date())}`],
+      releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
     });
     expect(r.code, r.erreurs).toBe(0);
-    expect(r.sortie).toContain("fais le point des quotas");
-    expect(r.sortie).toContain("alerte=true");
-  });
-
-  it("« mensuel » always writes its bulletin: « Sovermap va bien » when nothing waits", () => {
-    const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
-    const r = lancer("mensuel", {
-      workflows: ACTIFS,
-      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date())}`],
-      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-    });
-    expect(r.code, r.erreurs).toBe(0);
-    expect(r.sortie).toContain("alerte=true");
-    // Today's deadlines may or may not be near (echeances.json, the real clock): the bulletin is written either way.
-    expect(r.sortie).toMatch(/objet=(Sovermap va bien|\d+ points? à regarder)/);
-    expect(r.sortie).toContain("Dernière collecte : 28/11/2026.");
+    expect(r.sortie).toContain("alerte=false");
+    expect(r.sortie).not.toMatch(/Sovermap va bien|fais le point des quotas|bulletin/i);
+    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
     // The npm registry is asked, never written to; no deployment is started: security.txt, built with +360 days, says
     // the last one is 5 days old.
     expect(r.appels.filter((a) => a.hote !== "api.github.com").every((a) => a.methode === "GET")).toBe(true);
     expect(r.appels.some((a) => a.chemin.endsWith("/dispatches"))).toBe(false);
   });
 
-  it("« mensuel » sends no second bulletin in a month (C.3): the checks run, the e-mail does not go", () => {
+  it("« mensuel » puts what no other issue carries in one issue, « Contrôle mensuel : points ouverts », and no e-mail", () => {
     const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
-    const r = lancer("mensuel", {
+    const base = {
       horloge: CALME,
       workflows: ACTIFS,
       securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
       releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-      // A run of the monthly check that ended well a second ago, this month: its bulletin went.
-      mensuels: [{ id: 1, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
-    });
-    expect(r.code, r.erreurs).toBe(0);
-    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
-    expect(r.sortie).toContain("alerte=false");
-    expect(r.sortie).not.toContain("objet=Sovermap");
-  });
-
-  it("« mensuel » still writes a second bulletin of the month when a point no issue carries exists (the review)", () => {
-    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    };
     const r = lancer("mensuel", {
-      horloge: CALME,
-      workflows: ACTIFS,
-      securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-      releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
-      etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-      mensuels: [{ id: 1, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
-      // A workflow of main whose last run is red: a point no issue carries.
+      ...base,
+      // A workflow of main whose last run is red: a point no other issue carries.
       executions: [
-        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-02T10:00:00Z" },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "push",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-02T10:00:00Z",
+        },
       ],
     });
     expect(r.code, r.erreurs).toBe(0);
-    expect(r.sortie).toContain("alerte=true");
-    // No deadline issue: what sends this bulletin is only what the case is about.
-    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
-    expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
-  });
-
-  it("« mensuel » counts this run's own earlier bulletin out: a run is never its own « second » (GITHUB_RUN_ID)", () => {
-    const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
-    const r = lancer(
-      "mensuel",
-      {
-        horloge: CALME,
-        workflows: ACTIFS,
-        securityTxt: `Preferred-Languages: fr, en\nExpires: ${expires}\n`,
-        releases: [`donnees-${moisArchive(new Date(JOUR_CALME))}`],
-        etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
-        mensuels: [{ id: 77, created_at: new Date(JOUR_CALME - 1000).toISOString() }],
-      },
-      { GITHUB_RUN_ID: "77" },
-    );
-    expect(r.code, r.erreurs).toBe(0);
-    expect(r.sortie).toContain("alerte=true");
-    // No deadline issue: what sends this bulletin is only what the case is about.
-    expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toEqual([]);
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(creee?.corps?.["title"]).toBe("Contrôle mensuel : points ouverts");
+    expect(String(creee?.corps?.["body"])).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
+    expect(r.sortie).toContain("alerte=false");
+    // Nothing left: the issue closes.
+    const calme = lancer("mensuel", {
+      ...base,
+      issues: [issue(40, "Contrôle mensuel : points ouverts", "github-actions[bot]")],
+    });
+    expect(suite(calme, 40)).toContain("PATCH /");
+    // A visitor's issue is counted, never quoted, and a visitor's issue of the same title closes nothing.
+    const visiteur = lancer("mensuel", {
+      ...base,
+      issues: [issue(41, "Un signalement", "visiteur"), issue(42, "Contrôle mensuel : points ouverts", "visiteur")],
+    });
+    expect(
+      String(visiteur.appels.find((a) => a.methode === "POST" && a.chemin.endsWith("/issues"))?.corps?.["body"]),
+    ).toContain("2 issue(s) ouverte(s) par des visiteurs");
+    expect(suite(visiteur, 42)).toEqual([]);
   });
 
   it("« mensuel » reads past the first page of runs, ignores a fork's and a run of unknown origin, and says a cut list", () => {
     const expires = new Date(Date.now() + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const depot = { full_name: "exemple/depot" };
-    const vert = (i: number) => ({ workflow_id: 1000 + i, name: `W${i}`, event: "push", head_branch: "main", head_repository: depot, conclusion: "success", created_at: "2026-12-01T10:00:00Z" });
+    const vert = (i: number) => ({
+      workflow_id: 1000 + i,
+      name: `W${i}`,
+      event: "push",
+      head_branch: "main",
+      head_repository: depot,
+      conclusion: "success",
+      created_at: "2026-12-01T10:00:00Z",
+    });
     // 150 green runs of 150 workflows, then, on the SECOND page, a workflow whose last run is red; a fork's run and a run
     // without origin both « repair » it later, and must repair nothing.
     const executions = [
       ...Array.from({ length: 100 }, (_, i) => vert(i)),
-      { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: depot, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
-      { workflow_id: 2, name: "CI", event: "pull_request_target", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
-      { workflow_id: 2, name: "CI", event: "dynamic", head_branch: "main", conclusion: "success", created_at: "2026-12-06T10:00:00Z" },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "push",
+        head_branch: "main",
+        head_repository: depot,
+        conclusion: "timed_out",
+        created_at: "2026-12-02T10:00:00Z",
+      },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "pull_request_target",
+        head_branch: "main",
+        head_repository: { full_name: "autre/depot" },
+        conclusion: "success",
+        created_at: "2026-12-05T10:00:00Z",
+      },
+      {
+        workflow_id: 2,
+        name: "CI",
+        event: "dynamic",
+        head_branch: "main",
+        conclusion: "success",
+        created_at: "2026-12-06T10:00:00Z",
+      },
     ];
     const r = lancer("mensuel", {
       workflows: ACTIFS,
@@ -584,8 +742,8 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       executions,
     });
     expect(r.code, r.erreurs).toBe(0);
-    expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
-    expect(r.sortie).not.toContain("1 000 exécutions");
+    expect(pointsDuMois(r)).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
+    expect(pointsDuMois(r)).not.toContain("1 000 exécutions");
     // A tenth page that is full: the list is cut, and a point says it.
     const mille = Array.from({ length: 1000 }, (_, i) => vert(i));
     const coupee = lancer("mensuel", {
@@ -596,7 +754,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       executions: mille,
     });
     expect(coupee.code, coupee.erreurs).toBe(0);
-    expect(coupee.sortie).toContain("plus de 1 000 exécutions depuis un mois");
+    expect(pointsDuMois(coupee)).toContain("plus de 1 000 exécutions depuis un mois");
   });
 
   it("« mensuel » starts a deployment after 25 days, closes an archive's issue once it exists, counts the red runs", () => {
@@ -613,12 +771,52 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       ],
       executions: [
         // « Collecte » failed, then was repaired by a later run: no point. « CI » timed out and was never repaired.
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-03T02:16:00Z" },
-        { workflow_id: 1, name: "Collecte", event: "schedule", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "success", created_at: "2026-12-04T04:17:00Z" },
-        { workflow_id: 2, name: "CI", event: "push", head_branch: "main", head_repository: { full_name: "exemple/depot" }, conclusion: "timed_out", created_at: "2026-12-02T10:00:00Z" },
+        {
+          workflow_id: 1,
+          name: "Collecte",
+          event: "schedule",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-03T02:16:00Z",
+        },
+        {
+          workflow_id: 1,
+          name: "Collecte",
+          event: "schedule",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "success",
+          created_at: "2026-12-04T04:17:00Z",
+        },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "push",
+          head_branch: "main",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "timed_out",
+          created_at: "2026-12-02T10:00:00Z",
+        },
         // A fork's pull request from a branch it named « main » (a green run of the same workflow, later): it repairs nothing.
-        { workflow_id: 2, name: "CI", event: "pull_request", head_branch: "main", head_repository: { full_name: "autre/depot" }, conclusion: "success", created_at: "2026-12-05T10:00:00Z" },
-        { workflow_id: 3, name: "Essai", event: "pull_request", head_branch: "feat/essai", head_repository: { full_name: "exemple/depot" }, conclusion: "failure", created_at: "2026-12-04T10:00:00Z" },
+        {
+          workflow_id: 2,
+          name: "CI",
+          event: "pull_request",
+          head_branch: "main",
+          head_repository: { full_name: "autre/depot" },
+          conclusion: "success",
+          created_at: "2026-12-05T10:00:00Z",
+        },
+        {
+          workflow_id: 3,
+          name: "Essai",
+          event: "pull_request",
+          head_branch: "feat/essai",
+          head_repository: { full_name: "exemple/depot" },
+          conclusion: "failure",
+          created_at: "2026-12-04T10:00:00Z",
+        },
       ],
       etat: { collecte: { fin: "2026-11-28T16:06:00Z" } },
     });
@@ -631,11 +829,11 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(suite(r, 13)).toContain("PATCH /");
     // The workflows of main whose last run ended in red (C.3): « CI » only; « Collecte » was repaired, and a pull
     // request's trial is never counted.
-    expect(r.sortie).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
-    expect(r.sortie).not.toContain("Collecte");
-    expect(r.sortie).not.toContain("Essai");
+    expect(pointsDuMois(r)).toContain("1 workflow(s) dont la dernière exécution est en échec (« CI »)");
+    expect(pointsDuMois(r)).not.toContain("Collecte");
+    expect(pointsDuMois(r)).not.toContain("Essai");
     // The robot's own issue is no visitor's.
-    expect(r.sortie).not.toContain("ouverte(s) par des visiteurs");
+    expect(pointsDuMois(r)).not.toContain("ouverte(s) par des visiteurs");
   });
 
   it("« mensuel » keeps an archive's issue open while a month it names still misses its archive", () => {
@@ -671,10 +869,19 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.appels.some((a) => a.chemin.endsWith("/deploiement.yml/dispatches"))).toBe(false);
   });
 
-  it("an issue of the same title opened by a visitor never silences an alert", () => {
+  it("an issue of the same title opened by a visitor never silences an issue of the robot", () => {
     const r = lancer("production", { issues: [issue(5, "Production : probe:prod rouge", "visiteur")] }, { CODE: "1" });
     expect(r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues")).toHaveLength(1);
     expect(r.appels.some((a) => a.chemin.startsWith("repos/exemple/depot/issues/5"))).toBe(false);
-    expect(r.sortie).toContain("alerte=true");
+  });
+
+  it("writes no e-mail in any mode but for what the owner alone can do, and no phrase for a work session", () => {
+    const code =
+      readFileSync("scripts/controle/controle.mjs", "utf8") + readFileSync("scripts/controle/regles.mjs", "utf8");
+    expect(code).not.toMatch(
+      /session de travail|dans ta session|regarde l'issue|applique l'urgence|fais le point des quotas/i,
+    );
+    // Each call of the e-mail is a choice made on one line: the domain, the pause, the deadlines of the owner's.
+    expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(3);
   });
 });

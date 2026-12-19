@@ -5,23 +5,26 @@ import {
   alertesDependabot,
   alertesEcheances,
   alertesSecurite,
-  bulletin,
-  bulletinDejaEnvoye,
+  cachesAVider,
+  CACHES_JETABLES,
   certificatAlerte,
   decisionEntretien,
+  DEPENDABOT_FERMER_JOURS,
+  dependabotAFermer,
   deploiementDe,
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
-  geste,
+  echeanceDuTitulaire,
+  expirationRdap,
   gigaoctets,
-  GESTE_QUOTA,
   LIMITE_CACHE_OCTETS,
+  niveauDomaine,
   niveauQuota,
   majeuresEnAttente,
   moisArchive,
   PAQUETS_DE_LA_COLLECTE,
   paquetsSurveilles,
-  prochaineEcheance,
+  pauseVercel,
   SEUIL_CACHE_OCTETS,
   TITRES,
   touchePipeline,
@@ -30,8 +33,8 @@ import {
   workflowsFragiles,
 } from "../scripts/controle/regles.mjs";
 
-// The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone, which deadline
-// is near, the month's archive, the bulletin that is always sent.
+// The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone and which one is
+// closed, which deadline is near, the month's archive, the domain's expiry, the caches the robot may delete.
 const maintenant = new Date("2026-12-02T20:23:00Z");
 const pr = (numero: number, titre: string, branche: string, creee: string, fusionAuto = false, echecs = 0) => ({
   numero,
@@ -73,7 +76,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       true,
     );
     expect(alertes.map((a) => a.numero)).toEqual([2, 3, 4, 5]);
-    expect(alertes[0]?.raisons).toEqual(["une version majeure"]);
+    expect(alertes[0]?.raisons).toEqual(["une version majeure : elle reste ouverte, le site continue"]);
     expect(alertes[1]?.raisons[0]).toContain("actions de GitHub");
     expect(alertes[2]?.raisons).toEqual(["sa fusion automatique est éteinte"]);
     expect(alertes[3]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis plus de 14 jours"]);
@@ -112,7 +115,6 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       ["d", 84],
       ["e", 102],
     ]);
-    expect(prochaineEcheance(echeances, maintenant)?.nom).toBe("a");
   });
 
   it("follows the real deadlines of the project, each dated", () => {
@@ -167,25 +169,18 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     ).toEqual([{ nom: "typescript", actuelle: "6.0.3", derniere: "7.0.2" }]);
   });
 
-  it("writes a bulletin every month, short when all is well, with the gesture when something waits", () => {
-    const bien = bulletin({
-      derniereCollecte: "2026-12-02T16:00:00Z",
-      dernierDeploiement: "2026-11-30T20:00:00Z",
-      prochaine: { genre: "jeton", nom: "le jeton Cloudflare du DNS", fin: "2027-02-26" },
-      points: [],
-    });
-    expect(bien.objet).toBe("Sovermap va bien");
-    expect(bien.corps).toContain("Dernière collecte : 02/12/2026. Dernier déploiement : 30/11/2026.");
-    expect(bien.corps).toContain("prochaine échéance : le jeton Cloudflare du DNS, le 26/02/2027");
-    const mal = bulletin({
-      derniereCollecte: null,
-      dernierDeploiement: null,
-      prochaine: null,
-      points: [`x : ${geste(7)}`],
-    });
-    expect(mal.objet).toBe("1 point à regarder");
-    expect(mal.corps).toContain("Dans ta session de travail du dépôt, écris : regarde l'issue n° 7.");
-    expect(mal.corps).toContain("Dernière collecte : aucune publiée.");
+  it("closes the pull requests of Dependabot open for 80 days, so that it never pauses its updates at 90", () => {
+    // GitHub's page « Dependabot updates stopped » (read on 19/12/2026): a pull request open for more than 90 days with
+    // no action of a user in 90 days pauses the updates; the daily check acts at 80.
+    const prs = [
+      pr(1, "Bump next from 16.5.2 to 17.0.0", "dependabot/npm_and_yarn/next-17.0.0", "2026-09-30T06:00:00Z"), // 63 days
+      pr(2, "Bump typescript from 6.0.3 to 7.0.2", "dependabot/npm_and_yarn/typescript-7.0.2", "2026-09-13T06:00:00Z"), // 80
+      pr(3, "Bump x from 1.0.0 to 2.0.0", "dependabot/npm_and_yarn/x-2.0.0", "2026-08-01T06:00:00Z"), // 123
+      pr(4, "Bump y from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/y-1.0.1", "2026-12-01T06:00:00Z"),
+    ];
+    expect(DEPENDABOT_FERMER_JOURS).toBe(80);
+    expect(dependabotAFermer(prs, maintenant)).toEqual([2, 3]);
+    expect(dependabotAFermer([], maintenant)).toEqual([]);
   });
 });
 
@@ -242,16 +237,6 @@ describe("the red runs of the month (C.3)", () => {
     expect(workflowsFragiles(runs)).toEqual([{ nom: "Collecte", echecs: 3 }]);
     expect(workflowsFragiles(runs, 2).map((f) => f.nom)).toEqual(["Collecte", "CI"]);
   });
-
-  it("sends one bulletin a month: the second run of a month, whoever started it, says nothing", () => {
-    const decembre = new Date("2026-12-03T20:37:00Z");
-    // The start by the clock on 02/12 (21:15 UTC) ended well; the late run of GitHub, the next day, must not repeat it.
-    expect(bulletinDejaEnvoye([{ created_at: "2026-12-02T21:15:09Z" }], decembre)).toBe(true);
-    // The last month's bulletin never silences this month's, and a run that began after this one does not either.
-    expect(bulletinDejaEnvoye([{ created_at: "2026-11-02T20:23:00Z" }], decembre)).toBe(false);
-    expect(bulletinDejaEnvoye([{ created_at: "2026-12-03T21:00:00Z" }], decembre)).toBe(false);
-    expect(bulletinDejaEnvoye([], decembre)).toBe(false);
-  });
 });
 
 describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
@@ -294,17 +279,39 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     expect(alertesSecurite([{ ghsa_id: "GHSA-2", summary: "y".repeat(500) }])[0]?.length).toBeLessThan(160);
   });
 
-  it("keeps « Sovermap va bien » with the monthly reminder, never counted as a point to look at", () => {
-    const rappel = "les quotas : écris : fais le point des quotas.";
-    const base = { derniereCollecte: "2026-12-01T05:00:00Z", dernierDeploiement: "2026-12-01T06:00:00Z", prochaine: null };
-    const bien = bulletin({ ...base, points: [], rappels: [rappel] });
-    expect(bien.objet).toBe("Sovermap va bien");
-    expect(bien.corps).toContain("Rien à faire.");
-    expect(bien.corps).toContain(rappel);
-    const un = bulletin({ ...base, points: ["un point"], rappels: [rappel] });
-    expect(un.objet).toBe("1 point à regarder");
-    expect(un.corps).toContain(rappel);
-    expect(bulletin({ ...base, points: [] }).corps).not.toContain("Chaque mois");
+  it("deletes only npm's caches, the least recently read first, and only as many as bring the cache under half", () => {
+    const go = 1_000_000_000;
+    const cache = (id: number, cle: string, taille: number, lu: string) => ({
+      id,
+      key: cle,
+      size_in_bytes: taille,
+      last_accessed_at: lu,
+    });
+    const liste = [
+      cache(1, "node-cache-Linux-x64-npm-aaa", 2 * go, "2026-12-10T00:00:00Z"),
+      cache(2, "collecte-temoin-2026-12-18", 3 * go, "2026-12-01T00:00:00Z"), // never: the collection's marker
+      cache(3, "node-cache-Linux-x64-npm-bbb", 2 * go, "2026-11-20T00:00:00Z"),
+      cache(4, "knot-resolver-1.2.3", go, "2026-11-01T00:00:00Z"), // never: the resolver's image
+      cache(5, "node-cache-Linux-x64-npm-ccc", 2 * go, "2026-12-15T00:00:00Z"),
+      cache(6, "node-cache-Linux-x64-npm-ddd", go, "2026-12-18T00:00:00Z"),
+    ];
+    // 10 GB used of 10: the oldest read first (3, then 1, then 5) until under 5 GB: 10 - 2 - 2 - 2 = 4.
+    expect(CACHES_JETABLES).toEqual(["node-cache-"]);
+    expect(cachesAVider(liste, 10 * go, 10 * go)).toEqual({ ids: [3, 1, 5], octets: 6 * go });
+    // Already under half after the first one: it stops there.
+    expect(cachesAVider(liste, 5.5 * go, 10 * go)).toEqual({ ids: [3], octets: 2 * go });
+    // Under half: nothing.
+    expect(cachesAVider(liste, 4 * go, 10 * go)).toEqual({ ids: [], octets: 0 });
+    // Nothing disposable: nothing deleted, never a marker.
+    expect(cachesAVider([liste[1], liste[3]] as never, 9 * go, 10 * go)).toEqual({ ids: [], octets: 0 });
+    // A malformed entry is left out.
+    expect(
+      cachesAVider(
+        [{ id: "x", key: "node-cache-a", size_in_bytes: go }, { key: "node-cache-b" }, null] as never,
+        9 * go,
+        10 * go,
+      ),
+    ).toEqual({ ids: [], octets: 0 });
   });
 
   it("reads a quota's level: under half, over half, over 70 % (docs/quotas.md)", () => {
@@ -316,7 +323,6 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     // Never an alarm on what cannot be read.
     expect(niveauQuota(Number.NaN, 1_000_000_000)).toBe("ok");
     expect(niveauQuota(5, 0)).toBe("ok");
-    expect(GESTE_QUOTA).toContain("applique l'urgence du quota");
   });
 
   it("warns at 7 GB of the 10 GB of the Actions cache, with the figures in French", () => {
@@ -329,17 +335,89 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
   it("gives the two new kinds of issue their own title, one issue each, known to the robots", () => {
     expect(TITRES.cache).toBe("Cache des Actions : il se remplit");
     expect(TITRES.securite).toBe("Next.js ou React : une alerte de sécurité");
+    expect(TITRES.domaine).toBe("Domaine : l'échéance approche");
+    expect(TITRES.pause).toBe("Production : Vercel a mis le projet en pause");
+    expect(TITRES.mois).toBe("Contrôle mensuel : points ouverts");
     expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);
     const script = readFileSync("scripts/controle/controle.mjs", "utf8");
     const debut = script.indexOf('case "quotidien":');
     const quotidien = script.slice(debut, script.indexOf("break;", debut));
     for (const ligne of [
+      'await controle("domaine", domaine);',
+      'await controle("production en pause", pause);',
       'await controle("taille", tailleDuDepot);',
       'await controle("cache", cacheDesActions);',
       'await controle("sécurité de Next.js et de React", securite);',
     ]) {
       expect(quotidien).toContain(ligne);
     }
+  });
+});
+
+describe("the domain's expiry and a project paused by Vercel", () => {
+  // The registry's public answer for sovermap.com, read on 19/12/2026 (RDAP, RFC 9083), cut to its events.
+  const reponse = {
+    events: [
+      { eventAction: "registration", eventDate: "2026-11-18T15:10:52Z" },
+      { eventAction: "expiration", eventDate: "2027-11-18T15:10:52Z" },
+      { eventAction: "last changed", eventDate: "2026-11-26T08:40:25Z" },
+    ],
+  };
+
+  it("reads the expiry date from the event « expiration », and nothing else from a malformed answer", () => {
+    expect(expirationRdap(reponse)).toBe("2027-11-18T15:10:52.000Z");
+    expect(expirationRdap({ events: [{ eventAction: "registration", eventDate: "2026-11-18T15:10:52Z" }] })).toBeNull();
+    expect(expirationRdap({ events: [{ eventAction: "expiration", eventDate: "demain" }] })).toBeNull();
+    expect(expirationRdap({ events: "x" })).toBeNull();
+    expect(expirationRdap({})).toBeNull();
+    expect(expirationRdap(null)).toBeNull();
+  });
+
+  it("says nothing for a year, an issue from 45 days before the end, an e-mail under 21 days, a second under 7", () => {
+    const fin = "2027-11-18T15:10:52Z";
+    const avant = (jours: number) => new Date(Date.parse(fin) - jours * 86_400_000);
+    expect(niveauDomaine(fin, maintenant)).toBe("ok");
+    expect(niveauDomaine(fin, avant(60))).toBe("ok");
+    expect(niveauDomaine(fin, avant(46))).toBe("ok");
+    // The registrar's automatic renewal begins about 30 days before: an issue only, no e-mail, in the normal course.
+    expect(niveauDomaine(fin, avant(44))).toBe("proche");
+    expect(niveauDomaine(fin, avant(30))).toBe("proche");
+    expect(niveauDomaine(fin, avant(22))).toBe("proche");
+    // Its retries have failed: only the owner can pay.
+    expect(niveauDomaine(fin, avant(20))).toBe("courriel");
+    expect(niveauDomaine(fin, avant(8))).toBe("courriel");
+    expect(niveauDomaine(fin, avant(6))).toBe("dernier");
+    expect(niveauDomaine(fin, avant(-1))).toBe("dernier");
+    // Once renewed, the registry gives a date a year later: back to nothing.
+    expect(niveauDomaine("2028-11-18T15:10:52Z", avant(5))).toBe("ok");
+  });
+
+  it("sends an e-mail for a deadline only the owner can meet: a token to make again, the mailbox to empty", () => {
+    const e = (genre: string, note?: string) => ({
+      genre,
+      nom: "x",
+      fin: "2027-11-27",
+      ...(note === undefined ? {} : { note }),
+    });
+    expect(echeanceDuTitulaire(e("jeton", "créé le 28/11/2026 pour un an"))).toBe(true);
+    expect(echeanceDuTitulaire(e("jeton"))).toBe(true);
+    expect(echeanceDuTitulaire(e("vie-privee", "la page promet un an au plus"))).toBe(true);
+    // A token left to run out, a source read by hand, the end of Node.js and the domain (read daily from the registry): an issue.
+    expect(echeanceDuTitulaire(e("jeton", "rien à faire : le laisser s'éteindre"))).toBe(false);
+    expect(echeanceDuTitulaire(e("source"))).toBe(false);
+    expect(echeanceDuTitulaire(e("node"))).toBe(false);
+    expect(echeanceDuTitulaire(e("domaine"))).toBe(false);
+  });
+
+  it("calls a project paused only the 503 with the header « DEPLOYMENT_PAUSED »", () => {
+    expect(pauseVercel(503, "DEPLOYMENT_PAUSED")).toBe(true);
+    expect(pauseVercel(503, " DEPLOYMENT_PAUSED ")).toBe(true);
+    // Any other 503, a challenge (403), a redirect or a 200 is not a pause.
+    expect(pauseVercel(503, null)).toBe(false);
+    expect(pauseVercel(503, "FUNCTION_INVOCATION_TIMEOUT")).toBe(false);
+    expect(pauseVercel(403, "DEPLOYMENT_PAUSED")).toBe(false);
+    expect(pauseVercel(200, "DEPLOYMENT_PAUSED")).toBe(false);
+    expect(pauseVercel(503, undefined)).toBe(false);
   });
 });
 
@@ -411,7 +489,7 @@ describe("what the collection runs on (chantier 6, B.6)", () => {
       maintenant,
       true,
     );
-    expect(attente[0]?.raisons.join(" ")).toContain("essai réel (règle 0.5)");
+    expect(attente[0]?.raisons.join(" ")).toContain("l'essai réel de la collecte");
     const autre = alertesDependabot(
       [pr(8, "chore(deps): bump x from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/x-1.0.1", "2026-12-02T10:00:00Z")],
       maintenant,

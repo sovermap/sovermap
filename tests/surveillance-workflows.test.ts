@@ -1,7 +1,7 @@
 // The alert and the daily check, read as text so that a later edit cannot drop a guard silently: the
 // alert fails when Cloudflare delivers nothing and never shows the address; the probe of the production runs without
 // any token, and an unchecked production is said (the fresh review of PR 5).
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const lire = (nom: string) => readFileSync(`.github/workflows/${nom}`, "utf8");
@@ -27,6 +27,49 @@ describe("the alert (.github/workflows/alerte.yml)", () => {
     expect(alerte).toContain('if [ "$code" != "200" ]; then echo "::error::');
     expect(alerte).toContain("((.result.permanent_bounces // []) + (.result.suppressed_recipients // [])) | length");
     expect(alerte).toContain('if [ "$refus" != "0" ]; then echo "::error::');
+  });
+});
+
+describe("who may write an e-mail", () => {
+  const dossier = ".github/workflows";
+  const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".yml"));
+
+  it("sends nothing unless the caller says that only the owner can act, before it reads a secret", () => {
+    const alerte = lire("alerte.yml");
+    expect(alerte).toMatch(
+      /exige_une_main:\n {8}description: [^\n]*\n {8}type: boolean\n {8}required: false\n {8}default: false\n/,
+    );
+    const envoyer = tache(alerte, "envoyer");
+    const porte = envoyer.indexOf('if [ "$EXIGE" != "true" ]; then');
+    expect(porte).toBeGreaterThan(-1);
+    expect(porte).toBeLessThan(envoyer.indexOf('if [ -z "$JETON" ]'));
+    expect(envoyer).toContain("EXIGE: ${{ inputs.exige_une_main }}");
+  });
+
+  it("is called with the flag by the daily check only; the collection's own calls send nothing", () => {
+    const appelants = fichiers.filter((f) => lire(f).includes("alerte.yml") && f !== "alerte.yml");
+    expect(appelants).toEqual(["collecte.yml", "controle-quotidien.yml"]);
+    expect(lire("collecte.yml")).not.toContain("exige_une_main");
+    expect(lire("controle-quotidien.yml").match(/exige_une_main: true/g)).toHaveLength(1);
+    // The monthly check, the freshness check, the copies and the deployment write no e-mail.
+    for (const f of ["controle-mensuel.yml", "fraicheur.yml", "copies.yml", "deploiement.yml"]) {
+      expect(lire(f), f).not.toContain("alerte.yml");
+    }
+  });
+
+  it("holds no phrase for a work session in the clock, the checks and the workflows but the collection's", () => {
+    const fichiersCodes = [
+      ...fichiers.filter((f) => f !== "collecte.yml").map((f) => `${dossier}/${f}`),
+      "horloge/worker.mjs",
+      "horloge/horaires.mjs",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+    ];
+    for (const f of fichiersCodes) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(
+        /session de travail|dans ta session|regarde l['’]issue|applique l['’]urgence|fais le point des quotas|écris : /i,
+      );
+    }
   });
 });
 

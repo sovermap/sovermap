@@ -1,14 +1,15 @@
 // The clock: its table equals the « cron » lines of the workflows; its guards never start a
 // second measurement in a day, never an archive after the 1st's collection; it cancels only a late scheduled run it
-// already replaced; it writes once per outage (the data's age) and once a day at most (what it cannot read); and one turn, against a made-up GitHub, signs its token and starts
-// what GitHub skipped. No network: fetch is replaced.
+// already replaced; it enables again the workflows GitHub turned off for inactivity (and no other); it writes one
+// e-mail only, once a week, when GitHub refuses its application for good; and one turn, against a made-up GitHub,
+// signs its token and starts what GitHub skipped. No network: fetch is replaced.
 import { generateKeyPairSync, verify } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   aAnnuler,
-  alerteDuMatin,
-  alerteVieille,
+  alerteDeLaSemaine,
+  aReactiver,
   aRelancer,
   collecteARelancer,
   dernierDepart,
@@ -17,9 +18,11 @@ import {
   type Execution,
   HORAIRES,
   lire,
+  REACTIVATIONS_MAX,
+  refusDefinitif,
   tombe,
 } from "../horloge/horaires.mjs";
-import { tour } from "../horloge/worker.mjs";
+import { cleEnPkcs8, tour } from "../horloge/worker.mjs";
 import { refusDeploiement } from "../scripts/horloge/garde-main.mjs";
 
 const H = 3_600_000;
@@ -572,29 +575,57 @@ describe("the late runs it cancels", () => {
   });
 });
 
-describe("its e-mails", () => {
-  const fin = jour(1, 10, 2);
-
-  it("say the data's age once per outage: after 36 hours, and once more after 72 hours", () => {
-    expect(alerteVieille(fin + 35 * H, fin)).toBe(false);
-    expect(alerteVieille(fin + 36 * H, fin)).toBe(true);
-    expect(alerteVieille(fin + 36 * H + 15 * M, fin)).toBe(false);
-    // Not every day: an outage that is known and under repair must not write each morning (C.3).
-    expect(alerteVieille(fin + 60 * H + 5 * M, fin)).toBe(false);
-    expect(alerteVieille(fin + 72 * H + 5 * M, fin)).toBe(true);
-    expect(alerteVieille(fin + 72 * H + 20 * M, fin)).toBe(false);
-    expect(alerteVieille(fin + 96 * H, fin)).toBe(false);
-    expect(alerteVieille(fin + 40 * H, null)).toBe(false);
-    // Exactly two turns of 15 minutes in all, over a week.
+describe("its one e-mail and its enablings", () => {
+  it("writes about GitHub's refusal once a week at most: Monday, 07:00 UTC, the first turn of the hour", () => {
+    // 2026-12-07 is a Monday.
+    expect(alerteDeLaSemaine(jour(7, 7, 0))).toBe(true);
+    expect(alerteDeLaSemaine(jour(7, 7, 14))).toBe(true);
+    expect(alerteDeLaSemaine(jour(7, 7, 15))).toBe(false);
+    expect(alerteDeLaSemaine(jour(7, 8, 0))).toBe(false);
+    expect(alerteDeLaSemaine(jour(8, 7, 0))).toBe(false);
     let ecrits = 0;
-    for (let t = fin + 36 * H; t < fin + 7 * 24 * H; t += 15 * M) if (alerteVieille(t, fin)) ecrits += 1;
+    for (let t = jour(7, 0, 0); t < jour(21, 0, 0); t += 15 * M) if (alerteDeLaSemaine(t)) ecrits += 1;
     expect(ecrits).toBe(2);
   });
 
-  it("say what cannot be read (GitHub, the published state) once a day, at 07:00 UTC", () => {
-    expect(alerteDuMatin(jour(2, 7, 0))).toBe(true);
-    expect(alerteDuMatin(jour(2, 7, 15))).toBe(false);
-    expect(alerteDuMatin(jour(2, 8, 0))).toBe(false);
+  it("calls a refusal for good only a 401, a 403 or a 404 of GitHub, never an outage or a limit", () => {
+    for (const statut of [401, 403, 404]) expect(refusDefinitif(statut)).toBe(true);
+    for (const statut of [0, 200, 408, 429, 500, 502, 503, 504]) expect(refusDefinitif(statut)).toBe(false);
+  });
+
+  it("enables again the workflows GitHub turned off for inactivity, and no other", () => {
+    const chemin = (f: string) => `.github/workflows/${f}`;
+    const liste = [
+      { id: 1, path: chemin("collecte.yml"), state: "disabled_inactivity" },
+      { id: 2, path: chemin("fraicheur.yml"), state: "active" },
+      // Turned off by hand (the collection's politeness lever, an emergency): never enabled by the clock.
+      { id: 3, path: chemin("rejeu.yml"), state: "disabled_manually" },
+      { id: 4, path: chemin("copies.yml"), state: "disabled_fork" },
+      { id: 5, path: chemin("ancien.yml"), state: "deleted" },
+      { id: 6, path: chemin("indexnow.yml"), state: "disabled_inactivity" },
+      { id: 7, path: chemin("inconnu.yml"), state: "disabled_something_new" },
+      // Not a file of the workflows' folder, or a malformed entry: left alone.
+      { id: 8, path: "dynamic/pages/pages-build-deployment", state: "disabled_inactivity" },
+      { id: "9", path: chemin("autre.yml"), state: "disabled_inactivity" },
+      null,
+    ];
+    expect(aReactiver(liste)).toEqual([
+      { id: 1, fichier: "collecte.yml" },
+      { id: 6, fichier: "indexnow.yml" },
+    ]);
+    expect(aReactiver(null)).toEqual([]);
+    expect(aReactiver({})).toEqual([]);
+    expect(aReactiver([])).toEqual([]);
+  });
+
+  it("enables at most a dozen workflows in a turn: the free plan allows 50 subrequests", () => {
+    const toutes = Array.from({ length: 30 }, (_, i) => ({
+      id: i + 1,
+      path: `.github/workflows/w${i}.yml`,
+      state: "disabled_inactivity",
+    }));
+    expect(REACTIVATIONS_MAX).toBe(12);
+    expect(aReactiver(toutes)).toHaveLength(REACTIVATIONS_MAX);
   });
 
   it("tells the day's delay at 08:00 and at 12:00 UTC, in the first turn of the hour, while the day is not published (B.2)", () => {
@@ -609,7 +640,7 @@ describe("its e-mails", () => {
     // Published today: nothing. A date from the future silences nothing (the careful reading).
     expect(etapeDuRetard(jour(2, 8, 0), "2026-12-02")).toBeNull();
     expect(etapeDuRetard(jour(2, 12, 0), "2026-12-03")).toBe("12h");
-    // The published day unknown: nothing here (the morning e-mail of 07:00 says it cannot be read).
+    // The published day unknown: nothing here.
     expect(etapeDuRetard(jour(2, 12, 0), null)).toBeNull();
   });
 });
@@ -630,6 +661,12 @@ describe("one turn against a made-up GitHub", () => {
     relanceJette?: boolean;
     /** The published day (« AAAA-MM-JJ »), as etat.json says it: absent, the clock keeps the old reading. */
     etatDate?: string;
+    /** The workflows GitHub lists (id, path, state); empty by default. */
+    workflows?: { id: number; path: string; state: string }[];
+    /** The status of the list of workflows: 200 by default. */
+    listeStatut?: number;
+    /** The status of the token request when it is refused for good (for example 401). */
+    jetonStatut?: number;
   };
   const dates: number[] = [];
 
@@ -645,6 +682,7 @@ describe("one turn against a made-up GitHub", () => {
         const entetes = new Headers(init.headers);
         if (pannes.enPanne && adresse.startsWith("https://api.github.com/")) return new Response("{}", { status: 503 });
         if (adresse.endsWith("/app/installations/42/access_tokens")) {
+          if (pannes.jetonStatut !== undefined) return new Response("{}", { status: pannes.jetonStatut });
           if (jetonsRefuses > 0) {
             jetonsRefuses -= 1;
             return new Response("{}", { status: 502 });
@@ -669,6 +707,13 @@ describe("one turn against a made-up GitHub", () => {
           });
         }
         expect(entetes.get("Authorization")).toBe("Bearer jeton-exemple");
+        if (adresse.endsWith("/actions/workflows?per_page=100")) {
+          const statut = pannes.listeStatut ?? 200;
+          if (statut !== 200) return new Response("{}", { status: statut });
+          return new Response(JSON.stringify({ total_count: 0, workflows: pannes.workflows ?? [] }), { status: 200 });
+        }
+        if (methode === "PUT" && /\/actions\/workflows\/\d+\/enable$/.test(adresse))
+          return new Response(null, { status: 204 });
         const liste = /\/actions\/workflows\/([a-z-]+\.yml)\/runs\?/.exec(adresse);
         if (liste) {
           expect(decodeURIComponent(adresse)).toMatch(/created=>=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
@@ -726,6 +771,9 @@ describe("one turn against a made-up GitHub", () => {
     // A hundred runs a page: a burst of trials never pushes the day's run out of the first page.
     for (const a of appels.filter((x) => x.adresse.includes("/runs?"))) expect(a.adresse).toContain("per_page=100");
     expect(appels.length).toBeLessThanOrEqual(50);
+    // One list of the workflows, the 60-day rule's guard; nothing to enable while none is turned off.
+    expect(appels.filter((a) => a.adresse.endsWith("/actions/workflows?per_page=100"))).toHaveLength(1);
+    expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(0);
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -767,43 +815,83 @@ describe("one turn against a made-up GitHub", () => {
     ]);
   });
 
-  it("writes once, at the right turn, when the data are older than 36 hours, even without its key", async () => {
+  it("writes no e-mail for the data's age, however old, with or without its key", async () => {
     const appels = github({}, "2026-12-01T10:00:00Z");
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    await tour(jour(2, 22, 0), { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } });
+    for (const t of [jour(2, 22, 0), jour(3, 22, 0), jour(5, 22, 0), jour(7, 7, 0)]) {
+      await tour(t, { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } });
+    }
     expect(appels.every((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toBe(true);
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]?.[0]).toMatchObject({
-      to: ["proprietaire", "example.com"].join("@"),
-      from: { email: "alertes@sovermap.com", name: "Sovermap" },
-      subject: "Sovermap : les données ont plus de 36 heures",
-    });
-    await tour(jour(2, 22, 15), { ALERTE_DESTINATION: "x", ALERTE: { send } });
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it("asks for a line in the issue at 08:00 UTC and writes the e-mail at 12:00 UTC when the day is not published (B.2)", async () => {
+  it("enables again the workflows GitHub turned off for inactivity, before any start, and leaves the others alone", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const chemin = (f: string) => `.github/workflows/${f}`;
+    const appels = github({ "collecte.yml": [gh(1, "schedule", "2026-12-01T05:46:00Z")] }, "2026-12-01T10:01:57Z", {
+      workflows: [
+        { id: 11, path: chemin("collecte.yml"), state: "disabled_inactivity" },
+        { id: 12, path: chemin("fraicheur.yml"), state: "disabled_inactivity" },
+        { id: 13, path: chemin("rejeu.yml"), state: "disabled_manually" },
+        { id: 14, path: chemin("indexnow.yml"), state: "active" },
+      ],
+    });
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(2, 4, 5), env(send));
+    const actives = appels.filter((a) => a.methode === "PUT");
+    expect(actives.map((a) => a.adresse)).toEqual([
+      "https://api.github.com/repos/sovermap/sovermap/actions/workflows/11/enable",
+      "https://api.github.com/repos/sovermap/sovermap/actions/workflows/12/enable",
+    ]);
+    // Before the first start of the turn (a workflow turned off takes no start).
+    const dernierePut = appels.lastIndexOf(actives[1] as (typeof appels)[number]);
+    const premierDepart = appels.findIndex((a) => a.adresse.endsWith("/dispatches"));
+    expect(premierDepart).toBeGreaterThan(dernierePut);
+    // Said in the log, with no e-mail: the robot repaired it.
+    expect(vi.mocked(console.log).mock.calls.flat().join("\n")).toContain("réactivé : collecte.yml");
+    expect(send).not.toHaveBeenCalled();
+    expect(appels.length).toBeLessThanOrEqual(50);
+  });
+
+  it("stays under 50 subrequests with twelve workflows to enable and every start and stage of the day's delay", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const workflows = Array.from({ length: 20 }, (_, i) => ({
+      id: 100 + i,
+      path: `.github/workflows/w${i}.yml`,
+      state: "disabled_inactivity",
+    }));
+    const appels = github({}, "2026-12-01T05:00:00Z", { workflows, etatDate: "2026-12-01" });
+    await tour(jour(2, 12, 0), env());
+    expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(REACTIVATIONS_MAX);
+    expect(appels.length).toBeLessThanOrEqual(50);
+  });
+
+  it("goes on with the starts when the list of workflows cannot be read, and says so in its log", async () => {
+    const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+    const appels = github({ "collecte.yml": [gh(1, "schedule", "2026-12-01T05:46:00Z")] }, "2026-12-01T10:01:57Z", {
+      listeStatut: 403,
+      workflows: [{ id: 11, path: ".github/workflows/collecte.yml", state: "disabled_inactivity" }],
+    });
+    await tour(jour(2, 4, 5), env());
+    expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(0);
+    expect(journal.mock.calls.flat().join("\n")).toContain("liste des workflows illisible");
+    expect(appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
+  });
+
+  it("asks for a line in the issue at 08:00 and at 12:00 UTC when the day is not published, and writes no e-mail (B.2)", async () => {
     const fraicheur = (appels: { adresse: string; corps?: unknown }[]) =>
       // (the clock also starts a skipped scheduled « Fraîcheur » itself, without input: only the delay lines carry « etape »)
       appels.filter(
         (a) => a.adresse.endsWith("/fraicheur.yml/dispatches") && JSON.stringify(a.corps).includes("etape"),
       );
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    // 08:00: the line, no e-mail (the e-mail is for 12:00).
     const huit = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 8, 0), env(send));
     expect(fraicheur(huit)).toHaveLength(1);
     expect(fraicheur(huit)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "08h" } });
-    expect(send).not.toHaveBeenCalled();
-    // 12:00: the line again, and the e-mail, with the phrase to paste into the work session.
     const midi = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 12, 0), env(send));
     expect(fraicheur(midi)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "12h" } });
-    expect(send).toHaveBeenCalledTimes(1);
-    const courriel = send.mock.calls[0]?.[0];
-    expect(courriel?.subject).toBe("Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC");
-    expect(courriel?.text).toContain("le dernier jour publié est le 2026-12-01");
-    expect(courriel?.text).toContain("écris : vérifie que tout tourne.");
     // Not at the second turn of the hour, nor when the day is published.
     const trop = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 12, 15), env(send));
@@ -812,36 +900,16 @@ describe("one turn against a made-up GitHub", () => {
     await tour(jour(2, 12, 0), env(send));
     await tour(jour(2, 8, 0), env(send));
     expect(fraicheur(publie)).toHaveLength(0);
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it("sends the e-mail of 12:00 UTC before any call to GitHub's API, and next to the e-mail of 36 hours when both fall in the turn (B.2)", async () => {
-    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    // The data are 36 h 10 min old at 12:00 on the 2nd (the published day is the 30th of November).
-    const appels = github({ "collecte.yml": [] }, "2026-11-30T23:50:00Z", { etatDate: "2026-11-30" });
-    await tour(jour(2, 12, 0), env(send));
-    expect(send.mock.calls.map((c) => c[0]?.subject)).toEqual([
-      "Sovermap : les données ont plus de 36 heures",
-      "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
-    ]);
-    const premierAppelApi = vi
-      .mocked(fetch)
-      .mock.calls.findIndex(([adresse]) => String(adresse).startsWith("https://api.github.com/"));
-    expect(premierAppelApi).toBeGreaterThan(-1);
-    const ordreDuCourriel = send.mock.invocationCallOrder[1] ?? Infinity;
-    expect(ordreDuCourriel).toBeLessThan(vi.mocked(fetch).mock.invocationCallOrder[premierAppelApi] ?? 0);
-    expect(appels.length).toBeGreaterThan(0);
-  });
-
-  it("writes the e-mail of 12:00 UTC even when GitHub cannot be read, and a lost request never stops the turn (B.2)", async () => {
+  it("asks for the lines of the day's delay all the same when GitHub is down or a request is lost, and writes nothing", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
     const panne = github({}, "2026-12-01T09:00:00Z", { enPanne: true, etatDate: "2026-12-01" });
     await tour(jour(2, 12, 0), env(send));
     expect(panne.filter((a) => a.adresse.endsWith("/dispatches"))).toHaveLength(0);
-    expect(send.mock.calls.map((c) => c[0]?.subject)).toEqual([
-      "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
-    ]);
-    // A request that never gets an answer: the e-mail goes all the same.
+    // A request that never gets an answer: the turn ends, and nothing is written.
     const coupe = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", {
       relanceJette: true,
       etatDate: "2026-12-01",
@@ -850,57 +918,92 @@ describe("one turn against a made-up GitHub", () => {
     expect(
       coupe.filter((a) => a.adresse.endsWith("/fraicheur.yml/dispatches") && JSON.stringify(a.corps).includes("etape")),
     ).toHaveLength(1);
-    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it("says once, at 07:00 UTC and after trying twice, that GitHub cannot be read; never at another turn", async () => {
-    const appels = github({}, "2026-12-02T05:00:00Z", { enPanne: true });
+  it("writes one e-mail on Monday at 07:00 UTC when GitHub refuses the application for good, after trying twice", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    for (const statut of [401, 403, 404]) {
+      const appels = github({}, "2026-12-07T05:00:00Z", { jetonStatut: statut });
+      const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+      await tour(jour(7, 7, 0), env(send));
+      expect(
+        appels.filter((a) => a.adresse.endsWith("/access_tokens")),
+        String(statut),
+      ).toHaveLength(2);
+      expect(send, String(statut)).toHaveBeenCalledTimes(1);
+      const courriel = send.mock.calls[0]?.[0];
+      expect(courriel?.subject).toBe("Sovermap : GitHub refuse l'application de l'horloge");
+      // Facts and the one gesture, with no work-session phrase and no number of an issue to look at.
+      expect(courriel?.text).toContain("Generate a private key");
+      expect(courriel?.text).toContain("CLE_APPLICATION");
+      expect(courriel?.text).not.toMatch(/session|Claude|regarde l'issue|applique l'urgence|écris :/i);
+      // Not at the second turn of the hour, nor on another day of the week.
+      await tour(jour(7, 7, 15), env(send));
+      await tour(jour(8, 7, 0), env(send));
+      await tour(jour(9, 12, 0), env(send));
+      expect(send, String(statut)).toHaveBeenCalledTimes(1);
+    }
+  }, 30_000);
+
+  it("writes nothing about an outage, a limit, or an unreadable published state, even on Monday at 07:00 UTC", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    await tour(jour(2, 7, 0), env(send));
-    expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus GitHub");
-    await tour(jour(2, 8, 0), env(send));
-    expect(send).toHaveBeenCalledTimes(1);
-  });
+    // GitHub down (503 on the whole API) and the published state down too.
+    github({}, "2026-12-07T05:00:00Z", { enPanne: true, etatStatut: 503 });
+    await tour(jour(7, 7, 0), env(send));
+    // A rate limit (429) of the token request.
+    github({}, "2026-12-07T05:00:00Z", { jetonStatut: 429 });
+    await tour(jour(7, 7, 0), env(send));
+    // A server error on the token request.
+    github({}, "2026-12-07T05:00:00Z", { jetonStatut: 500 });
+    await tour(jour(7, 7, 0), env(send));
+    expect(send).not.toHaveBeenCalled();
+  }, 30_000);
 
-  it("writes each failed reading of the published state to its log, reads it twice, and says so once at 07:00", async () => {
+  it("writes each failed reading of the published state to its log and reads it twice, with no e-mail", async () => {
     const journal = vi.spyOn(console, "log").mockImplementation(() => {});
     const appels = github({}, "2026-12-02T05:00:00Z", { etatStatut: 429 });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    await tour(jour(2, 6, 45), env(send));
+    await tour(jour(7, 7, 0), env(send));
     expect(appels.filter((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toHaveLength(2);
     expect(journal.mock.calls.flat()).toContain("état publié illisible (essai 2) : HTTP 429");
     expect(send).not.toHaveBeenCalled();
-    await tour(jour(2, 7, 0), env(send));
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus l'état publié");
-    expect(send.mock.calls[0]?.[0]?.text).toContain("HTTP 429");
-  });
+  }, 30_000);
 
-  it("writes one e-mail only when neither GitHub nor the published state can be read", async () => {
+  it("tries again on Monday at 07:00 only its token and the runs: a start is sent once, even when its answer is lost", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
-    github({}, "2026-12-02T05:00:00Z", { enPanne: true, etatStatut: 503 });
-    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    await tour(jour(2, 7, 0), env(send));
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(send.mock.calls[0]?.[0]?.subject).toBe("Sovermap : l'horloge ne lit plus GitHub ni l'état publié");
-  });
-
-  it("tries again at 07:00 only its token and the runs: a start is sent once, even when its answer is lost", async () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
-    const manque = { "collecte.yml": [gh(1, "schedule", "2026-12-01T05:46:00Z")] };
+    // The collection of the 7th is missing: the run of the day before is the last one.
+    const hier = { "collecte.yml": [gh(1, "schedule", "2026-12-06T05:46:00Z")] };
     // The first token request fails: the second try reads, and the skipped collection is started once.
-    const appels = github(manque, "2026-12-01T10:01:57Z", { jetonsRefuses: 1 });
+    const appels = github(hier, "2026-12-06T10:01:57Z", { jetonsRefuses: 1 });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    await tour(jour(2, 7, 0), env(send));
+    await tour(jour(7, 7, 0), env(send));
     expect(appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
     expect(send).not.toHaveBeenCalled();
     // A start whose answer is lost is never sent again in the turn, nor an e-mail written about GitHub.
-    const perdus = github(manque, "2026-12-01T10:01:57Z", { relanceJette: true });
-    await tour(jour(2, 7, 0), env(send));
+    const perdus = github(hier, "2026-12-06T10:01:57Z", { relanceJette: true });
+    await tour(jour(7, 7, 0), env(send));
     expect(perdus.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
     expect(send).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it("signs with a key given as PKCS#1 as well: the file GitHub gives, pasted as it is", async () => {
+    const pkcs1 = privateKey.export({ type: "pkcs1", format: "pem" }).toString();
+    expect(pkcs1).toContain("BEGIN RSA ");
+    const appels = github({ "collecte.yml": [gh(1, "schedule", "2026-12-01T05:46:00Z")] }, "2026-12-01T10:01:57Z");
+    await tour(jour(2, 4, 5), { ...env(), CLE_APPLICATION: pkcs1 });
+    // The made-up GitHub verifies the signature with the public key: a token was given, so the signature held.
+    expect(appels.filter((a) => a.adresse.endsWith("/collecte.yml/dispatches"))).toHaveLength(1);
+  });
+
+  it("wraps a PKCS#1 key as PKCS#8 byte for byte as Node does, for a short and a long key", () => {
+    for (const bits of [1024, 2048, 4096]) {
+      const { privateKey: cleDeTest } = generateKeyPairSync("rsa", { modulusLength: bits });
+      const pkcs1 = new Uint8Array(cleDeTest.export({ type: "pkcs1", format: "der" }));
+      const attendu = new Uint8Array(cleDeTest.export({ type: "pkcs8", format: "der" }));
+      expect(Buffer.from(cleEnPkcs8(pkcs1)).equals(Buffer.from(attendu)), String(bits)).toBe(true);
+    }
   });
 
   it("dates its token by the clock of the moment, never by the turn's scheduled time (a late turn)", async () => {

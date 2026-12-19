@@ -25,13 +25,34 @@ describe("the production's workflow", () => {
 
   it("reads the served version through the redirects, without any right (a redirect read as « no version » would deploy every day)", () => {
     const decider = tache("decider");
-    expect(decider).toMatch(/permissions: \{\}\n/);
+    // Only the right to read the runs, to count the day's failures (the cap below); no secret.
+    expect(decider).toMatch(/permissions:\n {6}actions: read(?: #[^\n]*)?\n/);
     expect(decider).toContain('curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/"');
-    expect(decider).not.toMatch(/secrets\.|GH_TOKEN|github\.token/);
+    expect(decider).not.toMatch(/secrets\./);
     // An unread version (Vercel's Checkpoint) never deploys blindly each day (the fresh review of PR 5).
     expect(decider).toMatch(
       /if \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
     );
+  });
+
+  it("tries again by itself, three failed runs a day at most, but never caps a push or a start by hand", () => {
+    const decider = tache("decider");
+    expect(decider).toContain("GH_TOKEN: ${{ github.token }}");
+    expect(decider).toContain('-f status=failure -f created=">=$jour"');
+    expect(decider).toContain('[ "$echecs" -ge 3 ]');
+    // After the push and the start by hand (never capped), before the read of the served page.
+    const cap = decider.indexOf('[ "$echecs" -ge 3 ]');
+    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeGreaterThan(-1);
+    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeLessThan(cap);
+    expect(cap).toBeLessThan(decider.indexOf("page=$(curl -fsSL"));
+    // A count that cannot be read caps nothing, and a capped day says so.
+    expect(decider).toContain("|| echecs=0");
+    expect(decider.slice(cap)).toMatch(/deployer=false" >> "\$GITHUB_OUTPUT"\n\s+exit 0/);
+  });
+
+  it("writes no e-mail: the issue of a failed deployment is the alert", () => {
+    expect(workflow).not.toContain("alerte.yml");
+    expect(tache("signaler")).not.toMatch(/outputs:/);
   });
 
   // Chantier 7, B.1: most pages are prepared at build from the day's publication.

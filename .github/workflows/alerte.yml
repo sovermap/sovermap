@@ -1,12 +1,14 @@
 name: Alerte
 
-# The e-mail alert of the project's workflows (brief of chantier 3, E.7): a short e-mail, in plain text, from
-# alertes@sovermap.com to the owner's mailbox, the verified destination of the domain's e-mail routing at Cloudflare.
-# Sending to a verified destination is free, on any plan, from a routing domain, with no onboarded sending domain
-# (Cloudflare's documentation of its Email Service, « Limits », read on 29/11/2026). Each workflow that opens an issue
-# calls this one itself (workflow_call): an issue opened with GITHUB_TOKEN starts no workflow. Nothing is shown: neither
-# the address nor Cloudflare's answer, only its HTTP status and counts. Without its three secrets (before the owner's
-# gesture), nothing is sent, and the run says so without failing.
+# The e-mail alert of the project's workflows: a short e-mail, in plain text, from alertes@sovermap.com to the
+# owner's mailbox, the verified destination of the domain's e-mail routing at Cloudflare. Sending to a verified
+# destination is free, on any plan, from a routing domain, with no onboarded sending domain (Cloudflare's documentation
+# of its Email Service, « Limits », read on 29/11/2026). Each workflow calls this one itself (workflow_call): an issue
+# opened with GITHUB_TOKEN starts no workflow. Nothing is shown: neither the address nor Cloudflare's answer, only its
+# HTTP status and counts. Without its three secrets, nothing is sent, and the run says so without failing.
+# An e-mail goes only for what the owner alone can do (a payment, the domain's renewal, a paused project): the caller
+# says it with « exige_une_main: true ». Any other caller, the collection's own two included, gets a notice in its log
+# and no e-mail: the robot repairs what it can, and its public issue says what happened.
 
 on:
   workflow_call:
@@ -16,9 +18,14 @@ on:
         type: string
         required: true
       corps:
-        description: "Le corps : ce qui se passe, puis le geste, une seule phrase à copier"
+        description: "Le corps : ce qui se passe, et ce que seul le titulaire du compte peut faire"
         type: string
         required: true
+      exige_une_main:
+        description: "Vrai seulement pour ce que le robot ne peut pas faire seul (un paiement, le domaine, un projet en pause) ; sinon, aucun e-mail"
+        type: boolean
+        required: false
+        default: false
     secrets:
       CLOUDFLARE_EMAIL_TOKEN:
         required: false
@@ -41,7 +48,12 @@ jobs:
           DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
           OBJET: ${{ inputs.objet }}
           CORPS: ${{ inputs.corps }}
+          EXIGE: ${{ inputs.exige_une_main }}
         run: |
+          if [ "$EXIGE" != "true" ]; then
+            echo "::notice::Aucun e-mail : le robot s'en charge, et l'issue publique dit ce qui s'est passé."
+            exit 0
+          fi
           if [ -z "$JETON" ] || [ -z "$COMPTE" ] || [ -z "$DESTINATION" ]; then
             echo "::notice::Alerte non envoyée : les secrets de l'envoi manquent encore."
             exit 0

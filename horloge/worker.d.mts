@@ -15,6 +15,7 @@ export type EnvHorloge = {
     }): Promise<unknown>;
   };
 };
+export function cleEnPkcs8(pkcs1: Uint8Array): Uint8Array;
 export function tour(maintenant: number, env: EnvHorloge): Promise<void>;
 declare const worker: {
   scheduled(
