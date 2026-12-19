@@ -22,7 +22,8 @@ updates:
     # minors, so that one minor version that the planned merge refuses never holds back the patches next to it (it refuses
     # the whole pull request, whatever is in it); and what the collection runs on apart from the rest (an update of these
     # waits for a real trial of the collection, then for the hours that are allowed: .github/workflows/fusion-planifiee.yml).
-    # The names of the two first start with « collecte »: the daily check tells them by that.
+    # The names of the two first start with « collecte » so that a reader of the list of pull requests sees them at once;
+    # the planned merge never reads a branch name: it reads the lock file, and tells what touches the collection by it.
     groups:
       collecte-correctifs:
         applies-to: version-updates

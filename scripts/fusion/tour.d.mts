@@ -33,6 +33,7 @@ export function recueillir(entree: {
   jourPublie: string | null;
   collectesEnCours: number;
   essais: { enCours: number; derniereFin: string | null };
+  derniereFusion: { lue: boolean; le: string | null };
   prs: PrAExaminer[];
   lues: { ouvertes: number; dependabot: number };
   avertissements: string[];

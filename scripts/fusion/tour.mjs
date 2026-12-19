@@ -16,10 +16,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
+  AUTEUR_DES_MISES_A_JOUR,
   decider,
   etatDeLEssai,
   etatDesControles,
   examinerMiseAJour,
+  PAUSE_ENTRE_FUSIONS_HEURES,
   refusDesCommits,
   relancesDeControles,
 } from "./regles.mjs";
@@ -175,6 +177,31 @@ async function essaisDe(api, depot, filtre) {
 }
 
 /**
+ * When the latest pull request of Dependabot was merged (ISO), or null when the page that was read holds none: the first
+ * hundred closed pull requests, the most recently updated first (one page, never more). A merge sets the date of the last
+ * update at least as late as its own, so a merge that is not on the page is older than the page's oldest update; a full
+ * page that does not reach back past the pause hides nothing that is not read: it throws, and the turn merges nothing.
+ */
+async function derniereFusionDeDependabot(api, depot, maintenant) {
+  const reponse = await api(`repos/${depot}/pulls?state=closed&sort=updated&direction=desc&per_page=100`);
+  if (!Array.isArray(reponse)) throw new Error("la liste des PR fermées n'est pas une liste");
+  const fusions = reponse
+    .filter(
+      (p) =>
+        p?.user?.login === AUTEUR_DES_MISES_A_JOUR && p.user?.type === "Bot" && p.base?.ref === "main" && p.merged_at,
+    )
+    .map((p) => Date.parse(p.merged_at));
+  if (fusions.some((d) => Number.isNaN(d))) throw new Error("une date de fusion ne se lit pas");
+  if (reponse.length >= 100) {
+    const plusAncienne = Math.min(...reponse.map((p) => Date.parse(p?.updated_at)));
+    if (!(plusAncienne <= maintenant.getTime() - PAUSE_ENTRE_FUSIONS_HEURES * 3_600_000)) {
+      throw new Error("la page des PR fermées ne remonte pas assez loin");
+    }
+  }
+  return fusions.length === 0 ? null : new Date(Math.max(...fusions)).toISOString();
+}
+
+/**
  * What one pull request of npm needs to be judged: the change of its files, the checks of its exact commit, and, when it
  * touches the collection, the trial of that commit. It fills `pr`; any failure is for the caller to hold.
  */
@@ -271,6 +298,15 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
       `le jour publié ne se lit pas (${nomDeLErreur(erreur)}) : aucune fusion qui touche la collecte`,
     );
   }
+  // The latest merge of Dependabot: no merge is made when it cannot be read (or is less than the pause old).
+  let derniereFusion = { lue: false, le: null };
+  try {
+    derniereFusion = { lue: true, le: await derniereFusionDeDependabot(api, depot, maintenant) };
+  } catch (erreur) {
+    avertissements.push(
+      `la date de la dernière fusion de Dependabot ne se lit pas (${nomDeLErreur(erreur)}) : aucune fusion`,
+    );
+  }
   // The collections of the day that run or wait: asked for by status, never from the newest runs alone (a hundred runs of
   // trials, or of anything else, would push a collection that waits out of the list). The trials, of the event
   // « pull_request », are counted on their own below.
@@ -332,6 +368,7 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
     jourPublie,
     collectesEnCours,
     essais,
+    derniereFusion,
     prs,
     lues: { ouvertes: ouvertes.length, dependabot: dependabot.length },
     avertissements,

@@ -11,6 +11,7 @@ export const TENTATIVES_MAX: number;
 export const PAUSE_ENTRE_ESSAIS_MINUTES: number;
 export const FERMETURE_JOURS: number;
 export const ATTENTE_AVANT_RATTRAPAGE_HEURES: number;
+export const PAUSE_ENTRE_FUSIONS_HEURES: number;
 
 export const DEBUT_DE_LA_FENETRE_MINUTES: number;
 export const FIN_DE_LA_FENETRE_MINUTES: number;
@@ -26,7 +27,11 @@ export function estUnIntervalleSimple(valeur: unknown): boolean;
 export function refusDesCommits(commits: unknown, sha: string): string | null;
 export const RAISON_MAJEURE: string;
 export function adresseDeLArchive(nom: string, version: string): string;
-export function genreDeMiseAJour(avant: string, apres: string): "corrective" | "mineure" | "majeure" | "inconnu";
+export function genreDeMiseAJour(
+  avant: string,
+  apres: string,
+  zeroEstMajeur?: boolean,
+): "corrective" | "mineure" | "majeure" | "inconnu";
 
 export type EntreeDuVerrou = {
   version?: string;
@@ -62,7 +67,11 @@ export type ChangementDuVerrou = {
   scriptAvant: boolean;
   scriptApres: boolean;
 };
-export function changementsDuVerrou(avant: Verrou, apres: Verrou): ChangementDuVerrou[];
+export function changementsDuVerrou(
+  avant: Verrou,
+  apres: Verrou,
+  strict?: (nom: string) => boolean,
+): ChangementDuVerrou[];
 export function manifesteSeulementMisAJour(avant: Manifeste, apres: Manifeste): { ok: boolean; raison?: string };
 
 export type MiseAJour =
@@ -157,6 +166,7 @@ export function decider(donnees: {
   jourPublie: string | null;
   collectesEnCours: number;
   essais: { enCours: number; derniereFin: string | null };
+  derniereFusion?: { lue: boolean; le: string | null };
   prs: readonly PrAExaminer[];
   lues?: { ouvertes: number; dependabot: number };
   avertissements?: readonly string[];

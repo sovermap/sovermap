@@ -27,6 +27,7 @@ import {
   LECTURE_ILLISIBLE_HEURES_MAX,
   manifesteSeulementMisAJour,
   nomDuPaquet,
+  PAUSE_ENTRE_FUSIONS_HEURES,
   PHRASE_ESSAI_PARTIEL,
   RAISON_MAJEURE,
   refusDesCommits,
@@ -1392,6 +1393,89 @@ describe("what an update of Dependabot changes, read from its files", () => {
     });
     expect(lu).toMatchObject({ ok: false, raison: "une version majeure", genre: "majeure" });
   });
+
+  it("counts a new minor version below 1.0 as a major one only for a dependency of the site or a package of the collection", () => {
+    // The rule is for what the site names itself or the collection runs on; a package that only another one needs follows
+    // plain semver, and a new minor version of it is « mineure ».
+    expect(genreDeMiseAJour("0.160.0", "0.161.0", false)).toBe("mineure");
+    expect(genreDeMiseAJour("0.160.0", "0.160.1", false)).toBe("corrective");
+    expect(genreDeMiseAJour("0.160.0", "1.0.0", false)).toBe("majeure");
+    expect(genreDeMiseAJour("0.160.0", "0.159.0", false)).toBe("inconnu");
+    expect(genreDeMiseAJour("0.160.0", "0.161.0", true)).toBe("majeure");
+    expect(genreDeMiseAJour("0.160.0", "0.161.0")).toBe("majeure");
+
+    const transitif = (avantV: string, apresV: string, nom = "@oxc-project/types", direct = false) => {
+      const cle = `node_modules/${nom}`;
+      const autre = { "node_modules/next": entree("16.5.2") };
+      return examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: {
+          avant: manifeste(direct ? { [nom]: avantV } : {}),
+          apres: manifeste(direct ? { [nom]: apresV } : {}),
+        },
+        verrou: {
+          avant: verrou({ ...autre, [cle]: entree(avantV) }),
+          apres: verrou({ ...autre, [cle]: entree(apresV) }),
+        },
+      });
+    };
+    // Transitive: a new minor version below 1.0 is a plain minor one.
+    expect(transitif("0.160.0", "0.161.0")).toEqual({ ok: true, genre: "mineure", collecte: false });
+    expect(transitif("0.160.0", "0.160.1")).toEqual({ ok: true, genre: "corrective", collecte: false });
+    // Still never a new major version, nor a step that is no step.
+    expect(transitif("0.160.0", "1.0.0")).toMatchObject({ ok: false, genre: "majeure" });
+    expect(transitif("0.160.0", "0.159.0")).toMatchObject({ ok: false });
+    // The same package, named by the manifest: a dependency of the site counts as before.
+    expect(transitif("0.160.0", "0.161.0", "@oxc-project/types", true)).toMatchObject({
+      ok: false,
+      raison: "une version majeure",
+      genre: "majeure",
+    });
+    // A package of the collection counts as before, transitive or not.
+    for (const nom of ["esbuild", "@esbuild/linux-x64", "hyparquet", "tsx", "dns-packet"]) {
+      expect(transitif("0.28.2", "0.29.0", nom), nom).toMatchObject({ ok: false, genre: "majeure" });
+      expect(transitif("0.28.2", "0.28.3", nom), nom).toMatchObject({ ok: true, genre: "corrective", collecte: true });
+    }
+    // A devDependency is a dependency of the site as well.
+    const dev = (apresV: string) =>
+      examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: {
+          avant: manifeste({}, { devDependencies: { vitest: "0.28.2" } }),
+          apres: manifeste({}, { devDependencies: { vitest: apresV } }),
+        },
+        verrou: {
+          avant: verrou({ "node_modules/vitest": entree("0.28.2") }),
+          apres: verrou({ "node_modules/vitest": entree(apresV) }),
+        },
+      });
+    expect(dev("0.29.0")).toMatchObject({ ok: false, genre: "majeure" });
+    expect(dev("0.28.3")).toMatchObject({ ok: true, genre: "corrective" });
+  });
+
+  it("applies the same rule to a new copy of a package that the lock file already held", () => {
+    const copie = (nom: string, direct: boolean) => {
+      const cleDeLaCopie = `node_modules/x/node_modules/${nom}`;
+      return examinerMiseAJour({
+        fichiers: FICHIERS,
+        manifeste: {
+          avant: manifeste(direct ? { [nom]: "0.160.0" } : {}),
+          apres: manifeste(direct ? { [nom]: "0.161.0" } : {}),
+        },
+        verrou: {
+          avant: verrou({ "node_modules/x": entree("1.0.0"), [`node_modules/${nom}`]: entree("0.160.0") }),
+          apres: verrou({
+            "node_modules/x": entree("1.0.0"),
+            [`node_modules/${nom}`]: entree("0.161.0"),
+            [cleDeLaCopie]: entree("0.161.0"),
+          }),
+        },
+      });
+    };
+    expect(copie("@oxc-project/types", false)).toEqual({ ok: true, genre: "mineure", collecte: false });
+    expect(copie("@oxc-project/types", true)).toMatchObject({ ok: false, genre: "majeure" });
+    expect(copie("esbuild", false)).toMatchObject({ ok: false, genre: "majeure" });
+  });
 });
 
 const controle = (nom: string, conclusion: string | null, extra: Record<string, unknown> = {}) => ({
@@ -1677,6 +1761,7 @@ const tour = (prs: PrAExaminer[], extra: Partial<Parameters<typeof decider>[0]> 
     jourPublie: "2026-12-19",
     collectesEnCours: 0,
     essais: { enCours: 0, derniereFin: null },
+    derniereFusion: { lue: true, le: null },
     prs,
     ...extra,
   });
@@ -1997,6 +2082,145 @@ describe("the plan of a turn", () => {
     expect(oublie.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
   });
 
+  it("merges what touches the collection only once its checks have been green for two hours, as the others do", () => {
+    const limite = (fin: string | null) => tour([pr({ controles: { ...verts, vertDepuis: fin } })]);
+    // The limit, to the minute: 11:00 is two hours before 13:00.
+    expect(limite("2026-12-19T11:00:01.000Z").fusionner).toEqual([]);
+    expect(limite("2026-12-19T11:00:00.000Z").fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    const recent = limite("2026-12-19T12:00:00.000Z");
+    expect(recent.fusionner).toEqual([]);
+    expect(recent.notes.join("\n")).toContain(
+      "n° 163 : essai vert ; contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
+    );
+    // A date that is missing is no proof of two hours, and a trial that is green does not change that.
+    expect(limite(null).fusionner).toEqual([]);
+    // Held, the pull request is still not left armed.
+    expect(
+      tour([pr({ fusionAuto: true, controles: { ...verts, vertDepuis: "2026-12-19T12:30:00.000Z" } })]).desarmer,
+    ).toEqual([163]);
+  });
+
+  it("treats a report that does not say « collecte: false » as one that touches the collection", () => {
+    // Plain rules only for a report that says it plainly; anything else follows the rules of the collection.
+    const sansLeChamp = { ok: true, genre: "corrective" } as unknown as PrAExaminer["maj"];
+    for (const maj of [sansLeChamp, { ok: true, genre: "corrective", collecte: undefined } as never]) {
+      const dehors = tour([pr({ maj, essai: null })], { maintenant: utc("2026-12-19T08:00:00") });
+      expect(dehors.fusionner).toEqual([]);
+      expect(tour([pr({ maj, essai: null })]).fusionner).toEqual([]);
+      expect(tour([pr({ maj, essai: null })]).notes.join("\n")).toContain("aucun essai de la collecte");
+      // With a trial that is green, in the window: merged, and marked, so that the job reads the hour again.
+      expect(tour([pr({ maj })]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
+    }
+  });
+
+  it("holds the merges that touch nothing of the collection while an update of it has a trial that is green or running", () => {
+    const simple = (extra: Partial<PrAExaminer> = {}) =>
+      pr({
+        numero: 160,
+        creee: "2026-12-10T05:00:00Z",
+        sha: "d".repeat(40),
+        maj: SANS_COLLECTE,
+        essai: null,
+        controles: { ...verts, vertDepuis: "2026-12-19T05:00:00.000Z" },
+        ...extra,
+      });
+    const laCollecte = (extra: Partial<PrAExaminer> = {}) =>
+      pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "e".repeat(40), ...extra });
+    // The older plain one would merge first and make the trial of the other older than main: it waits, the other merges.
+    const vert = tour([simple(), laCollecte()]);
+    expect(vert.fusionner).toEqual([{ numero: 170, sha: "e".repeat(40), collecte: true }]);
+    expect(vert.notes.join("\n")).toContain(
+      "n° 160 : une mise à jour de ce que la collecte utilise a un essai vert ou en cours : cette fusion attend qu'elle soit passée",
+    );
+    // A trial that runs: nobody merges, the plain one waits as well (and at any hour).
+    for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00"]) {
+      const enCours = tour([simple(), laCollecte({ essai: { etat: "en-cours", id: 70, tentative: 1 } })], {
+        maintenant: utc(maintenant),
+      });
+      expect(enCours.fusionner, maintenant).toEqual([]);
+      expect(enCours.notes.join("\n")).toContain("n° 160 : une mise à jour de ce que la collecte utilise a un essai");
+    }
+    // Outside the window the green trial still holds the plain one: it is the next merge of main.
+    expect(tour([simple(), laCollecte()], { maintenant: utc("2026-12-19T08:00:00") }).fusionner).toEqual([]);
+    // Nothing to hold for: no trial, an old one, one that failed or is red, a pull request that is not ready or not eligible.
+    const sansRetenue: Partial<PrAExaminer>[] = [
+      { essai: { etat: "absent" } },
+      { essai: null },
+      { essai: { etat: "perime", id: 70, tentative: 1 } },
+      { essai: echec({ id: 70 }) },
+      { essai: { etat: "rouge", id: 70, tentative: 1, artefact: 9 } },
+      { essai: { etat: "illisible", id: 70, tentative: 1, artefact: 9 } },
+      { controles: { verts: false, rouges: ["check"], attente: [], vertDepuis: null } },
+      { controles: { verts: false, rouges: [], attente: ["check"], vertDepuis: null } },
+      { mergeable: false },
+      { maj: { ok: false, raison: "une version majeure", genre: "majeure" } },
+      { maj: null },
+      { ecosysteme: "actions", maj: null },
+      { creee: "2026-10-01T05:00:00Z" }, // 60 days: closed this turn
+    ];
+    for (const extra of sansRetenue) {
+      const plan = tour([simple(), laCollecte(extra)]);
+      expect(
+        plan.fusionner.map((f) => f.numero),
+        JSON.stringify(extra),
+      ).toEqual([160]);
+    }
+    // Two plain ones and no collection: the older one first, as before.
+    expect(
+      tour([simple(), simple({ numero: 161, creee: "2026-12-11T05:00:00Z", sha: "f".repeat(40) })]).fusionner.map(
+        (f) => f.numero,
+      ),
+    ).toEqual([160]);
+  });
+
+  it("waits eight hours after the latest merge of Dependabot, and merges nothing when that merge cannot be read", () => {
+    expect(PAUSE_ENTRE_FUSIONS_HEURES).toBe(8);
+    const plain = pr({ maj: SANS_COLLECTE, essai: null });
+    const avec = (derniereFusion: unknown) => ({ derniereFusion }) as unknown as Partial<Parameters<typeof decider>[0]>;
+    for (const cas of [plain, pr()]) {
+      // 13:00 now: the limit is 05:00, to the second.
+      expect(tour([cas], avec({ lue: true, le: "2026-12-19T05:00:00.000Z" })).fusionner).toHaveLength(1);
+      expect(tour([cas], avec({ lue: true, le: "2026-12-19T05:00:01.000Z" })).fusionner).toEqual([]);
+      expect(tour([cas], avec({ lue: true, le: "2026-12-19T12:59:00.000Z" })).fusionner).toEqual([]);
+      expect(tour([cas], avec({ lue: true, le: null })).fusionner).toHaveLength(1);
+      expect(tour([cas], avec({ lue: true, le: "2026-12-18T13:00:00.000Z" })).fusionner).toHaveLength(1);
+      // Read nothing, or a date that is no date, or a field that is missing: never a merge.
+      for (const illisible of [
+        { lue: false, le: null },
+        { lue: true, le: "pas une date" },
+        { lue: true, le: "" },
+        { lue: undefined, le: null },
+        undefined,
+        null,
+      ]) {
+        const plan = tour([cas], avec(illisible));
+        expect(plan.fusionner, JSON.stringify(illisible)).toEqual([]);
+        expect(plan.notes.join("\n")).toContain(
+          "la date de la dernière fusion de Dependabot ne se lit pas : aucune fusion",
+        );
+      }
+    }
+    // The note says why and for how long, with the number of the pull request, and nothing else.
+    const note = tour([plain], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" })).notes.join("\n");
+    expect(note).toContain(
+      "n° 163 : la dernière fusion de Dependabot date de moins de 8 heures : la fusion attend (deux ou trois mises en production par jour au plus)",
+    );
+    const noteCollecte = tour([pr()], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" })).notes.join("\n");
+    expect(noteCollecte).toContain("n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 8 heures");
+    // A merge that is held is not one: nothing is turned off for that, an armed pull request is disarmed.
+    const armee = tour([pr({ fusionAuto: true })], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" }));
+    expect(armee.fusionner).toEqual([]);
+    expect(armee.desarmer).toEqual([163]);
+    // Nothing is held back that is not a merge: a trial to run again, a pull request to close.
+    const ratee = tour([pr({ essai: echec() })], avec({ lue: true, le: "2026-12-19T09:00:00.000Z" }));
+    expect(ratee.relancer).toEqual([{ id: 77, mode: "echecs", artefact: null }]);
+    const vieille = tour(
+      [pr({ creee: "2026-10-01T05:00:00Z", maj: null, essai: null })],
+      avec({ lue: false, le: null }),
+    );
+    expect(vieille.fermer).toHaveLength(1);
+  });
+
   it("holds an update whose report could not be downloaded, without a trial made again, and keeps its artifact", () => {
     const illisible = pr({ essai: { etat: "illisible", id: 77, tentative: 1, artefact: 900 } });
     for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T18:00:00"]) {
@@ -2083,6 +2307,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     changements: Record<string, string | null>;
     /** How many other trials, of other commits, ended after the one of the pull request (newest first in the list). */
     autresEssais: number;
+    /** The closed pull requests, the most recently updated first. */
+    fermees: Record<string, unknown>[];
   };
   const scenario = (extra: Partial<Scenario> = {}): Scenario => ({
     pulls: [unePr()],
@@ -2095,6 +2321,7 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     collectes: {},
     changements: {},
     autresEssais: 0,
+    fermees: [],
     ...extra,
   });
   const commitDeDependabot = (sha: string, extra: Record<string, unknown> = {}) => ({
@@ -2117,7 +2344,10 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
         if (chemin.includes(mot)) throw new ErreurApi(statut, chemin);
       if (s.invalide.some((mot) => chemin.includes(mot))) return "{ ceci n'est pas du JSON";
       const page = Number(url.searchParams.get("page") ?? "1");
-      if (p === depotComplet("pulls")) return s.pulls.slice((page - 1) * 100, page * 100);
+      if (p === depotComplet("pulls")) {
+        const liste = url.searchParams.get("state") === "closed" ? s.fermees : s.pulls;
+        return liste.slice((page - 1) * 100, page * 100);
+      }
       if (/\/pulls\/\d+$/.test(p)) return { mergeable: true };
       if (/\/pulls\/\d+\/commits$/.test(p)) {
         const numero = Number(/\/pulls\/(\d+)\/commits$/.exec(p)?.[1]);
@@ -2321,6 +2551,118 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     await expect(
       recueillirAvec(scenario({ echecs: { "collecte.yml/runs?status=in_progress": 500 } })).lu,
     ).rejects.toThrow("HTTP 500");
+  });
+
+  describe("the latest merge of Dependabot", () => {
+    const FERMEE = `repos/${DEPOT}/pulls?state=closed&sort=updated&direction=desc&per_page=100`;
+    const fermee = (extra: Record<string, unknown> = {}) => ({
+      number: 120,
+      user: { login: "dependabot[bot]", type: "Bot" },
+      base: { ref: "main" },
+      merged_at: "2026-12-19T09:00:00Z",
+      updated_at: "2026-12-19T09:00:05Z",
+      ...extra,
+    });
+
+    it("reads one page of the closed pull requests, newest first, and takes the latest merge of Dependabot's", async () => {
+      const { lu, appels } = recueillirAvec(
+        scenario({
+          fermees: [
+            // Merged by someone else, merged later than Dependabot's: not Dependabot's, never counted.
+            fermee({ number: 130, user: { login: "quelquun", type: "User" }, merged_at: "2026-12-19T12:30:00Z" }),
+            // Closed without a merge.
+            fermee({ number: 129, merged_at: null, updated_at: "2026-12-19T12:00:00Z" }),
+            fermee({
+              number: 125,
+              user: { login: "dependabot[bot]", type: "User" },
+              merged_at: "2026-12-19T12:10:00Z",
+            }),
+            fermee({ number: 124, base: { ref: "donnees" }, merged_at: "2026-12-19T12:20:00Z" }),
+            // Dependabot's, merged: the most recent one counts, whatever the order of the page.
+            fermee({ number: 121, merged_at: "2026-12-19T07:00:00Z", updated_at: "2026-12-19T07:00:05Z" }),
+            fermee({ number: 122, merged_at: "2026-12-19T09:00:00Z", updated_at: "2026-12-19T09:00:05Z" }),
+            fermee({ number: 123, merged_at: "2026-12-18T09:00:00Z", updated_at: "2026-12-19T11:00:00Z" }),
+          ],
+        }),
+      );
+      const donnees = await lu;
+      expect(donnees.derniereFusion).toEqual({ lue: true, le: "2026-12-19T09:00:00.000Z" });
+      expect(donnees.avertissements).toEqual([]);
+      expect(appels.filter((a) => a.includes("state=closed"))).toEqual([FERMEE]);
+      // 13:00 now, 09:00 the latest merge: four hours, so the merge of the pull request waits.
+      const plan = decider(donnees);
+      expect(plan.fusionner).toEqual([]);
+      expect(plan.notes.join("\n")).toContain(
+        "n° 163 : essai vert ; la dernière fusion de Dependabot date de moins de 8 heures",
+      );
+    });
+
+    it("finds none on a page that holds none, and the plan merges", async () => {
+      const donnees = await recueillirAvec(scenario({ fermees: [fermee({ merged_at: null })] })).lu;
+      expect(donnees.derniereFusion).toEqual({ lue: true, le: null });
+      expect(decider(donnees).fusionner).toHaveLength(1);
+      const vide = await recueillirAvec(scenario()).lu;
+      expect(vide.derniereFusion).toEqual({ lue: true, le: null });
+      expect(decider(vide).fusionner).toHaveLength(1);
+    });
+
+    it("merges on a merge that is old enough, to the second", async () => {
+      for (const [le, merge] of [
+        ["2026-12-19T05:00:00Z", true],
+        ["2026-12-19T05:00:01Z", false],
+      ] as const) {
+        const donnees = await recueillirAvec(scenario({ fermees: [fermee({ merged_at: le, updated_at: le })] })).lu;
+        expect(decider(donnees).fusionner.length > 0, le).toBe(merge);
+      }
+    });
+
+    it("reads nothing, and so merges nothing, when the list cannot be read, says so, and goes on with the rest", async () => {
+      for (const panne of [
+        { echecs: { "state=closed": 500 } },
+        { echecs: { "state=closed": 403 } },
+        { invalide: ["state=closed"] },
+      ]) {
+        const donnees = await recueillirAvec(scenario(panne)).lu;
+        expect(donnees.derniereFusion, JSON.stringify(panne)).toEqual({ lue: false, le: null });
+        expect(donnees.avertissements).toHaveLength(1);
+        expect(donnees.avertissements[0]).toMatch(/^la date de la dernière fusion de Dependabot ne se lit pas \(/);
+        expect(donnees.avertissements[0]).toContain(": aucune fusion");
+        // The pull request is read all the same; the plan does not merge it, and says why.
+        expect(donnees.prs[0]?.maj).toMatchObject({ ok: true });
+        const plan = decider(donnees);
+        expect(plan.fusionner).toEqual([]);
+        expect(plan.notes).toContain(
+          "n° 163 : essai vert ; la date de la dernière fusion de Dependabot ne se lit pas : aucune fusion",
+        );
+      }
+      // A date that is no date on a merge of Dependabot's: unreadable as well.
+      const mauvaise = await recueillirAvec(scenario({ fermees: [fermee({ merged_at: "hier" })] })).lu;
+      expect(mauvaise.derniereFusion).toEqual({ lue: false, le: null });
+      expect(decider(mauvaise).fusionner).toEqual([]);
+    });
+
+    it("reads a full page as a whole only when it reaches back past the pause, and holds every merge otherwise", async () => {
+      const autres = (jusqua: string) =>
+        Array.from({ length: 100 }, (_, i) => ({
+          number: 500 + i,
+          user: { login: "quelquun", type: "User" },
+          base: { ref: "main" },
+          merged_at: null,
+          updated_at: i === 99 ? jusqua : "2026-12-19T12:00:00Z",
+        }));
+      // A hundred recent ones: a merge of Dependabot's of the last hours could be on the next page.
+      const courte = await recueillirAvec(scenario({ fermees: autres("2026-12-19T10:00:00Z") })).lu;
+      expect(courte.derniereFusion).toEqual({ lue: false, le: null });
+      expect(decider(courte).fusionner).toEqual([]);
+      // The page reaches back to 05:00, the limit: whatever is not on it is older than the pause.
+      const longue = await recueillirAvec(scenario({ fermees: autres("2026-12-19T05:00:00Z") })).lu;
+      expect(longue.derniereFusion).toEqual({ lue: true, le: null });
+      expect(decider(longue).fusionner).toHaveLength(1);
+      // An update date that is missing on a full page proves nothing.
+      const sansDate = autres("2026-12-19T05:00:00Z").map((p, i) => (i === 99 ? { ...p, updated_at: undefined } : p));
+      const inconnue = await recueillirAvec(scenario({ fermees: sansDate })).lu;
+      expect(inconnue.derniereFusion).toEqual({ lue: false, le: null });
+    });
   });
 
   it("holds the merges that touch the collection, and says why, when the published day cannot be read", async () => {

@@ -50,6 +50,11 @@ export const FERMETURE_JOURS = 60;
 /** An update that touches nothing of the collection is merged once its checks have been green for this long. */
 export const ATTENTE_AVANT_RATTRAPAGE_HEURES = 2;
 /**
+ * A merge waits until the latest merge of a pull request of Dependabot is this old: each merge is shipped by a deployment
+ * of the production, and the quotas allow two or three a day. A merge date that cannot be read is no proof: no merge.
+ */
+export const PAUSE_ENTRE_FUSIONS_HEURES = 8;
+/**
  * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
  * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
  * collection is merged at any hour.
@@ -144,16 +149,18 @@ function lireVersion(texte) {
 /**
  * What kind of step goes from one version to the next: « corrective », « mineure », « majeure », or « inconnu » (a
  * version that is no release, a step backwards, no step at all: never merged alone). Below version 1 a new minor
- * version is a breaking one (0.28 to 0.29, as for esbuild): it counts as « majeure ».
+ * version is a breaking one (0.28 to 0.29, as for esbuild): it counts as « majeure » when `zeroEstMajeur` is true (the
+ * default: for a dependency of the site or a package of the collection); for a package that only another one needs, the
+ * versions follow plain semver and a new minor version is « mineure ».
  */
-export function genreDeMiseAJour(avant, apres) {
+export function genreDeMiseAJour(avant, apres, zeroEstMajeur = true) {
   const a = lireVersion(avant);
   const b = lireVersion(apres);
   if (a === null || b === null) return "inconnu";
   if (b.majeure !== a.majeure) return b.majeure > a.majeure ? "majeure" : "inconnu";
   if (b.mineure !== a.mineure) {
     if (b.mineure < a.mineure) return "inconnu";
-    return a.majeure === 0 ? "majeure" : "mineure";
+    return a.majeure === 0 && zeroEstMajeur ? "majeure" : "mineure";
   }
   if (b.corrective !== a.corrective) return b.corrective > a.corrective ? "corrective" : "inconnu";
   return "inconnu";
@@ -379,7 +386,7 @@ export function adresseDeLArchive(nom, version) {
  * dependency of this repository's lock file that is an alias is written by its package itself: its text moves with its
  * releases, its place and its target stay).
  */
-function anomalieDeLEntree(cle, x, y, avantParNom) {
+function anomalieDeLEntree(cle, x, y, avantParNom, strict) {
   if (!CLE_DE_PAQUET.test(cle)) return "une entrée du verrou n'est pas un paquet de node_modules";
   for (const entree of [x, y]) {
     if (entree === undefined) continue;
@@ -465,13 +472,15 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
     // Added under this key: another copy of a package that the lock file held (a layout that moved) is plain, at a version
     // that it already had or that goes forward by a patch or a minor step from one of them, with what that one needs and
     // runs; a package of a name that it did not hold is not, and a copy that jumps to another major version is not either.
-    const versions = avantParNom.get(nomReel(cle, y))?.versions;
+    const nom = nomReel(cle, y);
+    const versions = avantParNom.get(nom)?.versions;
     if (versions === undefined) return "un paquet de plus entre dans le verrou";
+    const rigide = strict(nom);
     const origines = [...versions].filter(
-      ([v]) => v === y.version || ["corrective", "mineure"].includes(genreDeMiseAJour(v, y.version)),
+      ([v]) => v === y.version || ["corrective", "mineure"].includes(genreDeMiseAJour(v, y.version, rigide)),
     );
     if (origines.length === 0) {
-      const genres = [...versions.keys()].map((v) => genreDeMiseAJour(v, y.version));
+      const genres = [...versions.keys()].map((v) => genreDeMiseAJour(v, y.version, rigide));
       return genres.includes("majeure") ? RAISON_MAJEURE : "une version qui n'est pas une version simple";
     }
     if (!origines.some(([, liens]) => liens.some((ancien) => neAjouteRien(liensDe(y), ancien)))) {
@@ -488,8 +497,10 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
  * The packages that a pull request changes in the lock file: `avant` and `apres` are the lock files as parsed (their
  * « packages »). One line for each entry that is not exactly the same before and after (every field counts, not the
  * version alone), added or removed ones included; `anomalie` says why a line is not a plain change (null when it is).
+ * `strict(nom)`: is a new minor version below version 1 of that package a major one (see `genreDeMiseAJour`)? Every
+ * package is judged so unless the caller says otherwise.
  */
-export function changementsDuVerrou(avant, apres) {
+export function changementsDuVerrou(avant, apres, strict = () => true) {
   const a = estUnObjet(avant?.packages) ? avant.packages : {};
   const b = estUnObjet(apres?.packages) ? apres.packages : {};
   const lignes = [];
@@ -512,7 +523,7 @@ export function changementsDuVerrou(avant, apres) {
       embarque: y?.inBundle === true,
       scriptAvant: Boolean(x?.hasInstallScript),
       scriptApres: Boolean(y?.hasInstallScript),
-      anomalie: anomalieDeLEntree(cle, x, y, avantParNom),
+      anomalie: anomalieDeLEntree(cle, x, y, avantParNom, strict),
     });
   }
   return lignes;
@@ -587,7 +598,15 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   if (!estUnObjet(racineAvant) || !estUnObjet(racineApres) || reste(racineAvant) !== reste(racineApres)) {
     return { ok: false, raison: "l'entrée racine de package-lock.json change autre chose que des versions" };
   }
-  const lignes = changementsDuVerrou(verrou.avant, verrou.apres);
+  // A new minor version below version 1 is a breaking one for what the site or the collection names itself (the
+  // dependencies of package.json, the packages of the collection); a package that only another one needs follows semver.
+  const directes = new Set(
+    ["avant", "apres"].flatMap((cote) =>
+      ["dependencies", "devDependencies"].flatMap((liste) => Object.keys(manifeste?.[cote]?.[liste] ?? {})),
+    ),
+  );
+  const strict = (nom) => directes.has(nom) || estPaquetDeLaCollecte(nom);
+  const lignes = changementsDuVerrou(verrou.avant, verrou.apres, strict);
   if (lignes.length === 0 || !lignes.some((l) => l.avant !== l.apres)) {
     return { ok: false, raison: "package-lock.json ne change aucun paquet" };
   }
@@ -601,7 +620,7 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   let genre = "corrective";
   for (const l of lignes) {
     if (l.avant === null || l.apres === null || l.avant === l.apres) continue;
-    const g = genreDeMiseAJour(l.avant, l.apres);
+    const g = genreDeMiseAJour(l.avant, l.apres, strict(l.nom ?? ""));
     if (g === "majeure") return { ok: false, raison: RAISON_MAJEURE, genre: "majeure" };
     if (g === "inconnu") return { ok: false, raison: "une version qui n'est pas une version simple" };
     if (g === "mineure") genre = "mineure";
@@ -741,13 +760,15 @@ const joursDepuis = (creee, maintenant) =>
  * - `maintenant`, `jourPublie` (the date of the published day, or null), `collectesEnCours` (the day's collections
  *   running or waiting, trials left out);
  * - `essais`: { enCours: the trials running or waiting, derniereFin: the end of the latest one (ISO), or null };
+ * - `derniereFusion`: { lue: was the list of the closed pull requests read, le: when the latest pull request of
+ *   Dependabot was merged (ISO), or null when none was in the page that was read }; missing or not read: nothing is merged;
  * - `lues` (how many pull requests were read: { ouvertes, dependabot }) and `avertissements` (what could not be read) are
  *   passed to the summary as they come;
  * - `prs`: for each open pull request of Dependabot into main, from this repository: { numero, sha, creee,
  *   ecosysteme (« npm », « actions » or « autre »), fusionAuto, mergeable (true, false or null), maj (examinerMiseAJour,
  *   or null), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai, or null) }.
- * Returns { fusionner: [{ numero, sha, collecte }] (`collecte`: it touches the collection, so its merge is made only in the
- * window), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
+ * Returns { fusionner: [{ numero, sha, collecte }] (`collecte`: it touches the collection, or is not known not to, so
+ * its merge is made only in the window), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
  * (every pull request whose GitHub automatic merge is on, except the one that this turn merges itself), notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
  */
 export function decider(donnees) {
@@ -764,6 +785,39 @@ export function decider(donnees) {
   let aRelancer = null;
   const aDesarmer = [];
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
+
+  // A merge moves the lock file under every other pull request, and a trial is made on one lock file: while an update of
+  // what the collection runs on holds a trial that is green (or running) and is otherwise ready, the updates that touch
+  // nothing of it are not merged first (they would make that trial older than main, and it would be made again).
+  const collecteEnAttente = ordre.some((p) => {
+    const age = joursDepuis(p.creee, maintenant);
+    return (
+      p.ecosysteme === "npm" &&
+      !(age !== null && age >= FERMETURE_JOURS) &&
+      p.maj?.ok === true &&
+      p.maj.collecte !== false &&
+      p.controles.rouges.length === 0 &&
+      p.controles.verts &&
+      p.mergeable !== false &&
+      (p.essai?.etat === "vert" || p.essai?.etat === "en-cours")
+    );
+  });
+  // The latest merge of Dependabot, eight hours ago at least (two or three deployments a day): one that cannot be read, or
+  // whose date is no date, holds every merge.
+  const derniere = donnees.derniereFusion;
+  const dateDeLaDerniere = derniere?.le === null || derniere?.le === undefined ? null : instant(derniere.le);
+  const attenteDeFusion =
+    derniere?.lue !== true || (dateDeLaDerniere !== null && !(dateDeLaDerniere > 0))
+      ? "la date de la dernière fusion de Dependabot ne se lit pas : aucune fusion"
+      : dateDeLaDerniere !== null && maintenant.getTime() - dateDeLaDerniere < PAUSE_ENTRE_FUSIONS_HEURES * HEURE_MS
+        ? `la dernière fusion de Dependabot date de moins de ${PAUSE_ENTRE_FUSIONS_HEURES} heures : la fusion attend (deux ou trois mises en production par jour au plus)`
+        : null;
+  // Have the checks of a pull request been green for two hours? (A security update waits as long as the others. An end
+  // date that cannot be read is no proof of that long.)
+  const verteDepuisDeuxHeures = (p) => {
+    const verts = instant(p.controles.vertDepuis);
+    return verts > 0 && maintenant.getTime() - verts >= ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS;
+  };
 
   for (const pr of ordre) {
     // GitHub's automatic merge merges as soon as the checks are green, with no trial and at any hour, from the names a
@@ -807,15 +861,21 @@ export function decider(donnees) {
       note(pr, "elle ne se fusionne pas telle quelle (conflit) : Dependabot la reprend");
       continue;
     }
-    if (pr.maj.collecte !== true) {
-      // Nothing of the collection: merged here, any hour, once its checks have been green for two hours (a security
-      // update waits as long as the others). An end date that cannot be read is no proof of that long: it waits.
-      const verts = instant(pr.controles.vertDepuis);
-      if (!(verts > 0) || maintenant.getTime() - verts < ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS)
+    if (pr.maj.collecte === false) {
+      // Nothing of the collection (only a report that says so, never one that does not say): merged here, any hour, once
+      // its checks have been green for two hours, and once nothing that touches the collection holds a trial that this
+      // merge would make older than main.
+      if (!verteDepuisDeuxHeures(pr))
         note(
           pr,
           "contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
         );
+      else if (collecteEnAttente)
+        note(
+          pr,
+          "une mise à jour de ce que la collecte utilise a un essai vert ou en cours : cette fusion attend qu'elle soit passée",
+        );
+      else if (attenteDeFusion !== null) note(pr, attenteDeFusion);
       else if (plan.fusionner.length === 0) {
         plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: false });
         note(pr, "contrôles verts depuis plus de deux heures : fusionnée");
@@ -828,6 +888,12 @@ export function decider(donnees) {
       if (!fenetre) note(pr, "essai vert ; la fusion attend 12:00 UTC (jamais de 02:00 à 12:00)");
       else if (!publie) note(pr, `essai vert ; la fusion attend la publication du ${attendu}`);
       else if (collectesEnCours > 0) note(pr, "essai vert ; une collecte du jour tourne ou attend");
+      else if (!verteDepuisDeuxHeures(pr))
+        note(
+          pr,
+          "essai vert ; contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
+        );
+      else if (attenteDeFusion !== null) note(pr, `essai vert ; ${attenteDeFusion}`);
       else if (plan.fusionner.length === 0) {
         plan.fusionner.push({ numero: pr.numero, sha: pr.sha, collecte: true });
         note(pr, "essai vert et contrôles verts : fusionnée");

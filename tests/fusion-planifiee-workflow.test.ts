@@ -6,17 +6,26 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   dansLaFenetreDeFusion,
   DEBUT_DE_LA_FENETRE_MINUTES,
+  decider,
   FIN_DE_LA_FENETRE_MINUTES,
+  type Plan,
+  type PrAExaminer,
 } from "../scripts/fusion/regles.mjs";
+import { ecrireSorties } from "../scripts/fusion/tour.mjs";
 
 /** Is there a bash here? The CI's runner has one. */
 const bashDisponible = (): boolean => {
   const bash = spawnSync("bash", ["--version"], { encoding: "utf8" });
   return bash.error === undefined && bash.status === 0;
+};
+/** Is there a jq here? The CI's runner has one, and the jobs of the workflow read the plan with it. */
+const jqDisponible = (): boolean => {
+  const jq = spawnSync("jq", ["--version"], { encoding: "utf8" });
+  return jq.error === undefined && jq.status === 0;
 };
 
 const texte = readFileSync(".github/workflows/fusion-planifiee.yml", "utf8");
@@ -203,15 +212,17 @@ describe("the planned merge of Dependabot", () => {
     }
   }, 30_000);
 
-  it("runs only its fixed commands, on a line that is a number and a hash, and stops in red on any other", () => {
-    if (!bashDisponible()) return;
-    const bon = "a".repeat(40);
+  /**
+   * The block of a job, with a made-up « gh » that writes its arguments down. With `jqReel` false, the plan is the lines
+   * given and the job's « jq » is replaced by a here-string (no jq needed); with it true, the job's own « jq » reads the
+   * JSON that is given (as the workflow hands it, in LISTE).
+   */
+  const lanceur = (jqReel: boolean) => {
     const dossier = mkdtempSync(path.join(tmpdir(), "fusion-bash-"));
     const journal = path.join(dossier, "journal.txt");
-    // The block of a job, with a made-up « gh » that writes its arguments down, and the plan as its input.
     const lance = (
       nom: string,
-      lignes: string[],
+      lignes: string[] | string,
       heure = "13:00",
       // « pr view » says each of these states in turn (the last one for ever); « pr merge » fails when `echecDeFusion`.
       {
@@ -240,7 +251,9 @@ describe("the planned merge of Dependabot", () => {
         `}`,
         // The hour of the test: « date -u +%H » and « date -u +%M », nothing else is read of the clock.
         `date() { case "$*" in *%H*) echo "\${HEURE%%:*}" ;; *%M*) echo "\${HEURE##*:}" ;; *) return 1 ;; esac; }`,
-        bloc.replace(/done < <\(jq [^\n]*\)/, 'done <<< "$LIGNES"'),
+        // The jq of Windows ends its lines with a carriage return; the runner's (Linux) does not. The filter is the job's own.
+        ...(jqReel ? [`jq() { command jq "$@" | tr -d '\\r'; }`] : []),
+        jqReel ? bloc : bloc.replace(/done < <\(jq [^\n]*\)/, 'done <<< "$LIGNES"'),
       ].join("\n");
       writeFileSync(journal, "");
       const lu = spawnSync("bash", ["-e", "-c", script], {
@@ -254,7 +267,8 @@ describe("the planned merge of Dependabot", () => {
           MOT: "mot",
           JOURNAL: journal,
           HEURE: heure,
-          LIGNES: lignes.join("\n"),
+          LIGNES: typeof lignes === "string" ? "" : lignes.join("\n"),
+          LISTE: typeof lignes === "string" ? lignes : "",
           ETATS: etats,
           ECHEC_DE_FUSION: echecDeFusion ? "1" : "",
           ECHEC_DESARMEMENT: echecDeDesarmement ? "1" : "",
@@ -262,6 +276,13 @@ describe("the planned merge of Dependabot", () => {
       });
       return { statut: lu.status, appels: readFileSync(journal, "utf8").split("\n").filter(Boolean) };
     };
+    return lance;
+  };
+
+  it("runs only its fixed commands, on a line that is a number and a hash, and stops in red on any other", () => {
+    if (!bashDisponible()) return;
+    const bon = "a".repeat(40);
+    const lance = lanceur(false);
     // The automatic merge of GitHub is turned off first (its failure, when nothing was armed, stops nothing), then the
     // exact head that was read is merged with the fixed subject and body.
     const desarme163 = "gh pr merge 163 --repo exemple/depot --disable-auto";
@@ -347,6 +368,120 @@ describe("the planned merge of Dependabot", () => {
     expect(lance("fermer", ["99;x"])).toEqual({ statut: 1, appels: [] });
   }, 30_000);
 
+  it("reads with its own jq what the rules really plan, as the job that reads writes it", ({ skip }) => {
+    // The test above puts a here-string in the place of each job's « jq » and so reads nothing of the filters: this one
+    // keeps them, and hands them the very lines that `ecrireSorties` writes for the plan that `decider` makes. It is
+    // never a silent pass: without bash or jq it is skipped with its reason, and on the CI (which has both) it fails.
+    const manque = !bashDisponible() ? "bash" : !jqDisponible() ? "jq" : null;
+    if (manque !== null) {
+      if (process.env["CI"] !== undefined && process.env["CI"] !== "") {
+        throw new Error(`${manque} manque sur le poste de la CI : les filtres de jq ne sont pas lus`);
+      }
+      skip(`${manque} est absent de ce poste : les filtres de jq du workflow ne sont pas lus ici`);
+      return;
+    }
+    const sha = (c: string) => c.repeat(40);
+    const pr = (extra: Partial<PrAExaminer> = {}): PrAExaminer => ({
+      numero: 163,
+      sha: sha("a"),
+      creee: "2026-12-12T05:00:00Z",
+      ecosysteme: "npm",
+      fusionAuto: false,
+      mergeable: true,
+      maj: { ok: true, genre: "mineure", collecte: true },
+      controles: { verts: true, rouges: [], attente: [], vertDepuis: "2026-12-19T08:00:00.000Z" },
+      relancesControles: [],
+      essai: { etat: "vert", id: 77, tentative: 1, artefact: 900 },
+      ...extra,
+    });
+    const plan = (prs: PrAExaminer[]): Plan =>
+      decider({
+        maintenant: new Date("2026-12-19T13:00:00Z"),
+        jourPublie: "2026-12-19",
+        collectesEnCours: 0,
+        essais: { enCours: 0, derniereFin: null },
+        derniereFusion: { lue: true, le: null },
+        prs,
+      });
+    /** The four lists of a plan, as the job that reads hands them to the jobs that follow (one line of JSON each). */
+    const sorties = (p: Plan): Record<"fusionner" | "relancer" | "fermer" | "desarmer", string> => {
+      const fichier = path.join(mkdtempSync(path.join(tmpdir(), "fusion-sorties-")), "sortie.txt");
+      writeFileSync(fichier, "");
+      const bruit = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      try {
+        ecrireSorties(p, { sortie: fichier, resume: "" });
+      } finally {
+        bruit.mockRestore();
+      }
+      const lignes = readFileSync(fichier, "utf8").split("\n").filter(Boolean);
+      const lues = Object.fromEntries(lignes.map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+      return lues as Record<"fusionner" | "relancer" | "fermer" | "desarmer", string>;
+    };
+    const lance = lanceur(true);
+    const vue = (n: number) => `gh pr view ${n} --repo exemple/depot --json state --jq .state`;
+
+    // A turn that merges one, turns another's automatic merge off and closes an old one.
+    const fusion = plan([
+      pr(),
+      pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: sha("c"), fusionAuto: true }),
+      pr({ numero: 99, creee: "2026-10-01T05:00:00Z", ecosysteme: "actions", maj: null, essai: null }),
+    ]);
+    const s1 = sorties(fusion);
+    expect(JSON.parse(s1.fusionner)).toEqual([{ numero: 163, sha: sha("a"), collecte: true }]);
+    expect(lance("fusionner", s1.fusionner)).toEqual({
+      statut: 0,
+      appels: [
+        "gh pr merge 163 --repo exemple/depot --disable-auto",
+        `gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${sha("a")} --subject s --body m`,
+      ],
+    });
+    expect(JSON.parse(s1.desarmer)).toEqual([170]);
+    expect(lance("desarmer", s1.desarmer)).toEqual({
+      statut: 0,
+      appels: [vue(170), "gh pr merge 170 --repo exemple/depot --disable-auto"],
+    });
+    expect(JSON.parse(s1.fermer)).toEqual([{ numero: 99, jours: 79 }]);
+    expect(lance("fermer", s1.fermer)).toEqual({
+      statut: 0,
+      appels: ["gh pr close 99 --repo exemple/depot --comment mot"],
+    });
+    // The merge of what touches nothing of the collection carries « false » and is made at any hour.
+    const simple = sorties(plan([pr({ maj: { ok: true, genre: "corrective", collecte: false }, essai: null })]));
+    expect(lance("fusionner", simple.fusionner, "03:00").appels[1]).toContain(`--match-head-commit ${sha("a")}`);
+    expect(lance("fusionner", s1.fusionner, "03:00")).toEqual({ statut: 1, appels: [] });
+
+    // A turn that runs a trial again: the artifact of an attempt that failed is deleted first, a missing one is « - ».
+    const essai = (e: PrAExaminer["essai"]) => sorties(plan([pr({ essai: e })]));
+    const echoue = essai({ etat: "echec", id: 77, tentative: 1, artefact: 900 });
+    expect(JSON.parse(echoue.relancer)).toEqual([{ id: 77, mode: "echecs", artefact: 900 }]);
+    expect(lance("relancer", echoue.relancer)).toEqual({
+      statut: 0,
+      appels: [
+        "gh api --method DELETE repos/exemple/depot/actions/artifacts/900",
+        "gh run rerun 77 --repo exemple/depot --failed",
+      ],
+    });
+    const sansArtefact = essai({ etat: "echec", id: 77, tentative: 1 });
+    expect(JSON.parse(sansArtefact.relancer)).toEqual([{ id: 77, mode: "echecs", artefact: null }]);
+    expect(lance("relancer", sansArtefact.relancer)).toEqual({
+      statut: 0,
+      appels: ["gh run rerun 77 --repo exemple/depot --failed"],
+    });
+    const entier = essai({ etat: "partiel", id: 78, tentative: 2, artefact: 901 });
+    expect(lance("relancer", entier.relancer)).toEqual({
+      statut: 0,
+      appels: [
+        "gh api --method DELETE repos/exemple/depot/actions/artifacts/901",
+        "gh run rerun 78 --repo exemple/depot",
+      ],
+    });
+    // An empty list (the jobs do not even start) does nothing, and a list that is not the plan's shape stops in red.
+    for (const nom of ["fusionner", "relancer", "fermer", "desarmer"]) {
+      expect(lance(nom, "[]"), nom).toEqual({ statut: 0, appels: [] });
+    }
+    expect(lance("fusionner", '[{"numero":"163; id","sha":"x","collecte":true}]')).toEqual({ statut: 1, appels: [] });
+  }, 30_000);
+
   it("is the only path of the merge: no other workflow merges a pull request or turns GitHub's automatic merge on", () => {
     // GitHub merges the moment the checks are green, from the names a pull request announces: no trial, any hour. The
     // workflow that used to turn it on is gone, and nothing else may take its place.
@@ -412,7 +547,7 @@ describe("what Dependabot is asked to propose", () => {
     expect(lus[1]?.motifs).toEqual(LA_COLLECTE);
     expect(lus[2]?.motifs).toEqual(["*"]);
     expect(lus[3]?.motifs).toEqual(["*"]);
-    // The daily check tells a branch of these packages by the start of the group's name.
+    // The names tell them to a reader of the list of pull requests (the planned merge reads the lock file, never a name).
     expect(lus[0]?.nom.startsWith("collecte-")).toBe(true);
     expect(lus[1]?.nom.startsWith("collecte")).toBe(true);
   });

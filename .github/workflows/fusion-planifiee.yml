@@ -11,7 +11,14 @@ name: Fusion planifiée de Dependabot
 #     that cannot write);
 #   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
 #     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
-#   - if it touches nothing of the collection: the checks have been green for two hours (any hour of the day);
+#   - the checks have been green for two hours, whatever it touches (an end date that cannot be read is no proof);
+#   - the latest merge of a pull request of Dependabot is eight hours old at least (a merge is shipped by a deployment of
+#     the production, and two or three a day are allowed): its date is read from one page of the closed pull requests, and
+#     when it cannot be read, nothing is merged;
+#   - if it touches nothing of the collection (the report of its files says so in plain words; one that does not say it
+#     is judged as if it touched the collection): it is merged at any hour of the day, unless an update of the collection
+#     is ready with a trial that is green or running (the merge of this one would change the lock file under that
+#     trial, which would be older than main from then on: it waits for it);
 #   - if it touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild, fsevents,
 #     @esbuild/*: scripts/controle/regles.mjs), all of the following too:
 #       - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs
@@ -34,7 +41,8 @@ name: Fusion planifiée de Dependabot
 # Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off again, unless
 # this turn merges the pull request itself (the job « desarmer »); the one that this turn merges has it turned off just
 # before the merge, by the job that merges: the merge made here, tied to the exact head that was read, with a fixed
-# subject and body, is the only way to main. A security update waits for the same two hours of green checks as any other.
+# subject and body, is the only way to main. A security update waits for the same two hours of green checks, and for the
+# same eight hours since the last merge, as any other.
 # The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
 # comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
 # (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
