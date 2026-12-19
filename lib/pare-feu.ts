@@ -14,8 +14,11 @@ export const MOTIF_PAGE_D_ATTENTE = `^/$|^/(?:${LISTE_BLANCHE.join("|")})`;
 export const MOTIF_CHROME_PERIME = "(Windows NT|Macintosh|X11).*Chrome/(14[0-9]|15[0-4])\\.0\\.0\\.0";
 
 /**
- * The pages not prepared at the build: each one is computed on its first visit after a publication. The pages of the
- * comparison (one per pair of ministries) are prepared at the build; only the redirect that leads to them is not.
+ * The record pages and the redirect of the comparison. Some record pages are prepared at the build and served by the CDN
+ * (a company, a région, a département, the Radiographie of the domains that end in « .gouv.fr »: the challenge then saves
+ * transfer, not a computation); the others (the other Radiographies, the communes, the groups of communes) are computed
+ * on their first visit after a publication, as is the redirect of the comparison, whose pages (one per pair of
+ * ministries) are prepared at the build.
  */
 export const MOTIF_PAGES_A_LA_DEMANDE =
   "^/(en/)?((radiographie|communes|groupements|societes|regions|departements)/|ministeres/comparer/aller)";

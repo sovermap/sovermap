@@ -1,11 +1,19 @@
 // /regions/[cle], in French: the page itself is components/pages/Region.tsx, which receives its language.
 import { metadonneesRegion, PageRegion } from "@/components/pages/Region";
-import type { PropsRouteA } from "@/components/pages/proprietes";
+import type { PropsRouteStatique } from "@/components/pages/proprietes";
+import { parametresRegions } from "@/lib/donnees/pre-rendu";
 
-export function generateMetadata(props: PropsRouteA<"cle">) {
+// Prepared at build, one page for each région of the day's index (lib/donnees/pre-rendu.ts); any other address: « not found ».
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return parametresRegions();
+}
+
+export function generateMetadata(props: PropsRouteStatique<"cle">) {
   return metadonneesRegion("fr", props);
 }
 
-export default function Page(props: PropsRouteA<"cle">) {
+export default function Page(props: PropsRouteStatique<"cle">) {
   return <PageRegion langue="fr" {...props} />;
 }
