@@ -83,6 +83,14 @@ git config --add credential.https://github.com/sovermap.helper '!bash "$USERPROF
 git config credential.https://github.com/sovermap.useHttpPath true
 ```
 
+## La clé de la rotation de donnees
+
+Le workflow `Rotation` (`docs/rotation-donnees.md`) est le seul endroit où la clé de l'application `sovermap` vit hors du PC : un secret d'un **environnement** de GitHub nommé `rotation`, que seule la branche `main` peut ouvrir, et que lit un seul job. Le workflow s'en sert pour fabriquer un jeton qui ne porte que l'écriture du contenu et des issues et la lecture des Actions, pour ce seul dépôt, le temps de la rotation.
+
+- **Ce qu'il faut pour que ça marche** : l'environnement `rotation` limité à `main` ; son secret `CLE_ROBOT` ; l'application `sovermap` dans les contournements de la règle `donnees : ni suppression ni push forcé` (la seule branche concernée). Si l'un manque, le workflow s'arrête avant d'écrire.
+- **Refaire la clé** (si elle est perdue, ou après un changement de PC) : une clé neuve dans les réglages de l'application, la même ligne que ci-dessus (point 3) pour la ranger sur le PC, puis la poser comme secret de l'environnement par un tube (`ghs secret set CLE_ROBOT --env rotation -R sovermap/sovermap`, la clé sur l'entrée standard, jamais dans la commande), puis supprimer l'ancienne clé dans les réglages de l'application. Jamais afficher la clé.
+- **Sans la clé** : la rotation ne se fait plus, rien d'autre ne change ; la taille du dépôt monte et l'alerte de 500 Mo puis de 700 Mo le dit.
+
 ## Ce qui ne change pas
 
 Le propriétaire n'agit jamais lui-même sur le dépôt public avec son compte personnel : pas un clic « Run workflow », « Re-run », une fusion ou un commentaire. Il ouvre sa session de travail dans `sovermap` et dit ce qu'il veut ; l'action se fait en robot.
@@ -151,7 +159,7 @@ Chaque ligne dit ce qui se passe seul, puis ce que le mainteneur fait si cela ne
 | Un quota de Vercel approche (CPU actif, requêtes, transfert) | le pare-feu refuse déjà les robots gourmands (`GROUPES_ROBOTS_GOURMANDS`) ; à plus de 70 %, « applique l'urgence du quota » (`docs/urgence.md` § 2) | à la lecture de la page Usage, à la main (aucun jeton ne la lit) |
 | **Quota dépassé : Vercel** | rien seul : l'équipe est mise en pause (503 `DEPLOYMENT_PAUSED`), tous ses projets compris ; la reprise demande le support de Vercel ou une offre payante, que le propriétaire seul décide | jusqu'à l'action du propriétaire : c'est pourquoi on agit à 70 % |
 | **Quota dépassé : GitHub** (cache de 10 Go) | GitHub efface les plus anciens caches ; la collecte refait ses marqueurs à sa passe suivante ; le contrôle quotidien alerte à 7 Go | le jour suivant |
-| **Quota dépassé : GitHub** (taille du dépôt) | un courriel du support peut demander une correction ; la ligne d'issue part à 500 Mo et l'e-mail à 700 Mo ; la décision se prend vers 1 Go (guide d'entretien) | avant 1 Go, par décision |
+| **Quota dépassé : GitHub** (taille du dépôt) | un courriel du support peut demander une correction ; la rotation de `donnees` (workflow `Rotation`, `docs/rotation-donnees.md`) range l'historique dans une archive et repart d'un seul commit dès 400 Mo, seule ; la ligne d'issue part à 500 Mo et l'e-mail à 700 Mo si elle ne peut pas | seule, vers le 16 au 29/01/2027, puis tous les 44 à 64 jours |
 | **Quota dépassé : Cloudflare** (100 000 requêtes par jour du Worker) | le Worker s'arrête jusqu'à minuit UTC ; le planificateur de GitHub reste (en retard) ; l'usage normal est de 96 déclenchements par jour | le lendemain à 00:00 UTC |
 | **Quota dépassé : Brevo** (300 e-mails par jour) | les e-mails transactionnels attendent dans une file de 1 000, puis sont perdus ; l'horloge écrit par Cloudflare, jamais par Brevo, et ne dépend donc pas de ce quota | le lendemain |
 | **Quota dépassé : un résolveur ou une source** (Quad9, 1.1.1.1, RIPEstat, INPI, SEC) | le jour se publie avec ses échecs comptés (`etat.json`) ; la politesse du projet reste sous les limites ; en cas de 429, attendre et relancer | la collecte suivante |

@@ -1,0 +1,659 @@
+// The rotation as the workflow « Rotation » runs it (scripts/entretien/rotation-ci.mjs, .github/workflows/rotation.yml): a
+// local server plays GitHub's API and its upload host. No network, nothing outside the temporary folder, no real key (a
+// key made for the test).
+import { generateKeyPairSync, createPublicKey, createVerify } from "node:crypto";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  collecteEnCours,
+  decider,
+  DROITS_DU_JETON,
+  ECRIVAINS,
+  environnementGit,
+  issueDEchec,
+  issueDeReussite,
+  jetonInstallation,
+  jwtApplication,
+  lireTailleKo,
+  magasinGitHub,
+  principal,
+} from "../scripts/entretien/rotation-ci.mjs";
+import {
+  ecritureReelleVoulue,
+  rotation,
+  RotationRefusee,
+  SEUIL_OCTETS,
+} from "../scripts/entretien/rotation-donnees.mjs";
+
+const racine = mkdtempSync(path.join(tmpdir(), "rotation-ci-"));
+afterAll(() => rmSync(racine, { recursive: true, force: true }));
+
+// A key made for the test: nothing real is read.
+const { privateKey, publicKey } = generateKeyPairSync("rsa", {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  publicKeyEncoding: { type: "spki", format: "pem" },
+});
+// The token is assembled at run time: no string of the shape of a real one appears in the file.
+const JETON = ["ghs", "ESSAI", "jeton", "pour", "les", "tests"].join("_");
+const IDENTIFIANT_CLIENT = "Iv.essai";
+
+// --- a server that plays GitHub --------------------------------------------------------------------------------------
+
+type Etat = {
+  tailleKo: number;
+  executions: Record<string, { status: string; event: string }[]>;
+  releases: {
+    id: number;
+    tag_name: string;
+    published_at: string;
+    assets: { id: number; name: string; state: string }[];
+  }[];
+  fichiers: Map<number, Buffer>;
+  droitsAccordes: Record<string, string>;
+  issues: { number: number; title: string; state: string; body: string }[];
+  appels: { methode: string; chemin: string; autorisation: string | undefined; corps: unknown }[];
+  prochainId: number;
+};
+
+function nouvelEtat(): Etat {
+  return {
+    tailleKo: 450_000,
+    executions: {},
+    releases: [],
+    fichiers: new Map(),
+    droitsAccordes: { ...DROITS_DU_JETON, metadata: "read" },
+    issues: [],
+    appels: [],
+    prochainId: 100,
+  };
+}
+
+async function lireCorps(requete: IncomingMessage): Promise<Buffer> {
+  const morceaux: Buffer[] = [];
+  for await (const m of requete) morceaux.push(m as Buffer);
+  return Buffer.concat(morceaux);
+}
+const json = (reponse: ServerResponse, statut: number, corps: unknown) => {
+  reponse.writeHead(statut, { "Content-Type": "application/json" });
+  reponse.end(JSON.stringify(corps));
+};
+
+let etat = nouvelEtat();
+let api: Server;
+let stockage: Server;
+let adresseApi = "";
+let adresseStockage = "";
+const adresses = () => ({ api: adresseApi, envois: adresseApi });
+
+beforeAll(async () => {
+  // The « storage » host that a download is redirected to: it records whether the token followed.
+  stockage = createServer(async (requete, reponse) => {
+    etat.appels.push({
+      methode: requete.method ?? "",
+      chemin: `STOCKAGE${requete.url}`,
+      autorisation: requete.headers.authorization,
+      corps: null,
+    });
+    const id = Number(/\/(\d+)$/.exec(requete.url ?? "")?.[1]);
+    const octets = etat.fichiers.get(id);
+    if (octets === undefined) return json(reponse, 404, {});
+    reponse.writeHead(200, { "Content-Type": "application/octet-stream" });
+    reponse.end(octets);
+  });
+  await new Promise<void>((ok) => stockage.listen(0, "127.0.0.1", ok));
+  adresseStockage = `http://127.0.0.1:${(stockage.address() as AddressInfo).port}`;
+
+  api = createServer(async (requete, reponse) => {
+    const url = new URL(requete.url ?? "/", "http://x");
+    const chemin = url.pathname;
+    const brut = await lireCorps(requete);
+    const texte = requete.headers["content-type"]?.includes("json") ? brut.toString("utf8") : "";
+    let corps: unknown = null;
+    try {
+      corps = texte === "" ? null : JSON.parse(texte);
+    } catch {
+      corps = null;
+    }
+    etat.appels.push({
+      methode: requete.method ?? "",
+      chemin: `${chemin}${url.search}`,
+      autorisation: requete.headers.authorization,
+      corps,
+    });
+    const m = requete.method ?? "GET";
+    let r: RegExpExecArray | null;
+
+    if (m === "GET" && chemin === "/repos/sovermap/sovermap") return json(reponse, 200, { size: etat.tailleKo });
+    if (m === "GET" && (r = /^\/repos\/sovermap\/sovermap\/actions\/workflows\/([^/]+)\/runs$/.exec(chemin))) {
+      return json(reponse, 200, { workflow_runs: etat.executions[r[1] ?? ""] ?? [] });
+    }
+    if (m === "GET" && chemin === "/repos/sovermap/sovermap/releases") return json(reponse, 200, etat.releases);
+    if (m === "GET" && chemin === "/repos/sovermap/sovermap/installation") return json(reponse, 200, { id: 77 });
+    if (m === "POST" && chemin === "/app/installations/77/access_tokens") {
+      return json(reponse, 201, { token: JETON, permissions: etat.droitsAccordes });
+    }
+    if (m === "GET" && (r = /^\/repos\/sovermap\/sovermap\/releases\/tags\/(.+)$/.exec(chemin))) {
+      const rel = etat.releases.find((x) => x.tag_name === r?.[1]);
+      return rel === undefined ? json(reponse, 404, {}) : json(reponse, 200, rel);
+    }
+    if (m === "POST" && chemin === "/repos/sovermap/sovermap/releases") {
+      const c = corps as { tag_name: string; make_latest: string; target_commitish: string };
+      const rel = {
+        id: (etat.prochainId += 1),
+        tag_name: c.tag_name,
+        published_at: "2026-12-19T21:00:00Z",
+        assets: [],
+      };
+      etat.releases.push(rel);
+      return json(reponse, 201, rel);
+    }
+    if (m === "DELETE" && (r = /^\/repos\/sovermap\/sovermap\/releases\/assets\/(\d+)$/.exec(chemin))) {
+      for (const rel of etat.releases) rel.assets = rel.assets.filter((a) => a.id !== Number(r?.[1]));
+      reponse.writeHead(204).end();
+      return;
+    }
+    if (m === "POST" && (r = /^\/repos\/sovermap\/sovermap\/releases\/(\d+)\/assets$/.exec(chemin))) {
+      const rel = etat.releases.find((x) => x.id === Number(r?.[1]));
+      const nom = url.searchParams.get("name") ?? "";
+      if (rel === undefined) return json(reponse, 404, {});
+      const id = (etat.prochainId += 1);
+      rel.assets.push({ id, name: nom, state: "uploaded" });
+      etat.fichiers.set(id, brut);
+      return json(reponse, 201, { id, name: nom });
+    }
+    if (m === "GET" && (r = /^\/repos\/sovermap\/sovermap\/releases\/assets\/(\d+)$/.exec(chemin))) {
+      // The real API redirects to a signed address of another host.
+      reponse.writeHead(302, { Location: `${adresseStockage}/fichier/${r[1]}` });
+      reponse.end();
+      return;
+    }
+    if (m === "POST" && chemin === "/repos/sovermap/sovermap/issues") {
+      const c = corps as { title: string; body: string };
+      const issue = { number: (etat.prochainId += 1), title: c.title, state: "open", body: c.body };
+      etat.issues.push(issue);
+      return json(reponse, 201, issue);
+    }
+    if (m === "GET" && chemin === "/repos/sovermap/sovermap/issues") {
+      return json(
+        reponse,
+        200,
+        etat.issues.filter((i) => i.state === "open"),
+      );
+    }
+    if (m === "PATCH" && (r = /^\/repos\/sovermap\/sovermap\/issues\/(\d+)$/.exec(chemin))) {
+      const issue = etat.issues.find((i) => i.number === Number(r?.[1]));
+      if (issue !== undefined) issue.state = (corps as { state: string }).state;
+      return json(reponse, 200, issue ?? {});
+    }
+    return json(reponse, 404, { message: "inconnu" });
+  });
+  await new Promise<void>((ok) => api.listen(0, "127.0.0.1", ok));
+  adresseApi = `http://127.0.0.1:${(api.address() as AddressInfo).port}`;
+});
+afterAll(async () => {
+  await new Promise((ok) => api.close(ok));
+  await new Promise((ok) => stockage.close(ok));
+  // The command that writes sets Git's variables in this process: nothing of it outlives the file.
+  for (const cle of Object.keys(process.env)) if (cle.startsWith(["GIT", "CONFIG"].join("_"))) delete process.env[cle];
+});
+
+const contexte = () => ({ fetchFn: fetch, adresses: adresses() });
+// A moment far from the collection's starts (03:17, 09:47, 15:17 UTC).
+const SOIR = new Date("2026-12-19T21:07:00Z");
+
+// --- when the project's own repository may be written ----------------------------------------------------------------
+
+const ENV_VRAI = {
+  GITHUB_ACTIONS: "true",
+  GITHUB_REPOSITORY: "sovermap/sovermap",
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_WORKFLOW_REF: "sovermap/sovermap/.github/workflows/rotation.yml@refs/heads/main",
+  GITHUB_EVENT_NAME: "schedule",
+};
+
+describe("when the public repository may be written", () => {
+  it("only for the workflow Rotation of the project, from main, started by the schedule or by hand", () => {
+    expect(ecritureReelleVoulue(ENV_VRAI)).toBe(true);
+    expect(ecritureReelleVoulue({ ...ENV_VRAI, GITHUB_EVENT_NAME: "workflow_dispatch" })).toBe(true);
+    for (const autre of [
+      { GITHUB_ACTIONS: "false" },
+      { GITHUB_REPOSITORY: "autre/depot" },
+      { GITHUB_REF: "refs/heads/feat/x" },
+      { GITHUB_WORKFLOW_REF: "sovermap/sovermap/.github/workflows/rotation.yml@refs/heads/feat/x" },
+      { GITHUB_WORKFLOW_REF: "sovermap/sovermap/.github/workflows/collecte.yml@refs/heads/main" },
+      { GITHUB_EVENT_NAME: "pull_request" },
+      { GITHUB_EVENT_NAME: "push" },
+    ]) {
+      expect(ecritureReelleVoulue({ ...ENV_VRAI, ...autre })).toBe(false);
+    }
+    expect(ecritureReelleVoulue({})).toBe(false);
+  });
+
+  it("the rotation tool still refuses the project's repository unless both the option and the facts say yes", async () => {
+    const depot = "https://github.com/sovermap/sovermap.git";
+    const magasin = { existe: async () => false, deposer: async () => {}, recuperer: async () => {} };
+    const base = { depot, ecrire: true, magasin };
+    const env = { ...ENV_VRAI, ROTATION_CONFIRMEE: "oui" };
+    // The option alone, in a run that is not the workflow: refused before any command.
+    await expect(
+      rotation(
+        { ...base, depotReelAutorise: true },
+        { env: { ROTATION_CONFIRMEE: "oui" }, collecteEnCours: async () => false },
+      ),
+    ).rejects.toThrow(/dépôt public du projet est refusé/);
+    // The facts alone, without the option: refused.
+    await expect(rotation(base, { env, collecteEnCours: async () => false })).rejects.toThrow(
+      /dépôt public du projet est refusé/,
+    );
+    // Both: the guard lets it through, and the next guard (a collection runs) refuses before any command, no network.
+    await expect(
+      rotation({ ...base, depotReelAutorise: true }, { env, collecteEnCours: async () => true }),
+    ).rejects.toThrow(/une collecte tourne ou attend/);
+  });
+});
+
+// --- reading the repository -------------------------------------------------------------------------------------------
+
+describe("the decision", () => {
+  it("reads the size, and says when the repository is under the threshold", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 171_900;
+    expect(await lireTailleKo(contexte(), JETON)).toBe(171_900);
+    const d = await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR });
+    expect(d.faire).toBe(false);
+    expect(d.raison).toMatch(/sous le seuil de 400 Mo/);
+  });
+
+  it("is due at the threshold, never below it, and forced only on request", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = Math.floor(SEUIL_OCTETS / 1024) - 10;
+    expect((await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR })).faire).toBe(false);
+    expect((await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR, forcer: true })).faire).toBe(true);
+    etat.tailleKo = Math.ceil(SEUIL_OCTETS / 1024);
+    expect((await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR })).faire).toBe(true);
+  });
+
+  it("waits while a collection, a replay, the directory's update or an archive runs or waits, a trial of a pull request left out", async () => {
+    for (const fichier of ECRIVAINS) {
+      etat = nouvelEtat();
+      etat.executions[fichier] = [{ status: "in_progress", event: "schedule" }];
+      expect(await collecteEnCours(contexte(), JETON)).toBe(true);
+      const d = await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR });
+      expect(d.faire).toBe(false);
+      expect(d.raison).toMatch(/tourne ou attend/);
+    }
+    etat = nouvelEtat();
+    etat.executions["collecte.yml"] = [
+      { status: "in_progress", event: "pull_request" },
+      { status: "completed", event: "schedule" },
+    ];
+    expect(await collecteEnCours(contexte(), JETON)).toBe(false);
+  });
+
+  it("treats an unreadable list of runs as a collection that runs", async () => {
+    etat = nouvelEtat();
+    const cassee = { fetchFn: (async () => new Response("{}", { status: 500 })) as typeof fetch, adresses: adresses() };
+    await expect(collecteEnCours(cassee, JETON)).rejects.toBeInstanceOf(RotationRefusee);
+  });
+
+  it("refuses within the hour of a scheduled collection", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 500_000;
+    for (const heure of ["T03:20:00Z", "T09:50:00Z", "T15:30:00Z", "T14:00:00Z"]) {
+      const d = await decider({ contexte: contexte(), jeton: JETON, maintenant: new Date(`2026-12-19${heure}`) });
+      expect(d.faire, heure).toBe(false);
+      expect(d.raison).toMatch(/l'heure d'une collecte/);
+    }
+  });
+
+  it("never rotates twice within 14 days", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 500_000;
+    etat.releases = [
+      { id: 1, tag_name: "donnees-archive-2026-12-10", published_at: "2026-12-10T21:30:00Z", assets: [] },
+    ];
+    const d = await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR });
+    expect(d.faire).toBe(false);
+    expect(d.raison).toMatch(/8 jour/);
+    etat.releases = [
+      { id: 1, tag_name: "donnees-archive-2026-11-01", published_at: "2026-11-01T21:30:00Z", assets: [] },
+    ];
+    expect((await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR })).faire).toBe(true);
+    // Other Releases (the month's archive, the current files) do not count.
+    etat.releases = [{ id: 2, tag_name: "donnees-2026-11", published_at: "2026-12-18T21:30:00Z", assets: [] }];
+    expect((await decider({ contexte: contexte(), jeton: JETON, maintenant: SOIR })).faire).toBe(true);
+  });
+});
+
+// --- the token ---------------------------------------------------------------------------------------------------------
+
+describe("the token", () => {
+  it("is signed RS256 with the App's key, for ten minutes at most, and carries the client identifier", () => {
+    const jwt = jwtApplication({ cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR });
+    const [entete, charge, signature] = jwt.split(".");
+    expect(JSON.parse(Buffer.from(entete ?? "", "base64url").toString())).toEqual({ alg: "RS256", typ: "JWT" });
+    const c = JSON.parse(Buffer.from(charge ?? "", "base64url").toString()) as {
+      iat: number;
+      exp: number;
+      iss: string;
+    };
+    expect(c.iss).toBe(IDENTIFIANT_CLIENT);
+    expect(c.exp - c.iat).toBeLessThanOrEqual(600);
+    expect(c.iat).toBeLessThan(SOIR.getTime() / 1000);
+    const verif = createVerify("RSA-SHA256").update(`${entete}.${charge}`);
+    expect(verif.verify(createPublicKey(publicKey), Buffer.from(signature ?? "", "base64url"))).toBe(true);
+  });
+
+  it("is asked for this repository alone and for the three rights alone", async () => {
+    etat = nouvelEtat();
+    const jeton = await jetonInstallation({
+      contexte: contexte(),
+      cle: privateKey,
+      clientId: IDENTIFIANT_CLIENT,
+      maintenant: SOIR,
+    });
+    expect(jeton).toBe(JETON);
+    const demande = etat.appels.find((a) => a.chemin === "/app/installations/77/access_tokens");
+    expect(demande?.corps).toEqual({
+      repositories: ["sovermap"],
+      permissions: { contents: "write", issues: "write", actions: "read" },
+    });
+    // The call that asks for it carries the App's own JWT, not a token.
+    expect(demande?.autorisation).toMatch(/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/);
+  });
+
+  it("is refused when it carries a right that was not asked for", async () => {
+    etat = nouvelEtat();
+    etat.droitsAccordes = { ...DROITS_DU_JETON, administration: "write" };
+    await expect(
+      jetonInstallation({ contexte: contexte(), cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR }),
+    ).rejects.toThrow(/droit qui n'a pas été demandé/);
+    etat.droitsAccordes = { ...DROITS_DU_JETON, actions: "write" };
+    await expect(
+      jetonInstallation({ contexte: contexte(), cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR }),
+    ).rejects.toThrow(/droit qui n'a pas été demandé/);
+  });
+
+  it("an error says a status and never a body or a key", async () => {
+    const refus = {
+      fetchFn: (async () => new Response(JSON.stringify({ message: privateKey }), { status: 401 })) as typeof fetch,
+      adresses: adresses(),
+    };
+    await expect(
+      jetonInstallation({ contexte: refus, cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR }),
+    ).rejects.toThrow(/HTTP 401/);
+    await jetonInstallation({ contexte: refus, cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR }).catch(
+      (e: Error) => {
+        expect(e.message).not.toContain("PRIVATE");
+      },
+    );
+  });
+
+  it("reaches Git only through the environment of its processes, as a header that holds the token only in base64", () => {
+    const env = environnementGit(JETON);
+    expect(Object.keys(env)).toHaveLength(3);
+    const valeur = Object.values(env).at(-1) ?? "";
+    expect(valeur).toMatch(/^Authorization: Basic /);
+    expect(valeur).not.toContain(JETON);
+    expect(Buffer.from(valeur.replace("Authorization: Basic ", ""), "base64").toString()).toBe(
+      `x-access-token:${JETON}`,
+    );
+  });
+});
+
+// --- the store of Release assets ----------------------------------------------------------------------------------------
+
+describe("the store of Release assets", () => {
+  it("deposits a file on the Release of its archive, read back whole, and the token never follows the redirect", async () => {
+    etat = nouvelEtat();
+    const magasin = magasinGitHub({ contexte: contexte(), jeton: JETON });
+    const octets = Buffer.alloc(3_000_000, "donnees ");
+    const fichier = path.join(racine, "essai.bundle");
+    writeFileSync(fichier, octets);
+    const nom = "donnees-archive-2026-12-19.bundle";
+    expect(await magasin.existe(nom)).toBe(false);
+    await magasin.deposer(nom, fichier);
+    expect(await magasin.existe(nom)).toBe(true);
+    const creation = etat.appels.find((a) => a.methode === "POST" && a.chemin === "/repos/sovermap/sovermap/releases");
+    expect(creation?.corps).toMatchObject({
+      tag_name: "donnees-archive-2026-12-19",
+      target_commitish: "main",
+      draft: false,
+      make_latest: "false",
+    });
+    const destination = path.join(racine, "retour.bundle");
+    await magasin.recuperer(nom, destination);
+    expect(readFileSync(destination).equals(octets)).toBe(true);
+    const versStockage = etat.appels.filter((a) => a.chemin.startsWith("STOCKAGE"));
+    expect(versStockage.length).toBeGreaterThan(0);
+    for (const a of versStockage) expect(a.autorisation).toBeUndefined();
+  });
+
+  it("replaces a file left half sent by an earlier run, and keeps one Release for the bundle and the manifest", async () => {
+    etat = nouvelEtat();
+    const magasin = magasinGitHub({ contexte: contexte(), jeton: JETON });
+    const fichier = path.join(racine, "manifeste.json");
+    writeFileSync(fichier, "{}\n");
+    await magasin.deposer("donnees-archive-2026-12-19.json", fichier);
+    await magasin.deposer("donnees-archive-2026-12-19.json", fichier);
+    await magasin.deposer("donnees-archive-2026-12-19.bundle", fichier);
+    expect(etat.releases).toHaveLength(1);
+    expect(etat.releases[0]?.assets.map((a) => a.name).sort()).toEqual([
+      "donnees-archive-2026-12-19.bundle",
+      "donnees-archive-2026-12-19.json",
+    ]);
+  });
+
+  it("refuses a name that is not an archive's, and a file that is absent", async () => {
+    etat = nouvelEtat();
+    const magasin = magasinGitHub({ contexte: contexte(), jeton: JETON });
+    await expect(magasin.existe("../../x.bundle")).rejects.toBeInstanceOf(RotationRefusee);
+    await expect(magasin.deposer("donnees-courant.bundle", "x")).rejects.toBeInstanceOf(RotationRefusee);
+    await expect(magasin.recuperer("donnees-archive-2026-12-19.bundle", path.join(racine, "x"))).rejects.toThrow(
+      /n'est pas dans la Release/,
+    );
+  });
+});
+
+// --- what the issues say ------------------------------------------------------------------------------------------------
+
+describe("the issues", () => {
+  it("says what was done, in facts, and asks nothing of anyone", () => {
+    const { titre, corps } = issueDeReussite(
+      {
+        statut: "faite",
+        lignes: [],
+        jour: "2026-12-19",
+        commits: 40,
+        tete: "a".repeat(40),
+        racine: "b".repeat(40),
+        octetsPaquet: 190_000_000,
+        etiquettes: ["donnees-2026-11"],
+      },
+      { tailleAvantKo: 400_000 },
+    );
+    expect(titre).toBe("Rotation de la branche donnees (2026-12-19)");
+    expect(corps).toContain("donnees-archive-2026-12-19");
+    expect(corps).toContain("Commits archivés : 40");
+    expect(corps).not.toMatch(/session|propriétaire|écris|applique/i);
+  });
+
+  it("an issue of failure masks a credential and keeps the branch's state in plain words", () => {
+    const { corps } = issueDEchec(new Error(`échec https://x:${JETON}@github.com/a/b`), [
+      "(a) paquet fait",
+      "(b) déposé",
+    ]);
+    expect(corps).not.toContain(JETON);
+    expect(corps).toContain("(a) paquet fait");
+    expect(corps).toMatch(/inchangée/);
+    expect(corps).not.toMatch(/session|propriétaire|écris|applique/i);
+  });
+});
+
+// --- the commands -------------------------------------------------------------------------------------------------------------
+
+describe("the commands", () => {
+  it("decider writes its answer for the workflow and never fails for a « no »", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 171_900;
+    const sortie = path.join(racine, "sortie.txt");
+    writeFileSync(sortie, "");
+    const lignes: string[] = [];
+    const code = await principal(["decider"], {
+      env: { GH_TOKEN: JETON, GITHUB_OUTPUT: sortie },
+      fetchFn: fetch,
+      adresses: adresses(),
+      maintenant: () => SOIR,
+      journal: (l) => lignes.push(l),
+    });
+    expect(code).toBe(0);
+    const texte = readFileSync(sortie, "utf8");
+    expect(texte).toContain("faire=non");
+    expect(texte).toMatch(/raison=le dépôt pèse/);
+    expect(lignes.join("\n")).not.toContain(JETON);
+  });
+
+  it("decider reads an unreadable API as « no », not as a failure", async () => {
+    const sortie = path.join(racine, "sortie2.txt");
+    writeFileSync(sortie, "");
+    const code = await principal(["decider"], {
+      env: { GH_TOKEN: JETON, GITHUB_OUTPUT: sortie },
+      fetchFn: (async () => new Response("{}", { status: 503 })) as typeof fetch,
+      adresses: adresses(),
+      maintenant: () => SOIR,
+      journal: () => {},
+    });
+    expect(code).toBe(0);
+    expect(readFileSync(sortie, "utf8")).toContain("faire=non");
+  });
+
+  it("ecrire refuses outside the workflow of main, without the confirmation, or without the key: nothing is called", async () => {
+    etat = nouvelEtat();
+    const base = { fetchFn: fetch, adresses: adresses(), maintenant: () => SOIR, journal: () => {} };
+    const avec = {
+      ...ENV_VRAI,
+      ROTATION_CONFIRMEE: "oui",
+      ROTATION_CLE: privateKey,
+      ROTATION_CLIENT_ID: IDENTIFIANT_CLIENT,
+    };
+    expect(await principal(["ecrire"], { ...base, env: { ...avec, GITHUB_REF: "refs/heads/feat/x" } })).toBe(1);
+    expect(await principal(["ecrire"], { ...base, env: { ...avec, ROTATION_CONFIRMEE: "" } })).toBe(1);
+    expect(await principal(["ecrire"], { ...base, env: { ...avec, ROTATION_CLE: "" } })).toBe(1);
+    expect(await principal(["ecrire", "--autre"], { ...base, env: avec })).toBe(1);
+    expect(etat.appels).toHaveLength(0);
+  });
+
+  it("ecrire, below the threshold, makes its token, finds nothing to do, writes no issue, and ends well", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 100_000;
+    const lignes: string[] = [];
+    const code = await principal(["ecrire"], {
+      env: { ...ENV_VRAI, ROTATION_CONFIRMEE: "oui", ROTATION_CLE: privateKey, ROTATION_CLIENT_ID: IDENTIFIANT_CLIENT },
+      fetchFn: fetch,
+      adresses: adresses(),
+      maintenant: () => SOIR,
+      journal: (l) => lignes.push(l),
+    });
+    expect(code).toBe(0);
+    expect(lignes.some((l) => /rien à faire : le dépôt pèse/.test(l))).toBe(true);
+    expect(etat.issues).toHaveLength(0);
+    // The token is masked in the log before anything else is said with it.
+    expect(lignes.findIndex((l) => l === `::add-mask::${JETON}`)).toBeGreaterThanOrEqual(0);
+    expect(lignes.filter((l) => l.includes(JETON) && !l.startsWith("::add-mask::"))).toEqual([]);
+  });
+
+  it("ecrire, when it stops after writing began, says it in an issue and fails; a refusal before that is a quiet « not now »", async () => {
+    etat = nouvelEtat();
+    etat.tailleKo = 500_000;
+    // A collection runs: refused, quietly.
+    etat.executions["collecte.yml"] = [{ status: "in_progress", event: "schedule" }];
+    const env = {
+      ...ENV_VRAI,
+      ROTATION_CONFIRMEE: "oui",
+      ROTATION_CLE: privateKey,
+      ROTATION_CLIENT_ID: IDENTIFIANT_CLIENT,
+    };
+    const base = { env, fetchFn: fetch, adresses: adresses(), maintenant: () => SOIR, journal: () => {} };
+    expect(await principal(["ecrire"], base)).toBe(0);
+    expect(etat.issues).toHaveLength(0);
+  });
+});
+
+// --- the workflow ---------------------------------------------------------------------------------------------------------------
+
+describe("the workflow Rotation", () => {
+  const workflow = readFileSync(".github/workflows/rotation.yml", "utf8");
+  const tache = (nom: string) => {
+    const debut = workflow.indexOf(`\n  ${nom}:\n`);
+    if (debut === -1) throw new Error(`tâche ${nom} absente`);
+    const suite = workflow.slice(debut + 1).search(/\n {2}[a-z0-9-]+:\n/);
+    return suite === -1 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
+  };
+
+  it("runs on a schedule far from the collection's starts, and by hand; no right by default; its own group", () => {
+    expect(workflow).toMatch(/schedule:\n {4}- cron: "7 21 \* \* \*"/);
+    expect(workflow).toMatch(/\npermissions: \{\}\n/);
+    expect(workflow).toMatch(/\nconcurrency:\n {2}group: rotation\n {2}cancel-in-progress: false\n/);
+    expect(workflow).not.toContain("pull_request");
+    expect(workflow).not.toContain("push:");
+    expect(workflow).not.toContain("workflow_run");
+  });
+
+  it("every job of it runs from main of this repository only, or hangs from one that does", () => {
+    expect(tache("decider")).toContain(
+      "if: github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main'",
+    );
+    for (const nom of ["essai", "reecrire", "deployer"]) expect(tache(nom)).toMatch(/needs: (decider|reecrire)/);
+  });
+
+  it("only one job holds the key, in the environment that answers to main, in the group of the writers of donnees", () => {
+    const secrets = workflow.match(/secrets\.[A-Z_]+/g) ?? [];
+    expect(secrets).toEqual(["secrets.CLE_ROBOT"]);
+    const t = tache("reecrire");
+    expect(t).toContain("environment: rotation");
+    expect(t).toContain("secrets.CLE_ROBOT");
+    expect(t).toMatch(/concurrency:\n {6}group: donnees-ecriture\n {6}cancel-in-progress: false/);
+    expect(t).toMatch(/permissions:\n {6}contents: read/);
+    expect(t).not.toMatch(/(actions|issues|contents): write/);
+    expect(workflow.match(/environment: /g)).toHaveLength(1);
+    for (const nom of ["decider", "essai", "deployer"]) expect(tache(nom)).not.toMatch(/secrets\.|environment:/);
+  });
+
+  it("installs nothing, pins every action by its commit, and builds no command from an event's text", () => {
+    expect(workflow).not.toMatch(/npm |npx |yarn |pnpm |apt-get|pip /);
+    const actions = [...workflow.matchAll(/uses: ([^\s]+)/g)].map((m) => m[1] ?? "");
+    expect(actions.length).toBeGreaterThan(0);
+    for (const a of actions) expect(a, a).toMatch(/^actions\/[a-z-]+@[0-9a-f]{40}$/);
+    // No « ${{ » inside a block of commands: what an expression holds reaches a script through the environment only.
+    const lignes = workflow.split("\n");
+    let indentation = -1;
+    for (const ligne of lignes) {
+      const marge = ligne.length - ligne.trimStart().length;
+      if (indentation >= 0 && ligne.trim() !== "" && marge <= indentation) indentation = -1;
+      if (indentation >= 0) expect(ligne, ligne).not.toContain("${{");
+      if (/^\s*(- )?run: [|>]/.test(ligne)) indentation = marge + (ligne.trimStart().startsWith("- ") ? 2 : 0);
+    }
+    expect(workflow).not.toMatch(/\$\{\{ *github\.event\.(?!inputs)/);
+    expect(workflow).toContain("persist-credentials: false");
+  });
+
+  it("starts the deployment after a rotation that was made, by the job that holds no key", () => {
+    const t = tache("deployer");
+    expect(t).toContain("if: needs.reecrire.outputs.faite == 'true'");
+    expect(t).toMatch(/permissions:\n {6}actions: write/);
+    expect(t).toContain("gh workflow run deploiement.yml --ref main -f rattrapage=true");
+  });
+
+  it("the dry run by hand holds no key and writes nothing", () => {
+    const t = tache("essai");
+    expect(t).toContain("inputs.mode == 'essai'");
+    expect(t).toMatch(/permissions:\n {6}contents: read/);
+    expect(t).toContain("rotation-ci.mjs essai");
+    expect(t).not.toContain("ecrire");
+  });
+});

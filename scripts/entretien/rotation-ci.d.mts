@@ -1,0 +1,46 @@
+// Types of scripts/entretien/rotation-ci.mjs (plain JavaScript, run without any dependency), for the tests.
+import type { Magasin, RapportRotation } from "./rotation-donnees.mjs";
+
+export const DEPOT: string;
+export const ADRESSES: { api: string; envois: string };
+export const ECRIVAINS: string[];
+export const DROITS_DU_JETON: Record<string, "read" | "write">;
+
+export type Contexte = {
+  fetchFn: typeof fetch;
+  adresses?: { api: string; envois: string };
+};
+
+export function lireTailleKo(contexte: Contexte, jeton: string): Promise<number>;
+export function collecteEnCours(contexte: Contexte, jeton: string): Promise<boolean>;
+export function derniereArchive(contexte: Contexte, jeton: string): Promise<number | null>;
+export function decider(entree: {
+  contexte: Contexte;
+  jeton: string;
+  maintenant: Date;
+  forcer?: boolean;
+}): Promise<{ faire: boolean; raison: string; tailleKo?: number }>;
+export function jwtApplication(entree: { cle: string; clientId: string; maintenant: Date }): string;
+export function jetonInstallation(entree: {
+  contexte: Contexte;
+  cle: string;
+  clientId: string;
+  maintenant: Date;
+}): Promise<string>;
+export function environnementGit(jeton: string): Record<string, string>;
+export function magasinGitHub(entree: { contexte: Contexte; jeton: string; cible?: string }): Magasin;
+export function issueDeReussite(
+  rapport: RapportRotation,
+  options: { tailleAvantKo: number },
+): { titre: string; corps: string };
+export function issueDEchec(erreur: unknown, lignes: string[]): { titre: string; corps: string };
+export function principal(
+  argv: string[],
+  deps?: {
+    env?: Readonly<Record<string, string | undefined>>;
+    fetchFn?: typeof fetch;
+    maintenant?: () => Date;
+    journal?: (ligne: string) => void;
+    adresses?: { api: string; envois: string };
+  },
+): Promise<number>;

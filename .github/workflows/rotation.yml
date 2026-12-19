@@ -1,0 +1,132 @@
+name: Rotation
+
+# Every evening at 21:07 UTC (far from the collection's starts at 03:17, 09:47 and 15:17): when GitHub's size of the repository
+# reaches 400 MB, the history of the « donnees » branch is archived whole (a Git bundle, an asset of the Release
+# « donnees-archive-AAAA-MM-JJ », read back and checked) and the branch restarts from one commit that keeps the day's files
+# untouched (scripts/entretien/rotation-ci.mjs, docs/rotation-donnees.md). Below the threshold, or within 14 days of the last
+# rotation, or while a collection, a replay, the directory's update or an archive runs or waits, it does nothing.
+#
+# The only job that holds a key is « reecrire »: the private key of the project's GitHub App, a secret of the environment
+# « rotation », which only « main » can reach (the environment's branch policy). The job makes, from that key, a token that
+# holds the contents, the issues and the reading of the Actions of this repository and nothing else, and uses it to archive,
+# to rewrite « donnees » in one atomic push (the ruleset of that branch lets the App through, and only on that branch) and to
+# write an issue that says what was done. It installs no package: the only code that meets the key is this repository's own
+# code of « main ». Actions: GitHub's own, pinned by their commit. A start from another branch does nothing.
+#
+# By hand: « essai » (the default) reads, builds the archive and checks it, and writes nothing, with no key. « ecrire » does
+# the real run; « forcer » passes over the threshold and the gap (never on the schedule).
+
+on:
+  schedule:
+    - cron: "7 21 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "essai : rien n'est écrit ; ecrire : la vraie rotation"
+        type: choice
+        options: [essai, ecrire]
+        default: essai
+      forcer:
+        description: "Passer outre le seuil de taille et l'écart de 14 jours"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: rotation
+  cancel-in-progress: false
+
+jobs:
+  # Is a rotation due? No key: the job's own read token, and public data.
+  decider:
+    if: github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # lists the runs of the workflows that write « donnees »
+    outputs:
+      faire: ${{ steps.decision.outputs.faire }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs decider --forcer; else node scripts/entretien/rotation-ci.mjs decider; fi
+
+  # A dry run by hand: clone, bundle, checks; nothing is written, nothing is deposited, and no key is read.
+  essai:
+    needs: decider
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'essai'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          FORCER: ${{ inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs essai --forcer; else node scripts/entretien/rotation-ci.mjs essai; fi
+
+  # The rotation. The environment holds the key and answers to « main » only; the group is the one of the collection, the
+  # replay and the directory's update: one writer of « donnees » at a time.
+  reecrire:
+    needs: decider
+    if: needs.decider.outputs.faire == 'oui' && (github.event_name == 'schedule' || inputs.mode == 'ecrire')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: rotation
+    permissions:
+      contents: read # the checkout; the writing is done by the token made from the App's key
+    concurrency:
+      group: donnees-ecriture
+      cancel-in-progress: false
+    outputs:
+      faite: ${{ steps.rotation.outputs.faite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: rotation
+        env:
+          ROTATION_CONFIRMEE: oui
+          ROTATION_CLE: ${{ secrets.CLE_ROBOT }}
+          ROTATION_CLIENT_ID: Iv23liYx5Yo2RpDTKAIg # the App's public client identifier
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs ecrire --forcer; else node scripts/entretien/rotation-ci.mjs ecrire; fi
+
+  # After a rotation, the site is deployed again at once: the data's head has changed (docs/rotation-donnees.md, § 6). The
+  # deployment decides alone, as for a collection that was missed (« rattrapage »).
+  deployer:
+    needs: reecrire
+    if: needs.reecrire.outputs.faite == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # starts the deployment workflow
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The copies of « donnees » kept five minutes by raw.githubusercontent.com catch up first.
+          sleep 300
+          gh workflow run deploiement.yml --ref main -f rattrapage=true
