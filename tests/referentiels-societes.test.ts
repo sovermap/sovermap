@@ -4774,6 +4774,31 @@ describe("the companies' referential, version 0.22, lot 20 (corrections of truth
     expect(fiche("dif-value-add-iv")?.note).toContain("DIF Management");
   });
 
+  it("never counts two addresses of one publisher as two producers, nor a copy of a group's report", () => {
+    // The code counts host names (a producer is a host without « www. »): two names that serve one text of one group would make
+    // a false « confirmed ». Each family below is one publisher: at most one of its hosts in the sources of one entry.
+    const familles = [
+      ["assets.orange.com", "orange.com"],
+      ["investor.3ds.com", "3ds.com", "live.euronext.com"],
+      ["cegedim.fr", "cegedim.com"],
+      ["investors.worldline.com", "worldline.com"],
+    ];
+    const producteur = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+    const fautes: string[] = [];
+    for (const [cle, s] of Object.entries(societes.societes)) {
+      for (const champ of ["sources", "sources_mere"] as const) {
+        const hotes = (s[champ] ?? []).map((x) => producteur(x.url));
+        for (const famille of familles) {
+          const trouves = new Set(hotes.filter((h) => famille.includes(h)));
+          if (trouves.size > 1) fautes.push(`${cle}.${champ} : ${[...trouves].join(" + ")}`);
+        }
+        // The copy of a group's report on the register of the European filings is the same producer as the group.
+        if (hotes.includes("filings.xbrl.org")) fautes.push(`${cle}.${champ} : filings.xbrl.org`);
+      }
+    }
+    expect(fautes).toEqual([]);
+  });
+
   it("gives Casino, La Poste, the Caisse des dépôts and Groupe ISA the record of GLEIF as a second producer of their identity", () => {
     for (const cle of ["casino", "la-poste", "caisse-des-depots", "groupe-isa"]) {
       const lei = (societes.societes[cle] as { lei?: string } | undefined)?.lei;
