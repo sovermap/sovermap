@@ -1,7 +1,7 @@
 // The production's workflow, read as text so that a later edit cannot drop a guard silently:
 // the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
 // the daily run deploys only when the production serves another commit than main's.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploiement.yml", "utf8");
@@ -15,7 +15,7 @@ const tache = (nom: string) => {
 
 describe("the production's workflow", () => {
   it("deploys from main, every day if needed, or by hand; one deployment at a time, never cancelled midway", () => {
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}schedule:\n/m);
+    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n(?: {4}[^\n]*\n| {6}[^\n]*\n)* {2}schedule:\n/m);
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
@@ -212,6 +212,135 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
     // vercel.json, which is read, never run.
     for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
       expect(existsSync(fichier), fichier).toBe(false);
+    }
+  });
+
+  // GitHub reads the patterns of a push filter in order: a plain pattern puts a file in, a later « ! » takes it out, a later
+  // plain one puts it back. This is the same reading, so that the list is tested as GitHub applies it.
+  const motif = (modele: string) => {
+    const source = modele
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*\//g, "\u0000")
+      .replace(/\*\*/g, "\u0001")
+      .replace(/\*/g, "[^/]*")
+      .replace(/\u0000/g, "(?:.*/)?")
+      .replace(/\u0001/g, ".*");
+    return new RegExp(`^${source}$`);
+  };
+  const declenche = (modeles: string[], chemin: string) => {
+    let dedans = false;
+    for (const modele of modeles) {
+      const exclusion = modele.startsWith("!");
+      if (motif(exclusion ? modele.slice(1) : modele).test(chemin)) dedans = !exclusion;
+    }
+    return dedans;
+  };
+  const filtre = () => {
+    const bloc = /\n {4}paths:\n((?: {6}- [^\n]+\n)+)/.exec(workflow);
+    expect(bloc).not.toBeNull();
+    return [...(bloc?.[1] ?? "").matchAll(/- "([^"\n]+)"/g)].map((m) => m[1] ?? "");
+  };
+
+  it("deploys at a merge for everything the build, the site or this workflow's own steps read, and for nothing else", () => {
+    const modeles = filtre();
+    expect(modeles[0]).toBe("**");
+    // Read by the build, the running site, or a step of this workflow: they deploy.
+    for (const chemin of [
+      "app/page.tsx",
+      "app/(fr)/regions/[cle]/page.tsx",
+      "components/pages/Accueil.tsx",
+      "lib/porte.ts",
+      "public/logo.svg",
+      "referentiels/societes.json",
+      "pipeline/cli/collecter.ts",
+      "scripts/lib/pilote-ecs.ts",
+      "scripts/design/partage.ts",
+      "scripts/vercel-ignore.ts",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+      "scripts/deploiement/cli-vercel.sh",
+      ".github/workflows/deploiement.yml",
+      ".github/workflows/alerte.yml",
+      "next.config.ts",
+      "vercel.json",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "app/globals.css",
+      "app/llms.txt/README.md",
+      "horloge/horaires.mjs",
+      "horloge/worker.mjs",
+    ]) {
+      expect(declenche(modeles, chemin), chemin).toBe(true);
+    }
+    // Read by nothing the site is made of: they wait for the next freshness check.
+    for (const chemin of [
+      ".github/workflows/rotation.yml",
+      ".github/workflows/collecte.yml",
+      ".github/dependabot.yml",
+      ".claude/rules/securite.md",
+      "docs/robot.md",
+      "specs/001-sovermap/plan.md",
+      "tests/horloge.test.ts",
+      "e2e/porte.spec.ts",
+      "e2e-site/globe-lire.spec.ts",
+      "scripts/entretien/rotation-ci.mjs",
+      "README.md",
+      "SECURITY.md",
+    ]) {
+      expect(declenche(modeles, chemin), chemin).toBe(false);
+    }
+  });
+
+  it("takes out only whole folders and named files, never a wildcard on a kind of file, and imports nothing of them", () => {
+    const modeles = filtre();
+    const exclus = modeles.filter((m) => m.startsWith("!")).map((m) => m.slice(1));
+    // Only « folder/** » or the root's « *.md » may be taken out: never « ** », « lib/*.ts », « **/*.json ».
+    for (const exclu of exclus)
+      expect(exclu, exclu).toMatch(/^(?:[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\/\*\*|\*\.md)$/);
+    // The only plain patterns after the first are two named workflow files.
+    expect(modeles.slice(1).filter((m) => !m.startsWith("!"))).toEqual([
+      ".github/workflows/deploiement.yml",
+      ".github/workflows/alerte.yml",
+    ]);
+    // What the build reads is never taken out.
+    const lus = [
+      "app",
+      "components",
+      "lib",
+      "public",
+      "referentiels",
+      "pipeline",
+      "scripts/lib",
+      "scripts/design",
+      "scripts/controle",
+      "scripts/deploiement",
+    ];
+    for (const lu of lus) {
+      for (const exclu of exclus.filter((e) => e.endsWith("/**"))) {
+        const dossier = exclu.slice(0, -3);
+        expect(lu === dossier || lu.startsWith(`${dossier}/`), `${lu} est écarté par ${exclu}`).toBe(false);
+      }
+    }
+    // And nothing the site is made of imports from a folder taken out.
+    const dossiers = exclus.filter((e) => e.endsWith("/**")).map((e) => e.slice(0, -3));
+    const fichiers: string[] = ["next.config.ts"];
+    const parcourir = (dossier: string) => {
+      for (const entree of readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = `${dossier}/${entree.name}`;
+        if (entree.isDirectory()) parcourir(chemin);
+        else if (/\.(?:ts|tsx|mts|mjs|js)$/.test(entree.name)) fichiers.push(chemin);
+      }
+    };
+    for (const d of ["app", "components", "lib", "pipeline", "scripts/lib", "scripts/design", "scripts/controle"])
+      parcourir(d);
+    for (const fichier of fichiers) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const d of dossiers) {
+        const echappe = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const modeleImport = new RegExp(`(?:from|import|require)\\s*\\(?\\s*["'](?:@/|(?:\\.\\./)+|\\./)?${echappe}/`);
+        expect(modeleImport.test(texte), `${fichier} importe de ${d}`).toBe(false);
+      }
     }
   });
 });
