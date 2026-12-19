@@ -219,7 +219,7 @@ export const CHAMPS_CONNUS = new Set([
   "version",
   "workspaces",
 ]);
-/** The lists of platforms of an entry: where it installs (a version may install on fewer, never on more). */
+/** The lists of platforms of an entry: where it installs (npm reads an empty list as no limit and « !x » as a negation: no list is compared by what it means). */
 const PLATEFORMES = ["os", "cpu", "libc"];
 
 /** The name of the package of an entry: the real one when the key is an alias (« name »), else the key's. */
@@ -259,9 +259,9 @@ function liensDe(entree) {
  * Does `nouveau` bring nothing more to the install than `ancien` did? Every name of a list, and every name of a command
  * (when `bin` is an object), was there before (a name that goes away is no harm: a version that drops a dependency is
  * plain); the other forms of `bin` and the carried packages are the same. A path that a command points to is not read: only
- * the names are. Each list of platforms is the same or narrower (a subset; one that was not named may be named, one that was
- * named may not be dropped), the marks of the peer dependencies are the same for the names that are kept, and the flags
- * (where the entry is needed) are the same.
+ * the names are. Each list of platforms is identical, as a set (an order that moves is no change; a list that is absent is
+ * not an empty one), the marks of the peer dependencies are the same for the names that are kept, and the flags (where the
+ * entry is needed) are the same.
  */
 function neAjouteRien(nouveau, ancien) {
   const contenu = (a, b) => [...a].every((nom) => b.has(nom));
@@ -270,11 +270,11 @@ function neAjouteRien(nouveau, ancien) {
     contenu(nouveau.commandes, ancien.commandes) &&
     nouveau.commandeBrute === ancien.commandeBrute &&
     nouveau.embarques === ancien.embarques &&
-    PLATEFORMES.every(
-      (champ) =>
-        ancien.plateformes[champ] === null ||
-        (nouveau.plateformes[champ] !== null && contenu(nouveau.plateformes[champ], ancien.plateformes[champ])),
-    ) &&
+    PLATEFORMES.every((champ) => {
+      const a = nouveau.plateformes[champ];
+      const b = ancien.plateformes[champ];
+      return a === null || b === null ? a === b : contenu(a, b) && contenu(b, a);
+    }) &&
     Object.entries(nouveau.marques).every(([nom, valeur]) => ancien.marques[nom] === valeur) &&
     nouveau.drapeaux === ancien.drapeaux
   );
@@ -371,7 +371,7 @@ export function adresseDeLArchive(nom, version) {
  * `optionalDependencies` and `peerDependencies`) and of its `bin` was in the version it replaces (for a new copy: in one
  * of the versions of that name from which it steps), so that a dependency that is dropped is plain and one that is added is
  * not; the path that a command points to may change only when `bin` is an object (any other form of it is compared whole);
- * its `bundleDependencies` are the same (in any order); its `os`, `cpu` and `libc` are the same or narrower (a subset);
+ * its `bundleDependencies` are the same (in any order); its `os`, `cpu` and `libc` are identical as sets;
  * the marks of its peer dependencies (`peerDependenciesMeta`) are those of the names that it keeps, and its flags (`dev`,
  * `optional`, `devOptional`, `peer`) are the same. Every range that it writes is a plain one of the registry (never an address, a path, a tag, a workspace), or, in a place
  * (list and dependency name) where the package already wrote a range that is no plain one, an alias of npm
@@ -558,7 +558,7 @@ export function manifesteSeulementMisAJour(avant, apres) {
  * update that touches package.json and package-lock.json alone and whose every changed entry of the lock file is a plain
  * one (`anomalieDeLEntree`): a package of the registry, at the address of its name and version, with no new install
  * script, no package carried inside another's archive, no package of a new name, no dependency or command that the
- * version it replaces did not have (dropping one is plain), the same carried packages, the same platforms or fewer, the
+ * version it replaces did not have (dropping one is plain), the same carried packages, the same platforms, the
  * same flags, no field that the lock file of this repository does not carry, and every range a plain one (or the alias of
  * npm that the package already wrote in that place, for the same package). `collecte`: it changes a package the collection
  * runs on.

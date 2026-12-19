@@ -53,7 +53,7 @@ name: Fusion planifiée de Dependabot
 # repository's own lock file does not carry;
 # no name of dependency (dependencies, optionalDependencies, peerDependencies) and no name of command (« bin ») that
 # the version it replaces did not have (dropping one is plain; a path of a command may move when « bin » is an object),
-# the same carried packages (« bundleDependencies »), the same platforms or fewer (« os », « cpu », « libc »), the same
+# the same carried packages (« bundleDependencies »), the same platforms (« os », « cpu », « libc »: identical as sets), the same
 # flags (« dev », « optional », « peer »), every range a plain range of versions (never an address, a path, a tag or a
 # workspace; an alias of npm stays only in the place where that package already wrote one, for the same package).
 # Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:

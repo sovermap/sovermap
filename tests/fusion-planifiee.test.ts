@@ -1207,13 +1207,14 @@ describe("what an update of Dependabot changes, read from its files", () => {
     }
     expect([...champsDuVerrou].filter((champ) => !CHAMPS_CONNUS.has(champ))).toEqual([]);
 
-    // (c) The platforms of a changed version are the same or narrower: a list may shrink, and one that was not named may be named.
+    // (c) The platforms of a changed version are the same lists, as sets: an empty list is no limit and « !x » is a negation, so
+    // no list is judged narrower or wider than another; an absent list is not an empty one.
     for (const champ of ["os", "cpu", "libc"]) {
       for (const [avantExtra, apresExtra] of [
-        [{ [champ]: ["linux", "darwin"] }, { [champ]: ["linux"] }],
         [{ [champ]: ["linux"] }, { [champ]: ["linux"] }],
-        [{ [champ]: ["linux"] }, { [champ]: [] }],
-        [{}, { [champ]: ["linux"] }],
+        [{ [champ]: ["linux", "darwin"] }, { [champ]: ["darwin", "linux"] }], // an order that moves
+        [{ [champ]: ["!win32", "!aix"] }, { [champ]: ["!aix", "!win32"] }],
+        [{ [champ]: [] }, { [champ]: [] }],
         [{}, {}],
       ] as [Record<string, unknown>, Record<string, unknown>][]) {
         expect(pas(avantExtra, apresExtra), `${champ} ${JSON.stringify([avantExtra, apresExtra])}`).toMatchObject({
@@ -1221,11 +1222,17 @@ describe("what an update of Dependabot changes, read from its files", () => {
         });
       }
       for (const [avantExtra, apresExtra] of [
-        [{ [champ]: ["linux"] }, { [champ]: ["linux", "win32"] }],
+        [{ [champ]: ["linux"] }, { [champ]: ["linux", "win32"] }], // an entry added
+        [{ [champ]: ["linux", "darwin"] }, { [champ]: ["linux"] }], // an entry dropped
         [{ [champ]: ["linux"] }, { [champ]: ["win32"] }],
         [{ [champ]: ["linux"] }, {}],
-        [{ [champ]: ["!win32"] }, { [champ]: ["linux"] }],
-        [{ [champ]: [] }, { [champ]: ["linux"] }],
+        [{}, { [champ]: ["linux"] }],
+        [{ [champ]: ["!win32"] }, { [champ]: ["linux"] }], // a negation is not a list of what it leaves
+        [{ [champ]: ["linux"] }, { [champ]: ["!win32"] }],
+        [{ [champ]: [] }, { [champ]: ["linux"] }], // no limit is not a limit
+        [{ [champ]: ["linux"] }, { [champ]: [] }],
+        [{ [champ]: [] }, {}], // an empty list is not an absent one
+        [{}, { [champ]: [] }],
       ] as [Record<string, unknown>, Record<string, unknown>][]) {
         expect(pas(avantExtra, apresExtra), `${champ} ${JSON.stringify([avantExtra, apresExtra])}`).toMatchObject({
           ok: false,
@@ -1317,11 +1324,15 @@ describe("what an update of Dependabot changes, read from its files", () => {
           }),
         },
       );
-    expect(copieDe({ os: ["linux", "darwin"] }, { os: ["linux"] })).toMatchObject({ ok: true });
+    expect(copieDe({ os: ["linux", "darwin"] }, { os: ["darwin", "linux"] })).toMatchObject({ ok: true });
+    expect(copieDe({ os: ["linux", "darwin"] }, { os: ["linux"] })).toMatchObject({ ok: false });
     expect(copieDe({ os: ["linux"] }, { os: ["linux"], dev: true })).toMatchObject({ ok: false });
     expect(copieDe({ dev: true }, { dev: true })).toMatchObject({ ok: true });
     expect(copieDe({ os: ["linux"] }, { os: ["linux", "win32"] })).toMatchObject({ ok: false });
     expect(copieDe({ os: ["linux"] }, {})).toMatchObject({ ok: false });
+    expect(copieDe({}, { os: ["linux"] })).toMatchObject({ ok: false });
+    expect(copieDe({ cpu: [] }, { cpu: ["x64"] })).toMatchObject({ ok: false });
+    expect(copieDe({ libc: ["!musl"] }, { libc: ["glibc"] })).toMatchObject({ ok: false });
     expect(
       copieDe(
         { peerDependencies: { a: "^1" }, peerDependenciesMeta: { a: { optional: true } } },
