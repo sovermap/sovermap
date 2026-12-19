@@ -2,18 +2,18 @@
 
 *Les limites que les pages officielles des services affichent, et ce que Sovermap s'impose en dessous. Quand une page ne chiffre pas une limite, la ligne dit « non publié » ; l'usage d'un compte n'est jamais écrit ici.*
 
-**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête tous les projets de l'équipe (les quotas sont partagés). Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
+**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel c'est l'équipe entière qui est mise en pause (le quota est celui de l'équipe). Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
 - **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
-- **plus de 70 %** : l'e-mail d'alerte, avec la phrase à dire dans ta session de travail : « applique l'urgence du quota » ;
+- **plus de 70 %** : l'e-mail d'alerte, avec la phrase « applique l'urgence du quota » (marche à suivre : `docs/urgence.md` § 2) ;
 - **à 100 %** : ce que dit la colonne « À 100 % » ; la marche à suivre est dans `docs/urgence.md` § 2.
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
+**La règle** : sur la fenêtre de chaque quota (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; l'usage total du quota reste **sous 70 %**.
 
-| Quota partagé | Qui le partage | Plafond de Sovermap |
+| Quota | Qui le porte | Plafond de Sovermap |
 |---|---|---|
 | CPU actif (4 h) | l'équipe Vercel | 2 h |
 | Invocations de fonctions (1 000 000) | l'équipe Vercel | 500 000 |
@@ -27,7 +27,7 @@
 | Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | le compte Cloudflare | 50 000 ; 1 déclencheur |
 | E-mails (300 par jour) | le compte Brevo | 150 |
 
-Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI ne sont partagés avec personne. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
+Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI sont propres à Sovermap. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
 
 **Ce qui prévient** : le contrôle quotidien lit seul la taille du dépôt et le cache des Actions. Aucun jeton ne lit l'usage de Vercel sur l'offre gratuite. **Vercel envoie lui-même un e-mail à l'équipe quand une limite approche, puis quand elle est dépassée** (https://vercel.com/docs/plans, lu le 14/12/2026) : c'est le signal du fusible, avec le relevé à la main.
 

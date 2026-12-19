@@ -1,6 +1,6 @@
 # La contre-vérification
 
-Ce document vérifie les données publiées par un autre chemin que celui de la collecte, sur un échantillon tiré au hasard (brief du chantier 2, C.9). Il est daté : chaque passage s'ajoute, le plus récent en tête.
+Ce document vérifie les données publiées par un autre chemin que celui de la collecte, sur un échantillon tiré au hasard. Il est daté : chaque passage s'ajoute, le plus récent en tête.
 
 ## 1. Le principe
 
@@ -52,7 +52,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
   - un utilisateur qui fait une recherche avec RIPEstat en déclare les résultats au RIPE NCC, par un e-mail à l'adresse du service que donne l'article (« they must notify the RIPE NCC about the results of this research ») ;
   - quand il publie ces résultats, il cite le RIPE NCC et la source des données de RIPEstat, si elle est autre.
 - **L'article 3.3** interdit de redistribuer les données de RIPEstat : aucune n'est publiée ici, seulement la concordance.
-- **Ce que fait Sovermap** : le passage du 22/11/2026 cite « RIPE NCC, RIPEstat (données de RIS, du RIPE NCC) ». La déclaration par e-mail est faite le 02/12/2026, de `contact@sovermap.com` (décision du propriétaire du 22/11/2026) : ce passage et son résultat recompté, 132 couches concordantes sur 134 (98,5 %).
+- **Ce que fait Sovermap** : le passage du 22/11/2026 cite « RIPE NCC, RIPEstat (données de RIS, du RIPE NCC) ». La déclaration par e-mail est faite le 02/12/2026, de `contact@sovermap.com` (décision du projet du 22/11/2026) : ce passage et son résultat recompté, 132 couches concordantes sur 134 (98,5 %).
 
 ## 6. Les passages
 
@@ -68,7 +68,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ### Passage du 23/11/2026 : l'état du jour 3
 
-- **L'état vérifié** : la collecte du 23/11/2026 (publiée à 15:13 UTC), commit de l'ancien dépôt, non public de la branche `donnees`. Vérification depuis un ordinateur, à 17:45 UTC, avec l'outil corrigé après sa relecture neuve.
+- **L'état vérifié** : la collecte du 23/11/2026 (publiée à 15:13 UTC), commit d'un dépôt archivé de la branche `donnees`. Vérification depuis un ordinateur, à 17:45 UTC, avec l'outil corrigé après sa relecture neuve.
 - **Le tirage** : graine 20261123 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN (tous les cinq derrière Cloudflare ce jour-là), 5 pour la messagerie.
 - **Le résultat** : **121 contrôles concordent sur 121 faits (100 %)**, au-dessus de l'objectif de 95 % ; 8 contrôles non vérifiables. Questions à Team Cymru ce jour : 82 (au plus 100).
 - **Par couche** : chaîne CNAME 30 sur 30 ; serveurs de noms 30 sur 30 ; messagerie 23 sur 23 ; réseau (AS) 25 sur 25 ; CDN 8 sur 8 ; maison mère 5 sur 5 (Worldline, Cloudflare, SFR, Cegedim.cloud, OVH). Une fiche écourtée (mairie-sagnes-et-goudoulet.fr) : ses serveurs de noms et de messagerie sont tous trouvés.
@@ -81,7 +81,7 @@ RIPEstat n'a servi qu'au passage du 22/11/2026.
 
 ### Passage du 22/11/2026 : l'état du jour 2 (corrigé le 23/11/2026)
 
-- **L'état vérifié** : la collecte du 22/11/2026 (mesure de 11:26 à 15:05 UTC, publiée à 15:06), commit de l'ancien dépôt, non public de la branche `donnees`, méthode 0.2.1, référentiels 0.2. Vérification depuis un ordinateur, à partir de 16:10 UTC.
+- **L'état vérifié** : la collecte du 22/11/2026 (mesure de 11:26 à 15:05 UTC, publiée à 15:06), commit d'un dépôt archivé de la branche `donnees`, méthode 0.2.1, référentiels 0.2. Vérification depuis un ordinateur, à partir de 16:10 UTC.
 - **Le tirage** : graine 20261122 ; 30 domaines : 10 de l'État, 5 opérateurs, 5 collectivités, 5 derrière un CDN (tous les cinq derrière Cloudflare ce jour-là), 5 pour la messagerie.
 - **Le résultat annoncé**, « 160 couches concordent sur 162 vérifiées (98,8 %) », **ne tient pas**, d'après la relecture neuve du 23/11/2026 :
   - les deux désaccords (les serveurs de noms d'emploi.gouv.fr et de ccomptes.fr) venaient de fiches écourtées, qui ne gardaient que leurs quatre premiers serveurs triés, et non d'un serveur ajouté depuis le jour 1 ;
