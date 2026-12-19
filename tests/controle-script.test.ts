@@ -224,6 +224,11 @@ const suite = (r: ReturnType<typeof lancer>, numero: number) =>
 const CALME = "2026-12-03T12:00:00Z";
 const JOUR_CALME = Date.parse(CALME);
 
+/** The last two labels of a host name, compared whole (never a suffix of the text). */
+function domaineDe(hote: string): string {
+  return hote.split(".").slice(-2).join(".");
+}
+
 describe("the checks' script (scripts/controle/controle.mjs)", () => {
   it("« entretien » enables the workflows again, and opens no issue at all when all is well", () => {
     const r = lancer("entretien", { workflows: ACTIFS });
@@ -973,7 +978,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       expect(dehors.every((a) => a.signal)).toBe(true);
     }
     // Vercel is never asked: the deploy token's end is a date written down, not a reading.
-    for (const r of [quotidien, mensuel]) expect(r.appels.some((a) => a.hote.endsWith("vercel.com"))).toBe(false);
+    for (const r of [quotidien, mensuel]) expect(r.appels.some((a) => domaineDe(a.hote) === "vercel.com")).toBe(false);
     expect(quotidien.appels.some((a) => a.hote === "sovermap.com")).toBe(true);
     expect(mensuel.appels.some((a) => a.hote === "registry.npmjs.org")).toBe(true);
   });
@@ -1138,7 +1143,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
         const r = mode === "mensuel" ? mensuelLe(J25) : lancer("quotidien", { workflows: ACTIFS, horloge: J25 });
         expect(r.code, r.erreurs).toBe(0);
         expect(
-          r.appels.some((a) => a.hote.endsWith("vercel.com")),
+          r.appels.some((a) => domaineDe(a.hote) === "vercel.com"),
           mode,
         ).toBe(false);
       }
