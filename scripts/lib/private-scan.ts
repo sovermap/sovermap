@@ -141,14 +141,10 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
 ];
 
 /**
- * Files that are not yet cleaned of those references: the files whose change starts a trial of the collection (the
- * collection's code and its workflow): the references they still hold wait for the next change that goes through a
- * trial. The day they are clean, this list is emptied, in one stroke.
+ * Files exempted from the control for the length of one batch of changes. The list is empty: every tracked file is
+ * read. It never holds a file longer than the batch that cleans it.
  */
-export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
-  /^pipeline\//,
-  /^\.github\/workflows\/collecte\.yml$/,
-];
+export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [];
 
 /** Files that the control leaves alone: the owner's working files, and the control with its own tests. */
 const RENVOIS_INTERNES_HORS_CONTROLE: readonly RegExp[] = [
