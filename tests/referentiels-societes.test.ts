@@ -4787,7 +4787,7 @@ describe("the companies' referential, version 0.22, lot 20 (corrections of truth
           if (trouves.size > 1) fautes.push(`${cle}.${champ} : ${[...trouves].join(" + ")}`);
         }
         // The copy of a group's report on the register of the European filings is the same producer as the group.
-        if (hotes.includes("filings.xbrl.org")) fautes.push(`${cle}.${champ} : filings.xbrl.org`);
+        if (hotes.some((h) => h === "filings.xbrl.org")) fautes.push(`${cle}.${champ} : filings.xbrl.org`);
       }
     }
     expect(fautes).toEqual([]);

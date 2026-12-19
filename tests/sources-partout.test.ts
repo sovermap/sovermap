@@ -11,7 +11,8 @@ import { SOURCES } from "../pipeline/telechargements";
 
 const decoder = (html: string): string =>
   html
-    .replace(/<[^>]+>/g, "")
+    .split(/<[^>]+>/)
+    .join("")
     .replace(/&#x27;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
