@@ -39,7 +39,7 @@ Chaque limite citée renvoie à sa source et à sa date de lecture (18/11/2026).
   - Le site lit des fichiers publics du dépôt.
   - La collecte n'utilise que le `GITHUB_TOKEN` fourni par Actions, avec les permissions minimales (`contents: write` pour la seule tâche de publication).
   - Aucune revalidation à la demande : elle exigerait un secret partagé entre GitHub et Vercel.
-- **AD-04. Fiches rendues à la demande et mises en cache par le CDN**, pas en ISR. L'ISR coûte des écritures (200 000 unités de 8 Ko par mois sur Hobby), et 100 000 fiches les épuiseraient (§ 11).
+- **AD-04. Fiches rendues à la demande et mises en cache par le CDN**, pas en ISR. L'ISR coûte des écritures (200 000 unités de 8 Ko par mois sur Hobby), et 100 000 fiches les épuiseraient (§ 11). *Mesuré le 19/12/2026* : préparer toutes les fiches à la construction donnerait 89 446 pages, 538 156 fichiers et 12,5 Go par déploiement (28 minutes de construction), pour 10 Go de stockage de déploiements sur l'offre Hobby ; la mesure et les limites lues sont dans `docs/quotas.md`.
 - **AD-05. Tables tenues à la main** pour AS → société → maison mère → pays.
   - Aucune source ouverte ne donne la maison mère ultime de façon fiable.
   - Une table courte, sourcée ligne par ligne, couvre l'essentiel des adresses.
