@@ -1,0 +1,156 @@
+name: Fusion planifiée de Dependabot
+
+# What GitHub's automatic merge cannot do alone (fusion-dependabot.yml turns it on at once for the updates that touch
+# nothing of the collection). This workflow merges, one at a time and at the hours that are allowed, a patch or minor
+# update of npm that touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild,
+# fsevents, @esbuild/*: scripts/controle/regles.mjs), and only when ALL of this is true at that moment:
+#   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
+#     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
+#   - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs
+#     « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green, every guard of its report is green (but the
+#     witnesses, which the sample may miss), and it is not a partial trial (scripts/fusion/regles.mjs, `etatDeLEssai`);
+#   - it is between 12:00 and 01:30 UTC (never from 02:00 to 12:00: the rule 0.5), the day's collection is published
+#     (before 12:00 UTC: the day just ended), and no collection of the day runs or waits.
+# The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
+# comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
+# (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
+# within 120 minutes after), failed or ended partial is run again, one at a time, a trial an hour after the last at
+# the earliest, four attempts at most for one commit, and only in a slot that the collection's own rule allows
+# (`creneauEssaiLibre`, never copied). A required check that failed at its first attempt is run again once. A pull request of
+# Dependabot open for 60 days is closed with a word: GitHub pauses Dependabot (for version and security updates alike) when
+# one of its pull requests stays open for more than 90 days without a user touching one.
+# Never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may not touch
+# .github/workflows/), never a pull request that changes another file than package.json and package-lock.json, that adds a
+# dependency or a script, or that takes a package from elsewhere than npm's registry: all of it is read from the files,
+# never from the title, the text or the commit message of the pull request, which are words of third parties.
+# Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
+# the token never meets a package; main's own code, never the pull request's); each job that follows holds one right and
+# runs fixed commands on numbers and hashes it checks first. The squash's message is fixed, as in fusion-dependabot.yml.
+# It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own starts) and
+# by hand, and has no schedule of its own: a scheduled workflow is switched off by GitHub after 60 days without activity,
+# and the freshness check is enabled again by every collection (scripts/controle/controle.mjs). A merge made with
+# GITHUB_TOKEN starts no workflow: the next run of the deployment (the freshness check's, every 6 hours, or the daily one
+# at 19:23 UTC) serves the new main when the production lags behind it (deploiement.yml), so that the merges of a day
+# leave in one deployment.
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
+    workflows: [Fraîcheur]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fusion-planifiee
+  cancel-in-progress: false
+
+jobs:
+  lire:
+    # Main only, this repository only: a manual start from another branch does nothing.
+    if: github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # the files of the pull requests and the published day
+      pull-requests: read
+      actions: read # the runs of the collection, their jobs and artifacts, the runs of the checks
+      checks: read # the check runs of a pull request's head
+    outputs:
+      fusionner: ${{ steps.tour.outputs.fusionner }}
+      relancer: ${{ steps.tour.outputs.relancer }}
+      fermer: ${{ steps.tour.outputs.fermer }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: tour
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/fusion/tour.mjs
+
+  # The merge: at most one pull request a turn (each merge changes package-lock.json under the next ones).
+  fusionner:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.fusionner != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # merges the pull request, in squash, if main's rules accept it
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.fusionner }}
+      MESSAGE: "Dependabot: a patch or minor update of npm that touches the collection, merged on its own after a real trial of the collection (.github/workflows/fusion-planifiee.yml)."
+    steps:
+      - run: |
+          while read -r numero sha; do
+            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::fusion : une ligne du plan n'est pas un numéro et une empreinte."
+              exit 1
+            fi
+            # Only the head that was read: a push that came since is never merged.
+            gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --body "$MESSAGE" ||
+              echo "::warning::La PR n° $numero n'a pas pu être fusionnée ; le prochain tour réessaie."
+          done < <(jq -r '.[] | "\(.numero) \(.sha)"' <<< "$LISTE")
+
+  # The trial or the check to run again: one trial a turn, never in a closed slot (the rules decided it before).
+  relancer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.relancer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # runs again, and deletes the artifact of a trial that is made again whole
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.relancer }}
+    steps:
+      - run: |
+          while read -r id mode artefact; do
+            if ! [[ "$id" =~ ^[0-9]+$ && ( "$mode" == echecs || "$mode" == tout ) && ( "$artefact" == "-" || "$artefact" =~ ^[0-9]+$ ) ]]; then
+              echo "::error::relance : une ligne du plan n'est pas valide."
+              exit 1
+            fi
+            # A trial made again whole uploads its report again: the artifact of the first attempt would refuse it.
+            if [ "$artefact" != "-" ]; then
+              gh api --method DELETE "repos/$REPO/actions/artifacts/$artefact" > /dev/null ||
+                echo "::warning::L'artefact de l'essai n'a pas pu être supprimé."
+            fi
+            if [ "$mode" = echecs ]; then
+              gh run rerun "$id" --repo "$REPO" --failed || echo "::warning::L'exécution n° $id n'a pas pu être relancée."
+            else
+              gh run rerun "$id" --repo "$REPO" || echo "::warning::L'exécution n° $id n'a pas pu être relancée."
+            fi
+          done < <(jq -r '.[] | "\(.id) \(.mode) \(.artefact // "-")"' <<< "$LISTE")
+
+  # The pull requests of Dependabot open for too long.
+  fermer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.fermer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write # closes the pull request with a word
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.fermer }}
+      MOT: "Fermée par le robot : cette mise à jour est ouverte depuis plus de 60 jours sans avoir été fusionnée. GitHub met Dependabot en pause quand une de ses PR reste ouverte plus de 90 jours sans que rien y soit fait ; elle est fermée pour que Dependabot continue. Il en proposera une nouvelle à la prochaine version."
+    steps:
+      - run: |
+          while read -r numero; do
+            if ! [[ "$numero" =~ ^[0-9]+$ ]]; then
+              echo "::error::fermeture : une ligne du plan n'est pas un numéro."
+              exit 1
+            fi
+            gh pr close "$numero" --repo "$REPO" --comment "$MOT" ||
+              echo "::warning::La PR n° $numero n'a pas pu être fermée."
+          done < <(jq -r '.[] | .numero' <<< "$LISTE")
