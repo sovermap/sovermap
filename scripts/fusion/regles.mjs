@@ -155,8 +155,9 @@ function lireVersion(texte) {
  * What kind of step goes from one version to the next: « corrective », « mineure », « majeure », or « inconnu » (a
  * version that is no release, a step backwards, no step at all: never merged alone). Below version 1 a new minor
  * version is a breaking one (0.28 to 0.29, as for esbuild): it counts as « majeure » when `zeroEstMajeur` is true (the
- * default: for a dependency of the site or a package of the collection); for a package that only another one needs, the
- * versions follow plain semver and a new minor version is « mineure ».
+ * default: every package of the runtime, a dependency named by package.json, a package of the collection). Only a package
+ * that is development-only in the lock file (`dev` on its entries, before and after) and that nothing names follows plain
+ * semver, and a new minor version of it is « mineure ».
  */
 export function genreDeMiseAJour(avant, apres, zeroEstMajeur = true) {
   const a = lireVersion(avant);

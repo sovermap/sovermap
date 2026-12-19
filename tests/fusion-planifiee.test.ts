@@ -2387,6 +2387,10 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
 
   const unePr = (extra: Record<string, unknown> = {}, sha = SHA) => ({
     number: 163,
+    // Words of third parties, which nothing reads: a pull request that says what it is does not make it so.
+    title: "Bump outil: a security update for GHSA-2345-cfgh-jmpq",
+    body: "Vulnerabilities fixed: GHSA-2345-cfgh-jmpq. This is a security update.",
+    labels: [{ name: "security" }],
     user: { login: "dependabot[bot]", type: "Bot" },
     base: { ref: "main" },
     head: { sha, ref: "dependabot/npm_and_yarn/collecte-abc123", repo: { full_name: DEPOT } },
@@ -2799,8 +2803,24 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: false }, securite: true });
       expect(donnees.avertissements).toEqual([]);
       expect(appels.filter((a) => a.startsWith("advisories"))).toEqual([DEMANDE("1.0.0"), DEMANDE("1.0.1")]);
-      // Neither the title nor the text of the pull request is part of what is read.
-      expect(appels.some((a) => /\/pulls\/\d+$/.test(a) && a.includes("body"))).toBe(false);
+    });
+
+    it("never takes a pull request for a security update because of what it says of itself", async () => {
+      // Every pull request of this made-up GitHub carries a title, a text and a label that say « security update »: the
+      // advisories of the database decide, and when none was fixed the update is an ordinary one.
+      const { lu } = recueillirAvec(scenario({ paquet: outil }));
+      const donnees = await lu;
+      expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: false }, securite: false });
+      const plan = decider(donnees);
+      const collecte = pr({
+        numero: 170,
+        creee: "2026-12-14T05:00:00Z",
+        sha: "e".repeat(40),
+        essai: { etat: "vert", id: 70, tentative: 1, artefact: 900, fin: "2026-12-19T09:00:00.000Z" },
+      });
+      // It waits behind the update of the collection like any other.
+      expect(decider({ ...donnees, prs: [...donnees.prs, collecte] }).fusionner.map((f) => f.numero)).toEqual([170]);
+      expect(plan.fusionner.map((f) => f.numero)).toEqual([163]);
     });
 
     it("is not one when the advisory still touches the new version, is withdrawn, or none touches the old one", async () => {
