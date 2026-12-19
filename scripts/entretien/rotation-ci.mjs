@@ -196,6 +196,12 @@ export async function jetonInstallation({ contexte, cle, clientId, maintenant, d
     repositories: [DEPOT.split("/")[1]],
     permissions: droits,
   });
+  if (jeton.statut === 422) {
+    // GitHub refuses a token that asks for a right the application does not hold.
+    throw new ErreurApi(
+      "l'application n'a pas tous les droits que la rotation demande (contenu et issues en écriture, Actions en lecture) : le jeton est refusé (HTTP 422)",
+    );
+  }
   if (jeton.statut !== 201 || typeof jeton.json?.token !== "string") {
     throw new ErreurApi(`le jeton de l'installation est refusé (HTTP ${jeton.statut})`);
   }
@@ -215,13 +221,14 @@ export async function jetonInstallation({ contexte, cle, clientId, maintenant, d
 /** What Git needs to write to GitHub with the token, as the environment of its processes: never on a command line. */
 export function environnementGit(jeton) {
   const entete = `Authorization: Basic ${Buffer.from(`x-access-token:${jeton}`).toString("base64")}`;
-  // A transfer that stalls (under 1 kB/s for 2 minutes) is cut, so that a hung network never holds the run for 90 minutes.
+  // A transfer that stalls (under 1 kB/s for 5 minutes) is cut, so that a hung network never holds the run for 90 minutes.
+  // The clone is quiet: the server may say nothing while it counts the objects, hence the long time.
   return {
     GIT_CONFIG_COUNT: "3",
     GIT_CONFIG_KEY_0: "http.lowSpeedLimit",
     GIT_CONFIG_VALUE_0: "1000",
     GIT_CONFIG_KEY_1: "http.lowSpeedTime",
-    GIT_CONFIG_VALUE_1: "120",
+    GIT_CONFIG_VALUE_1: "300",
     GIT_CONFIG_KEY_2: "http.https://github.com/.extraheader",
     GIT_CONFIG_VALUE_2: entete,
   };
@@ -353,14 +360,17 @@ async function trouverIssue(contexte, jeton, titre) {
 
 /**
  * An issue that says what was done. A stop is told once and then commented (the same title is never opened twice while it
- * is open); a success is opened and closed at once.
+ * is open); a success is opened and closed at once. Returns the issue's number and whether it was just opened (only a new
+ * issue sends the alert e-mail), or null when nothing could be written: the job « signaler » then writes it.
  */
 async function ouvrirIssue(contexte, jeton, { titre, corps }, { fermer }) {
   if (!fermer) {
     const existante = await trouverIssue(contexte, jeton, titre);
     if (existante !== null) {
-      await appeler(contexte, jeton, "POST", `/repos/${DEPOT}/issues/${existante}/comments`, { body: corps });
-      return existante;
+      const commentaire = await appeler(contexte, jeton, "POST", `/repos/${DEPOT}/issues/${existante}/comments`, {
+        body: corps,
+      });
+      return commentaire.statut === 201 ? { numero: existante, nouvelle: false } : null;
     }
   }
   const cree = await appeler(contexte, jeton, "POST", `/repos/${DEPOT}/issues`, { title: titre, body: corps });
@@ -371,7 +381,7 @@ async function ouvrirIssue(contexte, jeton, { titre, corps }, { fermer }) {
       state_reason: "completed",
     });
   }
-  return cree.json.number;
+  return { numero: cree.json.number, nouvelle: !fermer };
 }
 
 /** What was announced is no longer true: the open issue of that title is closed. */
@@ -388,12 +398,13 @@ async function fermerIssues(contexte, jeton, titre) {
   }
 }
 
-/** The same, for a step that must never turn a finished rotation red: its failure is written to the log. */
+/** The same, for a step that must never turn a finished rotation red: its failure is written to the log (and gives null). */
 async function sansEchec(noter, texte, action) {
   try {
-    await action();
+    return await action();
   } catch (erreur) {
     noter(`${texte} : ${masquer(erreur instanceof Error ? erreur.message : "erreur")}`);
+    return null;
   }
 }
 
@@ -402,7 +413,12 @@ async function sansEchec(noter, texte, action) {
 /**
  * The key and the settings around it, read (nothing is written): the key is accepted by GitHub and the token has the three
  * rights; the environment « rotation » opens to the branch « main » alone; the ruleset of « donnees » lets the application
- * through alone, and no other ruleset does. Returns the problems, in plain words (an empty list: all is well).
+ * through, and no other ruleset does. The token is the one of a real rotation (contents, issues, Actions in reading): Actions
+ * opens the environment, Metadata the rules; nothing more is asked of the application. Returns the problems (red) and the
+ * notices (not red: what could not be read), in plain words.
+ * GitHub gives the list of the exceptions of a ruleset only to a token that can write the rules, which this one cannot: when
+ * the list is there it is compared whole; when it is not, what GitHub says the application itself can do (« current_user_can_bypass »)
+ * is read instead, and the exceptions of other actors are not checked.
  */
 export async function verifierReglages({ contexte, cle, clientId, maintenant }) {
   const jwt = jwtApplication({ cle, clientId, maintenant });
@@ -411,18 +427,16 @@ export async function verifierReglages({ contexte, cle, clientId, maintenant }) 
     throw new ErreurApi(`GitHub ne reconnaît plus l'application (HTTP ${app.statut})`);
   }
   // The key works and the three rights are held: this is the token of a real rotation.
-  await jetonInstallation({ contexte, cle, clientId, maintenant });
-  const lecture = await jetonInstallation({
-    contexte,
-    cle,
-    clientId,
-    maintenant,
-    droits: { administration: "read", environments: "read" },
-  });
+  const lecture = await jetonInstallation({ contexte, cle, clientId, maintenant });
   const problemes = [];
+  const avis = [];
   const environnement = await appeler(contexte, lecture, "GET", `/repos/${DEPOT}/environments/${ENVIRONNEMENT}`);
   const regle = environnement.json?.deployment_branch_policy;
-  if (environnement.statut !== 200) {
+  if (environnement.statut === 403) {
+    problemes.push(
+      `l'application ne peut pas lire l'environnement ${ENVIRONNEMENT} (HTTP 403) : son droit Actions en lecture est à vérifier`,
+    );
+  } else if (environnement.statut !== 200) {
     problemes.push(`l'environnement ${ENVIRONNEMENT} est introuvable (HTTP ${environnement.statut})`);
   } else if (regle?.custom_branch_policies !== true || regle?.protected_branches !== false) {
     problemes.push(`l'environnement ${ENVIRONNEMENT} n'est pas limité à des branches nommées`);
@@ -436,7 +450,11 @@ export async function verifierReglages({ contexte, cle, clientId, maintenant }) 
   const noms = Array.isArray(politiques.json?.branch_policies)
     ? politiques.json.branch_policies.map((p) => `${p?.type ?? "branch"}:${p?.name}`)
     : [];
-  if (politiques.statut !== 200 || noms.length !== 1 || noms[0] !== "branch:main") {
+  if (politiques.statut !== 200) {
+    problemes.push(
+      `les branches qui ouvrent l'environnement ${ENVIRONNEMENT} ne se lisent pas (HTTP ${politiques.statut})`,
+    );
+  } else if (noms.length !== 1 || noms[0] !== "branch:main") {
     problemes.push(`l'environnement ${ENVIRONNEMENT} doit n'être ouvert qu'à la branche main`);
   }
   const regles = await appeler(contexte, lecture, "GET", `/repos/${DEPOT}/rulesets?per_page=100`);
@@ -444,23 +462,50 @@ export async function verifierReglages({ contexte, cle, clientId, maintenant }) 
     throw new ErreurApi(`les règles du dépôt sont illisibles (HTTP ${regles.statut})`);
   }
   let regleDeDonnees = false;
+  let listesAbsentes = 0;
+  let sansRien = 0;
   for (const resume of regles.json) {
     const detail = await appeler(contexte, lecture, "GET", `/repos/${DEPOT}/rulesets/${resume.id}`);
     if (detail.statut !== 200) throw new ErreurApi(`une règle du dépôt est illisible (HTTP ${detail.statut})`);
     const refs = detail.json?.conditions?.ref_name?.include ?? [];
-    const exceptions = Array.isArray(detail.json?.bypass_actors) ? detail.json.bypass_actors : [];
-    const lApplication = exceptions.filter((e) => e?.actor_type === "Integration" && e?.actor_id === app.json.id);
-    if (refs.includes("refs/heads/donnees") && (detail.json?.rules ?? []).some((r) => r?.type === "non_fast_forward")) {
-      regleDeDonnees = true;
-      if (exceptions.length !== 1 || lApplication.length !== 1 || lApplication[0]?.bypass_mode !== "always") {
-        problemes.push("la règle de donnees doit laisser passer l'application, et elle seule");
+    const liste = Array.isArray(detail.json?.bypass_actors) ? detail.json.bypass_actors : null;
+    const peut = typeof detail.json?.current_user_can_bypass === "string" ? detail.json.current_user_can_bypass : null;
+    const nom = String(detail.json?.name ?? resume.id).slice(0, 80);
+    const estLApplication = (e) => e?.actor_type === "Integration" && e?.actor_id === app.json.id;
+    const deDonnees =
+      refs.includes("refs/heads/donnees") && (detail.json?.rules ?? []).some((r) => r?.type === "non_fast_forward");
+    if (deDonnees) regleDeDonnees = true;
+    if (liste !== null) {
+      const lApplication = liste.filter(estLApplication);
+      if (deDonnees) {
+        if (liste.length !== 1 || lApplication.length !== 1 || lApplication[0]?.bypass_mode !== "always") {
+          problemes.push("la règle de donnees doit laisser passer l'application, et elle seule");
+        }
+      } else if (lApplication.length > 0) {
+        problemes.push(`la règle « ${nom} » laisse passer l'application`);
       }
-    } else if (lApplication.length > 0) {
-      problemes.push(`la règle « ${String(detail.json?.name ?? resume.id).slice(0, 80)} » laisse passer l'application`);
+      continue;
+    }
+    // The list is not given to this token: what the application itself may do is what GitHub still says.
+    listesAbsentes += 1;
+    if (peut === null) {
+      sansRien += 1;
+    } else if (deDonnees) {
+      if (peut !== "always") problemes.push("la règle de donnees ne laisse pas passer l'application");
+    } else if (peut !== "never") {
+      problemes.push(`la règle « ${nom} » laisse passer l'application`);
     }
   }
   if (!regleDeDonnees) problemes.push("la règle qui protège la branche donnees est introuvable");
-  return problemes;
+  if (listesAbsentes > 0) {
+    avis.push(
+      "GitHub ne donne pas à ce jeton la liste des exceptions des règles : seul ce que l'application peut contourner est lu, pas qui d'autre le peut",
+    );
+  }
+  if (sansRien > 0) {
+    avis.push(`l'exception de l'application ne se lit pas sur ${sansRien} règle(s) : GitHub ne dit rien de ses droits`);
+  }
+  return { problemes, avis };
 }
 
 // --- the commands ----------------------------------------------------------------------------------------------------
@@ -473,10 +518,19 @@ function resume(env, lignes) {
   const fichier = env["GITHUB_STEP_SUMMARY"];
   if (fichier) appendFileSync(fichier, `${lignes.join("\n")}\n`);
 }
+/**
+ * Tells the job « signaler » that the script itself wrote the issue (so that it writes none), and which one when it is a new
+ * one: only a new issue sends the alert e-mail.
+ */
+function noterIssue(env, ouverte) {
+  if (ouverte === null || ouverte === undefined) return;
+  ecrireSortie(env, "signalee", "oui");
+  if (ouverte.nouvelle) ecrireSortie(env, "nouvelle", ouverte.numero);
+}
 
 /**
  * @param {string[]} argv  « decider », « essai », « ecrire » or « cle », then --forcer (a manual start only)
- * @param {object} deps    env, fetchFn, maintenant(), journal(line)
+ * @param {object} deps    env, fetchFn, maintenant(), journal(line), adresses, rotation (the rotation itself, for the tests)
  * @returns {Promise<number>} the exit code
  */
 export async function principal(argv, deps = {}) {
@@ -550,12 +604,18 @@ export async function principal(argv, deps = {}) {
   let jeton = null;
   try {
     if (commande === "cle") {
-      const problemes = await verifierReglages({ contexte, cle, clientId, maintenant: maintenant() });
+      const { problemes, avis } = await verifierReglages({ contexte, cle, clientId, maintenant: maintenant() });
       jeton = await jetonInstallation({ contexte, cle, clientId, maintenant: maintenant() });
       journal(`::add-mask::${jeton}`);
       // What the daily decision reads: if one of these cannot be read for weeks, the rotation never starts and nothing says so.
+      let tailleKo = null;
       for (const [quoi, lire] of [
-        ["la taille du dépôt", () => lireTailleKo(contexte, jeton)],
+        [
+          "la taille du dépôt",
+          async () => {
+            tailleKo = await lireTailleKo(contexte, jeton);
+          },
+        ],
         ["la date de la dernière rotation", () => derniereRotation(contexte, jeton)],
         ["les exécutions des workflows qui écrivent donnees", () => collecteEnCours(contexte, jeton)],
       ]) {
@@ -565,10 +625,16 @@ export async function principal(argv, deps = {}) {
           problemes.push(`${quoi} ne se lit pas : ${masquer(erreur instanceof Error ? erreur.message : "erreur")}`);
         }
       }
+      for (const a of avis) noter(`à noter : ${a}`);
       if (problemes.length > 0) {
         for (const p of problemes) noter(`à corriger : ${p}`);
-        resume(env, ["La clé de la rotation : à corriger.", "", ...problemes.map((p) => `- ${p}`)]);
-        await sansEchec(noter, "l'issue n'a pas pu être écrite", () =>
+        resume(env, [
+          "La clé de la rotation : à corriger.",
+          "",
+          ...problemes.map((p) => `- ${p}`),
+          ...avis.map((a) => `- (à noter) ${a}`),
+        ]);
+        const ouverte = await sansEchec(noter, "l'issue n'a pas pu être écrite", () =>
           ouvrirIssue(
             contexte,
             jeton,
@@ -583,11 +649,19 @@ export async function principal(argv, deps = {}) {
             { fermer: false },
           ),
         );
+        noterIssue(env, ouverte);
         return 1;
       }
       noter("la clé, ses trois droits, l'environnement et les règles de la branche donnees sont en ordre");
-      resume(env, ["La clé de la rotation : tout est en ordre."]);
+      resume(env, ["La clé de la rotation : tout est en ordre.", ...avis.map((a) => `- (à noter) ${a}`)]);
       await sansEchec(noter, "l'issue n'a pas pu être fermée", () => fermerIssues(contexte, jeton, TITRE_CLE));
+      // A stop of the rotation that nothing closed (the next rotation closes it, weeks later) is moot once the repository is
+      // under the threshold: no rotation is due.
+      if (tailleKo !== null && !rotationNecessaire({ tailleDepotKo: tailleKo })) {
+        await sansEchec(noter, "l'issue d'arrêt n'a pas pu être fermée", () =>
+          fermerIssues(contexte, jeton, TITRE_ECHEC),
+        );
+      }
       return 0;
     }
 
@@ -604,7 +678,7 @@ export async function principal(argv, deps = {}) {
       return 0;
     }
     const tailleAvantKo = decision.tailleKo;
-    const rapport = await rotation(
+    const rapport = await (deps.rotation ?? rotation)(
       {
         depot: DEPOT_GIT,
         ecrire: true,
@@ -638,9 +712,10 @@ export async function principal(argv, deps = {}) {
     const ecritureCommencee = lignes.some((l) => /^\([b-e]\)/.test(l));
     const arret = !(erreur instanceof RotationRefusee) || ecritureCommencee;
     if (arret && jeton !== null && commande === "ecrire") {
-      await sansEchec(noter, "l'issue d'arrêt n'a pas pu être écrite", () =>
+      const ouverte = await sansEchec(noter, "l'issue d'arrêt n'a pas pu être écrite", () =>
         ouvrirIssue(contexte, jeton, issueDEchec(erreur, lignes), { fermer: false }),
       );
+      noterIssue(env, ouverte);
     }
     return arret ? 1 : 0;
   }

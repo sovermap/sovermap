@@ -1,5 +1,5 @@
 // Types of scripts/entretien/rotation-ci.mjs (plain JavaScript, run without any dependency), for the tests.
-import type { Magasin, RapportRotation } from "./rotation-donnees.mjs";
+import type { DependancesRotation, Magasin, OptionsRotation, RapportRotation } from "./rotation-donnees.mjs";
 
 export const DEPOT: string;
 export const ADRESSES: { api: string; envois: string };
@@ -22,7 +22,7 @@ export function verifierReglages(entree: {
   cle: string;
   clientId: string;
   maintenant: Date;
-}): Promise<string[]>;
+}): Promise<{ problemes: string[]; avis: string[] }>;
 export function decider(entree: {
   contexte: Contexte;
   jeton: string;
@@ -52,5 +52,6 @@ export function principal(
     maintenant?: () => Date;
     journal?: (ligne: string) => void;
     adresses?: { api: string; envois: string };
+    rotation?: (options: OptionsRotation, deps: DependancesRotation) => Promise<RapportRotation>;
   },
 ): Promise<number>;

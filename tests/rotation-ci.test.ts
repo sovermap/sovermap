@@ -72,6 +72,13 @@ type Etat = {
   politiques: { name: string; type: string }[];
   regles: { id: number; name: string; refs: string[]; types: string[]; contournement: unknown[] }[];
   installationId: number;
+  /** GitHub refuses to write an issue (a test of what the script leaves to the workflow). */
+  issuesRefusees: boolean;
+  /**
+   * What GitHub shows of the exceptions of a rule to this token: « tout » (the list and what the application may do),
+   * « sans-liste » (only what the application may do: a token that cannot write the rules gets no list), « rien ».
+   */
+  exceptionsVues: "tout" | "sans-liste" | "rien";
 };
 
 const ID_APPLICATION = 5_971_287;
@@ -92,6 +99,15 @@ const REGLES_EN_ORDRE = () => [
   },
 ];
 
+/** What GitHub says the caller (the application) may do on a rule, from the exceptions that rule holds. */
+function peutContourner(contournement: unknown[]): string {
+  const siens = (contournement as { actor_id: number; actor_type: string; bypass_mode: string }[]).filter(
+    (e) => e.actor_type === "Integration" && e.actor_id === ID_APPLICATION,
+  );
+  if (siens.some((e) => e.bypass_mode === "always")) return "always";
+  return siens.length > 0 ? "pull_requests_only" : "never";
+}
+
 function nouvelEtat(): Etat {
   return {
     tailleKo: 450_000,
@@ -111,6 +127,8 @@ function nouvelEtat(): Etat {
     politiques: [{ name: "main", type: "branch" }],
     regles: REGLES_EN_ORDRE(),
     installationId: 77,
+    exceptionsVues: "tout",
+    issuesRefusees: false,
   };
 }
 
@@ -213,7 +231,8 @@ beforeAll(async () => {
             name: x.name,
             conditions: { ref_name: { include: x.refs } },
             rules: x.types.map((type) => ({ type })),
-            bypass_actors: x.contournement,
+            ...(etat.exceptionsVues === "tout" ? { bypass_actors: x.contournement } : {}),
+            ...(etat.exceptionsVues === "rien" ? {} : { current_user_can_bypass: peutContourner(x.contournement) }),
           });
     }
     if (m === "GET" && (r = /^\/repos\/sovermap\/sovermap\/releases\/tags\/(.+)$/.exec(chemin))) {
@@ -252,6 +271,7 @@ beforeAll(async () => {
       return;
     }
     if (m === "POST" && chemin === "/repos/sovermap/sovermap/issues") {
+      if (etat.issuesRefusees) return json(reponse, 403, {});
       const c = corps as { title: string; body: string };
       const issue = {
         number: (etat.prochainId += 1),
@@ -755,6 +775,24 @@ describe("the commands", () => {
     }
   });
 
+  /** A file for the job's outputs (GITHUB_OUTPUT), and a reader of it. */
+  let numeroDeSortie = 0;
+  const nouvelleSortie = () => {
+    numeroDeSortie += 1;
+    const fichier = path.join(racine, `sortie-job-${numeroDeSortie}.txt`);
+    writeFileSync(fichier, "");
+    return fichier;
+  };
+  const sorties = (fichier: string) =>
+    Object.fromEntries(
+      readFileSync(fichier, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+    );
+  const lire = () =>
+    verifierReglages({ contexte: contexte(), cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR });
+
   describe("the Monday check of the key and of its settings", () => {
     it("is quiet and green when all is in order: nothing is written but the closing of an old issue", async () => {
       etat = nouvelEtat();
@@ -765,11 +803,13 @@ describe("the commands", () => {
       expect(etat.issues.find((i) => i.number === 7)?.state).toBe("closed");
       const ecritures = etat.appels.filter((a) => a.methode !== "GET" && !/access_tokens$/.test(a.chemin));
       expect(ecritures.map((a) => `${a.methode} ${a.chemin}`)).toEqual(["PATCH /repos/sovermap/sovermap/issues/7"]);
-      // The second token asks for the two reading rights, nothing else.
+      // Every token it asks for holds the three rights of a rotation and nothing else: no right is asked of the
+      // application for the check alone.
       const demandes = etat.appels
         .filter((a) => /access_tokens$/.test(a.chemin))
         .map((a) => (a.corps as { permissions: Record<string, string> }).permissions);
-      expect(demandes).toContainEqual({ administration: "read", environments: "read" });
+      expect(demandes.length).toBeGreaterThan(0);
+      for (const d of demandes) expect(d).toEqual(DROITS_DU_JETON);
     });
 
     it("tells in one issue, then in comments, what is not as it should be, and ends red", async () => {
@@ -796,23 +836,114 @@ describe("the commands", () => {
       expect(etat.commentaires[0]?.numero).toBe(ouvertes[0]?.number);
     });
 
-    it("finds the rules in order or not: the rule of donnees lets the App through alone", async () => {
-      const lire = () =>
-        verifierReglages({ contexte: contexte(), cle: privateKey, clientId: IDENTIFIANT_CLIENT, maintenant: SOIR });
+    it("says to the workflow that it wrote the issue, and which one when it is new: only a new one sends the e-mail", async () => {
       etat = nouvelEtat();
-      expect(await lire()).toEqual([]);
+      etat.politiques = [];
+      const premiere = nouvelleSortie();
+      const executer = (fichier: string) =>
+        principal(["cle"], {
+          env: { ...ENV_CLE(), GITHUB_OUTPUT: fichier },
+          fetchFn: fetch,
+          adresses: adresses(),
+          maintenant: () => SOIR,
+          journal: () => {},
+        });
+      expect(await executer(premiere)).toBe(1);
+      const ouverte = etat.issues.find((i) => i.title === TITRE_CLE);
+      expect(sorties(premiere)).toEqual({ signalee: "oui", nouvelle: String(ouverte?.number) });
+      const seconde = nouvelleSortie();
+      expect(await executer(seconde)).toBe(1);
+      expect(sorties(seconde)).toEqual({ signalee: "oui" });
+      // An issue that could not be written leaves the job « signaler » to write it: nothing is said to it.
+      etat.issues = [];
+      etat.issuesRefusees = true;
+      const refusee = nouvelleSortie();
+      expect(await executer(refusee)).toBe(1);
+      expect(sorties(refusee)).toEqual({});
+    });
+
+    it("closes a stop of the rotation that nothing closed once the repository is under the threshold, and not before", async () => {
+      etat = nouvelEtat();
+      etat.issues.push({ number: 9, title: TITRE_ECHEC, state: "open", body: "", user: { type: "Bot" } });
+      etat.tailleKo = 450_000;
+      expect(await lancer("cle")).toBe(0);
+      expect(etat.issues.find((i) => i.number === 9)?.state).toBe("open");
+      etat.tailleKo = 120_000;
+      expect(await lancer("cle")).toBe(0);
+      expect(etat.issues.find((i) => i.number === 9)?.state).toBe("closed");
+    });
+
+    it("finds the rules in order or not: the rule of donnees lets the App through alone", async () => {
+      etat = nouvelEtat();
+      expect(await lire()).toEqual({ problemes: [], avis: [] });
       etat.regles[1]!.contournement = [];
-      expect(await lire()).toEqual(["la règle de donnees doit laisser passer l'application, et elle seule"]);
+      expect((await lire()).problemes).toEqual([
+        "la règle de donnees doit laisser passer l'application, et elle seule",
+      ]);
       etat.regles[1]!.contournement = [
         { actor_id: ID_APPLICATION, actor_type: "Integration", bypass_mode: "always" },
         { actor_id: 1, actor_type: "RepositoryRole", bypass_mode: "always" },
       ];
-      expect(await lire()).toEqual(["la règle de donnees doit laisser passer l'application, et elle seule"]);
+      expect((await lire()).problemes).toEqual([
+        "la règle de donnees doit laisser passer l'application, et elle seule",
+      ]);
       etat.regles = etat.regles.slice(0, 1);
-      expect(await lire()).toEqual(["la règle qui protège la branche donnees est introuvable"]);
+      expect((await lire()).problemes).toEqual(["la règle qui protège la branche donnees est introuvable"]);
       etat = nouvelEtat();
       etat.environnement = { statut: 404, corps: {} };
-      expect((await lire())[0]).toMatch(/introuvable \(HTTP 404\)/);
+      expect((await lire()).problemes[0]).toMatch(/introuvable \(HTTP 404\)/);
+      etat.environnement = { statut: 403, corps: {} };
+      expect((await lire()).problemes[0]).toMatch(/ne peut pas lire l'environnement rotation \(HTTP 403\).*Actions/);
+    });
+
+    it("when GitHub gives no list of exceptions to this token, reads what the application itself may do, and says so", async () => {
+      etat = nouvelEtat();
+      etat.exceptionsVues = "sans-liste";
+      // In order: the application may go through the rule of donnees and no other; a notice, never a problem.
+      let r = await lire();
+      expect(r.problemes).toEqual([]);
+      expect(r.avis).toHaveLength(1);
+      expect(r.avis[0]).toMatch(/ne donne pas à ce jeton la liste des exceptions/);
+      // The application may not go through the rule of donnees.
+      etat.regles[1]!.contournement = [];
+      expect((await lire()).problemes).toEqual(["la règle de donnees ne laisse pas passer l'application"]);
+      // It may go through a rule that protects another branch (in any mode).
+      etat = nouvelEtat();
+      etat.exceptionsVues = "sans-liste";
+      etat.regles[0]?.contournement.push({
+        actor_id: ID_APPLICATION,
+        actor_type: "Integration",
+        bypass_mode: "pull_request",
+      });
+      r = await lire();
+      expect(r.problemes).toEqual(["la règle « main protégée » laisse passer l'application"]);
+    });
+
+    it("when GitHub says nothing at all of the exceptions, it is a notice and not a problem", async () => {
+      etat = nouvelEtat();
+      etat.exceptionsVues = "rien";
+      const r = await lire();
+      expect(r.problemes).toEqual([]);
+      expect(r.avis.join("\n")).toMatch(/ne se lit pas sur 2 règle\(s\)/);
+      const lignes: string[] = [];
+      expect(await lancer("cle", lignes)).toBe(0);
+      expect(lignes.some((l) => l.startsWith("à noter : "))).toBe(true);
+    });
+
+    it("names, in its own sentence, an application that lacks one of the three rights (the token is refused, HTTP 422)", async () => {
+      etat = nouvelEtat();
+      const refuse = (async (url: string | URL | Request, init?: RequestInit) =>
+        new URL(String(url)).pathname.endsWith("/access_tokens")
+          ? new Response(JSON.stringify({ message: "x" }), { status: 422 })
+          : fetch(url, init)) as typeof fetch;
+      await expect(
+        verifierReglages({
+          contexte: { fetchFn: refuse, adresses: adresses() },
+          cle: privateKey,
+          clientId: IDENTIFIANT_CLIENT,
+          maintenant: SOIR,
+        }),
+      ).rejects.toThrow(/n'a pas tous les droits que la rotation demande.*HTTP 422/);
     });
 
     it("fails, without an issue it could not write, when GitHub refuses the key or gives a token that holds too much", async () => {
@@ -845,6 +976,79 @@ describe("the commands", () => {
       });
       expect(code).toBe(1);
       expect(etat.appels).toHaveLength(0);
+    });
+  });
+
+  describe("a rotation that stops", () => {
+    const envEcrire = () => ({ ...ENV_CLE(), ROTATION_CONFIRMEE: "oui" });
+    const arreteApresLeDepot = async (_options: unknown, deps: { journal: (l: string) => void }) => {
+      deps.journal("(b) paquet et manifeste déposés au magasin");
+      throw new ErreurApi("l'envoi de x est refusé (HTTP 500)");
+    };
+    const executer = (fichier: string, rotationSimulee: unknown) =>
+      principal(["ecrire"], {
+        env: { ...envEcrire(), GITHUB_OUTPUT: fichier },
+        fetchFn: fetch,
+        adresses: adresses(),
+        maintenant: () => SOIR,
+        journal: () => {},
+        rotation: rotationSimulee as never,
+      });
+
+    it("writes the issue of its stop, tells the workflow so (and which one when it is new), and ends red", async () => {
+      etat = nouvelEtat();
+      const premiere = nouvelleSortie();
+      expect(await executer(premiere, arreteApresLeDepot)).toBe(1);
+      const ouverte = etat.issues.find((i) => i.title === TITRE_ECHEC);
+      expect(ouverte?.body).toMatch(/\(b\) paquet et manifeste déposés/);
+      expect(sorties(premiere)).toEqual({ signalee: "oui", nouvelle: String(ouverte?.number) });
+      const seconde = nouvelleSortie();
+      expect(await executer(seconde, arreteApresLeDepot)).toBe(1);
+      expect(etat.issues.filter((i) => i.title === TITRE_ECHEC)).toHaveLength(1);
+      expect(sorties(seconde)).toEqual({ signalee: "oui" });
+    });
+
+    it("leaves the issue to the workflow when it could not write it", async () => {
+      etat = nouvelEtat();
+      etat.issuesRefusees = true;
+      const fichier = nouvelleSortie();
+      expect(await executer(fichier, arreteApresLeDepot)).toBe(1);
+      expect(sorties(fichier)).toEqual({});
+    });
+
+    it("tells the workflow that the branch moved, as soon as it did, even if what follows fails", async () => {
+      etat = nouvelEtat();
+      const fichier = nouvelleSortie();
+      const code = await executer(fichier, async (_o: unknown, deps: { journal: (l: string) => void }) => {
+        deps.journal("(d) la branche donnees repart de abcdef (un seul commit)");
+        throw new Error("la relecture a échoué");
+      });
+      expect(code).toBe(1);
+      expect(sorties(fichier)["faite"]).toBe("true");
+    });
+
+    it("a rotation that is made closes the issue of an earlier stop, and writes none for itself that stays open", async () => {
+      etat = nouvelEtat();
+      etat.issues.push({ number: 5, title: TITRE_ECHEC, state: "open", body: "", user: { type: "Bot" } });
+      const fichier = nouvelleSortie();
+      const faite = async (_o: unknown, deps: { journal: (l: string) => void }) => {
+        deps.journal("(d) la branche donnees repart de abcdef (un seul commit)");
+        return {
+          statut: "faite",
+          lignes: [],
+          jour: "2026-12-19",
+          commits: 40,
+          tete: "a".repeat(40),
+          racine: "b".repeat(40),
+          etiquettes: [],
+          octetsPaquet: 1,
+        };
+      };
+      expect(await executer(fichier, faite)).toBe(0);
+      expect(etat.issues.find((i) => i.number === 5)?.state).toBe("closed");
+      expect(etat.issues.filter((i) => i.state === "open")).toHaveLength(0);
+      expect(sorties(fichier)["faite"]).toBe("true");
+      expect(sorties(fichier)["signalee"]).toBeUndefined();
     });
   });
 
@@ -887,8 +1091,18 @@ describe("the workflow Rotation", () => {
   });
 
   it("only two jobs hold the key (the rotation and the Monday check), in the environment that answers to main", () => {
+    // The key: two jobs. The three secrets of the e-mail alert: the job « alerte » alone (no environment, no right).
     const secrets = workflow.match(/secrets\.[A-Z_]+/g) ?? [];
-    expect(secrets).toEqual(["secrets.CLE_ROBOT", "secrets.CLE_ROBOT"]);
+    expect(secrets.filter((s) => s === "secrets.CLE_ROBOT")).toHaveLength(2);
+    expect(secrets.filter((s) => s !== "secrets.CLE_ROBOT").sort()).toEqual([
+      "secrets.ALERTE_DESTINATION",
+      "secrets.CLOUDFLARE_ACCOUNT_ID",
+      "secrets.CLOUDFLARE_EMAIL_TOKEN",
+    ]);
+    const alerte = tache("alerte");
+    expect(alerte).not.toContain("CLE_ROBOT");
+    expect(alerte).not.toMatch(/environment:/);
+    expect(alerte).toMatch(/permissions: \{\}/);
     const v = tache("verifier");
     expect(v).toContain("environment: rotation");
     expect(v).toMatch(/permissions:\n {6}contents: read\n/);
@@ -904,11 +1118,16 @@ describe("the workflow Rotation", () => {
     for (const nom of ["decider", "essai", "deployer", "signaler"]) {
       expect(tache(nom)).not.toMatch(/secrets\.|environment:/);
     }
+    // Only a job that holds the key says what its step wrote, and nothing of the key reaches a job that does not.
+    expect(workflow.match(/CLE_ROBOT/g)).toHaveLength(2);
   });
 
   it("installs nothing, pins every action by its commit, and builds no command from an event's text", () => {
     expect(workflow).not.toMatch(/npm |npx |yarn |pnpm |apt-get|pip /);
-    const actions = [...workflow.matchAll(/uses: ([^\s]+)/g)].map((m) => m[1] ?? "");
+    // The project's own alert (a local workflow, as the other workflows call it) is the only one that is not an action.
+    const toutes = [...workflow.matchAll(/uses: ([^\s]+)/g)].map((m) => m[1] ?? "");
+    const actions = toutes.filter((a) => !a.endsWith("/.github/workflows/alerte.yml"));
+    expect(toutes.length - actions.length).toBe(1);
     expect(actions.length).toBeGreaterThan(0);
     for (const a of actions) expect(a, a).toMatch(/^actions\/[a-z-]+@[0-9a-f]{40}$/);
     // No « ${{ » inside a block of commands: what an expression holds reaches a script through the environment only.
@@ -930,6 +1149,48 @@ describe("the workflow Rotation", () => {
     expect(t).toContain("if: always() && needs.reecrire.outputs.faite == 'true'");
     expect(t).toMatch(/permissions:\n {6}actions: write/);
     expect(t).toContain("gh workflow run deploiement.yml --ref main -f rattrapage=true");
+  });
+
+  it("tells every job that failed or was cut, writes no second issue, and e-mails once, for a new issue only", () => {
+    const s = tache("signaler");
+    expect(s).toContain(
+      "if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))",
+    );
+    expect(s).toMatch(/permissions:\n {6}issues: write/);
+    // The script's own issue (it knows more) is not doubled: the job writes none then, and passes on the script's number.
+    expect(s).toContain("needs.reecrire.outputs.signalee == 'oui' || needs.verifier.outputs.signalee == 'oui'");
+    expect(s).toContain('nouvelle="$NOUVELLE_DU_SCRIPT"');
+    // A comment on an open issue sends no e-mail: the number is set only for an issue that was just opened.
+    expect(s).toContain("adresse=$(gh issue create");
+    expect(s).toContain('nouvelle="${adresse##*/}"');
+    expect(s).not.toMatch(/gh issue comment[^\n]*\n[^\n]*nouvelle=/);
+    expect(s).not.toMatch(/session|propriétaire|Claude|assistant/i);
+    const a = tache("alerte");
+    expect(a).toContain("needs: signaler");
+    expect(a).toContain("if: always() && needs.signaler.outputs.nouvelle != ''");
+    expect(a).toMatch(/uses: \S+\/\.github\/workflows\/alerte\.yml\n/);
+    expect(a).toContain("objet: ${{ needs.signaler.outputs.objet }}");
+    expect(a).toContain("corps: ${{ needs.signaler.outputs.corps }}");
+    // Both jobs that write an issue of their own say it to the job that tells.
+    for (const nom of ["reecrire", "verifier"]) {
+      expect(tache(nom)).toMatch(/signalee: \$\{\{ steps\.(rotation|cle)\.outputs\.signalee \}\}/);
+      expect(tache(nom)).toMatch(/nouvelle: \$\{\{ steps\.(rotation|cle)\.outputs\.nouvelle \}\}/);
+    }
+  });
+
+  it("the public words of the workflow, its tool and its notes name nobody's session, assistant or work chantier", () => {
+    for (const fichier of [
+      ".github/workflows/rotation.yml",
+      "scripts/entretien/rotation-ci.mjs",
+      "scripts/entretien/rotation-donnees.mjs",
+      "scripts/entretien/poser-secret.mjs",
+      "docs/rotation-donnees.md",
+    ]) {
+      const texte = readFileSync(fichier, "utf8");
+      expect(texte, fichier).not.toMatch(
+        /propriétaire|\bsession\b|Claude|chantier \d|\bowner\b|une autorisation|\bje (ne )?sais/i,
+      );
+    }
   });
 
   it("the dry run by hand holds no key and writes nothing", () => {
