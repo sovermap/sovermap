@@ -662,7 +662,7 @@ const recherchesLot19 = [
 ];
 const luSousLot19 = (cle: string, jour: string): boolean =>
   jour === "2026-12-15" && [...nouvellesLot19, ...resolusLot19, ...retouchesLot19].includes(cle);
-// Lot 20 (version 0.22, 19/12/2026, method 0.5.2): the corrections of truth read on 18/12/2026. The company it adds, at
+// Lot 20 (version 0.22, 19/12/2026, method 0.6): the corrections of truth read on 18/12/2026. The company it adds, at
 // the end of the file (Infomaniak SA, above Infomaniak Group SA); the entries whose sources it wrote again.
 const nouvellesLot20 = ["infomaniak-sa"];
 const retouchesLot20 = ["celeste", "owentis", "ozinvest", "infomaniak-group", "o2switch", "cegedim-cloud"];
@@ -4756,7 +4756,7 @@ describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
 });
 
 // Version 0.22, lot 20 (19/12/2026): corrections of truth read on 18/12/2026, on the texts themselves. No proof rule is
-// loosened: no level of a link goes up; only the identity of O2switch goes to « confirmé ».
+// loosened: no level of a link goes up; the identity of O2switch, Casino, La Poste, the Caisse des dépôts and Groupe ISA goes to « confirmé », that of ITS Group and ITS Participations to « probable ».
 describe("the companies' referential, version 0.22, lot 20 (corrections of truth)", () => {
   const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;
 
