@@ -1,4 +1,4 @@
-// The site's IndexNow key (https://www.indexnow.org; brief of chantier 3, H.5). It is public by design: the search
+// The site's IndexNow key (https://www.indexnow.org). It is public by design: the search
 // engines read it in /<key>.txt (public/), to check that the changed addresses they receive come from the site itself.
 // The file answers 404 behind a closed door (lib/porte.ts), like any other address. Pure, with no import.
 

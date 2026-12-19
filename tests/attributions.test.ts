@@ -50,7 +50,7 @@ describe("the sources' attributions (F.1)", () => {
       "fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du 26/11/2026",
     );
     expect(exigees).toContain("local-administrations-directory, copie du 01/12/2026)");
-    // BANATIC (lot 17): credited with the date of its file.
+    // BANATIC: credited with the date of its file.
     expect(exigees).toContain("BANATIC (base nationale sur l’intercommunalité), fichier du 27/01/2025");
     // INPI (fiche 35): credited with the date of the state read.
     expect(exigees).toContain("du registre national des entreprises), dans son état du 15/12/2026");
@@ -61,7 +61,7 @@ describe("the sources' attributions (F.1)", () => {
     );
     const courtoisie = a.courtoisie.join("\n");
     expect(courtoisie).toContain("(RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), du 20/11/2026 au 21/11/2026.");
-    // IPtoASN is in the public domain: named, never dated (E.3 of chantier 5).
+    // IPtoASN is in the public domain: named, never dated.
     expect(courtoisie).toContain("IPtoASN (iptoasn.com)");
     expect(courtoisie).not.toContain("relevé du");
     expect(courtoisie).toContain("version du 19/11/2026");

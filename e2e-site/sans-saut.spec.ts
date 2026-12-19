@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-// A filter or a mode does not reload the page and does not move it (chantier 8, E.1, point 6): the document stays the same
+// A filter or a mode does not reload the page and does not move it: the document stays the same
 // one (a mark set on its window is still there), the page's scroll is where it was, and the address changes, to be shared.
 // « Simple / Expert » of a fiche, and the views of a company's list (« Tous », « Sites de l'État », « Autres sites »).
 

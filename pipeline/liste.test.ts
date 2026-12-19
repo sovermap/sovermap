@@ -61,7 +61,7 @@ describe("the Public Suffix List", () => {
       const liste2 = lireListeSuffixes(texte);
       expect(liste2.regles.has("gouv.fr")).toBe(true);
       expect(domaineEnregistrable("www.service.gouv.fr", liste2)).toBe("service.gouv.fr");
-      // Every comment line is one the copy may keep (the review of PR 17): a « Submitted by » line, which names a
+      // Every comment line is one the copy may keep: a « Submitted by » line, which names a
       // contributor even without an e-mail address, can never come back.
       const permises = [
         /^\/\/ This Source Code Form is subject to the terms of the Mozilla Public$/,
@@ -79,7 +79,7 @@ describe("the Public Suffix List", () => {
           permises.some((p) => p.test(l)),
           l,
         ).toBe(true);
-      // A rule is one word: the PSL ignores what follows a space, where a name could otherwise hide (the review of 0.4).
+      // A rule is one word: the PSL ignores what follows a space, where a name could otherwise hide.
       const regles = texte.split("\n").filter((l) => l !== "" && !l.startsWith("//"));
       expect(regles.length).toBeGreaterThan(1000);
       for (const l of regles) expect(/^\S+$/.test(l), l).toBe(true);

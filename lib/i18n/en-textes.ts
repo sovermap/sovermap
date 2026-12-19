@@ -11,18 +11,18 @@ import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-/** The pages of answers (the frequently asked questions, “Cite Sovermap”; chantier 4, G.2) and the site map that lists them. */
+/** The pages of answers (the frequently asked questions, “Cite Sovermap”) and the site map that lists them. */
 const REVISION_G = "2026-12-04";
-/** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
+/** The pages from which the reading dates and the versions were taken off. */
 const REVISION_C5 = "2026-12-08";
 const REVISION_C8 = "2026-12-17";
-/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+/** The privacy and legal pages, corrected on 14/12/2026. */
 const REVISION_C7 = "2026-12-14";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
  * are typed as they are: nothing is added there. What stays from the French function is what must not break across
- * two lines (the review of E.11): a non-breaking space after « § », « No. » and « n° » before their number, inside a
+ * two lines: a non-breaking space after « § », « No. » and « n° » before their number, inside a
  * date (21 June; 21 juin in a French title), between a standard and its version (WCAG 2.2) and between a number and
  * what it counts (200 lines). Applied to every text of every page, so that none can miss it.
  */
@@ -246,7 +246,7 @@ export const corrections: PageDeTexte = soignee({
   revision: REVISION_C5,
 });
 
-/** The glossary: a section of the page of the questions since chantier 5 (F), a page of its own before. */
+/** The glossary: a section of the page of the questions since chantier 5, a page of its own before. */
 const SECTION_GLOSSAIRE: Section = {
   titre: "Glossary",
   ancre: "glossaire",
@@ -771,7 +771,7 @@ export const pourquoi: PageDeTexte = soignee({
   revision: REVISION_C8,
 });
 
-/** The credits: sections of the page of the sources since chantier 5 (F), a page of its own before. */
+/** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
     titre: "Credits",
@@ -858,9 +858,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
               { valeur: "216.198.79.1" },
               ", ",
               { valeur: "64.29.17.1" },
-              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in the Paris region (",
-              { valeur: "cdg1" },
-              ").",
+              ") that IPtoASN assigns to the network AS16509 of Amazon.com, Inc., whose headquarters is in the United States: the method therefore files the site under Amazon. It does not see Vercel Inc., which hosts and serves it from these addresses (headquarters in the United States); US law (18 U.S.C. § 2713, CLOUD Act) may require it to disclose data it holds, even outside the United States. Its server functions run in Paris.",
             ],
             [
               "Mail: the messages written to the site’s addresses are routed by Cloudflare (",
@@ -880,7 +878,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
             ],
             ["Domain name: registered with Cloudflare, Inc., its registrar."],
             [
-              "Data and collection, outside this chain: the data is published on GitHub, and the collection runs on the servers of GitHub Actions; GitHub belongs to Microsoft Corporation, whose headquarters is in the United States.",
+              "Data and collection, outside this chain: the data and the collection are at GitHub, which belongs to Microsoft Corporation, whose headquarters is in the United States.",
             ],
             ["In your browser: nothing but the site itself. No font, no script, no image comes from another domain."],
           ],
@@ -1070,7 +1068,7 @@ export const methode: PageDeTexte = soignee({
   sources: [
     ["The detailed method, in Sovermap’s public repository."],
   ],
-  // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
+  // The page's last change (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
 });
 
@@ -1219,7 +1217,7 @@ export const confidentialite: PageDeTexte = soignee({
       "Brevo: its legal notice, its privacy policy and its general terms and conditions (version of 1 October 2025), including its data processing agreement and the list of its sub-processors.",
     ],
   ],
-  // 30/11/2026: as the French: what Vercel's documents say of the logs (the reviews of PR 11). 01/12/2026: as the
+  // 30/11/2026: as the French: what Vercel's documents say of the logs. 01/12/2026: as the
   // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
   // budget leave the page).
   revision: REVISION_C7,
@@ -1239,12 +1237,12 @@ export const sources: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word with the date they were read, its robots.txt file, its limits, its attribution and the decision taken.",
+            "Each source has its entry in the project’s register, in Sovermap’s public repository: its producer, its address, what Sovermap takes from it, its licence or its terms quoted word for word, its robots.txt file, its limits, its attribution and the decision taken.",
           ],
         },
         {
           paragraphe: [
-            "A new source, or a change of decision, enters the register first, before any use. A site’s robots.txt file is read before any other request to it. An anti-bot protection is never circumvented: a file closed to bots is retrieved by hand, in an ordinary browser, and dated.",
+            "A new source, or a change of decision, enters the register first, before any use. A site’s robots.txt file is read before any other request to it. An anti-bot protection is never circumvented: a file closed to bots is never downloaded by a program.",
           ],
         },
       ],
@@ -1259,7 +1257,7 @@ export const sources: PageDeTexte = soignee({
               "Retained for checks only: it serves to verify, never to classify on its own; nothing from it is republished.",
             ],
             ["Set aside, sometimes for now: it is not used; its entry says why, and what it would take to reopen it."],
-            ["Pending: it requires a contact address or a manual retrieval."],
+            ["Pending: it requires a contact address or another step before any use."],
           ],
         },
       ],
@@ -1457,7 +1455,7 @@ export const planDuSite: PageDeTexte = soignee({
 });
 
 /**
- * The frequently asked questions in English (chantier 4, G.2): the French ones (lib/i18n/fr-textes.ts), question for
+ * The frequently asked questions in English: the French ones (lib/i18n/fr-textes.ts), question for
  * question, block for block and segment for segment; the day's figures are « donnee » segments read from the data.
  */
 const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
@@ -1866,7 +1864,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
 });
 
 /**
- * “Cite Sovermap” in English (chantier 4, G.4): the French page (lib/i18n/fr-textes.ts), segment for segment. The
+ * “Cite Sovermap” in English: the French page (lib/i18n/fr-textes.ts), segment for segment. The
  * reference of the day’s state is etat.json’s own, in French, marked as such on the page (WCAG 3.1.2).
  */
 export const citer: PageDeTexte = soignee({

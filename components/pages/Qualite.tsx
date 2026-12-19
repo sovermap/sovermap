@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { HistoriqueBarres } from "@/components/historique/Barres";
-import { EnTete, JoursRecents, Sources } from "@/components/qualite/Commun";
+import { EnTete, Sources } from "@/components/qualite/Commun";
 import { Details } from "@/components/qualite/Details";
 import { Reglettes } from "@/components/qualite/Reglettes";
 import { fraicheurDe } from "@/lib/donnees/fraicheur";
@@ -28,8 +28,8 @@ export function metadonneesQualite(langue: Langue): Metadata {
 }
 
 // The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
-// data is read: the page answers « not found ». Its form is the guards' scales (point 09, Q1 B, chosen by the owner on
-// 22/11/2026), then the figures of the day as term-value rows.
+// data is read: the page answers « not found ». Its form is the guards' scales,
+// then the figures of the day as term-value rows.
 export async function PageQualite({ langue }: PropsPage) {
   const t = dictionnaire(langue).qualite;
   const lu = await lecteur.etat();
@@ -56,7 +56,10 @@ export async function PageQualite({ langue }: PropsPage) {
   const copies = lu.statut === "ok" ? copiesDatees(lu.donnees.brut) : [];
   return (
     <Coque langue={langue} traduction="/qualite">
-      <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]} />
+      <FilAriane
+        langue={langue}
+        miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}
+      />
       <h1 className="titre-page">{t.titre}</h1>
       <p className="chapo">{t.chapo}</p>
       {q === null || f === null ? (
@@ -67,7 +70,6 @@ export async function PageQualite({ langue }: PropsPage) {
           <Reglettes q={q} f={f} langue={langue} />
           <Details q={q} langue={langue} />
           <HistoriqueBarres serie={serie} langue={langue} />
-          <JoursRecents q={q} langue={langue} />
           <Sources q={q} copies={copies} maintenant={heure} langue={langue} />
         </>
       )}

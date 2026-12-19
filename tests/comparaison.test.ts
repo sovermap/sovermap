@@ -1,4 +1,4 @@
-// « Comparer deux ministères » (R13; brief of chantier 3, E.3): which pair an address names, and each side's facts.
+// « Comparer deux ministères » (R13): which pair an address names, and each side's facts.
 import { describe, expect, it } from "vitest";
 import { coteDe, paireDe, PREMIERES_SOCIETES } from "@/lib/donnees/comparaison";
 import type { DomaineServi, Ministere } from "@/lib/donnees/ministeres";
@@ -47,8 +47,8 @@ describe("one side of the comparison", () => {
     expect(cote.categories.get("hors d'Europe")).toBe(2);
     expect(cote.categories.get("non déterminé")).toBe(1);
     expect(cote.societes).toHaveLength(PREMIERES_SOCIETES);
-    // Companies only, most first, then by name: the unknown operator is no company, and never takes a place (the review
-    // of PR 7: at a tie it came first, and pushed a company out).
+    // Companies only, most first, then by name: the unknown operator is no company, and never takes a place (at a tie
+    // it came first, and pushed a company out).
     expect(cote.societes.map((s) => [s.societe, s.domaines])).toEqual([
       ["deux", 3],
       ["un", 2],

@@ -29,7 +29,7 @@ const fermee = (chemin: string) => correspond(chemin) !== false;
 /** The door's target, as a name: no file, folder or route may ever carry it. */
 const CIBLE = CHEMIN_FERME.slice(1);
 
-describe("the production door (brief of chantier 2, A.6)", () => {
+describe("the production door", () => {
   it("opens only on the exact value SITE_PUBLIC=open", () => {
     expect(sitePublic({ SITE_PUBLIC: "open" })).toBe(true);
     for (const valeur of [undefined, "", "OPEN", "open ", " open", "1", "true", "yes", "closed", "ouvert"]) {
@@ -67,7 +67,7 @@ describe("the production door (brief of chantier 2, A.6)", () => {
     }
     const config = (await import("../next.config")).default;
     expect(await config.rewrites?.()).toEqual({ beforeFiles: reecritures(), afterFiles: [], fallback: [] });
-    // The merged pages' redirects (chantier 5, F) exist behind an open door only: none says a page ever existed.
+    // The merged pages' redirects exist behind an open door only: none says a page ever existed.
     expect(await config.redirects?.()).toEqual(redirections());
     expect(redirections({})).toEqual([]);
     expect(reecritures({})).toEqual([
@@ -216,7 +216,7 @@ describe("the production door (brief of chantier 2, A.6)", () => {
   it("keeps every sign of data out of the dictionaries the browser receives (scan:build, 22/11/2026)", () => {
     // The browser's components import lib/i18n/navigateur.ts (with format.ts; plan K), which takes its words from
     // lib/i18n/fr.ts and lib/i18n/en.ts: their whole text is in the files served whatever the door. Words that name the
-    // data live in modules only the server reads (fr-donnees.ts, en-donnees.ts; the fresh review of PR 23).
+    // data live in modules only the server reads (fr-donnees.ts, en-donnees.ts).
     for (const fichier of [
       "lib/i18n/fr.ts",
       "lib/i18n/en.ts",
@@ -245,7 +245,7 @@ describe("the folder of the search index (the 500 of 05/12/2026 on Vercel)", () 
   });
 });
 
-describe("an encoded segment (the fresh audit of the whole site, G.9)", () => {
+describe("an encoded segment", () => {
   // The French rule and the English one (plan K): the same families, after /en.
   const regles = [REECRITURE_ENCODEE, REECRITURE_ENCODEE_ANGLAISE].map((r) =>
     getPathMatch(r.source, { strict: true, removeUnnamedParams: true }),

@@ -1,4 +1,4 @@
-// A low-level DNS client (plan § 9, brief B.2): it reads what Node's resolver hides — the owner name of every record,
+// A low-level DNS client (plan § 9): it reads what Node's resolver hides — the owner name of every record,
 // the AD flag (answer validated by DNSSEC), the response code, the TTL — over UDP, and over TCP when the answer is
 // truncated. Wire format by dns-packet (MIT). Personal fields are dropped as soon as they are read (methode § 7):
 // the RNAME of a SOA, the CAA properties other than « issue » and « issuewild », every TXT record but SPF.

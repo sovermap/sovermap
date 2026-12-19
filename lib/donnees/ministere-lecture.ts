@@ -1,5 +1,4 @@
-// How the server reads a ministry for its pages (D.2, R8) and for « Comparer deux ministères » (R13; brief of
-// chantier 3, E.3): the ministry of an address, then the company that serves each of its domains. Behind a closed door,
+// How the server reads a ministry for its pages (D.2, R8) and for « Comparer deux ministères » (R13): the ministry of an address, then the company that serves each of its domains. Behind a closed door,
 // nothing is read (lib/donnees/lecture.ts).
 import "server-only";
 import { fiche } from "@/lib/donnees/fiches";
@@ -27,8 +26,7 @@ export async function listeMinisteres(): Promise<Ministere[] | null | "indisponi
 
 /**
  * The ministry of an address: null when the day's index has none (or is not published yet); « indisponible » when the
- * index cannot be read or does not pass its checks, an error, never a « not found » kept by the CDN (the review of PR
- * 22).
+ * index cannot be read or does not pass its checks, an error, never a « not found » kept by the CDN.
  */
 export async function ministereDe(slug: string): Promise<Ministere | null | "indisponible"> {
   const liste = await listeMinisteres();
@@ -64,7 +62,7 @@ function servi(domaine: string, web: EnregistrementNom | null): DomaineServi {
 /**
  * Each domain of a ministry with the company that serves it, from the day's records (cached). A record that cannot be
  * read gives null (the page then answers an error, never « non déterminé » kept by the CDN); a record that is not
- * published stays « non déterminé » (the review of PR 22).
+ * published stays « non déterminé ».
  */
 export async function domainesServis(m: Ministere, date: string): Promise<DomaineServi[] | null> {
   const lire = (chemin: string) => lecteur.fichier(chemin);

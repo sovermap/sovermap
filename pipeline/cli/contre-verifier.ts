@@ -1,4 +1,4 @@
-// The cross-check of a published state by an independent path (brief C.9; docs/contre-verification.md), run from a
+// The cross-check of a published state by an independent path (docs/contre-verification.md), run from a
 // person's computer, never on the collection's runners: 30 domains drawn by strata (pipeline/contre-verification.ts),
 // then their layers asked again elsewhere:
 // - the web name's CNAME chain, the domain's name servers and mail exchangers, by the computer's own resolver (never
@@ -6,7 +6,7 @@
 //   that fails (a time limit, a server failure) makes its layer « non vérifiable », never « concorde »;
 // - the AS of the web name's IPv4 addresses by Team Cymru (DNS, card 24: 100 questions a day at most, counted in a file
 //   of the output folder for the whole day), kept for control only: the report says whether it agrees, never what it
-//   answers. RIPEstat is no longer asked: it rests on RIS, which the collection already uses (the review of C.9).
+//   answers. RIPEstat is no longer asked: it rests on RIS, which the collection already uses.
 //   These questions take the computer's resolver too, or, with --resolveur-cymru, one of the method's (Quad9 or
 //   Cloudflare), when the computer's fails on Team Cymru's zone (30/11/2026): the answer is Team Cymru's either way, and
 //   the report names the path;
@@ -111,7 +111,7 @@ const telechargeur = new Telechargeur({ agent: agentUtilisateur(process.env["npm
 
 /**
  * Team Cymru's questions of the day (UTC), kept in a file of the output folder: a second run the same day, with the
- * same folder, goes on counting, so that the day never exceeds the card's 100 questions (the review of C.9).
+ * same folder, goes on counting, so that the day never exceeds the card's 100 questions.
  */
 const jourUtc = new Date().toISOString().slice(0, 10);
 const fichierBudget = path.join(o.sortie, `questions-${jourUtc}.json`);
@@ -129,7 +129,7 @@ const REPONSES_VIDES = new Set(["ENODATA", "ENOTFOUND"]);
 /**
  * A DNS question by the computer's own resolver: its answer; an empty list when the name has no such data or does not
  * exist (an answer); null when the question failed (a time limit, a server failure, a refusal): its layer is then
- * « non vérifiable », never « concorde » (the review of C.9).
+ * « non vérifiable », never « concorde ».
  */
 async function demander<T>(question: () => Promise<T[]>): Promise<T[] | null> {
   await pause();
@@ -254,7 +254,7 @@ async function verifier(t: Tire, exploitants: Readonly<Record<string, Exploitant
     );
   }
   // One check of the AS per name, by Team Cymru only: RIPEstat rests on RIS, which the collection already uses to
-  // confirm its AS (the review of C.9).
+  // confirm its AS.
   const adresses = (await demander(() => resolveur.resolve4(web.nom))) ?? [];
   const publies = [...new Set(web.reseaux.map((r) => r.as))];
   const trouves: number[] = [];

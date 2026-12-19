@@ -1,4 +1,4 @@
-// Brief F.3: nothing published comes from a source kept « en contrôle seulement » in the registry (docs/sources.md: it
+// Nothing published comes from a source kept « en contrôle seulement » in the registry (docs/sources.md: it
 // checks, never classifies alone, and is never republished). Beside the canary of couches.test.ts (no value of RIS in
 // the network layer), three proofs:
 // - of the files the collection downloads, RIS's two tables are the only ones kept for control;

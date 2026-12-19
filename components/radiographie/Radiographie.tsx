@@ -42,7 +42,7 @@ const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice
 
 /**
  * A layer's verdict, « Niveau : confirmé, hors d'Europe »: when no category is established, the reason in a few words
- * stands for it (« maison mère non trouvée »), and « non déterminé » is never said twice (C.2 of chantier 5).
+ * stands for it (« maison mère non trouvée »), and « non déterminé » is never said twice.
  */
 function verdictDe(c: { niveau: Niveau; categorie: Categorie; raison: Raison | null }, m: Mots): string {
   const { t } = m;
@@ -105,7 +105,7 @@ const plage = (brute: string, t: Dictionnaire["radiographie"]) => {
   return debut !== undefined && fin !== undefined ? t.adresses.plage(debut, fin) : brute;
 };
 
-/** The class of a level's mark: the same three shapes on every layer (chantier 6, F.7). */
+/** The class of a level's mark: the same three shapes on every layer. */
 const CLASSE_DE_NIVEAU: Readonly<Record<Niveau, string>> = {
   confirmé: "niveau-confirme",
   probable: "niveau-probable",
@@ -121,7 +121,7 @@ function Couche(props: {
   date: string | null;
   niveau: Niveau | null;
   m: Mots;
-  /** Where the source is explained: its words become a link to it (E.3 of chantier 5). */
+  /** Where the source is explained: its words become a link to it. */
   lien?: string;
 }) {
   const { t, date, niveau } = props.m;
@@ -243,7 +243,7 @@ export function VueRadiographie({
   const lesSocietes = societes(exploitants);
   const meres = lesSocietes.map((so) => ({ so, mere: so.mere }));
   // The chain, from the site to the country of a seat (its forms: Chaine.tsx): each company's retained seat, the farther
-  // of its own and its ultimate parent's (ARRÊT 2), as the collection published it.
+  // of its own and its ultimate parent's, as the collection published it.
   const paysRetenus = [...new Set(lesSocietes.flatMap((so) => (so.paysRetenu === null ? [] : [pays(so.paysRetenu)])))];
   // The countries of the companies whose parent was not found: shown, never ranked (D.7, method 0.4).
   const paysSansMere = [
@@ -553,7 +553,7 @@ export function VueRadiographie({
                   <ul className="couche-liste">
                     {meres.map(({ so, mere }) => (
                       <li key={so.cle}>
-                        {/* The retained seat (the farther of the company's and its parent's: ARRÊT 2), then both seats
+                        {/* The retained seat (the farther of the company's and its parent's), then both seats
                           when they differ, or the parent left undetermined. */}
                         {so.categorie === "non déterminé" ? (
                           t.pays.societeSeule(pays(so.pays), so.mereCherchee === null ? null : date(so.mereCherchee))

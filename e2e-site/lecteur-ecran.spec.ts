@@ -2,7 +2,7 @@
 // dependency), loaded into the page, walks the whole accessibility tree, item after item, as a reader's « next » does.
 // What a person hears must hold: the skip link first, the four regions (banner, main navigation, main, footer), the
 // menus read as lists, one heading of level 1, and no link, button or image without a name. No real screen reader is
-// replaced: the owner's own phone checks the site at the opening (I.2).
+// replaced: a real phone checks the site at the opening.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
@@ -22,7 +22,7 @@ for (const chemin of PAGES) {
     browserName,
   }, testInfo) => {
     // The virtual reader is loaded as a module from a blob address, which only Chromium's protocol runs: the reading
-    // order is proven there; a real screen reader on Firefox and Safari stays on the owner's list.
+    // order is proven there; a real screen reader on Firefox and Safari stays on the list of checks made by hand.
     test.skip(browserName !== "chromium", "le lecteur virtuel ne tourne que sous Chromium");
     await page.goto(chemin, { waitUntil: "load" });
     const phrases = await page.evaluate(async (code) => {

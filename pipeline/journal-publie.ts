@@ -1,6 +1,6 @@
 // The days of the journal already published (the « donnees » branch keeps them all, journal/AAAA/MM/AAAA-MM-JJ.json).
 // The state of the day lists them with its own, with their checksums: the site reads only what the state lists, so a
-// day left out of it would be shown nowhere (C.1 of chantier 5).
+// day left out of it would be shown nowhere.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 

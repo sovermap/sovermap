@@ -1,4 +1,4 @@
-// The Journal's Atom feed (point 13, § 10), for its route in each language (app/(fr)/journal/flux.xml, its English twin
+// The Journal's Atom feed, for its route in each language (app/(fr)/journal/flux.xml, its English twin
 // under /en): the latest published days, read from the day's data and shared an hour, like the sitemaps. The route
 // checks its address first; this module reads. Behind a closed door, the door answers 404 before the route.
 import "server-only";

@@ -1,4 +1,4 @@
-// The computer's menu (chantier 8, second round, the owner's choice of 17/12/2026): the pages of the open family unfold in a
+// The computer's menu: the pages of the open family unfold in a
 // column under its name, one key under the other, never in a band across the bar; the page does not move, Escape and a
 // click elsewhere close it.
 import { expect, test } from "@playwright/test";
@@ -79,8 +79,9 @@ test("menu de l'ordinateur : la recherche ne referme pas les volets de la page, 
 }, info) => {
   test.skip(telephone(info), "la barre de l'ordinateur");
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/");
-  const volet = page.locator(".atlas-globe-bloc details");
+  // A fold of the page's flow (the globe's note is a bubble that closes on a press outside, by design).
+  await page.goto("/territoires");
+  const volet = page.locator("details.carte-lire");
   await volet.locator("summary").click();
   await expect(volet).toHaveAttribute("open", "");
   await page.locator(".entete-recherche > button").click();

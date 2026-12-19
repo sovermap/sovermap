@@ -6,14 +6,14 @@ export type HeaderEntry = { key: string; value: string };
 export type SecurityHeaderOptions = {
   /** `next dev` needs eval (React refresh) and a websocket (HMR): allowed in development only. */
   development: boolean;
-  /** Search engines may index the site only when SITE_INDEXING is "open" (at launch, on the owner's decision). */
+  /** Search engines may index the site only when SITE_INDEXING is "open" (at launch). */
   indexing: boolean;
   /** The production door is open (SITE_PUBLIC is "open", at launch): HSTS then covers the subdomains too. */
   open: boolean;
 };
 
 /**
- * HSTS (MEGA C3, C.5, decision 3 of the owner's adviser): two years, the value Vercel already sends on a custom domain;
+ * HSTS: two years, the value Vercel already sends on a custom domain;
  * `includeSubDomains` from the launch only; never `preload`, which is slow to undo (an option of the maintenance guide).
  */
 export function hsts(open: boolean): string {
@@ -24,10 +24,10 @@ export function contentSecurityPolicy({ development }: Pick<SecurityHeaderOption
   const directives: [string, string[]][] = [
     ["default-src", ["'self'"]],
     // No nonce: pages are prerendered or cached and shared, so they cannot carry a per-request one. Next's own inline
-    // bootstrap scripts need 'unsafe-inline'; nothing else is allowed (no third-party script). Tried on 22/11/2026
-    // (brief D.5): experimental.sri puts an integrity on the external scripts only; without 'unsafe-inline', the inline
-    // RSC payloads gave 137 violations on 10 kinds of page (9 to 27 a page). Tried again on 29/11/2026 (MEGA C3, E.9;
-    // Next.js 16.4.6, the same options): 175 violations on 10 kinds of page. 'unsafe-inline' stays (SECURITY.md).
+    // bootstrap scripts need 'unsafe-inline'; nothing else is allowed (no third-party script). Tried on 22/11/2026:
+    // experimental.sri puts an integrity on the external scripts only; without 'unsafe-inline', the inline
+    // RSC payloads gave 137 violations on 10 kinds of page (9 to 27 a page). Tried again on 29/11/2026
+    // (Next.js 16.4.6, the same options): 175 violations on 10 kinds of page. 'unsafe-inline' stays (SECURITY.md).
     ["script-src", ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])]],
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:"]],

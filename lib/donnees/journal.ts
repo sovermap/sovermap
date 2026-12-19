@@ -41,7 +41,7 @@ export function joursPublies(etat: EtatPublie): string[] {
 }
 
 /**
- * The days of the journal's page, split in two (chantier 6, E.3): those that carry changes, listed in full (and a day whose file
+ * The days of the journal's page, split in two: those that carry changes, listed in full (and a day whose file
  * cannot be read, which must never hide), and the others (no change, the first day, a day of new rules with no certain
  * move), folded.
  */

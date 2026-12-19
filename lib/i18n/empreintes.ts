@@ -1,4 +1,4 @@
-// The fingerprint of every French text, kept beside its translation (chantier 8, H.5). tests/i18n-empreintes.test.ts
+// The fingerprint of every French text, kept beside its translation. tests/i18n-empreintes.test.ts
 // compares the fingerprints of today's French texts with `empreintes-fr.json`, written the last time the English was
 // read against the French: a French text that changed since then makes the test fail until the English is read again
 // and `npm run i18n:empreintes` is run. Pure: no server module, so that the test and the script share it.

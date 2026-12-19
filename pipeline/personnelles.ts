@@ -1,10 +1,10 @@
-// No personal data in what is published (brief F.3). The collection never reads the fields that would hold some (the
+// No personal data in what is published. The collection never reads the fields that would hold some (the
 // SOA's RNAME, the CAA's iodef, the registries' contacts, the people in charge listed by the directories); this guard
 // proves it, file by file, before anything is sent: an e-mail address, a « mailto: » or a « tel: » link stops the
 // publication. What it reports is masked, since the logs are public.
 
 // Any letter, accented or not, on each side, and the full-width at sign too (« ＠ »): a name in « mairie-évry.fr » or
-// written with « ＠ » is an address all the same (the fresh audit of the whole site, G.9).
+// written with « ＠ » is an address all the same.
 const ADRESSE = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 const LIEN = /\b(?:mailto|tel):[^\s"',;<>)]+/gi;
 
@@ -53,8 +53,7 @@ const TITRE = /^(?:(?:Dr|Pr)\.?|Docteur|Professeur|DOCTEUR|PROFESSEUR)\s/u;
 /**
  * A function after a civility written in full (« Monsieur le Préfet », « Madame la Directrice », « MONSIEUR LE
  * PREFET »): it names a post, never a person. A list, so that a surname that begins with Le or La (« M. Le Exemple »)
- * is never taken for one, and the civility in full, as a function is written: « M. Le Maire » may be a surname (the
- * second review of PR 19).
+ * is never taken for one, and the civility in full, as a function is written: « M. Le Maire » may be a surname.
  */
 const FONCTION =
   /^(?:Monsieur|Madame|Messieurs|Mesdames)\s+(?:le|la|les|l['’])\s*(?:pr[ée]fet|pr[ée]f[èe]te|sous-pr[ée]fet|sous-pr[ée]f[èe]te|maire|pr[ée]sident|pr[ée]sidente|vice-pr[ée]sident|vice-pr[ée]sidente|directeur|directrice|ministre|secr[ée]taire|recteur|rectrice|procureur|procureure|commissaire|haut-commissaire|s[ée]nateur|s[ée]natrice|d[ée]put[ée]|d[ée]put[ée]e|conseiller|conseill[èe]re|d[ée]l[ée]gu[ée]|d[ée]l[ée]gu[ée]e|chef|cheffe|inspecteur|inspectrice|gouverneur|ambassadeur|ambassadrice|consul|m[ée]diateur|m[ée]diatrice|d[ée]fenseur|d[ée]fenseure|premier|premi[èe]re|questeur|questeure|tr[ée]sorier|tr[ée]sori[èe]re|payeur|contr[ôo]leur|contr[ôo]leuse|adjoint|adjointe)(?![\p{L}-])/iu;

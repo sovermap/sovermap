@@ -34,16 +34,17 @@ export async function metadonneesRegion(
   if (!adressePropre(chemin(langue, `/regions/${cle}`), await searchParams).propre) return {};
   const code = codeDeAdresse(cle, "region");
   const region = code === null ? undefined : (await indexTerritoiresDuJour()).regions.get(code);
-  if (code === null || region === undefined) return {};
+  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
+  if (code === null || region === undefined) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletRegion(region.nom), langue),
-    description: t.descriptionPage(region.nom),
+    description: t.descriptionRegion(region.nom),
     alternates: alternatesDe(langue, adresseRegion(code, region.nom)),
     robots: robotsDe(true),
     openGraph: partageDe(
       "accueil",
       d.meta.titre(titreOnglet(t.ongletRegion(region.nom), langue)),
-      t.descriptionPage(region.nom),
+      t.descriptionRegion(region.nom),
       langue,
     ),
   };
@@ -109,7 +110,9 @@ export async function PageRegion({ langue, params, searchParams }: PropsPageA<"c
       <section className="releve" aria-labelledby="region-departements">
         <h2 id="region-departements">{t.departements}</h2>
         {/* A région of one département (overseas): the map gives the région, which counts its own council's sites too. */}
-        {departements.length === 1 && region.conseil.length > 0 ? <p className="releve-note">{t.regionUnique}</p> : null}
+        {departements.length === 1 && region.conseil.length > 0 ? (
+          <p className="releve-note">{t.regionUnique}</p>
+        ) : null}
         <table className="releve-table liste-releve" aria-labelledby="region-departements">
           <thead>
             <tr>

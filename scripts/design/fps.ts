@@ -1,7 +1,7 @@
 // Frames per second of the 3D, in real time (the films run on a virtual clock and say nothing of speed): Edge without
 // any window, GPU through Direct3D 11; computer 1707 × 799 at scale 1.5; phone: Pixel 9 profile, processor × 4.
 // 12 s of slow rotation after the scene is ready; the adaptive pixel density stays on, as for a visitor. With --pouce,
-// on the phone, a finger turns the globe to and fro during those 12 s (chantier 7, F.2).
+// on the phone, a finger turns the globe to and fro during those 12 s.
 //   npx tsx scripts/design/fps.ts [--pouce] <chemin>...        (pages that carry the globe)
 import { APPAREILS, adresse, attendreGlobe, ecrireMesures, lancerEdge, type Appareil } from "./commun";
 

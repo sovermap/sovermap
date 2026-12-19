@@ -9,7 +9,7 @@ type Option = { slug: string; nom: string };
 type Textes = { premier: string; second: string; bouton: string; choixVide: string };
 
 /**
- * The form of « Comparer deux ministères » (chantier 8, D.2): two closed lists of the day's ministries, no free input.
+ * The form of « Comparer deux ministères »: two closed lists of the day's ministries, no free input.
  * With JavaScript, « Comparer » goes straight to the page of the pair, which is prepared at build (the two addresses in
  * the order of their page), and the page of a pair is asked ahead as soon as both are chosen: the click shows it at once.
  * Without JavaScript the form is sent to the address that sends the pair to its page (app/…/comparer/aller). The page

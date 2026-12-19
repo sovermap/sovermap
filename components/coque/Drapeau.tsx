@@ -1,7 +1,7 @@
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * The flag of a language's country, drawn inline (chantier 8, E.1, point 3): Windows does not draw the flag emoji, and an
+ * The flag of a language's country, drawn inline: Windows does not draw the flag emoji, and an
  * image would be one more file. France for the French, the United Kingdom for the English, both in a box of the height of
  * the text next to them, a hairline round them so the white of each stays read on the page's grey. Decorative: the
  * language's name is said in words beside it. The colours are tokens (app/globals.css), kept in forced colours.

@@ -1,4 +1,4 @@
-// Who publishes Sovermap (brief of chantier 3, F.1; decision C3-1, changed by the owner on 01/12/2026, point 05): a
+// Who publishes Sovermap: a
 // private individual, publishing as a non-professional, named on the legal notices only (lib/editeur-nom.ts), whose
 // address and telephone stay private (LCEN, article 1-1, II): their full identity is held by the host (C.11, done).
 // Nothing personal is ever in the repository.

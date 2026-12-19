@@ -1,4 +1,4 @@
-// The measurement point's pilot script (brief B.4): it never runs outside GitHub's runners (never on the owner's PC),
+// The measurement point's pilot script: it never runs outside GitHub's runners (never on a personal computer),
 // and it asks only through the project's polite downloader, within its time limits. No network: the script stops at
 // its first check, and a missing input would stop it before any request.
 import { spawnSync } from "node:child_process";

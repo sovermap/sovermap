@@ -7,7 +7,7 @@ import { attendrePlaques } from "./plaques";
 import { PAGES } from "./pages";
 import { telephone } from "./appareil";
 
-// The pages read at 360 px as on a computer (chantier 6, E.3 and F.9): no serious or critical axe violation on every kind
+// The pages read at 360 px as on a computer: no serious or critical axe violation on every kind
 // of page at 360 px; a number never parted from its unit by a line; a long name in a title runs to three lines at most and
 // is never cut; the labels of the menu never run onto a second line. The made-up published state, the door open.
 

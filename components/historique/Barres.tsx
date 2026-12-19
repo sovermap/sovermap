@@ -5,9 +5,9 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * The history of the figure (owner's decision of 04/12/2026: nothing on the home page): a section of the Quality page.
- * One bar for each comparable day on one scale that starts at zero, with its graduations and its dates under it
- * (chantier 7, G.3); the figure of the first and of the last bar written large, in the accent (« outside the EU »); one
+ * The history of the figure (nothing on the home page): a section of the Quality page.
+ * One bar for each comparable day on one scale that starts at zero, with its graduations and its dates under it;
+ * the figure of the first and of the last bar written large, in the accent (« outside the EU »); one
  * sentence says how far the figure has moved; the reader aloud gets every value in a list. A day that is missing has no
  * bar and no mark, and nothing is hatched. One sentence says what the days have in common (the method is the one the
  * published file gives). With a single comparable day, the section shows its figure and says so, without a chart. Rendered by the server,

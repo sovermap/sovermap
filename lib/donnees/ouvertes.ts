@@ -1,4 +1,4 @@
-// The open data's page (brief F.1): what the day's published state says of its open files, checked at the border, and
+// The open data's page: what the day's published state says of its open files, checked at the border, and
 // the addresses of those files in the « donnees-courant » release. Pure: the page and the tests share it.
 import type { EtatPublie } from "@/lib/donnees/lecture";
 

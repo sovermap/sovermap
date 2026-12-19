@@ -1,4 +1,4 @@
-// B.1 and B.3 of chantier 5: the resting view stays on Europe, a zoomed view never leaves France out, and the static
+// The resting view stays on Europe, a zoomed view never leaves France out, and the static
 // first image has everything the live scene shows.
 import { describe, expect, it } from "vitest";
 import { surSphere, type Fil } from "../components/globe/geo";

@@ -1,4 +1,4 @@
-// The English words of the open data's Table Schema (F.15 of chantier 4): the descriptions stay in French in
+// The English words of the open data's Table Schema: the descriptions stay in French in
 // `description`, and each field and each resource carries its English translation in `description_en`. One entry for
 // every field of pipeline/ouvertes.ts: a test refuses a field without its English description.
 
@@ -22,12 +22,12 @@ export const DESCRIPTIONS_EN: Record<"domains" | "operators" | "ministries" | "c
     parent_countries:
       "The countries of the headquarters of these parent companies, in the same order, separated by “;”; an empty element when the parent company is not established.",
     retained_countries:
-      "The countries of their retained headquarters (for each one, the farther of its own headquarters and its ultimate parent company's: decision of ARRÊT 2, method 0.3), in the same order, separated by “;”; an empty element when it is not established (parent company unknown).",
+      "The countries of their retained headquarters (for each one, the farther of its own headquarters and its ultimate parent company's: method 0.3), in the same order, separated by “;”; an empty element when it is not established (parent company unknown).",
     unknown_networks: "The number of networks (AS) of the web name whose operator is not in Sovermap's referentials.",
     category:
-      "The category of the web layer, by the rule of the figure (D1 as modified by C2-4, method 0.3): the farthest among the retained headquarters of its operators (for each one, the farther of its own headquarters and its ultimate parent company's): france, eu_outside_france (European Union outside France), europe_outside_eu, outside_europe or undetermined.",
+      "The category of the web layer, by the rule of the figure (method 0.3): the farthest among the retained headquarters of its operators (for each one, the farther of its own headquarters and its ultimate parent company's): france, eu_outside_france (European Union outside France), europe_outside_eu, outside_europe or undetermined.",
     outside_eu:
-      "True if at least one operator of the web layer has its headquarters, or its ultimate parent company has its own, outside the European Union (rule C2-4, method 0.3); empty if it is not determined.",
+      "True if at least one operator of the web layer has its headquarters, or its ultimate parent company has its own, outside the European Union (method 0.3); empty if it is not determined.",
     level: "The level of confidence: confirmed (two sources per layer), probable (one source) or undetermined.",
     undetermined_reason:
       "Why the category of the web layer is undetermined (method 0.4): parent_not_found (the company is known, its parent company was searched for and not found), operator_unknown (a network is linked to no company), addresses_incomplete, no_address, resolvers_disagree or too_few_sources; empty when it is determined or when the web name does not answer.",
@@ -51,7 +51,7 @@ export const DESCRIPTIONS_EN: Record<"domains" | "operators" | "ministries" | "c
     parent: "The key of its ultimate parent company; empty if it is not established.",
     parent_country: "The country of the headquarters of the ultimate parent company.",
     retained_country:
-      "The country of its retained headquarters: the farther of its own and its ultimate parent company's (decision of ARRÊT 2); empty when it is not established (parent company unknown).",
+      "The country of its retained headquarters: the farther of its own and its ultimate parent company's; empty when it is not established (parent company unknown).",
     category: "The category of its retained headquarters (see sovermap-domains, field category).",
     chain:
       "The keys of the companies above it, from its direct parent to its ultimate parent company, separated by “;”.",

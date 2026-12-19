@@ -1,9 +1,9 @@
 // Deletes ONE deployment of the project sovermap by its id, after checking through Vercel's API that the linked project
-// is sovermap and that the deployment belongs to it (the owner's rule: one by one, by their id, never
-// « vercel remove sovermap »). Prints codes and checks only; an error, by its code only (never a path).
+// is sovermap and that the deployment belongs to it (one by one, by their id, never « vercel remove sovermap »). Prints
+// codes and checks only; an error, by its code only (never a path).
 //   - A PREVIEW (once checked, or cancelled, or failed): never the production, neither its target nor one of its
 //     addresses among its aliases, as recorded and as they are now.
-//   - With --ancienne-production, an OLD PRODUCTION deployment (the owner's rule of 09/12/2026, authorisation 45): never
+//   - With --ancienne-production, an OLD PRODUCTION deployment (the rule of 09/12/2026): never
 //     the current production nor the three successful ones before it (the way back in an emergency), never one that
 //     still carries an address now (read from Vercel; the addresses a record keeps from the past do not count).
 // From the repository's root, with the project's token in .env.local (never shown):

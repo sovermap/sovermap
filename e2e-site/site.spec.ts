@@ -70,7 +70,7 @@ test("le nom de l'éditeur n'est que sur les mentions légales, en français et 
   for (const [chemin, ligne] of mentions) {
     const reponse = await page.goto(chemin);
     expect(await page.locator("main").innerText(), chemin).toContain(ligne);
-    // Out of the indexes by its header too (the fresh review of PR 16), indexing open.
+    // Out of the indexes by its header too, indexing open.
     expect(reponse?.headers()["x-robots-tag"], chemin).toBe("noindex, follow");
     // Never in its metadata, wherever Next.js streams them (in the head or the body): title, description, social cards,
     // canonical address, structured data.
@@ -153,7 +153,7 @@ for (const [chemin, titre] of PAGES) {
     expect(reponse?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
     await expect(page.locator("h1")).toHaveCount(1);
-    // The brand leads the home's title and heading (chantier 6, H.1); the other pages end with it.
+    // The brand leads the home's title and heading; the other pages end with it.
     if (chemin === "/") {
       await expect(page).toHaveTitle(/^Sovermap — /);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Sovermap\s+—/);
@@ -378,6 +378,40 @@ test("site complet : un domaine que l'état du jour ne publie pas répond 404", 
   expect(reponse?.status()).toBe(404);
 });
 
+// A 404 page never carries an index rule: the one Next writes is `noindex`, and a second tag saying « index, follow » would
+// contradict it. An address that no route serves has that one tag alone; a page that finds nothing may carry another
+// « noindex » rule beside it, never an « index » one.
+test("site complet : l'adresse qu'aucune route ne sert (404) ne porte qu'une balise robots, noindex", async ({
+  page,
+}) => {
+  for (const chemin of ["/page-qui-n-existe-pas", "/en/page-qui-n-existe-pas"]) {
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status(), chemin).toBe(404);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveAttribute("content", "noindex");
+  }
+});
+
+test("site complet : une page qui ne trouve rien (404) ne porte jamais une règle index", async ({ page }) => {
+  for (const chemin of [
+    "/radiographie/inconnu.example",
+    "/en/radiographie/mairie.example",
+    "/societes/inconnu",
+    "/en/societes/inconnu",
+    "/regions/99-inconnue",
+    "/departements/99-inconnu",
+    "/ministeres/inconnu",
+  ]) {
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status(), chemin).toBe(404);
+    const regles = await page
+      .locator('meta[name="robots"]')
+      .evaluateAll((l) => l.map((m) => m.getAttribute("content")));
+    expect(regles.length, chemin).toBeGreaterThan(0);
+    for (const regle of regles) expect(regle, chemin).toMatch(/^noindex/);
+  }
+});
+
 test("site complet : un site servi par la filiale américaine d'un groupe français montre ses deux sièges (C2-4)", async ({
   page,
 }) => {
@@ -426,7 +460,7 @@ test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territo
   expect((await request.get("/groupements/123456789-inconnu")).status()).toBe(404);
 });
 
-// The fresh audit of the whole site (G.9): each page and view rendered on demand has one address, so that the CDN keeps
+// Each page and view rendered on demand has one address, so that the CDN keeps
 // one entry for it, never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded:
 // a 308 to the clean address; a page of a list past its end: a 307. A segment that is not one of the site's: « not
 // found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here (pieges-connus.md, 92).
@@ -447,7 +481,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
   // What the day's data decides is a 307, never read as final by a search engine: a page of a list past its end, a ministry
-  // the day's list does not have (the review of PR 9).
+  // the day's list does not have.
   for (const [sale, propre] of [["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"]] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(307);
@@ -455,7 +489,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
   expect((await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 })).status()).toBe(200);
-  // A page or a file prepared at build ignores the query: the same answer, from the same file (chantier 7, B.1).
+  // A page or a file prepared at build ignores the query: the same answer, from the same file.
   for (const [sale, propre] of [
     ["/?fbclid=essai", "/"],
     ["/qualite?utm_source=essai", "/qualite"],
@@ -501,7 +535,7 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
   await expect(lien).toHaveAttribute("href", "/territoires");
 });
 
-// The figure's history is on the Quality page only (owner's decision of 04/12/2026: nothing on the home page).
+// The figure's history is on the Quality page only (nothing on the home page).
 test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en français et en anglais", async ({
   page,
 }) => {
@@ -585,7 +619,7 @@ test("site complet : la recherche de l'accueil n'écrit rien pendant que son ind
   await expect(page.locator(".recherche-resultats")).toContainText("service.example");
 });
 
-// « Citer cette page » (point 13, § 10): each kind of record gives its title, the date of its data and its address.
+// « Citer cette page »: each kind of record gives its title, the date of its data and its address.
 test("citer : une Radiographie, un ministère, une société et un pays donnent la date de leurs données et leur adresse", async ({
   page,
 }) => {
@@ -673,7 +707,7 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   await expect(page.getByLabel(t.premier)).toHaveValue("ministere-de-l-exemple");
 });
 
-// The pages of « Comparer » are prepared at build, one for each pair in the order of its two addresses (chantier 8, D.2):
+// The pages of « Comparer » are prepared at build, one for each pair in the order of its two addresses:
 // any other address is « not found », the old address with its query leads to the page of its pair, and the form works
 // without JavaScript too, through the answer that puts the pair in order.
 test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancienne adresse et le formulaire sans script y mènent", async ({
@@ -728,7 +762,7 @@ test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancie
   }
 });
 
-// The Journal's Atom feed (point 13, § 10): served as Atom, well formed, announced by the journal's page.
+// The Journal's Atom feed: served as Atom, well formed, announced by the journal's page.
 test("flux : le journal a un flux Atom bien formé, annoncé par sa page", async ({ page, request }) => {
   const reponse = await request.get("/journal/flux.xml");
   expect(reponse.status()).toBe(200);
@@ -751,7 +785,7 @@ test("flux : le journal a un flux Atom bien formé, annoncé par sa page", async
   await expect(page.getByRole("link", { name: fr.journal.flux.lien })).toHaveAttribute("href", "/journal/flux.xml");
 });
 
-// « Partager » (point 13, § 10): the browser's own share sheet only; no button without one.
+// « Partager »: the browser's own share sheet only; no button without one.
 test("partager : le bouton n'apparaît qu'avec la feuille de partage du navigateur, et lui passe l'adresse de la page", async ({
   context,
 }) => {
@@ -782,7 +816,7 @@ test("partager : le bouton n'apparaît qu'avec la feuille de partage du navigate
   expect(partages[0]?.url).toMatch(/[/]radiographie[/]service[.]example$/);
 });
 
-// Printing a Radiographie (point 13, § 10): the layers and the reference, without the header, the modes or the footer.
+// Printing a Radiographie: the layers and the reference, without the header, the modes or the footer.
 test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de page, ses couches et sa référence gardées", async ({
   page,
   browserName,
@@ -801,7 +835,7 @@ test("impression : une Radiographie s'imprime sans en-tête, modes ni pied de pa
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: no cookie, nothing in localStorage,
 // sessionStorage or IndexedDB. Proved on every kind of page, then after what a visitor does: the menu (on a phone), the
-// globe, the search and its result, the Expert mode (the owner's correction 7 at point 17).
+// globe, the search and its result, the Expert mode.
 test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de page", async ({
   page,
   context,
@@ -845,7 +879,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await rienEcrit("après la descente de la carte des territoires et la recherche d'une commune");
 });
 
-// The pages of answers (chantier 4, G.2): the frequently asked questions and « Citer Sovermap » name figures of the day
+// The pages of answers: the frequently asked questions and « Citer Sovermap » name figures of the day
 // by key; each is read from the day's data, so it is the one the Atlas shows, in each language; and each question has its
 // anchor and its answer.
 test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas, lus dans les données", async ({
@@ -888,7 +922,7 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
   }
 });
 
-// The glossary and the credits are sections of two other pages (chantier 5, F): their old addresses, in both languages,
+// The glossary and the credits are sections of two other pages: their old addresses, in both languages,
 // answer a permanent redirect to the section (the site is built with the door open, as production is).
 test("anciennes adresses : le glossaire et les crédits mènent à leur section par une redirection permanente (301)", async ({
   request,

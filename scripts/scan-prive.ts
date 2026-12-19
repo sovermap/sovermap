@@ -1,7 +1,7 @@
 // npm run scan:prive : refuses anything personal in what goes to GitHub.
 // Fails when a tracked file, or a commit absent from origin/main (the lines it adds, its message, its author and
 // committer) holds a personal path, the Windows user name, an e-mail address that is not allowed, a forbidden word or a
-// hash of the old repository, or is signed by anyone but the robot or one of GitHub's robots. The list lives in the
+// hash of an archived repository, or is signed by anyone but the robot or one of GitHub's robots. The list lives in the
 // folder `.prive/` at the root of the main working tree (ignored by Git, shared by the worktrees); in the CI, the job
 // « mots-interdits » reads it from its secret. Runs in `npm run check`, in the CI and in the local pre-push hook. It
 // never prints a private value.
@@ -78,7 +78,7 @@ function scanTrackedFiles(ctx: ScanContext): Finding[] {
   return findings;
 }
 
-/** No commit of the old repository in HEAD's history, whatever origin/main says (the review of the first commit). */
+/** No commit of an archived repository in HEAD's history, whatever origin/main says. */
 function scanOldHistory(ctx: ScanContext): Finding[] {
   if (ctx.liste === null) return [];
   const liste = ctx.liste;

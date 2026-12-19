@@ -1,4 +1,4 @@
-// Tests of the second opinion (chantier 6, C.2): the plan of the pass, its file, and its merge into the day's controls.
+// Tests of the second opinion: the plan of the pass, its file, and its merge into the day's controls.
 // Documentation names only (RFC 2606).
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";

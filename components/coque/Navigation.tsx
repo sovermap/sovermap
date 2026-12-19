@@ -24,12 +24,12 @@ function Liens({ liens, nomme }: { liens: readonly LienDeMenu[]; nomme?: string 
 }
 
 /**
- * The menu of the site (chantier 5, F; DESIGN.md § 9; chantier 8, second round: the computer's bar and the phone's full
- * screen, one art direction). A computer: the three families, Explorer, Comprendre, Données, each a native disclosure
- * that opens its pages under its name (no script; opening one closes the others; Escape closes it), then the search
- * (a key that opens the site's own search under the bar) and « FR · EN ». A phone: a lens and « Menu », which open one
- * full screen with the search first and the three families under it (MenuTelephone.tsx). Only one of the two is ever
- * shown, so only one navigation is ever read.
+ * The menu of the site (DESIGN.md § 9; the computer's bar and the phone's full screen, one art direction). A computer:
+ * the three families, Explorer, Comprendre, Données, each a native disclosure that opens its pages under its name (no
+ * script; opening one closes the others; Escape closes it), then the search (a key that opens the site's own search
+ * under the bar) and « FR · EN ». A phone: a lens and « Menu », which open one full screen with the search first and
+ * the three families under it (MenuTelephone.tsx). Only one of the two is ever shown, so only one navigation is ever
+ * read.
  */
 export function Navigation({ langue, bascule }: { langue: Langue; bascule: ReactNode }) {
   const d = dictionnaire(langue);

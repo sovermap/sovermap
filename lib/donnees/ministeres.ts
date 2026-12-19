@@ -18,7 +18,7 @@ export function estUnMinistere(nom: string): boolean {
  * A ministry's short name, for a narrow header: the official name without « Ministère de la », « Ministère des »,
  * « Ministère de l’ », « Ministère du » or « Ministère de », cut at its first comma, its « et des » made « et » (« Ministère de la Transition
  * écologique, de la Biodiversité… » gives « Transition écologique »). A name that does not start so (« Premier
- * ministre ») stays whole. The official name stays where the page names the ministry in full (chantier 8, D.2).
+ * ministre ») stays whole. The official name stays where the page names the ministry in full.
  */
 export function nomCourt(nom: string): string {
   const reste = nom.replace(/^Ministère (?:de la |de l['’]|des |du |de )/u, "");
@@ -68,7 +68,7 @@ export function lireMinisteres(valeur: unknown): Ministere[] | null {
 
 /** A domain as a ministry's page shows it: the company that serves its web name, the category of that company's seat. */
 export type DomaineServi = { domaine: string; societe: string | null; categorie: Categorie; motif?: Motif | null };
-/** Why a domain has no category, said apart in the words of the Radiographie (C.2 of chantier 5). */
+/** Why a domain has no category, said apart in the words of the Radiographie. */
 export type Motif = "mere-non-trouvee" | "exploitant-inconnu" | "ne-repond-pas";
 export type Ligne = Categorie | Motif;
 export type Groupe = { societe: string | null; nom: string | null; categorie: Categorie; domaines: string[] };

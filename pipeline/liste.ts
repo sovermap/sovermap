@@ -1,4 +1,4 @@
-// The reference list (brief B.1 and C.5): the official lists of public-sector domain names (DINUM), as clean copies
+// The reference list: the official lists of public-sector domain names (DINUM), as clean copies
 // in referentiels/listes/ (`name,type`, one per dated file), merged with the complements of the State's open sources;
 // every name keeps its provenance and its dates.
 import { domainToASCII } from "node:url";
@@ -50,7 +50,7 @@ export function nomValide(brut: string): string | null {
 /**
  * The types of the DINUM's list (its « type » column), as both dated copies give them. Any other value is dropped as it
  * is read: the column once held « Ajout Manuel » followed by a contributor's name, and Sovermap never keeps the name of
- * a contributor (brief § 0.2).
+ * a contributor.
  */
 export const TYPES_LISTE: ReadonlySet<string> = new Set([
   "APHP",

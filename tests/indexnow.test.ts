@@ -120,7 +120,7 @@ describe("the IndexNow script", { timeout: 60_000 }, () => {
     expect(tout.appels.filter((a) => a.methode === "POST").flatMap((a) => a.corps?.urlList ?? [])).toHaveLength(3);
     // A refusal of IndexNow turns the run red.
     expect(lancer(pages, {}, 403).code).toBe(1);
-    // So does a « wait » (429): the batches left are not sent, and the run says so (the review of PR 9).
+    // So does a « wait » (429): the batches left are not sent, and the run says so.
     const attendre = lancer(pages, { TOUT: "true" }, 429);
     expect(attendre.code).toBe(1);
     expect(attendre.sortie).toContain("à relancer plus tard");

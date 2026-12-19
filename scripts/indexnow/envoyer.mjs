@@ -1,4 +1,4 @@
-// IndexNow (brief of chantier 3, H.5): sends to the engines that share IndexNow the addresses of the site's sitemap
+// IndexNow: sends to the engines that share IndexNow the addresses of the site's sitemap
 // changed since yesterday (TOUT=true: every address, once, at the opening). Nothing is sent while the sitemap is empty:
 // the site closed to indexing (lib/porte.ts). Plain Node.js, no dependency, no token; it prints counts and HTTP codes.
 //   node scripts/indexnow/envoyer.mjs
@@ -23,7 +23,7 @@ const cle = cles[0].slice(0, -4);
 
 // At least one second between two requests to the same host, the site's and IndexNow's (CLAUDE.md), counted from one
 // start to the next on the monotonic clock: a timer may fire a few milliseconds early, so the wait loops until the
-// second has passed (the second review of PR 9).
+// second has passed.
 const derniere = new Map();
 async function attendreSonTour(adresse) {
   const hote = new URL(adresse).host;
@@ -67,7 +67,7 @@ for (const [i, lot] of lots(adresses).entries()) {
   if (verdict === "échec") echec = true;
   // Asked to wait (429): the batches left are not sent, and the run ends red. They go again only by hand (the opening's
   // « every address », or a run on the same day): the next evening's run sends the pages changed since its own day
-  // before, so a page left by this run is not sent again on its own (the reviews of PR 9).
+  // before, so a page left by this run is not sent again on its own.
   if (verdict === "plus tard") {
     console.log("IndexNow : le point d'entrée demande d'attendre ; les lots restants ne partent pas : à relancer plus tard.");
     echec = true;

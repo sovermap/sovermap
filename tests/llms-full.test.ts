@@ -1,4 +1,4 @@
-// Tests of /llms-full.txt (chantier 6, H.4): the main pages in one text, French then English, static, with no figure of
+// Tests of /llms-full.txt: the main pages in one text, French then English, static, with no figure of
 // the day and never the legal notices, which name the publisher. The route (app/llms-full.txt/route.ts) is a one-line
 // reader of lib/llms-full.ts: its own test below runs it.
 import { afterEach, describe, expect, it, vi } from "vitest";

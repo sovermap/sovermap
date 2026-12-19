@@ -47,7 +47,7 @@ describe("adressePropre", () => {
       propre: true,
     });
     const paire: Regles = { a: (v) => v, b: (v) => v };
-    // The keys in another order are another address at the CDN: a 308 to the order of the rules (the review of PR 9).
+    // The keys in another order are another address at the CDN: a 308 to the order of the rules.
     expect(adressePropre("/ministeres/comparer", { b: "y", a: "x" }, paire)).toMatchObject({
       adresse: "/ministeres/comparer?a=x&b=y",
       propre: false,

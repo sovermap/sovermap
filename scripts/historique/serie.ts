@@ -50,7 +50,7 @@ export function recalculerJours(
     }
     // The schema and the versions come first: an old state has neither the level of the company's seat nor the versions.
     if (e.schema === null || e.schema < 3) {
-      exclure(e.date, `schéma ${e.schema === null ? "inconnu" : e.schema} : les fiches n'ont pas le niveau du siège de la société (niveauSociete), la règle C2-4 ne se rejoue pas`);
+      exclure(e.date, `schéma ${e.schema === null ? "inconnu" : e.schema} : les fiches n'ont pas le niveau du siège de la société (niveauSociete), la règle du siège de la société ne se rejoue pas`);
       continue;
     }
     if (e.versions === null) {

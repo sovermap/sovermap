@@ -1,4 +1,4 @@
-// The SecNumCloud qualifications in force on a given day (brief C.4; referentiels/secnumcloud.json): a service is
+// The SecNumCloud qualifications in force on a given day (referentiels/secnumcloud.json): a service is
 // qualified from the start of its decision to its end, both days included; the day after its end, it disappears on its
 // own, with no hand to remove it (Outscale's qualification ends on 30/11/2026). Pure: the
 // collection and the site pass the day they describe.

@@ -1,7 +1,7 @@
 // Rendered colour of the globe, measured on the image: a page that carries the globe, on a computer (1707 × 799 at
 // scale 1.5), once the threads have traced themselves. The globe: the median of an ocean patch just south of its
 // centre (the view at rest looks at the North Atlantic); the page: its most frequent colour. Every shader converts its
-// colours to the screen (ARRÊT 2 ter), but the lit globe shows its own shading: the contrasts of the 3D are computed on
+// colours to the screen, but the lit globe shows its own shading: the contrasts of the 3D are computed on
 // this rendered colour (contrastes.ts reads it).
 //   npx tsx scripts/design/rendu-globe.ts <chemin>
 import { rmSync } from "node:fs";

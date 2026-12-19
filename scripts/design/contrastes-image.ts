@@ -1,4 +1,4 @@
-// WCAG 2.2 contrasts of texts, measured on the image (ARRÊT 2 ter): a page on a computer (1707 × 799 at scale 1.5);
+// WCAG 2.2 contrasts of texts, measured on the image: a page on a computer (1707 × 799 at scale 1.5);
 // with the globe, once its threads have traced themselves. For each element named on the command line: its background
 // is the most frequent colour of its box, its text the pixel of the box that stands out most against that background
 // (the core of the letters). Threshold: 4.5:1.

@@ -1,6 +1,6 @@
 "use client";
 
-// The one 3D scene of the site (DESIGN.md §8), proposal A of the globe (rule 0.4): a static first image drawn by the
+// The one 3D scene of the site (DESIGN.md §8), proposal A of the globe: a static first image drawn by the
 // server (the poster: the sphere, the land, the threads), the live WebGL scene that takes over, plates with the country
 // and its figure placed so that they never overlap, the zoom (wheel, pinch, buttons, double click), the click that opens
 // the country's page. The view of the session is kept for the next page (the language switch): the same globe, at once.
@@ -175,7 +175,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   });
 
   // After a click in the site the inline script does not run: the resting plates are placed here, before the first
-  // paint, and the page arrives whole (chantier 7, E.2).
+  // paint, and the page arrives whole.
   useLayoutEffect(() => {
     const conteneur = boite.current;
     if (conteneur && conteneur.dataset["pose"] !== "oui") poserLePoster(conteneur);
@@ -279,7 +279,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       mettreAJour(true);
     };
     // `fonts.ready` may settle before the fonts are asked for: the page is also measured at the very moment it is
-    // unveiled (its fonts are there then, components/design/PageEntiere.tsx), as the early script does (chantier 8, D.1).
+    // unveiled (its fonts are there then, components/design/PageEntiere.tsx), as the early script does.
     const racinePage = document.documentElement;
     const guetPolices = racinePage.hasAttribute("data-polices")
       ? new MutationObserver(() => {

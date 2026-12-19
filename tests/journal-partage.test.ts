@@ -1,4 +1,4 @@
-// The days of the journal's page, split in two (chantier 6, E.3): a day with changes stays listed, a day whose file cannot
+// The days of the journal's page, split in two: a day with changes stays listed, a day whose file cannot
 // be read never hides, the rest is folded.
 import { describe, expect, it } from "vitest";
 import { type Jour, partagerJours, sansListe } from "@/lib/donnees/journal";

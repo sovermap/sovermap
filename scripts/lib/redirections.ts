@@ -20,7 +20,7 @@ export async function ecartRedirection(
     }
     adresse = new URL(reponse.location, adresse).href;
     if (adresse === but) return saut <= 2 ? null : `${depart} : ${saut} sauts jusqu'à ${but}, pour deux au plus`;
-    // The origin reached at another page: the path was lost on the way (the review of PR 10).
+    // The origin reached at another page: the path was lost on the way.
     if (new URL(adresse).origin === new URL(but).origin) {
       return `${depart} : renvoyée vers ${adresse}, le chemin perdu (attendu : ${but})`;
     }
@@ -29,7 +29,7 @@ export async function ecartRedirection(
 }
 
 /**
- * An old address of a merged page (chantier 5, F): a permanent redirect (301) whose Location is the section that took
+ * An old address of a merged page: a permanent redirect (301) whose Location is the section that took
  * its place, on the same origin. Null when it is; otherwise what went wrong, in French.
  */
 export function ecartPageFusionnee(depart: string, attendu: string, reponse: Saut, origine: string): string | null {

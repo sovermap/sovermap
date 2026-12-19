@@ -71,7 +71,7 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
 }
 
 /**
- * The days a history may show side by side (owner's decision of 04/12/2026): only days measured with the same method and
+ * The days a history may show side by side: only days measured with the same method and
  * the same referentials. A day marked « rules changed » starts a new run (the days before it were measured otherwise), and
  * so does a change of the method's number; the days before the last start are left out, never filled in. A history
  * recalculated with the rules of today (scripts/historique/recalculer.ts) marks no day: all its days are comparable, and

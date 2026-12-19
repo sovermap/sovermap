@@ -62,7 +62,7 @@ export function calculerPlaques(e: EntreePlaques): SortiePlaques {
     // Facing the camera, and inside the round window of the globe (zoomed in, a country may leave it).
     const dedans = Math.hypot(q.x * w - w / 2, q.y * h - h / 2) < (Math.min(w, h) / 2) * 0.97;
     // « Facing » from 0.05: with France at the centre, the United States stand at the very edge of the globe (about 70 degrees
-    // away), and their plate stays on it (chantier 6, D.1) instead of leaving at the first grazing view.
+    // away), and their plate stays on it instead of leaving at the first grazing view.
     // A plate that is there while the globe is at rest stays, were its country a hair past the edge.
     const v = (dedans && q.face > 0.05) || (e.fige && e.memoire.has(f.code)) ? 1 : 0;
     visibilite.set(f.code, v);

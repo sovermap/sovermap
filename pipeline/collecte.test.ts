@@ -144,7 +144,7 @@ describe("the scheduling of a collection", () => {
     expect(r.questions.filter((q) => q === "ns1.hebergeur.example A")).toHaveLength(1);
     expect(resultat.hotes.get("mx.hebergeur.example")?.a).toEqual([{ adresse: "192.0.2.25", ttl: 300 }]);
     // A second half (B.8) never asks again a host the first one measured and that answered; a failed one, it asks
-    // again (the review of B.8: the name servers of a large host serve domains of both halves).
+    // again (the name servers of a large host serve domains of both halves).
     const ns1 = resultat.hotes.get("ns1.hebergeur.example");
     const mx = resultat.hotes.get("mx.hebergeur.example");
     if (ns1 === undefined || mx === undefined) throw new Error("hôtes manquants");
@@ -1156,7 +1156,7 @@ describe("the scheduling of a collection", () => {
 
   it("starts no pause after a trial's deadline, though the domains in flight end in failure past it", async () => {
     // The wall clock jumps past the deadline at the first question of p3, with 24 domains in flight; every question
-    // fails after it, so that a count of breaches would bring a pause (the review of PR 25).
+    // fails after it, so that a count of breaches would bring a pause.
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       const fin = Date.now() + 3_600_000;
@@ -1187,7 +1187,7 @@ describe("the scheduling of a collection", () => {
 
   it("opens no domain after a trial's deadline, though its task was taken before it", async () => {
     // The wall clock jumps past the deadline as p5's task, taken with 23 others, is about to open its domain (the brake
-    // is asked just before): p5 and the tasks after it never open (the review of PR 25: 507 domains opened past it).
+    // is asked just before): p5 and the tasks after it never open (507 domains opened past it).
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       const fin = Date.now() + 3_600_000;
@@ -1343,7 +1343,7 @@ describe("the scheduling of a collection", () => {
   });
 
   it("lets them go out at the pace the collection gives, 10 names per second here, never a fixed 25", async () => {
-    // collecter passes POLITESSE.nomsParSeconde to the pause (a one-line wiring, read in review: a whole collection's
+    // collecter passes POLITESSE.nomsParSeconde to the pause (a one-line wiring: a whole collection's
     // fake clock cannot show that pace among the others).
     const { horloge, avancer } = horlogeManuelle();
     const { base, envois } = baseNotee(horloge);
@@ -1387,8 +1387,8 @@ describe("the scheduling of a collection", () => {
   });
 
   it("starts a second half from the first's counts: the day keeps its pauses, never as many again (B.8)", async () => {
-    // The first half took the day's 3 pauses: the second one's first breach stops it, without a pause (the review of
-    // B.8: each half had its own 3 pauses). Its counts at the end are the day's.
+    // The first half took the day's 3 pauses: the second one's first breach stops it, without a pause (each half had
+    // its own 3 pauses). Its counts at the end are the day's.
     const { r, lignes } = await collecteEnPanne(domainesP(2_000), () => true, {
       urgenceDuJour: { pauses: 3, depassements: 0 },
     });

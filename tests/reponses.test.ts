@@ -1,4 +1,4 @@
-// Tests of the pages of answers (chantier 4, G.2): the questions and « Citer Sovermap » name the day's figures by key
+// Tests of the pages of answers: the questions and « Citer Sovermap » name the day's figures by key
 // (never by hand), the figures are read from the day's files by the functions of lib/donnees/ and written in the page's
 // language, each question has its anchor, and the two languages follow each other.
 import { createElement } from "react";
@@ -77,7 +77,7 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
       domaines: `1${NBSP}435`,
       auMoins: `10,7${NBSP}%`,
       probable: `6,3${NBSP}%`,
-      // Apart, as on the home page: never added to « maison mère non trouvée » (C.2 of chantier 5).
+      // Apart, as on the home page: never added to « maison mère non trouvée ».
       nonDetermine: `22,0${NBSP}%`,
       mereNonTrouvee: `3,0${NBSP}%`,
       ministeres: "2",
@@ -154,7 +154,7 @@ const PAGES: [string, PageDeTexte][] = [
   ["citer (en)", en.citer],
 ];
 
-describe("the pages of answers (chantier 4, G.2)", () => {
+describe("the pages of answers", () => {
   it("name only figures that exist, and the same ones in both languages", () => {
     for (const [nom, page] of PAGES) {
       for (const cle of donneesDe(page)) expect(CLES_DONNEES, `${nom} : ${cle}`).toContain(cle);
@@ -176,7 +176,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
   it("give each question its anchor, listed first, each link of the list leading to it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
       const [liste, ...suite] = page.sections;
-      // The glossary closes the page (chantier 5, F): a section of definitions, not a question.
+      // The glossary closes the page: a section of definitions, not a question.
       expect(suite.at(-1)?.ancre).toBe("glossaire");
       const questions = suite.slice(0, -1);
       expect(liste?.ancre).toBe("questions");
@@ -275,7 +275,7 @@ describe("the pages of answers (chantier 4, G.2)", () => {
     }
   });
 
-  it("have each a real address in the door's list, in both languages: probe:prod and the e2e tests ask them (brief A.6)", () => {
+  it("have each a real address in the door's list, in both languages: probe:prod and the e2e tests ask them", () => {
     const chemins = new Set(ADRESSES_PORTE.map((a) => a.chemin));
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes, fr.citer, en.citer]) {
       expect(chemins, page.chemin).toContain(page.chemin);

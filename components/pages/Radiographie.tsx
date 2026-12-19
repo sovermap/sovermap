@@ -61,7 +61,7 @@ export async function metadonneesRadiographie(
   const lu = etat.statut === "ok" ? await fiche((c) => lecteur.fichier(c), "domaines", domaine) : etat;
   const estDeLEtat = lu.statut === "ok" && deLEtat(lu.donnees);
   // Beyond the « État » perimeter, no English Radiographie: the page answers « not found ».
-  if (langue === "en" && !estDeLEtat) return {};
+  if (langue === "en" && !estDeLEtat) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletPage(domaine), langue),
     description: t.description(domaine),
@@ -98,7 +98,7 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
   const vue: Mode = valeurs.mode === "expert" ? "expert" : "simple";
   const lire = (c: string) => lecteur.fichier(c);
   // The three indexes do not depend on the domain's record: their reads start with it, so that a first visit waits for
-  // one round trip less (chantier 8, D.3). A read that fails is handled where the indexes are used, as before.
+  // one round trip less. A read that fails is handled where the indexes are used, as before.
   const lecturesIndex =
     etat.statut === "ok"
       ? Promise.all([lire("index/exploitants.json"), lire("index/as.json"), lire("index/ministeres.json")])
@@ -116,8 +116,8 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
     lecturesIndex,
   ]);
   // A read that failed, or an index that does not pass its checks, is an error, never kept by the CDN: it would show
-  // « non déterminé » or « aucun réseau » as facts. Only a file that does not exist yet stands for « not published »
-  // (the review of PR 22).
+  // « non déterminé » or « aucun réseau » as facts. Only a file that does not exist yet stands for « not
+  // published ».
   if ([web, societes, as, ministeres].some((l) => l.statut === "indisponible" || l.statut === "porte fermée")) {
     indisponible();
   }

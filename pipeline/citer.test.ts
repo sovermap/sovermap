@@ -15,7 +15,7 @@ import {
 } from "./citer";
 
 // The reference to cite: the door of the site, not the code, decides when the data say they are
-// published (the fresh review of the opening's branch, 01/12/2026).
+// published.
 describe("the reference to cite (I.3)", () => {
   it("says the data published only once the door of the site is open, and never for a trial", () => {
     expect(donneesPubliees({}, false)).toBe(false);
@@ -27,7 +27,7 @@ describe("the reference to cite (I.3)", () => {
     expect(donneesPubliees({ PORTE: "ouverte-indexee" }, true)).toBe(false);
     expect(porteOuverte({ PORTE: "ouverte-indexee" })).toBe(true);
     expect(porteOuverte({ PORTE: "fermee" })).toBe(false);
-    // Only the two open values the daily check accepts: a mistyped one never publishes (the third fresh review).
+    // Only the two open values the daily check accepts: a mistyped one never publishes.
     for (const faute of ["ouvertes", "ouverte-indexée", "ouverte ", "OUVERTE", "ouverte-indexee2", ""]) {
       expect(porteOuverte({ PORTE: faute }), faute).toBe(false);
     }
@@ -48,7 +48,7 @@ describe("the reference to cite (I.3)", () => {
   });
 });
 
-// The month's archive (the third fresh review of the opening): it follows the state it holds, and its CSV's first line
+// The month's archive: it follows the state it holds, and its CSV's first line
 // is what archives.yml reads to set the Release's flag.
 describe("the month's archive", () => {
   const ouverte = { PORTE: "ouverte-indexee" };

@@ -1,4 +1,4 @@
-// Tests of the descriptions that name something of the data (a ministry, a company, a domain; chantier 4, G.2): they take
+// Tests of the descriptions that name something of the data (a ministry, a company, a domain): they take
 // the words people search, and stay within the engines' length whatever the length of the name, in both languages (the
 // end-to-end tests try a short name only). A name past 45 characters is shortened in a description, never in its page.
 import { describe, expect, it } from "vitest";
@@ -55,6 +55,25 @@ describe("the description of a name", () => {
       expect(
         JSON.stringify([d.societes.titrePage("X"), d.societes.descriptionPage("X"), d.societes.titreMeta]),
       ).not.toMatch(/hébergés ou diffusés|hosted or delivered|hébergent ou diffusent|host or deliver/);
+    }
+  });
+
+  it("gives a region and a department of one name (the overseas ones) two descriptions, each saying its level, within the engines' length", () => {
+    for (const [langue, d] of [
+      ["fr", fr],
+      ["en", en],
+    ] as const) {
+      for (const nom of ["La Réunion", "Guadeloupe", "Martinique"]) {
+        const region = d.territoires.descriptionRegion(nom);
+        const departement = d.territoires.descriptionDepartement(nom);
+        expect(region, `${langue} : ${nom}`).not.toBe(departement);
+        expect(region).toMatch(/région|region/);
+        expect(departement).toMatch(/département|department/);
+        for (const description of [region, departement]) {
+          expect(description.length, `${langue} : ${nom}`).toBeGreaterThanOrEqual(50);
+          expect(description.length, `${langue} : ${nom}`).toBeLessThanOrEqual(180);
+        }
+      }
     }
   });
 

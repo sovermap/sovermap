@@ -3,17 +3,17 @@
 // The list itself is never in the repository: on the PC, the folder `.prive/` (ignored by Git); in the CI, the secret
 // PRIVE_MOTS. A result is a number or a place, never a value.
 
-/** A line of 40 hexadecimal characters is a hash of the old repository. */
+/** A line of 40 hexadecimal characters is a hash of an archived repository. */
 const EMPREINTE = /^[0-9a-f]{40}$/;
 /** A hexadecimal word of 7 to 40 characters, bounded by anything that is neither a letter nor a digit. */
 const HEXA = /(?<![\p{L}\p{N}])[0-9a-f]{7,40}(?![\p{L}\p{N}])/giu;
-/** Shorter entries are never searched (the comparison rule, B.1 point 2). */
+/** Shorter entries are never searched. */
 export const LONGUEUR_MIN = 4;
 
 /**
  * Reads a list: one entry per line; blank lines and « # » comments are skipped; « ~ » first marks a first name, a
  * common word or a word of the published data, searched outside the measured data only; a line of 40 hexadecimal
- * characters is a hash of the old repository (any case). Entries shorter than 4 characters are dropped.
+ * characters is a hash of an archived repository (any case). Entries shorter than 4 characters are dropped.
  * @param {string} texte
  * @returns {{ mots: { valeur: string, horsDonnees: boolean }[], empreintes: string[] }}
  */
@@ -66,9 +66,9 @@ export function compiler(liste) {
 }
 
 /**
- * The forbidden words (their numbers in the list, from 1) and the old repository's hashes found in one text. In measured
- * data (`donnees: true`), the words marked « ~ » are not searched; a hash always is (the rule's exception never holds
- * for a hash). Never a value.
+ * The forbidden words (their numbers in the list, from 1) and an archived repository's hashes found in one text. In
+ * measured data (`donnees: true`), the words marked « ~ » are not searched; a hash always is (the rule's exception
+ * never holds for a hash). Never a value.
  * @param {string} texte
  * @param {{ mots: { motif: RegExp, horsDonnees: boolean }[], prefixes: Set<string> }} compilee
  * @param {{ donnees?: boolean }} [options]
@@ -89,16 +89,15 @@ export function chercher(texte, compilee, options = {}) {
 }
 
 /**
- * Is this commit itself one of the old repository's (its full hash in the list)? A push that carries one would carry the
- * old history and its identities.
+ * Is this commit itself one of an archived repository's (its full hash in the list)? A push that carries one would
+ * carry that history and its identities.
  * @param {string} sha
  * @param {{ prefixes: Set<string> }} compilee
  */
 export const estCommitAncien = (sha, compilee) => /^[0-9a-f]{40}$/i.test(sha) && compilee.prefixes.has(sha.toLowerCase());
 
 /**
- * The one line a commit message may hold with GitHub's support address: Dependabot's sign-off, exactly (brief of
- * chantier 2, A.1). Assembled at run time, so that this file itself holds no full address.
+ * The one line a commit message may hold with GitHub's support address: Dependabot's sign-off, exactly. Assembled at run time, so that this file itself holds no full address.
  */
 export const SIGNATURE_DEPENDABOT = `Signed-off-by: dependabot[bot] <support${"@"}github.com>`;
 
@@ -116,12 +115,12 @@ export const sansSignatureDependabot = (message) =>
 export const CHEMIN_PERSONNEL = /[a-z]:[\\/]+users[\\/]|\/c\/users\//i;
 /**
  * An e-mail address: any letter, accented or not, and the full-width at sign too (« ＠ »), as in pipeline/personnelles.ts
- * and scripts/lib/private-scan.ts (the fresh audit of the whole site, G.9, and the review of PR 8).
+ * and scripts/lib/private-scan.ts.
  */
 const ADRESSE = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
 /**
- * Addresses that may appear anywhere: GitHub and Anthropic no-reply addresses, the project's own domain, examples.
+ * Addresses that may appear anywhere: no-reply addresses, the project's own domain, examples.
  * @param {string} adresse
  */
 export function adressePermise(adresse) {
@@ -180,7 +179,7 @@ export function lignesAjouteesParFichier(diff) {
   return [...parFichier.entries()].map(([fichier, lignes]) => [fichier, lignes.join("\n")]);
 }
 
-/** The copies of public referentials (DINUM's lists, the COG, the PSL…) are data (B.1, point 2). */
+/** The copies of public referentials (DINUM's lists, the COG, the PSL…) are data. */
 export const estDonneePublique = (/** @type {string} */ fichier) => fichier.startsWith("referentiels/");
 
 /**

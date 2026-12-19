@@ -3,14 +3,13 @@
 # (.github/workflows/ci.yml) so that each PR proves it on the runner: its launcher (« vercel ») and its native binary
 # for the runner (« @vercel/vc-native-linux-x64 »), two exact files of the npm registry, each checked by its pinned
 # SHA-512 before it is unpacked, as zizmor is in the CI. No npm, no lock, no install script, no secret: the production's
-# workflow runs this before any secret is given (the two reviews of PR 8: npx resolved its tree beside the token; a
-# lock carried 390 entries, 38 of them with known flaws, all for other systems; an optional package that failed to
-# install would have been downloaded again by the launcher, in the step that holds the token).
-# Unpacked where the launcher looks for its binary (vc.js, resolveTarget): <folder>/node_modules/vercel and
-# <folder>/node_modules/@vercel/vc-native-linux-x64; then « node <folder>/node_modules/vercel/dist/vc.js … ».
-# An update, by hand, in a PR of its own (Dependabot does not see these lines): the version, then each file's digest,
-# read from the registry (npm view vercel@<version> dist.integrity, the same for the native package: base64 of the
-# SHA-512, written here in hexadecimal).
+# workflow runs this before any secret is given (npx resolved its tree beside the token; a lock carried 390 entries, 38
+# of them with known flaws, all for other systems; an optional package that failed to install would have been downloaded
+# again by the launcher, in the step that holds the token). Unpacked where the launcher looks for its binary (vc.js,
+# resolveTarget): <folder>/node_modules/vercel and <folder>/node_modules/@vercel/vc-native-linux-x64; then « node
+# <folder>/node_modules/vercel/dist/vc.js … ». An update, by hand, in a PR of its own (Dependabot does not see these
+# lines): the version, then each file's digest, read from the registry (npm view vercel@<version> dist.integrity, the
+# same for the native package: base64 of the SHA-512, written here in hexadecimal).
 #   bash scripts/deploiement/cli-vercel.sh <folder>
 set -euo pipefail
 

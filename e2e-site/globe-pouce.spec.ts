@@ -1,4 +1,4 @@
-// The globe under a thumb (chantier 7, F.2; chantier 8, G.1): a drag across turns it at once, up or down scrolls the page, two
+// The globe under a thumb: a drag across turns it at once, up or down scrolls the page, two
 // fingers zoom it, with no mode to turn on, and a drag that starts on a country's plate or on a thread turns it just the same; its
 // buttons are at least 44 px. Phone only: the gestures come from Chromium's protocol, which goes through the browser's own gesture
 // recognition (touch-action included).
@@ -93,7 +93,7 @@ test("pouce : après un pincement, le doigt qui reste ne fait pas sauter le glob
   expect(new URL(page.url()).pathname, "aucune page ouverte").toBe("/");
 });
 
-// ---- G.1 (chantier 8): a drag that starts on a plate or a thread turns the globe, from its start to its end ----
+// ---- A drag that starts on a plate or a thread turns the globe, from its start to its end ----
 
 /** The first plate that is shown and that the finger would really touch at its centre. */
 async function unePlaque(page: Page): Promise<{ x: number; y: number; href: string | null }> {

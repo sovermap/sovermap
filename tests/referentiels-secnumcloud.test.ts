@@ -1,4 +1,4 @@
-// Tests of the SecNumCloud survey (brief C.4): the qualified services of the ANSSI's catalogue, dated, with the
+// Tests of the SecNumCloud survey: the qualified services of the ANSSI's catalogue, dated, with the
 // mandatory sentence of the method, and nothing that is only « being qualified »; a service linked to a company of the
 // referential only by its decision of qualification, read, and the Sirene register (C.4).
 import { readFileSync } from "node:fs";

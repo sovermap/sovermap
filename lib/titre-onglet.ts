@@ -1,4 +1,4 @@
-// The title of a tab, and of a search result (chantier 6, F.2): the name of the page first, and as much of what the page holds
+// The title of a tab, and of a search result: the name of the page first, and as much of what the page holds
 // as fits the 70 characters the engines show whole, the site's name and its dot included (« · Sovermap »).
 
 import { dictionnaire } from "@/lib/i18n/dictionnaire";

@@ -1,4 +1,4 @@
-// Tests of the démarches of the Observatoire (C.8; docs/sources.md, card 55): one dated edition, deposited by the owner,
+// Tests of the démarches of the Observatoire (C.8; docs/sources.md, card 55): one dated edition, deposited by hand,
 // with only what Sovermap takes of a démarche, never its marks.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,5 +1,5 @@
 // The rules of Vercel's firewall that are not the training robots' one: the challenge of the stale Chromes, always on,
-// and the emergency rule (b) (brief of chantier 3, E.7 and I.4), ready and disabled until an emergency: (b) refuse everything but the waiting
+// and the emergency rule (b), ready and disabled until an emergency: (b) refuse everything but the waiting
 // page and its files (lib/porte.ts), then, in the case I.4 names, the whole site. A request the firewall refuses costs
 // nothing; a 404 of the door does. With the training robots' rule (lib/robots-ia.ts),
 // they are the three custom rules of the Hobby plan. Their copies are in docs/referencement.md (a test keeps them equal).
@@ -21,7 +21,7 @@ export const MOTIF_PAGES_A_LA_DEMANDE =
   "^/(en/)?((radiographie|communes|groupements|societes|regions|departements)/|ministeres/comparer/aller)";
 
 /**
- * The challenge of the stale Chromes on those pages (chantier 7, B.1). A fleet claiming Chrome 140 to 154 asked about
+ * The challenge of the stale Chromes on those pages. A fleet claiming Chrome 140 to 154 asked about
  * 15,000 different pages in twelve hours (14/12/2026), each one computed for it alone. A challenge lets a person
  * through, with the technical cookie the privacy page names, and stops a program that does not run it. It replaces the
  * former emergency rule (a) in its slot: against a flood, Vercel's Attack Mode answers (docs/urgence.md, section 2).
@@ -31,7 +31,7 @@ export const REGLE_DEFI_CHROME = {
   description:
     "Quota : un Chrome 140 a 154 en forme reduite passe un defi sur les pages calculees a la premiere visite.",
   // Googlebot has a rare agent form with « X11 » and a Chrome version, which this pattern could catch: Google's robots never
-  // meet a challenge (chantier 8, B.2). « Not (Google's agent AND Google's network) » is two groups: not Google's agent,
+  // meet a challenge. « Not (Google's agent AND Google's network) » is two groups: not Google's agent,
   // or not Google's network. A client that only copies the agent comes from another network and is challenged.
   conditionGroup: [
     {
@@ -58,7 +58,7 @@ export const REGLE_URGENCE_PORTE = {
   description: "E.7 et I.4 : tout est refuse sauf la page d'attente et ses fichiers ; desactivee hors urgence.",
   // Google's robots pass here too, by their agent AND their network: Google drops an indexed address that answers a 403,
   // and an agent is written by the client, while a network that Google runs also carries other clients (a script hosted
-  // there). « Not (Google's agent AND Google's network) » is two groups (chantier 8, B.2). Known limit: the other engines
+  // there). « Not (Google's agent AND Google's network) » is two groups. Known limit: the other engines
   // (Bing, Apple, DuckDuckGo, Yandex, Qwant) share their networks with other clients (Microsoft's, Amazon's), so they
   // wait out the hours of an emergency; Vercel's Attack Mode, which lets verified robots through, is the other answer
   // (docs/urgence.md, section 2). The widened form of docs/urgence.md, section 3.1 (every path refused), has no exception.

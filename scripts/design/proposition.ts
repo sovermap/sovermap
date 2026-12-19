@@ -1,4 +1,4 @@
-// Films ONE proposal of a visual change (rule 0.4 of chantier 4: four proposals, one video each) from a route, on the
+// Films ONE proposal of a visual change (four proposals, one video each) from a route, on the
 // local production build (npm run build, then npx next start -p 3101, with SOVERMAP_DONNEES_LOCALES pointing at a copy
 // of the published data): a title card, the proposal on a 1920 × 1080 screen, a second card, then the same route on a
 // Pixel 7, in one H.264 video. Nothing of a browser, an account or a preview is ever in it: the images are the page's

@@ -1,6 +1,6 @@
-// The monthly archive's exact addresses (brief B.8, F.2): they come from the last day's measurement, and are given to a
+// The monthly archive's exact addresses: they come from the last day's measurement, and are given to a
 // published record only when they match it. A record held back by the hysteresis still shows an earlier day's
-// content: pairing it with today's addresses would mix two days (the code review of PR 6, finding 7).
+// content: pairing it with today's addresses would mix two days.
 import type { MesureNom } from "./mesure";
 import type { EnregistrementNom } from "./publication";
 import { adresseEnEntier } from "./reseau";

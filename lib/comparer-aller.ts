@@ -1,4 +1,4 @@
-// « Comparer deux ministères » (chantier 8, D.2): the way from two ministries chosen without JavaScript, or from an old
+// « Comparer deux ministères »: the way from two ministries chosen without JavaScript, or from an old
 // address with a query (« ?a=…&b=… »), to the page of their pair. The page itself is prepared at build; this is the one
 // answer that is computed when asked, and it reads no data: it checks that each address is written as a ministry's (letters
 // without accent, digits, « - »), puts the pair in the order of its page and sends there (a 307: the day's list decides

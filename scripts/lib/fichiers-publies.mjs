@@ -7,7 +7,7 @@ const UTF8_STRICT = new TextDecoder("utf-8", { fatal: true });
 /**
  * The text of some bytes, or null when they are not text that can be read for sure: a binary (a NUL byte in its first
  * 8,000 bytes), or bytes that are not valid UTF-8 nor UTF-16 with its byte order mark (an ANSI file of PowerShell 5.1
- * would decode with U+FFFD, and an accented word would then be missed: the reviews of PR 12). A real U+FFFD in valid
+ * would decode with U+FFFD, and an accented word would then be missed). A real U+FFFD in valid
  * UTF-8 stays readable.
  * @param {Uint8Array} octets
  * @returns {string | null}

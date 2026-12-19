@@ -27,7 +27,7 @@ export function metadonneesTerritoires(langue: Langue): Metadata {
 
 // The territories (D.2, decision C2-2): the map of France, with the one list of the régions beside it and the overseas
 // collectivities that it does not draw (in the order of their names: a list, never a ranking), each with its number of
-// domains. Nothing under the map (chantier 8, F). Behind a closed door, no data is read: « not found ».
+// domains. Nothing under the map. Behind a closed door, no data is read: « not found ».
 export async function PageTerritoires({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);

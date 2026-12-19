@@ -2,7 +2,7 @@
 // dependency of package.json (the site's and the collection's), with the licence its own package gives, and the
 // resolver the collection runs, whose image .github/workflows/collecte.yml pins, with its version. A package's version
 // is not written: it changes with every update Dependabot proposes, which would make every such PR fail the credits'
-// test (the review of PR 22); its name and its licence do not change with a patch. Only reads files.
+// test; its name and its licence do not change with a patch. Only reads files.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 

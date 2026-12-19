@@ -1,4 +1,4 @@
-// The site reads Sovermap's data (brief B.9, plan § 4 and § 11): by the server only, from the published branch
+// The site reads Sovermap's data: by the server only, from the published branch
 // « donnees » on raw.githubusercontent.com, never from the browser. Two caches, and both keep only what was read well:
 // - Next's data cache (`unstable_cache`: on Vercel, shared by the functions and kept across deployments): etat.json is
 //   read from GitHub at most every five minutes, every other file once per checksum, and the state of each day is kept under

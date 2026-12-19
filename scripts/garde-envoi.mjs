@@ -1,13 +1,13 @@
 // The local guard of every push, called by the Git hook « pre-push » with its arguments (the remote's name
 // and address) and its standard input (one line per reference: local ref, local sha, remote ref, remote sha). It refuses:
-//   - a branch proto/* (brief of chantier 2, § 0.2), sent or aimed at;
+//   - a branch proto/*, sent or aimed at;
 //   - an address that carries a credential; any address of the organization that is not exactly
 //     « https://github.com/sovermap/… » (another case, a port or SSH would push under a person's account);
 //   - a push to the organization unless the robot's credential helper is set exactly (an empty helper first, so that the
 //     personal account's credential manager never answers, then the robot's script);
 //   - in the WHOLE history that the pushed commit reaches, whatever the remote-tracking references say: a commit of the
-//     old repository (its hash in the list), an author or committer who is neither the robot nor one of GitHub's robots,
-//     and, toward the organization, more than one root;
+//     archived repository (its hash in the list), an author or committer who is neither the robot nor one of GitHub's
+//     robots, and, toward the organization, more than one root;
 //   - in the commits the target remote does not have: a forbidden word or an old hash in a message; in the lines they add
 //     (except on « donnees », whose contents are proven when the history is rebuilt and checked by the collection), a
 //     forbidden word, an old hash, a personal path or an e-mail address that is not allowed.
@@ -35,7 +35,7 @@ const [, , nomDistant = "", adresse = ""] = process.argv;
 const AIDE_ROBOT = '!bash "$USERPROFILE/.config/sovermap-app/git-credential-sovermap.sh"';
 const ORGANISATION = "https://github.com/sovermap/";
 const ZERO = /^0+$/;
-// Git's object replacements would show this guard a history that the push does not send (the third review).
+// Git's object replacements would show this guard a history that the push does not send.
 process.env["GIT_NO_REPLACE_OBJECTS"] = "1";
 
 /** @param {string[]} args */
@@ -56,7 +56,7 @@ const refuse = (raison) => {
 };
 
 // Configuration given on Git's command line (-c, --config-env) reaches the hook through these variables: it could put
-// back the personal account's credential manager after the robot's helper (the third review).
+// back the personal account's credential manager after the robot's helper.
 if (process.env["GIT_CONFIG_PARAMETERS"] || process.env["GIT_CONFIG_COUNT"]) {
   refuse("une configuration de git passée en ligne de commande (-c, --config-env)");
 }
@@ -123,7 +123,7 @@ for (const ligne of lignes) {
     refuse("un envoi qui ne vise ni un commit ni une étiquette annotée");
   }
   // The whole history the pushed commit reaches: its hashes and identities are cheap to read, and never skipped because
-  // a remote-tracking reference (of the old repository, or a renamed remote) already knows them.
+  // a remote-tracking reference (of an archived repository, or a renamed remote) already knows them.
   const historique = (essai("log", "--format=%H%x00%P%x00%an%x00%ae%x00%cn%x00%ce", shaLocal) ?? "")
     .split("\n")
     .filter((l) => l !== "");

@@ -1,4 +1,4 @@
-// What the territories' map is made of (chantier 4, 04/12/2026): the shares read from the index, the classes of the colour
+// What the territories' map is made of: the shares read from the index, the classes of the colour
 // scale, the search of a commune, and the state a page keeps for its other language.
 import { describe, expect, it } from "vitest";
 import { coderFragment, decoderFragment, FRAGMENT_MAX } from "@/components/territoires/etat-vue";
@@ -126,7 +126,7 @@ describe("the search of a commune", () => {
     expect(chercherCommunes(index!, "zzz")).toEqual([]);
   });
 
-  // The fresh review of PR 55: only the first place where the text occurs was looked at.
+  // Only the first place where the text occurs was looked at.
   it("finds a word that begins with the text even when the text first occurs inside an earlier word", () => {
     const autre = lireIndexCommunes({
       v: 1,

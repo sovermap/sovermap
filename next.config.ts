@@ -8,7 +8,7 @@ import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
-  // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA (the review of the first commit).
+  // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA.
   // With it, the commit of the data the pages were prepared from ("" outside the deployment's workflow).
   env: { SOVERMAP_VERSION: servedVersion(), SOVERMAP_REVISION: revisionDonnees() },
   poweredByHeader: false,
@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   // Switched off, so that Vercel's image service never answers before the production door (lib/porte.ts).
   images: { unoptimized: true },
   experimental: {
-    // Every build starts cold: a restored build cache once served a stale stylesheet in another project of the owner
+    // Every build starts cold: a restored build cache once served a stale stylesheet
     // (specs/001-sovermap/pieges-connus.md).
     turbopackFileSystemCacheForBuild: false,
     // Two root layouts, one per language (app/(fr)/, app/(en)/en/): an address no route serves, the closed door's
@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
       ...enTetesDeCache(),
     ];
   },
-  // The pages merged into another (chantier 5, F): a permanent redirect each, behind an open door only.
+  // The pages merged into another: a permanent redirect each, behind an open door only.
   async redirects() {
     return redirections();
   },

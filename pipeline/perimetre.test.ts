@@ -79,7 +79,7 @@ describe("the reference list", () => {
         "www.neuf.gouv.example",
       ],
     });
-    // A unit that has a reason keeps exactly its own (the review of C.8: the reasons compared are not empty).
+    // A unit that has a reason keeps exactly its own (the reasons compared are not empty).
     expect(sans.domaines.get("service.gouv.example")?.raisons.length).toBeGreaterThan(0);
     expect(avec.domaines.get("service.gouv.example")?.raisons).toEqual(
       sans.domaines.get("service.gouv.example")?.raisons,
@@ -106,7 +106,7 @@ describe("the reference list", () => {
     expect(avec.domaines.get("caisse.example")?.perimetre).toBe(sans.domaines.get("caisse.example")?.perimetre);
   });
 
-  it("names the démarches' edition, date and addresses in the day's rules (the review of C.8)", () => {
+  it("names the démarches' edition, date and addresses in the day's rules", () => {
     const edition15 = { date: "2026-10-20", hotes: ["a.service.example", "b.service.example"] };
     expect(cleDemarches(15, edition15)).toMatch(/^observatoire:15:2026-10-20:[0-9a-f]{12}$/);
     // The same addresses in another order: the same rules.
@@ -246,7 +246,7 @@ describe("the reference list", () => {
     }
   });
 
-  it("never sets aside a site the SIG lists as a technical tool, and only for that rule (point 09, Q3)", () => {
+  it("never sets aside a site the SIG lists as a technical tool, and only for that rule", () => {
     const avecSig = construireListe(
       [{ date: "2026-11-19", csv: "name,type\nmx.ambassade.example,\nmx.mairie.example,Commune\n" }],
       null,

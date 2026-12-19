@@ -14,14 +14,14 @@ import {
 import { fr } from "../lib/i18n/fr";
 import { origineDuSite } from "../lib/site";
 
-describe("the logo (A.5, the owner's choice of 20/11/2026)", () => {
+describe("the logo", () => {
   it("keeps the measured shape: the arc joins both dots, which sit on the circle, through the arc's top", () => {
     const { cy, rx, ry, px, py } = ellipseDeLArc();
     expect(Math.hypot(px, py)).toBeCloseTo(1, 10);
     expect(Math.atan2(-py, px) * (180 / Math.PI)).toBeCloseTo(ELEVATION_DES_POINTS, 10);
     expect(cy - ry).toBeCloseTo(-SOMMET_DE_L_ARC, 10);
     expect((px / rx) ** 2 + ((py - cy) / ry) ** 2).toBeCloseTo(1, 10);
-    // As measured on the owner's PNG: centre almost the circle's, wider than the circle, lower than it.
+    // As measured on the project's PNG: centre almost the circle's, wider than the circle, lower than it.
     expect(cy).toBeCloseTo(0.029, 3);
     expect(rx).toBeCloseTo(1.057, 3);
   });

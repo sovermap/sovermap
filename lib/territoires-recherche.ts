@@ -105,7 +105,7 @@ export function chercherCommunes(index: IndexCommunes, saisie: string, max = 8):
   const rangs: CommuneRecherche[][] = [[], [], []];
   for (const c of index.communes) {
     // Every place where the text occurs is looked at, not the first one only: « en » opens the word « en » of
-    // « Saint-Genest-en-Bresse », after having been found inside « Genest » (the fresh review of PR 55).
+    // « Saint-Genest-en-Bresse », after having been found inside « Genest ».
     let rang = -1;
     for (let pos = c.cle.indexOf(q); pos >= 0 && rang !== 0; pos = c.cle.indexOf(q, pos + 1)) {
       if (pos === 0) rang = 0;

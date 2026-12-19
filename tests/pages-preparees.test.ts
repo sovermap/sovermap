@@ -1,4 +1,4 @@
-// Which pages are prepared at build (chantier 7, B.1): every one except those of lib/cache.ts (the many domains,
+// Which pages are prepared at build: every one except those of lib/cache.ts (the many domains,
 // communes, groups, companies, territories and « Comparer »). A prepared page costs no computation per visit: it reads
 // no query and waits for no request. A page's code is its component's (components/pages/), which both its routes render.
 import { readdirSync, readFileSync } from "node:fs";

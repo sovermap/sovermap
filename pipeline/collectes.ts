@@ -1,4 +1,4 @@
-// The days the collection published, for the Quality page (brief of chantier 4, B.4: the last 30 days: published, at
+// The days the collection published, for the Quality page (the last 30 days: published, at
 // what time, how long it took; the days not published shown as such). Each collection reads the list the published
 // state already holds (`etat.json`, field « collectes »), puts its own day in it, and keeps the last 60 days; the first
 // collection that writes the list starts it from the days the data branch's history holds (AMORCE).

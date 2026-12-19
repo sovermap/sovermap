@@ -16,7 +16,7 @@ const TEINTE: Readonly<Record<Categorie, string>> = {
 };
 
 /**
- * « Who serves its sites, and from where » (chantier 5, G): one sentence that says it, then the operators from the
+ * « Who serves its sites, and from where »: one sentence that says it, then the operators from the
  * one that serves the most sites to the one that serves the fewest, each with its seat, its number of sites and its share.
  * The domains of each operator follow on the page, in the list that it already carries.
  */

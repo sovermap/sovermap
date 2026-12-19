@@ -1,4 +1,4 @@
-// The table of who serves a ministry's sites (chantier 5, G): its sentence, its plurals in both languages, its ties, its
+// The table of who serves a ministry's sites: its sentence, its plurals in both languages, its ties, its
 // small shares. Made-up names (RFC 2606), no network.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

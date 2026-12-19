@@ -1,14 +1,14 @@
-// A preview of a branch, made as the production's workflow makes its deployment, without --prod (the owner's rule of
-// 20/11/2026: a preview before each merge that touches the door, the routing, next.config.ts, vercel.json, the
-// headers or the icons). In a copy of the commit (git archive, no .git) in the system's temporary folder, with the
-// PC's verified CLI (scripts/entretien/cli-vercel-pc.sh): « vercel pull --environment=preview » (its door is read; a
-// closed preview is refused if it is open or unreadable), « rm -rf .vercel », then « vercel deploy » with the commit
-// and the site's address (« ouverte »: this preview alone gets the open door and indexing; it stays behind Vercel
-// Authentication). One preview at a time (a lock, taken over from a stopped run). The CLI's output goes to a log, the
-// preview's address to a file, both in <temporary folder>/sovermap-preversion and never shown: the address names the
-// team. Prints exit codes, the deployment's id and checks only; an error, by its code only (never a path).
-// From the repository's root, with the project's token in .env.local (never shown), with a long time limit (a build
-// takes minutes; a run stopped midway leaves its lock, taken over by the next one):
+// A preview of a branch, made as the production's workflow makes its deployment, without --prod (a preview before
+// each merge that touches the door, the routing, next.config.ts, vercel.json, the headers or the icons). In a copy of
+// the commit (git archive, no .git) in the system's temporary folder, with the PC's verified CLI
+// (scripts/entretien/cli-vercel-pc.sh): « vercel pull --environment=preview » (its door is read; a closed preview is
+// refused if it is open or unreadable), « rm -rf .vercel », then « vercel deploy » with the commit and the site's
+// address (« ouverte »: this preview alone gets the open door and indexing; it stays behind Vercel Authentication).
+// One preview at a time (a lock, taken over from a stopped run). The CLI's output goes to a log, the preview's
+// address to a file, both in <temporary folder>/sovermap-preversion and never shown: the address names the team.
+// Prints exit codes, the deployment's id and checks only; an error, by its code only (never a path). From the
+// repository's root, with the project's token in .env.local (never shown), with a long time limit (a build takes
+// minutes; a run stopped midway leaves its lock, taken over by the next one):
 //   node --env-file=.env.local scripts/entretien/preversion.mjs <branch or commit> [fermee|ouverte]
 // The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in %LOCALAPPDATA%\sovermap\cli-vercel. Then: the
 // door's list in Edge (npm run porte:navigateur -- --arriere-plan), and the preview deleted once checked

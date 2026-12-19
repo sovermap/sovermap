@@ -1,8 +1,8 @@
-// The rules of `npm run scan:prive`, as pure functions, tested in tests/.
-// Nothing personal is ever written here: the Windows user name comes from the system at run time, and the forbidden
-// words and the old repository's hashes from the local folder `.prive/`, which Git never versions (in the CI, the job
-// « mots-interdits » reads them from a secret). A finding never prints the private value it matched. The shared rules
-// (paths, addresses, words, identities) live in ./mots-interdits.mjs, without any dependency.
+// The rules of `npm run scan:prive`, as pure functions, tested in tests/. Nothing personal is ever written here: the
+// Windows user name comes from the system at run time, and the forbidden words and an archived repository's hashes
+// from the local folder `.prive/`, which Git never versions (in the CI, the job « mots-interdits » reads them from a
+// secret). A finding never prints the private value it matched. The shared rules (paths, addresses, words,
+// identities) live in ./mots-interdits.mjs, without any dependency.
 import {
   adressePermise,
   CHEMIN_PERSONNEL,
@@ -26,15 +26,15 @@ export type Finding = { where: string; kind: string };
 // Any letter, accented or not, and the full-width at sign too (« ＠ »; the fresh audit of the whole site, G.9).
 const EMAIL = /[\p{L}\p{N}._%+-]+[@＠][\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
-/** Addresses that may appear anywhere: GitHub and Anthropic no-reply addresses, the project's own domain, examples. */
+/** Addresses that may appear anywhere: no-reply addresses, the project's own domain, examples. */
 export const emailAllowed = adressePermise;
 
 /**
  * The private items found in one text (a file, a commit message, the lines a commit adds): a personal path, an e-mail
  * address that is not allowed, a private key or a token (the shapes of motifs-secrets.ts), the Windows user name, a
- * forbidden word or a hash of the old repository. Line by line, so that a finding says where, never what. In public data
- * (`donnees: true`: the copies of the referentials), the words marked « ~ » (a first name, a common word, a word of the
- * data) are not searched (B.1, point 2); a hash always is.
+ * forbidden word or a hash of an archived repository. Line by line, so that a finding says where, never what. In
+ * public data (`donnees: true`: the copies of the referentials), the words marked « ~ » (a first name, a common word,
+ * a word of the data) are not searched (B.1, point 2); a hash always is.
  */
 export function scanText(
   text: string,
@@ -66,7 +66,7 @@ export function scanText(
   return findings;
 }
 
-/** Dependabot's sign-off line, exactly (brief of chantier 2, A.1). */
+/** Dependabot's sign-off line, exactly. */
 export const DEPENDABOT_SIGNOFF = SIGNATURE_DEPENDABOT;
 
 /** A commit message: the rules of any text, except that exact sign-off line (the same address elsewhere still fails). */
@@ -96,8 +96,8 @@ export function scanIdentity(identity: CommitIdentity, where: string): Finding[]
 }
 
 /**
- * Closed by default: on the owner's PC, the scan refuses to pass when the
- * list is missing, has no word or no hash of the old repository (without them, the old history would pass in silence);
+ * Closed by default: on a local machine, the scan refuses to pass when the
+ * list is missing, has no word or no hash of an archived repository (without them, that history would pass in silence);
  * in the CI, where it never is, it passes and says that the job « mots-interdits » reads it.
  */
 export function etatListe(
@@ -115,7 +115,7 @@ export function etatListe(
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The references to the owner's own instructions and to other projects of theirs, which a public repository never holds
+// The references to private instructions and to other projects, which a public repository never holds
 // (« rien de privé ni d'interne dans le dépôt public »). The phrases are assembled at run time, so that this file does
 // not hold the words it refuses, and a finding names its kind, never the phrase.
 const assembler = (...morceaux: string[]) => morceaux.join("");
@@ -134,19 +134,19 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
     "renvoi à un point numéroté",
     new RegExp(assembler("point \\d+ du propri[ée]", "taire|owner's (?:answer to )?", "point \\d+"), "i"),
   ],
+  ["renvoi à un brief de chantier", new RegExp(assembler("\\bbr", "ief (?:of chantier \\d|[A-Z]\\.\\d|§)"), "i")],
+  ["renvoi à un point numéroté d'un brief", /\bpoint \d+(?:, § \d|, Q\d| of chantier \d)/i],
+  ["renvoi à une correction du propriétaire", /owner['’]s corrections?\b/i],
+  ["renvoi à une autorisation numérotée", /\b(?:authori[sz]ation|autorisation|permission) \d+\b/i],
 ];
 
 /**
- * Files that are not yet cleaned of those references: the files whose change goes through a preview first (the
- * build's configuration, the security headers): the references they still hold wait for the next such change. The day they
- * are clean, this list is emptied, in one stroke.
+ * Files exempted from the control for the length of one batch of changes. The list is empty: every tracked file is
+ * read. It never holds a file longer than the batch that cleans it.
  */
-export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [
-  /^next\.config\.ts$/,
-  /^lib\/security\/headers\.ts$/,
-];
+export const RENVOIS_INTERNES_PAS_ENCORE_NETTOYES: readonly RegExp[] = [];
 
-/** Files that the control leaves alone: the owner's working files, and the control with its own tests. */
+/** Files that the control leaves alone: the local working files, and the control with its own tests. */
 const RENVOIS_INTERNES_HORS_CONTROLE: readonly RegExp[] = [
   /^\.claude\//,
   /^\.specify\//,
@@ -163,7 +163,7 @@ export function renvoisInternesLus(fichier: string): boolean {
   );
 }
 
-/** The lines of a tracked file that refer to the owner's instructions or other projects; a finding says where and which kind. */
+/** The lines of a tracked file that refer to private instructions or other projects; a finding says where and which kind. */
 export function scanRenvoisInternes(text: string, fichier: string): Finding[] {
   if (!renvoisInternesLus(fichier)) return [];
   const findings: Finding[] = [];

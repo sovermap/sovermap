@@ -1,4 +1,4 @@
-// At each point (the owner's rule): the GitHub advisories (npm) that touch the installed versions of next, react and
+// At each check: the GitHub advisories (npm) that touch the installed versions of next, react and
 // react-dom. The versions are read in node_modules, the ranges in the advisory database through gh, read only, page
 // by page. A withdrawn advisory does not count.   npx tsx scripts/mesures/avis-securite.ts
 import { execFileSync } from "node:child_process";

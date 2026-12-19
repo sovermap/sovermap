@@ -1,4 +1,4 @@
-// The second opinion of every name (chantier 6, C.2; methode § 5): after the day's publication, a pass of its own asks a
+// The second opinion of every name (methode § 5): after the day's publication, a pass of its own asks a
 // public resolver of another operator than Quad9 (Cloudflare 1.1.1.1, registry card 14) about the names the day's
 // controls did not reach: the web names, and since chantier 7 the hosts of name servers and mail exchangers. Its answers travel in the Actions cache, never published, to the next day's assembly, which
 // reads them as the control of the day they were made for: the names that agree carry an agreement (etat-du-jour.ts,

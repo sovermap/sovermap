@@ -1,4 +1,4 @@
-// The schemas of the published files (brief B.6: every file is checked against its schema before it is sent). They are
+// The schemas of the published files (every file is checked against its schema before it is sent). They are
 // written in JSON Schema (draft 2020-12, a small subset) and published with the data, in schemas/; the validator below
 // knows that subset only: type (with null), properties, required, additionalProperties false, items, enum, pattern,
 // maxLength, maxItems, minimum.

@@ -87,7 +87,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     expect(cliNonVerifiee(installe("linux", VERSION_CLI, VERSION_CLI, true), "linux-x64")).toMatch(/Windows/);
   });
 
-  it("looks for the CLI in an absolute folder only, never one read from the repository (the fresh review of PR 19)", () => {
+  it("looks for the CLI in an absolute folder only, never one read from the repository", () => {
     const temporaire = path.join(DOSSIER, "temporaire");
     const local = path.join(DOSSIER, "local");
     const dans = (...morceaux: string[]) => path.join(...morceaux, "node_modules", "vercel", "dist", "vc.js");
@@ -130,7 +130,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     ]) {
       expect(argumentsRefuses(permis), permis.join(" ")).toBeNull();
     }
-    // The second fresh review's attacks: an option the CLI hides, « -- », short forms, another project or folder, a
+    // The attacks: an option the CLI hides, « -- », short forms, another project or folder, a
     // preview promoted again into production, the door opened, the firewall's other parts, a raw output.
     for (const refuse of [
       [],
@@ -174,7 +174,8 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     ]) {
       expect(argumentsRefuses(refuse), refuse.join(" ")).not.toBeNull();
     }
-    // The door opens only with the tool's own « --ouverture » (the owner's « ouvre »), and only on its two variables.
+    // The door opens only with the tool's own « --ouverture » (an explicit order to open), and only on its two
+    // variables.
     const ouvrir = ["env", "update", "SITE_PUBLIC", "--environment", "production", "--value", "open", "--yes"];
     expect(argumentsRefuses(ouvrir, { ouverture: true })).toBeNull();
     expect(
@@ -198,7 +199,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     }
   });
 
-  it("lets a rule be replaced only by one that refuses, and never touches the permanent rule (the second fresh review of PR 22)", () => {
+  it("lets a rule be replaced only by one that refuses, and never touches the permanent rule", () => {
     const mettre = (regle: string, ...options: string[]) => [
       "firewall",
       "rules",
@@ -248,7 +249,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     }
     expect(argumentsRefuses(mettre(ID_REGLE_PERMANENTE, "--data", JSON.stringify(refuse)))).not.toBeNull();
     // The CLI finds a rule by any piece of its identifier or its name, whatever the case: only « rule_urgence_a_… » and
-    // « rule_urgence_b_… » pass (the third fresh review of PR 22).
+    // « rule_urgence_b_… » pass.
     for (const morceau of [
       "rule_robots_d",
       "RULE_URGENCE_A_EXEMPLE",
@@ -299,7 +300,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
       "__VERCEL_NATIVE_DOWNLOAD",
     ]);
     // A list of the system's variables, never of the secrets' names: a name it does not know stays out, NODE_OPTIONS too,
-    // and CLAUDECODE (the CLI would suggest a third-party plugin): AI_AGENT says that an agent runs it (the fourth review).
+    // and the variable that makes the CLI suggest a third-party plugin: AI_AGENT says that an agent runs it.
     const systeme = environnementCli({
       APPDATA: "a",
       Path: "b",
@@ -317,7 +318,7 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
     ]);
   });
 
-  it("refuses a binary in each folder that the launcher reads before the verified one (the reviews of PR 12)", () => {
+  it("refuses a binary in each folder that the launcher reads before the verified one", () => {
     for (const [nom, avant] of [
       ["fantome-dist", ["vercel", "dist", "node_modules"]],
       ["fantome-lanceur", ["vercel", "node_modules"]],

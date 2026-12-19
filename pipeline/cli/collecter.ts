@@ -1,4 +1,4 @@
-// The daily collection (brief B, plan § 4 to § 13):
+// The daily collection (plan § 4 to § 13):
 //   npx tsx pipeline/cli/collecter.ts --travail <dir> [--veille <dir>] [--donnees <dir>] [--resolveur 127.0.0.1:5300]
 //     [--controle 9.9.9.9] [--temoins 1.1.1.1] [--conteneur <docker name>] [--date AAAA-MM-JJ] [--limite N]
 //     [--noms-par-seconde 25] [--iptoasn <ip2asn-combined-AAAA-MM-JJ.tsv.gz>] [--essai] [--essai-disjoncteur]
@@ -143,14 +143,14 @@ const { values: o } = parseArgs({
     "fin-reprises-minutes": { type: "string", default: "290" },
     "fin-controles-minutes": { type: "string", default: "300" },
     // The start of the job, when its time limits count from there rather than from this process (collecte.yml: the
-    // wait for a trial and the preparation come first; the review of B.8).
+    // wait for a trial and the preparation come first).
     "debut-tache": { type: "string" },
     // IPtoASN, surveyed by hand (docs/sources.md, card 18): its files are closed to robots, never downloaded here.
     iptoasn: { type: "string" },
     essai: { type: "boolean", default: false },
-    // Brief B.11: a trial that trips the circuit breaker on purpose (nothing is published).
+    // A trial that trips the circuit breaker on purpose (nothing is published).
     "essai-disjoncteur": { type: "boolean", default: false },
-    // Brief B.8, the collection split into jobs of one run: « --tranche 1 » then « --tranche 2 » measure each half of
+    // The collection split into jobs of one run: « --tranche 1 » then « --tranche 2 » measure each half of
     // the list (pipeline/tranches.ts), one job after the other; « --assembler » puts them together and builds the day.
     // Without either, one job does it all (a local trial).
     tranche: { type: "string" },
@@ -198,7 +198,7 @@ function lireJourTranche1(travail: string): JourTranche1 {
 }
 
 /**
- * The time limits, in whole minutes, checked as soon as they are read (the review of PR 20): a wrong value stops the
+ * The time limits, in whole minutes, checked as soon as they are read: a wrong value stops the
  * run before any download, any question and the mark « measurement started ».
  */
 const LIMITES = ((): readonly [number, number, number] => {
@@ -244,7 +244,7 @@ function referentiels() {
       return date === undefined ? [] : [{ date, csv: lire(RACINE, "referentiels/listes", f) }];
     })
     .sort((a, b) => (a.date < b.date ? -1 : 1));
-  // The dated copies of the « État » perimeter's open lists (brief C.5): the latest of each source, read and checked
+  // The dated copies of the « État » perimeter's open lists: the latest of each source, read and checked
   // (pipeline/perimetre.ts, lireCopiePerimetre).
   const FICHIERS_PERIMETRE = {
     sig: /^sig-(\d{4}-\d{2}-\d{2})\.csv$/,
@@ -316,7 +316,7 @@ type Referentiels = ReturnType<typeof referentiels>;
 // ---------------------------------------------------------------------------------------------------------------
 // The classification context, from a folder of downloaded sources (today's or yesterday's).
 
-// IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules (brief B.7 bis), never
+// IPtoASN is the day's copy for yesterday too: a new copy surveyed by hand is a change of rules, never
 // a move of the hosting. So is the AS table of the day, with the links that the providers' own files corroborate
 // (pipeline/plages-fournisseurs.ts): a new file of a provider is never a move either.
 function contexteDe(
@@ -373,7 +373,7 @@ type Observations = {
   spf: [string, ResultatSpf][];
   controleNoms: [string, { resolveur: string; mesure: MesureNom }][];
   controleMx: [string, string[] | null][];
-  /** The failures Quad9 confirmed (point 02, Q2). */
+  /** The failures Quad9 confirmed. */
   pannes?: { noms: string[]; zones: string[] };
   /** The day's share of domains with a confirmed breakdown: tomorrow's guard compares with it. */
   tauxPannes?: number;
@@ -465,7 +465,7 @@ function lirePublie(dossier: string | undefined): { etat: Etat; meta: EtatJson }
 
 // ---------------------------------------------------------------------------------------------------------------
 
-/** The brake's waits, for the summary: how many questions waited, and for how long in all (brief B.3). */
+/** The brake's waits, for the summary: how many questions waited, and for how long in all. */
 type Attentes = { ouvertures: number; questions: number; secondes: number };
 
 function suivreDebit(
@@ -493,7 +493,7 @@ function suivreDebit(
     enErreur = true;
   });
   return {
-    // The brake (brief B.3, point 02): a question that would go to a server already at SEUIL_FREIN questions within
+    // The brake: a question that would go to a server already at SEUIL_FREIN questions within
     // the current second waits, and every question waits at SEUIL_ARRET (debit-serveurs.ts); 10 seconds at most, so
     // a stalled log never stops the collection.
     frein: async (nom, zone, ouverture) => {
@@ -590,8 +590,8 @@ async function principal(): Promise<number> {
   }
   const graine = Number(date.replaceAll("-", ""));
   const quad9 = new ClientCadence(new ClientUdp("quad9", o.controle, 53, 8_000), 2);
-  // The fourth rule of the method (§ 3, point 04): at each new list, 20 of its names are asked again to Quad9; if one
-  // answers, the rule is suspended and its names are measured, until it is reviewed at the next point.
+  // The fourth rule of the method (§ 3): at each new list, 20 of its names are asked again to Quad9; if one
+  // answers, the rule is suspended and its names are measured, until it is reviewed.
   const listeAvecRegle = construireListe(
     ref.copies,
     dila,
@@ -676,7 +676,7 @@ async function principal(): Promise<number> {
   const mesurerTranche = async (
     tranche: Tranche | null,
     /**
-     * The first half, for the second (the review of B.8): its emergency counts (the day keeps its 3 pauses), and the
+     * The first half, for the second: its emergency counts (the day keeps its 3 pauses), and the
      * hosts it measured and gave to Quad9, never asked again.
      */
     premiere?: ResultatTranche,
@@ -695,8 +695,8 @@ async function principal(): Promise<number> {
     const [hote, port] = adresseEtPort(o.resolveur);
     const knot = new ClientUdp("knot", hote, port, 12_000);
     const cloudflare = new ClientCadence(new ClientUdp("cloudflare", o.temoins, 53, 8_000), 2);
-    // The witnesses, asked in each half: each half's resolver, on its own machine and network, must find them (the
-    // second review of B.8; methode § 7).
+    // The witnesses, asked in each half: each half's resolver, on its own machine and network, must find them
+    // (methode § 7).
     const nomsTemoins = ref.temoins.temoins.map((t) => t.nom);
     // The day's turn in the control cycle (B.6): the same domains every 33 days, whatever the run or its tranche.
     const plan = planDeControle(domainesDeLaTranche, nomsTemoins, date);
@@ -717,8 +717,8 @@ async function principal(): Promise<number> {
     // options were checked as soon as they were read (LIMITES).
     const [echeanceMinutes, finReprisesMinutes, finControlesMinutes] = LIMITES;
     // A day's time limits are its job's own (each half has its job's, collecte.yml: --debut-tache). A trial's count from
-    // the start of its measurement, so that the first half's downloads never eat its first pass (the second review of
-    // B.8); its job keeps room for them.
+    // the start of its measurement, so that the first half's downloads never eat its first pass; its job keeps room
+    // for them.
     const origine = o.essai ? Date.now() : debutJob.getTime();
     const minutesDe = (minutes: number) => origine + minutes * 60_000;
     // The emergency stop brings the controls' deadline to its instant: Quad9 is asked nothing more for a lost day.
@@ -776,7 +776,7 @@ async function principal(): Promise<number> {
     const temoinsKnot = new Map(
       await Promise.all(nomsTemoins.map(async (n) => [n, await mesurerNom(n, knot)] as const)),
     );
-    // Point 02, Q2: every domain still failing after its attempts is asked once to Quad9 (NS when its zone fails, the
+    // Every domain still failing after its attempts is asked once to Quad9 (NS when its zone fails, the
     // web name's address otherwise). A failure Quad9 shares is the domain's own breakdown, published « échec, confirmé
     // par Quad9 »; the others are the collection's, and only they count in the guard of 2 %.
     const ECHECS_DNS = new Set(["SERVFAIL", "TIMEOUT", "REFUSED", "ERREUR"]);
@@ -922,7 +922,7 @@ async function principal(): Promise<number> {
   const veilleObs = o.veille === undefined ? null : lireObservations(o.veille, secondAvis);
   // A « yesterday » of the same day, or of a later one, is the day itself: a re-run of the assembly after the day was
   // kept as tomorrow's yesterday. Compared with itself, the day would pass the circuit breaker and the hysteresis at
-  // once (the second review of B.8): refused, the run stops in red.
+  // once: refused, the run stops in red.
   if (veilleObs !== null && !(veilleObs.date < date)) {
     throw new Error(`veille du ${veilleObs.date} pour le jour du ${date} : jamais le jour comparé à lui-même`);
   }
@@ -970,12 +970,12 @@ async function principal(): Promise<number> {
   const rapportJour = { erreurs: 0, reduits: 0 };
   const jour = construireEtat(liste, mesures, controles, contexte, heure, pannes, rapportJour);
 
-  // The guards (brief B.7): witnesses, DNS failures, circuit breaker, schemas.
+  // The guards: witnesses, DNS failures, circuit breaker, schemas.
   const profil = (m: MesureNom) => {
     const c = coucheAdresses(m, null, "hors État", contexte, heure);
     return { etat: m.etat, cdn: c.cdn?.id ?? null, as: [...new Set(c.reseaux.map((r) => r.as))] };
   };
-  // The witnesses, half by half (B.8 and its second review): each half's resolver ran on its own machine and network,
+  // The witnesses, half by half (B.8): each half's resolver ran on its own machine and network,
   // and each must find them, as one job had to; a half that never ran (after an emergency stop) has nothing to check.
   const verdictsParTranche = tranchesDuJour.map((t) => {
     const moitie = tranchesDuJour.length > 1 ? `, moitié ${t.tranche}` : "";
@@ -1055,9 +1055,9 @@ async function principal(): Promise<number> {
   };
   const reglesChangees = publie !== null && jsonStable(publie.meta.versions.regles) !== jsonStable(regles);
   // New rules without yesterday (the cache was lost): the records keep the published classification, so etat.json keeps
-  // the published rules too, and the rebase happens on the next day that has a yesterday (brief B.7 bis).
+  // the published rules too, and the rebase happens on the next day that has a yesterday.
   const reglesPubliees = reglesChangees && veille === null ? (publie?.meta.versions.regles ?? regles) : regles;
-  // The confirmed breakdowns of the day before, for the second safety of point 02 (Q2): yesterday's kept measurement
+  // The confirmed breakdowns of the day before, for the second safety: yesterday's kept measurement
   // when there is one (a day stopped by this guard alone is kept: a lasting change passes the next day), else the last
   // published day.
   const pannesVeille =
@@ -1133,7 +1133,7 @@ async function principal(): Promise<number> {
   const organismes = new Map(
     [...(dila?.services.values() ?? [])].map((s) => [s.id, { nom: s.nom, sigle: s.sigle, ministere: s.ministere }]),
   );
-  // Each company with its ultimate parent, both seats, and the category of the farther one (ARRÊT 2, societes.ts).
+  // Each company with its ultimate parent, both seats, and the category of the farther one (societes.ts).
   const societes = new Map(
     Object.entries(ref.societes.societes).map(([cle, s]) => {
       const chaine = chaineDepuisSociete(cle, ref.societes);
@@ -1229,7 +1229,7 @@ async function principal(): Promise<number> {
     return schema === null ? [] : valider(JSON.parse(texte), schema).map((e) => `${chemin} ${e.chemin} : ${e.attendu}`);
   });
 
-  // The open files of the day (brief F.1), made here so that the guards see them: the publishing job puts them in the
+  // The open files of the day, made here so that the guards see them: the publishing job puts them in the
   // « donnees-courant » release, never into the history of the « donnees » branch.
   const ouvertes = fichiersOuverts(
     b.etat,
@@ -1249,7 +1249,7 @@ async function principal(): Promise<number> {
     o.donnees !== undefined &&
     existsSync(path.join(o.donnees, "agregats", "historique.json")) &&
     !historiqueRelu(lireJsonPublie(o.donnees, "agregats/historique.json"));
-  // No personal data in anything published (brief F.3): the state's files and the open files (etat.json, written
+  // No personal data in anything published: the state's files and the open files (etat.json, written
   // below, holds only the run's counters and these guards).
   const personnelles = donneesPersonnelles([...fichiers, ...ouvertes]);
 

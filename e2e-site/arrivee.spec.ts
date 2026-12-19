@@ -1,4 +1,4 @@
-// A page arrives whole (chantier 7, E.2): the compositor's frames are recorded from the click (or the load) for two
+// A page arrives whole: the compositor's frames are recorded from the click (or the load) for two
 // seconds; every frame that shows the new page is the same as the last one, the globe apart (its own test, E.1). Chromium
 // only: the frames come from its protocol.
 import { writeFileSync } from "node:fs";

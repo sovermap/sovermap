@@ -160,7 +160,7 @@ const AU_PLUS = 300 * 1024 * 1024;
 const JOUR = 24 * 60 * 60 * 1000;
 
 /**
- * A source surveyed by hand (IPtoASN, whose files are closed to robots, docs/sources.md card 18): the owner's copy,
+ * A source surveyed by hand (IPtoASN, whose files are closed to robots, docs/sources.md card 18): the project's copy,
  * dated by its survey (`<name>-AAAA-MM-JJ.<ext>`), reaches the runners through a release of the repository and is put
  * among the day's sources; never downloaded from its producer by the collection.
  */

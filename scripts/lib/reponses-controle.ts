@@ -1,4 +1,4 @@
-// The pages of answers behind an open door (chantier 4, G.2, G.4), as probe:prod checks them, in French and in English:
+// The pages of answers behind an open door, as probe:prod checks them, in French and in English:
 // each answers 200 in its language, with its own title, and a day's figure the page could not read would be an error
 // (a page kept without its figures is never served: components/pages/Reponses.tsx). Indexing open, each is offered to
 // the engines (no « noindex »).

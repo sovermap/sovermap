@@ -1,4 +1,4 @@
-// Tests of the reading of the local directory (brief C.6, card 50): made-up offices and addresses, no network.
+// Tests of the reading of the local directory (docs/sources.md, card 50): made-up offices and addresses, no network.
 import type { FileMetaData } from "hyparquet";
 import { describe, expect, it } from "vitest";
 import {
@@ -260,7 +260,7 @@ describe("the publication of a copy of the local directory (C.6)", () => {
     expect(memeCopie([fichier("data/a.parquet", SHA), fichier("data/b.parquet", "d".repeat(64))], publiee)).toBe(false);
     expect(memeCopie([fichier("data/a.parquet", SHA)], publiee)).toBe(false);
     expect(memeCopie(publiee.fichiers, null)).toBe(false);
-    // Read under older rules: read again, so that a correction reaches « donnees » at once (the review of PR 18).
+    // Read under older rules: read again, so that a correction reaches « donnees » at once.
     expect(memeCopie(publiee.fichiers, { ...publiee, regles: VERSION_LECTURE - 1 })).toBe(false);
   });
 

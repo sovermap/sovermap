@@ -1,4 +1,4 @@
-// The pace of the questions to a costly zone (chantier 4, B.2): on 01/12/2026, 96 % of the seconds above 10 questions to
+// The pace of the questions to a costly zone: on 01/12/2026, 96 % of the seconds above 10 questions to
 // one server came from a single third-party zone whose resolver asked about twelve DNSKEY questions for each of ours;
 // two of our questions in flight met their bursts (24 to 32 in a second). A simulated resolver, a fake clock,
 // documentation names only (RFC 2606).

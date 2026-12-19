@@ -235,7 +235,7 @@ describe("the comparison of two ministries", () => {
 });
 
 describe("a layer's verdict with no category", () => {
-  it("says the reason once, never « non déterminé » twice (C.2 of chantier 5)", () => {
+  it("says the reason once, never « non déterminé » twice", () => {
     const couche = { etat: "ok", mx: [], hotes: [], categorie: "non déterminé", niveau: "non déterminé" };
     const html = rendre(
       createElement(VueRadiographie, {

@@ -1,4 +1,4 @@
-// The index of the territories (brief C.6 and D.2): what the site's pages of régions, départements, communes and groups
+// The index of the territories: what the site's pages of régions, départements, communes and groups
 // of communes read, built each day from the domains' « territoire » (pipeline/territoires.ts) and the official names of
 // the Code officiel géographique (referentiels/cog/). Facts, never a ranking: every list in the order of its codes,
 // never by a share outside the EU. Pure: no files, no network.
@@ -200,7 +200,7 @@ export function indexTerritoires(
     const dep = departements.get(code);
     if (dep === undefined) continue;
     // The file's name in lower case (« 2a.json » for Corse-du-Sud): the site reads only such paths (MOTIF_CHEMIN,
-    // lib/donnees/lecture.ts); the code inside keeps its official case (the review of PR 18).
+    // lib/donnees/lecture.ts); the code inside keeps its official case.
     fichiers.set(
       `index/territoires/${code.toLowerCase()}.json`,
       `${jsonStable({

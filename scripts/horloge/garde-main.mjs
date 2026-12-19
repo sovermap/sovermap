@@ -1,4 +1,4 @@
-// The guard of the clock's deployment (chantier 6, B.3): the Worker is deployed from « main » only, and only the files
+// The guard of the clock's deployment: the Worker is deployed from « main » only, and only the files
 // of the tip of « origin/main ». On 10/12/2026 it was redeployed twice, once from a branch that lacked a rule of « main ».
 // Pure but for the `git` function it is given (the tests give it a made-up one); the deployment gives it the real one.
 

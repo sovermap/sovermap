@@ -1,4 +1,4 @@
-// The Journal's Atom feed (point 13, § 10): made-up days, a documentation address (RFC 2606).
+// The Journal's Atom feed: made-up days, a documentation address (RFC 2606).
 import { describe, expect, it } from "vitest";
 import type { Jour } from "@/lib/donnees/journal";
 import { CHEMIN_FLUX, fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
