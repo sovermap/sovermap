@@ -91,54 +91,60 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(alertes).toEqual([]);
   });
 
-  it("warns, at the monthly check before it, 30 days before a token, 60 before the domain, 90 before Node.js's end", () => {
+  it("warns, at the monthly check before it, 30 days before a token and 90 before Node.js's end", () => {
     // The check runs once a month: a warning time that begins before the next check is said now (31 days more).
     const echeances = [
       { genre: "jeton", nom: "a", fin: "2026-12-30" }, // 27 days left
       { genre: "jeton", nom: "b", fin: "2027-01-10" }, // 38: its 30 days begin before the next check
       { genre: "jeton", nom: "k", fin: "2027-02-02" }, // 61: the last check before its 30 days
       { genre: "jeton", nom: "l", fin: "2027-02-03" }, // 62: the next check says it
-      { genre: "domaine", nom: "c", fin: "2027-01-25" }, // 53
-      { genre: "domaine", nom: "i", fin: "2027-03-05" }, // 92: not yet
       { genre: "node", nom: "d", fin: "2027-02-25" }, // 84
       { genre: "node", nom: "e", fin: "2027-03-15" }, // 102
       { genre: "node", nom: "j", fin: "2027-04-04" }, // 122: not yet
       { genre: "jeton", nom: "f", fin: null },
-      { genre: "jeton", nom: "g", fin: "2026-11-30" }, // passed
+      { genre: "jeton", nom: "g", fin: "2026-11-30" }, // passed 3 days ago
     ];
     expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([
       ["g", -3],
       ["a", 27],
       ["b", 38],
-      ["c", 53],
       ["k", 61],
       ["d", 84],
       ["e", 102],
     ]);
   });
 
-  it("follows the real deadlines of the project, each dated", () => {
-    const fichier = JSON.parse(readFileSync("scripts/controle/echeances.json", "utf8")) as {
-      echeances: { genre: string; nom: string; fin: string | null }[];
-    };
-    for (const e of fichier.echeances) {
-      expect(["jeton", "domaine", "node", "source", "vie-privee"]).toContain(e.genre);
-      if (e.fin !== null) expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    }
-    expect(fichier.echeances.some((e) => e.genre === "node" && e.fin === "2029-04-30")).toBe(true);
-    // The clock's token and the copy of IPtoASN read by hand (L, 02/12/2026).
-    expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
-    expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
-    // The yearly erasure the privacy page promises (chantier 7, J.4).
-    expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-11-02")).toBe(true);
+  it("says a passed deadline for one more month at most, so that it never rings for ever", () => {
+    const echeances = [
+      { genre: "jeton", nom: "tout juste passée", fin: "2026-11-30" }, // -3
+      { genre: "jeton", nom: "passée il y a 31 jours", fin: "2026-11-02" }, // -31: the last check that says it
+      { genre: "jeton", nom: "passée il y a 32 jours", fin: "2026-11-01" }, // -32: dropped
+      { genre: "node", nom: "passée depuis longtemps", fin: "2026-01-01" },
+    ];
+    expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([
+      ["passée il y a 31 jours", -31],
+      ["tout juste passée", -3],
+    ]);
   });
 
-  it("warns of a source read by hand 30 days before, like a token", () => {
-    const echeances = [
-      { genre: "source", nom: "s", fin: "2027-01-31" }, // 59: its 30 days begin before the next check
-      { genre: "source", nom: "t", fin: "2027-02-04" }, // 63: not yet
-    ];
-    expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([["s", 59]]);
+  it("follows the real deadlines of the project, each dated, and only those a person must still meet", () => {
+    const fichier = JSON.parse(readFileSync("scripts/controle/echeances.json", "utf8")) as {
+      echeances: { genre: string; nom: string; fin: string | null; note?: string }[];
+    };
+    for (const e of fichier.echeances) {
+      expect(["jeton", "node"]).toContain(e.genre);
+      expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // Each says, in its note, what happens once its date has passed.
+      expect(e.note ?? "").not.toBe("");
+    }
+    // Only the token that deploys the site (the one expiry that stops the deployments) and the end of Node.js. The domain
+    // is read daily from the registry, a source copy keeps its age on the site, and a token used from a PC only is no
+    // part of what runs.
+    expect(fichier.echeances.map((e) => [e.genre, e.fin])).toEqual([
+      ["jeton", "2027-11-27"],
+      ["node", "2029-04-30"],
+    ]);
+    expect(fichier.echeances.every((e) => !/rien à faire/i.test(e.note ?? ""))).toBe(true);
   });
 
   it("warns 20 days before a certificate ends, and when the last deployment is 25 days old", () => {
@@ -392,7 +398,7 @@ describe("the domain's expiry and a project paused by Vercel", () => {
     expect(niveauDomaine("2028-11-18T15:10:52Z", avant(5))).toBe("ok");
   });
 
-  it("sends an e-mail for a deadline only the owner can meet: a token to make again, the mailbox to empty", () => {
+  it("marks a deadline only the account's holder can meet: a token to make again", () => {
     const e = (genre: string, note?: string) => ({
       genre,
       nom: "x",
@@ -401,12 +407,9 @@ describe("the domain's expiry and a project paused by Vercel", () => {
     });
     expect(echeanceDuTitulaire(e("jeton", "créé le 28/11/2026 pour un an"))).toBe(true);
     expect(echeanceDuTitulaire(e("jeton"))).toBe(true);
-    expect(echeanceDuTitulaire(e("vie-privee", "la page promet un an au plus"))).toBe(true);
-    // A token left to run out, a source read by hand, the end of Node.js and the domain (read daily from the registry): an issue.
+    // A token left to run out, and the end of Node.js (a piece of work): an issue, nobody to call.
     expect(echeanceDuTitulaire(e("jeton", "rien à faire : le laisser s'éteindre"))).toBe(false);
-    expect(echeanceDuTitulaire(e("source"))).toBe(false);
     expect(echeanceDuTitulaire(e("node"))).toBe(false);
-    expect(echeanceDuTitulaire(e("domaine"))).toBe(false);
   });
 
   it("calls a project paused only the 503 with the header « DEPLOYMENT_PAUSED »", () => {

@@ -161,29 +161,28 @@ export function workflowsFragiles(runs, seuil = 3) {
 
 /**
  * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
- * before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30 days. The check runs once a month: a deadline is
- * said as soon as its warning time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of
- * a month, and no word until 3 days were left). Passed deadlines too.
+ * before, the end of life of Node.js 90 days. The check runs once a month: a deadline is said as soon as its warning
+ * time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of a month, and no word until 3
+ * days were left). A passed deadline is said for one more month at most (one or two checks), then it is dropped, and the
+ * issue closes by itself: a date that nobody moves must not ring for ever, and what a passed date breaks has its own issue.
  */
 export function alertesEcheances(echeances, maintenant) {
-  const delais = { jeton: 30, domaine: 60, node: 90, source: 30 };
+  const delais = { jeton: 30, node: 90 };
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
-    .filter((e) => e.jours <= (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS)
+    .filter((e) => e.jours >= -CADENCE_MENSUELLE_JOURS && e.jours <= (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS)
     .sort((a, b) => a.jours - b.jours);
 }
 
 /**
- * A deadline that only the owner can meet (a token to make again in a service's settings, the mailbox to empty): the only
- * ones of the list that send an e-mail. A token whose note says « rien à faire » is left to run out. The others (a source
- * read by hand, the end of life of Node.js, the domain, which the daily check reads from the registry) are an issue.
+ * A deadline that only the account's holder can meet (a token to make again in a service's settings): the only kind of
+ * the list that asks for a person. A token whose note says « rien à faire » is left to run out; the end of life of
+ * Node.js is a piece of work. Today the monthly workflow has no job that sends an e-mail: the issue is the whole alert,
+ * and this flag only marks what a person must do.
  */
 export function echeanceDuTitulaire(echeance) {
-  return (
-    (echeance.genre === "jeton" || echeance.genre === "vie-privee") &&
-    !/rien à faire/i.test(String(echeance.note ?? ""))
-  );
+  return echeance.genre === "jeton" && !/rien à faire/i.test(String(echeance.note ?? ""));
 }
 
 /** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */

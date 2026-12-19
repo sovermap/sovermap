@@ -1,8 +1,8 @@
 name: Contrôle mensuel
 
 # Once a month, the day after the monthly archive: every scheduled workflow enabled again; the deadlines of
-# scripts/controle/echeances.json (a token at least 30 days before, the domain's renewal 60, the end of life of Node.js
-# 90: said at the last monthly check before that time, 31 days more); security.txt of the production, whose Expires date
+# scripts/controle/echeances.json (a token at least 30 days before, the end of life of Node.js 90: said at the last
+# monthly check before that time, 31 days more; the domain's renewal is read daily from the registry); security.txt of the production, whose Expires date
 # gives the last deployment (none for 25 days: a deployment is started, so that the date is never passed); the major
 # versions waiting; the size of the repository; the month's archive; the runs in red. What no other issue carries goes
 # in one issue, « Contrôle mensuel : points ouverts », closed when nothing is left. No e-mail: the robot repairs what it
