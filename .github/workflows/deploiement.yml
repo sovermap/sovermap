@@ -23,24 +23,26 @@ name: Déploiement
 on:
   push:
     branches: [main]
-    # A change that no page, no data and no build step reads (the workflows, the documents, the tests, the clock, the tools of
-    # upkeep) deploys nothing by itself: the next freshness check, or the daily run, deploys once when the production lags
-    # behind « main ». Every other path deploys at its merge. tests/deploiement-workflow.test.ts checks that the site imports
-    # nothing from these folders.
-    paths-ignore:
-      - ".github/**"
-      - ".claude/**"
-      - "docs/**"
-      - "specs/**"
-      - "tests/**"
-      - "e2e/**"
-      - "e2e-site/**"
-      - "horloge/**"
-      - "scripts/entretien/**"
-      - "scripts/controle/**"
-      - "scripts/fusion/**"
-      - "scripts/deploiement/**"
-      - "*.md"
+    # A change that no page, no data, no build step and no step of this workflow reads (the other workflows, the documents,
+    # the tests, the tools of upkeep) deploys nothing by itself: the next freshness check, or the daily run, deploys once
+    # when the production lags behind « main ». Every other path deploys at its merge, and so does a change to this workflow,
+    # to the alert it calls, to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the
+    # Vercel CLI it installs (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
+    # plain one puts it back. tests/deploiement-workflow.test.ts applies the list to sample paths and checks that the site
+    # imports nothing from the folders taken out.
+    paths:
+      - "**"
+      - "!.github/**"
+      - ".github/workflows/deploiement.yml"
+      - ".github/workflows/alerte.yml"
+      - "!.claude/**"
+      - "!docs/**"
+      - "!specs/**"
+      - "!tests/**"
+      - "!e2e/**"
+      - "!e2e-site/**"
+      - "!scripts/entretien/**"
+      - "!*.md"
   schedule:
     - cron: "23 19 * * *"
   # Each publication (chantier 7, B.1): the prepared pages are made again from it. Each freshness check too, every six
