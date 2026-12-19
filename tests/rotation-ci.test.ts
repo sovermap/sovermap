@@ -1166,7 +1166,9 @@ describe("the workflow Rotation", () => {
     expect(s).not.toMatch(/gh issue comment[^\n]*\n[^\n]*nouvelle=/);
     // Only an issue that the workflow's own token wrote counts as « already open »: anyone can open an issue with the same
     // title in a public repository, and that must never silence the e-mail.
-    expect(s).toContain('(.user.login == \\"github-actions[bot]\\" or .user.login == \\"sovermap[bot]\\") and .title == \\"$titre\\"');
+    expect(s).toContain(
+      '(.user.login == \\"github-actions[bot]\\" or .user.login == \\"sovermap[bot]\\") and .title == \\"$titre\\"',
+    );
     expect(s).not.toMatch(/session|propriétaire|Claude|assistant/i);
     const a = tache("alerte");
     expect(a).toContain("needs: signaler");
