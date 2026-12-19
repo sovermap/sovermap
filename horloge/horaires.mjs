@@ -166,7 +166,7 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
  * halves of about 2 h 05, the assembly, the publication), so a start at 04:00 can never publish before 08:30, and a
  * day that begins badly has no time left to begin again before noon. The two earliest publications (10/12/2026 at 04:58
  * and 09/12 at 05:44) began at 00:22 and 01:18, by very late events of GitHub's scheduler, by chance. The clock itself
- * now begins at midnight (chantier 6, A.0: on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day
+ * now begins at midnight (on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day
  * was published at 15:01 only). Nothing crosses midnight: no start after 18:00.
  */
 export const COLLECTE_DEBUT_MINUTES = 0;
@@ -193,7 +193,7 @@ export const COLLECTE_ECART_APRES_SONDE_MINUTES = 15;
 export const COLLECTE_DEPARTS_MAX = 8;
 
 /**
- * The collection's own rule (brief of chantier 4, B.3): the clock is its main starter, and GitHub's scheduler (3 times a
+ * The collection's own rule: the clock is its main starter, and GitHub's scheduler (3 times a
  * day, never on time: 4 h 42 late on average, never before the 03:17 it was written for) the second. It starts the
  * collection when the day is not published, from 00:00 to 18:00 UTC, when no run of it runs or waits, and COLLECTE_ECART_MINUTES
  * after the last run of the day was created (never a second measurement on the heels of the first: the workflow counts
@@ -222,8 +222,8 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
   // A scheduled run of GitHub that was cancelled while an older run of the collection still held the day's concurrency
   // group never measured: it only waited (the clock cancels the late ones it replaced), and it must not push the next
   // start back (on 11/12/2026 the one of 07:36, cancelled at 07:45 under the clock's run of 06:00, moved the start of
-  // 09:00 to 10:45). No time threshold: the clock cancels at its next turn, 0 to 15 minutes later (the fresh review of
-  // chantier 6). A start that ran, or one cancelled with nothing older holding the group, keeps its wait.
+  // 09:00 to 10:45). No time threshold: the clock cancels at its next turn, 0 to 15 minutes later.
+  // A start that ran, or one cancelled with nothing older holding the group, keeps its wait.
   const attendaitSeulement = (r) =>
     r.evenement === "schedule" &&
     r.conclusion === "cancelled" &&
@@ -406,7 +406,7 @@ export function aAnnuler(executions) {
           r.parHorloge &&
           r.evenement === "workflow_dispatch" &&
           r.cree < tardif.cree &&
-          // The collection: only while the clock's run still runs (the first review of chantier 4: a run that ended well
+          // The collection: only while the clock's run still runs (a run that ended well
           // may have measured nothing, a refused or a degraded start; GitHub's late run is then the day's second chance).
           (r.conclusion === null || (r.conclusion === "success" && h.fichier !== "collecte.yml")) &&
           dernierDepart(h.crons, r.cree) === depart,
@@ -446,12 +446,33 @@ export function etapeDuRetard(maintenant, jourPublie) {
 
 /**
  * GitHub's answers to the request for the clock's token that no retry mends: 401 (the key or the application's identity
- * is refused), 403 (the installation is suspended) and 404 (the application or its installation is gone). Any other
- * answer (a 5xx, a rate limit, a lost connection) is an outage of GitHub's, which ends by itself.
+ * is refused, or the key cannot be read), 403 (the installation is suspended), 404 (the application or its installation
+ * is gone) and 422 (the request for the token is refused as it is made: the repository or the right asked for is not the
+ * installation's). Any other answer (a 5xx, a rate limit, a lost connection) is an outage of GitHub's, which ends by itself.
  */
 export function refusDefinitif(statut) {
-  return statut === 401 || statut === 403 || statut === 404;
+  return statut === 401 || statut === 403 || statut === 404 || statut === 422;
 }
+
+/**
+ * The status of an answer as the rules read it: a 403 that is only GitHub's rate limit (a `retry-after` header, a
+ * `x-ratelimit-remaining` of 0, or the words « rate limit » in its message) is read as 429, an outage that ends by itself,
+ * never as a refusal for good (refusDefinitif).
+ * @param {number} statut
+ * @param {{ retryAfter?: string | null, restant?: string | null, message?: string }} [limites]
+ */
+export function statutLu(statut, { retryAfter = null, restant = null, message = "" } = {}) {
+  if (statut === 403 && (retryAfter !== null || restant === "0" || /rate limit/i.test(message))) return 429;
+  return statut;
+}
+
+/**
+ * The free plan allows 50 subrequests a turn (Cloudflare, « Workers limits »). The reads (the published day, the token,
+ * the runs: 24 at the very most) are never refused; the optional work (enabling again, starting, cancelling, the day's
+ * delay) stops when this many are spent, so that a turn never goes past the limit and loses the rest.
+ */
+export const SOUS_REQUETES_PLAFOND = 50;
+export const SOUS_REQUETES_OPTIONNELLES = 40;
 
 /**
  * Should the clock write to the owner now, because GitHub refuses its application for good? In its first turn of

@@ -20,6 +20,9 @@ import {
   lire,
   REACTIVATIONS_MAX,
   refusDefinitif,
+  SOUS_REQUETES_OPTIONNELLES,
+  SOUS_REQUETES_PLAFOND,
+  statutLu,
   tombe,
 } from "../horloge/horaires.mjs";
 import { cleEnPkcs8, tour } from "../horloge/worker.mjs";
@@ -588,9 +591,35 @@ describe("its one e-mail and its enablings", () => {
     expect(ecrits).toBe(2);
   });
 
-  it("calls a refusal for good only a 401, a 403 or a 404 of GitHub, never an outage or a limit", () => {
-    for (const statut of [401, 403, 404]) expect(refusDefinitif(statut)).toBe(true);
+  it("calls a refusal for good only a 401, a 403, a 404 or a 422 of GitHub, never an outage or a limit", () => {
+    for (const statut of [401, 403, 404, 422]) expect(refusDefinitif(statut)).toBe(true);
     for (const statut of [0, 200, 408, 429, 500, 502, 503, 504]) expect(refusDefinitif(statut)).toBe(false);
+  });
+
+  it("reads a 403 that is only GitHub's rate limit as a 429: by its headers or by its message", () => {
+    // A plain 403 stays a refusal; the other statuses are never changed.
+    expect(statutLu(403)).toBe(403);
+    expect(
+      statutLu(403, { retryAfter: null, restant: "4000", message: "Resource not accessible by integration" }),
+    ).toBe(403);
+    expect(statutLu(403, { retryAfter: "60" })).toBe(429);
+    expect(statutLu(403, { restant: "0" })).toBe(429);
+    expect(statutLu(403, { message: "You have exceeded a secondary rate limit. Please wait a few minutes." })).toBe(
+      429,
+    );
+    expect(statutLu(403, { message: "API rate limit exceeded for installation" })).toBe(429);
+    for (const statut of [401, 404, 422, 429, 500])
+      expect(statutLu(statut, { retryAfter: "60", restant: "0" })).toBe(statut);
+    // A rate limit is an outage that ends by itself, never a refusal for good.
+    expect(refusDefinitif(statutLu(403, { restant: "0" }))).toBe(false);
+  });
+
+  it("keeps the optional work of a turn under the free plan's limit of 50 subrequests", () => {
+    expect(SOUS_REQUETES_PLAFOND).toBe(50);
+    // The reads of a turn (the published day twice, the token and the ten lists of runs twice) come to 24 at the most.
+    const lectures = 2 + 2 * (1 + HORAIRES.filter((h) => h.relance).length);
+    expect(lectures).toBeLessThanOrEqual(SOUS_REQUETES_OPTIONNELLES);
+    expect(SOUS_REQUETES_OPTIONNELLES + 1).toBeLessThan(SOUS_REQUETES_PLAFOND);
   });
 
   it("enables again the workflows GitHub turned off for inactivity, and no other", () => {
@@ -667,12 +696,19 @@ describe("one turn against a made-up GitHub", () => {
     listeStatut?: number;
     /** The status of the token request when it is refused for good (for example 401). */
     jetonStatut?: number;
+    /** The whole answer to the token request, with its headers and its message (a rate limit is a 403 that says so). */
+    jetonReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
+    /** Every list of runs answers with this (a rate limit: 403 and the headers of the limit). */
+    executionsReponse?: { statut: number; entetes?: Record<string, string>; corps?: string };
+    /** The first lists of runs that answer 502: a whole first reading lost (ten lists), to make the second one count. */
+    executionsEnPanne?: number;
   };
   const dates: number[] = [];
 
   function github(runs: Record<string, unknown[]>, finCollecte: string, pannes: Pannes = {}) {
     const appels: { methode: string; adresse: string; corps?: unknown }[] = [];
     let jetonsRefuses = pannes.jetonsRefuses ?? 0;
+    let listesEnPanne = pannes.executionsEnPanne ?? 0;
     vi.stubGlobal(
       "fetch",
       vi.fn(async (adresse: string, init: RequestInit = {}) => {
@@ -683,6 +719,11 @@ describe("one turn against a made-up GitHub", () => {
         if (pannes.enPanne && adresse.startsWith("https://api.github.com/")) return new Response("{}", { status: 503 });
         if (adresse.endsWith("/app/installations/42/access_tokens")) {
           if (pannes.jetonStatut !== undefined) return new Response("{}", { status: pannes.jetonStatut });
+          if (pannes.jetonReponse)
+            return new Response(pannes.jetonReponse.corps ?? "{}", {
+              status: pannes.jetonReponse.statut,
+              headers: pannes.jetonReponse.entetes ?? {},
+            });
           if (jetonsRefuses > 0) {
             jetonsRefuses -= 1;
             return new Response("{}", { status: 502 });
@@ -717,6 +758,15 @@ describe("one turn against a made-up GitHub", () => {
         const liste = /\/actions\/workflows\/([a-z-]+\.yml)\/runs\?/.exec(adresse);
         if (liste) {
           expect(decodeURIComponent(adresse)).toMatch(/created=>=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/);
+          if (pannes.executionsReponse)
+            return new Response(pannes.executionsReponse.corps ?? "{}", {
+              status: pannes.executionsReponse.statut,
+              headers: pannes.executionsReponse.entetes ?? {},
+            });
+          if (listesEnPanne > 0) {
+            listesEnPanne -= 1;
+            return new Response("{}", { status: 502 });
+          }
           return new Response(JSON.stringify({ workflow_runs: runs[liste[1] ?? ""] ?? [] }), { status: 200 });
         }
         if (/\/dispatches$/.test(adresse)) {
@@ -815,14 +865,25 @@ describe("one turn against a made-up GitHub", () => {
     ]);
   });
 
-  it("writes no e-mail for the data's age, however old, with or without its key", async () => {
-    const appels = github({}, "2026-12-01T10:00:00Z");
+  it("writes no e-mail for the data's age, however old; without its secrets, only the Monday one", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const appels = github({}, "2026-12-01T10:00:00Z", { etatDate: "2026-12-01" });
     const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
-    for (const t of [jour(2, 22, 0), jour(3, 22, 0), jour(5, 22, 0), jour(7, 7, 0)]) {
-      await tour(t, { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } });
-    }
-    expect(appels.every((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toBe(true);
+    const sansSecrets = { ALERTE_DESTINATION: ["proprietaire", "example.com"].join("@"), ALERTE: { send } };
+    for (const t of [jour(2, 22, 0), jour(3, 22, 0), jour(5, 22, 0)]) await tour(t, sansSecrets);
     expect(send).not.toHaveBeenCalled();
+    // Monday at 07:00 UTC: a Worker that lost its secrets can never act again, and says so, once, in its own words.
+    await tour(jour(7, 7, 0), sansSecrets);
+    expect(appels.every((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toBe(true);
+    expect(send).toHaveBeenCalledTimes(1);
+    const courriel = send.mock.calls[0]?.[0];
+    expect(courriel?.subject).toBe("Sovermap : l'horloge ne peut plus agir sur GitHub");
+    expect(courriel?.text).toContain("le Worker a perdu ses secrets");
+    expect(courriel?.text).not.toMatch(/âge des données|session|Claude|regarde l'issue|applique l'urgence|écris :/i);
+    // Not at the second turn of the hour, nor on another day of the week.
+    await tour(jour(7, 7, 15), sansSecrets);
+    await tour(jour(8, 7, 0), sansSecrets);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it("enables again the workflows GitHub turned off for inactivity, before any start, and leaves the others alone", async () => {
@@ -921,9 +982,9 @@ describe("one turn against a made-up GitHub", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("writes one e-mail on Monday at 07:00 UTC when GitHub refuses the application for good, after trying twice", async () => {
+  it("writes one e-mail on Monday at 07:00 UTC when GitHub refuses the application for good (401, 403, 404, 422), after trying twice", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
-    for (const statut of [401, 403, 404]) {
+    for (const statut of [401, 403, 404, 422]) {
       const appels = github({}, "2026-12-07T05:00:00Z", { jetonStatut: statut });
       const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
       await tour(jour(7, 7, 0), env(send));
@@ -933,7 +994,7 @@ describe("one turn against a made-up GitHub", () => {
       ).toHaveLength(2);
       expect(send, String(statut)).toHaveBeenCalledTimes(1);
       const courriel = send.mock.calls[0]?.[0];
-      expect(courriel?.subject).toBe("Sovermap : GitHub refuse l'application de l'horloge");
+      expect(courriel?.subject).toBe("Sovermap : l'horloge ne peut plus agir sur GitHub");
       // Facts and the one gesture, with no work-session phrase and no number of an issue to look at.
       expect(courriel?.text).toContain("Generate a private key");
       expect(courriel?.text).toContain("CLE_APPLICATION");
@@ -958,6 +1019,146 @@ describe("one turn against a made-up GitHub", () => {
     // A server error on the token request.
     github({}, "2026-12-07T05:00:00Z", { jetonStatut: 500 });
     await tour(jour(7, 7, 0), env(send));
+    expect(send).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it("never calls a rate limit a refusal: a 403 that says so, on the token or on the runs, writes nothing", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    const limites = [
+      { statut: 403, entetes: { "x-ratelimit-remaining": "0" } },
+      { statut: 403, entetes: { "retry-after": "60" } },
+      { statut: 403, corps: JSON.stringify({ message: "You have exceeded a secondary rate limit." }) },
+    ];
+    for (const reponse of limites) {
+      github({}, "2026-12-07T05:00:00Z", { jetonReponse: reponse });
+      await tour(jour(7, 7, 0), env(send));
+      // The token is given, then every list of runs answers with the limit.
+      github({}, "2026-12-07T05:00:00Z", { executionsReponse: reponse });
+      await tour(jour(7, 7, 0), env(send));
+    }
+    expect(send).not.toHaveBeenCalled();
+    // The same 403 without any sign of a limit is a refusal for good: the e-mail goes, once.
+    github({}, "2026-12-07T05:00:00Z", { executionsReponse: { statut: 403, corps: '{"message":"Forbidden"}' } });
+    await tour(jour(7, 7, 0), env(send));
+    expect(send).toHaveBeenCalledTimes(1);
+  }, 60_000);
+
+  it("takes a key it cannot read for a refusal for good: one e-mail on Monday, no request, and no key in the log", async () => {
+    const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+    const mauvaises = [
+      "ceci n'est pas une clé !!",
+      "   ",
+      // A key in OpenSSH format, its header assembled here so that no key-like line sits in a file.
+      ["-----BEGIN OPENSSH", "PRIVATE KEY-----"].join(" ") +
+        "\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmU=\n" +
+        ["-----END OPENSSH", "PRIVATE KEY-----"].join(" ") +
+        "\n",
+      cle.slice(0, 120),
+    ];
+    for (const mauvaise of mauvaises) {
+      const appels = github({}, "2026-12-07T05:00:00Z");
+      const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+      await tour(jour(7, 7, 0), { ...env(send), CLE_APPLICATION: mauvaise });
+      expect(
+        appels.filter((a) => a.adresse.includes("/app/installations/")),
+        mauvaise.slice(0, 12),
+      ).toHaveLength(0);
+      expect(send, mauvaise.slice(0, 12)).toHaveBeenCalledTimes(1);
+      // Only on the first turn of Monday's hour.
+      await tour(jour(7, 7, 15), { ...env(send), CLE_APPLICATION: mauvaise });
+      await tour(jour(8, 7, 0), { ...env(send), CLE_APPLICATION: mauvaise });
+      expect(send, mauvaise.slice(0, 12)).toHaveBeenCalledTimes(1);
+    }
+    const lignes = journal.mock.calls.flat().join("\n");
+    expect(lignes).toContain("clé de l'application illisible");
+    expect(lignes).not.toContain("b3BlbnNzaC1rZXktdjEAAAAABG5vbmU");
+  }, 60_000);
+
+  it("writes the Monday e-mail when a secret is missing, whichever one, and only then", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    for (const absent of ["APP_CLIENT_ID", "INSTALLATION_ID", "CLE_APPLICATION"] as const) {
+      const appels = github({}, "2026-12-07T05:00:00Z", { etatDate: "2026-12-07" });
+      const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+      const incomplet = { ...env(send), [absent]: undefined };
+      await tour(jour(6, 7, 0), incomplet);
+      await tour(jour(7, 6, 45), incomplet);
+      expect(send, absent).not.toHaveBeenCalled();
+      await tour(jour(7, 7, 0), incomplet);
+      expect(send, absent).toHaveBeenCalledTimes(1);
+      // Nothing is asked of GitHub's API without the three secrets.
+      expect(appels.every((a) => a.adresse.startsWith("https://raw.githubusercontent.com/"))).toBe(true);
+    }
+  });
+
+  it("counts every subrequest and stops the optional work at 40, never the reads: a worst turn ends at 40", async () => {
+    const journal = vi.spyOn(console, "log").mockImplementation(() => {});
+    // The first reading of the runs lost (ten lists), twelve workflows to enable and a late scheduled run to cancel for
+    // each workflow the clock replaced: more optional work than the 16 subrequests left after the reads.
+    const workflows = Array.from({ length: 20 }, (_, i) => ({
+      id: 100 + i,
+      path: `.github/workflows/w${i}.yml`,
+      state: "disabled_inactivity",
+    }));
+    const horloge = { actor: { login: "sovermap-horloge[bot]" }, triggering_actor: { login: "sovermap-horloge[bot]" } };
+    const departs = HORAIRES.filter((h) => h.relance).flatMap((h) => {
+      const d = dernierDepart(h.crons, jour(7, 6, 0));
+      return d === null ? [] : [{ fichier: h.fichier, d }];
+    });
+    const courses = Object.fromEntries(
+      departs.map(({ fichier, d }, i) => [
+        fichier,
+        [
+          gh(300 + 2 * i, "schedule", new Date(d + 2 * M).toISOString(), { status: "queued", conclusion: null }),
+          gh(301 + 2 * i, "workflow_dispatch", new Date(d + M).toISOString(), {
+            ...horloge,
+            status: "in_progress",
+            conclusion: null,
+          }),
+        ],
+      ]),
+    );
+    const demandees = aAnnuler(
+      executions(
+        Object.fromEntries(
+          Object.entries(courses).map(([fichier, liste]) => [
+            fichier,
+            liste.map((r) =>
+              run({
+                id: r.id,
+                evenement: r.event,
+                statut: r.status,
+                conclusion: r.conclusion,
+                cree: Date.parse(r.created_at),
+                parHorloge: r.event === "workflow_dispatch",
+              }),
+            ),
+          ]),
+        ),
+      ),
+    );
+    expect(demandees.length).toBeGreaterThan(SOUS_REQUETES_OPTIONNELLES - 36);
+    const appels = github(courses, "2026-12-06T05:00:00Z", {
+      workflows,
+      etatDate: "2026-12-06",
+      executionsEnPanne: 10,
+    });
+    const send = vi.fn<Envoi>(async () => ({ messageId: "m" }));
+    await tour(jour(7, 8, 0), env(send));
+    const lignes = journal.mock.calls.flat().map(String);
+    // The published day (1), the token and the ten lists twice (22), the list of workflows and its twelve enablings (13).
+    expect(appels.filter((a) => a.adresse.endsWith("/access_tokens"))).toHaveLength(2);
+    expect(appels.filter((a) => /\/runs\?/.test(a.adresse))).toHaveLength(20);
+    expect(appels.filter((a) => a.methode === "PUT")).toHaveLength(REACTIVATIONS_MAX);
+    expect(appels).toHaveLength(SOUS_REQUETES_OPTIONNELLES);
+    // Only the cancellations that fit were sent; the rest, the starts and the day's delay wait for the next turn.
+    const annulees = appels.filter((a) => a.adresse.endsWith("/cancel")).length;
+    expect(annulees).toBe(SOUS_REQUETES_OPTIONNELLES - 36);
+    expect(annulees).toBeLessThan(demandees.length);
+    expect(appels.some((a) => a.adresse.endsWith("/dispatches"))).toBe(false);
+    expect(lignes.some((l) => l.startsWith("sous-requêtes épuisées"))).toBe(true);
+    expect(lignes).toContain(`sous-requêtes du tour : ${SOUS_REQUETES_OPTIONNELLES}`);
+    // The e-mail's binding is not a subrequest of the count, and is never refused: nothing here asked for it.
     expect(send).not.toHaveBeenCalled();
   }, 30_000);
 

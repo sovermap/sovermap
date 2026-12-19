@@ -55,6 +55,18 @@ export function aRelancer(
 ): { fichier: string; depart: number; entrees: Record<string, string> }[];
 export function aAnnuler(executions: Map<string, Execution[]>): { fichier: string; id: number }[];
 export function refusDefinitif(statut: number): boolean;
+export function statutLu(
+  statut: number,
+  limites?: { retryAfter?: string | null; restant?: string | null; message?: string },
+): number;
+export const SOUS_REQUETES_PLAFOND: number;
+export const SOUS_REQUETES_OPTIONNELLES: number;
+export function statutLu(
+  statut: number,
+  limites?: { retryAfter?: string | null; restant?: string | null; message?: string },
+): number;
+export const SOUS_REQUETES_PLAFOND: number;
+export const SOUS_REQUETES_OPTIONNELLES: number;
 export function alerteDeLaSemaine(maintenant: number): boolean;
 export const ETAT_INACTIVITE: string;
 export const REACTIVATIONS_MAX: number;
