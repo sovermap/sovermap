@@ -38,13 +38,13 @@ export async function metadonneesRegion(
   if (code === null || region === undefined) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletRegion(region.nom), langue),
-    description: t.descriptionPage(region.nom),
+    description: t.descriptionRegion(region.nom),
     alternates: alternatesDe(langue, adresseRegion(code, region.nom)),
     robots: robotsDe(true),
     openGraph: partageDe(
       "accueil",
       d.meta.titre(titreOnglet(t.ongletRegion(region.nom), langue)),
-      t.descriptionPage(region.nom),
+      t.descriptionRegion(region.nom),
       langue,
     ),
   };

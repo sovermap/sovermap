@@ -42,13 +42,13 @@ export async function metadonneesDepartement(
   if (code === null || departement === undefined) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletDepartement(departement.nom), langue),
-    description: t.descriptionPage(departement.nom),
+    description: t.descriptionDepartement(departement.nom),
     alternates: alternatesDe(langue, adresseDepartement(code, departement.nom)),
     robots: robotsDe(true),
     openGraph: partageDe(
       "accueil",
       d.meta.titre(titreOnglet(t.ongletDepartement(departement.nom), langue)),
-      t.descriptionPage(departement.nom),
+      t.descriptionDepartement(departement.nom),
       langue,
     ),
   };

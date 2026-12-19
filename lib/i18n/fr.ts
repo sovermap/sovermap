@@ -671,6 +671,11 @@ export const fr = {
     ongletGroupement: (nom: string) => [`${nom}${NBSP}: qui héberge ses sites${NBSP}?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${nom}${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
+    /** A region and a department of one name (the overseas ones) must not share one description: each says its level. */
+    descriptionRegion: (nom: string) =>
+      `${nom} (région)${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
+    descriptionDepartement: (nom: string) =>
+      `${nom} (département)${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
     regions: "Les régions",
     departements: "Les départements",
     outreMer: "Les collectivités d’outre-mer",

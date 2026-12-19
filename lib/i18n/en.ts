@@ -660,6 +660,10 @@ export const en = {
     ongletGroupement: (nom: string) => [`${nom}: who hosts its sites?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
+    descriptionRegion: (nom: string) =>
+      `${nom} (region): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
+    descriptionDepartement: (nom: string) =>
+      `${nom} (department): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",

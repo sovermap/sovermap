@@ -58,6 +58,25 @@ describe("the description of a name", () => {
     }
   });
 
+  it("gives a region and a department of one name (the overseas ones) two descriptions, each saying its level, within the engines' length", () => {
+    for (const [langue, d] of [
+      ["fr", fr],
+      ["en", en],
+    ] as const) {
+      for (const nom of ["La Réunion", "Guadeloupe", "Martinique"]) {
+        const region = d.territoires.descriptionRegion(nom);
+        const departement = d.territoires.descriptionDepartement(nom);
+        expect(region, `${langue} : ${nom}`).not.toBe(departement);
+        expect(region).toMatch(/région|region/);
+        expect(departement).toMatch(/département|department/);
+        for (const description of [region, departement]) {
+          expect(description.length, `${langue} : ${nom}`).toBeGreaterThanOrEqual(50);
+          expect(description.length, `${langue} : ${nom}`).toBeLessThanOrEqual(180);
+        }
+      }
+    }
+  });
+
   it("takes the words searched in the titles of the two lists, and keeps their headings", () => {
     expect(fr.ministeres.titreMeta).toContain("qui héberge");
     expect(en.ministeres.titreMeta).toContain("who hosts");
