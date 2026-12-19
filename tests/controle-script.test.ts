@@ -38,7 +38,7 @@ const reponse = (status, corps) =>
 const introuvable = () => reponse(404, { message: "Not Found" });
 // The answers of the registry, one after the other (the last one repeats): { statut, corps }, { statut, texte } for an
 // answer that is no JSON, or { delai: true } for a read that hits its time limit.
-const suites = { rdap: [...(scenario.rdapReponses ?? [])] };
+const suites = { rdap: [...(scenario.rdapReponses ?? [])], security: [...(scenario.securityReponses ?? [])] };
 const repondre = (nom) => {
   const r = suites[nom].length > 1 ? suites[nom].shift() : suites[nom][0];
   if (r.delai) throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
@@ -55,6 +55,7 @@ globalThis.fetch = async (adresse, init = {}) => {
   // Outside GitHub's API: the production's security.txt, the production's answer and the registry's, when the scenario
   // has them; nothing else (the npm registry).
   if (u.hostname !== "api.github.com") {
+    if (chemin === ".well-known/security.txt" && suites.security.length > 0) return repondre("security");
     if (chemin === ".well-known/security.txt" && scenario.securityTxt) return new Response(scenario.securityTxt, { status: 200 });
     if (u.hostname === "rdap.verisign.com") {
       return suites.rdap.length > 0 ? repondre("rdap") : reponse(200, scenario.rdap ?? rdapCalme);
@@ -194,12 +195,13 @@ function lancer(mode: string, scenario: Record<string, unknown>, env: Record<str
 
 /** Every scheduled workflow of the repository, active. */
 const ACTIFS = Object.fromEntries(WORKFLOWS_PLANIFIES.map((f) => [f, "active"]));
-const issue = (numero: number, titre: string, login: string, locked = false) => ({
+const issue = (numero: number, titre: string, login: string, locked = false, created_at?: string) => ({
   number: numero,
   title: titre,
   user: { login },
   comments: 0,
   locked,
+  ...(created_at === undefined ? {} : { created_at }),
 });
 /** The body of the monthly issue « Contrôle mensuel : points ouverts », or an empty text when the run opened none. */
 const pointsDuMois = (r: ReturnType<typeof lancer>) =>
@@ -976,6 +978,29 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(mensuel.appels.some((a) => a.hote === "registry.npmjs.org")).toBe(true);
   });
 
+  it("tries security.txt once more after a 5xx, like the registry, and the production's page never (its 503 is the pause)", () => {
+    const bonne = { statut: 200, texte: "Expires: 2027-11-01T00:00:00Z\n" };
+    const r = lancer("mensuel", {
+      horloge: CALME,
+      workflows: ACTIFS,
+      securityReponses: [{ statut: 503 }, bonne],
+    });
+    expect(r.code, r.erreurs).toBe(0);
+    expect(r.appels.filter((a) => a.chemin === ".well-known/security.txt")).toHaveLength(2);
+    expect(r.resume).not.toMatch(/ : illisible \(/);
+    // Twice a 503: the run ends in red, after two reads, with no e-mail.
+    const deux = lancer("mensuel", { horloge: CALME, workflows: ACTIFS, securityReponses: [{ statut: 503 }] });
+    expect(deux.code).toBe(1);
+    expect(deux.appels.filter((a) => a.chemin === ".well-known/security.txt")).toHaveLength(2);
+    expect(deux.sortie).toContain("alerte=false");
+    // The production's page is read once, whatever it answers: a 503 « DEPLOYMENT_PAUSED » is the signal itself.
+    const pause = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: { statut: 503, entetes: { "x-vercel-error": "DEPLOYMENT_PAUSED" } },
+    });
+    expect(pause.appels.filter((a) => a.hote === "sovermap.com")).toHaveLength(1);
+  }, 60_000);
+
   it("says the domain's e-mail again each Monday while the renewal has not happened, never on another day", () => {
     const registre = { rdap: rdapDans(LUNDI, 15) };
     const premiere = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, ...registre });
@@ -994,6 +1019,69 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     // Thirty-five days left: an issue, never an e-mail, whatever the day.
     const normal = lancer("quotidien", { horloge: LUNDI, workflows: ACTIFS, rdap: rdapDans(LUNDI, 35) });
     expect(normal.sortie).toContain("alerte=false");
+  });
+
+  describe("a deployment that has failed for a week: the one e-mail of the deployment", () => {
+    const TITRE = "Déploiement en échec depuis plus d'une semaine";
+    const il_y_a = (horloge: string, jours: number) => new Date(Date.parse(horloge) - jours * 86_400_000).toISOString();
+    const echec = (horloge: string, jours: number) =>
+      issue(9, "Déploiement en échec", "github-actions[bot]", false, il_y_a(horloge, jours));
+
+    it("opens its issue with an e-mail on the day the failure is a week old, and says what only the account holder can mend", () => {
+      const r = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, issues: [echec(MARDI, 7)] });
+      expect(r.code, r.erreurs).toBe(0);
+      const corps = corpsOuvert(r, TITRE);
+      expect(corps).toContain("Le site reste sur sa dernière bonne version");
+      expect(corps).toContain("ses données vieillissent");
+      expect(corps).toContain("jeton de déploiement");
+      expect(corps).toContain("pause");
+      // The words say no number that changes from one day to the next.
+      expect(corps.split("\n\n")[0]).not.toMatch(/\d/);
+      expect(r.sortie).toContain("alerte=true");
+      expect(r.sortie).toContain(`objet=${TITRE}`);
+      // The failure's own issue is left as it is: no comment, no closing.
+      expect(suite(r, 9)).toEqual([]);
+    });
+
+    it("says nothing while the failure is under a week old, or when there is none", () => {
+      const jeune = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, issues: [echec(MARDI, 6)] });
+      expect(corpsOuvert(jeune, TITRE)).toBe("");
+      expect(jeune.sortie).toContain("alerte=false");
+      const aucune = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS });
+      expect(corpsOuvert(aucune, TITRE)).toBe("");
+      expect(aucune.sortie).toContain("alerte=false");
+      // An issue of the same title opened by a visitor is no failure of ours.
+      const visiteur = lancer("quotidien", {
+        horloge: MARDI,
+        workflows: ACTIFS,
+        issues: [issue(5, "Déploiement en échec", "visiteur", false, il_y_a(MARDI, 30))],
+      });
+      expect(corpsOuvert(visiteur, TITRE)).toBe("");
+      expect(visiteur.sortie).toContain("alerte=false");
+    });
+
+    it("says it again each Monday while the failure lasts, and only then", () => {
+      const premiere = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, issues: [echec(MARDI, 8)] });
+      const longue = {
+        ...issue(32, TITRE, "github-actions[bot]"),
+        body: corpsOuvert(premiere, TITRE),
+      };
+      const issues = (horloge: string) => [echec(horloge, 9), longue];
+      const mardi = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, issues: issues(MARDI) });
+      expect(suite(mardi, 32)).toContain("POST /comments");
+      expect(mardi.sortie).toContain("alerte=false");
+      const lundi = lancer("quotidien", { horloge: LUNDI, workflows: ACTIFS, issues: issues(LUNDI) });
+      expect(suite(lundi, 32)).toContain("POST /comments");
+      expect(lundi.sortie).toContain("alerte=true");
+      expect(lundi.stdout).toContain("rappel du lundi");
+    });
+
+    it("closes its issue as soon as the failure's own issue is closed (the next deployment succeeded)", () => {
+      const longue = { ...issue(32, TITRE, "github-actions[bot]"), body: "x" };
+      const r = lancer("quotidien", { horloge: MARDI, workflows: ACTIFS, issues: [longue] });
+      expect(suite(r, 32)).toContain("PATCH /");
+      expect(r.sortie).toContain("alerte=false");
+    });
   });
 
   it("says a paused production again each Monday, and only then", () => {
@@ -1199,8 +1287,8 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(code).not.toMatch(
       /session de travail|dans ta session|regarde l'issue|applique l'urgence|fais le point des quotas/i,
     );
-    // Each call of the e-mail is a choice made on one line: the domain, the pause, and the deadlines of the owner's (the
-    // token that deploys the site, from 45 days before its end).
-    expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(3);
+    // Each call of the e-mail is a choice made on one line: the domain, the pause, a deployment that has failed for a
+    // week, and the deadlines of the owner's (the token that deploys the site, from 45 days before its end).
+    expect([...readFileSync("scripts/controle/controle.mjs", "utf8").matchAll(/courriel: /g)]).toHaveLength(4);
   });
 });

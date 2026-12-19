@@ -23,7 +23,7 @@ on:
         type: string
         required: true
       exige_une_main:
-        description: "Vrai seulement pour ce que le robot ne peut pas faire seul (un paiement, le domaine, un projet en pause) ; sinon, aucun e-mail"
+        description: "Vrai seulement pour ce que le robot ne peut pas faire seul (un paiement, le domaine, un projet en pause, un déploiement qui échoue depuis une semaine) ; sinon, aucun e-mail"
         type: boolean
         required: false
         default: false

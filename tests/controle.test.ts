@@ -10,6 +10,8 @@ import {
   certificatAlerte,
   decisionEntretien,
   DEPENDABOT_FERMER_JOURS,
+  DEPLOIEMENT_BLOQUE_JOURS,
+  deploiementBloque,
   dependabotAFermer,
   deploiementDe,
   deploiementTropAncien,
@@ -415,6 +417,7 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     expect(TITRES.domaine).toBe("Domaine : l'échéance approche");
     expect(TITRES.pause).toBe("Production : Vercel a mis le projet en pause");
     expect(TITRES.mois).toBe("Contrôle mensuel : points ouverts");
+    expect(TITRES.deploiementGele).toBe("Déploiement en échec depuis plus d'une semaine");
     expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);
     const script = readFileSync("scripts/controle/controle.mjs", "utf8");
     const debut = script.indexOf('case "quotidien":');
@@ -422,12 +425,32 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     for (const ligne of [
       'await controle("domaine", domaine);',
       'await controle("production en pause", pause);',
+      'await controle("déploiement bloqué", deploiementGele);',
       'await controle("taille", tailleDuDepot);',
       'await controle("cache", cacheDesActions);',
       'await controle("sécurité de Next.js et de React", securite);',
     ]) {
       expect(quotidien).toContain(ligne);
     }
+  });
+});
+
+describe("a deployment that keeps failing", () => {
+  const ouverte = (jours: number) => new Date(maintenant.getTime() - jours * 86_400_000).toISOString();
+
+  it("is a week of failures, to the second: seven days exactly says it, six days and a bit does not", () => {
+    expect(DEPLOIEMENT_BLOQUE_JOURS).toBe(7);
+    expect(deploiementBloque(ouverte(7), maintenant)).toBe(true);
+    expect(deploiementBloque(ouverte(20), maintenant)).toBe(true);
+    expect(deploiementBloque(ouverte(6.99), maintenant)).toBe(false);
+    expect(deploiementBloque(ouverte(0), maintenant)).toBe(false);
+  });
+
+  it("says nothing of an issue without a readable opening date", () => {
+    expect(deploiementBloque(undefined, maintenant)).toBe(false);
+    expect(deploiementBloque(null, maintenant)).toBe(false);
+    expect(deploiementBloque("", maintenant)).toBe(false);
+    expect(deploiementBloque("pas une date", maintenant)).toBe(false);
   });
 });
 

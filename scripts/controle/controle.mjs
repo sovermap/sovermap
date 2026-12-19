@@ -1,14 +1,15 @@
 // The daily and monthly checks (A.5 and E.7):
 //   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests (the
 //                                                    ones open for too long are closed), the certificates and the expiry
-//                                                    of the domain, the token that deploys the site, a production paused
-//                                                    by Vercel, the size of the repository, the Actions cache (emptied of
-//                                                    npm's caches over 70 %), the security advisories of Next.js and React;
-//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the token that deploys the site
-//                                                    (read live, never from a date), the deadlines, security.txt (and a
-//                                                    deployment when the last one is too old), the major versions waiting,
-//                                                    the size of the repository, the month's archive, the runs in red; what
-//                                                    is left goes in one issue;
+//                                                    of the domain, a production paused by Vercel, a deployment that has
+//                                                    failed for a week, the size of the repository, the Actions cache
+//                                                    (emptied of npm's caches over 70 %), the security advisories of Next.js
+//                                                    and React;
+//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines (the token that
+//                                                    deploys the site among them, its end written down), security.txt (and
+//                                                    a deployment when the last one is too old), the major versions
+//                                                    waiting, the size of the repository, the month's archive, the runs in
+//                                                    red; what is left goes in one issue;
 //   node scripts/controle/controle.mjs entretien   the scheduled workflows enabled again, alone (each collection, and
 //                                                    the freshness check every 6 hours);
 //   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
@@ -16,8 +17,8 @@
 //   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
 // whose problem is gone is closed. What the robot can repair, it repairs, and the issue says what it did. An e-mail goes
-// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a token to make
-// again): this script writes its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow
+// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a deployment that
+// has failed for a week, a token to make again): this script writes its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow
 // (.github/workflows/alerte.yml). An issue is commented every day while its problem lasts, but its e-mail goes once,
 // then again each Monday: a condition that lasts is never forgotten, and never sent every day. A service that does not
 // answer (a time limit of 20 seconds, one more try) ends the run in red: nothing stays silent.
@@ -40,6 +41,8 @@ import {
   decisionEntretien,
   dependabotAFermer,
   echeanceDuTitulaire,
+  deploiementBloque,
+  DEPLOIEMENT_BLOQUE_JOURS,
   deploiementTropAncien,
   expirationRdap,
   gigaoctets,
@@ -594,6 +597,7 @@ async function domaine() {
  * an unreadable answer says nothing (the daily probe tells the production's state).
  */
 async function pause() {
+  // No second try: a 503 is the very answer this check looks for.
   const reponse = await lire(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } });
   if (pauseVercel(reponse.status, reponse.headers.get("x-vercel-error"))) {
     await signaler(
@@ -609,9 +613,33 @@ async function pause() {
   }
 }
 
+/**
+ * A deployment that keeps failing: the issue « Déploiement en échec » (written by the deployment's own workflow) still open
+ * after DEPLOIEMENT_BLOQUE_JOURS days. The issue alone is the whole alert while the robot retries; a week on, the usual
+ * causes are the account holder's to mend, so an e-mail goes (once, then again each Monday while it lasts). The words
+ * carry no number that changes from a day to the next: the same words are never e-mailed twice in a row.
+ */
+async function deploiementGele() {
+  const echec = await issueOuverte(TITRES.deploiement);
+  if (echec === null || !deploiementBloque(echec.created_at, maintenant)) {
+    await clore(TITRES.deploiementGele, "Le déploiement n'échoue plus depuis plus d'une semaine.");
+    return;
+  }
+  note(`déploiement : l'issue n° ${echec.number} est ouverte depuis plus de ${DEPLOIEMENT_BLOQUE_JOURS} jours`);
+  await signaler(
+    TITRES.deploiementGele,
+    [
+      "Le déploiement du site échoue depuis plus d'une semaine : l'issue « Déploiement en échec » reste ouverte.",
+      "Le site reste sur sa dernière bonne version, et ses données vieillissent.",
+      "Les causes que seul le titulaire du compte peut lever : le jeton de déploiement de Vercel révoqué ou arrivé à sa fin (secret VERCEL_TOKEN de l'environnement production du dépôt), ou le projet Vercel mis en pause.",
+    ],
+    { courriel: true, rappel: LUNDI },
+  );
+}
+
 /** security.txt of the production: its Expires date (the last deployment plus DUREE_SECURITY_TXT_JOURS), or null. */
 async function expirationSecurityTxt() {
-  const reponse = await lire(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
+  const reponse = await lire(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" }, { reprise: true });
   if (!reponse.ok) return null;
   const expires = /^Expires: (\S+)$/m.exec(await reponse.text())?.[1];
   return expires !== undefined && !Number.isNaN(Date.parse(expires)) ? expires : null;
@@ -680,7 +708,11 @@ async function mensuel() {
     const dernieres = {};
     for (const nom of Object.keys(dependances)) {
       // A scoped name (« @scope/name ») keeps its « @ » and has its slash encoded, as the registry wants: every slash.
-      const reponse = await lire(`https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`);
+      const reponse = await lire(
+        `https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`,
+        {},
+        { reprise: true },
+      );
       if (reponse.ok) dernieres[nom] = (await reponse.json()).version;
     }
     const majeures = majeuresEnAttente(dependances, dernieres);
@@ -889,6 +921,7 @@ switch (MODE) {
     await controle("certificats", certificats);
     await controle("domaine", domaine);
     await controle("production en pause", pause);
+    await controle("déploiement bloqué", deploiementGele);
     await controle("taille", tailleDuDepot);
     await controle("cache", cacheDesActions);
     await controle("sécurité de Next.js et de React", securite);

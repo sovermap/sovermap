@@ -37,6 +37,8 @@ export const TITRES = {
   certificat: "Certificat du domaine à surveiller",
   production: "Production : probe:prod rouge",
   deploiement: "Déploiement en échec",
+  // The same failure when it has lasted a week: the one that sends an e-mail (the other is an issue the robot retries).
+  deploiementGele: "Déploiement en échec depuis plus d'une semaine",
   workflows: "Workflow planifié désactivé",
   echeance: "Échéance proche",
   majeure: "Mise à jour majeure en attente",
@@ -216,6 +218,18 @@ export function finDuJetonVercel(variable, finDuFichier) {
     return { fin: valeur, source: "variable" };
   }
   return { fin: finDuFichier, source: "illisible" };
+}
+
+/**
+ * A deployment that keeps failing: the issue « Déploiement en échec » (opened by the first failure, commented by the next
+ * ones, closed by the first success that probe:prod sees) still open DEPLOIEMENT_BLOQUE_JOURS days after its opening. The
+ * robot retries by itself three times a day at most, so a week of failures is no transient fault: the usual causes (the
+ * token that deploys revoked or ended, the project paused) are the account holder's to mend.
+ */
+export const DEPLOIEMENT_BLOQUE_JOURS = 7;
+export function deploiementBloque(creee, maintenant) {
+  const debut = Date.parse(String(creee ?? ""));
+  return Number.isFinite(debut) && maintenant.getTime() - debut >= DEPLOIEMENT_BLOQUE_JOURS * JOUR;
 }
 
 /** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */

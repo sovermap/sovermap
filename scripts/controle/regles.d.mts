@@ -15,7 +15,8 @@ export const TITRES: Readonly<
     | "archive"
     | "domaine"
     | "pause"
-    | "mois",
+    | "mois"
+    | "deploiementGele",
     string
   >
 >;
@@ -78,6 +79,8 @@ export function cachesAVider(
 export const DEPENDABOT_FERMER_JOURS: number;
 export function dependabotAFermer(prs: readonly { numero: number; creee: string }[], maintenant: Date): number[];
 export function echeanceDuTitulaire(echeance: { id?: string; genre: string; note?: string; jours?: number }): boolean;
+export const DEPLOIEMENT_BLOQUE_JOURS: number;
+export function deploiementBloque(creee: string | undefined | null, maintenant: Date): boolean;
 export const JETON_VERCEL_ID: string;
 export const JETON_VERCEL_ISSUE_JOURS: number;
 export const JETON_VERCEL_COURRIEL_JOURS: number;

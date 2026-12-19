@@ -3,11 +3,13 @@ name: Contrôle quotidien
 # Every day, outside the collection's hours: every scheduled workflow enabled again (GitHub disables those of a public
 # repository after 60 days without activity), the pull requests of Dependabot that need someone (the ones open for 80
 # days are closed, so that Dependabot never pauses), the certificates and the expiry date of the domain, a production
-# paused by Vercel, the size of the repository, the Actions cache (emptied of npm's caches over 70 %), the security
-# advisories of Next.js and React, then the production seen from outside (probe:prod, in the door's mode given by the
+# paused by Vercel, a deployment that has failed for a week, the size of the repository, the Actions cache (emptied of
+# npm's caches over 70 %), the security advisories of Next.js and React, then the production seen from outside
+# (probe:prod, in the door's mode given by the
 # variable PORTE, set at the launch). The freshness of the last collection has its own workflow, every 6 hours
 # (fraicheur.yml). Each problem opens an issue, or comments the one already open, and says what the robot did. An e-mail
-# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel.
+# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel,
+# a deployment that has failed for a week.
 # It goes once, then again each Monday while the condition lasts.
 
 on:
