@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHEMINS_SANS_ENTRAINEMENT, POLITIQUE_ROBOTS, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_INTERNES, CHEMINS_SANS_ENTRAINEMENT, POLITIQUE_ROBOTS, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { ecartsPolitiqueRobots, ecartsPolitiqueRobotsIA, groupesRobots } from "../scripts/lib/robots-groupes";
 
 const JETONS = ROBOTS_ENTRAINEMENT.map((r) => r.jeton);
@@ -14,6 +14,7 @@ const ATTENDU = [
   "",
   "User-Agent: *",
   "Allow: /",
+  ...CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`),
   "",
   "Sitemap: https://sovermap.example/sitemap.xml",
   "",
@@ -40,6 +41,7 @@ describe("the whole robots policy read by probe:prod, group by group (G.4)", () 
     ]),
     "User-Agent: *",
     "Allow: /",
+    ...CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`),
     "",
   ].join("\n");
 
@@ -82,12 +84,22 @@ describe("the robots policy read by probe:prod, indexing open (C3-2)", () => {
     expect(ecarts).toContain("robots.txt écarte une adresse de tous les robots");
   });
 
+  it("lets the « * » group keep every robot out of the internal addresses, and of nothing else", () => {
+    const interdit = ATTENDU.replace("Allow: /\n", "Allow: /\nDisallow: /qualite\n");
+    expect(ecartsPolitiqueRobots(interdit, JETONS, CHEMINS_SANS_ENTRAINEMENT)).toEqual([
+      "robots.txt écarte une adresse de tous les robots",
+    ]);
+  });
+
   it("sees a missing token, a missing group « * » and a site forbidden to all", () => {
     const sansClaude = ATTENDU.replace("User-Agent: ClaudeBot\n", "");
     expect(ecartsPolitiqueRobots(sansClaude, JETONS, CHEMINS_SANS_ENTRAINEMENT)).toEqual([
       "robots.txt ne nomme pas ClaudeBot",
     ]);
-    const sansTous = ATTENDU.replace("User-Agent: *\nAllow: /\n", "");
+    const sansTous = ATTENDU.replace(
+      ["User-Agent: *", "Allow: /", ...CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`), ""].join("\n"),
+      "",
+    );
     expect(ecartsPolitiqueRobots(sansTous, JETONS, CHEMINS_SANS_ENTRAINEMENT)).toEqual([
       "robots.txt n'a pas de groupe « * »",
     ]);

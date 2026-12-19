@@ -5,7 +5,7 @@ import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
 import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/site";
-import { reecrituresDeVues, reecrituresPreparees } from "./lib/vues";
+import { redirectionsInternes, reecrituresDeVues, reecrituresPreparees } from "./lib/vues";
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
@@ -43,9 +43,10 @@ const nextConfig: NextConfig = {
       ...enTetesDeCache(),
     ];
   },
-  // The pages merged into another: a permanent redirect each, behind an open door only.
+  // The pages merged into another, and the internal addresses of the views and of the pages prepared at build, which
+  // lead to their public address: a permanent redirect each, behind an open door only (lib/vues.ts).
   async redirects() {
-    return redirections();
+    return [...redirections(), ...redirectionsInternes()];
   },
   // The production door (lib/porte.ts): while SITE_PUBLIC is not exactly « open », only the waiting page answers.
   // Then the views of the record pages that depend on the query, which are not prepared at build, and the addresses that

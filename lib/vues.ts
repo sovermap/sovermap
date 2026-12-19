@@ -14,8 +14,10 @@
 //     the next one (lib/cache.ts). The Radiographie of any other domain answers its own Expert view itself, as it
 //     always did: the router keeps the scroll of a page that goes to the view of the same route, not of another one.
 //  2. The Radiographie of a domain ending in « .gouv.fr »: the page prepared at build, under « /preparees ».
-// Behind a closed door, no rewrite: the door's own rewrite answers every address (lib/porte.ts). next.config.ts imports
-// this module: no "@/" alias here.
+// Neither internal address (« /vues », « /preparees ») is a second public address: a request that names one is sent to the
+// public address by a permanent redirect (redirectionsInternes), which the rewrites never run again, so the public address
+// keeps leading to its page. Behind a closed door, no rewrite and no redirect: the door's own rewrite answers every address
+// (lib/porte.ts). next.config.ts imports this module: no "@/" alias here.
 import { chemin, LANGUES, type Langue } from "./i18n/langue";
 import { sitePublic } from "./site";
 
@@ -83,6 +85,30 @@ export function reecrituresPreparees(env: Env = process.env): { source: string; 
     PREPAREES_EN_PARTIE.map((p) => ({
       source: adresseDuMotif(langue, p.publique, p.motif),
       destination: chemin(langue, p.preparee),
+    })),
+  );
+}
+
+export type RedirectionInterne = { source: string; destination: string; statusCode: 308 };
+
+/**
+ * The redirects of next.config.ts's redirects() from the internal addresses to the public ones, in both languages, behind
+ * an open door only (a closed door answers the same 404 at every address, as everywhere: lib/porte.ts). The rewrites above
+ * lead a public address to an internal one; Next.js and Vercel run the redirects before the rewrites and never run them
+ * again on a rewrite's destination, so the public address is not sent back. The query of the request goes along to the
+ * public address (the key of a view).
+ */
+export function redirectionsInternes(env: Env = process.env): RedirectionInterne[] {
+  if (!sitePublic(env)) return [];
+  const paires = [
+    ...VUES.map((v) => ({ interne: v.vue, publique: v.publique })),
+    ...PREPAREES_EN_PARTIE.map((p) => ({ interne: p.preparee, publique: p.publique })),
+  ];
+  return LANGUES.flatMap((langue) =>
+    paires.map((p) => ({
+      source: chemin(langue, p.interne),
+      destination: chemin(langue, p.publique),
+      statusCode: 308 as const,
     })),
   );
 }

@@ -8,7 +8,7 @@ import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
-import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_INTERNES, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { attendrePlaques } from "./plaques";
 import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
@@ -244,7 +244,10 @@ test("robots.txt : les robots d'entraînement hors des radiographies, tous les a
   expect(entrainement).not.toMatch(/^Disallow: \/$/m);
   const tous = groupes.find((g) => /^User-Agent: \*$/im.test(g)) ?? "";
   expect(tous).toMatch(/^Allow: \/$/m);
-  expect(tous).not.toMatch(/^Disallow:/m);
+  // Every other robot is kept out of the internal addresses only (they redirect to the public ones), and of nothing else.
+  expect(tous.match(/^Disallow:.*$/gm)).toEqual(CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`));
+  expect(entrainement).toContain("Disallow: /vues/");
+  expect(entrainement).toContain("Disallow: /en/preparees/");
 });
 
 test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, chacun en texte brut", async ({
@@ -452,7 +455,35 @@ test("site complet : la 404 d'une fiche préparée est une vraie page, avec sa l
     expect(reponse?.status(), chemin).toBe(404);
     await expect(page.locator("html"), chemin).toHaveAttribute("lang", /^(fr|en)$/);
     await expect(page.getByRole("heading", { level: 1 }), chemin).toHaveCount(1);
+    // One robots rule, and it keeps the page out of the index: a page that answers 404 never carries another one.
     await expect(page.locator('meta[name="robots"]'), chemin).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveAttribute("content", /noindex/);
+  }
+});
+
+// The internal addresses of the views and of the pages prepared at build are no second public address: each one is sent,
+// permanently, to the public address (its query goes along), which still answers: no circle between the two.
+test("site complet : une adresse interne renvoie vers l'adresse publique, qui reste servie", async ({ request }) => {
+  for (const [interne, publique] of [
+    ["/preparees/radiographie/relais.gouv.fr", "/radiographie/relais.gouv.fr"],
+    ["/en/preparees/radiographie/relais.gouv.fr", "/en/radiographie/relais.gouv.fr"],
+    ["/vues/radiographie/relais.gouv.fr?mode=expert", "/radiographie/relais.gouv.fr?mode=expert"],
+    ["/en/vues/radiographie/relais.gouv.fr?mode=expert", "/en/radiographie/relais.gouv.fr?mode=expert"],
+    ["/vues/societes/hebergeur-fr?page=2", "/societes/hebergeur-fr?page=2"],
+    ["/en/vues/societes/hebergeur-fr", "/en/societes/hebergeur-fr"],
+  ] as const) {
+    const reponse = await request.get(interne, { maxRedirects: 0 });
+    expect(reponse.status(), interne).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, interne).toBe(publique);
+  }
+  for (const publique of [
+    "/radiographie/relais.gouv.fr",
+    "/en/radiographie/relais.gouv.fr",
+    "/radiographie/relais.gouv.fr?mode=expert",
+    "/societes/hebergeur-fr",
+  ]) {
+    expect((await request.get(publique, { maxRedirects: 0 })).status(), publique).toBe(200);
   }
 });
 
