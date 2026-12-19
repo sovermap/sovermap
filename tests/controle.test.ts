@@ -5,23 +5,32 @@ import {
   alertesDependabot,
   alertesEcheances,
   alertesSecurite,
-  bulletin,
-  bulletinDejaEnvoye,
+  cachesAVider,
+  CACHES_JETABLES,
   certificatAlerte,
   decisionEntretien,
+  DEPENDABOT_FERMER_JOURS,
+  DEPLOIEMENT_BLOQUE_JOURS,
+  deploiementBloque,
+  dependabotAFermer,
   deploiementDe,
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
-  geste,
+  echeanceDuTitulaire,
+  expirationRdap,
+  finDuJetonVercel,
   gigaoctets,
-  GESTE_QUOTA,
+  JETON_VERCEL_COURRIEL_JOURS,
+  JETON_VERCEL_ID,
+  JETON_VERCEL_ISSUE_JOURS,
   LIMITE_CACHE_OCTETS,
+  niveauDomaine,
   niveauQuota,
   majeuresEnAttente,
   moisArchive,
   PAQUETS_DE_LA_COLLECTE,
   paquetsSurveilles,
-  prochaineEcheance,
+  pauseVercel,
   SEUIL_CACHE_OCTETS,
   TITRES,
   touchePipeline,
@@ -30,8 +39,8 @@ import {
   workflowsFragiles,
 } from "../scripts/controle/regles.mjs";
 
-// The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone, which deadline
-// is near, the month's archive, the bulletin that is always sent.
+// The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone and which one is
+// closed, which deadline is near, the month's archive, the domain's expiry, the caches the robot may delete.
 const maintenant = new Date("2026-12-02T20:23:00Z");
 const pr = (numero: number, titre: string, branche: string, creee: string, fusionAuto = false, echecs = 0) => ({
   numero,
@@ -73,7 +82,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
       true,
     );
     expect(alertes.map((a) => a.numero)).toEqual([2, 3, 4, 5]);
-    expect(alertes[0]?.raisons).toEqual(["une version majeure"]);
+    expect(alertes[0]?.raisons).toEqual(["une version majeure : elle reste ouverte, le site continue"]);
     expect(alertes[1]?.raisons[0]).toContain("actions de GitHub");
     expect(alertes[2]?.raisons).toEqual(["sa fusion automatique est éteinte"]);
     expect(alertes[3]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis plus de 14 jours"]);
@@ -88,55 +97,127 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(alertes).toEqual([]);
   });
 
-  it("warns, at the monthly check before it, 30 days before a token, 60 before the domain, 90 before Node.js's end", () => {
+  it("warns, at the monthly check before it, 30 days before a token and 90 before Node.js's end", () => {
     // The check runs once a month: a warning time that begins before the next check is said now (31 days more).
     const echeances = [
       { genre: "jeton", nom: "a", fin: "2026-12-30" }, // 27 days left
       { genre: "jeton", nom: "b", fin: "2027-01-10" }, // 38: its 30 days begin before the next check
       { genre: "jeton", nom: "k", fin: "2027-02-02" }, // 61: the last check before its 30 days
       { genre: "jeton", nom: "l", fin: "2027-02-03" }, // 62: the next check says it
-      { genre: "domaine", nom: "c", fin: "2027-01-25" }, // 53
-      { genre: "domaine", nom: "i", fin: "2027-03-05" }, // 92: not yet
       { genre: "node", nom: "d", fin: "2027-02-25" }, // 84
       { genre: "node", nom: "e", fin: "2027-03-15" }, // 102
       { genre: "node", nom: "j", fin: "2027-04-04" }, // 122: not yet
       { genre: "jeton", nom: "f", fin: null },
-      { genre: "jeton", nom: "g", fin: "2026-11-30" }, // passed
+      { genre: "jeton", nom: "g", fin: "2026-11-30" }, // passed 3 days ago
     ];
     expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([
       ["g", -3],
       ["a", 27],
       ["b", 38],
-      ["c", 53],
       ["k", 61],
       ["d", 84],
       ["e", 102],
     ]);
-    expect(prochaineEcheance(echeances, maintenant)?.nom).toBe("a");
   });
 
-  it("follows the real deadlines of the project, each dated", () => {
+  it("says a passed deadline for one more month at most, so that it never rings for ever", () => {
+    const echeances = [
+      { genre: "jeton", nom: "tout juste passée", fin: "2026-11-30" }, // -3
+      { genre: "jeton", nom: "passée il y a 31 jours", fin: "2026-11-02" }, // -31: the last check that says it
+      { genre: "jeton", nom: "passée il y a 32 jours", fin: "2026-11-01" }, // -32: dropped
+      { genre: "node", nom: "passée depuis longtemps", fin: "2026-01-01" },
+    ];
+    expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([
+      ["passée il y a 31 jours", -31],
+      ["tout juste passée", -3],
+    ]);
+  });
+
+  it("follows the real deadlines of the project, each dated, and only those a person must still meet", () => {
     const fichier = JSON.parse(readFileSync("scripts/controle/echeances.json", "utf8")) as {
-      echeances: { genre: string; nom: string; fin: string | null }[];
+      echeances: { genre: string; nom: string; fin: string | null; note?: string }[];
     };
     for (const e of fichier.echeances) {
-      expect(["jeton", "domaine", "node", "source", "vie-privee"]).toContain(e.genre);
-      if (e.fin !== null) expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(["jeton", "node"]).toContain(e.genre);
+      expect(e.fin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      // Each says, in its note, what happens once its date has passed.
+      expect(e.note ?? "").not.toBe("");
     }
-    expect(fichier.echeances.some((e) => e.genre === "node" && e.fin === "2029-04-30")).toBe(true);
-    // The clock's token and the copy of IPtoASN read by hand (L, 02/12/2026).
-    expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
-    expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
-    // The yearly erasure the privacy page promises (chantier 7, J.4).
-    expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-11-02")).toBe(true);
+    // Only the token that deploys the site (its date can be replaced by the Actions variable VERCEL_JETON_FIN: a
+    // team-scoped token cannot be asked when it ends) and the end of Node.js. The domain is read daily from the
+    // registry, a source copy keeps its age on the site, and a token used from a PC only is no part of what runs.
+    expect(fichier.echeances.map((e) => [e.genre, e.fin])).toEqual([
+      ["jeton", "2027-11-27"],
+      ["node", "2029-04-30"],
+    ]);
+    expect(fichier.echeances.filter((e) => (e as { id?: string }).id === JETON_VERCEL_ID)).toHaveLength(1);
+    expect(fichier.echeances.map((e) => (e as { id?: string }).id)).toEqual([JETON_VERCEL_ID, undefined]);
+    // Its note says what passing the date breaks, and where the date can be changed, in plain words.
+    const jeton = fichier.echeances[0];
+    expect(jeton?.note).toMatch(/plus aucun déploiement/);
+    expect(jeton?.note).toContain("VERCEL_JETON_FIN");
+    expect(JSON.stringify(fichier)).not.toMatch(/propriétaire|session|Claude|chantier/i);
+    expect(fichier.echeances.every((e) => !/rien à faire/i.test(e.note ?? ""))).toBe(true);
   });
 
-  it("warns of a source read by hand 30 days before, like a token", () => {
-    const echeances = [
-      { genre: "source", nom: "s", fin: "2027-01-31" }, // 59: its 30 days begin before the next check
-      { genre: "source", nom: "t", fin: "2027-02-04" }, // 63: not yet
-    ];
-    expect(alertesEcheances(echeances, maintenant).map((e) => [e.nom, e.jours])).toEqual([["s", 59]]);
+  it("gives the token that deploys the site a window of its own: an issue from 60 days, a deadline in the list", () => {
+    expect([JETON_VERCEL_ID, JETON_VERCEL_ISSUE_JOURS, JETON_VERCEL_COURRIEL_JOURS]).toEqual(["jeton-vercel", 60, 45]);
+    const jetonA = (fin: string) => ({ id: JETON_VERCEL_ID, genre: "jeton", nom: "t", fin });
+    // 2026-12-02 + 60 days = 2027-01-31: the last day inside the window; 61 days, not yet.
+    expect(alertesEcheances([jetonA("2027-01-31T20:23:00Z")], maintenant).map((e) => e.jours)).toEqual([60]);
+    expect(alertesEcheances([jetonA("2027-02-01T20:23:00Z")], maintenant)).toEqual([]);
+    // Passed for a month at most, as every deadline.
+    expect(alertesEcheances([jetonA("2026-11-29T20:23:00Z")], maintenant).map((e) => e.jours)).toEqual([-3]);
+    // Another token of the list keeps the common window (30 days, plus the month between two checks).
+    expect(alertesEcheances([{ genre: "jeton", nom: "x", fin: "2027-02-03T20:23:00Z" }], maintenant)).toEqual([]);
+  });
+
+  it("writes an e-mail for that token only from 45 days before its end, and never for a deadline of another kind", () => {
+    const e = (jours: number | undefined) => ({
+      id: JETON_VERCEL_ID,
+      genre: "jeton",
+      nom: "t",
+      ...(jours === undefined ? {} : { jours }),
+    });
+    expect(echeanceDuTitulaire(e(60))).toBe(false);
+    expect(echeanceDuTitulaire(e(46))).toBe(false);
+    expect(echeanceDuTitulaire(e(45))).toBe(true);
+    expect(echeanceDuTitulaire(e(10))).toBe(true);
+    expect(echeanceDuTitulaire(e(-3))).toBe(true);
+    // Without its remaining days the rule says nothing: never an e-mail by default.
+    expect(echeanceDuTitulaire(e(undefined))).toBe(false);
+    // The date of security.txt is renewed by every deployment: an issue at the most.
+    expect(echeanceDuTitulaire({ genre: "securite-txt", jours: 3 })).toBe(false);
+  });
+
+  it("takes the end of that token from the Actions variable when it says one: none, a date, or the file's", () => {
+    const fichier = "2027-11-27";
+    // Absent or empty: the file's date.
+    for (const vide of [undefined, "", "   "]) {
+      expect(finDuJetonVercel(vide, fichier)).toEqual({ fin: fichier, source: "fichier" });
+    }
+    // « aucune »: a token with no end, nothing to follow (spaces around are not a word).
+    expect(finDuJetonVercel("aucune", fichier)).toEqual({ fin: null, source: "aucune" });
+    expect(finDuJetonVercel("  aucune\n", fichier)).toEqual({ fin: null, source: "aucune" });
+    // A real date replaces the file's.
+    expect(finDuJetonVercel("2028-03-01", fichier)).toEqual({ fin: "2028-03-01", source: "variable" });
+    expect(finDuJetonVercel(" 2029-02-28 ", fichier)).toEqual({ fin: "2029-02-28", source: "variable" });
+    // Anything else keeps the file's date, and is said unreadable (never a guess).
+    for (const faux of [
+      "bientôt",
+      "Aucune",
+      "none",
+      "2028-13-01",
+      "2027-02-30",
+      "28/11/2027",
+      "2027-11-27T00:00:00Z",
+      "2027-1-5",
+      "0",
+    ]) {
+      expect(finDuJetonVercel(faux, fichier), faux).toEqual({ fin: fichier, source: "illisible" });
+    }
+    // A file with no date keeps none.
+    expect(finDuJetonVercel("", null)).toEqual({ fin: null, source: "fichier" });
   });
 
   it("warns 20 days before a certificate ends, and when the last deployment is 25 days old", () => {
@@ -167,25 +248,18 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     ).toEqual([{ nom: "typescript", actuelle: "6.0.3", derniere: "7.0.2" }]);
   });
 
-  it("writes a bulletin every month, short when all is well, with the gesture when something waits", () => {
-    const bien = bulletin({
-      derniereCollecte: "2026-12-02T16:00:00Z",
-      dernierDeploiement: "2026-11-30T20:00:00Z",
-      prochaine: { genre: "jeton", nom: "le jeton Cloudflare du DNS", fin: "2027-02-26" },
-      points: [],
-    });
-    expect(bien.objet).toBe("Sovermap va bien");
-    expect(bien.corps).toContain("Dernière collecte : 02/12/2026. Dernier déploiement : 30/11/2026.");
-    expect(bien.corps).toContain("prochaine échéance : le jeton Cloudflare du DNS, le 26/02/2027");
-    const mal = bulletin({
-      derniereCollecte: null,
-      dernierDeploiement: null,
-      prochaine: null,
-      points: [`x : ${geste(7)}`],
-    });
-    expect(mal.objet).toBe("1 point à regarder");
-    expect(mal.corps).toContain("Dans ta session de travail du dépôt, écris : regarde l'issue n° 7.");
-    expect(mal.corps).toContain("Dernière collecte : aucune publiée.");
+  it("closes the pull requests of Dependabot open for 80 days, so that it never pauses its updates at 90", () => {
+    // GitHub's page « Dependabot updates stopped » (read on 19/12/2026): a pull request open for more than 90 days with
+    // no action of a user in 90 days pauses the updates; the daily check acts at 80.
+    const prs = [
+      pr(1, "Bump next from 16.5.2 to 17.0.0", "dependabot/npm_and_yarn/next-17.0.0", "2026-09-30T06:00:00Z"), // 63 days
+      pr(2, "Bump typescript from 6.0.3 to 7.0.2", "dependabot/npm_and_yarn/typescript-7.0.2", "2026-09-13T06:00:00Z"), // 80
+      pr(3, "Bump x from 1.0.0 to 2.0.0", "dependabot/npm_and_yarn/x-2.0.0", "2026-08-01T06:00:00Z"), // 123
+      pr(4, "Bump y from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/y-1.0.1", "2026-12-01T06:00:00Z"),
+    ];
+    expect(DEPENDABOT_FERMER_JOURS).toBe(80);
+    expect(dependabotAFermer(prs, maintenant)).toEqual([2, 3]);
+    expect(dependabotAFermer([], maintenant)).toEqual([]);
   });
 });
 
@@ -242,16 +316,6 @@ describe("the red runs of the month (C.3)", () => {
     expect(workflowsFragiles(runs)).toEqual([{ nom: "Collecte", echecs: 3 }]);
     expect(workflowsFragiles(runs, 2).map((f) => f.nom)).toEqual(["Collecte", "CI"]);
   });
-
-  it("sends one bulletin a month: the second run of a month, whoever started it, says nothing", () => {
-    const decembre = new Date("2026-12-03T20:37:00Z");
-    // The start by the clock on 02/12 (21:15 UTC) ended well; the late run of GitHub, the next day, must not repeat it.
-    expect(bulletinDejaEnvoye([{ created_at: "2026-12-02T21:15:09Z" }], decembre)).toBe(true);
-    // The last month's bulletin never silences this month's, and a run that began after this one does not either.
-    expect(bulletinDejaEnvoye([{ created_at: "2026-11-02T20:23:00Z" }], decembre)).toBe(false);
-    expect(bulletinDejaEnvoye([{ created_at: "2026-12-03T21:00:00Z" }], decembre)).toBe(false);
-    expect(bulletinDejaEnvoye([], decembre)).toBe(false);
-  });
 });
 
 describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
@@ -294,17 +358,39 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     expect(alertesSecurite([{ ghsa_id: "GHSA-2", summary: "y".repeat(500) }])[0]?.length).toBeLessThan(160);
   });
 
-  it("keeps « Sovermap va bien » with the monthly reminder, never counted as a point to look at", () => {
-    const rappel = "les quotas : écris : fais le point des quotas.";
-    const base = { derniereCollecte: "2026-12-01T05:00:00Z", dernierDeploiement: "2026-12-01T06:00:00Z", prochaine: null };
-    const bien = bulletin({ ...base, points: [], rappels: [rappel] });
-    expect(bien.objet).toBe("Sovermap va bien");
-    expect(bien.corps).toContain("Rien à faire.");
-    expect(bien.corps).toContain(rappel);
-    const un = bulletin({ ...base, points: ["un point"], rappels: [rappel] });
-    expect(un.objet).toBe("1 point à regarder");
-    expect(un.corps).toContain(rappel);
-    expect(bulletin({ ...base, points: [] }).corps).not.toContain("Chaque mois");
+  it("deletes only npm's caches, the least recently read first, and only as many as bring the cache under half", () => {
+    const go = 1_000_000_000;
+    const cache = (id: number, cle: string, taille: number, lu: string) => ({
+      id,
+      key: cle,
+      size_in_bytes: taille,
+      last_accessed_at: lu,
+    });
+    const liste = [
+      cache(1, "node-cache-Linux-x64-npm-aaa", 2 * go, "2026-12-10T00:00:00Z"),
+      cache(2, "collecte-temoin-2026-12-18", 3 * go, "2026-12-01T00:00:00Z"), // never: the collection's marker
+      cache(3, "node-cache-Linux-x64-npm-bbb", 2 * go, "2026-11-20T00:00:00Z"),
+      cache(4, "knot-resolver-1.2.3", go, "2026-11-01T00:00:00Z"), // never: the resolver's image
+      cache(5, "node-cache-Linux-x64-npm-ccc", 2 * go, "2026-12-15T00:00:00Z"),
+      cache(6, "node-cache-Linux-x64-npm-ddd", go, "2026-12-18T00:00:00Z"),
+    ];
+    // 10 GB used of 10: the oldest read first (3, then 1, then 5) until under 5 GB: 10 - 2 - 2 - 2 = 4.
+    expect(CACHES_JETABLES).toEqual(["node-cache-"]);
+    expect(cachesAVider(liste, 10 * go, 10 * go)).toEqual({ ids: [3, 1, 5], octets: 6 * go });
+    // Already under half after the first one: it stops there.
+    expect(cachesAVider(liste, 5.5 * go, 10 * go)).toEqual({ ids: [3], octets: 2 * go });
+    // Under half: nothing.
+    expect(cachesAVider(liste, 4 * go, 10 * go)).toEqual({ ids: [], octets: 0 });
+    // Nothing disposable: nothing deleted, never a marker.
+    expect(cachesAVider([liste[1], liste[3]] as never, 9 * go, 10 * go)).toEqual({ ids: [], octets: 0 });
+    // A malformed entry is left out.
+    expect(
+      cachesAVider(
+        [{ id: "x", key: "node-cache-a", size_in_bytes: go }, { key: "node-cache-b" }, null] as never,
+        9 * go,
+        10 * go,
+      ),
+    ).toEqual({ ids: [], octets: 0 });
   });
 
   it("reads a quota's level: under half, over half, over 70 % (docs/quotas.md)", () => {
@@ -316,7 +402,6 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
     // Never an alarm on what cannot be read.
     expect(niveauQuota(Number.NaN, 1_000_000_000)).toBe("ok");
     expect(niveauQuota(5, 0)).toBe("ok");
-    expect(GESTE_QUOTA).toContain("applique l'urgence du quota");
   });
 
   it("warns at 7 GB of the 10 GB of the Actions cache, with the figures in French", () => {
@@ -329,17 +414,107 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
   it("gives the two new kinds of issue their own title, one issue each, known to the robots", () => {
     expect(TITRES.cache).toBe("Cache des Actions : il se remplit");
     expect(TITRES.securite).toBe("Next.js ou React : une alerte de sécurité");
+    expect(TITRES.domaine).toBe("Domaine : l'échéance approche");
+    expect(TITRES.pause).toBe("Production : Vercel a mis le projet en pause");
+    expect(TITRES.mois).toBe("Contrôle mensuel : points ouverts");
+    expect(TITRES.deploiementGele).toBe("Déploiement en échec depuis plus d'une semaine");
     expect(new Set(Object.values(TITRES)).size).toBe(Object.values(TITRES).length);
     const script = readFileSync("scripts/controle/controle.mjs", "utf8");
     const debut = script.indexOf('case "quotidien":');
     const quotidien = script.slice(debut, script.indexOf("break;", debut));
     for (const ligne of [
+      'await controle("domaine", domaine);',
+      'await controle("production en pause", pause);',
+      'await controle("déploiement bloqué", deploiementGele);',
       'await controle("taille", tailleDuDepot);',
       'await controle("cache", cacheDesActions);',
       'await controle("sécurité de Next.js et de React", securite);',
     ]) {
       expect(quotidien).toContain(ligne);
     }
+  });
+});
+
+describe("a deployment that keeps failing", () => {
+  const ouverte = (jours: number) => new Date(maintenant.getTime() - jours * 86_400_000).toISOString();
+
+  it("is a week of failures, to the second: seven days exactly says it, six days and a bit does not", () => {
+    expect(DEPLOIEMENT_BLOQUE_JOURS).toBe(7);
+    expect(deploiementBloque(ouverte(7), maintenant)).toBe(true);
+    expect(deploiementBloque(ouverte(20), maintenant)).toBe(true);
+    expect(deploiementBloque(ouverte(6.99), maintenant)).toBe(false);
+    expect(deploiementBloque(ouverte(0), maintenant)).toBe(false);
+  });
+
+  it("says nothing of an issue without a readable opening date", () => {
+    expect(deploiementBloque(undefined, maintenant)).toBe(false);
+    expect(deploiementBloque(null, maintenant)).toBe(false);
+    expect(deploiementBloque("", maintenant)).toBe(false);
+    expect(deploiementBloque("pas une date", maintenant)).toBe(false);
+  });
+});
+
+describe("the domain's expiry and a project paused by Vercel", () => {
+  // The registry's public answer for sovermap.com, read on 19/12/2026 (RDAP, RFC 9083), cut to its events.
+  const reponse = {
+    events: [
+      { eventAction: "registration", eventDate: "2026-11-18T15:10:52Z" },
+      { eventAction: "expiration", eventDate: "2027-11-18T15:10:52Z" },
+      { eventAction: "last changed", eventDate: "2026-11-26T08:40:25Z" },
+    ],
+  };
+
+  it("reads the expiry date from the event « expiration », and nothing else from a malformed answer", () => {
+    expect(expirationRdap(reponse)).toBe("2027-11-18T15:10:52.000Z");
+    expect(expirationRdap({ events: [{ eventAction: "registration", eventDate: "2026-11-18T15:10:52Z" }] })).toBeNull();
+    expect(expirationRdap({ events: [{ eventAction: "expiration", eventDate: "demain" }] })).toBeNull();
+    expect(expirationRdap({ events: "x" })).toBeNull();
+    expect(expirationRdap({})).toBeNull();
+    expect(expirationRdap(null)).toBeNull();
+  });
+
+  it("says nothing for a year, an issue from 45 days before the end, an e-mail under 21 days, a second under 7", () => {
+    const fin = "2027-11-18T15:10:52Z";
+    const avant = (jours: number) => new Date(Date.parse(fin) - jours * 86_400_000);
+    expect(niveauDomaine(fin, maintenant)).toBe("ok");
+    expect(niveauDomaine(fin, avant(60))).toBe("ok");
+    expect(niveauDomaine(fin, avant(46))).toBe("ok");
+    // The registrar's automatic renewal begins about 30 days before: an issue only, no e-mail, in the normal course.
+    expect(niveauDomaine(fin, avant(44))).toBe("proche");
+    expect(niveauDomaine(fin, avant(30))).toBe("proche");
+    expect(niveauDomaine(fin, avant(22))).toBe("proche");
+    // Its retries have failed: only the owner can pay.
+    expect(niveauDomaine(fin, avant(20))).toBe("courriel");
+    expect(niveauDomaine(fin, avant(8))).toBe("courriel");
+    expect(niveauDomaine(fin, avant(6))).toBe("dernier");
+    expect(niveauDomaine(fin, avant(-1))).toBe("dernier");
+    // Once renewed, the registry gives a date a year later: back to nothing.
+    expect(niveauDomaine("2028-11-18T15:10:52Z", avant(5))).toBe("ok");
+  });
+
+  it("marks a deadline only the account's holder can meet: a token to make again", () => {
+    const e = (genre: string, note?: string) => ({
+      genre,
+      nom: "x",
+      fin: "2027-11-27",
+      ...(note === undefined ? {} : { note }),
+    });
+    expect(echeanceDuTitulaire(e("jeton", "créé le 28/11/2026 pour un an"))).toBe(true);
+    expect(echeanceDuTitulaire(e("jeton"))).toBe(true);
+    // A token left to run out, and the end of Node.js (a piece of work): an issue, nobody to call.
+    expect(echeanceDuTitulaire(e("jeton", "rien à faire : le laisser s'éteindre"))).toBe(false);
+    expect(echeanceDuTitulaire(e("node"))).toBe(false);
+  });
+
+  it("calls a project paused only the 503 with the header « DEPLOYMENT_PAUSED »", () => {
+    expect(pauseVercel(503, "DEPLOYMENT_PAUSED")).toBe(true);
+    expect(pauseVercel(503, " DEPLOYMENT_PAUSED ")).toBe(true);
+    // Any other 503, a challenge (403), a redirect or a 200 is not a pause.
+    expect(pauseVercel(503, null)).toBe(false);
+    expect(pauseVercel(503, "FUNCTION_INVOCATION_TIMEOUT")).toBe(false);
+    expect(pauseVercel(403, "DEPLOYMENT_PAUSED")).toBe(false);
+    expect(pauseVercel(200, "DEPLOYMENT_PAUSED")).toBe(false);
+    expect(pauseVercel(503, undefined)).toBe(false);
   });
 });
 
@@ -411,7 +586,7 @@ describe("what the collection runs on (chantier 6, B.6)", () => {
       maintenant,
       true,
     );
-    expect(attente[0]?.raisons.join(" ")).toContain("essai réel (règle 0.5)");
+    expect(attente[0]?.raisons.join(" ")).toContain("l'essai réel de la collecte");
     const autre = alertesDependabot(
       [pr(8, "chore(deps): bump x from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/x-1.0.1", "2026-12-02T10:00:00Z")],
       maintenant,

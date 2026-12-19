@@ -1174,11 +1174,17 @@ describe("the workflow Rotation", () => {
     );
     expect(s).not.toMatch(/session|propriétaire|Claude|assistant/i);
     const a = tache("alerte");
-    expect(a).toContain("needs: signaler");
+    expect(a).toContain("needs: [signaler, verifier]");
     expect(a).toContain("if: always() && needs.signaler.outputs.nouvelle != ''");
     expect(a).toMatch(/uses: \S+\/\.github\/workflows\/alerte\.yml\n/);
     expect(a).toContain("objet: ${{ needs.signaler.outputs.objet }}");
     expect(a).toContain("corps: ${{ needs.signaler.outputs.corps }}");
+    // The alert e-mail only goes when the Monday reading of the key and the rights fails (what the holder of the account
+    // alone can mend); any other stop is an issue that the next departure tries again, and the job runs whatever « verifier »
+    // did (its condition does not read it).
+    expect(a).toContain("exige_une_main: ${{ needs.verifier.result == 'failure' }}");
+    expect(a).not.toContain("exige_une_main: true");
+    expect(a.match(/needs\.verifier\.result/g)).toHaveLength(1);
     // Both jobs that write an issue of their own say it to the job that tells.
     for (const nom of ["reecrire", "verifier"]) {
       expect(tache(nom)).toMatch(/signalee: \$\{\{ steps\.(rotation|cle)\.outputs\.signalee \}\}/);

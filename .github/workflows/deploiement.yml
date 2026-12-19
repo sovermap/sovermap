@@ -10,15 +10,17 @@ name: Déploiement
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
-# Most pages are prepared at build from the day's publication (chantier 7, B.1): a run therefore also
+# Most pages are prepared at build from the day's publication: a run therefore also
 # follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
 # commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
 # one, each freshness check and the clock's deploy only when the production does
 # not serve the head of « main » (a merge made with GITHUB_TOKEN, Dependabot's automatic merge, starts no workflow) or
 # the head of « donnees », or when the data are late and the pages do not say so yet; the monthly check starts one when
-# the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec », with
-# an e-mail (alerte.yml); the next success that probe:prod sees closes it; one it cannot see (Vercel's Security
-# Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
+# the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec »,
+# without an e-mail; the production keeps serving the version before it. The robot tries again with the next run (each
+# freshness check, every six hours), three failures a day at most besides a push or a start by hand; the next success
+# that probe:prod sees closes the issue; one it cannot see (Vercel's Security Checkpoint) closes nothing and opens
+# « Production : contrôle non concluant ».
 
 on:
   push:
@@ -26,15 +28,14 @@ on:
     # A change that no page, no data, no build step and no step of this workflow reads (the other workflows, the documents,
     # the tests, the tools of upkeep) deploys nothing by itself: the next freshness check, or the daily run, deploys once
     # when the production lags behind « main ». Every other path deploys at its merge, and so does a change to this workflow,
-    # to the alert it calls, to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the
-    # Vercel CLI it installs (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
+    # to the checks it runs (scripts/controle, which reads the clock's times in horloge/) and to the Vercel CLI it installs
+    # (scripts/deploiement). The patterns are read in order: a later « ! » takes a file out, a later
     # plain one puts it back. tests/deploiement-workflow.test.ts applies the list to sample paths and checks that the site
     # imports nothing from the folders taken out.
     paths:
       - "**"
       - "!.github/**"
       - ".github/workflows/deploiement.yml"
-      - ".github/workflows/alerte.yml"
       - "!.claude/**"
       - "!docs/**"
       - "!specs/**"
@@ -45,7 +46,7 @@ on:
       - "!*.md"
   schedule:
     - cron: "23 19 * * *"
-  # Each publication (chantier 7, B.1): the prepared pages are made again from it. Each freshness check too, every six
+  # Each publication: the prepared pages are made again from it. Each freshness check too, every six
   # hours: late data are then said within six hours of the 36 h mark.
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
     workflows: [Collecte, Rejeu, Fraîcheur]
@@ -78,13 +79,15 @@ jobs:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions: {}
+    permissions:
+      actions: read # counts today's failed runs: the cap of automatic tries
     outputs:
       deployer: ${{ steps.decision.outputs.deployer }}
       revision: ${{ steps.decision.outputs.revision }}
     steps:
       - id: decision
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENEMENT: ${{ github.event_name }}
           RATTRAPAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.rattrapage == true }}
           TETE: ${{ github.sha }}
@@ -100,6 +103,16 @@ jobs:
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || revision=""
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           if [ "$EVENEMENT" = "push" ] || { [ "$EVENEMENT" = "workflow_dispatch" ] && [ "$RATTRAPAGE" != "true" ]; }; then echo "deployer=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # A cap on the automatic tries: three failed runs today (UTC) and the robot stops until tomorrow, so that a
+          # failing build is never tried over and over against Vercel's daily limit. A push, a start by hand and the
+          # monthly check's start are not capped.
+          jour=$(date -u +%F)
+          echecs=$(gh api -X GET "repos/$DEPOT/actions/workflows/deploiement.yml/runs" -f status=failure -f created=">=$jour" -f per_page=1 --jq .total_count 2> /dev/null) || echecs=0
+          if [[ "$echecs" =~ ^[0-9]+$ ]] && [ "$echecs" -ge 3 ]; then
+            echo "::warning::$echecs déploiements ont échoué aujourd'hui : le robot n'en retente pas d'autre avant demain."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           page=$(curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/") || page=""
           servi=$(printf '%s' "$page" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
           if [ -z "$servi" ]; then
@@ -277,7 +290,7 @@ jobs:
           if [ "$code" -eq 0 ]; then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi
           exit "$code"
 
-  # A failure, or an interrupted run, opens the issue « Déploiement en échec » (with its e-mail); a success seen by
+  # A failure, or an interrupted run, opens the issue « Déploiement en échec » (no e-mail); a success seen by
   # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.
   signaler:
     needs: [deployer, sonder]
@@ -287,10 +300,6 @@ jobs:
     permissions:
       contents: read
       issues: write # opens or closes the issue « Déploiement en échec »
-    outputs:
-      alerte: ${{ steps.issue.outputs.alerte }}
-      objet: ${{ steps.issue.outputs.objet }}
-      corps: ${{ steps.issue.outputs.corps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -311,16 +320,3 @@ jobs:
           DEPLOYE: ${{ needs.deployer.outputs.deploye }}
           SONDE: ${{ needs.sonder.outputs.sonde }}
         run: node scripts/controle/controle.mjs deploiement
-
-  alerte:
-    needs: signaler
-    if: always() && needs.signaler.outputs.alerte == 'true'
-    permissions: {}
-    uses: $/.github/workflows/alerte.yml
-    with:
-      objet: ${{ needs.signaler.outputs.objet }}
-      corps: ${{ needs.signaler.outputs.corps }}
-    secrets:
-      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

@@ -11,7 +11,7 @@ import { lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donne
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
-import { qualiteDe } from "@/lib/donnees/qualite";
+import { copiesDatees, qualiteDe } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe } from "@/lib/referencement";
@@ -52,6 +52,8 @@ export async function PageQualite({ langue }: PropsPage) {
   );
   const q = lu.statut === "ok" ? qualiteDe(lu.donnees) : null;
   const f = q === null ? null : fraicheurDe(q, heure);
+  // The copies kept with a date (the lists, the files the site is made from): their age is said, with the build's time.
+  const copies = lu.statut === "ok" ? copiesDatees(lu.donnees.brut) : [];
   return (
     <Coque langue={langue} traduction="/qualite">
       <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]} />
@@ -66,7 +68,7 @@ export async function PageQualite({ langue }: PropsPage) {
           <Details q={q} langue={langue} />
           <HistoriqueBarres serie={serie} langue={langue} />
           <JoursRecents q={q} langue={langue} />
-          <Sources q={q} langue={langue} />
+          <Sources q={q} copies={copies} maintenant={heure} langue={langue} />
         </>
       )}
     </Coque>

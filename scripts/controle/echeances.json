@@ -1,71 +1,18 @@
 {
-  "lu": "2026-12-02",
+  "lu": "2026-12-19",
   "echeances": [
     {
+      "id": "jeton-vercel",
       "genre": "jeton",
       "nom": "le jeton Vercel du déploiement (VERCEL_TOKEN)",
       "fin": "2027-11-27",
-      "note": "créé le 28/11/2026 pour un an : le geste pour le refaire est dans le guide d'entretien"
-    },
-    {
-      "genre": "jeton",
-      "nom": "le jeton Cloudflare du DNS de sovermap.com (sur le PC)",
-      "fin": "2027-02-26",
-      "note": "valable jusqu'au 26/02/2027 à 22:59 UTC (sa vérification du 28/11/2026) ; rien à faire : le laisser s'éteindre, il ne sert qu'à changer le DNS (guide d'entretien, « Les jetons »)"
-    },
-    {
-      "genre": "jeton",
-      "nom": "la clé Brevo (envoi depuis contact@)",
-      "fin": null,
-      "note": "sans date de fin connue ; Brevo la met en veille après 90 jours sans appel réussi, et prévient 7 jours avant"
-    },
-    {
-      "genre": "jeton",
-      "nom": "le jeton Cloudflare des alertes",
-      "fin": null,
-      "note": "sans date de fin"
-    },
-    {
-      "genre": "jeton",
-      "nom": "le jeton Cloudflare des Workers (l'horloge, sur le PC)",
-      "fin": "2027-03-01",
-      "note": "valable jusqu'au 01/03/2027 à 22:59 UTC (sa vérification du 02/12/2026) ; rien à faire : l'horloge continue de tourner sans lui, on ne le recrée que pour la changer"
-    },
-    {
-      "genre": "jeton",
-      "nom": "le mot de passe du compte INPI (sur le PC, pour les référentiels)",
-      "fin": "2027-12-11",
-      "note": "expire le 11/12/2027 ; le renouvellement est un geste du propriétaire ; l'INPI n'entre jamais dans la collecte quotidienne"
-    },
-    {
-      "genre": "domaine",
-      "nom": "le renouvellement de sovermap.com (la carte bancaire chez Cloudflare)",
-      "fin": "2027-10-19",
-      "note": "renouvellement automatique le 19/10/2027 ; échéance du domaine le 18/11/2027"
+      "note": "Le jeton qui déploie le site finit à cette date : sans un jeton neuf dans les secrets de l'environnement production, plus aucun déploiement ne part ; si le jeton a une autre date, ou aucune, la variable VERCEL_JETON_FIN des Actions la dit"
     },
     {
       "genre": "node",
       "nom": "la fin de vie de Node.js 26 (Lithium)",
       "fin": "2029-04-30",
-      "note": "calendrier officiel du projet Node.js (nodejs/Release, schedule.json), lu le 29/11/2026"
-    },
-    {
-      "genre": "source",
-      "nom": "la copie d'IPtoASN relevée à la main (Release sources-iptoasn)",
-      "fin": "2027-02-08",
-      "note": "relevée le 20/11/2026, à refaire tous les 80 jours environ (registre, fiche 18) : le propriétaire télécharge le fichier du jour sur iptoasn.com, le dépose dans Téléchargements, puis écrit dans sa session de travail « verse la copie d'IPtoASN »"
-    },
-    {
-      "genre": "source",
-      "nom": "les faits datés de la page « Les enjeux » (FISA 702, pourvoi C-703/25 P, droit français)",
-      "fin": "2027-02-15",
-      "note": "relire chaque fait à sa source avant le 17/03/2027, fin annoncée des approbations de la cour de surveillance du renseignement étranger : textes `enjeux` de `lib/i18n/fr-textes.ts` et `en-textes.ts`, `docs/juridique.md` § 4 ; puis repousser cette date"
-    },
-    {
-      "genre": "vie-privee",
-      "nom": "effacer les e-mails reçus et envoyés depuis plus de onze mois (page Confidentialité)",
-      "fin": "2027-11-02",
-      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ de plus de onze mois ; les adresses des destinataires sont effacées du journal ; puis la date avance d'un mois"
+      "note": "calendrier officiel du projet Node.js (nodejs/Release, schedule.json), lu le 29/11/2026 ; ensuite Node.js 26 ne reçoit plus de correctif de sécurité ; passer à une version suivante est un travail de code qui ne se fait pas seul, et le site continue de tourner tant que GitHub et Vercel acceptent cette version"
     }
   ]
 }

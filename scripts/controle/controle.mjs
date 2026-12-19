@@ -1,48 +1,62 @@
-// The daily and monthly checks (brief of chantier 3, A.5 and E.7):
-//   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests,
-//                                                    the certificates of the domain, the size of the repository, the
-//                                                    Actions cache, the security advisories of Next.js and React;
-//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines, security.txt
-//                                                    (and a deployment when the last one is too old), the major versions
-//                                                    waiting, the size of the repository, the month's archive, then the
-//                                                    bulletin, always;
+// The daily and monthly checks (A.5 and E.7):
+//   node scripts/controle/controle.mjs quotidien   the scheduled workflows enabled again, Dependabot's pull requests (the
+//                                                    ones open for too long are closed), the certificates and the expiry
+//                                                    of the domain, a production paused by Vercel, a deployment that has
+//                                                    failed for a week, the size of the repository, the Actions cache
+//                                                    (emptied of npm's caches over 70 %), the security advisories of Next.js
+//                                                    and React;
+//   node scripts/controle/controle.mjs mensuel     the scheduled workflows enabled again, the deadlines (the token that
+//                                                    deploys the site among them, its end written down), security.txt (and
+//                                                    a deployment when the last one is too old), the major versions
+//                                                    waiting, the size of the repository, the month's archive, the runs in
+//                                                    red; what is left goes in one issue;
 //   node scripts/controle/controle.mjs entretien   the scheduled workflows enabled again, alone (each collection, and
 //                                                    the freshness check every 6 hours);
 //   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
 //                                                    LIGNES, its lines): red opens TITRES.production, green closes it;
 //   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
-// whose problem is gone is closed. An e-mail goes with each new issue, and with every bulletin: this script only writes
-// its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow (.github/workflows/alerte.yml).
+// whose problem is gone is closed. What the robot can repair, it repairs, and the issue says what it did. An e-mail goes
+// only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a deployment that
+// has failed for a week, a token to make again): this script writes its subject and body to GITHUB_OUTPUT, and the workflow calls the alert workflow
+// (.github/workflows/alerte.yml). An issue is commented every day while its problem lasts, but its e-mail goes once,
+// then again each Monday: a condition that lasts is never forgotten, and never sent every day. A service that does not
+// answer (a time limit of 20 seconds, one more try) ends the run in red: nothing stays silent.
 // Plain Node.js, without any dependency and without `npm ci`: GITHUB_TOKEN never meets a package. It prints counts and
 // titles, never an answer's body. The production's answers come from our own site only.
 // Environment: GH_TOKEN, REPO (owner/name), ORIGINE (the production's origin), DOMAINES (hosts whose certificates are
-// read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN.
+// read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN,
+// VERCEL_JETON_FIN (the Actions variable, plain text: `aucune` or a date AAAA-MM-JJ, to replace the end of the token that
+// deploys the site written in echeances.json; the monthly check only).
 import { appendFileSync, readFileSync } from "node:fs";
 import tls from "node:tls";
 import {
   alertesDependabot,
   alertesEcheances,
   alertesSecurite,
-  bulletin,
-  bulletinDejaEnvoye,
+  cachesAVider,
   CADENCE_MENSUELLE_JOURS,
   certificatAlerte,
   dateFr,
   decisionEntretien,
-  deploiementDe,
+  dependabotAFermer,
+  echeanceDuTitulaire,
+  deploiementBloque,
+  DEPLOIEMENT_BLOQUE_JOURS,
   deploiementTropAncien,
-  geste,
+  expirationRdap,
   gigaoctets,
-  GESTE_QUOTA,
+  finDuJetonVercel,
+  JETON_VERCEL_ID,
   LIMITE_CACHE_OCTETS,
   LIMITE_DEPOT_OCTETS,
+  niveauDomaine,
   niveauQuota,
   majeuresEnAttente,
   moisArchive,
   PAQUETS_SECURITE,
   paquetsSurveilles,
-  prochaineEcheance,
+  pauseVercel,
   SEUIL_CACHE_OCTETS,
   TITRES,
   WORKFLOWS_PLANIFIES,
@@ -61,6 +75,15 @@ const RUN = process.env.RUN ?? "?";
 /** The workflow of the run, by its name (run numbers belong to each workflow): « Collecte », « Fraîcheur »… */
 const WORKFLOW = (process.env.WORKFLOW ?? "").trim() || "Contrôle";
 const maintenant = new Date();
+/** The agent of the checks that read a public service of the outside (never the sites measured). */
+const AGENT = `Sovermap-bot/${JSON.parse(readFileSync("package.json", "utf8")).version} (+https://sovermap.com/methode)`;
+/** The registry's public answer for the domain (RDAP, no account). */
+const RDAP_DOMAINE = "https://rdap.verisign.com/com/v1/domain/sovermap.com";
+/** The time limit of each read of a service of the outside, and the wait before its second try. */
+const DELAI_MS = 20_000;
+const PAUSE_ESSAI_MS = 1000;
+/** Monday (UTC): the day a condition that lasts is said again by e-mail. */
+const LUNDI = maintenant.getUTCDay() === 1;
 
 if (!["quotidien", "mensuel", "entretien", "production", "deploiement"].includes(MODE ?? "")) {
   throw new Error("mode attendu : quotidien, mensuel, entretien, production ou deploiement");
@@ -93,6 +116,28 @@ async function api(chemin, { methode = "GET", corps } = {}) {
   return texte === "" ? null : JSON.parse(texte);
 }
 
+/**
+ * One read of a service of the outside, with a time limit: a hang never holds the run until its own limit. With
+ * `reprise`, a network error, a time limit, a 429 or a 5xx is tried once more after a pause; the last failure is thrown
+ * (its message, never an answer's body), so that the check ends in red. Any other answer is returned to the caller.
+ */
+async function lire(adresse, init = {}, { reprise = false } = {}) {
+  let echec = new Error("aucune réponse");
+  for (let essai = 1; essai <= (reprise ? 2 : 1); essai += 1) {
+    try {
+      const reponse = await fetch(adresse, { ...init, signal: AbortSignal.timeout(DELAI_MS) });
+      if (!reprise || (reponse.status !== 429 && reponse.status < 500)) return reponse;
+      echec = new Error(`HTTP ${reponse.status}`);
+    } catch (erreur) {
+      echec = new Error(
+        erreur instanceof Error && erreur.name === "TimeoutError" ? "délai dépassé" : "service injoignable",
+      );
+    }
+    if (essai === 1 && reprise) await new Promise((fin) => setTimeout(fin, PAUSE_ESSAI_MS));
+  }
+  throw echec;
+}
+
 const resume = [];
 const nouvelles = [];
 const note = (ligne) => {
@@ -104,15 +149,6 @@ const note = (ligne) => {
 const NOS_WORKFLOWS = "github-actions[bot]";
 /** The robot's own issues (its trials, closed after them): never counted as a visitor's. */
 const ROBOT = "sovermap[bot]";
-
-/** The fixed titles of every issue our workflows open (the checks', the collection's, the freshness check's, the copies'). */
-const TITRES_CONNUS = new Set([
-  ...Object.values(TITRES),
-  "Collecte bloquée",
-  "Collecte du jour en retard",
-  "Collecte en retard",
-  "Copie épinglée à renouveler",
-]);
 
 /** Every page of a list of the API (100 a page, 20 pages at most). */
 async function toutesLesPages(chemin) {
@@ -149,12 +185,11 @@ async function dernierMot(issue) {
 
 /**
  * Locks a new issue of our workflows: only the repository's collaborators may comment it, never a visitor whose words
- * the gesture « regarde l'issue n° X » would bring to the maintainer (the fresh review of the chantier's branches). A lock
- * that fails is said, never an alarm.
+ * would then sit beside the robot's. A lock that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
-  // Twice at most: a lock that fails leaves the issue open to anyone's words, which the maintainer would read when the
-  // e-mail says « regarde l'issue » ; the run then ends in red, its e-mail sent (the fresh audit of the whole site, G.9).
+  // Twice at most: a lock that fails leaves the issue open to anyone's words; the run then ends in red (the fresh audit
+  // of the whole site, G.9).
   for (let essai = 1; essai <= 2; essai++) {
     try {
       await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
@@ -188,10 +223,13 @@ async function commenter(issue, texte) {
 }
 
 /**
- * Opens the issue, or comments the one already open. An e-mail goes with a new issue, and with a comment that says
- * something new (another problem than the last one said): never the same alert twice, never a new problem in silence.
+ * Opens the issue, or comments the one already open. With `courriel` (only what the owner alone can do), an e-mail goes
+ * with a new issue, and with a comment that says something new (another problem than the last one said): never the same
+ * alert twice in a row. With `rappel` too (the Mondays, LUNDI), the e-mail goes again while the problem lasts: a
+ * condition that only a person can mend is never forgotten, and never sent every day. Without `courriel`, the issue is
+ * the whole alert.
  */
-async function signaler(titre, lignes, { silencieux = false, geste: gesteDuMessage = null } = {}) {
+async function signaler(titre, lignes, { courriel = false, rappel = false } = {}) {
   const pied = `Exécution n° ${RUN} (Actions › ${WORKFLOW}).`;
   const probleme = lignes.join("\n");
   const corps = `${probleme}\n\n${pied}`;
@@ -199,14 +237,15 @@ async function signaler(titre, lignes, { silencieux = false, geste: gesteDuMessa
   if (ouverte !== null) {
     const nouveau = !(await dernierMot(ouverte)).startsWith(probleme);
     await commenter(ouverte, corps);
-    note(`issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : ""} : ${titre}`);
-    if (nouveau && !silencieux)
-      nouvelles.push({ numero: ouverte.number, titre, premiere: lignes[0] ?? "", geste: gesteDuMessage });
+    note(
+      `issue n° ${ouverte.number} commentée${nouveau ? " (un problème nouveau)" : courriel && rappel ? " (rappel du lundi)" : ""} : ${titre}`,
+    );
+    if ((nouveau || rappel) && courriel) nouvelles.push({ numero: ouverte.number, titre, lignes });
     return ouverte.number;
   }
   const creee = await api(`repos/${DEPOT}/issues`, { methode: "POST", corps: { title: titre, body: corps } });
   await verrouiller(creee.number);
-  if (!silencieux) nouvelles.push({ numero: creee.number, titre, premiere: lignes[0] ?? "", geste: gesteDuMessage });
+  if (courriel) nouvelles.push({ numero: creee.number, titre, lignes });
   note(`issue n° ${creee.number} ouverte : ${titre}`);
   return creee.number;
 }
@@ -231,8 +270,10 @@ async function controle(nom, fonction) {
   }
 }
 
-// Every scheduled workflow, enabled again (E.7): one enabled by GitHub's 60-day rule is said in an issue; one disabled
-// by hand is a decision (the collection's politeness lever) and stays as it is, except the workflow of a trial.
+// Every scheduled workflow, enabled again (E.7): one GitHub disabled for inactivity (its 60-day rule) is enabled again and
+// said in an issue, without any e-mail (the clock, horloge/worker.mjs, does the same every 15 minutes, from Cloudflare,
+// so that this check is not the only one: GitHub disables them all at once); one disabled by hand is a decision (the
+// collection's politeness lever) and stays as it is, except the workflow of a trial.
 async function entretien() {
   if (ESSAI !== "") {
     await api(`repos/${DEPOT}/actions/workflows/${ESSAI}/disable`, { methode: "PUT" });
@@ -297,30 +338,56 @@ async function tailleDuDepot() {
   note(
     `taille du dépôt : ${Math.round((taille * 1024) / 1e6)} Mo (${niveau === "ok" ? "moins de la moitié" : niveau === "moitie" ? "plus de la moitié" : "plus de 70 %"} du repère de 1 Go)`,
   );
-  // No live figure in the sentences (it would make each daily comment « new »): the figure is in the run's lines.
+  // No live figure in the sentences: the figure is in the run's lines.
   if (niveau === "alerte") {
-    await signaler(
-      TITRES.donnees,
-      [
-        "Le dépôt a dépassé 70 % du repère de 1 Go de GitHub, la branche donnees comprise (la décision se prend vers 1 Go, guide d'entretien).",
-      ],
-      { geste: GESTE_QUOTA },
-    );
+    await signaler(TITRES.donnees, [
+      "Le dépôt a dépassé 70 % du repère de 1 Go de GitHub, la branche donnees comprise.",
+      "GitHub recommande de rester sous 1 Go et, très fortement, sous 5 Go ; au-delà, son support peut demander une correction. Rien ne s'arrête à ce repère, et le site continue.",
+      "La rotation de la branche donnees (workflow Rotation) la réduit seule dès 400 Mo : si le dépôt pèse déjà plus de 70 % du repère, elle ne s'est pas faite, et son issue dit pourquoi.",
+    ]);
   } else if (niveau === "moitie") {
-    await signaler(
-      TITRES.donnees,
-      ["Le dépôt a dépassé la moitié du repère de 1 Go de GitHub, la branche donnees comprise."],
-      {
-        silencieux: true,
-      },
-    );
+    await signaler(TITRES.donnees, [
+      "Le dépôt a dépassé la moitié du repère de 1 Go de GitHub, la branche donnees comprise.",
+    ]);
   } else
-    await clore(TITRES.donnees, `Le dépôt pèse ${Math.round((taille * 1024) / 1e6)} Mo, sous la moitié du repère de 1 Go.`);
+    await clore(
+      TITRES.donnees,
+      `Le dépôt pèse ${Math.round((taille * 1024) / 1e6)} Mo, sous la moitié du repère de 1 Go.`,
+    );
 }
 
 /**
- * The cache of the Actions (chantier 6, B.3): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
- * collection's markers and halves live there. Warned at 7 GB, early enough to clean the caches the collection does not use.
+ * The caches of npm's packages, deleted from the least recently read, until the Actions cache is back under half of its
+ * limit. Only the caches listed as disposable (regles.mjs, CACHES_JETABLES): never a marker or a half of the collection.
+ * A deletion that fails is counted, never fatal. Returns what was deleted and what is left to say.
+ */
+async function viderLeCache(total) {
+  let liste;
+  try {
+    liste = await api(
+      `repos/${DEPOT}/actions/caches?key=${encodeURIComponent("node-cache-")}&sort=last_accessed_at&direction=asc&per_page=100`,
+    );
+  } catch {
+    note("cache des Actions : la liste des caches ne se lit pas");
+    return { supprimes: 0, essayes: 0, octets: 0, illisible: true };
+  }
+  const { ids, octets } = cachesAVider(liste?.actions_caches ?? [], total, LIMITE_CACHE_OCTETS);
+  let supprimes = 0;
+  for (const id of ids) {
+    try {
+      await api(`repos/${DEPOT}/actions/caches/${id}`, { methode: "DELETE" });
+      supprimes += 1;
+    } catch {
+      note(`cache ${id} : suppression impossible`);
+    }
+  }
+  return { supprimes, essayes: ids.length, octets, illisible: false };
+}
+
+/**
+ * The cache of the Actions (docs/quotas.md): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
+ * collection's markers and halves live there. Over half, a line in the issue; over 7 GB (70 %), the robot deletes the
+ * caches of npm's packages (the next run rebuilds them) and the issue says what it did. No e-mail.
  */
 async function cacheDesActions() {
   const usage = await api(`repos/${DEPOT}/actions/cache/usage`);
@@ -330,21 +397,23 @@ async function cacheDesActions() {
     `cache des Actions : ${gigaoctets(octets)} sur ${gigaoctets(LIMITE_CACHE_OCTETS)} (${usage.active_caches_count ?? "?"} entrées)`,
   );
   const niveau = niveauQuota(octets, LIMITE_CACHE_OCTETS);
-  if (niveau === "moitie") {
-    await signaler(
-      TITRES.cache,
-      [`Le cache des Actions a dépassé la moitié de sa limite chez GitHub (${gigaoctets(LIMITE_CACHE_OCTETS)}).`],
-      { silencieux: true },
+  if (octets >= SEUIL_CACHE_OCTETS) {
+    const vide = await viderLeCache(octets);
+    note(
+      `cache des Actions : ${vide.supprimes} cache(s) de paquets npm supprimé(s) sur ${vide.essayes}, ${gigaoctets(vide.octets)} libérés`,
     );
-  } else if (octets >= SEUIL_CACHE_OCTETS) {
-    await signaler(
-      TITRES.cache,
-      [
-        // No live figure in the sentence: it would make every daily comment « new », an e-mail a day (the figure is in the run's lines).
-        `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
-      ],
-      { geste: GESTE_QUOTA },
-    );
+    await signaler(TITRES.cache, [
+      `Le cache des Actions a dépassé le seuil de ${gigaoctets(SEUIL_CACHE_OCTETS)} (sa limite chez GitHub : ${gigaoctets(LIMITE_CACHE_OCTETS)}) : au-delà, GitHub efface les plus anciens, dont peut-être un témoin de la collecte.`,
+      vide.supprimes > 0
+        ? `Le robot a supprimé ${vide.supprimes} cache(s) de paquets npm, que la prochaine exécution refait seule.`
+        : vide.illisible
+          ? "Le robot n'a pas pu lire la liste des caches : il réessaie demain."
+          : "Le robot n'a trouvé aucun cache de paquets npm à supprimer. Les témoins et les moitiés de la collecte ne sont jamais supprimés par le robot : GitHub efface lui-même les plus anciens au-delà de sa limite, et la collecte refait ses témoins au départ suivant.",
+    ]);
+  } else if (niveau === "moitie") {
+    await signaler(TITRES.cache, [
+      `Le cache des Actions a dépassé la moitié de sa limite chez GitHub (${gigaoctets(LIMITE_CACHE_OCTETS)}).`,
+    ]);
   } else
     await clore(
       TITRES.cache,
@@ -353,9 +422,9 @@ async function cacheDesActions() {
 }
 
 /**
- * Next.js and React (chantier 6, B.6): the versions of package.json on main, which production serves, against GitHub's
- * database of advisories. An advisory that touches them opens the issue and sends the alert; the fix of an official
- * security release is applied the same day (docs/urgence.md § 5).
+ * Next.js and React: the versions of package.json on main, which production serves, against GitHub's database of
+ * advisories. An advisory that touches them opens the issue. Dependabot proposes the fixed version, and the robot's merge
+ * workflow merges it once its checks are green (docs/urgence.md § 5).
  */
 async function securite() {
   const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
@@ -373,7 +442,7 @@ async function securite() {
     await signaler(TITRES.securite, [
       `${alertes.length === 1 ? "Une alerte de sécurité touche" : `${alertes.length} alertes de sécurité touchent`} la version en production (${paquets.join(", ")}) :`,
       ...alertes.map((a) => `- ${a}`),
-      "Une version de sécurité officielle de Next.js ou de React s'applique le jour même (docs/urgence.md § 5).",
+      "Dependabot propose la version qui corrige ; le robot la fusionne quand ses contrôles sont verts, et le déploiement suivant la sert.",
     ]);
   }
 }
@@ -401,15 +470,45 @@ async function dependabot() {
       echecs,
     });
   }
-  const alertes = alertesDependabot(detail, maintenant, fusionAutomatique);
-  note(`Dependabot : ${prs.length} PR ouverte(s), ${alertes.length} qui attend(ent)`);
-  if (alertes.length === 0) {
+  // Dependabot pauses its updates when one of its pull requests stays open for 90 days with no user action (GitHub's page
+  // « Dependabot updates stopped »): the robot closes those open for 80 days. A major version waits no longer than that;
+  // Dependabot proposes the next one. Whether a close made with the Actions token counts as a user's action is not stated.
+  const fermees = [];
+  for (const numero of dependabotAFermer(detail, maintenant)) {
+    try {
+      await api(`repos/${DEPOT}/issues/${numero}/comments`, {
+        methode: "POST",
+        corps: {
+          body: "Le robot ferme cette mise à jour restée ouverte depuis 80 jours : sans cela, Dependabot suspend ses mises à jour au bout de 90 jours sans action. Il en ouvre une nouvelle quand une version plus récente sort.",
+        },
+      });
+      await api(`repos/${DEPOT}/pulls/${numero}`, { methode: "PATCH", corps: { state: "closed" } });
+      fermees.push(numero);
+    } catch {
+      note(`PR n° ${numero} : fermeture impossible`);
+    }
+  }
+  const restantes = detail.filter((d) => !fermees.includes(d.numero));
+  const alertes = alertesDependabot(restantes, maintenant, fusionAutomatique);
+  note(
+    `Dependabot : ${prs.length} PR ouverte(s), ${fermees.length} fermée(s) après 80 jours, ${alertes.length} qui attend(ent)`,
+  );
+  if (alertes.length === 0 && fermees.length === 0) {
     await clore(TITRES.dependabot, "Plus aucune mise à jour de Dependabot n'attend.");
     return;
   }
   await signaler(TITRES.dependabot, [
-    `${alertes.length} PR de Dependabot attend(ent) :`,
-    ...alertes.map((a) => `- n° ${a.numero}, ${a.titre} : ${a.raisons.join(" ; ")}`),
+    ...(fermees.length > 0
+      ? [
+          `Le robot a fermé ${fermees.length} mise(s) à jour restée(s) ouverte(s) depuis 80 jours : n° ${fermees.join(", n° ")}.`,
+        ]
+      : []),
+    ...(alertes.length > 0
+      ? [
+          `${alertes.length} PR de Dependabot attend(ent) :`,
+          ...alertes.map((a) => `- n° ${a.numero}, ${a.titre} : ${a.raisons.join(" ; ")}`),
+        ]
+      : []),
   ]);
 }
 
@@ -453,9 +552,94 @@ async function certificats() {
     ]);
 }
 
+/**
+ * The domain's expiry, read from the registry's public answer (RDAP, one request a day). The registrar renews by itself
+ * about 30 days before the end: the issue opens at 45 days (the normal course, said without an e-mail), and the e-mail
+ * goes under 21 days and under 7 days, when the renewal and its retries have failed and only the owner can pay.
+ * No live figure in the e-mail's sentences: the same words are never sent twice in a row, and the e-mail comes again
+ * each Monday while the renewal has not happened. A registry that does not answer (a time limit, a 429 or a 5xx twice, an
+ * answer without an end date) fails the check: the run ends in red, and the monthly check lists it among the red runs.
+ */
+async function domaine() {
+  const reponse = await lire(
+    RDAP_DOMAINE,
+    { headers: { Accept: "application/rdap+json", "User-Agent": AGENT }, redirect: "follow" },
+    { reprise: true },
+  );
+  if (!reponse.ok) throw new Error(`le registre répond HTTP ${reponse.status}`);
+  const fin = expirationRdap(await reponse.json().catch(() => null));
+  if (fin === null) throw new Error("le registre ne donne pas de date de fin");
+  const niveau = niveauDomaine(fin, maintenant);
+  note(
+    `domaine sovermap.com : jusqu'au ${dateFr(fin)} (${niveau === "ok" ? "rien à dire" : niveau === "proche" ? "le renouvellement automatique va se faire" : "le renouvellement n'a pas eu lieu"})`,
+  );
+  if (niveau === "ok") {
+    await clore(TITRES.domaine, `Le domaine sovermap.com finit le ${dateFr(fin)} : il est renouvelé.`);
+    return;
+  }
+  const lignes =
+    niveau === "proche"
+      ? [
+          `Le domaine sovermap.com finit le ${dateFr(fin)}. Son renouvellement automatique chez le bureau d'enregistrement (Cloudflare) se tente environ 30 jours avant la fin.`,
+        ]
+      : [
+          `Le domaine sovermap.com finit le ${dateFr(fin)} et son renouvellement automatique n'a pas eu lieu.`,
+          niveau === "dernier"
+            ? "Il reste moins de sept jours : sans renouvellement, le site cesse de répondre à sa fin."
+            : "Cloudflare retente seul plusieurs fois ; si la carte bancaire est refusée, seul le titulaire du compte peut renouveler le domaine, à la main, à la page du domaine dans le tableau de bord de Cloudflare.",
+        ];
+  await signaler(TITRES.domaine, lignes, { courriel: niveau !== "proche", rappel: LUNDI });
+}
+
+/**
+ * A production paused by Vercel (a limit of the team's free plan reached): it answers 503 « DEPLOYMENT_PAUSED ». Vercel
+ * resumes nothing by itself on that plan, and only the owner of the team can resume the project: one e-mail. A challenge or
+ * an unreadable answer says nothing (the daily probe tells the production's state).
+ */
+async function pause() {
+  // No second try: a 503 is the very answer this check looks for.
+  const reponse = await lire(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } });
+  if (pauseVercel(reponse.status, reponse.headers.get("x-vercel-error"))) {
+    await signaler(
+      TITRES.pause,
+      [
+        "La production répond 503 « DEPLOYMENT_PAUSED » : Vercel a mis le projet en pause, sans doute parce qu'une limite du plan gratuit de l'équipe est atteinte.",
+        "Vercel ne reprend pas seul une équipe gratuite en pause : le titulaire de l'équipe la reprend dans le tableau de bord de Vercel (bouton « Resume Project » du bandeau du projet, d'après la documentation de Vercel).",
+      ],
+      { courriel: true, rappel: LUNDI },
+    );
+  } else if (reponse.status < 400) {
+    await clore(TITRES.pause, "La production répond de nouveau.");
+  }
+}
+
+/**
+ * A deployment that keeps failing: the issue « Déploiement en échec » (written by the deployment's own workflow) still open
+ * after DEPLOIEMENT_BLOQUE_JOURS days. The issue alone is the whole alert while the robot retries; a week on, the usual
+ * causes are the account holder's to mend, so an e-mail goes (once, then again each Monday while it lasts). The words
+ * carry no number that changes from a day to the next: the same words are never e-mailed twice in a row.
+ */
+async function deploiementGele() {
+  const echec = await issueOuverte(TITRES.deploiement);
+  if (echec === null || !deploiementBloque(echec.created_at, maintenant)) {
+    await clore(TITRES.deploiementGele, "Le déploiement n'échoue plus depuis plus d'une semaine.");
+    return;
+  }
+  note(`déploiement : l'issue n° ${echec.number} est ouverte depuis plus de ${DEPLOIEMENT_BLOQUE_JOURS} jours`);
+  await signaler(
+    TITRES.deploiementGele,
+    [
+      "Le déploiement du site échoue depuis plus d'une semaine : l'issue « Déploiement en échec » reste ouverte.",
+      "Le site reste sur sa dernière bonne version, et ses données vieillissent.",
+      "Les causes que seul le titulaire du compte peut lever : le jeton de déploiement de Vercel révoqué ou arrivé à sa fin (secret VERCEL_TOKEN de l'environnement production du dépôt), ou le projet Vercel mis en pause.",
+    ],
+    { courriel: true, rappel: LUNDI },
+  );
+}
+
 /** security.txt of the production: its Expires date (the last deployment plus DUREE_SECURITY_TXT_JOURS), or null. */
 async function expirationSecurityTxt() {
-  const reponse = await fetch(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" });
+  const reponse = await lire(`${ORIGINE}/.well-known/security.txt`, { redirect: "follow" }, { reprise: true });
   if (!reponse.ok) return null;
   const expires = /^Expires: (\S+)$/m.exec(await reponse.text())?.[1];
   return expires !== undefined && !Number.isNaN(Date.parse(expires)) ? expires : null;
@@ -464,7 +648,18 @@ async function expirationSecurityTxt() {
 async function mensuel() {
   const points = [];
   const echeances = JSON.parse(readFileSync(new URL("./echeances.json", import.meta.url), "utf8")).echeances;
-  let dernierDeploiement = null;
+  // The end of the token that deploys the site: the file's date, unless the Actions variable VERCEL_JETON_FIN says
+  // otherwise (`aucune`: a token with no end, nothing to follow; or another date). Its value is never printed.
+  const jeton = echeances.findIndex((e) => e.id === JETON_VERCEL_ID);
+  if (jeton >= 0) {
+    const { fin, source } = finDuJetonVercel(process.env.VERCEL_JETON_FIN, echeances[jeton].fin);
+    if (source === "illisible") note("VERCEL_JETON_FIN : valeur illisible, la date du fichier est gardée");
+    else if (source === "aucune") note("VERCEL_JETON_FIN : le jeton du déploiement n'a pas de date de fin");
+    else if (source === "variable")
+      note("VERCEL_JETON_FIN : la date de fin du jeton du déploiement vient de la variable");
+    if (fin === null) echeances.splice(jeton, 1);
+    else echeances[jeton] = { ...echeances[jeton], fin };
+  }
 
   await controle("security.txt", async () => {
     const expires = await expirationSecurityTxt();
@@ -472,8 +667,7 @@ async function mensuel() {
       points.push("security.txt ne se lit pas sur la production.");
       return;
     }
-    echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
-    dernierDeploiement = deploiementDe(expires);
+    echeances.push({ genre: "securite-txt", nom: "la date Expires de security.txt", fin: expires });
     if (deploiementTropAncien(expires, maintenant)) {
       // A deployment that runs or waits renews security.txt itself: never a second one (the second fresh review of PR
       // 17: with the clock, a late start of this control may fall during the daily deployment). Runs that cannot be
@@ -496,12 +690,15 @@ async function mensuel() {
     note(`échéances : ${echeances.length} suivies, ${proches.length} proche(s)`);
     if (proches.length === 0) await clore(TITRES.echeance, "Plus aucune échéance n'est proche.");
     else
+      // An e-mail only when one of them is for the owner alone (the token that deploys the site, from 45 days before
+      // its end); the others (the end of a version of Node.js) are an issue.
       await signaler(
         TITRES.echeance,
         proches.map(
           (e) =>
             `- ${e.nom} : le ${dateFr(e.fin)}${e.jours < 0 ? " (passée)" : ` (dans ${e.jours} jours)`}${e.note ? ` ; ${e.note}` : ""}`,
         ),
+        { courriel: proches.some(echeanceDuTitulaire) },
       );
   });
 
@@ -511,7 +708,11 @@ async function mensuel() {
     const dernieres = {};
     for (const nom of Object.keys(dependances)) {
       // A scoped name (« @scope/name ») keeps its « @ » and has its slash encoded, as the registry wants: every slash.
-      const reponse = await fetch(`https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`);
+      const reponse = await lire(
+        `https://registry.npmjs.org/${nom.replaceAll("/", "%2F")}/latest`,
+        {},
+        { reprise: true },
+      );
       if (reponse.ok) dernieres[nom] = (await reponse.json()).version;
     }
     const majeures = majeuresEnAttente(dependances, dernieres);
@@ -519,7 +720,7 @@ async function mensuel() {
     if (majeures.length === 0) await clore(TITRES.majeure, "Plus aucune version majeure n'attend.");
     else
       await signaler(TITRES.majeure, [
-        "Ces versions majeures attendent leur décision (A.5 : adoptée si la CI est verte et si ses notes ne montrent aucun risque) :",
+        "Ces versions majeures existent. Le robot n'adopte aucune version majeure seul : la version actuelle reste servie.",
         ...majeures.map((m) => `- ${m.nom} : ${m.actuelle} → ${m.derniere}`),
       ]);
   });
@@ -552,30 +753,21 @@ async function mensuel() {
     }
   });
 
-  let derniereCollecte = null;
-  await controle("collecte", async () => {
-    const etat = await api(`repos/${DEPOT}/contents/etat.json?ref=donnees`);
-    const fin = JSON.parse(Buffer.from(etat.content, "base64").toString("utf8"))?.collecte?.fin;
-    derniereCollecte = typeof fin === "string" && !Number.isNaN(Date.parse(fin)) ? fin : null;
-  });
-
-  // Every issue of our workflows still open is a point of the bulletin, with its fixed title; the issues of visitors (the
-  // error reports, which are public) are counted, never quoted: their words are data, never a gesture to copy.
+  // The issues of the robots still open are their own points (each carries its fixed title); the issues of visitors (the
+  // error reports, which are public) are counted, never quoted: their words are data, never an instruction.
   await controle("issues", async () => {
     const issues = await issuesOuvertes();
-    const nos = issues.filter((x) => x.user?.login === NOS_WORKFLOWS && TITRES_CONNUS.has(x.title));
-    for (const i of nos) points.push(`l'issue n° ${i.number}, « ${i.title} » : ${geste(i.number)}`);
     const visiteurs = issues.filter((x) => x.user?.login !== NOS_WORKFLOWS && x.user?.login !== ROBOT).length;
     if (visiteurs > 0) {
       points.push(
-        `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements) : dans ta session de travail du dépôt, écris : regarde les signalements ouverts.`,
+        `${visiteurs} issue(s) ouverte(s) par des visiteurs (des signalements publics, que le robot ne lit pas).`,
       );
     }
   });
   // The runs of main of the month, outside the pull requests' trials: a workflow failing every day must never let the
-  // bulletin say that all is well (the fresh review of PR 5). C.3 of chantier 4: a red run that a later run of the same
-  // workflow repaired (a day lost, explained, then published) no longer rings for a month; a workflow whose last run is
-  // red does, and so does one that keeps failing and recovering (three red runs or more), repaired or not.
+  // month say that all is well (the fresh review of PR 5). A red run that a later run of the same workflow repaired (a day
+  // lost, explained, then published) no longer rings for a month; a workflow whose last run is red does, and so does one
+  // that keeps failing and recovering (three red runs or more), repaired or not.
   await controle("exécutions", async () => {
     const depuis = new Date(maintenant.getTime() - CADENCE_MENSUELLE_JOURS * 86_400_000).toISOString().slice(0, 10);
     const runs = [];
@@ -592,7 +784,8 @@ async function mensuel() {
       // this change).
       runs.push(
         ...lot.filter(
-          (r) => r.event !== "pull_request" && r.event !== "pull_request_target" && r.head_repository?.full_name === DEPOT,
+          (r) =>
+            r.event !== "pull_request" && r.event !== "pull_request_target" && r.head_repository?.full_name === DEPOT,
         ),
       );
       if (lot.length < 100) break;
@@ -606,40 +799,26 @@ async function mensuel() {
     );
     if (coupee) {
       points.push(
-        "plus de 1 000 exécutions depuis un mois : la liste lue par l'API est coupée, les plus anciennes ne sont pas vues : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.",
+        "plus de 1 000 exécutions depuis un mois : la liste lue par l'API est coupée, les plus anciennes ne sont pas vues.",
       );
     }
     if (rouges.length > 0) {
       points.push(
-        `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}) : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.`,
+        `${rouges.length} workflow(s) dont la dernière exécution est en échec (${rouges.map((r) => `« ${r.nom} »`).join(", ")}).`,
       );
     }
     for (const f of fragiles) {
-      points.push(
-        `« ${f.nom} » a échoué ${f.echecs} fois depuis le ${depuis} (réparé chaque fois) : dans ta session de travail du dépôt, écris : regarde les exécutions en échec du mois.`,
-      );
+      points.push(`« ${f.nom} » a échoué ${f.echecs} fois depuis le ${depuis} (réparé chaque fois).`);
     }
   });
   if (illisible) points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › ${WORKFLOW}).`);
-  // The points that no issue carries (a workflow in red, one that keeps failing, a visitor's report, a control that could
-  // not finish): a second bulletin in the month is sent when any exists, never silenced (the review of this change).
-  pointsSansIssue = points.filter((p) => !p.startsWith("l'issue n° ")).length;
-  // Every month, the quotas that no token reads (docs/quotas.md): the page of usage of Vercel is read by hand. It is a
-  // standing reminder, not a point to look at: it never turns « Sovermap va bien » into a problem, and a second run of the
-  // month never sends a second bulletin for it alone.
-  const rappels = [
-    "les quotas des services gratuits (la page Usage de Vercel ne se lit qu'à la main) : dans ta session de travail du dépôt, écris : fais le point des quotas.",
-  ];
-  return bulletin({
-    derniereCollecte,
-    dernierDeploiement,
-    prochaine: prochaineEcheance(echeances, maintenant),
-    points,
-    rappels,
-  });
+  // What no other issue carries: one issue for the month, opened when there is a point, closed when there is none.
+  // Never an e-mail: the robot repairs what it can, and each issue is its own alert.
+  if (points.length === 0) await clore(TITRES.mois, "Plus rien à signaler dans le contrôle du mois.");
+  else await signaler(TITRES.mois, points);
 }
 
-/** Writes the e-mail for the workflow (GITHUB_OUTPUT), with a delimiter no line can contain. */
+/** Writes the e-mail for the workflow (GITHUB_OUTPUT), with a delimiter no line can contain; none when `message` is null. */
 function sortie(message) {
   const fichier = process.env.GITHUB_OUTPUT;
   if (fichier === undefined) return;
@@ -685,7 +864,7 @@ async function production() {
 async function nonConcluant() {
   await signaler(TITRES.nonConcluant, [
     "probe:prod n'a pas pu voir la production : Vercel a répondu par son « Security Checkpoint » (ni vert ni rouge).",
-    "La même liste est alors passée dans Edge (npm run porte:navigateur), puis le contrôle est relancé.",
+    "Aucun contrôle de remplacement ne se fait sans navigateur ; le contrôle quotidien suivant refait la liste.",
   ]);
 }
 
@@ -717,7 +896,7 @@ async function deploiement() {
   if (process.env.RESULTAT === "cancelled") {
     await signaler(TITRES.deploiement, [
       "Le déploiement de la production a été interrompu (son délai, ou à la main) : la production n'est pas vérifiée.",
-      "L'exécution est regardée, puis le déploiement relancé.",
+      "Le robot relance un déploiement à la prochaine exécution du déploiement (toutes les 6 heures au plus), dans la limite de trois échecs par jour.",
     ]);
     return;
   }
@@ -726,48 +905,35 @@ async function deploiement() {
     process.env.DEPLOYE === "true"
       ? [
           "La production a été déployée, mais probe:prod la trouve en écart : la production sert le nouveau déploiement, avec cet écart.",
-          "S'il montre une donnée, une donnée personnelle ou une page hors de la porte fermée, c'est urgent : la porte se referme d'abord (I.4).",
+          "Le robot ne revient pas seul à une version précédente. Le contrôle quotidien relit la production chaque jour, et le prochain déploiement réussi, vu par probe:prod, ferme cette issue.",
         ]
       : [
           "Le déploiement de la production a échoué : la production sert encore le déploiement précédent.",
-          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée) : l'erreur se reproduit en local.",
+          "Le journal ne dit que l'étape et son code (la sortie de Vercel n'est jamais affichée). Le robot réessaie à la prochaine exécution du déploiement (toutes les 6 heures au plus), dans la limite de trois échecs par jour.",
         ],
   );
 }
 
-let message = null;
-/** The monthly bulletin's points that no issue carries (see mensuel()). */
-let pointsSansIssue = 0;
 switch (MODE) {
   case "quotidien":
     await controle("workflows", entretien);
     await controle("Dependabot", dependabot);
     await controle("certificats", certificats);
+    await controle("domaine", domaine);
+    await controle("production en pause", pause);
+    await controle("déploiement bloqué", deploiementGele);
     await controle("taille", tailleDuDepot);
     await controle("cache", cacheDesActions);
     await controle("sécurité de Next.js et de React", securite);
     break;
   case "mensuel":
     await controle("workflows", entretien);
-    message = await mensuel();
-    // One bulletin a month (C.3 of chantier 4): a start by the clock after a skipped run, then GitHub's own late run
-    // (02/12 and 03/12/2026), must not send the same points twice. The checks above ran all the same.
-    await controle("bulletin du mois", async () => {
-      const reponse = await api(
-        `repos/${DEPOT}/actions/workflows/controle-mensuel.yml/runs?branch=main&status=success&per_page=20`,
-      );
-      const autres = (reponse.workflow_runs ?? []).filter((r) => String(r.id) !== String(process.env.GITHUB_RUN_ID ?? ""));
-      // Silent only when nothing is new: no issue opened by this run, and no point that no issue carries.
-      if (bulletinDejaEnvoye(autres, maintenant) && nouvelles.length === 0 && pointsSansIssue === 0) {
-        message = null;
-        note("le bulletin de ce mois est déjà parti : aucun second e-mail (rien de nouveau : les points restent dans leurs issues)");
-      }
-    });
+    await controle("mois", mensuel);
     break;
   case "entretien":
     await controle("workflows", entretien);
     break;
-  // Within controle(): an error of GitHub's API never stops the script before its e-mail (the fresh review of PR 5).
+  // Within controle(): an error of GitHub's API never stops the script (the fresh review of PR 5).
   case "production":
     await controle("probe:prod", production);
     break;
@@ -777,19 +943,15 @@ switch (MODE) {
   default:
     throw new Error(`mode inconnu : ${MODE}`);
 }
-if (MODE !== "mensuel" && nouvelles.length > 0) {
-  message = {
-    objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} issues ouvertes`,
-    corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${n.geste ?? geste(n.numero)}`).join("\n\n"),
-  };
-} else if (MODE !== "mensuel" && illisible) {
-  // A check that could not finish (an error of GitHub's API) says so by e-mail in every mode: its issue may be missing
-  // (the reviews of PR 5); the monthly bulletin says it in its own points.
-  message = {
-    objet: "Un contrôle n'a pas pu se faire jusqu'au bout",
-    corps: `Le contrôle « ${MODE} » n'a pas pu se faire jusqu'au bout (une erreur de l'API de GitHub) : une issue peut manquer.\nDans ta session de travail du dépôt, écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,
-  };
-}
+// An e-mail only for what the owner alone can do (an issue opened with `courriel`); a check that could not finish says it
+// in its run, which ends in red, never by e-mail.
+const message =
+  nouvelles.length === 0
+    ? null
+    : {
+        objet: nouvelles.length === 1 ? nouvelles[0].titre : `${nouvelles.length} sujets pour le titulaire`,
+        corps: nouvelles.map((n) => [n.titre, ...n.lignes].join("\n")).join("\n\n"),
+      };
 sortie(message);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Contrôle ${MODE}\n\n${resume.map((l) => `- ${l}`).join("\n")}\n`);

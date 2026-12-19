@@ -1,11 +1,16 @@
 name: Contrôle quotidien
 
-# Every day, outside the collection's hours (brief of chantier 3, E.7 and A.5): every scheduled workflow enabled again
-# (GitHub disables those of a public repository after 60 days without activity), the pull requests of Dependabot that
-# need someone, the certificates of sovermap.com and www.sovermap.com, the size of the repository and of the Actions cache, the security advisories of Next.js and React (chantier 6, B.3 and B.6), then the production seen from outside (probe:prod,
-# in the door's mode given by the variable PORTE, set at the launch). The freshness of the last collection has its own
-# workflow, every 6 hours (fraicheur.yml). Each problem opens an issue, or comments the one already open, and each new
-# issue sends an e-mail (alerte.yml), called from here: an issue opened with GITHUB_TOKEN starts no workflow.
+# Every day, outside the collection's hours: every scheduled workflow enabled again (GitHub disables those of a public
+# repository after 60 days without activity), the pull requests of Dependabot that need someone (the ones open for 80
+# days are closed, so that Dependabot never pauses), the certificates and the expiry date of the domain, a production
+# paused by Vercel, a deployment that has failed for a week, the size of the repository, the Actions cache (emptied of
+# npm's caches over 70 %), the security advisories of Next.js and React, then the production seen from outside
+# (probe:prod, in the door's mode given by the
+# variable PORTE, set at the launch). The freshness of the last collection has its own workflow, every 6 hours
+# (fraicheur.yml). Each problem opens an issue, or comments the one already open, and says what the robot did. An e-mail
+# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel,
+# a deployment that has failed for a week.
+# It goes once, then again each Monday while the condition lasts.
 
 on:
   schedule:
@@ -29,11 +34,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      actions: write # enables again a scheduled workflow GitHub has turned off
+      actions: write # enables again a scheduled workflow GitHub has turned off; empties npm's caches over 70 %
       checks: read # reads the CI of Dependabot's pull requests
       contents: read
       issues: write # opens or closes the issues of the daily checks
-      pull-requests: read # lists Dependabot's pull requests
+      pull-requests: write # lists Dependabot's pull requests, closes the ones open for 80 days
     outputs:
       alerte: ${{ steps.controle.outputs.alerte }}
       objet: ${{ steps.controle.outputs.objet }}
@@ -60,7 +65,7 @@ jobs:
   # probe:prod needs npm ci: it runs in a job that holds no token at all; the issue is opened by the next job, with a
   # fresh checkout and no package, which reads the probe's lines as data (the automated security review).
   # One pass of probe:prod at a time (CLAUDE.md): while a deployment runs, its own probe:prod checks the production, and
-  # this one waits for tomorrow (the fresh review of chantier 3).
+  # this one waits for tomorrow.
   sonder:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -141,10 +146,6 @@ jobs:
     permissions:
       contents: read
       issues: write # opens or closes the issue « Production : probe:prod rouge »
-    outputs:
-      alerte: ${{ steps.issue.outputs.alerte }}
-      objet: ${{ steps.issue.outputs.objet }}
-      corps: ${{ steps.issue.outputs.corps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,19 +172,7 @@ jobs:
     with:
       objet: ${{ needs.controles.outputs.objet }}
       corps: ${{ needs.controles.outputs.corps }}
-    secrets:
-      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
-
-  alerte-production:
-    needs: production-issue
-    if: always() && needs.production-issue.outputs.alerte == 'true'
-    permissions: {}
-    uses: $/.github/workflows/alerte.yml
-    with:
-      objet: ${{ needs.production-issue.outputs.objet }}
-      corps: ${{ needs.production-issue.outputs.corps }}
+      exige_une_main: true
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
