@@ -138,7 +138,9 @@ describe("the collection's workflow", () => {
     expect(publier).toContain("cp -a ../collecte/sortie/. ./");
     // No .git folder of the artifact reaches the checkout that writes the data branch.
     expect(publier.indexOf("find ../collecte/sortie -name .git -prune -exec rm -rf {} +")).toBeGreaterThan(-1);
-    expect(publier.indexOf("find ../collecte/sortie -name .git -prune -exec rm -rf {} +")).toBeLessThan(publier.indexOf("cp -a ../collecte/sortie/. ./"));
+    expect(publier.indexOf("find ../collecte/sortie -name .git -prune -exec rm -rf {} +")).toBeLessThan(
+      publier.indexOf("cp -a ../collecte/sortie/. ./"),
+    );
     expect(publier).not.toContain("diagnostic");
   });
 
@@ -256,7 +258,7 @@ describe("the collection's workflow", () => {
         ).toBe(true);
       });
     }
-    expect(mots).toBe(7); // the freshness check: two more since the day's-delay job (chantier 6, B.2)
+    expect(mots).toBe(8); // the freshness check: two more since the day's-delay job; the rotation's failure job: one
   });
 
   it("has shell blocks that bash can read (a stray quote would fail a day's run)", () => {

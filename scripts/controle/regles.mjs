@@ -15,6 +15,7 @@ export const WORKFLOWS_PLANIFIES = [
   "scorecard.yml",
   "indexnow.yml",
   "rejeu.yml",
+  "rotation.yml",
 ];
 
 /**
