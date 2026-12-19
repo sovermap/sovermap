@@ -1,12 +1,15 @@
 name: Alerte
 
 # The e-mail alert of the project's workflows: a short e-mail, in plain text, from alertes@sovermap.com to the
-# editor's mailbox, the verified destination of the domain's e-mail routing at Cloudflare. Sending to a verified
-# destination is free, on any plan, from a routing domain, with no onboarded sending domain (Cloudflare's
-# documentation of its Email Service, « Limits », read on 29/11/2026). Each workflow that opens an issue calls this
-# one itself (workflow_call): an issue opened with GITHUB_TOKEN starts no workflow. Nothing is shown: neither the
-# address nor Cloudflare's answer, only its HTTP status and counts. Without its three secrets (before they are set),
-# nothing is sent, and the run says so without failing.
+# owner's mailbox, the verified destination of the domain's e-mail routing at Cloudflare. Sending to a verified
+# destination is free, on any plan, from a routing domain, with no onboarded sending domain (Cloudflare's documentation
+# of its Email Service, « Limits », read on 29/11/2026). Each workflow calls this one itself (workflow_call): an issue
+# opened with GITHUB_TOKEN starts no workflow. Nothing is shown: neither the address nor Cloudflare's answer, only its
+# HTTP status and counts. Without its three secrets, nothing is sent and the run fails, in red: an alert that cannot go
+# is never silent.
+# An e-mail goes only for what the owner alone can do (a payment, the domain's renewal, a paused project): the caller
+# says it with « exige_une_main: true ». Any other caller, the collection's own two included, gets a notice in its log
+# and no e-mail: the robot repairs what it can, and its public issue says what happened.
 
 on:
   workflow_call:
@@ -16,9 +19,14 @@ on:
         type: string
         required: true
       corps:
-        description: "Le corps : ce qui se passe, puis le geste, une seule phrase à copier"
+        description: "Le corps : ce qui se passe, et ce que seul le titulaire du compte peut faire"
         type: string
         required: true
+      exige_une_main:
+        description: "Vrai seulement pour ce que le robot ne peut pas faire seul (un paiement, le domaine, un projet en pause, un déploiement qui échoue depuis une semaine) ; sinon, aucun e-mail"
+        type: boolean
+        required: false
+        default: false
     secrets:
       CLOUDFLARE_EMAIL_TOKEN:
         required: false
@@ -41,10 +49,15 @@ jobs:
           DESTINATION: ${{ secrets.ALERTE_DESTINATION }}
           OBJET: ${{ inputs.objet }}
           CORPS: ${{ inputs.corps }}
+          EXIGE: ${{ inputs.exige_une_main }}
         run: |
-          if [ -z "$JETON" ] || [ -z "$COMPTE" ] || [ -z "$DESTINATION" ]; then
-            echo "::notice::Alerte non envoyée : les secrets de l'envoi manquent encore."
+          if [ "$EXIGE" != "true" ]; then
+            echo "::notice::Aucun e-mail : le robot s'en charge, et l'issue publique dit ce qui s'est passé."
             exit 0
+          fi
+          if [ -z "$JETON" ] || [ -z "$COMPTE" ] || [ -z "$DESTINATION" ]; then
+            echo "::error::Alerte non envoyée : les secrets de l'envoi manquent."
+            exit 1
           fi
           if ! [[ "$COMPTE" =~ ^[0-9a-f]{32}$ ]]; then echo "::error::L'identifiant du compte Cloudflare est illisible."; exit 1; fi
           # The message is written by jq from the variables: no value is ever read as shell or JSON syntax.
@@ -55,7 +68,7 @@ jobs:
             --data @message.json "https://api.cloudflare.com/client/v4/accounts/$COMPTE/email/sending/send" 2> /dev/null) || code="000"
           # Only counts leave the answer, never an address.
           compte=$(jq -r '"remis \(.result.delivered // [] | length), en file \(.result.queued // [] | length), refusé \(.result.permanent_bounces // [] | length), bloqué \(.result.suppressed_recipients // [] | length)"' reponse.json 2> /dev/null || echo "réponse illisible")
-          # An HTTP 200 whose address was refused or blocked delivered nothing: the run says it.
+          # An HTTP 200 whose address was refused or blocked delivered nothing: the run says it (the fresh review of PR 5).
           refus=$(jq -r '((.result.permanent_bounces // []) + (.result.suppressed_recipients // [])) | length' reponse.json 2> /dev/null || echo "?")
           rm -f message.json reponse.json
           echo "Alerte : HTTP $code ($compte)."

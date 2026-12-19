@@ -204,6 +204,15 @@ export const en = {
         "de la veille": "from the day before",
         "en échec": "failed",
       } as Readonly<Record<string, string>>,
+      /** A source kept as a dated copy, not downloaded again that day: its date and its age in words (calculated at the build). */
+      copie: (date: string, jours: number) =>
+        jours === 0
+          ? `copy of ${date}, from today`
+          : jours === 1
+            ? `copy of ${date}, from yesterday`
+            : `copy of ${date}, ${jours}${NBSP}days old`,
+      /** What the status column says of a copy the site holds with its date (the lists and files it is made from). */
+      copieEtat: "dated copy",
     },
     /** The guards of the day's collection and their limits (proposals B and C). */
     gardeFous: {

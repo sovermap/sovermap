@@ -89,14 +89,18 @@ describe("the pinned copies", () => {
     expect(workflow.match(/GH_TOKEN/g)).toHaveLength(1);
     // The lock is checked, and one that fails turns the job red.
     expect(signaler).toContain('if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]');
-    expect(signaler).toMatch(/echo "nouvelle=\$n" >> "\$GITHUB_OUTPUT"\n {10}verrouiller "\$n"\n/);
+    expect(signaler).toMatch(/\n {10}fi\n {10}verrouiller "\$n"\n/);
+    // The issue is the alert: no e-mail goes from here.
+    expect(workflow).not.toContain("alerte.yml");
   });
 
   it("opens the issue when a copy is to renew even if another could not be read, and is green only when all were read", () => {
     const script = readFileSync("scripts/copies-epinglees.ts", "utf8");
     expect(script).toContain("process.exitCode = aRenouveler.length > 0 ? 3 : erreurs.length > 0 ? 1 : 0;");
     const workflow = readFileSync(".github/workflows/copies.yml", "utf8");
-    expect(workflow).toContain('if grep -q "^Lectures impossibles" rapport.md; then illisible=true; else illisible=false; fi');
+    expect(workflow).toContain(
+      'if grep -q "^Lectures impossibles" rapport.md; then illisible=true; else illisible=false; fi',
+    );
     expect(workflow).toContain('if [ "$CODE" = "0" ]; then exit 0; fi');
     expect(workflow).toContain('if [ "$CODE" = "3" ] && [ "$ILLISIBLE" = "false" ]; then exit 0; fi');
     // Any other exit (1, a killed process, a lost issue) is red.

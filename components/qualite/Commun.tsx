@@ -1,5 +1,5 @@
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
-import type { Qualite } from "@/lib/donnees/qualite";
+import { ageEnJours, type CopieDatee, estUneCopie, type Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
@@ -26,11 +26,31 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
   );
 }
 
-/** The sources of the day: their name in words (the one the open data page uses), their date and, in words, how fresh the file is. */
-export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
+/**
+ * The sources of the day: their name, their date and their state. A source kept as a dated copy (a weekly file,
+ * yesterday's, a survey made by hand) and every copy the state carries apart (the lists, the files it is made from) say
+ * their date with their age in words, in the cell of the date: the age is calculated with the time of the build
+ * (`maintenant`), so that a state that stops being renewed keeps ageing, and no row changes size once the page is shown.
+ */
+export function Sources({
+  q,
+  copies,
+  maintenant,
+  langue,
+}: {
+  q: Qualite;
+  copies: readonly CopieDatee[];
+  maintenant: number;
+  langue: Langue;
+}) {
   const t = dictionnaire(langue).qualite;
   const { date } = formats(langue);
   const noms: Readonly<Record<string, string>> = (langue === "en" ? anglais : francais).nomsDesSources;
+  /** « copie du 20/11/2026, il y a 29 jours », or the bare date when its age does not read. */
+  const datee = (jour: string) => {
+    const age = ageEnJours(jour, maintenant);
+    return age === null ? date(jour) : t.sources.copie(date(jour), age);
+  };
   return (
     <section className="releve" aria-labelledby="q-sources">
       <h2 id="q-sources">{t.sections.sources}</h2>
@@ -46,8 +66,15 @@ export function Sources({ q, langue }: { q: Qualite; langue: Langue }) {
           {q.sources.map((s) => (
             <tr key={s.id}>
               <td>{Object.hasOwn(noms, s.id) ? noms[s.id] : s.id}</td>
-              <td className="valeur">{s.date === null ? "" : date(s.date)}</td>
+              <td className="valeur">{s.date === null ? "" : estUneCopie(s) ? datee(s.date) : date(s.date)}</td>
               <td>{Object.hasOwn(t.sources.etats, s.etat) ? t.sources.etats[s.etat] : ""}</td>
+            </tr>
+          ))}
+          {copies.map((c) => (
+            <tr key={c.id}>
+              <td>{Object.hasOwn(noms, c.id) ? noms[c.id] : c.id}</td>
+              <td className="valeur">{datee(c.date)}</td>
+              <td>{t.sources.copieEtat}</td>
             </tr>
           ))}
         </tbody>

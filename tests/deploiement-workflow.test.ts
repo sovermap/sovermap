@@ -1,7 +1,7 @@
 // The production's workflow, read as text so that a later edit cannot drop a guard silently:
 // the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
 // the daily run deploys only when the production serves another commit than main's.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploiement.yml", "utf8");
@@ -15,26 +15,47 @@ const tache = (nom: string) => {
 
 describe("the production's workflow", () => {
   it("deploys from main, every day if needed, or by hand; one deployment at a time, never cancelled midway", () => {
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}schedule:\n/m);
+    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n(?: {4}[^\n]*\n| {6}[^\n]*\n)* {2}schedule:\n/m);
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
-    // A run waits its turn, never replaced by a later one.
+    // A run waits its turn, never replaced by a later one (the fresh review of PR 118).
     expect(workflow).toMatch(/\n {2}queue: max\n/);
   });
 
   it("reads the served version through the redirects, without any right (a redirect read as « no version » would deploy every day)", () => {
     const decider = tache("decider");
-    expect(decider).toMatch(/permissions: \{\}\n/);
+    // Only the right to read the runs, to count the day's failures (the cap below); no secret.
+    expect(decider).toMatch(/permissions:\n {6}actions: read(?: #[^\n]*)?\n/);
     expect(decider).toContain('curl -fsSL --max-redirs 3 --max-time 30 "$ORIGINE/"');
-    expect(decider).not.toMatch(/secrets\.|GH_TOKEN|github\.token/);
-    // An unread version (Vercel's Checkpoint) never deploys blindly each day.
+    expect(decider).not.toMatch(/secrets\./);
+    // An unread version (Vercel's Checkpoint) never deploys blindly each day (the fresh review of PR 5).
     expect(decider).toMatch(
       /if \[ -z "\$servi" \]; then\n(?:\s+#.*\n)*\s+echo "::warning::[^\n]*\n\s+echo "deployer=false"/,
     );
   });
 
-  // Most pages are prepared at build from the day's publication.
+  it("tries again by itself, three failed runs a day at most, but never caps a push or a start by hand", () => {
+    const decider = tache("decider");
+    expect(decider).toContain("GH_TOKEN: ${{ github.token }}");
+    expect(decider).toContain('-f status=failure -f created=">=$jour"');
+    expect(decider).toContain('[ "$echecs" -ge 3 ]');
+    // After the push and the start by hand (never capped), before the read of the served page.
+    const cap = decider.indexOf('[ "$echecs" -ge 3 ]');
+    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeGreaterThan(-1);
+    expect(decider.indexOf('[ "$EVENEMENT" = "push" ]')).toBeLessThan(cap);
+    expect(cap).toBeLessThan(decider.indexOf("page=$(curl -fsSL"));
+    // A count that cannot be read caps nothing, and a capped day says so.
+    expect(decider).toContain("|| echecs=0");
+    expect(decider.slice(cap)).toMatch(/deployer=false" >> "\$GITHUB_OUTPUT"\n\s+exit 0/);
+  });
+
+  it("writes no e-mail: the issue of a failed deployment is the alert", () => {
+    expect(workflow).not.toContain("alerte.yml");
+    expect(tache("signaler")).not.toMatch(/outputs:/);
+  });
+
+  // Chantier 7, B.1: most pages are prepared at build from the day's publication.
   it("follows each publication, builds from that very commit of « donnees », and checks that the pages come from it", () => {
     expect(workflow).toMatch(
       /workflow_run:[^\n]*\n {4}workflows: \[Collecte, Rejeu, Fraîcheur\]\n {4}types: \[completed\]\n {4}branches: \[main\]/,
@@ -75,7 +96,7 @@ describe("the production's workflow", () => {
     expect(deployer).toContain("environment: production");
     expect(deployer).toContain('VERCEL_TELEMETRY_DISABLED: "1"');
     // The job that holds the token runs no npm and no package launcher, and builds nothing: the CLI is two exact files
-    // checked by their digests, in a step that holds no secret. Read without its comments, so that
+    // checked by their digests, in a step that holds no secret (the reviews of PR 8). Read without its comments, so that
     // a call kept in a comment proves nothing.
     const sansCommentaires = (texte: string) =>
       texte
@@ -159,7 +180,7 @@ describe("the production's workflow", () => {
   });
 });
 
-describe("the CLI of Vercel's install script", () => {
+describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
   const script = readFileSync("scripts/deploiement/cli-vercel.sh", "utf8");
   const code = script
     .split("\n")
@@ -168,8 +189,8 @@ describe("the CLI of Vercel's install script", () => {
 
   it("takes two exact files of the npm registry, checks their pinned digests before unpacking them, runs no npm", () => {
     // Its code, line for line (the version and the digests aside): a file left unchecked, a download beside the two, an
-    // unpacking before the check or a check that tolerates a malformed line would each change a line. An update
-    // changes only the three values.
+    // unpacking before the check or a check that tolerates a malformed line would each change a line (the third review
+    // of PR 8). An update changes only the three values.
     const lignes = code
       .split("\n")
       .filter((l) => l.trim() !== "")
@@ -208,10 +229,136 @@ describe("the CLI of Vercel's install script", () => {
   });
 
   it("finds no configuration that the CLI would compile and run beside the token, at the root", () => {
-    // The CLI 68 runs a vercel.ts, .mts, .js, .mjs or .cjs of the project's root: only
+    // The CLI 68 runs a vercel.ts, .mts, .js, .mjs or .cjs of the project's root (the third review of PR 8): only
     // vercel.json, which is read, never run.
     for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
       expect(existsSync(fichier), fichier).toBe(false);
+    }
+  });
+
+  // GitHub reads the patterns of a push filter in order: a plain pattern puts a file in, a later « ! » takes it out, a later
+  // plain one puts it back. This is the same reading, so that the list is tested as GitHub applies it.
+  const motif = (modele: string) => {
+    const source = modele
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*\//g, "\u0000")
+      .replace(/\*\*/g, "\u0001")
+      .replace(/\*/g, "[^/]*")
+      .replace(/\u0000/g, "(?:.*/)?")
+      .replace(/\u0001/g, ".*");
+    return new RegExp(`^${source}$`);
+  };
+  const declenche = (modeles: string[], chemin: string) => {
+    let dedans = false;
+    for (const modele of modeles) {
+      const exclusion = modele.startsWith("!");
+      if (motif(exclusion ? modele.slice(1) : modele).test(chemin)) dedans = !exclusion;
+    }
+    return dedans;
+  };
+  const filtre = () => {
+    const bloc = /\n {4}paths:\n((?: {6}- [^\n]+\n)+)/.exec(workflow);
+    expect(bloc).not.toBeNull();
+    return [...(bloc?.[1] ?? "").matchAll(/- "([^"\n]+)"/g)].map((m) => m[1] ?? "");
+  };
+
+  it("deploys at a merge for everything the build, the site or this workflow's own steps read, and for nothing else", () => {
+    const modeles = filtre();
+    expect(modeles[0]).toBe("**");
+    // Read by the build, the running site, or a step of this workflow: they deploy.
+    for (const chemin of [
+      "app/page.tsx",
+      "app/(fr)/regions/[cle]/page.tsx",
+      "components/pages/Accueil.tsx",
+      "lib/porte.ts",
+      "public/logo.svg",
+      "referentiels/societes.json",
+      "pipeline/cli/collecter.ts",
+      "scripts/lib/pilote-ecs.ts",
+      "scripts/design/partage.ts",
+      "scripts/vercel-ignore.ts",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+      "scripts/deploiement/cli-vercel.sh",
+      ".github/workflows/deploiement.yml",
+      "next.config.ts",
+      "vercel.json",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "app/globals.css",
+      "app/llms.txt/README.md",
+      "horloge/horaires.mjs",
+      "horloge/worker.mjs",
+    ]) {
+      expect(declenche(modeles, chemin), chemin).toBe(true);
+    }
+    // Read by nothing the site is made of: they wait for the next freshness check.
+    for (const chemin of [
+      ".github/workflows/alerte.yml",
+      ".github/workflows/rotation.yml",
+      ".github/workflows/collecte.yml",
+      ".github/dependabot.yml",
+      ".claude/rules/securite.md",
+      "docs/robot.md",
+      "specs/001-sovermap/plan.md",
+      "tests/horloge.test.ts",
+      "e2e/porte.spec.ts",
+      "e2e-site/globe-lire.spec.ts",
+      "scripts/entretien/rotation-ci.mjs",
+      "README.md",
+      "SECURITY.md",
+    ]) {
+      expect(declenche(modeles, chemin), chemin).toBe(false);
+    }
+  });
+
+  it("takes out only whole folders and named files, never a wildcard on a kind of file, and imports nothing of them", () => {
+    const modeles = filtre();
+    const exclus = modeles.filter((m) => m.startsWith("!")).map((m) => m.slice(1));
+    // Only « folder/** » or the root's « *.md » may be taken out: never « ** », « lib/*.ts », « **/*.json ».
+    for (const exclu of exclus)
+      expect(exclu, exclu).toMatch(/^(?:[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*\/\*\*|\*\.md)$/);
+    // The only plain pattern after the first is this very workflow file: it calls no other workflow.
+    expect(modeles.slice(1).filter((m) => !m.startsWith("!"))).toEqual([".github/workflows/deploiement.yml"]);
+    // What the build reads is never taken out.
+    const lus = [
+      "app",
+      "components",
+      "lib",
+      "public",
+      "referentiels",
+      "pipeline",
+      "scripts/lib",
+      "scripts/design",
+      "scripts/controle",
+      "scripts/deploiement",
+    ];
+    for (const lu of lus) {
+      for (const exclu of exclus.filter((e) => e.endsWith("/**"))) {
+        const dossier = exclu.slice(0, -3);
+        expect(lu === dossier || lu.startsWith(`${dossier}/`), `${lu} est écarté par ${exclu}`).toBe(false);
+      }
+    }
+    // And nothing the site is made of imports from a folder taken out.
+    const dossiers = exclus.filter((e) => e.endsWith("/**")).map((e) => e.slice(0, -3));
+    const fichiers: string[] = ["next.config.ts"];
+    const parcourir = (dossier: string) => {
+      for (const entree of readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = `${dossier}/${entree.name}`;
+        if (entree.isDirectory()) parcourir(chemin);
+        else if (/\.(?:ts|tsx|mts|mjs|js)$/.test(entree.name)) fichiers.push(chemin);
+      }
+    };
+    for (const d of ["app", "components", "lib", "pipeline", "scripts/lib", "scripts/design", "scripts/controle"])
+      parcourir(d);
+    for (const fichier of fichiers) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const d of dossiers) {
+        const echappe = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const modeleImport = new RegExp(`(?:from|import|require)\\s*\\(?\\s*["'](?:@/|(?:\\.\\./)+|\\./)?${echappe}/`);
+        expect(modeleImport.test(texte), `${fichier} importe de ${d}`).toBe(false);
+      }
     }
   });
 });

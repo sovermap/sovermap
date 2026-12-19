@@ -58,6 +58,11 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "communes-siren": "Communes’ SIREN numbers (API Découpage administratif)",
     iptoasn: "IPtoASN",
     "plages-oracle": "Address ranges Oracle publishes for its own networks",
+    "liste-dinum": "List of public bodies’ domain names (DINUM)",
+    "perimetre-sig": "State websites (Government Information Service)",
+    "perimetre-mesr": "Higher education institutions (Ministry of Higher Education and Research)",
+    psl: "Public Suffix List",
+    secnumcloud: "Catalogue of SecNumCloud qualified offers (ANSSI)",
   },
   sourcesDates:
     "For each source, the date of the file read. Unless noted, it is the latest published at the time of the collection.",

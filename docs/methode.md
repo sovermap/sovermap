@@ -149,7 +149,7 @@ Chaque couche donne sa valeur, sa source, sa date et son niveau de confiance (§
 
 ### Couche 8 — SecNumCloud
 - **Valeur** : la société a-t-elle au moins une offre qualifiée SecNumCloud ?
-- **Source** : la liste officielle de l'ANSSI. Le site cyber.gouv.fr est protégé contre les robots (constat du 18/11/2026). La liste est donc relevée à la main par une personne, avec sa date. Les décisions de qualification, sur messervices.cyber.gouv.fr (ouvert aux robots), sont lues par l'agent de Sovermap, une à une, pour le rapprochement ci-dessous.
+- **Source** : la liste officielle de l'ANSSI. Le site cyber.gouv.fr est protégé contre les robots (constat du 18/11/2026). La liste est donc une copie relevée à la main, avec sa date : le site en dit l’âge (page Qualité) et ne la renouvelle pas seul. Les décisions de qualification, sur messervices.cyber.gouv.fr (ouvert aux robots), sont lues par l'agent de Sovermap, une à une, pour le rapprochement ci-dessous.
 - **Phrase obligatoire** : « Cette société a au moins une offre qualifiée SecNumCloud. Cela ne veut pas dire que ce site l'utilise. »
 - **Rapprochement** : un service du catalogue n'est lié à une société du référentiel que par sa décision de qualification, lue sur le site de l'ANSSI. Le SIREN qu'elle écrit, s'il est valide, est celui de la société au répertoire Sirene ; sinon, sa raison sociale et sa ville. Un groupe n'hérite jamais de la qualification d'une filiale, ni l'inverse. Seules comptent les qualifications en cours le jour de la mesure, entre leurs dates de début et de fin.
 

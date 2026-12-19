@@ -1,7 +1,7 @@
 // The alert and the daily check, read as text so that a later edit cannot drop a guard silently: the
 // alert fails when Cloudflare delivers nothing and never shows the address; the probe of the production runs without
-// any token, and an unchecked production is said.
-import { readFileSync } from "node:fs";
+// any token, and an unchecked production is said (the fresh review of PR 5).
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const lire = (nom: string) => readFileSync(`.github/workflows/${nom}`, "utf8");
@@ -27,6 +27,131 @@ describe("the alert (.github/workflows/alerte.yml)", () => {
     expect(alerte).toContain('if [ "$code" != "200" ]; then echo "::error::');
     expect(alerte).toContain("((.result.permanent_bounces // []) + (.result.suppressed_recipients // [])) | length");
     expect(alerte).toContain('if [ "$refus" != "0" ]; then echo "::error::');
+  });
+});
+
+describe("who may write an e-mail", () => {
+  const dossier = ".github/workflows";
+  const fichiers = readdirSync(dossier).filter((f) => f.endsWith(".yml"));
+
+  it("sends nothing unless the caller says that only the owner can act, before it reads a secret", () => {
+    const alerte = lire("alerte.yml");
+    expect(alerte).toMatch(
+      /exige_une_main:\n {8}description: [^\n]*\n {8}type: boolean\n {8}required: false\n {8}default: false\n/,
+    );
+    const envoyer = tache(alerte, "envoyer");
+    const porte = envoyer.indexOf('if [ "$EXIGE" != "true" ]; then');
+    expect(porte).toBeGreaterThan(-1);
+    expect(porte).toBeLessThan(envoyer.indexOf('if [ -z "$JETON" ]'));
+    expect(envoyer).toContain("EXIGE: ${{ inputs.exige_une_main }}");
+  });
+
+  it("fails, in red, when an e-mail that only the owner can answer has no secret to go with: never silent", () => {
+    const envoyer = tache(lire("alerte.yml"), "envoyer");
+    const debut = envoyer.indexOf('if [ -z "$JETON" ]');
+    const branche = envoyer.slice(debut, envoyer.indexOf("\n          fi\n", debut));
+    expect(branche).toContain("::error::");
+    expect(branche).toContain("exit 1");
+    expect(branche).not.toContain("exit 0");
+    expect(branche).not.toContain("::notice::");
+  });
+
+  it("is called with the flag by the daily and the monthly checks and the rotation only; the collection's own calls send nothing", () => {
+    const appelle = (f: string) => /^\s*uses: \S+\/\.github\/workflows\/alerte\.yml\s*$/m.test(lire(f));
+    const appelants = fichiers.filter((f) => f !== "alerte.yml" && appelle(f));
+    expect(appelants).toEqual(["collecte.yml", "controle-mensuel.yml", "controle-quotidien.yml", "rotation.yml"]);
+    // The rotation sends it only when its Monday reading of the key and the rights failed.
+    expect(
+      lire("rotation.yml").match(/exige_une_main: \$\{\{ needs\.verifier\.result == 'failure' \}\}/g),
+    ).toHaveLength(1);
+    expect(lire("rotation.yml")).not.toContain("exige_une_main: true");
+    expect(lire("collecte.yml")).not.toContain("exige_une_main");
+    expect(lire("controle-quotidien.yml").match(/exige_une_main: true/g)).toHaveLength(1);
+    expect(lire("controle-mensuel.yml").match(/exige_une_main: true/g)).toHaveLength(1);
+    // The freshness check, the copies and the deployment write no e-mail.
+    for (const f of ["fraicheur.yml", "copies.yml", "deploiement.yml"]) {
+      expect(appelle(f), f).toBe(false);
+    }
+  });
+
+  it("holds no number of a work package in the comments of the clock, the checks and the alert workflows", () => {
+    const fichiersCodes = [
+      ...["alerte", "controle-mensuel", "controle-quotidien", "copies", "deploiement", "fraicheur"].map(
+        (f) => `${dossier}/${f}.yml`,
+      ),
+      "horloge/worker.mjs",
+      "horloge/horaires.mjs",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+    ];
+    for (const f of fichiersCodes) expect(readFileSync(f, "utf8"), f).not.toMatch(/chantier \d/i);
+  });
+
+  it("holds no phrase for a work session in the clock, the checks and the workflows but the collection's", () => {
+    const fichiersCodes = [
+      ...fichiers.filter((f) => f !== "collecte.yml").map((f) => `${dossier}/${f}`),
+      "horloge/worker.mjs",
+      "horloge/horaires.mjs",
+      "scripts/controle/controle.mjs",
+      "scripts/controle/regles.mjs",
+    ];
+    for (const f of fichiersCodes) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(
+        /session de travail|dans ta session|regarde l['’]issue|applique l['’]urgence|fais le point des quotas|écris : /i,
+      );
+    }
+  });
+});
+
+describe("the monthly check (.github/workflows/controle-mensuel.yml)", () => {
+  const mensuel = lire("controle-mensuel.yml");
+
+  it("writes an e-mail, for what only the owner can do, through a job that calls the alert", () => {
+    const controles = tache(mensuel, "controles");
+    for (const sortie of ["alerte", "objet", "corps"]) {
+      expect(controles).toContain(sortie + ": ${{ steps.controle.outputs." + sortie + " }}");
+    }
+    const alerte = tache(mensuel, "alerte-mensuelle");
+    expect(alerte).toContain("needs: controles");
+    expect(alerte).toContain("if: always() && needs.controles.outputs.alerte == 'true'");
+    expect(alerte).toMatch(/permissions: \{\}/);
+    expect(alerte).toContain("objet: ${{ needs.controles.outputs.objet }}");
+    expect(alerte).toContain("corps: ${{ needs.controles.outputs.corps }}");
+    expect(alerte).toContain("exige_une_main: true");
+    // Its three secrets, passed by name: the alert reads nothing else.
+    for (const secret of ["CLOUDFLARE_EMAIL_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "ALERTE_DESTINATION"]) {
+      expect(alerte).toContain(secret + ": ${{ secrets." + secret + " }}");
+    }
+  });
+
+  it("takes the deploy token's end from a plain variable of the Actions, for the monthly step only, never from a secret", () => {
+    const controles = tache(mensuel, "controles");
+    const etape = controles.slice(controles.indexOf("- id: controle"));
+    expect(etape).toMatch(/\n {10}VERCEL_JETON_FIN: \$\{\{ vars\.VERCEL_JETON_FIN \}\}\n/);
+    expect(mensuel.match(/VERCEL_JETON_FIN: /g)).toHaveLength(1);
+    // A variable, not a secret: it is read by the check and written nowhere else.
+    expect(mensuel).not.toMatch(/secrets\.VERCEL|VERCEL_JETON_FIN: \$\{\{ secrets/);
+    expect(tache(mensuel, "alerte-mensuelle")).not.toContain("VERCEL");
+    // The header says what the variable holds and how it is set.
+    expect(mensuel).toContain("poser-secret.mjs vercel --fin");
+    expect(lire("controle-quotidien.yml")).not.toContain("VERCEL_JETON_FIN");
+  });
+
+  it("holds no secret of Vercel's and no protected environment in any check: a team-scoped token cannot be asked", () => {
+    for (const nom of ["controle-mensuel.yml", "controle-quotidien.yml"]) {
+      const fichier = lire(nom);
+      expect(fichier, nom).not.toMatch(/VERCEL_TOKEN|secrets\.VERCEL|\n\s+environment:/);
+    }
+  });
+
+  it("keeps the deploy token in its list of deadlines, with its date and its id: the variable only replaces the date", () => {
+    const liste = JSON.parse(readFileSync("scripts/controle/echeances.json", "utf8")) as {
+      echeances: { id?: string; genre: string; fin: string | null }[];
+    };
+    const jeton = liste.echeances.filter((e) => e.id === "jeton-vercel");
+    expect(jeton).toHaveLength(1);
+    expect(jeton[0]).toMatchObject({ genre: "jeton", fin: "2027-11-27" });
+    expect(mensuel).toContain("the token that deploys the site");
   });
 });
 

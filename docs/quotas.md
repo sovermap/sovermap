@@ -2,36 +2,36 @@
 
 *Les limites que les pages officielles des services affichent, et ce que Sovermap s'impose en dessous. Quand une page ne chiffre pas une limite, la ligne dit « non publié » ; l'usage d'un compte n'est jamais écrit ici.*
 
-**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel tous les déploiements sont mis en pause. Un dépassement coûterait donc plus qu'un e-mail d'alerte : on agit à 70 %, jamais à 100 %.
+**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête tous les projets de l'équipe (les quotas sont partagés). Un dépassement coûterait donc plus qu'une alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
 - **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
-- **plus de 70 %** : l'e-mail d'alerte, avec la phrase « applique l'urgence du quota » (marche à suivre : `docs/urgence.md` § 2) ;
+- **plus de 70 %** : le geste qui se défait, fait par le robot lui-même quand il existe (le cache des Actions : il supprime les caches de paquets npm, que la prochaine exécution refait ; jamais ceux de la collecte), et l'issue qui dit ce qu'il a fait ; quand rien ne se défait (la taille du dépôt), l'issue dit les faits. Aucun e-mail : personne ne peut faire plus que le robot ;
 - **à 100 %** : ce que dit la colonne « À 100 % » ; la marche à suivre est dans `docs/urgence.md` § 2.
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota (jour, mois ou 30 jours glissants), Sovermap reste **sous la moitié** de la limite, et au plus bas possible ; l'usage n'atteint jamais **70 %**.
+**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
 
-| Quota | Service | Plafond de Sovermap |
+| Quota partagé | Qui le partage | Plafond de Sovermap |
 |---|---|---|
-| CPU actif (4 h) | Vercel | 2 h |
-| Invocations de fonctions (1 000 000) | Vercel | 500 000 |
-| Requêtes du CDN (1 000 000) | Vercel | 500 000 |
-| Données vers les visiteurs (100 Go) | Vercel | 50 Go |
-| Transfert vers les fonctions (10 Go) | Vercel | 5 Go |
-| Mémoire des fonctions (360 Go-heures) | Vercel | 180 Go-heures |
-| Lectures et écritures ISR (1 000 000 et 200 000 par mois) | Vercel | 500 000 et 100 000 |
-| Déploiements (100 par jour) | Vercel | 30 par jour, dont 2 pour une urgence |
-| Calcul des Actions des dépôts privés (12 $ par mois) | GitHub | 0 : le dépôt est public, ses minutes ne sont pas comptées |
-| Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | Cloudflare | 50 000 ; 1 déclencheur |
-| E-mails (300 par jour) | Brevo | 150 |
+| CPU actif (4 h) | l'équipe Vercel | 2 h |
+| Invocations de fonctions (1 000 000) | l'équipe Vercel | 500 000 |
+| Requêtes du CDN (1 000 000) | l'équipe Vercel | 500 000 |
+| Données vers les visiteurs (100 Go) | l'équipe Vercel | 50 Go |
+| Transfert vers les fonctions (10 Go) | l'équipe Vercel | 5 Go |
+| Mémoire des fonctions (360 Go-heures) | l'équipe Vercel | 180 Go-heures |
+| Lectures et écritures ISR (1 000 000 et 200 000 par mois) | l'équipe Vercel | 500 000 et 100 000 |
+| Déploiements (100 par jour) | l'équipe Vercel | 30 par jour, dont 2 pour une urgence |
+| Calcul des Actions des dépôts privés (12 $ par mois) | le compte GitHub | 0 : le dépôt est public, ses minutes ne sont pas comptées |
+| Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | le compte Cloudflare | 50 000 ; 1 déclencheur |
+| E-mails (300 par jour) | le compte Brevo | 150 |
 
-Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
+Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI ne sont partagés avec personne. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
 
-**Ce qui prévient** : le contrôle quotidien lit seul la taille du dépôt et le cache des Actions. Aucun jeton ne lit l'usage de Vercel sur l'offre gratuite. **Vercel envoie lui-même un e-mail quand une limite approche, puis quand elle est dépassée** (https://vercel.com/docs/plans, lu le 14/12/2026) : c'est le signal du fusible, avec le relevé à la main.
+**Ce qui prévient** : le contrôle quotidien lit seul la taille du dépôt et le cache des Actions. Aucun jeton ne lit l'usage de Vercel sur l'offre gratuite (la facturation et l'observabilité répondent 404, vérifié le 12/12/2026) : aucun relevé ni geste ne part seul à 70 % ou à 90 % de Vercel. Le seul signal que le robot lit côté Vercel est la pause : si la production répond 503 « DEPLOYMENT_PAUSED », il ouvre l'issue « Production : Vercel a mis le projet en pause » et envoie un e-mail, car Vercel ne reprend pas seul une équipe gratuite en pause (https://vercel.com/docs/errors/DEPLOYMENT_PAUSED, lu le 19/12/2026) : seul le titulaire de l'équipe la reprend dans le tableau de bord. **Vercel envoie lui-même un e-mail à l'équipe quand une limite approche, puis quand elle est dépassée** (https://vercel.com/docs/plans, lu le 14/12/2026) : c'est le signal du fusible, avec le relevé à la main.
 
-**Le fusible à 90 %** d'une limite de Vercel : le mode défi contre les attaques (« Attack Mode »), gratuit sur toutes les offres ; les requêtes qu'il bloque ne comptent pas, les moteurs de recherche passent, et tout revient en un clic (https://vercel.com/docs/vercel-firewall/attack-mode). Dans Edge : le projet sovermap, puis « Firewall », le menu « ⋯ » en haut à droite, « Enable Attack Mode », puis « Enable for 24 Hours » (1, 6 ou 24 heures au plus : à relancer chaque jour tant qu'il le faut). Pour l'arrêter : le même menu, « Disable Attack Mode ». Il vaut pour tout le projet : il n'a pas été essayé en production. Pendant qu'il est actif, un contrôle lancé par un programme peut voir la page de vérification de Vercel : ce n'est pas une panne. S'il ne suffit pas, la suite est dans `docs/urgence.md` § 2 (la règle d'urgence (b), puis la porte fermée). Rien n'est jamais supprimé automatiquement.
+**Le fusible à 90 %** d'une limite de l'équipe Vercel : le mode défi contre les attaques (« Attack Mode »), gratuit sur toutes les offres ; les requêtes qu'il bloque ne comptent pas, les moteurs de recherche passent, et tout revient en un clic (https://vercel.com/docs/vercel-firewall/attack-mode). Il se lance à la main, parce qu'aucun chiffre ne dit quand : le robot n'a pas d'usage à lire. Dans Edge : le projet sovermap, puis « Firewall », le menu « ⋯ » en haut à droite, « Enable Attack Mode », puis « Enable for 24 Hours » (1, 6 ou 24 heures au plus : à relancer chaque jour tant qu'il le faut). Pour l'arrêter : le même menu, « Disable Attack Mode ». Il vaut pour tout le projet : il n'a pas été essayé en production. Pendant qu'il est actif, un contrôle lancé par un programme peut voir la page de vérification de Vercel : ce n'est pas une panne. S'il ne suffit pas, la suite est dans `docs/urgence.md` § 2 (la règle d'urgence (b), puis la porte fermée). Rien n'est jamais supprimé automatiquement.
 
 ## Ce qui coûte encore à la demande
 
@@ -53,20 +53,20 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | Ce qui se lit | Comment | Quand |
 |---|---|---|
 | GitHub : taille du dépôt (branche `donnees` comprise), cache des Actions | par le jeton des Actions, dans le contrôle quotidien (`scripts/controle/controle.mjs`, `tailleDuDepot()` et `cacheDesActions()`) | chaque jour, 19:53 UTC |
-| Vercel : toutes les lignes de la page Usage | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | une fois par semaine tant que Sovermap est au-dessus de la moitié du quota de temps de calcul, et au point des quotas ; le contrôle mensuel le rappelle ; la page se relève aussi à chaque alerte et après chaque pic |
+| Vercel : toutes les lignes de la page Usage de l'équipe | **à la main, dans Edge** : aucun jeton ne la lit sur l'offre Hobby (la facturation et l'observabilité répondent 404 par l'API, et la CLI `vercel billing usage` répond « données de facturation indisponibles », vérifiés le 12/12/2026) | une fois par semaine tant que l'équipe est au-dessus de la moitié de son quota de temps de calcul, et au point des quotas ; le contrôle mensuel le rappelle ; la page se relève aussi à chaque alerte et après chaque pic |
 | Brevo : plan, crédits, envois sur 30 jours | par la clé déjà en place sur le PC, en lecture seule (`scripts/entretien/quotas.mjs`) | au point des quotas |
 | Cloudflare : le Worker de l'horloge | tableau de bord de la zone et du Worker seulement, dans Edge, en lecture seule | au point des quotas |
 | Résolveurs et sources de la collecte | l'état du jour (`etat.json` : questions par résolveur, débit maximal par serveur, échecs) | chaque collecte ; la page Qualité l'affiche |
 
-## 1. Vercel (offre Hobby)
+## 1. Vercel (offre Hobby, quotas partagés par l'équipe)
 
-**La fenêtre** : l'offre Hobby n'a pas de cycle de facturation ; la page Usage dit que les limites portent sur les 30 derniers jours, et que l'usage d'un jour cesse de compter 30 jours plus tard (fenêtre glissante). Les pages d'aide disent « en général attendre 30 jours » après un dépassement, et que la mise en pause ne se lève pas toute seule.
-**Au dépassement d'une limite** (page de tarification des fonctions, lue le 12/12/2026) : tous les déploiements sont mis en pause, la production répond 503 `DEPLOYMENT_PAUSED`, l'état dure tant que personne n'agit (le support, ou une offre payante : jamais choisie sans accord). Cas particuliers : images (402, les images déjà en cache restent), cache d'exécution (pause pour le reste de la période), stockage des déploiements (déploiements bloqués).
+**La fenêtre** : l'offre Hobby n'a pas de cycle de facturation ; la page Usage dit que les limites portent sur les 30 derniers jours, et que l'usage d'un jour cesse de compter 30 jours plus tard (fenêtre glissante). Les pages d'aide disent « en général attendre 30 jours » après un dépassement et que l'équipe mise en pause « ne reprend pas toute seule ».
+**Au dépassement d'une limite** (page de tarification des fonctions, lue le 12/12/2026) : tous les déploiements de l'équipe sont mis en pause, la production répond 503 `DEPLOYMENT_PAUSED`, l'état dure tant que personne n'agit (le support, ou une offre payante : jamais choisie sans accord). Cas particuliers : images (402, les images déjà en cache restent), cache d'exécution (pause pour le reste de la période), stockage des déploiements (déploiements bloqués).
 **Ce que Sovermap peut faire pour baisser** : la liste de `docs/urgence.md` § 2, dans l'ordre (cache, robots gourmands refusés par le pare-feu, défi ou limite de débit, règle d'urgence (b), porte fermée). Un refus du pare-feu ne compte ni en requêtes ni en transfert ni en CPU.
 
 | Ligne | Limite (page lue le 12/12/2026) | À 100 % | Ce qui rattrape |
 |---|---|---|---|
-| CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | pause | urgence du quota (`docs/urgence.md` § 2) : refuser au pare-feu les robots gourmands (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une version de navigateur |
+| CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | pause de l'équipe | urgence du quota (`docs/urgence.md` § 2) : refuser au pare-feu les robots gourmands (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une version de navigateur |
 | Invocations de fonctions | 1 000 000 (même page) | pause | idem |
 | Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | pause | pare-feu ; le CDN garde les fiches 10 minutes |
 | Données vers les visiteurs (Fast Data Transfer) | 100 Go (https://vercel.com/docs/plans/hobby) | pause | pare-feu |
@@ -76,32 +76,32 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | Transformations d'images | 5 000 (https://vercel.com/docs/image-optimization/limits-and-pricing) ; lectures du cache 300 000 ; écritures 100 000 | 402 pour les images nouvelles ; celles en cache restent | — |
 | Minutes de build | aucun quota publié pour Hobby ; un build dure 45 min au plus (https://vercel.com/docs/builds/managing-builds) | build interrompu après 45 min | — |
 | Déploiements par jour | 100 par jour, 100 par heure, 60 par 5 minutes (https://vercel.com/docs/limits) ; **Sovermap s'en impose 30 par jour**, dont 2 gardés pour une urgence | non publié | un déploiement groupé ; `deploiement.yml` ne déploie le matin que si la production est en retard |
-| Stockage des déploiements | 10 Go (https://vercel.com/docs/deployment-storage) | déploiements bloqués, suppression immédiate des non protégés | le ménage supprime les anciens déploiements (hors la production et les trois derniers réussis) |
-| Conservation des déploiements (réglage du projet) | une durée par type de déploiement, à partir d'un jour (réglage du projet, « Build and Deployment », « Deployment Retention Policy », lu le 17/12/2026) | **posée** : déploiements annulés et en erreur 1 jour, préversions 1 semaine, productions 1 semaine | les déploiements plus vieux sont supprimés par Vercel | rien à faire ; le ménage n'a plus rien à retirer |
+| Stockage des déploiements | 10 Go (https://vercel.com/docs/deployment-storage) | déploiements bloqués, suppression immédiate des non protégés | Vercel supprime seul les anciens déploiements (la durée de conservation ci-dessous), hors la production en cours |
+| Conservation des déploiements (réglage du projet) | une durée par type de déploiement, à partir d'un jour (réglage du projet, « Build and Deployment », « Deployment Retention Policy », lu le 17/12/2026) | **posée** : déploiements annulés et en erreur 1 jour, préversions 1 semaine, productions 1 semaine | les déploiements plus vieux sont supprimés par Vercel | rien à faire ; le ménage de fin de chantier n'a plus rien à retirer |
 | Règles personnalisées du pare-feu | 3 par projet, dont au plus 1 de limitation de débit (https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) | non publié | pour un robot de plus : un groupe de plus dans la règle permanente (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une quatrième règle |
 | Blocage d'adresses | 10 par projet (même page) | non publié | — |
 | Durée d'une fonction, taille | 300 s ; 2 Go ; 250 Mo ; corps de 4,5 Mo (https://vercel.com/docs/functions/limitations) | 504, 413, 500 | — |
 | Journaux d'exécution | 1 heure de conservation (https://vercel.com/docs/limits) | — | l'observabilité garde 12 heures : relever vite après un pic |
 | Tâches planifiées de Vercel | une par jour au plus (https://vercel.com/docs/cron-jobs/usage-and-pricing) | le déploiement échoue | — |
 
-**Alerte** : le contrôle quotidien ne lit pas ces lignes (aucun jeton ne le peut) : elles se relèvent au point des quotas et après chaque alerte ; à plus de 50 % d'une ligne, une ligne au journal ; à plus de 70 %, « applique l'urgence du quota ».
+**Alerte** : le contrôle quotidien ne lit pas ces lignes (aucun jeton ne le peut) : elles se relèvent à la main, dans la page Usage de l'équipe, quand quelqu'un l'ouvre ; la pause de l'équipe, elle, se voit de l'extérieur (503 « DEPLOYMENT_PAUSED ») et déclenche l'e-mail du contrôle quotidien. La marche à suivre pour réduire est dans `docs/urgence.md` § 2.
 
 ## 2. GitHub (offre Free, organisation, dépôt public)
 
 | Ligne | Limite (page lue le 12/12/2026) | À 100 % | Seuil et ce qui rattrape |
 |---|---|---|---|
-| Minutes des Actions | aucune minute comptée sur les exécuteurs standard d'un dépôt public (un dépôt privé compterait ses minutes sur l'offre Free : 12 $ de calcul par mois) (https://docs.github.com/en/billing/concepts/product-billing/github-actions) | sans objet | — |
+| Minutes des Actions | aucune minute comptée sur les exécuteurs standard d'un dépôt public (les dépôts privés du même compte se partagent 12 $ de calcul par mois sur l'offre Free) (https://docs.github.com/en/billing/concepts/product-billing/github-actions) | sans objet | — |
 | Tâches en même temps | 20 pour l'offre Free (https://docs.github.com/en/actions/reference/limits) | la page ne dit pas : non publié | — |
 | Durée d'une tâche | 6 heures ; un workflow 35 jours | la tâche est arrêtée | la collecte reprend par le marqueur |
-| Cache des Actions | 10 Go par dépôt (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ; une entrée non lue depuis 7 jours est supprimée ; la limite peut être relevée, mais au-delà de 10 Go c'est payant : on ne la relève pas | GitHub efface les plus anciens, dont ceux de la collecte | alerte à 5 Go (50 %, une ligne) et à 7 Go (70 %, l'e-mail) ; vider ce que la collecte n'utilise pas |
+| Cache des Actions | 10 Go par dépôt (https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ; une entrée non lue depuis 7 jours est supprimée ; la limite peut être relevée, mais au-delà de 10 Go c'est payant : on ne la relève pas | GitHub efface les plus anciens, dont ceux de la collecte | une ligne d'issue à 5 Go (50 %) ; à 7 Go (70 %), le robot supprime les caches de paquets npm (clé `node-cache-`, les moins lus d'abord), et l'issue le dit |
 | Artefacts | 500 Mo pour l'offre Free, pour les dépôts privés ; pour un dépôt public la page ne dit pas : non publié (même page) ; conservation 90 jours | non publié | le ménage supprime ceux de plus de 7 jours que la collecte n'utilise pas |
-| Taille du dépôt (branche `donnees` comprise) | 1 Go recommandé, 5 Go « fortement recommandé » ; 10 Go sur disque sur une autre page ; poussée de 2 Go au plus (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) | un courriel du support peut demander une correction ; lenteur | alerte à 500 Mo (50 %, une ligne) et à 700 Mo (70 %, l'e-mail) ; la décision de l'archive se prend vers 1 Go |
+| Taille du dépôt (branche `donnees` comprise) | 1 Go recommandé, 5 Go « fortement recommandé » ; 10 Go sur disque sur une autre page ; poussée de 2 Go au plus (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) | un courriel du support peut demander une correction ; lenteur | une ligne d'issue à 500 Mo (50 %), les faits à 700 Mo (70 %), sans e-mail du contrôle. Seule une réécriture de la branche `donnees` la réduit : la rotation (workflow `Rotation`, `docs/rotation-donnees.md`) la fait seule dès 400 Mo, en gardant l'historique dans une archive, et son issue dit pourquoi si elle s'arrête (l'e-mail ne part que si la lecture du lundi de la clé de l'application et de ses droits échoue) |
 | Fichier | avertissement à 50 Mio, blocage à 100 Mio | blocage de la poussée | la collecte coupe en parquets |
 | Releases | 1 000 fichiers par Release, 2 Gio par fichier, pas de limite de taille totale ; nombre de Releases : non publié | non publié | — |
 | API, jeton de l'application | 5 000 requêtes par heure au moins (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) ; jeton des Actions : 1 000 par heure et par dépôt | 403 ou 429, attendre `x-ratelimit-reset` | — |
 | API, limites secondaires | 900 points par minute et par point d'accès ; 80 créations de contenu par minute, 500 par heure | 403 ou 429 | attendre une minute |
-| Dependabot | 5 PR de versions, 10 PR de sécurité ouvertes au plus | il cesse d'ouvrir des PR | fusionner ou fermer |
-| Planification | les workflows d'un dépôt public sont désactivés après 60 jours sans activité ; les départs peuvent être en retard | désactivation | le contrôle quotidien les réactive ; l'horloge relance |
+| Dependabot | 5 PR de versions, 10 PR de sécurité ouvertes au plus ; il suspend ses mises à jour quand une de ses PR reste ouverte plus de 90 jours sans action d'un utilisateur pendant 90 jours (https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/troubleshoot-dependency-security/dependabot-updates-stopped, lu le 19/12/2026) | il cesse d'ouvrir des PR | le contrôle quotidien ferme les PR de Dependabot ouvertes depuis 80 jours (une version majeure laissée de côté) ; Dependabot ne reproposera que pour une version plus récente |
+| Planification | les workflows planifiés d'un dépôt public sont désactivés après 60 jours sans activité (https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows, lu le 19/12/2026 : la page ne dit pas ce qui compte comme une activité) ; les départs peuvent être en retard | désactivation (état `disabled_inactivity`) | l'horloge réactive à chaque tour ceux dont l'état est `disabled_inactivity` ; `fraicheur.yml` et les contrôles les réactivent aussi (`docs/robot.md`) |
 
 ## 3. Cloudflare (offre gratuite : la zone sovermap.com et le Worker de l'horloge)
 
@@ -153,9 +153,9 @@ La politesse du projet (`docs/sources.md`, `docs/methode.md`) est toujours plus 
 
 ## Ce qui reste à relever à la main (jamais lu par un robot)
 
-- la page Usage de Vercel (toutes les lignes) ;
+- la page Usage de l'équipe Vercel (toutes les lignes) ;
 - le tableau de bord de la zone sovermap.com (enregistrements) et du Worker de l'horloge ;
 - le quota de Bing et le nombre de demandes d'indexation restantes ;
 - les conditions de data.inpi.fr (le défi de sécurité du site les ferme aux robots).
 
-Chaque ménage fait le point des quotas, avant et après.
+Le domaine n'est pas un quota, mais il a une échéance : le contrôle quotidien lit sa date de fin dans la réponse publique du registre (RDAP, une requête par jour) et ouvre une issue à 45 jours, puis un e-mail à moins de 21 jours et à moins de 7 jours, redit chaque lundi tant que la date n'a pas changé ; une lecture du registre qui échoue deux fois finit en rouge, sans fausse alerte (`docs/robot.md`). Le jeton de Vercel qui déploie le site a, lui, sa date de fin écrite dans `scripts/controle/echeances.json` (un jeton limité à l'équipe ne peut pas la lire chez Vercel), que la variable des Actions `VERCEL_JETON_FIN` peut remplacer : issue dès 60 jours avant la fin, e-mail dès 45 jours (`docs/robot.md`).

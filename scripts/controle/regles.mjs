@@ -15,6 +15,7 @@ export const WORKFLOWS_PLANIFIES = [
   "scorecard.yml",
   "indexnow.yml",
   "rejeu.yml",
+  "rotation.yml",
 ];
 
 /**
@@ -36,6 +37,8 @@ export const TITRES = {
   certificat: "Certificat du domaine à surveiller",
   production: "Production : probe:prod rouge",
   deploiement: "Déploiement en échec",
+  // The same failure when it has lasted a week: the one that sends an e-mail (the other is an issue the robot retries).
+  deploiementGele: "Déploiement en échec depuis plus d'une semaine",
   workflows: "Workflow planifié désactivé",
   echeance: "Échéance proche",
   majeure: "Mise à jour majeure en attente",
@@ -44,12 +47,12 @@ export const TITRES = {
   securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
-  // Never « rouge »: a probe that could not run says nothing of the production.
+  // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
   impossible: "Production : contrôle impossible",
+  domaine: "Domaine : l'échéance approche",
+  pause: "Production : Vercel a mis le projet en pause",
+  mois: "Contrôle mensuel : points ouverts",
 };
-
-/** The one sentence that sends the maintainer to an issue (E.7). */
-export const geste = (numero) => `Dans ta session de travail du dépôt, écris : regarde l'issue n° ${numero}.`;
 
 const JOUR = 86_400_000;
 
@@ -65,10 +68,10 @@ export function dateFr(date) {
 }
 
 /**
- * The open pull requests of Dependabot that need someone (A.5): a major version (never proposed for a version
- * update, so a security update), a check in failure, an npm update whose automatic merge is off while the merge
- * workflow exists, every update of GitHub Actions (the maintainer merges them: GITHUB_TOKEN may not touch workflows), and
- * any pull request older than 14 days. `prs`: { numero, titre, branche, creee, fusionAuto, echecs }.
+ * The open pull requests of Dependabot that wait (A.5): a major version (never merged by the robot: it stays open), a
+ * check in failure, an npm update whose automatic merge is off while the merge workflow exists, every update of GitHub
+ * Actions (the robot's merge workflow may not touch workflows), and any pull request older than 14 days.
+ * `prs`: { numero, titre, branche, creee, fusionAuto, echecs }. Each reason is a fact, never an instruction.
  */
 export function alertesDependabot(prs, maintenant, fusionAutomatique) {
   const alertes = [];
@@ -77,23 +80,42 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
     const actions = pr.branche.startsWith("dependabot/github_actions/");
     if (/\bfrom v?(\d+)\.[\w.-]* to v?(\d+)\./i.test(pr.titre)) {
       const [, avant, apres] = /\bfrom v?(\d+)\.[\w.-]* to v?(\d+)\./i.exec(pr.titre) ?? [];
-      if (Number(apres) > Number(avant)) raisons.push("une version majeure");
+      if (Number(apres) > Number(avant)) raisons.push("une version majeure : elle reste ouverte, le site continue");
     }
     if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
-    if (actions) raisons.push("une mise à jour des actions de GitHub, que seul le mainteneur fusionne");
+    if (actions)
+      raisons.push(
+        "une mise à jour des actions de GitHub : le robot de fusion n'a pas le droit de toucher aux workflows",
+      );
     else if (fusionAutomatique && !pr.fusionAuto) {
       raisons.push(
         touchePipeline(pr.branche)
-          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et un essai réel (règle 0.5), puis le mainteneur la fusionne"
+          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et l'essai réel de la collecte"
           : "sa fusion automatique est éteinte",
       );
     }
     const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
-    // A fixed text: an age that changes every day would make each daily comment « new », an e-mail a day.
+    // A fixed text: an age that changes every day would make each daily comment « new ».
     if (age > 14) raisons.push("ouverte depuis plus de 14 jours");
     if (raisons.length > 0) alertes.push({ numero: pr.numero, titre: pr.titre, raisons });
   }
   return alertes;
+}
+
+/**
+ * Dependabot pauses its updates of a repository that has at least one of its pull requests open for more than 90 days,
+ * when no user merged or closed one, changed dependabot.yml or used an @dependabot command in the last 90 days
+ * (GitHub's page « Dependabot updates stopped », read on 19/12/2026). A pull request that stays open (a major version
+ * the robot never merges) would end there if nothing else were merged: the daily check closes those older than this many
+ * days. Dependabot opens a new one for a newer version only.
+ */
+export const DEPENDABOT_FERMER_JOURS = 80;
+
+/** The numbers of the pull requests of Dependabot to close now: open for at least DEPENDABOT_FERMER_JOURS days. */
+export function dependabotAFermer(prs, maintenant) {
+  return prs
+    .filter((pr) => Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR) >= DEPENDABOT_FERMER_JOURS)
+    .map((pr) => pr.numero);
 }
 
 /** Days between two monthly checks, at most: a warning given at the last check before its time, never after it. */
@@ -105,7 +127,7 @@ const VERDICTS = new Set(["success", ...ROUGES]);
 
 /**
  * The workflows still red: those whose latest run with a verdict ended in red. A red run that a
- * later run of the same workflow repaired (a day lost, explained, then published) is no point of the bulletin: it
+ * later run of the same workflow repaired (a day lost, explained, then published) is no point of the monthly issue: it
  * rang for a month. A workflow whose last verdict is red always counts. `runs`: the runs of « main » read from the
  * API (`workflow_id`, `name`, `conclusion`, `created_at`).
  */
@@ -124,7 +146,7 @@ export function workflowsEnEchec(runs) {
 
 /**
  * The workflows that failed again and again, even repaired each time (a check that fails every other day): at least
- * `seuil` red runs in the window. Nothing is hidden by the repair of the last one: the monthly bulletin says it.
+ * `seuil` red runs in the window. Nothing is hidden by the repair of the last one: the monthly issue says it.
  */
 export function workflowsFragiles(runs, seuil = 3) {
   const comptes = new Map();
@@ -140,39 +162,74 @@ export function workflowsFragiles(runs, seuil = 3) {
 }
 
 /**
- * Has the monthly bulletin already gone this month (a start by the clock after a skipped one, then GitHub's own late
- * run, as on 02/12 and 03/12/2026)? `autres`: the other runs of the monthly check that ended well, with their creation
- * date; the current run is not among them. A second bulletin in a month says nothing new: only the first goes.
- */
-export function bulletinDejaEnvoye(autres, maintenant) {
-  const mois = maintenant.toISOString().slice(0, 7);
-  return autres.some(
-    (r) => String(r.created_at).slice(0, 7) === mois && Date.parse(r.created_at) < maintenant.getTime(),
-  );
-}
-
-/**
- * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30
- * days before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30
- * days. The check runs once a month: a deadline is said as soon as its warning time begins before the next check (31
- * days left on the 2nd of a month, and no word until 3 days were left). Passed deadlines too.
+ * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
+ * before, the end of life of Node.js 90 days. The check runs once a month: a deadline is said as soon as its warning
+ * time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of a month, and no word until 3
+ * days were left). A passed deadline is said for one more month at most (one or two checks), then it is dropped, and the
+ * issue closes by itself: a date that nobody moves must not ring for ever, and what a passed date breaks has its own issue.
  */
 export function alertesEcheances(echeances, maintenant) {
-  const delais = { jeton: 30, domaine: 60, node: 90, source: 30 };
+  const delais = { jeton: 30, node: 90 };
+  // The token that deploys the site has a window of its own (JETON_VERCEL_ISSUE_JOURS), whatever the cadence.
+  const fenetre = (e) =>
+    e.id === JETON_VERCEL_ID ? JETON_VERCEL_ISSUE_JOURS : (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS;
   return echeances
     .filter((e) => e.fin !== null)
     .map((e) => ({ ...e, jours: joursAvant(e.fin, maintenant) }))
-    .filter((e) => e.jours <= (delais[e.genre] ?? 30) + CADENCE_MENSUELLE_JOURS)
+    .filter((e) => e.jours >= -CADENCE_MENSUELLE_JOURS && e.jours <= fenetre(e))
     .sort((a, b) => a.jours - b.jours);
 }
 
-/** The next deadline of the list (the monthly bulletin names it), or null. */
-export function prochaineEcheance(echeances, maintenant) {
-  return (
-    echeances
-      .filter((e) => e.fin !== null && joursAvant(e.fin, maintenant) >= 0)
-      .sort((a, b) => Date.parse(a.fin) - Date.parse(b.fin))[0] ?? null
-  );
+/**
+ * A deadline that only the account's holder can meet (a token to make again in a service's settings): the only kind of
+ * the list that sends an e-mail (the monthly workflow's alert job). The token that deploys the site sends it from
+ * JETON_VERCEL_COURRIEL_JOURS days before its end (the entry must carry its `jours`, as alertesEcheances gives it).
+ * Any other token is an e-mail while its time is near, unless its note says « rien à faire » (it is left to run out); the
+ * end of life of Node.js is a piece of work, an issue.
+ */
+export function echeanceDuTitulaire(echeance) {
+  if (echeance.id === JETON_VERCEL_ID)
+    return typeof echeance.jours === "number" && echeance.jours <= JETON_VERCEL_COURRIEL_JOURS;
+  return echeance.genre === "jeton" && !/rien à faire/i.test(String(echeance.note ?? ""));
+}
+
+/**
+ * The token that deploys the site (the secret VERCEL_TOKEN) ends on the date of its entry in
+ * scripts/controle/echeances.json (`id` « jeton-vercel »): the team-scoped token cannot be asked when it ends, so the
+ * date is written down. From JETON_VERCEL_ISSUE_JOURS days before the end, the monthly check says it in the issue of the
+ * deadlines; from JETON_VERCEL_COURRIEL_JOURS days, it also writes an e-mail.
+ */
+export const JETON_VERCEL_ID = "jeton-vercel";
+export const JETON_VERCEL_ISSUE_JOURS = 60;
+export const JETON_VERCEL_COURRIEL_JOURS = 45;
+
+/**
+ * The end of that token, from the Actions variable VERCEL_JETON_FIN (plain text, not a secret) and the file's date: the
+ * variable `aucune` says the token has no end (`fin` null: nothing to follow); a date AAAA-MM-JJ replaces the file's;
+ * empty or absent keeps the file's; anything else keeps the file's too, and `source` says « illisible » so that the check
+ * writes a line (never the value itself).
+ */
+export function finDuJetonVercel(variable, finDuFichier) {
+  const valeur = String(variable ?? "").trim();
+  if (valeur === "") return { fin: finDuFichier, source: "fichier" };
+  if (valeur === "aucune") return { fin: null, source: "aucune" };
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.test(valeur) ? new Date(`${valeur}T00:00:00Z`) : null;
+  if (date !== null && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(valeur)) {
+    return { fin: valeur, source: "variable" };
+  }
+  return { fin: finDuFichier, source: "illisible" };
+}
+
+/**
+ * A deployment that keeps failing: the issue « Déploiement en échec » (opened by the first failure, commented by the next
+ * ones, closed by the first success that probe:prod sees) still open DEPLOIEMENT_BLOQUE_JOURS days after its opening. The
+ * robot retries by itself three times a day at most, so a week of failures is no transient fault: the usual causes (the
+ * token that deploys revoked or ended, the project paused) are the account holder's to mend.
+ */
+export const DEPLOIEMENT_BLOQUE_JOURS = 7;
+export function deploiementBloque(creee, maintenant) {
+  const debut = Date.parse(String(creee ?? ""));
+  return Number.isFinite(debut) && maintenant.getTime() - debut >= DEPLOIEMENT_BLOQUE_JOURS * JOUR;
 }
 
 /** A certificate that ends in fewer than 20 days (E.7: a renewal refused by the CAA records fails silently). */
@@ -211,35 +268,6 @@ export function majeuresEnAttente(dependances, dernieres) {
 }
 
 /**
- * The monthly bulletin (E.7): always sent, even when all is well; without it a given month, something no longer runs
- * (guide d'entretien). `points`: one line per thing to look at (an issue's number in it).
- */
-export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, points, rappels = [] }) {
-  const collecte = derniereCollecte === null ? "aucune publiée" : dateFr(derniereCollecte);
-  const deploiement = dernierDeploiement === null ? "inconnu" : dateFr(dernierDeploiement);
-  const suite =
-    prochaine === null
-      ? "aucune échéance connue"
-      : `prochaine échéance : ${prochaine.nom}, le ${dateFr(prochaine.fin)}`;
-  const resume = `Dernière collecte : ${collecte}. Dernier déploiement : ${deploiement}. Pour la suite, ${suite}.`;
-  // The standing reminders of every month (the quotas): said in the body, never counted as a point to look at.
-  const chaqueMois = rappels.length === 0 ? "" : `\n\nChaque mois : ${rappels.join(" ; ")}`;
-  if (points.length === 0) {
-    return { objet: "Sovermap va bien", corps: `Sovermap va bien.\n\n${resume}\n\nRien à faire.${chaqueMois}` };
-  }
-  return {
-    objet: points.length === 1 ? "1 point à regarder" : `${points.length} points à regarder`,
-    corps: [
-      `Sovermap tourne, avec ${points.length === 1 ? "un point" : `${points.length} points`} à regarder :`,
-      "",
-      ...points.map((p) => `- ${p}`),
-      "",
-      resume,
-    ].join("\n") + chaqueMois,
-  };
-}
-
-/**
  * The packages the collection runs on: what pipeline/ imports (dns-packet, hyparquet) and runs under
  * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
  * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
@@ -269,14 +297,47 @@ export const SEUIL_CACHE_OCTETS = 7_000_000_000;
 export const LIMITE_CACHE_OCTETS = 10_000_000_000;
 
 /**
- * The quotas that the token of the Actions can read (docs/quotas.md): over half of a limit, a line in the
- * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase that starts the repair.
+ * The quotas that the token of the Actions can read (docs/quotas.md): over half of a limit, a line in the issue of its
+ * own; over 70 %, the robot does what it can undo by itself (the Actions cache: the caches of npm's packages, which the
+ * next run rebuilds), and the issue says what it did. No e-mail: nobody can do more than the robot does.
  */
 export const SEUIL_MOITIE = 0.5;
 export const SEUIL_ALERTE = 0.7;
 /** GitHub's own mark for a repository, branch « donnees » included: under 1 GB (docs/quotas.md, section 2). */
 export const LIMITE_DEPOT_OCTETS = 1_000_000_000;
-export const GESTE_QUOTA = "Dans ta session de travail du dépôt, écris : applique l'urgence du quota.";
+
+/**
+ * The only caches the robot deletes by itself: those that setup-node makes for npm's packages (key « node-cache- »),
+ * rebuilt by the next run that installs them. Never the collection's markers and halves (« collecte- »), nor the
+ * resolver's image (« knot-resolver- »): a deleted marker would make a day start again.
+ */
+export const CACHES_JETABLES = ["node-cache-"];
+
+/**
+ * The caches to delete when the Actions cache holds `total` bytes of its `limite`: the ones listed as disposable
+ * (CACHES_JETABLES), the least recently read first, and only as many as bring the total back under half of the limit.
+ * `caches`: { id, key, size_in_bytes, last_accessed_at } as the API lists them.
+ * @returns {{ ids: number[], octets: number }} the identifiers, and the bytes they free
+ */
+export function cachesAVider(caches, total, limite) {
+  const cible = limite * SEUIL_MOITIE;
+  let reste = total;
+  const ids = [];
+  const jetables = caches
+    .filter(
+      (c) =>
+        Number.isInteger(c?.id) &&
+        typeof c.size_in_bytes === "number" &&
+        CACHES_JETABLES.some((p) => String(c.key).startsWith(p)),
+    )
+    .sort((x, y) => Date.parse(x.last_accessed_at) - Date.parse(y.last_accessed_at) || x.id - y.id);
+  for (const c of jetables) {
+    if (reste < cible) break;
+    ids.push(c.id);
+    reste -= c.size_in_bytes;
+  }
+  return { ids, octets: total - reste };
+}
 
 /** « ok » under half of the limit, « moitie » from half, « alerte » from 70 %. */
 export function niveauQuota(octets, limite) {
@@ -287,6 +348,47 @@ export function niveauQuota(octets, limite) {
 
 /** What the Actions cache holds, in gigabytes, in one decimal: « 3,2 Go ». */
 export const gigaoctets = (octets) => `${(octets / 1e9).toFixed(1).replace(".", ",")} Go`;
+
+/**
+ * The expiry date of the domain, read from the registry's public answer (RDAP, RFC 9083): the event « expiration » of the
+ * JSON, or null when the answer has none or a date that does not read.
+ */
+export function expirationRdap(reponse) {
+  const evenements = Array.isArray(reponse?.events) ? reponse.events : [];
+  const e = evenements.find((x) => x?.eventAction === "expiration");
+  return typeof e?.eventDate === "string" && !Number.isNaN(Date.parse(e.eventDate))
+    ? new Date(Date.parse(e.eventDate)).toISOString()
+    : null;
+}
+
+/**
+ * The domain's renewal is automatic: the registrar (Cloudflare) first tries about 30 days before the end, then three more
+ * times if the payment fails (its page « Renew domains », read on 19/12/2026). The date a registry gives moves a year
+ * ahead once it has renewed. So: from 45 days before the end, a line in an issue (no e-mail: it is the normal course
+ * between 45 and 30 days); under 21 days, the first attempt and its retries have failed, and only the owner can pay: one
+ * e-mail; under 7 days, a second one.
+ */
+export const DOMAINE_ISSUE_JOURS = 45;
+export const DOMAINE_COURRIEL_JOURS = 21;
+export const DOMAINE_DERNIER_COURRIEL_JOURS = 7;
+
+/** « ok », « proche » (an issue), « courriel » (under 21 days) or « dernier » (under 7 days). */
+export function niveauDomaine(fin, maintenant) {
+  const jours = joursAvant(fin, maintenant);
+  if (jours < DOMAINE_DERNIER_COURRIEL_JOURS) return "dernier";
+  if (jours < DOMAINE_COURRIEL_JOURS) return "courriel";
+  if (jours < DOMAINE_ISSUE_JOURS) return "proche";
+  return "ok";
+}
+
+/**
+ * Has Vercel paused the project (a limit of the team's free plan reached)? A paused production answers 503 with the
+ * header « x-vercel-error: DEPLOYMENT_PAUSED » (https://vercel.com/docs/errors/DEPLOYMENT_PAUSED, read on 19/12/2026).
+ * Vercel does not resume a paused Hobby team by itself, and only its owner can resume it.
+ */
+export function pauseVercel(statut, enteteErreur) {
+  return statut === 503 && String(enteteErreur ?? "").trim() === "DEPLOYMENT_PAUSED";
+}
 
 /** The packages whose security advisories the daily check reads: the framework and the library. */
 export const PAQUETS_SECURITE = ["next", "react", "react-dom"];

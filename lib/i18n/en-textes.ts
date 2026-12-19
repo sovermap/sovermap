@@ -173,7 +173,7 @@ export const corrections: PageDeTexte = soignee({
   description:
     "Does a piece of Sovermap’s data seem wrong to you? How to report it, what happens next, and the right of reply.",
   chapo:
-    "Sovermap can be wrong: a source running late, a company linked to the wrong parent company, a misclassified site. Report it: every report is read, and every correction is dated.",
+    "Sovermap can be wrong: a source running late, a company linked to the wrong parent company, a misclassified site. Report it: every correction is dated, and no response time is guaranteed.",
   sections: [
     {
       titre: "How to report",
@@ -202,7 +202,7 @@ export const corrections: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["The report is read, and checked against the sources of the layer concerned."],
+            ["A report waits until a person reads it, with no guaranteed delay; it is then checked against the sources of the layer concerned."],
             ["If the error is confirmed, the data is corrected at the next collection, and the correction is dated."],
             ["If the rule itself is at fault, the method changes version, and that day is marked “new rules”."],
           ],
@@ -361,12 +361,12 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "A decision of the Foreign Intelligence Surveillance Court (FISC) dated 17 March 2026 allowed collection to continue for another year; the court’s approvals come to an end on 17 March 2027 (Nextgov, 16 December 2026).",
+            "A decision of the Foreign Intelligence Surveillance Court (FISC) dated 17 March 2026 allowed collection to continue for another year; as of 16 December 2026, the court’s approvals were due to end on 17 March 2027 (Nextgov, 16 December 2026).",
           ],
         },
         {
           paragraphe: [
-            "On 16 December 2026, the House of Representatives voted, by 333 votes to 88, for a bill that extends section 702 until 17 June 2027; the bill still had to go before the Senate (Associated Press and Nextgov, 16 December 2026).",
+            "On 16 December 2026, the House of Representatives voted, by 333 votes to 88, for a bill that would extend section 702 until 17 June 2027; the bill still had to go before the Senate (Associated Press and Nextgov, 16 December 2026).",
           ],
         },
         {
@@ -536,7 +536,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The Data Act bans charges for switching cloud provider from 12 January 2027; until that date, they can be charged (Arcep, press release of 2 July 2026).",
+            "The Data Act bans charges for switching cloud provider from 12 January 2027; before that date, they could be charged (Arcep, press release of 2 July 2026).",
           ],
         },
         {
@@ -546,7 +546,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 18 November 2025, the European Commission launched three market investigations into cloud computing under the Digital Markets Act: they examine whether Amazon Web Services and Microsoft Azure should be designated gatekeepers, and whether the obligations of that law suit cloud computing (European Commission, page of 18 November 2025).",
+            "On 18 November 2025, the European Commission launched three market investigations into cloud computing under the Digital Markets Act, to examine whether Amazon Web Services and Microsoft Azure should be designated gatekeepers, and whether the obligations of that law suit cloud computing (European Commission, page of 18 November 2025).",
           ],
         },
         {
@@ -556,7 +556,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act; it writes that they are the two largest cloud providers in the Union and that proprietary technical features make it difficult to switch provider; the two companies have six months to bring their services into compliance with the obligations of that law (European Commission, press release IP/26/2704, 8 December 2026).",
+            "On 8 December 2026, the Commission designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act; it writes that they are the two largest cloud providers in the Union and that proprietary technical features make it difficult to switch provider; the two companies had six months to bring their services into compliance with the obligations of that law (European Commission, press release IP/26/2704, 8 December 2026).",
           ],
         },
       ],
@@ -690,6 +690,11 @@ export const pourquoi: PageDeTexte = soignee({
         {
           paragraphe: [
             "That a company has at least one SecNumCloud-qualified offering does not mean that this site uses it: the qualification covers a service.",
+          ],
+        },
+        {
+          paragraphe: [
+            "Each fact on this page is written as of the date of its source. The site does not follow what happens to the texts it cites, such as the bill the House of Representatives voted on 16 December 2026: what has changed since is not read here.",
           ],
         },
         {

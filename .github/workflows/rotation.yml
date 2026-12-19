@@ -1,0 +1,254 @@
+name: Rotation
+
+# Every evening at 21:07 UTC (far from the collection's starts at 03:17, 09:47 and 15:17): when GitHub's size of the repository
+# reaches 400 MB, the history of the « donnees » branch is archived whole (a Git bundle, an asset of the Release
+# « donnees-archive-AAAA-MM-JJ », read back and checked) and the branch restarts from one commit that keeps the day's files
+# untouched (scripts/entretien/rotation-ci.mjs, docs/rotation-donnees.md). Below the threshold, or within 14 days of the last
+# rotation, or while a collection, a replay, the directory's update or an archive runs or waits, it does nothing.
+#
+# The only job that holds a key is « reecrire »: the private key of the project's GitHub App, a secret of the environment
+# « rotation », which only « main » can reach (the environment's branch policy). The job makes, from that key, a token that
+# holds the contents, the issues and the reading of the Actions of this repository and nothing else, and uses it to archive,
+# to rewrite « donnees » in one atomic push (the ruleset of that branch lets the App through, and only on that branch) and to
+# write an issue that says what was done. It installs no package: the only code that meets the key is this repository's own
+# code of « main ». Actions: GitHub's own, pinned by their commit. A start from another branch does nothing.
+#
+# Every Monday at 21:37 UTC the job « verifier » reads, with the same key and without writing anything, that the key is still
+# accepted, that its token holds the three rights and no more, that the environment « rotation » opens to « main » alone, that
+# the rule of « donnees » lets the App through and no other rule does, and that the size, the last rotation and the running
+# collections can be read. A problem opens an issue. Any job that fails opens (or comments) an issue through « signaler »;
+# the project's alert e-mail (« alerte ») goes only when the Monday reading fails, the one stop that the holder of the
+# account alone can mend.
+#
+# By hand: « essai » (the default) reads, builds the archive and checks it, and writes nothing, with no key. « ecrire » does
+# the real run; « cle » is the Monday check; « forcer » passes over the threshold and the gap (never on the schedule).
+
+on:
+  schedule:
+    - cron: "7 21 * * *"
+    - cron: "37 21 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "essai : rien n'est écrit ; ecrire : la vraie rotation ; cle : la lecture de la clé et des réglages"
+        type: choice
+        options: [essai, ecrire, cle]
+        default: essai
+      forcer:
+        description: "Passer outre le seuil de taille et l'écart de 14 jours"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: rotation
+  cancel-in-progress: false
+
+jobs:
+  # Is a rotation due? No key: the job's own read token, and public data.
+  decider:
+    if: >-
+      github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '7 21 * * *' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'cle'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # lists the runs of the workflows that write « donnees »
+    outputs:
+      faire: ${{ steps.decision.outputs.faire }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs decider --forcer; else node scripts/entretien/rotation-ci.mjs decider; fi
+
+  # A dry run by hand: clone, bundle, checks; nothing is written, nothing is deposited, and no key is read.
+  essai:
+    needs: decider
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'essai' && needs.decider.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          FORCER: ${{ inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs essai --forcer; else node scripts/entretien/rotation-ci.mjs essai; fi
+
+  # The rotation. The environment holds the key and answers to « main » only; the group is the one of the collection, the
+  # replay and the directory's update: one writer of « donnees » at a time.
+  reecrire:
+    needs: decider
+    if: needs.decider.outputs.faire == 'oui' && (github.event.schedule == '7 21 * * *' || inputs.mode == 'ecrire')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: rotation
+    permissions:
+      contents: read # the checkout; the writing is done by the token made from the App's key
+    concurrency:
+      group: donnees-ecriture
+      cancel-in-progress: false
+    outputs:
+      faite: ${{ steps.rotation.outputs.faite }}
+      # The script writes the issue of a stop itself when it can: « signaler » then writes none (see there).
+      signalee: ${{ steps.rotation.outputs.signalee }}
+      nouvelle: ${{ steps.rotation.outputs.nouvelle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: rotation
+        env:
+          ROTATION_CONFIRMEE: oui
+          ROTATION_CLE: ${{ secrets.CLE_ROBOT }}
+          ROTATION_CLIENT_ID: Iv23liYx5Yo2RpDTKAIg # the App's public client identifier
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer }}
+        run: |
+          if [ "$FORCER" = "true" ]; then node scripts/entretien/rotation-ci.mjs ecrire --forcer; else node scripts/entretien/rotation-ci.mjs ecrire; fi
+
+  # After a rotation, the site is deployed again at once: the data's head has changed (docs/rotation-donnees.md, § 6). The
+  # deployment decides alone, as for a collection that was missed (« rattrapage »).
+  deployer:
+    needs: reecrire
+    # Also when the job ended in red once the branch had been rewritten: it has moved, the site must follow.
+    if: always() && needs.reecrire.outputs.faite == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # starts the deployment workflow
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The copies of « donnees » kept five minutes by raw.githubusercontent.com catch up first.
+          sleep 300
+          gh workflow run deploiement.yml --ref main -f rattrapage=true
+
+  # The Monday check: the key and the settings around it, read; nothing is written.
+  verifier:
+    if: >-
+      github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '37 21 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'cle'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: rotation
+    permissions:
+      contents: read
+    outputs:
+      signalee: ${{ steps.cle.outputs.signalee }}
+      nouvelle: ${{ steps.cle.outputs.nouvelle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: cle
+        env:
+          ROTATION_CLE: ${{ secrets.CLE_ROBOT }}
+          ROTATION_CLIENT_ID: Iv23liYx5Yo2RpDTKAIg # the App's public client identifier
+        run: node scripts/entretien/rotation-ci.mjs cle
+
+  # A job that fails, or that GitHub cuts at its longest duration (« cancelled »), is told in an issue, even when the key could
+  # not be used: the job's own token writes it. When the script has already written the issue of its own stop (it knows more),
+  # nothing is written here. The same title is never opened twice while it is open: the next failure is a comment, and only
+  # a new issue of the Monday reading can send the e-mail (« alerte »).
+  signaler:
+    needs: [decider, essai, reecrire, deployer, verifier]
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    outputs:
+      nouvelle: ${{ steps.signaler.outputs.nouvelle }}
+      objet: ${{ steps.signaler.outputs.objet }}
+      corps: ${{ steps.signaler.outputs.corps }}
+    steps:
+      - id: signaler
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERIFIER: ${{ needs.verifier.result }}
+          DEJA: ${{ needs.reecrire.outputs.signalee == 'oui' || needs.verifier.outputs.signalee == 'oui' }}
+          NOUVELLE_DU_SCRIPT: ${{ needs.reecrire.outputs.nouvelle || needs.verifier.outputs.nouvelle }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$VERIFIER" = "failure" ] || [ "$VERIFIER" = "cancelled" ]; then
+            titre="La clé de la rotation de la branche donnees ne passe plus"
+            texte="La lecture du lundi de la clé et des réglages de la rotation a échoué. Sans elle, la branche donnees n'est plus réécrite et grossit : la prochaine rotation attend qu'elle passe de nouveau. Le détail est dans l'exécution : $RUN_URL"
+            geste="Seul le titulaire du compte GitHub de l'organisation peut vérifier ou refaire la clé de l'application."
+          else
+            titre="La rotation de la branche donnees s'est arrêtée"
+            texte="Une étape de la rotation a échoué. La branche donnees n'est réécrite qu'à la dernière étape, en une seule poussée : le workflow recommence au prochain départ. Le détail est dans l'exécution : $RUN_URL"
+            geste="Si l'arrêt dure, seul le titulaire du compte GitHub de l'organisation peut vérifier la clé de l'application et les règles de la branche."
+          fi
+          {
+            echo "objet=$titre"
+            echo "corps=$titre. $geste Le détail est dans l'issue du dépôt qui porte ce titre."
+          } >> "$GITHUB_OUTPUT"
+          # A new issue is locked, and unlocked for each comment, then locked again, the lock checked: only the robot writes
+          # in these issues (the same function as the monthly check of the pinned copies).
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
+          if [ "$DEJA" = "true" ]; then
+            case "$NOUVELLE_DU_SCRIPT" in '' | *[!0-9]*) ;; *) echo "nouvelle=$NOUVELLE_DU_SCRIPT" >> "$GITHUB_OUTPUT" ;; esac
+          else
+            n=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and (.user.login == \"github-actions[bot]\" or .user.login == \"sovermap[bot]\") and .title == \"$titre\")] | first | .number // empty")
+            if [ -n "$n" ]; then
+              gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+              gh issue comment "$n" --repo "$REPO" --body "$texte" || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              verrouiller "$n"
+            else
+              adresse=$(gh issue create --repo "$REPO" --title "$titre" --body "$texte")
+              n="${adresse##*/}"
+              case "$n" in '' | *[!0-9]*) ;; *) echo "nouvelle=$n" >> "$GITHUB_OUTPUT" ;; esac
+              verrouiller "$n"
+            fi
+          fi
+
+  # The e-mail of an alert, for a new issue only (the project's alert, alerte.yml): a stop that goes on is a comment. It is
+  # written only when the Monday reading of the key, its rights and the rules of the branch fails (« verifier »): that is
+  # what only the holder of the account can mend. Any other stop of the rotation is an issue, and the workflow starts again
+  # by itself at the next departure.
+  alerte:
+    needs: [signaler, verifier]
+    if: always() && needs.signaler.outputs.nouvelle != ''
+    permissions: {}
+    uses: $/.github/workflows/alerte.yml
+    with:
+      objet: ${{ needs.signaler.outputs.objet }}
+      corps: ${{ needs.signaler.outputs.corps }}
+      exige_une_main: ${{ needs.verifier.result == 'failure' }}
+    secrets:
+      CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALERTE_DESTINATION: ${{ secrets.ALERTE_DESTINATION }}

@@ -21,6 +21,7 @@ Version du 18/11/2026, mise à jour le 19/11/2026 ; les fiches 58 à 66 sont ajo
   - du 21/11/2026 au déménagement du dépôt (décision du projet) : `Sovermap-bot/<version> (+https://sovermap.vercel.app)`, sans nom de compte, jamais construit à partir de git ;
   - **depuis le déménagement du dépôt dans l'organisation « sovermap »** : `Sovermap-bot/<version> (+https://github.com/sovermap/sovermap)`, puis, après l'ouverture, `Sovermap-bot/<version> (+https://sovermap.com/methode)` ; seule exception, SEC EDGAR (fiche 36), qui exige une adresse : `contact@sovermap.com`, rien d'autre.
 - **Données personnelles** : aucune n'entre dans les données de Sovermap. Plusieurs sources en contiennent ; elles sont signalées fiche par fiche.
+- **Les lectures de l'exploitation ne sont pas des sources** : le contrôle quotidien lit l'API publique de GitHub (alertes de sécurité, caches, PR de Dependabot), le registre de paquets de npm (les dernières versions), la réponse publique du registre des domaines en `.com` (RDAP, la date de fin de `sovermap.com`, une requête par jour) et la production elle-même (une page d'accueil et `security.txt`). Rien de cela n'entre dans une donnée publiée ni dans un classement. Seule la lecture du registre des domaines en `.com` a sa fiche complète : c'est un service que nous interrogeons chaque jour pour un domaine, hors de GitHub, de npm et de notre propre site. Les règles de politesse restent : l'agent publié, une requête par jour et par adresse (deux si la première échoue), `robots.txt` lu avant.
 
 ## Tableau récapitulatif
 
@@ -97,6 +98,7 @@ Version du 18/11/2026, mise à jour le 19/11/2026 ; les fiches 58 à 66 sont ajo
 | 92 | ARCEP : identifiants de communications électroniques (data.gouv.fr) | Identité, SIRET et siège déclarés par les opérateurs télécoms | Licence Ouverte (`fr-lo`) ; paternité Arcep | `tabular-api.data.gouv.fr` : 404 | **Écartée** (mesurée le 17/12/2026 : aucun effet ; une déclaration d'opérateur) |
 | 93 | Siparex (siparex.com) : communiqué d'un financeur | Date et sens d'une reprise de capital annoncée | Droit d'auteur de l'éditeur : faits seulement ; conditions non lues | Oui, une page à la fois, `robots.txt` : 200 | **Retenue en note seulement** (jamais une source de lien) |
 | 94 | SIX Group (six-group.com) : communiqués d'une bourse | Date et nature d'une cotation, majorité de voix d'une fondation | Droit d'auteur de l'éditeur : faits seulement ; conditions non lues | Oui, une page à la fois, `robots.txt` : 200 | **Retenue en note seulement** (reprend l'information de l'émetteur) |
+| 95 | Registre des domaines en `.com` : RDAP de Verisign | La date de fin de `sovermap.com`, pour le contrôle quotidien | Aucune licence ; conditions de Verisign lues le 19/12/2026 (pas de traitement automatique à haut volume) | Oui : `robots.txt` en 4xx (tout est permis) ; une requête par jour | **Retenue en contrôle d'exploitation seulement** (jamais publiée) |
 | 40 | Catalogue des services qualifiés SecNumCloud de l'ANSSI | Services qualifiés, fournisseur, dates, décision | Licence etalab-2.0 (mention du site de l'ANSSI) | **Non** : anti-robots | **Retenue** (relevé manuel daté) |
 | 41 | Natural Earth | Fond de carte | Domaine public | Oui | **Retenue** |
 | 42 | Public Suffix List (Mozilla et contributeurs) | Le domaine enregistré de chaque nom | MPL 2.0 | Oui (copie datée épinglée, mise à jour par PR) | **Retenue** (outil de calcul) |
@@ -299,6 +301,16 @@ Version du 18/11/2026, mise à jour le 19/11/2026 ; les fiches 58 à 66 sont ajo
 - **Téléchargement automatique testé** : non. Le fichier fait 51 889 104 octets et se trouve sur static.data.gouv.fr, fermé aux robots.
 - **Décision : écartée pour l'instant** : elle ne donne aucun domaine.
 
+### 95. Registre des domaines en .com : RDAP de Verisign, date de fin de `sovermap.com`
+- **Producteur** : Verisign, qui tient le registre du `.com`.
+- **Adresse** : https://rdap.verisign.com/com/v1/domain/sovermap.com (RDAP, RFC 9083 ; JSON, `Accept: application/rdap+json`). Conditions : https://www.verisign.com/en_US/domain-names/registration-data-access-protocol/terms-service/index.xhtml (lues le 19/12/2026).
+- **`robots.txt`** (lu le 19/12/2026, dans une lecture à part, avant la première requête de données) : `https://rdap.verisign.com/robots.txt` répond 400 (une erreur 4xx). Selon la RFC 9309, une réponse 4xx veut dire « tout est permis ».
+- **Conditions** : la page ne donne ni licence ni limite de débit chiffrée. Elle demande d'utiliser les données « only for lawful purposes », interdit l'envoi de courriers, d'appels ou de télécopies commerciaux de masse et interdit les traitements automatiques « high volume, automated » qui envoient des requêtes aux systèmes de Verisign ; elle réserve à Verisign le droit de limiter l'accès « in its sole discretion ». Une requête par jour n'est pas un traitement à haut volume.
+- **Ce qu'on en tire** : seule la **date de fin** (l'événement `expiration`) du domaine `sovermap.com`, qui est le nôtre : aucune autre ligne de la réponse n'est lue ni gardée. Elle sert au contrôle quotidien (`scripts/controle/controle.mjs`) à voir que le renouvellement automatique du domaine a eu lieu. Elle n'entre dans aucune donnée publiée, aucune page et aucun classement ; aucun domaine mesuré n'est interrogé par cette voie.
+- **Données personnelles** : la réponse d'un registre peut en contenir ; ce lecteur n'en cherche aucune et ne recopie aucun corps de réponse (le journal ne dit que « illisible » quand la lecture échoue).
+- **Fréquence et politesse** : une requête par jour, deux si la première échoue (un seul nouvel essai, une seconde plus tard), avec un délai de 20 secondes ; l'agent `Sovermap-bot/<version> (+https://sovermap.com/methode)` ; aucune requête en rafale, aucun compte, aucune clé.
+- **Décision : retenue en contrôle d'exploitation seulement** (19/12/2026). Elle ne sert jamais à classer ni à publier. On l'écarterait si Verisign la fermait aux robots, la limitait par une règle chiffrée qu'une requête par jour ne pourrait pas tenir, ou changeait ses conditions ; le contrôle dirait alors « illisible » et l'échéance du domaine se lirait à la main dans le tableau de bord du bureau d'enregistrement.
+
 ## B. Mesure DNS
 
 ### 12. Knot Resolver (CZ.NIC), résolveur local de la collecte
@@ -381,7 +393,7 @@ Principe : les fichiers en masse font le travail quotidien, par une recherche lo
 - **Décision : retenue en relevé manuel** (20/11/2026). La collecte ne télécharge jamais ce fichier depuis iptoasn.com.
   - Le fichier se télécharge à la main dans un navigateur, environ une fois par trimestre (à redemander au point qui suit ses 80 jours) ; la copie, datée du jour du relevé, est versée dans la Release `sources-iptoasn` du dépôt, d'où la collecte la prend, sans geste de sa part.
   - Premier relevé : 20/11/2026, `ip2asn-combined-2026-11-20.tsv.gz`, 10 955 454 octets, SHA-256 `1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e`, 719 149 lignes (la version servie portait la date du 01/11/2026).
-  - L'âge de la copie est publié chaque jour (`etat.json`, `sources`, `ageJours`) et le sera sur la page Qualité ; quand RIS la contredit le jour même, le niveau est « non déterminé ».
+  - L'âge de la copie est publié chaque jour (`etat.json`, `sources`, `ageJours`), et la page Qualité le dit en mots (« copie du 20/11/2026, il y a N jours »), calculé avec l'heure de la construction du site, de sorte qu'il continue de vieillir si la copie n'est plus renouvelée ; quand RIS la contredit le jour même, le niveau est « non déterminé ».
   - La demande à l'auteur (option C) est faite le 02/12/2026, de `contact@sovermap.com` à l'adresse que donne le pied de https://iptoasn.com : un téléchargement automatique, au plus une fois par jour, par l'agent du projet ; en attente de réponse. D'ici là, le relevé manuel continue.
   - Son accord avec la table RIS **du jour** suffit pour le niveau « confirmé », quel que soit l'âge du fichier IPtoASN (décision du 19/11/2026).
   - La dernière copie datée est gardée, au cas où le projet s'arrêterait.

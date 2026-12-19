@@ -56,6 +56,12 @@ export const donneesOuvertes = {
     "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
     "plages-oracle": "Plages d’adresses publiées par Oracle pour ses réseaux",
+    "liste-dinum": "Liste des noms de domaine des organismes publics (DINUM)",
+    "perimetre-sig": "Sites internet de l’État (Service d’information du Gouvernement)",
+    "perimetre-mesr":
+      "Établissements d’enseignement supérieur (ministère de l’Enseignement supérieur et de la Recherche)",
+    psl: "Liste des suffixes publics (Public Suffix List)",
+    secnumcloud: "Catalogue des offres qualifiées SecNumCloud (ANSSI)",
   },
   sourcesDates:
     "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
