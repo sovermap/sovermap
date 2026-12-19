@@ -557,6 +557,102 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     ).toHaveLength(1);
   });
 
+  /** One more commit on the same day of data (a replay commit does so: etat.json is not touched). */
+  function publierMemeJour(monde: Monde, graine: string) {
+    g(monde.travail, ["fetch", "-q", monde.distant, "donnees"]);
+    g(monde.travail, ["reset", "-q", "--hard", "FETCH_HEAD"]);
+    writeFileSync(path.join(monde.travail, "rejeu/historique-rejoue.json"), `{"graine":"${graine}"}\n`, "utf8");
+    g(monde.travail, ["add", "rejeu/historique-rejoue.json"]);
+    g(monde.travail, ["commit", "-q", "-m", `donnees : rejeu ${graine}`], {
+      GIT_AUTHOR_DATE: "2026-12-14T13:00:00+00:00",
+      GIT_COMMITTER_DATE: "2026-12-14T13:00:00+00:00",
+    });
+    g(monde.travail, ["push", "-q", monde.distant, "donnees"]);
+  }
+  const contenu = (monde: Monde, nom: string) => readFileSync(path.join(monde.dossierMagasin, nom)).toString("base64");
+  const JOUR = "2026-12-14";
+
+  it("an archive of the same day for another head is never replaced: a third rotation of that day keeps the first", async () => {
+    await rotation(ecriture(m, "un"), deps());
+    const premier = [contenu(m, `${nomArchive(JOUR)}.bundle`), contenu(m, `${nomArchive(JOUR)}.json`)];
+    publierMemeJour(m, "a");
+    const tete2 = g(m.distant, ["rev-parse", "donnees"]);
+    const deux = await rotation(ecriture(m, "deux"), deps());
+    expect(deux.nom).toBe(nomArchive(JOUR, tete2));
+    publierMemeJour(m, "b");
+    const tete3 = g(m.distant, ["rev-parse", "donnees"]);
+    // The first root is no longer in the history here: the plain name still belongs to the first head, and is left alone.
+    const trois = await rotation(ecriture(m, "trois"), deps());
+    expect(trois.nom).toBe(nomArchive(JOUR, tete3));
+    expect([contenu(m, `${nomArchive(JOUR)}.bundle`), contenu(m, `${nomArchive(JOUR)}.json`)]).toEqual(premier);
+    for (const nom of [nomArchive(JOUR, tete2), nomArchive(JOUR, tete3)]) {
+      expect(existsSync(path.join(m.dossierMagasin, `${nom}.bundle`))).toBe(true);
+    }
+    expect(g(m.distant, ["rev-list", "--count", "donnees"])).toBe("1");
+  });
+
+  it("an error while reading the archive of the plain name never leads to replacing it", async () => {
+    await rotation(ecriture(m, "un"), deps());
+    const premier = [contenu(m, `${nomArchive(JOUR)}.bundle`), contenu(m, `${nomArchive(JOUR)}.json`)];
+    publierMemeJour(m, "a");
+    const tete2 = g(m.distant, ["rev-parse", "donnees"]);
+    // A reading that fails once on the manifest of the plain name (a cut connection).
+    const capricieux: Magasin = {
+      ...m.magasin,
+      recuperer: async (nom, destination) => {
+        if (nom === `${nomArchive(JOUR)}.json`) throw new Error("coupure");
+        return m.magasin.recuperer(nom, destination);
+      },
+    };
+    const deux = await rotation(ecriture(m, "deux", { magasin: capricieux }), deps());
+    expect(deux.nom).toBe(nomArchive(JOUR, tete2));
+    expect([contenu(m, `${nomArchive(JOUR)}.bundle`), contenu(m, `${nomArchive(JOUR)}.json`)]).toEqual(premier);
+  });
+
+  it("a run that is redone for the same head keeps the plain name and its archive, even when another day's exists", async () => {
+    const archivee = await rotation(ecriture(m, "une", { archiverSeulement: true }), deps());
+    expect(archivee.nom).toBe(nomArchive(JOUR));
+    const lignes: string[] = [];
+    const finie = await rotation(ecriture(m, "deux"), deps({ journal: (l) => lignes.push(l) }));
+    expect(finie.nom).toBe(nomArchive(JOUR));
+    expect(lignes.join("\n")).toMatch(/déjà au magasin, entière/);
+  });
+
+  it("an archive that holds the chosen name for another head, or that cannot be read, stops the run and is left as it is", async () => {
+    const tete = g(m.distant, ["rev-parse", "donnees"]);
+    const suffixe = nomArchive(JOUR, tete);
+    mkdirSync(m.dossierMagasin, { recursive: true });
+    // The plain name is taken (by anything), so the name that carries the head is chosen, and that one is taken too.
+    writeFileSync(path.join(m.dossierMagasin, `${nomArchive(JOUR)}.json`), "pas un manifeste", "utf8");
+    const autre = JSON.stringify({
+      version: 1,
+      nom: suffixe,
+      jour: JOUR,
+      tete: "f".repeat(40),
+      arbre: "e".repeat(40),
+      racine: "d".repeat(40),
+      commits: 3,
+      octets: 5,
+      sha256: "c".repeat(64),
+      etiquettes: [],
+    });
+    writeFileSync(path.join(m.dossierMagasin, `${suffixe}.json`), autre, "utf8");
+    writeFileSync(path.join(m.dossierMagasin, `${suffixe}.bundle`), "xxxxx", "utf8");
+    const avant = m.tetes();
+    await expect(rotation(ecriture(m, "garde"), deps())).rejects.toThrow(
+      /pour une autre tête : elle n'est pas remplacée/,
+    );
+    expect(m.tetes()).toBe(avant);
+    expect(readFileSync(path.join(m.dossierMagasin, `${suffixe}.json`), "utf8")).toBe(autre);
+    expect(readFileSync(path.join(m.dossierMagasin, `${suffixe}.bundle`), "utf8")).toBe("xxxxx");
+    writeFileSync(path.join(m.dossierMagasin, `${suffixe}.json`), "illisible", "utf8");
+    const echec = await rotation(ecriture(m, "garde-2"), deps()).catch((e: unknown) => e);
+    expect(echec).toBeInstanceOf(RotationEchouee);
+    expect((echec as Error).message).toMatch(/ne se relit pas : elle n'est pas remplacée/);
+    expect(readFileSync(path.join(m.dossierMagasin, `${suffixe}.bundle`), "utf8")).toBe("xxxxx");
+    expect(m.tetes()).toBe(avant);
+  });
+
   it("the command line refuses what the library refuses, before any network", () => {
     const env = { ...process.env };
     delete env["ROTATION_CONFIRMEE"];
@@ -586,6 +682,27 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     expect(essai.status).toBe(0);
     expect(essai.stdout).toMatch(/Rien n'a été écrit/);
     expect(m.tetes()).toBe(avant);
+  });
+});
+
+describe("what the collection leaves of the branch", () => {
+  it("never names, adds or commits what it did not publish: ARCHIVE.md stays in the branch (the next rotation reads its day there)", () => {
+    const collecte = readFileSync(".github/workflows/collecte.yml", "utf8");
+    const debut = collecte.indexOf("- name: Publier l'état du jour dans la branche donnees");
+    expect(debut).toBeGreaterThan(0);
+    const fin = collecte.indexOf("\n      - name:", debut + 10);
+    const etape = collecte.slice(debut, fin === -1 ? undefined : fin);
+    // Nothing that stages a deletion of a file that was not named: no « add -A », no « add . », no « commit -a ».
+    expect(etape).not.toMatch(/git add (-A|--all\s*($|\n)|\.|-u|--update)(\s|$)/);
+    expect(etape).not.toMatch(/git add --all \.(\s|$)/);
+    expect(etape).not.toMatch(/git commit [^\n]*(-a\b|--all\b)/);
+    // The paths it adds are named, and ARCHIVE.md is not one of them: a deletion of it is never staged.
+    const ajouts = [...etape.matchAll(/^\s*git add [^\n]*$/gm)].map((l) => l[0].trim());
+    expect(ajouts.length).toBeGreaterThan(0);
+    for (const ligne of ajouts) {
+      expect(ligne, ligne).toMatch(/^git add --all -- [A-Za-z.]/);
+      expect(ligne, ligne).not.toContain("ARCHIVE.md");
+    }
   });
 });
 

@@ -1,4 +1,4 @@
-// Rotation of the « donnees » branch (chantier 9, M.2; docs/rotation-donnees.md). The branch holds one commit a day and
+// Rotation of the « donnees » branch (docs/rotation-donnees.md). The branch holds one commit a day and
 // grows by several megabytes a day. Removing files never makes a Git repository lighter: only a rewritten history does.
 // This tool archives the whole history of the branch (a Git bundle, kept as an asset of a Release), checks the archive by
 // getting it back from where it was kept, and only then replaces the branch by one root commit that keeps the day's tree
@@ -567,22 +567,22 @@ export async function rotation(options, deps = {}) {
       }
     }
 
-    // 4. (a) The bundle, its manifest and the root commit. An archive of the same day that an earlier rotation already used
-    // (its root is in this branch's history) is never replaced: this one is named after its head as well.
-    let nom = nomArchive(jour);
-    if (ecrire && (await magasin.existe(`${nom}.json`))) {
-      const ancien = path.join(travail, "nom");
-      await mkdir(ancien, { recursive: true });
+    // 4. (a) The bundle, its manifest and the root commit. The name of an archive is the day of its head; when an archive of
+    // that day already exists, the plain name is kept only if it is the archive of this very head (a run that is redone).
+    // Anything else, and any error while reading it, takes the name that carries the head as well: an archive that exists
+    // for another head may be the only copy of an older history, and is never replaced.
+    const nomSimple = nomArchive(jour);
+    let nom = nomSimple;
+    if (ecrire && (await magasin.existe(`${nomSimple}.json`))) {
+      nom = nomArchive(jour, tete);
       try {
-        await magasin.recuperer(`${nom}.json`, path.join(ancien, `${nom}.json`));
-        const deja = lireManifeste(await readFile(path.join(ancien, `${nom}.json`), "utf8"));
-        const dansLHistoire = await git(copie, ["merge-base", "--is-ancestor", deja.racine, tete]).then(
-          () => true,
-          () => false,
-        );
-        if (dansLHistoire) nom = nomArchive(jour, tete);
+        const ancien = path.join(travail, "nom");
+        await mkdir(ancien, { recursive: true });
+        await magasin.recuperer(`${nomSimple}.json`, path.join(ancien, "existant.json"));
+        const deja = lireManifeste(await readFile(path.join(ancien, "existant.json"), "utf8"));
+        if (deja.tete === tete && deja.nom === nomSimple) nom = nomSimple;
       } catch {
-        // an unreadable manifest is a half-sent file: it is replaced
+        // unreadable for any reason: the name that carries the head
       }
     }
     const fichierPaquet = path.join(travail, `${nom}.bundle`);
@@ -638,22 +638,36 @@ export async function rotation(options, deps = {}) {
       return rapport;
     }
 
-    // 5. (b) To the store; an archive already there for this very head and that checks out is kept, not replaced.
+    // 5. (b) To the store. An archive of this name that is already there is the archive of this very head (the name was chosen
+    // so): it is kept when it is the same one and checks out, and replaced by this one when it is not (the same history, a
+    // run that was cut). One that is for another head, or that cannot be read, is never replaced: the run stops.
     let reutilise = false;
     if ((await magasin.existe(`${nom}.json`)) && (await magasin.existe(`${nom}.bundle`))) {
+      const ancien = path.join(travail, "ancien");
+      await mkdir(ancien, { recursive: true });
+      let deja;
       try {
-        const ancien = path.join(travail, "ancien");
-        await mkdir(ancien, { recursive: true });
         await magasin.recuperer(`${nom}.json`, path.join(ancien, `${nom}.json`));
         await magasin.recuperer(`${nom}.bundle`, path.join(ancien, `${nom}.bundle`));
-        const deja = lireManifeste(await readFile(path.join(ancien, `${nom}.json`), "utf8"));
-        if (deja.tete === tete && deja.racine === manifeste.racine) {
+        deja = lireManifeste(await readFile(path.join(ancien, `${nom}.json`), "utf8"));
+      } catch {
+        throw new RotationEchouee(
+          "une archive de ce nom est au magasin mais ne se relit pas : elle n'est pas remplacée",
+        );
+      }
+      if (deja.tete !== tete) {
+        throw new RotationEchouee(
+          "une archive de ce nom est au magasin pour une autre tête : elle n'est pas remplacée",
+        );
+      }
+      if (deja.racine === manifeste.racine) {
+        try {
           await verifierArchive({ copie, fichier: path.join(ancien, `${nom}.bundle`), manifeste: deja, travail });
           Object.assign(manifeste, { octets: deja.octets, sha256: deja.sha256 });
           reutilise = true;
+        } catch {
+          reutilise = false;
         }
-      } catch {
-        reutilise = false;
       }
     }
     if (reutilise) {
