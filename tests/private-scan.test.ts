@@ -239,6 +239,8 @@ describe("scanRenvoisInternes", () => {
     ["a brief section", ["(br", "ief B.8)"].join("")],
     ["a numbered point of a brief", ["(point 13", ", § 10)"].join("")],
     ["a numbered point with its question", ["(point 11", ", Q2 A)"].join("")],
+    ["a brief section, capitalised", ["// Br", "ief B.11: a trial"].join("")],
+    ["a numbered point with its question, capitalised", ["// Po", "int 02, Q2: every domain"].join("")],
     ["a correction of the owner", ["the owner", "'s correction 7"].join("")],
     ["a numbered authorisation", ["the rule of 09/12/2026, authori", "sation 45"].join("")],
   ];

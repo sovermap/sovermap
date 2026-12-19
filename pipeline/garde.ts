@@ -9,7 +9,7 @@ export function verifierLimite(nombre: number, env: Readonly<Record<string, stri
   }
 }
 
-/** Point 02, Q2: confirmed breakdowns above 8 % of the domains, or up by more than 2 points in a day, stop it all. */
+/** Confirmed breakdowns above 8 % of the domains, or up by more than 2 points in a day, stop it all. */
 export const SEUIL_PANNES = 0.08;
 export const HAUSSE_PANNES = 0.02;
 

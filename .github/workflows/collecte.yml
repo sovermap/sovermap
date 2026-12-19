@@ -1,6 +1,6 @@
 name: Collecte
 
-# The daily collection (brief B of chantier 2, plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
+# The daily collection (plan § 4 to § 13): at 03:17 UTC, and again at 09:47 and 15:17 UTC,
 # which do nothing once the day is published, nor within 150 minutes of a start, and measure again when the earlier
 # start published nothing (three starts a day at most). The measurement runs in three jobs
 # that follow one another:
@@ -666,7 +666,7 @@ jobs:
           path: veille
           key: collecte-veille-${{ needs.jour.outputs.date }}
           restore-keys: collecte-veille-
-      # The second opinion of the pass that followed yesterday's publication (job « second-avis », chantier 6, C.2): its
+      # The second opinion of the pass that followed yesterday's publication (job « second-avis »): its
       # answers count as yesterday's control for the names the control did not reach, for yesterday's day only (the
       # command ignores a file of another day). Never a reason to stop: no file, no second opinion.
       - if: env.ESSAI != 'true'
@@ -881,7 +881,7 @@ jobs:
           subject-path: collecte/ouvertes/*
 
   # A published day closes the issue « Collecte bloquée » of an earlier day, if one is open: the next blocked day opens a
-  # new one, with its e-mail (the fresh review of chantier 3).
+  # new one, with its e-mail (the fresh review).
   debloquer:
     needs: publier
     if: needs.publier.result == 'success'
@@ -912,7 +912,7 @@ jobs:
             verrouiller "$n"
           fi
 
-  # The second opinion of every name (chantier 6, C.2; methode § 5), after the day's publication: Cloudflare 1.1.1.1 (a
+  # The second opinion of every name (methode § 5), after the day's publication: Cloudflare 1.1.1.1 (a
   # resolver of another operator than Quad9, registry card 14) is asked about the web names and the name and mail hosts that no control of the day
   # reached, at 6 questions a second at most and for 300 minutes at most, never after 18:30 UTC, never for a day that is
   # not today's, and it ends by 13:30 UTC when it starts before 12:30 (the replay of 13:43 reads « a collection is

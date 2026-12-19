@@ -1,6 +1,6 @@
 name: Pilote du point de mesure
 
-# Brief B.4: run by hand, once, in a slot clear of the day's collections (checked by its first
+# Run by hand, once, in a slot clear of the day's collections (checked by its first
 # step, as for a trial). On domains behind a CDN, does the company that serves a web name change with where its visitor
 # is? scripts/pilote-ecs.ts asks Google Public DNS's JSON API (docs/sources.md, card 15, control only) with explicit
 # client subnets (France, United States), through the project's polite downloader, and classifies each answer by the

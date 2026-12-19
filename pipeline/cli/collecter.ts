@@ -1,4 +1,4 @@
-// The daily collection (brief B, plan § 4 to § 13):
+// The daily collection (plan § 4 to § 13):
 //   npx tsx pipeline/cli/collecter.ts --travail <dir> [--veille <dir>] [--donnees <dir>] [--resolveur 127.0.0.1:5300]
 //     [--controle 9.9.9.9] [--temoins 1.1.1.1] [--conteneur <docker name>] [--date AAAA-MM-JJ] [--limite N]
 //     [--noms-par-seconde 25] [--iptoasn <ip2asn-combined-AAAA-MM-JJ.tsv.gz>] [--essai] [--essai-disjoncteur]
@@ -148,9 +148,9 @@ const { values: o } = parseArgs({
     // IPtoASN, surveyed by hand (docs/sources.md, card 18): its files are closed to robots, never downloaded here.
     iptoasn: { type: "string" },
     essai: { type: "boolean", default: false },
-    // Brief B.11: a trial that trips the circuit breaker on purpose (nothing is published).
+    // A trial that trips the circuit breaker on purpose (nothing is published).
     "essai-disjoncteur": { type: "boolean", default: false },
-    // Brief B.8, the collection split into jobs of one run: « --tranche 1 » then « --tranche 2 » measure each half of
+    // The collection split into jobs of one run: « --tranche 1 » then « --tranche 2 » measure each half of
     // the list (pipeline/tranches.ts), one job after the other; « --assembler » puts them together and builds the day.
     // Without either, one job does it all (a local trial).
     tranche: { type: "string" },
@@ -590,8 +590,8 @@ async function principal(): Promise<number> {
   }
   const graine = Number(date.replaceAll("-", ""));
   const quad9 = new ClientCadence(new ClientUdp("quad9", o.controle, 53, 8_000), 2);
-  // The fourth rule of the method (§ 3, point 04): at each new list, 20 of its names are asked again to Quad9; if one
-  // answers, the rule is suspended and its names are measured, until it is reviewed at the next point.
+  // The fourth rule of the method (§ 3): at each new list, 20 of its names are asked again to Quad9; if one
+  // answers, the rule is suspended and its names are measured, until it is reviewed.
   const listeAvecRegle = construireListe(
     ref.copies,
     dila,
@@ -776,7 +776,7 @@ async function principal(): Promise<number> {
     const temoinsKnot = new Map(
       await Promise.all(nomsTemoins.map(async (n) => [n, await mesurerNom(n, knot)] as const)),
     );
-    // Point 02, Q2: every domain still failing after its attempts is asked once to Quad9 (NS when its zone fails, the
+    // Every domain still failing after its attempts is asked once to Quad9 (NS when its zone fails, the
     // web name's address otherwise). A failure Quad9 shares is the domain's own breakdown, published « échec, confirmé
     // par Quad9 »; the others are the collection's, and only they count in the guard of 2 %.
     const ECHECS_DNS = new Set(["SERVFAIL", "TIMEOUT", "REFUSED", "ERREUR"]);
@@ -1057,7 +1057,7 @@ async function principal(): Promise<number> {
   // New rules without yesterday (the cache was lost): the records keep the published classification, so etat.json keeps
   // the published rules too, and the rebase happens on the next day that has a yesterday.
   const reglesPubliees = reglesChangees && veille === null ? (publie?.meta.versions.regles ?? regles) : regles;
-  // The confirmed breakdowns of the day before, for the second safety of point 02 (Q2): yesterday's kept measurement
+  // The confirmed breakdowns of the day before, for the second safety: yesterday's kept measurement
   // when there is one (a day stopped by this guard alone is kept: a lasting change passes the next day), else the last
   // published day.
   const pannesVeille =

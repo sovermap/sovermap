@@ -134,8 +134,8 @@ const RENVOIS_INTERNES: readonly (readonly [string, RegExp])[] = [
     "renvoi à un point numéroté",
     new RegExp(assembler("point \\d+ du propri[ée]", "taire|owner's (?:answer to )?", "point \\d+"), "i"),
   ],
-  ["renvoi à un brief de chantier", new RegExp(assembler("\\bbr", "ief (?:of chantier \\d|[A-Z]\\.\\d|§)"))],
-  ["renvoi à un point numéroté d'un brief", /\bpoint \d+(?:, § \d|, Q\d| of chantier \d)/],
+  ["renvoi à un brief de chantier", new RegExp(assembler("\\bbr", "ief (?:of chantier \\d|[A-Z]\\.\\d|§)"), "i")],
+  ["renvoi à un point numéroté d'un brief", /\bpoint \d+(?:, § \d|, Q\d| of chantier \d)/i],
   ["renvoi à une correction du propriétaire", /owner['’]s corrections?\b/i],
   ["renvoi à une autorisation numérotée", /\b(?:authori[sz]ation|autorisation|permission) \d+\b/i],
 ];
