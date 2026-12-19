@@ -352,7 +352,7 @@ const retouchesLot9 = [
   "sfr",
   "srr-scs",
 ];
-// Lot 10 (version 0.14, 09/12/2026, method 0.5): the six choices of the owner on the parents found. One company is
+// Lot 10 (version 0.14, 09/12/2026, method 0.5): the six choices of the project on the parents found. One company is
 // written (the head of team.blue); « thoma-bravo », which nothing points to any more, leaves the table.
 const nouvellesLot10 = ["team-blue-topco"];
 // The companies whose parent, not found on 04/12/2026, is now written, or a top written in its place.
@@ -380,7 +380,7 @@ const luSousLot9 = (cle: string, jour: string): boolean =>
   luSousLot19(cle, jour) ||
   luSousLot20(cle, jour);
 // The parents of the stop lists written after the lots that listed them as not found.
-// Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by the owner. The two companies above
+// Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by hand. The two companies above
 // Claranet Group Limited (Jersey) are written, at the end of the file; two parents, not found on 04/12/2026, are written.
 const nouvellesLot11 = ["claranet-holdings-limited", "claranet-international-limited"];
 const resolusLot11 = ["claranet-sas", "dhh-spa", "cloud-dns-ltd"];
@@ -1453,7 +1453,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     const noms = hotes.map((x) => new URL(x.url).hostname);
     for (const refuse of ["www.digicert.com", "digicert.com", "dnsmadeeasy.com", "www.ca-idia.com", "www.ciodive.com"])
       expect(noms, refuse).not.toContain(refuse);
-    // Since 08/12/2026 (the owner's decision, card 37): Mimecast's accounts, downloaded by hand, cited at the address of
+    // Since 08/12/2026 (the project's decision, card 37): Mimecast's accounts, downloaded by hand, cited at the address of
     // the company's filings; still never the register of persons with significant control.
     expect(
       adresses.filter((a) => new URL(a).hostname === "find-and-update.company-information.service.gov.uk"),
@@ -1585,7 +1585,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     expect(siegeRetenu("GB", "DE")).toEqual({ pays: "GB", categorie: "Europe hors UE" });
     expect(noteAs("15418")).toContain("ionos-se");
     // The page of the British register of persons with significant control is never a source (card 37): since the
-    // owner's decision of 08/12/2026 its corporate entry is said in the note, as the company's own declaration.
+    // project's decision of 08/12/2026 its corporate entry is said in the note, as the company's own declaration.
     const fasthosts = societes.societes["fasthosts-internet-limited"];
     expect(JSON.stringify([fasthosts?.sources, fasthosts?.sources_mere, tableAs.as["15418"]])).not.toMatch(
       /persons-with-significant-control/,
@@ -1658,7 +1658,7 @@ describe("the companies' referential, version 0.8, lot 5", () => {
     );
   });
 
-  it("takes Register to Combell NV (Belgium), then to team.blue Topco (Luxembourg), the owner's choice of 09/12/2026: « probable »", () => {
+  it("takes Register to Combell NV (Belgium), then to team.blue Topco (Luxembourg), the project's choice of 09/12/2026: « probable »", () => {
     expect(cles("register")).toEqual(["combell-nv", "team-blue-topco"]);
     expect(societes.societes["combell-nv"]).toMatchObject({ pays: "BE", mere: "team-blue-topco" });
     expect(societes.societes["combell-nv"]?.lei).toBe("549300MR8PRHY5W1FI97");
@@ -2058,9 +2058,9 @@ describe("the companies' referential, version 0.9, lot 6", () => {
     expect(societes.societes["gtt-communications-inc"]?.controle).toContain("fonds d'investissement");
     expect(societes.societes["deutsche-telekom-ag"]?.controle).toContain("aucun actionnaire n'a la majorité");
     // The four tops that rest on the company's own declaration or distribution of capital, not on a sentence that says
-    // « no company controls it »: « probable », never « confirmé », to be confirmed by the owner (rule 1 of methode § 9.14).
+    // « no company controls it »: « probable », never « confirmé », to be confirmed (rule 1 of methode § 9.14).
     for (const cle of ["deutsche-telekom-ag", "tele2-ab", "noris-network-ag", "gtt-communications-inc"])
-      expect(societes.societes[cle]?.note, cle).toMatch(/[Ss]ommet à confirmer par le propriétaire/);
+      expect(societes.societes[cle]?.note, cle).toMatch(/[Ss]ommet à confirmer/);
     for (const cle of ["deutsche-telekom-ag", "tele2-ab"]) {
       expect(societes.societes[cle]?.controle, cle).toContain("capital dispersé");
       expect(societes.societes[cle]?.note, cle).toContain("jamais « confirmé »");
@@ -2083,9 +2083,9 @@ describe("the companies' referential, version 0.9, lot 6", () => {
     expect(societes.societes["consortium-garr"]?.nom).toBe("Consortium GARR (association)");
     expect(societes.societes["consortium-garr"]?.controle).toContain("association reconnue");
     expect(societes.societes["conseil-de-l-europe"]?.nom).toBe("Conseil de l'Europe (organisation internationale)");
-    // The country of the seat, said to be a choice for the owner to confirm.
+    // The country of the seat, said to be a choice to confirm.
     expect(societes.societes["conseil-de-l-europe"]).toMatchObject({ pays: "FR" });
-    expect(societes.societes["conseil-de-l-europe"]?.note).toContain("choix à confirmer par le propriétaire");
+    expect(societes.societes["conseil-de-l-europe"]?.note).toContain("choix à confirmer");
   });
 
   it("stops each chain without a source for its top on « maison mère non trouvée au 04/12/2026 », with what was tried", () => {
@@ -2585,10 +2585,10 @@ describe("the companies' referential, version 0.10, lot 7", () => {
       "établissement public à caractère scientifique, culturel et professionnel",
     );
     expect(societes.societes["proton-foundation"]?.nom).toBe("Proton Foundation (fondation)");
-    // The Commission: the country of its seat, said to be a choice for the owner to confirm.
+    // The Commission: the country of its seat, said to be a choice to confirm.
     expect(societes.societes["commission-europeenne"]).toMatchObject({ pays: "BE" });
     expect(societes.societes["commission-europeenne"]?.nom).toContain("institution de l'Union européenne");
-    expect(societes.societes["commission-europeenne"]?.note).toContain("choix à confirmer par le propriétaire");
+    expect(societes.societes["commission-europeenne"]?.note).toContain("choix à confirmer");
     // Packet Clearing House: an intergovernmental organisation by its own words, named in a note, with no entry.
     expect(Object.keys(societes.societes).filter((cle) => /pch|packet/.test(cle))).toEqual([]);
     expect(societes.societes["woodynet-inc"]?.note).toContain("jamais une « société »");
@@ -3122,7 +3122,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     );
     expect(swisscom?.controle).not.toMatch(/société/i);
     expect(hotes("swisscom-ag", "sources_mere")).toEqual(["report.swisscom.ch"]);
-    expect(swisscom?.note).toContain("à confirmer par le propriétaire");
+    expect(swisscom?.note).toContain("à confirmer");
     expect(chaineDepuisAs(3303, tableAs, societes)).toMatchObject({
       niveauAs: "probable",
       niveau: "probable",
@@ -3136,7 +3136,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     expect(telia?.controle).not.toContain("dispersé");
     expect(telia?.controle).toContain("premier actionnaire");
     expect(telia?.controle).toContain("41,06 %");
-    expect(telia?.note).toContain("Sommet « probable », à confirmer par le propriétaire");
+    expect(telia?.note).toContain("Sommet « probable », à confirmer");
     expect(telia?.note).not.toContain("dispersé");
     expect(telia?.note).toContain("participation minoritaire d'un État n'est pas un contrôle");
     expect(niveauSources(telia?.sources_mere ?? [])).toBe("probable");
@@ -3147,7 +3147,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
     expect(ntt?.controle).toContain("premier actionnaire");
     expect(ntt?.controle).toContain("35,83 %");
     expect(ntt?.controle).toContain("influence considérable");
-    expect(ntt?.note).toContain("Sommet « probable », à confirmer par le propriétaire");
+    expect(ntt?.note).toContain("Sommet « probable », à confirmer");
     expect(ntt?.note).not.toContain("dispersé");
     // The sentence of the report on the influence of the State, fewer than 15 words, found on the raw text.
     expect(ntt?.sources_mere[0]?.titre).toContain(
@@ -3336,16 +3336,14 @@ describe("the companies' referential, version 0.11, lot 8", () => {
 
   it("writes ONATi with the country of France and the nature of its parent, and the Latvian institute and Red.es by their words", () => {
     expect(societes.societes["onati-sas"]).toMatchObject({ pays: "FR", mere: "opt-polynesie-francaise" });
-    expect(societes.societes["onati-sas"]?.note).toContain(
-      "établissement public d'outre-mer : à confirmer par le propriétaire",
-    );
+    expect(societes.societes["onati-sas"]?.note).toContain("établissement public d'outre-mer : à confirmer");
     expect(societes.societes["onati-sas"]?.note).toContain("collectivité d'outre-mer de la République française");
-    // No precedent for a collectivity outside the Union: the search is said, and « FR » kept for the owner to confirm.
+    // No precedent for a collectivity outside the Union: the search is said, and « FR » kept to confirm.
     for (const cle of ["onati-sas", "opt-polynesie-francaise"]) {
       expect(societes.societes[cle]?.note, cle).toContain(
         "Aucun précédent dans les référentiels pour une collectivité d'outre-mer hors de l'Union",
       );
-      expect(societes.societes[cle]?.note, cle).toContain("à confirmer par le propriétaire");
+      expect(societes.societes[cle]?.note, cle).toContain("à confirmer");
     }
     expect(societes.societes["canal-plus-telecom-sas"]?.pays).toBe("FR");
     expect(societes.societes["srr-scs"]?.pays).toBe("FR");
@@ -3626,9 +3624,7 @@ describe("the AS table, version 0.9", () => {
     expect(registre).toContain("comme aux lots 6 et 7");
     expect(registre).toContain("**Usage du lot 8**");
     // The rules of the relecture of the lots 7 and 8.
-    expect(registre).toContain(
-      "**Règle du 04/12/2026 (relecture neuve des lots 7 et 8 ; à confirmer par le propriétaire)**",
-    );
+    expect(registre).toContain("**Règle du 04/12/2026 (relecture neuve des lots 7 et 8 ; à confirmer)**");
     expect(registre).toContain("**Seul un producteur sans lien avec la société**");
     expect(registre).toContain(
       "tout nouveau fichier de `sec.gov` se lit avec l'adresse `contact@sovermap.com` dans l'agent utilisateur",
@@ -3652,7 +3648,7 @@ describe("the AS table, version 0.9", () => {
   });
 });
 
-// Version 0.12 (04/12/2026): the owner's decision « GLEIF comme second producteur : aligne les 33 liens des lots 1 à 5 ».
+// Version 0.12 (04/12/2026): the project's decision « GLEIF comme second producteur : aligne les 33 liens des lots 1 à 5 ».
 // A relation or an exception of GLEIF is the entity's own declaration, or the accounts of its group: never a second producer.
 const alignesGleif = [
   // Twelve links, each to its parent.
@@ -3729,7 +3725,7 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
       if (confirme)
         expect(s.note, cle).toMatch(/Lot 9 \(08\/12\/2026\) : (le lien|lien|le sommet) (est )?« confirmé »/);
       const note = s.note ?? "";
-      expect(note, cle).toContain("Alignement du 04/12/2026 (décision du propriétaire, règle de la fiche 31)");
+      expect(note, cle).toContain("Alignement du 04/12/2026 (règle de la fiche 31)");
       expect(note, cle).toContain("GLEIF, lu le ");
       expect(note, cle).toMatch(/n'est pas un second producteur du (lien|sommet)/);
       // The status of the relation is said (a link), or the exception itself (a top, or the parent of its companies).
@@ -3773,7 +3769,7 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
     expect(chaineDepuisSociete("ovh-sas", societes).niveauSociete).toBe("confirmé");
   });
 
-  it("is said by the method, the plan and the registry: the 33 become 0, the owner's decision of 04/12/2026", () => {
+  it("is said by the method, the plan and the registry: the 33 become 0, the project's decision of 04/12/2026", () => {
     const methode = readFileSync("docs/methode.md", "utf8");
     expect(methode).toContain("17. **Les référentiels 0.12**");
     // The points follow one another, each after the whole block of the one before (the sub-lines of the point 16 first).
@@ -3798,25 +3794,25 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
     expect(readFileSync("specs/001-sovermap/plan.md", "utf8")).toContain("**L'écart de la fiche 36 est levé**");
     expect(methode).toContain("**jamais un second producteur**");
     expect(methode).toContain("Le nombre de liens qui comptent GLEIF comme second producteur passe de 33 à 0.");
-    // Method 0.5 (the owner, 08/12/2026): one source from outside the group, the second may be the company.
+    // Method 0.5 (08/12/2026): one source from outside the group, the second may be the company.
     expect(methode).toContain("dont au moins une ne vient pas du groupe");
     expect(methode).toContain("22. **La méthode 0.5**");
     expect(methode).toContain("GLEIF et le rapport annuel du groupe sont un seul producteur");
     expect(methode).not.toContain("est donc confirmé par un rapport annuel ou un registre");
     expect(methode).not.toContain("GLEIF et un registre officiel, ou un rapport annuel, doivent concorder");
-    expect(methode).not.toContain("à revoir si le propriétaire veut la règle partout");
+    expect(methode).not.toContain("veut la règle partout");
     const plan = readFileSync("specs/001-sovermap/plan.md", "utf8");
     expect(plan).toContain(
       "**aligné le 04/12/2026 par décision du propriétaire**, ce qui change le chiffre « 33 » en « 0 »",
     );
-    expect(plan).not.toContain("à revoir si le propriétaire veut la règle partout");
+    expect(plan).not.toContain("veut la règle partout");
     const registre = readFileSync("docs/sources.md", "utf8");
-    expect(registre).toContain("**Aligné le 04/12/2026 par décision du propriétaire**");
+    expect(registre).toContain("**Aligné le 04/12/2026 par décision du projet**");
     expect(registre).toContain("elle n'est jamais elle-même le second producteur d'un lien");
-    expect(registre).not.toContain("à revoir si le propriétaire veut la règle partout");
+    expect(registre).not.toContain("veut la règle partout");
   });
 
-  it("lifts the reserve of the card 67 on the licence read at data.gouv.fr, and leaves Ubisoft's document to the owner (0.12)", () => {
+  it("lifts the reserve of the card 67 on the licence read at data.gouv.fr, and leaves Ubisoft's document to be read by hand (0.12)", () => {
     const registre = readFileSync("docs/sources.md", "utf8");
     const fiche67 = registre.slice(registre.indexOf("### 67. "), registre.indexOf("### 68. "));
     expect(fiche67).toContain(
@@ -3970,7 +3966,7 @@ describe("the companies' referential, version 0.13, lot 9 (method 0.5)", () => {
   });
 });
 
-describe("the companies' referential, version 0.14, lot 10 (the six choices of the owner on the parents)", () => {
+describe("the companies' referential, version 0.14, lot 10 (the six choices of the project on the parents)", () => {
   /** The tops written by the lot 10: a statement, never a name, and one producer each: « probable ». */
   const sommets: readonly [string, string, string][] = [
     ["team-blue-topco", "LU", "ec.europa.eu"],
@@ -4063,7 +4059,7 @@ describe("the companies' referential, version 0.14, lot 10 (the six choices of t
   });
 });
 
-describe("the companies' referential, version 0.15, lot 11 (three documents set down by the owner)", () => {
+describe("the companies' referential, version 0.15, lot 11 (three documents set down by hand)", () => {
   it("links Claranet SAS to Claranet Group Limited, and the group to its parents, the ultimate one in Jersey, « probable »", () => {
     expect(societes.societes["claranet-sas"]).toMatchObject({ pays: "FR", mere: "claranet-group-limited" });
     expect(societes.societes["claranet-group-limited"]).toMatchObject({
@@ -4129,13 +4125,11 @@ describe("the companies' referential, version 0.15, lot 11 (three documents set 
     expect(registre).not.toMatch(
       /écartés tant qu'ils n'ont pas leur fiche : le registre danois \(CVR\), le registre bulgare,/,
     );
-    // The sheet 58 carries the owner's decision of 10/12/2026 for a document that a robots.txt closes to robots.
-    expect(registre).toContain("**Décision du 10/12/2026 (réponse du propriétaire à la question à cliquer du lot 11");
-    // Who did what is the same everywhere: downloaded by the owner, read by hand, never by a robot.
-    expect(registre).toContain("téléchargés à la main par le propriétaire et posés dans `entrees`");
-    expect(readFileSync("docs/methode.md", "utf8")).toContain(
-      "téléchargés à la main par le propriétaire et lus un à un",
-    );
+    // The sheet 58 carries the project's decision of 10/12/2026 for a document that a robots.txt closes to robots.
+    expect(registre).toContain("**Décision du 10/12/2026 (réponse du projet du lot 11");
+    // Who did what is the same everywhere: downloaded by hand, read by hand, never by a robot.
+    expect(registre).toContain("téléchargés à la main et posés dans `entrees`");
+    expect(readFileSync("docs/methode.md", "utf8")).toContain("téléchargés à la main et lus un à un");
   });
 
   it("has a short sentence in both languages for the three tops, and no name of a person anywhere in the lot", () => {

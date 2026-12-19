@@ -6,7 +6,7 @@
     "edition": 15,
     "periode": "octobre 2026",
     "publiee": "2026-10-20",
-    "releve": "relevé manuel : fichier déposé par le propriétaire le 2026-11-22, lu le 2026-11-22"
+    "releve": "relevé manuel : fichier déposé à la main le 2026-11-22, lu le 2026-11-22"
   },
   "note": "Pour chaque démarche : son nom, son identifiant, son périmètre ministériel, son administration, ses volumes (null quand l'édition n'en donne pas) et le nom de son adresse avec son domaine enregistré. Les notes de la démarche (satisfaction, accessibilité, clarté…) ne sont jamais reprises : Sovermap décrit des dépendances, pas la qualité d'une démarche.",
   "demarches": [
