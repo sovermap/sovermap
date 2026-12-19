@@ -1,7 +1,7 @@
 // The production's workflow, read as text so that a later edit cannot drop a guard silently:
 // the CLI of Vercel never speaks in the public log, the token meets no package but the CLI's two checked files, and
 // the daily run deploys only when the production serves another commit than main's.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploiement.yml", "utf8");
@@ -15,7 +15,7 @@ const tache = (nom: string) => {
 
 describe("the production's workflow", () => {
   it("deploys from main, every day if needed, or by hand; one deployment at a time, never cancelled midway", () => {
-    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n {2}schedule:\n/m);
+    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n(?: {4}[^\n]*\n| {6}[^\n]*\n)* {2}schedule:\n/m);
     expect(workflow).toContain("  workflow_dispatch:\n");
     expect(workflow).toMatch(/^permissions: \{\}$/m);
     expect(workflow).toMatch(/concurrency:\n {2}group: deploiement-production\n {2}cancel-in-progress: false\n/);
@@ -212,6 +212,45 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
     // vercel.json, which is read, never run.
     for (const fichier of ["vercel.ts", "vercel.mts", "vercel.cts", "vercel.js", "vercel.mjs", "vercel.cjs"]) {
       expect(existsSync(fichier), fichier).toBe(false);
+    }
+  });
+
+  // A push to main deploys unless every file of it is under a folder that the site never reads: that list must stay true.
+  it("ignores, on a push, only folders that nothing the build reads imports from", () => {
+    const bloc = /\n {4}paths-ignore:\n((?: {6}- "[^"\n]+"\n)+)/.exec(workflow);
+    expect(bloc).not.toBeNull();
+    const ignores = [...(bloc?.[1] ?? "").matchAll(/- "([^"]+)"/g)].map((m) => m[1] ?? "");
+    expect(ignores).toContain(".github/**");
+    // What the build and the running site read must never be in the list.
+    const lus = ["app", "components", "lib", "public", "referentiels", "pipeline", "scripts/lib", "scripts/design"];
+    for (const lu of [...lus, "package.json", "package-lock.json", "next.config.ts", "vercel.json", "tsconfig.json"]) {
+      const couvert = ignores.filter((p) => {
+        const dossier = p.endsWith("/**") ? p.slice(0, -3) : p;
+        return lu === dossier || lu.startsWith(`${dossier}/`) || p === "*.md";
+      });
+      expect(
+        couvert.filter((p) => p !== "*.md"),
+        lu,
+      ).toEqual([]);
+    }
+    // And nothing the site is made of imports from an ignored folder.
+    const dossiers = ignores.filter((p) => p.endsWith("/**")).map((p) => p.slice(0, -3));
+    const fichiers: string[] = ["next.config.ts"];
+    const parcourir = (dossier: string) => {
+      for (const entree of readdirSync(dossier, { withFileTypes: true })) {
+        const chemin = `${dossier}/${entree.name}`;
+        if (entree.isDirectory()) parcourir(chemin);
+        else if (/\.(?:ts|tsx|mts|mjs|js)$/.test(entree.name)) fichiers.push(chemin);
+      }
+    };
+    for (const d of ["app", "components", "lib"]) parcourir(d);
+    for (const fichier of fichiers) {
+      const texte = readFileSync(fichier, "utf8");
+      for (const d of dossiers) {
+        const echappe = d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const motif = new RegExp(`(?:from|import|require)\\s*\\(?\\s*["'](?:@/|(?:\\.\\./)+|\\./)?${echappe}/`);
+        expect(motif.test(texte), `${fichier} importe de ${d}`).toBe(false);
+      }
     }
   });
 });
