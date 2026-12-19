@@ -56,15 +56,17 @@ describe("who may write an e-mail", () => {
     expect(branche).not.toContain("::notice::");
   });
 
-  it("is called with the flag by the daily and the monthly checks only; the collection's own calls send nothing", () => {
-    const appelants = fichiers.filter((f) => lire(f).includes("alerte.yml") && f !== "alerte.yml");
-    expect(appelants).toEqual(["collecte.yml", "controle-mensuel.yml", "controle-quotidien.yml"]);
+  it("is called with the flag by the daily and the monthly checks and the rotation only; the collection's own calls send nothing", () => {
+    const appelle = (f: string) => /^\s*uses: \S+\/\.github\/workflows\/alerte\.yml\s*$/m.test(lire(f));
+    const appelants = fichiers.filter((f) => f !== "alerte.yml" && appelle(f));
+    expect(appelants).toEqual(["collecte.yml", "controle-mensuel.yml", "controle-quotidien.yml", "rotation.yml"]);
+    expect(lire("rotation.yml").match(/exige_une_main: true/g)).toHaveLength(1);
     expect(lire("collecte.yml")).not.toContain("exige_une_main");
     expect(lire("controle-quotidien.yml").match(/exige_une_main: true/g)).toHaveLength(1);
     expect(lire("controle-mensuel.yml").match(/exige_une_main: true/g)).toHaveLength(1);
     // The freshness check, the copies and the deployment write no e-mail.
     for (const f of ["fraicheur.yml", "copies.yml", "deploiement.yml"]) {
-      expect(lire(f), f).not.toContain("alerte.yml");
+      expect(appelle(f), f).toBe(false);
     }
   });
 

@@ -1179,6 +1179,8 @@ describe("the workflow Rotation", () => {
     expect(a).toMatch(/uses: \S+\/\.github\/workflows\/alerte\.yml\n/);
     expect(a).toContain("objet: ${{ needs.signaler.outputs.objet }}");
     expect(a).toContain("corps: ${{ needs.signaler.outputs.corps }}");
+    // The alert e-mail only goes for what the holder of the account alone can do: this is one.
+    expect(a).toContain("exige_une_main: true");
     // Both jobs that write an issue of their own say it to the job that tells.
     for (const nom of ["reecrire", "verifier"]) {
       expect(tache(nom)).toMatch(/signalee: \$\{\{ steps\.(rotation|cle)\.outputs\.signalee \}\}/);

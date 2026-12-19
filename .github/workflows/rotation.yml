@@ -243,6 +243,8 @@ jobs:
     with:
       objet: ${{ needs.signaler.outputs.objet }}
       corps: ${{ needs.signaler.outputs.corps }}
+      # Only the holder of the account can check or replace the robot's key: the e-mail goes.
+      exige_une_main: true
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
