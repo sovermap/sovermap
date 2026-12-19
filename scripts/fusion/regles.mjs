@@ -196,17 +196,34 @@ const nomReel = (cle, entree) => (typeof entree?.name === "string" ? entree.name
 const CHAMPS_DE_DEPENDANCES = ["dependencies", "optionalDependencies", "peerDependencies"];
 
 /**
- * What an entry needs and what it runs, as one text: the names that it depends on in each of its three lists, its
- * commands (`bin`) and the packages it carries inside its own archive. Two entries that have the same text bring nothing
- * more to the install than one another does.
+ * What an entry brings to the install: the names that it depends on in each of its three lists, the names of its commands
+ * (`bin`; one that is no list of names is kept as a text), and the packages it carries inside its own archive (sorted:
+ * the order of a list says nothing).
  */
-function empreinteDesLiens(entree) {
-  const noms = (champ) => (estUnObjet(entree[champ]) ? Object.keys(entree[champ]).sort() : null);
-  return texte({
-    dependances: Object.fromEntries(CHAMPS_DE_DEPENDANCES.map((champ) => [champ, noms(champ)])),
-    bin: entree.bin ?? null,
-    embarques: [entree.bundleDependencies ?? null, entree.bundledDependencies ?? null],
-  });
+function liensDe(entree) {
+  const noms = (valeur) => new Set(estUnObjet(valeur) ? Object.keys(valeur) : []);
+  const trie = (valeur) => (Array.isArray(valeur) ? [...valeur].sort() : (valeur ?? null));
+  return {
+    dependances: Object.fromEntries(CHAMPS_DE_DEPENDANCES.map((champ) => [champ, noms(entree[champ])])),
+    commandes: noms(entree.bin),
+    commandeBrute: estUnObjet(entree.bin) || entree.bin === undefined ? "" : texte(entree.bin),
+    embarques: texte([trie(entree.bundleDependencies), trie(entree.bundledDependencies)]),
+  };
+}
+
+/**
+ * Does `nouveau` bring nothing more to the install than `ancien` did? Every name of a list, and every name of a command,
+ * was there before (a name that goes away is no harm: a version that drops a dependency is plain); the carried packages
+ * are the same. A path that a command points to is not read: only the names of the commands are.
+ */
+function neAjouteRien(nouveau, ancien) {
+  const contenu = (a, b) => [...a].every((nom) => b.has(nom));
+  return (
+    CHAMPS_DE_DEPENDANCES.every((champ) => contenu(nouveau.dependances[champ], ancien.dependances[champ])) &&
+    contenu(nouveau.commandes, ancien.commandes) &&
+    nouveau.commandeBrute === ancien.commandeBrute &&
+    nouveau.embarques === ancien.embarques
+  );
 }
 
 const NOMBRE = "(?:0|[1-9]\\d*)";
@@ -226,13 +243,25 @@ export function estUnIntervalleSimple(valeur) {
   return typeof valeur === "string" && valeur.length <= 120 && INTERVALLE_SIMPLE.test(valeur);
 }
 
-/** A range that a package of the lock file already writes, as one text: where, for which name, and what it says. */
-const plageEcrite = (champ, dependance, plage) => `${champ}\u0000${dependance}\u0000${plage}`;
+/** The place of a range in a package: the list and the name of the dependency (never the range itself). */
+const placeDeLaPlage = (champ, dependance) => `${champ}\u0000${dependance}`;
+
+/** An alias of npm (« npm:<name>@<range> »): the name that it fetches, and the range. */
+const ALIAS_DE_NPM = new RegExp(`^npm:(${NOM_DE_PAQUET})@(.+)$`);
+
+/**
+ * Is it an alias of npm for a package that the lock file holds, with a plain range (« npm:typescript@>=7 »)? Never an
+ * alias for a name that it does not hold, and never an address, a path or a workspace.
+ */
+function estUnAliasConnu(plage, avantParNom) {
+  const m = ALIAS_DE_NPM.exec(plage);
+  return m !== null && avantParNom.has(m[1]) && estUnIntervalleSimple(m[2]);
+}
 
 /**
  * The packages that a lock file already holds, under any key (the entries of a plain shape only): for each real name, its
- * `versions` (and for each version the dependencies and commands, `empreinteDesLiens`, of the entries that have it) and
- * the ranges that it already writes that are no plain ones (`horsRegle`: a package keeps what it had, never takes a new one).
+ * `versions` (and for each version what the entries that have it bring to the install, `liensDe`) and the places where it
+ * already writes a range that is no plain one (`horsRegle`: a package keeps the places it had, and takes no new one).
  */
 function versionsDuVerrou(paquets) {
   const noms = new Map();
@@ -241,14 +270,12 @@ function versionsDuVerrou(paquets) {
     const nom = nomReel(cle, entree);
     const connu = noms.get(nom) ?? { versions: new Map(), horsRegle: new Set() };
     if (typeof entree.version === "string") {
-      const empreintes = connu.versions.get(entree.version) ?? new Set();
-      empreintes.add(empreinteDesLiens(entree));
-      connu.versions.set(entree.version, empreintes);
+      connu.versions.set(entree.version, [...(connu.versions.get(entree.version) ?? []), liensDe(entree)]);
     }
     for (const champ of CHAMPS_DE_DEPENDANCES) {
       if (!estUnObjet(entree[champ])) continue;
       for (const [dependance, plage] of Object.entries(entree[champ])) {
-        if (!estUnIntervalleSimple(plage)) connu.horsRegle.add(plageEcrite(champ, dependance, plage));
+        if (!estUnIntervalleSimple(plage)) connu.horsRegle.add(placeDeLaPlage(champ, dependance));
       }
     }
     noms.set(nom, connu);
@@ -277,12 +304,14 @@ export function adresseDeLArchive(nom, version) {
  * have it (it has no address and no hash to pin it); one that already was is left as it is. And so is a package that the
  * lock file did not hold under any key before (a patch or a minor version that brings a package of a new name is how a
  * trapped dependency enters), or a new copy of one that it held at a version that jumps from all of its versions.
- * A new or a changed version must not change what it needs and runs: the names of its dependencies (in `dependencies`,
- * `optionalDependencies` and `peerDependencies`), its `bin` and its `bundleDependencies` are those of the version it
- * replaces (for a new copy: of one of the versions of that name from which it steps), and every range that it writes
- * for them is a plain one of the registry (never an address, a path, an alias or a workspace), or the very range that
- * the package already wrote, under the same name and in the same list, in the lock file before (the one peer dependency
- * of this repository's lock file that is an alias is written by its package itself, and stays).
+ * A new or a changed version must add nothing to what it needs and runs: every name of its dependencies (in each of
+ * `dependencies`, `optionalDependencies` and `peerDependencies`) and of its `bin` was in the version it replaces (for a new
+ * copy: in one of the versions of that name from which it steps), so that a dependency that is dropped is plain and one
+ * that is added is not; a path that a command points to may change; its `bundleDependencies` are the same (in any order).
+ * Every range that it writes is a plain one of the registry (never an address, a path, a tag, a workspace), or, in a place
+ * (list and dependency name) where the package already wrote a range that is no plain one, an alias of npm
+ * (« npm:<name>@<range> ») for a package that the lock file holds, with a plain range (the one peer dependency of this
+ * repository's lock file that is an alias is written by its package itself: its text moves with its releases, its place stays).
  */
 function anomalieDeLEntree(cle, x, y, avantParNom) {
   if (!CLE_DE_PAQUET.test(cle)) return "une entrée du verrou n'est pas un paquet de node_modules";
@@ -332,8 +361,8 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
       return "l'archive d'un paquet n'est pas celle de son nom et de sa version";
     }
   }
-  // What it needs: every range that a new or a changed version writes is a plain one, or the very one that the package
-  // already wrote in the lock file before (a peer dependency that is an alias, written by the package itself).
+  // What it needs: every range that a new or a changed version writes is a plain one, or an alias of npm for a package that
+  // the lock file holds, in a place (list and dependency name) where the package already wrote a range that is no plain one.
   if (x === undefined || x.version !== y.version) {
     const gardees = avantParNom.get(nomReel(cle, y))?.horsRegle ?? new Set();
     for (const champ of CHAMPS_DE_DEPENDANCES) {
@@ -343,7 +372,10 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
         return "les dépendances d'un paquet n'ont pas la forme attendue";
       }
       for (const [dependance, plage] of Object.entries(liste)) {
-        if (!estUnIntervalleSimple(plage) && !gardees.has(plageEcrite(champ, dependance, plage))) {
+        if (
+          !estUnIntervalleSimple(plage) &&
+          !(gardees.has(placeDeLaPlage(champ, dependance)) && estUnAliasConnu(plage, avantParNom))
+        ) {
           return "une dépendance d'un paquet n'est pas une version du registre";
         }
       }
@@ -362,11 +394,11 @@ function anomalieDeLEntree(cle, x, y, avantParNom) {
       const genres = [...versions.keys()].map((v) => genreDeMiseAJour(v, y.version));
       return genres.includes("majeure") ? RAISON_MAJEURE : "une version qui n'est pas une version simple";
     }
-    if (!origines.some(([, empreintes]) => empreintes.has(empreinteDesLiens(y)))) {
-      return "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
+    if (!origines.some(([, liens]) => liens.some((ancien) => neAjouteRien(liensDe(y), ancien)))) {
+      return "un paquet ajoute une dépendance ou une commande, ou change les paquets qu'il embarque";
     }
-  } else if (x.version !== y.version && empreinteDesLiens(x) !== empreinteDesLiens(y)) {
-    return "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
+  } else if (x.version !== y.version && !neAjouteRien(liensDe(y), liensDe(x))) {
+    return "un paquet ajoute une dépendance ou une commande, ou change les paquets qu'il embarque";
   }
   if (y.hasInstallScript === true && x?.hasInstallScript !== true)
     return "un paquet nouveau a un script d'installation";
@@ -446,9 +478,9 @@ export function manifesteSeulementMisAJour(avant, apres) {
  * its title, its text or its commit message, which are words of third parties). `ok` only for a corrective or minor
  * update that touches package.json and package-lock.json alone and whose every changed entry of the lock file is a plain
  * one (`anomalieDeLEntree`): a package of the registry, at the address of its name and version, with no new install
- * script, no package carried inside another's archive, no package of a new name, and the same dependency names, commands
- * and carried packages as the version it replaces, every range a plain one (or one that the package already wrote).
- * `collecte`: it changes a package the collection runs on.
+ * script, no package carried inside another's archive, no package of a new name, no dependency or command that the
+ * version it replaces did not have (dropping one is plain), the same carried packages, and every range a plain one (or the
+ * alias of npm that the package already wrote in that place). `collecte`: it changes a package the collection runs on.
  * `fichiers`: the names of the changed files; `manifeste`, `verrou`: { avant, apres } as parsed.
  */
 export function examinerMiseAJour({ fichiers, manifeste, verrou }) {

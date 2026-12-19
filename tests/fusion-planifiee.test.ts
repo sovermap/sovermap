@@ -804,8 +804,8 @@ describe("what an update of Dependabot changes, read from its files", () => {
     ).toBe(RAISON_MAJEURE);
   });
 
-  it("keeps what a changed version needs and runs: the same dependency names, commands and carried packages", () => {
-    const lien = "un paquet change ses dépendances, ses commandes ou les paquets qu'il embarque";
+  it("adds nothing to what a changed version needs and runs: no dependency name, no command name, the same carried packages", () => {
+    const lien = "un paquet ajoute une dépendance ou une commande, ou change les paquets qu'il embarque";
     const hy = (version: string, extra: Record<string, unknown> = {}) => ({
       version,
       resolved: adresseDeLArchive("hyparquet", version),
@@ -824,34 +824,60 @@ describe("what an update of Dependabot changes, read from its files", () => {
       ),
     ).toMatchObject({ ok: true });
     expect(pas({ bin: { h: "bin/h.js" } }, { bin: { h: "bin/h.js" } })).toMatchObject({ ok: true });
-    // A name that is added, removed or replaced, or that moves from one list to another: refused.
+    // A name that goes away is no harm: a version may drop dependencies, in each of the three lists.
+    for (const [avantExtra, apresExtra] of [
+      [{ dependencies: { a: "^1.0.0" } }, {}],
+      [{ dependencies: { a: "^1.0.0", b: "^1.0.0" } }, { dependencies: { a: "^1.0.1" } }],
+      [{ optionalDependencies: { a: "^1.0.0" } }, {}],
+      [{ peerDependencies: { a: "^1.0.0" } }, {}],
+      [{ dependencies: { a: "^1.0.0" }, peerDependencies: { c: "^1.0.0" } }, { peerDependencies: { c: "^1.0.0" } }],
+    ] as const) {
+      expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
+        ok: true,
+      });
+    }
+    // A command that goes away, a path of a command that moves, a list of carried packages in another order: plain too.
+    for (const [avantExtra, apresExtra] of [
+      [{ bin: { h: "bin/h.js" } }, {}],
+      [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/autre.js" } }],
+      [{ bin: { h: "bin/h.js", g: "bin/g.js" } }, { bin: { g: "bin/g.js" } }],
+      [{ bundleDependencies: ["a", "b"] }, { bundleDependencies: ["b", "a"] }],
+      [{ bundledDependencies: ["b", "a"] }, { bundledDependencies: ["a", "b"] }],
+      [{ bundleDependencies: true }, { bundleDependencies: true }],
+    ] as const) {
+      expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
+        ok: true,
+      });
+    }
+    // A name that is added or replaced, or that moves from one list to another: refused.
     for (const [avantExtra, apresExtra] of [
       [{}, { dependencies: { a: "^1.0.0" } }],
-      [{ dependencies: { a: "^1.0.0" } }, {}],
       [{ dependencies: { a: "^1.0.0" } }, { dependencies: { a: "^1.0.0", b: "^1.0.0" } }],
       [{ dependencies: { a: "^1.0.0" } }, { dependencies: { b: "^1.0.0" } }],
       [{ dependencies: { a: "^1.0.0" } }, { optionalDependencies: { a: "^1.0.0" } }],
       [{ optionalDependencies: { a: "^1.0.0" } }, { dependencies: { a: "^1.0.0" } }],
       [{}, { optionalDependencies: { a: "^1.0.0" } }],
       [{}, { peerDependencies: { a: "^1.0.0" } }],
-      [{ peerDependencies: { a: "^1.0.0" } }, {}],
+      [{ peerDependencies: { a: "^1.0.0" } }, { peerDependencies: { a: "^1.0.0", b: "^1.0.0" } }],
     ] as const) {
       expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
         ok: false,
         raison: lien,
       });
     }
-    // A command that is added, removed or changed, and the packages that it carries inside its archive.
+    // A command name that is added, and the packages that it carries inside its archive that change.
     for (const [avantExtra, apresExtra] of [
       [{}, { bin: { h: "bin/h.js" } }],
-      [{ bin: { h: "bin/h.js" } }, {}],
-      [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/autre.js" } }],
       [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/h.js", plus: "bin/plus.js" } }],
+      [{ bin: { h: "bin/h.js" } }, { bin: { autre: "bin/h.js" } }],
+      [{ bin: { h: "bin/h.js" } }, { bin: "bin/h.js" }],
+      [{ bin: "bin/h.js" }, { bin: "bin/autre.js" }],
       [{}, { bundleDependencies: ["a"] }],
       [{}, { bundleDependencies: true }],
       [{}, { bundledDependencies: ["a"] }],
       [{ bundleDependencies: ["a"] }, {}],
       [{ bundleDependencies: ["a"] }, { bundleDependencies: ["a", "b"] }],
+      [{ bundleDependencies: ["a", "b"] }, { bundleDependencies: ["a"] }],
     ] as const) {
       expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
         ok: false,
@@ -924,7 +950,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
     for (const autre of [...pasPlats, 42, null, undefined, ["1.0.0"], {}, " 1.0.0", "1.0.0 ", "1.0.0  - 2.0.0"]) {
       expect(estUnIntervalleSimple(autre), String(autre)).toBe(false);
     }
-    // A new copy of a package that the lock file held brings what that one had, and nothing else.
+    // A new copy of a package that the lock file held brings nothing that one did not have (it may bring less).
     const avecDeps = (extra: Record<string, unknown>) =>
       verrou({
         "node_modules/a": entree("1.0.0"),
@@ -942,8 +968,8 @@ describe("what an update of Dependabot changes, read from its files", () => {
     const copieAvec = (copie: Record<string, unknown>) => refuse(apresAvecDeps(copie), { verrouAvant: avecDeps({}) });
     expect(copieAvec({ dependencies: { a: "^1.0.0" } })).toMatchObject({ ok: true });
     expect(copieAvec({ dependencies: { a: "^1.0.0" }, version: "1.35.0" })).toMatchObject({ ok: true });
+    expect(copieAvec({})).toMatchObject({ ok: true }); // a copy that drops the dependency
     for (const copie of [
-      {},
       { dependencies: { a: "^1.0.0", b: "^1.0.0" } },
       { dependencies: { b: "^1.0.0" } },
       { optionalDependencies: { a: "^1.0.0" } },
@@ -961,19 +987,117 @@ describe("what an update of Dependabot changes, read from its files", () => {
       changementsDuVerrou(avecDeps({}), apresAvecDeps({ dependencies: { b: "^1.0.0" } })).find((l) => l.ajoute)
         ?.anomalie,
     ).toBe(lien);
-    // A range that is no plain one but that the package itself already wrote, under the same name and in the same list,
-    // stays (a peer dependency that is an alias, as one package of this repository's lock file has): never a new one.
-    const alias = { peerDependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } };
-    expect(pas(alias, alias)).toMatchObject({ ok: true });
-    for (const apresExtra of [
-      { peerDependencies: { natif: "npm:typescript@>=8.0.0" } },
-      { peerDependencies: { autre: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } },
-      { dependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta" } },
-      { peerDependencies: { natif: "npm:typescript@>=7.1.0 || >=7.1.0-beta", b: "github:exemple/b" } },
-    ]) {
-      expect(pas(alias, apresExtra), JSON.stringify(apresExtra)).toMatchObject({ ok: false });
+    // The real example of a package that drops a dependency: @swc/helpers 0.5.23 to 0.5.24 no longer needs tslib.
+    const swc = (version: string, extra: Record<string, unknown>) => ({
+      version,
+      resolved: adresseDeLArchive("@swc/helpers", version),
+      integrity: `sha512-${version}`,
+      ...extra,
+    });
+    const avecSwc = (version: string, extra: Record<string, unknown>) =>
+      verrou({
+        "node_modules/@swc/helpers": swc(version, extra),
+        "node_modules/tslib": entree("2.8.1"),
+        "node_modules/next": entree("16.5.2"),
+      });
+    const swcAvant = avecSwc("0.5.23", { dependencies: { tslib: "^2.8.0" } });
+    expect(refuse(avecSwc("0.5.24", {}), { verrouAvant: swcAvant })).toMatchObject({ ok: true, genre: "corrective" });
+    expect(refuse(avecSwc("0.5.24", { dependencies: { tslib: "^2.8.1" } }), { verrouAvant: swcAvant })).toMatchObject({
+      ok: true,
+    });
+    // The same update that adds a name stays refused, and so does one that swaps tslib for another package.
+    for (const dependencies of [{ tslib: "^2.8.0", nouveau: "^1.0.0" }, { nouveau: "^1.0.0" }]) {
+      expect(
+        refuse(avecSwc("0.5.24", { dependencies }), { verrouAvant: swcAvant }),
+        JSON.stringify(dependencies),
+      ).toMatchObject({ ok: false, raison: lien });
     }
-    expect(pas({}, alias)).toMatchObject({ ok: false });
+    // The real example of a peer dependency that is an alias: typescript-estree writes « @typescript/native » as an alias of
+    // typescript, and the text of that range moves with the releases of TypeScript (never its place, never its form).
+    const natif = "npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev";
+    const estree = (version: string, peers: Record<string, string>) => ({
+      version,
+      resolved: adresseDeLArchive("@typescript-eslint/typescript-estree", version),
+      integrity: `sha512-${version}`,
+      peerDependencies: peers,
+    });
+    const avecEstree = (version: string, peers: Record<string, string>) =>
+      verrou({
+        "node_modules/@typescript-eslint/typescript-estree": estree(version, peers),
+        "node_modules/typescript": entree("6.0.3"),
+        "node_modules/next": entree("16.5.2"),
+      });
+    const estreeAvant = avecEstree("8.50.0", { "@typescript/native": natif, typescript: ">=4.8.4 <6.1.0" });
+    const estreeApres = (peers: Record<string, string>) =>
+      refuse(avecEstree("8.50.1", peers), { verrouAvant: estreeAvant });
+    const typescript = ">=4.8.4 <6.1.0";
+    // The same text, and a text that moved with TypeScript 7.1: plain.
+    expect(estreeApres({ "@typescript/native": natif, typescript })).toMatchObject({ ok: true });
+    expect(
+      estreeApres({
+        "@typescript/native": "npm:typescript@>=7.2.0-dev.20270105.1 || >=7.2.0-beta <7.2.0-dev",
+        typescript,
+      }),
+    ).toMatchObject({ ok: true });
+    expect(estreeApres({ "@typescript/native": "npm:typescript@^7.2.0", typescript })).toMatchObject({ ok: true });
+    // An alias for another package that the lock file holds is still the same place and the same form.
+    expect(estreeApres({ "@typescript/native": "npm:next@^16.5.0", typescript })).toMatchObject({ ok: true });
+    // Refused: a target that the lock file does not hold, one that is not a plain range, an address of any kind, and a
+    // place that the package did not write before (another name, another list).
+    for (const [nom, peers] of [
+      ["a name that the lock file does not hold", { "@typescript/native": "npm:inconnu@^1.0.0", typescript }],
+      ["an alias with no range", { "@typescript/native": "npm:typescript@", typescript }],
+      ["an alias with no name", { "@typescript/native": "npm:@^1.0.0", typescript }],
+      [
+        "an alias of an address",
+        { "@typescript/native": "npm:typescript@git+https://exemple.invalid/t.git", typescript },
+      ],
+      ["an alias of a file", { "@typescript/native": "npm:typescript@file:../t", typescript }],
+      ["an alias of a tag", { "@typescript/native": "npm:typescript@latest", typescript }],
+      ["an alias that goes elsewhere", { "@typescript/native": `${natif}\nnpm:inconnu@1`, typescript }],
+      ["a git address", { "@typescript/native": "git+https://exemple.invalid/t.git", typescript }],
+      ["a github address", { "@typescript/native": "github:exemple/t", typescript }],
+      ["an http address", { "@typescript/native": "http://exemple.invalid/t.tgz", typescript }],
+      ["an https address", { "@typescript/native": "https://exemple.invalid/t.tgz", typescript }],
+      ["a file", { "@typescript/native": "file:../t", typescript }],
+      ["a link", { "@typescript/native": "link:../t", typescript }],
+      ["a workspace", { "@typescript/native": "workspace:*", typescript }],
+      ["a tag", { "@typescript/native": "latest", typescript }],
+      ["an alias in another name", { "@typescript/autre": natif, typescript }],
+      ["an alias in the place of a plain range", { "@typescript/native": natif, typescript: natif }],
+    ] as const) {
+      expect(estreeApres({ ...peers }), nom).toMatchObject({
+        ok: false,
+        raison: "une dépendance d'un paquet n'est pas une version du registre",
+      });
+    }
+    // The same alias in another list, or in a package that wrote none, is a place that is new.
+    const dansUneAutreListe = (champ: string) =>
+      refuse(
+        verrou({
+          "node_modules/@typescript-eslint/typescript-estree": {
+            ...estree("8.50.1", { typescript }),
+            [champ]: { "@typescript/native": natif },
+          },
+          "node_modules/typescript": entree("6.0.3"),
+          "node_modules/next": entree("16.5.2"),
+        }),
+        { verrouAvant: estreeAvant },
+      );
+    for (const champ of ["dependencies", "optionalDependencies"]) {
+      expect(dansUneAutreListe(champ), champ).toMatchObject({
+        ok: false,
+        raison: "une dépendance d'un paquet n'est pas une version du registre",
+      });
+    }
+    const alias = { peerDependencies: { natif: "npm:next@^16.0.0" } };
+    const horsDuRegistre = "une dépendance d'un paquet n'est pas une version du registre";
+    expect(pas(alias, alias)).toMatchObject({ ok: true });
+    expect(pas(alias, { peerDependencies: { natif: "npm:inconnu@^1.0.0" } })).toMatchObject({
+      ok: false,
+      raison: horsDuRegistre,
+    });
+    expect(pas({}, alias)).toMatchObject({ ok: false, raison: horsDuRegistre });
     // The lock file of this very repository holds plain ranges, but for a handful of peer dependencies that are aliases.
     const reel = JSON.parse(readFileSync("package-lock.json", "utf8")) as Verrou;
     const horsRegle: string[] = [];
