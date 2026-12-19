@@ -7,6 +7,7 @@ import {
   ATTENTE_AVANT_RATTRAPAGE_HEURES,
   adresseDeLArchive,
   AUTEUR_DES_MISES_A_JOUR,
+  CHAMPS_CONNUS,
   changementsDuVerrou,
   nomDansLAdresse,
   CONTROLES_EXIGES,
@@ -842,7 +843,6 @@ describe("what an update of Dependabot changes, read from its files", () => {
       [{ bin: { h: "bin/h.js" } }, { bin: { h: "bin/autre.js" } }],
       [{ bin: { h: "bin/h.js", g: "bin/g.js" } }, { bin: { g: "bin/g.js" } }],
       [{ bundleDependencies: ["a", "b"] }, { bundleDependencies: ["b", "a"] }],
-      [{ bundledDependencies: ["b", "a"] }, { bundledDependencies: ["a", "b"] }],
       [{ bundleDependencies: true }, { bundleDependencies: true }],
     ] as const) {
       expect(pas({ ...avantExtra }, { ...apresExtra }), JSON.stringify([avantExtra, apresExtra])).toMatchObject({
@@ -874,7 +874,6 @@ describe("what an update of Dependabot changes, read from its files", () => {
       [{ bin: "bin/h.js" }, { bin: "bin/autre.js" }],
       [{}, { bundleDependencies: ["a"] }],
       [{}, { bundleDependencies: true }],
-      [{}, { bundledDependencies: ["a"] }],
       [{ bundleDependencies: ["a"] }, {}],
       [{ bundleDependencies: ["a"] }, { bundleDependencies: ["a", "b"] }],
       [{ bundleDependencies: ["a", "b"] }, { bundleDependencies: ["a"] }],
@@ -1040,11 +1039,14 @@ describe("what an update of Dependabot changes, read from its files", () => {
       }),
     ).toMatchObject({ ok: true });
     expect(estreeApres({ "@typescript/native": "npm:typescript@^7.2.0", typescript })).toMatchObject({ ok: true });
-    // An alias for another package that the lock file holds is still the same place and the same form.
-    expect(estreeApres({ "@typescript/native": "npm:next@^16.5.0", typescript })).toMatchObject({ ok: true });
-    // Refused: a target that the lock file does not hold, one that is not a plain range, an address of any kind, and a
-    // place that the package did not write before (another name, another list).
+    // Refused: a target that the lock file does not hold, one that the place did not alias before (though the lock file holds
+    // it), one that is not a plain range, an address of any kind, and a place that the package did not write before
+    // (another name, another list).
     for (const [nom, peers] of [
+      [
+        "a package that the lock file holds but that the place did not alias",
+        { "@typescript/native": "npm:next@^16.5.0", typescript },
+      ],
       ["a name that the lock file does not hold", { "@typescript/native": "npm:inconnu@^1.0.0", typescript }],
       ["an alias with no range", { "@typescript/native": "npm:typescript@", typescript }],
       ["an alias with no name", { "@typescript/native": "npm:@^1.0.0", typescript }],
@@ -1098,6 +1100,15 @@ describe("what an update of Dependabot changes, read from its files", () => {
       raison: horsDuRegistre,
     });
     expect(pas({}, alias)).toMatchObject({ ok: false, raison: horsDuRegistre });
+    // The place keeps its own targets: another package that the lock file holds is refused, and so is any alias in a place
+    // whose old range was an address (it has no target to keep).
+    expect(pas(alias, { peerDependencies: { natif: "npm:hyparquet@^1.0.0" } })).toMatchObject({
+      ok: false,
+      raison: horsDuRegistre,
+    });
+    const adresse = { peerDependencies: { natif: "github:exemple/natif" } };
+    expect(pas(adresse, adresse)).toMatchObject({ ok: false, raison: horsDuRegistre });
+    expect(pas(adresse, alias)).toMatchObject({ ok: false, raison: horsDuRegistre });
     // The lock file of this very repository holds plain ranges, but for a handful of peer dependencies that are aliases.
     const reel = JSON.parse(readFileSync("package-lock.json", "utf8")) as Verrou;
     const horsRegle: string[] = [];
@@ -1111,6 +1122,212 @@ describe("what an update of Dependabot changes, read from its files", () => {
       }
     }
     expect(horsRegle.length, horsRegle.join("\n")).toBeLessThanOrEqual(5);
+  });
+
+  it("reads an install script and the flags as npm does, refuses a field that no entry of the lock file carries", () => {
+    const hy = (version: string, extra: Record<string, unknown> = {}) => ({
+      version,
+      resolved: adresseDeLArchive("hyparquet", version),
+      integrity: `sha512-${version}`,
+      ...extra,
+    });
+    const pas = (avantExtra: Record<string, unknown>, apresExtra: Record<string, unknown>) =>
+      refuseSurEntree("node_modules/hyparquet", hy("1.34.2", avantExtra), hy("1.35.0", apresExtra));
+    const forme = "une entrée du verrou n'a pas la forme attendue";
+    // (a) npm reads « hasInstallScript » as true or false: any other value is refused, never read as no script.
+    expect(pas({}, { hasInstallScript: true })).toMatchObject({
+      ok: false,
+      raison: "un paquet nouveau a un script d'installation",
+    });
+    for (const valeur of [1, "true", "false", "", "0", {}, [], [true], null, 0, -1]) {
+      expect(pas({}, { hasInstallScript: valeur }), JSON.stringify(valeur)).toMatchObject({ ok: false, raison: forme });
+      expect(pas({ hasInstallScript: valeur }, { hasInstallScript: true }), JSON.stringify(valeur)).toMatchObject({
+        ok: false,
+        raison: forme,
+      });
+    }
+    expect(pas({}, { hasInstallScript: false })).toMatchObject({ ok: true });
+    expect(pas({ hasInstallScript: true }, { hasInstallScript: true })).toMatchObject({ ok: true });
+    expect(pas({ hasInstallScript: true }, {})).toMatchObject({ ok: true });
+    // The same for a new copy, and the lines say it.
+    const copie = "node_modules/next/node_modules/hyparquet";
+    for (const valeur of [1, "true", {}]) {
+      expect(
+        refuse(avecEntree(copie, hy("1.34.2", { hasInstallScript: valeur }))),
+        JSON.stringify(valeur),
+      ).toMatchObject({
+        ok: false,
+        raison: forme,
+      });
+    }
+    expect(
+      changementsDuVerrou(avant, avecEntree(copie, hy("1.34.2", { hasInstallScript: true }))).find((l) => l.ajoute),
+    ).toMatchObject({ scriptApres: true, anomalie: "un paquet nouveau a un script d'installation" });
+
+    // (b) A field that no entry of the lock file carries: refused, on a changed version, on a new copy and on a flag-only move.
+    for (const champ of [
+      "deprecated",
+      "scripts",
+      "bundledDependencies",
+      "extraneous",
+      "gitHead",
+      "exports",
+      "main",
+      "private",
+      "_id",
+    ]) {
+      expect(pas({}, { [champ]: "x" }), champ).toMatchObject({
+        ok: false,
+        raison: "une entrée du verrou a un champ inconnu",
+      });
+      expect(refuse(avecEntree(copie, hy("1.34.2", { [champ]: "x" }))), champ).toMatchObject({
+        ok: false,
+        raison: "une entrée du verrou a un champ inconnu",
+      });
+      expect(pas({ [champ]: "x" }, { [champ]: "x" }), champ).toMatchObject({
+        ok: false,
+        raison: "une entrée du verrou a un champ inconnu",
+      });
+    }
+    // The fields that the lock file of this repository carries are plain, and so is the key's own name.
+    for (const [champ, valeur] of [
+      ["engines", { node: ">=20" }],
+      ["funding", { type: "github", url: "https://exemple.invalid/f" }],
+      ["license", "MIT"],
+      ["workspaces", ["packages/*"]],
+      ["name", "hyparquet"],
+    ] as const) {
+      expect(pas({ [champ]: valeur }, { [champ]: valeur }), champ).toMatchObject({ ok: true });
+    }
+    // Every field of every entry of this repository's own lock file is one of them.
+    const reel = JSON.parse(readFileSync("package-lock.json", "utf8")) as Verrou;
+    const champsDuVerrou = new Set<string>();
+    for (const [cle, e] of Object.entries(reel.packages ?? {})) {
+      if (cle !== "" && e !== null) for (const champ of Object.keys(e)) champsDuVerrou.add(champ);
+    }
+    expect([...champsDuVerrou].filter((champ) => !CHAMPS_CONNUS.has(champ))).toEqual([]);
+
+    // (c) The platforms of a changed version are the same or narrower: a list may shrink, and one that was not named may be named.
+    for (const champ of ["os", "cpu", "libc"]) {
+      for (const [avantExtra, apresExtra] of [
+        [{ [champ]: ["linux", "darwin"] }, { [champ]: ["linux"] }],
+        [{ [champ]: ["linux"] }, { [champ]: ["linux"] }],
+        [{ [champ]: ["linux"] }, { [champ]: [] }],
+        [{}, { [champ]: ["linux"] }],
+        [{}, {}],
+      ] as [Record<string, unknown>, Record<string, unknown>][]) {
+        expect(pas(avantExtra, apresExtra), `${champ} ${JSON.stringify([avantExtra, apresExtra])}`).toMatchObject({
+          ok: true,
+        });
+      }
+      for (const [avantExtra, apresExtra] of [
+        [{ [champ]: ["linux"] }, { [champ]: ["linux", "win32"] }],
+        [{ [champ]: ["linux"] }, { [champ]: ["win32"] }],
+        [{ [champ]: ["linux"] }, {}],
+        [{ [champ]: ["!win32"] }, { [champ]: ["linux"] }],
+        [{ [champ]: [] }, { [champ]: ["linux"] }],
+      ] as [Record<string, unknown>, Record<string, unknown>][]) {
+        expect(pas(avantExtra, apresExtra), `${champ} ${JSON.stringify([avantExtra, apresExtra])}`).toMatchObject({
+          ok: false,
+          raison: "un paquet ajoute une dépendance ou une commande, ou change les paquets qu'il embarque",
+        });
+      }
+      for (const mauvaise of ["linux", [1], [["linux"]], { 0: "linux" }, null]) {
+        expect(pas({}, { [champ]: mauvaise }), `${champ} ${JSON.stringify(mauvaise)}`).toMatchObject({
+          ok: false,
+          raison: forme,
+        });
+      }
+    }
+
+    // (d) The flags of the graph are the same on a changed version, and real booleans.
+    for (const champ of ["dev", "optional", "devOptional", "peer"]) {
+      expect(pas({ [champ]: true }, { [champ]: true }), champ).toMatchObject({ ok: true });
+      expect(pas({ [champ]: false }, {}), champ).toMatchObject({ ok: true });
+      for (const [avantExtra, apresExtra] of [
+        [{ [champ]: true }, {}],
+        [{}, { [champ]: true }],
+        [{ [champ]: false }, { [champ]: true }],
+      ] as [Record<string, unknown>, Record<string, unknown>][]) {
+        expect(pas(avantExtra, apresExtra), `${champ} ${JSON.stringify([avantExtra, apresExtra])}`).toMatchObject({
+          ok: false,
+          raison: "un paquet ajoute une dépendance ou une commande, ou change les paquets qu'il embarque",
+        });
+      }
+      for (const mauvaise of ["true", 1, {}, null]) {
+        expect(pas({}, { [champ]: mauvaise }), `${champ} ${JSON.stringify(mauvaise)}`).toMatchObject({
+          ok: false,
+          raison: forme,
+        });
+      }
+      // Where the package is needed may still move on its own, with no new version (the graph moved).
+      expect(
+        refuseSurEntree(
+          "node_modules/a",
+          { ...hy("1.0.0"), resolved: adresseDeLArchive("a", "1.0.0"), [champ]: true },
+          { ...hy("1.0.0"), resolved: adresseDeLArchive("a", "1.0.0") },
+        ),
+      ).toMatchObject({ ok: true });
+    }
+
+    // (e) The marks of the peer dependencies: the names that are kept keep their mark; a mark may go away, none comes.
+    const avecMarque = { peerDependencies: { a: "^1.0.0" }, peerDependenciesMeta: { a: { optional: true } } };
+    expect(pas(avecMarque, avecMarque)).toMatchObject({ ok: true });
+    expect(pas(avecMarque, { peerDependencies: { a: "^1.0.0" } })).toMatchObject({ ok: true });
+    for (const apresExtra of [
+      { peerDependencies: { a: "^1.0.0" }, peerDependenciesMeta: { a: { optional: false } } },
+      { peerDependencies: { a: "^1.0.0" }, peerDependenciesMeta: { a: { optional: true }, b: { optional: true } } },
+    ]) {
+      expect(pas(avecMarque, apresExtra), JSON.stringify(apresExtra)).toMatchObject({ ok: false });
+    }
+    expect(pas({ peerDependencies: { a: "^1.0.0" } }, avecMarque)).toMatchObject({ ok: false });
+    for (const mauvaise of ["x", ["a"], { a: true }, { a: null }, { a: "optional" }]) {
+      expect(pas({}, { peerDependenciesMeta: mauvaise }), JSON.stringify(mauvaise)).toMatchObject({
+        ok: false,
+        raison: forme,
+      });
+    }
+
+    // (f) A command is compared by its names only when `bin` is an object; a text, a list or null is compared whole.
+    expect(pas({ bin: "bin/h.js" }, { bin: "bin/h.js" })).toMatchObject({ ok: true });
+    expect(pas({ bin: ["h"] }, { bin: ["h"] })).toMatchObject({ ok: true });
+    expect(pas({ bin: null }, { bin: null })).toMatchObject({ ok: true });
+    for (const [avantExtra, apresExtra] of [
+      [{ bin: "bin/h.js" }, { bin: "bin/autre.js" }],
+      [{ bin: ["h"] }, { bin: ["autre"] }],
+      [{ bin: ["h"] }, { bin: ["h", "g"] }],
+      [{ bin: null }, { bin: { h: "bin/h.js" } }],
+      [{ bin: { h: "bin/h.js" } }, { bin: ["h"] }],
+      [{ bin: "bin/h.js" }, {}],
+    ] as [Record<string, unknown>, Record<string, unknown>][]) {
+      expect(pas(avantExtra, apresExtra), JSON.stringify([avantExtra, apresExtra])).toMatchObject({ ok: false });
+    }
+    // A new copy brings no more than an entry of that package had: platforms, flags and marks too.
+    const copieDe = (origine: Record<string, unknown>, nouvelle: Record<string, unknown>) =>
+      refuse(
+        verrou({
+          "node_modules/hyparquet": entree("1.35.0", origine),
+          "node_modules/next": entree("16.5.2"),
+          "node_modules/next/node_modules/hyparquet": entree("1.34.2", nouvelle),
+        }),
+        {
+          verrouAvant: verrou({
+            "node_modules/hyparquet": entree("1.34.2", origine),
+            "node_modules/next": entree("16.5.2"),
+          }),
+        },
+      );
+    expect(copieDe({ os: ["linux", "darwin"] }, { os: ["linux"] })).toMatchObject({ ok: true });
+    expect(copieDe({ os: ["linux"] }, { os: ["linux"], dev: true })).toMatchObject({ ok: false });
+    expect(copieDe({ dev: true }, { dev: true })).toMatchObject({ ok: true });
+    expect(copieDe({ os: ["linux"] }, { os: ["linux", "win32"] })).toMatchObject({ ok: false });
+    expect(copieDe({ os: ["linux"] }, {})).toMatchObject({ ok: false });
+    expect(
+      copieDe(
+        { peerDependencies: { a: "^1" }, peerDependenciesMeta: { a: { optional: true } } },
+        { peerDependencies: { a: "^1" }, peerDependenciesMeta: { a: { optional: false } } },
+      ),
+    ).toMatchObject({ ok: false });
   });
 
   it("refuses a key that leaves node_modules or that no package has, whatever it holds", () => {
