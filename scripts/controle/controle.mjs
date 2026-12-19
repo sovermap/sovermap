@@ -340,7 +340,7 @@ async function tailleDuDepot() {
     await signaler(TITRES.donnees, [
       "Le dépôt a dépassé 70 % du repère de 1 Go de GitHub, la branche donnees comprise.",
       "GitHub recommande de rester sous 1 Go et, très fortement, sous 5 Go ; au-delà, son support peut demander une correction. Rien ne s'arrête à ce repère, et le site continue.",
-      "Le robot n'a aucun geste automatique qui se défasse pour la taille d'une branche : seule une réécriture de donnees la réduit, et elle ne se défait pas.",
+      "La rotation de la branche donnees (workflow Rotation) la réduit seule dès 400 Mo : si le dépôt pèse déjà plus de 70 % du repère, elle ne s'est pas faite, et son issue dit pourquoi.",
     ]);
   } else if (niveau === "moitie") {
     await signaler(TITRES.donnees, [
