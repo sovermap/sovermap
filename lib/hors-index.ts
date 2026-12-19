@@ -1,6 +1,6 @@
 // The pages kept out of the engines' indexes because they name the publisher: by their
 // meta robots (lib/referencement.ts, metadonneesTexte) and, once indexing opens, by an X-Robots-Tag header as well
-// (next.config.ts), which a crawler reads before any byte of the page (the fresh review of PR 16). A test checks that
+// (next.config.ts), which a crawler reads before any byte of the page. A test checks that
 // the list equals the text pages marked horsIndex. No import: next.config.ts reads it.
 export const CHEMINS_HORS_INDEX: readonly string[] = ["/mentions-legales", "/en/mentions-legales"];
 

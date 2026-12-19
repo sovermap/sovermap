@@ -1,4 +1,4 @@
-// The detailed statement of who controls a company, in English (chantier 6, F.3): every statement of the referential has its
+// The detailed statement of who controls a company, in English: every statement of the referential has its
 // translation, which keeps every figure and every date, and is read whole by the pages.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

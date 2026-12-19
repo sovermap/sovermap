@@ -1,20 +1,20 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// The weight budget of each family of pages (chantier 5, H.3): what a visitor's browser receives for the code of the page
+// The weight budget of each family of pages: what a visitor's browser receives for the code of the page
 // (scripts, style sheet, fonts, images), counted as it travels (compressed), until the page is settled (network idle, the
 // globe's live scene ready or kept static). A change that makes a family heavier than its budget fails the CI: the page is
 // then lightened, or the budget is raised in the same pull request, with its reason (journal-design.md). The data a page
 // shows (its document, the JSON it fetches) depends on the day's data, not on the code: it is measured on the real site
 // (Lighthouse, journal-design.md), not here on the made-up state.
 //
-// The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a
-// new icon). Sizes are in thousands of bytes (ko). The style sheet budget rose from 11 to 12.5 ko on 12/12/2026 (Brume
+// The budgets are the measured weights of 10/12/2026 with a margin of about 8 % (the next chunk of a library, a new
+// icon). Sizes are in thousands of bytes (ko). The style sheet budget rose from 11 to 12.5 ko on 12/12/2026 (Brume
 // geste: 11.6 ko measured, 10.0 before; the finish of the plates, keys, rules and the pointer light, no new request).
-// The journal's font budget rose from 50 to 65 ko on 14/12/2026 (chantier 7, E.2): the figures' font is preloaded on
-// every page, so that no page changes after its first paint.
-// The style sheet budget rose from 12.5 to 14.5 ko on 17/12/2026 (chantier 8, E.4; one style sheet for every family): the owner's choices for the home
-// (the way in, the arrows), the menu (a bar with its column of keys, a full-screen panel) and the map of the territories
-// (round medallions, compact controls) measured 13.9 ko in every family.
+// The journal's font budget rose from 50 to 65 ko on 14/12/2026: the figures' font is preloaded on every page, so
+// that no page changes after its first paint. The style sheet budget rose from 12.5 to 14.5 ko on 17/12/2026 (one
+// style sheet for every family): the choices for the home (the way in, the arrows), the menu (a bar with its column
+// of keys, a full-screen panel) and the map of the territories (round medallions, compact controls) measured 13.9 ko
+// in every family.
 
 type Budget = { js: number; css: number; polices: number; images: number };
 // Fonts: the two weights of the monospace are preloaded on every page since 16/12/2026 (app/fonts.ts).

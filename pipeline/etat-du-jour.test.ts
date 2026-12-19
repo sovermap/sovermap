@@ -398,7 +398,7 @@ describe("the records of a day", () => {
   });
 
   it("reads a failed control as a missed one, and compares what serves a name on its whole layer (B.6)", () => {
-    // The second review of B.6. A name of 22 networks, its last one in another AS, beyond the 20 a record keeps.
+    // A name of 22 networks, its last one in another AS, beyond the 20 a record keeps.
     const WEB = "www.ministere.example";
     const mesure: MesureNom = {
       nom: WEB,

@@ -1,4 +1,4 @@
-// Nothing moves under the pointer, the focus or the finger (chantier 7, E.4): on each family of pages, in both languages,
+// Nothing moves under the pointer, the focus or the finger: on each family of pages, in both languages,
 // the first control of every kind keeps its box, and every style that could move, lift or resize it, at rest, hovered,
 // focused and pressed. Colours, borders and underlines may change.
 import { expect, type ElementHandle, type Page, test } from "@playwright/test";

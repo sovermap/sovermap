@@ -1,5 +1,5 @@
 // No text written in a component: every word shown by the site comes from the one dictionary (lib/i18n/), French
-// first, English in T11 (owner's rule, ARRÊT 2 quater). Read through the TypeScript syntax tree, not line by line:
+// first, English in T11. Read through the TypeScript syntax tree, not line by line:
 // a JSX text with a letter, a string with a letter given to an attribute that people read or hear (aria-label, alt,
 // title, placeholder…), or a string with a letter placed between braces in JSX.
 import ts from "typescript";

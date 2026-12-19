@@ -8,7 +8,7 @@ import { DONNEES_ESSAI } from "./e2e-site/donnees";
 // (playwright.config.ts).
 const PORT = 3101;
 const channel = process.env["PW_CHANNEL"] ?? "msedge";
-// The owner's browsers too, on demand (chantier 5, L.2): PW_NAVIGATEURS="firefox,webkit" adds, for each, a desktop project
+// The local browsers too, on demand: PW_NAVIGATEURS="firefox,webkit" adds, for each, a desktop project
 // and a phone project (touch). Firefox is the poste's own (`moz-firefox`); WebKit is Playwright's. Never in the CI, which
 // runs the browser of its runner only.
 const autres = (process.env["PW_NAVIGATEURS"] ?? "").split(",").map((x) => x.trim());

@@ -1,4 +1,4 @@
-// The replay's workflow guards (the fresh review of PR 76), read as text so that a later edit cannot drop one silently:
+// The replay's workflow guards, read as text so that a later edit cannot drop one silently:
 // « donnees » is written from the code of « main » only, never while a collection runs or waits, in its own group (it never
 // takes the place of a collection waiting in the collection's group), and the collection keeps the folder it writes.
 import { readFileSync } from "node:fs";
@@ -37,7 +37,7 @@ describe("the replay's workflow", () => {
       expect(t, nom).toContain('.event != "pull_request"');
       expect(t, nom).toContain("actions: read");
     }
-    // From 12:00 UTC to midnight only, whatever starts it: the clock starts the collection at 00:00 UTC (chantier 6, B.3).
+    // From 12:00 UTC to midnight only, whatever starts it: the clock starts the collection at 00:00 UTC.
     expect(tache("fenetre")).toContain('if [ "$h" -lt 12 ]; then');
     expect(tache("fenetre")).not.toContain("-ge 2");
   });

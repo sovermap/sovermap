@@ -16,11 +16,14 @@ export function adresse(chemin: string): string {
   return `${ORIGINE}${chemin}`;
 }
 
-/** The two devices of every design point: the owner's screen (1707 × 799 CSS px at scale 1.5) and a phone (Pixel 9). */
+/**
+ * The two devices of every design point: a reference computer screen (1707 × 799 CSS px at scale 1.5) and a phone
+ * (Pixel 9).
+ */
 export type Appareil = "ordinateur" | "telephone";
 /**
- * With PROFIL_FILM=proposition (scripts/design/proposition.ts: the four proposals of a visual change, rule 0.4 of
- * chantier 4), the two devices are a 1920 × 1080 screen at scale 1 and a Pixel 7.
+ * With PROFIL_FILM=proposition (scripts/design/proposition.ts: the four proposals of a visual change), the two
+ * devices are a 1920 × 1080 screen at scale 1 and a Pixel 7.
  */
 const PROPOSITION = process.env["PROFIL_FILM"] === "proposition";
 export const APPAREILS: Record<Appareil, BrowserContextOptions> = PROPOSITION

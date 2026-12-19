@@ -48,7 +48,7 @@ describe("the ministries' pages (D.2)", () => {
     expect(lireMinisteres([])).toBeNull();
   });
 
-  it("keeps two long homonyms apart within the 100 characters of an address (the review of PR 22)", () => {
+  it("keeps two long homonyms apart within the 100 characters of an address", () => {
     // An address of exactly 90 characters (the longest a name gives), the end of an id then added.
     const long = `${"x".repeat(90)} y`;
     const m = lireMinisteres({ [ID(4)]: { nom: long, domaines: [] }, [ID(5)]: { nom: long, domaines: [] } }) ?? [];
@@ -84,7 +84,7 @@ describe("the ministries' pages (D.2)", () => {
     ]);
   });
 
-  it("says apart why a domain has no category, and only the reasons that hold some (C.2 of chantier 5)", () => {
+  it("says apart why a domain has no category, and only the reasons that hold some", () => {
     const sans = (domaine: string, motif: "mere-non-trouvee" | "ne-repond-pas" | null) => ({
       domaine,
       societe: null,
@@ -106,7 +106,7 @@ describe("the ministries' pages (D.2)", () => {
     ]);
   });
 
-  describe("who serves its sites (chantier 5, G)", () => {
+  describe("who serves its sites", () => {
     const groupe = (nom: string | null, n: number): Groupe => ({
       societe: nom === null ? null : nom.toLowerCase(),
       nom,

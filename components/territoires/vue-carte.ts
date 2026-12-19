@@ -6,7 +6,7 @@ import type { BoiteCarte } from "@/lib/donnees/carte-territoires";
 export type Vue = { x: number; y: number; w: number };
 /**
  * The plane the map shows: its width and height, and its top left corner (the origin, 0 and 0 when left out). A view never
- * leaves it: the map never shows a place that is not on it (chantier 8, F, rule 5).
+ * leaves it: the map never shows a place that is not on it.
  */
 export type Plan = { l: number; h: number; x0?: number; y0?: number };
 const origine = (plan: Plan): [number, number] => [plan.x0 ?? 0, plan.y0 ?? 0];

@@ -1,7 +1,7 @@
 // The reference to cite. Once the door of the site is open, everything the collection publishes says it
 // is published and gives this reference, in place of the « en préparation » warning it carried until then: the state of
 // the day (etat.json), its figures, its open files, the month's archive, and their Releases. The door, not the code,
-// decides (the fresh review of the opening's branch, 01/12/2026): the code may be merged before the door opens, and
+// decides: the code may be merged before the door opens, and
 // nothing published ever cites an address that does not answer yet, nor stays « en préparation » once it does.
 
 /** The open data's page, where each file is listed with its licence. */
@@ -19,8 +19,8 @@ export const STATUT_PREPARATION = "preparation";
 /**
  * Whether the door of the site is open, as the workflows tell it: the Actions variable PORTE, set by the opening (and
  * read by the daily check too), is exactly « ouverte » or « ouverte-indexee », the two open values the daily check
- * accepts (controle-quotidien.yml): a mistyped value never says the data are published while that check is red (the
- * third fresh review of the opening). Set back to « fermee » when the door closes (docs/urgence.md).
+ * accepts (controle-quotidien.yml): a mistyped value never says the data are published while that check is red. Set
+ * back to « fermee » when the door closes (docs/urgence.md).
  */
 export function porteOuverte(env: Readonly<Record<string, string | undefined>>): boolean {
   return /^ouverte(?:-indexee)?$/.test(env["PORTE"] ?? "");
@@ -34,7 +34,7 @@ export function donneesPubliees(env: Readonly<Record<string, string | undefined>
 /**
  * Whether a month's archive says it is published: the door open now AND the state it holds published itself. A state
  * assembled before the opening (« preparation ») stays so in its archive, even when the archive is made after the
- * opening (the last day of the month, or a 1st whose 00:13 start comes late: the third fresh review of the opening).
+ * opening (the last day of the month, or a 1st whose 00:13 start comes late).
  */
 export function archivePubliee(env: Readonly<Record<string, string | undefined>>, statutEtat: unknown): boolean {
   return donneesPubliees(env, false) && statutEtat === STATUT_PUBLIE;

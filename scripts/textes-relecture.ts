@@ -1,5 +1,5 @@
 // npx tsx scripts/textes-relecture.ts > textes.md
-// The text pages of the site, word for word, in one readable file for the publisher's review (brief E.5): each page's
+// The text pages of the site, word for word, in one readable file for the publisher's review: each page's
 // title, address, description, chapô, sections, sources and revision day, from lib/i18n/fr-textes.ts. The publisher
 // corrects the file; each correction comes back to the dictionary by hand, to the character.
 import { dateFr } from "../lib/i18n/format";

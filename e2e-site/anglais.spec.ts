@@ -62,7 +62,7 @@ for (const [chemin, titre] of PAGES) {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
     await expect(page.locator("h1")).toHaveCount(1);
-    // The brand leads the home's title and heading (chantier 6, H.1); the other pages end with it.
+    // The brand leads the home's title and heading; the other pages end with it.
     if (chemin === "/en") {
       await expect(page).toHaveTitle(/^Sovermap — /);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Sovermap\s+—/);
@@ -203,7 +203,9 @@ test("anglais : les mots français des données sont dits en français, sur les 
   page,
 }) => {
   await page.goto("/en/qualite");
-  await expect(page.locator('section[aria-labelledby="q-sources"] td[lang="fr"]').first()).toHaveText("du jour");
+  // The Quality page's own words (the state of a source) are English there; the data's French is only a name left as is.
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "today" }).first()).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="q-sources"] td', { hasText: "du jour" })).toHaveCount(0);
   await page.goto("/en/demarches");
   await expect(page.locator('main [lang="fr"]', { hasText: "octobre 2026" })).toHaveCount(2);
   await page.goto("/en/donnees");

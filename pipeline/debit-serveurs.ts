@@ -1,4 +1,4 @@
-// The pace towards each authoritative server, measured on the resolver's logs (brief B.3: 10 questions per second at
+// The pace towards each authoritative server, measured on the resolver's logs (10 questions per second at
 // most to one server). Knot Resolver writes, at debug level for its « resolv » group, one line per question it sends
 // upstream: « => id: '…' querying: '<server name>'@'<address>' zone cut: … ». With Docker's timestamps in front, the
 // lines are counted per second and per address; only the highest count is kept (with its second and address).
@@ -61,7 +61,7 @@ export type DebitServeurs = {
 const QUESTION = /querying: '([^']*)'@'([^']+)'(?: zone cut: '([^']*)')?(?: qname: '([^']*)')?(?: qtype: '([^']*)')?/;
 const HORODATAGE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/;
 
-/** The limit of brief B.3. */
+/** The most questions a second to one server. */
 export const LIMITE_PAR_SERVEUR = 10;
 /** How long a server is remembered as serving a zone (a shared server serves many: all wait when it is busy). */
 const MEMOIRE_SECONDES = 60;

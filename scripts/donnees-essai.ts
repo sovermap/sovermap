@@ -361,7 +361,7 @@ if ([...etat.domaines.keys()].some((d) => d !== "panne.example" && seau(d) === s
 }
 fichiers.set(fichierPanne, `${fichiers.get(fichierPanne) ?? ""} `);
 // A domain whose own record reads, but not its web name's: its Radiographie must answer an error too, never its layers
-// « non déterminé » as facts (the review of PR 22). Its web name's bucket holds no other name of the state.
+// « non déterminé » as facts. Its web name's bucket holds no other name of the state.
 const [hautNomPanne, basNomPanne] = seau("www.nompanne.example").split("/");
 const fichierNomPanne = `noms/${hautNomPanne}/${basNomPanne}.json`;
 if ([...etat.noms.keys()].some((n) => n !== "www.nompanne.example" && seau(n) === seau("www.nompanne.example"))) {

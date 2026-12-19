@@ -1,4 +1,4 @@
-// Tests of the site's reading of the data (brief B.9, lib/donnees/lecture.ts): a made-up branch « donnees », no network,
+// Tests of the site's reading of the data (lib/donnees/lecture.ts): a made-up branch « donnees », no network,
 // a made-up account name, and a stand-in for Next's data cache.
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
@@ -126,7 +126,7 @@ describe("the site's reading of the data (B.9)", () => {
   it("takes the account from the configuration, and reads only data paths", async () => {
     expect(adresseDonnees("etat.json", OUVERT)).toBe(`${RACINE}etat.json`);
     expect(adresseDonnees("noms/ab/cd.1.json", OUVERT)).toBe(`${RACINE}noms/ab/cd.1.json`);
-    // A deployment built from a publication reads that very commit, which never changes (chantier 7, B.1).
+    // A deployment built from a publication reads that very commit, which never changes.
     expect(adresseDonnees("etat.json", OUVERT, "a".repeat(40))).toBe(
       RACINE.replace("/donnees/", `/${"a".repeat(40)}/`) + "etat.json",
     );
@@ -146,7 +146,7 @@ describe("the site's reading of the data (B.9)", () => {
     }
   });
 
-  it("reads nothing for a malformed account, and logs the failure once (the review of PR 6)", async () => {
+  it("reads nothing for a malformed account, and logs the failure once", async () => {
     const g = github();
     publier(g, "2026-11-22");
     const { l, journal } = lecteur(g, { env: { SITE_PUBLIC: "open", SOVERMAP_GITHUB_OWNER: "a/b" } });
@@ -195,7 +195,7 @@ describe("the site's reading of the data (B.9)", () => {
     expect(g.agents[0]).toMatch(/^Sovermap-bot\/\d+\.\d+\.\d+ \(\+https:\/\/sovermap\.com\/methode\)$/);
   });
 
-  // The owner's report of 04/12/2026: a page rendered after a publication carried the day before's collection, because the
+  // A page rendered after a publication carried the day before's collection, because the
   // shared cache serves an entry past its lifetime once more while it reads it again, and the CDN kept that page.
   it("serves the new day to the first page rendered after the shared copy's lifetime, with no later visit needed", async () => {
     const g = github();

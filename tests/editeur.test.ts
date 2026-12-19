@@ -104,13 +104,13 @@ describe("the legal notices, as probe:prod sees them behind an open door", () =>
 describe("the legal notices", () => {
   const page = texteDe(mentionsLegales);
 
-  it("name the publisher and director of the publication, as the owner asked, and only with a name given", () => {
+  it("name the publisher and director of the publication, and only with a name given", () => {
     expect(texteDe(mentionsLegalesAvec(NOM))).toContain(
       `Éditeur et directeur de la publication : ${NOM}, particulier, à titre non professionnel.`,
     );
     expect(page).toContain("Éditeur et directeur de la publication : un particulier, à titre non professionnel.");
     expect(page).not.toContain(NOM);
-    // Without a name, the page never lets one think a name is published (the fresh review of PR 16).
+    // Without a name, the page never lets one think a name is published.
     expect(page).toContain("Son nom, son adresse et son numéro de téléphone ne sont pas publiés");
     expect(texteDe(mentionsLegalesAvec(NOM))).toContain("Son adresse et son numéro de téléphone ne sont pas publiés");
     // Its description and title, which the metadata use, never name anyone.
@@ -137,7 +137,7 @@ describe("the legal notices", () => {
     expect(page).toContain("dans les trois jours de sa réception");
   });
 
-  it("stay out of the indexes, and say nothing of the AI", () => {
+  it("stay out of the indexes, and say nothing on how a text was written", () => {
     expect(mentionsLegales.datee).toBe(true);
     expect(mentionsLegales.horsIndex).toBe(true);
     expect(page).not.toMatch(/intelligence artificielle|relecture/);

@@ -1,4 +1,4 @@
-// The territory of a domain (brief C.6), among the INSEE's official communes (referentiels/cog/, card 52), with its
+// The territory of a domain, among the INSEE's official communes (referentiels/cog/, card 52), with its
 // département and région. A town hall's commune: first the one its SIREN designates, in card 51's list of communes as
 // the day read it (the directory holds no INSEE code, card 50); else its town, as the local directory writes it (its
 // name and its postcode). The postcode only narrows the candidates to its département: it is not an INSEE code, and a
@@ -301,7 +301,7 @@ const NOM_HOTE = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[
 /**
  * One office of the published copy, checked at the border; null for a line that is not one. Its name and commune pass
  * the control of personal data again (P13): a copy read under older rules is controlled here too, so that the day's
- * state never carries what the control now leaves out (the review of PR 18); the office is then named by its kind and
+ * state never carries what the control now leaves out; the office is then named by its kind and
  * its commune, and the text left out is counted in `ecarts`.
  */
 function guichetPublie(valeur: unknown, ecarts: Ecarts): Guichet | null {

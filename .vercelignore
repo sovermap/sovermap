@@ -1,5 +1,5 @@
-# Never sent to Vercel by the CLI, which does not read .gitignore: the local list
-# of forbidden words, and the local results of measurement. Previews are made from a copy (git archive) anyway.
+# Local files, never sent to Vercel by the CLI, which does not read .gitignore. Previews are made from a copy
+# (git archive) anyway.
 .prive/
 CLAUDE.local.md
 local/

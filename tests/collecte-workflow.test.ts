@@ -12,7 +12,7 @@ const tache = (nom: string) => {
   const suite = workflow.slice(debut + 1).search(/\n {2}[a-z0-9-]+:\n/);
   return suite === -1 ? workflow.slice(debut) : workflow.slice(debut, debut + 1 + suite);
 };
-/** The three jobs that measure and build the day (brief B.8). */
+/** The three jobs that measure and build the day. */
 const MESURE = ["mesurer-1", "mesurer-2", "assembler"] as const;
 
 describe("the collection's workflow", () => {
@@ -74,7 +74,7 @@ describe("the collection's workflow", () => {
     expect(collecter).toContain("const origine = o.essai ? Date.now() : debutJob.getTime();");
   });
 
-  it("measures the list in two halves, one job after the other, then builds the day from both (brief B.8)", () => {
+  it("measures the list in two halves, one job after the other, then builds the day from both", () => {
     const [premiere, seconde, assemblage] = MESURE.map(tache);
     expect(premiere).toContain("args=(--tranche 1 ");
     expect(seconde).toContain("args=(--tranche 2 ");

@@ -1,4 +1,4 @@
-// What the owner's phrase « fais le point des quotas » reads on the PC (chantier 6; docs/quotas.md): Brevo's plan and the
+// What the phrase « fais le point des quotas » reads on the PC (docs/quotas.md): Brevo's plan and the
 // e-mails of the last 30 days, by the key already in .env.local (read-only; its name only « présent » or « absent »),
 // and the disk of the PC. Run with: node --env-file=.env.local scripts/entretien/quotas.mjs
 // It prints figures and labels only: never a value of the environment, an address, a path of a user's folder.

@@ -6,7 +6,7 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    # Minor versions and patches only: a major version waits for its own decision (brief of chantier 3, A.5). In
+    # Minor versions and patches only: a major version waits for its own decision. In
     # « allow », update-types restricts version updates only: security updates still come, majors included.
     allow:
       - dependency-name: "*"
@@ -16,7 +16,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # What the collection runs on (chantier 6, B.6): its own group, first, so that its update never holds back the others'
+      # What the collection runs on: its own group, first, so that its update never holds back the others'
       # automatic merge (an update of these waits for a real trial: .github/workflows/fusion-dependabot.yml).
       collecte:
         applies-to: version-updates

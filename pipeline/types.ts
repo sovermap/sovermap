@@ -1,4 +1,4 @@
-// Shared types of the collection pipeline (v0, chantier T1, partie C). See docs/methode.md.
+// Shared types of the collection pipeline (v0). See docs/methode.md.
 
 export type DnsStatus = "NOERROR" | "NXDOMAIN" | "NODATA" | "SERVFAIL" | "TIMEOUT" | "ERROR";
 export type RecordType = "A" | "AAAA" | "CNAME" | "NS";
@@ -19,7 +19,7 @@ export type Niveau = "confirmé" | "probable" | "non déterminé";
 export type Categorie = "France" | "UE hors France" | "Europe hors UE" | "hors d'Europe" | "non déterminé";
 
 /**
- * Why a verdict is « non déterminé » (D.2 and D.7 of chantier 4, method 0.4): one reason for every undetermined verdict,
+ * Why a verdict is « non déterminé » (method 0.4): one reason for every undetermined verdict,
  * so that none is read as a guess. « mere-non-trouvee »: the serving company is known, its parent was searched and not
  * found (counted apart, never ranked in the category of the company's own seat); « exploitant-inconnu »: a network (AS)
  * with no company linked in the table; « adresse-incomplete »: one family of addresses did not answer; « hotes-muets »:

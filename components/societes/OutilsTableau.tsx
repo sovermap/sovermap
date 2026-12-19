@@ -17,7 +17,7 @@ const lignesDe = (corps: string) => Array.from(document.getElementById(corps)?.c
 export type Tri = { cle: string; libelle: string; sens: "croissant" | "decroissant"; numerique: boolean };
 
 /**
- * The tools of a long table (chantier 6, F.5 and F.6): a field that narrows its rows, and buttons that sort them. They act on
+ * The tools of a long table: a field that narrows its rows, and buttons that sort them. They act on
  * the rows the server wrote (`corps` is the id of the table's body): rows that do not contain what is typed are hidden, and
  * the sort moves the rows themselves, so that the page is whole at once and nothing is drawn after the fact. The first
  * sort is the order the server wrote. Without JavaScript the table stays as written and the tools say so, keeping their place.

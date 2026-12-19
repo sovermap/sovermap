@@ -1,4 +1,4 @@
-// The structured data of the site (schema.org, for the engines' rich results; chantier 6, F.8): each kind is read back as JSON
+// The structured data of the site (schema.org, for the engines' rich results): each kind is read back as JSON
 // and held to what Google asks of it (https://developers.google.com/search/docs/appearance/structured-data) and to what
 // schema.org defines: no missing required property, absolute addresses, no « < » in the script's text.
 import { describe, expect, it } from "vitest";
@@ -110,7 +110,7 @@ describe("the structured data of the questions page (FAQPage)", () => {
       expect(d["@type"]).toBe("FAQPage");
       const entites = d["mainEntity"] as Record<string, unknown>[];
       expect(entites.length).toBe(questions.length);
-      // The first question is the definition: « What is Sovermap? » (chantier 8, B.4).
+      // The first question is the definition: « What is Sovermap? ».
       expect(String(entites[0]?.["name"]), langue).toMatch(langue === "fr" ? /Qu’est-ce que Sovermap/ : /What is Sovermap/);
       for (const e of entites) {
         expect(e["@type"]).toBe("Question");

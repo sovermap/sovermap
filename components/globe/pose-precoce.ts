@@ -81,14 +81,14 @@ export function poserLePoster(conteneur: HTMLElement): void {
     void conteneur.offsetWidth;
     conteneur.dataset["pose"] = "oui";
   };
-  // At once, before the first paint: the page shows itself whole (chantier 7, E.2). Again once the fonts are there: a
+  // At once, before the first paint: the page shows itself whole. Again once the fonts are there: a
   // plate measured with the fallback font would be a little off.
   placer();
   void document.fonts?.ready.then(placer);
   // The page is kept unseen until its fonts are there (components/design/PageEntiere.tsx: `data-polices` on the root). The
   // plates are placed again at that very moment, in the same task, before the first paint: `fonts.ready` may have settled
   // before the fonts were asked for, and a plate placed with the fallback font would then show half a pixel off for an
-  // instant (measured, chantier 8, D.1).
+  // instant.
   const racine = document.documentElement;
   if (racine.hasAttribute("data-polices")) {
     const guet = new MutationObserver(() => {

@@ -1,5 +1,5 @@
 // The Observatoire de la qualité des démarches en ligne (DINUM; docs/sources.md, card 55): one edition a quarter, one
-// sheet (« T_VDE ») in an ODS file that the owner deposits (static.data.gouv.fr is closed to robots). It is read here
+// sheet (« T_VDE ») in an ODS file deposited by hand (static.data.gouv.fr is closed to robots). It is read here
 // without any XML library: a document type or an entity declaration is refused, and only the sheet's rows and cells
 // are read. What Sovermap takes of a démarche: its name, its identifier, its ministerial perimeter, its administration,
 // its volumes, and the name its address is on with its registered domain; never its marks (satisfaction,
@@ -38,7 +38,7 @@ function decoder(texte: string): string {
 
 /**
  * The text of a cell: its paragraphs, their spaces, tabs and line breaks as one space each; every tag removed; the
- * control and format characters (direction marks, zero-width spaces, soft hyphens) removed (the review of C.8). No
+ * control and format characters (direction marks, zero-width spaces, soft hyphens) removed. No
  * angle bracket is kept: a tag is removed even when it is never closed (every « < » starts a removal), and one a
  * character reference wrote (`&lt;script`) is dropped after the decoding; the text of a démarche never holds a tag for
  * whoever reads the published data as HTML (CodeQL, 24/11/2026; edition 15 has none).
@@ -66,7 +66,7 @@ const REPETITION_MAX = 64;
 
 /**
  * The cells of a row, repeated columns expanded (64 copies at most: the row's trailing empty cells). A cell with text
- * after a repetition cut at 64 would be read in the wrong column: the row is refused (the review of C.8).
+ * after a repetition cut at 64 would be read in the wrong column: the row is refused.
  */
 function cellules(ligne: string): Cellule[] {
   const resultat: Cellule[] = [];
@@ -104,7 +104,7 @@ export function lignesOds(contenu: string): { feuille: string; lignes: Cellule[]
   if (contenu.length > TAILLE_MAX) throw new Error("ODS : contenu trop grand pour une édition de l'Observatoire");
   if (/<!DOCTYPE|<!ENTITY/i.test(contenu)) throw new Error("ODS : déclaration de type ou d'entité refusée");
   // A cell's comment (office:annotation) or a note (text:note) would mix a remark, even a person's name, into a
-  // démarche's text: an edition that has one is refused, to be read by hand first (the review of C.8).
+  // démarche's text: an edition that has one is refused, to be read by hand first.
   if (/<office:annotation[\s/>]|<text:note[\s/>]/.test(contenu))
     throw new Error("ODS : commentaire ou note de cellule refusé");
   const table = /<table:table\s[^>]*?table:name="([^"]*)"[^>]*>([\s\S]*?)<\/table:table>/.exec(contenu);
@@ -140,7 +140,7 @@ function hoteDe(adresse: string): string | null {
   try {
     const url = new URL(adresse);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    // An address by its IP (« https://10.0.0.10/ ») names no host: never a unit of the list (the review of C.8).
+    // An address by its IP (« https://10.0.0.10/ ») names no host: never a unit of the list.
     if (url.hostname.startsWith("[") || /^\d+(?:\.\d+){3}$/.test(url.hostname)) return null;
     return nomValide(url.hostname);
   } catch {
@@ -215,7 +215,7 @@ export function lireReferentielDemarches(brut: unknown): ReferentielDemarches {
   )
     throw new Error("referentiels/demarches.json : édition, date ou démarches illisibles");
   // A text as the reader of the edition writes it: trimmed, not empty, bounded, without any control or format
-  // character; anything else is undefined, never quietly emptied (the review of the index).
+  // character; anything else is undefined, never quietly emptied.
   const texte = (v: unknown, max: number): string | undefined =>
     typeof v === "string" && v !== "" && v === v.trim() && v.length <= max && !/[\p{Cc}\p{Cf}]/u.test(v)
       ? v

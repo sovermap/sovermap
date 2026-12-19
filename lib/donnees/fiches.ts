@@ -23,7 +23,7 @@ export function cheminSeau(dossier: Dossier, cle: string, partie = 0): string {
  * The record of a key: « absent » when the day's state does not publish it (a page answers « not found »), « indisponible »
  * when a part cannot be read or does not match its schema (logged; a page is never cached with it). `jour`, the day of
  * the state: a key missing from a part of another day (the day before's, read when today's could not be) is
- * « indisponible », never « absent » (a domain added today; the review of PR 22).
+ * « indisponible », never « absent » (a domain added today).
  */
 export async function fiche(
   lire: LireFichier,

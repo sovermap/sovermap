@@ -1,7 +1,8 @@
-// The second opinion of every name (chantier 6, C.2): run by the job « second-avis » of .github/workflows/collecte.yml after the day's publication.
-// It reads the day's observations (the Actions cache), asks Cloudflare 1.1.1.1 about the names the day's controls did not
-// reach, at its own polite pace and within its own time limit, and writes its answers for the next day's assembly. It
-// never touches the published data and never fails a day: whatever goes wrong, the names stay « probable ».
+// The second opinion of every name: run by the job « second-avis » of .github/workflows/collecte.yml after the day's
+// publication. It reads the day's observations (the Actions cache), asks Cloudflare 1.1.1.1 about the names the day's
+// controls did not reach, at its own polite pace and within its own time limit, and writes its answers for the next
+// day's assembly. It never touches the published data and never fails a day: whatever goes wrong, the names stay
+// « probable ».
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";

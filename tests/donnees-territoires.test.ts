@@ -158,7 +158,7 @@ describe("the territories' addresses (spec EX-26)", () => {
   });
 });
 
-describe("how a territory's sites divide (chantier 8, E.1)", () => {
+describe("how a territory's sites divide", () => {
   const site = (domaine: string, categorie: DomaineTerritoire["categorie"], repond = true): DomaineTerritoire => ({
     domaine,
     categorie,

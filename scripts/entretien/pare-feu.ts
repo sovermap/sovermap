@@ -1,5 +1,5 @@
 // The firewall of the project sovermap, by the PC's verified CLI of Vercel (scripts/entretien/cli-vercel-pc.sh) and
-// the owner's CLI session (its own login; no token here). One step at a time, each read before the next:
+// the user's own CLI session (its own login; no token here). One step at a time, each read before the next:
 //   npx tsx scripts/entretien/pare-feu.ts liste            the rules (identifier, name, state), and whether a draft waits
 //   npx tsx scripts/entretien/pare-feu.ts regle            the permanent rule as the code defines it
 //                                                          (REGLE_PARE_FEU_ENTRAINEMENT, lib/robots-ia.ts), put in the

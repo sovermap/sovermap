@@ -1,4 +1,4 @@
-// Tests of the open data of the day (brief F.1): made-up records, documentation names and AS numbers only (RFC 2606,
+// Tests of the open data of the day: made-up records, documentation names and AS numbers only (RFC 2606,
 // RFC 5398), no network.
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -295,7 +295,7 @@ describe("the open data of the day (F.1)", () => {
   });
 
   it("counts a domain under its operators' retained seats: an American subsidiary of a French group, the US", () => {
-    // ARRÊT 2: the farther of a company's seat and its parent's gives its category and its country; a company whose
+    // The farther of a company's seat and its parent's gives its category and its country; a company whose
     // parent is unknown has none (PR 19's rule: a country only for an established seat).
     const filiale: Societe = {
       nom: "Filiale Exemple, Inc.",

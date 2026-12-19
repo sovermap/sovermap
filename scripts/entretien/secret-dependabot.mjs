@@ -1,11 +1,11 @@
-// Writes the secret PRIVE_MOTS of Dependabot (authorization 23, 03/12/2026) from the local list of forbidden words, by a
+// Writes the secret PRIVE_MOTS of Dependabot from the local list of forbidden words, by a
 // pipe: the list is never printed, never put in an argument, never written elsewhere; this tool says « écrit » or the
 // failure's code, and the number of lines it sent, never a word. Run by hand from the repository's root, in the main
 // working tree (where the folder `.prive/` lives, ignored by Git):
 //   node scripts/entretien/secret-dependabot.mjs
 // A run started by Dependabot gets Dependabot's secrets only: with this one, the job « mots-interdits » reads its list on
 // a pull request of Dependabot too, instead of passing without reading (.github/workflows/mots-interdits.yml). It goes
-// through the robot's tool (« ghs », the application sovermap, whose right « Dependabot secrets » the owner gave).
+// through the robot's tool (« ghs », the application sovermap, whose right « Dependabot secrets » was granted).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";

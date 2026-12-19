@@ -1,18 +1,18 @@
 // npm run probe:prod -- --url <origin> [--commit <sha>] [--wait <seconds>] [--porte-ouverte] [--indexation-ouverte]
 //                       [--alias <origin>]…
-// The deployed site as a stranger and a robot see it (brief B.5 and E.7):
+// The deployed site as a stranger and a robot see it:
 //   1. it serves the expected commit (meta « sovermap-version »), waiting up to --wait seconds;
 //   2. the security headers of cahier §6, and a CSP without any third party;
 //   3. until indexing opens (unless --indexation-ouverte): X-Robots-Tag and meta robots noindex, robots.txt that
 //      forbids everything, the empty sitemap; after: the robots policy of robots.txt (lib/robots-ia.ts);
-//   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts (brief of
-//      chantier 2, A.6): the waiting page at the root, the 404 page everywhere else, the English pages included, and
+//   4. until the launch (unless --porte-ouverte): the closed production door at every address of lib/porte.ts: the waiting
+//      page at the root, the 404 page everywhere else, the English pages included, and
 //      nowhere a sign of data; after: the clean addresses, and the English pages named by the French ones (plan K);
 //   5. no source map, no cookie, nothing served that must not be (/.env, /.git), a real 404;
 //   6. each --alias (www, http, the project's default address) sends to the same page of the origin,
 //      by permanent redirects (308), in two hops at most.
 // The two switches of the site are separate (SITE_PUBLIC, then SITE_INDEXING), and so are the two options.
-// Politeness (brief § 0.2, point 01 of chantier 2): one pass at a time, at least one second between two requests. When
+// Politeness: one pass at a time, at least one second between two requests. When
 // Vercel answers with its « Security Checkpoint » (403, x-vercel-mitigated: challenge), the probe stops at once and
 // exits with code 3: neither green nor red; the same list is then asked in Edge (npm run porte:navigateur), and the
 // probe runs again at least 30 minutes later.
@@ -40,7 +40,7 @@ const { values } = parseArgs({
   options: {
     url: { type: "string", default: process.env["SOVERMAP_PRODUCTION_URL"] ?? "" },
     commit: { type: "string" },
-    // The commit of « donnees » the prepared pages must come from (chantier 7, B.1; deploiement.yml).
+    // The commit of « donnees » the prepared pages must come from (deploiement.yml).
     donnees: { type: "string", default: "" },
     wait: { type: "string", default: "0" },
     "porte-ouverte": { type: "boolean", default: false },
@@ -97,7 +97,7 @@ const saut = async (adresse: string) => {
   return { status: reponse.status, location: reponse.headers.get("location") };
 };
 
-/** The gaps found so far: a checkpoint of Vercel met later never hides them (the review of the first commit). */
+/** The gaps found so far: a checkpoint of Vercel met later never hides them. */
 const problems: string[] = [];
 
 async function main() {
@@ -121,7 +121,7 @@ async function main() {
     throw new ProbeFailure("--alias attend des origines http ou https.");
 
   // 1. The expected commit, and, behind an open door, the pages prepared from the expected publication: a deployment
-  // for new data alone keeps the commit (chantier 7, B.1).
+  // for new data alone keeps the commit.
   const donnees = porteOuverte && /^[0-9a-f]{40}$/.test(values.donnees ?? "") ? `data-donnees="${values.donnees}"` : "";
   const aJour = (texte: string) => servedVersion(texte) === commit && texte.includes(donnees);
   const deadline = Date.now() + waitSeconds * 1000;
@@ -238,10 +238,10 @@ async function main() {
     } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
       problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);
     } else if (indexationOuverte && !llms.text.includes("## Le chiffre du jour")) {
-      // Chantier 4, G.4: the day's figure is read from the data; without it the file is served and never kept.
+      // The day's figure is read from the data; without it the file is served and never kept.
       problems.push("/llms.txt ne donne pas le chiffre du jour");
     }
-    // llms-full.txt (chantier 6, H.4): the main pages in one static text, French then English; before indexing opens, the
+    // llms-full.txt: the main pages in one static text, French then English; before indexing opens, the
     // same sentence as llms.txt. It holds no figure of the day, and llms.txt cites it once indexing is open.
     const complet = await get(`${origin}/llms-full.txt`);
     if (
@@ -260,14 +260,14 @@ async function main() {
     if (/mentions-legales|mentions légales|legal notice/i.test(complet.text)) {
       problems.push("/llms-full.txt nomme les mentions légales, que les robots d'IA ne lisent pas");
     }
-    // The pages of answers (chantier 4, G.2): the questions and « Citer », in both languages.
+    // The pages of answers: the questions and « Citer », in both languages.
     for (const page of PAGES_DE_REPONSES) {
       const reponses = await get(`${origin}${page.chemin}`);
       problems.push(...ecartsReponses({ status: reponses.status, texte: reponses.text }, page, indexationOuverte));
     }
   }
 
-  // The old addresses of the merged pages (chantier 5, F): a permanent redirect (301) to the section that took their
+  // The old addresses of the merged pages: a permanent redirect (301) to the section that took their
   // place, in both languages, behind an open door only.
   if (porteOuverte) {
     for (const ancienne of ANCIENNES_ADRESSES) {
@@ -360,7 +360,7 @@ async function main() {
     if (ecart !== null) problems.push(ecart);
   }
   // And the site's own requests that the rule must let through, in both states of the door: a navigation of Next.js and
-  // a HEAD (PASSAGES_DU_PARE_FEU; the fresh review of PR 13).
+  // a HEAD (PASSAGES_DU_PARE_FEU).
   for (const adresse of PASSAGES_DU_PARE_FEU) {
     const passage = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPassage(adresse, passage.status, passage.headers.get("x-vercel-mitigated"));

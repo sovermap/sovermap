@@ -90,7 +90,7 @@ export function PageTexte({
   // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9).
   const titres = page.sections.flatMap((s, i) => (s.titre === undefined ? [] : [{ i, titre: s.titre }]));
   const sommaire = titres.length >= SECTIONS_POUR_SOMMAIRE;
-  // The page of answers also says its questions to the engines (schema.org FAQPage, chantier 6, F.8): the same words as the page.
+  // The page of answers also says its questions to the engines (schema.org FAQPage): the same words as the page.
   const guillemets = langue === "fr" ? (["«\u00a0", "\u00a0»"] as const) : (["“", "”"] as const);
   const questions =
     cheminFrancais(page.chemin) === "/questions-frequentes"
@@ -151,7 +151,7 @@ export function PageTexte({
         </section>
       ))}
       {children}
-      {/* One source is one line: it needs no heading of its own (E.3 of chantier 5). */}
+      {/* One source is one line: it needs no heading of its own. */}
       <section
         className="texte-sources"
         aria-labelledby={page.sources.length > 1 ? "texte-sources" : undefined}

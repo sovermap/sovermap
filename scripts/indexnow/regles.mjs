@@ -1,4 +1,4 @@
-// The rules of the IndexNow submissions (brief of chantier 3, H.5), pure: no network, no file, no clock. The script
+// The rules of the IndexNow submissions, pure: no network, no file, no clock. The script
 // scripts/indexnow/envoyer.mjs applies them; tests/indexnow.test.ts checks them. Plain JavaScript without any dependency:
 // the workflow runs with no `npm ci`.
 

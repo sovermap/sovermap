@@ -1,6 +1,6 @@
 // The globe: camera that frames the threads, rotation with inertia, zoom (wheel, pinch, buttons),
 // centring, picking (the threads and the points first, then the land). The direction dresses it (matter, lines, threads)
-// through `habiller`. Proposal A of the globe (rule 0.4).
+// through `habiller`. Proposal A of the globe.
 import { Group, Mesh, PerspectiveCamera, Raycaster, Scene as Scene3, SphereGeometry, Vector2, Vector3, WebGLRenderer, type Material } from "three";
 import { adoucir, respirer, type Options, type Scene } from "./commun";
 import { indexPays, surSphere, versLatLon } from "./geo";
@@ -62,7 +62,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   let vLon = 0;
   let vLat = 0;
   let tenu = false;
-  // At rest the globe does not move at all (chantier 8, D.1). It used to breathe around its resting view by 1.5 degrees, but
+  // At rest the globe does not move at all. It used to breathe around its resting view by 1.5 degrees, but
   // the poster's lines cannot follow even that: the live lines (a pixel wide, drawn by the GPU) take over from the poster's
   // (strokes drawn by the browser) at the first movement, and the two differ on one pixel of the disc in eight, so the
   // picture stepped by itself two seconds after the page showed (measured at 60 images a second). No step beats a swing.
@@ -96,8 +96,8 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
   const cibles = [o.origine, ...o.fils].map((f) => ({ code: f.code, p: surSphere(f.lat, f.lon, 1) }));
   const echantillons = o.fils.map((f) => ({ code: f.code, points: arc(o.origine, f, 40, 1.006) }));
   const pose = (): Pose => ({ lat, lon });
-  // At the resting view the poster's own lines stay over the live sphere, so that nothing changes when the 3D starts
-  // (chantier 7, E.1); the live lines take over at the first movement, or at once on a kept view.
+  // At the resting view the poster's own lines stay over the live sphere, so that nothing changes when the 3D
+  // starts; the live lines take over at the first movement, or at once on a kept view.
   let bouge = o.reprise !== null;
   habit.traits?.(bouge);
   if (bouge) o.surMouvement?.();
@@ -135,7 +135,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
           const l2 = dx * dx + dy * dy || 1;
           const t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l2));
           // A thread counts for 4 pixels more than a point: every thread starts at France's point, and the pointer on France says
-          // France, not whichever thread runs a hair nearer (chantier 6, D.1: France is now at the centre, where they all meet).
+          // France, not whichever thread runs a hair nearer (France is now at the centre, where they all meet).
           const l = Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy)) + 4;
           if (l < dmin) [dmin, meilleur] = [l, e.code];
         }
@@ -237,7 +237,7 @@ async function construire(o: Options, habiller: (groupe: Group, scene: Scene3) =
     },
     recentrer() {
       auRepos = false;
-      // « Recentrer » ends on France, not on France plus the momentum of a turn that was still running (chantier 6, D.1).
+      // « Recentrer » ends on France, not on France plus the momentum of a turn that was still running.
       vLon = 0;
       vLat = 0;
       cible = { ...repos, zoom: 1, t0: maintenant, de: { lat, lon, zoom }, retour: true };

@@ -1,4 +1,4 @@
-// The base map of the territories (brief C.6; docs/sources.md, card 53).
+// The base map of the territories (docs/sources.md, card 53).
 //   npx tsx pipeline/cli/fond-de-carte.ts epingler
 // downloads the departments layer of ADMIN EXPRESS COG CARTO PE, edition 2026 (never « .LATEST », which changes without
 // warning), from the Géoplateforme's WFS with the polite downloader (robots.txt first, one second between two

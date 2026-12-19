@@ -4,7 +4,7 @@ import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * How to read the territories' map, beside the legend (chantier 8, F, rule 6): a fold that opens over the map, never pushing
+ * How to read the territories' map, beside the legend: a fold that opens over the map, never pushing
  * what is under it (nothing moves when it opens). What the colour measures and how the share is counted, the hatching, and
  * the way in by keyboard (the shapes are not tab stops: the list beside the map does the same), by mouse and by phone.
  * Rendered by the server, a native <details>: it opens without a script.

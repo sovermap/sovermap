@@ -1,4 +1,4 @@
-// The phone's menu (chantier 7, F.1): over the whole screen, the page locked under it, the focus kept inside, closed by
+// The phone's menu: over the whole screen, the page locked under it, the focus kept inside, closed by
 // its button, Escape or « back », the current page marked; a page chosen there replaces the menu in the history.
 import { expect, type Page, test } from "@playwright/test";
 import { fr } from "../lib/i18n/fr";
@@ -40,7 +40,7 @@ test("menu : tout l'écran sous l'en-tête, opaque, la page bloquée, la page co
   await sommaire(page).click();
   await expect(panneau(page)).toBeVisible();
   const ecran = page.viewportSize()!;
-  // The panel fills the screen under the header, whose lens and button stay above it (chantier 8, second round).
+  // The panel fills the screen under the header, whose lens and button stay above it.
   const entete = await page.locator("header.entete").evaluate((e) => e.getBoundingClientRect().bottom);
   expect(await panneau(page).boundingBox()).toEqual({
     x: 0,
@@ -58,7 +58,7 @@ test("menu : tout l'écran sous l'en-tête, opaque, la page bloquée, la page co
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => scrollY), "la page ne défile pas").toBe(0);
   await expect(panneau(page).locator('a[aria-current="page"]')).toHaveText(fr.coque.navigation.societes);
-  // The table of contents (the owner's choice of 14/12/2026): every target 48 px at least, nothing wider than the screen.
+  // The table of contents: every target 48 px at least, nothing wider than the screen.
   const cibles = await page
     .locator(".navigation-compacte > summary, .navigation-compacte .familles a")
     .evaluateAll((liens) =>

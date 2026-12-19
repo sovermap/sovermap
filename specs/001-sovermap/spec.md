@@ -118,7 +118,7 @@ Ce que Sovermap fait :
   - Preuve : `npm run probe:prod` (la production) et `e2e/porte.spec.ts` (le build local) interrogent la même liste d'adresses, au moins une adresse réelle par famille.
 - **EX-24** WCAG 2.2 AA ; axe sans violation ; une alternative en texte à la 3D et à chaque graphique.
 - **EX-25** Le site écrit, sur l'accueil, la méthode et chaque radiographie, ce qu'il montre et ce qu'il ne montre pas (cahier §2).
-- **EX-26** Les adresses des pages (D.7), en français, lisibles et stables : elles ne changent plus après l'ouverture. Proposées au point 10 du chantier 2, **validées par le propriétaire le 22/11/2026** (réponse au point 13 : point 10, Q1 A ; elles remplacent celles du point 07, sauf les communes, qui gardent le code officiel en tête) :
+- **EX-26** Les adresses des pages (D.7), en français, lisibles et stables : elles ne changent plus après l'ouverture. Proposées puis **validées par le propriétaire le 22/11/2026** (elles remplacent celles d'une première proposition, sauf les communes, qui gardent le code officiel en tête) :
   - `/` : l'Atlas (l'accueil) ;
   - `/radiographie/<domaine>` : la Radiographie d'un domaine enregistré, par son nom (`/radiographie/impots.gouv.fr`) ;
   - `/pays/<nom>` : un pays, par son nom français sans accents ni espaces (`/pays/etats-unis`) ;

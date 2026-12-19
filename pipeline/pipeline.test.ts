@@ -149,7 +149,7 @@ describe("réseau", () => {
 });
 
 describe("sociétés et pays", () => {
-  it("retains the farther of a company's seat and its parent's, the parent's on a tie (ARRÊT 2)", () => {
+  it("retains the farther of a company's seat and its parent's, the parent's on a tie", () => {
     // An American subsidiary of a French group (the Imperva case), and a German one: the subsidiary's seat.
     expect(siegeRetenu("US", "FR")).toEqual({ pays: "US", categorie: "hors d'Europe" });
     expect(siegeRetenu("DE", "FR")).toEqual({ pays: "DE", categorie: "UE hors France" });
@@ -462,7 +462,7 @@ describe("observation et classement", () => {
     const o = { ...(await observer("www.ministere.example", resolveur, fixe)), chaineCname: ["site.relais.example"] };
     const c = classer(o, o, "État", avecRelais(deux));
     expect(c.cdn?.id).toBe("relais-exemple");
-    // The farther seat, the company's, gives the category (ARRÊT 2), and puts the site outside the EU, proved by the
+    // The farther seat, the company's, gives the category, and puts the site outside the EU, proved by the
     // documented suffix, the control resolver and two sources for the company's seat.
     expect(c.categorie).toBe("hors d'Europe");
     expect(c.horsUE).toBe(true);

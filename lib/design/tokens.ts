@@ -1,5 +1,5 @@
 // The JS mirror of the tokens of app/globals.css, for what CSS cannot reach: the 3D globe reads its colours and its
-// matter here. One direction: Brume geste (Brume douce, chosen at ARRÊT 2 quater, finished by hand: DESIGN.md §3 and §4). The sphere's
+// matter here. One direction: Brume geste (Brume douce, finished by hand: DESIGN.md §3 and §4). The sphere's
 // edge light is a cobalt that stays inside it; the glow outside it is drawn by the stylesheet. A test checks that the page
 // colours here are those of app/globals.css.
 
@@ -15,7 +15,7 @@ export type Jetons = {
   clair: boolean;
   /**
    * The colours of the globe, as they show: every shader converts its colours to the screen (sRGB), like the built-in
-   * materials (decision of ARRÊT 2 ter). `arc` is the accent made luminous, for the rings of the countries outside the
+   * materials. `arc` is the accent made luminous, for the rings of the countries outside the
    * European Union; `filUE` a luminous neutral, for France and the countries inside it: in the data, the accent always
    * means « outside the EU ». `fils` and `halo`: the threads and the glow, darker than the rings and the edge, as Mist
    * showed them before the conversion (its tokens recalibrated, gap measured on the image: OKLab 0.0091 at most).
@@ -42,7 +42,7 @@ export const JETONS: Jetons = {
   accent: "#1F45B0",
   clair: true,
   // The lit globe of Mist with every term divided by 12.92 (the slope of the sRGB curve in the dark tones), so that the
-  // conversion to the screen gives back the look chosen by the owner.
+  // conversion to the screen gives back the look that was chosen.
   scene: {
     globe: "#05080B",
     terre: "#080C10",

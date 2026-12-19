@@ -28,7 +28,7 @@ export async function indexTerritoiresDuJour(): Promise<IndexTerritoires> {
 /**
  * index/territoires/<code>.json of the day, checked: the département's communes and groups. The file's name is in lower
  * case (« 2a.json » for Corse-du-Sud, as the collection writes it: the data paths are lower case, lecture.ts); the code
- * inside keeps its official case (the review of PR 18).
+ * inside keeps its official case.
  */
 export async function fichierDepartementDuJour(code: string): Promise<FichierDepartement> {
   const etat = await lecteur.etat();
@@ -38,7 +38,7 @@ export async function fichierDepartementDuJour(code: string): Promise<FichierDep
   if (fichier === null) indisponible();
   // A file of another day (the day before's, read when today's could not be) would show its lists under today's date,
   // and a commune or a group added today would answer « not found », kept by the CDN: the page is unavailable instead,
-  // never cached (the review of PR 22; fiche() treats a record of another day the same way).
+  // never cached (fiche() treats a record of another day the same way).
   if (lu.statut === "ok" && etat.statut === "ok" && lu.date !== etat.date) indisponible();
   return fichier;
 }

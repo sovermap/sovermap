@@ -1,4 +1,4 @@
-// The address of a comparison of two ministries (chantier 8, D.2): a path, prepared at build for every pair of the day's
+// The address of a comparison of two ministries: a path, prepared at build for every pair of the day's
 // list, never a query. The pair is written in the alphabetical order of the two ministries' addresses, so that one pair
 // has one page. Pure and free of any server code: the form of the page (in the browser) and the server share it.
 import { chemin, type Langue } from "./i18n/langue";

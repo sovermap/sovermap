@@ -20,8 +20,8 @@ export type Societe = {
   lei?: string;
   note?: string;
   /**
-   * The day the parent company was last searched for and not found (« maison mère non trouvée au JJ/MM », D.2 of
-   * chantier 4); meaningful when `mere` is MERE_INCONNUE.
+   * The day the parent company was last searched for and not found (« maison mère non trouvée au JJ/MM »);
+   * meaningful when `mere` is MERE_INCONNUE.
    */
   mere_cherchee_le?: string;
   /** Identity and country of the headquarters. */
@@ -103,11 +103,10 @@ export function categorie(pays: string | null): Categorie {
 const ELOIGNEMENT: readonly Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
 
 /**
- * The seat that gives a serving company its category and its thread (the owner's decision of ARRÊT 2, plan § 15, with
- * rule C2-4): the farther of its own seat and its ultimate parent's; on a tie, the parent's. With its parent unknown
- * (`paysMere` null), the retained seat is not established, so no thread is drawn (a country is counted only for an
- * established seat, PR 19); its category is still « hors d'Europe » for a company outside Europe, whatever that
- * parent, and « non déterminé » for any other.
+ * The seat that gives a serving company its category and its thread (with rule C2-4): the farther of its own seat and
+ * its ultimate parent's; on a tie, the parent's. With its parent unknown (`paysMere` null), the retained seat is not
+ * established, so no thread is drawn (a country is counted only for an established seat, PR 19); its category is
+ * still « hors d'Europe » for a company outside Europe, whatever that parent, and « non déterminé » for any other.
  */
 export function siegeRetenu(pays: string, paysMere: string | null): { pays: string | null; categorie: Categorie } {
   const propre = categorie(pays);
@@ -231,7 +230,7 @@ function verifierSources(sources: unknown, ou: string, erreurs: string[], auMoin
     erreurs.push(`${ou} : sources absentes`);
     return;
   }
-  // No link without a dated source (brief C.10); two producers make it « confirmé » (niveauSources).
+  // No link without a dated source; two producers make it « confirmé » (niveauSources).
   if (sources.length < auMoins) erreurs.push(`${ou} : aucune source datée`);
   sources.forEach((s: Partial<Source>, i) => {
     if (typeof s.titre !== "string" || s.titre === "") erreurs.push(`${ou}, source ${i + 1} : titre absent`);

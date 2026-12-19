@@ -1,4 +1,4 @@
-// Who controls a company, in plain words (E.2 of chantier 5). The referential keeps the whole statement, with its
+// Who controls a company, in plain words. The referential keeps the whole statement, with its
 // sources and figures (referentiels/societes.json, « controle »); the pages say it in one short sentence, and a
 // company's own page keeps the statement one click away. Nothing is added to what the statement says. A company that
 // gains a statement gains its sentence here (tests/controles.test.ts).
@@ -60,7 +60,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   maya: PARTICULIERS,
   "hetzner-online": ["Société non cotée, sans maison mère.", "Unlisted company with no parent company."],
   smile: PARTICULIERS,
-  "infomaniak-group": ["Contrôlée par la fondation Infomaniak.", "Controlled by the Infomaniak Foundation."],
+  "infomaniak-sa": ["Contrôlée par la fondation Infomaniak.", "Controlled by the Infomaniak Foundation."],
   "aqua-ray": PARTICULIERS,
   bouygues: ["Société cotée, sans actionnaire de contrôle.", "Listed company with no controlling shareholder."],
   "microsoft-corporation": NASDAQ,
@@ -221,7 +221,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Contrôle conjoint de fonds d’EQT et de Digital Colony, selon la Commission européenne.",
     "Jointly controlled by funds of EQT and Digital Colony, per the European Commission.",
   ],
-  // The chantier 7, lot 15 (14/12/2026).
+  // Added on 14/12/2026.
   "france-retail-holdings": [
     "Holding luxembourgeoise, sous des sociétés d’une personne physique.",
     "Luxembourg holding company, under companies of one individual.",
@@ -238,7 +238,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Contrôlée par des fonds conseillés par Permira depuis 2024.",
     "Controlled by funds advised by Permira since 2024.",
   ],
-  // The chantier 7, lot 16 (14/12/2026).
+  // Added on 14/12/2026.
   "chevrillon-compagnie": [
     "Détenue surtout par des familles, selon son groupe.",
     "Mostly owned by families, according to its group.",

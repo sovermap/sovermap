@@ -3,7 +3,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import type { Langue } from "@/lib/i18n/langue";
 import { LONGUEUR_MAX_ONGLET, titreOnglet } from "@/lib/titre-onglet";
 
-// The titles of the tabs (chantier 6, F.2): the name first, never cut, short enough for the engines when the name allows it,
+// The titles of the tabs: the name first, never cut, short enough for the engines when the name allows it,
 // and different for a région and a département of the same name.
 const LANGUES: readonly Langue[] = ["fr", "en"];
 const gabarit = (langue: Langue, titre: string) => dictionnaire(langue).meta.titre(titre);

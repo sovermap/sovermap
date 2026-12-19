@@ -5,8 +5,8 @@ export type Etape = { couche: number; libelle: string; valeur: string; brute: bo
 
 /**
  * The chain of the Radiographie (DESIGN.md §5 and §8), on the right at the computer, each step leading to its layer;
- * the step of the layer being read lights up (CoucheLue). Its form is « le fil » (point 10, Q2 B, chosen by the owner on
- * 22/11/2026): a thread with a node per step, like the globe's threads.
+ * the step of the layer being read lights up (CoucheLue). Its form is « le fil »:
+ * a thread with a node per step, like the globe's threads.
  */
 export function Chaine({ etapes }: { etapes: readonly Etape[] }) {
   return (

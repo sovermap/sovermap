@@ -1,4 +1,4 @@
-// The local directory's workflow guards (the review of PR 18): read as text, so that a later edit cannot drop one
+// The local directory's workflow guards: read as text, so that a later edit cannot drop one
 // silently.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

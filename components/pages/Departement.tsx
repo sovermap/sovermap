@@ -38,16 +38,17 @@ export async function metadonneesDepartement(
   if (!adressePropre(chemin(langue, `/departements/${cle}`), await searchParams).propre) return {};
   const code = codeDeAdresse(cle, "departement");
   const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
-  if (code === null || departement === undefined) return {};
+  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
+  if (code === null || departement === undefined) return { robots: robotsDe(false) };
   return {
     title: titreOnglet(t.ongletDepartement(departement.nom), langue),
-    description: t.descriptionPage(departement.nom),
+    description: t.descriptionDepartement(departement.nom),
     alternates: alternatesDe(langue, adresseDepartement(code, departement.nom)),
     robots: robotsDe(true),
     openGraph: partageDe(
       "accueil",
       d.meta.titre(titreOnglet(t.ongletDepartement(departement.nom), langue)),
-      t.descriptionPage(departement.nom),
+      t.descriptionDepartement(departement.nom),
       langue,
     ),
   };
@@ -175,7 +176,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
             </tbody>
           </table>
         )}
-        {/* A group without a SIREN has no page: its name is not a link, and the note says why (the review of PR 22). */}
+        {/* A group without a SIREN has no page: its name is not a link, and the note says why. */}
         {fichier.groupements.some((g) => g.siren === null) ? <p className="releve-note">{t.sansSiren}</p> : null}
       </section>
       <p className="releve-note">{t.source}</p>

@@ -1,4 +1,4 @@
-// A French text that changed since its translation was read makes this test fail (chantier 8, H.5). The fingerprints of the
+// A French text that changed since its translation was read makes this test fail. The fingerprints of the
 // French texts (lib/i18n/empreintes-fr.json) are those of the last time the English was read against the French. To
 // make the test pass again: read the English of every text it names, change it if the French changed in its meaning,
 // then run `npm run i18n:empreintes` and keep the new file with the change.

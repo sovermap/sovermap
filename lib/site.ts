@@ -14,7 +14,7 @@ export function servedVersion(env: Env = process.env): string {
 }
 
 /**
- * True while « next build » prepares the pages (chantier 7, B.1): most of them are then made once, from the data of the
+ * True while « next build » prepares the pages: most of them are then made once, from the data of the
  * day's publication, and served by Vercel's CDN until the next one (lib/donnees/lecture.ts).
  */
 export function enConstruction(env: Env = process.env): boolean {
@@ -59,9 +59,9 @@ export function origineDuSite(env: Env = process.env): string {
 }
 
 /**
- * The production door (brief of chantier 2, A.6): open only on the exact value SITE_PUBLIC=open, set at the launch on
- * the owner's decision. Absent, empty or any other value keeps it closed: only the waiting page answers (lib/porte.ts),
- * and no data is read: every data reader checks this function before any read, at build time as at request time.
+ * The production door: open only on the exact value SITE_PUBLIC=open, set at the launch. Absent, empty or any other
+ * value keeps it closed: only the waiting page answers (lib/porte.ts), and no data is read: every data reader checks
+ * this function before any read, at build time as at request time.
  */
 export function sitePublic(env: Env = process.env): boolean {
   return env["SITE_PUBLIC"] === "open";

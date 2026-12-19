@@ -24,7 +24,7 @@ export const INSTALLER_CLI = 'bash scripts/entretien/cli-vercel-pc.sh "$LOCALAPP
  * The verified CLI's vc.js, as the maintenance tools look for it: SOVERMAP_CLI_VERCEL (its vc.js), else
  * %LOCALAPPDATA%\sovermap\cli-vercel (outside the temporary folder, which Windows emptied, probably by its Storage
  * Sense), else the temporary folder. A relative path is never taken: it would be read from the current folder, the
- * repository itself (the fresh review of PR 19); a relative SOVERMAP_CLI_VERCEL gives null, and the tool refuses.
+ * repository itself; a relative SOVERMAP_CLI_VERCEL gives null, and the tool refuses.
  * @param {Record<string, string | undefined>} env
  * @param {string} temporaire
  * @returns {string | null}
@@ -59,8 +59,7 @@ export function jsonDeLaSortie(sortie) {
  * Why the CLI at vc.js must not run, or null. vc.js must sit at <folder>/node_modules/vercel/dist/vc.js, with the
  * launcher and the Windows binary that the install script verified, at VERSION_CLI, side by side; and none of the
  * folders the launcher reads first may hold another binary (its resolveTarget). The launcher then runs the verified
- * binary, never one of its cache nor a download, so the token or the owner's session only ever reach it (the two
- * reviews of PR 12).
+ * binary, never one of its cache nor a download, so the token or the user's session only ever reach it.
  * @param {string} vc
  */
 export function cliNonVerifiee(vc, plateforme = `${process.platform}-${process.arch}`) {
@@ -103,13 +102,13 @@ const VARIABLE_PORTE = /^(?:SITE_PUBLIC|SITE_INDEXING)$/;
 /**
  * A rule these commands may change, by the start of its identifier (read on 30/11/2026): « rule_urgence_a_… », which the
  * challenge of the stale Chromes took over (lib/pare-feu.ts), and the emergency « rule_urgence_b_… »: the CLI finds a rule by its exact identifier, then its name, then any piece of either, whatever the case
- * (its resolveRule), so a piece of the permanent rule's identifier would reach it (the third fresh review of PR 22).
+ * (its resolveRule), so a piece of the permanent rule's identifier would reach it.
  * @param {string} v
  */
 const regleUrgence = (v) => /^rule_urgence_[ab]_[A-Za-z0-9_]{1,80}$/.test(v) && v !== ID_REGLE_PERMANENTE;
 const DEPLOIEMENT = /^dpl_[A-Za-z0-9]{10,40}$/;
 const PROJET_SEUL = /^sovermap$/;
-/** The effects' digest: never a leading dash, which the CLI would read as an option (the second fresh review of PR 22). */
+/** The effects' digest: never a leading dash, which the CLI would read as an option. */
 const EMPREINTE = /^[A-Za-z0-9_][A-Za-z0-9_-]{7,127}$/;
 /** @param {string} v */
 const objetJson = (v) => {
@@ -139,8 +138,8 @@ const conditionToutLeSite = (v) => {
 /**
  * « --data » replaces a whole rule (the CLI's help: « Replace rule with a JSON payload »): only a rule that refuses
  * (« deny »), with the keys of the code's rules (lib/pare-feu.ts), conditions on a path, an agent or a network (the
- * code's rule (b) spares Google's robots by agent and network, chantier 8); never a redirection, a bypass or a
- * challenge (the second fresh review of PR 22). Refusing too much shuts the site, which an emergency allows.
+ * code's rule (b) spares Google's robots by agent and network); never a redirection, a bypass or a
+ * challenge. Refusing too much shuts the site, which an emergency allows.
  * @param {string} v
  */
 const regleQuiRefuse = (v) => {
@@ -171,14 +170,14 @@ const regleQuiRefuse = (v) => {
 
 /**
  * The commands of the emergencies (docs/urgence.md), shape by shape: the only ones scripts/entretien/vercel.mjs lets
- * reach the CLI (the fresh reviews of PR 19 and PR 22). A shape: its words, its values in order, the options it may
+ * reach the CLI. A shape: its words, its values in order, the options it may
  * take with what each value may be (null: a flag), and those it needs. Any other argument is refused: an option the CLI
  * hides (« --api » would send the token elsewhere, « -Q » another configuration), « -- » (it would turn the options
  * after it into plain words), a short form, « --scope », « --cwd », another project, « --json ». Never « whoami »: with
  * the project's token, Vercel answers « User not found » (01/12/2026); « env ls » proves the CLI and its token.
  * Production deploys by the workflow alone; a deletion and a preview have their own tools (supprimer-deploiement.mjs,
  * preversion.mjs); « promote » never takes « --yes », which would build a preview again with the production's
- * variables; « --value open » only with the tool's own « --ouverture », after the owner's « ouvre ». The rules: the
+ * variables; « --value open » only with the tool's own « --ouverture », after an explicit order to open. The rules: the
  * emergency ones only, never the permanent one. The deployments of « rollback » and « promote »: read from Vercel by
  * the tool before the CLI runs (cibleRefusee).
  * @type {{ mots: string[], valeurs?: (RegExp | ((v: string) => boolean))[], options: Record<string, RegExp | ((v: string) => boolean) | null>, requises?: string[], ensemble?: string[] }[]}
@@ -222,10 +221,9 @@ const FORMES_URGENCE = [
 ];
 
 /**
- * Why the deployment that « rollback » or « promote » names must not be their target, or null (the second fresh
- * review of PR 22): the CLI acts on the deployment's own project, which may be another of the team, so it must be the
- * linked project's (sovermap's); and a production deployment (promoting a preview would rebuild it with the
- * production's variables).
+ * Why the deployment that « rollback » or « promote » names must not be their target, or null: the CLI acts on the
+ * deployment's own project, which may be another of the team, so it must be the linked project's (sovermap's); and a
+ * production deployment (promoting a preview would rebuild it with the production's variables).
  * @param {unknown} deploiement the deployment as Vercel's API gives it (/v13/deployments/…)
  * @param {unknown} projectId the linked project's identifier (.vercel/project.json)
  * @returns {string | null}
@@ -244,7 +242,7 @@ export function cibleRefusee(deploiement, projectId) {
  * Why these arguments must never reach the CLI from scripts/entretien/vercel.mjs, or null. A refusal never repeats an
  * argument (a token given by mistake), only the names of the options this list knows.
  * @param {string[]} args
- * @param {{ ouverture?: boolean }} [contexte] « ouverture »: the door may be set to « open » (the owner's « ouvre »)
+ * @param {{ ouverture?: boolean }} [contexte] « ouverture »: the door may be set to « open » (an explicit order to open)
  * @returns {string | null}
  */
 export function argumentsRefuses(args, { ouverture = false } = {}) {
@@ -295,10 +293,10 @@ export function argumentsRefuses(args, { ouverture = false } = {}) {
 
 /**
  * The system's variables a CLI needs on Windows (its paths, its user's folders, its temporary folder). Every other
- * variable is left out (the third fresh review of PR 22: a list of the secrets' names would miss a name it does not
- * know): .env.local's secrets, NODE_OPTIONS (which could load code into the CLI), the token, and CLAUDECODE, with which
- * the CLI writes a hint that suggests installing a third-party plugin (the fourth review): AI_AGENT says instead that an
- * agent runs it (the CLI reads it first; it then still asks the digest of a firewall's publication).
+ * variable is left out (a list of the secrets' names would miss a name it does not know): .env.local's secrets,
+ * NODE_OPTIONS (which could load code into the CLI), the token, and the variable that makes the CLI write a hint that
+ * suggests installing a third-party plugin: AI_AGENT says instead that an agent runs it (the CLI reads it first; it then
+ * still asks the digest of a firewall's publication).
  */
 const VARIABLES_DU_SYSTEME =
   /^(?:PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|USERNAME|USERDOMAIN|COMPUTERNAME|APPDATA|LOCALAPPDATA|PROGRAMDATA|ALLUSERSPROFILE|PUBLIC|PROGRAMFILES|PROGRAMFILES\(X86\)|PROGRAMW6432|COMMONPROGRAMFILES|COMMONPROGRAMFILES\(X86\)|COMMONPROGRAMW6432|OS|PROCESSOR_ARCHITECTURE|NUMBER_OF_PROCESSORS|TERM|LANG)$/i;
@@ -306,7 +304,7 @@ const VARIABLES_DU_SYSTEME =
 /**
  * The CLI's environment: the system's variables only (VARIABLES_DU_SYSTEME), never a binary downloaded (the switch of
  * the deployment's workflow), no telemetry, an agent said by AI_AGENT. Never the token: preversion.mjs gives it as the
- * CLI's option, vercel.mjs in the CLI's own environment, after this; pare-feu.ts uses the owner's CLI session.
+ * CLI's option, vercel.mjs in the CLI's own environment, after this; pare-feu.ts uses the user's own CLI session.
  * @param {Record<string, string | undefined>} env
  */
 export function environnementCli(env) {
@@ -337,7 +335,7 @@ export function argumentsPreversion(jeton, sha, mode, revision = "") {
     `GITHUB_SHA=${sha}`,
     "--build-env",
     "NEXT_PUBLIC_SITE_URL=https://sovermap.com",
-    // As the production's workflow does (chantier 7, B.1): the commit of the publication the pages are built from.
+    // As the production's workflow does: the commit of the publication the pages are built from.
     ...(/^[0-9a-f]{40}$/.test(revision) ? ["--build-env", `SOVERMAP_DONNEES_REVISION=${revision}`] : []),
     ...porte,
   ];
@@ -355,7 +353,7 @@ export function adresseDeLaSortie(sortie) {
 /**
  * The state of one door variable in a pulled environment file (« vercel pull » writes .vercel/.env.preview.local):
  * « ouverte » for the exact « open », as lib/porte.ts reads it; « inconnue » when it is there but unreadable (a
- * Sensitive variable comes as « [SENSITIVE] » or empty: the review of PR 12); « fermee » otherwise.
+ * Sensitive variable comes as « [SENSITIVE] » or empty); « fermee » otherwise.
  * @param {string} texte
  * @param {string} nom
  * @returns {"ouverte" | "fermee" | "inconnue"}
@@ -405,7 +403,7 @@ export const VERROU_PERIME_MS = 2 * 60 * 60 * 1000;
 /**
  * Takes a lock file for this process: true when taken, false when a live process holds it. A lock left by a stopped
  * run (Ctrl+C, a timeout), or older than two hours, is removed, then taken again exclusively: of two runs that find it
- * stale at once, one only takes it (the reviews of PR 12).
+ * stale at once, one only takes it.
  * @param {string} fichier
  * @param {number} pid
  * @param {(pid: number) => boolean} [vivant]
@@ -491,7 +489,7 @@ export function productionsGardees(liste) {
 /**
  * Why an OLD production deployment (GET /v13/deployments/<id>) may not be deleted, or null: unread, another project,
  * not a production, one of those to keep, or carrying an address NOW (the aliases read from
- * /v2/deployments/<id>/aliases). The owner's rule of 09/12/2026: never the current production, the three before it, nor
+ * /v2/deployments/<id>/aliases). The rule: never the current production, the three before it, nor
  * a deployment that still carries an address. The `alias` field of the record is NOT used: it keeps the addresses a
  * deployment once got (the production's own, moved on to every newer deployment since), so it would refuse them all.
  * @param {unknown} deploiement

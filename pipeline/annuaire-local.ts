@@ -12,7 +12,7 @@ import type { Reponse } from "./sources";
 
 export const JEU = "AgentPublic/local-administrations-directory";
 export const DOSSIER = "data/local-administrations-directory-latest";
-/** The useful columns (brief C.6), and nothing else. */
+/** The useful columns, and nothing else. */
 export const COLONNES = ["name", "types", "urls", "siren", "siret", "addresses", "modification_date"] as const;
 type Colonne = (typeof COLONNES)[number];
 
@@ -240,7 +240,7 @@ export function guichetDe(ligne: Partial<Record<Colonne, unknown>>, ecarts: Ecar
   };
 }
 
-/** A page is decompressed to its announced size at most (the review of PR 18): never more, whatever its bytes say. */
+/** A page is decompressed to its announced size at most: never more, whatever its bytes say. */
 const COMPRESSEURS = {
   ZSTD: (entree: Uint8Array, taille: number) =>
     new Uint8Array(zstdDecompressSync(entree, { maxOutputLength: Math.max(1, taille) })),
@@ -304,8 +304,8 @@ export async function lireFichier(
 
 /**
  * The version of the reading's rules (the columns kept, the kinds of office, the control of personal data): a copy read
- * under older rules is read again even when its files did not change, so that a correction reaches « donnees » at once
- * (the review of PR 18). 2: the offices' free text passes P13 (23/11/2026).
+ * under older rules is read again even when its files did not change, so that a correction reaches « donnees » at once.
+ * 2: the offices' free text passes P13 (23/11/2026).
  */
 export const VERSION_LECTURE = 2;
 

@@ -1,6 +1,6 @@
 name: Annuaire local
 
-# The DILA's local administrations directory (brief C.6; docs/sources.md, card 50), through the DINUM's copy on Hugging
+# The DILA's local administrations directory (docs/sources.md, card 50), through the DINUM's copy on Hugging
 # Face: once a week, a new copy is read (useful columns only, by byte ranges, pipeline/annuaire-local.ts) and published
 # in the « donnees » branch (territoires/annuaire/). The reading job has read-only rights; only the publishing job may
 # write « donnees », in the same concurrency group as the collection's publication, so that the two writers never
@@ -41,7 +41,7 @@ env:
 
 jobs:
   # A trial runs only the code of this repository's own branches: a pull request from a fork never runs on the project's
-  # machines (the fresh audit of the whole site, G.9).
+  # machines.
   lire:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
@@ -96,7 +96,7 @@ jobs:
   publier:
     needs: lire
     # Only the code of « main » ever writes « donnees », whose history is never rewritten: a manual run started on
-    # another branch reads, and writes nothing (the review of PR 18).
+    # another branch reads, and writes nothing.
     if: needs.lire.outputs.nouvelle == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

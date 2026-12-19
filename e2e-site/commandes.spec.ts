@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { attendrePlaques } from "./plaques";
 
-// « − », « + » et « Recentrer » (chantier 8, E.1, point 2): in one order, « − », « + », « Recentrer », the same under the
+// « − », « + » et « Recentrer »: in one order, « − », « + », « Recentrer », the same under the
 // globe and under the territories' map, and centred under what they drive: the centre of the group of buttons is the centre
 // of the globe's square (of the map's frame), within 2 px, from the smallest phone to the widest screen. On the made-up
 // published state of scripts/donnees-essai.ts, door and indexing open.

@@ -1,4 +1,4 @@
-// Tests of /llms.txt (brief of chantier 3, E.4, and of chantier 4, G.4): one sentence while indexing is closed; then what
+// Tests of /llms.txt: one sentence while indexing is closed; then what
 // Sovermap is, the day's headline figure when the route read it, the day's whole files, the pages that answer and the
 // English entry points; never the legal notices, which name the publisher. The route itself, run against a made-up
 // reader of the data: tests/reponses-routes.test.ts.

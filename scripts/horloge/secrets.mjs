@@ -1,6 +1,6 @@
 // The clock's secrets but its key (docs/robot.md, « L'horloge »):
 // APP_CLIENT_ID and INSTALLATION_ID of the GitHub App sovermap-horloge, read from a local file outside the repository
-// (its path in HORLOGE_APP, by default %LOCALAPPDATA%\sovermap\horloge\app.json), and ALERTE_DESTINATION, the owner's
+// (its path in HORLOGE_APP, by default %LOCALAPPDATA%\sovermap\horloge\app.json), and ALERTE_DESTINATION, the editor's
 // verified address, from .env.local. Each value goes to Cloudflare in the request's body, never in a command line,
 // never shown. The key: scripts/horloge/pose-cle.mjs. Prints HTTP statuses only.
 //   node --env-file=.env.local scripts/horloge/secrets.mjs
@@ -32,7 +32,7 @@ let app;
 try {
   app = JSON.parse(readFileSync(fichierApp, "utf8").replace(/^﻿/, ""));
 } catch {
-  // Never Node's own message: it would show the file's full path, the user's folder included (the second fresh review).
+  // Never Node's own message: it would show the file's full path, the user's folder included.
   console.log("horloge : le fichier de l'application (HORLOGE_APP) est absent ou abîmé ; rien n'est fait");
   process.exit(1);
 }

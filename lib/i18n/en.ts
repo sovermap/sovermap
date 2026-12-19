@@ -1,4 +1,4 @@
-// English dictionary (decision D5, chantier T11): lib/i18n/fr.ts key for key, in the same order; the one source of
+// English dictionary: lib/i18n/fr.ts key for key, in the same order; the one source of
 // every English text shown or read aloud by the site, metadata included. No text is written in a component:
 // `npm run lint:design` refuses it (DESIGN.md §9). British English. English typography: no space before : ; ! ? or %,
 // curly quotes “ ” with no inner space (‘ ’ in the ‘State’ scope); a non-breaking space still keeps a time with its
@@ -54,7 +54,7 @@ export const en = {
       rechercher: "Search",
       /** The breadcrumb's first crumb, on every page but the home page itself. */
       accueil: "Home",
-      /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
+      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
       familles: { explorer: "Explore", comprendre: "Understand", donnees: "Data" },
       ministeres: "Ministries",
       societes: "Companies",
@@ -131,17 +131,17 @@ export const en = {
     lead: "This address does not match any page on Sovermap.",
     back: "Back to the home page",
   },
-  /** “Cite this page” (point 13, § 10): the page's title, the date of its data and its address, as plain text. */
+  /** “Cite this page”: the page's title, the date of its data and its address, as plain text. */
   citer: {
     titre: "Cite this page",
     /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
     modele: (titre: string, date: string) => `Sovermap, “${titre}”, data of ${date}, `,
     fin: ".",
-    /** The browser's own share sheet, when it has one (point 13, § 10). */
+    /** The browser's own share sheet, when it has one. */
     partager: "Share",
   },
   globe: NAVIGATEUR_EN.globe,
-  /** Every page of the full site (plan § 6, point 2). */
+  /** Every page of the full site. */
   fraicheur: {
     derniereCollecte: (date: string) => `Last collection: ${date}`,
     dateHeure: (date: string, heure: string) => `${date}, ${heure}${NBSP}UTC`,
@@ -155,10 +155,8 @@ export const en = {
       "The quality of the day’s data: the date of the last collection, the age of each source, the coverage, the failures and the checks that validated the collection.",
     chapo: "What the day’s collection measured, how it was checked, and the age of each of its sources.",
     nonPublie: "not published",
-    /** The day and the end of the collection (the day's state says when it ended, not when it was published). */
-    entete: (date: string, heure: string) => `Collection of ${date}, ended at ${heure}${NBSP}UTC`,
-    /** A time in UTC, never cut from its zone. */
-    heureUtc: (heure: string) => `${heure}${NBSP}UTC`,
+    /** The day of the collection and the day it was published. */
+    entete: (date: string, publiee: string) => `Collection of ${date}, published on ${publiee}`,
     jours: (n: number) => (n === 1 ? "First day published" : `${n} consecutive days published`),
     sections: {
       collecte: "Collection",
@@ -167,25 +165,8 @@ export const en = {
       controles: "Checks",
       gardeFous: "Safeguards",
       sources: "Sources",
-      jours: "The last 7 days",
-    },
-    /** The last seven days (B.4): one row a day; a day without a published collection is marked as such. */
-    jours7: {
-      intro:
-        "One row a day: the collection published that day, the time it ended and how long it took. A day with no collection published is marked as such. The duration runs from the start of the collection to its publication, the waits between two starts included.",
-      jour: "Day",
-      etat: "Status",
-      fin: "Collection ended",
-      duree: "Duration",
-      publiee: "published",
-      nonPublie: "not published",
     },
     collecte: {
-      debut: "Start",
-      fin: "End",
-      duree: "Duration",
-      point: "Measurement point",
-      pointGithub: "A GitHub server that runs the measurement on its own",
       methode: "Method",
     },
     couverture: {
@@ -196,8 +177,6 @@ export const en = {
     },
     echecs: {
       noms: "Failed names",
-      repliDomaines: "Domains answered by Quad9 after a failure",
-      repliNoms: "Website names answered by Quad9 after a failure",
       parCode: "By code",
       codes: {
         SERVFAIL: "The name server could not answer",
@@ -214,15 +193,17 @@ export const en = {
       temoins: "Control resolvers (Quad9 and Cloudflare)",
       concordants: "in agreement",
       discordants: "in disagreement",
-      regle: "“Internal subzone” rule",
-      nomsEcartes: (n: string) => `${n} names excluded`,
-      controleRegle: (date: string, poses: string, avecAdresse: string) =>
-        `${poses} names submitted again to Quad9 on ${date}; ${avecAdresse} with an address`,
     },
     sources: {
       source: "Source",
       date: "Date",
       etat: "Status",
+      etats: {
+        "du jour": "today",
+        "de la semaine": "this week",
+        "de la veille": "from the day before",
+        "en échec": "failed",
+      } as Readonly<Record<string, string>>,
       /** A source kept as a dated copy, not downloaded again that day: its date and its age in words (calculated at the build). */
       copie: (date: string, jours: number) =>
         jours === 0
@@ -249,7 +230,7 @@ export const en = {
   /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
   radiographie: {
     titre: (domaine: string) => `${domaine}: who hosts this site?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (domaine: string) => [`${domaine}: who hosts this site?`, domaine] as const,
     description: (domaine: string) =>
       `Who hosts ${domaine}? Network, company, parent company and countries of headquarters: each layer with its source and date.`,
@@ -480,7 +461,7 @@ export const en = {
       "The retained headquarters is the company’s or its parent company’s, whichever is farther from France: outside the European Union before the Union, the Union before France. It is the one that sets the category.",
     /** The company's own country, its parent company not found (D.7: a company's country is always shown). */
     siegeSansMere: (pays: string) => `${pays} (parent company not found)`,
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { societe: "Company or organisation", siege: "Retained headquarters", domaines: "Domains served" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
@@ -503,7 +484,7 @@ export const en = {
     controleDe: (nom: string, texte: string) => `Control of ${nom}: ${texte}`,
     surtitre: "Operator",
     titrePage: (nom: string) => `${nom}: the public websites served`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) => [`${nom}: the public websites served`, nom] as const,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
@@ -582,7 +563,7 @@ export const en = {
       "Official names stay in French; the translation under each name is descriptive, not an official name.",
     traduction: (en: string) => `In English, descriptively: ${en}. Not an official name.`,
     domaines: (n: number, texte: string) => (n === 1 ? "1 domain" : `${texte} domains`),
-    /** The table's columns (point 11, Q2 A). */
+    /** The table's columns. */
     colonnes: { ministere: "Ministry or service", domaines: "Domains" },
     surtitre: "Ministry",
     /**
@@ -591,7 +572,7 @@ export const en = {
      */
     surtitreService: "Central administration",
     titrePage: (nom: string) => `${nom}: who hosts its sites?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) => [`${nom}: who hosts its sites?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${abrege(nom, 45)}: the hosting of its sites, the operator of each, and the country of its headquarters or of its parent company’s.`,
@@ -601,7 +582,7 @@ export const en = {
     groupes: "Domains, by operator",
     sansSociete: "Operator undetermined",
     ligne: (categorie: string, n: string) => `${categorie}: ${n}`,
-    /** “Who serves its sites, and from where”: one sentence, then the operators in a table (chantier 5, G; DESIGN.md §5). */
+    /** “Who serves its sites, and from where”: one sentence, then the operators in a table (DESIGN.md §5). */
     serveurs: {
       titre: "Who serves its sites, and from where",
       colonnes: { exploitant: "Operator", siege: "Retained headquarters", sites: "Sites", part: "Share" },
@@ -623,7 +604,7 @@ export const en = {
         `Largest operator: ${nom}, ${n === 1 ? "1 site" : `${texte} sites`}.`,
     },
     source: "Source: Référentiel de l’organisation administrative de l’État (DILA), and the day’s collection.",
-    /** “Compare two ministries” (R13; brief of chantier 3, E.3): facts side by side, never a ranking. */
+    /** “Compare two ministries” (R13): facts side by side, never a ranking. */
     comparer: {
       titre: "Compare two ministries",
       description:
@@ -670,7 +651,7 @@ export const en = {
     titrePage: (nom: string) => `${nom}: who hosts the sites of its local authorities?`,
     titreCommune: (nom: string) => `${nom}: who hosts the commune’s sites?`,
     titreGroupement: (nom: string) => `${nom}: who hosts its sites?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletRegion: (nom: string) =>
       [
         `${nom} (region): who hosts the sites of its local authorities?`,
@@ -688,6 +669,10 @@ export const en = {
     ongletGroupement: (nom: string) => [`${nom}: who hosts its sites?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${nom}: the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
+    descriptionRegion: (nom: string) =>
+      `${nom} (region): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
+    descriptionDepartement: (nom: string) =>
+      `${nom} (department): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     regions: "Regions",
     departements: "Departments",
     outreMer: "Overseas collectivities",
@@ -709,7 +694,7 @@ export const en = {
       domaines: "Domains",
     },
     aucun: "No site attached to this territory that day.",
-    /** What a commune's page says first (chantier 8, E.1): how many sites, then how the retained seats divide. */
+    /** What a commune's page says first: how many sites, then how the retained seats divide. */
     resume: {
       sites: (n: number, texte: string) => (n === 1 ? "1 site measured" : `${texte} sites measured`),
       /** The sentence: “3 sites measured. Retained headquarters: 2 in France, 1 outside Europe.” */
@@ -723,7 +708,7 @@ export const en = {
         "ne répond pas": (n: string) => `${n} did not answer that day`,
       },
     },
-    /** The territories above a commune, as links (chantier 8, E.1). */
+    /** The territories above a commune, as links. */
     liens: {
       titre: "See also",
       departement: (nom: string) => `${nom} (département)`,
@@ -732,7 +717,7 @@ export const en = {
     },
     /** A site whose web name did not answer that day: counted apart, never « undetermined » (D.2). */
     neRepondPas: "does not answer that day",
-    /** While the local directory has published no office (brief of chantier 3, E.1): why, and when it will come. */
+    /** While the local directory has published no office: why, and when it will come. */
     attenteAnnuaire:
       "No site is linked to a local authority yet: Sovermap links sites to local authorities through the local database of the administration directory, which it reads again every Monday.",
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
@@ -784,7 +769,7 @@ export const en = {
       precise: (phrase: string, detail: string) => `${phrase}: ${detail}`,
     },
     retour: "All days",
-    /** The Journal's Atom feed (point 13, § 10). */
+    /** The Journal's Atom feed. */
     flux: {
       titre: "Sovermap, the journal",
       auteur: "Sovermap",
@@ -795,7 +780,7 @@ export const en = {
   pays: {
     surtitre: "Country of headquarters",
     titrePage: (nom: string) => `${nom}: the public websites served by this country’s operators`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) =>
       [
         `${nom}: the public websites served by this country’s operators`,
@@ -811,7 +796,7 @@ export const en = {
     societes: "Operators",
     base: "A domain counts here as soon as its website, its name servers or its email go through one of these operators, whatever the confidence level. The headline figure is narrower: it looks only at the website, and only at what is confirmed.",
     aucune: "No operator whose retained headquarters is in this country, that day.",
-    /** The companies tied to the country whose retained seat is elsewhere (chantier 8, E.1). */
+    /** The companies tied to the country whose retained seat is elsewhere. */
     liees: "Operators tied to this country, whose retained headquarters is elsewhere",
     lieesNote:
       "Their headquarters, or their parent company’s, is in this country; the retained headquarters is the farther of the two, so another country. Their domains are counted in that other country.",
@@ -820,7 +805,7 @@ export const en = {
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_EN.atlas,
   /**
-   * The home page's way in (chantier 8, E.3 and H.2): three sentences that say what is measured, how, and why it matters,
+   * The home page's way in: three sentences that say what is measured, how, and why it matters,
    * with a link to the stakes and one to the method; and the main entrances, each in one short line.
    */
   accueil: {
@@ -848,7 +833,7 @@ export const en = {
   },
   /** The search (D.2, R4). */
   recherche: NAVIGATEUR_EN.recherche,
-  /** The map of the territories, in its proposals (rule 0.4 of chantier 4). */
+  /** The map of the territories, in its proposals. */
   carteTerritoires: CARTE_TERRITOIRES_EN,
   carteLire: {
     titre: "How to read this map",
@@ -856,13 +841,13 @@ export const en = {
       "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
     hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
     usage:
-      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom and move the map; “Recenter” puts it back.",
+      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. A click chooses the region; once the map is zoomed, it chooses the department. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom the map and, once it is zoomed, one finger moves it; “Recenter” puts it back.",
   },
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
   outilsTableau: NAVIGATEUR_EN.outilsTableau,
   /**
-   * The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): only
+   * The figure's history, a section of the Quality page (nothing on the home page): only
    * days measured with the same method and the same referentials, one bar for each, on a scale that starts at zero.
    */
   historique: {

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
-// Nothing sticks out of a phone and nothing is cut (chantier 8, G.5 and the audit E.2): on every family of pages, in
+// Nothing sticks out of a phone and nothing is cut: on every family of pages, in
 // French and in English, at 360, 393 and 412 px, no table, no line of text, no control ends beyond the window. The shell
 // hides a horizontal overflow (.coque clips it), so the test measures each element, not the page's scroll width.
 

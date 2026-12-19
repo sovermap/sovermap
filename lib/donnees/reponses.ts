@@ -1,6 +1,6 @@
-// The figures of the day that the pages of answers name (the frequently asked questions, « Citer Sovermap »; brief of
-// chantier 4, G.2): never written by hand in a text, always read from the day's published files by the functions that
-// the other pages use, and written in the page's language. Pure: the page reads the files, this module assembles.
+// The figures of the day that the pages of answers name (the frequently asked questions, « Citer Sovermap »): never
+// written by hand in a text, always read from the day's published files by the functions that the other pages use,
+// and written in the page's language. Pure: the page reads the files, this module assembles.
 import type { Chiffres } from "@/lib/donnees/atlas";
 import type { Ministere } from "@/lib/donnees/ministeres";
 import type { DonneesOuvertes } from "@/lib/donnees/ouvertes";

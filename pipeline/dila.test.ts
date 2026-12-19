@@ -106,7 +106,7 @@ describe("the DILA Référentiel", () => {
   });
 
   it("controls a name whole, before its cut to 300 characters, and never counts a service left out for its identifier", () => {
-    // A phone across the 300th character: cut first, « 01 23 4 » would pass the control (the review of PR 19).
+    // A phone across the 300th character: cut first, « 01 23 4 » would pass the control.
     const long = `Service ${"x".repeat(284)} 01 23 45 67 89`;
     expect(long.indexOf("01 23")).toBe(293);
     const json = JSON.stringify({

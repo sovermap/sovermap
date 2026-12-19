@@ -1,4 +1,4 @@
-// Tests of the country table and of the labels (brief C.7): every row has at least two sources of the registry
+// Tests of the country table and of the labels: every row has at least two sources of the registry
 // (docs/sources.md), read on a date; the memberships hold together; every label of the data has its English name.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

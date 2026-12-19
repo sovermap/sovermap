@@ -1,4 +1,4 @@
-// Tests of the collection's split into halves (brief B.8): made-up names (RFC 2606), no network.
+// Tests of the collection's split into halves: made-up names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import type { DebitServeurs } from "./debit-serveurs";
 import type { MesureNom, MesureZone } from "./mesure";
@@ -151,7 +151,7 @@ describe("the halves of the collection (B.8)", () => {
     expect(new Map(jour.hotes).get("ns2.hebergeur.example")?.etat).toBe("ok");
     expect(jour.pannes).toEqual({ noms: ["www.y.example"], zones: ["z.example"] });
     expect(jour.arret).toBe("15 % de domaines en échec, trois fenêtres de suite");
-    // The witness, asked by both halves, kept once; the shared host and the witness counted once (the reviews of B.8):
+    // The witness, asked by both halves, kept once; the shared host and the witness counted once:
     // names 3 + 3 - 1, hosts 2 + 2 - 1.
     expect(jour.temoinsKnot.map(([n]) => n)).toEqual(["temoin.example"]);
     expect(jour.controle).toEqual({ noms: 5, mx: 2, hotes: 3 });

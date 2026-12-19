@@ -2,7 +2,7 @@
 // (classified by the v0 rules of classement.ts), the name servers and the mail exchangers of every domain (their hosts'
 // addresses, classified the same way), and the SPF record's networks. Only what may be republished is kept here: the
 // AS and its IPtoASN range and description (PDDL), the registry's country of registration of the AS, the companies of
-// referentiels/; never RIS's prefixes (« en contrôle seulement », brief F.3), which only decide the confidence level.
+// referentiels/; never RIS's prefixes (« en contrôle seulement »), which only decide the confidence level.
 import {
   categorieDuServant,
   type Classement,
@@ -69,7 +69,7 @@ export type CoucheAdresses = {
 
 /**
  * The network layer as the collection may publish it: the AS comes from IPtoASN only (« retenue »); RIS (« en contrôle
- * seulement », brief F.3) only says whether it confirms it, and none of its values is ever kept: without IPtoASN, the
+ * seulement ») only says whether it confirms it, and none of its values is ever kept: without IPtoASN, the
  * layer is « non déterminé »; when RIS disagrees, IPtoASN's AS is kept, « non déterminé » (methode § 5).
  */
 export function coucheReseauPubliable(adresse: string, iptoasn: TableIpToAsn, ris: TableRis): CoucheReseau {
@@ -178,7 +178,7 @@ export function coucheAdresses(
   );
   const reseaux = new Map<string, Reseau>();
   for (const adresse of [...m.a, ...m.aaaa].map((x) => x.adresse)) {
-    // Only IPtoASN's AS and range are kept; RIS never gives a value (brief F.3), only its level (schema 4).
+    // Only IPtoASN's AS and range are kept; RIS never gives a value, only its level (schema 4).
     const p = plageDe(adresse, contexte);
     const niveau = (contexte.coucheReseau ?? coucheReseau)(adresse, contexte.iptoasn, contexte.ris).niveau;
     for (const as of p ? [p.as] : []) {
@@ -220,7 +220,7 @@ export type CoucheHotes = {
   hotes: { hote: string; couche: CoucheAdresses }[];
   /**
    * The hosts whose address question failed (they did not answer): they are left out of the verdict and never count as
-   * « undetermined » (D.2 of chantier 4, method 0.4: a name that does not answer is « does not answer », counted apart).
+   * « undetermined » (method 0.4: a name that does not answer is « does not answer », counted apart).
    * They stay in `hotes`, each with its state, so that the page says it.
    */
   muets: string[];

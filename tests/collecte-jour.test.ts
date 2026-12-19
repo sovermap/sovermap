@@ -1,7 +1,7 @@
 // The « jour » step of collecte.yml, RUN: its real script, under bash, with a stand-in `gh`, `jq` and `date` (a clock that
 // stands still) and one scenario of the Actions caches at a time. The text tests of tests/collecte-workflow.test.ts prove
 // that the words are there; this one proves what the script decides: whether a day is done, how many starts it had, how long
-// ago, and whether a first half is kept for the second half to be measured alone (B.3 of chantier 4, the resumption).
+// ago, and whether a first half is kept for the second half to be measured alone (the resumption).
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -222,7 +222,7 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-describe("the « jour » step of the collection, run (B.3 of chantier 4)", { timeout: 30_000 }, () => {
+describe("the « jour » step of the collection, run", { timeout: 30_000 }, () => {
   let dossier = "";
   const script = scriptDuJour();
 
@@ -344,7 +344,7 @@ const SCENARIOS_TEMOIN: ScenarioTemoin[] = [
   },
 ];
 
-describe("the marker step of the first half, run (B.3 of chantier 4)", { timeout: 30_000 }, () => {
+describe("the marker step of the first half, run", { timeout: 30_000 }, () => {
   let dossier = "";
   const script = scriptDe("  mesurer-1:", 'if [ "$(date -u +%F)" != "$DATE" ]; then');
 
@@ -487,7 +487,7 @@ const SCENARIOS_DEPART: ScenarioDepart[] = [
 ];
 
 describe(
-  "the « depart » step of the alerting job, run (point 12 of chantier 4: no alert while a start remains)",
+  "the « depart » step of the alerting job, run (no alert while a start remains)",
   { timeout: 30_000 },
   () => {
     let dossier = "";

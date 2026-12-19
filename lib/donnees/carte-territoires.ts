@@ -65,7 +65,7 @@ function boiteDuDepartement(code: string): BoiteCarte | null {
 
 /**
  * The boxes already worked out: the base map is a static file, so a département's box never changes, and parsing its
- * path (thousands of numbers) is done once by process, not at each render (the fresh review of PR 55).
+ * path (thousands of numbers) is done once by process, not at each render.
  */
 const BOITES = new Map<string, BoiteCarte | null>();
 
@@ -131,7 +131,7 @@ export { estOutreMer };
 
 /**
  * The plane of the metropolitan map: the box of the metropole's outlines (Corsica included) with a small margin. The
- * overseas insets are not on it (they are medallions, drawn apart: chantier 8, F, rule 4), so that the map never shows an
+ * overseas insets are not on it (they are medallions, drawn apart), so that the map never shows an
  * empty column where they used to stand.
  */
 export const PLAN_METROPOLE: { x0: number; y0: number; l: number; h: number } = (() => {

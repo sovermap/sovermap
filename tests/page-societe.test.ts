@@ -208,7 +208,7 @@ describe("the views of a long list (F.5)", () => {
     expect(await page("sansetat", "fr")).not.toContain("filtres-perimetre");
   });
 
-  it("answer a 307 to the address without a view when they hold nothing: tomorrow's list may have one (the fresh review of PR 47)", async () => {
+  it("answer a 307 to the address without a view when they hold nothing: tomorrow's list may have one", async () => {
     expect(await echec("toutetat", { perimetre: "etat" })).toBe("REDIRECT 307 /societes/toutetat");
     expect(await echec("toutetat", { perimetre: "autres" })).toBe("REDIRECT 307 /societes/toutetat");
     expect(await echec("sansetat", { perimetre: "etat" })).toBe("REDIRECT 307 /societes/sansetat");

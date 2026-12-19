@@ -25,7 +25,7 @@ export function metadonneesDuSite(langue: Langue): Metadata {
     metadataBase: new URL(origineDuSite()),
     title: { default: d.meta.accueil, template: d.meta.titre("%s") },
     description: d.site.description,
-    // The name the browsers and the engines read for the site itself (chantier 6, H.1).
+    // The name the browsers and the engines read for the site itself.
     applicationName: d.site.name,
     robots: robotsDe(true),
     twitter: { card: "summary_large_image" },
@@ -191,7 +191,7 @@ export function jsonLdDataset(
     creator: { "@type": "Organization", name: fr.site.name, url: `${origine}/` },
     dateModified: date,
     // The day the listed files describe (H.3): each is the state of that day, replaced every day; the series of the days
-    // lives in the « donnees » branch, which is no downloadable file (the second fresh review).
+    // lives in the « donnees » branch, which is no downloadable file.
     temporalCoverage: date.slice(0, 10),
     spatialCoverage: "France",
     distribution: fichiers.flatMap((f) => {
@@ -231,7 +231,7 @@ export function metadonneesTexte(
 }
 
 /**
- * The structured data of the page of answers (schema.org FAQPage, chantier 6, F.8): each question with its answer as plain
+ * The structured data of the page of answers (schema.org FAQPage): each question with its answer as plain
  * text, as the text of a script that is never executed (its « < » escaped).
  */
 export function jsonLdQuestions(questions: readonly { question: string; reponse: string }[]): string {
@@ -248,7 +248,7 @@ export function jsonLdQuestions(questions: readonly { question: string; reponse:
 }
 
 /**
- * The site's structured data, on the home page (brief of chantier 3, H.3): schema.org WebSite (its name and its home
+ * The site's structured data, on the home page: schema.org WebSite (its name and its home
  * page, which Google reads for the site's name, with its alternate name: the name, a dash and the question, in each language) and Organization (Sovermap, the site's address, its logo, its GitHub
  * organization), as the text of a script that is never executed: JSON whose « < » can never close the script. No person
  * is named: the publisher's name is on the legal notices only, out of the indexes.

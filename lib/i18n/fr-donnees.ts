@@ -56,6 +56,12 @@ export const donneesOuvertes = {
     "communes-siren": "Numéros SIREN des communes (API Découpage administratif)",
     iptoasn: "IPtoASN",
     "plages-oracle": "Plages d’adresses publiées par Oracle pour ses réseaux",
+    "liste-dinum": "Liste des noms de domaine des organismes publics (DINUM)",
+    "perimetre-sig": "Sites internet de l’État (Service d’information du Gouvernement)",
+    "perimetre-mesr":
+      "Établissements d’enseignement supérieur (ministère de l’Enseignement supérieur et de la Recherche)",
+    psl: "Liste des suffixes publics (Public Suffix List)",
+    secnumcloud: "Catalogue des offres qualifiées SecNumCloud (ANSSI)",
   },
   sourcesDates:
     "Pour chaque source, la date du fichier lu. Sauf mention, c’est le plus récent publié au moment de la collecte.",
@@ -132,7 +138,7 @@ export const donneesOuvertes = {
 };
 
 /**
- * The words of /llms.txt (brief of chantier 3, E.4): what Sovermap is, and where an AI finds the day's whole files
+ * The words of /llms.txt: what Sovermap is, and where an AI finds the day's whole files
  * rather than reading 41,720 pages. They name the day's files: only the server reads them, and the address answers 404
  * behind a closed door (lib/porte.ts).
  */
@@ -180,7 +186,7 @@ export const llms = {
     ],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
-  /** /llms-full.txt (chantier 6, H.4): the main pages in one text; it holds no figure of the day, and says where it is. */
+  /** /llms-full.txt: the main pages in one text; it holds no figure of the day, and says where it is. */
   complet: {
     invitation: `Ce fichier réunit en un seul texte les pages de fond de Sovermap, en français puis en anglais${NBSP}: à propos, la méthode, les enjeux, les questions et le glossaire, comment citer, les données. Les nombres du jour n’y sont pas${NBSP}: le chiffre du jour est en tête de /llms.txt, et sur le site.`,
     langue: "Français",

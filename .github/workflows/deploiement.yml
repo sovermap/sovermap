@@ -5,8 +5,7 @@ name: Déploiement
 # machines, as it builds the previews: the job that holds the token runs no package of the project, and no npm. The CLI
 # itself is two exact files of the npm registry (its launcher and its native binary), checked by their pinned digests
 # before any secret is given (scripts/deploiement/cli-vercel.sh, also run by the CI); it is the only code that receives
-# the token, as its option (the fresh audit of the whole site, G.9, the automatic security review that followed, and
-# the two reviews of PR 8). The CLI's output names the team and the deployment's address: it never enters this public
+# the token, as its option. The CLI's output names the team and the deployment's address: it never enters this public
 # log. It goes to a file that is never shown; a failure says only its step and its exit code, and is
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
@@ -73,7 +72,7 @@ jobs:
   # A push or a manual run always deploys; the other runs only when the production lags behind: another commit than
   # main's, another commit than the data's, or late data not yet said so. The production's own address (C.2); the
   # redirects are followed all the same, so that a redirect is never read as « no version » (an unread version deploys
-  # nothing and says so: the review of PR 5). A collection or a replay that failed or was cancelled publishes nothing new.
+  # nothing and says so). A collection or a replay that failed or was cancelled publishes nothing new.
   decider:
     # A trial run of a pull request (a collection started by a change to pipeline/) never leads to a deployment.
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
@@ -117,7 +116,7 @@ jobs:
           servi=$(printf '%s' "$page" | grep -o '<meta name="sovermap-version" content="[0-9a-f]\{7\}"' | grep -o '[0-9a-f]\{7\}"' | tr -d '"') || servi=""
           if [ -z "$servi" ]; then
             # Unread (Vercel's Security Checkpoint, a network error): never a blind deployment each day; the daily check
-            # sees the production (the fresh review of PR 5).
+            # sees the production.
             echo "::warning::La version servie ne se lit pas : rien n'est déployé ; le contrôle quotidien regarde la production."
             echo "deployer=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -161,7 +160,7 @@ jobs:
     env:
       VERCEL_TELEMETRY_DISABLED: "1"
       # The launcher's own switch: should it ever miss its checked binary, it fails rather than download one beside the
-      # token (vc.js, a switch it keeps for its tests; the third review of PR 8).
+      # token (vc.js, a switch it keeps for its tests).
       __VERCEL_NATIVE_DOWNLOAD: "0"
       # The production's address, as a stranger reaches it; the build announces it (lib/site.ts, origineDuSite).
       NEXT_PUBLIC_SITE_URL: https://sovermap.com
@@ -175,7 +174,7 @@ jobs:
           node-version-file: .nvmrc
       # The CLI of Vercel: its launcher and its native binary, two exact files of the npm registry checked by their pinned
       # digests, in a step that holds no secret; the launcher finds its binary there and never downloads another one
-      # (scripts/deploiement/cli-vercel.sh; the two reviews of PR 8). No npm, no lock, no install script.
+      # (scripts/deploiement/cli-vercel.sh). No npm, no lock, no install script.
       - name: CLI de Vercel, vérifiée par ses empreintes
         run: bash scripts/deploiement/cli-vercel.sh "$RUNNER_TEMP/cli-vercel"
       # Without .git, the CLI sends no commit and no author (Vercel would refuse the robot's commit, with a message that

@@ -1,4 +1,4 @@
-// The local administrations directory (brief C.6; docs/sources.md, card 50). At each new copy of the DINUM's
+// The local administrations directory (docs/sources.md, card 50). At each new copy of the DINUM's
 // publication, reads its useful columns by byte ranges (pipeline/annuaire-local.ts) and writes, for the « donnees »
 // branch, territoires/annuaire/guichets.jsonl (one office per line, sorted) and territoires/annuaire/copie.json (the
 // copy's files with their SHA-256, commits and dates, its number of offices, the date of its state, when it was read).
@@ -49,7 +49,7 @@ const obtenir = (adresse: string, entetes?: Record<string, string>) => telecharg
 const fichiers = await copieCourante(obtenir);
 const cheminPubliee = o.donnees === undefined ? null : path.join(o.donnees, "territoires", "annuaire", "copie.json");
 // Read back and checked. An unreadable description never opens the guard of 10 % (a truncated copy would then replace
-// the good one): the copy is refused, unless a person who checked it accepts it (the review of PR 18).
+// the good one): the copy is refused, unless a person who checked it accepts it.
 const publiee =
   cheminPubliee !== null && existsSync(cheminPubliee) ? lireCopieAnnuaire(readFileSync(cheminPubliee, "utf8")) : null;
 if (cheminPubliee !== null && existsSync(cheminPubliee) && publiee === null) {

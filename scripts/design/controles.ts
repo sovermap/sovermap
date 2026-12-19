@@ -24,7 +24,7 @@ async function ouvrir(page: Page, chemin: string) {
   const [lien = "/", nom] = chemin.split("#");
   await page.goto(adresse(lien), { waitUntil: "load" });
   if (nom) {
-    // A button or a link: chantier 2 looked for a button « Expert », which is a link.
+    // A button or a link: an early check looked for a button « Expert », which is a link.
     const bouton = page.getByRole("button", { name: nom, exact: true });
     await bouton.or(page.getByRole("link", { name: nom, exact: true })).first().click();
     await page.waitForLoadState("load");

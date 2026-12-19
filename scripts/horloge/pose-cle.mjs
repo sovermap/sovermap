@@ -2,7 +2,7 @@
 // private key of the GitHub App sovermap-horloge, put away by range-cle.sh in the App's own folder, converted to PKCS#8
 // (the form Cloudflare's WebCrypto imports) in memory, set as the Worker's secret CLE_APPLICATION in the request's body,
 // then the local copy deleted (only after Cloudflare said yes). The key is never shown, never written elsewhere. Run by
-// the owner, in one line (the session never touches the App's folder):
+// hand, in one line (nothing else touches the App's folder):
 //   node --env-file=.env.local scripts/horloge/pose-cle.mjs
 // The key's path: HORLOGE_CLE, by default %USERPROFILE%\.config\sovermap-horloge\cle.pem. Prints HTTP statuses only.
 import { createPrivateKey } from "node:crypto";

@@ -1,4 +1,4 @@
-// The open data of the day (brief F.1): the day's published state as CSV and JSON files, by domain, by operator, by
+// The open data of the day: the day's published state as CSV and JSON files, by domain, by operator, by
 // ministry and by country, with English field names (decision D5) described in French in their Table Schema
 // (datapackage.json), with the licences, the method's version and the files' checksums. They go to the
 // « donnees-courant » release, next to the backup file, never into the history of the « donnees » branch.
@@ -387,7 +387,7 @@ export function lignesMinisteres(etat: Etat, refs: Referentiels): Ligne[] {
 
 /**
  * The rows of the countries' file: a country counted once a domain, only for an established retained seat (the farther
- * of an operator's own and its ultimate parent's, ARRÊT 2; none when the parent is unknown), as index/pays.json does.
+ * of an operator's own and its ultimate parent's; none when the parent is unknown), as index/pays.json does.
  */
 export function lignesPays(domaines: readonly Ligne[]): Ligne[] {
   const parPays = new Map<string, { tous: number; etat: number }>();
@@ -515,7 +515,7 @@ export function fichiersOuverts(
 }
 
 /**
- * The open files checked against their own data package, before anything is sent (brief F.3): each CSV's header is its
+ * The open files checked against their own data package, before anything is sent: each CSV's header is its
  * schema's fields, and each JSON row has those fields, each of its type (or null). The errors, a few of them.
  */
 export function verifierOuvertes(fichiers: ReadonlyMap<string, string>): string[] {

@@ -1,6 +1,6 @@
 name: Archives
 
-# On the 1st of each month at 00:13 UTC, before that day's collection (brief B.8 and F.2), the release « donnees-AAAA-MM »
+# On the 1st of each month at 00:13 UTC, before that day's collection, the release « donnees-AAAA-MM »
 # of the month that ended: the full state of its last published day, in JSON and CSV, compressed, with each name's exact addresses and their TTL (left out of
 # the daily fragments). Published with the reference to cite since the opening (until then: « pre-release » and
 # « en préparation »).
@@ -64,7 +64,7 @@ jobs:
           fi
 
   # The month's archive, built with npm's packages but without any right to write: a package that ran its own code here
-  # could change nothing (the fresh audit of the whole site, G.9). Its two files go to the next job as this run's
+  # could change nothing. Its two files go to the next job as this run's
   # artifact, kept a day.
   preparer:
     needs: verifier
@@ -108,7 +108,7 @@ jobs:
   publier:
     needs: preparer
     # Only from « main »: a start by hand from another branch (a trial of the archive's code) never overwrites the real
-    # Release of the month (the third fresh review of the opening; annuaire.yml does the same).
+    # Release of the month (annuaire.yml does the same).
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -137,8 +137,8 @@ jobs:
           done
           tag="donnees-$MOIS"
           # The Release says what the archive it carries says of itself (the first line of its CSV, written by the
-          # preparing job: pipeline/citer.ts), never what PORTE says now (the second fresh review of the opening's
-          # branch): published, or « en préparation »; never « Latest », which stays the day's Release.
+          # preparing job: pipeline/citer.ts), never what PORTE says now: published, or « en préparation »; never
+          # « Latest », which stays the day's Release.
           premiere="$( { gunzip -c "archives/donnees-$MOIS.csv.gz" || true; } | head -n 1 )"
           if [[ "$premiere" == "# Sovermap, archive de "* ]]; then
             titre="Données de Sovermap — archive de $MOIS"

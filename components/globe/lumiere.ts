@@ -1,6 +1,6 @@
 // The light of the poster, painted pixel by pixel with the formulas of the live scene's shaders (eclairage.ts, scene.ts)
-// on a canvas under the poster's lines, before the first paint: the 3D then takes its place without a tint changing
-// (chantier 7, E.1). The sea, the land and the halo are smooth: computed on a small grid, then drawn at the screen's size,
+// on a canvas under the poster's lines, before the first paint: the 3D then takes its place without a tint changing.
+// The sea, the land and the halo are smooth: computed on a small grid, then drawn at the screen's size,
 // clipped to the sphere's edge and to the land's outline. No allocation in the loop: it runs before the page is shown.
 import { JETONS } from "../../lib/design/tokens";
 import { BORD_CLAIR, HALO, LUMIERE } from "./eclairage";

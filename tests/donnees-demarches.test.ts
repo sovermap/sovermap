@@ -71,7 +71,7 @@ describe("the démarches' index, as the site reads it (C.8, D.2)", () => {
   });
 
   it("never tells an unknown state as a failure", () => {
-    // The review of the démarches' page: a state the collection does not publish is no measure. (An address the method
+    // A state the collection does not publish is no measure. (An address the method
     // excludes never reaches the index: the collection decides it with the day's rules, pipeline/publication.ts.)
     const lu = lireIndexDemarches({
       source,

@@ -98,7 +98,7 @@ const OUTILS = new Set([
 export type RaisonExclusion = "zone interne" | "environnement" | "outil technique" | "sous-zone interne";
 
 /**
- * The rules that can be set aside: the fourth (the owner's decision of 21/11/2026, point 04) is suspended when one of
+ * The rules that can be set aside: the fourth is suspended when one of
  * its names answers from outside (pipeline/regle-interne.ts): its names then come back into the measurement.
  */
 export type ReglesExclusion = { sousZoneInterne: boolean };
@@ -112,7 +112,7 @@ export function raisonExclusion(
   name: string,
   registrable = domaineEnregistre(name),
   regles: ReglesExclusion = REGLES_EXCLUSION,
-  /** A site the SIG lists: the « outil technique » rule alone does not apply (point 09, Q3). */
+  /** A site the SIG lists: the « outil technique » rule alone does not apply. */
   sansOutils = false,
 ): RaisonExclusion | null {
   const n = normaliser(name);

@@ -1,4 +1,4 @@
-// Tests of the guard against personal data in what is published (brief F.3). The examples are assembled at run time,
+// Tests of the guard against personal data in what is published. The examples are assembled at run time,
 // so that the repository's privacy scan never meets an address written whole.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -55,7 +55,7 @@ describe("the guard against personal data (F.3)", () => {
   });
 });
 
-describe("the free text kept from a source (point 13, P13)", () => {
+describe("the free text kept from a source (P13)", () => {
   it("finds an e-mail address, a phone and the form of a person's name", () => {
     expect(motifsPersonnels(`Service exemple, écrire à ${adresse}`)).toEqual(["adresse e-mail"]);
     expect(motifsPersonnels("Accueil : 01 23 45 67 89")).toEqual(["téléphone"]);
@@ -96,7 +96,7 @@ describe("the free text kept from a source (point 13, P13)", () => {
       "Cabinet de M. d'Exemple",
       "Cabinet de M. d’Exemple",
       "Secrétariat de Mme Élise Exemple",
-      // A surname in Le or La is a surname (the second review of PR 19), and « M. Le Maire » may be one.
+      // A surname in Le or La is a surname, and « M. Le Maire » may be one.
       "Secrétariat de M. Le Exemple",
       "Cabinet de Mme La Exemple",
       "Cabinet de M. Le Maire",
@@ -150,7 +150,7 @@ describe("the free text kept from a source (point 13, P13)", () => {
     ]) {
       expect(motifsPersonnels(texte, true), texte).toEqual(["nom de personne"]);
     }
-    // In a directory, these words name a subject (the second review of PR 19).
+    // In a directory, these words name a subject.
     expect(motifsPersonnels("Bureau de l'entreprise individuelle")).toEqual([]);
     expect(motifsPersonnels("Pôle auto-entrepreneur")).toEqual([]);
     // A company that trades under another name, a company's title or initials, a network's name.
@@ -202,7 +202,7 @@ describe("the free text kept from a source (point 13, P13)", () => {
       "DMME",
       "ADM. Paris",
       "Mairie de Mme-sur-Mer",
-      // Initials or a title beside a company's legal form (« J.M. Voith SE » was left out before the review of PR 19).
+      // Initials or a title beside a company's legal form (« J.M. Voith SE » was once left out).
       "J.M. Exemple SE",
       "S.T.M. SRL",
       "Dr. Exemple GmbH",

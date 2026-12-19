@@ -1,6 +1,6 @@
 // The guards of what goes public, run as they run for real, in throwaway Git repositories, with a
 // made-up list (never the real words): scripts/garde-envoi.mjs (the local pre-push hook), scripts/mots-interdits-ci.mjs
-// (the CI's job) and scripts/scan-prive.ts. The scenarios of the two reviews of the first commit are here: the old
+// (the CI's job) and scripts/scan-prive.ts. The scenarios are here: the old
 // « main » pushed by mistake, a robot's commit laid on top of it, a remote renamed with its old remote-tracking
 // references, an address with a capital letter.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -108,7 +108,7 @@ describe("garde-envoi (the pre-push hook)", { timeout: 30_000 }, () => {
     const b = depot();
     expect(garde(b.d, LOCAL, ligne(b.commit("docs/x.md", "Prenomtest\n"))).status).toBe(1);
   });
-  it("refuses the old history pushed by mistake, and a robot's commit laid on top of it, by the old hashes", () => {
+  it("refuses an archived history pushed by mistake, and a robot's commit laid on top of it, by its hashes", () => {
     const { d, commit, empreintes } = depot();
     const vieux = commit("a.md", "x\n", "chore: ancien");
     empreintes(vieux);

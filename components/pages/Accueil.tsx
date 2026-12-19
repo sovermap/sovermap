@@ -28,7 +28,7 @@ export function metadonneesAccueil(langue: Langue): Metadata {
   };
 }
 
-// Production shows only this sober waiting page, without any data, until the launch (brief B.5 and E.2): behind a
+// Production shows only this sober waiting page, without any data, until the launch: behind a
 // closed door, the French home page is the static waiting page and reads nothing, and the English one answers « not
 // found », like every English page (lib/porte.ts). Behind an open door (a local build or a protected preview, then the
 // launch), the Atlas (D.2), in its language.

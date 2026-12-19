@@ -51,7 +51,7 @@ describe("the site's other addresses", () => {
   });
 });
 
-describe("the old addresses of the merged pages (chantier 5, F)", () => {
+describe("the old addresses of the merged pages", () => {
   const attendu = "/questions-frequentes#glossaire";
   it("are a 301 to the section that took their place", () => {
     expect(ecartPageFusionnee("/glossaire", attendu, { status: 301, location: attendu }, ORIGINE)).toBeNull();

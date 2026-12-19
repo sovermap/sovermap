@@ -60,7 +60,7 @@ export type Classement = {
 
 const ORDRE_CATEGORIE: readonly Categorie[] = ["France", "UE hors France", "Europe hors UE", "hors d'Europe"];
 export const HORS_UE = new Set<Categorie>(["Europe hors UE", "hors d'Europe"]);
-/** A servant's category: the farther of its company's seat and its ultimate parent's (ARRÊT 2, plan § 15). */
+/** A servant's category: the farther of its company's seat and its ultimate parent's. */
 export const categorieDuServant = (s: Pick<Servant, "chaine">): Categorie =>
   s.chaine.societe === null
     ? s.chaine.categorie
@@ -161,7 +161,7 @@ export function classer(
   }));
 
   const determines = liste.filter((s) => categorieDuServant(s) !== "non déterminé");
-  // Rule C2-4 (method 0.3; plan § 15): a servant puts the site outside the EU when its ultimate parent's seat is, or
+  // Rule C2-4 (method 0.3): a servant puts the site outside the EU when its ultimate parent's seat is, or
   // its own is (the Imperva case: an American subsidiary of a French group). Either proof is enough, so the servant
   // takes the best of the levels of its proofs: the whole chain for the parent's seat; the address layer, the link to
   // the company and the company's own sources for its own seat.
@@ -191,7 +191,7 @@ export function classer(
     niveau = "non déterminé";
   }
   // Outside the EU, but by a company whose farther seat is not known (its parent unknown, its own seat in Europe outside
-  // the EU): the farthest category is not known either, never « France » beside a French host (second review of 0.3).
+  // the EU): the farthest category is not known either, never « France » beside a French host.
   const categorieFinale = estHorsUE === true && !HORS_UE.has(categorie) ? "non déterminé" : categorie;
   return {
     ...vide,

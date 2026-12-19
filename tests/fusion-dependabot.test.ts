@@ -1,7 +1,7 @@
 // The automatic merge of Dependabot, read as text so that a later edit
 // cannot widen it silently: it only turns GitHub's automatic merge on, in squash and with a fixed message, for npm's
 // patch and minor versions opened by Dependabot in this repository; never a major version, never an update of GitHub
-// Actions; the action that reads the update never holds the right to write (the fresh review of PR 26).
+// Actions; the action that reads the update never holds the right to write.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -70,7 +70,7 @@ describe("the automatic merge of Dependabot", () => {
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
   });
 
-  it("leaves to the maintainer an update of what the collection runs on (rule 0.5), by the names Dependabot gives", () => {
+  it("leaves to the maintainer an update of what the collection runs on, by the names Dependabot gives", () => {
     const lire = travail("lire");
     // The names reach a script through the environment only, split and trimmed, compared exactly; an empty list is « yes ».
     expect(lire).toContain("NOMS: ${{ steps.metadonnees.outputs.dependency-names }}");

@@ -1,4 +1,4 @@
-// Every table holds on a narrow phone (chantier 7, F.3): at 360 px no page scrolls sideways, no table is wider than its
+// Every table holds on a narrow phone: at 360 px no page scrolls sideways, no table is wider than its
 // place, and the short words of the home table's last column (« outside the EU ») stay on one line.
 import { expect, test } from "@playwright/test";
 import { telephone } from "./appareil";

@@ -40,7 +40,7 @@ describe("aucun texte en dur (DESIGN.md §9)", () => {
   });
 });
 
-describe("valeurs brutes (ARRÊT 2 bis, défaut f)", () => {
+describe("valeurs brutes", () => {
   it("ne coupe jamais une adresse IPv4, un préfixe, une date, une heure ni un numéro d'AS", () => {
     for (const mot of ["141.101.90.96", "141.101.90.0/24", "2026-11-19", "00:18:12", "AS13335"]) expect(morceaux(mot)).toEqual([mot]);
   });
@@ -67,9 +67,9 @@ describe("appels de note et carte du globe", () => {
   });
 });
 
-describe("le formulaire « Comparer deux ministères » (DESIGN.md §9, point 06)", () => {
+describe("le formulaire « Comparer deux ministères »", () => {
   // Its two lists and its button take the chart's border and their 44 px from these classes (app/globals.css,
-  // « .comparer select » and « .bouton »): the English pages had lost them once (the fresh review of PR 23).
+  // « .comparer select » and « .bouton »): the English pages had lost them once.
   it("keeps the classes that give its controls their height and border, in both languages", () => {
     const source = readFileSync("components/comparer/FormulaireComparer.tsx", "utf8");
     expect(source).toMatch(/<form\s+className="releve comparer"/);

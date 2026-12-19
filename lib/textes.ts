@@ -58,7 +58,7 @@ export type PageDeTexte = {
   sources: readonly (readonly Segment[])[];
   /** The day of its last revision (YYYY-MM-DD): the site maps give it. */
   revision: string;
-  /** The day is shown on the page too: the privacy page and the legal notices only (E.3 of chantier 5). */
+  /** The day is shown on the page too: the privacy page and the legal notices only. */
   datee?: true;
   /**
    * Kept out of the engines' indexes (« noindex, follow ») and out of the sitemaps; still linked from the footer. Only
@@ -88,7 +88,7 @@ export function donneesDe(page: PageDeTexte): CleDonnee[] {
 }
 
 /**
- * A sentence as plain text, for the structured data of a page (chantier 6, F.8): its figures written in, its links as their
+ * A sentence as plain text, for the structured data of a page: its figures written in, its links as their
  * words, its quotations between the quotation marks of the page's language. `chiffre` gives the figure of a key.
  */
 export function segmentsEnTexte(

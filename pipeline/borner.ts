@@ -3,7 +3,7 @@
 // invalid name failing the schema, a record too large for its 8 KB fragment). A value that is not a DNS name is
 // dropped; every list is capped; a record still larger than 3 KB is shortened and marked « tronque ». The same bounds
 // apply to today's records and to yesterday's, so the hysteresis and the journal compare like with like. A record that is
-// shortened keeps first the hosts whose verdict is « non déterminé » (chantier 6, C.4): they hold the reason why a layer is
+// shortened keeps first the hosts whose verdict is « non déterminé »: they hold the reason why a layer is
 // undetermined (the network with no company, the company with no parent found), which a cut at the first hosts lost.
 import type { EnregistrementDomaine, EnregistrementNom, Hote } from "./publication";
 import { jsonStable } from "./publication";

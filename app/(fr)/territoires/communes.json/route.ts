@@ -5,7 +5,7 @@
 import { indexDesCommunes } from "@/lib/donnees/communes-index";
 import { sitePublic } from "@/lib/site";
 
-// Prepared at build from the day's publication, then served by the CDN until the next one (chantier 7, B.1).
+// Prepared at build from the day's publication, then served by the CDN until the next one.
 export const dynamic = "force-static";
 
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });

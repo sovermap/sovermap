@@ -1,4 +1,4 @@
-// The browser gets only the texts it shows (plan of K, point 14): the components that run there import
+// The browser gets only the texts it shows: the components that run there import
 // lib/i18n/navigateur.ts, never the whole dictionaries; and the dictionaries take these sections from it, so each text
 // keeps one source. Measured on 30/11/2026: about 40 KB less sent to the browser (11 KB compressed).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -50,7 +50,7 @@ function importsDe(fichier: string): string[] {
   });
 }
 
-/** Every module of the repository a module reaches through any chain of imports (the fresh review of PR 23). */
+/** Every module of the repository a module reaches through any chain of imports. */
 function atteints(depart: string): Set<string> {
   const vus = new Set<string>([depart]);
   const aVoir = [depart];

@@ -11,7 +11,7 @@ export function indisponible(): never {
 
 /**
  * The same for a route of its own (a feed, an index, a sitemap): 503, never kept; while the pages are prepared, the build
- * stops instead, so that an answer « unavailable » is never frozen until the next publication (chantier 7, B.1).
+ * stops instead, so that an answer « unavailable » is never frozen until the next publication.
  */
 export function reponseIndisponible(): Response {
   if (enConstruction()) indisponible();

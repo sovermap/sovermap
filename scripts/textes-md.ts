@@ -1,6 +1,6 @@
 // npx tsx scripts/textes-md.ts <fichier>
 // Writes the words of the text pages (lib/i18n/fr-textes.ts) into one readable Markdown file, for the publisher's
-// review (brief E.5): page by page, word for word, with their sources and the day of their revision. The corrections then go back into the dictionary, character for character: the dictionary stays the one
+// review: page by page, word for word, with their sources and the day of their revision. The corrections then go back into the dictionary, character for character: the dictionary stays the one
 // source of the texts, this file only shows them.
 import { writeFileSync } from "node:fs";
 import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";

@@ -1,15 +1,16 @@
-import { langueDesDonnees } from "@/components/texte/Francais";
 import type { Fraicheur } from "@/lib/donnees/fraicheur";
-import { ageEnJours, type CopieDatee, derniersJours, estUneCopie, type Qualite } from "@/lib/donnees/qualite";
+import { ageEnJours, type CopieDatee, estUneCopie, type Qualite } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
+import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
+import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 
-/** The day of the published collection, its days in a row, and, past 36 hours, that the data are late (in words). */
+/** The day of the published collection and the day it was published, its days in a row, and, past 36 hours, that the data are late (in words). */
 export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
   const d = dictionnaire(langue);
   const t = d.qualite;
-  const { date, heureUtc } = formats(langue);
+  const { date } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
@@ -19,47 +20,9 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
         </p>
       ) : null}
       <p className="bulletin-tete">
-        {fin === null ? t.nonPublie : t.entete(date(fin), heureUtc(fin))} · {t.jours(q.jours)}
+        {fin === null ? t.nonPublie : t.entete(date(q.date), date(fin))} · {t.jours(q.jours)}
       </p>
     </>
-  );
-}
-
-/** The last seven days (B.4): published, when it ended and how long it took; a day not published is marked as such. */
-export function JoursRecents({ q, langue }: { q: Qualite; langue: Langue }) {
-  const t = dictionnaire(langue).qualite;
-  const { dateCourte, heureUtc, minutes } = formats(langue);
-  const jours = derniersJours(q);
-  // No history published yet (the state of a day before the first collection of the new code): no section, never a
-  // « not published » for days the page knows nothing about.
-  if (jours.length === 0) return null;
-  return (
-    <section className="releve" aria-labelledby="q-jours">
-      <h2 id="q-jours">{t.sections.jours}</h2>
-      <p>{t.jours7.intro}</p>
-      <table className="releve-table" aria-labelledby="q-jours">
-        <thead>
-          <tr>
-            <th scope="col">{t.jours7.jour}</th>
-            <th scope="col">{t.jours7.etat}</th>
-            <th scope="col">{t.jours7.fin}</th>
-            <th scope="col">{t.jours7.duree}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {jours.map(({ date: jour, jour: collecte }) => (
-            <tr key={jour}>
-              <th scope="row" className="valeur">
-                {dateCourte(`${jour}T00:00:00Z`)}
-              </th>
-              <td>{collecte === null ? t.jours7.nonPublie : t.jours7.publiee}</td>
-              <td className="valeur">{collecte === null ? "—" : t.heureUtc(heureUtc(collecte.fin))}</td>
-              <td className="valeur">{collecte === null ? "—" : minutes(collecte.dureeMinutes)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }
 
@@ -82,6 +45,7 @@ export function Sources({
 }) {
   const t = dictionnaire(langue).qualite;
   const { date } = formats(langue);
+  const noms: Readonly<Record<string, string>> = (langue === "en" ? anglais : francais).nomsDesSources;
   /** « copie du 20/11/2026, il y a 29 jours », or the bare date when its age does not read. */
   const datee = (jour: string) => {
     const age = ageEnJours(jour, maintenant);
@@ -101,15 +65,14 @@ export function Sources({
         <tbody>
           {q.sources.map((s) => (
             <tr key={s.id}>
-              <td>{s.id}</td>
+              <td>{Object.hasOwn(noms, s.id) ? noms[s.id] : s.id}</td>
               <td className="valeur">{s.date === null ? "" : estUneCopie(s) ? datee(s.date) : date(s.date)}</td>
-              {/* The collection's own French word (« du jour »…): said so on an English page. */}
-              <td lang={langueDesDonnees(langue)}>{s.etat}</td>
+              <td>{Object.hasOwn(t.sources.etats, s.etat) ? t.sources.etats[s.etat] : ""}</td>
             </tr>
           ))}
           {copies.map((c) => (
             <tr key={c.id}>
-              <td>{c.id}</td>
+              <td>{Object.hasOwn(noms, c.id) ? noms[c.id] : c.id}</td>
               <td className="valeur">{datee(c.date)}</td>
               <td>{t.sources.copieEtat}</td>
             </tr>

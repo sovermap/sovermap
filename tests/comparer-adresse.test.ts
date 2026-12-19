@@ -1,4 +1,4 @@
-// The addresses of « Comparer deux ministères » (chantier 8, D.2): a path for each pair, in one order, prepared at build.
+// The addresses of « Comparer deux ministères »: a path for each pair, in one order, prepared at build.
 import { describe, expect, it } from "vitest";
 import { adresseComparer, ordrePaire, toutesLesPaires } from "@/lib/comparer-adresse";
 import { nomCourt } from "@/lib/donnees/ministeres";

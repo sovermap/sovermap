@@ -1,4 +1,4 @@
-// C.4 of chantier 5: two plain sentences of one paragraph or one list item are shown end to end. Written without a
+// Two plain sentences of one paragraph or one list item are shown end to end. Written without a
 // space between them, they read glued (« …comme avant).0.4.1 (04/12/2026)… », seen on the Method page).
 import { describe, expect, it } from "vitest";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
