@@ -158,4 +158,4 @@ La politesse du projet (`docs/sources.md`, `docs/methode.md`) est toujours plus 
 - le quota de Bing et le nombre de demandes d'indexation restantes ;
 - les conditions de data.inpi.fr (le défi de sécurité du site les ferme aux robots).
 
-Le domaine n'est pas un quota, mais il a une échéance : le contrôle quotidien lit sa date de fin dans la réponse publique du registre (RDAP, une requête par jour) et ouvre une issue à 45 jours, puis un e-mail à moins de 21 jours et à moins de 7 jours (`docs/robot.md`).
+Le domaine n'est pas un quota, mais il a une échéance : le contrôle quotidien lit sa date de fin dans la réponse publique du registre (RDAP, une requête par jour) et ouvre une issue à 45 jours, puis un e-mail à moins de 21 jours et à moins de 7 jours, redit chaque lundi tant que la date n'a pas changé ; une lecture du registre qui échoue deux fois finit en rouge, sans fausse alerte (`docs/robot.md`). Le jeton de Vercel qui déploie le site a, lui, sa date de fin lue chez Vercel même : issue dès 60 jours avant la fin, e-mail dès 45 jours (`docs/robot.md`).
