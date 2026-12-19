@@ -15,7 +15,11 @@ export function CommentLireGlobe({ titre, texte }: { titre: string; texte: strin
     const element = pli.current;
     if (element === null) return;
     const echap = (evenement: KeyboardEvent) => {
-      if (evenement.key !== "Escape" || !element.open) return;
+      if (evenement.key !== "Escape" || !element.open || evenement.defaultPrevented) return;
+      // Escape belongs to what has the focus (the search box closes its own list): the note answers only when the focus is in
+      // it or nowhere.
+      const actif = document.activeElement;
+      if (actif !== null && actif !== document.body && !element.contains(actif)) return;
       element.open = false;
       element.querySelector("summary")?.focus();
     };

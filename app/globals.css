@@ -1000,7 +1000,7 @@
       gap: 0 3rem;
     }
 
-    .pied > :first-child {
+    .pied > .pied-marque {
       grid-column: 1;
     }
 
@@ -1011,7 +1011,7 @@
       margin: 0;
     }
 
-    .pied > :last-child {
+    .pied > :not(.pied-marque, .pied-liens) {
       grid-column: 3;
       text-align: end;
     }
@@ -3334,9 +3334,17 @@ a.etiquette-pays:focus-visible {
   }
   .carte-medaillon,
   .carte-medaillon[data-medaillon="metropole"] {
+    position: relative;
     flex: 0 0 var(--cle);
     justify-content: center;
     padding: 0.1875rem;
+  }
+  /* A key narrower than 44 px keeps a touch area of 44 px by an invisible margin (the gap, 4 px, takes it up to 42 px keys). */
+  .carte-medaillon::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((2.75rem - var(--cle)) / -2 - 1px);
   }
   .carte-medaillon-forme {
     width: 2.25rem;

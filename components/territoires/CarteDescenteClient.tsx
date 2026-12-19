@@ -481,6 +481,8 @@ export function CarteDescenteClient({
           reprendre();
           svg.setPointerCapture(e.pointerId);
           cacherBulle();
+          // A stroke that ends on this first move is a drag all the same: it chooses nothing.
+          ignorerClic = true;
         } else if (glisse.actif) {
           const k = 1 / contenuDe(glisse.vue).s;
           ecrire({ ...glisse.vue, x: glisse.vue.x - dx * k, y: glisse.vue.y - dy * k });

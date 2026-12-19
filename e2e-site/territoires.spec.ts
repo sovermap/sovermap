@@ -204,6 +204,40 @@ test("carte : au clavier, le panneau fait ce que fait la carte, et le fil remont
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText(fr.carteTerritoires.carte.regions);
 });
 
+test("carte : à 360 et à 320 px, chaque médaillon a une zone tactile de 44 px de haut et d'au moins 40 px de large", async ({
+  page,
+}) => {
+  for (const largeur of [360, 320]) {
+    await page.setViewportSize({ width: largeur, height: 780 });
+    await page.goto("/territoires");
+    await pret(page);
+    const zones = await page.evaluate(() => {
+      const touches = [...document.querySelectorAll<HTMLElement>(".carte-medaillon")];
+      return touches.map((el) => {
+        // elementFromPoint only answers inside the window: bring the key to the middle of it first.
+        el.scrollIntoView({ block: "center" });
+        const r = el.getBoundingClientRect();
+        const y = r.top + r.height / 2;
+        // The widest run of points, left and right of the key's centre, that still reach the key.
+        const atteint = (x: number) => document.elementFromPoint(x, y)?.closest(".carte-medaillon") === el;
+        let gauche = 0;
+        while (atteint(r.left + r.width / 2 - gauche - 0.5) && gauche < 60) gauche++;
+        let droite = 0;
+        while (atteint(r.left + r.width / 2 + droite + 0.5) && droite < 60) droite++;
+        return { largeur: gauche + droite, hauteur: r.height };
+      });
+    });
+    expect(zones).toHaveLength(6);
+    for (const z of zones) {
+      expect(z.hauteur, `à ${largeur} px, la hauteur`).toBeGreaterThanOrEqual(44);
+      // At 320 px the keys are 36 px wide and the margins of two keys meet: each keeps at least half of the gap it shares.
+      expect(z.largeur, `à ${largeur} px, la zone tactile en largeur`).toBeGreaterThanOrEqual(
+        largeur === 360 ? 43 : 40,
+      );
+    }
+  }
+});
+
 test("carte : l'outre-mer est en médaillons dans la carte, colorés et cliquables, sans bouton ni vignette en double", async ({
   page,
 }) => {
