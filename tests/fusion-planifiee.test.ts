@@ -968,9 +968,11 @@ describe("the plan of a turn", () => {
 
   it("merges an update that touches nothing of the collection once its checks have been green for two hours", () => {
     expect(ATTENTE_AVANT_RATTRAPAGE_HEURES).toBe(2);
-    // One that GitHub's automatic merge already has (turned on before) is left to it.
+    // One that has GitHub's automatic merge on is merged here all the same (and so left out of the disarm list): the
+    // merge tied to the exact head that was read is the only way to main.
     const arme = tour([pr({ maj: SANS_COLLECTE, fusionAuto: true, essai: null })]);
-    expect(arme.fusionner).toEqual([]);
+    expect(arme.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: false }]);
+    expect(arme.desarmer).toEqual([]);
     const recent = tour([
       pr({ maj: SANS_COLLECTE, essai: null, controles: { ...verts, vertDepuis: "2026-12-19T12:00:00.000Z" } }),
     ]);
@@ -1019,26 +1021,80 @@ describe("the plan of a turn", () => {
     for (const note of plan.notes) expect(note).toMatch(/^n° \d+ : /);
   });
 
-  it("turns the automatic merge off for what GitHub would merge with no trial, in any hour, and says it", () => {
+  it("turns the automatic merge off for every pull request that has it on, whatever the plan thinks of it, and says it", () => {
     // Armed from the names that the pull request announces, while the lock file shows a package of the collection.
     for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00", "2026-12-20T03:00:00"]) {
       const plan = tour([pr({ fusionAuto: true, essai: { etat: "absent" } })], { maintenant: utc(maintenant) });
       expect(plan.desarmer, maintenant).toEqual([163]);
       expect(plan.notes.join("\n")).toContain("n° 163 : la fusion automatique de GitHub est retirée");
     }
-    // Whatever the trial says, and with a red check, a conflict or a waiting check: the merge is GitHub's to make, not here.
+    // With a red check, a conflict or a waiting check: the merge is not GitHub's to make.
     const rouge: Controles = { verts: false, rouges: ["check"], attente: [], vertDepuis: null };
     expect(tour([pr({ fusionAuto: true, controles: rouge })]).desarmer).toEqual([163]);
     expect(tour([pr({ fusionAuto: true, mergeable: false })]).desarmer).toEqual([163]);
     // One that this plan refuses (a major, a file that is not a dependency file) is turned off too.
     const majeure = { ok: false, raison: "une version majeure", genre: "majeure" } as const;
     expect(tour([pr({ fusionAuto: true, maj: majeure, essai: null })]).desarmer).toEqual([163]);
-    // Not one that touches nothing of the collection and that this plan lets GitHub merge, not one that is not armed, not
-    // one that could not be read (a failed call is no refusal), not one of another ecosystem.
-    expect(tour([pr({ fusionAuto: true, maj: SANS_COLLECTE, essai: null })]).desarmer).toEqual([]);
+    // One that touches nothing of the collection, whose checks have not been green for two hours: it waits, unarmed.
+    const recent = { ...verts, vertDepuis: "2026-12-19T12:00:00.000Z" };
+    expect(tour([pr({ fusionAuto: true, maj: SANS_COLLECTE, essai: null, controles: recent })]).desarmer).toEqual([
+      163,
+    ]);
+    // One that could not be read (a failed call proves nothing, and the merge must not be left on for that), one of
+    // another ecosystem, one that is about to be closed, one that was never examined.
+    expect(tour([pr({ fusionAuto: true, maj: { ok: false, raison: "illisible" }, essai: null })]).desarmer).toEqual([
+      163,
+    ]);
+    expect(tour([pr({ fusionAuto: true, ecosysteme: "actions", maj: null, essai: null })]).desarmer).toEqual([163]);
+    expect(tour([pr({ fusionAuto: true, maj: null, essai: null })]).desarmer).toEqual([163]);
+    const vieille = tour([pr({ fusionAuto: true, creee: "2026-10-01T05:00:00Z", maj: null, essai: null })]);
+    expect(vieille.fermer.map((f) => f.numero)).toEqual([163]);
+    expect(vieille.desarmer).toEqual([163]);
+    // Not one that is not armed.
     expect(tour([pr({ fusionAuto: false })]).desarmer).toEqual([]);
-    expect(tour([pr({ fusionAuto: true, maj: { ok: false, raison: "illisible" }, essai: null })]).desarmer).toEqual([]);
-    expect(tour([pr({ fusionAuto: true, ecosysteme: "actions", maj: null, essai: null })]).desarmer).toEqual([]);
+    expect(tour([pr({ fusionAuto: false, maj: SANS_COLLECTE, essai: null, controles: recent })]).desarmer).toEqual([]);
+  });
+
+  it("puts every armed pull request in the disarm list or in the merge list, never in neither, never in both", () => {
+    const majeure = { ok: false, raison: "une version majeure", genre: "majeure" } as const;
+    const rouge: Controles = { verts: false, rouges: ["check"], attente: [], vertDepuis: null };
+    const attente: Controles = { verts: false, rouges: [], attente: ["check"], vertDepuis: null };
+    const recent = { ...verts, vertDepuis: "2026-12-19T12:00:00.000Z" };
+    const sansDate = { ...verts, vertDepuis: null };
+    let cas = 0;
+    for (const maintenant of [
+      "2026-12-19T13:00:00",
+      "2026-12-19T08:00:00",
+      "2026-12-20T00:30:00",
+      "2026-12-20T01:30:00",
+    ]) {
+      for (const creee of ["2026-12-12T05:00:00Z", "2026-10-01T05:00:00Z"]) {
+        for (const ecosysteme of ["npm", "actions", "autre"] as const) {
+          for (const maj of [COLLECTE, SANS_COLLECTE, majeure, { ok: false, raison: "illisible" }, null] as const) {
+            for (const controles of [verts, rouge, attente, recent, sansDate]) {
+              for (const essai of [
+                { etat: "vert", id: 77, tentative: 1, artefact: 900 },
+                { etat: "absent" },
+                { etat: "illisible", id: 77, tentative: 1, artefact: 900 },
+                null,
+              ] as const) {
+                const plan = tour([pr({ fusionAuto: true, creee, ecosysteme, maj, controles, essai })], {
+                  maintenant: utc(maintenant),
+                });
+                const desarmee = plan.desarmer.includes(163);
+                const fusionnee = plan.fusionner.some((f) => f.numero === 163);
+                expect(
+                  [desarmee, fusionnee].filter(Boolean),
+                  JSON.stringify({ maintenant, creee, ecosysteme, maj, essai }),
+                ).toHaveLength(1);
+                cas += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(cas).toBe(4 * 2 * 3 * 5 * 5 * 4);
   });
 
   it("never turns the automatic merge off for the pull request that it merges itself in the same turn", () => {

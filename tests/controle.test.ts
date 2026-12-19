@@ -17,6 +17,8 @@ import {
   deploiementTropAncien,
   DUREE_SECURITY_TXT_JOURS as DUREE_CONTROLE,
   echeanceDuTitulaire,
+  essaiReporte,
+  ETAPE_DU_CRENEAU,
   expirationRdap,
   finDuJetonVercel,
   gigaoctets,
@@ -33,7 +35,6 @@ import {
   pauseVercel,
   SEUIL_CACHE_OCTETS,
   TITRES,
-  touchePipeline,
   WORKFLOWS_PLANIFIES,
   workflowsEnEchec,
   workflowsFragiles,
@@ -42,19 +43,18 @@ import {
 // The rules of the daily and monthly checks (E.7, A.5): which pull request of Dependabot needs someone and which one is
 // closed, which deadline is near, the month's archive, the domain's expiry, the caches the robot may delete.
 const maintenant = new Date("2026-12-02T20:23:00Z");
-const pr = (numero: number, titre: string, branche: string, creee: string, fusionAuto = false, echecs = 0) => ({
+const pr = (numero: number, titre: string, branche: string, creee: string, echecs = 0) => ({
   numero,
   titre,
   branche,
   creee,
-  fusionAuto,
   echecs,
 });
 
 describe("the checks' rules (scripts/controle/regles.mjs)", () => {
-  it("lists every scheduled workflow of the repository, and only them", () => {
+  it("lists every workflow of the repository that starts by itself (at a time, or after another one), and only them", () => {
     const planifies = readdirSync(".github/workflows")
-      .filter((f) => /^\s*schedule:/m.test(readFileSync(`.github/workflows/${f}`, "utf8")))
+      .filter((f) => /^\s*(schedule|workflow_run):/m.test(readFileSync(`.github/workflows/${f}`, "utf8")))
       .sort();
     expect([...WORKFLOWS_PLANIFIES].sort()).toEqual(planifies);
   });
@@ -69,32 +69,75 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     expect(decisionEntretien("unknown", "collecte.yml", "")).toBe("illisible");
   });
 
-  it("says which pull request of Dependabot waits, and why", () => {
+  it("says which pull request of Dependabot waits for a reason that lasts, and why", () => {
     const alertes = alertesDependabot(
       [
-        pr(1, "Bump the npm group with 3 updates", "dependabot/npm_and_yarn/npm-1a2b", "2026-12-01T06:00:00Z", true),
-        pr(2, "Bump next from 16.4.6 to 17.0.0", "dependabot/npm_and_yarn/next-17.0.0", "2026-12-01T06:00:00Z", true),
+        pr(1, "Bump the npm group with 3 updates", "dependabot/npm_and_yarn/npm-1a2b", "2026-12-01T06:00:00Z"),
+        pr(2, "Bump next from 16.4.6 to 17.0.0", "dependabot/npm_and_yarn/next-17.0.0", "2026-12-01T06:00:00Z"),
         pr(3, "Bump the actions group with 2 updates", "dependabot/github_actions/actions-9f", "2026-12-01T06:00:00Z"),
-        pr(4, "Bump vitest from 5.1.2 to 5.2.0", "dependabot/npm_and_yarn/vitest-5.2.0", "2026-12-01T06:00:00Z", false),
-        pr(5, "Bump eslint from 10.16.0 to 10.17.0", "dependabot/npm_and_yarn/eslint", "2026-11-10T06:00:00Z", true, 1),
+        pr(4, "Bump vitest from 5.1.2 to 5.2.0", "dependabot/npm_and_yarn/vitest-5.2.0", "2026-12-01T06:00:00Z"),
+        pr(5, "Bump eslint from 10.16.0 to 10.17.0", "dependabot/npm_and_yarn/eslint", "2026-11-10T06:00:00Z", 1),
       ],
       maintenant,
-      true,
     );
-    expect(alertes.map((a) => a.numero)).toEqual([2, 3, 4, 5]);
+    // Neither a pull request that the planned merge has not taken yet (1, 4) nor its automatic merge is a reason.
+    expect(alertes.map((a) => a.numero)).toEqual([2, 3, 5]);
     expect(alertes[0]?.raisons).toEqual(["une version majeure : elle reste ouverte, le site continue"]);
-    expect(alertes[1]?.raisons[0]).toContain("actions de GitHub");
-    expect(alertes[2]?.raisons).toEqual(["sa fusion automatique est éteinte"]);
-    expect(alertes[3]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis plus de 14 jours"]);
+    expect(alertes[1]?.raisons).toEqual([
+      "une mise à jour des actions de GitHub : elle reste ouverte, rien n'est cassé et c'est sans danger ; le robot n'a pas le droit de toucher aux workflows",
+    ]);
+    expect(alertes[2]?.raisons).toEqual(["1 contrôle(s) en échec", "ouverte depuis plus de 14 jours"]);
   });
 
-  it("does not ask for an automatic merge before its workflow exists (it comes at the end of the chantier)", () => {
-    const alertes = alertesDependabot(
-      [pr(4, "Bump vitest from 5.1.2 to 5.2.0", "dependabot/npm_and_yarn/vitest-5.2.0", "2026-12-01T06:00:00Z")],
-      maintenant,
-      false,
+  it("takes a pull request of the collection as any other: it waits for its trial and is no alert by itself", () => {
+    const collecte = pr(
+      7,
+      "chore(deps): bump tsx from 4.23.15 to 4.24.0",
+      "dependabot/npm_and_yarn/tsx-4.24.0",
+      "2026-12-02T10:00:00Z",
     );
-    expect(alertes).toEqual([]);
+    expect(alertesDependabot([collecte], maintenant)).toEqual([]);
+    // After 14 days the merge has not taken it, whatever it touches: that is said, with its age as the only reason.
+    const vieille = alertesDependabot([{ ...collecte, creee: "2026-11-10T10:00:00Z" }], maintenant);
+    expect(vieille.map((a) => a.raisons)).toEqual([["ouverte depuis plus de 14 jours"]]);
+  });
+
+  it("says of an update of the actions that it is harmless, and never raises the alarm of its age", () => {
+    const [alerte, ...autres] = alertesDependabot(
+      [pr(9, "Bump the actions group with 2 updates", "dependabot/github_actions/actions-9f", "2026-09-01T06:00:00Z")],
+      maintenant,
+    );
+    expect(autres).toEqual([]);
+    expect(alerte?.raisons).toHaveLength(1);
+    expect(alerte?.raisons[0]).toContain("elle reste ouverte, rien n'est cassé");
+    expect(alerte?.raisons.join(" ")).not.toContain("14 jours");
+    // With a check in failure, it is still said.
+    const rouge = alertesDependabot(
+      [pr(9, "Bump the actions group", "dependabot/github_actions/actions-9f", "2026-12-01T06:00:00Z", 2)],
+      maintenant,
+    );
+    expect(rouge[0]?.raisons[0]).toBe("2 contrôle(s) en échec");
+  });
+
+  it("tells a trial postponed for its slot from a failed job: only the step of the slot, alone in red", () => {
+    const creneau = {
+      name: `${ETAPE_DU_CRENEAU} --repo "$GITHUB_REPOSITORY" --workflow collecte.yml`,
+      conclusion: "failure",
+    };
+    expect(essaiReporte([{ name: "Set up job", conclusion: "success" }, creneau])).toBe(true);
+    expect(essaiReporte([creneau, { name: "Run npm ci", conclusion: "skipped" }])).toBe(true);
+    // A failure elsewhere, or beside the slot's, is a failure.
+    expect(essaiReporte([{ name: "Run npm ci", conclusion: "failure" }])).toBe(false);
+    expect(essaiReporte([creneau, { name: "Run npm ci", conclusion: "failure" }])).toBe(false);
+    expect(essaiReporte([{ name: "Set up job", conclusion: "success" }])).toBe(false);
+    expect(essaiReporte([])).toBe(false);
+    // Nothing to read, nothing to say: a failure.
+    expect(essaiReporte(undefined)).toBe(false);
+    expect(essaiReporte(null)).toBe(false);
+    expect(essaiReporte("failure")).toBe(false);
+    expect(essaiReporte([null, { conclusion: "failure" }])).toBe(false);
+    // A step that is called like it but is not at the start of the name is no slot.
+    expect(essaiReporte([{ name: `Echo ${ETAPE_DU_CRENEAU}`, conclusion: "failure" }])).toBe(false);
   });
 
   it("warns, at the monthly check before it, 30 days before a token and 90 before Node.js's end", () => {
@@ -544,13 +587,9 @@ describe("what the collection runs on (chantier 6, B.6)", () => {
     const couvert = (nom: string) =>
       PAQUETS_DE_LA_COLLECTE.some((p) => (p.endsWith("/*") ? nom.startsWith(p.slice(0, -1)) : nom === p));
     expect([...vus].filter((n) => !couvert(n))).toEqual([]);
-    // The same list is in the workflow's step and in Dependabot's group.
-    const flux = readFileSync(".github/workflows/fusion-dependabot.yml", "utf8");
+    // The same list is in Dependabot's groups.
     const groupe = readFileSync(".github/dependabot.yml", "utf8");
-    for (const p of PAQUETS_DE_LA_COLLECTE) {
-      expect(flux, p).toContain(p);
-      expect(groupe, p).toContain(`"${p}"`);
-    }
+    for (const p of PAQUETS_DE_LA_COLLECTE) expect(groupe, p).toContain(`"${p}"`);
     // And what pipeline/ imports besides Node's own modules is on it (a new import must be added to the list).
     const importes = new Set<string>();
     const lire = (dossier: string): void => {
@@ -566,32 +605,13 @@ describe("what the collection runs on (chantier 6, B.6)", () => {
     expect([...importes].filter((n) => !n.startsWith("node:") && !couvert(n))).toEqual([]);
   });
 
-  it("tells a Dependabot branch for those packages from another, and says why the merge waits", () => {
-    expect(touchePipeline("dependabot/npm_and_yarn/tsx-4.24.0")).toBe(true);
-    expect(touchePipeline("dependabot/npm_and_yarn/esbuild-0.28.3")).toBe(true);
-    expect(touchePipeline("dependabot/npm_and_yarn/@esbuild/linux-x64-0.28.3")).toBe(true);
-    expect(touchePipeline("dependabot/npm_and_yarn/collecte-1a2b3c")).toBe(true);
-    expect(touchePipeline("dependabot/npm_and_yarn/tsx-extra-1.0.0")).toBe(true); // a prefix: the careful reading
-    expect(touchePipeline("dependabot/npm_and_yarn/npm-9f8e7d")).toBe(false);
-    expect(touchePipeline("dependabot/npm_and_yarn/next-16.5.1")).toBe(false);
-    const attente = alertesDependabot(
-      [
-        pr(
-          7,
-          "chore(deps): bump tsx from 4.23.15 to 4.24.0",
-          "dependabot/npm_and_yarn/tsx-4.24.0",
-          "2026-12-02T10:00:00Z",
-        ),
-      ],
-      maintenant,
-      true,
-    );
-    expect(attente[0]?.raisons.join(" ")).toContain("l'essai réel de la collecte");
-    const autre = alertesDependabot(
-      [pr(8, "chore(deps): bump x from 1.0.0 to 1.0.1", "dependabot/npm_and_yarn/x-1.0.1", "2026-12-02T10:00:00Z")],
-      maintenant,
-      true,
-    );
-    expect(autre[0]?.raisons.join(" ")).toContain("sa fusion automatique est éteinte");
+  it("names, as GitHub does, the step of a trial that waits for its slot, in each of the three jobs that run one", () => {
+    const lignes = readFileSync(".github/workflows/collecte.yml", "utf8").split("\n");
+    const appels = lignes.flatMap((l, i) => (l.includes("npx tsx pipeline/cli/creneau-essai.ts") ? [i] : []));
+    expect(appels).toHaveLength(3);
+    for (const i of appels) {
+      // « Run » and the first line of the script: the name GitHub gives a step that has none.
+      expect(`Run ${lignes[i - 1]?.trim()}`.startsWith(ETAPE_DU_CRENEAU), `line ${i}`).toBe(true);
+    }
   });
 });

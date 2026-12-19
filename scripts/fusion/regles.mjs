@@ -457,8 +457,7 @@ const joursDepuis = (creee, maintenant) =>
  *   or null), controles (etatDesControles), relancesControles (ids), essai (etatDeLEssai, or null) }.
  * Returns { fusionner: [{ numero, sha, collecte }] (`collecte`: it touches the collection, so its merge is made only in the
  * window), relancer: [{ id, mode: « echecs » | « tout », artefact }], fermer: [{ numero, jours }], desarmer: [numero]
- * (an update whose GitHub automatic merge is on while this plan refuses or holds it; never one that this turn merges),
- * notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
+ * (every pull request whose GitHub automatic merge is on, except the one that this turn merges itself), notes: [text] }. Each `notes` line is public: numbers and states only, never a title or a text.
  */
 export function decider(donnees) {
   const { maintenant, jourPublie, collectesEnCours, essais, prs } = donnees;
@@ -476,6 +475,12 @@ export function decider(donnees) {
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
 
   for (const pr of ordre) {
+    // GitHub's automatic merge merges as soon as the checks are green, with no trial and at any hour, from the names a
+    // pull request announces and not from its lock file: nothing arms it any more, and every pull request that has it on
+    // (armed before, or by hand) is disarmed, whatever the plan thinks of it, unless this turn merges it itself (below,
+    // once the merges of the turn are known). The merge made here, tied to the exact head that was read, is the only way
+    // to main. Reading nothing of the pull request, or failing to, changes nothing of that.
+    if (pr.fusionAuto === true) aDesarmer.push(pr);
     const age = joursDepuis(pr.creee, maintenant);
     if (age === null) note(pr, "date de création illisible : rien n'est fermé");
     if (age !== null && age >= FERMETURE_JOURS) {
@@ -487,12 +492,6 @@ export function decider(donnees) {
       note(pr, "mise à jour des actions de GitHub ou autre : jamais fusionnée seule");
       continue;
     }
-    // GitHub's automatic merge, on for a pull request that was armed before (nothing arms one any more), merges as soon
-    // as the checks are green, with no trial and at any hour: one that this plan holds for a trial and the window, or
-    // refuses, is disarmed (below, once the merges of the turn are known). A reading that failed is not a refusal: nothing
-    // is changed on it.
-    const refusee = pr.maj?.ok === false && pr.maj.raison !== "illisible";
-    if (pr.fusionAuto && (refusee || (pr.maj?.ok === true && pr.maj.collecte === true))) aDesarmer.push(pr);
     if (pr.maj === null || pr.maj === undefined || pr.maj.ok !== true) {
       note(pr, `jamais fusionnée seule (${pr.maj?.raison ?? "non examinée"})`);
       continue;
@@ -518,11 +517,10 @@ export function decider(donnees) {
       continue;
     }
     if (pr.maj.collecte !== true) {
-      // Nothing of the collection: merged here, any hour, once its checks have been green for two hours. An end date that
-      // cannot be read is no proof of that long: it waits. One that GitHub's automatic merge has (armed before) is left to it.
+      // Nothing of the collection: merged here, any hour, once its checks have been green for two hours (a security
+      // update waits as long as the others). An end date that cannot be read is no proof of that long: it waits.
       const verts = instant(pr.controles.vertDepuis);
-      if (pr.fusionAuto) note(pr, "contrôles verts, la fusion automatique de GitHub la fait");
-      else if (!(verts > 0) || maintenant.getTime() - verts < ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS)
+      if (!(verts > 0) || maintenant.getTime() - verts < ATTENTE_AVANT_RATTRAPAGE_HEURES * HEURE_MS)
         note(
           pr,
           "contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",

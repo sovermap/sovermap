@@ -33,14 +33,14 @@ export type PrDependabot = {
   titre: string;
   branche: string;
   creee: string;
-  fusionAuto: boolean;
   echecs: number;
 };
 export function alertesDependabot(
   prs: readonly PrDependabot[],
   maintenant: Date,
-  fusionAutomatique: boolean,
 ): { numero: number; titre: string; raisons: string[] }[];
+export const ETAPE_DU_CRENEAU: string;
+export function essaiReporte(etapes: unknown): boolean;
 
 export type Echeance = { id?: string; genre: string; nom: string; fin: string | null; note?: string };
 export const CADENCE_MENSUELLE_JOURS: number;
@@ -64,7 +64,6 @@ export function majeuresEnAttente(
   dernieres: Readonly<Record<string, string>>,
 ): { nom: string; actuelle: string; derniere: string }[];
 export const PAQUETS_DE_LA_COLLECTE: readonly string[];
-export function touchePipeline(branche: string): boolean;
 export const SEUIL_CACHE_OCTETS: number;
 export const LIMITE_CACHE_OCTETS: number;
 export const SEUIL_MOITIE: number;

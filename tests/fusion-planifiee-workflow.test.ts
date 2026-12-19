@@ -3,7 +3,7 @@
 // write; each job that writes holds one right and runs fixed commands on numbers and hashes it checks first; no action
 // that is not pinned; never the title or the text of a pull request.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -320,16 +320,18 @@ describe("the planned merge of Dependabot", () => {
     expect(lance("fermer", ["99;x"])).toEqual({ statut: 1, appels: [] });
   }, 30_000);
 
-  it("is the only path of the merge: the other workflow of Dependabot turns nothing on and writes nothing", () => {
-    // GitHub merges the moment the checks are green, from the names a pull request announces: no trial, any hour.
-    const autre = readFileSync(".github/workflows/fusion-dependabot.yml", "utf8");
-    expect(autre).toContain(".github/workflows/fusion-planifiee.yml");
-    const sansCommentaires = autre
-      .split("\n")
-      .filter((ligne) => !ligne.trimStart().startsWith("#"))
-      .join("\n");
-    expect(sansCommentaires).not.toMatch(/gh pr|--auto|: write|merge/);
-    expect(sansCommentaires).not.toMatch(/^ {2}activer:/m);
+  it("is the only path of the merge: no other workflow merges a pull request or turns GitHub's automatic merge on", () => {
+    // GitHub merges the moment the checks are green, from the names a pull request announces: no trial, any hour. The
+    // workflow that used to turn it on is gone, and nothing else may take its place.
+    expect(existsSync(".github/workflows/fusion-dependabot.yml")).toBe(false);
+    for (const fichier of readdirSync(".github/workflows")) {
+      if (fichier === "fusion-planifiee.yml") continue;
+      const sansCommentaires = readFileSync(`.github/workflows/${fichier}`, "utf8")
+        .split("\n")
+        .filter((ligne) => !ligne.trimStart().startsWith("#"))
+        .join("\n");
+      expect(sansCommentaires, fichier).not.toMatch(/gh pr merge|--auto\b|enablePullRequestAutoMerge|auto_merge/);
+    }
   });
 });
 
