@@ -1159,10 +1159,13 @@ describe("the workflow Rotation", () => {
     expect(s).toMatch(/permissions:\n {6}issues: write/);
     // The script's own issue (it knows more) is not doubled: the job writes none then, and passes on the script's number.
     expect(s).toContain("needs.reecrire.outputs.signalee == 'oui' || needs.verifier.outputs.signalee == 'oui'");
-    expect(s).toContain('nouvelle="$NOUVELLE_DU_SCRIPT"');
-    // A comment on an open issue sends no e-mail: the number is set only for an issue that was just opened.
-    expect(s).toContain("adresse=$(gh issue create");
-    expect(s).toContain('nouvelle="${adresse##*/}"');
+    expect(s).toContain('echo "nouvelle=$NOUVELLE_DU_SCRIPT" >> "$GITHUB_OUTPUT"');
+    // A comment on an open issue sends no e-mail: the number is set only for an issue that was just opened, and that issue
+    // is locked at once (and unlocked, then locked again, for a comment).
+    expect(s).toContain('adresse=$(gh issue create --repo "$REPO"');
+    expect(s).toContain('echo "nouvelle=$n" >> "$GITHUB_OUTPUT"');
+    expect(s.match(/echo "nouvelle=/g)).toHaveLength(2);
+    expect(s).toContain('gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true');
     expect(s).not.toMatch(/gh issue comment[^\n]*\n[^\n]*nouvelle=/);
     // Only an issue that the workflow's own token wrote counts as « already open »: anyone can open an issue with the same
     // title in a public repository, and that must never silence the e-mail.

@@ -189,7 +189,7 @@ jobs:
       - id: signaler
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          REPO: ${{ github.repository }}
           VERIFIER: ${{ needs.verifier.result }}
           DEJA: ${{ needs.reecrire.outputs.signalee == 'oui' || needs.verifier.outputs.signalee == 'oui' }}
           NOUVELLE_DU_SCRIPT: ${{ needs.reecrire.outputs.nouvelle || needs.verifier.outputs.nouvelle }}
@@ -204,24 +204,35 @@ jobs:
             texte="Une étape de la rotation a échoué. La branche donnees n'est réécrite qu'à la dernière étape, en une seule poussée : le workflow recommence au prochain départ. Le détail est dans l'exécution : $RUN_URL"
             geste="Si l'arrêt dure, seul le titulaire du compte GitHub de l'organisation peut vérifier la clé de l'application et les règles de la branche."
           fi
-          nouvelle=""
+          {
+            echo "objet=$titre"
+            echo "corps=$titre. $geste Le détail est dans l'issue du dépôt qui porte ce titre."
+          } >> "$GITHUB_OUTPUT"
+          # A new issue is locked, and unlocked for each comment, then locked again, the lock checked: only the robot writes
+          # in these issues (the same function as the monthly check of the pinned copies).
+          verrouiller() {
+            for _ in 1 2; do
+              gh issue lock "$1" --repo "$REPO" --reason resolved > /dev/null 2>&1 || true
+              if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]; then return 0; fi
+            done
+            echo "::error::L'issue n° $1 n'a pas pu être verrouillée : elle reste ouverte aux mots de chacun."
+            return 1
+          }
           if [ "$DEJA" = "true" ]; then
-            nouvelle="$NOUVELLE_DU_SCRIPT"
+            case "$NOUVELLE_DU_SCRIPT" in '' | *[!0-9]*) ;; *) echo "nouvelle=$NOUVELLE_DU_SCRIPT" >> "$GITHUB_OUTPUT" ;; esac
           else
-            numero=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and (.user.login == \"github-actions[bot]\" or .user.login == \"sovermap[bot]\") and .title == \"$titre\")] | first | .number // empty")
-            if [ -n "$numero" ]; then
-              gh issue comment "$numero" --body "$texte"
+            n=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and (.user.login == \"github-actions[bot]\" or .user.login == \"sovermap[bot]\") and .title == \"$titre\")] | first | .number // empty")
+            if [ -n "$n" ]; then
+              gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
+              gh issue comment "$n" --repo "$REPO" --body "$texte" || echo "::warning::L'issue n° $n n'a pas pu être commentée."
+              verrouiller "$n"
             else
-              adresse=$(gh issue create --title "$titre" --body "$texte")
-              nouvelle="${adresse##*/}"
+              adresse=$(gh issue create --repo "$REPO" --title "$titre" --body "$texte")
+              n="${adresse##*/}"
+              case "$n" in '' | *[!0-9]*) ;; *) echo "nouvelle=$n" >> "$GITHUB_OUTPUT" ;; esac
+              verrouiller "$n"
             fi
           fi
-          case "$nouvelle" in '' | *[!0-9]*) nouvelle="" ;; esac
-          {
-            echo "nouvelle=$nouvelle"
-            echo "objet=$titre"
-            echo "corps=$titre. $geste L'issue n° $nouvelle du dépôt dit ce qui s'est passé."
-          } >> "$GITHUB_OUTPUT"
 
   # The e-mail of an alert, for a new issue only (the project's alert, alerte.yml): a stop that goes on is a comment.
   alerte:
