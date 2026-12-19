@@ -60,7 +60,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   maya: PARTICULIERS,
   "hetzner-online": ["Société non cotée, sans maison mère.", "Unlisted company with no parent company."],
   smile: PARTICULIERS,
-  "infomaniak-group": ["Contrôlée par la fondation Infomaniak.", "Controlled by the Infomaniak Foundation."],
+  "infomaniak-sa": ["Contrôlée par la fondation Infomaniak.", "Controlled by the Infomaniak Foundation."],
   "aqua-ray": PARTICULIERS,
   bouygues: ["Société cotée, sans actionnaire de contrôle.", "Listed company with no controlling shareholder."],
   "microsoft-corporation": NASDAQ,

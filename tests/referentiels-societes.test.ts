@@ -377,7 +377,8 @@ const luSousLot9 = (cle: string, jour: string): boolean =>
   luSousLot14(cle, jour) ||
   luSousLot15(cle, jour) ||
   luSousLot16(cle, jour) ||
-  luSousLot19(cle, jour);
+  luSousLot19(cle, jour) ||
+  luSousLot20(cle, jour);
 // The parents of the stop lists written after the lots that listed them as not found.
 // Lot 11 (version 0.15, 10/12/2026, method 0.5): three documents set down by the owner. The two companies above
 // Claranet Group Limited (Jersey) are written, at the end of the file; two parents, not found on 04/12/2026, are written.
@@ -661,6 +662,12 @@ const recherchesLot19 = [
 ];
 const luSousLot19 = (cle: string, jour: string): boolean =>
   jour === "2026-12-15" && [...nouvellesLot19, ...resolusLot19, ...retouchesLot19].includes(cle);
+// Lot 20 (version 0.22, 19/12/2026, method 0.5.2): the corrections of truth read on 18/12/2026. The company it adds, at
+// the end of the file (Infomaniak SA, above Infomaniak Group SA); the entries whose sources it wrote again.
+const nouvellesLot20 = ["infomaniak-sa"];
+const retouchesLot20 = ["celeste", "owentis", "ozinvest", "infomaniak-group", "o2switch", "cegedim-cloud"];
+const luSousLot20 = (cle: string, jour: string): boolean =>
+  jour === "2026-12-18" && [...nouvellesLot20, ...retouchesLot20].includes(cle);
 /** The opening of the note of a parent not found on 04/12/2026, or searched again by the lot 19. */
 const ouvertureDe = (cle: string): RegExp =>
   recherchesLot19.includes(cle)
@@ -836,8 +843,8 @@ const hotesNonCitesLot8 = [
 ];
 
 describe("the companies' referential", () => {
-  it("is version 0.21, with the AS table in version 0.14, and the tables stay valid", () => {
-    expect(societes.version).toBe("0.21");
+  it("is version 0.22, with the AS table in version 0.14, and the tables stay valid", () => {
+    expect(societes.version).toBe("0.22");
     expect(tableAs.version).toBe("0.14");
     expect(validerReferentiels(cdn, tableAs, societes)).toEqual([]);
   });
@@ -959,7 +966,8 @@ describe("the companies' referential, version 0.7", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
     for (const cle of nouvelles) {
       const s = societes.societes[cle];
@@ -1071,7 +1079,7 @@ describe("the companies' referential, version 0.7", () => {
     expect(cles("nfrance-conseil")).toEqual(["ontolia"]);
     expect(societes.societes["ontolia"]?.mere).toBe(MERE_INCONNUE);
     expect(chaineDepuisSociete("nfrance-conseil", societes).mere).toBeNull();
-    expect(cles("owentis")).toEqual(["ozitem-developpement", "ozinvest"]);
+    expect(cles("owentis")).toEqual(["ozinvest"]);
     // Lot 12 (0.16): OzInvest is written at the top, « probable » (see the lot 12 below).
     expect(societes.societes["ozinvest"]?.mere).toBeNull();
     expect(chaineDepuisSociete("owentis", societes).mere).toMatchObject({ cle: "ozinvest", pays: "FR" });
@@ -1311,7 +1319,7 @@ describe("the companies' referential, version 0.7, lot 4", () => {
       "your-world-finco-i-bv",
       "strikwerda-investments-bv",
     ]);
-    expect(cles("owentis")).toEqual(["ozitem-developpement", "ozinvest"]);
+    expect(cles("owentis")).toEqual(["ozinvest"]);
     expect(cles("nfrance-conseil")).toEqual(["ontolia"]);
     expect(Object.keys(societes.societes)).toHaveLength(
       109 +
@@ -1329,7 +1337,8 @@ describe("the companies' referential, version 0.7, lot 4", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
   });
 });
@@ -1414,7 +1423,8 @@ describe("the companies' referential, version 0.8, lot 5", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
     for (const cle of nouvellesLot5) {
       const s = societes.societes[cle];
@@ -1989,7 +1999,8 @@ describe("the companies' referential, version 0.9, lot 6", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
     for (const cle of nouvellesLot6) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -2513,7 +2524,8 @@ describe("the companies' referential, version 0.10, lot 7", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
     for (const cle of nouvellesLot7) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -3006,6 +3018,7 @@ describe("the companies' referential, version 0.11, lot 8", () => {
       ...nouvellesLot15,
       ...nouvellesLot16,
       ...nouvellesLot19,
+      ...nouvellesLot20,
     ]);
     expect(Object.keys(societes.societes)).toHaveLength(
       259 +
@@ -3017,7 +3030,8 @@ describe("the companies' referential, version 0.11, lot 8", () => {
         nouvellesLot14.length +
         nouvellesLot15.length +
         nouvellesLot16.length +
-        nouvellesLot19.length,
+        nouvellesLot19.length +
+        nouvellesLot20.length,
     );
     for (const cle of nouvellesLot8) {
       expect(societes.societes[cle]?.sources.length, cle).toBeGreaterThan(0);
@@ -4636,8 +4650,8 @@ describe("the referentials 0.21 and 0.14, lot 17", () => {
 describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
   const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;
 
-  it("adds three companies at the end of the file, in that order", () => {
-    expect(Object.keys(societes.societes).slice(-3)).toEqual(nouvellesLot19);
+  it("adds three companies, then the lot 20 one, at the end of the file, in that order", () => {
+    expect(Object.keys(societes.societes).slice(-4, -1)).toEqual(nouvellesLot19);
   });
 
   it("writes each new or changed link at its level: « confirmé » for Heliaq only, « probable » elsewhere", () => {

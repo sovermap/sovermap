@@ -97,9 +97,9 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "unlisted company; no parent that consolidates it, according to GLEIF",
   ],
   smile: ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
-  "infomaniak-group": [
-    "fondation : la Fondation Infomaniak détient la majorité des droits de vote (rapport du 1er semestre 2026)",
-    "foundation: the Infomaniak Foundation holds the majority of the voting rights (H1 2026 report)",
+  "infomaniak-sa": [
+    "fondation : la Fondation Infomaniak détient la majorité des droits de vote (par les actions A)",
+    "foundation: the Infomaniak Foundation holds the majority of the voting rights (through the A shares)",
   ],
   "aqua-ray": ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
   bouygues: [
