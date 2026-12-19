@@ -60,7 +60,11 @@ describe("who may write an e-mail", () => {
     const appelle = (f: string) => /^\s*uses: \S+\/\.github\/workflows\/alerte\.yml\s*$/m.test(lire(f));
     const appelants = fichiers.filter((f) => f !== "alerte.yml" && appelle(f));
     expect(appelants).toEqual(["collecte.yml", "controle-mensuel.yml", "controle-quotidien.yml", "rotation.yml"]);
-    expect(lire("rotation.yml").match(/exige_une_main: true/g)).toHaveLength(1);
+    // The rotation sends it only when its Monday reading of the key and the rights failed.
+    expect(
+      lire("rotation.yml").match(/exige_une_main: \$\{\{ needs\.verifier\.result == 'failure' \}\}/g),
+    ).toHaveLength(1);
+    expect(lire("rotation.yml")).not.toContain("exige_une_main: true");
     expect(lire("collecte.yml")).not.toContain("exige_une_main");
     expect(lire("controle-quotidien.yml").match(/exige_une_main: true/g)).toHaveLength(1);
     expect(lire("controle-mensuel.yml").match(/exige_une_main: true/g)).toHaveLength(1);

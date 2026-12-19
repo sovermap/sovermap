@@ -16,8 +16,9 @@ name: Rotation
 # Every Monday at 21:37 UTC the job « verifier » reads, with the same key and without writing anything, that the key is still
 # accepted, that its token holds the three rights and no more, that the environment « rotation » opens to « main » alone, that
 # the rule of « donnees » lets the App through and no other rule does, and that the size, the last rotation and the running
-# collections can be read. A problem opens an issue. Any job that fails opens (or comments) an issue through « signaler »,
-# and a new issue sends the project's alert e-mail (« alerte »).
+# collections can be read. A problem opens an issue. Any job that fails opens (or comments) an issue through « signaler »;
+# the project's alert e-mail (« alerte ») goes only when the Monday reading fails, the one stop that the holder of the
+# account alone can mend.
 #
 # By hand: « essai » (the default) reads, builds the archive and checks it, and writes nothing, with no key. « ecrire » does
 # the real run; « cle » is the Monday check; « forcer » passes over the threshold and the gap (never on the schedule).
@@ -173,7 +174,7 @@ jobs:
   # A job that fails, or that GitHub cuts at its longest duration (« cancelled »), is told in an issue, even when the key could
   # not be used: the job's own token writes it. When the script has already written the issue of its own stop (it knows more),
   # nothing is written here. The same title is never opened twice while it is open: the next failure is a comment, and only
-  # a new issue sends the e-mail (« alerte »).
+  # a new issue of the Monday reading can send the e-mail (« alerte »).
   signaler:
     needs: [decider, essai, reecrire, deployer, verifier]
     if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
@@ -234,17 +235,19 @@ jobs:
             fi
           fi
 
-  # The e-mail of an alert, for a new issue only (the project's alert, alerte.yml): a stop that goes on is a comment.
+  # The e-mail of an alert, for a new issue only (the project's alert, alerte.yml): a stop that goes on is a comment. It is
+  # written only when the Monday reading of the key, its rights and the rules of the branch fails (« verifier »): that is
+  # what only the holder of the account can mend. Any other stop of the rotation is an issue, and the workflow starts again
+  # by itself at the next departure.
   alerte:
-    needs: signaler
+    needs: [signaler, verifier]
     if: always() && needs.signaler.outputs.nouvelle != ''
     permissions: {}
     uses: $/.github/workflows/alerte.yml
     with:
       objet: ${{ needs.signaler.outputs.objet }}
       corps: ${{ needs.signaler.outputs.corps }}
-      # Only the holder of the account can check or replace the robot's key: the e-mail goes.
-      exige_une_main: true
+      exige_une_main: ${{ needs.verifier.result == 'failure' }}
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
