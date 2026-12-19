@@ -14,7 +14,7 @@ name: Déploiement
 # follows each collection and each replay, once their copies of « donnees » have caught up, and the build reads the very
 # commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand. That run, the daily
 # one, each freshness check and the clock's deploy only when the production does
-# not serve the head of « main » (a merge made with GITHUB_TOKEN, Dependabot's automatic merge, starts no workflow) or
+# not serve the head of « main » (a merge made with GITHUB_TOKEN, the planned merge of Dependabot's updates, starts no workflow) or
 # the head of « donnees », or when the data are late and the pages do not say so yet; the monthly check starts one when
 # the last deployment is 25 days old (security.txt's date, E.7). A failure opens the issue « Déploiement en échec »,
 # without an e-mail; the production keeps serving the version before it. The robot tries again with the next run (each
