@@ -21,6 +21,7 @@ Version du 18/11/2026 (chantier T1, partie A), mise à jour le 19/11/2026 avec l
   - du 21/11/2026 au déménagement du dépôt (décision du propriétaire) : `Sovermap-bot/<version> (+https://sovermap.vercel.app)`, sans nom de compte, jamais construit à partir de git ;
   - **depuis le déménagement du dépôt dans l'organisation « sovermap »** (C3-1, chantier 3) : `Sovermap-bot/<version> (+https://github.com/sovermap/sovermap)`, puis, après l'ouverture, `Sovermap-bot/<version> (+https://sovermap.com/methode)` ; seule exception, SEC EDGAR (fiche 36), qui exige une adresse : `contact@sovermap.com`, rien d'autre.
 - **Données personnelles** : aucune n'entre dans les données de Sovermap. Plusieurs sources en contiennent ; elles sont signalées fiche par fiche.
+- **Les lectures de l'exploitation ne sont pas des sources** : le contrôle quotidien lit l'API publique de GitHub (alertes de sécurité, caches, PR de Dependabot), le registre de paquets de npm (les dernières versions), la réponse publique du registre des domaines en `.com` (RDAP, la date de fin de `sovermap.com`, une requête par jour) et la production elle-même (une page d'accueil et `security.txt`). Rien de cela n'entre dans une donnée publiée ni dans un classement ; aucune fiche numérotée n'est donc ouverte (les numéros ne bougent pas). Les règles de politesse restent : l'agent publié, une requête par jour et par adresse, `robots.txt` lu avant (la réponse 4xx du service RDAP de Verisign, lue le 19/12/2026, veut dire que tout est permis, selon la norme).
 
 ## Tableau récapitulatif
 
