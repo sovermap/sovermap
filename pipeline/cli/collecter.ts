@@ -1578,7 +1578,7 @@ async function principal(): Promise<number> {
       const age = ageJours(ip?.date ?? null);
       return age === null
         ? "absent"
-        : `copie du ${(ip?.date ?? "").slice(0, 10)}, âgée de ${age} jours${age > 80 ? " : plus de 80 jours, à renouveler" : ""}`;
+        : `copie du ${(ip?.date ?? "").slice(0, 10)}, âgée de ${age} jours`;
     })()}.`,
     `- Échecs DNS par code : ${
       Object.entries(echecsParCode)
