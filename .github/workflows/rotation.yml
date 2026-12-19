@@ -208,7 +208,7 @@ jobs:
           if [ "$DEJA" = "true" ]; then
             nouvelle="$NOUVELLE_DU_SCRIPT"
           else
-            numero=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$titre\")] | first | .number // empty")
+            numero=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .title == \"$titre\")] | first | .number // empty")
             if [ -n "$numero" ]; then
               gh issue comment "$numero" --body "$texte"
             else
