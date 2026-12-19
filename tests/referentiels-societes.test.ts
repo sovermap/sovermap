@@ -3624,7 +3624,7 @@ describe("the AS table, version 0.9", () => {
     expect(registre).toContain("comme aux lots 6 et 7");
     expect(registre).toContain("**Usage du lot 8**");
     // The rules of the relecture of the lots 7 and 8.
-    expect(registre).toContain("**Règle du 04/12/2026 (relecture neuve des lots 7 et 8 ; à confirmer)**");
+    expect(registre).toContain("**Règle du 04/12/2026 (relecture des lots 7 et 8 ; à confirmer)**");
     expect(registre).toContain("**Seul un producteur sans lien avec la société**");
     expect(registre).toContain(
       "tout nouveau fichier de `sec.gov` se lit avec l'adresse `contact@sovermap.com` dans l'agent utilisateur",
@@ -3861,7 +3861,7 @@ describe("the companies' referential, version 0.12: GLEIF is never the second pr
       "« Include the RouteViews logo on the product, website, published customer reports, etc. »",
     );
     expect(fiche26).toContain("**ni signature, ni compte, ni paiement**");
-    expect(fiche26).toContain("**Décision (C.5) : retenue en contrôle seulement.**");
+    expect(fiche26).toContain("**Décision : retenue en contrôle seulement.**");
     expect(fiche26).toContain("**Rien n'est téléchargé, aucun code ni aucune donnée ne change**");
     expect(fiche26).toContain("`Disallow: /`");
     expect(registre).toContain("RouteViews : **contrôle seulement** (04/12/2026)");
@@ -4745,7 +4745,7 @@ describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
   it("is described in the registry of the sources, in the record of the register (fiche 35)", () => {
     const registre = readFileSync("docs/sources.md", "utf8");
     const fiche35 = registre.slice(registre.indexOf("### 35."), registre.indexOf("### 36."));
-    expect(fiche35).toContain("Lu le 15/12/2026 (lot 19, chantier 7)");
+    expect(fiche35).toContain("Lu le 15/12/2026 (lot 19)");
   });
 });
 
