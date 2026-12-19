@@ -11,8 +11,10 @@ import {
   changementsDuVerrou,
   nomDansLAdresse,
   CONTROLES_EXIGES,
+  corrigeUnAvis,
   dansLaFenetreDeFusion,
   decider,
+  ESSAI_RETENU_HEURES,
   estPaquetDeLaCollecte,
   estUnIntervalleSimple,
   etatDeLEssai,
@@ -1394,9 +1396,9 @@ describe("what an update of Dependabot changes, read from its files", () => {
     expect(lu).toMatchObject({ ok: false, raison: "une version majeure", genre: "majeure" });
   });
 
-  it("counts a new minor version below 1.0 as a major one only for a dependency of the site or a package of the collection", () => {
-    // The rule is for what the site names itself or the collection runs on; a package that only another one needs follows
-    // plain semver, and a new minor version of it is « mineure ».
+  it("counts a new minor version below 1.0 as a major one, except for a development-only package that nothing names", () => {
+    // The rule holds for every package of the runtime, for what package.json names and for what the collection runs on; a
+    // package that only a development tool needs (`dev` before and after) follows plain semver: « mineure ».
     expect(genreDeMiseAJour("0.160.0", "0.161.0", false)).toBe("mineure");
     expect(genreDeMiseAJour("0.160.0", "0.160.1", false)).toBe("corrective");
     expect(genreDeMiseAJour("0.160.0", "1.0.0", false)).toBe("majeure");
@@ -1404,7 +1406,13 @@ describe("what an update of Dependabot changes, read from its files", () => {
     expect(genreDeMiseAJour("0.160.0", "0.161.0", true)).toBe("majeure");
     expect(genreDeMiseAJour("0.160.0", "0.161.0")).toBe("majeure");
 
-    const transitif = (avantV: string, apresV: string, nom = "@oxc-project/types", direct = false) => {
+    const transitif = (
+      avantV: string,
+      apresV: string,
+      nom = "@oxc-project/types",
+      direct = false,
+      drapeaux: Record<string, unknown> = { dev: true },
+    ) => {
       const cle = `node_modules/${nom}`;
       const autre = { "node_modules/next": entree("16.5.2") };
       return examinerMiseAJour({
@@ -1414,28 +1422,57 @@ describe("what an update of Dependabot changes, read from its files", () => {
           apres: manifeste(direct ? { [nom]: apresV } : {}),
         },
         verrou: {
-          avant: verrou({ ...autre, [cle]: entree(avantV) }),
-          apres: verrou({ ...autre, [cle]: entree(apresV) }),
+          avant: verrou({ ...autre, [cle]: entree(avantV, drapeaux) }),
+          apres: verrou({ ...autre, [cle]: entree(apresV, drapeaux) }),
         },
       });
     };
-    // Transitive: a new minor version below 1.0 is a plain minor one.
+    // Development-only and named by nobody: a new minor version below 1.0 is a plain minor one.
     expect(transitif("0.160.0", "0.161.0")).toEqual({ ok: true, genre: "mineure", collecte: false });
     expect(transitif("0.160.0", "0.160.1")).toEqual({ ok: true, genre: "corrective", collecte: false });
     // Still never a new major version, nor a step that is no step.
     expect(transitif("0.160.0", "1.0.0")).toMatchObject({ ok: false, genre: "majeure" });
     expect(transitif("0.160.0", "0.159.0")).toMatchObject({ ok: false });
-    // The same package, named by the manifest: a dependency of the site counts as before.
+    // The runtime stays strict, whatever the package: a package of the production (no flag), an optional one, a peer one,
+    // one that is a development tool's and also the runtime's (`devOptional`).
+    for (const [nom, avantV, apresV] of [
+      ["scheduler", "0.28.2", "0.29.0"],
+      ["sharp", "0.35.1", "0.36.0"],
+    ] as const) {
+      expect(transitif(avantV, apresV, nom, false, {}), nom).toMatchObject({ ok: false, genre: "majeure" });
+      expect(transitif(avantV, apresV, nom, false, { optional: true }), nom).toMatchObject({
+        ok: false,
+        genre: "majeure",
+      });
+      expect(transitif(avantV, apresV, nom, false, { peer: true }), nom).toMatchObject({ ok: false, genre: "majeure" });
+      expect(transitif(avantV, apresV, nom, false, { devOptional: true }), nom).toMatchObject({
+        ok: false,
+        genre: "majeure",
+      });
+    }
+    // Its patches are still plain ones.
+    expect(transitif("0.28.2", "0.28.3", "scheduler", false, {})).toEqual({
+      ok: true,
+      genre: "corrective",
+      collecte: false,
+    });
+    // The same development-only package, named by the manifest: a dependency of the site counts as before.
     expect(transitif("0.160.0", "0.161.0", "@oxc-project/types", true)).toMatchObject({
       ok: false,
       raison: "une version majeure",
       genre: "majeure",
     });
-    // A package of the collection counts as before, transitive or not.
+    // A package of the collection counts as before, development-only or not.
     for (const nom of ["esbuild", "@esbuild/linux-x64", "hyparquet", "tsx", "dns-packet"]) {
       expect(transitif("0.28.2", "0.29.0", nom), nom).toMatchObject({ ok: false, genre: "majeure" });
       expect(transitif("0.28.2", "0.28.3", nom), nom).toMatchObject({ ok: true, genre: "corrective", collecte: true });
     }
+    // The line of the lock file says which package the entry holds, by its real name.
+    const lignes = changementsDuVerrou(
+      verrou({ "node_modules/x": entree("1.0.0", { dev: true }) }),
+      verrou({ "node_modules/x": entree("1.0.1", { dev: true, name: "x" }) }),
+    );
+    expect(lignes.map((l) => [l.nom, l.nomReel, l.devSeul])).toEqual([["x", "x", true]]);
     // A devDependency is a dependency of the site as well.
     const dev = (apresV: string) =>
       examinerMiseAJour({
@@ -1454,7 +1491,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
   });
 
   it("applies the same rule to a new copy of a package that the lock file already held", () => {
-    const copie = (nom: string, direct: boolean) => {
+    const copie = (nom: string, direct: boolean, drapeaux: Record<string, unknown> = { dev: true }) => {
       const cleDeLaCopie = `node_modules/x/node_modules/${nom}`;
       return examinerMiseAJour({
         fichiers: FICHIERS,
@@ -1463,11 +1500,11 @@ describe("what an update of Dependabot changes, read from its files", () => {
           apres: manifeste(direct ? { [nom]: "0.161.0" } : {}),
         },
         verrou: {
-          avant: verrou({ "node_modules/x": entree("1.0.0"), [`node_modules/${nom}`]: entree("0.160.0") }),
+          avant: verrou({ "node_modules/x": entree("1.0.0"), [`node_modules/${nom}`]: entree("0.160.0", drapeaux) }),
           apres: verrou({
             "node_modules/x": entree("1.0.0"),
-            [`node_modules/${nom}`]: entree("0.161.0"),
-            [cleDeLaCopie]: entree("0.161.0"),
+            [`node_modules/${nom}`]: entree("0.161.0", drapeaux),
+            [cleDeLaCopie]: entree("0.161.0", drapeaux),
           }),
         },
       });
@@ -1475,6 +1512,33 @@ describe("what an update of Dependabot changes, read from its files", () => {
     expect(copie("@oxc-project/types", false)).toEqual({ ok: true, genre: "mineure", collecte: false });
     expect(copie("@oxc-project/types", true)).toMatchObject({ ok: false, genre: "majeure" });
     expect(copie("esbuild", false)).toMatchObject({ ok: false, genre: "majeure" });
+    // A package of the runtime: strict, as for a changed entry.
+    expect(copie("scheduler", false, {})).toMatchObject({ ok: false, genre: "majeure" });
+    expect(copie("sharp", false, { optional: true })).toMatchObject({ ok: false, genre: "majeure" });
+  });
+});
+
+describe("an update that fixes an advisory", () => {
+  const avis = (ghsa: string, extra: Record<string, unknown> = {}) => ({ ghsa_id: ghsa, withdrawn_at: null, ...extra });
+  const A = "GHSA-2345-cfgh-jmpq";
+  const B = "GHSA-rvwx-9988-ccff";
+
+  it("is one whose old versions had an advisory that no new version has", () => {
+    expect(corrigeUnAvis([avis(A)], [])).toBe(true);
+    expect(corrigeUnAvis([avis(A), avis(B)], [avis(B)])).toBe(true);
+    // The advisory is still there for a new version: nothing is fixed. A new advisory is not a fix.
+    expect(corrigeUnAvis([avis(A)], [avis(A)])).toBe(false);
+    expect(corrigeUnAvis([], [avis(A)])).toBe(false);
+    expect(corrigeUnAvis([], [])).toBe(false);
+  });
+
+  it("never counts a withdrawn advisory, an identifier that is not one, or an answer that is not a list", () => {
+    expect(corrigeUnAvis([avis(A, { withdrawn_at: "2026-12-01T00:00:00Z" })], [])).toBe(false);
+    for (const mauvais of ["GHSA-1", "ghsa-2345-cfgh-jmpq", "CVE-2026-0001", "GHSA-2345-cfgh-jmpq-x", "", null, 7]) {
+      expect(corrigeUnAvis([avis(mauvais as string)], []), String(mauvais)).toBe(false);
+    }
+    expect(corrigeUnAvis("pas une liste", [])).toBe(false);
+    expect(corrigeUnAvis([null, 3, {}], [])).toBe(false);
   });
 });
 
@@ -1602,7 +1666,7 @@ const essai = (extra: Partial<Parameters<typeof etatDeLEssai>[0]> = {}) =>
 
 describe("the trial of the collection, for the exact commit of a pull request", () => {
   it("is green when its four jobs ended well and every guard of its report is green", () => {
-    expect(essai()).toMatchObject({ etat: "vert", id: 77, artefact: 900 });
+    expect(essai()).toMatchObject({ etat: "vert", id: 77, artefact: 900, fin: "2026-12-19T11:00:00Z" });
   });
 
   it("lets the witnesses be red (the sample may miss them) and no other guard", () => {
@@ -2113,7 +2177,10 @@ describe("the plan of a turn", () => {
     }
   });
 
-  it("holds the merges that touch nothing of the collection while an update of it has a trial that is green or running", () => {
+  it("holds the merges that touch nothing of the collection while an update of it has a trial that runs or is green since less than a day", () => {
+    expect(ESSAI_RETENU_HEURES).toBe(24);
+    const essaiVert = (fin: string | null | undefined): Essai =>
+      ({ etat: "vert", id: 70, tentative: 1, artefact: 900, fin }) as Essai;
     const simple = (extra: Partial<PrAExaminer> = {}) =>
       pr({
         numero: 160,
@@ -2125,13 +2192,46 @@ describe("the plan of a turn", () => {
         ...extra,
       });
     const laCollecte = (extra: Partial<PrAExaminer> = {}) =>
-      pr({ numero: 170, creee: "2026-12-14T05:00:00Z", sha: "e".repeat(40), ...extra });
+      pr({
+        numero: 170,
+        creee: "2026-12-14T05:00:00Z",
+        sha: "e".repeat(40),
+        essai: essaiVert("2026-12-19T09:00:00.000Z"),
+        ...extra,
+      });
     // The older plain one would merge first and make the trial of the other older than main: it waits, the other merges.
     const vert = tour([simple(), laCollecte()]);
     expect(vert.fusionner).toEqual([{ numero: 170, sha: "e".repeat(40), collecte: true }]);
     expect(vert.notes.join("\n")).toContain(
-      "n° 160 : une mise à jour de ce que la collecte utilise a un essai vert ou en cours : cette fusion attend qu'elle soit passée",
+      "n° 160 : une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
     );
+    // A security update waits for nobody: it merges first, the update of the collection follows at the next turn.
+    const securite = tour([simple({ securite: true }), laCollecte()]);
+    expect(securite.fusionner).toEqual([{ numero: 160, sha: "d".repeat(40), collecte: false }]);
+    expect(securite.notes.join("\n")).not.toContain("cette fusion attend qu'elle soit passée");
+    // Only a security update that is said so: another value, or none, is an ordinary update.
+    for (const valeur of [false, undefined, null, "true", 1] as unknown[]) {
+      const plan = tour([simple({ securite: valeur as boolean }), laCollecte()]);
+      expect(
+        plan.fusionner.map((f) => f.numero),
+        String(valeur),
+      ).toEqual([170]);
+    }
+    // A trial that is green holds for a day after its end, to the second; an older one, or one whose end is not known,
+    // holds nothing back (it missed its window, or proves nothing).
+    const limite = (fin: string | null | undefined) =>
+      tour([simple(), laCollecte({ essai: essaiVert(fin) })]).fusionner.map((f) => f.numero);
+    expect(limite("2026-12-18T13:00:01.000Z")).toEqual([170]);
+    expect(limite("2026-12-18T13:00:00.000Z")).toEqual([160]);
+    expect(limite("2026-12-10T09:00:00.000Z")).toEqual([160]);
+    for (const inconnue of [null, undefined, "", "pas une date"])
+      expect(limite(inconnue), String(inconnue)).toEqual([160]);
+    // A trial that still runs holds whatever its age: it has not ended.
+    expect(
+      tour([simple(), laCollecte({ essai: { etat: "en-cours", id: 70, tentative: 1 } })], {
+        maintenant: utc("2026-12-19T08:00:00"),
+      }).fusionner,
+    ).toEqual([]);
     // A trial that runs: nobody merges, the plain one waits as well (and at any hour).
     for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00"]) {
       const enCours = tour([simple(), laCollecte({ essai: { etat: "en-cours", id: 70, tentative: 1 } })], {
@@ -2275,8 +2375,14 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
   const depotComplet = (chemin: string) => `repos/${DEPOT}/${chemin}`;
   const MAINTENANT = utc("2026-12-19T13:00:00");
 
-  const lockAvant = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
-  const lockApres = verrou({ "node_modules/hyparquet": entree("1.35.0"), "node_modules/next": entree("16.5.2") });
+  /** The package that the pull request changes, at its two versions: the lock file and the manifest follow from it. */
+  const lockEtManifeste = (paquet: { nom: string; avant: string; apres: string }, avant: boolean) => {
+    const version = avant ? paquet.avant : paquet.apres;
+    return {
+      verrou: verrou({ [`node_modules/${paquet.nom}`]: entree(version), "node_modules/autre": entree("16.5.2") }),
+      manifeste: manifeste({ [paquet.nom]: version }),
+    };
+  };
   const modifies = (...noms: string[]) => noms.map((filename) => ({ filename, status: "modified" }));
 
   const unePr = (extra: Record<string, unknown> = {}, sha = SHA) => ({
@@ -2309,6 +2415,10 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     autresEssais: number;
     /** The closed pull requests, the most recently updated first. */
     fermees: Record<string, unknown>[];
+    /** The package that the pull request changes. */
+    paquet: { nom: string; avant: string; apres: string };
+    /** The advisories of GitHub's database by the `affects` value that is asked for (none for the others). */
+    avis: Record<string, unknown>[] | Record<string, Record<string, unknown>[]>;
   };
   const scenario = (extra: Partial<Scenario> = {}): Scenario => ({
     pulls: [unePr()],
@@ -2321,7 +2431,18 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     collectes: {},
     changements: {},
     autresEssais: 0,
-    fermees: [],
+    // This repository has closed pull requests: an empty page is never read as « none ».
+    fermees: [
+      {
+        number: 1,
+        user: { login: "quelquun", type: "User" },
+        base: { ref: "main" },
+        merged_at: "2026-12-01T10:00:00Z",
+        updated_at: "2026-12-01T10:00:00Z",
+      },
+    ],
+    paquet: { nom: "hyparquet", avant: "1.34.2", apres: "1.35.0" },
+    avis: {},
     ...extra,
   });
   const commitDeDependabot = (sha: string, extra: Record<string, unknown> = {}) => ({
@@ -2368,14 +2489,13 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       }
       if (p === depotComplet("contents/package.json") || p === depotComplet("contents/package-lock.json")) {
         expect(options.brut).toBe(true);
-        const avant = url.searchParams.get("ref") === BASE;
-        return JSON.stringify(
-          p.endsWith("package.json")
-            ? manifeste({ hyparquet: avant ? "1.34.2" : "1.35.0" })
-            : avant
-              ? lockAvant
-              : lockApres,
-        );
+        const lu = lockEtManifeste(s.paquet, url.searchParams.get("ref") === BASE);
+        return JSON.stringify(p.endsWith("package.json") ? lu.manifeste : lu.verrou);
+      }
+      if (p === "advisories") {
+        expect(url.searchParams.get("ecosystem")).toBe("npm");
+        const cle = url.searchParams.get("affects") ?? "";
+        return Array.isArray(s.avis) ? s.avis : (s.avis[cle] ?? []);
       }
       if (/\/commits\/[0-9a-f]{40}\/check-runs$/.test(p)) return { check_runs: TOUS_VERTS };
       if (p === depotComplet("actions/runs")) return { workflow_runs: [] };
@@ -2597,13 +2717,13 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       );
     });
 
-    it("finds none on a page that holds none, and the plan merges", async () => {
+    it("finds none on a page that holds none of Dependabot's, and the plan merges", async () => {
       const donnees = await recueillirAvec(scenario({ fermees: [fermee({ merged_at: null })] })).lu;
       expect(donnees.derniereFusion).toEqual({ lue: true, le: null });
       expect(decider(donnees).fusionner).toHaveLength(1);
-      const vide = await recueillirAvec(scenario()).lu;
-      expect(vide.derniereFusion).toEqual({ lue: true, le: null });
-      expect(decider(vide).fusionner).toHaveLength(1);
+      const autre = await recueillirAvec(scenario()).lu;
+      expect(autre.derniereFusion).toEqual({ lue: true, le: null });
+      expect(decider(autre).fusionner).toHaveLength(1);
     });
 
     it("merges on a merge that is old enough, to the second", async () => {
@@ -2621,6 +2741,8 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
         { echecs: { "state=closed": 500 } },
         { echecs: { "state=closed": 403 } },
         { invalide: ["state=closed"] },
+        // An empty page is a field that was renamed or an answer cut short, never « none ».
+        { fermees: [] },
       ]) {
         const donnees = await recueillirAvec(scenario(panne)).lu;
         expect(donnees.derniereFusion, JSON.stringify(panne)).toEqual({ lue: false, le: null });
@@ -2662,6 +2784,77 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       const sansDate = autres("2026-12-19T05:00:00Z").map((p, i) => (i === 99 ? { ...p, updated_at: undefined } : p));
       const inconnue = await recueillirAvec(scenario({ fermees: sansDate })).lu;
       expect(inconnue.derniereFusion).toEqual({ lue: false, le: null });
+    });
+  });
+
+  describe("the security updates", () => {
+    const GHSA = "GHSA-2345-cfgh-jmpq";
+    const avis = (extra: Record<string, unknown> = {}) => ({ ghsa_id: GHSA, withdrawn_at: null, ...extra });
+    const outil = { nom: "outil", avant: "1.0.0", apres: "1.0.1" };
+    const DEMANDE = (version: string) => `advisories?ecosystem=npm&affects=outil%40${version}&per_page=100`;
+
+    it("tells an update that fixes an advisory by the packages that it changes, never by its text", async () => {
+      const { lu, appels } = recueillirAvec(scenario({ paquet: outil, avis: { "outil@1.0.0": [avis()] } }));
+      const donnees = await lu;
+      expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: false }, securite: true });
+      expect(donnees.avertissements).toEqual([]);
+      expect(appels.filter((a) => a.startsWith("advisories"))).toEqual([DEMANDE("1.0.0"), DEMANDE("1.0.1")]);
+      // Neither the title nor the text of the pull request is part of what is read.
+      expect(appels.some((a) => /\/pulls\/\d+$/.test(a) && a.includes("body"))).toBe(false);
+    });
+
+    it("is not one when the advisory still touches the new version, is withdrawn, or none touches the old one", async () => {
+      for (const avisLus of [
+        { "outil@1.0.0": [avis()], "outil@1.0.1": [avis()] },
+        { "outil@1.0.0": [avis({ withdrawn_at: "2026-12-01T00:00:00Z" })] },
+        { "outil@1.0.1": [avis()] },
+        {},
+      ]) {
+        const donnees = await recueillirAvec(scenario({ paquet: outil, avis: avisLus })).lu;
+        expect(donnees.prs[0], JSON.stringify(avisLus)).toMatchObject({ maj: { ok: true }, securite: false });
+        expect(donnees.avertissements).toEqual([]);
+      }
+    });
+
+    it("reads no advisory for an update of the collection, whose rules do not ask for it", async () => {
+      const { lu, appels } = recueillirAvec(scenario({ avis: [avis()] }));
+      const donnees = await lu;
+      expect(donnees.prs[0]).toMatchObject({ maj: { ok: true, collecte: true }, securite: false });
+      expect(appels.some((a) => a.startsWith("advisories"))).toBe(false);
+    });
+
+    it("takes an advisory list that cannot be read, or that may be cut short, as « no », says so, and keeps reading the pull request", async () => {
+      const cent = Array.from({ length: 100 }, () => avis());
+      for (const panne of [
+        { echecs: { advisories: 500 } },
+        { invalide: ["advisories"] },
+        { avis: cent },
+      ] as Partial<Scenario>[]) {
+        const donnees = await recueillirAvec(scenario({ paquet: outil, ...panne })).lu;
+        expect(donnees.prs[0], JSON.stringify(panne).slice(0, 40)).toMatchObject({
+          maj: { ok: true, collecte: false },
+          securite: false,
+        });
+        expect(donnees.avertissements).toHaveLength(1);
+        expect(donnees.avertissements[0]).toMatch(/^n° 163 : les avis de sécurité ne se lisent pas \(/);
+        // The pull request is judged as any other, and merged when it is ready.
+        expect(decider(donnees).fusionner).toHaveLength(1);
+      }
+    });
+
+    it("lets a security update merge before an update of the collection that holds a green trial, and not another one", async () => {
+      const maison = { ...(await recueillirAvec(scenario({ paquet: outil, avis: { "outil@1.0.0": [avis()] } })).lu) };
+      const collecte = pr({
+        numero: 170,
+        creee: "2026-12-14T05:00:00Z",
+        sha: "e".repeat(40),
+        essai: { etat: "vert", id: 70, tentative: 1, artefact: 900, fin: "2026-12-19T09:00:00.000Z" },
+      });
+      expect(decider({ ...maison, prs: [...maison.prs, collecte] }).fusionner.map((f) => f.numero)).toEqual([163]);
+      const ordinaire = await recueillirAvec(scenario({ paquet: outil })).lu;
+      expect(decider({ ...ordinaire, prs: [...ordinaire.prs, collecte] }).fusionner.map((f) => f.numero)).toEqual([
+        170,
+      ]);
     });
   });
 

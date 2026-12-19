@@ -17,8 +17,10 @@ name: Fusion planifiée de Dependabot
 #     when it cannot be read, nothing is merged;
 #   - if it touches nothing of the collection (the report of its files says so in plain words; one that does not say it
 #     is judged as if it touched the collection): it is merged at any hour of the day, unless an update of the collection
-#     is ready with a trial that is green or running (the merge of this one would change the lock file under that
-#     trial, which would be older than main from then on: it waits for it);
+#     is ready with a trial that is running, or green for less than a day (the merge of this one would change the lock
+#     file under that trial, which would be older than main from then on: it waits for it). A security update never
+#     waits for it: it is told by GitHub's own database of advisories (an advisory that touched the old versions of the
+#     packages that change, and touches none of the new ones), never by the title or the text of the pull request;
 #   - if it touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild, fsevents,
 #     @esbuild/*: scripts/controle/regles.mjs), all of the following too:
 #       - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs

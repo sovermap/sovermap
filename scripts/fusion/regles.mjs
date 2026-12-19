@@ -55,6 +55,11 @@ export const ATTENTE_AVANT_RATTRAPAGE_HEURES = 2;
  */
 export const PAUSE_ENTRE_FUSIONS_HEURES = 8;
 /**
+ * An update of the collection with a green trial holds the other merges for this long after the end of that trial at
+ * most: an older trial missed its window and is stale by now (it is not run again), so it holds nothing back.
+ */
+export const ESSAI_RETENU_HEURES = 24;
+/**
  * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
  * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
  * collection is merged at any hour.
@@ -475,7 +480,7 @@ function anomalieDeLEntree(cle, x, y, avantParNom, strict) {
     const nom = nomReel(cle, y);
     const versions = avantParNom.get(nom)?.versions;
     if (versions === undefined) return "un paquet de plus entre dans le verrou";
-    const rigide = strict(nom);
+    const rigide = strict(nom, y.dev === true);
     const origines = [...versions].filter(
       ([v]) => v === y.version || ["corrective", "mineure"].includes(genreDeMiseAJour(v, y.version, rigide)),
     );
@@ -497,8 +502,10 @@ function anomalieDeLEntree(cle, x, y, avantParNom, strict) {
  * The packages that a pull request changes in the lock file: `avant` and `apres` are the lock files as parsed (their
  * « packages »). One line for each entry that is not exactly the same before and after (every field counts, not the
  * version alone), added or removed ones included; `anomalie` says why a line is not a plain change (null when it is).
- * `strict(nom)`: is a new minor version below version 1 of that package a major one (see `genreDeMiseAJour`)? Every
- * package is judged so unless the caller says otherwise.
+ * `nomReel`: the name of the package the entry holds (the key's, or the one the entry gives); `devSeul`: the entry is a
+ * development-only one, before and after (the `dev` flag of the lock file).
+ * `strict(nom, devSeul)`: is a new minor version below version 1 of that package a major one (see `genreDeMiseAJour`)?
+ * Every package is judged so unless the caller says otherwise.
  */
 export function changementsDuVerrou(avant, apres, strict = () => true) {
   const a = estUnObjet(avant?.packages) ? avant.packages : {};
@@ -520,6 +527,8 @@ export function changementsDuVerrou(avant, apres, strict = () => true) {
       supprime: y === undefined,
       resolu: typeof y?.resolved === "string" ? y.resolved : null,
       nomLu: typeof y?.name === "string" ? y.name : typeof x?.name === "string" ? x.name : null,
+      nomReel: CLE_DE_PAQUET.test(cle) ? nomReel(cle, y ?? x) : null,
+      devSeul: y?.dev === true && (x === undefined || x.dev === true),
       embarque: y?.inBundle === true,
       scriptAvant: Boolean(x?.hasInstallScript),
       scriptApres: Boolean(y?.hasInstallScript),
@@ -598,14 +607,15 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   if (!estUnObjet(racineAvant) || !estUnObjet(racineApres) || reste(racineAvant) !== reste(racineApres)) {
     return { ok: false, raison: "l'entrée racine de package-lock.json change autre chose que des versions" };
   }
-  // A new minor version below version 1 is a breaking one for what the site or the collection names itself (the
-  // dependencies of package.json, the packages of the collection); a package that only another one needs follows semver.
+  // A new minor version below version 1 is a breaking one, except for a package that only a development tool needs (`dev`
+  // in the lock file, before and after) and that neither package.json nor the collection names: it follows semver. Any
+  // package of the runtime, the optional ones too, stays strict.
   const directes = new Set(
     ["avant", "apres"].flatMap((cote) =>
       ["dependencies", "devDependencies"].flatMap((liste) => Object.keys(manifeste?.[cote]?.[liste] ?? {})),
     ),
   );
-  const strict = (nom) => directes.has(nom) || estPaquetDeLaCollecte(nom);
+  const strict = (nom, devSeul) => directes.has(nom) || estPaquetDeLaCollecte(nom) || devSeul !== true;
   const lignes = changementsDuVerrou(verrou.avant, verrou.apres, strict);
   if (lignes.length === 0 || !lignes.some((l) => l.avant !== l.apres)) {
     return { ok: false, raison: "package-lock.json ne change aucun paquet" };
@@ -620,7 +630,7 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   let genre = "corrective";
   for (const l of lignes) {
     if (l.avant === null || l.apres === null || l.avant === l.apres) continue;
-    const g = genreDeMiseAJour(l.avant, l.apres, strict(l.nom ?? ""));
+    const g = genreDeMiseAJour(l.avant, l.apres, strict(l.nomReel ?? l.nom ?? "", l.devSeul));
     if (g === "majeure") return { ok: false, raison: RAISON_MAJEURE, genre: "majeure" };
     if (g === "inconnu") return { ok: false, raison: "une version qui n'est pas une version simple" };
     if (g === "mineure") genre = "mineure";
@@ -746,7 +756,7 @@ export function etatDeLEssai({ run, jobs, artefact, lecture, maintenant, changem
   const rouges = rapport.gardes.filter((g) => g?.ok !== true && !GARDES_SANS_OBJET_A_L_ESSAI.includes(g?.nom));
   if (rouges.length > 0) return { ...avec, etat: "rouge", raison: "un garde-fou de l'essai est rouge" };
   if (lecture.resume.includes(PHRASE_ESSAI_PARTIEL)) return { ...avec, etat: "partiel" };
-  return { ...avec, etat: "vert" };
+  return { ...avec, etat: "vert", fin: typeof run.updated_at === "string" ? run.updated_at : null };
 }
 
 /** Whole days from `creee` to `maintenant`; null when the date is missing or unreadable (nothing is closed on it). */
@@ -754,6 +764,28 @@ const joursDepuis = (creee, maintenant) =>
   instant(creee) === 0 || Number.isNaN(instant(creee))
     ? null
     : Math.floor((maintenant.getTime() - instant(creee)) / JOUR_MS);
+
+/**
+ * Does an update fix an advisory? `avant`, `apres`: the advisories of GitHub's database (`advisories?ecosystem=npm&affects=…`)
+ * that touch the versions that the update replaces, and those that it brings. It does when one advisory that is not withdrawn
+ * touched the old versions and touches none of the new ones. Read from structured data, never from the text of the pull
+ * request.
+ */
+export function corrigeUnAvis(avant, apres) {
+  const identifiants = (liste) =>
+    new Set(
+      (Array.isArray(liste) ? liste : [])
+        .filter(
+          (a) =>
+            typeof a?.ghsa_id === "string" &&
+            /^GHSA(-[2-9cfghjmpqrvwx]{4}){3}$/.test(a.ghsa_id) &&
+            (a.withdrawn_at === null || a.withdrawn_at === undefined),
+        )
+        .map((a) => a.ghsa_id),
+    );
+  const encore = identifiants(apres);
+  return [...identifiants(avant)].some((id) => !encore.has(id));
+}
 
 /**
  * The plan of a turn: what to merge (one pull request at most), what to run again, what to close. `donnees`:
@@ -787,8 +819,16 @@ export function decider(donnees) {
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
 
   // A merge moves the lock file under every other pull request, and a trial is made on one lock file: while an update of
-  // what the collection runs on holds a trial that is green (or running) and is otherwise ready, the updates that touch
-  // nothing of it are not merged first (they would make that trial older than main, and it would be made again).
+  // what the collection runs on holds a trial that is running, or green for less than a day, and is otherwise ready, the
+  // updates that touch nothing of it are not merged first (they would make that trial older than main, and it would be
+  // made again). Never a security update (it waits for nobody). A green trial that ended long ago, or whose end is not
+  // known, holds nothing: it missed its window and is stale, or proves nothing.
+  const essaiRetenu = (essai) => {
+    if (essai?.etat === "en-cours") return true;
+    if (essai?.etat !== "vert") return false;
+    const fin = instant(essai.fin);
+    return fin > 0 && maintenant.getTime() - fin < ESSAI_RETENU_HEURES * HEURE_MS;
+  };
   const collecteEnAttente = ordre.some((p) => {
     const age = joursDepuis(p.creee, maintenant);
     return (
@@ -799,7 +839,7 @@ export function decider(donnees) {
       p.controles.rouges.length === 0 &&
       p.controles.verts &&
       p.mergeable !== false &&
-      (p.essai?.etat === "vert" || p.essai?.etat === "en-cours")
+      essaiRetenu(p.essai)
     );
   });
   // The latest merge of Dependabot, eight hours ago at least (two or three deployments a day): one that cannot be read, or
@@ -870,10 +910,10 @@ export function decider(donnees) {
           pr,
           "contrôles verts depuis moins de deux heures ou date de fin illisible : la fusion attend le tour suivant",
         );
-      else if (collecteEnAttente)
+      else if (collecteEnAttente && pr.securite !== true)
         note(
           pr,
-          "une mise à jour de ce que la collecte utilise a un essai vert ou en cours : cette fusion attend qu'elle soit passée",
+          "une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
         );
       else if (attenteDeFusion !== null) note(pr, attenteDeFusion);
       else if (plan.fusionner.length === 0) {

@@ -12,6 +12,8 @@ export const PAUSE_ENTRE_ESSAIS_MINUTES: number;
 export const FERMETURE_JOURS: number;
 export const ATTENTE_AVANT_RATTRAPAGE_HEURES: number;
 export const PAUSE_ENTRE_FUSIONS_HEURES: number;
+export const ESSAI_RETENU_HEURES: number;
+export function corrigeUnAvis(avant: unknown, apres: unknown): boolean;
 
 export const DEBUT_DE_LA_FENETRE_MINUTES: number;
 export const FIN_DE_LA_FENETRE_MINUTES: number;
@@ -63,6 +65,8 @@ export type ChangementDuVerrou = {
   anomalie: string | null;
   resolu: string | null;
   nomLu: string | null;
+  nomReel: string | null;
+  devSeul: boolean;
   embarque: boolean;
   scriptAvant: boolean;
   scriptApres: boolean;
@@ -70,7 +74,7 @@ export type ChangementDuVerrou = {
 export function changementsDuVerrou(
   avant: Verrou,
   apres: Verrou,
-  strict?: (nom: string) => boolean,
+  strict?: (nom: string, devSeul: boolean) => boolean,
 ): ChangementDuVerrou[];
 export function manifesteSeulementMisAJour(avant: Manifeste, apres: Manifeste): { ok: boolean; raison?: string };
 
@@ -117,7 +121,8 @@ export type Essai =
   | { etat: "echec"; id: number; tentative: number; artefact?: number | null }
   | { etat: "illisible"; id: number; tentative: number; artefact: number }
   | { etat: "expire"; id: number; tentative: number }
-  | { etat: "partiel" | "rouge" | "vert"; id: number; tentative: number; artefact?: number | null; raison?: string };
+  | { etat: "partiel" | "rouge"; id: number; tentative: number; artefact?: number | null; raison?: string }
+  | { etat: "vert"; id: number; tentative: number; artefact?: number | null; fin?: string | null };
 export function etatDeLEssai(entree: {
   run:
     | {
@@ -149,6 +154,8 @@ export type PrAExaminer = {
   fusionAuto: boolean;
   mergeable: boolean | null;
   maj: MiseAJour | null;
+  /** The update fixes an advisory of GitHub's database (read by `corrigeUnAvis`); missing: it does not. */
+  securite?: boolean;
   controles: Controles;
   relancesControles: readonly number[];
   essai: Essai | null;

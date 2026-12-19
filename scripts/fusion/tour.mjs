@@ -17,6 +17,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   AUTEUR_DES_MISES_A_JOUR,
+  changementsDuVerrou,
+  corrigeUnAvis,
   decider,
   etatDeLEssai,
   etatDesControles,
@@ -185,6 +187,8 @@ async function essaisDe(api, depot, filtre) {
 async function derniereFusionDeDependabot(api, depot, maintenant) {
   const reponse = await api(`repos/${depot}/pulls?state=closed&sort=updated&direction=desc&per_page=100`);
   if (!Array.isArray(reponse)) throw new Error("la liste des PR fermées n'est pas une liste");
+  // This repository has closed pull requests: an empty page is a field that was renamed or an answer cut short, never « none ».
+  if (reponse.length === 0) throw new Error("la liste des PR fermées est vide");
   const fusions = reponse
     .filter(
       (p) =>
@@ -202,10 +206,43 @@ async function derniereFusionDeDependabot(api, depot, maintenant) {
 }
 
 /**
+ * Does the update fix an advisory of GitHub's database? Read from the packages whose version changes (never from the text
+ * of the pull request): the advisories that touch the old versions, and those that touch the new ones. At most 50
+ * packages, and a list that fills its page is not whole: both are an error for the caller to hold as « no ».
+ */
+async function corrigeUnAvisDeGithub(api, lignes) {
+  const changes = lignes.filter(
+    (l) => typeof l.nomReel === "string" && typeof l.avant === "string" && typeof l.apres === "string",
+  );
+  const avant = [...new Set(changes.map((l) => `${l.nomReel}@${l.avant}`))];
+  const apres = [...new Set(changes.map((l) => `${l.nomReel}@${l.apres}`))];
+  if (avant.length === 0) return false;
+  if (avant.length > 50) throw new Error("trop de paquets pour lire les avis");
+  const lire = async (versions) => {
+    const liste = await api(
+      `advisories?ecosystem=npm&affects=${versions.map(encodeURIComponent).join(",")}&per_page=100`,
+    );
+    if (!Array.isArray(liste)) throw new Error("la base d'avis de GitHub n'a pas répondu par une liste");
+    if (liste.length >= 100) throw new Error("la liste des avis remplit sa page");
+    return liste;
+  };
+  return corrigeUnAvis(await lire(avant), await lire(apres));
+}
+
+/**
  * What one pull request of npm needs to be judged: the change of its files, the checks of its exact commit, and, when it
  * touches the collection, the trial of that commit. It fills `pr`; any failure is for the caller to hold.
  */
-async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte, changementDeLaCollecte }) {
+async function lirePr({
+  api,
+  lireArtefact,
+  maintenant,
+  depot,
+  pr,
+  essaisDeCollecte,
+  changementDeLaCollecte,
+  avertissements,
+}) {
   const { sha, numero } = pr;
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("l'empreinte du commit ne se lit pas");
   // Who wrote what is merged: every commit of the pull request must be the bot's own and signed, read here, with the token
@@ -231,11 +268,22 @@ async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollec
   } else {
     const lire = async (fichier, ref) =>
       JSON.parse(await api(`repos/${depot}/contents/${fichier}?ref=${ref}`, { brut: true }));
+    const verrou = { avant: await lire("package-lock.json", base), apres: await lire("package-lock.json", sha) };
     pr.maj = examinerMiseAJour({
       fichiers: noms,
       manifeste: { avant: await lire("package.json", base), apres: await lire("package.json", sha) },
-      verrou: { avant: await lire("package-lock.json", base), apres: await lire("package-lock.json", sha) },
+      verrou,
     });
+    // A security update does not wait behind another update's trial: only an update that touches nothing of the
+    // collection is asked. An advisory list that cannot be read is « no », and said.
+    if (pr.maj.ok === true && pr.maj.collecte === false) {
+      try {
+        pr.securite = await corrigeUnAvisDeGithub(api, changementsDuVerrou(verrou.avant, verrou.apres));
+      } catch (erreur) {
+        pr.securite = false;
+        avertissements.push(`n° ${numero} : les avis de sécurité ne se lisent pas (${nomDeLErreur(erreur)})`);
+      }
+    }
   }
 
   const controles = await toutesLesPages(api, `repos/${depot}/commits/${sha}/check-runs`, { cle: "check_runs" });
@@ -344,6 +392,7 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
       fusionAuto: p.auto_merge !== null && p.auto_merge !== undefined,
       mergeable: null,
       maj: null,
+      securite: false,
       controles: { verts: false, rouges: [], attente: [], vertDepuis: null },
       relancesControles: [],
       essai: null,
@@ -352,10 +401,20 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
     // What is not npm's is never merged here: it is only closed when too old, and needs no further reading.
     if (ecosysteme !== "npm") continue;
     try {
-      await lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte, changementDeLaCollecte });
+      await lirePr({
+        api,
+        lireArtefact,
+        maintenant,
+        depot,
+        pr,
+        essaisDeCollecte,
+        changementDeLaCollecte,
+        avertissements,
+      });
     } catch (erreur) {
       // One pull request that cannot be read is held, never merged, and does not stop the others.
       pr.maj = { ok: false, raison: "illisible" };
+      pr.securite = false;
       pr.mergeable = null;
       pr.controles = { verts: false, rouges: [], attente: [], vertDepuis: null };
       pr.relancesControles = [];
