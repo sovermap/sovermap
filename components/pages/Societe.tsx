@@ -8,7 +8,6 @@ import { Citer } from "@/components/texte/Citer";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
@@ -26,7 +25,6 @@ import {
   PAR_PAGE,
   pageDe,
   parMinistere,
-  REGLES_SOCIETE,
 } from "@/lib/donnees/societes";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { controleDetailEn } from "@/lib/i18n/controles-detail";
@@ -36,22 +34,29 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
-export async function metadonneesSociete(
+/**
+ * The metadata of a company's page prepared at build: the first page of its whole list. The pages that depend on the
+ * query (a view of the list, a page past the first) are those of components/pages/SocieteVue.tsx.
+ */
+export async function metadonneesSociete(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
+  const { cle } = await params;
+  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
+  if (!estCleSociete(cle)) return { robots: robotsDe(false) };
+  return metadonneesDeSociete(langue, cle, {});
+}
+
+/** The metadata of a company's page whose address is clean: `valeurs` are its view and its page (REGLES_SOCIETE). */
+export async function metadonneesDeSociete(
   langue: Langue,
-  { params, searchParams }: PropsRouteA<"cle">,
+  cle: string,
+  valeurs: Readonly<Record<string, string>>,
 ): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.societes;
-  const { cle } = await params;
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
-  if (!estCleSociete(cle)) return { robots: robotsDe(false) };
-  const { propre, valeurs } = adressePropre(chemin(langue, `/societes/${cle}`), await searchParams, REGLES_SOCIETE);
-  if (!propre) return {};
   // The name comes from the day's index; the metadata never reads data behind a closed door (the page answers 404).
   const etat = await lecteur.etat();
   if (etat.statut !== "ok") return {};
@@ -87,13 +92,25 @@ export async function metadonneesSociete(
 // and the registered domains it serves that day (200 a page), each leading to its Radiographie (in English, to the
 // French one beyond the « État » perimeter: plan K). Behind a closed door, no data is read: the page answers « not
 // found ».
-export async function PageSociete({ langue, params, searchParams }: PropsPageA<"cle">) {
+export async function PageSociete({ langue, params }: PropsPageStatique<"cle">) {
+  const { cle } = await params;
+  if (!estCleSociete(cle)) notFound();
+  return rendreSociete({ langue, cle, valeurs: {} });
+}
+
+/** A company's page, the key checked and the address clean: `valeurs` are its view of the list and its page. */
+export async function rendreSociete({
+  langue,
+  cle,
+  valeurs,
+}: {
+  langue: Langue;
+  cle: string;
+  valeurs: Readonly<Record<string, string>>;
+}) {
   const d = dictionnaire(langue);
   const t = d.societes;
   const { nombre, date } = formats(langue);
-  const { cle } = await params;
-  if (!estCleSociete(cle)) notFound();
-  const valeurs = await exigerAdressePropre(chemin(langue, `/societes/${cle}`), searchParams, REGLES_SOCIETE);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();

@@ -1,11 +1,20 @@
 // /radiographie/[domaine], in French: the page itself is components/pages/Radiographie.tsx, which receives its language.
 import { metadonneesRadiographie, PageRadiographie } from "@/components/pages/Radiographie";
-import type { PropsRouteA } from "@/components/pages/proprietes";
+import type { PropsRouteStatique } from "@/components/pages/proprietes";
+import { parametresRadiographies } from "@/lib/donnees/pre-rendu";
 
-export function generateMetadata(props: PropsRouteA<"domaine">) {
+// Prepared at build, its simple view: one page for each registered domain of the day's index (lib/donnees/pre-rendu.ts);
+// any other address: « not found ». The Expert view (« ?mode=expert ») is the page of /vues/radiographie/[domaine].
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return parametresRadiographies("fr");
+}
+
+export function generateMetadata(props: PropsRouteStatique<"domaine">) {
   return metadonneesRadiographie("fr", props);
 }
 
-export default function Page(props: PropsRouteA<"domaine">) {
+export default function Page(props: PropsRouteStatique<"domaine">) {
   return <PageRadiographie langue="fr" {...props} />;
 }

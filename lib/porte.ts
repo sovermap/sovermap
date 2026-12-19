@@ -226,6 +226,10 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/groupements/243500139-rennes-metropole", famille: "pages des groupements de communes", attendu: "introuvable" },
   { chemin: "/societes/celeste", famille: "pages des sociétés", attendu: "introuvable" },
   { chemin: "/societes/celeste", famille: "page d'une société, navigation interne", attendu: "introuvable", entetes: RSC },
+  // The views a record page's query leads to (lib/vues.ts), computed on demand: the same address with its key, then the
+  // view's own address, which the routing sends the first to.
+  { chemin: "/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte d'une fiche de domaine", attendu: "introuvable" },
+  { chemin: "/vues/societes/celeste?page=2", famille: "vue d'une société, adresse propre de la vue", attendu: "introuvable" },
   { chemin: "/radiographie/impots.gouv.fr", famille: "fiche d'un domaine, navigation interne", attendu: "introuvable", entetes: RSC },
   // The English pages (plan K): one real address of each English family, behind a closed door as every other.
   { chemin: "/en", famille: "accueil anglais", attendu: "introuvable" },
@@ -247,6 +251,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   // notices, whose French twins have their own address above: one real address each. The
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
   { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
+  { chemin: "/en/radiographie/impots.gouv.fr?mode=expert", famille: "vue experte anglaise d'une fiche", attendu: "introuvable" },
   { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
   { chemin: "/en/regions/53-bretagne", famille: "pages anglaises des régions", attendu: "introuvable" },
   { chemin: "/en/departements/35-ille-et-vilaine", famille: "pages anglaises des départements", attendu: "introuvable" },

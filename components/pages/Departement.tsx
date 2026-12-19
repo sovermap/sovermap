@@ -5,7 +5,6 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { Domaines } from "@/components/territoires/Domaines";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { dansLeFondDeCarte } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
@@ -23,19 +22,14 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
-export async function metadonneesDepartement(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"cle">,
-): Promise<Metadata> {
+export async function metadonneesDepartement(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { cle } = await params;
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (!adressePropre(chemin(langue, `/departements/${cle}`), await searchParams).propre) return {};
   const code = codeDeAdresse(cle, "departement");
   const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
   // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
@@ -57,14 +51,13 @@ export async function metadonneesDepartement(
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. An address whose name is not the
 // département's answers with a permanent redirect to the right one.
-export async function PageDepartement({ langue, params, searchParams }: PropsPageA<"cle">) {
+export async function PageDepartement({ langue, params }: PropsPageStatique<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { nombre } = formats(langue);
   const { cle } = await params;
   const code = codeDeAdresse(cle, "departement");
   if (code === null) notFound();
-  await exigerAdressePropre(chemin(langue, `/departements/${cle}`), searchParams);
   const territoires = await indexTerritoiresDuJour();
   const departement = territoires.departements.get(code);
   if (departement === undefined) notFound();

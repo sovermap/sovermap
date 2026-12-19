@@ -5,7 +5,6 @@ import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { donneesOuvertes as donneesOuvertesEn } from "../lib/i18n/en-donnees";
 import { donneesOuvertes } from "../lib/i18n/fr-donnees";
-import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
@@ -357,22 +356,6 @@ test("partage : chaque type de page annonce son image, un fichier servi tel quel
   }
 });
 
-test("site complet : une page dont les données ne se lisent pas répond une erreur, jamais gardée par le CDN", async ({
-  page,
-}) => {
-  const reponse = await page.goto("/radiographie/panne.example");
-  expect(reponse?.status()).toBeGreaterThanOrEqual(500);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(erreur.titre);
-});
-
-test("site complet : une Radiographie dont le nom web ne se lit pas répond une erreur, jamais « non déterminé »", async ({
-  page,
-}) => {
-  const reponse = await page.goto("/radiographie/nompanne.example");
-  expect(reponse?.status()).toBeGreaterThanOrEqual(500);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(erreur.titre);
-});
-
 test("site complet : un domaine que l'état du jour ne publie pas répond 404", async ({ page }) => {
   const reponse = await page.goto("/radiographie/inconnu.example");
   expect(reponse?.status()).toBe(404);
@@ -400,6 +383,10 @@ test("site complet : une page qui ne trouve rien (404) ne porte jamais une règl
     "/en/societes/inconnu",
     "/regions/99-inconnue",
     "/departements/99-inconnu",
+    "/communes/99999-inconnue",
+    "/groupements/123456789-inconnu",
+    "/en/regions/99-inconnue",
+    "/en/communes/99999-inconnue",
     "/ministeres/inconnu",
   ]) {
     const reponse = await page.goto(chemin);
@@ -409,6 +396,10 @@ test("site complet : une page qui ne trouve rien (404) ne porte jamais une règl
       .evaluateAll((l) => l.map((m) => m.getAttribute("content")));
     expect(regles.length, chemin).toBeGreaterThan(0);
     for (const regle of regles) expect(regle, chemin).toMatch(/^noindex/);
+    // The same 404 page as an address no route serves (every record page is prepared at build, dynamicParams = false): a
+    // language, one title; never an empty page.
+    await expect(page.locator("html"), chemin).toHaveAttribute("lang", /^(fr|en)$/);
+    await expect(page.getByRole("heading", { level: 1 }), chemin).toHaveCount(1);
   }
 });
 
@@ -449,31 +440,30 @@ test("site complet : l'accueil et chaque Radiographie disent ce que le site mont
   await expect(page.locator("#ce-que-sovermap-montre")).toBeVisible();
 });
 
-test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territoire absent répond 404", async ({
-  request,
-}) => {
-  const ancienne = await request.get("/departements/35-autre-nom", { maxRedirects: 0 });
-  expect(ancienne.status()).toBe(308);
-  expect(ancienne.headers()["location"]).toMatch(/\/departements\/35-ille-et-vilaine$/);
+// Each territory is prepared at build for its one address: any other, a name that is not its own included, is « not found ».
+test("territoires : une adresse au mauvais nom ou un territoire absent répond 404", async ({ request }) => {
+  expect((await request.get("/departements/35-ille-et-vilaine")).status()).toBe(200);
+  expect((await request.get("/departements/35-autre-nom", { maxRedirects: 0 })).status()).toBe(404);
   expect((await request.get("/departements/22-cotes-d-armor")).status()).toBe(404);
   expect((await request.get("/communes/99999-nulle-part")).status()).toBe(404);
   expect((await request.get("/groupements/123456789-inconnu")).status()).toBe(404);
 });
 
-// Each page and view rendered on demand has one address, so that the CDN keeps
-// one entry for it, never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded:
-// a 308 to the clean address; a page of a list past its end: a 307. A segment that is not one of the site's: « not
-// found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here (pieges-connus.md, 92).
+// Each view rendered on demand (the Expert view of a Radiographie, the views and pages of a company's list) has one
+// address, so that the CDN keeps one entry for it, never one per made-up address. A value it does not use, a key beside
+// its own, a domain in capitals: a 308 to the clean address, or « not found » for a domain the build did not prepare; a page
+// of a list past its end: a 307. A segment that is not one of the site's: « not found ». A record page prepared at build
+// ignores the query, as every prepared page does. What Next.js cleans before the page (an empty pair, its own keys) is
+// not seen here (pieges-connus.md, 92).
 test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l'adresse propre de la page", async ({
   request,
 }) => {
   for (const [sale, propre] of [
     ["/radiographie/nuage.example?mode=simple", "/radiographie/nuage.example"],
     ["/radiographie/nuage.example?mode=expert&n=1", "/radiographie/nuage.example?mode=expert"],
-    ["/radiographie/NUAGE.example", "/radiographie/nuage.example"],
     ["/societes/hebergeur-fr?page=1", "/societes/hebergeur-fr"],
     ["/societes/hebergeur-fr?page=01", "/societes/hebergeur-fr"],
-    ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
+    ["/radiographie/NUAGE.example?mode=expert", "/radiographie/nuage.example?mode=expert"],
   ] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(308);
@@ -488,10 +478,18 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  expect((await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 })).status()).toBe(200);
+  const expert = await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 });
+  expect(expert.status()).toBe(200);
+  // The Expert view is a page of its own, never the simple view again.
+  expect(await expert.text()).not.toBe(await (await request.get("/radiographie/nuage.example")).text());
+  // A domain in capitals, or a name that is not a domain, is « not found »: the prepared pages are written in lower case.
+  expect((await request.get("/radiographie/NUAGE.example", { maxRedirects: 0 })).status()).toBe(404);
   // A page or a file prepared at build ignores the query: the same answer, from the same file.
   for (const [sale, propre] of [
     ["/?fbclid=essai", "/"],
+    ["/radiographie/nuage.example?utm_source=essai", "/radiographie/nuage.example"],
+    ["/communes/35238-rennes?x=1", "/communes/35238-rennes"],
+    ["/societes/hebergeur-fr?x=1", "/societes/hebergeur-fr"],
     ["/qualite?utm_source=essai", "/qualite"],
     ["/methode?n=1", "/methode"],
     ["/pays/etats-unis?x=1", "/pays/etats-unis"],

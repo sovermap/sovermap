@@ -35,18 +35,36 @@ Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le 
 
 ## Ce qui coûte encore à la demande
 
-Les listes, les textes, les ministères, les pays, le journal et les fichiers (plans, flux, `llms.txt`, index de recherche) sont préparés à la construction, après chaque publication. Seules ces fiches sont rendues à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`) :
+Les listes, les textes, les ministères, les pays, le journal, les fichiers (plans, flux, `llms.txt`, index de recherche) et chaque fiche (un domaine, une société, une région, un département, une commune, un groupement de communes) sont préparés à la construction, après chaque publication. Les données se lisent alors dans un seul fichier, l'archive de la branche `donnees` à la révision que le déploiement a vue (`scripts/donnees/telecharger.ts`), vérifiée fichier par fichier avec les sommes de `etat.json` ; si ce téléchargement échoue, chaque fichier se lit par son adresse, comme avant. Une fiche demandée est un fichier du CDN : aucune fonction ne tourne, quel que soit le visiteur. Une adresse de fiche que la construction n'a pas préparée répond 404, sans rien calculer.
 
-| Route (et sa version anglaise) | CPU d'un premier rendu, mesuré en production (14/12/2026) |
+Seules ces pages sont calculées à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`, `lib/vues.ts`) :
+
+| Adresse | Pourquoi elle reste à la demande |
 |---|---|
-| `/radiographie/[domaine]` | environ 60 ms |
-| `/communes/[cle]`, `/groupements/[cle]` | environ 40 ms |
-| `/societes/[cle]` | environ 60 ms |
-| `/regions/[cle]`, `/departements/[cle]` | du même ordre |
+| `/radiographie/[domaine]?mode=expert` (et `/en/…`) | la vue experte dépend de la requête : elle a sa propre page, vers laquelle le routage envoie l'adresse |
+| `/societes/[cle]?perimetre=…` et `?page=…` (et `/en/…`) | les vues et les pages d'une longue liste dépendent de la requête, de même |
+| `/ministeres/comparer/aller` | formulaire envoyé sans JavaScript et ancienne adresse à paramètres : elle ne lit aucune donnée, et le cache du CDN la garde un jour |
 
-Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour) ; seule `/ministeres/comparer/aller` est calculée à la demande (formulaire envoyé sans JavaScript, ancienne adresse à paramètres) : elle ne lit aucune donnée, et le cache du CDN la garde un jour.
+Une adresse de ce tableau dont la requête n'est pas propre (une clé de plus, une valeur inutile) répond aussitôt 308 vers son adresse propre, avant toute lecture. Une clé que la page ne lit pas (`utm_…`, `fbclid`) ne change rien à une fiche préparée : elle sert le même fichier.
 
-**Pourquoi les fiches restent rendues à la demande** (le premier chiffre est mesuré en production le 17/12/2026, à la première visite, quand le CDN n'a pas encore la page) : trois fiches répondent en 0,45 à 1,13 s avant le premier octet, puis en 0,09 à 0,10 s dès la deuxième visite ; une fiche pèse environ 68 Ko avant compression. Les préparer toutes à la construction ne tient pas dans l'offre gratuite. Mesuré le 19/12/2026, par une construction à froid sur l'arbre publié du jour (deux cœurs, un seul processus de rendu) : **89 446 pages, 538 156 fichiers et 12 494 Mo** par déploiement. Ce sont 41 786 fiches de domaines en français (6 421 Mo), 2 012 en anglais (324 Mo, les seuls domaines de l'État), 41 082 fiches de communes (4 838 Mo), 2 494 fiches de groupements de communes (293 Mo) et le reste du site (une fiche de domaine : 78 Ko de HTML, 46 Ko de données de navigation, 45 Ko de segments). La construction dure 28 minutes et prend 1,4 Go de mémoire au plus : elle tient dans les 45 minutes de l'offre sur la machine d'essai (celle de Vercel n'a pas été mesurée). Mais l'offre Hobby garde 10 Go de stockage de déploiements pour toute l'équipe, bloque les déploiements au-delà, et conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-storage et https://vercel.com/docs/deployment-retention, lus le 19/12/2026) : **un seul déploiement de cette taille dépasse la limite**, et plus de 500 000 fichiers dépassent largement les 100 000 au-delà desquels la documentation de Vercel annonce des constructions plus longues (https://vercel.com/docs/builds/managing-builds). Préparer seulement les 4 024 fiches de domaines de l'État (2 012 par langue) pèserait environ 0,65 Go par déploiement (estimation d'après les 2 012 pages anglaises mesurées), soit près de 2 Go pour les trois productions gardées ; et ces fiches ne se séparent pas des autres domaines : c'est une seule route, dont toute valeur non préparée répondrait 404. Le choix reste donc : à la demande, puis le CDN. Pour raccourcir le premier rendu, les trois index (exploitants, réseaux, ministères) se lisent en même temps que la fiche du domaine, et non après elle : un aller-retour de moins (une lecture de GitHub dure de 0,05 à 0,3 s, mesurée trois fois).
+Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour).
+
+**Ce que la préparation de toutes les fiches pèse** (mesuré le 19/12/2026 : construction à froid sur l'arbre publié du jour, deux cœurs, un seul processus de rendu) :
+
+| Famille (par langue) | Pages | Poids dans la sortie de construction |
+|---|---|---|
+| domaines, en français | 41 786 | 6 421 Mo (154 Ko la page) |
+| domaines de l'État, en anglais | 2 012 | 324 Mo |
+| communes | 20 541 (français) et 20 541 (anglais) | 2 366 Mo et 2 472 Mo |
+| groupements de communes | 1 247 (par langue) | 143 Mo et 150 Mo |
+| sociétés | 290 (par langue) | 56 Mo et 57 Mo |
+| régions | 18 (par langue) | 14 Mo |
+| départements | 101 (par langue) | 104 Mo |
+| tout le reste du site | environ 1 250 | 272 Mo |
+
+Au total 89 446 pages, **538 156 fichiers et 12 494 Mo** (une page de domaine : 78 Ko de HTML, 46 Ko de données de navigation, 45 Ko de segments), construits en 28 minutes avec 1,4 Go de mémoire au plus. L'offre Hobby garde 10 Go de stockage de déploiements pour toute l'équipe (https://vercel.com/docs/deployment-storage, lu le 19/12/2026), au-delà desquels les déploiements sont bloqués, et conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-retention, lu le 19/12/2026) : **un seul déploiement de cette taille dépasse la limite**, et trois la dépasseraient trois fois. Le build, lui, tient dans les 45 minutes sur la machine d'essai ; sur celle de Vercel (2 vCPU, 8 Go, https://vercel.com/docs/builds/managing-builds, lu le 19/12/2026), il n'a pas été mesuré.
+
+Cette préparation complète ne tient donc pas dans l'offre gratuite : tant que le site y reste, elle ne se publie pas telle quelle. Préparer seulement les 4 024 fiches de domaines de l'État (2 012 par langue) pèserait environ 0,65 Go par déploiement (estimation d'après les 2 012 pages anglaises mesurées), et elles ne se séparent pas des autres domaines : c'est une seule route, dont toute valeur non préparée répond 404.
 
 ## Qui lit quoi
 
@@ -68,7 +86,7 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 |---|---|---|---|
 | CPU actif des fonctions (Fluid Active CPU) | 4 h (https://vercel.com/docs/functions/usage-and-pricing) | pause de l'équipe | urgence du quota (`docs/urgence.md` § 2) : refuser au pare-feu les robots gourmands (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une version de navigateur |
 | Invocations de fonctions | 1 000 000 (même page) | pause | idem |
-| Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | pause | pare-feu ; le CDN garde les fiches 10 minutes |
+| Requêtes du CDN | 1 000 000 (https://vercel.com/docs/pricing) ; une requête refusée par le pare-feu ne compte pas | pause | pare-feu ; le CDN garde les pages calculées à la demande jusqu'au déploiement suivant |
 | Données vers les visiteurs (Fast Data Transfer) | 100 Go (https://vercel.com/docs/plans/hobby) | pause | pare-feu |
 | Transfert du CDN vers les fonctions (Fast Origin Transfer) | 10 Go (https://vercel.com/docs/plans/hobby) | pause | pare-feu ; moins d'appels de fonctions |
 | Mémoire des fonctions | 360 Go-heures (page des fonctions) | pause | — |

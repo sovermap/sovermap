@@ -3,7 +3,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Domaines } from "@/components/territoires/Domaines";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import {
@@ -21,7 +20,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 import { classeDeTitre } from "@/lib/titre";
 
@@ -38,15 +37,10 @@ async function communeDe(cle: string) {
   return { commune, departement, region };
 }
 
-export async function metadonneesCommune(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"cle">,
-): Promise<Metadata> {
+export async function metadonneesCommune(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { cle } = await params;
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (!adressePropre(chemin(langue, `/communes/${cle}`), await searchParams).propre) return {};
   const { commune } = await communeDe(cle);
   return {
     title: titreOnglet(t.ongletCommune(commune.nom), langue),
@@ -65,12 +59,11 @@ export async function metadonneesCommune(
 
 // A commune (D.2; address: spec EX-26): the sites of its town hall, each with the category of its retained seat. An
 // address whose name is not the commune's answers with a permanent redirect to the right one.
-export async function PageCommune({ langue, params, searchParams }: PropsPageA<"cle">) {
+export async function PageCommune({ langue, params }: PropsPageStatique<"cle">) {
   const d = dictionnaire(langue);
   const t = d.territoires;
   const { nombre } = formats(langue);
   const { cle } = await params;
-  await exigerAdressePropre(chemin(langue, `/communes/${cle}`), searchParams);
   const { commune, departement, region } = await communeDe(cle);
   const adresse = adresseCommune(commune.code, commune.nom);
   if (`/communes/${cle}` !== adresse) permanentRedirect(chemin(langue, adresse));

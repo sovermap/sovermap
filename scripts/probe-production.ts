@@ -307,16 +307,21 @@ async function main() {
     }
   }
 
-  // The clean addresses (G.9): behind an open door, a made-up key answers a 308 to the page's own address on the pages
-  // rendered on demand, never the page again (each would be a new entry of the CDN). The prepared ones ignore the query
-  // (the comparison of two ministries too, since each pair has its own page).
+  // The clean addresses (G.9): behind an open door, a Radiographie is prepared at build and ignores a made-up key (the
+  // same page, from the same file); its Expert view is the one address of it computed on demand, which the routing sends
+  // the key « mode » to (lib/vues.ts): a value that is not « expert » answers a 308 to the page's own address, and
+  // « expert » the Expert view itself (each would be a new entry of the CDN).
   if (porteOuverte) {
     for (const chemin of ["/radiographie/gouvernement.fr", "/en/radiographie/gouvernement.fr"]) {
       const sale = await get(`${origin}${chemin}?sonde=1`);
-      const cible = sale.headers.get("location") ?? "";
-      if (sale.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
-        problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas une redirection vers ${chemin}`);
+      if (sale.status !== 200) problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas la page préparée`);
+      const simple = await get(`${origin}${chemin}?mode=simple`);
+      const cible = simple.headers.get("location") ?? "";
+      if (simple.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
+        problems.push(`${chemin}?mode=simple répond ${simple.status}, pas une redirection vers ${chemin}`);
       }
+      const expert = await get(`${origin}${chemin}?mode=expert`);
+      if (expert.status !== 200) problems.push(`${chemin}?mode=expert répond ${expert.status}, pas la vue experte`);
     }
     // The index of the communes of the territories' map (chantier 4; the browser loads it at the first search): JSON, in
     // the format the browser checks, with the day's communes (the whole of France has about 20 000 of them).
