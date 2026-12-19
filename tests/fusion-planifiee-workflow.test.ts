@@ -103,17 +103,23 @@ describe("the planned merge of Dependabot", () => {
     expect((workflow.match(/actions: write/g) ?? []).length).toBe(1);
   });
 
-  it("merges in squash, the head that was read only, with a fixed message, after checking what it was handed", () => {
+  it("merges in squash, the head that was read only, with a fixed subject and message, after checking what it was handed", () => {
     const fusionner = travail("fusionner");
-    expect(fusionner.match(/gh pr merge/g)).toHaveLength(1);
+    // Two commands: the automatic merge of GitHub turned off first, then the squash.
+    expect(fusionner.match(/gh pr merge/g)).toHaveLength(2);
     expect(fusionner).toContain(
-      'gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --body "$MESSAGE"',
+      'gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --subject "$SUJET" --body "$MESSAGE"',
     );
+    expect(fusionner).toContain('gh pr merge "$numero" --repo "$REPO" --disable-auto || true');
+    // Turned off before the merge, so that one armed by hand or before cannot merge a head that moved, and nothing in the
+    // squash comes from the pull request: its title and its text are words of third parties.
+    expect(fusionner.indexOf("--disable-auto")).toBeLessThan(fusionner.indexOf("--squash"));
+    expect(fusionner).toMatch(/SUJET: "chore\(deps\): [^"$]+"\n/);
     expect(fusionner).toContain(
       '[[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]',
     );
     expect(fusionner).toMatch(/MESSAGE: "Dependabot: [^"$]+"\n/);
-    expect(fusionner).not.toMatch(/--auto|--admin|--delete-branch|--disable-auto/);
+    expect(fusionner).not.toMatch(/--auto\b|--admin|--delete-branch|--title|--fill/);
     // What a command receives comes from the environment, never from an expression written into it.
     expect(workflow).not.toMatch(/run: [^\n]*\$\{\{/);
     const commandes = [...workflow.matchAll(/^ +(?:- )?run: \|\n((?: {10,}[^\n]*\n?)+)/gm)].map((m) => m[1] ?? "");
@@ -157,8 +163,11 @@ describe("the planned merge of Dependabot", () => {
     const gh = [...commandes.matchAll(/(?<![\w:/-])gh (\S+)(?: (\S+))?/g)].map((m) => `${m[1]} ${m[2] ?? ""}`.trim());
     // « pr view » only reads the state of a pull request.
     expect([...new Set(gh)].sort()).toEqual(["api --method", "pr close", "pr merge", "pr view", "run rerun"]);
-    // « gh pr merge »: two commands only, the squash and the disarming; no « git », no « curl », no « api » but the delete.
-    expect(commandes.match(/gh pr merge/g)).toHaveLength(2);
+    // « gh pr merge »: three commands only, the disarming and the squash of the job that merges, and the disarming of the
+    // job that does only that; no « git », no « curl », no « api » but the delete.
+    expect(commandes.match(/gh pr merge/g)).toHaveLength(3);
+    expect(commandes.match(/gh pr merge [^\n]*--disable-auto/g)).toHaveLength(2);
+    expect(commandes.match(/gh pr merge [^\n]*--squash/g)).toHaveLength(1);
     expect(commandes.match(/gh pr view/g)).toHaveLength(1);
     expect(commandes).not.toMatch(/\bgit |\bcurl |\bwget |\bnpm |\bnode /);
     expect(commandes.match(/gh api --method DELETE/g)).toHaveLength(1);
@@ -205,7 +214,11 @@ describe("the planned merge of Dependabot", () => {
       lignes: string[],
       heure = "13:00",
       // « pr view » says each of these states in turn (the last one for ever); « pr merge » fails when `echecDeFusion`.
-      { etats = "OPEN", echecDeFusion = false }: { etats?: string; echecDeFusion?: boolean } = {},
+      {
+        etats = "OPEN",
+        echecDeFusion = false,
+        echecDeDesarmement = false,
+      }: { etats?: string; echecDeFusion?: boolean; echecDeDesarmement?: boolean } = {},
     ) => {
       const bloc = (/ {6}- run: \|\n((?: {10,}[^\n]*\n?)+)/.exec(travail(nom))?.[1] ?? "").replace(/^ {10}/gm, "");
       expect(bloc, nom).toContain("done < <(jq ");
@@ -220,6 +233,8 @@ describe("the planned merge of Dependabot", () => {
         `        i=$((lus - 1)); [ "$i" -lt "\${#liste[@]}" ] || i=$((\${#liste[@]} - 1))`,
         `        printf '%s\\n' "\${liste[$i]}"`,
         `      fi ;;`,
+        // The disarming may fail on its own (it does, when nothing was armed): ECHEC_DESARMEMENT.
+        `    "pr merge"*--disable-auto*) [ -z "$ECHEC_DESARMEMENT$ECHEC_DE_FUSION" ] || return 1 ;;`,
         `    "pr merge"*) [ -z "$ECHEC_DE_FUSION" ] || return 1 ;;`,
         `  esac`,
         `}`,
@@ -234,6 +249,7 @@ describe("the planned merge of Dependabot", () => {
           PATH: process.env.PATH ?? "",
           NODE_ENV: "test",
           REPO: "exemple/depot",
+          SUJET: "s",
           MESSAGE: "m",
           MOT: "mot",
           JOURNAL: journal,
@@ -241,13 +257,24 @@ describe("the planned merge of Dependabot", () => {
           LIGNES: lignes.join("\n"),
           ETATS: etats,
           ECHEC_DE_FUSION: echecDeFusion ? "1" : "",
+          ECHEC_DESARMEMENT: echecDeDesarmement ? "1" : "",
         },
       });
       return { statut: lu.status, appels: readFileSync(journal, "utf8").split("\n").filter(Boolean) };
     };
-    expect(lance("fusionner", [`163 ${bon} true`])).toEqual({
+    // The automatic merge of GitHub is turned off first (its failure, when nothing was armed, stops nothing), then the
+    // exact head that was read is merged with the fixed subject and body.
+    const desarme163 = "gh pr merge 163 --repo exemple/depot --disable-auto";
+    const fusion163 = `gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --subject s --body m`;
+    expect(lance("fusionner", [`163 ${bon} true`])).toEqual({ statut: 0, appels: [desarme163, fusion163] });
+    expect(lance("fusionner", [`163 ${bon} true`], "13:00", { echecDeDesarmement: true })).toEqual({
       statut: 0,
-      appels: [`gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --body m`],
+      appels: [desarme163, fusion163],
+    });
+    // A merge that fails is a warning, never a red job: the next turn tries again; the automatic merge stays off.
+    expect(lance("fusionner", [`163 ${bon} true`], "13:00", { echecDeFusion: true })).toEqual({
+      statut: 0,
+      appels: [desarme163, fusion163],
     });
     for (const mauvaise of [
       `163 abc true`,
@@ -262,7 +289,7 @@ describe("the planned merge of Dependabot", () => {
       expect(lance("fusionner", [mauvaise]), mauvaise).toEqual({ statut: 1, appels: [] });
     }
     // What touches the collection is merged in the window only, read again when the job runs, at the very minute.
-    const merge = [`gh pr merge 163 --repo exemple/depot --squash --match-head-commit ${bon} --body m`];
+    const merge = [desarme163, fusion163];
     for (const heure of ["00:00", "01:29", "12:00", "12:41", "18:41", "23:59"]) {
       expect(dansLaFenetreDeFusion(new Date(`2026-12-19T${heure}:00Z`)), heure).toBe(true);
       expect(lance("fusionner", [`163 ${bon} true`], heure), heure).toEqual({ statut: 0, appels: merge });

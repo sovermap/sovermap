@@ -102,6 +102,31 @@ export function estPaquetDeLaCollecte(nom) {
   );
 }
 
+/** The login of the bot that writes the updates: every commit of one of its pull requests is its own. */
+export const AUTEUR_DES_MISES_A_JOUR = "dependabot[bot]";
+
+/**
+ * Whether the commits of a pull request are all the bot's own, and signed: `null` when they are, else the sentence of the
+ * refusal. `commits`: the list that GitHub gives for the pull request (`GET /pulls/{n}/commits`, at most 250);
+ * `sha`: the head that was read. Each commit must have the bot as its author (the account's login and type, never a name
+ * or an address written in the commit) and a signature that GitHub verified; a field that is missing refuses, and so does a
+ * list that is empty, that does not end at the head that was read, or that may have been cut short (a hand's commit pushed
+ * on a branch of the bot is the way a trapped file would enter, with the bot's name on the pull request).
+ */
+export function refusDesCommits(commits, sha) {
+  if (!Array.isArray(commits) || commits.length === 0) return "les commits de la PR ne se lisent pas";
+  if (commits.length >= 250 || commits[commits.length - 1]?.sha !== sha) {
+    return "les commits de la PR ne se lisent pas jusqu'au dernier";
+  }
+  for (const c of commits) {
+    if (c?.author?.login !== AUTEUR_DES_MISES_A_JOUR || c.author.type !== "Bot") {
+      return "un commit de la PR n'est pas de Dependabot";
+    }
+    if (c.commit?.verification?.verified !== true) return "un commit de la PR n'est pas signé et vérifié par GitHub";
+  }
+  return null;
+}
+
 /** The three numbers of a release version (« 1.2.3 »); null for anything else, a pre-release included. */
 function lireVersion(texte) {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(texte));
@@ -159,27 +184,58 @@ const sansDrapeaux = (entree) =>
 /** The name of the package of an entry: the real one when the key is an alias (« name »), else the key's. */
 const nomReel = (cle, entree) => (typeof entree?.name === "string" ? entree.name : nomDuPaquet(cle));
 
-/** The names of the packages that a lock file already holds, under any key (the entries of a plain shape only). */
-function nomsDuVerrou(paquets) {
-  const noms = new Set();
+/**
+ * The packages that a lock file already holds, under any key (the entries of a plain shape only): for each real name, the
+ * versions that it has there.
+ */
+function versionsDuVerrou(paquets) {
+  const noms = new Map();
   for (const [cle, entree] of Object.entries(paquets)) {
-    if (CLE_DE_PAQUET.test(cle) && estUnObjet(entree)) noms.add(nomReel(cle, entree));
+    if (!CLE_DE_PAQUET.test(cle) || !estUnObjet(entree)) continue;
+    const nom = nomReel(cle, entree);
+    const versions = noms.get(nom) ?? new Set();
+    if (typeof entree.version === "string") versions.add(entree.version);
+    noms.set(nom, versions);
   }
   return noms;
 }
 
+/** The sentence of a refusal for a version that jumps to another major one (the update is then a « majeure »). */
+export const RAISON_MAJEURE = "une version majeure";
+
+/**
+ * The address of the archive of a package on npm's registry, as the registry writes it: « <name>/-/<last part of the
+ * name>-<version>.tgz » (« @s/p » at 1.0.0 gives « https://registry.npmjs.org/@s/p/-/p-1.0.0.tgz »).
+ */
+export function adresseDeLArchive(nom, version) {
+  return `${REGISTRE_DE_NPM}${nom}/-/${nom.slice(nom.lastIndexOf("/") + 1)}-${version}.tgz`;
+}
+
 /**
  * What is wrong, if anything, with one changed entry of the lock file (`x`: before, `y`: after; undefined when absent;
- * `nomsAvant`: the names that the lock file held before): the first reason, or null. Anything that is not the plain shape
- * npm writes is refused, never skipped, and so is a package that the lock file did not hold under any key before: a patch
- * or a minor version that brings a package of a new name is how a trapped dependency enters.
+ * `avantParNom`: the packages that the lock file held before, by real name, with their versions): the first reason, or
+ * null. Anything that is not the plain shape npm writes is refused, never skipped. So is an entry that is not tied to one
+ * package: under the same key the real name must not change, and it must be the one of the key's place (an alias is
+ * never taken); the archive must be exactly the one of that name at that version on npm's registry. And so is a package
+ * that the lock file did not hold under any key before (a patch or a minor version that brings a package of a new name is
+ * how a trapped dependency enters), or a new copy of one that it held at a version that jumps from all of its versions.
  */
-function anomalieDeLEntree(cle, x, y, nomsAvant) {
+function anomalieDeLEntree(cle, x, y, avantParNom) {
   if (!CLE_DE_PAQUET.test(cle)) return "une entrée du verrou n'est pas un paquet de node_modules";
   for (const entree of [x, y]) {
     if (entree === undefined) continue;
     if (!estUnObjet(entree)) return "une entrée du verrou n'a pas la forme attendue";
     if (typeof entree.version !== "string") return "une entrée du verrou n'a pas de version";
+    if (entree.name !== undefined && typeof entree.name !== "string")
+      return "une entrée du verrou n'a pas la forme attendue";
+  }
+  // The same key must keep the same package: a name that changes under a key, or a key that wears another name than its
+  // place says, is how an archive of another package is fetched under a plain name.
+  if (x !== undefined && y !== undefined && nomReel(cle, x) !== nomReel(cle, y)) {
+    return "une entrée du verrou change de paquet sous la même clé";
+  }
+  if (y !== undefined && nomReel(cle, y) !== nomDuPaquet(cle)) {
+    return "le nom réel d'une entrée du verrou n'est pas celui de sa place";
   }
   if (
     x !== undefined &&
@@ -191,7 +247,6 @@ function anomalieDeLEntree(cle, x, y, nomsAvant) {
   }
   if (y === undefined) return null; // removed: nothing is fetched
   if ("link" in y) return "un paquet du verrou est un lien";
-  if (y.name !== undefined && typeof y.name !== "string") return "une entrée du verrou n'a pas la forme attendue";
   if (y.inBundle !== undefined && y.inBundle !== true) return "une entrée du verrou n'a pas la forme attendue";
   if (y.inBundle === true) {
     // Inside another package's archive: it has no address and no hash of its own.
@@ -202,15 +257,27 @@ function anomalieDeLEntree(cle, x, y, nomsAvant) {
     }
     if (typeof y.integrity !== "string" || !y.integrity.startsWith("sha512-"))
       return "un paquet n'a pas d'empreinte sha512";
-    // The name that the lock file gives and the archive that it fetches must be one package (an alias says its real
-    // name in « name »): a key that wears another package's name, or an archive of another package, is never merged.
+    // The name that the lock file gives and the archive that it fetches must be one package, at the version that the entry
+    // says: the address is exactly the registry's for that name and that version, never another version's or another
+    // package's.
     if (nomDansLAdresse(y.resolved) !== nomReel(cle, y)) {
       return "le nom d'un paquet ne correspond pas à son archive";
     }
+    if (y.resolved !== adresseDeLArchive(nomReel(cle, y), y.version)) {
+      return "l'archive d'un paquet n'est pas celle de son nom et de sa version";
+    }
   }
-  // Added under this key: another copy of a package that the lock file held (a layout that moved) is plain; a package of
-  // a name that it did not hold is not.
-  if (x === undefined && !nomsAvant.has(nomReel(cle, y))) return "un paquet de plus entre dans le verrou";
+  if (x === undefined) {
+    // Added under this key: another copy of a package that the lock file held (a layout that moved) is plain, at a version
+    // that it already had or that goes forward by a patch or a minor step from one of them; a package of a name that it did
+    // not hold is not, and a copy that jumps to another major version is not either.
+    const versions = avantParNom.get(nomReel(cle, y));
+    if (versions === undefined) return "un paquet de plus entre dans le verrou";
+    const genres = [...versions].map((v) => (v === y.version ? "egale" : genreDeMiseAJour(v, y.version)));
+    if (!genres.some((g) => g === "egale" || g === "corrective" || g === "mineure")) {
+      return genres.includes("majeure") ? RAISON_MAJEURE : "une version qui n'est pas une version simple";
+    }
+  }
   if (y.hasInstallScript === true && x?.hasInstallScript !== true)
     return "un paquet nouveau a un script d'installation";
   return null;
@@ -225,7 +292,7 @@ export function changementsDuVerrou(avant, apres) {
   const a = estUnObjet(avant?.packages) ? avant.packages : {};
   const b = estUnObjet(apres?.packages) ? apres.packages : {};
   const lignes = [];
-  const nomsAvant = nomsDuVerrou(a);
+  const avantParNom = versionsDuVerrou(a);
   for (const cle of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (cle === "") continue; // the root: read by `examinerMiseAJour`
     const x = a[cle];
@@ -244,7 +311,7 @@ export function changementsDuVerrou(avant, apres) {
       embarque: y?.inBundle === true,
       scriptAvant: x?.hasInstallScript === true,
       scriptApres: y?.hasInstallScript === true,
-      anomalie: anomalieDeLEntree(cle, x, y, nomsAvant),
+      anomalie: anomalieDeLEntree(cle, x, y, avantParNom),
     });
   }
   return lignes;
@@ -320,12 +387,16 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   }
   // Every changed entry must be a plain one, wherever it is in the file: one that is not makes the whole update refused.
   const anormale = lignes.find((l) => l.anomalie !== null);
-  if (anormale !== undefined) return { ok: false, raison: anormale.anomalie };
+  if (anormale !== undefined) {
+    return anormale.anomalie === RAISON_MAJEURE
+      ? { ok: false, raison: RAISON_MAJEURE, genre: "majeure" }
+      : { ok: false, raison: anormale.anomalie };
+  }
   let genre = "corrective";
   for (const l of lignes) {
     if (l.avant === null || l.apres === null || l.avant === l.apres) continue;
     const g = genreDeMiseAJour(l.avant, l.apres);
-    if (g === "majeure") return { ok: false, raison: "une version majeure", genre: "majeure" };
+    if (g === "majeure") return { ok: false, raison: RAISON_MAJEURE, genre: "majeure" };
     if (g === "inconnu") return { ok: false, raison: "une version qui n'est pas une version simple" };
     if (g === "mineure") genre = "mineure";
   }
@@ -392,7 +463,7 @@ export function relancesDeControles(executions, sha) {
 
 /**
  * The trial of the collection for the exact commit of a pull request (collecte.yml on a `pull_request` event), as one of
- * « absent », « en-cours », « vert », « echec » (a job failed: run again what failed), « expire », « partiel »,
+ * « absent », « perime » (older than the last change of what the collection runs on), « en-cours », « vert », « echec » (a job failed: run again what failed), « expire », « partiel »,
  * « illisible » (the run is good, its report could not be downloaded: only the reading is tried again at the next
  * turn, no trial is run again for it), « rouge » (the run must be made again whole, the artifact deleted first when
  * there is one). `run`: the run, or null; `jobs`: its jobs of the latest attempt; `artefact`: the artifact « collecte »
@@ -401,9 +472,23 @@ export function relancesDeControles(executions, sha) {
  * The artifact is on the state of a run that failed too: a run made again, whole or only what failed, uploads it once
  * more, and its name would refuse a second upload.
  */
-export function etatDeLEssai({ run, jobs, artefact, lecture, maintenant }) {
+export function etatDeLEssai({ run, jobs, artefact, lecture, maintenant, changementDeLaCollecte }) {
   if (run === null || run === undefined) return { etat: "absent" };
   const base = { id: run.id, tentative: run.run_attempt ?? 1 };
+  // A trial proves what it ran on: main as it was when the trial began (its merge commit is fixed then, and a run made
+  // again keeps it). A commit of main that touched what the collection runs on since then (`changementDeLaCollecte`: the
+  // date of the latest, ISO; null when none ever did) makes it older than the main that a merge would change: it proves
+  // nothing about it, whatever it says, and it is not run again (a new run would be made on the same old merge). A date
+  // that is missing or cannot be read is no proof either. Only a new commit of the bot, which a rebase brings, makes a
+  // trial that is current.
+  const faitLe = instant(run.created_at);
+  const changement =
+    changementDeLaCollecte === undefined
+      ? Number.NaN
+      : changementDeLaCollecte === null
+        ? 0
+        : instant(changementDeLaCollecte);
+  if (!(faitLe > changement)) return { ...base, etat: "perime" };
   const vivant = artefact !== null && artefact !== undefined && !artefact.expired ? artefact.id : null;
   if (run.status !== "completed") return { ...base, etat: "en-cours" };
   if (run.conclusion !== "success") return { ...base, etat: "echec", artefact: vivant };
@@ -547,6 +632,11 @@ export function decider(donnees) {
       note(pr, "aucun essai de la collecte pour cette version");
     } else if (essai.etat === "en-cours") {
       note(pr, "essai en cours");
+    } else if (essai.etat === "perime") {
+      note(
+        pr,
+        "l'essai est plus ancien que le dernier changement de ce que la collecte utilise sur main : il ne prouve plus rien, et le refaire ne change rien ; un nouveau commit de Dependabot en apporte un à jour, sinon la PR est fermée à 60 jours",
+      );
     } else if (essai.etat === "illisible") {
       note(pr, "le rapport de l'essai ne s'est pas téléchargé : nouvelle lecture au prochain tour, aucun essai refait");
     } else if (essai.tentative >= TENTATIVES_MAX) {

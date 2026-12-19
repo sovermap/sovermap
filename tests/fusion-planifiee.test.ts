@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ATTENTE_AVANT_RATTRAPAGE_HEURES,
+  adresseDeLArchive,
+  AUTEUR_DES_MISES_A_JOUR,
   changementsDuVerrou,
   nomDansLAdresse,
   CONTROLES_EXIGES,
@@ -24,6 +26,8 @@ import {
   manifesteSeulementMisAJour,
   nomDuPaquet,
   PHRASE_ESSAI_PARTIEL,
+  RAISON_MAJEURE,
+  refusDesCommits,
   relancesDeControles,
   TENTATIVES_MAX,
   TRAVAUX_DE_L_ESSAI,
@@ -33,7 +37,14 @@ import {
   type PrAExaminer,
   type Verrou,
 } from "../scripts/fusion/regles.mjs";
-import { clientGithub, ecrireSorties, ErreurApi, recueillir, toutesLesPages } from "../scripts/fusion/tour.mjs";
+import {
+  CHEMINS_DE_LA_COLLECTE,
+  clientGithub,
+  ecrireSorties,
+  ErreurApi,
+  recueillir,
+  toutesLesPages,
+} from "../scripts/fusion/tour.mjs";
 import { PAQUETS_DE_LA_COLLECTE } from "../scripts/controle/regles.mjs";
 
 const SHA = "a".repeat(40);
@@ -271,7 +282,8 @@ describe("what an update of Dependabot changes, read from its files", () => {
         "node_modules/next": entree("16.5.2"),
         "node_modules/inoffensif": entree("1.0.1", extra),
       });
-    // An alias says its real name in « name »: the archive must be that package's.
+    // An alias says its real name in « name »: even one whose archive is that package's is never taken, for a key says
+    // the package that it holds and an alias is the way to hold another under a plain name.
     const alias = refuse(
       puis({ name: "dns-packet", resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.1.tgz" }),
       {
@@ -281,7 +293,10 @@ describe("what an update of Dependabot changes, read from its files", () => {
         }),
       },
     );
-    expect(alias).toMatchObject({ ok: true, collecte: true });
+    expect(alias).toMatchObject({
+      ok: false,
+      raison: "le nom réel d'une entrée du verrou n'est pas celui de sa place",
+    });
     const trompeur = refuse(puis({ resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz" }), {
       verrouAvant: deja(),
     });
@@ -327,7 +342,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
       verrou: { avant: deAvant, apres: avecEntree(cle, apresEntree) },
     });
   };
-  const bundle = { version: "1.0.0", inBundle: true };
+  const bundle = { version: "1.34.2", inBundle: true };
 
   it("refuses the whole update for one entry that is not a plain package of node_modules, wherever it is", () => {
     const lien = { version: "1.0.0", resolved: "vendor/evil", link: true };
@@ -489,7 +504,7 @@ describe("what an update of Dependabot changes, read from its files", () => {
       }),
     );
     expect(emboite).toMatchObject({ ok: false, raison: "un paquet de plus entre dans le verrou" });
-    // An alias is judged by its real name: one that says the name of a package already there is another copy of it.
+    // An alias is never taken, whatever real name it says.
     const alias = (nom: string) =>
       refuse(
         avecEntree("node_modules/inoffensif", {
@@ -498,8 +513,14 @@ describe("what an update of Dependabot changes, read from its files", () => {
           resolved: `https://registry.npmjs.org/${nom}/-/${nom}-1.0.0.tgz`,
         }),
       );
-    expect(alias("next")).toMatchObject({ ok: true });
-    expect(alias("inconnu")).toMatchObject({ ok: false, raison: "un paquet de plus entre dans le verrou" });
+    expect(alias("next")).toMatchObject({
+      ok: false,
+      raison: "le nom réel d'une entrée du verrou n'est pas celui de sa place",
+    });
+    expect(alias("inconnu")).toMatchObject({
+      ok: false,
+      raison: "le nom réel d'une entrée du verrou n'est pas celui de sa place",
+    });
     // Another copy of a package that the lock file held, at another place (a layout that moved), is plain.
     const copie = refuse(
       verrou({
@@ -528,6 +549,232 @@ describe("what an update of Dependabot changes, read from its files", () => {
         .filter((l) => l.ajoute)
         .map((l) => [l.nom, l.anomalie]),
     ).toEqual([["nouveau", "un paquet de plus entre dans le verrou"]]);
+  });
+
+  it("never ties a key to another package than the one it held: its real name must not change under it", () => {
+    const sain = entree("1.0.0");
+    const avantAvec = (extra: Record<string, unknown>) =>
+      verrou({
+        "node_modules/hyparquet": entree("1.34.2"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/foo": { ...sain, ...extra },
+      });
+    const apresAvec = (extra: Record<string, unknown>, version = "1.0.1") =>
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/foo": { ...entree(version), ...extra },
+      });
+    const sansNom = (nom: string) => ({
+      resolved: adresseDeLArchive(nom, "1.0.1"),
+    });
+    const verrouAvant = avantAvec({});
+    // (a) The key « foo » held foo and now says bar, whose archive it fetches: the archive is plain, the package is not.
+    for (const nom of ["dns-packet", "next", "bar", "@s/p"]) {
+      const lu = refuse(apresAvec({ name: nom, ...sansNom(nom) }), { verrouAvant });
+      expect(lu, nom).toMatchObject({ ok: false, raison: "une entrée du verrou change de paquet sous la même clé" });
+    }
+    // The other way round: an alias that loses its name (the key then names another package than it held).
+    const aliasAvant = avantAvec({ name: "dns-packet", resolved: adresseDeLArchive("dns-packet", "1.0.0") });
+    expect(refuse(apresAvec({}), { verrouAvant: aliasAvant })).toMatchObject({
+      ok: false,
+      raison: "une entrée du verrou change de paquet sous la même clé",
+    });
+    // The key's own name written out loud is no change of package.
+    expect(refuse(apresAvec({ name: "foo", ...sansNom("foo") }), { verrouAvant })).toMatchObject({ ok: true });
+    // Same version, and so no step at all: a name that changes is refused first, never read as a flag.
+    expect(
+      refuseSurEntree(
+        "node_modules/a",
+        { ...entree("1.0.0"), resolved: adresseDeLArchive("a", "1.0.0") },
+        {
+          ...entree("1.0.0"),
+          name: "b",
+          resolved: adresseDeLArchive("b", "1.0.0"),
+        },
+      ),
+    ).toMatchObject({ ok: false, raison: "une entrée du verrou change de paquet sous la même clé" });
+    // The lines say it too.
+    const lignes = changementsDuVerrou(verrouAvant, apresAvec({ name: "bar", ...sansNom("bar") }));
+    expect(lignes.find((l) => l.cle === "node_modules/foo")?.anomalie).toBe(
+      "une entrée du verrou change de paquet sous la même clé",
+    );
+  });
+
+  it("refuses an entry whose real name is not the one of its place, wherever it is and whether it is new or not", () => {
+    // (d) A key says the package that sits there: « name » may only repeat it.
+    const nouvelle = (cle: string, nom: string) =>
+      refuse(avecEntree(cle, { ...entree("1.0.0"), name: nom, resolved: adresseDeLArchive(nom, "1.0.0") }));
+    for (const [cle, nom] of [
+      ["node_modules/leurre", "next"],
+      ["node_modules/next/node_modules/hyparquet", "next"],
+      ["node_modules/next/node_modules/hyparquet", "@s/hyparquet"],
+      ["node_modules/@s/p", "p"],
+      ["node_modules/p", "@s/p"],
+    ] as const) {
+      expect(nouvelle(cle, nom), `${cle} → ${nom}`).toMatchObject({
+        ok: false,
+        raison: "le nom réel d'une entrée du verrou n'est pas celui de sa place",
+      });
+    }
+    // Changed under a key that was already there, with the name unchanged but wrong for its place.
+    const aliasSeul = (version: string) => ({
+      ...entree(version),
+      name: "next",
+      resolved: adresseDeLArchive("next", version),
+    });
+    expect(refuseSurEntree("node_modules/leurre", aliasSeul("16.5.1"), aliasSeul("16.5.2"))).toMatchObject({
+      ok: false,
+      raison: "le nom réel d'une entrée du verrou n'est pas celui de sa place",
+    });
+  });
+
+  it("takes the archive of an entry only at the address that npm's registry gives its name and its version", () => {
+    // (b) « foo » at 1.0.1 fetches the archive of 1.0.0, or of another package, or one that only looks like it.
+    const avantFoo = verrou({
+      "node_modules/hyparquet": entree("1.34.2"),
+      "node_modules/next": entree("16.5.2"),
+      "node_modules/foo": entree("1.0.0"),
+    });
+    const apresFoo = (resolved: string, version = "1.0.1") =>
+      refuse(
+        verrou({
+          "node_modules/hyparquet": entree("1.35.0"),
+          "node_modules/next": entree("16.5.2"),
+          "node_modules/foo": { ...entree(version), resolved },
+        }),
+        { verrouAvant: avantFoo },
+      );
+    expect(apresFoo("https://registry.npmjs.org/foo/-/foo-1.0.1.tgz")).toMatchObject({ ok: true });
+    for (const resolved of [
+      "https://registry.npmjs.org/foo/-/foo-1.0.0.tgz", // the old version
+      "https://registry.npmjs.org/foo/-/foo-1.0.2.tgz", // a later one
+      "https://registry.npmjs.org/foo/-/foo-1.0.1-beta.tgz", // not the version of the entry
+      "https://registry.npmjs.org/foo/-/bar-1.0.1.tgz", // another file name under the same name
+      "https://registry.npmjs.org/foo/-/foo-1.0.1.tgz.tgz",
+      "https://registry.npmjs.org/foo/-/Foo-1.0.1.tgz",
+    ]) {
+      expect(apresFoo(resolved), resolved).toMatchObject({
+        ok: false,
+        raison: "l'archive d'un paquet n'est pas celle de son nom et de sa version",
+      });
+    }
+    // Another package's archive, a path that climbs, a query, a fragment, a host that only starts like the registry.
+    for (const resolved of [
+      "https://registry.npmjs.org/bar/-/bar-1.0.1.tgz",
+      "https://registry.npmjs.org/foo/-/../bar-1.0.1.tgz",
+      "https://registry.npmjs.org/foo/-/foo-1.0.1.tgz?x=1",
+      "https://registry.npmjs.org/foo/-/foo-1.0.1.tgz#x",
+      "https://registry.npmjs.org.exemple.invalid/foo/-/foo-1.0.1.tgz",
+      "http://registry.npmjs.org/foo/-/foo-1.0.1.tgz",
+    ]) {
+      expect(apresFoo(resolved).ok, resolved).toBe(false);
+    }
+    // A version that is not the entry's own, whatever the archive says of it.
+    expect(apresFoo("https://registry.npmjs.org/foo/-/foo-1.0.1.tgz", "1.0.2").ok).toBe(false);
+    // A scoped package: « @s/p » is fetched as « .../@s/p/-/p-<version>.tgz », and nothing else.
+    expect(adresseDeLArchive("@s/p", "1.2.3")).toBe("https://registry.npmjs.org/@s/p/-/p-1.2.3.tgz");
+    expect(adresseDeLArchive("p", "1.2.3")).toBe("https://registry.npmjs.org/p/-/p-1.2.3.tgz");
+    const scope = (resolved: string) => {
+      const avantScope = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/@s/p": entree("1.0.0") });
+      const apresScope = verrou({ "node_modules/hyparquet": entree("1.35.0"), "node_modules/@s/p": entree("1.0.1") });
+      return refuse(
+        { ...apresScope, packages: { ...apresScope.packages, "node_modules/@s/p": { ...entree("1.0.1"), resolved } } },
+        { verrouAvant: avantScope },
+      );
+    };
+    expect(scope("https://registry.npmjs.org/@s/p/-/p-1.0.1.tgz")).toMatchObject({ ok: true });
+    expect(scope("https://registry.npmjs.org/@s/p/-/@s/p-1.0.1.tgz").ok).toBe(false);
+    expect(scope("https://registry.npmjs.org/@s/p/-/p-1.0.0.tgz")).toMatchObject({
+      ok: false,
+      raison: "l'archive d'un paquet n'est pas celle de son nom et de sa version",
+    });
+    expect(scope("https://registry.npmjs.org/p/-/p-1.0.1.tgz")).toMatchObject({ ok: false });
+    // The lock file of this very repository is written that way, entry after entry (no real update is judged on less).
+    const reel = JSON.parse(readFileSync("package-lock.json", "utf8")) as Verrou;
+    for (const [cle, e] of Object.entries(reel.packages ?? {})) {
+      if (cle === "" || e === null || e.inBundle === true) continue;
+      const nom = cle.slice(cle.lastIndexOf("node_modules/") + "node_modules/".length);
+      expect(e.resolved, cle).toBe(adresseDeLArchive(nom, String(e.version)));
+    }
+  });
+
+  it("judges a new copy of a package that the lock file held against the versions that it had, and its name against the names", () => {
+    // (c) A layout that moves brings a copy at a version that was there, or one step forward, and nothing else.
+    const copie = (
+      version: string,
+      extra: Record<string, unknown> = {},
+      cle = "node_modules/next/node_modules/hyparquet",
+    ) =>
+      refuse(
+        avecEntree(cle, {
+          ...entree(version),
+          resolved: adresseDeLArchive(cle.slice(cle.lastIndexOf("node_modules/") + 13), version),
+          ...extra,
+        }),
+      );
+    // The lock file held hyparquet at 1.34.2 (it goes to 1.35.0 in this update).
+    expect(copie("1.34.2")).toMatchObject({ ok: true }); // a version that was there
+    expect(copie("1.35.0")).toMatchObject({ ok: true }); // a minor step from it
+    expect(copie("1.34.9")).toMatchObject({ ok: true }); // a patch step from it
+    // A major jump, from every version that it had: refused as the major version that it is.
+    expect(copie("2.0.0")).toMatchObject({ ok: false, raison: RAISON_MAJEURE, genre: "majeure" });
+    expect(copie("9.9.9")).toMatchObject({ ok: false, raison: RAISON_MAJEURE, genre: "majeure" });
+    // Backwards, or not a plain version: refused.
+    for (const version of ["1.0.0", "1.34.1", "0.1.0", "1.35.0-rc.1", "latest"]) {
+      expect(copie(version), version).toMatchObject({
+        ok: false,
+        raison: "une version qui n'est pas une version simple",
+      });
+    }
+    // The same for a copy that is bundled (it has no archive, so its version is all that there is to read).
+    expect(
+      refuse(avecEntree("node_modules/next/node_modules/hyparquet", { version: "9.0.0", inBundle: true })),
+    ).toMatchObject({
+      ok: false,
+      raison: RAISON_MAJEURE,
+      genre: "majeure",
+    });
+    // A package of a name that it did not hold, nested or not, at any version, is refused by its name.
+    expect(copie("1.0.0", {}, "node_modules/next/node_modules/nouveau")).toMatchObject({
+      ok: false,
+      raison: "un paquet de plus entre dans le verrou",
+    });
+    // The versions of the other copies count: another copy at 2.0.0 is there before, so a new one at 2.0.1 is a patch.
+    const avecDeux = verrou({
+      "node_modules/hyparquet": entree("1.34.2"),
+      "node_modules/next": entree("16.5.2"),
+      "node_modules/next/node_modules/hyparquet": entree("2.0.0"),
+    });
+    const apresDeux = (version: string) => {
+      const base = verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/next/node_modules/hyparquet": entree("2.0.0"),
+      });
+      return {
+        ...base,
+        packages: {
+          ...base.packages,
+          "node_modules/react/node_modules/hyparquet": {
+            ...entree(version),
+            resolved: adresseDeLArchive("hyparquet", version),
+          },
+        },
+      } as Verrou;
+    };
+    expect(refuse(apresDeux("2.0.1"), { verrouAvant: avecDeux })).toMatchObject({ ok: true });
+    expect(refuse(apresDeux("3.0.0"), { verrouAvant: avecDeux }).ok).toBe(false);
+    // The line says why.
+    expect(
+      changementsDuVerrou(
+        avant,
+        avecEntree("node_modules/next/node_modules/hyparquet", {
+          ...entree("2.0.0"),
+          resolved: adresseDeLArchive("hyparquet", "2.0.0"),
+        }),
+      ).find((l) => l.ajoute)?.anomalie,
+    ).toBe(RAISON_MAJEURE);
   });
 
   it("refuses a key that leaves node_modules or that no package has, whatever it holds", () => {
@@ -688,12 +935,16 @@ const run = (extra: Record<string, unknown> = {}) => ({
   run_attempt: 1,
   status: "completed",
   conclusion: "success",
+  created_at: "2026-12-19T09:00:00Z",
   updated_at: "2026-12-19T11:00:00Z",
   ...extra,
 });
+/** The last change of what the collection runs on: the day before the trial began. */
+const CHANGEMENT_ANCIEN = "2026-12-18T10:00:00.000Z";
 const essai = (extra: Partial<Parameters<typeof etatDeLEssai>[0]> = {}) =>
   etatDeLEssai({
     run: run(),
+    changementDeLaCollecte: CHANGEMENT_ANCIEN,
     jobs: TRAVAUX_VERTS,
     artefact: { id: 900, expired: false },
     lecture: { rapport: rapport(BONNES_GARDES), resume: "## Collecte du 2026-12-19 (essai)\n" },
@@ -785,6 +1036,37 @@ describe("the trial of the collection, for the exact commit of a pull request", 
     const sansSeconde = TRAVAUX_VERTS.map((j) => (j.name === "mesurer-2" ? { ...j, conclusion: "skipped" } : j));
     expect(essai({ jobs: sansSeconde }).etat).toBe("partiel");
     expect(essai({ jobs: null }).etat).toBe("partiel");
+  });
+
+  it("is no proof when a commit of main touched what the collection runs on after the trial began", () => {
+    // The trial began at 09:00 UTC. A change at 08:59 is in the merge it ran on; one at 09:00 sharp, or after, is not.
+    expect(essai({ changementDeLaCollecte: "2026-12-19T08:59:59.000Z" }).etat).toBe("vert");
+    for (const changement of ["2026-12-19T09:00:00.000Z", "2026-12-19T09:00:01.000Z", "2026-12-19T12:00:00.000Z"]) {
+      expect(essai({ changementDeLaCollecte: changement }), changement).toMatchObject({
+        etat: "perime",
+        id: 77,
+        tentative: 1,
+      });
+    }
+    // Whatever the trial says: green, failed, running or partial, it is older than main, and it is not run again.
+    for (const extra of [
+      { run: run({ conclusion: "failure" }) },
+      { run: run({ status: "in_progress", conclusion: null }) },
+      { jobs: TRAVAUX_VERTS.slice(0, 2) },
+      { lecture: { rapport: null, resume: null } },
+      { artefact: null },
+    ]) {
+      expect(essai({ ...extra, changementDeLaCollecte: "2026-12-19T10:00:00.000Z" }).etat).toBe("perime");
+    }
+    // No commit ever touched it: nothing is older. A change that is not known is no proof of the contrary.
+    expect(essai({ changementDeLaCollecte: null }).etat).toBe("vert");
+    expect(essai({ changementDeLaCollecte: undefined }).etat).toBe("perime");
+    expect(essai({ changementDeLaCollecte: "pas une date" }).etat).toBe("perime");
+    // A run with no date of its own, or a date that cannot be read, is read as older.
+    expect(essai({ run: run({ created_at: undefined }) }).etat).toBe("perime");
+    expect(essai({ run: run({ created_at: "hier" }) }).etat).toBe("perime");
+    // Without a run there is nothing to be older.
+    expect(essai({ run: null, changementDeLaCollecte: "2026-12-19T12:00:00.000Z" })).toEqual({ etat: "absent" });
   });
 
   it("names the jobs and the guards that collecte.yml and collecter.ts really have", () => {
@@ -1125,6 +1407,26 @@ describe("the plan of a turn", () => {
     }
   });
 
+  it("neither merges nor runs again a trial that is older than main, and says what brings a current one", () => {
+    const perime: Essai = { etat: "perime", id: 77, tentative: 1 };
+    const plan = tour([pr({ essai: perime })]);
+    expect(plan.fusionner).toEqual([]);
+    expect(plan.relancer).toEqual([]);
+    expect(plan.desarmer).toEqual([]);
+    const note = plan.notes.join("\n");
+    expect(note).toContain("n° 163 : l'essai est plus ancien que le dernier changement de ce que la collecte utilise");
+    expect(note).toContain("le refaire ne change rien");
+    expect(note).toContain("sinon la PR est fermée à 60 jours");
+    // At any hour, in the window or out of it, and an armed one is disarmed all the same.
+    for (const maintenant of ["2026-12-19T13:00:00", "2026-12-19T08:00:00", "2026-12-20T00:30:00"]) {
+      expect(tour([pr({ essai: perime })], { maintenant: utc(maintenant) }).fusionner, maintenant).toEqual([]);
+    }
+    expect(tour([pr({ essai: perime, fusionAuto: true })]).desarmer).toEqual([163]);
+    // The one that is current, in the same turn, is merged.
+    const deux = tour([pr({ essai: perime }), pr({ numero: 170, creee: "2026-12-13T05:00:00Z" })]);
+    expect(deux.fusionner.map((f) => f.numero)).toEqual([170]);
+  });
+
   it("marks a merge that touches the collection, so that the job that merges reads the hour again", () => {
     expect(tour([pr()]).fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
     const oublie = tour([pr({ maj: SANS_COLLECTE, essai: null })]);
@@ -1209,6 +1511,12 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     /** The state of the published day: its date, or the HTTP status of the failed read. */
     etat: string | number;
     conclusion: string;
+    /** The commits that GitHub lists for a pull request, by its number (the bot's own, signed, by default). */
+    commits: Record<number, unknown>;
+    /** The runs of collecte.yml of each status that has not ended, other than the trials' (by status). */
+    collectes: Record<string, Record<string, unknown>[]>;
+    /** The latest commit of main that touched each path of the collection: its date, or null when none did. */
+    changements: Record<string, string | null>;
   };
   const scenario = (extra: Partial<Scenario> = {}): Scenario => ({
     pulls: [unePr()],
@@ -1217,6 +1525,15 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     invalide: [],
     etat: "2026-12-19",
     conclusion: "success",
+    commits: {},
+    collectes: {},
+    changements: {},
+    ...extra,
+  });
+  const commitDeDependabot = (sha: string, extra: Record<string, unknown> = {}) => ({
+    sha,
+    author: { login: "dependabot[bot]", type: "Bot" },
+    commit: { verification: { verified: true, reason: "valid" } },
     ...extra,
   });
 
@@ -1233,6 +1550,17 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
       const page = Number(url.searchParams.get("page") ?? "1");
       if (p === depotComplet("pulls")) return s.pulls.slice((page - 1) * 100, page * 100);
       if (/\/pulls\/\d+$/.test(p)) return { mergeable: true };
+      if (/\/pulls\/\d+\/commits$/.test(p)) {
+        const numero = Number(/\/pulls\/(\d+)\/commits$/.exec(p)?.[1]);
+        const tete = (s.pulls.find((x) => x["number"] === numero) as { head: { sha: string } } | undefined)?.head.sha;
+        return s.commits[numero] ?? [commitDeDependabot(tete ?? SHA)];
+      }
+      if (p === depotComplet("commits")) {
+        // The latest commit of main that touched a path: an old one, unless the scenario says another date (or none).
+        const chemin = url.searchParams.get("path") ?? "";
+        const date = chemin in s.changements ? s.changements[chemin] : "2026-12-18T10:00:00Z";
+        return date === null || date === undefined ? [] : [{ commit: { committer: { date } } }];
+      }
       if (p.startsWith(depotComplet("compare/"))) return { merge_base_commit: { sha: BASE }, files: s.fichiers };
       if (p === depotComplet("contents/etat.json")) {
         if (typeof s.etat === "number") throw new ErreurApi(s.etat, chemin);
@@ -1262,12 +1590,16 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
                 conclusion: s.conclusion,
                 head_sha: SHA,
                 head_repository: { full_name: DEPOT },
+                created_at: "2026-12-19T09:00:00Z",
                 updated_at: "2026-12-19T11:00:00Z",
               },
             ],
           };
         }
-        return { workflow_runs: [{ id: 5, event: "schedule", status: "completed", head_sha: "f".repeat(40) }] };
+        // The runs that have not ended, by status, and none that has (a finished one is never asked for).
+        const statut = url.searchParams.get("status");
+        const liste = statut === null ? [] : (s.collectes[statut] ?? []);
+        return { workflow_runs: liste.slice((page - 1) * 100, page * 100) };
       }
       if (p === depotComplet("actions/runs/77/jobs")) return { jobs: TRAVAUX_VERTS };
       if (p === depotComplet("actions/runs/77/artifacts")) {
@@ -1406,9 +1738,9 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     await expect(
       recueillirAvec(scenario({ echecs: { "repos/exemple/depot/pulls?state=open": 500 } })).lu,
     ).rejects.toThrow("HTTP 500");
-    await expect(recueillirAvec(scenario({ echecs: { "collecte.yml/runs?per_page=50": 500 } })).lu).rejects.toThrow(
-      "HTTP 500",
-    );
+    await expect(
+      recueillirAvec(scenario({ echecs: { "collecte.yml/runs?status=in_progress": 500 } })).lu,
+    ).rejects.toThrow("HTTP 500");
   });
 
   it("holds the merges that touch the collection, and says why, when the published day cannot be read", async () => {
@@ -1497,6 +1829,205 @@ describe("the turn that gathers the facts, from a made-up GitHub", () => {
     const bon = decider(donnees);
     expect(bon.fusionner).toEqual([{ numero: 163, sha: SHA, collecte: true }]);
     expect(bon.desarmer).toEqual([]);
+  });
+
+  it("refuses an update whose commits are not all the bot's own and signed, and reads nothing more of it", async () => {
+    const signe = (extra: Record<string, unknown> = {}) => commitDeDependabot(SHA, extra);
+    const refuses: [string, unknown, string][] = [
+      [
+        "another author",
+        [signe({ author: { login: "quelquun", type: "User" } })],
+        "un commit de la PR n'est pas de Dependabot",
+      ],
+      [
+        "the bot's name on an account that is no bot",
+        [signe({ author: { login: "dependabot[bot]", type: "User" } })],
+        "un commit de la PR n'est pas de Dependabot",
+      ],
+      [
+        "no author (a commit of an address with no account)",
+        [signe({ author: null })],
+        "un commit de la PR n'est pas de Dependabot",
+      ],
+      [
+        "a login like the bot's",
+        [signe({ author: { login: "dependabot", type: "Bot" } })],
+        "un commit de la PR n'est pas de Dependabot",
+      ],
+      [
+        "not verified",
+        [signe({ commit: { verification: { verified: false, reason: "unsigned" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      ["no verification field", [signe({ commit: {} })], "un commit de la PR n'est pas signé et vérifié par GitHub"],
+      ["no commit field", [signe({ commit: undefined })], "un commit de la PR n'est pas signé et vérifié par GitHub"],
+      [
+        "verified as a text",
+        [signe({ commit: { verification: { verified: "true" } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      [
+        "a foreign commit under the bot's, before the head",
+        [commitDeDependabot("d".repeat(40), { author: { login: "quelquun", type: "User" } }), signe()],
+        "un commit de la PR n'est pas de Dependabot",
+      ],
+      [
+        "a foreign commit after it, unsigned",
+        [commitDeDependabot("d".repeat(40)), signe({ commit: { verification: { verified: false } } })],
+        "un commit de la PR n'est pas signé et vérifié par GitHub",
+      ],
+      ["no commit at all", [], "les commits de la PR ne se lisent pas"],
+      [
+        "a list that does not end at the head that was read",
+        [commitDeDependabot("d".repeat(40))],
+        "les commits de la PR ne se lisent pas jusqu'au dernier",
+      ],
+      [
+        "a list that may be cut short",
+        Array.from({ length: 250 }, (_, i) => commitDeDependabot(i === 249 ? SHA : String(i).padStart(40, "0"))),
+        "les commits de la PR ne se lisent pas jusqu'au dernier",
+      ],
+    ];
+    for (const [nom, commits, raison] of refuses) {
+      const { lu, appels } = recueillirAvec(scenario({ commits: { 163: commits } }));
+      const donnees = await lu;
+      expect(donnees.prs[0]?.maj, nom).toEqual({ ok: false, raison });
+      // Nothing of the files, the checks or the trial is read: the decision is all that goes on.
+      expect(
+        appels.some((a) => a.includes("compare/") || a.includes("contents/package") || a.includes("check-runs")),
+        nom,
+      ).toBe(false);
+      const plan = decider(donnees);
+      expect(plan.fusionner, nom).toEqual([]);
+      expect(plan.notes.join("\n"), nom).toContain(`n° 163 : jamais fusionnée seule (${raison})`);
+    }
+    // The bot's own commits, signed, one or several, are plain.
+    const deux = [commitDeDependabot("d".repeat(40)), signe()];
+    const bons = await recueillirAvec(scenario({ commits: { 163: deux } })).lu;
+    expect(bons.prs[0]?.maj).toMatchObject({ ok: true });
+    // A pull request armed by hand, whose commits are refused, is disarmed all the same.
+    const armee = scenario({
+      pulls: [unePr({ auto_merge: { merge_method: "squash" } })],
+      commits: { 163: [signe({ author: { login: "quelquun", type: "User" } })] },
+    });
+    expect(decider(await recueillirAvec(armee).lu).desarmer).toEqual([163]);
+    // The list is read for this very pull request, whole, and a failed read holds it, as any other.
+    const { lu, appels } = recueillirAvec(scenario());
+    await lu;
+    expect(appels).toContain(depotComplet("pulls/163/commits?per_page=100&page=1"));
+    const panne = await recueillirAvec(scenario({ echecs: { "pulls/163/commits": 500 } })).lu;
+    expect(panne.prs[0]).toMatchObject({ maj: { ok: false, raison: "illisible" } });
+    expect(panne.avertissements).toEqual([
+      "n° 163 : lecture impossible (HTTP 500 sur repos/exemple/depot/pulls/163/commits)",
+    ]);
+  });
+
+  it("knows which commits are the bot's own and signed, from the list that GitHub gives", () => {
+    expect(AUTEUR_DES_MISES_A_JOUR).toBe("dependabot[bot]");
+    const bon = (sha: string) => ({
+      sha,
+      author: { login: "dependabot[bot]", type: "Bot" },
+      commit: { verification: { verified: true } },
+    });
+    expect(refusDesCommits([bon(SHA)], SHA)).toBeNull();
+    expect(refusDesCommits([bon(SHA2), bon(SHA)], SHA)).toBeNull();
+    for (const mauvaise of [
+      undefined,
+      null,
+      "x",
+      {},
+      [],
+      [null],
+      [{}],
+      [bon(SHA2)],
+      [{ ...bon(SHA), sha: undefined }],
+    ]) {
+      expect(refusDesCommits(mauvaise, SHA), JSON.stringify(mauvaise)).not.toBeNull();
+    }
+  });
+
+  it("counts the collections of the day that run or wait by their status, and never the trials, whoever is newer", async () => {
+    const run = (id: number, event: string, status: string) => ({ id, event, status, head_sha: "f".repeat(40) });
+    // None: nothing counts.
+    expect((await recueillirAvec(scenario()).lu).collectesEnCours).toBe(0);
+    // One of each kind of start, in each status that has not ended; trials in the same statuses are left out.
+    const donnees = await recueillirAvec(
+      scenario({
+        collectes: {
+          in_progress: [run(1, "schedule", "in_progress"), run(2, "pull_request", "in_progress")],
+          queued: [run(3, "workflow_dispatch", "queued"), run(4, "pull_request", "queued")],
+          waiting: [run(5, "schedule", "waiting")],
+          requested: [run(6, "schedule", "requested")],
+          pending: [run(7, "pull_request", "pending")],
+        },
+      }),
+    ).lu;
+    expect(donnees.collectesEnCours).toBe(4);
+    // A collection that waits behind more than a hundred runs of trials is found all the same (it is on the second page).
+    const essais = Array.from({ length: 120 }, (_, i) => run(100 + i, "pull_request", "in_progress"));
+    const loin = await recueillirAvec(
+      scenario({ collectes: { in_progress: [...essais, run(9, "schedule", "in_progress")] } }),
+    ).lu;
+    expect(loin.collectesEnCours).toBe(1);
+    // Every status is asked for on its own, from the runs of collecte.yml, and the newest fifty are no longer the question.
+    const { lu, appels } = recueillirAvec(scenario());
+    await lu;
+    for (const statut of ["in_progress", "queued", "waiting", "requested", "pending"]) {
+      expect(appels, statut).toContain(
+        depotComplet(`actions/workflows/collecte.yml/runs?status=${statut}&per_page=100&page=1`),
+      );
+    }
+    expect(appels.some((a) => a.includes("per_page=50"))).toBe(false);
+    // A collection running holds the merge that touches the collection, and the trials that would be made.
+    const enCours = decider(
+      await recueillirAvec(scenario({ collectes: { queued: [run(3, "schedule", "queued")] } })).lu,
+    );
+    expect(enCours.fusionner).toEqual([]);
+    expect(enCours.notes.join("\n")).toContain("une collecte du jour tourne ou attend");
+  });
+
+  it("holds a trial that began before the last change of what the collection runs on, whichever path changed", async () => {
+    expect(CHEMINS_DE_LA_COLLECTE).toEqual([
+      "pipeline",
+      "referentiels",
+      "package.json",
+      "package-lock.json",
+      ".github/workflows/collecte.yml",
+    ]);
+    // Old changes only (the default): the trial is current, and each path is read once, for this one update.
+    const { lu, appels } = recueillirAvec(scenario());
+    const bon = await lu;
+    expect(bon.prs[0]?.essai).toMatchObject({ etat: "vert" });
+    const lectures = appels.filter((a) => a.startsWith(depotComplet("commits?sha=main&path=")));
+    expect(lectures).toEqual(
+      CHEMINS_DE_LA_COLLECTE.map((c) => depotComplet(`commits?sha=main&path=${encodeURIComponent(c)}&per_page=1`)),
+    );
+    // A change of any one of the paths, after the trial began (09:00 UTC), makes it older than main.
+    for (const chemin of CHEMINS_DE_LA_COLLECTE) {
+      const donnees = await recueillirAvec(scenario({ changements: { [chemin]: "2026-12-19T10:00:00Z" } })).lu;
+      expect(donnees.prs[0]?.essai, chemin).toMatchObject({ etat: "perime", id: 77 });
+      const plan = decider(donnees);
+      expect(plan.fusionner, chemin).toEqual([]);
+      expect(plan.relancer, chemin).toEqual([]);
+      expect(plan.notes.join("\n"), chemin).toContain("l'essai est plus ancien que le dernier changement");
+    }
+    // The change is the latest of the five, whichever is read last; one that came before the trial is in it.
+    const avant = await recueillirAvec(
+      scenario({ changements: { pipeline: "2026-12-19T08:59:00Z", "package.json": "2026-12-19T08:00:00Z" } }),
+    ).lu;
+    expect(avant.prs[0]?.essai).toMatchObject({ etat: "vert" });
+    // No commit ever touched any of them: nothing is older.
+    const aucun = await recueillirAvec(
+      scenario({ changements: Object.fromEntries(CHEMINS_DE_LA_COLLECTE.map((c) => [c, null])) }),
+    ).lu;
+    expect(aucun.prs[0]?.essai).toMatchObject({ etat: "vert" });
+    // A commit with no date that can be read, or an answer that is no list, holds the pull request: never read as old.
+    const illisible = await recueillirAvec(scenario({ changements: { pipeline: "pas une date" } })).lu;
+    expect(illisible.prs[0]).toMatchObject({ maj: { ok: false, raison: "illisible" }, essai: null });
+    expect(illisible.avertissements).toEqual(["n° 163 : lecture impossible (Error)"]);
+    expect(decider(illisible).fusionner).toEqual([]);
+    const panne = await recueillirAvec(scenario({ echecs: { "commits?sha=main&path=referentiels": 500 } })).lu;
+    expect(panne.prs[0]).toMatchObject({ maj: { ok: false, raison: "illisible" } });
   });
 
   it("writes the plan as four lines of JSON for the jobs that follow, and its notes in the summary", async () => {

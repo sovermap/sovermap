@@ -20,6 +20,8 @@ export class ErreurApi extends Error {
   constructor(statut: number, chemin: string);
   statut: number;
 }
+export const CHEMINS_DE_LA_COLLECTE: readonly string[];
+export function dernierChangementDeLaCollecte(api: Api, depot: string): Promise<string | null>;
 export function lireArtefactAvecGh(depot: string, numeroDeRun: number): Lecture | null;
 export function recueillir(entree: {
   api: Api;

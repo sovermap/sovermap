@@ -4,6 +4,9 @@ name: Fusion planifiée de Dependabot
 # the moment the checks are green, with no trial and at any hour, and the names that a pull request announces are not
 # what its lock file holds. This workflow merges a patch or minor update of npm, one at a time, from what its files show
 # (scripts/fusion/regles.mjs), and only when ALL of this is true at that moment:
+#   - every commit of the pull request has the bot's own account for its author (never a name written in the commit) and a
+#     signature that GitHub verified, and the list ends at the head that was read (a commit by another hand, an unsigned
+#     one or a list that may be cut short refuses it: the job « lire » reads it, with a token that cannot write);
 #   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
 #     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
 #   - if it touches nothing of the collection: the checks have been green for two hours (any hour of the day);
@@ -14,13 +17,20 @@ name: Fusion planifiée de Dependabot
 #         collection and every one is green (but the witnesses, which the sample may miss), and it is not a partial trial
 #         (`etatDeLEssai`); a report that cannot be downloaded is read again at the next turn, without any trial made
 #         again for it, and is read as red only after 18 hours;
+#       - the trial began after the last commit of main that touched pipeline/, referentiels/, package.json,
+#         package-lock.json or .github/workflows/collecte.yml: an older trial proves nothing about the main that the merge
+#         would change. A run made again keeps its first merge commit, so such a trial is not run again: only a new commit
+#         of the bot (a rebase, which Dependabot makes on a conflict) brings a current one; until then the pull request
+#         waits, and if nothing comes, the close at 60 days ends it and Dependabot opens a new one;
 #       - it is between 12:00 and 01:30 UTC, never from 02:00 to 12:00: those are the hours of the collection and of its
 #         trials, and a merge moves main under them (this holds for what touches the collection only; the job that
 #         merges reads the hour again), the day's collection is published (before 12:00 UTC: the day just ended), and no
-#         collection of the day runs or waits.
+#         collection of the day runs or waits (asked for by status: in progress, queued, waiting, requested, pending; the
+#         trials, of the event « pull_request », are not collections).
 # Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off again, unless
-# this turn merges the pull request itself (the job « desarmer »): the merge made here, tied to the exact head that was
-# read, is the only way to main. A security update waits for the same two hours of green checks as any other.
+# this turn merges the pull request itself (the job « desarmer »); the one that this turn merges has it turned off just
+# before the merge, by the job that merges: the merge made here, tied to the exact head that was read, with a fixed
+# subject and body, is the only way to main. A security update waits for the same two hours of green checks as any other.
 # The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
 # comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
 # (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
@@ -35,7 +45,7 @@ name: Fusion planifiée de Dependabot
 # never from the title, the text or the commit message of the pull request, which are words of third parties.
 # Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
 # the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
-# its fixed commands need, and runs them on numbers and hashes it checks first. The squash's message is fixed.
+# its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
 # It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own starts) and
 # by hand, and has no schedule of its own: a scheduled workflow is switched off by GitHub after 60 days without activity,
 # and the freshness check is enabled again by every collection (scripts/controle/controle.mjs). A merge made with
@@ -98,7 +108,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       LISTE: ${{ needs.lire.outputs.fusionner }}
-      MESSAGE: "Dependabot: a patch or minor update of npm that touches the collection, merged on its own after a real trial of the collection (.github/workflows/fusion-planifiee.yml)."
+      # The squash's subject and body are fixed: the title and the text of the pull request are words of third parties and
+      # never become the commit's.
+      SUJET: "chore(deps): merge a Dependabot update of npm packages"
+      MESSAGE: "Dependabot: a patch or minor update of npm packages, merged on its own once its checks were green (and, for what the collection runs on, after a real trial of the collection): .github/workflows/fusion-planifiee.yml."
     steps:
       - run: |
           while read -r numero sha collecte; do
@@ -116,8 +129,11 @@ jobs:
                 exit 1
               fi
             fi
-            # Only the head that was read: a push that came since is never merged.
-            gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --body "$MESSAGE" ||
+            # GitHub's automatic merge, armed by hand or before this workflow took over, would merge a head that moved, with
+            # neither the two hours nor the trial: it is turned off first (it fails, and it does not matter, when it was never
+            # armed). Then only the head that was read is merged: a push that came since is never merged.
+            gh pr merge "$numero" --repo "$REPO" --disable-auto || true
+            gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --subject "$SUJET" --body "$MESSAGE" ||
               echo "::warning::La PR n° $numero n'a pas pu être fusionnée ; le prochain tour réessaie."
           done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte)"' <<< "$LISTE")
 

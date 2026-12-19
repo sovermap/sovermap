@@ -15,7 +15,14 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { decider, etatDeLEssai, etatDesControles, examinerMiseAJour, relancesDeControles } from "./regles.mjs";
+import {
+  decider,
+  etatDeLEssai,
+  etatDesControles,
+  examinerMiseAJour,
+  refusDesCommits,
+  relancesDeControles,
+} from "./regles.mjs";
 
 export class ErreurApi extends Error {
   constructor(statut, chemin) {
@@ -108,6 +115,39 @@ async function jourPublieDe(api, depot) {
   }
 }
 
+/**
+ * What the collection runs on, as the paths of main (the same as the paths of its trial and its packages): a trial is a
+ * proof only for a main that none of them changed after the trial began.
+ */
+export const CHEMINS_DE_LA_COLLECTE = [
+  "pipeline",
+  "referentiels",
+  "package.json",
+  "package-lock.json",
+  ".github/workflows/collecte.yml",
+];
+
+/**
+ * The date (ISO) of the latest commit of main that touched one of CHEMINS_DE_LA_COLLECTE; null when none ever did. Five
+ * small reads, one for each path; an answer that is no list, or a commit with no readable date, stops the reading (the
+ * pull request is then held, never merged on a guess).
+ */
+export async function dernierChangementDeLaCollecte(api, depot) {
+  let dernier = null;
+  for (const chemin of CHEMINS_DE_LA_COLLECTE) {
+    const commits = await api(`repos/${depot}/commits?sha=main&path=${encodeURIComponent(chemin)}&per_page=1`);
+    if (!Array.isArray(commits)) throw new Error("les commits de main ne se lisent pas");
+    if (commits.length === 0) continue;
+    const date = Date.parse(commits[0]?.commit?.committer?.date);
+    if (Number.isNaN(date)) throw new Error("la date d'un commit de main ne se lit pas");
+    if (dernier === null || date > dernier) dernier = date;
+  }
+  return dernier === null ? null : new Date(dernier).toISOString();
+}
+
+/** Every status of a workflow run that has not ended (the list of runs is filtered by one status at a time). */
+const STATUTS_D_UNE_EXECUTION_EN_COURS = ["in_progress", "queued", "waiting", "requested", "pending"];
+
 const ECOSYSTEMES = [
   ["dependabot/npm_and_yarn/", "npm"],
   ["dependabot/github_actions/", "actions"],
@@ -125,9 +165,18 @@ const nomsDesFichiers = (fichiers) =>
  * What one pull request of npm needs to be judged: the change of its files, the checks of its exact commit, and, when it
  * touches the collection, the trial of that commit. It fills `pr`; any failure is for the caller to hold.
  */
-async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte }) {
+async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte, changementDeLaCollecte }) {
   const { sha, numero } = pr;
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("l'empreinte du commit ne se lit pas");
+  // Who wrote what is merged: every commit of the pull request must be the bot's own and signed, read here, with the token
+  // that cannot write; only the decision goes on. The commits that GitHub lists are at most 250 (a list that fills it, or
+  // that does not end at the head that was read, is refused).
+  const commits = await toutesLesPages(api, `repos/${depot}/pulls/${numero}/commits`, { max: 3 });
+  const refus = refusDesCommits(commits, sha);
+  if (refus !== null) {
+    pr.maj = { ok: false, raison: refus };
+    return;
+  }
   const detail = await api(`repos/${depot}/pulls/${numero}`);
   pr.mergeable = typeof detail.mergeable === "boolean" ? detail.mergeable : null;
   // The change from the merge base to this very commit, files included (pinned to the commit, never to the pull request).
@@ -175,7 +224,9 @@ async function lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollec
         if (artefact !== null && !artefact.expired) lecture = await lireArtefact(run.id);
       }
     }
-    pr.essai = etatDeLEssai({ run, jobs, artefact, lecture, maintenant });
+    // Only a trial that began after the last change of what the collection runs on proves anything about main.
+    const changement = run === null ? undefined : await changementDeLaCollecte();
+    pr.essai = etatDeLEssai({ run, jobs, artefact, lecture, maintenant, changementDeLaCollecte: changement });
   }
 }
 
@@ -205,8 +256,18 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
       `le jour publié ne se lit pas (${nomDeLErreur(erreur)}) : aucune fusion qui touche la collecte`,
     );
   }
-  const recentes = (await api(`repos/${depot}/actions/workflows/collecte.yml/runs?per_page=50`)).workflow_runs;
-  const collectesEnCours = recentes.filter((r) => r.event !== "pull_request" && r.status !== "completed").length;
+  // The collections of the day that run or wait: asked for by status, never from the newest runs alone (a hundred runs of
+  // trials, or of anything else, would push a collection that waits out of the list). The trials, of the event
+  // « pull_request », are counted on their own below.
+  let collectesEnCours = 0;
+  for (const statut of STATUTS_D_UNE_EXECUTION_EN_COURS) {
+    const executions = await toutesLesPages(
+      api,
+      `repos/${depot}/actions/workflows/collecte.yml/runs?status=${statut}`,
+      { cle: "workflow_runs", max: 3 },
+    );
+    collectesEnCours += executions.filter((r) => r.event !== "pull_request").length;
+  }
   const essaisDeCollecte = await toutesLesPages(
     api,
     `repos/${depot}/actions/workflows/collecte.yml/runs?event=pull_request`,
@@ -220,6 +281,10 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
     enCours: essaisDeCollecte.filter((r) => r.status !== "completed").length,
     derniereFin: finis.length === 0 ? null : new Date(Math.max(...finis)).toISOString(),
   };
+
+  // The latest change of what the collection runs on is read once, and only if a trial has to be judged.
+  let changement = null;
+  const changementDeLaCollecte = () => (changement ??= dernierChangementDeLaCollecte(api, depot));
 
   const prs = [];
   for (const p of dependabot) {
@@ -240,7 +305,7 @@ export async function recueillir({ api, lireArtefact, maintenant, depot }) {
     // What is not npm's is never merged here: it is only closed when too old, and needs no further reading.
     if (ecosysteme !== "npm") continue;
     try {
-      await lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte });
+      await lirePr({ api, lireArtefact, maintenant, depot, pr, essaisDeCollecte, changementDeLaCollecte });
     } catch (erreur) {
       // One pull request that cannot be read is held, never merged, and does not stop the others.
       pr.maj = { ok: false, raison: "illisible" };

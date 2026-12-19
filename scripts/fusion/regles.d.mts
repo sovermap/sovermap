@@ -19,6 +19,10 @@ export function jourAttendu(maintenant: Date): string;
 export function nomDuPaquet(cle: string): string | null;
 export function nomDansLAdresse(adresse: unknown): string | null;
 export function estPaquetDeLaCollecte(nom: string): boolean;
+export const AUTEUR_DES_MISES_A_JOUR: string;
+export function refusDesCommits(commits: unknown, sha: string): string | null;
+export const RAISON_MAJEURE: string;
+export function adresseDeLArchive(nom: string, version: string): string;
 export function genreDeMiseAJour(avant: string, apres: string): "corrective" | "mineure" | "majeure" | "inconnu";
 
 export type EntreeDuVerrou = {
@@ -96,6 +100,7 @@ export function relancesDeControles(
 
 export type Essai =
   | { etat: "absent" }
+  | { etat: "perime"; id: number; tentative: number }
   | { etat: "en-cours"; id: number; tentative: number }
   | { etat: "echec"; id: number; tentative: number; artefact?: number | null }
   | { etat: "illisible"; id: number; tentative: number; artefact: number }
@@ -103,7 +108,14 @@ export type Essai =
   | { etat: "partiel" | "rouge" | "vert"; id: number; tentative: number; artefact?: number | null; raison?: string };
 export function etatDeLEssai(entree: {
   run:
-    | { id: number; run_attempt?: number; status: string; conclusion: string | null; updated_at?: string }
+    | {
+        id: number;
+        run_attempt?: number;
+        status: string;
+        conclusion: string | null;
+        updated_at?: string;
+        created_at?: string;
+      }
     | null
     | undefined;
   jobs: readonly { name: string; conclusion: string | null }[] | null | undefined;
@@ -113,6 +125,8 @@ export function etatDeLEssai(entree: {
     | null
     | undefined;
   maintenant?: Date | undefined;
+  /** The date of the latest commit of main that touched what the collection runs on; null when none did. */
+  changementDeLaCollecte?: string | null | undefined;
 }): Essai;
 
 export type PrAExaminer = {
