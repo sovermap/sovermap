@@ -3,12 +3,16 @@
 //   node scripts/entretien/poser-secret.mjs rotation
 //       the private key of the robot's application, read from its folder on this PC, becomes the secret CLE_ROBOT of the
 //       environment « rotation » (the only one the workflow Rotation reads; docs/rotation-donnees.md, docs/robot.md).
-//   node scripts/entretien/poser-secret.mjs vercel
+//   node scripts/entretien/poser-secret.mjs vercel --fin aucune
+//   node scripts/entretien/poser-secret.mjs vercel --fin AAAA-MM-JJ
 //       the token copied to the clipboard becomes the secret VERCEL_TOKEN of the environment « production » (the one the
-//       deployment reads). The token is first asked of Vercel who it is and whether it ever ends: a token with an end date is
-//       refused, because the deployment would stop that day with nobody to renew it. The clipboard is emptied after.
-// Nothing goes through an argument or a file: the value is read here and handed to the robot's tool (« ghs ») on its standard
-// input. The robot's tool is the application sovermap, whose rights « Secrets » and « Environments » the account holder gave.
+//       deployment reads), and the day it ends becomes the variable VERCEL_JETON_FIN of the Actions (« aucune », or the date),
+//       which the monthly check reads. Vercel does not tell a team token's end date to anyone who holds it, so it is said
+//       here, by the flag, which is required: a token made with « No Expiration » is « aucune », any other is its real future
+//       date. The order is the secret, then the variable, then the clipboard is emptied.
+// Nothing secret goes through an argument or a file: the value is read here and handed to the robot's tool (« ghs ») on its
+// standard input. The robot's tool is the application sovermap, whose rights « Secrets », « Environments » and
+// « Variables » the account holder gave.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -16,11 +20,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const DEPOT = "sovermap/sovermap";
+export const VARIABLE_FIN = "VERCEL_JETON_FIN";
 const DOSSIER_ROBOT = path.join(homedir(), ".config", "sovermap-app");
 const CIBLES = {
   rotation: { nom: "CLE_ROBOT", environnement: "rotation" },
   vercel: { nom: "VERCEL_TOKEN", environnement: "production" },
 };
+const USAGE = "poser-secret : usage : poser-secret.mjs rotation | vercel --fin aucune|AAAA-MM-JJ";
 
 /** Is it a private key in PEM form, whole? (The shape only: the key is never shown.) */
 export function formeDeLaCle(texte) {
@@ -35,7 +41,7 @@ export function jetonDuPressePapiers(brut) {
   return /^[A-Za-z0-9_.-]{20,300}$/.test(texte) ? texte : null;
 }
 
-/** How the tokens of other well-known services begin: such a value is never sent to Vercel. */
+/** How the tokens of other well-known services begin: such a value is never sent to Vercel's secret. */
 const DEBUTS_D_AUTRES_SERVICES = [
   "ghp_",
   "gho_",
@@ -56,24 +62,16 @@ export function ressembleAUnAutreService(jeton) {
 }
 
 /**
- * What Vercel says of the token that asks: « fin » is its end date (null when it never ends), or « refus » when it is not
- * accepted. Only the status and the end date are kept.
+ * The end of the token as the flag says it: « aucune », or a real calendar day (AAAA-MM-JJ) after today (UTC).
+ * Returns the value to keep, or null when it is neither. The value is never part of a message.
  */
-export async function questionnerVercel(fetchFn, jeton) {
-  const reponse = await fetchFn("https://api.vercel.com/v5/user/tokens/current", {
-    headers: { Authorization: `Bearer ${jeton}`, "User-Agent": "sovermap-poser-secret" },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (reponse.status !== 200) return { refus: reponse.status };
-  let json = null;
-  try {
-    json = await reponse.json();
-  } catch {
-    json = null;
-  }
-  const fin = json?.token?.expiresAt;
-  if (json?.token === undefined) return { refus: 0 };
-  return { fin: typeof fin === "number" ? new Date(fin).toISOString().slice(0, 10) : null };
+export function finDuJeton(valeur, maintenant = new Date()) {
+  if (valeur === "aucune") return "aucune";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(valeur));
+  if (m === null) return null;
+  const jour = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (jour.toISOString().slice(0, 10) !== valeur) return null;
+  return valeur > maintenant.toISOString().slice(0, 10) ? valeur : null;
 }
 
 function lirePressePapiers() {
@@ -94,37 +92,46 @@ function lireCle() {
     return "";
   }
 }
+
 /**
- * The robot's tool writes the secret; nothing of its output is shown (it could echo what it was given). The value goes in
- * « input », which is the tool's standard input, and nowhere in the arguments. « lancer » is spawnSync (a test gives its own).
+ * Runs the robot's tool; nothing of its output is shown (it could echo what it was given). Null when it went well, else the
+ * reason, never what the tool said. « lancer » is spawnSync (a test gives its own).
  */
-export function envoyer({ nom, environnement }, valeur, lancer = spawnSync) {
-  const envoi = lancer(
-    "bash",
-    [path.join(DOSSIER_ROBOT, "ghs.sh"), "secret", "set", nom, "--env", environnement, "-R", DEPOT],
-    { input: valeur, encoding: "utf8" },
-  );
+function lancerLeRobot(arguments_, options, lancer) {
+  const envoi = lancer("bash", [path.join(DOSSIER_ROBOT, "ghs.sh"), ...arguments_], { ...options, encoding: "utf8" });
   if (envoi.error !== undefined) return `l'outil n'a pas pu partir (${String(envoi.error.code ?? "erreur")})`;
   return envoi.status === 0 ? null : `l'envoi a rendu le code ${String(envoi.status)} (rien de la sortie n'est montré)`;
 }
 
+/** The secret goes in « input », which is the tool's standard input, and nowhere in the arguments. */
+export function envoyer({ nom, environnement }, valeur, lancer = spawnSync) {
+  return lancerLeRobot(["secret", "set", nom, "--env", environnement, "-R", DEPOT], { input: valeur }, lancer);
+}
+
+/** A variable of the Actions is not a secret: its value (« aucune » or a date, already checked) is on the arguments. */
+export function poserVariable(nom, valeur, lancer = spawnSync) {
+  return lancerLeRobot(["variable", "set", nom, "-b", valeur, "-R", DEPOT], {}, lancer);
+}
+
 /**
- * @param {string[]} argv  « rotation » or « vercel »
- * @param {object} deps    lireCle(), lirePressePapiers(), viderPressePapiers(), envoyer(cible, valeur), fetchFn, journal
+ * @param {string[]} argv  « rotation », or « vercel --fin aucune » / « vercel --fin AAAA-MM-JJ »
+ * @param {object} deps    lireCle(), lirePressePapiers(), viderPressePapiers(), envoyer(cible, valeur),
+ *                         poserVariable(nom, valeur), maintenant(), journal
  * @returns {Promise<number>} the exit code
  */
 export async function principal(argv, deps = {}) {
   const journal = deps.journal ?? ((ligne) => console.log(ligne));
-  const cible = argv.length === 1 ? CIBLES[argv[0] ?? ""] : undefined;
-  if (cible === undefined) {
-    journal("poser-secret : usage : poser-secret.mjs rotation | vercel");
-    return 1;
-  }
-  const poser = deps.envoyer ?? envoyer;
   const echec = (raison) => {
     journal(`poser-secret : ÉCHEC, ${raison} : rien n'est envoyé.`);
     return 1;
   };
+  const cible = CIBLES[argv[0] ?? ""];
+  const attendu = argv[0] === "rotation" ? 1 : 3;
+  if (cible === undefined || argv.length !== attendu || (argv[0] === "vercel" && argv[1] !== "--fin")) {
+    journal(USAGE);
+    return 1;
+  }
+  const poser = deps.envoyer ?? envoyer;
 
   if (argv[0] === "rotation") {
     const cle = (deps.lireCle ?? lireCle)();
@@ -138,28 +145,29 @@ export async function principal(argv, deps = {}) {
     return 0;
   }
 
+  // The end of the token first, before the clipboard is even read: a wrong flag leaves everything where it was.
+  const fin = finDuJeton(argv[2], (deps.maintenant ?? (() => new Date()))());
+  if (fin === null) return echec("la fin du jeton doit être « aucune » ou une date à venir, sous la forme AAAA-MM-JJ");
   const jeton = jetonDuPressePapiers((deps.lirePressePapiers ?? lirePressePapiers)());
   if (jeton === null) return echec("le presse-papiers ne contient pas un jeton (une seule ligne, sans espace)");
   if (ressembleAUnAutreService(jeton)) {
     return echec("le presse-papiers contient un jeton qui commence comme celui d'un autre service que Vercel");
-  }
-  const reponse = await questionnerVercel(deps.fetchFn ?? fetch, jeton);
-  if (reponse.refus !== undefined) {
-    return echec(`Vercel n'accepte pas ce jeton (réponse ${String(reponse.refus)})`);
-  }
-  if (reponse.fin !== null) {
-    return echec(
-      `ce jeton finit le ${String(reponse.fin)} : refais-le avec la fin « No Expiration », puis recopie-le dans le presse-papiers`,
-    );
   }
   const erreur = poser(cible, jeton);
   if (erreur !== null) {
     journal(`poser-secret : ÉCHEC, ${erreur}.`);
     return 1;
   }
+  const erreurVariable = (deps.poserVariable ?? poserVariable)(VARIABLE_FIN, fin);
+  if (erreurVariable !== null) {
+    journal(
+      `poser-secret : ÉCHEC, le secret ${cible.nom} est posé, mais la variable ${VARIABLE_FIN} ne l'est pas (${erreurVariable}) : relance la même commande ; le presse-papiers n'est pas vidé.`,
+    );
+    return 1;
+  }
   (deps.viderPressePapiers ?? viderPressePapiers)();
   journal(
-    `poser-secret : écrit (${cible.nom}, environnement ${cible.environnement}) ; le jeton n'a pas de fin ; le presse-papiers est vidé.`,
+    `poser-secret : écrit (${cible.nom}, environnement ${cible.environnement}) et la variable ${VARIABLE_FIN} (${fin}) ; le presse-papiers est vidé.`,
   );
   return 0;
 }
