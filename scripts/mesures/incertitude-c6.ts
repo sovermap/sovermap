@@ -1,4 +1,4 @@
-// The uncertainty of a published day, layer by layer, for the « État » domains and for all domains (chantier 6, C.1 and C.6):
+// The uncertainty of a published day, layer by layer, for the « État » domains and for all domains:
 // how many are confirmé, probable, « maison mère non trouvée », « non déterminé » or « ne répond pas », and the reasons of
 // the last two, by number of domains. Read from git only (the branch `donnees` of a repository): no DNS, no HTTP.
 //   npx tsx scripts/mesures/incertitude-c6.ts [--depot <dossier>] [--ref <ref>] [--sortie <fichier.json>]

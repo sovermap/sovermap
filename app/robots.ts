@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { POLITIQUE_ROBOTS } from "@/lib/robots-ia";
 import { indexingOpen, origineConfiguree } from "@/lib/site";
 
-// Closed to every robot until the launch (SITE_INDEXING=open, on the owner's decision). Once open (C3-2): the robots
+// Closed to every robot until the launch (SITE_INDEXING=open). Once open (C3-2): the robots
 // that train AI models keep out of the radiographies (lib/robots-ia.ts), every other robot may read everything, and the
 // sitemap is announced by its absolute address, as the protocol requires; without the site's address, the line is left
 // out. A robot reads the group that names it, and only that one (RFC 9309, § 2.2.1).

@@ -96,9 +96,9 @@ function servi(cdn: string | null, reseaux: readonly { as: number }[]): string {
 }
 
 /**
- * The control resolver's answer about a name, unless it failed (TIMEOUT, SERVFAIL, REFUSED, ERREUR): a failed answer
- * is a control missed, never a disagreement, so that a carried agreement still holds (the method gives a missed control
- * a week; the second review of B.6).
+ * The control resolver's answer about a name, unless it failed (TIMEOUT, SERVFAIL, REFUSED, ERREUR): a failed answer is
+ * a control missed, never a disagreement, so that a carried agreement still holds (the method gives a missed control a
+ * week).
  */
 function controleDe(controles: Controles, nom: string): { resolveur: string; mesure: MesureNom } | null {
   const c = controles.noms.get(nom);
@@ -192,9 +192,9 @@ export function veilleEtAccords(
 ): { etat: Etat | null; accords: Map<string, AccordReporte> } {
   if (veille === null) return { etat: null, accords: new Map() };
   const controles = { ...veille.controles, jour: veille.date };
-  // What served each name, from its whole address layer: the same base as today's comparison (a record keeps 20
-  // networks at most; the second review of B.6). The hosts of name servers and mail exchangers have no record of their
-  // own: their agreements are read while the state is built.
+  // What served each name, from its whole address layer: the same base as today's comparison (a record keeps 20 networks
+  // at most). The hosts of name servers and mail exchangers have no record of their own: their agreements are read
+  // while the state is built.
   const servis = new Map<string, string>();
   const hotes = new Map<string, AccordReporte>();
   const etat = construireEtat(liste, veille.mesures, controles, contexte, heure, veille.pannes, undefined, servis, hotes);

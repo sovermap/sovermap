@@ -70,7 +70,7 @@ export function llmsTxt(origine: string, indexationOuverte: boolean, jour: JourL
     // One file for the site (the llms.txt convention): the English pages are one link away (plan of K).
     lien(llms.liens.anglais, `${origine}/en`),
     "",
-    // The English pages' own summary and entry points, for an assistant asked in English (chantier 4, G.4).
+    // The English pages' own summary and entry points, for an assistant asked in English.
     `## ${llmsEn.liens.anglais[0] ?? "English"}`,
     "",
     `> ${llmsEn.resume}`,

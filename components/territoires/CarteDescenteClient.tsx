@@ -1,6 +1,6 @@
 "use client";
 
-// The interactive layer of the territories' map that descends (chantier 4, chosen again in chantier 8, F). The map itself is
+// The interactive layer of the territories' map that descends. The map itself is
 // an SVG drawn by the server (children: it is there, coloured, without a script, each département in its own colour from the
 // view of France); here it is moved (drag), zoomed (wheel, two fingers, buttons, double click) by changing its `viewBox`,
 // its territories are pointed at (a bubble with the figure) and chosen: a click or a tap CHOOSES (the territory is
@@ -558,7 +558,7 @@ export function CarteDescenteClient({
     };
     let clicEnAttente = 0;
     // The tap's bubble is hidden by a timer of its own: the previous one is cancelled before a new tap sets another, so that a
-    // second tap's bubble is never hidden early by the first tap's timer (the fresh review of PR 55).
+    // second tap's bubble is never hidden early by the first tap's timer.
     let bulleEnAttente = 0;
     const surClic = (e: MouseEvent) => {
       // The second click of a double click chooses nothing: the double click zooms.

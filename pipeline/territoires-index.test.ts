@@ -273,7 +273,7 @@ describe("the territories' index (C.6, D.2)", () => {
     ]);
   });
 
-  it("names each file in lower case, so that the site reads them all, Corsica's too (the review of PR 18)", () => {
+  it("names each file in lower case, so that the site reads them all, Corsica's too", () => {
     const corse = indexTerritoires(
       jour([
         [

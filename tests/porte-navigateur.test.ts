@@ -55,7 +55,7 @@ const REFUS: Faux[] = REFUS_DU_PARE_FEU.map(() => ({
   entetes: { "x-vercel-mitigated": "deny" },
 }));
 
-/** Each request of the script, as it asked it (the review of PR 11). */
+/** Each request of the script, as it asked it. */
 type Appel = { chemin: string; init: RequestInit };
 
 async function executer(fausses: Faux[], appels: Appel[] = []): Promise<Resultat> {
@@ -102,7 +102,7 @@ describe("the browser script of the door's list", () => {
     );
   });
 
-  it("names a request of the site that the firewall refuses (the fresh review of PR 13)", async () => {
+  it("names a request of the site that the firewall refuses", async () => {
     const refusee: Faux = {
       status: 403,
       type: "basic",
@@ -121,7 +121,7 @@ describe("the browser script of the door's list", () => {
     ]);
   });
 
-  it("names each request that the firewall lets through, with what it read (the review of PR 11)", async () => {
+  it("names each request that the firewall lets through, with what it read", async () => {
     const resultat = await executer(ADRESSES_PORTE.map((a) => bonneReponse(a.attendu)));
     expect(resultat.ecarts).toEqual([]);
     expect(resultat.pareFeu).toHaveLength(REFUS_DU_PARE_FEU.length);
@@ -220,7 +220,7 @@ describe("the browser script of the door's list", () => {
     const lancer = new Function("window", "fetch", "document", "location", enFond) as (...v: unknown[]) => void;
     lancer(fenetre, fetch, document, location);
     expect(fenetre.__porte).toBe("en cours");
-    // A second launch while the first runs does nothing: one pass at a time (the review of PR 12).
+    // A second launch while the first runs does nothing: one pass at a time.
     lancer(fenetre, fetch, document, location);
     await vi.waitFor(() => expect(fenetre.__porte).not.toBe("en cours"));
     expect(fenetre.__porte).toMatchObject({

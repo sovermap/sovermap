@@ -1,4 +1,4 @@
-// The CI's job « mots-interdits »: the forbidden words and the old repository's hashes, read
+// The CI's job « mots-interdits »: the forbidden words and an archived repository's hashes, read
 // from the secret PRIVE_MOTS, are searched in the tree, in the new commits (their hash, author, committer, message) and
 // in the pull request's title, text and branch. No dependency, no token: it prints numbers only, never a value nor a
 // place (the log of a public repository is public). Without the secret (a pull request of a fork), it
@@ -44,7 +44,7 @@ const compilee = compiler(liste);
 // A pull request of Dependabot carries third parties' words (the release notes of the packages it updates, in its text and in
 // its commit's message): compared with the list, where the verdict is public, they would let a maintainer learn which of
 // his guesses is a word of the list. Its free texts (title, text, branch, commit messages) are not read; its files, its
-// identities and its commit hashes are (the fresh security review of the PR 50); a commit of another author laid on its
+// identities and its commit hashes are; a commit of another author laid on its
 // branch has its message read. Residual, said in SECURITY.md: the lock file's own words are third parties' too.
 const deDependabot =
   (process.env.EVENEMENT ?? "") === "pull_request" && (process.env.AUTEUR ?? "") === "dependabot[bot]";

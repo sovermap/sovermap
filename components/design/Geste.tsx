@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // The gesture of the site (DESIGN.md §7): a soft light follows a fine pointer over the page, the fixed element drawn
-// below, moved by its transform. Nothing else moves under the pointer (chantier 7, E.4). Nothing runs at rest. Nothing is
+// below, moved by its transform. Nothing else moves under the pointer. Nothing runs at rest. Nothing is
 // listened to without a fine pointer (a touch screen has none, and shows no light: E.3), and nothing moves for a visitor
 // who asked for less motion. The styles are the end of app/globals.css.
 

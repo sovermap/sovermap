@@ -1,5 +1,5 @@
 // Image boards for the design points (DESIGN.md §14): for each device (computer 1707 × 799 CSS px at scale 1.5, the
-// owner's screen; phone, Pixel 9 profile), the screens of one or more directions side by side, optionally headed by
+// reference screen; phone, Pixel 9 profile), the screens of one or more directions side by side, optionally headed by
 // large flat swatches of their backgrounds. The screens are described in a JSON file, so that the same tool serves every
 // chantier. Captures are kept in a folder and can be reused: a board can join screens taken from two builds (run once
 // per build with --ecrans, then once with --composer).

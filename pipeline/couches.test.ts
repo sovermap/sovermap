@@ -132,7 +132,7 @@ describe("the layers v1", () => {
     expect(famille).toMatchObject({ horsUE: null, raison: "adresse-incomplete" });
   });
 
-  it("reads the reason of a layer among the hosts that carry its verdict, whatever their order, and never calls a host without address « too few sources » (review of PR 41)", () => {
+  it("reads the reason of a layer among the hosts that carry its verdict, whatever their order, and never calls a host without address « too few sources »", () => {
     // 64999: a network that no company is linked to; 64502: a company outside the EU by its own seat whose parent is unknown.
     const ctx = {
       ...contexte,
@@ -171,7 +171,7 @@ describe("the layers v1", () => {
     expect(lire(["ns6.nuage.example", "ns5.inconnu.example"])).toMatchObject({ horsUE: true });
   });
 
-  it("never calls name servers « France » when one is outside the EU by a company whose farther seat is unknown (C.2 of chantier 5)", () => {
+  it("never calls name servers « France » when one is outside the EU by a company whose farther seat is unknown", () => {
     // 64999: a Swiss company whose parent was not found: outside the EU for sure, how far unknown.
     const ctx = {
       ...contexte,

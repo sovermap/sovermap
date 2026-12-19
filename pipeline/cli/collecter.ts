@@ -143,7 +143,7 @@ const { values: o } = parseArgs({
     "fin-reprises-minutes": { type: "string", default: "290" },
     "fin-controles-minutes": { type: "string", default: "300" },
     // The start of the job, when its time limits count from there rather than from this process (collecte.yml: the
-    // wait for a trial and the preparation come first; the review of B.8).
+    // wait for a trial and the preparation come first).
     "debut-tache": { type: "string" },
     // IPtoASN, surveyed by hand (docs/sources.md, card 18): its files are closed to robots, never downloaded here.
     iptoasn: { type: "string" },
@@ -198,7 +198,7 @@ function lireJourTranche1(travail: string): JourTranche1 {
 }
 
 /**
- * The time limits, in whole minutes, checked as soon as they are read (the review of PR 20): a wrong value stops the
+ * The time limits, in whole minutes, checked as soon as they are read: a wrong value stops the
  * run before any download, any question and the mark « measurement started ».
  */
 const LIMITES = ((): readonly [number, number, number] => {
@@ -676,7 +676,7 @@ async function principal(): Promise<number> {
   const mesurerTranche = async (
     tranche: Tranche | null,
     /**
-     * The first half, for the second (the review of B.8): its emergency counts (the day keeps its 3 pauses), and the
+     * The first half, for the second: its emergency counts (the day keeps its 3 pauses), and the
      * hosts it measured and gave to Quad9, never asked again.
      */
     premiere?: ResultatTranche,
@@ -695,8 +695,8 @@ async function principal(): Promise<number> {
     const [hote, port] = adresseEtPort(o.resolveur);
     const knot = new ClientUdp("knot", hote, port, 12_000);
     const cloudflare = new ClientCadence(new ClientUdp("cloudflare", o.temoins, 53, 8_000), 2);
-    // The witnesses, asked in each half: each half's resolver, on its own machine and network, must find them (the
-    // second review of B.8; methode § 7).
+    // The witnesses, asked in each half: each half's resolver, on its own machine and network, must find them
+    // (methode § 7).
     const nomsTemoins = ref.temoins.temoins.map((t) => t.nom);
     // The day's turn in the control cycle (B.6): the same domains every 33 days, whatever the run or its tranche.
     const plan = planDeControle(domainesDeLaTranche, nomsTemoins, date);
@@ -717,8 +717,8 @@ async function principal(): Promise<number> {
     // options were checked as soon as they were read (LIMITES).
     const [echeanceMinutes, finReprisesMinutes, finControlesMinutes] = LIMITES;
     // A day's time limits are its job's own (each half has its job's, collecte.yml: --debut-tache). A trial's count from
-    // the start of its measurement, so that the first half's downloads never eat its first pass (the second review of
-    // B.8); its job keeps room for them.
+    // the start of its measurement, so that the first half's downloads never eat its first pass; its job keeps room
+    // for them.
     const origine = o.essai ? Date.now() : debutJob.getTime();
     const minutesDe = (minutes: number) => origine + minutes * 60_000;
     // The emergency stop brings the controls' deadline to its instant: Quad9 is asked nothing more for a lost day.
@@ -922,7 +922,7 @@ async function principal(): Promise<number> {
   const veilleObs = o.veille === undefined ? null : lireObservations(o.veille, secondAvis);
   // A « yesterday » of the same day, or of a later one, is the day itself: a re-run of the assembly after the day was
   // kept as tomorrow's yesterday. Compared with itself, the day would pass the circuit breaker and the hysteresis at
-  // once (the second review of B.8): refused, the run stops in red.
+  // once: refused, the run stops in red.
   if (veilleObs !== null && !(veilleObs.date < date)) {
     throw new Error(`veille du ${veilleObs.date} pour le jour du ${date} : jamais le jour comparé à lui-même`);
   }
@@ -975,7 +975,7 @@ async function principal(): Promise<number> {
     const c = coucheAdresses(m, null, "hors État", contexte, heure);
     return { etat: m.etat, cdn: c.cdn?.id ?? null, as: [...new Set(c.reseaux.map((r) => r.as))] };
   };
-  // The witnesses, half by half (B.8 and its second review): each half's resolver ran on its own machine and network,
+  // The witnesses, half by half (B.8): each half's resolver ran on its own machine and network,
   // and each must find them, as one job had to; a half that never ran (after an emergency stop) has nothing to check.
   const verdictsParTranche = tranchesDuJour.map((t) => {
     const moitie = tranchesDuJour.length > 1 ? `, moitié ${t.tranche}` : "";
@@ -1133,7 +1133,7 @@ async function principal(): Promise<number> {
   const organismes = new Map(
     [...(dila?.services.values() ?? [])].map((s) => [s.id, { nom: s.nom, sigle: s.sigle, ministere: s.ministere }]),
   );
-  // Each company with its ultimate parent, both seats, and the category of the farther one (ARRÊT 2, societes.ts).
+  // Each company with its ultimate parent, both seats, and the category of the farther one (societes.ts).
   const societes = new Map(
     Object.entries(ref.societes.societes).map(([cle, s]) => {
       const chaine = chaineDepuisSociete(cle, ref.societes);

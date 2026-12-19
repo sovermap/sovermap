@@ -1,4 +1,4 @@
-// Tests of the descriptions that name something of the data (a ministry, a company, a domain; chantier 4, G.2): they take
+// Tests of the descriptions that name something of the data (a ministry, a company, a domain): they take
 // the words people search, and stay within the engines' length whatever the length of the name, in both languages (the
 // end-to-end tests try a short name only). A name past 45 characters is shortened in a description, never in its page.
 import { describe, expect, it } from "vitest";

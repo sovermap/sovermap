@@ -1,4 +1,4 @@
-// The map's reliability (chantier 4, review of 04/12/2026): the wheel never traps the page, the batches that read the
+// The map's reliability: the wheel never traps the page, the batches that read the
 // département files spare the source and survive a failure, a map without its shares stays drawn, plain, with its counts.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

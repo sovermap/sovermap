@@ -1,4 +1,4 @@
-// The site never cites, links to or compares another site or observatory of the same subject (chantier 8, B.6): no
+// The site never cites, links to or compares another site or observatory of the same subject: no
 // « contrairement à », no « le seul », no « le meilleur ». Made-up checks on the words of the pages, of the llms files
 // and of the README, in both languages; and, for the names only, the documents of docs/ and specs/ (every tracked
 // Markdown file, but the register of the sources, which names what Sovermap reads). A source that Sovermap reads (the DINUM's Observatoire, a
@@ -71,7 +71,7 @@ function documentsSuivis(): [string, string][] {
     .map((f): [string, string] => [f, readFileSync(join(process.cwd(), f), "utf8")]);
 }
 
-describe("no other site or observatory is cited or compared (chantier 8, B.6)", () => {
+describe("no other site or observatory is cited or compared", () => {
   const textes: [string, string][] = [
     ...[...PAGES_DE_TEXTE, ...PAGES_EN].map((p): [string, string] => [p.chemin, JSON.stringify(p)]),
     ["the name and descriptions of the site (fr)", JSON.stringify(fr.site)],

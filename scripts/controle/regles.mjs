@@ -44,11 +44,11 @@ export const TITRES = {
   securite: "Next.js ou React : une alerte de sécurité",
   archive: "Archive du mois absente",
   nonConcluant: "Production : contrôle non concluant",
-  // Never « rouge »: a probe that could not run says nothing of the production (the second review of PR 5).
+  // Never « rouge »: a probe that could not run says nothing of the production.
   impossible: "Production : contrôle impossible",
 };
 
-/** The one sentence the owner copies into the work session (E.7). */
+/** The one sentence that sends the maintainer to an issue (E.7). */
 export const geste = (numero) => `Dans ta session de travail du dépôt, écris : regarde l'issue n° ${numero}.`;
 
 const JOUR = 86_400_000;
@@ -104,7 +104,7 @@ const ROUGES = new Set(["failure", "timed_out", "startup_failure"]);
 const VERDICTS = new Set(["success", ...ROUGES]);
 
 /**
- * The workflows still red (C.3 of chantier 4): those whose latest run with a verdict ended in red. A red run that a
+ * The workflows still red: those whose latest run with a verdict ended in red. A red run that a
  * later run of the same workflow repaired (a day lost, explained, then published) is no point of the bulletin: it
  * rang for a month. A workflow whose last verdict is red always counts. `runs`: the runs of « main » read from the
  * API (`workflow_id`, `name`, `conclusion`, `created_at`).
@@ -152,10 +152,10 @@ export function bulletinDejaEnvoye(autres, maintenant) {
 }
 
 /**
- * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30 days
- * before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30 days. The check runs once a month: a deadline is
- * said as soon as its warning time begins before the next check (the fresh review of PR 5: 31 days left on the 2nd of
- * a month, and no word until 3 days were left). Passed deadlines too.
+ * The deadlines of scripts/controle/echeances.json the monthly check warns of (E.7): a token or a key at least 30
+ * days before, the domain's renewal 60 days, the end of life of Node.js 90 days, a source read by hand (IPtoASN) 30
+ * days. The check runs once a month: a deadline is said as soon as its warning time begins before the next check (31
+ * days left on the 2nd of a month, and no word until 3 days were left). Passed deadlines too.
  */
 export function alertesEcheances(echeances, maintenant) {
   const delais = { jeton: 30, domaine: 60, node: 90, source: 30 };
@@ -240,7 +240,7 @@ export function bulletin({ derniereCollecte, dernierDeploiement, prochaine, poin
 }
 
 /**
- * The packages the collection runs on (chantier 6, B.6): what pipeline/ imports (dns-packet, hyparquet) and runs under
+ * The packages the collection runs on: what pipeline/ imports (dns-packet, hyparquet) and runs under
  * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
  * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
  * and .github/dependabot.yml gives them a group of their own, so they never hold back the others.
@@ -264,13 +264,13 @@ export function touchePipeline(branche) {
   );
 }
 
-/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries (chantier 6, B.3): warned at 7 GB. */
+/** The Actions cache of a repository holds 10 GB, then evicts the oldest entries: warned at 7 GB. */
 export const SEUIL_CACHE_OCTETS = 7_000_000_000;
 export const LIMITE_CACHE_OCTETS = 10_000_000_000;
 
 /**
- * The quotas that the token of the Actions can read (chantier 6, docs/quotas.md): over half of a limit, a line in the
- * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase to say in the work session.
+ * The quotas that the token of the Actions can read (docs/quotas.md): over half of a limit, a line in the
+ * issue of its own (no e-mail); over 70 %, the issue and the alert e-mail, with the phrase that starts the repair.
  */
 export const SEUIL_MOITIE = 0.5;
 export const SEUIL_ALERTE = 0.7;
@@ -288,7 +288,7 @@ export function niveauQuota(octets, limite) {
 /** What the Actions cache holds, in gigabytes, in one decimal: « 3,2 Go ». */
 export const gigaoctets = (octets) => `${(octets / 1e9).toFixed(1).replace(".", ",")} Go`;
 
-/** The packages whose security advisories the daily check reads (chantier 6, B.6): the framework and the library. */
+/** The packages whose security advisories the daily check reads: the framework and the library. */
 export const PAQUETS_SECURITE = ["next", "react", "react-dom"];
 
 /**

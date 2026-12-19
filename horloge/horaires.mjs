@@ -1,9 +1,9 @@
 // The clock's rules (docs/robot.md, « L'horloge »): which scheduled runs of
 // sovermap/sovermap GitHub skipped and the clock starts again, which late scheduled runs it cancels, and when it writes
-// to the owner. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
+// to the editor. Pure functions, no network: the Worker (horloge/worker.mjs) gives them the runs it read, and the tests
 // (tests/horloge.test.ts) prove them, and prove that HORAIRES equals the « cron » lines of the workflows.
 // Plain JavaScript, so that Cloudflare runs it as it is (no build); its types: horaires.d.mts. Cheap on purpose: the
-// free plan gives a turn 10 ms of processor (the fresh review of PR 17): a time is searched hour by hour, never minute
+// free plan gives a turn 10 ms of processor: a time is searched hour by hour, never minute
 // by minute, and each « cron » line is read once.
 
 /**
@@ -34,14 +34,14 @@ export const FENETRE_MINUTES = 5 * 60;
 export const AVANCE_MINUTES = 30;
 /** The clock's own turn (its Cloudflare cron, every 15 minutes): one e-mail at most falls in each such slot. */
 export const TOUR_MINUTES = 15;
-/** The owner is told when the last published collection ended this long ago. */
+/** The editor is told when the last published collection ended this long ago. */
 export const VIEILLE_HEURES = 36;
 /** When GitHub or the published state cannot be read, the e-mail goes at this time of the UTC day (once a day). */
 export const HEURE_ALERTE = 7;
 
 /** A run that has not ended: it runs, or waits in a queue. */
 const EN_COURS = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
-/** A run that waits and has not started: the only kind the clock ever cancels (the fresh review of PR 17). */
+/** A run that waits and has not started: the only kind the clock ever cancels. */
 const EN_ATTENTE = new Set(["queued", "waiting", "requested", "pending"]);
 const MINUTE = 60_000;
 const HEURE = 60 * MINUTE;
@@ -141,7 +141,7 @@ const debutDuJour = (instant) => {
 /**
  * A pull request's trial never counts as a day's run, and the clock never touches it. Any other run counts, whatever
  * started it and from whatever branch: a run started by hand may have measured, and politeness to the servers comes
- * before the data's freshness (the second fresh review of PR 17 asked to leave out a trial started by hand; the API
+ * before the data's freshness (a trial started by hand is left out; the API
  * does not say a run's inputs, and a dispatched trial is rare: GitHub's next times of the day remain).
  */
 const duJour = (runs) => runs.filter((r) => r.evenement !== "pull_request");
@@ -158,11 +158,11 @@ export function collecteDuJourFaiteOuEnCours(runs, maintenant) {
 
 /**
  * The collection's first start of the day, in minutes after 00:00 UTC. A whole collection lasts 4 h 20 to 4 h 40 (two
- * halves of about 2 h 05, the assembly, the publication), so a start at 04:00 can never publish before 08:30, and a
- * day that begins badly has no time left to begin again before noon. The two earliest publications (10/12/2026 at 04:58
- * and 09/12 at 05:44) began at 00:22 and 01:18, by very late events of GitHub's scheduler, by chance. The clock itself
- * now begins at midnight (chantier 6, A.0: on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day
- * was published at 15:01 only). Nothing crosses midnight: no start after 18:00.
+ * halves of about 2 h 05, the assembly, the publication), so a start at 04:00 can never publish before 08:30, and a day
+ * that begins badly has no time left to begin again before noon. The two earliest publications (10/12/2026 at 04:58 and
+ * 09/12 at 05:44) began at 00:22 and 01:18, by very late events of GitHub's scheduler, by chance. The clock itself now
+ * begins at midnight (on 11/12/2026 the starts of 02:54 and 06:00 met a degraded path, and the day was published at
+ * 15:01 only). Nothing crosses midnight: no start after 18:00.
  */
 export const COLLECTE_DEBUT_MINUTES = 0;
 /**
@@ -174,7 +174,7 @@ export const COLLECTE_FIN_MINUTES = 18 * 60;
  * The clock starts the collection again no sooner than this after the last run of the day was created. The workflow
  * counts 150 minutes from its mark « measurement started », written some minutes after the run is created (a queue, the
  * install, a wait for a trial of up to 15 minutes, the probe): 30 minutes more, so that the clock never asks for a start
- * the workflow still refuses (the review of this change).
+ * the workflow still refuses.
  */
 export const COLLECTE_ECART_MINUTES = 180;
 /** After a run the workflow refused at once (a success of less than this long): the day is probably done or capped. */
@@ -217,8 +217,8 @@ export function collecteARelancer(maintenant, runs, jourPublie) {
   // A scheduled run of GitHub that was cancelled while an older run of the collection still held the day's concurrency
   // group never measured: it only waited (the clock cancels the late ones it replaced), and it must not push the next
   // start back (on 11/12/2026 the one of 07:36, cancelled at 07:45 under the clock's run of 06:00, moved the start of
-  // 09:00 to 10:45). No time threshold: the clock cancels at its next turn, 0 to 15 minutes later (the fresh review of
-  // chantier 6). A start that ran, or one cancelled with nothing older holding the group, keeps its wait.
+  // 09:00 to 10:45). No time threshold: the clock cancels at its next turn, 0 to 15 minutes later. A start that ran,
+  // or one cancelled with nothing older holding the group, keeps its wait.
   const attendaitSeulement = (r) =>
     r.evenement === "schedule" &&
     r.conclusion === "cancelled" &&
@@ -320,15 +320,14 @@ export function departRestePossible({ maintenant, jour, sha, caches, creations }
 /**
  * The runs to start again, now: for each workflow the clock may start, its last scheduled time between
  * FENETRE_MINUTES and RETARD_MINUTES ago, when no run (by GitHub or by hand, a trial aside) was created since
- * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and never
- * while a pull request's trial measures (two measurements would double the questions to the shared servers: B.3, the
- * fresh review of PR 17); the archive, only on the 1st, only while the 1st's collection has not published (it archives
- * the month that ends with the last published state: once the 1st's collection has published, that state is the new
- * month's; the published day says so, and without it any run of the 1st blocks the archive), and never while a collection
- * of an earlier day runs (a late run of the month's last day would publish after it: the second fresh review). The
- * clock starts the 1st's collection at midnight: the archive may run beside it.
- * The collection follows its own rule (collecteARelancer) when the published day is known (`jourPublie`); without it, the
- * scheduled times above.
+ * AVANCE_MINUTES before it, and none runs or waits. Three guards: the collection, never twice a day (above), and
+ * never while a pull request's trial measures (two measurements would double the questions to the shared servers:
+ * B.3); the archive, only on the 1st, only while the 1st's collection has not published (it archives the month that
+ * ends with the last published state: once the 1st's collection has published, that state is the new month's; the
+ * published day says so, and without it any run of the 1st blocks the archive), and never while a collection of an
+ * earlier day runs (a late run of the month's last day would publish after it). The clock starts the 1st's collection
+ * at midnight: the archive may run beside it. The collection follows its own rule (collecteARelancer) when the
+ * published day is known (`jourPublie`); without it, the scheduled times above.
  * @param {number} maintenant
  * @param {Map<string, Execution[]>} executions the runs of the last day and a half, by workflow file
  * @param {string | null} [jourPublie] the published day (« AAAA-MM-JJ »), or null when the state could not be read
@@ -382,7 +381,7 @@ export function aRelancer(maintenant, executions, jourPublie = null) {
 /**
  * The late scheduled runs to cancel: a run of GitHub's scheduler that came after the clock had started the same
  * scheduled time again, and that still WAITS (queued: a run that has started is never cut, it may be deploying or
- * holding an issue open: the fresh review of PR 17), while the clock's run runs or ended well (if it failed, in any way,
+ * holding an issue open), while the clock's run runs or ended well (if it failed, in any way,
  * GitHub's run is kept: it is the day's second chance). Never a trial, never a run started by hand.
  * @param {Map<string, Execution[]>} executions
  * @returns {{ fichier: string, id: number }[]}
@@ -401,8 +400,8 @@ export function aAnnuler(executions) {
           r.parHorloge &&
           r.evenement === "workflow_dispatch" &&
           r.cree < tardif.cree &&
-          // The collection: only while the clock's run still runs (the first review of chantier 4: a run that ended well
-          // may have measured nothing, a refused or a degraded start; GitHub's late run is then the day's second chance).
+          // The collection: only while the clock's run still runs (a run that ended well may have measured nothing, a
+          // refused or a degraded start; GitHub's late run is then the day's second chance).
           (r.conclusion === null || (r.conclusion === "success" && h.fichier !== "collecte.yml")) &&
           dernierDepart(h.crons, r.cree) === depart,
       );
@@ -413,7 +412,7 @@ export function aAnnuler(executions) {
 }
 
 /**
- * Should the clock write to the owner now about the data's age? Once per outage (an outage
+ * Should the clock write to the editor now about the data's age? Once per outage (an outage
  * that is known and under repair must not write every day): in the clock's first turn after VIEILLE_HEURES (36 h), and
  * once more after 72 hours, if the outage lasts (no state: the time alone decides, one turn of TOUR_MINUTES each).
  * @param {number} maintenant
@@ -429,11 +428,11 @@ export function alerteVieille(maintenant, finDeLaCollecte) {
 }
 
 /**
- * The hours (UTC) at which a day that is not published yet is told (chantier 6, B.2): at 08:00 the clock writes a line
- * in the issue « Collecte du jour en retard » (by the workflow « Fraîcheur »), at 12:00 it writes the owner an e-mail, and the
- * same issue is told again. The first turn of the hour only (a quarter of an hour), so each goes once a day, without any
- * state kept: a turn that Cloudflare would skip loses its e-mail, which the 36-hour e-mail, the freshness workflow and
- * the collection's own alert double.
+ * The hours (UTC) at which a day that is not published yet is told: at 08:00 the clock writes a line in the issue
+ * « Collecte du jour en retard » (by the workflow « Fraîcheur »), at 12:00 it writes the editor an e-mail, and the
+ * same issue is told again. The first turn of the hour only (a quarter of an hour), so each goes once a day, without
+ * any state kept: a turn that Cloudflare would skip loses its e-mail, which the 36-hour e-mail, the freshness
+ * workflow and the collection's own alert double.
  */
 export const RETARD_ETAPES = [
   { heure: 8, etape: "08h" },
@@ -457,7 +456,7 @@ export function etapeDuRetard(maintenant, jourPublie) {
 }
 
 /**
- * Should the clock write to the owner now that it cannot read GitHub, or the published state? In its turn at
+ * Should the clock write to the editor now that it cannot read GitHub, or the published state? In its turn at
  * HEURE_ALERTE, once a day, after a second try (one e-mail for both).
  */
 export function alerteDuMatin(maintenant) {

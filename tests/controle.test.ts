@@ -127,7 +127,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
     // The clock's token and the copy of IPtoASN read by hand (L, 02/12/2026).
     expect(fichier.echeances.some((e) => e.genre === "jeton" && e.fin === "2027-03-01")).toBe(true);
     expect(fichier.echeances.some((e) => e.genre === "source" && e.fin === "2027-02-08")).toBe(true);
-    // The yearly erasure the privacy page promises (chantier 7, J.4).
+    // The yearly erasure the privacy page promises.
     expect(fichier.echeances.some((e) => e.genre === "vie-privee" && e.fin === "2027-11-02")).toBe(true);
   });
 
@@ -189,7 +189,7 @@ describe("the checks' rules (scripts/controle/regles.mjs)", () => {
   });
 });
 
-// C.3 of chantier 4: a failure explained and repaired no longer rings for a month, and none is ever hidden.
+// A failure explained and repaired no longer rings for a month, and none is ever hidden.
 const execution = (workflow: number, nom: string, conclusion: string | null, creee: string) => ({
   workflow_id: workflow,
   name: nom,
@@ -254,7 +254,7 @@ describe("the red runs of the month (C.3)", () => {
   });
 });
 
-describe("the security and size thresholds of the daily check (chantier 6, B.3 and B.6)", () => {
+describe("the security and size thresholds of the daily check", () => {
   it("watches Next.js and React at the exact versions of package.json, and leaves out one it cannot read", () => {
     expect(paquetsSurveilles({ next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1", autre: "1.0.0" })).toEqual([
       "next@16.5.0",
@@ -343,7 +343,7 @@ describe("the security and size thresholds of the daily check (chantier 6, B.3 a
   });
 });
 
-describe("what the collection runs on (chantier 6, B.6)", () => {
+describe("what the collection runs on", () => {
   it("names, from the lock file, every package the collection's runtime needs (dns-packet, hyparquet, tsx and what they load)", () => {
     const lock = (
       JSON.parse(readFileSync("package-lock.json", "utf8")) as {

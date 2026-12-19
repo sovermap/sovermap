@@ -34,7 +34,7 @@ export function metadonneesJournal(langue: Langue): Metadata {
 // none (the first day; a day of new rules). Behind a closed door, no data is read: « not found ».
 export async function PageJournal({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
-  // publication (chantier 7, B.1).
+  // publication.
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.journal;
@@ -49,7 +49,7 @@ export async function PageJournal({ langue }: PropsPage) {
     }),
   );
   // The days that carry changes are listed, each with its link; the others (no change, the first day, a day of new rules)
-  // are said once, in one sentence, with no entry of their own (chantier 8, E.1).
+  // are said once, in one sentence, with no entry of their own.
   const { avecChangements, autres } = partagerJours(jours);
   const ligne = ({ date, jour }: (typeof jours)[number]) => {
     const raison = jour === null ? null : sansListe(jour);

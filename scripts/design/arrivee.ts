@@ -1,7 +1,7 @@
-// The arrival of the home page, image by image (B.1 of chantier 5): frames taken by the browser itself from before the
+// The arrival of the home page, image by image: frames taken by the browser itself from before the
 // navigation, resampled at 30 images per second, at the real size of the window. For each image: is the figure there,
 // is the globe there, and the mean luma of the globe's disc. The globe must be whole from its first image: no later
-// image may drift from it (the globe has no swing at rest: nothing moves by itself, chantier 8, D.1).
+// image may drift from it (the globe has no swing at rest: nothing moves by itself).
 //   npx tsx scripts/design/arrivee.ts <ordinateur|telephone> [chemin] [--film film.mp4] [--images dossier] [--duree 3] [--lent]
 // --lent (a slow phone network and processor) goes last: placed first, it would take the device's name as its value.
 // On the local production build (ORIGINE, by default http://localhost:3101).

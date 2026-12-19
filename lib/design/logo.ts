@@ -1,5 +1,5 @@
-// The Sovermap logo (A.5, the owner's choice of 20/11/2026): a circle, an arc across its upper half, and two filled
-// dots where the arc meets the circle — « le fil » between two countries. Redrawn from the owner's PNG (1254 × 1254
+// The Sovermap logo: a circle, an arc across its upper half, and two filled
+// dots where the arc meets the circle — « le fil » between two countries. Redrawn from the project's PNG (1254 × 1254
 // pixels): the proportions below were measured on it and are given for a circle of radius 1. The PNG's ring was
 // slightly oval (radius 420 to 425 pixels) and its arc slightly irregular: the redraw keeps the measured anchors — the
 // arc's top, the dots' height and size, the strokes — and makes the arc the half-ellipse that joins both dots.

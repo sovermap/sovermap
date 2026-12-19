@@ -1,7 +1,7 @@
-// The fourth rule of the method (docs/methode.md § 3; the owner's decision of 21/11/2026, point 04): a name with an
+// The fourth rule of the method (docs/methode.md § 3): a name with an
 // inner label « in » (never the first one) belongs to an internal sub-zone, and is neither measured nor shown. Two
 // safeguards: the number of names it sets aside is published with the rule (etat.json, the Quality page); at each new
-// official list, 20 of them drawn at random are asked again to Quad9, and if one answers — it has an address (point 05)
+// official list, 20 of them drawn at random are asked again to Quad9, and if one answers — it has an address
 // — the rule is suspended: its names come back into the measurement until the rule is reviewed at the next point. A
 // suspension changes the rules of the day: it never enters the journal as a move.
 import type { ClientDns, Reponse } from "./dns-bas";
@@ -14,7 +14,7 @@ export const TEXTE_REGLE_INTERNE =
 export const NOMS_REPOSES = 20;
 
 /**
- * What the check of one name gave, in the owner's categories (point 05): an address (NOERROR with at least one A or
+ * What the check of one name gave, an address (NOERROR with at least one A or
  * AAAA record), NXDOMAIN, NOERROR without an address, SERVFAIL, a timeout, or another failure (REFUSED, a question
  * that could not be sent).
  */
@@ -42,7 +42,7 @@ export function controleDu(precedent: EtatRegleInterne | null, liste: string, me
   return precedent.liste === liste ? "garder" : "reposer";
 }
 
-/** A name answers when it has an address: NOERROR with at least one A or AAAA record (the owner's decision, point 05). */
+/** A name answers when it has an address: NOERROR with at least one A or AAAA record. */
 const avecAdresse = (r: Reponse) =>
   r.code === "NOERROR" && r.reponses.some((e) => e.donnee.type === "A" || e.donnee.type === "AAAA");
 

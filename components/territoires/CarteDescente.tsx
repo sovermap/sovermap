@@ -15,7 +15,7 @@ import { boiteSurLePlan, cadrer, type Plan, planEntier, zoomDe } from "./vue-car
 const PLAN: Plan = PLAN_METROPOLE;
 
 /**
- * The territories' map that descends (chantier 4, choice of 04/12/2026; reworked in chantier 8, F): the map of France, drawn
+ * The territories' map that descends: the map of France, drawn
  * by the server from the IGN's outlines (the base map, never changed), each département in its own colour from the first
  * view, coloured by the share of its domains served outside the EU; the overseas départements as medallions in the frame.
  * The browser adds the zoom, the move and the descent (région, département, communes), which is a button of its own. The
@@ -135,7 +135,7 @@ export function CarteDescente({
         >
           <defs>
             {/* The hatching keeps its spacing on screen: written by the server too, so that it never changes after the
-                first paint (chantier 7, E.2). */}
+                first paint. */}
             <pattern
               id="hachure-terr"
               patternUnits="userSpaceOnUse"

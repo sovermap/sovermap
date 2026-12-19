@@ -1,4 +1,4 @@
-// The words of the site that are always translated the same way (chantier 8, H.5). tests/i18n-empreintes.test.ts reads
+// The words of the site that are always translated the same way. tests/i18n-empreintes.test.ts reads
 // it: a French text that holds one of these French words must hold its English word in the English text of the same
 // place, and no English text may hold a word that is refused. To add a word: write it here, run the test, fix the
 // texts it names.

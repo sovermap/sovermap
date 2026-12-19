@@ -1,5 +1,5 @@
 // The script that asks the production door's list in a browser tab of the site: in
-// Edge, through Claude in Chrome, as a visitor's browser does — it passes Vercel's Security Checkpoint and the
+// Edge, through a browser tool, as a visitor's browser does — it passes Vercel's Security Checkpoint and the
 // protection of the previews, which a script from the command line cannot and must not get round. Every address of
 // lib/porte.ts, one at a time and one second apart, judged by the very functions probe:prod uses: their source is
 // copied into the script, so both always apply the same rules.
@@ -31,7 +31,7 @@ export function enAscii(texte: string): string {
 
 /**
  * The script made to run in the background of the tab, its result left in `window.__porte` (« en cours » until then):
- * Claude in Chrome's JavaScript tool waits for no promise and stops a run after 45 seconds, and the list lasts about a
+ * The browser tool's JavaScript runner waits for no promise and stops a run after 45 seconds, and the list lasts about a
  * minute. Read the result afterwards with `JSON.stringify(window.__porte)`. A second launch while the first runs does
  * nothing (one pass at a time, CLAUDE.md).
  */
@@ -49,7 +49,7 @@ export function enArrierePlan(script: string): string {
  * The text of the script; the browser tool returns its last value: `{ origine, version, adresses, checkpoint, ecarts,
  * pareFeu }`. `ecarts`: the door's list (lib/porte.ts). `pareFeu`: then the requests that the firewall must refuse
  * (lib/robots-ia.ts, REFUS_DU_PARE_FEU) and those it must let through (PASSAGES_DU_PARE_FEU), judged as probe:prod
- * judges them, one problem each where the rule does not do so (the reviews of PR 11 and PR 13). A `checkpoint` stops the
+ * judges them, one problem each where the rule does not do so. A `checkpoint` stops the
  * run there, named with its method and headers: what follows is not checked.
  * `espacementMs`: the pause between two requests to the site (one second at least; the tests use 0).
  */

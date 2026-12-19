@@ -13,11 +13,11 @@ import type { Territoire } from "./territoires";
 import { type Categorie, type Niveau, niveauMin, type Raison } from "./types";
 
 /**
- * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr ». 3 with
- * method 0.3: each exploitant gains `niveauSociete` (rule C2-4); a record of schema 2 reads again with its `niveau`
- * (aJour, below). B.6 keeps it: the day of a control travels in the day's observations, never in a record. 4 (chantier 5,
- * K): each network of a name's record gains its `niveau`, the level of the network layer (whether RIS agrees with
- * IPtoASN), which a replay of a past day needs and which the verdict hid until then; a record of schema 3 has none.
+ * 2 since 21/11/2026: a domain's reasons of the « État » perimeter gain « sig » and « mesr ». 3 with method 0.3: each
+ * exploitant gains `niveauSociete` (rule C2-4); a record of schema 2 reads again with its `niveau` (aJour, below).
+ * B.6 keeps it: the day of a control travels in the day's observations, never in a record. 4: each network of a
+ * name's record gains its `niveau`, the level of the network layer (whether RIS agrees with IPtoASN), which a replay
+ * of a past day needs and which the verdict hid until then; a record of schema 3 has none.
  */
 export const VERSION_SCHEMA = 4;
 export const TAILLE_MAX_FRAGMENT = 8 * 1024;
@@ -166,7 +166,7 @@ export function seau(cle: string): string {
 /**
  * A record published before schema 3 has no `niveauSociete` in its exploitants: it takes their `niveau`, which is never
  * higher (the whole chain, the company's own seat included), so that a day that keeps a published record (a failed
- * layer, or a change of rules without yesterday's cache) never publishes an invalid one (second review of method 0.3).
+ * layer, or a change of rules without yesterday's cache) never publishes an invalid one.
  */
 const exploitantsAJour = (exploitants: readonly Exploitant[]): Exploitant[] =>
   exploitants.map((e) =>
@@ -318,7 +318,7 @@ function faits(
 const disjoints = <T>(a: Set<T>, b: Set<T>): boolean => [...a].every((x) => !b.has(x));
 
 /**
- * On a day of new rules, the moves that are certain whatever the rules (method § 7; chantier 7, G.2), layer by layer:
+ * On a day of new rules, the moves that are certain whatever the rules (method § 7), layer by layer:
  * every network of the published record is gone, none of its companies serves the layer any more, and yesterday,
  * classified with today's rules, already said what today says. The networks are facts of the IPtoASN table: the caller
  * asks for this only when the published state and today were read with the same copy of it.
@@ -512,7 +512,7 @@ export type Societe = {
   mere: string | null;
   paysMere: string | null;
   /**
-   * The seat that gives the category and the thread: the farther of its own and its parent's (ARRÊT 2); null when it
+   * The seat that gives the category and the thread: the farther of its own and its parent's; null when it
    * is not established (its parent unknown): no thread, though its category may be known.
    */
   paysRetenu: string | null;
@@ -547,7 +547,7 @@ export function index(
     demarches?: ReferentielDemarches;
     /**
      * The names the day's list set aside, every rule together (ListeReference.ecartes): a démarche's address among them
-     * is never published (the final review of the site: the day's rules decide, the fourth one suspended or not).
+     * is never published (the day's rules decide, the fourth one suspended or not).
      */
     nomsEcartes?: ReadonlySet<string>;
   },
@@ -571,7 +571,7 @@ export function index(
     for (const e of exploitants) {
       if (e.societe === null) continue;
       noter(parSociete, e.societe, d.domaine);
-      // The retained seat (ARRÊT 2: the farther of the company's and its parent's), and only when it is established: a
+      // The retained seat (the farther of the company's and its parent's), and only when it is established: a
       // company whose parent is unknown is never counted in a country (index/pays.json says where the retained seats are,
       // not where the operators are); an American subsidiary of a French group is filed under the United States.
       const pays = details.societes.get(e.societe)?.paysRetenu;
@@ -640,8 +640,8 @@ export function index(
  * what the edition says of it (never its marks) and, when the name of its address was measured that day, what serves
  * it: the state of its web name, its category, outside the EU or not, the level, the companies that serve it (their
  * keys, as index/exploitants.json names them) and its CDN. An address with no record that day: « mesure » null. An
- * address the method calls internal or technical is never published (docs/methode.md § 3: « ni mesurés ni affichés »;
- * the review of the démarches' page).
+ * address the method calls internal or technical is never published (docs/methode.md § 3: « ni mesurés ni
+ * affichés »).
  */
 export function indexDemarches(
   etat: Etat,
@@ -676,8 +676,7 @@ export function indexDemarches(
               ...(web.raison === undefined ? {} : { raison: web.raison }),
               societes: [...new Set(web.exploitants.flatMap((e) => (e.societe === null ? [] : [e.societe])))].sort(),
               cdn: web.cdn?.id ?? null,
-              // A record reduced or shortened that day: what it says is partial, as its Radiographie says (the review of
-              // the index).
+              // A record reduced or shortened that day: what it says is partial, as its Radiographie says.
               partiel: web.reduit === true || web.tronque === true,
             },
     };
@@ -733,7 +732,7 @@ export function chiffres(etat: Etat, methode: string, date: string, publiees: bo
   const repondent = domainesEtat.filter((d) => web(d)?.etat === "ok");
   const couche = (d: EnregistrementDomaine) => web(d) as EnregistrementNom;
   // A domain none of whose hosts answered (name servers, mail exchangers) is « does not answer », counted apart: out of
-  // the denominator, like a web name that does not answer (D.2 of chantier 4, method 0.4). A domain with no host at all
+  // the denominator, like a web name that does not answer (method 0.4). A domain with no host at all
   // stays in (undetermined, as before).
   // The reason is written before the hosts' lists are bounded (borner.ts): a list cut to its first hosts never says
   // « silent » for a layer whose later hosts answered. Without it (a record before the method 0.4), the list decides.

@@ -1,4 +1,4 @@
-// The English words of the open data's Table Schema (F.15 of chantier 4): the descriptions stay in French in
+// The English words of the open data's Table Schema: the descriptions stay in French in
 // `description`, and each field and each resource carries its English translation in `description_en`. One entry for
 // every field of pipeline/ouvertes.ts: a test refuses a field without its English description.
 

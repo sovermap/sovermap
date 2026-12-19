@@ -1,4 +1,4 @@
-// The detailed statement of who controls a company, in English (chantier 6, F.3). The referential keeps it in French
+// The detailed statement of who controls a company, in English. The referential keeps it in French
 // (referentiels/societes.json, « controle ») and the published data carry it as written; an English page says it in English,
 // nothing added and nothing changed to a figure, a date or the name of a source. Each entry holds the French statement it
 // translates: if the referential changes it, the English is no longer shown for it (the French is, marked as French) until it
@@ -35,7 +35,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "listed company, controlled by a family (members and holding companies): 81.33% of the capital and of the voting rights according to AMF notice 225C2113 of 12 December 2025",
   ],
   renater: ["groupement d'intérêt public, opérateur de l'État", "public interest group, operator of the French State"],
-  // The chantier 6, lots 12 and 13 (11/12/2026).
+  // Added on 11/12/2026.
   ozinvest: [
     "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés",
     "Individuals, managers of the Ozitem group, according to a fund that supported them",
@@ -333,7 +333,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "société de Jersey, mère ultime du groupe Claranet selon les administrateurs de Claranet Group Limited ; elle est contrôlée par des entités constituées au profit d'une famille (comptes de l'exercice clos le 30/06/2025)",
     "company of Jersey, ultimate parent of the Claranet group according to the directors of Claranet Group Limited; it is controlled by entities set up for the benefit of a family (accounts for the year ended 30 June 2025)",
   ],
-  // The chantier 7, lot 15 (14/12/2026).
+  // Added on 14/12/2026.
   "france-retail-holdings": [
     "holding luxembourgeoise ; au-dessus, des sociétés de détention contrôlées par une personne physique (document d'enregistrement universel 2024 de Casino)",
     "Luxembourg holding company; above it, holding companies controlled by an individual (Casino's 2024 universal registration document)",
@@ -350,7 +350,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "fonds conseillés par Permira (société de gestion) depuis 2024, selon Squarespace",
     "funds advised by Permira (a management company) since 2024, according to Squarespace",
   ],
-  // The chantier 7, lot 16 (14/12/2026).
+  // Added on 14/12/2026.
   "chevrillon-compagnie": [
     "personnes physiques : deux familles détiennent l'essentiel du capital, selon le Groupe Chevrillon",
     "individuals: two families hold most of the capital, according to Groupe Chevrillon",

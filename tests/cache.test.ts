@@ -1,4 +1,4 @@
-// Tests of the pages rendered on demand and of their shared cache (D.4; chantier 7, B.1): nothing behind a closed door;
+// Tests of the pages rendered on demand and of their shared cache (D.4): nothing behind a closed door;
 // behind an open door, kept by Vercel's CDN only, until the deployment that follows the next publication.
 import { describe, expect, it } from "vitest";
 import { A_LA_DEMANDE, CACHE_A_LA_DEMANDE, enTetesDeCache } from "@/lib/cache";

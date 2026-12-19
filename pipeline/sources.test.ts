@@ -108,7 +108,7 @@ describe("the polite downloader", () => {
     }
   });
 
-  describe("the bounds of a download (the security review of chantier 6)", () => {
+  describe("the bounds of a download", () => {
     // A downloader on a fake clock, whose fake fetch is given the requests it receives.
     const avec = (reponse: (url: string, init: RequestInit | undefined) => Response) => {
       let horloge = 0;
@@ -210,7 +210,7 @@ describe("the polite downloader", () => {
     }
   });
 
-  it("reads robots.txt once and gives requests asked at once one slot each, a second apart (the review of PR 18)", async () => {
+  it("reads robots.txt once and gives requests asked at once one slot each, a second apart", async () => {
     const appels: string[] = [];
     const attentes: number[] = [];
     const vraieDate = Date.now;

@@ -8,7 +8,7 @@ import { reponseIndisponible } from "@/lib/donnees/indisponible";
 // of its last confirmed change once the collection publishes it (docs/referencement.md), in French and in English with
 // their alternates (the English ones exist for that perimeter only: plan K). Absent until indexing opens (behind a
 // closed door, the door already answers 404); read from the day's index and shared an hour.
-// Prepared at build from the day's publication, then served by the CDN until the next one (chantier 7, B.1).
+// Prepared at build from the day's publication, then served by the CDN until the next one.
 export const dynamic = "force-static";
 
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });

@@ -176,7 +176,7 @@ export async function PageDepartement({ langue, params, searchParams }: PropsPag
             </tbody>
           </table>
         )}
-        {/* A group without a SIREN has no page: its name is not a link, and the note says why (the review of PR 22). */}
+        {/* A group without a SIREN has no page: its name is not a link, and the note says why. */}
         {fichier.groupements.some((g) => g.siren === null) ? <p className="releve-note">{t.sansSiren}</p> : null}
       </section>
       <p className="releve-note">{t.source}</p>

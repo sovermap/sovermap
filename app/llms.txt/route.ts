@@ -12,7 +12,7 @@ import { enConstruction, indexingOpen, origineDuSite } from "@/lib/site";
 // data by the functions the pages use, and shared an hour by the CDN like the sitemaps (D.4). Behind a closed door it
 // answers 404 like any other address (lib/porte.ts). When the day's data cannot be read, the file is served without
 // its figure, never kept (a read again at the next request): an AI that fetches it always gets the day's whole files.
-// Prepared at build from the day's publication, then served by the CDN until the next one (chantier 7, B.1).
+// Prepared at build from the day's publication, then served by the CDN until the next one.
 export const dynamic = "force-static";
 
 const CLES = ["jour", "domaines", "auMoins", "probable", "nonDetermine", "mereNonTrouvee"] as const;

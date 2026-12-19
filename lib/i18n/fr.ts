@@ -1,5 +1,5 @@
 // French dictionary: the one source of every text shown or read aloud by the site, metadata included. No text is
-// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English (decision D5, chantier T11; plan K)
+// written in a component: `npm run lint:design` refuses it (DESIGN.md §9). English (plan K)
 // follows this file key for key: lib/i18n/en.ts (tests/i18n-parite.test.ts). French typography: a non-breaking space
 // before « : ; ! ? » and inside « », compound names never split (DESIGN.md §6). The three sections that the browser
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
@@ -33,7 +33,7 @@ export const fr = {
   site: {
     name: "Sovermap",
     question: `Qui héberge l’État${NBSP}?`,
-    /** The home's visible heading: the name leads (chantier 6, H.1). */
+    /** The home's visible heading: the name leads. */
     titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
     description: `Sovermap relève chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français${NBSP}: société, maison mère et pays de leurs sièges.`,
     /** What Sovermap is, in one sentence: the same words on the About page, in the README, and in llms.txt. */
@@ -72,7 +72,7 @@ export const fr = {
       rechercher: "Rechercher",
       /** The breadcrumb's first crumb, on every page but the home page itself. */
       accueil: "Accueil",
-      /** The three families of the menu (chantier 5, F): what the site shows, how to read it, the data behind it. */
+      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
       familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
       ministeres: "Ministères",
       societes: "Sociétés",
@@ -192,7 +192,7 @@ export const fr = {
     echecs: {
       noms: "Noms en échec",
       parCode: "Par code",
-      /** The codes of a failure, in plain words: the codes themselves stay in the published data (chantier 6, F.4). */
+      /** The codes of a failure, in plain words: the codes themselves stay in the published data. */
       codes: {
         SERVFAIL: "Le serveur de noms n’a pas pu répondre",
         TIMEOUT: "Aucune réponse dans le temps prévu",
@@ -237,7 +237,7 @@ export const fr = {
   /** The Radiographie of a domain (D.2; spec R2, R3, R5): its layers, from the site to the country of a seat. */
   radiographie: {
     titre: (domaine: string) => `${domaine}${NBSP}: qui héberge ce site${NBSP}?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (domaine: string) => [`${domaine}${NBSP}: qui héberge ce site${NBSP}?`, domaine] as const,
     description: (domaine: string) =>
       `Qui héberge ${domaine}${NBSP}? Son réseau, sa société, sa maison mère et leurs pays de siège${NBSP}: chaque couche avec sa source et sa date.`,
@@ -469,7 +469,7 @@ export const fr = {
     colonnes: { societe: "Société ou organisme", siege: "Siège retenu", domaines: "Domaines servis" },
     /** The seat in the table's column, whose header already names it. */
     siegeCourt: (pays: string, categorie: string) => (pays === categorie ? pays : `${pays} · ${categorie}`),
-    /** The mark drawn before the seat in the list (chantier 6, F.6), and said in words to the readers who do not see it. */
+    /** The mark drawn before the seat in the list, and said in words to the readers who do not see it. */
     preuve: { trouvee: "siège retenu établi", sans: "maison mère non trouvée", inconnue: "siège non déterminé" },
     /** The same, under the seat on each line, with what the country is the country of. */
     preuveLigne: {
@@ -479,14 +479,14 @@ export const fr = {
     },
     legendePreuve: "Repères du siège",
     tris: { nom: "Nom", domaines: "Domaines servis" },
-    /** What the number of domains of each line counts (chantier 6, F.1). */
+    /** What the number of domains of each line counts. */
     baseListe: `Un domaine compte pour une société ou un organisme dès que son site, ses serveurs de noms ou son courriel passent par elle, quel que soit le niveau de confiance${NBSP}: un même domaine peut donc compter pour plusieurs d’entre eux.`,
     controleDetail: "Le détail et ses sources",
     controle: (texte: string) => `Contrôle${NBSP}: ${texte}`,
     controleDe: (nom: string, texte: string) => `Contrôle de ${nom}${NBSP}: ${texte}`,
     surtitre: "Exploitant",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) => [`${nom}${NBSP}: les sites publics servis`, nom] as const,
     /** A page of the list past the first: its number in its title (RGAA 8.6), never the first page's title twice. */
     titrePageSuite: (nom: string, p: number, n: number) =>
@@ -571,7 +571,7 @@ export const fr = {
      */
     surtitreService: "Administration centrale",
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) => [`${nom}${NBSP}: qui héberge ses sites${NBSP}?`, nom] as const,
     descriptionPage: (nom: string) =>
       `${abrege(nom, 45)}${NBSP}: l’hébergement de ses sites, la société ou l’organisme qui sert chacun d’eux, et le pays de son siège ou de celui de sa maison mère.`,
@@ -581,7 +581,7 @@ export const fr = {
     groupes: "Les domaines, par exploitant",
     sansSociete: "Exploitant non déterminé",
     ligne: (categorie: string, n: string) => `${categorie}${NBSP}: ${n}`,
-    /** « Who serves its sites, and from where »: one sentence, then the operators in a table (chantier 5, G; DESIGN.md §5). */
+    /** « Who serves its sites, and from where »: one sentence, then the operators in a table (DESIGN.md §5). */
     serveurs: {
       titre: "Qui sert ses sites, et d’où",
       colonnes: { exploitant: "Exploitant", siege: "Siège retenu", sites: "Sites", part: "Part" },
@@ -649,7 +649,7 @@ export const fr = {
     titrePage: (nom: string) => `${nom}${NBSP}: qui héberge les sites de ses collectivités${NBSP}?`,
     titreCommune: (nom: string) => `${nom}${NBSP}: qui héberge les sites de la commune${NBSP}?`,
     titreGroupement: (nom: string) => `${nom}${NBSP}: qui héberge ses sites${NBSP}?`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletRegion: (nom: string) =>
       [
         `${nom} (région)${NBSP}: qui héberge les sites de ses collectivités${NBSP}?`,
@@ -696,7 +696,7 @@ export const fr = {
       domaines: "Domaines",
     },
     aucun: "Aucun site rattaché à ce territoire ce jour-là.",
-    /** What a commune's page says first (chantier 8, E.1): how many sites, then how the retained seats divide. */
+    /** What a commune's page says first: how many sites, then how the retained seats divide. */
     resume: {
       sites: (n: number, texte: string) => (n === 1 ? "1 site mesuré" : `${texte} sites mesurés`),
       /** The sentence: « 3 sites mesurés. Siège retenu : 2 en France, 1 hors d’Europe. » */
@@ -710,7 +710,7 @@ export const fr = {
         "ne répond pas": (n: string) => `${n}${NBSP}${n === "1" ? "ne répond" : "ne répondent"} pas ce jour-là`,
       },
     },
-    /** The territories above a commune, as links (chantier 8, E.1). */
+    /** The territories above a commune, as links. */
     liens: {
       titre: "Voir aussi",
       departement: (nom: string) => `${nom} (département)`,
@@ -734,7 +734,7 @@ export const fr = {
     reglesChangees: `Ce jour n’est pas comparé à la veille${NBSP}: rien n’entre au journal.`,
     aucunDemenagement: `Une liste ou la méthode a changé ce jour-là${NBSP}: aucun déménagement sûr à signaler.`,
     seulsCertains: `Une liste ou la méthode a changé ce jour-là${NBSP}: seuls les déménagements sûrs sont montrés.`,
-    /** Said once at the top of the list: the days without a change are said in one sentence under it (chantier 8, E.1). */
+    /** Said once at the top of the list: the days without a change are said in one sentence under it. */
     noteJours: `Un jour où la méthode ou une liste change, le journal ne montre que les déménagements sûrs${NBSP}: un autre réseau et une autre société, vus deux jours de suite.`,
     autresJours: (n: number, texte: string) =>
       n === 1 ? "1 autre jour, sans changement à montrer." : `${texte}${NBSP}autres jours, sans changement à montrer.`,
@@ -748,7 +748,7 @@ export const fr = {
     titreJour: (date: string) => `Le journal du ${date}`,
     descriptionJour: (date: string) => `Les changements d’hébergement des sites publics, confirmés le ${date}.`,
     couches: { adresses: "Les adresses", serveursDeNoms: "Les serveurs de noms", messagerie: "La messagerie" },
-    /** One change said in a sentence (C.1 of chantier 5): who served, then who serves, with the seats' countries. */
+    /** One change said in a sentence: who served, then who serves, with the seats' countries. */
     phrase: {
       heberge: (qui: string) => `hébergé par ${qui}`,
       diffuse: (qui: string) => `diffusé par ${qui}`,
@@ -786,7 +786,7 @@ export const fr = {
   pays: {
     surtitre: "Pays du siège",
     titrePage: (nom: string) => `${nom}${NBSP}: les sites publics servis par les exploitants de ce pays`,
-    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show (chantier 6, F.2). */
+    /** The title of the tab, from the longest wording to the name alone: the first that fits the 70 characters the engines show. */
     ongletPage: (nom: string) =>
       [
         `${nom}${NBSP}: les sites publics servis par les exploitants de ce pays`,
@@ -802,7 +802,7 @@ export const fr = {
     societes: "Les exploitants",
     base: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par l’un de ces exploitants, quel que soit le niveau de confiance. Le chiffre de l’accueil est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     aucune: "Aucun exploitant dont le siège retenu est dans ce pays, ce jour-là.",
-    /** The companies tied to the country whose retained seat is elsewhere (chantier 8, E.1). */
+    /** The companies tied to the country whose retained seat is elsewhere. */
     liees: "Les exploitants liés à ce pays, dont le siège retenu est ailleurs",
     lieesNote: `Leur siège, ou celui de leur maison mère, est dans ce pays${NBSP}; le siège retenu est le plus éloigné des deux, donc un autre. Leurs domaines sont comptés dans l’autre pays.`,
     voirAussi: "Voir aussi",
@@ -810,7 +810,7 @@ export const fr = {
   /** The Atlas (D.2): the question, the headline figure and its neighbours, the globe and its table. */
   atlas: NAVIGATEUR_FR.atlas,
   /**
-   * The home page's way in (chantier 8, E.3 and H.2): three sentences that say what is measured, how, and why it matters,
+   * The home page's way in: three sentences that say what is measured, how, and why it matters,
    * with a link to the stakes and one to the method; and the main entrances, each in one short line.
    */
   accueil: {
@@ -854,7 +854,7 @@ export const fr = {
   filtreListe: NAVIGATEUR_FR.filtreListe,
   outilsTableau: NAVIGATEUR_FR.outilsTableau,
   /**
-   * The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): only
+   * The figure's history, a section of the Quality page (nothing on the home page): only
    * days measured with the same method and the same referentials, one bar for each, on a scale that starts at zero.
    */
   historique: {

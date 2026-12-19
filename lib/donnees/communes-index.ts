@@ -1,6 +1,6 @@
 // The answer of the communes' index route (app/(fr)/territoires/communes.json), once the door and the address are
-// checked: built from the day's département files, prepared at build and served by the CDN until the next publication
-// (chantier 7, B.1), like the search's index (lib/donnees/index-recherche.ts).
+// checked: built from the day's département files, prepared at build and served by the CDN until the next
+// publication, like the search's index (lib/donnees/index-recherche.ts).
 import "server-only";
 import { enConstruction } from "@/lib/site";
 import { cacheCommunes, communesEnJson } from "@/lib/territoires-recherche";

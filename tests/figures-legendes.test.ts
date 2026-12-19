@@ -1,6 +1,6 @@
 // Every figure with a caption is a group named by its caption (RGAA 4.1.2, test 1.9.1): role="group"
-// (or "figure") and an aria-label with the caption's words. The audit of 29/11/2026 found the maps of the territories and
-// the groups of a ministry's page (since replaced by a table) without them.
+// (or "figure") and an aria-label with the caption's words. The maps of the territories and
+// the groups of a ministry's page (since replaced by a table) once lacked them.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

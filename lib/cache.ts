@@ -1,5 +1,5 @@
-// The shared cache of the pages rendered on demand (D.4; plan § 11; chantier 7, B.1). Most pages are prepared at build
-// from the day's publication and need no rule (« Comparer deux ministères » too, one page for each pair: chantier 8, D.2).
+// The shared cache of the pages rendered on demand (D.4; plan § 11). Most pages are prepared at build
+// from the day's publication and need no rule (« Comparer deux ministères » too, one page for each pair).
 // The others — the many domains, communes, groups of communes, companies and territories — are rendered at their first visit, then kept by Vercel's CDN until the next
 // publication: the deployment's workflow makes a new deployment after each one (.github/workflows/deploiement.yml), and
 // a new deployment starts with an empty CDN cache (checked on 14/12/2026). So a visit costs no function invocation and

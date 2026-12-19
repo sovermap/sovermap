@@ -23,7 +23,7 @@ export function FiltreListe({ liste, langue }: { liste: string; langue: Langue }
   const pret = useSyncExternalStore(abonner, enNavigateur, surLeServeur);
   const [etat, setEtat] = useState({ texte: "", affiches: 0, total: 0 });
   // The items are hidden on the server-rendered elements themselves: when the list changes (a view, a page) React may keep
-  // an item that both lists hold, and would never clear an attribute it did not set (the fresh review of PR 47).
+  // an item that both lists hold, and would never clear an attribute it did not set.
   useEffect(
     () => () => {
       reafficher(Array.from(document.getElementById(liste)?.children ?? []) as HTMLElement[]);

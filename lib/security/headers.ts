@@ -6,7 +6,7 @@ export type HeaderEntry = { key: string; value: string };
 export type SecurityHeaderOptions = {
   /** `next dev` needs eval (React refresh) and a websocket (HMR): allowed in development only. */
   development: boolean;
-  /** Search engines may index the site only when SITE_INDEXING is "open" (at launch, on the owner's decision). */
+  /** Search engines may index the site only when SITE_INDEXING is "open" (at launch). */
   indexing: boolean;
   /** The production door is open (SITE_PUBLIC is "open", at launch): HSTS then covers the subdomains too. */
   open: boolean;

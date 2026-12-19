@@ -1,6 +1,6 @@
 // When may a pull request's trial measure? Never while a day's collection runs, nor around the time one starts (03:17
 // and 09:47 UTC): two measurements at once would double the questions to the shared servers, and a trial
-// never takes the place of a day's measurement (the code review of PR 6, finding 5).
+// never takes the place of a day's measurement.
 
 /** The day's collections are scheduled at these minutes of the UTC day (collecte.yml): 03:17, 09:47 and 15:17. */
 export const DEPARTS_MINUTES = [3 * 60 + 17, 9 * 60 + 47, 15 * 60 + 17];
@@ -13,7 +13,7 @@ export const DEPARTS_MINUTES = [3 * 60 + 17, 9 * 60 + 47, 15 * 60 + 17];
 export const MARGE_AVANT_MINUTES = 100;
 /**
  * GitHub may start a scheduled run late (1 h 38 on 22/11/2026), and the run created late is not seen yet: no trial
- * starts within 120 minutes after a scheduled time (the review of 22/11/2026).
+ * starts within 120 minutes after a scheduled time.
  */
 export const MARGE_APRES_MINUTES = 120;
 

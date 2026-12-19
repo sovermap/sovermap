@@ -5,7 +5,7 @@ name: Rejeu
 # git. The result is one file, rejeu/historique-rejoue.json in the « donnees » branch, replaced as a whole when it changes, with
 # its own checksum; no file of a published day is ever touched (the collection keeps this folder, collecte.yml).
 # It runs only from 12:00 UTC to midnight, the collection's hours (the clock starts it at 00:00 UTC, about 05:00 when all goes
-# well, later after a failure) being left alone (chantier 6, B.3: never able to block, delay or cancel a collection), and
+# well, later after a failure) being left alone (never able to block, delay or cancel a collection), and
 # never while a collection runs or waits (checked when it starts and again before it writes): it has its own group, so that it can never take
 # the place of a collection waiting in the collection's group. It writes « donnees » in the same group as the collection and
 # the local directory's publication (donnees-ecriture): one writer at a time.

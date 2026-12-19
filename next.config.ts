@@ -8,7 +8,7 @@ import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
-  // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA (the review of the first commit).
+  // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA.
   // With it, the commit of the data the pages were prepared from ("" outside the deployment's workflow).
   env: { SOVERMAP_VERSION: servedVersion(), SOVERMAP_REVISION: revisionDonnees() },
   poweredByHeader: false,
@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
       ...enTetesDeCache(),
     ];
   },
-  // The pages merged into another (chantier 5, F): a permanent redirect each, behind an open door only.
+  // The pages merged into another: a permanent redirect each, behind an open door only.
   async redirects() {
     return redirections();
   },

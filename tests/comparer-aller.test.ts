@@ -1,4 +1,4 @@
-// The answer that sends two ministries to the page of their pair (chantier 8, D.2): it reads no data, puts the pair in the
+// The answer that sends two ministries to the page of their pair: it reads no data, puts the pair in the
 // order of its page, and sends back nothing but addresses written as a ministry's.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { reponseAller } from "@/lib/comparer-aller";

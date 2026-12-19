@@ -108,7 +108,7 @@ describe("the bounds of a record", () => {
     expect(b.tronque).toBeUndefined();
   });
 
-  describe("a shortened record keeps the reason why a layer is undetermined (chantier 6, C.4)", () => {
+  describe("a shortened record keeps the reason why a layer is undetermined", () => {
     const sansSociete = {
       ...hoteLong(29),
       hote: "ns-inconnu.example",

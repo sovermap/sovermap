@@ -1,4 +1,4 @@
-// A page shows itself whole (chantier 7, E.2): the browser paints nothing until it has read the page down to its end
+// A page shows itself whole: the browser paints nothing until it has read the page down to its end
 // (`rel="expect"`, in the head), instead of the header first and the rest a moment later. Where a browser does not know
 // it, the page paints as before. Proven by e2e-site/arrivee.spec.ts.
 const FIN = "fin-de-page";

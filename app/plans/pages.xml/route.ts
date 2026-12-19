@@ -13,7 +13,7 @@ import { reponseIndisponible } from "@/lib/donnees/indisponible";
 // serve at least one domain; never a page the indexing policy keeps out (docs/referencement.md). Each in French and in
 // English, with their alternates (plan K). Absent until indexing opens (behind a closed door, the door already answers
 // 404); read from the day's data and shared an hour.
-// Prepared at build from the day's publication, then served by the CDN until the next one (chantier 7, B.1).
+// Prepared at build from the day's publication, then served by the CDN until the next one.
 export const dynamic = "force-static";
 
 const ABSENT = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -39,7 +39,7 @@ export async function GET(): Promise<Response> {
   const territoires = luTerritoires.statut === "ok" ? lireIndexTerritoires(luTerritoires.donnees) : null;
   if (luTerritoires.statut === "ok" && territoires === null) return reponseIndisponible();
   // The démarches' page, once their index is published (C.8, D.2); an index published but unreadable, or that does not
-  // read as one, is an error: never a page in the plan that answers an error (the review of the démarches' page).
+  // read as one, is an error: never a page in the plan that answers an error.
   if (luDemarches.statut !== "ok" && luDemarches.statut !== "absent") return reponseIndisponible();
   if (luDemarches.statut === "ok" && lireIndexDemarches(luDemarches.donnees) === null) return reponseIndisponible();
   const adresses: AdressePlan[] = [
@@ -65,7 +65,7 @@ export async function GET(): Promise<Response> {
     { chemin: "/donnees" },
     // Never the legal notices, which name the publisher: out of the indexes (lib/textes.ts).
     // Each with the day of its text's last revision (its French and English versions share it: tests/i18n-parite.test.ts),
-    // so that IndexNow sends a text page the evening after it changes, new pages of answers included (chantier 4, G.3).
+    // so that IndexNow sends a text page the evening after it changes, new pages of answers included.
     ...PAGES_DE_TEXTE.filter((p) => p.horsIndex !== true).map((p) => ({ chemin: p.chemin, date: p.revision })),
   ];
   return new Response(plan(origineDuSite(), adresses, true), {

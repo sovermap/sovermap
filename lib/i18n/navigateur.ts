@@ -43,7 +43,7 @@ export const NAVIGATEUR_FR = {
     messagerie: (pourcent: string, domaines: string) =>
       `Messagerie${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
     tableau: "Les pays des sièges, en tableau",
-    /** What the table's numbers count, above it (chantier 6, F.1): wider than the headline figure, which it must not be read as. */
+    /** What the table's numbers count, above it: wider than the headline figure, which it must not be read as. */
     tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays, quel que soit le niveau de confiance${NBSP}: un même domaine peut donc compter pour plusieurs pays. Le chiffre du haut est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
     colonnes: {
       pays: "Pays du siège",
@@ -85,7 +85,7 @@ export const NAVIGATEUR_FR = {
       `${n === 1 ? "1 domaine affiché" : `${n}${NBSP}domaines affichés`} sur${NBSP}${total}`,
     aucun: (texte: string) => `Aucun domaine ne contient «${NBSP}${texte}${NBSP}» sur cette page.`,
   },
-  /** The tools of a long table (chantier 6, F.5, F.6): a search of its rows and a choice of sort. */
+  /** The tools of a long table: a search of its rows and a choice of sort. */
   outilsTableau: {
     libelle: "Chercher dans le tableau",
     aide: `Cherche parmi les lignes du tableau, sans rien envoyer${NBSP}: il est tout entier sur cette page.`,

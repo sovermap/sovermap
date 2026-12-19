@@ -1,4 +1,4 @@
-// Chantier 8, D.1: once the home page shows, nothing in it moves, jumps or redraws itself. The browser's frames are
+// Once the home page shows, nothing in it moves, jumps or redraws itself. The browser's frames are
 // recorded (Chromium's protocol, so Chromium only) from the page's first image to at least five seconds in, the 3D having
 // taken over, and nobody having touched the globe. Between two frames the picture may change by the takeover of the 3D
 // (the rim of the sphere), never by a step of the lines. That step, twenty thousand pixels on a computer, was the live

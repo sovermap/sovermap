@@ -8,7 +8,7 @@ import type { Categorie, Niveau } from "./radiographie";
 
 /** The state of a name, as the collection publishes it (pipeline/mesure.ts): never another word. */
 export type EtatNom = Etat;
-/** Every state, checked by the type: a state added to the collection must be added here (the final review). */
+/** Every state, checked by the type: a state added to the collection must be added here. */
 const ETATS_CONNUS: Record<EtatNom, true> = { ok: true, nxdomain: true, nodata: true, echec: true };
 const ETATS = Object.keys(ETATS_CONNUS) as EtatNom[];
 
@@ -87,7 +87,7 @@ function mesureDe(v: unknown): MesureDemarche | null {
  * index/demarches.json, checked: an entry that is not a démarche is left out; the most used first (the edition's
  * total volume; a démarche the edition gives no volume comes after), then in the alphabetical order of their names. An
  * address the method calls internal or technical is never published in the index: the collection decides it, with the
- * day's rules (docs/methode.md § 3: « ni mesurés ni affichés »; the final review: the site never guesses it again).
+ * day's rules (docs/methode.md § 3: « ni mesurés ni affichés »; the site never guesses it again).
  */
 export function lireIndexDemarches(valeur: unknown): IndexDemarches | null {
   const racine = objet(valeur);

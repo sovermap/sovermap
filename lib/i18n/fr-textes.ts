@@ -6,17 +6,17 @@ import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 
 const NBSP = " ";
-/** The pages of answers (the frequently asked questions, « Citer Sovermap »; chantier 4, G.2) and the site map that lists them. */
+/** The pages of answers (the frequently asked questions, « Citer Sovermap ») and the site map that lists them. */
 const REVISION_G = "2026-12-04";
-/** The pages that chantier 5 changed: the reading dates, the versions and the working files left them (E.3). */
+/** The pages from which the reading dates and the versions were taken off. */
 const REVISION_C5 = "2026-12-08";
 const REVISION_C8 = "2026-12-17";
-/** The privacy and legal pages, corrected on 14/12/2026 (chantier 7, J.4). */
+/** The privacy and legal pages, corrected on 14/12/2026. */
 const REVISION_C7 = "2026-12-14";
 
 /**
  * French typography for a text written with plain spaces: a non-breaking space before « : ; ! ? », inside « », and
- * between the groups of a number (1 900); and, after the fresh review of E.11, before « % », after « n° » and « § »,
+ * between the groups of a number (1 900); and before « % », after « n° » and « § »,
  * inside a date (21 juin), between a standard and its version (WCAG 2.2) and between a number and its unit or its noun
  * (200 lignes). Applied to every text of every page, so that none can miss it.
  */
@@ -230,7 +230,7 @@ export const corrections: PageDeTexte = soignee({
   revision: REVISION_C5,
 });
 
-/** The glossary: a section of the page of the questions since chantier 5 (F), a page of its own before. */
+/** The glossary: a section of the page of the questions since chantier 5, a page of its own before. */
 const SECTION_GLOSSAIRE: Section = {
   titre: "Glossaire",
   ancre: "glossaire",
@@ -746,7 +746,7 @@ export const pourquoi: PageDeTexte = soignee({
   revision: REVISION_C8,
 });
 
-/** The credits: sections of the page of the sources since chantier 5 (F), a page of its own before. */
+/** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
 const SECTIONS_CREDITS: readonly Section[] = [
   {
     titre: "Crédits",
@@ -1044,7 +1044,7 @@ export const methode: PageDeTexte = soignee({
   sources: [
     ["La méthode détaillée, dans le dépôt public de Sovermap."],
   ],
-  // The page's last change: chantier 5 (its texts; method 0.5, of 08/12/2026).
+  // The page's last change (its texts; method 0.5, of 08/12/2026).
   revision: REVISION_C5,
 });
 
@@ -1192,9 +1192,8 @@ export const confidentialite: PageDeTexte = soignee({
     ],
   ],
   // 30/11/2026: what Vercel's documents say of the logs (its terms let it also use them for its own account, under its
-  // privacy policy; none gives a retention period; the two reviews of PR 11). 01/12/2026: the publisher named on the
-  // legal notices; Brevo, read that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the
-  // page).
+  // privacy policy; none gives a retention period). 01/12/2026: the publisher named on the legal notices; Brevo, read
+  // that day. 03/12/2026: rule 0.7 (the firewall's settings and the plan's budget leave the page).
   revision: REVISION_C7,
 });
 
@@ -1434,7 +1433,7 @@ export const planDuSite: PageDeTexte = soignee({
 });
 
 /**
- * The frequently asked questions (chantier 4, G.2): the questions people ask about who hosts the State's websites, each
+ * The frequently asked questions: the questions people ask about who hosts the State's websites, each
  * answered in a few sentences, with the day's figure when one answers it (a « donnee » segment, read from the data when
  * the page is rendered: never written by hand) and the page that shows it. The list of its questions is its first
  * section, each question a section of its own with an anchor.
@@ -1845,7 +1844,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
 });
 
 /**
- * « Citer Sovermap » (chantier 4, G.4): the forms of citation that the open files and the pages already carry, gathered
+ * « Citer Sovermap »: the forms of citation that the open files and the pages already carry, gathered
  * and linked: the reference of the day's state (etat.json's own, a « donnee » segment), the site, a page, a figure.
  */
 export const citer: PageDeTexte = soignee({

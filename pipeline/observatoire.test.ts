@@ -104,7 +104,7 @@ describe("the reading of the Observatoire (C.8)", () => {
     expect(() => demarchesDe(lignesOds(sansAdresse).lignes, SUFFIXES)).toThrow(/URL Démarche/);
   });
 
-  it("expands repeated empty cells before a column, and reads numeric references (the review of C.8)", () => {
+  it("expands repeated empty cells before a column, and reads numeric references", () => {
     // Two marks in the headers, two empty cells written as one repeated cell in the row: the address is read in its
     // own column only if the repetition is expanded.
     const contenu = CONTENU.replace(

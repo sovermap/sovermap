@@ -1,4 +1,4 @@
-// /llms-full.txt (the llms.txt convention, https://llmstxt.org; chantier 6, H.4): the main pages of the site in ONE text,
+// /llms-full.txt (the llms.txt convention, https://llmstxt.org): the main pages of the site in ONE text,
 // French first, then English, for an assistant that reads a single file rather than the pages one by one. Pure and
 // static: it is built once at build time from the same words as the pages (lib/i18n/*-textes.ts, *-donnees.ts), never
 // written twice, and it holds no figure of the day (a figure of the day is a sentence's piece read from the data when

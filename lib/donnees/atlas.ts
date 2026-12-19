@@ -19,7 +19,7 @@ export type Chiffre = {
 };
 /**
  * The day's figures. Their « en préparation » warning is never shown: once the site is open, it would be false; behind
- * a closed door, no page shows them (the fresh review of the opening's branch, 01/12/2026).
+ * a closed door, no page shows them.
  */
 export type Chiffres = {
   chiffreTitre: Chiffre;

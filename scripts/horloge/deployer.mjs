@@ -55,7 +55,7 @@ const appel = async (methode, chemin, corps) => {
   return { code: r.status, ok: j?.success === true, erreurs: (j?.errors ?? []).map((e) => e.code).join(", ") };
 };
 
-// The clock is deployed from « main » only (chantier 6, B.3; the rule is in garde-main.mjs). A pause sends no code and
+// The clock is deployed from « main » only (the rule is in garde-main.mjs). A pause sends no code and
 // needs no guard. Run it from the root of the repository: the paths below are relative to it.
 if (!pause) {
   const git = (...arguments_) =>

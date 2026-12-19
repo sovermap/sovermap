@@ -49,7 +49,7 @@ const obtenir = (adresse: string, entetes?: Record<string, string>) => telecharg
 const fichiers = await copieCourante(obtenir);
 const cheminPubliee = o.donnees === undefined ? null : path.join(o.donnees, "territoires", "annuaire", "copie.json");
 // Read back and checked. An unreadable description never opens the guard of 10 % (a truncated copy would then replace
-// the good one): the copy is refused, unless a person who checked it accepts it (the review of PR 18).
+// the good one): the copy is refused, unless a person who checked it accepts it.
 const publiee =
   cheminPubliee !== null && existsSync(cheminPubliee) ? lireCopieAnnuaire(readFileSync(cheminPubliee, "utf8")) : null;
 if (cheminPubliee !== null && existsSync(cheminPubliee) && publiee === null) {

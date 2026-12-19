@@ -7,7 +7,7 @@ import { chargerRecherche, type Recherche, rechercheChargee } from "./charger-re
 import { IconeRecherche } from "./Icones";
 
 /**
- * The search of the header (chantier 8, menu, proposal A): a button that opens the site's own search in a panel under
+ * The search of the header: a button that opens the site's own search in a panel under
  * the bar, the field focused. The panel is shown whole, once the search's code is there (it is fetched when the button
  * is hovered, focused or touched, so that it is nearly always there at the click): never an empty box that fills later.
  * Escape and a click elsewhere close it, the focus goes back to the button, and nothing else moves. Opening a menu

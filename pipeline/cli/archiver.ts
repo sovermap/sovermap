@@ -67,7 +67,7 @@ function principal(): void {
   // A record held back by the hysteresis (an earlier day's content) gets none either (pipeline/archive.ts).
   const adresses = (n: EnregistrementNom) => adressesExactes(n, exactes.get(n.nom));
   // The archive cites its own Release (pipeline/citer.ts); « en préparation » until the door of the site opens, and
-  // whenever the state it holds was assembled before (its own « statut »: the third fresh review of the opening).
+  // whenever the state it holds was assembled before (its own « statut »).
   const publiees = archivePubliee(process.env, etat.statut);
   const citer = referenceArchive(mois, etat.date);
   const avertissement = AVERTISSEMENT_ARCHIVE;

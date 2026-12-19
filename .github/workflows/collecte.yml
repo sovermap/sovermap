@@ -51,9 +51,9 @@ env:
   PORTE: ${{ vars.PORTE }}
 
 jobs:
-  # Is today already done? (The run of 09:47 UTC then does nothing.) A trial runs only the code of this repository's own
-  # branches: a pull request from a fork never runs on the project's machines, under its agent (the fresh audit of the
-  # whole site, G.9). The trial's other jobs need this one; the rest never run on a pull request.
+  # Is today already done? (The run of 09:47 UTC then does nothing.) A trial runs only the code of this repository's
+  # own branches: a pull request from a fork never runs on the project's machines, under its agent. The trial's other
+  # jobs need this one; the rest never run on a pull request.
   jour:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
@@ -136,7 +136,7 @@ jobs:
             # Only the second half is left: its own starts decide (three at most, 40 minutes apart, none after 18:30 UTC). A
             # second half lasts up to two hours and the clock starts again three hours after a run began: a gap of 150
             # minutes counted from the mark of the second half (laid about 130 minutes into its run) refused the very start
-            # the clock gives (the fresh review of the pull request 37). Two halves never run at once (the group below).
+            # the clock gives. Two halves never run at once (the group below).
             moities=$(gh cache list --repo "$REPO" --ref refs/heads/main --key "collecte-commencee-$DATE-moitie2-" --json key,createdAt --jq '.')
             commencees2=$(printf '%s' "$moities" | jq 'length')
             derniere2=$(printf '%s' "$moities" | jq -r 'map(.createdAt) | max // ""')
@@ -163,11 +163,11 @@ jobs:
     if: needs.jour.outputs.faite != 'true' && needs.jour.outputs.reprise1 == ''
     runs-on: ubuntu-24.04
     # A day's half counts its time limits from its job's start (DEBUT_TACHE, below: the wait for a trial and the
-    # preparation included), and its job keeps 30 minutes past them for the domains still open and the files (the
-    # reviews of B.8). A trial's half counts them from the start of its measurement, so that the first half's downloads
-    # never eat its first pass; its job keeps room for the preparation, the downloads (a few minutes) and its domains
-    # still open (up to 20 minutes on a hard day, trap 67). A trial is capped: its three jobs end within 100 minutes (it
-    # never runs into a day's collection: pipeline/creneau.ts counts on it).
+    # preparation included), and its job keeps 30 minutes past them for the domains still open and the files. A
+    # trial's half counts them from the start of its measurement, so that the first half's downloads never eat its
+    # first pass; its job keeps room for the preparation, the downloads (a few minutes) and its domains still open (up
+    # to 20 minutes on a hard day, trap 67). A trial is capped: its three jobs end within 100 minutes (it never runs
+    # into a day's collection: pipeline/creneau.ts counts on it).
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
     # One measurement at a time of each kind, both halves included: a trial never takes the place of a day's waiting
     # measurement (GitHub keeps one waiting job per group). A trial never measures during, or around the start of, a
@@ -398,11 +398,11 @@ jobs:
           docker logs knot 2>&1 | grep -v -E "querying:|@'|#[0-9]{5}" | tail -n 20 || true
           docker rm -f knot > /dev/null 2>&1 || true
       # What the next jobs need of the first half goes through the Actions cache, under this run's own key, like
-      # yesterday's, never in an artifact, which any GitHub account may download from a public repository (the reviews
-      # of B.8): the sources themselves (RIS's dumps, the RIPE's files, the DILA's zip, the CDNs' lists: never
-      # republished, docs/sources.md; never downloaded twice a day), the day's context, and the half's measurement (it
-      # names the busiest servers by their address, and third parties' zones). actions/cache/save never fails its step:
-      # the entry is read back, or the next jobs never start.
+      # yesterday's, never in an artifact, which any GitHub account may download from a public repository: the sources
+      # themselves (RIS's dumps, the RIPE's files, the DILA's zip, the CDNs' lists: never republished,
+      # docs/sources.md; never downloaded twice a day), the day's context, and the half's measurement (it names the
+      # busiest servers by their address, and third parties' zones). actions/cache/save never fails its step: the
+      # entry is read back, or the next jobs never start.
       - if: steps.collecte.outputs.arret != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -447,7 +447,7 @@ jobs:
     if: "!cancelled() && needs.jour.result == 'success' && needs.jour.outputs.faite != 'true' && ((needs.mesurer-1.result == 'success' && needs.mesurer-1.outputs.arret == 'false') || (needs.mesurer-1.result == 'skipped' && needs.jour.outputs.reprise1 != ''))"
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 45 || 180 }}
-    # The first half's queue (the review of B.8): another trial's first half never measures at the same time as this one.
+    # The first half's queue: another trial's first half never measures at the same time as this one.
     concurrency:
       group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}
       cancel-in-progress: false
@@ -829,7 +829,7 @@ jobs:
         run: |
           tar -czf ../donnees-courant.tar.gz --exclude=.git .
           # The Release says what the day's state it carries says of itself (its etat.json, written by the assembling
-          # job: pipeline/citer.ts), never what PORTE says now (the two fresh reviews of the opening's branch): published,
+          # job: pipeline/citer.ts), never what PORTE says now: published,
           # with the reference to cite, or « en préparation ». Its flag, title and notes are set again each day: a Release
           # made before the opening never stays « en préparation » after it.
           statut="$(jq -r '.statut // empty' etat.json)"
@@ -881,7 +881,7 @@ jobs:
           subject-path: collecte/ouvertes/*
 
   # A published day closes the issue « Collecte bloquée » of an earlier day, if one is open: the next blocked day opens a
-  # new one, with its e-mail (the fresh review).
+  # new one, with its e-mail.
   debloquer:
     needs: publier
     if: needs.publier.result == 'success'
@@ -1187,8 +1187,8 @@ jobs:
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
           # Every blocked collection sends its e-mail (job « alerte »), a new issue or a comment: each is a day that may
-          # still be saved before 18:30 UTC (the fresh review). A new issue is locked: only the robot comments it. An app
-          # cannot comment a locked issue (the second fresh review): unlocked for the comment, locked again after; the
+          # still be saved before 18:30 UTC. A new issue is locked: only the robot comments it. An app
+          # cannot comment a locked issue: unlocked for the comment, locked again after; the
           # e-mail goes even if the comment fails. The lock is checked: a lock that fails twice leaves the issue open to
           # anyone's words, which an ::error:: says (the run ends in red anyway, below; G.9).
           verrouiller() {

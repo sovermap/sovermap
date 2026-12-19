@@ -4,7 +4,7 @@ name: Fraîcheur
 # hours old, the issue « Collecte en retard » is opened, or commented when it is already open; once a collection is
 # fresh again, the issue is closed. A manual run in trial mode opens it whatever the age and says so.
 # Before the first collection is published, nothing is checked.
-# The job « retard-du-jour » (chantier 6, B.2) is the day's delay: the clock starts it at 08:00 and at 12:00 UTC.
+# The job « retard-du-jour » is the day's delay: the clock starts it at 08:00 and at 12:00 UTC.
 # If GitHub disables this workflow after 60 days without activity, each collection's job « entretien » enables it
 # again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
@@ -74,14 +74,14 @@ jobs:
               echo
               echo "Le site sert l'état publié le plus récent, avec sa date. Exécution n° $RUN (Actions › Fraîcheur)."
             } > corps.md
-            # Our issues are locked, and an app cannot comment a locked issue (the second fresh review): unlocked for
+            # Our issues are locked, and an app cannot comment a locked issue: unlocked for
             # the comment, locked again after.
             if [ -n "$n" ]; then
               gh issue unlock "$n" --repo "$REPO" > /dev/null 2>&1 || true
               gh issue comment "$n" --repo "$REPO" --body-file corps.md || echo "::warning::L'issue n° $n n'a pas pu être commentée."
             else
               # A new issue sends its e-mail (job « alerte »): its number, from the address gh prints. It is locked: only
-              # the robot comments it (the fresh review of chantier 3).
+              # the robot comments it.
               adresse=$(gh issue create --repo "$REPO" --title "$titre" --body-file corps.md)
               n="${adresse##*/}"
               echo "nouvelle=$n" >> "$GITHUB_OUTPUT"
@@ -94,7 +94,7 @@ jobs:
             verrouiller "$n"
           fi
 
-  # The day's delay (chantier 6, B.2): the clock (horloge/) starts this workflow at 08:00 and at 12:00 UTC when the day is
+  # The day's delay: the clock (horloge/) starts this workflow at 08:00 and at 12:00 UTC when the day is
   # not published, with the input « etape »; it then writes one line in the issue « Collecte du jour en retard » (opened
   # when it is not, locked after each line, like the other issues of the robots). No e-mail from here: the clock writes
   # its own at 12:00. Run by the schedule (every 6 hours, no input), it only closes the issue once the day is published.

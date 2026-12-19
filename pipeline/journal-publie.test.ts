@@ -1,4 +1,4 @@
-// C.1 of chantier 5: every published day of the journal stays listed in the state of the day. Made-up files, in a
+// Every published day of the journal stays listed in the state of the day. Made-up files, in a
 // temporary folder removed afterwards.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

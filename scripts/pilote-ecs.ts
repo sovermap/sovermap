@@ -1,10 +1,10 @@
-// The measurement point's pilot, run once on GitHub's runners by its own workflow
-// (.github/workflows/pilote-ecs.yml), never on the owner's PC. It reads the published state (the « donnees » branch),
-// the IPtoASN copy and the referentials, downloads the CDNs' official ranges as the collection does (card 27), then
-// asks Google Public DNS's JSON API (card 15, control only) for the A records of each drawn web name, once per
-// explicit client subnet (France, United States), through the project's polite downloader (robots.txt first, one
-// question a second at most, 15 seconds at most each). It writes its report even when it stops early, and prints
-// counts only (the job's log is public: no company, no address).
+// The measurement point's pilot, run once on GitHub's runners by its own workflow (.github/workflows/pilote-ecs.yml),
+// never on a personal computer. It reads the published state (the « donnees » branch), the IPtoASN copy and the
+// referentials, downloads the CDNs' official ranges as the collection does (card 27), then asks Google Public DNS's
+// JSON API (card 15, control only) for the A records of each drawn web name, once per explicit client subnet (France,
+// United States), through the project's polite downloader (robots.txt first, one question a second at most, 15
+// seconds at most each). It writes its report even when it stops early, and prints counts only (the job's log is
+// public: no company, no address).
 //   npx tsx scripts/pilote-ecs.ts --donnees <dir> --iptoasn <ip2asn-combined-*.tsv.gz> --sortie <report.json>
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

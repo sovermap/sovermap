@@ -74,7 +74,7 @@ export type OptionsCollecte = {
   echeance?: number;
   /**
    * No task of a retry pass starts after this moment: what is left keeps its failure, and the job always ends in time
-   * (the review of 22/11/2026: a retry that started late had no end).
+   * (a retry that started late had no end).
    */
   finReprises?: number;
   /**
@@ -99,12 +99,12 @@ export type OptionsCollecte = {
   arret: { fenetre: number; part: number; pauseMs: number; depassements: number; pausesMax: number };
   /**
    * The emergency stop's counts already taken that day (B.8: the second half starts from the first's, so that the day
-   * has `pausesMax` pauses and `depassements` breaches in a row, as one job had; the review of B.8).
+   * has `pausesMax` pauses and `depassements` breaches in a row, as one job had).
    */
   urgenceDuJour?: UrgenceDuJour;
   /**
    * The name servers and mail exchangers the first half already measured that day (B.8): one that answered is never
-   * asked again (a host serves domains of both halves; the review of B.8), one that failed is asked again.
+   * asked again (a host serves domains of both halves), one that failed is asked again.
    */
   hotesConnus?: ReadonlyMap<string, MesureNom>;
   /** The web name of a domain, for the emergency stop's count. */
@@ -277,8 +277,7 @@ const CRENEAUX_MAX = 5;
  * first question of one of its names, 12 s each, until the client gives up). The cap holds in the first pass only: the
  * retries are made mostly of such zones, and with it a retry of a few hundred of them would last most of an hour. After
  * a first pass when a registry's servers answered badly, the retries reopen its zones at the pace and under the brake
- * only, as before this cap; a decision by registry, from the counts the job's log now gives, may come later (the three
- * reviews of 22/11/2026).
+ * only, as before this cap; a decision by registry, from the counts the job's log now gives, may come later.
  */
 export const PARENT_EN_VOL = 8;
 // (Kept at 8 on 04/12/2026, F.6: with a mean hold of about 2.8 s a place (the answer of the child zone's servers, and the
@@ -290,9 +289,9 @@ export const PARENT_EN_VOL = 8;
  */
 const AMPLIFICATION_PERMISE = 1.6;
 /**
- * The most instants of a server's pace one of our questions may take (chantier 4, B.2: the cap was 6, and a zone whose
- * resolver asks 12 DNSKEY questions for each of ours was held to ten a second on average, with bursts of 24 to 32 when
- * its two questions in flight met). 16 instants at 5 a second keep a question that costs 12 under 10 a second.
+ * The most instants of a server's pace one of our questions may take (the cap was 6, and a zone whose resolver asks 12
+ * DNSKEY questions for each of ours was held to ten a second on average, with bursts of 24 to 32 when its two
+ * questions in flight met). 16 instants at 5 a second keep a question that costs 12 under 10 a second.
  */
 const POIDS_MAX = 16;
 /** From this cost per question of ours (what the logs measured for the zone), a zone has one question in flight at a time. */
@@ -1041,8 +1040,8 @@ export async function collecter(
           file.length = 0;
           break;
         }
-        // The wall clock, like `echeance` (the review of PR 20: the measuring clock counts from the process's start, and
-        // compared with a date it never cut anything).
+        // The wall clock, like `echeance` (the measuring clock counts from the process's start, and compared with a date
+        // it never cut anything).
         if (fin !== undefined && Date.now() >= fin.a) {
           if (laissees === 0) {
             laissees = file.length + 1;
@@ -1086,9 +1085,9 @@ export async function collecter(
   const laisseesPremierePasse = await passe(
     ordreUnites.map((unite) => async () => {
       // The emergency pause: a domain whose turn comes during it waits for its end, then takes a slot of the domains'
-      // pace again; after a stop, none opens. Only a domain opened after the last pause counts for the stop.
-      // A trial's deadline: a domain whose task was taken before it never opens after it (the review of PR 25: the
-      // tasks in flight would otherwise open hundreds of domains past it), nor waits for a slot of the pace after it.
+      // pace again; after a stop, none opens. Only a domain opened after the last pause counts for the stop. A
+      // trial's deadline: a domain whose task was taken before it never opens after it (the tasks in flight would
+      // otherwise open hundreds of domains past it), nor waits for a slot of the pace after it.
       const passee = () => options.finPremierePasse !== undefined && Date.now() >= options.finPremierePasse;
       for (;;) {
         if (passee()) {

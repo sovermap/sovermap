@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 /**
- * The bar of the three families, on a computer (chantier 8, menu, proposal A): the native disclosures keep doing the
+ * The bar of the three families, on a computer: the native disclosures keep doing the
  * opening without any script (opening one closes the others); the script adds what they do not do: Escape closes the
  * open one and gives the focus back to its name, and so does a click or a touch outside the bar.
  */

@@ -1,4 +1,4 @@
-// Proposal A of the globe (rule 0.4): the labels' placement and the camera's geometry, pure and measured.
+// Proposal A of the globe: the labels' placement and the camera's geometry, pure and measured.
 import { afterAll, describe, expect, it } from "vitest";
 import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
 import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, molettePourLaPage, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";

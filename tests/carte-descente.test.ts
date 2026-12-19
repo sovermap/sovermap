@@ -1,4 +1,4 @@
-// The territories' map that descends (chantier 4, 04/12/2026): the arithmetic of the view (wheel, pinch, framing) and the
+// The territories' map that descends: the arithmetic of the view (wheel, pinch, framing) and the
 // boxes of the territories on the base map.
 import { describe, expect, it } from "vitest";
 import fond from "@/lib/carte/fond-de-carte.json";
@@ -33,7 +33,7 @@ describe("the view of the map", () => {
   it("never goes past the whole plane nor closer than a sixtieth of it", () => {
     expect(borner({ x: 0, y: 0, w: 5000 }, PLAN).w).toBe(2000);
     expect(borner({ x: 0, y: 0, w: 1 }, PLAN).w).toBeCloseTo(2000 / ZOOM_MAX);
-    // Never a view outside the plane: the frame is always full of map (chantier 8, F, rule 5).
+    // Never a view outside the plane: the frame is always full of map.
     const v = borner({ x: -9000, y: 9000, w: 500 }, PLAN);
     expect(v.x).toBe(0);
     expect(v.y).toBeCloseTo(1567 - (500 * 1567) / 2000);
@@ -141,7 +141,7 @@ describe("the territories on the base map", () => {
     expect(a?.adresse).toBe("/departements/22-cotes-d-armor");
   });
 
-  it("says the same figures on the map as in the list for a région of one département (C.2 of chantier 5)", () => {
+  it("says the same figures on the map as in the list for a région of one département", () => {
     const part = (total: number, horsUE: number) => ({
       total,
       horsUE,

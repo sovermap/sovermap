@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
 
-// The finish of the site (chantier 6, « Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the four
+// The finish of the site (« Brume geste », DESIGN.md §4, §7, §8): the home's first screen holds whole at the four
 // sizes of the charter, in both languages; no page shows « Chargement », a fade or an animation at rest; no request leaves the
 // site; the globe has a glow and no ring; the pointer's light is off for a visitor who asked for less motion or for forced
 // colours and is never driven by a touch; the buttons of the globe keep their words on a phone of 360 px; nothing scrolls
@@ -199,12 +199,12 @@ test("finition : la lueur du pointeur est petite et pâle, suit un pointeur fin,
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(lueur).toBeVisible();
-  // Half the radius it had, at 0.36 of its strength: 0.6 of the 0.6 it had (chantier 8, E.1).
+  // Half the radius it had, at 0.36 of its strength: 0.6 of the 0.6 it had.
   expect(await lueur.evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).width)), getComputedStyle(e).opacity])).toEqual([461, "0.36"]);
   await page.mouse.move(300, 300);
   await page.mouse.move(420, 360, { steps: 4 });
   await expect.poll(() => lueur.evaluate((e) => (e as HTMLElement).style.transform)).toContain("420px");
-  // The owner's Firefox does not emulate the motion and colour preferences (as for the print media in site.spec.ts).
+  // The local Firefox does not emulate the motion and colour preferences (as for the print media in site.spec.ts).
   if (info.project.name.startsWith("firefox")) return;
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(lueur).toBeHidden();

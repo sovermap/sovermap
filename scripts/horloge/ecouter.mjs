@@ -1,7 +1,7 @@
-// The clock's own log (docs/robot.md, « L'horloge »; the fresh review of PR 17: no other way to read it, wrangler being
-// refused): a tail of the Worker sovermap-horloge alone, by Cloudflare's API (the « Workers Tail » permission of
-// CLOUDFLARE_WORKERS_TOKEN, never shown), for some minutes; it prints each turn's outcome and the Worker's own lines,
-// which name workflows and counts, never a secret nor an address. The tail is deleted at the end.
+// The clock's own log (docs/robot.md, « L'horloge »; no other way to read it, wrangler being refused): a tail of the
+// Worker sovermap-horloge alone, by Cloudflare's API (the « Workers Tail » permission of CLOUDFLARE_WORKERS_TOKEN,
+// never shown), for some minutes; it prints each turn's outcome and the Worker's own lines, which name workflows and
+// counts, never a secret nor an address. The tail is deleted at the end.
 //   node --env-file=.env.local scripts/horloge/ecouter.mjs [minutes, 20 by default, 60 at most]
 const NOM = "sovermap-horloge";
 const API = "https://api.cloudflare.com/client/v4";
@@ -34,8 +34,8 @@ if (!queue?.url || !queue?.id) {
 console.log(`écoute ouverte pour ${minutes} min (HTTP ${cree.status})`);
 const ws = new WebSocket(queue.url, "trace-v1");
 const heure = (t) => (Number.isFinite(t) ? new Date(t).toISOString().slice(11, 19) : "?");
-// The tail is always deleted: at the end, when Cloudflare closes the connection, or on Ctrl+C (the second fresh review
-// of PR 17: a closed connection would look like « no turn », and an interrupted listening left its tail behind).
+// The tail is always deleted: at the end, when Cloudflare closes the connection, or on Ctrl+C (a closed connection
+// would look like « no turn », and an interrupted listening left its tail behind).
 let ferme = false;
 async function fermer(raison) {
   if (ferme) return;

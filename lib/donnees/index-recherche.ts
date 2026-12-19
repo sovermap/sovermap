@@ -1,7 +1,8 @@
 // The search's index (D.2, R4), for its route in each language (app/(fr)/recherche/index.json, its English twin under
-// /en): prepared at build from the day's publication and served by the CDN until the next one (chantier 7, B.1), loaded whole by the browser at the search's first use. The route checks the door and its
-// address first; this module reads. The English index names the countries in English and lists only the domains of
-// the « État » perimeter, the ones that have an English Radiographie (plan K): about 1,900 rather than 34,000.
+// /en): prepared at build from the day's publication and served by the CDN until the next one, loaded whole by the
+// browser at the search's first use. The route checks the door and its address first; this module reads. The English
+// index names the countries in English and lists only the domains of the « État » perimeter, the ones that have an
+// English Radiographie (plan K): about 1,900 rather than 34,000.
 import "server-only";
 import type { Langue } from "@/lib/i18n/langue";
 import type { Entree } from "@/lib/recherche";
@@ -37,7 +38,7 @@ export async function indexDeRecherche(langue: Langue): Promise<Response> {
   if (societes === null || ministeres === null || pays === null) return reponseIndisponible();
   // Every registered domain from the index; before it was published (until 23/11/2026), the domains the companies'
   // lists give, « État » when the perimeter's exact reasons say so (.gouv.fr, a ministry of the Référentiel). An index
-  // published but unreadable is an error, never a smaller index kept 6 hours (the review of PR 22).
+  // published but unreadable is an error, never a smaller index kept 6 hours.
   if (luDomaines.statut !== "ok" && luDomaines.statut !== "absent") return reponseIndisponible();
   let domaines = luDomaines.statut === "ok" ? lireDomaines(luDomaines.donnees) : null;
   if (luDomaines.statut === "ok" && domaines === null) return reponseIndisponible();

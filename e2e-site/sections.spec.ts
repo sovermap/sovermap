@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// The title of a section (owner's choice of 18/12/2026, « Chapitres »): a short rule of ink above a large title, on every
+// The title of a section: a short rule of ink above a large title, on every
 // family of pages, in both languages, on a computer and on a phone. No rule under the title, no plate around the section.
 // The contents list of a long page stays the plain numbered list of the other pages (no keys, no boxes).
 const PAGES = [

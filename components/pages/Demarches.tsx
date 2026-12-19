@@ -91,7 +91,7 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
 // day. Never a mark of the Observatoire. Behind a closed door, no data is read: « not found ».
 export async function PageDemarches({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
-  // publication (chantier 7, B.1).
+  // publication.
   if (!sitePublic()) notFound();
   const mots = dictionnaire(langue);
   const t = mots.demarches;
@@ -123,7 +123,7 @@ export async function PageDemarches({ langue }: PropsPage) {
         />
       </p>
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
-          it scrolls sideways inside its own, reachable by the keyboard (the review of the démarches' page). */}
+          it scrolls sideways inside its own, reachable by the keyboard. */}
       <OutilsTableau
         corps="demarches-lignes"
         langue={langue}

@@ -1,4 +1,4 @@
-// The size of a page's title follows the length of the name it carries (chantier 6, E.3): the title of a ministry runs to
+// The size of a page's title follows the length of the name it carries: the title of a ministry runs to
 // about 120 characters and filled six giant lines. Four steps, the class of the step; the sizes are in app/globals.css.
 
 /** The longest title of each step, in characters; beyond the last, the smallest size. */

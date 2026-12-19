@@ -8,7 +8,7 @@ import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
 
-// The globe of the Atlas (proposal A, chosen on 04/12/2026), door and indexing open, on the made-up published state of
+// The globe of the Atlas (proposal A), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
 // the page before any script; a plate is a real link; a click on a country opens its page (a double click zooms, it never
 // opens a page); the keyboard does what the pointer does; the view is kept from one language to the other without
@@ -21,7 +21,7 @@ const LANGUES = [
 type Mesure = { etat?: () => { lat: number; lon: number; zoom: number; distance: number; aspect: number } };
 
 /**
- * How far France is from the centre of the disc, in radii of the globe (chantier 6, D.1): where the camera's state
+ * How far France is from the centre of the disc, in radii of the globe: where the camera's state
  * (`__sovermap3d`, exposed for the tests) puts France on the screen, over the apparent radius of the sphere.
  */
 async function ecartDeLaFrance(page: Page): Promise<number> {
@@ -421,7 +421,7 @@ function ecartsEntre(avant: Releve, apres: Releve, marge: number): string[] {
   });
 }
 
-// Nothing moves by itself (chantier 8, D.1): at rest the globe does not swing, and no plate moves by so much as a hundredth
+// Nothing moves by itself: at rest the globe does not swing, and no plate moves by so much as a hundredth
 // of a pixel, before the first movement of the reader. The made-up state crowds Europe (scripts/donnees-essai.ts).
 for (const taille of [
   { nom: "1366 × 768", largeur: 1366, hauteur: 768 },
@@ -1034,7 +1034,7 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.visible?.animations).toBe(0);
     // The first image of the 3D: its threads whole, the plates unchanged, the sphere and its light taken over by the
-    // canvas at once; the poster's lines stay until the globe moves (chantier 7, E.1).
+    // canvas at once; the poster's lines stay until the globe moves.
     expect(vu.dessin?.fils).toBe(1);
     expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.dessin?.poster).toBe(1);

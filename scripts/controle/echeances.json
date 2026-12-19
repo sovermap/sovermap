@@ -35,7 +35,7 @@
       "genre": "jeton",
       "nom": "le mot de passe du compte INPI (sur le PC, pour les référentiels)",
       "fin": "2027-12-11",
-      "note": "expire le 11/12/2027 ; le renouvellement est un geste du propriétaire ; l'INPI n'entre jamais dans la collecte quotidienne"
+      "note": "expire le 11/12/2027 ; le renouvellement est un geste manuel ; l'INPI n'entre jamais dans la collecte quotidienne"
     },
     {
       "genre": "domaine",
@@ -65,7 +65,7 @@
       "genre": "vie-privee",
       "nom": "effacer les e-mails reçus et envoyés depuis plus de onze mois (page Confidentialité)",
       "fin": "2027-11-02",
-      "note": "la page promet un an au plus : le propriétaire efface de sa boîte les messages à contact@ et security@ de plus de onze mois ; les adresses des destinataires sont effacées du journal ; puis la date avance d'un mois"
+      "note": "la page promet un an au plus : effacer de la boîte les messages à contact@ et security@ de plus de onze mois ; les adresses des destinataires sont effacées du journal ; puis la date avance d'un mois"
     }
   ]
 }

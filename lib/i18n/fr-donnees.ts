@@ -180,7 +180,7 @@ export const llms = {
     ],
   },
   ferme: "Sovermap n’est pas encore ouvert aux robots.",
-  /** /llms-full.txt (chantier 6, H.4): the main pages in one text; it holds no figure of the day, and says where it is. */
+  /** /llms-full.txt: the main pages in one text; it holds no figure of the day, and says where it is. */
   complet: {
     invitation: `Ce fichier réunit en un seul texte les pages de fond de Sovermap, en français puis en anglais${NBSP}: à propos, la méthode, les enjeux, les questions et le glossaire, comment citer, les données. Les nombres du jour n’y sont pas${NBSP}: le chiffre du jour est en tête de /llms.txt, et sur le site.`,
     langue: "Français",

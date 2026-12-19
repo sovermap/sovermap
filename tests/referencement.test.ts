@@ -155,7 +155,7 @@ describe("the legal notices, out of the indexes", () => {
     expect([...CHEMINS_HORS_INDEX]).toEqual(horsIndex);
   });
 
-  it("get their « noindex, follow » header once indexing opens, after the site's own headers (the fresh review of PR 16)", async () => {
+  it("get their « noindex, follow » header once indexing opens, after the site's own headers", async () => {
     expect(enTetesHorsIndex(false)).toEqual([]);
     expect(enTetesHorsIndex(true)).toEqual([
       { source: "/mentions-legales", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
@@ -212,7 +212,7 @@ describe("the page of a company's list (D.7, canonical address)", () => {
   });
 });
 
-describe("the titles of the pages whose name alone says too little (chantier 5, I)", () => {
+describe("the titles of the pages whose name alone says too little", () => {
   const NBSP = String.fromCharCode(0xa0);
 
   it("are used for the tab, and only there: a page without one keeps its own title", async () => {
@@ -237,7 +237,7 @@ describe("the titles of the pages whose name alone says too little (chantier 5, 
   });
 });
 
-describe("the brand name leads where a search engine reads it (chantier 6, H.1)", () => {
+describe("the brand name leads where a search engine reads it", () => {
   it("opens the home's title, its description and the summary of llms.txt, in both languages", () => {
     expect(fr.meta.accueil).toMatch(/^Sovermap — /);
     expect(en.meta.accueil).toMatch(/^Sovermap — /);
@@ -247,7 +247,7 @@ describe("the brand name leads where a search engine reads it (chantier 6, H.1)"
     expect(llmsEn.resume).toMatch(/^Sovermap is a public measuring instrument/);
   });
 
-  it("says what Sovermap is in the same sentence on the About page, in llms.txt and in the README (chantier 8, B.4)", () => {
+  it("says what Sovermap is in the same sentence on the About page, in llms.txt and in the README", () => {
     const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
     const aPropos = JSON.stringify(PAGES_DE_TEXTE.find((p) => p.chemin === "/a-propos"));
     const aProposEn = JSON.stringify(PAGES_DE_TEXTE_EN.find((p) => p.chemin === "/en/a-propos"));

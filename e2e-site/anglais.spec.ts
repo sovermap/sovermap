@@ -62,7 +62,7 @@ for (const [chemin, titre] of PAGES) {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
     await expect(page.locator("h1")).toHaveCount(1);
-    // The brand leads the home's title and heading (chantier 6, H.1); the other pages end with it.
+    // The brand leads the home's title and heading; the other pages end with it.
     if (chemin === "/en") {
       await expect(page).toHaveTitle(/^Sovermap — /);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Sovermap\s+—/);

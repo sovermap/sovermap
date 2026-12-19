@@ -220,7 +220,7 @@ export type CoucheHotes = {
   hotes: { hote: string; couche: CoucheAdresses }[];
   /**
    * The hosts whose address question failed (they did not answer): they are left out of the verdict and never count as
-   * « undetermined » (D.2 of chantier 4, method 0.4: a name that does not answer is « does not answer », counted apart).
+   * « undetermined » (method 0.4: a name that does not answer is « does not answer », counted apart).
    * They stay in `hotes`, each with its state, so that the page says it.
    */
   muets: string[];

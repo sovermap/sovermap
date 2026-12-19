@@ -53,7 +53,7 @@ export function nomDuPays(code: string, langue: Langue): string | null {
 }
 
 /**
- * The companies tied to a country whose retained seat is elsewhere (chantier 8, E.1): those that have their own seat there
+ * The companies tied to a country whose retained seat is elsewhere: those that have their own seat there
  * and those whose parent company has its seat there, the farther seat having been retained. They are not on the country's
  * list, which is of the retained seats, and they would otherwise be nowhere on its page. A company whose parent was not
  * found has no retained seat (its own country is never ranked): it is on no country's list and not on this one either.

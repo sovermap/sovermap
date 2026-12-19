@@ -1,4 +1,4 @@
-// The size step of a page's title follows the length of its name (chantier 6, E.3): the steps, their limits, and the
+// The size step of a page's title follows the length of its name: the steps, their limits, and the
 // characters counted as a reader counts them (an accent is one character).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

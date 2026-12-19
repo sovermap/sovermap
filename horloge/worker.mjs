@@ -1,14 +1,14 @@
 // The clock (docs/robot.md, « L'horloge »): a Cloudflare Worker, without any route, run
 // every 15 minutes by its own cron trigger. It reads the runs of sovermap/sovermap's scheduled workflows, starts again
 // (workflow_dispatch) those GitHub skipped, cancels a late scheduled run the clock already replaced, and writes to the
-// owner when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
+// editor when the last published collection is older than 36 hours, or when GitHub or the published state cannot be
 // read (an outage of GitHub Actions included): once per outage for the data's age (after 36 hours, once more after 72), once a day at most for the rest;
-// and, since chantier 6 (B.2), when the day is not published at 08:00 UTC (a line in an issue, asked of the workflow
+// and also when the day is not published at 08:00 UTC (a line in an issue, asked of the workflow
 // « Fraîcheur ») and at 12:00 UTC (the same line, and an e-mail). Its rules: horloge/horaires.mjs, proved by
 // tests/horloge.test.ts.
 // It acts as the GitHub App « sovermap-horloge » (Actions: read and write; Metadata: read), installed on this
 // repository only. Its secrets (never in this repository): APP_CLIENT_ID, INSTALLATION_ID, CLE_APPLICATION (the App's
-// private key, PKCS#8), ALERTE_DESTINATION (the owner's verified address); its binding ALERTE (send_email, without
+// private key, PKCS#8), ALERTE_DESTINATION (the editor's verified address); its binding ALERTE (send_email, without
 // destination_address). It logs counts and names of workflows only, never a secret, never an address.
 import {
   aAnnuler,
@@ -42,7 +42,7 @@ const texteBase64url = (texte) => base64url(new TextEncoder().encode(texte));
 /**
  * The App's JSON Web Token (RS256, 9 minutes), signed with its private key (PKCS#8, PEM). Dated by the clock of the
  * moment, never by the turn's scheduled time: a turn that starts late would get a token already expired, and a false
- * e-mail (the second fresh review of PR 17).
+ * e-mail.
  */
 async function jetonApplication(env) {
   const corps = env.CLE_APPLICATION.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
@@ -123,7 +123,7 @@ async function lireExecutions(jeton, maintenant) {
 
 /**
  * The token and the runs, tried `essais` times: only these two are ever tried again, never a cancellation nor a start,
- * which GitHub may have received even when its answer was lost (the second fresh review of PR 17). Null if unread.
+ * which GitHub may have received even when its answer was lost. Null if unread.
  */
 async function lireGithub(env, maintenant, essais) {
   for (let essai = 1; ; essai += 1) {
@@ -168,8 +168,8 @@ async function agir(jeton, maintenant, executions, jourPublie) {
 
 /**
  * When the last published collection ended (milliseconds), read from the published state, twice at most; or why it
- * could not be read. Each failure is written to the log (the second fresh review of PR 17: a silent failure would
- * silence the e-mail of the data's age). Errors are never cached: a second try asks GitHub again.
+ * could not be read. Each failure is written to the log (a silent failure would silence the e-mail of the data's
+ * age). Errors are never cached: a second try asks GitHub again.
  */
 async function lireEtat() {
   let cause = "";
@@ -198,7 +198,7 @@ async function lireEtat() {
 }
 
 /**
- * The day's delay (chantier 6, B.2): the line in the issue « Collecte du jour en retard », written by the workflow
+ * The day's delay: the line in the issue « Collecte du jour en retard », written by the workflow
  * « Fraîcheur » (the clock's App has no right on issues, only on Actions: it starts the workflow, which writes). Sent
  * once, its failure written to the log, never sent again here.
  */
@@ -215,7 +215,7 @@ async function signalerRetard(jeton, etape) {
   }
 }
 
-/** The e-mail of 12:00 UTC: the day is still not published, with the phrase to paste into the work session. */
+/** The e-mail of 12:00 UTC: the day is still not published, with the phrase that starts the repair. */
 function courrielDuRetard(date) {
   return {
     sujet: "Sovermap : la collecte du jour n'est pas publiée à 12:00 UTC",
@@ -242,7 +242,7 @@ function courrielDuMatin(pannes) {
   return { sujet, texte: parties.join("\n") };
 }
 
-/** An e-mail to the owner, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
+/** An e-mail to the editor, by the send_email binding (an address and a name, as Cloudflare's Workers API takes them). */
 async function ecrire(env, sujet, texte) {
   if (!env.ALERTE || !env.ALERTE_DESTINATION) {
     console.log("alerte : liaison ou adresse absente, rien n'est envoyé");
@@ -257,8 +257,8 @@ async function ecrire(env, sujet, texte) {
 }
 
 /**
- * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail
- * (the fresh review of PR 17). At the morning's alert, GitHub is read twice before writing; the published state is
+ * One turn of the clock. The data's age first: a turn that GitHub's part makes run out of time never loses that e-mail.
+ * At the morning's alert, GitHub is read twice before writing; the published state is
  * always read twice. Without any state kept, a turn that Cloudflare would skip at the very hour of an e-mail loses that
  * e-mail of 36 hours (the one of 72 hours stays; docs/robot.md).
  */
@@ -287,10 +287,10 @@ export async function tour(maintenant, env) {
   }
   const matin = alerteDuMatin(maintenant);
   const pannes = { github: false, etat: fin === null ? cause : null };
-  // The day not published at 08:00 and at 12:00 UTC (chantier 6, B.2): the line in the issue, then the e-mail.
+  // The day not published at 08:00 and at 12:00 UTC: the line in the issue, then the e-mail.
   const etape = etapeDuRetard(maintenant, date);
   // The e-mail of 12:00 goes before anything of GitHub's: it depends on the published day alone, so a turn that runs
-  // out of time later never loses it (the fresh review of PR 89).
+  // out of time later never loses it.
   if (etape === "12h") {
     const { sujet, texte } = courrielDuRetard(date);
     await ecrire(env, sujet, texte);

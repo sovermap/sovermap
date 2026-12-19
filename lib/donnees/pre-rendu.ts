@@ -1,4 +1,4 @@
-// The pages with a value that are prepared at build (chantier 7, B.1): every ministry and journal day the day's
+// The pages with a value that are prepared at build: every ministry and journal day the day's
 // publication holds, and every country of the referential; their
 // routes answer « not found » to any other value, with nothing computed (dynamicParams = false). The pages of the many
 // domains, communes, groups and companies stay rendered on demand, then kept by the CDN until the next publication
@@ -32,7 +32,7 @@ export async function parametresJournal(): Promise<{ date: string }[]> {
   return etat.statut === "ok" ? joursPublies(etat.donnees).map((date) => ({ date })) : [];
 }
 
-// « Comparer deux ministères » (chantier 8, D.2): one page for the form with a ministry chosen, and one for each pair of the
+// « Comparer deux ministères »: one page for the form with a ministry chosen, and one for each pair of the
 // day's list, each pair once, its two addresses in alphabetical order (lib/comparer-adresse.ts). For the 24 ministries of
 // the day, 24 and 276 pages in each language, and nothing computed when one is asked.
 export async function parametresComparerA(): Promise<{ a: string }[]> {

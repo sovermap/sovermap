@@ -1,4 +1,4 @@
-// The English words of the ministries and services' names (F.15 of chantier 4): a short DESCRIPTIVE translation, shown on
+// The English words of the ministries and services' names: a short DESCRIPTIVE translation, shown on
 // the English pages under the official French name, which stays in French. It is never presented as an official name: no
 // source gives one (the DILA's Référentiel names them in French only), the page says so. A name that is not here has no
 // translation shown: the French name stands alone. Keyed by the name's address slug (accents, apostrophes and spaces

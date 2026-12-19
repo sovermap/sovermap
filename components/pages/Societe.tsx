@@ -122,14 +122,13 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
   const vues = aDesVues(domaines.length, nombreEtat);
   const filtre = filtreDe(valeurs);
   // A view that holds nothing (no « État » domain, or all of them): the address without a view. A 307, never a 308:
-  // tomorrow's list may give that company an « État » domain, and a search engine reads a 308 as final (the fresh review
-  // of PR 47; trap 94).
+  // tomorrow's list may give that company an « État » domain, and a search engine reads a 308 as final (trap 94).
   if (filtre !== "tout" && !vues) redirect(chemin(langue, adresseSociete(cle, 1)));
   const retenues = filtrerPerimetre(domaines, deLEtat, filtre);
   const demandee = Number(valeurs.page ?? "1");
   const p = pageDe(retenues, demandee);
   // A page past the end of the day's list: its first page, at its own address (G.9). A 307, not a 308: tomorrow's list
-  // may have that page, and a search engine reads a 308 as final (the reviews of PR 9; trap 94).
+  // may have that page, and a search engine reads a 308 as final (trap 94).
   if (p.page !== demandee) redirect(chemin(langue, adresseSociete(cle, p.page, filtre)));
   // The ministries that the « État » perimeter's domains served here are linked to (F.5): read only when there are some.
   const luMinisteres = nombreEtat > 0 ? await lecteur.fichier("index/ministeres.json") : null;
@@ -279,7 +278,7 @@ export async function PageSociete({ langue, params, searchParams }: PropsPageA<"
         <p>{t.domaines(retenues.length, nombre(retenues.length))}</p>
         <p className="releve-note">{t.base}</p>
         {/* The views of a long list (F.5): every domain, those of the « État » perimeter, the others. A view is the page's own
-            address, to share; choosing one is a move inside the app that keeps the page where it is (chantier 8, E.1). */}
+            address, to share; choosing one is a move inside the app that keeps the page where it is. */}
         {vues ? (
           <nav className="filtres-perimetre" aria-label={t.filtre.titre}>
             <ul>

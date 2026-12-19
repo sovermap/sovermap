@@ -1,6 +1,6 @@
 // The checks' script itself (scripts/controle/controle.mjs), run in a child process against a made-up GitHub: its
 // fetch is replaced by a module preloaded with --import, which answers from a scenario and writes down every call. No
-// network, no real token. The fresh review of chantier 3 asked for it: the mode « entretien » once fell into the
+// network, no real token. The mode « entretien » once fell into the
 // deployment's branch.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
 afterAll(() => rmSync(DOSSIER, { recursive: true, force: true }));
 
 // Like GitHub, it refuses a comment on a locked issue, even from an app with « issues: write » (community discussion
-// 25230; the second fresh review): our issues are locked, so the script must unlock them for its word.
+// 25230): our issues are locked, so the script must unlock them for its word.
 const FAUX_GITHUB = `
 import { appendFileSync, readFileSync } from "node:fs";
 const scenario = JSON.parse(readFileSync(process.env.SCENARIO, "utf8"));
@@ -235,7 +235,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=true");
   });
 
-  it("« deploiement » failing again after an unseen success sends its e-mail again (the second review of PR 5)", () => {
+  it("« deploiement » failing again after an unseen success sends its e-mail again", () => {
     const r = lancer(
       "deploiement",
       {
@@ -396,7 +396,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     const creee = plein.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
     expect(creee?.corps?.["title"]).toBe("Cache des Actions : il se remplit");
     expect(String(creee?.corps?.["body"])).toContain("dépassé le seuil de 7,0 Go (sa limite chez GitHub : 10,0 Go)");
-    // Over 70 %: the e-mail carries the phrase to say in the work session (docs/quotas.md).
+    // Over 70 %: the e-mail carries the phrase that starts the repair (docs/quotas.md).
     expect(plein.sortie).toContain("alerte=true");
     expect(plein.sortie).toContain("applique l'urgence du quota");
     // No live figure in the sentence: a figure that moves would make each daily comment « new », an e-mail a day.
@@ -523,7 +523,7 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).not.toContain("objet=Sovermap");
   });
 
-  it("« mensuel » still writes a second bulletin of the month when a point no issue carries exists (the review)", () => {
+  it("« mensuel » still writes a second bulletin of the month when a point no issue carries exists", () => {
     const expires = new Date(JOUR_CALME + 355 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
     const r = lancer("mensuel", {
       horloge: CALME,

@@ -241,8 +241,8 @@ export function fusionnerTranches(a: ResultatTranche, b: ResultatTranche): Resul
       // belong to one half).
       noms: a.controle.noms + b.controle.noms - temoinsCommuns,
       mx: a.controle.mx + b.controle.mx,
-      // A host of the « État » that serves domains of both halves, if both gave it to Quad9: counted once (the review of
-      // B.8; the second half gives it no more).
+      // A host of the « État » that serves domains of both halves, if both gave it to Quad9: counted once (the second
+      // half gives it no more).
       hotes: a.controle.hotes + b.controle.hotes - (communes(a.controleNoms, b.controleNoms) - temoinsCommuns),
     },
     debit: fusionnerDebits(a.debit, b.debit),

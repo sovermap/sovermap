@@ -1,5 +1,5 @@
 // The light of the globe as numbers, the same as the shaders of scene.ts: the server paints the static first image
-// (the poster) with these formulas, so that the live scene takes its place without changing a tint (B.1 of chantier 5).
+// (the poster) with these formulas, so that the live scene takes its place without changing a tint.
 // No three.js here. Colours are mixed in linear light and shown in sRGB, as the renderer does.
 import type { Jetons } from "@/lib/design/tokens";
 

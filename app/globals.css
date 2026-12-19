@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* Brume geste: the direction of the site (DESIGN.md §3), Brume douce (chosen at ARRÊT 2 quater, 19/11/2026) finished by
-   hand and lit by the pointer (chantier 6, 12/12/2026): the one source of the design tokens. Tailwind's defaults are
-   reset: only these exist. Their mirror in JavaScript, for the 3D: lib/design/tokens.ts.
-   Contrasts measured on the image (journal-design.md): text 10.98:1, secondary text 5.40:1, accent 5.90:1. */
+/* Brume geste: the direction of the site (DESIGN.md §3), Brume douce finished by hand and lit by the pointer: the one
+   source of the design tokens. Tailwind's defaults are reset: only these exist. Their mirror in JavaScript, for the 3D:
+   lib/design/tokens.ts. Contrasts measured on the image (journal-design.md): text 10.98:1, secondary text 5.40:1,
+   accent 5.90:1. */
 @theme {
   --*: initial;
 
@@ -33,7 +33,7 @@
   --color-champ: #E2E4E7;
   --color-reflet: rgb(255 255 255 / 0.7);
   --color-lueur: rgb(255 255 255 / 0.62);
-  /* The flags of the language switch (chantier 8, E.1): a country's own colours, content and not decoration, so they stay as
+  /* The flags of the language switch: a country's own colours, content and not decoration, so they stay as
      they are in forced colours (.drapeau). The only colours of the site that are not the charter's. */
   --color-drapeau-bleu-fr: #0055A4;
   --color-drapeau-rouge-fr: #EF4135;
@@ -73,7 +73,7 @@
     color: var(--color-encre);
     -webkit-text-size-adjust: 100%;
     /* The room of the scrollbar is kept from the start: the page never narrows once it has read itself to the end
-       (the globe's plates are placed for its first paint, chantier 7, E.2), nor between a short page and a long one. */
+       (the globe's plates are placed for its first paint), nor between a short page and a long one. */
     scrollbar-gutter: stable;
   }
 
@@ -161,7 +161,7 @@
   .coque {
     --marge: max(16px, env(safe-area-inset-left));
     /* The margin of the header and the footer: the page's own below 62 rem; on a computer the bar and the foot go from
-       one edge of the screen to the other, the same margin on both sides (owner's choice of 19/12/2026, chantier 9, F). */
+       one edge of the screen to the other, the same margin on both sides. */
     --marge-bord: var(--marge);
     display: flex;
     flex-direction: column;
@@ -282,7 +282,7 @@
     text-underline-offset: 0.4em;
   }
 
-  /* The menu (chantier 5, F; DESIGN.md § 9): three families, then the language switch. On a computer each family opens
+  /* The menu (DESIGN.md § 9): three families, then the language switch. On a computer each family opens
      its pages in one column under its name (a native disclosure, no script; opening one closes the others); the bar
      keeps the left, the language switch the right. */
   .navigation-barre {
@@ -361,7 +361,7 @@
 
   /* The pages of the open family: one column of keys of the same width, one under the other, in the order of the menu, on a
      plate that hangs 6 px under the header, its left edge on its family's key (it has no left: it keeps the place it
-     would have had). It covers the page and moves nothing; a label never runs onto a second line (chantier 6, E.3). */
+     would have had). It covers the page and moves nothing; a label never runs onto a second line. */
   .navigation-barre .famille-liens {
     position: absolute;
     top: calc(100% + 6px);
@@ -384,7 +384,7 @@
     white-space: nowrap;
   }
 
-  /* The language switch (plan K; DESIGN.md §9; chantier 8, E.1 and second round): each language is its flag and its code,
+  /* The language switch (plan K; DESIGN.md §9): each language is its flag and its code,
      and the two are one key of two halves, at every width: the language of the page is the reversed half (ink), the
      other is a link to the same page in that language. Flag and code are centred on one line. */
   .langues,
@@ -450,7 +450,7 @@
     inline-size: 1.2em;
     block-size: 0.8em;
     border: 1px solid var(--color-trait-fort);
-    /* Half the vividness of the country’s own colours (the owner’s choice of 17/12/2026): calmer beside the text. */
+    /* Half the vividness of the country’s own colours: calmer beside the text. */
     filter: saturate(0.5);
     forced-color-adjust: none;
   }
@@ -896,17 +896,16 @@
     justify-content: center;
     gap: 1.25rem;
     width: 100%;
-    /* One column of content, centred on the page, for every family of pages (owner's decisions of 18/12/2026, then of
-       19/12/2026): below 62 rem a page of text reads in 42 rem (its two margins come on top); from 62 rem, on a computer,
-       every page takes 72 rem, the width of the lists and the maps (the rule just after). Nothing sits at the side of it,
-       no contents list included. */
+    /* One column of content, centred on the page, for every family of pages: below 62 rem a page of text reads in 42 rem
+       (its two margins come on top); from 62 rem, on a computer, every page takes 72 rem, the width of the lists and the
+       maps (the rule just after). Nothing sits at the side of it, no contents list included. */
     max-width: calc(42rem + 2 * var(--marge));
     margin: 0 auto;
     padding: 4rem var(--marge);
     box-sizing: border-box;
   }
 
-  /* Spaced capitals only for the question of the home page and for labels of three words at most (owner, ARRÊT 2). */
+  /* Spaced capitals only for the question of the home page and for labels of three words at most. */
   .etiquette-capitales {
     margin: 0;
     font-family: var(--font-texte);
@@ -927,7 +926,7 @@
   }
 
   /* A long name takes a smaller title, so that it runs to three lines at most, at 360 px as on a computer, and is never cut
-     (chantier 6, E.3; lib/titre.ts gives the step). The sign then sits in the text, so that the lines take the whole width. */
+     (lib/titre.ts gives the step). The sign then sits in the text, so that the lines take the whole width. */
   .titre-page.titre-long,
   .titre-page.titre-tres-long,
   .titre-page.titre-immense {
@@ -1049,7 +1048,7 @@
     margin-top: 3.25rem;
   }
 
-  /* The title of a section, on every page, in both languages (owner's choice of 18/12/2026): a short rule of ink above a
+  /* The title of a section, on every page, in both languages: a short rule of ink above a
      large title. No rule under the title and no plate: the room around the section does the separating. */
   .releve h2,
   .texte-section h2,
@@ -1123,7 +1122,7 @@
     overflow-x: auto;
   }
 
-  /* The tools of a long table (chantier 6, F.5 and F.6): the search of its rows, and the choice of sort. */
+  /* The tools of a long table: the search of its rows, and the choice of sort. */
   .outils-tableau {
     display: flex;
     flex-direction: column;
@@ -1195,7 +1194,7 @@
     color: var(--color-discret);
   }
 
-  /* A number is flush right, in digits of one width, in every table: the units stand under the units (chantier 8, E.1). The
+  /* A number is flush right, in digits of one width, in every table: the units stand under the units. The
      heading of a number column is flush right with it. */
   .releve-table :is(th, td).nombre {
     padding-inline-start: 1rem;
@@ -1203,7 +1202,7 @@
   }
 
   /* Only a figure stays on one line: the heading of a number column may wrap, or a long one (« French government
-     domains ») would push the next column out of a phone (audit of chantier 8, E.2). */
+     domains ») would push the next column out of a phone. */
   .releve-table td.nombre {
     white-space: nowrap;
   }
@@ -1411,7 +1410,7 @@
   }
 
   /* The sentences of a layer are in the text font; only its raw values (host names, addresses, prefixes: class « valeur »)
-     keep the fixed-width one (chantier 6, F.7). */
+     keep the fixed-width one. */
   .couche-valeur {
     font-family: var(--font-texte);
     font-size: var(--text-base);
@@ -1666,7 +1665,7 @@
   }
 
   /* A touch target is 44 px at least (.claude/rules/ui.md): the links of the foot, of a chain, of a list of companies, of a
-     role line and of a table's first column, on a phone and with a coarse pointer (audit of chantier 8, E.2). */
+     role line and of a table's first column, on a phone and with a coarse pointer. */
   @media (pointer: coarse), (max-width: 48rem) {
     .pied-liens a,
     .chaine-b a,
@@ -1797,7 +1796,7 @@
     font-size: var(--text-sm);
   }
 
-  /* A computer, from 62 rem (owner's choice A of 19/12/2026, chantier 9, F): every page takes the 72 rem of the lists and the
+  /* A computer, from 62 rem: every page takes the 72 rem of the lists and the
      maps, the same edges as the ministries' page. A page of text keeps ONE column, across the whole width; its text grows
      with the screen, from 17 to 22 px, so that the line stays readable, and its contents run on three columns. A page of
      figures puts the name of a row and its value side by side, not at the two ends of a line 70 rem long. Nothing else
@@ -2031,7 +2030,7 @@
     vertical-align: 0.05em;
   }
 
-  /* Its words stay on one line on a narrow phone (chantier 7, F.3): the country's name takes the second line. */
+  /* Its words stay on one line on a narrow phone: the country's name takes the second line. */
   .atlas-haut ~ .releve td:last-child {
     white-space: nowrap;
   }
@@ -2249,7 +2248,7 @@
     color: var(--color-accent);
   }
 
-  /* Proposal A, « Chiffre et recherche » (the home page, chantier 8, E.3): the figure, the three sentences and the search lead
+  /* Proposal A, « Chiffre et recherche » (the home page): the figure, the three sentences and the search lead
      on the left, the globe on the right as it is; under them, the way in is six plates in two columns (never three
      cards in a row), then the small figures on a line of their own. On a phone the three sentences follow the globe. */
   .entrees-grille .entrees-liste {
@@ -2288,7 +2287,7 @@
     color: var(--color-accent);
   }
 
-  /* « Who serves its sites, and from where » (chantier 5, G; DESIGN.md §5): a sentence, then the operators in a table.
+  /* « Who serves its sites, and from where » (DESIGN.md §5): a sentence, then the operators in a table.
      The swatch repeats the seat, which is always written beside it; the accent is « outside the EU », as everywhere. */
   .serveurs {
     display: flex;
@@ -2460,8 +2459,8 @@
     }
   }
 
-  /* The régions' borders of the territories' map (components/territoires/CarteDescente.tsx), marked more than the départements'
-     (chantier 8, F, rule 1); the stroke keeps its width whatever the zoom. */
+  /* The régions' borders of the territories' map (components/territoires/CarteDescente.tsx), marked more than the
+     départements'; the stroke keeps its width whatever the zoom. */
   .carte-regions {
     fill: none;
     stroke: var(--color-encre);
@@ -2595,7 +2594,7 @@
 }
 /* The static first image of the scene (the poster), drawn by the server: the same picture as the live scene's first one.
    It stays until the live scene (or the previous page's image of it) takes its place, in one frame, with no fade: a fade
-   would let the page show through and the globe turn pale (measured, chantier 5, B.1). */
+   would let the page show through and the globe turn pale. */
 .scene-poster {
   position: absolute;
   inset: 0;
@@ -2606,7 +2605,7 @@
 .scene-poster {
   pointer-events: none;
 }
-/* The poster's light, painted by the early script: the live scene's own, pixel by pixel (chantier 7, E.1). */
+/* The poster's light, painted by the early script: the live scene's own, pixel by pixel. */
 .scene canvas.poster-lumiere {
   opacity: 1;
   clip-path: none;
@@ -2625,7 +2624,7 @@
 }
 /* Hairlines and dots that look as bright as the live scene's, in screen pixels whatever the size of the globe: the live
    lines are one pixel of a canvas of density min(2, screen), blurred a little when the screen is denser still. These widths
-   leave no step of brightness when the live lines take over at the first movement (measured, chantier 7, E.1). */
+   leave no step of brightness when the live lines take over at the first movement. */
 .poster-traits path {
   vector-effect: non-scaling-stroke;
   stroke-width: 1.2px;
@@ -2680,7 +2679,7 @@
   pointer-events: none;
   overflow: visible;
 }
-/* The home page arrives whole and at once (the owner's answer, 05/12/2026): the figure, the search and the globe with
+/* The home page arrives whole and at once: the figure, the search and the globe with
    its plates show in the same image, once the plates are placed (the scene then carries data-pose). Without script it all
    shows at once; if the script or the fonts are slow, after four seconds. */
 .contenu:has(.atlas-haut .scene:not([data-pose="oui"])) {
@@ -2698,7 +2697,7 @@
     opacity: 1;
   }
 }
-/* A plate and its leader line never fade (chantier 6, D.3): a plate that was fading out kept its place while another took
+/* A plate and its leader line never fade: a plate that was fading out kept its place while another took
    it, and the two showed one over the other, the first half-erased. Each is there or not, in the frame it changes. */
 /* A leader line is a thin dark line on a light halo: it reads over the dark globe as over the page. */
 .filets line {
@@ -2814,7 +2813,7 @@ a.etiquette-pays:focus-visible {
   right: 0.25rem;
   top: calc(100% + 0.25rem);
   display: flex;
-  /* « − », « + », « Recentrer »: centred under the globe, on a computer and on a phone (chantier 8, E.1). */
+  /* « − », « + », « Recentrer »: centred under the globe, on a computer and on a phone. */
   justify-content: center;
   gap: 0.5rem;
   pointer-events: none;
@@ -2886,7 +2885,7 @@ a.etiquette-pays:focus-visible {
   background-color: var(--color-encre);
   color: var(--color-fond);
 }
-/* Nothing moves under the pointer or the finger (chantier 7, E.4): a key only changes colour. */
+/* Nothing moves under the pointer or the finger: a key only changes colour. */
 @media (hover: hover) and (pointer: fine) {
   .bouton:not([aria-pressed="true"]):hover,
   .radiographie-modes a:not([aria-current="page"]):hover {
@@ -2909,7 +2908,7 @@ a.etiquette-pays:focus-visible {
   color: var(--color-discret);
 }
 
-/* The map of the territories (chantier 4, DESIGN.md § 5). The colour scale is the accent, which means
+/* The map of the territories (ESIGN.md § 5). The colour scale is the accent, which means
    « outside the EU », in five steps mixed into the surface in OKLab; the text on a step is the charter's own: its
    contrast is 4.94 or more (steps 0 to 2, text colour) and 4.79 or more (steps 3 and 4, text on the accent). A territory
    with too few domains is hatched, never coloured: its share would say little. */
@@ -2987,7 +2986,7 @@ a.etiquette-pays:focus-visible {
 .recherche-commune {
   max-width: 28rem;
 }
-/* The territories' map that descends (components/territoires/CarteDescente*.tsx; chantier 8, F). One frame holds the map:
+/* The territories' map that descends (components/territoires/CarteDescente*.tsx). One frame holds the map:
    its legend and « How to read this map » and the credit above, the overseas medallions and the commands under; beside it
    (or under it on a phone) the panel, with the one list of the territories. Nothing is left empty under the frame. */
 .carte-descente {
@@ -3032,7 +3031,7 @@ a.etiquette-pays:focus-visible {
   line-height: 1.35;
   color: var(--color-discret);
 }
-/* The legend, compact (second round of the territories' map): the five classes are one scale, the swatches side by side with
+/* The legend, compact (the territories' map): the five classes are one scale, the swatches side by side with
    their words under them, then the hatched class on a line of its own. On a phone it took 245 px with the header around it. */
 .carte-entete .legende-classes {
   display: grid;
@@ -3594,7 +3593,7 @@ a.etiquette-pays:focus-visible {
   }
 }
 
-/* The figure's history, a section of the Quality page (owner's decision of 04/12/2026: nothing on the home page): one
+/* The figure's history, a section of the Quality page (nothing on the home page): one
    colour, the accent, which in the data means « outside the EU »; no hatching, no legend, no table (DESIGN.md § 5). */
 .hist-d .hist-bloc {
   display: flex;
@@ -3624,8 +3623,8 @@ a.etiquette-pays:focus-visible {
   align-items: flex-end;
   text-align: end;
 }
-/* The bars share one scale that starts at zero, with its graduations on the left and the dates under them (chantier 7,
-   G.3): a fine line for each graduation, zero a little stronger. */
+/* The bars share one scale that starts at zero, with its graduations on the left and the dates under them: a fine line
+   for each graduation, zero a little stronger. */
 .hist-graphe {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -3680,7 +3679,7 @@ a.etiquette-pays:focus-visible {
   transform: none;
 }
 
-/* The gesture (DESIGN.md §7): a soft light follows a fine pointer over the page. Nothing else moves (chantier 7, E.4):
+/* The gesture (DESIGN.md §7): a soft light follows a fine pointer over the page. Nothing else moves:
    under the pointer, a plate, a key or a row only changes colour. Nothing here runs at rest. components/design/Geste.tsx
    carries the pointer; it listens to a fine pointer only, never to a touch, and not at all for a visitor who asked for
    less motion. */
@@ -3731,7 +3730,7 @@ a.etiquette-pays:focus-visible {
   }
 }
 
-/* Territories' map, proposal A (chantier 8, F): the panel at the right of the frame, the list under the figures. The panel is as
+/* Territories' map, proposal A: the panel at the right of the frame, the list under the figures. The panel is as
    tall as the frame, never taller: its list scrolls inside it, so that nothing hangs under the map. Régions' borders: a plain
    ink line; the medallions: framed squares in a row under the map. */
 @media (min-width: 62rem) {
@@ -3753,7 +3752,7 @@ a.etiquette-pays:focus-visible {
   }
 }
 
-/* Territories' map, proposal C « Champ » (second round): the map lies in a hollow field of the plate (as a search field is
+/* Territories' map, proposal C « Champ »: the map lies in a hollow field of the plate (as a search field is
    hollowed), with a small mark in two opposite corners; the overseas medallions are keys on that field; the legend's title is set
    in the titles' face; the panel keeps the page's tone, a heavy ink rule above its title. */
 .carte-cadre {

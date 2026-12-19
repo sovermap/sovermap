@@ -1,4 +1,4 @@
-// The menu, the footer and the addresses of the merged pages (chantier 5, F): every page stays reachable, nothing is
+// The menu, the footer and the addresses of the merged pages: every page stays reachable, nothing is
 // named by its path, and an old address leads to the section that took its place.
 import { describe, expect, it } from "vitest";
 import { ANCIENNES_ADRESSES, redirections } from "@/lib/anciennes-adresses";

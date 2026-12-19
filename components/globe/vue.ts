@@ -1,5 +1,5 @@
 // The camera of the globe, as numbers: no three.js here, so that the server draws the static first image of the scene
-// (the poster) and the browser draws the live one with the very same geometry. Proposal A of the globe (rule 0.4).
+// (the poster) and the browser draws the live one with the very same geometry. Proposal A of the globe.
 import { surSphere, versLatLon, type Fil } from "./geo";
 
 export const RAD = Math.PI / 180;
@@ -17,13 +17,13 @@ export const DISTANCE_MIN = 1.7;
 
 /**
  * A thread rises like a trajectory with its length: a short one lies on the map, the longest one reaches a tenth of the
- * radius at most (chantier 6, D.2: a thread stays on the sphere or rises 10 % at most, never loops out of the disc).
+ * radius at most (a thread stays on the sphere or rises 10 % at most, never loops out of the disc).
  */
 export const hauteurArc = (omega: number): number => 0.1 * Math.sin(omega / 2) ** 1.1;
 
 /**
  * The radius of the tube of a thread: its thickness says the number of domains, on a scale of the square root, from 1 pixel
- * across for one domain to 4 pixels for the heaviest country (chantier 6, D.2), the globe being about 200 pixels in radius
+ * across for one domain to 4 pixels for the heaviest country, the globe being about 200 pixels in radius
  * on a computer's screen at rest (the same on the phone, to scale: the thickness is in radii of the globe).
  */
 export const rayonFil = (sites: number, maximum: number): number =>
@@ -75,7 +75,7 @@ export function rapprocher(de: Pose, vers: { lat: number; lon: number }, maximum
 }
 
 /**
- * The resting view: France at the centre of the disc, on arrival and after « Recentrer » (chantier 6, D.1). The countries of
+ * The resting view: France at the centre of the disc, on arrival and after « Recentrer ». The countries of
  * arrival are not looked for any more: the United States stay in view by their thread and their plate, at the edge of the
  * globe, and the visitor turns to what lies farther. (The view once rested on the Atlantic to hold every thread, with
  * France at the edge: twice reported as a bug.)

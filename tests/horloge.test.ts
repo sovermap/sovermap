@@ -37,7 +37,7 @@ const run = (r: Partial<Execution> & { cree: number }): Execution => ({
 const executions = (o: Record<string, Execution[]>) => new Map(Object.entries(o));
 const fichiersDe = (r: { fichier: string }[]) => r.map((x) => x.fichier);
 /** Every workflow the clock may start, read without a run, then the given runs over them (a workflow left unread is
- * never started: the fresh review of PR 17). */
+ * never started). */
 const lus = (o: Record<string, Execution[]> = {}) =>
   executions({ ...Object.fromEntries(HORAIRES.filter((h) => h.relance).map((h) => [h.fichier, []])), ...o });
 type Envoi = (message: {
@@ -73,7 +73,7 @@ describe("the clock's table", () => {
     }
   });
 
-  it("searches a time hour by hour, cheaply enough for the free plan's 10 ms of processor (the fresh review of PR 17)", () => {
+  it("searches a time hour by hour, cheaply enough for the free plan's 10 ms of processor", () => {
     const ensemble = lus({
       "collecte.yml": [run({ cree: jour(2, 5, 46), statut: "queued", conclusion: null })],
       "fraicheur.yml": [run({ cree: jour(2, 6, 50), statut: "queued", conclusion: null })],
@@ -104,7 +104,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
   const AUJOURDHUI = "2026-12-02";
   const HIER = "2026-12-01";
 
-  it("starts the day from midnight UTC, when it is not published and nothing ran (chantier 6, A.0)", () => {
+  it("starts the day from midnight UTC, when it is not published and nothing ran", () => {
     // A whole collection lasts about 4 h 30: only a start at midnight publishes before 05:00 and leaves the morning for a
     // second try. The day that ends at 23:45 is the published one: nothing to start.
     expect(collecteARelancer(jour(1, 23, 45), [], HIER)).toBe(false);
@@ -152,7 +152,7 @@ describe("the collection's own rule: the clock starts it while the day is not pu
     expect(collecteARelancer(jour(2, 8, 59), courteDeLHorloge, HIER)).toBe(false);
   });
 
-  it("a scheduled run cancelled under an older run never delays the retry, whatever time it waited (fresh review)", () => {
+  it("a scheduled run cancelled under an older run never delays the retry, whatever time it waited", () => {
     // The clock cancels at its next turn: the wait lasted 0 to 15 minutes. 14 minutes: a threshold of 12 would have kept it.
     const tenait = run({
       cree: jour(2, 6, 0),
@@ -439,7 +439,7 @@ describe("the runs it starts again", () => {
     // A trial that ended neither covers the time nor makes the day done.
     const essaiFini = lus({ "collecte.yml": [run({ cree: jour(2, 3, 30), evenement: "pull_request" })] });
     expect(fichiersDe(aRelancer(jour(2, 4, 5), essaiFini))).toContain("collecte.yml");
-    // A trial that runs or waits: never two measurements at once (B.3; the fresh review of PR 17), even 5 h late.
+    // A trial that runs or waits: never two measurements at once (B.3), even 5 h late.
     for (const statut of ["in_progress", "queued"]) {
       const essai = lus({
         "collecte.yml": [run({ cree: jour(2, 5, 20), evenement: "pull_request", statut, conclusion: null })],
@@ -469,7 +469,7 @@ describe("the runs it starts again", () => {
     const echoue = lus({ "collecte.yml": [run({ cree: jour(1, 0, 30), conclusion: "failure" })] });
     expect(fichiersDe(aRelancer(jour(1, 0, 59), echoue))).not.toContain("archives.yml");
     expect(fichiersDe(aRelancer(jour(2, 0, 59), lus({})))).not.toContain("archives.yml");
-    // Never while a collection runs: a late run of the month's last day would publish after it (the second fresh review).
+    // Never while a collection runs: a late run of the month's last day would publish after it.
     const derniereEnRetard = lus({
       "collecte.yml": [run({ cree: Date.UTC(2026, 10, 30, 20, 17), statut: "in_progress", conclusion: null })],
     });
@@ -795,7 +795,7 @@ describe("one turn against a made-up GitHub", () => {
     expect(fraicheur(huit)).toHaveLength(1);
     expect(fraicheur(huit)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "08h" } });
     expect(send).not.toHaveBeenCalled();
-    // 12:00: the line again, and the e-mail, with the phrase to paste into the work session.
+    // 12:00: the line again, and the e-mail, with the phrase that starts the repair.
     const midi = github({ "collecte.yml": [] }, "2026-12-01T09:00:00Z", { etatDate: "2026-12-01" });
     await tour(jour(2, 12, 0), env(send));
     expect(fraicheur(midi)[0]?.corps).toEqual({ ref: "main", inputs: { etape: "12h" } });
@@ -951,7 +951,7 @@ describe("one turn against a made-up GitHub", () => {
   });
 });
 
-describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
+describe("the guard of the clock's deployment", () => {
   const SHA = "a".repeat(40);
   /** A made-up git: each answer by its arguments; an Error is thrown; an unknown call throws too. */
   const faux =
@@ -990,7 +990,7 @@ describe("the guard of the clock's deployment (chantier 6, B.3)", () => {
   });
 });
 
-describe("the day's delay in the workflow « Fraîcheur » (chantier 6, B.2)", () => {
+describe("the day's delay in the workflow « Fraîcheur »", () => {
   const fraicheur = readFileSync(".github/workflows/fraicheur.yml", "utf8");
   const debut = fraicheur.indexOf("\n  retard-du-jour:\n");
   const tache = fraicheur.slice(debut, fraicheur.indexOf("\n  entretien:\n", debut));

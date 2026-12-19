@@ -1,4 +1,5 @@
-// /questions-frequentes, in French: a page of answers (chantier 4, G.2), its words in lib/i18n/fr-textes.ts, shown by components/pages/Reponses.tsx.
+// /questions-frequentes, in French: a page of answers, its words in lib/i18n/fr-textes.ts, shown by
+// components/pages/Reponses.tsx.
 import type { PropsRoute } from "@/components/pages/proprietes";
 import { PageDeReponses } from "@/components/pages/Reponses";
 import { questionsFrequentes as page } from "@/lib/i18n/fr-textes";

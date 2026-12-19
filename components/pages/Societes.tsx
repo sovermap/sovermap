@@ -29,9 +29,9 @@ export function metadonneesSocietes(langue: Langue): Metadata {
 
 /**
  * The retained seat (the farther of the company's and its ultimate parent's), as the table says it, and the state of its
- * proof, drawn before it (chantier 6, F.6): the seat is established, or the parent company was not found (the company's
+ * proof, drawn before it: the seat is established, or the parent company was not found (the company's
  * own country and its category stay), or the seat is not determined. Under it, each line says in words what is known and
- * what is not (chantier 7, G.1): a mark alone beside a country read as a contradiction.
+ * what is not: a mark alone beside a country read as a contradiction.
  */
 function siegeDe(s: SocieteIndex, langue: Langue): { texte: string; etat: "trouvee" | "sans" | "inconnue" } {
   const d = dictionnaire(langue);
@@ -47,12 +47,12 @@ function siegeDe(s: SocieteIndex, langue: Langue): { texte: string; etat: "trouv
 }
 
 // The companies (D.2, R9): those that host or deliver the measured sites that day, in alphabetical order (a list,
-// never a ranking), each with its retained seat (ARRÊT 2: the farther of its own and its ultimate parent's) and the
+// never a ranking), each with its retained seat (the farther of its own and its ultimate parent's) and the
 // number of domains it serves, in a table. Behind a closed door, no
 // data is read: « not found ».
 export async function PageSocietes({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
-  // publication (chantier 7, B.1).
+  // publication.
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.societes;

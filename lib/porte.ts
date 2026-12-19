@@ -67,10 +67,10 @@ export const FAMILLES_A_VALEUR = [
 ] as const;
 
 /**
- * Next.js decodes such a segment before the page reads it: « /pays/%65tats-unis » was the page of « /pays/etats-unis »
- * under a second address, a new entry of the CDN at each new way of writing it (the fresh audit of the whole site, G.9;
- * measured on the local build, 29/11/2026). The site's own addresses never hold a « % » (letters, digits, « - », « . »):
- * an encoded segment goes to the door's target, which nothing serves, door open or closed (a 404, static).
+ * Next.js decodes such a segment before the page reads it: « /pays/%65tats-unis » was the page of
+ * « /pays/etats-unis » under a second address, a new entry of the CDN at each new way of writing it (measured on the
+ * local build, 29/11/2026). The site's own addresses never hold a « % » (letters, digits, « - », « . »): an encoded
+ * segment goes to the door's target, which nothing serves, door open or closed (a 404, static).
  */
 export const REECRITURE_ENCODEE: Reecriture = {
   source: `/:famille(${FAMILLES_A_VALEUR.join("|")})/:valeur(.*%.*)`,
@@ -179,7 +179,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/territoires/communes.json", famille: "index des communes de la carte des territoires", attendu: "introuvable" },
   { chemin: "/plans/pages.xml", famille: "sous-plans du site", attendu: "introuvable" },
   { chemin: "/a-propos", famille: "pages de textes", attendu: "introuvable" },
-  // The pages of answers (chantier 4, G.2): text pages that read the day's figures; one real address of each, and the
+  // The pages of answers: text pages that read the day's figures; one real address of each, and the
   // English ones below.
   { chemin: "/questions-frequentes", famille: "pages de réponses (questions fréquentes)", attendu: "introuvable" },
   {
@@ -191,7 +191,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/citer", famille: "pages de réponses (citer Sovermap)", attendu: "introuvable" },
   { chemin: "/donnees", famille: "page des données ouvertes", attendu: "introuvable" },
   { chemin: "/sources", famille: "page des sources", attendu: "introuvable" },
-  // The merged pages' old addresses (chantier 5, F): a 301 behind an open door only; a closed door never says that a page existed.
+  // The merged pages' old addresses: a 301 behind an open door only; a closed door never says that a page existed.
   { chemin: "/glossaire", famille: "ancienne adresse du glossaire, fondu dans les questions", attendu: "introuvable" },
   { chemin: "/partage/radiographie.png", famille: "images de partage des pages", attendu: "introuvable" },
   { chemin: "/partage/en/radiographie.png", famille: "images de partage des pages anglaises", attendu: "introuvable" },
@@ -202,7 +202,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/journal/2026-11-21", famille: "jour du journal, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/ministeres/ministere-de-la-culture", famille: "pages des ministères", attendu: "introuvable" },
   {
-    // Two ministries of the published list (day 8, by slugMinistere), in the order of their page (chantier 8, D.2).
+    // Two ministries of the published list (day 8, by slugMinistere), in the order of their page.
     chemin: "/ministeres/comparer/ministere-de-l-interieur/ministere-de-la-culture",
     famille: "comparaison de deux ministères",
     attendu: "introuvable",
@@ -244,7 +244,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/en/citer", famille: "pages anglaises de réponses (citer)", attendu: "introuvable" },
   { chemin: "/en/credits", famille: "ancienne adresse anglaise des crédits, fondus dans les sources", attendu: "introuvable" },
   // The English pages made for each key (an operator, a ministry, a day, a territory, a comparison) and the English legal
-  // notices, whose French twins have their own address above (the fresh reviews of PR 23): one real address each. The
+  // notices, whose French twins have their own address above: one real address each. The
   // English lists and texts are sampled by « /en/ministeres » and « /en/methode ».
   { chemin: "/en/societes/celeste", famille: "pages anglaises des sociétés", attendu: "introuvable" },
   { chemin: "/en/ministeres/ministere-de-la-culture", famille: "pages anglaises des ministères", attendu: "introuvable" },
@@ -282,7 +282,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     entetes: PRECHARGEMENT_SEGMENTS,
   },
   // Without the RSC header, the firewall's permanent rule refuses it at Vercel (403, I.0 bis); the build, without a
-  // firewall, answers 404: either is a refusal (the review of PR 10).
+  // firewall, answers 404: either is a refusal.
   { chemin: "/page-qui-n-existe-pas?_rsc=porte", famille: "requêtes internes de Next.js", attendu: "refusee" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte", attendu: "introuvable" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte, navigation interne", attendu: "introuvable", entetes: RSC },
@@ -302,7 +302,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
     attendu: "introuvable",
     laisseeParLaRegle: true,
   },
-  // A path that climbs out of the build's folder (the fresh audit of the whole site, G.9): the rule lets each through.
+  // A path that climbs out of the build's folder: the rule lets each through.
   // A browser and fetch() resolve « .. » and « %2e%2e » before sending (WHATWG URL), so the first two ask /qualite;
   // « ..%2f » is sent as it is. Each must answer the door's 404, whatever the platform makes of it.
   {

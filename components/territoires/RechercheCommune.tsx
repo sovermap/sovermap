@@ -1,6 +1,6 @@
 "use client";
 
-// The search of a commune (chantier 4, the map of the territories): a field, its state said aloud, its results,
+// The search of a commune: a field, its state said aloud, its results,
 // each a link to the commune's page. The index of the communes is loaded whole, once (by the map a moment after its first display, or by the search at its first use; never piecemeal, which
 // would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. The map may
 // take the choice itself (`onChoisir`: centre the map on the commune's département) when it can show it; otherwise (the

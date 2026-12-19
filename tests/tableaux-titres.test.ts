@@ -1,6 +1,6 @@
 // Every data table of the site is tied to its title (RGAA 4.1.2, criterion 5.4): « aria-labelledby »
-// naming the heading or the line that introduces it, « aria-label », or a caption. The audit of 29/11/2026 found three
-// tables whose title was only placed before them.
+// naming the heading or the line that introduces it, « aria-label », or a caption. Three
+// tables once had a title that was only placed before them.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

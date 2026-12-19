@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REGLE_DEFI_CHROME, REGLE_URGENCE_PORTE } from "../lib/pare-feu";
 import { AS_GOOGLE, MOTIF_ROBOTS_DE_GOOGLE, REGLE_PARE_FEU_ENTRAINEMENT } from "../lib/robots-ia";
 
-// Chantier 8, B.2: no rule of Vercel's firewall refuses or challenges a search engine's robot. Google drops from its index
+// No rule of Vercel's firewall refuses or challenges a search engine's robot. Google drops from its index
 // an address that answers a 4xx other than 429. Each group of each rule is read here against real requests of each engine,
 // from the network that engine crawls from: a group that could catch one fails the test, whoever adds it and whatever its
 // condition looks like. The Hobby plan cannot verify a robot (its `bot_name` condition is for the Priority plan) and an
@@ -199,7 +199,7 @@ const CHEMINS = [
 const CHROME_PERIME =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
 
-describe("the firewall never refuses or challenges a search engine's robot (chantier 8, B.2)", () => {
+describe("the firewall never refuses or challenges a search engine's robot", () => {
   it("has only rules that refuse or challenge, so every group is read", () => {
     for (const regle of [PERMANENTE, DEFI, URGENCE]) {
       expect(JSON.stringify(regle.action), regle.name).toMatch(/"action":"(deny|challenge)"/);

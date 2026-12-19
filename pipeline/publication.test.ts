@@ -307,7 +307,7 @@ describe("the hysteresis, the journal and the circuit breaker", () => {
     expect(b.changements).toEqual([]);
   });
 
-  it("files a domain under the farther of its serving company's seat and its parent's (ARRÊT 2)", () => {
+  it("files a domain under the farther of its serving company's seat and its parent's", () => {
     // d0 is served by an American subsidiary of a French group, d1 by a French subsidiary of an American group: each
     // thread goes to the farther seat. d2's company has no established parent: no thread at all.
     const e = etat(3, 0);
@@ -783,7 +783,7 @@ describe("the index of the démarches (C.8, D.2)", () => {
     expect(lu.demarches[0]?.mesure).toBeNull();
     // An address the method calls internal or technical (a test environment) is never published (methode § 3).
     expect(lu.demarches[3]).toMatchObject({ hote: null, domaine: null, mesure: null });
-    // The day's list decides, with its own rules (the final review of the site): a name it set aside is never
+    // The day's list decides, with its own rules: a name it set aside is never
     // published, one it kept is (a site the SIG lists, a suspended fourth rule).
     const avecListe = (ecartes: string[]) =>
       (
@@ -813,7 +813,7 @@ describe("the index of the démarches (C.8, D.2)", () => {
     });
     // An address the day's list does not hold (set aside by a rule, or no record that day): nothing measured.
     expect(lu.demarches[2]?.mesure).toBeNull();
-    // A whole entry, each field with its own value: none renamed, dropped or added (the review of the index).
+    // A whole entry, each field with its own value: none renamed, dropped or added.
     const reduit = { ...nom("www.cdn.example", "cdn.example", "cdn-us", true), reduit: true as const };
     const entiere = JSON.parse(
       indexDemarches(

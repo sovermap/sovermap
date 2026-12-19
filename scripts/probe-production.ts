@@ -40,7 +40,7 @@ const { values } = parseArgs({
   options: {
     url: { type: "string", default: process.env["SOVERMAP_PRODUCTION_URL"] ?? "" },
     commit: { type: "string" },
-    // The commit of « donnees » the prepared pages must come from (chantier 7, B.1; deploiement.yml).
+    // The commit of « donnees » the prepared pages must come from (deploiement.yml).
     donnees: { type: "string", default: "" },
     wait: { type: "string", default: "0" },
     "porte-ouverte": { type: "boolean", default: false },
@@ -97,7 +97,7 @@ const saut = async (adresse: string) => {
   return { status: reponse.status, location: reponse.headers.get("location") };
 };
 
-/** The gaps found so far: a checkpoint of Vercel met later never hides them (the review of the first commit). */
+/** The gaps found so far: a checkpoint of Vercel met later never hides them. */
 const problems: string[] = [];
 
 async function main() {
@@ -121,7 +121,7 @@ async function main() {
     throw new ProbeFailure("--alias attend des origines http ou https.");
 
   // 1. The expected commit, and, behind an open door, the pages prepared from the expected publication: a deployment
-  // for new data alone keeps the commit (chantier 7, B.1).
+  // for new data alone keeps the commit.
   const donnees = porteOuverte && /^[0-9a-f]{40}$/.test(values.donnees ?? "") ? `data-donnees="${values.donnees}"` : "";
   const aJour = (texte: string) => servedVersion(texte) === commit && texte.includes(donnees);
   const deadline = Date.now() + waitSeconds * 1000;
@@ -238,10 +238,10 @@ async function main() {
     } else if (indexationOuverte !== llms.text.includes("/releases/download/donnees-courant/")) {
       problems.push(`/llms.txt ${indexationOuverte ? "ne donne pas" : "donne déjà"} les fichiers du jour`);
     } else if (indexationOuverte && !llms.text.includes("## Le chiffre du jour")) {
-      // Chantier 4, G.4: the day's figure is read from the data; without it the file is served and never kept.
+      // The day's figure is read from the data; without it the file is served and never kept.
       problems.push("/llms.txt ne donne pas le chiffre du jour");
     }
-    // llms-full.txt (chantier 6, H.4): the main pages in one static text, French then English; before indexing opens, the
+    // llms-full.txt: the main pages in one static text, French then English; before indexing opens, the
     // same sentence as llms.txt. It holds no figure of the day, and llms.txt cites it once indexing is open.
     const complet = await get(`${origin}/llms-full.txt`);
     if (
@@ -260,14 +260,14 @@ async function main() {
     if (/mentions-legales|mentions légales|legal notice/i.test(complet.text)) {
       problems.push("/llms-full.txt nomme les mentions légales, que les robots d'IA ne lisent pas");
     }
-    // The pages of answers (chantier 4, G.2): the questions and « Citer », in both languages.
+    // The pages of answers: the questions and « Citer », in both languages.
     for (const page of PAGES_DE_REPONSES) {
       const reponses = await get(`${origin}${page.chemin}`);
       problems.push(...ecartsReponses({ status: reponses.status, texte: reponses.text }, page, indexationOuverte));
     }
   }
 
-  // The old addresses of the merged pages (chantier 5, F): a permanent redirect (301) to the section that took their
+  // The old addresses of the merged pages: a permanent redirect (301) to the section that took their
   // place, in both languages, behind an open door only.
   if (porteOuverte) {
     for (const ancienne of ANCIENNES_ADRESSES) {
@@ -360,7 +360,7 @@ async function main() {
     if (ecart !== null) problems.push(ecart);
   }
   // And the site's own requests that the rule must let through, in both states of the door: a navigation of Next.js and
-  // a HEAD (PASSAGES_DU_PARE_FEU; the fresh review of PR 13).
+  // a HEAD (PASSAGES_DU_PARE_FEU).
   for (const adresse of PASSAGES_DU_PARE_FEU) {
     const passage = await get(`${origin}${adresse.chemin}`, adresse.entetes, "manual", adresse.methode);
     const ecart = ecartPassage(adresse, passage.status, passage.headers.get("x-vercel-mitigated"));

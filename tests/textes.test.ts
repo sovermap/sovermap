@@ -22,7 +22,7 @@ const textesDe = (p: PageDeTexte): string[] => [
     .flatMap((x) => (typeof x === "string" ? [x] : "lien" in x ? [x.lien] : "citation" in x ? [x.citation] : [])),
 ];
 
-describe("no AI line (E.1 of chantier 5: the owner read every page and publishes them as their own responsibility)", () => {
+describe("no statement on how a text was written", () => {
   it("is on no page and in no shared word", () => {
     for (const p of PAGES_DE_TEXTE) {
       for (const texte of textesDe(p)) {
@@ -33,7 +33,7 @@ describe("no AI line (E.1 of chantier 5: the owner read every page and publishes
   });
 });
 
-describe("what the screen no longer says (E.3 of chantier 5)", () => {
+describe("what the screen no longer says", () => {
   const phrases = () => PAGES_DE_TEXTE.flatMap((p) => textesDe(p).map((t) => [p.chemin, t.replace(/\s/g, " ")] as const));
   it("no reading date, no working file of the repository, no history of the method's versions", () => {
     for (const [ou, texte] of phrases()) {
@@ -96,7 +96,7 @@ describe("the text pages (E.6)", () => {
     }
   });
 
-  it("ties « % », « § », a date, a version and a unit to their number (the review of E.11)", () => {
+  it("ties « % », « § », a date, a version and a unit to their number", () => {
     const N = " ";
     expect(typographie("2 % des noms ; voir § 2.1")).toBe(`2${N}% des noms${N}; voir §${N}2.1`);
     expect(typographie("le 21 juin 2004 et le 1er juin")).toBe(`le 21${N}juin 2004 et le 1er${N}juin`);
@@ -108,7 +108,7 @@ describe("the text pages (E.6)", () => {
     expect(typographie("en 2026 les sites")).toBe("en 2026 les sites");
   });
 
-  it("keeps « n° » with its number (the second fresh review)", () => {
+  it("keeps « n° » with its number", () => {
     expect(typographie("le décret n° 2007-1527 et la loi N° 12")).toBe("le décret n° 2007-1527 et la loi N° 12");
     expect(typographie("le n° du jour")).toBe("le n° du jour");
   });

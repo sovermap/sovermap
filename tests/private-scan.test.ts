@@ -27,7 +27,7 @@ const bashPath = ["", "c", "Users", "quelqu-un"].join("/");
 const noreply = (id: string, nom: string) => mail(`${id}+${nom}`, "users.noreply.github.com");
 
 describe("emailAllowed", () => {
-  it("accepts GitHub and Anthropic no-reply addresses, the project domain and examples", () => {
+  it("accepts no-reply addresses, the project domain and examples", () => {
     for (const email of [
       noreply("123", "sovermap[bot]"),
       mail("noreply", "github.com"),
@@ -57,7 +57,7 @@ describe("scanText", () => {
     expect(kinds).toContain("adresse e-mail non autorisée (@gmail.com)");
     for (const finding of findings) expect(finding.kind.toLowerCase()).not.toContain("exemplaire");
   });
-  it("finds a private key and the usual tokens, by their kind, without printing them (the security review of chantier 6)", () => {
+  it("finds a private key and the usual tokens, by their kind, without printing them", () => {
     // Assembled at run time: this file never holds a full secret and passes `npm run scan:prive`.
     const cle = ["-----BEGIN", "PRIVATE KEY-----"].join(" ");
     const github = ["ghp", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("_");
@@ -103,7 +103,7 @@ describe("scanText", () => {
     expect(scanText("exemplaire2", "x.md", ctx)).toEqual([]);
     expect(scanText("vu dans AUTRE   PROJET", "x.md", ctx)[0]?.kind).toBe("mot interdit n° 2");
   });
-  it("finds a hash of the old repository by any prefix of 7 to 40 characters, and nothing shorter or longer", () => {
+  it("finds a hash of an archived repository by any prefix of 7 to 40 characters, and nothing shorter or longer", () => {
     for (const texte of [empreinte, empreinte.slice(0, 7), `commit ${empreinte.slice(0, 12).toUpperCase()}.`]) {
       expect(
         scanText(texte, "x.md", ctx).map((f) => f.kind),
@@ -170,7 +170,7 @@ describe("scanIdentity", () => {
   });
 });
 
-describe("Dependabot's sign-off line (brief of chantier 2, A.1)", () => {
+describe("Dependabot's sign-off line", () => {
   const support = mail("support", "github.com");
   const message = (...lines: string[]) =>
     ["build(deps-dev): Bump eslint from 9.39.5 to 10.15.0", "", "Bumps eslint.", "", ...lines].join("\n");
@@ -223,7 +223,7 @@ describe("etatListe", () => {
   });
 });
 
-// The references to the owner's instructions and other projects (the discretion of the public files). The phrases are
+// The references to private instructions and other projects (the discretion of the public files). The phrases are
 // assembled at run time, like the personal samples above: this file never holds one, and passes the control it tests.
 describe("scanRenvoisInternes", () => {
   const phrases: [string, string][] = [
@@ -264,7 +264,7 @@ describe("scanRenvoisInternes", () => {
     expect(scanRenvoisInternes(propre, "docs/x.md")).toEqual([]);
   });
 
-  it("leaves the owner's working files and the control itself alone", () => {
+  it("leaves the local working files and the control itself alone", () => {
     const sale = ["ME", "GA C3"].join("");
     for (const fichier of [
       ".claude/rules/tests.md",

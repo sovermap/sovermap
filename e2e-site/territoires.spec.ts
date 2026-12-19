@@ -6,7 +6,7 @@ import { fr } from "../lib/i18n/fr";
 import type { Langue } from "../lib/i18n/langue";
 import { saisir, telephone } from "./appareil";
 
-// The territories' map that descends (chantier 4, 04/12/2026), door and indexing open, on the made-up published state of
+// The territories' map that descends, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, on a computer and a Pixel 7. Ille-et-Vilaine (35) has 24 domains, 6 outside the EU: 25 %,
 // the last class; Bretagne (53) has 25, 6 outside the EU: 24 % (confirmed or probable); Morbihan (56) and Guadeloupe (971, région
 // 01) have one domain each: hatched, no share. Its 23 communes are Rennes and « Commune Exemple 01 » to « 22 ».
@@ -867,7 +867,7 @@ test("carte : la page d'un département a déjà la liste de ses communes : rien
   await expect(page.getByText(t.chargement)).toHaveCount(0);
 });
 
-// ---- Chantier 9, D: the level of a click follows the zoom; the first medallion is metropolitan France; six on one line.
+// ---- The level of a click follows the zoom; the first medallion is metropolitan France; six on one line.
 
 test("carte : un clic choisit la région à l'échelle de départ, le département une fois zoomée, et le survol dit le même niveau", async ({
   page,

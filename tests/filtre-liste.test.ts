@@ -62,7 +62,7 @@ describe("the status line of the search (F.5)", () => {
   });
 });
 
-describe("the items shown again when the list changes (the fresh review of PR 47)", () => {
+describe("the items shown again when the list changes", () => {
   it("clears every hidden item, those that stay shown included", () => {
     const elements = liste.map((_, i) => ({ hidden: i % 2 === 0 }));
     reafficher(elements);

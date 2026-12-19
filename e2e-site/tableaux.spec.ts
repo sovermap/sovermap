@@ -5,7 +5,7 @@ import { fr } from "../lib/i18n/fr";
 import type { Langue } from "../lib/i18n/langue";
 import { saisir } from "./appareil";
 
-// The tools of the long tables (chantier 6, F.1, F.5 and F.6), door and indexing open, on the made-up published state of
+// The tools of the long tables, door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the base of each number said above the table,
 // the search of the rows, the sort, the marks of the seat, and a page that is whole at once (nothing « loading », no row
 // drawn after the others).

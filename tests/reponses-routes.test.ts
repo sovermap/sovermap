@@ -1,4 +1,4 @@
-// Tests that RUN the two readers of the day's figures that the pages of answers have (chantier 4, G.2, G.4): the page of
+// Tests that RUN the two readers of the day's figures that the pages of answers have: the page of
 // answers (components/pages/Reponses.tsx) and /llms.txt (app/llms.txt/route.ts), against a made-up reader of the day's
 // files: the door, a state that is absent or unreadable, a file that does not read, and the answer that is never kept.
 import { beforeEach, describe, expect, it, vi } from "vitest";

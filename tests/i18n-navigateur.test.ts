@@ -50,7 +50,7 @@ function importsDe(fichier: string): string[] {
   });
 }
 
-/** Every module of the repository a module reaches through any chain of imports (the fresh review of PR 23). */
+/** Every module of the repository a module reaches through any chain of imports. */
 function atteints(depart: string): Set<string> {
   const vus = new Set<string>([depart]);
   const aVoir = [depart];

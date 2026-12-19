@@ -1,4 +1,4 @@
-// The hand drawn in the films (chantier 6, round 3): a recorded page never shows the pointer, so a hover or a drag could not
+// The hand drawn in the films: a recorded page never shows the pointer, so a hover or a drag could not
 // be seen. This script, added to the page before it loads (like horloge.ts), draws one element over it: an arrow at the
 // mouse's place (pressed, it shrinks), or, for a finger, a soft disc that stays about 0.4 s after the finger lifts. It is
 // fixed, above everything, never takes a pointer event, and exists in the films only. The place survives a change of page

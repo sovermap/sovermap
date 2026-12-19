@@ -1,4 +1,4 @@
-// A change of the journal said in a sentence (C.1 of chantier 5): who served before and who serves now, each with the
+// A change of the journal said in a sentence: who served before and who serves now, each with the
 // country of its seat, never the collection's raw fields. Pure: the day's index of companies names them, and the
 // referential names one the index no longer holds. A server with no operator in the signature may only be silent that
 // day: it is never said as a new operator.

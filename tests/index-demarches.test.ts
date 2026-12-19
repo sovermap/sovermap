@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Etat, index } from "@/pipeline/publication";
 
-// index/demarches.json through the publication's index (the review of PR 27): the names the day's list set aside reach
+// index/demarches.json through the publication's index: the names the day's list set aside reach
 // the index of the démarches, and only they are left out; without a list, the method's default rules decide.
 // indexDemarches alone has its tests in pipeline/publication.test.ts; this one proves index()'s wiring. The collection's
 // own passing of its list (pipeline/cli/collecter.ts) is checked by its trials only.

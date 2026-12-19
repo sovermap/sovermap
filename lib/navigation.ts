@@ -1,4 +1,4 @@
-// The menu and the footer of the site (chantier 5, F): three families of pages, a short footer. Pure: the components
+// The menu and the footer of the site: three families of pages, a short footer. Pure: the components
 // draw them (components/coque/Navigation.tsx, Coque.tsx), the tests read them.
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, cheminFrancais, type Langue } from "@/lib/i18n/langue";

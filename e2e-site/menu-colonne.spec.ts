@@ -1,4 +1,4 @@
-// The computer's menu (chantier 8, second round, the owner's choice of 17/12/2026): the pages of the open family unfold in a
+// The computer's menu: the pages of the open family unfold in a
 // column under its name, one key under the other, never in a band across the bar; the page does not move, Escape and a
 // click elsewhere close it.
 import { expect, test } from "@playwright/test";

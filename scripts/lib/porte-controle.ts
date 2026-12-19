@@ -141,7 +141,7 @@ export function ecartsPorte(adresse: AdressePorte, reponse: Reponse, textes: Tex
 /**
  * The problem of one request that the firewall must refuse (lib/robots-ia.ts, REFUS_DU_PARE_FEU), in French; null when
  * it answers with the firewall's refusal: 403 and « x-vercel-mitigated: deny ». The message says what was read, so a
- * refusal of another kind shows (the review of PR 11), and names a method other than GET. It refers to nothing
+ * refusal of another kind shows, and names a method other than GET. It refers to nothing
  * imported: the browser script copies it.
  */
 export function ecartPareFeu(

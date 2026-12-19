@@ -387,7 +387,7 @@ export function lignesMinisteres(etat: Etat, refs: Referentiels): Ligne[] {
 
 /**
  * The rows of the countries' file: a country counted once a domain, only for an established retained seat (the farther
- * of an operator's own and its ultimate parent's, ARRÊT 2; none when the parent is unknown), as index/pays.json does.
+ * of an operator's own and its ultimate parent's; none when the parent is unknown), as index/pays.json does.
  */
 export function lignesPays(domaines: readonly Ligne[]): Ligne[] {
   const parPays = new Map<string, { tous: number; etat: number }>();

@@ -132,7 +132,7 @@ async function issuesOuvertes() {
 
 /**
  * The open issue of this exact title opened by our workflows, or null. Anyone may open an issue: one of the same title
- * by a visitor never silences an alert, and is never commented nor closed here (the automated security review).
+ * by a visitor never silences an alert, and is never commented nor closed here.
  */
 async function issueOuverte(titre) {
   const nos = await toutesLesPages(`repos/${DEPOT}/issues?state=open&creator=${encodeURIComponent(NOS_WORKFLOWS)}`);
@@ -149,12 +149,12 @@ async function dernierMot(issue) {
 
 /**
  * Locks a new issue of our workflows: only the repository's collaborators may comment it, never a visitor whose words
- * the gesture « regarde l'issue n° X » would bring to the maintainer (the fresh review of the chantier's branches). A lock
+ * the gesture « regarde l'issue n° X » would bring to the maintainer. A lock
  * that fails is said, never an alarm.
  */
 async function verrouiller(numero) {
   // Twice at most: a lock that fails leaves the issue open to anyone's words, which the maintainer would read when the
-  // e-mail says « regarde l'issue » ; the run then ends in red, its e-mail sent (the fresh audit of the whole site, G.9).
+  // e-mail says « regarde l'issue » ; the run then ends in red, its e-mail sent.
   for (let essai = 1; essai <= 2; essai++) {
     try {
       await api(`repos/${DEPOT}/issues/${numero}/lock`, { methode: "PUT", corps: { lock_reason: "resolved" } });
@@ -170,7 +170,7 @@ async function verrouiller(numero) {
 
 /**
  * Our word on one of our issues. They are locked, and an app cannot comment a locked issue (GitHub's answer, community
- * discussion 25230; the second fresh review): it is unlocked for the comment, then locked again, whatever happened.
+ * discussion 25230): it is unlocked for the comment, then locked again, whatever happened.
  */
 async function commenter(issue, texte) {
   if (issue.locked === true) {
@@ -319,7 +319,7 @@ async function tailleDuDepot() {
 }
 
 /**
- * The cache of the Actions (chantier 6, B.3): GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
+ * The cache of the Actions: GitHub keeps 10 GB a repository and evicts the oldest entries beyond; the
  * collection's markers and halves live there. Warned at 7 GB, early enough to clean the caches the collection does not use.
  */
 async function cacheDesActions() {
@@ -353,7 +353,7 @@ async function cacheDesActions() {
 }
 
 /**
- * Next.js and React (chantier 6, B.6): the versions of package.json on main, which production serves, against GitHub's
+ * Next.js and React: the versions of package.json on main, which production serves, against GitHub's
  * database of advisories. An advisory that touches them opens the issue and sends the alert; the fix of an official
  * security release is applied the same day (docs/urgence.md § 5).
  */
@@ -475,9 +475,8 @@ async function mensuel() {
     echeances.push({ genre: "jeton", nom: "la date Expires de security.txt", fin: expires });
     dernierDeploiement = deploiementDe(expires);
     if (deploiementTropAncien(expires, maintenant)) {
-      // A deployment that runs or waits renews security.txt itself: never a second one (the second fresh review of PR
-      // 17: with the clock, a late start of this control may fall during the daily deployment). Runs that cannot be
-      // read never stop the renewal.
+      // A deployment that runs or waits renews security.txt itself: never a second one (with the clock, a late start of
+      // this control may fall during the daily deployment). Runs that cannot be read never stop the renewal.
       const recents = await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/runs?per_page=5`).catch(() => null);
       if ((recents?.workflow_runs ?? []).some((r) => r.status !== "completed")) {
         note("security.txt a plus de 25 jours, mais un déploiement tourne déjà : aucun autre n'est lancé");
@@ -540,8 +539,8 @@ async function mensuel() {
     const mois = moisArchive(maintenant);
     if (await existe(mois)) note(`archive du mois ${mois} : présente`);
     else await signaler(TITRES.archive, [`L'archive du mois ${mois} (Release « donnees-${mois} ») n'existe pas.`]);
-    // The issue closes only when every month it names has its archive: the next month's never hides a missing one
-    // (the second review of PR 5).
+    // The issue closes only when every month it names has its archive: the next month's never hides a missing
+    // one.
     const ouverte = await issueOuverte(TITRES.archive);
     if (ouverte !== null) {
       const nommes = [...new Set([...`${ouverte.body ?? ""}`.matchAll(/donnees-(\d{4}-\d{2})/g)].map((x) => x[1]))];
@@ -573,7 +572,7 @@ async function mensuel() {
     }
   });
   // The runs of main of the month, outside the pull requests' trials: a workflow failing every day must never let the
-  // bulletin say that all is well (the fresh review of PR 5). C.3 of chantier 4: a red run that a later run of the same
+  // bulletin say that all is well. A red run that a later run of the same
   // workflow repaired (a day lost, explained, then published) no longer rings for a month; a workflow whose last run is
   // red does, and so does one that keeps failing and recovering (three red runs or more), repaired or not.
   await controle("exécutions", async () => {
@@ -588,8 +587,7 @@ async function mensuel() {
       const lot = reponse.workflow_runs ?? [];
       lues += lot.length;
       // The repository's own runs only: a pull request from a fork, from a branch it named « main », is a run of
-      // « main » for the API's filter, and its green run would repair a workflow that is red (the security review of
-      // this change).
+      // « main » for the API's filter, and its green run would repair a workflow that is red.
       runs.push(
         ...lot.filter(
           (r) => r.event !== "pull_request" && r.event !== "pull_request_target" && r.head_repository?.full_name === DEPOT,
@@ -622,7 +620,7 @@ async function mensuel() {
   });
   if (illisible) points.push(`un contrôle n'a pas pu se faire : voir l'exécution n° ${RUN} (Actions › ${WORKFLOW}).`);
   // The points that no issue carries (a workflow in red, one that keeps failing, a visitor's report, a control that could
-  // not finish): a second bulletin in the month is sent when any exists, never silenced (the review of this change).
+  // not finish): a second bulletin in the month is sent when any exists, never silenced.
   pointsSansIssue = points.filter((p) => !p.startsWith("l'issue n° ")).length;
   // Every month, the quotas that no token reads (docs/quotas.md): the page of usage of Vercel is read by hand. It is a
   // standing reminder, not a point to look at: it never turns « Sovermap va bien » into a problem, and a second run of the
@@ -666,7 +664,7 @@ async function production() {
     await clore(TITRES.nonConcluant, "probe:prod a de nouveau vu la production, et la trouve verte.");
   } else if (code === "3") await nonConcluant();
   else if (code === "illisible") {
-    // The probe never ran: the production is unchecked, which is said under its own title, never « rouge » (the reviews).
+    // The probe never ran: the production is unchecked, which is said under its own title, never « rouge ».
     await signaler(TITRES.impossible, [
       "Le contrôle de la production n'a pas pu tourner (son installation, la variable PORTE, son délai ou une annulation) : la production n'est pas vérifiée.",
     ]);
@@ -680,7 +678,7 @@ async function production() {
 /**
  * Code 3 of probe:prod: Vercel's « Security Checkpoint » answered before any gap was found: neither green nor red
  * (CLAUDE.md). Nothing is closed on it; its own issue says the gesture (the same list in Edge), its e-mail goes once,
- * and a green probe closes it (the fresh review of PR 5).
+ * and a green probe closes it.
  */
 async function nonConcluant() {
   await signaler(TITRES.nonConcluant, [
@@ -692,13 +690,13 @@ async function nonConcluant() {
 /**
  * The deployment's outcome (RESULTAT, the deployment job's result; DEPLOYE, « true » once Vercel has deployed): a
  * failure opens its issue, a success closes it. A failure after the deployment is probe:prod finding the new
- * production off its course: never said as « the previous deployment is still served » (the fresh review).
+ * production off its course: never said as « the previous deployment is still served ».
  */
 async function deploiement() {
   if (process.env.RESULTAT === "success" && process.env.SONDE !== "vert") {
     // Deployed, but unseen (the Checkpoint, or a probe whose outcome never came): nothing is closed. An issue of a failed
     // deployment still open gets a fixed word, so that the next failure, said with the same words as the last one, is
-    // new again and sends its e-mail (the second review of PR 5).
+    // new again and sends its e-mail.
     const echec = await issueOuverte(TITRES.deploiement);
     if (echec !== null) {
       await commenter(
@@ -750,7 +748,7 @@ switch (MODE) {
   case "mensuel":
     await controle("workflows", entretien);
     message = await mensuel();
-    // One bulletin a month (C.3 of chantier 4): a start by the clock after a skipped run, then GitHub's own late run
+    // One bulletin a month: a start by the clock after a skipped run, then GitHub's own late run
     // (02/12 and 03/12/2026), must not send the same points twice. The checks above ran all the same.
     await controle("bulletin du mois", async () => {
       const reponse = await api(
@@ -767,7 +765,7 @@ switch (MODE) {
   case "entretien":
     await controle("workflows", entretien);
     break;
-  // Within controle(): an error of GitHub's API never stops the script before its e-mail (the fresh review of PR 5).
+  // Within controle(): an error of GitHub's API never stops the script before its e-mail.
   case "production":
     await controle("probe:prod", production);
     break;
@@ -783,8 +781,8 @@ if (MODE !== "mensuel" && nouvelles.length > 0) {
     corps: nouvelles.map((n) => `${n.titre}. ${n.premiere}\n${n.geste ?? geste(n.numero)}`).join("\n\n"),
   };
 } else if (MODE !== "mensuel" && illisible) {
-  // A check that could not finish (an error of GitHub's API) says so by e-mail in every mode: its issue may be missing
-  // (the reviews of PR 5); the monthly bulletin says it in its own points.
+  // A check that could not finish (an error of GitHub's API) says so by e-mail in every mode: its issue may be
+  // missing; the monthly bulletin says it in its own points.
   message = {
     objet: "Un contrôle n'a pas pu se faire jusqu'au bout",
     corps: `Le contrôle « ${MODE} » n'a pas pu se faire jusqu'au bout (une erreur de l'API de GitHub) : une issue peut manquer.\nDans ta session de travail du dépôt, écris : regarde l'exécution n° ${RUN} du workflow ${WORKFLOW}.`,

@@ -14,7 +14,7 @@ const marquee = () => (window.history.state as Record<string, unknown> | null)?.
 const ETROIT = "(max-width: 51.99rem)";
 
 /**
- * The phone's menu (chantier 7, F.1; chantier 8, second round): a lens and « Menu », which open one full screen under the
+ * The phone's menu: a lens and « Menu », which open one full screen under the
  * header: the search first, then the three families. The panel is a native disclosure, so it opens and closes without
  * any script, its panel with its own scroll and the page locked under it (globals.css). The script adds what a
  * disclosure does not do: the focus stays in the menu, Escape and « back » close it, and the lens opens it with the

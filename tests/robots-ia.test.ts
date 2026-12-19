@@ -171,14 +171,14 @@ describe("the training robots (lib/robots-ia.ts)", () => {
       ...GROUPES_METHODES,
       ...GROUPES_ROBOTS_GOURMANDS,
     ]);
-    // The very groups sent to Vercel, read as its firewall reads them (the review of PR 11): an « eq » written for a
+    // The very groups sent to Vercel, read as its firewall reads them: an « eq » written for a
     // « neq » fails here.
     const refusee = (requete: string, entetes: Record<string, string> = {}, methode = "GET") =>
       refuseeParLesGroupes([...GROUPES_ADRESSES_NETTOYEES, ...GROUPES_METHODES], requete, entetes, methode);
     expect(refusee("__proto__=1")).toBe(true);
     expect(refusee("nextInternalLocale=fr")).toBe(true);
     expect(refusee("_rsc=abc")).toBe(true);
-    // Another value than « 1 » is not an RSC request for Next.js: the page would render in full (the review of PR 10).
+    // Another value than « 1 » is not an RSC request for Next.js: the page would render in full.
     expect(refusee("_rsc=abc", { RSC: "0" })).toBe(true);
     // Next.js's own navigations and prefetches send « _rsc » with « RSC: 1 »: never refused.
     expect(refusee("_rsc=abc", { RSC: "1" })).toBe(false);
@@ -284,8 +284,8 @@ describe("the training robots (lib/robots-ia.ts)", () => {
       expect(refusee(methode), methode).toBe(true);
     }
     // Nothing of the site receives another method. A new one must come with a change of GROUPES_METHODES, or the
-    // firewall refuses it. All the code that Git follows is read (the fresh review of PR 13: a Server Action may live
-    // in any folder), but the tests, which name these words to look for them:
+    // firewall refuses it. All the code that Git follows is read (a Server Action may live in any folder), but the
+    // tests, which name these words to look for them:
     // - no route handler for another method, written in any form (a function, a constant, a list of exports);
     // - no Server Action: without the « use server » directive, a form's action runs in the browser and sends nothing;
     // - no form sent by POST; no `pages/` folder (its API routes answer every method).

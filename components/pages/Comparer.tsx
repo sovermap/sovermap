@@ -35,9 +35,9 @@ export function metadonneesComparer(langue: Langue, { a, b }: ParametresComparer
   };
 }
 
-// « Comparer deux ministères » (R13): a form of two closed lists (the day's ministries; no
-// free input), then the two ministries side by side. Prepared at build, one page for each pair at its own address
-// (chantier 8, D.2): nothing is computed when it is asked. Behind a closed door, no data is read: « not found ».
+// « Comparer deux ministères » (R13): a form of two closed lists (the day's ministries; no free input), then the
+// two ministries side by side. Prepared at build, one page for each pair at its own address: nothing is computed
+// when it is asked. Behind a closed door, no data is read: « not found ».
 export async function PageComparer({ langue, a, b }: { langue: Langue } & ParametresComparer) {
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
@@ -60,8 +60,8 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
     const luSocietes = await lecteur.fichier("index/exploitants.json");
     if (luSocietes.statut !== "ok" && luSocietes.statut !== "absent") indisponible();
     const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : new Map();
-    // One ministry after the other: each reads its records 16 at once (ministere-lecture.ts), never 32 (the second
-    // fresh review: a burst past GitHub's limits makes the whole site wait a minute).
+    // One ministry after the other: each reads its records 16 at once (ministere-lecture.ts), never 32 (a burst
+    // past GitHub's limits makes the whole site wait a minute).
     const domainesA = await domainesServis(paire[0], etat.donnees.date);
     const domainesB = await domainesServis(paire[1], etat.donnees.date);
     if (

@@ -1,4 +1,4 @@
-// Chantier 7, E.1: the still image of the globe and the first image of the 3D are the same picture. The still one is what the
+// The still image of the globe and the first image of the 3D are the same picture. The still one is what the
 // server and the early script draw (the light painted pixel by pixel with the shaders' formulas, the lines in SVG); the
 // 3D then takes the sphere's place and keeps those lines until the globe moves. Measured on the sphere's disc, in the
 // home page of each language, at the two desktop sizes and on the phone.

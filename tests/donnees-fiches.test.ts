@@ -104,7 +104,7 @@ describe("the records for the pages (part D)", () => {
     expect(await fiche(lire, "noms", "www.inconnu.example")).toEqual({ statut: "absent" });
     expect(await fiche(lire, "noms", "www.inconnu.example", "2026-11-22")).toEqual({ statut: "absent" });
     // Missing from the day before's part, read when today's could not be (a name added today): never « absent », which a
-    // page would keep as « not found » (the review of PR 22).
+    // page would keep as « not found ».
     const veille = lecteur(fichiers, "2026-11-21").lire;
     const ajoutee = memeSeau(3).find((n) => n !== "www.d0.example" && n !== "www.d1.example") ?? "";
     expect(await fiche(lire, "noms", ajoutee, "2026-11-22")).toEqual({ statut: "absent" });

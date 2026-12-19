@@ -51,7 +51,7 @@ export type AdressesDemarches = { date: string; hotes: readonly string[] };
 /**
  * The démarches' part of the day's rules (pipeline/cli/collecter.ts): the edition, its date and a fingerprint of its
  * sorted addresses. A new edition, or the same one read again with other addresses, changes it: that day is a change of
- * list, and nothing goes to the journal (B.7 bis; the review of C.8).
+ * list, and nothing goes to the journal (B.7 bis).
  */
 export function cleDemarches(edition: number, demarches: AdressesDemarches): string {
   const empreinte = createHash("sha256")

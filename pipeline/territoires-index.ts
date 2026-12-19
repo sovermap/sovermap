@@ -200,7 +200,7 @@ export function indexTerritoires(
     const dep = departements.get(code);
     if (dep === undefined) continue;
     // The file's name in lower case (« 2a.json » for Corse-du-Sud): the site reads only such paths (MOTIF_CHEMIN,
-    // lib/donnees/lecture.ts); the code inside keeps its official case (the review of PR 18).
+    // lib/donnees/lecture.ts); the code inside keeps its official case.
     fichiers.set(
       `index/territoires/${code.toLowerCase()}.json`,
       `${jsonStable({

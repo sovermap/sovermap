@@ -31,7 +31,7 @@ export function metadonneesMinisteres(langue: Langue): Metadata {
 // Behind a closed door, no data is read: « not found ».
 export async function PageMinisteres({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
-  // publication (chantier 7, B.1).
+  // publication.
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.ministeres;

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PAGES_ECRITURE } from "./ecritures";
 
 // The writing of the site (DESIGN.md §6): every font expected is loaded and really drawn, whatever the time it takes to
-// arrive. On 16/12/2026 « font-display: optional » (chantier 7) kept the fallback for good as soon as a font came a moment
+// arrive. On 16/12/2026 « font-display: optional » kept the fallback for good as soon as a font came a moment
 // after the first paint: Arial everywhere, the values and numbers enlarged to the width of a monospace. Nothing was red,
 // because every test read words, never how they are drawn. The fonts are therefore late on purpose here.
 
@@ -33,7 +33,7 @@ const CONTROLES: Record<string, Controle[]> = {
   ],
   "/donnees": [
     { quoi: "le titre", selecteur: "main h1", famille: "titre", taille: "52px", graisse: "600" },
-    // The text of a page of text grows with the screen on a computer (owner's choice of 19/12/2026, « Une colonne large »):
+    // The text of a page of text grows with the screen on a computer:
     // 17 px on a phone, 18.4 px at 1280 px, 22 px at most.
     { quoi: "un nom de fichier", selecteur: "main li .valeur", famille: "mono", taille: "18.4px", graisse: "400" },
     {

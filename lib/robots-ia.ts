@@ -32,7 +32,7 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
 
 /**
  * The robots of the AI assistants: they index for an assistant's search or read a page because a person asked
- * (« OAI-SearchBot », « ChatGPT-User »…). Welcome everywhere but on the legal notices (G.4 of chantier 4). Each token
+ * (« OAI-SearchBot », « ChatGPT-User »…). Welcome everywhere but on the legal notices. Each token
  * is written as its company writes it: OpenAI (https://developers.openai.com/api/docs/bots), Anthropic (support.claude.com,
  * « Does Anthropic crawl data from the web »), Perplexity (https://docs.perplexity.ai/guides/bots), all three read on
  * 04/12/2026; Amazon, Meta and Mistral AI, read on 29/11/2026; « Claude-Agent » (Anthropic) and « DuckAssistBot »
@@ -56,8 +56,8 @@ export const ROBOTS_ASSISTANTS: readonly string[] = [
 ];
 
 /**
- * The legal notices, in French and in English: no AI robot reads them (the owner's decision, G.4 of chantier 4: they
- * carry his name, and these robots do not all respect a « noindex »). Search engines are not concerned.
+ * The legal notices, in French and in English: no AI robot reads them (they carry the publisher's name,
+ * and these robots do not all respect a « noindex »). Search engines are not concerned.
  */
 export const CHEMINS_SANS_IA: readonly string[] = ["/mentions-legales", "/en/mentions-legales"];
 
@@ -89,7 +89,7 @@ const AGENTS_ENTRAINEMENT = new RegExp(MOTIF_AGENTS_ENTRAINEMENT, "i");
 
 /**
  * Google's own autonomous system (AS15169), where Googlebot, the Search Console's inspection tool and Google's other
- * search robots run (chantier 8, B.2). Google drops an indexed address that answers a 4xx other than 429, 403 included, so
+ * search robots run. Google drops an indexed address that answers a 4xx other than 429, 403 included, so
  * a refusal or a challenge of its robots can take a page out of the index. Vercel's Hobby plan cannot tell a verified
  * robot from a client that only names it (its `bot_name` condition is for the Priority plan), and an agent name is
  * written by the client: a rule that spared a robot by its agent alone would spare any client that copies it. A network
@@ -119,7 +119,7 @@ export function refuseeParLePareFeu(chemin: string, agent: string): boolean {
  * 92): each new value would be a new entry of the CDN, the page rendered in full, and only the firewall sees them
  * (measured on the open preview of 30/11/2026, tasks.md I.0 bis). « _rsc » is refused unless it comes with the header
  * « RSC: 1 » that Next.js's own navigations send with it: Next.js 16.4.6 renders a request as RSC only for that exact
- * value (is-rsc-request.js), so « RSC: 0 » would render the page in full (the review of PR 10). An empty pair (« ?& »),
+ * value (is-rsc-request.js), so « RSC: 0 » would render the page in full. An empty pair (« ?& »),
  * the prefixed keys (« nxtP… », « nxtI… ») and a made-up « _rsc » with « RSC: 1 » have no name or value to aim at:
  * they stay, said in plan.md (M4 bis), with the emergency rule (b) for an answer.
  */
@@ -163,7 +163,7 @@ export const AS_META = "32934";
 /**
  * The only requests of Meta's network that the quota rule lets through: the previews of a link that a person shared
  * (« facebookexternalhit », « Facebot », « meta-externalhit », WhatsApp) and the two assistants that robots.txt welcomes
- * (« meta-webindexer », « meta-externalfetcher »: the owner's decision of 04/12/2026, kept). The robots.txt file stays
+ * (« meta-webindexer », « meta-externalfetcher »). The robots.txt file stays
  * readable for all. What the quota measured was the same network under the ordinary names of browsers.
  */
 export const MOTIF_EXCEPTIONS_META =
@@ -230,7 +230,7 @@ export type DemandePareFeu = {
 /**
  * One request of each form that the permanent rule refuses for its query or its method (GROUPES_ADRESSES_NETTOYEES,
  * GROUPES_METHODES; a test reads it against the groups themselves): probe:prod and the browser script of the door's
- * list ask them, and expect the firewall's refusal, 403 with « x-vercel-mitigated: deny » (the review of PR 11).
+ * list ask them, and expect the firewall's refusal, 403 with « x-vercel-mitigated: deny ».
  */
 export const REFUS_DU_PARE_FEU: readonly DemandePareFeu[] = [
   { chemin: "/?__proto__=sonde" },
@@ -261,8 +261,8 @@ export const REFUS_DU_PARE_FEU_PAR_AGENT: readonly DemandePareFeu[] = [
 /**
  * The site's own requests that the rule must let through, whatever the door: a navigation of Next.js (« _rsc » with
  * « RSC: 1 ») and a HEAD, which Next.js 16.4 sends to check the connection (next/dist/client/components/offline.js).
- * probe:prod and the browser script ask them in both states of the door: never the firewall's refusal (the fresh review
- * of PR 13: behind an open door, nothing else would see a rule that refuses them).
+ * probe:prod and the browser script ask them in both states of the door: never the firewall's refusal (behind an open
+ * door, nothing else would see a rule that refuses them).
  */
 export const PASSAGES_DU_PARE_FEU: readonly DemandePareFeu[] = [
   { chemin: "/?_rsc=sonde", entetes: { RSC: "1" } },

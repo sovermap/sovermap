@@ -1,4 +1,4 @@
-// The texts of the territories' map that run in the browser (chantier 4, 04/12/2026), in both languages, in a module of
+// The texts of the territories' map that run in the browser, in both languages, in a module of
 // their own: only the map's components import it, so that the Atlas and the other pages never carry them. lib/i18n/fr.ts
 // and lib/i18n/en.ts take this section from here, so that each text keeps one source (tests/i18n-navigateur.test.ts).
 // The reading help under the map (`carteLire`) is shown by the server alone: it is in the dictionaries.

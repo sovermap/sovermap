@@ -1,6 +1,6 @@
 // The alert and the daily check, read as text so that a later edit cannot drop a guard silently: the
 // alert fails when Cloudflare delivers nothing and never shows the address; the probe of the production runs without
-// any token, and an unchecked production is said (the fresh review of PR 5).
+// any token, and an unchecked production is said.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

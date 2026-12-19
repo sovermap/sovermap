@@ -1,4 +1,4 @@
-// The pace of the collection as set on 04/12/2026 (F.6 of chantier 4; docs/methode.md § 7): the figures and what they are
+// The pace of the collection as set on 04/12/2026 (docs/methode.md § 7): the figures and what they are
 // worth, on documentation names only (RFC 2606). The day's real proof is the page Qualité: the two figures of the tolerance
 // of the next published days.
 import { describe, expect, it } from "vitest";

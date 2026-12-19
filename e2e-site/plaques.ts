@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 /**
  * Waits until the plates of the globe are settled, so that axe measures what a visitor reads. A plate is whole or absent,
- * as it arrives and while the live globe turns (a plate no longer fades, chantier 6, D.3).
+ * as it arrives and while the live globe turns (a plate no longer fades).
  *
  * It waits, for 5 seconds at most (then fails, saying what it saw, never a wait without end), until the fonts are there,
  * every plate is placed (`data-visible` is written), no animation or transition runs in the scene, the labels' container

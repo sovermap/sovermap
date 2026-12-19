@@ -1,5 +1,5 @@
 // Replays the headline figure of a published day with the method and the referentials of today, offline (no DNS, no
-// HTTP): the figure's history may only compare days measured with the same rules (owner's decision of 04/12/2026).
+// HTTP): the figure's history may only compare days measured with the same rules.
 //
 // What a published day keeps of each name (noms/): its state, its CNAME chain, the AS of its addresses, the CDN found
 // (and how), the control resolver's agreement, and its verdict. What it does not keep: the exact addresses. Until schema 4

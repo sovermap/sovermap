@@ -5,7 +5,7 @@
 //   node scripts/entretien/secret-dependabot.mjs
 // A run started by Dependabot gets Dependabot's secrets only: with this one, the job « mots-interdits » reads its list on
 // a pull request of Dependabot too, instead of passing without reading (.github/workflows/mots-interdits.yml). It goes
-// through the robot's tool (« ghs », the application sovermap, whose right « Dependabot secrets » the owner gave).
+// through the robot's tool (« ghs », the application sovermap, whose right « Dependabot secrets » was granted).
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";

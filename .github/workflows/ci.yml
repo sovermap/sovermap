@@ -49,7 +49,7 @@ jobs:
       # The production's CLI of Vercel, installed as the deployment installs it (two exact files checked by their
       # digests), then asked its version with the launcher's download switched off, as in the deployment: it fails
       # rather than fetch a binary of its own, and none is left in its cache. Each PR proves on the runner, without any
-      # secret, that the checked binary is the one that runs (the reviews of PR 8).
+      # secret, that the checked binary is the one that runs.
       - name: CLI de Vercel, comme au déploiement
         env:
           VERCEL_TELEMETRY_DISABLED: "1"

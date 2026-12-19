@@ -1,7 +1,7 @@
-// I.3 of chantier 6: the French typography of every text of the dictionaries, not only of the text pages (which go
+// The French typography of every text of the dictionaries, not only of the text pages (which go
 // through `typographie()`): a non-breaking space before « : ; ! ? » and « », and between the groups of a number. A text
 // written with a plain space there breaks at the end of a line (« DNSSEC » alone on one line, its « : » on the next).
-// The review of the whole site found twelve such texts, among them a whole file whose NBSP constant was a plain space.
+// Twelve such texts were once found, among them a whole file whose NBSP constant was a plain space.
 import { describe, expect, it } from "vitest";
 import { fr } from "@/lib/i18n/fr";
 import { donneesOuvertes, llms } from "@/lib/i18n/fr-donnees";

@@ -1,16 +1,16 @@
-// The verified CLI of Vercel, for the commands of docs/urgence.md (the fresh review of PR 19: « npx vercel » would
-// download the latest CLI, without any fingerprint, and run it with the owner's session). From the repository's root:
+// The verified CLI of Vercel, for the commands of docs/urgence.md (« npx vercel » would download the latest CLI,
+// without any fingerprint, and run it with the PC's own session). From the repository's root:
 //   node --env-file=.env.local scripts/entretien/vercel.mjs <the CLI's arguments…>
 //   node --env-file=.env.local scripts/entretien/vercel.mjs --ouverture env update SITE_PUBLIC --environment production --value open --yes
 // It runs only the CLI that scripts/entretien/cli-vercel-pc.sh installed and verified (cheminCli, cliNonVerifiee), never
-// a download, and only the shapes of the emergencies' commands (argumentsRefuses; the fresh reviews of PR 22). Before
+// a download, and only the shapes of the emergencies' commands (argumentsRefuses). Before
 // the CLI, Vercel itself says that the linked project is sovermap and, for « rollback » and « promote », that the
 // deployment is a production one of that project (cibleRefusee: the CLI acts on the deployment's own project, which may
 // be another of the team). The CLI gets that project by VERCEL_ORG_ID and VERCEL_PROJECT_ID, which it reads before
 // .vercel/project.json, and the project's token in its own environment (VERCEL_TOKEN), never on its command line, where
 // a « -- » would turn it into a plain word and the list of processes would show it; none of the other secrets of
 // .env.local (environnementCli). « --ouverture », first, is the tool's own: the door may then be set to « open », after
-// the owner's « ouvre » only. Its output is the CLI's own, on this screen only: never copied into a file.
+// an explicit order to open only. Its output is the CLI's own, on this screen only: never copied into a file.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -52,7 +52,7 @@ if (cli !== null) refuse(`${cli} ; d'abord : ${INSTALLER_CLI}`);
 const jeton = process.env.VERCEL_TOKEN ?? "";
 if (jeton === "") refuse("VERCEL_TOKEN absent (node --env-file=.env.local …)", 1);
 // Without --api, the CLI reads the API's address in its own configuration (config.api of com.vercel.cli): one there
-// would send the token elsewhere (the fourth fresh review of PR 22). Its keys only are read, never a value shown.
+// would send the token elsewhere. Its keys only are read, never a value shown.
 const configuration = path.join(process.env.APPDATA ?? "", "com.vercel.cli", "Data", "config.json");
 if (existsSync(configuration)) {
   let cles = [];
@@ -90,6 +90,6 @@ const env = {
   VERCEL_PROJECT_ID: projectId,
 };
 // Never the standard input: « env update » reads it before « --value », so a value piped in would open the door without
-// « --ouverture » (the third fresh review of PR 22). No emergency's command reads it.
+// « --ouverture ». No emergency's command reads it.
 const r = spawnSync(process.execPath, [vc, ...args], { stdio: ["ignore", "inherit", "inherit"], env });
 process.exit(r.status ?? 1);

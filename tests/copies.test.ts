@@ -87,7 +87,7 @@ describe("the pinned copies", () => {
     expect(signaler).not.toMatch(/npm|npx|tsx|actions\/checkout/);
     expect(tache("verifier")).not.toMatch(/GH_TOKEN|github\.token|issues: write/);
     expect(workflow.match(/GH_TOKEN/g)).toHaveLength(1);
-    // The lock is checked, and one that fails turns the job red (the fresh audit of the whole site, G.9).
+    // The lock is checked, and one that fails turns the job red.
     expect(signaler).toContain('if [ "$(gh api "repos/$REPO/issues/$1" --jq .locked 2> /dev/null)" = true ]');
     expect(signaler).toMatch(/echo "nouvelle=\$n" >> "\$GITHUB_OUTPUT"\n {10}verrouiller "\$n"\n/);
   });

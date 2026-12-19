@@ -1,4 +1,4 @@
-// Polite downloads from the sources of docs/sources.md (rules of the brief, § 0.2, and of .claude/rules/data.md): the
+// Polite downloads from the sources of docs/sources.md (and .claude/rules/data.md): the
 // robots.txt of a host is read first, in a request of its own, and obeyed; at least one second between two requests to
 // one host; five redirects at most, each one checked against the robots.txt of its host; an identified user agent
 // (agentUtilisateur below), without any e-mail address and without any account name. A refusal is a refusal: the
@@ -8,8 +8,7 @@ import { porteOuverte } from "./citer";
 /**
  * The project's addresses in the agent string (CLAUDE.md): the site's method page once the
  * door of the site is open (the variable PORTE, pipeline/citer.ts); until then, the project's repository, which belongs
- * to its own organization and names no person (C3-1): an agent never names a page that answers 404 (the second fresh
- * review of the opening's branch).
+ * to its own organization and names no person (C3-1): an agent never names a page that answers 404.
  */
 export const ADRESSE_DU_PROJET = "https://sovermap.com/methode";
 export const ADRESSE_DU_DEPOT = "https://github.com/sovermap/sovermap";
@@ -150,7 +149,7 @@ export class Telechargeur {
   /**
    * At least one second (or the host's Crawl-delay, if longer) between two requests to one host. The slot is reserved
    * before the wait: requests asked at once (a reader that asks several ranges together) get one slot each, a spacing
-   * apart, never the same (the review of PR 18).
+   * apart, never the same.
    */
   async #attendre(hote: string, delaiSecondes: number | null): Promise<void> {
     const espacement = Math.max(1000, (delaiSecondes ?? 0) * 1000);

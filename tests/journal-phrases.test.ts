@@ -1,4 +1,4 @@
-// C.1 of chantier 5: a change of the journal is a readable sentence, never the collection's raw fields. Made-up
+// A change of the journal is a readable sentence, never the collection's raw fields. Made-up
 // companies and domains (RFC 2606), the documentation AS 64496 (RFC 5398).
 import { describe, expect, it } from "vitest";
 import type { Changement } from "@/lib/donnees/journal";

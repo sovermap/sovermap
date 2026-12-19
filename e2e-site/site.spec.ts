@@ -70,7 +70,7 @@ test("le nom de l'éditeur n'est que sur les mentions légales, en français et 
   for (const [chemin, ligne] of mentions) {
     const reponse = await page.goto(chemin);
     expect(await page.locator("main").innerText(), chemin).toContain(ligne);
-    // Out of the indexes by its header too (the fresh review of PR 16), indexing open.
+    // Out of the indexes by its header too, indexing open.
     expect(reponse?.headers()["x-robots-tag"], chemin).toBe("noindex, follow");
     // Never in its metadata, wherever Next.js streams them (in the head or the body): title, description, social cards,
     // canonical address, structured data.
@@ -153,7 +153,7 @@ for (const [chemin, titre] of PAGES) {
     expect(reponse?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(titre);
     await expect(page.locator("h1")).toHaveCount(1);
-    // The brand leads the home's title and heading (chantier 6, H.1); the other pages end with it.
+    // The brand leads the home's title and heading; the other pages end with it.
     if (chemin === "/") {
       await expect(page).toHaveTitle(/^Sovermap — /);
       await expect(page.getByRole("heading", { level: 1 })).toContainText(/^Sovermap\s+—/);
@@ -460,7 +460,7 @@ test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territo
   expect((await request.get("/groupements/123456789-inconnu")).status()).toBe(404);
 });
 
-// The fresh audit of the whole site (G.9): each page and view rendered on demand has one address, so that the CDN keeps
+// Each page and view rendered on demand has one address, so that the CDN keeps
 // one entry for it, never one per made-up address. A key a page does not read, a value it does not use, a domain in capitals or encoded:
 // a 308 to the clean address; a page of a list past its end: a 307. A segment that is not one of the site's: « not
 // found ». What Next.js cleans before the page (an empty pair, its own keys) is not seen here (pieges-connus.md, 92).
@@ -481,7 +481,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
   // What the day's data decides is a 307, never read as final by a search engine: a page of a list past its end, a ministry
-  // the day's list does not have (the review of PR 9).
+  // the day's list does not have.
   for (const [sale, propre] of [["/societes/hebergeur-fr?page=9", "/societes/hebergeur-fr"]] as const) {
     const reponse = await request.get(sale, { maxRedirects: 0 });
     expect(reponse.status(), sale).toBe(307);
@@ -489,7 +489,7 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
   expect((await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 })).status()).toBe(200);
-  // A page or a file prepared at build ignores the query: the same answer, from the same file (chantier 7, B.1).
+  // A page or a file prepared at build ignores the query: the same answer, from the same file.
   for (const [sale, propre] of [
     ["/?fbclid=essai", "/"],
     ["/qualite?utm_source=essai", "/qualite"],
@@ -535,7 +535,7 @@ test("navigation : une barre à l'ordinateur, un menu compact au téléphone, et
   await expect(lien).toHaveAttribute("href", "/territoires");
 });
 
-// The figure's history is on the Quality page only (owner's decision of 04/12/2026: nothing on the home page).
+// The figure's history is on the Quality page only (nothing on the home page).
 test("site complet : l'accueil n'a plus de curseur du temps ni d'historique, en français et en anglais", async ({
   page,
 }) => {
@@ -707,7 +707,7 @@ test("comparer : deux ministères côte à côte, chacun avec ses domaines et se
   await expect(page.getByLabel(t.premier)).toHaveValue("ministere-de-l-exemple");
 });
 
-// The pages of « Comparer » are prepared at build, one for each pair in the order of its two addresses (chantier 8, D.2):
+// The pages of « Comparer » are prepared at build, one for each pair in the order of its two addresses:
 // any other address is « not found », the old address with its query leads to the page of its pair, and the form works
 // without JavaScript too, through the answer that puts the pair in order.
 test("comparer : une page par paire, dans l'ordre de ses deux adresses ; l'ancienne adresse et le formulaire sans script y mènent", async ({
@@ -879,7 +879,7 @@ test("confidentialité : rien n'est écrit dans le navigateur, sur aucun type de
   await rienEcrit("après la descente de la carte des territoires et la recherche d'une commune");
 });
 
-// The pages of answers (chantier 4, G.2): the frequently asked questions and « Citer Sovermap » name figures of the day
+// The pages of answers: the frequently asked questions and « Citer Sovermap » name figures of the day
 // by key; each is read from the day's data, so it is the one the Atlas shows, in each language; and each question has its
 // anchor and its answer.
 test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas, lus dans les données", async ({
@@ -922,7 +922,7 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
   }
 });
 
-// The glossary and the credits are sections of two other pages (chantier 5, F): their old addresses, in both languages,
+// The glossary and the credits are sections of two other pages: their old addresses, in both languages,
 // answer a permanent redirect to the section (the site is built with the door open, as production is).
 test("anciennes adresses : le glossaire et les crédits mènent à leur section par une redirection permanente (301)", async ({
   request,

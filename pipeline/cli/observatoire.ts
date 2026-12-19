@@ -1,5 +1,5 @@
 // Writes referentiels/demarches.json from one edition of the Observatoire de la qualité des démarches en ligne
-// (docs/sources.md, card 55), an ODS file the owner deposits (static.data.gouv.fr is closed to robots): the démarches as
+// (docs/sources.md, card 55), an ODS file deposited by hand (static.data.gouv.fr is closed to robots): the démarches as
 // Sovermap reads them (pipeline/observatoire.ts), with the edition and its dates. Run from the repository's root.
 //   npx tsx pipeline/cli/observatoire.ts <fichier.ods> --edition <n> --periode "<mois année>" --publiee AAAA-MM-JJ
 //     --deposee AAAA-MM-JJ
@@ -37,7 +37,7 @@ if (
 
 const contenu = lireZip(readFileSync(fichier), (n) => n === "content.xml").get("content.xml");
 if (contenu === undefined) throw new Error("ODS : pas de content.xml");
-// An edition's sheet is about 627 KB: a content.xml beyond 8 MiB is refused before it becomes text (the review of C.8).
+// An edition's sheet is about 627 KB: a content.xml beyond 8 MiB is refused before it becomes text.
 if (contenu.length > 8 * 1024 * 1024)
   throw new Error("ODS : content.xml trop grand pour une édition de l'Observatoire");
 // The Public Suffix List the collection uses: the pinned one (referentiels/psl/), so that a démarche's domain is the

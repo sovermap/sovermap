@@ -97,7 +97,7 @@ const ensemble = (noms: readonly string[]) => [...new Set(noms.map(nomPropre))].
 /**
  * Two lists of names (servers, exchangers, a chain's links): they agree when they hold the same names. A record too
  * large for its fragment keeps the first of its sorted lists only (« tronque », pipeline/borner.ts): its names agree
- * when each of them is found elsewhere (the review of C.9). null: the independent path failed (never « agrees »).
+ * when each of them is found elsewhere. null: the independent path failed (never « agrees »).
  */
 export function comparerNoms(
   publies: readonly string[],
