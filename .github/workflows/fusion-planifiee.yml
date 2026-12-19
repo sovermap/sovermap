@@ -1,0 +1,248 @@
+name: Fusion planifiée de Dependabot
+
+# The one path that merges a pull request of Dependabot. GitHub's automatic merge is never turned on any more: it merges
+# the moment the checks are green, with no trial and at any hour, and the names that a pull request announces are not
+# what its lock file holds. This workflow merges a patch or minor update of npm, one at a time, from what its files show
+# (scripts/fusion/regles.mjs), and only when ALL of this is true at that moment:
+#   - every commit of the pull request has the bot's own account for its author (never a name written in the commit),
+#     GitHub's web service (« web-flow ») for its committer, and a signature that GitHub verified with the reason « valid »
+#     (the author alone is written by whoever makes the commit), and the list ends at the head that was read (a commit by
+#     another hand, an unsigned one or a list that may be cut short refuses it: the job « lire » reads it, with a token
+#     that cannot write);
+#   - the three checks that main requires are green for the pull request's exact head (« check », « e2e-public »,
+#     « mots-interdits »), and GitHub's own rules, which stay the last word, accept the merge;
+#   - if it touches nothing of the collection: the checks have been green for two hours (any hour of the day);
+#   - if it touches what the collection runs on (dns-packet, @leichtgewicht/ip-codec, hyparquet, tsx, esbuild, fsevents,
+#     @esbuild/*: scripts/controle/regles.mjs), all of the following too:
+#       - the trial of the collection (collecte.yml, event pull_request) for that same commit ended well, whole: its jobs
+#         « jour », « mesurer-1 », « mesurer-2 » and « assembler » are green, its report holds every guard of the
+#         collection and every one is green (but the witnesses, which the sample may miss), and it is not a partial trial
+#         (`etatDeLEssai`); a report that cannot be downloaded is read again at the next turn, without any trial made
+#         again for it, and is read as red only after 18 hours;
+#       - the trial began after the last commit of main that touched pipeline/, referentiels/, package.json,
+#         package-lock.json or .github/workflows/collecte.yml: an older trial proves nothing about the main that the merge
+#         would change. A run made again keeps its first merge commit, so such a trial is not run again: only a new commit
+#         of the bot (a rebase, which Dependabot makes on a conflict) brings a current one; until then the pull request
+#         waits, and if nothing comes, the close at 60 days ends it and Dependabot opens a new one. Every update that is
+#         merged here changes package-lock.json on main, so every other pull request that is waiting on a trial has a trial
+#         that is stale from then on, until Dependabot pushes a new commit to it (nothing here asks it to);
+#       - it is between 12:00 and 01:30 UTC, never from 02:00 to 12:00: those are the hours of the collection and of its
+#         trials, and a merge moves main under them (this holds for what touches the collection only; the job that
+#         merges reads the hour again), the day's collection is published (before 12:00 UTC: the day just ended), and no
+#         collection of the day runs or waits (asked for by status: in progress, queued, waiting, requested, pending; the
+#         trials, of the event « pull_request », are not collections).
+# Every pull request that has GitHub's automatic merge on (armed before, or by hand) has it turned off again, unless
+# this turn merges the pull request itself (the job « desarmer »); the one that this turn merges has it turned off just
+# before the merge, by the job that merges: the merge made here, tied to the exact head that was read, with a fixed
+# subject and body, is the only way to main. A security update waits for the same two hours of green checks as any other.
+# The seven days of delay are Dependabot's own (`cooldown` of .github/dependabot.yml, which a security update skips: it
+# comes at once, and is merged as soon as the same conditions hold). A trial that was refused by its slot
+# (pipeline/creneau.ts: it never starts during a collection, nor within 100 minutes before 03:17, 09:47 and 15:17 UTC, nor
+# within 120 minutes after), failed or ended partial is run again, one at a time, a trial an hour after the last at
+# the earliest, four attempts at most for one commit, and only in a slot that the collection's own rule allows
+# (`creneauEssaiLibre`, never copied). A required check that failed at its first attempt is run again once. A pull request of
+# Dependabot open for 60 days is closed with a word: GitHub pauses Dependabot (for version and security updates alike) when
+# one of its pull requests stays open for more than 90 days without a user touching one.
+# Never a major version, never an update of GitHub Actions (a merge made with GITHUB_TOKEN may not touch
+# .github/workflows/), never a pull request that changes another file than package.json and package-lock.json, that adds a
+# dependency or a script, or that takes a package from elsewhere than npm's registry: all of it is read from the files,
+# never from the title, the text or the commit message of the pull request, which are words of third parties. For each
+# entry of the lock file that changes or enters: a plain package of the registry at the exact address of its name and
+# version; no package of a new name, none carried inside another package's archive (« inBundle »), no new install script;
+# the same names of dependencies (dependencies, optionalDependencies, peerDependencies), the same commands (« bin ») and
+# the same carried packages (« bundleDependencies ») as the version it replaces, every range of them a plain range of
+# versions (never an address, a path, an alias or a workspace), or the very one that the package already wrote.
+# Who holds what: the job « lire » reads with a token that cannot write and runs the rules (plain Node.js, no npm ci:
+# the token never meets a package; main's own code, never the pull request's); each job that follows holds only the rights
+# its fixed commands need, and runs them on numbers and hashes it checks first. The squash's subject and body are fixed.
+# It starts after each freshness check (fraicheur.yml: 00:41, 06:41, 12:41 and 18:41 UTC, and the clock's own starts) and
+# by hand, and has no schedule of its own: a scheduled workflow is switched off by GitHub after 60 days without activity,
+# and the freshness check is enabled again by every collection (scripts/controle/controle.mjs). A merge made with
+# GITHUB_TOKEN starts no workflow: the next run of the deployment (the freshness check's, every 6 hours, or the daily one
+# at 19:23 UTC) serves the new main when the production lags behind it (deploiement.yml), so that the merges of a day
+# leave in one deployment.
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs main only, checks out nothing of the triggering run, reads nothing it made
+    workflows: [Fraîcheur]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fusion-planifiee
+  cancel-in-progress: false
+
+jobs:
+  lire:
+    # Main only, this repository only: a manual start from another branch does nothing.
+    if: github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # the files of the pull requests and the published day
+      pull-requests: read
+      actions: read # the runs of the collection, their jobs and artifacts, the runs of the checks
+      checks: read # the check runs of a pull request's head
+    outputs:
+      fusionner: ${{ steps.tour.outputs.fusionner }}
+      relancer: ${{ steps.tour.outputs.relancer }}
+      fermer: ${{ steps.tour.outputs.fermer }}
+      desarmer: ${{ steps.tour.outputs.desarmer }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: tour
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/fusion/tour.mjs
+
+  # The merge: at most one pull request a turn (each merge changes package-lock.json under the next ones).
+  fusionner:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.fusionner != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # merges the pull request, in squash, if main's rules accept it
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.fusionner }}
+      # The squash's subject and body are fixed: the title and the text of the pull request are words of third parties and
+      # never become the commit's.
+      SUJET: "chore(deps): merge a Dependabot update of npm packages"
+      MESSAGE: "Dependabot: a patch or minor update of npm packages, merged on its own once its checks were green (and, for what the collection runs on, after a real trial of the collection): .github/workflows/fusion-planifiee.yml."
+    steps:
+      - run: |
+          while read -r numero sha collecte; do
+            if ! [[ "$numero" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$collecte" =~ ^(true|false)$ ]]; then
+              echo "::error::fusion : une ligne du plan n'est pas un numéro, une empreinte et un booléen."
+              exit 1
+            fi
+            # What touches the collection is merged from 12:00 to 01:30 UTC only, never from 02:00 to 12:00 (the hours of
+            # the collection and of its trials): the hour is read again here, the turn that made the plan may have
+            # started a long time ago. What touches nothing of it is merged at any hour.
+            if [ "$collecte" = true ]; then
+              minutes=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))
+              if [ "$minutes" -ge 90 ] && [ "$minutes" -lt 720 ]; then
+                echo "::error::fusion : la PR n° $numero touche la collecte et il n'est pas entre 12:00 et 01:30 UTC ; rien n'est fusionné."
+                exit 1
+              fi
+            fi
+            # GitHub's automatic merge, armed by hand or before this workflow took over, would merge a head that moved, with
+            # neither the two hours nor the trial: it is turned off first (it fails, and it does not matter, when it was never
+            # armed). Then only the head that was read is merged: a push that came since is never merged.
+            gh pr merge "$numero" --repo "$REPO" --disable-auto || true
+            gh pr merge "$numero" --repo "$REPO" --squash --match-head-commit "$sha" --subject "$SUJET" --body "$MESSAGE" ||
+              echo "::warning::La PR n° $numero n'a pas pu être fusionnée ; le prochain tour réessaie."
+          done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte)"' <<< "$LISTE")
+
+  # The trial or the check to run again: one trial a turn, never in a closed slot (the rules decided it before).
+  relancer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.relancer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # runs again, and deletes the artifact of a trial that is made again whole
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.relancer }}
+    steps:
+      - run: |
+          while read -r id mode artefact; do
+            if ! [[ "$id" =~ ^[0-9]+$ && ( "$mode" == echecs || "$mode" == tout ) && ( "$artefact" == "-" || "$artefact" =~ ^[0-9]+$ ) ]]; then
+              echo "::error::relance : une ligne du plan n'est pas valide."
+              exit 1
+            fi
+            # A trial made again whole uploads its report again: the artifact of the first attempt would refuse it.
+            if [ "$artefact" != "-" ]; then
+              gh api --method DELETE "repos/$REPO/actions/artifacts/$artefact" > /dev/null ||
+                echo "::warning::L'artefact de l'essai n'a pas pu être supprimé."
+            fi
+            if [ "$mode" = echecs ]; then
+              gh run rerun "$id" --repo "$REPO" --failed || echo "::warning::L'exécution n° $id n'a pas pu être relancée."
+            else
+              gh run rerun "$id" --repo "$REPO" || echo "::warning::L'exécution n° $id n'a pas pu être relancée."
+            fi
+          done < <(jq -r '.[] | "\(.id) \(.mode) \(.artefact // "-")"' <<< "$LISTE")
+
+  # The pull requests of Dependabot open for too long.
+  fermer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.fermer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write # closes the pull request with a word
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.fermer }}
+      MOT: "Fermée par le robot : cette mise à jour est ouverte depuis plus de 60 jours sans avoir été fusionnée. GitHub met Dependabot en pause quand une de ses PR reste ouverte plus de 90 jours sans que rien y soit fait ; elle est fermée pour que Dependabot continue. Il en proposera une nouvelle à la prochaine version."
+    steps:
+      - run: |
+          while read -r numero; do
+            if ! [[ "$numero" =~ ^[0-9]+$ ]]; then
+              echo "::error::fermeture : une ligne du plan n'est pas un numéro."
+              exit 1
+            fi
+            gh pr close "$numero" --repo "$REPO" --comment "$MOT" ||
+              echo "::warning::La PR n° $numero n'a pas pu être fermée."
+          done < <(jq -r '.[] | .numero' <<< "$LISTE")
+
+  # The pull requests whose automatic merge GitHub must not make: it merges the moment the checks are green, with no trial
+  # and at any hour. Nothing else is written here. The plan never lists a pull request that « fusionner » merges in the
+  # same turn; one that was merged or closed since (by GitHub's own automatic merge, say) is left alone, never an error.
+  desarmer:
+    needs: lire
+    if: needs.lire.result == 'success' && needs.lire.outputs.desarmer != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # GitHub's documentation does not say which right turning the automatic merge off needs; turning it on needed these
+      # two, so both are given (« fusionner » holds them as well): a red job is better than an automatic merge left on.
+      contents: write
+      pull-requests: write # turns the automatic merge off
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      LISTE: ${{ needs.lire.outputs.desarmer }}
+    steps:
+      - run: |
+          # Is the pull request still open? (When it cannot be read, it is taken as open and the command is tried.)
+          ouverte() {
+            local etat
+            etat=$(gh pr view "$1" --repo "$REPO" --json state --jq .state) || return 0
+            [ "$etat" != MERGED ] && [ "$etat" != CLOSED ]
+          }
+          echec=0
+          while read -r numero; do
+            if ! [[ "$numero" =~ ^[0-9]+$ ]]; then
+              echo "::error::désarmement : une ligne du plan n'est pas un numéro."
+              exit 1
+            fi
+            if ! ouverte "$numero"; then
+              echo "::notice::La PR n° $numero est déjà fusionnée ou fermée : rien à retirer."
+              continue
+            fi
+            gh pr merge "$numero" --repo "$REPO" --disable-auto || {
+              if ouverte "$numero"; then
+                echo "::error::La fusion automatique de la PR n° $numero n'a pas pu être retirée."
+                echec=1
+              else
+                echo "::notice::La PR n° $numero a été fusionnée ou fermée entre-temps : rien à retirer."
+              fi
+            }
+          done < <(jq -r '.[]' <<< "$LISTE")
+          exit "$echec"

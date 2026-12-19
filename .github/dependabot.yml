@@ -5,9 +5,12 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # In the ordinary case four pull requests at most are open at a time (the four groups below, each one pull request),
+    # so this limit of 5 is not the one that holds a version update back; a security update has a limit of its own (10).
     open-pull-requests-limit: 5
-    # Minor versions and patches only: a major version waits for its own decision. In
-    # « allow », update-types restricts version updates only: security updates still come, majors included.
+    # Minor versions and patches only: a major version is never proposed here, so none is ever left open to fill the
+    # limit. In « allow », update-types restricts version updates only: a security update still comes, a major one
+    # included; no workflow merges it (.github/workflows/fusion-planifiee.yml closes it after 60 days, with a word).
     allow:
       - dependency-name: "*"
         update-types: ["version-update:semver-minor", "version-update:semver-patch"]
@@ -15,20 +18,34 @@ updates:
     # (version updates only: a security update is never delayed).
     cooldown:
       default-days: 7
+    # Four groups, in this order (a dependency goes to the first group that it matches): the patches apart from the
+    # minors, so that one minor version that the planned merge refuses never holds back the patches next to it (it refuses
+    # the whole pull request, whatever is in it); and what the collection runs on apart from the rest (an update of these
+    # waits for a real trial of the collection, then for the hours that are allowed: .github/workflows/fusion-planifiee.yml).
+    # The names of the two first start with « collecte »: the daily check tells them by that.
     groups:
-      # What the collection runs on: its own group, first, so that its update never holds back the others'
-      # automatic merge (an update of these waits for a real trial: .github/workflows/fusion-dependabot.yml).
+      collecte-correctifs:
+        applies-to: version-updates
+        patterns: ["dns-packet", "@leichtgewicht/ip-codec", "hyparquet", "tsx", "esbuild", "fsevents", "@esbuild/*"]
+        update-types: ["patch"]
       collecte:
         applies-to: version-updates
         patterns: ["dns-packet", "@leichtgewicht/ip-codec", "hyparquet", "tsx", "esbuild", "fsevents", "@esbuild/*"]
-        update-types: ["minor", "patch"]
+        update-types: ["minor"]
+      correctifs:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["patch"]
       npm:
         applies-to: version-updates
         patterns: ["*"]
-        update-types: ["minor", "patch"]
+        update-types: ["minor"]
   - package-ecosystem: github-actions
     directory: /
-    # Once a month, in one group: each update touches .github/workflows/, which only the maintainer merges (A.5).
+    # Once a month, in one group: each update touches .github/workflows/, which a merge made with GITHUB_TOKEN may not do,
+    # so none is merged on its own: the pull request stays open and .github/workflows/fusion-planifiee.yml closes it
+    # after 60 days (GitHub pauses Dependabot when one of its pull requests stays open for more than 90 days). The
+    # actions stay pinned by hash, which stays valid.
     schedule:
       interval: monthly
     allow:

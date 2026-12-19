@@ -306,6 +306,9 @@ describe("the CLI of Vercel's install script (the two reviews of PR 8)", () => {
       "e2e/porte.spec.ts",
       "e2e-site/globe-lire.spec.ts",
       "scripts/entretien/rotation-ci.mjs",
+      "scripts/fusion/regles.mjs",
+      "scripts/fusion/tour.mjs",
+      ".github/workflows/fusion-planifiee.yml",
       "README.md",
       "SECURITY.md",
     ]) {
