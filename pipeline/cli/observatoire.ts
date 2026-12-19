@@ -60,7 +60,7 @@ const sortie = {
     edition: Number(edition),
     periode,
     publiee,
-    releve: `relevé manuel : fichier déposé par le propriétaire le ${deposee}, lu le ${new Date().toISOString().slice(0, 10)}`,
+    releve: `relevé manuel : fichier déposé à la main le ${deposee}, lu le ${new Date().toISOString().slice(0, 10)}`,
   },
   note: "Pour chaque démarche : son nom, son identifiant, son périmètre ministériel, son administration, ses volumes (null quand l'édition n'en donne pas) et le nom de son adresse avec son domaine enregistré. Les notes de la démarche (satisfaction, accessibilité, clarté…) ne sont jamais reprises : Sovermap décrit des dépendances, pas la qualité d'une démarche.",
   demarches,
