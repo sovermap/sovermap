@@ -4,13 +4,14 @@ export const SEUIL_OCTETS: number;
 export const ECART_MIN_JOURS: number;
 
 export class RotationRefusee extends Error {}
+export class RotationEchouee extends Error {}
 export class ArchiveInvalide extends Error {}
 
 export function masquer(texte: unknown): string;
 export function estDepotDuProjet(depot: string): boolean;
 export function ecritureReelleVoulue(env: Readonly<Record<string, string | undefined>>): boolean;
 export function rotationNecessaire(entree: { tailleDepotKo: number | undefined; seuilOctets?: number }): boolean;
-export function nomArchive(jour: string): string;
+export function nomArchive(jour: string, tete?: string): string;
 
 export type Manifeste = {
   version: 1;
@@ -51,6 +52,7 @@ export type OptionsRotation = {
   forcer?: boolean;
   tailleDepotKo?: number;
   seuilOctets?: number;
+  plancherBrancheOctets?: number;
   mesurer?: boolean;
   archiverSeulement?: boolean;
   depotReelAutorise?: boolean;
@@ -64,6 +66,7 @@ export type DependancesRotation = {
 export type RapportRotation = {
   statut: "essai" | "inutile" | "rien" | "archivee" | "faite";
   lignes: string[];
+  nom?: string;
   jour?: string;
   tete?: string;
   racine?: string;

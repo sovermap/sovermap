@@ -51,6 +51,10 @@ const MOTIF_NOM_DE_FICHIER = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export class RotationRefusee extends Error {
   name = "RotationRefusee";
 }
+/** Something went wrong that a human must see (a refused push, an archive that does not check): never a quiet « not now ». */
+export class RotationEchouee extends Error {
+  name = "RotationEchouee";
+}
 /** The archive does not hold what its manifest says: the branch is never rewritten after this. */
 export class ArchiveInvalide extends Error {
   name = "ArchiveInvalide";
@@ -109,7 +113,8 @@ export function rotationNecessaire({ tailleDepotKo, seuilOctets = SEUIL_OCTETS }
   return typeof tailleDepotKo === "number" && Number.isFinite(tailleDepotKo) && tailleDepotKo * 1024 >= seuilOctets;
 }
 
-export const nomArchive = (jour) => `donnees-archive-${jour}`;
+/** The name of the archive of a day; a second archive of the same day carries the first characters of its head. */
+export const nomArchive = (jour, tete) => `donnees-archive-${jour}${tete === undefined ? "" : `-${tete.slice(0, 7)}`}`;
 
 /** What ARCHIVE.md says: short sentences, the facts a reader needs to find and check the archive. */
 export function texteArchive(manifeste) {
@@ -230,8 +235,7 @@ function sha256Fichier(fichier) {
 
 /**
  * A store of Release assets: `existe(nom)`, `deposer(nom, fichier)` (replaces a file of that name), `recuperer(nom,
- * destination)` (fails if absent). The trials use a folder; the real run, written with the workflow after the owner's
- * answer, uses the Release « donnees-archive-AAAA-MM-JJ » (docs/rotation-donnees.md, § 4).
+ * destination)` (fails if absent). The trials use a folder; the real run uses the Release « donnees-archive-AAAA-MM-JJ » (docs/rotation-donnees.md, § 4).
  */
 export function magasinLocal(dossier) {
   const chemin = (nom) => {
@@ -419,6 +423,7 @@ async function tailleEmpaquetee(depotVide) {
  *   travail      a working folder (default: a temporary one, removed at the end)
  *   forcer       skip « is a rotation due » and the minimum gap between two rotations
  *   tailleDepotKo, seuilOctets   GitHub's size of the repository (kilobytes) and the trigger
+ *   plancherBrancheOctets        what the branch itself must weigh for a rotation to gain anything (half the trigger)
  *   mesurer      measure the size once packed (slow)
  *   archiverSeulement   stop after (c): the archive is made and checked, the branch is not touched (the rewrite comes later,
  *                       in a run that finds the archive in the store and keeps it)
@@ -434,6 +439,7 @@ export async function rotation(options, deps = {}) {
     forcer = false,
     tailleDepotKo,
     seuilOctets = SEUIL_OCTETS,
+    plancherBrancheOctets = seuilOctets / 2,
     mesurer = false,
     archiverSeulement = false,
     depotReelAutorise = false,
@@ -537,6 +543,14 @@ export async function rotation(options, deps = {}) {
         );
         return rapport;
       }
+      // GitHub may keep the old objects for a while: once the branch itself is small, a rotation would gain nothing.
+      if (tailleDepotKo !== undefined && octetsAvant < plancherBrancheOctets) {
+        rapport.statut = "inutile";
+        dire(
+          `rotation inutile : la branche ne pèse que ${Math.round(octetsAvant / 1e6)} Mo ; GitHub n'a pas encore rendu la place des anciens objets`,
+        );
+        return rapport;
+      }
       const racines = (await git(copie, ["rev-list", "--max-parents=0", `refs/heads/${BRANCHE}`]))
         .split("\n")
         .filter(Boolean);
@@ -553,15 +567,38 @@ export async function rotation(options, deps = {}) {
       }
     }
 
-    // 4. (a) The bundle, its manifest and the root commit.
-    const nom = nomArchive(jour);
+    // 4. (a) The bundle, its manifest and the root commit. An archive of the same day that an earlier rotation already used
+    // (its root is in this branch's history) is never replaced: this one is named after its head as well.
+    let nom = nomArchive(jour);
+    if (ecrire && (await magasin.existe(`${nom}.json`))) {
+      const ancien = path.join(travail, "nom");
+      await mkdir(ancien, { recursive: true });
+      try {
+        await magasin.recuperer(`${nom}.json`, path.join(ancien, `${nom}.json`));
+        const deja = lireManifeste(await readFile(path.join(ancien, `${nom}.json`), "utf8"));
+        const dansLHistoire = await git(copie, ["merge-base", "--is-ancestor", deja.racine, tete]).then(
+          () => true,
+          () => false,
+        );
+        if (dansLHistoire) nom = nomArchive(jour, tete);
+      } catch {
+        // an unreadable manifest is a half-sent file: it is replaced
+      }
+    }
     const fichierPaquet = path.join(travail, `${nom}.bundle`);
     const fichierManifeste = path.join(travail, `${nom}.json`);
     await rm(fichierPaquet, { force: true });
-    await git(copie, ["bundle", "create", "-q", fichierPaquet, `refs/heads/${BRANCHE}`]);
+    const etiquettes = await etiquettesEpinglees(copie, tete);
+    await git(copie, [
+      "bundle",
+      "create",
+      "-q",
+      fichierPaquet,
+      `refs/heads/${BRANCHE}`,
+      ...etiquettes.map((e) => `refs/tags/${e}`),
+    ]);
     const octets = (await stat(fichierPaquet)).size;
     const empreinte = await sha256Fichier(fichierPaquet);
-    const etiquettes = await etiquettesEpinglees(copie, tete);
     const manifeste = {
       version: 1,
       nom,
@@ -576,7 +613,7 @@ export async function rotation(options, deps = {}) {
     };
     manifeste.racine = await creerRacine({ copie, tete, manifeste });
     await writeFile(fichierManifeste, `${JSON.stringify(manifeste, null, 2)}\n`, "utf8");
-    Object.assign(rapport, { racine: manifeste.racine, etiquettes, octetsPaquet: octets });
+    Object.assign(rapport, { nom, racine: manifeste.racine, etiquettes, octetsPaquet: octets });
     dire(
       `(a) paquet fait : ${nom}.bundle, ${Math.round(octets / 1e6)} Mo, ${commits} commits ; la branche repartira de ${manifeste.racine.slice(0, 10)}`,
     );
@@ -669,7 +706,14 @@ export async function rotation(options, deps = {}) {
     try {
       await git(copie, poussee);
     } catch (erreur) {
-      throw new RotationRefusee(`le dépôt a refusé la poussée, rien n'a changé : ${masquer(erreur.message)}`);
+      // A push cut after the server applied it is not a refusal: the branch is read before saying that nothing changed.
+      const apresErreur = await git(copie, ["ls-remote", "--", depot, `refs/heads/${BRANCHE}`]).then(
+        (s) => s.split("\t")[0]?.trim(),
+        () => undefined,
+      );
+      if (apresErreur !== manifeste.racine) {
+        throw new RotationEchouee(`le dépôt a refusé la poussée, rien n'a changé : ${masquer(erreur.message)}`);
+      }
     }
     dire(
       `(d) la branche ${BRANCHE} repart de ${manifeste.racine.slice(0, 10)} (un seul commit)${etiquettes.length > 0 ? `, ${etiquettes.length} étiquette(s) déplacée(s)` : ""}`,

@@ -13,18 +13,24 @@ name: Rotation
 # write an issue that says what was done. It installs no package: the only code that meets the key is this repository's own
 # code of « main ». Actions: GitHub's own, pinned by their commit. A start from another branch does nothing.
 #
+# Every Monday at 21:37 UTC the job « verifier » reads, with the same key and without writing anything, that the key is still
+# accepted, that its token holds the three rights and no more, that the environment « rotation » opens to « main » alone, that
+# the rule of « donnees » lets the App through and no other rule does, and that the size, the last rotation and the running
+# collections can be read. A problem opens an issue. Any job that fails opens (or comments) an issue through « signaler ».
+#
 # By hand: « essai » (the default) reads, builds the archive and checks it, and writes nothing, with no key. « ecrire » does
-# the real run; « forcer » passes over the threshold and the gap (never on the schedule).
+# the real run; « cle » is the Monday check; « forcer » passes over the threshold and the gap (never on the schedule).
 
 on:
   schedule:
     - cron: "7 21 * * *"
+    - cron: "37 21 * * 1"
   workflow_dispatch:
     inputs:
       mode:
-        description: "essai : rien n'est écrit ; ecrire : la vraie rotation"
+        description: "essai : rien n'est écrit ; ecrire : la vraie rotation ; cle : la lecture de la clé et des réglages"
         type: choice
-        options: [essai, ecrire]
+        options: [essai, ecrire, cle]
         default: essai
       forcer:
         description: "Passer outre le seuil de taille et l'écart de 14 jours"
@@ -40,7 +46,9 @@ concurrency:
 jobs:
   # Is a rotation due? No key: the job's own read token, and public data.
   decider:
-    if: github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '7 21 * * *' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'cle'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -65,7 +73,7 @@ jobs:
   # A dry run by hand: clone, bundle, checks; nothing is written, nothing is deposited, and no key is read.
   essai:
     needs: decider
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'essai'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'essai' && needs.decider.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -86,7 +94,7 @@ jobs:
   # replay and the directory's update: one writer of « donnees » at a time.
   reecrire:
     needs: decider
-    if: needs.decider.outputs.faire == 'oui' && (github.event_name == 'schedule' || inputs.mode == 'ecrire')
+    if: needs.decider.outputs.faire == 'oui' && (github.event.schedule == '7 21 * * *' || inputs.mode == 'ecrire')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     environment: rotation
@@ -117,7 +125,8 @@ jobs:
   # deployment decides alone, as for a collection that was missed (« rattrapage »).
   deployer:
     needs: reecrire
-    if: needs.reecrire.outputs.faite == 'true'
+    # Also when the job ended in red once the branch had been rewritten: it has moved, the site must follow.
+    if: always() && needs.reecrire.outputs.faite == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -130,3 +139,55 @@ jobs:
           # The copies of « donnees » kept five minutes by raw.githubusercontent.com catch up first.
           sleep 300
           gh workflow run deploiement.yml --ref main -f rattrapage=true
+
+  # The Monday check: the key and the settings around it, read; nothing is written.
+  verifier:
+    if: >-
+      github.repository == 'sovermap/sovermap' && github.ref == 'refs/heads/main' &&
+      (github.event.schedule == '37 21 * * 1' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'cle'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: rotation
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          ROTATION_CLE: ${{ secrets.CLE_ROBOT }}
+          ROTATION_CLIENT_ID: Iv23liYx5Yo2RpDTKAIg # the App's public client identifier
+        run: node scripts/entretien/rotation-ci.mjs cle
+
+  # A job that fails is told in an issue, even when the key could not be used: the job's own token writes it. The same title
+  # is never opened twice while it is open: the next failure is a comment.
+  signaler:
+    needs: [decider, essai, reecrire, deployer, verifier]
+    if: always() && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERIFIER: ${{ needs.verifier.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$VERIFIER" = "failure" ]; then
+            titre="La clé de la rotation de la branche donnees ne passe plus"
+            texte="La lecture du lundi de la clé et des réglages de la rotation a échoué. Sans elle, la branche donnees n'est plus réécrite et grossit : la prochaine rotation attend qu'elle passe de nouveau. Le détail est dans l'exécution : $RUN_URL"
+          else
+            titre="La rotation de la branche donnees s'est arrêtée"
+            texte="Une étape de la rotation a échoué. La branche donnees n'est réécrite qu'à la dernière étape, en une seule poussée : le workflow recommence au prochain départ. Le détail est dans l'exécution : $RUN_URL"
+          fi
+          numero=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$titre\")] | first | .number // empty")
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body "$texte"
+          else
+            gh issue create --title "$titre" --body "$texte"
+          fi

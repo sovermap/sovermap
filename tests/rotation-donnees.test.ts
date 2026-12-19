@@ -18,6 +18,7 @@ import {
   nomArchive,
   rotation,
   rotationNecessaire,
+  RotationEchouee,
   RotationRefusee,
   SEUIL_OCTETS,
   type DependancesRotation,
@@ -470,7 +471,9 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     );
     chmodSync(crochet, 0o755);
     const premiere = await rotation(ecriture(m, "refus-push"), deps()).catch((e: unknown) => e);
-    expect(premiere).toBeInstanceOf(RotationRefusee);
+    // Loud, not a quiet « not now »: a human must hear of a refused push.
+    expect(premiere).toBeInstanceOf(RotationEchouee);
+    expect(premiere).not.toBeInstanceOf(RotationRefusee);
     expect((premiere as Error).message).toMatch(/refusé la poussée/);
     expect(m.tetes()).toBe(avant);
 
@@ -511,13 +514,25 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     expect(rotationNecessaire({ tailleDepotKo: Number.NaN })).toBe(false);
     expect(SEUIL_OCTETS).toBe(400_000_000);
     const avant = m.tetes();
-    const sous = await rotation(ecriture(m, "sous", { forcer: false, tailleDepotKo: 170_000 }), deps());
+    const sous = await rotation(
+      ecriture(m, "sous", { forcer: false, tailleDepotKo: 170_000, plancherBrancheOctets: 0 }),
+      deps(),
+    );
     expect(sous.statut).toBe("inutile");
     expect(existsSync(m.dossierMagasin)).toBe(false);
     expect(m.tetes()).toBe(avant);
     // Writing without knowing the size, and without forcing, is refused.
     await expect(rotation(ecriture(m, "sans", { forcer: false }), deps())).rejects.toThrow(/taille du dépôt/);
-    const dessus = await rotation(ecriture(m, "dessus", { forcer: false, tailleDepotKo: 420_000 }), deps());
+    // GitHub's figure is high but the branch itself is small: the old objects have not been given back yet, a rotation would
+    // gain nothing and would start again every two weeks.
+    const petite = await rotation(ecriture(m, "petite", { forcer: false, tailleDepotKo: 420_000 }), deps());
+    expect(petite.statut).toBe("inutile");
+    expect(petite.lignes.join("\n")).toMatch(/la branche ne pèse que/);
+    expect(m.tetes()).toBe(avant);
+    const dessus = await rotation(
+      ecriture(m, "dessus", { forcer: false, tailleDepotKo: 420_000, plancherBrancheOctets: 0 }),
+      deps(),
+    );
     expect(dessus.statut).toBe("faite");
   });
 
@@ -525,7 +540,7 @@ describe("the rotation of the « donnees » branch", { timeout: 120_000 }, () =>
     await rotation(ecriture(m, "premiere"), deps());
     m.publier();
     const avant = m.tetes();
-    const trop = ecriture(m, "seconde", { forcer: false, tailleDepotKo: 420_000 });
+    const trop = ecriture(m, "seconde", { forcer: false, tailleDepotKo: 420_000, plancherBrancheOctets: 0 });
     await expect(rotation(trop, deps())).rejects.toThrow(/pas avant 14 jours/);
     expect(m.tetes()).toBe(avant);
     expect(ECART_MIN_JOURS).toBe(14);

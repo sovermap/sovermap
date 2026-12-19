@@ -23,7 +23,9 @@ export const HORAIRES = [
   { fichier: "indexnow.yml", crons: ["47 23 * * *"], relance: true },
   { fichier: "rejeu.yml", crons: ["43 13 * * *"], relance: true },
   // A start by the clock does the real rotation (the dispatch default is a dry run); the workflow itself decides if it is due.
-  { fichier: "rotation.yml", crons: ["7 21 * * *"], relance: true, entrees: { mode: "ecrire" } },
+  // The Monday one only reads the key and its settings: a missed start of it is relaunched as the evening's decision, which
+  // is harmless, and the next Monday reads again.
+  { fichier: "rotation.yml", crons: ["7 21 * * *", "37 21 * * 1"], relance: true, entrees: { mode: "ecrire" } },
   // No « workflow_dispatch »: GitHub's scheduler alone; a skipped week waits for the next one.
   { fichier: "scorecard.yml", crons: ["41 13 * * 0"], relance: false },
 ];

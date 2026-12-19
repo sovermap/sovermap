@@ -5,6 +5,9 @@ export const DEPOT: string;
 export const ADRESSES: { api: string; envois: string };
 export const ECRIVAINS: string[];
 export const DROITS_DU_JETON: Record<string, "read" | "write">;
+export const TITRE_ECHEC: string;
+export const TITRE_CLE: string;
+export class ErreurApi extends Error {}
 
 export type Contexte = {
   fetchFn: typeof fetch;
@@ -13,7 +16,13 @@ export type Contexte = {
 
 export function lireTailleKo(contexte: Contexte, jeton: string): Promise<number>;
 export function collecteEnCours(contexte: Contexte, jeton: string): Promise<boolean>;
-export function derniereArchive(contexte: Contexte, jeton: string): Promise<number | null>;
+export function derniereRotation(contexte: Contexte, jeton: string): Promise<number | null>;
+export function verifierReglages(entree: {
+  contexte: Contexte;
+  cle: string;
+  clientId: string;
+  maintenant: Date;
+}): Promise<string[]>;
 export function decider(entree: {
   contexte: Contexte;
   jeton: string;
@@ -26,6 +35,7 @@ export function jetonInstallation(entree: {
   cle: string;
   clientId: string;
   maintenant: Date;
+  droits?: Record<string, "read" | "write">;
 }): Promise<string>;
 export function environnementGit(jeton: string): Record<string, string>;
 export function magasinGitHub(entree: { contexte: Contexte; jeton: string; cible?: string }): Magasin;
