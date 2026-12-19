@@ -4754,3 +4754,195 @@ describe("the companies' referential, version 0.21, lot 19 (INPI)", () => {
     expect(fiche35).toContain("Lu le 15/12/2026 (lot 19, chantier 7)");
   });
 });
+
+// Version 0.22, lot 20 (19/12/2026): corrections of truth read on 18/12/2026, on the texts themselves. No proof rule is
+// loosened: no level of a link goes up; only the identity of O2switch goes to « confirmé ».
+describe("the companies' referential, version 0.22, lot 20 (corrections of truth)", () => {
+  const fiche = (cle: string) => societes.societes[cle] as AvecRecherche | undefined;
+
+  it("cites for Celeste the record of GLEIF of its own SIREN, not the one of a company of the same name", () => {
+    const gleif = (fiche("celeste")?.sources ?? []).filter(estGleif);
+    expect(gleif.map((x) => x.url)).toEqual(["https://search.gleif.org/#/record/969500EX46I9VBOTKD32"]);
+    expect(gleif[0]?.titre).toContain("439905837");
+    expect(JSON.stringify(societes.societes)).not.toContain("969500B8A5L23VV18M38");
+    expect(fiche("celeste")?.note).toContain("NATURAL_PERSONS");
+    expect(fiche("celeste")?.note).toContain("909974123");
+    // The link and the tops stay as they were: « probable » on one producer each, no field added.
+    expect(fiche("celeste")?.mere).toBe("star-investissement");
+    expect(niveauSources(fiche("celeste")?.sources_mere ?? [])).toBe("probable");
+    expect(fiche("star-investissement")?.note).toContain("QUASAR TOPCO");
+    expect(fiche("dif-value-add-iv")?.note).toContain("DIF Management");
+  });
+
+  it("links Owentis to OzInvest by the presidency read at Sirene, Ozitem Développement being ceased since 03/12/2026", () => {
+    const owentis = fiche("owentis");
+    expect(owentis?.mere).toBe("ozinvest");
+    expect(hotes("owentis", "sources_mere")).toEqual(["recherche-entreprises.api.gouv.fr"]);
+    expect(owentis?.sources_mere[0]?.titre).toContain("OZINVEST");
+    expect(owentis?.sources_mere[0]?.lu_le).toBe("2026-12-18");
+    expect(niveauSources(owentis?.sources_mere ?? [])).toBe("probable");
+    expect(cles("owentis")).toEqual(["ozinvest"]);
+    expect(chaineDepuisSociete("owentis", societes)).toMatchObject({
+      mere: { cle: "ozinvest", pays: "FR" },
+      niveau: "probable",
+    });
+    // Nobody has Ozitem Développement as a parent any more; its entry stays, with its note.
+    const meres = Object.entries(societes.societes).filter(([, s]) => s.mere === "ozitem-developpement");
+    expect(meres.map(([cle]) => cle)).toEqual([]);
+    expect(fiche("ozitem-developpement")?.note).toContain("03/12/2026");
+    expect(fiche("ozitem-developpement")?.mere).toBe("ozinvest");
+  });
+
+  it("keeps OzInvest at the top on one producer: its expired LEI is never written, and GLEIF is never in its link", () => {
+    const ozinvest = fiche("ozinvest");
+    expect(ozinvest?.mere).toBeNull();
+    expect(hotes("ozinvest", "sources_mere")).toEqual(["www.anderapartners.com"]);
+    expect(ozinvest?.sources.some(estGleif)).toBe(false);
+    expect(ozinvest?.note).not.toContain("969500DEEXGBJ739U354");
+    expect(ozinvest?.note).toContain("échu");
+    expect(niveauSources(ozinvest?.sources_mere ?? [])).toBe("probable");
+  });
+
+  it("writes Infomaniak SA above Infomaniak Group SA, at the top, with the foundation that keeps the majority of the votes", () => {
+    expect(cles("infomaniak-network")).toEqual(["infomaniak-group", "infomaniak-sa"]);
+    expect(fiche("infomaniak-group")?.mere).toBe("infomaniak-sa");
+    expect(fiche("infomaniak-group")?.controle).toBeUndefined();
+    const sa = fiche("infomaniak-sa");
+    expect(sa).toMatchObject({ nom: "Infomaniak SA", pays: "CH", mere: null });
+    expect(sa?.controle).toContain("Fondation Infomaniak");
+    expect(controleSimple("infomaniak-sa", "fr")).toContain("fondation Infomaniak");
+    expect(controleSimple("infomaniak-sa", "en")).toContain("Infomaniak Foundation");
+    expect(controleSimple("infomaniak-group", "fr")).toBeNull();
+    // The identity has two hosts (GLEIF and the group); the link and the top have one: the chain stays « probable ».
+    expect(hotes("infomaniak-sa", "sources")).toEqual(["search.gleif.org", "www.infomaniak.com"]);
+    expect(hotes("infomaniak-sa", "sources_mere")).toEqual(["www.infomaniak.com"]);
+    expect(hotes("infomaniak-group", "sources_mere")).toEqual(["www.infomaniak.com"]);
+    expect(chaineDepuisSociete("infomaniak-group", societes)).toMatchObject({
+      mere: { cle: "infomaniak-sa", pays: "CH" },
+      niveau: "probable",
+    });
+    // The network of the AS29222 stays « confirmé » for its own seat, and the chain « probable ».
+    expect(chaineDepuisAs(29222, tableAs, societes)).toMatchObject({
+      niveauAs: "confirmé",
+      niveauSociete: "confirmé",
+      niveau: "probable",
+      mere: { cle: "infomaniak-sa", pays: "CH" },
+    });
+    // The company is the last of the file, after the three of the lot 19.
+    expect(Object.keys(societes.societes).slice(-1)).toEqual(["infomaniak-sa"]);
+  });
+
+  it("gives O2switch a second producer for its identity (its own terms of sale), its link staying on one producer", () => {
+    const o2 = fiche("o2switch");
+    expect(hotes("o2switch", "sources")).toEqual(["annuaire-entreprises.data.gouv.fr", "www.o2switch.fr"]);
+    expect(niveauSources(o2?.sources ?? [])).toBe("confirmé");
+    expect(hotes("o2switch", "sources_mere")).toEqual(["your.online"]);
+    expect(niveauSources(o2?.sources_mere ?? [])).toBe("probable");
+    // Never another host of the same family in a list.
+    expect(JSON.stringify(o2)).not.toMatch(/clients\.o2switch\.fr|blog\.o2switch\.fr/);
+    const chaine = chaineDepuisSociete("o2switch", societes);
+    expect(chaine.niveauSociete).toBe("confirmé");
+    expect(chaine.niveau).toBe("probable");
+    expect(chaine.mere).toMatchObject({ cle: "strikwerda-investments-bv", pays: "NL" });
+  });
+
+  it("adds the annual document of Cegedim to the link of Cegedim.cloud without a second producer", () => {
+    const liens = fiche("cegedim-cloud")?.sources_mere ?? [];
+    expect(liens).toHaveLength(2);
+    expect(new Set(liens.map((x) => new URL(x.url).hostname))).toEqual(new Set(["www.cegedim.fr"]));
+    expect(niveauSources(liens)).toBe("probable");
+    expect(liens.some((x) => x.url.includes("CEGEDIM_URD_2025_ASSEMBLAGE_FR_202604171735.pdf"))).toBe(true);
+  });
+
+  it("keeps out of the lists of sources the hosts that are only cited in a note: a financier, a stock exchange, a sister company, a fund", () => {
+    for (const cle of ["ecritel", "ecritel-group", "aqua-ray", "nameshield", "smile", "oditop", "odilink", "odigo"]) {
+      const liens = [...(fiche(cle)?.sources ?? []), ...(fiche(cle)?.sources_mere ?? [])].map(
+        (x) => new URL(x.url).hostname,
+      );
+      for (const interdit of [
+        "siparex.com",
+        "six-group.com",
+        "namebay.com",
+        "esperancia.org",
+        "aquaray.com",
+        "afnic.fr",
+      ])
+        expect(liens.join(" "), cle).not.toContain(interdit);
+    }
+    expect(hotes("aqua-ray", "sources_mere")).toEqual(["search.gleif.org"]);
+    expect(niveauSources(fiche("aqua-ray")?.sources_mere ?? [])).toBe("probable");
+    expect(fiche("aqua-ray")?.note).toContain("Faveod");
+    expect(fiche("ecritel")?.note).toContain("Siparex");
+    expect(fiche("nameshield")?.note).toContain("LADN");
+  });
+
+  it("states the permuted names of iliad Holding and Maya of 01/07/2025, the share of 99,68 % and the 2019 decision on Smile", () => {
+    expect(fiche("iliad")?.note).toContain("99,68 %");
+    expect(fiche("iliad-holding")?.note).toContain("01/07/2025");
+    expect(fiche("iliad-holding")?.note).toContain("HOLDCO II");
+    expect(fiche("maya")?.note).toContain("811282789");
+    expect(fiche("smile")?.note).toContain("19-DCC-161");
+    // Smile's own declaration stays as it was: the decision of 2019 contradicts it in part, it is not a source.
+    expect(fiche("smile")?.controle).toBe("personnes physiques, selon GLEIF");
+    expect(fiche("thales")?.note).toContain("24-DCC-52");
+    expect(fiche("alter-way")?.note).toContain("Smile Corp.");
+    expect(fiche("incapsula-inc")?.note).toContain("Delaware");
+  });
+
+  it("names no person, and quotes at most fourteen words between « »", () => {
+    const cles20 = [
+      "celeste",
+      "star-investissement",
+      "dif-value-add-iv",
+      "smile",
+      "iliad",
+      "iliad-holding",
+      "maya",
+      "scaleway",
+      "thales",
+      "incapsula-inc",
+      "alter-way",
+      "owentis",
+      "ozitem-developpement",
+      "ozinvest",
+      "infomaniak-group",
+      "infomaniak-sa",
+      "aqua-ray",
+      "o2switch",
+      "odigo",
+      "odilink",
+      "oditop",
+      "its-integra",
+      "its-group",
+      "ecritel",
+      "ecritel-group",
+      "nameshield",
+      "cegedim-cloud",
+    ];
+    const textes = JSON.stringify(
+      cles20.map((cle) => fiche(cle)),
+      (cle, v) => (cle === "url" ? undefined : v),
+    );
+    expect(motifsPersonnels(textes)).toEqual([]);
+    expect(textes).not.toMatch(/\b(?:M\.|Mme|Monsieur|Madame)\s/);
+    for (const cle of cles20) {
+      for (const citation of (fiche(cle)?.note ?? "").matchAll(/« ([^»]+) »/g))
+        expect((citation[1] ?? "").split(/\s+/).length, `${cle} : ${citation[1]}`).toBeLessThan(15);
+    }
+  });
+
+  it("is in version 0.22, described in the method (point 32) and in the registry of the sources (fiches 93 and 94)", () => {
+    expect(societes.version).toBe("0.22");
+    const brut = JSON.parse(readFileSync("referentiels/societes.json", "utf8")) as { date: string; statut: string };
+    expect(brut.date).toBe("2026-12-19");
+    expect(brut.statut).toContain("Version 0.22 (lot 20, 19/12/2026");
+    expect(readFileSync("docs/methode.md", "utf8")).toContain("32. **Les référentiels 0.22**");
+    const registre = readFileSync("docs/sources.md", "utf8");
+    expect(registre).toContain("### 93. Siparex (siparex.com)");
+    expect(registre).toContain("### 94. SIX Group (six-group.com)");
+    expect(registre).toContain("**Lot 20 (19/12/2026, référentiels 0.22 pour les sociétés)**");
+    // The hosts that this lot reads and cites in a note have a line of the registry.
+    for (const hote of ["www.namebay.com", "esperancia.org", "www.aquaray.com", "www.ecritel.fr", "www.cegedim.fr"])
+      expect(registre, hote).toContain(hote);
+  });
+});
