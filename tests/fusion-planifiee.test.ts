@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   ATTENTE_AVANT_RATTRAPAGE_HEURES,
   changementsDuVerrou,
+  nomDansLAdresse,
   CONTROLES_EXIGES,
   dansLaFenetreDeFusion,
   decider,
@@ -111,9 +112,19 @@ const entree = (version: string, extra: Record<string, unknown> = {}) => ({
   integrity: `sha512-${version}`,
   ...extra,
 });
+// An entry's archive is the one of the package that its key names, as npm writes it.
 const verrou = (paquets: Record<string, ReturnType<typeof entree>>): Verrou => ({
   lockfileVersion: 3,
-  packages: { "": { version: "0.1.0" }, ...paquets },
+  packages: {
+    "": { version: "0.1.0" },
+    ...Object.fromEntries(
+      Object.entries(paquets).map(([cle, e]) => {
+        const nom = cle.slice(cle.lastIndexOf("node_modules/") + "node_modules/".length);
+        const fichier = nom.slice(nom.lastIndexOf("/") + 1);
+        return [cle, { ...e, resolved: e.resolved.replace(`/x/-/x-`, `/${nom}/-/${fichier}-`) }];
+      }),
+    ),
+  },
 });
 const manifeste = (dependances: Record<string, string>, autre: Record<string, unknown> = {}): Manifeste => ({
   name: "sovermap",
@@ -242,6 +253,46 @@ describe("what an update of Dependabot changes, read from its files", () => {
         verrou: { avant: connu, apres: connuApres },
       }),
     ).toEqual({ ok: true, genre: "corrective", collecte: true });
+  });
+
+  it("refuses a key that wears the name of one package and fetches the archive of another", () => {
+    // An alias says its real name in « name »: the archive must be that package's.
+    const alias = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/inoffensif": entree("1.0.0", {
+          name: "dns-packet",
+          resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz",
+        }),
+      }),
+    );
+    expect(alias).toMatchObject({ ok: true, collecte: true });
+    const trompeur = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/inoffensif": entree("1.0.0", {
+          resolved: "https://registry.npmjs.org/dns-packet/-/dns-packet-1.0.0.tgz",
+        }),
+      }),
+    );
+    expect(trompeur).toMatchObject({ ok: false, raison: "le nom d'un paquet ne correspond pas à son archive" });
+    const sansNom = refuse(
+      verrou({
+        "node_modules/hyparquet": entree("1.35.0"),
+        "node_modules/next": entree("16.5.2"),
+        "node_modules/inoffensif": entree("1.0.0", {
+          resolved: "https://registry.npmjs.org/inoffensif/-/../dns-packet-1.0.0.tgz",
+        }),
+      }),
+    );
+    expect(sansNom.ok).toBe(false);
+    expect(nomDansLAdresse("https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.3.tgz")).toBe(
+      "@esbuild/linux-x64",
+    );
+    expect(nomDansLAdresse("https://registry.npmjs.org/a/-/a-1.0.0.tgz?x=1")).toBeNull();
+    expect(nomDansLAdresse("https://exemple.invalid/a/-/a-1.0.0.tgz")).toBeNull();
   });
 
   it("refuses a lock file that changes nothing, or whose format changes", () => {

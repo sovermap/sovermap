@@ -63,6 +63,15 @@ export function nomDuPaquet(cle) {
   return place < 0 ? null : String(cle).slice(place + marque.length);
 }
 
+/**
+ * The name of a package from the address of its archive on npm's registry
+ * (« https://registry.npmjs.org/@b/c/-/c-1.0.0.tgz » gives « @b/c »); null for any other address.
+ */
+export function nomDansLAdresse(adresse) {
+  const m = /^https:\/\/registry\.npmjs\.org\/((?:@[^/]+\/)?[^/]+)\/-\/[^/]+\.tgz$/.exec(String(adresse));
+  return m === null ? null : (m[1] ?? null);
+}
+
 /** Is it one of the packages the collection runs on (the list of scripts/controle/regles.mjs, « @esbuild/* » included)? */
 export function estPaquetDeLaCollecte(nom) {
   return PAQUETS_DE_LA_COLLECTE.some((motif) =>
@@ -111,6 +120,7 @@ export function changementsDuVerrou(avant, apres) {
       avant: x?.version ?? null,
       apres: y?.version ?? null,
       resolu: y?.resolved ?? null,
+      nomLu: typeof y?.name === "string" ? y.name : typeof x?.name === "string" ? x.name : null,
       embarque: y?.inBundle === true,
       scriptAvant: x?.hasInstallScript === true,
       scriptApres: y?.hasInstallScript === true,
@@ -184,6 +194,11 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
       if (!l.embarque && !(typeof l.resolu === "string" && l.resolu.startsWith("https://registry.npmjs.org/"))) {
         return { ok: false, raison: "un paquet ne vient pas du registre de npm" };
       }
+      // The name that the lock file gives and the archive that it fetches must be one package (an alias says its real
+      // name in « name »): a key that wears another package's name, or an archive of another package, is never merged.
+      if (!l.embarque && nomDansLAdresse(l.resolu) !== (l.nomLu ?? l.nom)) {
+        return { ok: false, raison: "le nom d'un paquet ne correspond pas à son archive" };
+      }
       if (l.scriptApres && !l.scriptAvant) return { ok: false, raison: "un paquet nouveau a un script d'installation" };
     }
     if (l.avant === null || l.apres === null) continue;
@@ -192,7 +207,11 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
     if (g === "inconnu") return { ok: false, raison: "une version qui n'est pas une version simple" };
     if (g === "mineure") genre = "mineure";
   }
-  return { ok: true, genre, collecte: lignes.some((l) => estPaquetDeLaCollecte(l.nom)) };
+  return {
+    ok: true,
+    genre,
+    collecte: lignes.some((l) => estPaquetDeLaCollecte(l.nom) || (l.nomLu !== null && estPaquetDeLaCollecte(l.nomLu))),
+  };
 }
 
 /**

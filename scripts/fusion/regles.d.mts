@@ -13,6 +13,7 @@ export const ATTENTE_AVANT_RATTRAPAGE_HEURES: number;
 export function dansLaFenetreDeFusion(maintenant: Date): boolean;
 export function jourAttendu(maintenant: Date): string;
 export function nomDuPaquet(cle: string): string | null;
+export function nomDansLAdresse(adresse: unknown): string | null;
 export function estPaquetDeLaCollecte(nom: string): boolean;
 export function genreDeMiseAJour(avant: string, apres: string): "corrective" | "mineure" | "majeure" | "inconnu";
 
@@ -35,6 +36,7 @@ export type ChangementDuVerrou = {
   avant: string | null;
   apres: string | null;
   resolu: string | null;
+  nomLu: string | null;
   embarque: boolean;
   scriptAvant: boolean;
   scriptApres: boolean;
