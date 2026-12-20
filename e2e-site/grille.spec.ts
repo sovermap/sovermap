@@ -120,6 +120,86 @@ for (const largeur of [1366, 1920, 2560]) {
   });
 }
 
+// The bar and the foot, from 62 rem: a fixed margin of 1.5 rem (24 px, about half a centimetre) on each side, the same left and
+// right, in the top bar and in the bottom bar, whatever the width: near the edge without touching it, nothing overflowing,
+// nothing wrapping to a new line (decision of 20/12/2026). The widths are those of the screens of 1280 to 2560 px and of
+// Windows' zoom: 125 % and 150 % turn a 1920 px screen into 1536 and 1280 px, a 2560 px one into 2048 and 1707 px. A
+// classic scrollbar takes 17 px of the page: each width is tried with it too (the narrowest case, English the longest).
+const LARGEURS_BARRES: [number, string][] = [
+  [1280, "1280, ou 1920 à 150 %"],
+  [1366, "1366"],
+  [1440, "1440"],
+  [1536, "1536, ou 1920 à 125 %"],
+  [1707, "1707, ou 2560 à 150 %"],
+  [1920, "1920"],
+  [2048, "2048, ou 2560 à 125 %"],
+  [2560, "2560"],
+];
+
+for (const [largeur, nom] of LARGEURS_BARRES) {
+  for (const barre of [0, 17]) {
+    test(`barres : marge fixe de 1,5 rem de chaque côté, rien qui touche, déborde ou passe à la ligne, à ${largeur} px (${nom})${barre === 0 ? "" : ", avec la barre de défilement"}`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(testInfo.project.use.hasTouch === true, "la barre et le pied de l'ordinateur");
+      await page.setViewportSize({ width: largeur - barre, height: 900 });
+      for (const chemin of ["/", "/en", "/methode", "/en/methode", "/en/ministeres"]) {
+        await page.goto(chemin);
+        await page.evaluate(() => document.fonts.ready);
+        const m = await page.evaluate(() => {
+          const vue = document.documentElement.getBoundingClientRect().width;
+          const boite = (s: string, cote: "left" | "right", dernier = false) => {
+            const tous = document.querySelectorAll(s);
+            const e = dernier ? tous[tous.length - 1] : tous[0];
+            return e === undefined ? NaN : e.getBoundingClientRect()[cote];
+          };
+          /** The texts of a bar that run on more than one line. */
+          const coupes = (racine: string) => {
+            const trouves: string[] = [];
+            const marcheur = document.createTreeWalker(document.querySelector(racine)!, NodeFilter.SHOW_TEXT);
+            for (let t = marcheur.nextNode(); t !== null; t = marcheur.nextNode()) {
+              const p = t.parentElement;
+              if ((t.textContent ?? "").trim() === "" || p === null || p.closest(".cache") !== null) continue;
+              if (p.getClientRects().length === 0) continue;
+              const zone = document.createRange();
+              zone.selectNodeContents(t);
+              const lignes = new Set(
+                [...zone.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 4)),
+              );
+              if (lignes.size > 1) trouves.push((t.textContent ?? "").trim().slice(0, 40));
+            }
+            return trouves;
+          };
+          return {
+            vue,
+            barreG: boite(".entete .logo", "left"),
+            barreD: boite(".entete .navigation-barre .langue", "right", true),
+            piedG: boite(".pied .pied-marque", "left"),
+            piedD: boite(".pied > :last-child", "right"),
+            hauteurBarre: document.querySelector(".entete")!.getBoundingClientRect().height,
+            hauteurPied: document.querySelector(".pied")!.getBoundingClientRect().height,
+            coupesBarre: coupes(".entete"),
+            coupesPied: coupes(".pied"),
+            deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          };
+        });
+        const ou = `${chemin} à ${largeur - barre} px`;
+        // 1.5 rem on each side, the same on both.
+        expect(Math.abs(m.barreG - 24), `${ou} : la barre, marge gauche`).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.vue - m.barreD - 24), `${ou} : la barre, marge droite`).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.piedG - 24), `${ou} : le pied, marge gauche`).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.vue - m.piedD - 24), `${ou} : le pied, marge droite`).toBeLessThanOrEqual(1);
+        // Nothing wraps: one row for the bar (63 px) and for the foot (79 px), not a text on two lines.
+        expect(m.coupesBarre, `${ou} : rien ne passe à la ligne dans la barre`).toEqual([]);
+        expect(m.coupesPied, `${ou} : rien ne passe à la ligne dans le pied`).toEqual([]);
+        expect(m.hauteurBarre, `${ou} : la barre tient sur une rangée`).toBeLessThanOrEqual(70);
+        expect(m.hauteurPied, `${ou} : le pied tient sur une rangée`).toBeLessThanOrEqual(90);
+        expect(m.deborde, `${ou} : rien ne déborde de côté`).toBe(false);
+      }
+    });
+  }
+}
+
 // The language switch: each language is a flag and its code, and the flag and the code are centred on one line, within
 // 1 px, in both languages and in both orders; the gap from a flag to its code is the same in both, and the gap between
 // the two languages is larger than it.
