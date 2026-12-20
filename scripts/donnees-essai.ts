@@ -85,7 +85,7 @@ const etat: Etat = {
   domaines: new Map([
     ["service.example", domaine("service.example", "État", [MINISTERE])],
     ["nuage.example", domaine("nuage.example", "État", [MINISTERE])],
-    ["relais.example", domaine("relais.example", "État", [MINISTERE, MINISTERE_2])],
+    ["relais.gouv.fr", domaine("relais.gouv.fr", "État", [MINISTERE, MINISTERE_2])],
     ["mairie.example", domaine("mairie.example", "hors État", [])],
     ["bouclier.example", domaine("bouclier.example", "hors État", [])],
     ["panne.example", domaine("panne.example", "hors État", [])],
@@ -95,7 +95,7 @@ const etat: Etat = {
     ["www.service.example", nom("www.service.example", "service.example", "hebergeur-fr", "hébergé par", "France")],
     ["www.nuage.example", nom("www.nuage.example", "nuage.example", "cdn-us", "diffusé par", "hors d'Europe")],
     // The Imperva case (rule C2-4): served by an American subsidiary of a French group, « hors d'Europe » by its seat.
-    ["www.relais.example", nom("www.relais.example", "relais.example", "relais-us", "hébergé par", "hors d'Europe")],
+    ["www.relais.gouv.fr", nom("www.relais.gouv.fr", "relais.gouv.fr", "relais-us", "hébergé par", "hors d'Europe")],
     ["www.mairie.example", nom("www.mairie.example", "mairie.example", null, "hébergé par", "non déterminé")],
     // A company outside Europe whose parent is unknown: « hors d'Europe » whatever that parent, but no retained seat.
     [

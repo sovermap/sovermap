@@ -9,6 +9,13 @@ export type PropsRoute = { searchParams: RequetePage };
 /** What Next.js gives a page whose last segment is a value (« [cle] », « [slug] », « [domaine] », « [date] »). */
 export type PropsRouteA<Cle extends string> = { params: Promise<Record<Cle, string>>; searchParams: RequetePage };
 
+/**
+ * What Next.js gives a page prepared at build, for each value of its segment: the value only. A page that reads its query
+ * is computed at each visit (tests/pages-preparees.test.ts); a page that does not is made once, from the day's publication.
+ */
+export type PropsRouteStatique<Cle extends string> = { params: Promise<Record<Cle, string>> };
+
 /** A page's properties: its route's, and its language. */
 export type PropsPage = PropsRoute & { langue: Langue };
 export type PropsPageA<Cle extends string> = PropsRouteA<Cle> & { langue: Langue };
+export type PropsPageStatique<Cle extends string> = PropsRouteStatique<Cle> & { langue: Langue };

@@ -1,6 +1,8 @@
 // The groups of a robots.txt (RFC 9309, § 2.1 and 2.2): one or more user-agent lines, then the rules they share. A
 // robot follows only the group that names it, or the « * » group: a rule counts only in its own group. Pure.
 
+import { CHEMINS_INTERNES } from "../../lib/robots-ia";
+
 export type GroupeRobots = {
   /** The user agents the group names, in lower case (RFC 9309: matched without regard to case). */
   agents: string[];
@@ -37,8 +39,8 @@ export function groupesRobots(texte: string): GroupeRobots[] {
 
 /**
  * What a robots.txt, indexing open, gets wrong against the robots policy, group by group (C3-2 and G.4): the group of
- * each token of a policy keeps it out of each of its paths; the « * » group keeps no robot out of anything; nothing
- * forbids the whole site. In French, each message once.
+ * each token of a policy keeps it out of each of its paths; the « * » group keeps no robot out of anything but the
+ * internal addresses; nothing forbids the whole site. In French, each message once.
  */
 export function ecartsPolitiqueRobotsIA(
   texte: string,
@@ -50,7 +52,8 @@ export function ecartsPolitiqueRobotsIA(
 
 /**
  * What a robots.txt, indexing open, gets wrong against one group of the robots policy: the group of each token keeps
- * it out of each path; the « * » group keeps no robot out of anything; nothing forbids the whole site. In French.
+ * it out of each path; the « * » group keeps no robot out of anything but the internal addresses (lib/robots-ia.ts,
+ * CHEMINS_INTERNES); nothing forbids the whole site. In French.
  */
 export function ecartsPolitiqueRobots(texte: string, jetons: readonly string[], chemins: readonly string[]): string[] {
   const ecarts: string[] = [];
@@ -67,7 +70,9 @@ export function ecartsPolitiqueRobots(texte: string, jetons: readonly string[], 
   }
   const tous = groupes.find((g) => g.agents.includes("*"));
   if (tous === undefined) ecarts.push("robots.txt n'a pas de groupe « * »");
-  else if (tous.regles.some((r) => r.startsWith("Disallow: /")))
+  else if (
+    tous.regles.some((r) => r.startsWith("Disallow: /") && !CHEMINS_INTERNES.some((c) => r === `Disallow: ${c}`))
+  )
     ecarts.push("robots.txt écarte une adresse de tous les robots");
   if (groupes.some((g) => g.regles.includes("Disallow: /"))) ecarts.push("robots.txt interdit encore tout");
   return ecarts;

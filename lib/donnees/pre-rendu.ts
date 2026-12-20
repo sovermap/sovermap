@@ -1,16 +1,28 @@
-// The pages with a value that are prepared at build: every ministry and journal day the day's
-// publication holds, and every country of the referential; their
-// routes answer « not found » to any other value, with nothing computed (dynamicParams = false). The pages of the many
-// domains, communes, groups and companies stay rendered on demand, then kept by the CDN until the next publication
-// (lib/cache.ts). Behind a closed door, nothing is read, so nothing is prepared (lib/porte.ts).
+// The pages with a value that are prepared at build: every ministry and journal day the day's publication holds,
+// every country of the referential, and the record pages the search engines may index: each company, région and
+// département (every one of them: their routes answer « not found » to any other value, with nothing computed), and
+// the Radiographies of the domains that end in « .gouv.fr », in both languages. The other domains, the communes and the
+// groups of communes are rendered at their first visit and kept by the CDN (docs/quotas.md). Behind a closed door,
+// nothing is read, so nothing is prepared (lib/porte.ts). The keys are those of the day's indexes, written as the pages
+// write their own addresses.
 import "server-only";
 import { toutesLesPaires } from "@/lib/comparer-adresse";
+import { lireIndexDomaines } from "@/lib/donnees/domaines";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { joursPublies } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
 import { listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { SLUGS_PAYS } from "@/lib/donnees/pays";
+import { lireIndexSocietes } from "@/lib/donnees/radiographie";
+import {
+  adresseDepartement,
+  adresseRegion,
+  type IndexTerritoires,
+  lireIndexTerritoires,
+} from "@/lib/donnees/territoires";
+import type { Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
+import { SUFFIXE_PREPARE } from "@/lib/vues";
 
 export async function parametresMinisteres(): Promise<{ slug: string }[]> {
   if (!sitePublic()) return [];
@@ -41,4 +53,82 @@ export async function parametresComparerA(): Promise<{ a: string }[]> {
 
 export async function parametresComparerPaires(): Promise<{ a: string; b: string }[]> {
   return toutesLesPaires((await parametresMinisteres()).map(({ slug }) => slug)).map(([a, b]) => ({ a, b }));
+}
+
+/** A published file of the day, for the build: null when it is not published (yet); one that cannot be read stops the build. */
+async function fichierDuJour(chemin: string): Promise<unknown> {
+  const lu = await lecteur.fichier(chemin);
+  if (lu.statut === "indisponible") indisponible();
+  return lu.statut === "ok" ? lu.donnees : null;
+}
+
+/** The key of a page, from its address (« /communes/35238-rennes » → « 35238-rennes »), each key once. */
+function cles(adresses: readonly string[], debut: string): { cle: string }[] {
+  return [...new Set(adresses.map((a) => a.slice(debut.length)))].map((cle) => ({ cle }));
+}
+
+/**
+ * The domains whose Radiographie is prepared at build: those that end in « .gouv.fr » (lib/vues.ts), which carry the
+ * routing's own rule, almost all of them of the « État » perimeter, the only one the search engines may index
+ * (docs/referencement.md). In English, those of that perimeter only: beyond it, its French page is the one there is
+ * (components/pages/Radiographie.tsx). Every other domain keeps its page computed at its first visit and kept by the CDN
+ * (docs/quotas.md).
+ */
+export async function parametresRadiographies(langue: Langue): Promise<{ domaine: string }[]> {
+  if (!sitePublic()) return [];
+  const brut = await fichierDuJour("index/domaines.json");
+  if (brut === null) return [];
+  const domaines = lireIndexDomaines(brut);
+  if (domaines === null) indisponible();
+  const retenus = domaines
+    .filter((d) => d.domaine.endsWith(SUFFIXE_PREPARE) && (langue === "fr" || d.etat))
+    .map((d) => d.domaine);
+  return [...new Set(retenus)].map((domaine) => ({ domaine }));
+}
+
+/** Every company of the day's index (index/exploitants.json). */
+export async function parametresSocietes(): Promise<{ cle: string }[]> {
+  if (!sitePublic()) return [];
+  const brut = await fichierDuJour("index/exploitants.json");
+  if (brut === null) return [];
+  const societes = lireIndexSocietes(brut);
+  if (societes === null) indisponible();
+  return [...societes.keys()].map((cle) => ({ cle }));
+}
+
+/** The territories' index of the day, read once by this process. */
+let territoiresLus: Promise<IndexTerritoires | null> | null = null;
+
+async function territoiresDuJour(): Promise<IndexTerritoires | null> {
+  const brut = await fichierDuJour("index/territoires.json");
+  if (brut === null) return null;
+  const index = lireIndexTerritoires(brut);
+  if (index === null) indisponible();
+  return index;
+}
+
+function territoires(): Promise<IndexTerritoires | null> {
+  territoiresLus ??= territoiresDuJour().catch((erreur: unknown) => {
+    territoiresLus = null;
+    throw erreur;
+  });
+  return territoiresLus;
+}
+
+export async function parametresRegions(): Promise<{ cle: string }[]> {
+  if (!sitePublic()) return [];
+  const index = await territoires();
+  return cles(
+    [...(index?.regions.values() ?? [])].map((r) => adresseRegion(r.code, r.nom)),
+    "/regions/",
+  );
+}
+
+export async function parametresDepartements(): Promise<{ cle: string }[]> {
+  if (!sitePublic()) return [];
+  const index = await territoires();
+  return cles(
+    [...(index?.departements.values() ?? [])].map((d) => adresseDepartement(d.code, d.nom)),
+    "/departements/",
+  );
 }

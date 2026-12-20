@@ -5,6 +5,7 @@ import robots from "../app/robots";
 import {
   agentEntrainement,
   AS_META,
+  CHEMINS_INTERNES,
   CHEMINS_SANS_ENTRAINEMENT,
   CHEMINS_SANS_IA,
   GROUPES_ADRESSES_NETTOYEES,
@@ -335,15 +336,24 @@ describe("robots.txt (app/robots.ts)", () => {
       rules: [
         {
           userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
-          disallow: [...CHEMINS_SANS_ENTRAINEMENT, "/mentions-legales", "/en/mentions-legales"],
+          disallow: [...CHEMINS_SANS_ENTRAINEMENT, "/mentions-legales", "/en/mentions-legales", ...CHEMINS_INTERNES],
         },
-        { userAgent: [...ROBOTS_ASSISTANTS], disallow: ["/mentions-legales", "/en/mentions-legales"] },
-        { userAgent: "*", allow: "/" },
+        {
+          userAgent: [...ROBOTS_ASSISTANTS],
+          disallow: ["/mentions-legales", "/en/mentions-legales", ...CHEMINS_INTERNES],
+        },
+        { userAgent: "*", allow: "/", disallow: [...CHEMINS_INTERNES] },
       ],
       sitemap: "https://sovermap.com/sitemap.xml",
     });
     expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/", "/en/radiographie/"]);
     expect(CHEMINS_SANS_IA).toEqual(["/mentions-legales", "/en/mentions-legales"]);
+    // The internal addresses of the views and of the prepared pages (lib/vues.ts): the same folders, in both languages.
+    expect(CHEMINS_INTERNES).toEqual(["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"]);
+    // None of them is a public address, and none of them hides one: no public page starts with these folders.
+    for (const interne of CHEMINS_INTERNES) {
+      expect(CHEMINS_SANS_ENTRAINEMENT.some((c) => c.startsWith(interne) || interne.startsWith(c))).toBe(false);
+    }
     // An assistant's token is never a training token (the group that names a robot is the only one it reads), and the
     // tokens are bounded: « Claude-User » is not « ClaudeBot ».
     const entrainement = new Set(ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase()));

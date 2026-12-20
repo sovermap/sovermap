@@ -24,14 +24,14 @@ import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageA, PropsPageStatique, PropsRouteA, PropsRouteStatique } from "./proprietes";
 import { MarqueDeTitre } from "@/components/coque/Logo";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
-const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
+export const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
 
 /** The domain of the address, lower case, if it is a DNS name; null otherwise (the page answers « not found »). */
-function domaineDe(brut: string): string | null {
+export function domaineDe(brut: string): string | null {
   let d: string;
   try {
     d = decodeURIComponent(brut).toLowerCase();
@@ -44,17 +44,13 @@ function domaineDe(brut: string): string | null {
 /** A record of the « État » perimeter: the only ones with an English Radiographie (plan K; plan § 11). */
 const deLEtat = (enregistrement: unknown): boolean => (enregistrement as EnregistrementDomaine).perimetre === "État";
 
-export async function metadonneesRadiographie(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"domaine">,
-): Promise<Metadata> {
+/**
+ * The metadata of the Radiographie of a domain, the same for its two views (the Expert view is the same page for a
+ * search: its canonical address is the simple view's, G.9).
+ */
+export async function metadonneesDuDomaine(langue: Langue, domaine: string): Promise<Metadata> {
   const t = dictionnaire(langue).radiographie;
-  const brut = (await params).domaine;
-  const domaine = domaineDe(brut);
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (domaine === null || brut !== domaine) return {};
   const cheminFr = `/radiographie/${domaine}`;
-  if (!adressePropre(chemin(langue, cheminFr), await searchParams, REGLES).propre) return {};
   // The indexing policy (docs/referencement.md): the Radiographies of the « État » perimeter only, and never a page
   // whose data could not be read. Behind a closed door, the reader reads nothing.
   const etat = await lecteur.etat();
@@ -76,12 +72,39 @@ export async function metadonneesRadiographie(
   };
 }
 
+export async function metadonneesRadiographie(
+  langue: Langue,
+  { params, searchParams }: PropsRouteA<"domaine">,
+): Promise<Metadata> {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
+  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
+  if (domaine === null || brut !== domaine) return {};
+  if (!adressePropre(chemin(langue, `/radiographie/${domaine}`), await searchParams, REGLES).propre) return {};
+  return metadonneesDuDomaine(langue, domaine);
+}
+
+/**
+ * The metadata of the page prepared at build for a domain (address without a query: the simple view). The query, if any,
+ * is never read: the Expert view is the page of components/pages/RadiographieVue.tsx.
+ */
+export async function metadonneesRadiographiePreparee(
+  langue: Langue,
+  { params }: PropsRouteStatique<"domaine">,
+): Promise<Metadata> {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
+  if (domaine === null || brut !== domaine) return {};
+  return metadonneesDuDomaine(langue, domaine);
+}
+
 // The Radiographie of a domain (D.2; spec R2, R3, R5): its layers from the site to the country of a seat, each with
 // its source, its date and its level. Behind a closed door, no data is read: the page answers « not found » (the door's
 // rewrite already sends the address there in production). A domain the day's state does not publish: « not found »;
 // in English, a domain beyond the « État » perimeter too (plan K: its French Radiographie is the one there is).
+// This page is the one computed at its first visit; the domains of lib/vues.ts (PREPAREES_EN_PARTIE) are prepared at
+// build, each at an address of its own that the routing sends their address to (PageRadiographiePreparee).
 export async function PageRadiographie({ langue, params, searchParams }: PropsPageA<"domaine">) {
-  const t = dictionnaire(langue).radiographie;
   const brut = (await params).domaine;
   const domaine = domaineDe(brut);
   if (domaine === null) notFound();
@@ -93,9 +116,26 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
     REGLES,
   );
   if (brut !== domaine || !propre) permanentRedirect(adresse);
+  return rendreRadiographie({ langue, domaine, mode: valeurs.mode === "expert" ? "expert" : "simple" });
+}
+
+/**
+ * The page prepared at build for a domain, its simple view (address without a query): nothing computed at a visit, and
+ * the query, if any, never read. A domain that is not written in lower case, or that the day does not publish, is « not
+ * found » (the route's dynamicParams = false does the same for any value the build did not prepare).
+ */
+export async function PageRadiographiePreparee({ langue, params }: PropsPageStatique<"domaine">) {
+  const brut = (await params).domaine;
+  const domaine = domaineDe(brut);
+  if (domaine === null || brut !== domaine) notFound();
+  return rendreRadiographie({ langue, domaine, mode: "simple" });
+}
+
+/** The page of a domain in one of its two views: the one the address asks for, the domain already checked. */
+export async function rendreRadiographie({ langue, domaine, mode }: { langue: Langue; domaine: string; mode: Mode }) {
+  const t = dictionnaire(langue).radiographie;
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
-  const vue: Mode = valeurs.mode === "expert" ? "expert" : "simple";
   const lire = (c: string) => lecteur.fichier(c);
   // The three indexes do not depend on the domain's record: their reads start with it, so that a first visit waits for
   // one round trip less. A read that fails is handled where the indexes are used, as before.
@@ -142,7 +182,7 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
   const horsUE = r.web?.horsUE === true;
   // Each layer is dated by the record it was read from: the day before's, when today's could not be read.
   const dates = { domaine: lu.date, nom: web.statut === "ok" ? web.date : lu.date };
-  const cheminFr = `/radiographie/${r.domaine}${vue === "expert" ? "?mode=expert" : ""}`;
+  const cheminFr = `/radiographie/${r.domaine}${mode === "expert" ? "?mode=expert" : ""}`;
   return (
     // The switch leads to the English Radiographie of an « État » domain; of another, to the English home page.
     <Coque langue={langue} traduction={deLEtat(enregistrement) ? cheminFr : null} large>
@@ -163,7 +203,7 @@ export async function PageRadiographie({ langue, params, searchParams }: PropsPa
         </Link>
         {t.limitesFin}
       </p>
-      <VueRadiographie r={r} s={s} dates={dates} slugs={slugs} mode={vue} langue={langue} />
+      <VueRadiographie r={r} s={s} dates={dates} slugs={slugs} mode={mode} langue={langue} />
       <Citer
         titre={t.titre(r.domaine)}
         chemin={chemin(langue, `/radiographie/${r.domaine}`)}

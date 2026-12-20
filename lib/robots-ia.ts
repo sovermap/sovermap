@@ -61,13 +61,21 @@ export const ROBOTS_ASSISTANTS: readonly string[] = [
  */
 export const CHEMINS_SANS_IA: readonly string[] = ["/mentions-legales", "/en/mentions-legales"];
 
+/**
+ * The internal addresses of the views and of the pages prepared at build (lib/vues.ts), in French and in English: each
+ * answers a permanent redirect to the public address of its page, and no link leads to one. No robot reads them: they
+ * would only be a second address for a page. Every group of robots.txt names them, the one of the other robots included
+ * (a robot reads the group that names it, and only that one).
+ */
+export const CHEMINS_INTERNES: readonly string[] = ["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"];
+
 /** The policy of robots.txt, group by group: the tokens of a group, and the paths its robots never read. */
 export const POLITIQUE_ROBOTS: readonly { jetons: readonly string[]; chemins: readonly string[] }[] = [
   {
     jetons: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
-    chemins: ["/radiographie/", "/en/radiographie/", ...CHEMINS_SANS_IA],
+    chemins: ["/radiographie/", "/en/radiographie/", ...CHEMINS_SANS_IA, ...CHEMINS_INTERNES],
   },
-  { jetons: ROBOTS_ASSISTANTS, chemins: CHEMINS_SANS_IA },
+  { jetons: ROBOTS_ASSISTANTS, chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
 ];
 
 /**
