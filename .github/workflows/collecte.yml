@@ -6,9 +6,10 @@ name: Collecte
 # that follow one another:
 # the first half of the list, the second half, then the assembly of the day; they have read-only rights; only the
 # publishing job may write (the « donnees » branch and the « donnees-courant » release), and only the alerting job may
-# open or comment an issue. A pull request that touches the collection runs the three measuring jobs alone, on a sample
-# (LIMITE_ESSAI), as a trial: nothing is published, nothing is kept for tomorrow, no issue is opened; it never measures
-# during, or around the start of, a day's collection.
+# open or comment an issue. A pull request that touches the collection, or the packages it runs on (package.json,
+# package-lock.json), runs the three measuring jobs alone, on a sample (LIMITE_ESSAI), as a trial: nothing is
+# published, nothing is kept for tomorrow, no issue is opened; it never measures during, or around the start of, a
+# day's collection.
 # If GitHub disables this workflow after 60 days without activity, the job « entretien » of each run and the freshness
 # check enable it again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 

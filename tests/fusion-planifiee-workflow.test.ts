@@ -15,7 +15,7 @@ import {
   type Plan,
   type PrAExaminer,
 } from "../scripts/fusion/regles.mjs";
-import { ecrireSorties } from "../scripts/fusion/tour.mjs";
+import { CHEMINS_DE_LA_COLLECTE, ecrireSorties } from "../scripts/fusion/tour.mjs";
 
 /** Is there a bash here? The CI's runner has one. */
 const bashDisponible = (): boolean => {
@@ -494,6 +494,22 @@ describe("the planned merge of Dependabot", () => {
         .join("\n");
       expect(sansCommentaires, fichier).not.toMatch(/gh pr merge|--auto\b|enablePullRequestAutoMerge|auto_merge/);
     }
+  });
+
+  it("holds a trial of the collection for exactly the paths that the merge rules call the collection's", () => {
+    // A path of the collection that no trial watches could never get the proof the rules ask for; a path watched by
+    // the trial and unknown to the rules would start trials that prove nothing.
+    const collecte = readFileSync(".github/workflows/collecte.yml", "utf8");
+    const bloc = /^ {2}pull_request:\n {4}paths:\n((?: {6}(?:- .*|#.*)\n)+)/m.exec(collecte);
+    expect(bloc).not.toBeNull();
+    const surveilles = (bloc?.[1] ?? "")
+      .split("\n")
+      .filter((ligne) => ligne.trimStart().startsWith("- "))
+      .map((ligne) => ligne.trim().slice(2).replace(/^"|"$/g, ""));
+    const attendus = CHEMINS_DE_LA_COLLECTE.map((chemin) =>
+      chemin === "pipeline" || chemin === "referentiels" ? `${chemin}/**` : chemin,
+    );
+    expect([...surveilles].sort()).toEqual([...attendus].sort());
   });
 });
 
