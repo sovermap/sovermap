@@ -828,7 +828,7 @@ export function CarteDescenteClient({
         <div className="carte-outils" role="group" aria-label={t.carte.commandes}>
           <button
             type="button"
-            className="bouton"
+            className="bouton bouton-zoom"
             aria-label={t.carte.dezoomer}
             aria-disabled={grandeVue === undefined ? undefined : "true"}
             onClick={() => {
@@ -839,7 +839,7 @@ export function CarteDescenteClient({
           </button>
           <button
             type="button"
-            className="bouton"
+            className="bouton bouton-zoom"
             aria-label={t.carte.zoomer}
             aria-disabled={grandeVue === undefined ? undefined : "true"}
             onClick={() => {

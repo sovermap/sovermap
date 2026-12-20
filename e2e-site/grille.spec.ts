@@ -125,7 +125,11 @@ for (const largeur of [1366, 1920, 2560]) {
 // nothing wrapping to a new line (decision of 20/12/2026). The widths are those of the screens of 1280 to 2560 px and of
 // Windows' zoom: 125 % and 150 % turn a 1920 px screen into 1536 and 1280 px, a 2560 px one into 2048 and 1707 px. A
 // classic scrollbar takes 17 px of the page: each width is tried with it too (the narrowest case, English the longest).
+// 1100 and 1250 px (1233 with the scrollbar) are narrower than any screen of the list, to leave a margin to a font drawn a
+// little wider than this one: the line of independence in the foot never takes a second row, whatever its width.
 const LARGEURS_BARRES: [number, string][] = [
+  [1100, "1100"],
+  [1250, "1250"],
   [1280, "1280, ou 1920 à 150 %"],
   [1366, "1366"],
   [1440, "1440"],
@@ -180,6 +184,15 @@ for (const [largeur, nom] of LARGEURS_BARRES) {
             hauteurPied: document.querySelector(".pied")!.getBoundingClientRect().height,
             coupesBarre: coupes(".entete"),
             coupesPied: coupes(".pied"),
+            /** Room between the end of the wordmark and the first link of the foot. */
+            ecartMarque: (() => {
+              const zone = document.createRange();
+              zone.selectNodeContents(document.querySelector(".pied .pied-marque")!);
+              return (
+                document.querySelector(".pied .pied-liens a")!.getBoundingClientRect().left -
+                zone.getBoundingClientRect().right
+              );
+            })(),
             deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           };
         });
@@ -192,6 +205,9 @@ for (const [largeur, nom] of LARGEURS_BARRES) {
         // Nothing wraps: one row for the bar (63 px) and for the foot (79 px), not a text on two lines.
         expect(m.coupesBarre, `${ou} : rien ne passe à la ligne dans la barre`).toEqual([]);
         expect(m.coupesPied, `${ou} : rien ne passe à la ligne dans le pied`).toEqual([]);
+        expect(m.ecartMarque, `${ou} : le mot-symbole du pied ne touche pas le premier lien`).toBeGreaterThanOrEqual(
+          16,
+        );
         expect(m.hauteurBarre, `${ou} : la barre tient sur une rangée`).toBeLessThanOrEqual(70);
         expect(m.hauteurPied, `${ou} : le pied tient sur une rangée`).toBeLessThanOrEqual(90);
         expect(m.deborde, `${ou} : rien ne déborde de côté`).toBe(false);

@@ -1041,7 +1041,6 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      /* 1.5 rem between the columns: at 1280 px, with a scrollbar, the English line of independence (370 px) stays on one line. */
       gap: 0 1.5rem;
     }
 
@@ -1059,6 +1058,15 @@
     .pied > :not(.pied-marque, .pied-liens) {
       grid-column: 3;
       text-align: end;
+    }
+  }
+
+  /* From 64 rem the right column is never narrower than its line (« minmax(max-content, 1fr) »): the line of independence
+     stays on one row whatever the font and the width, and the wordmark's column, which has room to spare, gives way. Under
+     64 rem the French links and the wordmark leave no room for that, and the line may take two rows. */
+  @media (min-width: 64rem) {
+    .pied {
+      grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
     }
   }
 
@@ -1627,7 +1635,7 @@
   }
 
   .liste-societes a {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     font-weight: 600;
   }
 
@@ -3356,8 +3364,11 @@ a.etiquette-pays:focus-visible {
   gap: 0.5rem;
 }
 .carte-outils .bouton {
-  font-size: var(--text-xl);
   line-height: 1;
+}
+/* Only the two signs, « − » and « + », are drawn larger (as under the globe); « Recentrer » is a word, at the size of a key. */
+.carte-outils .bouton-zoom {
+  font-size: var(--text-xl);
 }
 .carte-outils .bouton[aria-disabled="true"] {
   border-color: var(--color-trait-fort);
