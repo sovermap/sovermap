@@ -307,21 +307,41 @@ async function main() {
     }
   }
 
-  // The clean addresses (G.9): behind an open door, a Radiographie is prepared at build and ignores a made-up key (the
-  // same page, from the same file); its Expert view is the one address of it computed on demand, which the routing sends
-  // the key « mode » to (lib/vues.ts): a value that is not « expert » answers a 308 to the page's own address, and
-  // « expert » the Expert view itself (each would be a new entry of the CDN).
+  // The clean addresses (G.9): behind an open door, the Radiographie of a State site under .gouv.fr is prepared at build
+  // and ignores a made-up key (the same page, from the same file); its Expert view is the one address of it computed on
+  // demand, which the routing sends the key « mode » to (lib/vues.ts): a value that is not « expert » answers a 308 to the
+  // page's own address, and « expert » the Expert view itself (each would be a new entry of the CDN). Any other domain
+  // (here one that does not end in .gouv.fr) is rendered on demand: a made-up key answers a 308 to the page's own address
+  // before any read, never the page again.
   if (porteOuverte) {
-    for (const chemin of ["/radiographie/gouvernement.fr", "/en/radiographie/gouvernement.fr"]) {
-      const sale = await get(`${origin}${chemin}?sonde=1`);
-      if (sale.status !== 200) problems.push(`${chemin}?sonde=1 répond ${sale.status}, pas la page préparée`);
-      const simple = await get(`${origin}${chemin}?mode=simple`);
+    for (const prefixe of ["", "/en"]) {
+      const prepare = `${prefixe}/radiographie/impots.gouv.fr`;
+      const sale = await get(`${origin}${prepare}?sonde=1`);
+      if (sale.status !== 200)
+        problems.push(
+          `${prepare}?sonde=1 répond ${sale.status}, pas la page préparée (ou domaine absent des données du jour)`,
+        );
+      const simple = await get(`${origin}${prepare}?mode=simple`);
       const cible = simple.headers.get("location") ?? "";
-      if (simple.status !== 308 || new URL(cible, origin).pathname !== chemin || new URL(cible, origin).search !== "") {
-        problems.push(`${chemin}?mode=simple répond ${simple.status}, pas une redirection vers ${chemin}`);
+      if (
+        simple.status !== 308 ||
+        new URL(cible, origin).pathname !== prepare ||
+        new URL(cible, origin).search !== ""
+      ) {
+        problems.push(`${prepare}?mode=simple répond ${simple.status}, pas une redirection vers ${prepare}`);
       }
-      const expert = await get(`${origin}${chemin}?mode=expert`);
-      if (expert.status !== 200) problems.push(`${chemin}?mode=expert répond ${expert.status}, pas la vue experte`);
+      const expert = await get(`${origin}${prepare}?mode=expert`);
+      if (expert.status !== 200) problems.push(`${prepare}?mode=expert répond ${expert.status}, pas la vue experte`);
+      const aLaDemande = `${prefixe}/radiographie/gouvernement.fr`;
+      const autre = await get(`${origin}${aLaDemande}?sonde=1`);
+      const versLUnique = autre.headers.get("location") ?? "";
+      if (
+        autre.status !== 308 ||
+        new URL(versLUnique, origin).pathname !== aLaDemande ||
+        new URL(versLUnique, origin).search !== ""
+      ) {
+        problems.push(`${aLaDemande}?sonde=1 répond ${autre.status}, pas une redirection vers ${aLaDemande}`);
+      }
     }
     // The index of the communes of the territories' map (chantier 4; the browser loads it at the first search): JSON, in
     // the format the browser checks, with the day's communes (the whole of France has about 20 000 of them).
