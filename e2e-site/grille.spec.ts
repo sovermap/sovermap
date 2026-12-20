@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
 // One column of content, centred, for every family of pages, the same width on all of them, the bar and the foot from one edge
@@ -120,14 +120,65 @@ for (const largeur of [1366, 1920, 2560]) {
   });
 }
 
+/** What the bar and the foot of the page shown look like: their margins, their height, what runs on two lines. */
+async function mesurerBarres(page: Page) {
+  return page.evaluate(() => {
+    const vue = document.documentElement.getBoundingClientRect().width;
+    const boite = (s: string, cote: "left" | "right", dernier = false) => {
+      const tous = document.querySelectorAll(s);
+      const e = dernier ? tous[tous.length - 1] : tous[0];
+      return e === undefined ? NaN : e.getBoundingClientRect()[cote];
+    };
+    /** The texts of a bar that run on more than one line. */
+    const coupes = (racine: string) => {
+      const trouves: string[] = [];
+      const marcheur = document.createTreeWalker(document.querySelector(racine)!, NodeFilter.SHOW_TEXT);
+      for (let t = marcheur.nextNode(); t !== null; t = marcheur.nextNode()) {
+        const p = t.parentElement;
+        if ((t.textContent ?? "").trim() === "" || p === null || p.closest(".cache") !== null) continue;
+        if (p.getClientRects().length === 0) continue;
+        const zone = document.createRange();
+        zone.selectNodeContents(t);
+        const lignes = new Set([...zone.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 4)));
+        if (lignes.size > 1) trouves.push((t.textContent ?? "").trim().slice(0, 40));
+      }
+      return trouves;
+    };
+    return {
+      vue,
+      barreG: boite(".entete .logo", "left"),
+      barreD: boite(".entete .navigation-barre .langue", "right", true),
+      piedG: boite(".pied .pied-marque", "left"),
+      piedD: boite(".pied > :last-child", "right"),
+      hauteurBarre: document.querySelector(".entete")!.getBoundingClientRect().height,
+      hauteurPied: document.querySelector(".pied")!.getBoundingClientRect().height,
+      coupesBarre: coupes(".entete"),
+      coupesPied: coupes(".pied"),
+      /** Room between the end of the wordmark and the first link of the foot. */
+      ecartMarque: (() => {
+        const zone = document.createRange();
+        zone.selectNodeContents(document.querySelector(".pied .pied-marque")!);
+        return (
+          document.querySelector(".pied .pied-liens a")!.getBoundingClientRect().left -
+          zone.getBoundingClientRect().right
+        );
+      })(),
+      deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+}
+
 // The bar and the foot, from 62 rem: a fixed margin of 1.5 rem (24 px, about half a centimetre) on each side, the same left and
 // right, in the top bar and in the bottom bar, whatever the width: near the edge without touching it, nothing overflowing,
 // nothing wrapping to a new line (decision of 20/12/2026). The widths are those of the screens of 1280 to 2560 px and of
 // Windows' zoom: 125 % and 150 % turn a 1920 px screen into 1536 and 1280 px, a 2560 px one into 2048 and 1707 px. A
 // classic scrollbar takes 17 px of the page: each width is tried with it too (the narrowest case, English the longest).
-// 1100 and 1250 px (1233 with the scrollbar) are narrower than any screen of the list, to leave a margin to a font drawn a
-// little wider than this one: the line of independence in the foot never takes a second row, whatever its width.
-const LARGEURS_BARRES: [number, string][] = [
+// 1024 px (64 rem, the narrowest width with the foot on one row), 1100 and 1250 px (1083 and 1233 with the scrollbar) are
+// narrower than any screen of the list, to leave a margin to a font drawn a little wider than this one: the line of
+// independence in the foot never takes a second row, whatever its width. A third value lists the scrollbars to try (1024 px
+// with one is 1007 px of page, under 64 rem: the next test).
+const LARGEURS_BARRES: [number, string, number[]?][] = [
+  [1024, "1024, soit 64 rem", [0]],
   [1100, "1100"],
   [1250, "1250"],
   [1280, "1280, ou 1920 à 150 %"],
@@ -140,8 +191,8 @@ const LARGEURS_BARRES: [number, string][] = [
   [2560, "2560"],
 ];
 
-for (const [largeur, nom] of LARGEURS_BARRES) {
-  for (const barre of [0, 17]) {
+for (const [largeur, nom, barres] of LARGEURS_BARRES) {
+  for (const barre of barres ?? [0, 17]) {
     test(`barres : marge fixe de 1,5 rem de chaque côté, rien qui touche, déborde ou passe à la ligne, à ${largeur} px (${nom})${barre === 0 ? "" : ", avec la barre de défilement"}`, async ({
       page,
     }, testInfo) => {
@@ -150,52 +201,7 @@ for (const [largeur, nom] of LARGEURS_BARRES) {
       for (const chemin of ["/", "/en", "/methode", "/en/methode", "/en/ministeres"]) {
         await page.goto(chemin);
         await page.evaluate(() => document.fonts.ready);
-        const m = await page.evaluate(() => {
-          const vue = document.documentElement.getBoundingClientRect().width;
-          const boite = (s: string, cote: "left" | "right", dernier = false) => {
-            const tous = document.querySelectorAll(s);
-            const e = dernier ? tous[tous.length - 1] : tous[0];
-            return e === undefined ? NaN : e.getBoundingClientRect()[cote];
-          };
-          /** The texts of a bar that run on more than one line. */
-          const coupes = (racine: string) => {
-            const trouves: string[] = [];
-            const marcheur = document.createTreeWalker(document.querySelector(racine)!, NodeFilter.SHOW_TEXT);
-            for (let t = marcheur.nextNode(); t !== null; t = marcheur.nextNode()) {
-              const p = t.parentElement;
-              if ((t.textContent ?? "").trim() === "" || p === null || p.closest(".cache") !== null) continue;
-              if (p.getClientRects().length === 0) continue;
-              const zone = document.createRange();
-              zone.selectNodeContents(t);
-              const lignes = new Set(
-                [...zone.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top / 4)),
-              );
-              if (lignes.size > 1) trouves.push((t.textContent ?? "").trim().slice(0, 40));
-            }
-            return trouves;
-          };
-          return {
-            vue,
-            barreG: boite(".entete .logo", "left"),
-            barreD: boite(".entete .navigation-barre .langue", "right", true),
-            piedG: boite(".pied .pied-marque", "left"),
-            piedD: boite(".pied > :last-child", "right"),
-            hauteurBarre: document.querySelector(".entete")!.getBoundingClientRect().height,
-            hauteurPied: document.querySelector(".pied")!.getBoundingClientRect().height,
-            coupesBarre: coupes(".entete"),
-            coupesPied: coupes(".pied"),
-            /** Room between the end of the wordmark and the first link of the foot. */
-            ecartMarque: (() => {
-              const zone = document.createRange();
-              zone.selectNodeContents(document.querySelector(".pied .pied-marque")!);
-              return (
-                document.querySelector(".pied .pied-liens a")!.getBoundingClientRect().left -
-                zone.getBoundingClientRect().right
-              );
-            })(),
-            deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-          };
-        });
+        const m = await mesurerBarres(page);
         const ou = `${chemin} à ${largeur - barre} px`;
         // 1.5 rem on each side, the same on both.
         expect(Math.abs(m.barreG - 24), `${ou} : la barre, marge gauche`).toBeLessThanOrEqual(1);
@@ -214,6 +220,31 @@ for (const [largeur, nom] of LARGEURS_BARRES) {
       }
     });
   }
+}
+
+// From 62 to 64 rem the French links and the wordmark leave no room for the line of independence on one row: it may take two
+// (the foot is then 100 px high). The margins, the bar, the gap to the first link and the width of the page hold all the same.
+for (const largeur of [992, 1007, 1023]) {
+  test(`barres : de 62 à 64 rem, à ${largeur} px, les marges tiennent, le pied peut prendre deux rangées, rien ne déborde`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.use.hasTouch === true, "la barre et le pied de l'ordinateur");
+    await page.setViewportSize({ width: largeur, height: 900 });
+    for (const chemin of ["/", "/en", "/en/methode"]) {
+      await page.goto(chemin);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await mesurerBarres(page);
+      const ou = `${chemin} à ${largeur} px`;
+      expect(Math.abs(m.barreG - 24), `${ou} : la barre, marge gauche`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.vue - m.barreD - 24), `${ou} : la barre, marge droite`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.piedG - 24), `${ou} : le pied, marge gauche`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.vue - m.piedD - 24), `${ou} : le pied, marge droite`).toBeLessThanOrEqual(1);
+      expect(m.coupesBarre, `${ou} : rien ne passe à la ligne dans la barre`).toEqual([]);
+      expect(m.ecartMarque, `${ou} : le mot-symbole du pied ne touche pas le premier lien`).toBeGreaterThanOrEqual(16);
+      expect(m.hauteurPied, `${ou} : le pied tient sur deux rangées au plus`).toBeLessThanOrEqual(110);
+      expect(m.deborde, `${ou} : rien ne déborde de côté`).toBe(false);
+    }
+  });
 }
 
 // The language switch: each language is a flag and its code, and the flag and the code are centred on one line, within
