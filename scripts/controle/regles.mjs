@@ -2,7 +2,11 @@
 // (each function takes « maintenant »). scripts/controle/controle.mjs applies them; tests/controle.test.ts checks them.
 // Plain JavaScript without any dependency: the checks run with no `npm ci` (their token never meets a package).
 
-/** Every scheduled workflow of the repository: each check enables them all again (E.7; the 60-day rule of GitHub). */
+/**
+ * Every workflow of the repository that starts by itself, at a time or after another one ends: each check enables them
+ * all again (E.7; the 60-day rule of GitHub). The merge of the updates (fusion-planifiee.yml) starts after the freshness
+ * check ends: it is on the list so that a state other than « active » never leaves it off unseen.
+ */
 export const WORKFLOWS_PLANIFIES = [
   "collecte.yml",
   "fraicheur.yml",
@@ -16,6 +20,7 @@ export const WORKFLOWS_PLANIFIES = [
   "indexnow.yml",
   "rejeu.yml",
   "rotation.yml",
+  "fusion-planifiee.yml",
 ];
 
 /**
@@ -68,12 +73,15 @@ export function dateFr(date) {
 }
 
 /**
- * The open pull requests of Dependabot that wait (A.5): a major version (never merged by the robot: it stays open), a
- * check in failure, an npm update whose automatic merge is off while the merge workflow exists, every update of GitHub
- * Actions (the robot's merge workflow may not touch workflows), and any pull request older than 14 days.
- * `prs`: { numero, titre, branche, creee, fusionAuto, echecs }. Each reason is a fact, never an instruction.
+ * The open pull requests of Dependabot that wait for a reason that lasts (A.5). The merge of the updates
+ * (.github/workflows/fusion-planifiee.yml) takes the corrective and minor ones of npm by itself, those of the collection
+ * after a real trial: a pull request it has not merged yet is no alert by itself. What is said here: a major version (never
+ * merged by the robot: it stays open, the site goes on), a check in failure, an update of GitHub Actions (the robot may
+ * not touch a workflow: it stays open, nothing is broken, it is harmless, and its age is no alarm), and any other pull
+ * request older than 14 days (the merge has not taken it in that time).
+ * `prs`: { numero, titre, branche, creee, echecs }. Each reason is a fact, never an instruction.
  */
-export function alertesDependabot(prs, maintenant, fusionAutomatique) {
+export function alertesDependabot(prs, maintenant) {
   const alertes = [];
   for (const pr of prs) {
     const raisons = [];
@@ -85,21 +93,33 @@ export function alertesDependabot(prs, maintenant, fusionAutomatique) {
     if (pr.echecs > 0) raisons.push(`${pr.echecs} contrôle(s) en échec`);
     if (actions)
       raisons.push(
-        "une mise à jour des actions de GitHub : le robot de fusion n'a pas le droit de toucher aux workflows",
+        "une mise à jour des actions de GitHub : elle reste ouverte, rien n'est cassé et c'est sans danger ; le robot n'a pas le droit de toucher aux workflows",
       );
-    else if (fusionAutomatique && !pr.fusionAuto) {
-      raisons.push(
-        touchePipeline(pr.branche)
-          ? "elle touche ce sur quoi la collecte tourne : sa fusion attend la publication du jour et l'essai réel de la collecte"
-          : "sa fusion automatique est éteinte",
-      );
-    }
     const age = Math.floor((maintenant.getTime() - Date.parse(pr.creee)) / JOUR);
-    // A fixed text: an age that changes every day would make each daily comment « new ».
-    if (age > 14) raisons.push("ouverte depuis plus de 14 jours");
+    // A fixed text: an age that changes every day would make each daily comment « new ». An update of the actions waits
+    // for the one who may touch a workflow, as long as it takes: its age says nothing.
+    if (age > 14 && !actions) raisons.push("ouverte depuis plus de 14 jours");
     if (raisons.length > 0) alertes.push({ numero: pr.numero, titre: pr.titre, raisons });
   }
   return alertes;
+}
+
+/**
+ * The name that GitHub gives the step of a trial of the collection that waits for its slot (pipeline/creneau.ts): a step
+ * with no name of its own is called « Run » and the first line of its script, which is the one that counts the day's
+ * collections. That step ends in red, with a sentence, when the slot is not free; the trial is then run again later.
+ */
+export const ETAPE_DU_CRENEAU = "Run en_cours=$(gh run list";
+
+/**
+ * Whether a job ended in red only because its trial was postponed for its slot: at least one step in failure, and every
+ * step in failure is the one of the slot. A postponed trial is no failed trial: the check must not count it. Anything
+ * else (no list of steps, another step in failure) is a failure. `etapes`: the `steps` of the job as GitHub gives them.
+ */
+export function essaiReporte(etapes) {
+  if (!Array.isArray(etapes)) return false;
+  const rouges = etapes.filter((e) => e?.conclusion === "failure" || e?.conclusion === "timed_out");
+  return rouges.length > 0 && rouges.every((e) => typeof e.name === "string" && e.name.startsWith(ETAPE_DU_CRENEAU));
 }
 
 /**
@@ -269,9 +289,10 @@ export function majeuresEnAttente(dependances, dernieres) {
 
 /**
  * The packages the collection runs on: what pipeline/ imports (dns-packet, hyparquet) and runs under
- * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by hand, after the
- * day's publication and a real trial (rule 0.5): tests/fusion-dependabot.test.ts checks this list against the lock file,
- * and .github/dependabot.yml gives them a group of their own, so they never hold back the others.
+ * (tsx), with their runtime dependencies in package-lock.json. An update of one of them is merged by the planned merge
+ * (.github/workflows/fusion-planifiee.yml), after the day's publication and a real trial: tests/controle.test.ts checks
+ * this list against the lock file, and .github/dependabot.yml gives them groups of their own, so they never hold back the
+ * others.
  */
 export const PAQUETS_DE_LA_COLLECTE = [
   "dns-packet",
@@ -282,15 +303,6 @@ export const PAQUETS_DE_LA_COLLECTE = [
   "fsevents",
   "@esbuild/*",
 ];
-
-/** Whether a Dependabot branch (« dependabot/npm_and_yarn/<package or group>-<version or hash> ») is for those packages. */
-export function touchePipeline(branche) {
-  const dernier = String(branche).split("/").slice(2).join("/");
-  if (dernier.startsWith("collecte-")) return true;
-  return PAQUETS_DE_LA_COLLECTE.some((nom) =>
-    nom.endsWith("/*") ? dernier.startsWith(nom.slice(0, -1)) : dernier.startsWith(`${nom}-`),
-  );
-}
 
 /** The Actions cache of a repository holds 10 GB, then evicts the oldest entries: warned at 7 GB. */
 export const SEUIL_CACHE_OCTETS = 7_000_000_000;

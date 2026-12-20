@@ -41,6 +41,7 @@ import {
   decisionEntretien,
   dependabotAFermer,
   echeanceDuTitulaire,
+  essaiReporte,
   deploiementBloque,
   DEPLOIEMENT_BLOQUE_JOURS,
   deploiementTropAncien,
@@ -423,8 +424,9 @@ async function cacheDesActions() {
 
 /**
  * Next.js and React: the versions of package.json on main, which production serves, against GitHub's database of
- * advisories. An advisory that touches them opens the issue. Dependabot proposes the fixed version, and the robot's merge
- * workflow merges it once its checks are green (docs/urgence.md § 5).
+ * advisories. An advisory that touches them opens the issue. Dependabot proposes the fixed version, and the planned merge
+ * (.github/workflows/fusion-planifiee.yml) merges it once its checks have been green for two hours and the latest merge
+ * of a pull request of Dependabot is eight hours old, like any other update (docs/urgence.md § 5).
  */
 async function securite() {
   const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
@@ -442,7 +444,7 @@ async function securite() {
     await signaler(TITRES.securite, [
       `${alertes.length === 1 ? "Une alerte de sécurité touche" : `${alertes.length} alertes de sécurité touchent`} la version en production (${paquets.join(", ")}) :`,
       ...alertes.map((a) => `- ${a}`),
-      "Dependabot propose la version qui corrige ; le robot la fusionne quand ses contrôles sont verts, et le déploiement suivant la sert.",
+      "Dependabot propose la version qui corrige ; le robot la fusionne quand ses contrôles sont verts depuis deux heures, et le déploiement suivant la sert.",
     ]);
   }
 }
@@ -451,22 +453,31 @@ async function dependabot() {
   const prs = (await api(`repos/${DEPOT}/pulls?state=open&per_page=100`)).filter(
     (p) => p.user?.login === "dependabot[bot]",
   );
-  let fusionAutomatique = true;
-  try {
-    await api(`repos/${DEPOT}/contents/.github/workflows/fusion-dependabot.yml?ref=main`);
-  } catch {
-    fusionAutomatique = false;
-  }
   const detail = [];
   for (const p of prs) {
     const controles = await api(`repos/${DEPOT}/commits/${p.head.sha}/check-runs?per_page=100`);
-    const echecs = controles.check_runs.filter((c) => ["failure", "timed_out"].includes(c.conclusion)).length;
+    let echecs = 0;
+    for (const c of controles.check_runs) {
+      if (!["failure", "timed_out"].includes(c.conclusion)) continue;
+      // A trial of the collection that waits for its slot (a collection running, or one about to start) stops in red with a
+      // sentence and is run again later by the merge workflow: it is no failure. For a job of Actions the id of the check
+      // is the id of the job, whose steps tell which one stopped. A job that cannot be read counts as a failure.
+      if (c.app?.slug === "github-actions" && Number.isInteger(c.id)) {
+        let reporte = false;
+        try {
+          reporte = essaiReporte((await api(`repos/${DEPOT}/actions/jobs/${c.id}`)).steps);
+        } catch {
+          reporte = false;
+        }
+        if (reporte) continue;
+      }
+      echecs += 1;
+    }
     detail.push({
       numero: p.number,
       titre: String(p.title).slice(0, 200),
       branche: String(p.head.ref),
       creee: p.created_at,
-      fusionAuto: p.auto_merge !== null,
       echecs,
     });
   }
@@ -489,7 +500,7 @@ async function dependabot() {
     }
   }
   const restantes = detail.filter((d) => !fermees.includes(d.numero));
-  const alertes = alertesDependabot(restantes, maintenant, fusionAutomatique);
+  const alertes = alertesDependabot(restantes, maintenant);
   note(
     `Dependabot : ${prs.length} PR ouverte(s), ${fermees.length} fermée(s) après 80 jours, ${alertes.length} qui attend(ent)`,
   );

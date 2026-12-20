@@ -6,9 +6,10 @@ name: Collecte
 # that follow one another:
 # the first half of the list, the second half, then the assembly of the day; they have read-only rights; only the
 # publishing job may write (the « donnees » branch and the « donnees-courant » release), and only the alerting job may
-# open or comment an issue. A pull request that touches the collection runs the three measuring jobs alone, on a sample
-# (LIMITE_ESSAI), as a trial: nothing is published, nothing is kept for tomorrow, no issue is opened; it never measures
-# during, or around the start of, a day's collection.
+# open or comment an issue. A pull request that touches the collection, or the packages it runs on (package.json,
+# package-lock.json), runs the three measuring jobs alone, on a sample (LIMITE_ESSAI), as a trial: nothing is
+# published, nothing is kept for tomorrow, no issue is opened; it never measures during, or around the start of, a
+# day's collection.
 # If GitHub disables this workflow after 60 days without activity, the job « entretien » of each run and the freshness
 # check enable it again; else the maintainer does, as the robot (`ghs workflow enable`): never a click of a personal account.
 
@@ -31,6 +32,11 @@ on:
       - "pipeline/**"
       - "referentiels/**"
       - ".github/workflows/collecte.yml"
+      # The packages the collection runs on (dns-packet, hyparquet, tsx, esbuild): their update is merged alone only after a real
+      # trial of this very commit (.github/workflows/fusion-planifiee.yml). A change of any package starts it: the file
+      # cannot tell which one changed.
+      - "package.json"
+      - "package-lock.json"
 
 permissions:
   contents: read
@@ -1177,8 +1183,8 @@ jobs:
             if [ "$ESSAI" = "true" ]; then echo "**Essai** (déclenché exprès, rien n'a été publié, la série des jours n'est pas cassée)."; echo; fi
             publication_ratee=false
             if [ "$PUBLICATION" = "failure" ] || [ "$PUBLICATION" = "cancelled" ]; then publication_ratee=true; fi
-            if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; après celui de 15:17, dans ta session de travail du dépôt, écris « regarde l'issue Collecte bloquée » : il relance la collecte en robot, avant 18:30 UTC."; echo; fi
-            if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. Pour la publier : dans ta session de travail du dépôt, écris « regarde l'issue Collecte bloquée » ; il relance, en robot, les tâches en échec de cette exécution, seulement si aucun jour plus récent n'a été publié depuis (la publication refuse un jour qui n'est pas plus récent que le jour publié)."; echo; fi
+            if [ "$JOUR" = "failure" ]; then echo "**La vérification du jour a échoué** (l'état publié n'a pas pu être lu) : rien n'a été mesuré. Le départ suivant du jour (09:47, puis 15:17) réessaie ; l'horloge relance aussi la collecte seule, jusqu'à 18:00 UTC."; echo; fi
+            if [ "$publication_ratee" = true ]; then echo "**La publication a échoué ou a été interrompue** (branche donnees ou Release) : la mesure s'est bien passée. La publication ne se rejoue pas seule : le jour suivant se mesure en entier, et la publication refuse un jour qui n'est pas plus récent que le jour publié."; echo; fi
             if [ "$ABANDON" = "true" ]; then echo "**La collecte ne repart plus aujourd'hui** : les sondes ont jugé dégradé le chemin DNS des machines tirées, et la limite des relances est atteinte (18:00 UTC, ou huit exécutions dans le jour). Rien n'a été mesuré sur une machine dégradée ; le jour attend le lendemain."; fi
             if [ -f collecte/resume.md ]; then cat collecte/resume.md; elif [ "$JOUR" != "failure" ] && [ "$ABANDON" != "true" ]; then echo "La tâche de mesure s'est arrêtée avant de rendre son résumé : sa raison est dans le résumé de l'exécution (par exemple, le témoin « mesure commencée » refuse un départ à moins de 150 minutes du précédent, ou un quatrième du jour)."; fi
             echo
@@ -1186,10 +1192,10 @@ jobs:
           } > corps.md
           titre="Collecte bloquée"
           n=$(gh issue list --repo "$REPO" --state open --author app/github-actions --search "\"$titre\" in:title" --json number,title --jq "map(select(.title == \"$titre\")) | .[0].number // empty")
-          # Every blocked collection sends its e-mail (job « alerte »), a new issue or a comment: each is a day that may
-          # still be saved before 18:30 UTC. A new issue is locked: only the robot comments it. An app
-          # cannot comment a locked issue: unlocked for the comment, locked again after; the
-          # e-mail goes even if the comment fails. The lock is checked: a lock that fails twice leaves the issue open to
+          # Every blocked collection opens the issue or comments it (the job « alerte » calls the shared alert, which
+          # writes an e-mail only for what a person alone can do: none here, the clock starts the collection again until
+          # 18:00 UTC). A new issue is locked: only the robot comments it. An app
+          # cannot comment a locked issue: unlocked for the comment, locked again after. The lock is checked: a lock that fails twice leaves the issue open to
           # anyone's words, which an ::error:: says (the run ends in red anyway, below; G.9).
           verrouiller() {
             for _ in 1 2; do
@@ -1253,7 +1259,7 @@ jobs:
     uses: $/.github/workflows/alerte.yml
     with:
       objet: Collecte bloquée
-      corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date.\nDans ta session de travail du dépôt, écris : regarde l'issue n° ${{ needs.alerter.outputs.nouvelle }}."
+      corps: "La collecte du jour n'a rien publié : le site garde l'état de la veille, avec sa date. L'horloge relance la collecte seule jusqu'à 18:00 UTC."
     secrets:
       CLOUDFLARE_EMAIL_TOKEN: ${{ secrets.CLOUDFLARE_EMAIL_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

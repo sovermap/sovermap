@@ -81,6 +81,11 @@ globalThis.fetch = async (adresse, init = {}) => {
   if (methode === "GET" && chemin.endsWith("/comments")) return reponse(200, scenario.commentaires ?? []);
   if (methode === "GET" && chemin === "repos/exemple/depot/pulls") return reponse(200, scenario.prs ?? []);
   if (methode === "GET" && chemin.endsWith("/check-runs")) return reponse(200, { check_runs: scenario.controles ?? [] });
+  // The job behind a check of Actions (its id is the check's id): its steps, or nothing when the scenario has none.
+  if (methode === "GET" && /^repos\\/exemple\\/depot\\/actions\\/jobs\\/\\d+$/.test(chemin)) {
+    const etapes = (scenario.travaux ?? {})[chemin.split("/").pop()];
+    return etapes === undefined ? introuvable() : reponse(200, { steps: etapes });
+  }
   if (methode === "GET" && chemin === "repos/exemple/depot") return reponse(200, { size: scenario.taille ?? 1024 });
   if (methode === "GET" && chemin === "repos/exemple/depot/actions/runs") {
     // Like GitHub: the branch and the conclusion asked for filter the runs, and total_count counts them.
@@ -542,6 +547,82 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.sortie).toContain("alerte=false");
     // Young: nothing is closed.
     expect(r.appels.some((a) => a.methode === "PATCH" && a.chemin === "repos/exemple/depot/pulls/12")).toBe(false);
+  });
+
+  it("« quotidien » does not count a trial postponed for its slot as a failure, and counts any other red job", () => {
+    const pr = {
+      number: 13,
+      title: "chore(deps): bump tsx from 4.23.15 to 4.24.0",
+      user: { login: "dependabot[bot]" },
+      head: { sha: "c".repeat(40), ref: "dependabot/npm_and_yarn/tsx-4.24.0" },
+      created_at: new Date().toISOString(),
+      auto_merge: null,
+    };
+    const creneau = {
+      name: 'Run en_cours=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow collecte.yml --limit 50',
+      conclusion: "failure",
+    };
+    const actions = (id: number) => ({ id, conclusion: "failure", app: { slug: "github-actions" } });
+    const issueOuverte = (r: ReturnType<typeof lancer>) =>
+      r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    // Postponed: the trial is run again later by the merge workflow. A pull request of the collection is no alert alone.
+    const reporte = lancer("quotidien", {
+      workflows: ACTIFS,
+      prs: [pr],
+      controles: [actions(501)],
+      travaux: { "501": [{ name: "Set up job", conclusion: "success" }, creneau] },
+    });
+    expect(reporte.code, reporte.erreurs).toBe(0);
+    expect(issueOuverte(reporte)).toBeUndefined();
+    expect(reporte.appels.some((a) => a.chemin === "repos/exemple/depot/actions/jobs/501")).toBe(true);
+    // Another step in red, or the job that cannot be read, or a check that is not an Actions job: a failure.
+    const autreEtape = lancer("quotidien", {
+      workflows: ACTIFS,
+      prs: [pr],
+      controles: [actions(502)],
+      travaux: { "502": [{ name: "Run npm ci", conclusion: "failure" }] },
+    });
+    expect(String(issueOuverte(autreEtape)?.corps?.["body"])).toContain("1 contrôle(s) en échec");
+    const illisible = lancer("quotidien", { workflows: ACTIFS, prs: [pr], controles: [actions(503)] });
+    expect(String(issueOuverte(illisible)?.corps?.["body"])).toContain("1 contrôle(s) en échec");
+    const mixte = lancer("quotidien", {
+      workflows: ACTIFS,
+      prs: [pr],
+      controles: [
+        actions(504),
+        { id: 505, conclusion: "failure", app: { slug: "github-advanced-security" } },
+        actions(506),
+      ],
+      travaux: { "504": [creneau], "506": [creneau] },
+    });
+    expect(String(issueOuverte(mixte)?.corps?.["body"])).toContain("1 contrôle(s) en échec");
+  });
+
+  it("« quotidien » says an update of the actions waits and is harmless, and opens no issue for a young update of npm", () => {
+    const ancienne = {
+      number: 14,
+      title: "chore(deps): bump the actions group with 2 updates",
+      user: { login: "dependabot[bot]" },
+      head: { sha: "d".repeat(40), ref: "dependabot/github_actions/actions-9f" },
+      created_at: new Date(Date.now() - 40 * 86_400_000).toISOString(),
+      auto_merge: null,
+    };
+    const r = lancer("quotidien", { workflows: ACTIFS, prs: [ancienne] });
+    const creee = r.appels.find((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues");
+    expect(String(creee?.corps?.["body"])).toContain("elle reste ouverte, rien n'est cassé");
+    expect(String(creee?.corps?.["body"])).not.toContain("14 jours");
+    expect(r.sortie).toContain("alerte=false");
+    // Armed or not, a young update of npm waits for the planned merge: no issue.
+    const jeune = {
+      ...ancienne,
+      number: 15,
+      title: "chore(deps): bump vitest from 5.1.2 to 5.1.3",
+      head: { sha: "e".repeat(40), ref: "dependabot/npm_and_yarn/vitest-5.1.3" },
+      created_at: new Date().toISOString(),
+      auto_merge: { merge_method: "squash" },
+    };
+    const calme = lancer("quotidien", { workflows: ACTIFS, prs: [jeune] });
+    expect(calme.appels.filter((a) => a.methode === "POST")).toEqual([]);
   });
 
   it("« quotidien » closes the pull requests of Dependabot open for 80 days, with a word, and says so in its issue", () => {
