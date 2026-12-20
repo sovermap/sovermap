@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { metadonneesSociete, PageSociete } from "@/components/pages/Societe";
+import { metadonneesSocieteVue, PageSocieteVue } from "@/components/pages/SocieteVue";
 
 const NBSP = " ";
 
@@ -33,6 +34,9 @@ vi.mock("next/navigation", () => ({
   },
   redirect: (adresse: string) => {
     throw new Error(`REDIRECT 307 ${adresse}`);
+  },
+  permanentRedirect: (adresse: string) => {
+    throw new Error(`REDIRECT 308 ${adresse}`);
   },
 }));
 vi.mock("next/link", async () => {
@@ -106,13 +110,17 @@ function jourDeLEssai(options: { domainesEtat?: unknown } = {}) {
   });
 }
 
+// The page prepared at build takes no query; an address that carries one is the page of the routing's rewrite
+// (lib/vues.ts), which reads it.
 const page = async (cle: string, langue: "fr" | "en", requete: Record<string, string> = {}) =>
   renderToStaticMarkup(
-    (await PageSociete({
-      langue,
-      params: Promise.resolve({ cle }),
-      searchParams: Promise.resolve(requete),
-    })) as ReactNode,
+    (Object.keys(requete).length === 0
+      ? await PageSociete({ langue, params: Promise.resolve({ cle }) })
+      : await PageSocieteVue({
+          langue,
+          params: Promise.resolve({ cle }),
+          searchParams: Promise.resolve(requete),
+        })) as ReactNode,
   );
 const echec = async (cle: string, requete: Record<string, string>) => {
   try {
@@ -281,7 +289,12 @@ describe("the field that narrows a page of the list (F.5)", () => {
 
 describe("a view's metadata (F.5)", () => {
   const meta = (langue: "fr" | "en", requete: Record<string, string>) =>
-    metadonneesSociete(langue, { params: Promise.resolve({ cle: "exemple" }), searchParams: Promise.resolve(requete) });
+    Object.keys(requete).length === 0
+      ? metadonneesSociete(langue, { params: Promise.resolve({ cle: "exemple" }) })
+      : metadonneesSocieteVue(langue, {
+          params: Promise.resolve({ cle: "exemple" }),
+          searchParams: Promise.resolve(requete),
+        });
 
   it("gives a view its own title, keeps it out of the index and leads to the whole list as its canonical address", async () => {
     const liste = await meta("fr", {});

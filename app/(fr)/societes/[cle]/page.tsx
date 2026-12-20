@@ -1,11 +1,20 @@
 // /societes/[cle], in French: the page itself is components/pages/Societe.tsx, which receives its language.
 import { metadonneesSociete, PageSociete } from "@/components/pages/Societe";
-import type { PropsRouteA } from "@/components/pages/proprietes";
+import type { PropsRouteStatique } from "@/components/pages/proprietes";
+import { parametresSocietes } from "@/lib/donnees/pre-rendu";
 
-export function generateMetadata(props: PropsRouteA<"cle">) {
+// Prepared at build, the first page of each company's list (lib/donnees/pre-rendu.ts); any other address: « not found ».
+// A view of the list and a page past the first are the page of /vues/societes/[cle].
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return parametresSocietes();
+}
+
+export function generateMetadata(props: PropsRouteStatique<"cle">) {
   return metadonneesSociete("fr", props);
 }
 
-export default function Page(props: PropsRouteA<"cle">) {
+export default function Page(props: PropsRouteStatique<"cle">) {
   return <PageSociete langue="fr" {...props} />;
 }

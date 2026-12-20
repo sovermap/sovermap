@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { A_LA_DEMANDE, ROUTES_A_LA_DEMANDE } from "../lib/cache";
+import { ROUTES_A_LA_DEMANDE, TOUTES_LES_FICHES } from "../lib/cache";
 import { chemin as adresseDans, LANGUES } from "../lib/i18n/langue";
 import {
   MOTIF_CHROME_PERIME,
@@ -44,9 +44,9 @@ describe("the rules of the firewall (lib/pare-feu.ts)", () => {
     }
   });
 
-  it("covers every family the CDN keeps after a first visit, so a new one cannot escape the challenge", () => {
+  it("covers every record page and every route computed when asked, so a new one cannot escape the challenge", () => {
     for (const langue of LANGUES) {
-      for (const source of [...A_LA_DEMANDE, ...ROUTES_A_LA_DEMANDE]) {
+      for (const source of [...TOUTES_LES_FICHES, ...ROUTES_A_LA_DEMANDE]) {
         const adresse = adresseDans(langue, source).replace(/:[a-z]+$/, "exemple");
         expect(aLaDemande.test(adresse), adresse).toBe(true);
       }

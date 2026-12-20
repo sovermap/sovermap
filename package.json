@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "next dev -p 3101",
-    "build": "next build",
+    "build": "node scripts/donnees/telecharger.ts && next build",
     "start": "next start -p 3101",
     "lint": "eslint . && npm run lint:design",
     "lint:design": "tsx scripts/lint-design.ts",
@@ -40,7 +40,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@guidepup/virtual-screen-reader": "0.33.0",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/dns-packet": "5.6.5",
     "@types/node": "26.6.12",
@@ -48,7 +48,7 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "esbuild": "0.28.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-next": "16.5.2",
     "prettier": "3.10.2",
     "prettier-plugin-tailwindcss": "0.8.1",

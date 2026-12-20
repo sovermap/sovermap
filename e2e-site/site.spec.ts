@@ -8,7 +8,7 @@ import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
-import { ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { CHEMINS_INTERNES, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
 import { attendrePlaques } from "./plaques";
 import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
@@ -222,8 +222,8 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
   expect(radiographies).toEqual([
     "/radiographie/nuage.example",
     "/en/radiographie/nuage.example",
-    "/radiographie/relais.example",
-    "/en/radiographie/relais.example",
+    "/radiographie/relais.gouv.fr",
+    "/en/radiographie/relais.gouv.fr",
     "/radiographie/service.example",
     "/en/radiographie/service.example",
   ]);
@@ -244,7 +244,10 @@ test("robots.txt : les robots d'entraînement hors des radiographies, tous les a
   expect(entrainement).not.toMatch(/^Disallow: \/$/m);
   const tous = groupes.find((g) => /^User-Agent: \*$/im.test(g)) ?? "";
   expect(tous).toMatch(/^Allow: \/$/m);
-  expect(tous).not.toMatch(/^Disallow:/m);
+  // Every other robot is kept out of the internal addresses only (they redirect to the public ones), and of nothing else.
+  expect(tous.match(/^Disallow:.*$/gm)).toEqual(CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`));
+  expect(entrainement).toContain("Disallow: /vues/");
+  expect(entrainement).toContain("Disallow: /en/preparees/");
 });
 
 test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, chacun en texte brut", async ({
@@ -325,7 +328,7 @@ test("accessibilité : un lien dans le texte se voit sans la couleur, souligné 
   for (const [chemin, lien] of [
     ["/methode", "Les enjeux"],
     ["/", fr.atlas.limites.lien],
-    ["/radiographie/relais.example", fr.radiographie.limitesLien],
+    ["/radiographie/relais.gouv.fr", fr.radiographie.limitesLien],
   ] as const) {
     await page.goto(chemin);
     const a = page.locator("main p a", { hasText: lien }).first();
@@ -400,6 +403,7 @@ test("site complet : une page qui ne trouve rien (404) ne porte jamais une règl
     "/en/societes/inconnu",
     "/regions/99-inconnue",
     "/departements/99-inconnu",
+    "/en/regions/99-inconnue",
     "/ministeres/inconnu",
   ]) {
     const reponse = await page.goto(chemin);
@@ -416,7 +420,7 @@ test("site complet : un site servi par la filiale américaine d'un groupe franç
   page,
 }) => {
   // The retained seat, the farther one, gives the category and the link; both seats are written below it.
-  await page.goto("/radiographie/relais.example");
+  await page.goto("/radiographie/relais.gouv.fr");
   const pays = fr.radiographie.pays;
   await expect(
     page.getByText(pays.valeur("États-Unis", fr.radiographie.categories["hors d'Europe"])).first(),
@@ -433,6 +437,56 @@ test("site complet : un site servi par la filiale américaine d'un groupe franç
   await expect(page.locator("main")).toContainText("Relais Exemple, Inc.");
 });
 
+// A record page prepared at build for every value of the day (dynamicParams = false), the Radiographie of a domain
+// that ends in « .gouv.fr » included, answers a real 404 page: its language, one title, one robots rule; never an
+// empty page.
+test("site complet : la 404 d'une fiche préparée est une vraie page, avec sa langue et son titre", async ({ page }) => {
+  for (const chemin of [
+    "/societes/inconnu",
+    "/en/societes/inconnu",
+    "/regions/99-inconnue",
+    "/en/regions/99-inconnue",
+    "/departements/99-inconnu",
+    "/en/departements/99-inconnu",
+    "/radiographie/inconnu.gouv.fr",
+    "/en/radiographie/inconnu.gouv.fr",
+  ]) {
+    const reponse = await page.goto(chemin);
+    expect(reponse?.status(), chemin).toBe(404);
+    await expect(page.locator("html"), chemin).toHaveAttribute("lang", /^(fr|en)$/);
+    await expect(page.getByRole("heading", { level: 1 }), chemin).toHaveCount(1);
+    // One robots rule, and it keeps the page out of the index: a page that answers 404 never carries another one.
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]'), chemin).toHaveAttribute("content", /noindex/);
+  }
+});
+
+// The internal addresses of the views and of the pages prepared at build are no second public address: each one is sent,
+// permanently, to the public address (its query goes along), which still answers: no circle between the two.
+test("site complet : une adresse interne renvoie vers l'adresse publique, qui reste servie", async ({ request }) => {
+  for (const [interne, publique] of [
+    ["/preparees/radiographie/relais.gouv.fr", "/radiographie/relais.gouv.fr"],
+    ["/en/preparees/radiographie/relais.gouv.fr", "/en/radiographie/relais.gouv.fr"],
+    ["/vues/radiographie/relais.gouv.fr?mode=expert", "/radiographie/relais.gouv.fr?mode=expert"],
+    ["/en/vues/radiographie/relais.gouv.fr?mode=expert", "/en/radiographie/relais.gouv.fr?mode=expert"],
+    ["/vues/societes/hebergeur-fr?page=2", "/societes/hebergeur-fr?page=2"],
+    ["/en/vues/societes/hebergeur-fr", "/en/societes/hebergeur-fr"],
+  ] as const) {
+    const reponse = await request.get(interne, { maxRedirects: 0 });
+    expect(reponse.status(), interne).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, interne).toBe(publique);
+  }
+  for (const publique of [
+    "/radiographie/relais.gouv.fr",
+    "/en/radiographie/relais.gouv.fr",
+    "/radiographie/relais.gouv.fr?mode=expert",
+    "/societes/hebergeur-fr",
+  ]) {
+    expect((await request.get(publique, { maxRedirects: 0 })).status(), publique).toBe(200);
+  }
+});
+
 test("site complet : l'accueil et chaque Radiographie disent ce que le site montre et ne montre pas (EX-25)", async ({
   page,
 }) => {
@@ -441,7 +495,7 @@ test("site complet : l'accueil et chaque Radiographie disent ce que le site mont
   const limites = page.locator("section", { has: page.getByRole("heading", { name: fr.atlas.limites.titre }) });
   await expect(limites).toContainText(fr.atlas.limites.montre);
   await expect(limites.getByRole("link", { name: fr.atlas.limites.lien })).toHaveAttribute("href", versMethode);
-  await page.goto("/radiographie/relais.example");
+  await page.goto("/radiographie/relais.gouv.fr");
   const note = page.locator("p", { hasText: fr.radiographie.limites.trim() });
   await expect(note.getByRole("link", { name: fr.radiographie.limitesLien })).toHaveAttribute("href", versMethode);
   // The Method's section the links lead to.
@@ -449,12 +503,12 @@ test("site complet : l'accueil et chaque Radiographie disent ce que le site mont
   await expect(page.locator("#ce-que-sovermap-montre")).toBeVisible();
 });
 
-test("territoires : une adresse au mauvais nom renvoie vers la bonne, un territoire absent répond 404", async ({
+// A région or a département is prepared at build for its one address: another name for it is « not found ».
+test("territoires : une adresse au mauvais nom (région, département) ou un territoire absent répond 404", async ({
   request,
 }) => {
-  const ancienne = await request.get("/departements/35-autre-nom", { maxRedirects: 0 });
-  expect(ancienne.status()).toBe(308);
-  expect(ancienne.headers()["location"]).toMatch(/\/departements\/35-ille-et-vilaine$/);
+  expect((await request.get("/departements/35-ille-et-vilaine")).status()).toBe(200);
+  expect((await request.get("/departements/35-autre-nom", { maxRedirects: 0 })).status()).toBe(404);
   expect((await request.get("/departements/22-cotes-d-armor")).status()).toBe(404);
   expect((await request.get("/communes/99999-nulle-part")).status()).toBe(404);
   expect((await request.get("/groupements/123456789-inconnu")).status()).toBe(404);
@@ -488,10 +542,33 @@ test("adresses propres : une clé inventée ou une valeur inutile renvoie vers l
     const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
     expect(cible.pathname + cible.search, sale).toBe(propre);
   }
-  expect((await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 })).status()).toBe(200);
-  // A page or a file prepared at build ignores the query: the same answer, from the same file.
+  const expert = await request.get("/radiographie/nuage.example?mode=expert", { maxRedirects: 0 });
+  expect(expert.status()).toBe(200);
+  // The Expert view is a page of its own, never the simple view again.
+  expect(await expert.text()).not.toBe(await (await request.get("/radiographie/nuage.example")).text());
+  // A domain that ends in « .gouv.fr » is prepared at build: the same views, through the routing (lib/vues.ts).
+  const expertPrepare = await request.get("/radiographie/relais.gouv.fr?mode=expert", { maxRedirects: 0 });
+  expect(expertPrepare.status()).toBe(200);
+  expect(await expertPrepare.text()).not.toBe(await (await request.get("/radiographie/relais.gouv.fr")).text());
+  for (const [sale, propre] of [
+    ["/radiographie/relais.gouv.fr?mode=simple", "/radiographie/relais.gouv.fr"],
+    ["/radiographie/relais.gouv.fr?mode=expert&n=1", "/radiographie/relais.gouv.fr?mode=expert"],
+    ["/en/radiographie/relais.gouv.fr?mode=simple", "/en/radiographie/relais.gouv.fr"],
+  ] as const) {
+    const reponse = await request.get(sale, { maxRedirects: 0 });
+    expect(reponse.status(), sale).toBe(308);
+    const cible = new URL(reponse.headers()["location"] ?? "", "http://localhost");
+    expect(cible.pathname + cible.search, sale).toBe(propre);
+  }
+  // Prepared at build for its one address: a domain in capitals is not that address.
+  expect((await request.get("/radiographie/RELAIS.GOUV.FR", { maxRedirects: 0 })).status()).toBe(404);
+  // A page or a file prepared at build ignores the query: the same answer, from the same file (the Radiographie of a
+  // domain of the « État » perimeter, a company, too).
   for (const [sale, propre] of [
     ["/?fbclid=essai", "/"],
+    ["/radiographie/relais.gouv.fr?utm_source=essai", "/radiographie/relais.gouv.fr"],
+    ["/en/radiographie/relais.gouv.fr?utm_source=essai", "/en/radiographie/relais.gouv.fr"],
+    ["/societes/hebergeur-fr?x=1", "/societes/hebergeur-fr"],
     ["/qualite?utm_source=essai", "/qualite"],
     ["/methode?n=1", "/methode"],
     ["/pays/etats-unis?x=1", "/pays/etats-unis"],

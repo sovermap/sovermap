@@ -398,14 +398,14 @@ test("anglais : le journal a son flux Atom anglais, bien formé, annoncé par sa
 });
 
 test("anglais : la Radiographie dit ses dates et ses pays en anglais", async ({ page }) => {
-  await page.goto("/en/radiographie/relais.example");
+  await page.goto("/en/radiographie/relais.gouv.fr");
   const pays = en.radiographie.pays;
   await expect(
     page.getByText(pays.valeur("United States", en.radiographie.categories["hors d'Europe"])).first(),
   ).toBeVisible();
   await expect(page.getByText(pays.deuxSieges("United States", "France"))).toBeVisible();
   await expect(page.locator("section.citer")).toContainText(`data of ${dateEn("2026-11-21")}`);
-  await expect(page.locator("section.citer .citer-adresse")).toContainText("/en/radiographie/relais.example");
+  await expect(page.locator("section.citer .citer-adresse")).toContainText("/en/radiographie/relais.gouv.fr");
 });
 
 // The Confidentiality page says that Sovermap writes nothing in the browser: proved on every kind of English page too,
