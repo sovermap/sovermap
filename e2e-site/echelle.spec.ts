@@ -105,8 +105,8 @@ const PALIERS_TEL = [14, 16, 18, 24];
 const TITRES_ORDI = [52, 38, 30, 24];
 const TITRES_TEL = [32, 20, 18, 16];
 
-/** Two pages more than `PAGES`: the page of an unknown address (404), and a list's page past the first (/vues/societes). */
-const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/societes/hebergeur-fr?page=2"];
+/** Two pages more than `PAGES`: the page of an unknown address (404), and the Expert view of a domain prepared at build (/vues/radiographie). */
+const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/radiographie/relais.gouv.fr?mode=expert"];
 
 const EN = (chemin: string) => (chemin === "/" ? "/en" : `/en${chemin}`);
 
@@ -157,7 +157,7 @@ async function lire(page: Page, ordi: boolean): Promise<Lecture> {
         if (dans(".chiffre-titre, .hist-nombre")) continue; // the big figures keep their own size
         if (t === 12 && dans(".etiquette-pays, .carte-credit, .carte-medaillon-nom, .carte-entete .legende-classes"))
           continue;
-        if (t === 20 && dans(".bouton-zoom")) continue; // the two signs « − » and « + » of the zoom keys, nothing else
+        if (t === 20 && dans(".carte-outils .bouton-zoom")) continue; // the two signs « − » and « + » of the map's zoom keys, nothing else
         if (t === 0 && dans(".navigation-compacte")) continue; // « Menu », read by assistive technology only, on a very narrow phone
         if (dans("h1.titre-page") ? titres.includes(t) : paliers.includes(t)) continue;
         lecture.hors.push(

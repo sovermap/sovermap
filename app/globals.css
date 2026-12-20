@@ -2874,8 +2874,8 @@ a.etiquette-pays:focus-visible {
 .scene-outils .bouton {
   pointer-events: auto;
 }
+/* The globe's zoom signs are keys like the others (the size of `.bouton`, that comes after); only the map draws them larger. */
 .bouton-zoom {
-  font-size: var(--text-xl);
   line-height: 1;
 }
 /* On a phone the globe can be narrower than the column (it keeps the height of the first screen): the buttons stay as wide
