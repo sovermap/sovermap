@@ -317,7 +317,10 @@ async function main() {
     for (const prefixe of ["", "/en"]) {
       const prepare = `${prefixe}/radiographie/impots.gouv.fr`;
       const sale = await get(`${origin}${prepare}?sonde=1`);
-      if (sale.status !== 200) problems.push(`${prepare}?sonde=1 répond ${sale.status}, pas la page préparée`);
+      if (sale.status !== 200)
+        problems.push(
+          `${prepare}?sonde=1 répond ${sale.status}, pas la page préparée (ou domaine absent des données du jour)`,
+        );
       const simple = await get(`${origin}${prepare}?mode=simple`);
       const cible = simple.headers.get("location") ?? "";
       if (
