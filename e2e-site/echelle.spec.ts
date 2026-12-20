@@ -40,7 +40,7 @@ const NIVEAUX: Niveau[] = [
   },
   {
     nom: "sous-titre",
-    selecteur: ".couche-titre, .groupe-ministere h3, .carte-panneau h3",
+    selecteur: ".couche-titre, .groupe-ministere h3, .carte-panneau h3, .entree-nom, .demarche-nom",
     sauf: ".niveau-couche, .couche-numero",
     ordi: 18,
     tel: 18,
@@ -53,11 +53,12 @@ const NIVEAUX: Niveau[] = [
       ".texte-section p",
       ".texte-section li",
       ".texte-sommaire li",
-      ".releve:not(.citer):not(.comparer) > p:not(.releve-note):not(.etiquette-capitales)",
+      ".releve:not(.citer):not(.comparer) > p:not(.releve-note):not(.etiquette-capitales):not(.chapo)",
       ".releve-ligne dt",
       ".releve-ligne dd",
       ".couche-valeur p:not(.releve-note)",
       ".serveurs-phrase",
+      ".liste-societes a",
       ".carte-panneau p:not(.releve-note)",
       ".demarche > p",
       ".atlas-sous-chiffres li",
@@ -103,6 +104,9 @@ const PALIERS_TEL = [14, 16, 18, 24];
 /** The title of a page, with its steps for a long name (lib/titre.ts). */
 const TITRES_ORDI = [52, 38, 30, 24];
 const TITRES_TEL = [32, 20, 18, 16];
+
+/** Two pages more than `PAGES`: the page of an unknown address (404), and a list's page past the first (/vues/societes). */
+const AUTRES_PAGES = ["/une-adresse-qui-n-existe-pas", "/societes/hebergeur-fr?page=2"];
 
 const EN = (chemin: string) => (chemin === "/" ? "/en" : `/en${chemin}`);
 
@@ -153,7 +157,7 @@ async function lire(page: Page, ordi: boolean): Promise<Lecture> {
         if (dans(".chiffre-titre, .hist-nombre")) continue; // the big figures keep their own size
         if (t === 12 && dans(".etiquette-pays, .carte-credit, .carte-medaillon-nom, .carte-entete .legende-classes"))
           continue;
-        if (t === 20 && dans(".carte-outils, .bouton-zoom")) continue; // the signs « + » and « − » of the zoom keys
+        if (t === 20 && dans(".bouton-zoom")) continue; // the two signs « − » and « + » of the zoom keys, nothing else
         if (t === 0 && dans(".navigation-compacte")) continue; // « Menu », read by assistive technology only, on a very narrow phone
         if (dans("h1.titre-page") ? titres.includes(t) : paliers.includes(t)) continue;
         lecture.hors.push(
@@ -177,7 +181,7 @@ async function verifier(page: Page, ordi: boolean) {
   const trouves = new Map<string, number>();
   const hors: string[] = [];
   const chiffres: string[] = [];
-  for (const [chemin] of PAGES) {
+  for (const chemin of [...PAGES.map(([c]) => c), ...AUTRES_PAGES]) {
     for (const adresse of [chemin, EN(chemin)]) {
       await page.goto(adresse);
       await page.evaluate(() => document.fonts.ready);
