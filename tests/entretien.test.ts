@@ -429,18 +429,18 @@ describe("what the tools read from the CLI (scripts/lib/vercel-cli.mjs)", () => 
         prod("dpl_prev", 700, "READY", null),
       ],
     };
-    // Only the successful productions count, the newest first: the current one and the three before it.
-    expect(PRODUCTIONS_GARDEES).toBe(4);
-    expect(productionsGardees(liste)).toEqual(["dpl_e5", "dpl_d4", "dpl_c3", "dpl_b2"]);
+    // Only the successful productions count, the newest first: the current one and the two before it.
+    expect(PRODUCTIONS_GARDEES).toBe(3);
+    expect(productionsGardees(liste)).toEqual(["dpl_e5", "dpl_d4", "dpl_c3"]);
     expect(productionsGardees(null)).toBeNull();
     expect(productionsGardees({})).toBeNull();
     expect(productionsGardees({ deployments: [prod("dpl_x", 1, "ERROR")] })).toBeNull();
 
-    const garde = ["dpl_e5", "dpl_d4", "dpl_c3", "dpl_b2"];
+    const garde = ["dpl_e5", "dpl_d4", "dpl_c3"];
     const vieille = { id: "dpl_a1", projectId: "prj_1", target: "production", alias: [], readyState: "READY" };
     expect(suppressionAncienneRefusee(vieille, "prj_1", garde, [])).toBeNull();
     expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_e5" }, "prj_1", garde, [])).toBe("à garder");
-    expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_b2" }, "prj_1", garde, [])).toBe("à garder");
+    expect(suppressionAncienneRefusee({ ...vieille, id: "dpl_c3" }, "prj_1", garde, [])).toBe("à garder");
     expect(suppressionAncienneRefusee({ ...vieille, id: "" }, "prj_1", garde, [])).toBe("à garder");
     // The addresses the record keeps are history (the production's own, moved on since): only the current ones count.
     expect(

@@ -4,7 +4,7 @@
 //   - A PREVIEW (once checked, or cancelled, or failed): never the production, neither its target nor one of its
 //     addresses among its aliases, as recorded and as they are now.
 //   - With --ancienne-production, an OLD PRODUCTION deployment (the rule of 09/12/2026): never
-//     the current production nor the three successful ones before it (the way back in an emergency), never one that
+//     the current production nor the two successful ones before it (the way back in an emergency), never one that
 //     still carries an address now (read from Vercel; the addresses a record keeps from the past do not count).
 // From the repository's root, with the project's token in .env.local (never shown):
 //   node --env-file=.env.local scripts/entretien/supprimer-deploiement.mjs [--ancienne-production] <dpl_…>
