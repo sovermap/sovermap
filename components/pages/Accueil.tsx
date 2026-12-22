@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Atlas } from "@/components/atlas/Atlas";
 import { Coque } from "@/components/coque/Coque";
+import { TitrePage } from "@/components/coque/TitrePage";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
 import type { Langue } from "@/lib/i18n/langue";
@@ -39,7 +40,7 @@ export async function PageAccueil({ langue }: PropsPage) {
   return (
     <Coque langue="fr">
       <p className="etiquette-capitales">{fr.attente.title}</p>
-      <h1 className="titre-page">{fr.site.question}</h1>
+      <TitrePage>{fr.site.question}</TitrePage>
       <p className="chapo">{fr.attente.lead}</p>
       <p className="note">{fr.attente.status}</p>
     </Coque>

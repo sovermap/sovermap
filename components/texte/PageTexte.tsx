@@ -10,7 +10,7 @@ import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
 import { jsonLdQuestions } from "@/lib/referencement";
 import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment } from "@/lib/textes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The number of titled sections from which a text page opens with its contents (F.9). */
 const SECTIONS_POUR_SOMMAIRE = 5;
@@ -102,10 +102,7 @@ export function PageTexte({
       {questions === null ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />
       )}
-      <h1 className={cheminFrancais(page.chemin) === "/methode" ? "titre-page titre-marque" : "titre-page"}>
-        {cheminFrancais(page.chemin) === "/methode" ? <MarqueDeTitre /> : null}
-        {page.titre}
-      </h1>
+      <TitrePage>{page.titre}</TitrePage>
       {/* A translated legal page's notice, at its head (plan K): the French version is authoritative. */}
       {page.avis === undefined ? null : (
         <p className="note texte-avis">

@@ -17,7 +17,7 @@ import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The ministries a page of « Comparer » names: none (the form), one (chosen), or two (their pair, in the order of their page). */
 export type ParametresComparer = { a?: string | undefined; b?: string | undefined };
@@ -88,10 +88,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
           { nom: t.titre, chemin: adresse },
         ]}
       />
-      <h1 className="titre-page titre-marque">
-        <MarqueDeTitre />
-        {t.titre}
-      </h1>
+      <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       {/* A new form for each pair: the lists show what the page shows, whichever way one came. */}
       <FormulaireComparer

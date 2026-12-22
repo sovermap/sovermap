@@ -22,8 +22,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The commune an address names, from its département's file; « not found » when the day's indexes do not list it. */
 async function communeDe(cle: string) {
@@ -91,10 +90,7 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.commune}</p>
-      <h1 className={`titre-page titre-marque${classeDeTitre(t.titreCommune(commune.nom))}`}>
-        <MarqueDeTitre />
-        {t.titreCommune(commune.nom)}
-      </h1>
+      <TitrePage mesure={t.titreCommune(commune.nom)}>{t.titreCommune(commune.nom)}</TitrePage>
       {/* What the page holds, in one sentence before the table: how many sites, and how their retained seats divide. */}
       {commune.domaines.length > 0 ? (
         <p className="chapo">

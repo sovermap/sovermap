@@ -23,8 +23,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export async function metadonneesMinistere(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
   const d = dictionnaire(langue);
@@ -91,10 +90,9 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       />
       <p className="etiquette-capitales">{estUnMinistere(m.nom) ? t.surtitre : t.surtitreService}</p>
       {/* The ministry's official name stays in French on the English page: said so to screen readers (RGAA 8.7). */}
-      <h1 className={`titre-page titre-marque${classeDeTitre(m.nom)}`} lang={langueDesDonnees(langue)}>
-        <MarqueDeTitre />
+      <TitrePage mesure={m.nom} lang={langueDesDonnees(langue)}>
         {m.nom}
-      </h1>
+      </TitrePage>
       {/* A short descriptive translation, never an official name (F.15). */}
       {langue === "en" && traductionMinistere(m.nom) !== null ? (
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>

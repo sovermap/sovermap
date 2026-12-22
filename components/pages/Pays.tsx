@@ -15,8 +15,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export async function metadonneesPays(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
   const d = dictionnaire(langue);
@@ -71,10 +70,9 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
     <Coque langue={langue} traduction={`/pays/${slug}`}>
       <FilAriane langue={langue} miettes={[{ nom: p.nom, chemin: chemin(langue, `/pays/${slug}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className={`titre-page titre-marque${classeDeTitre(p.nom)}`}>
-        <MarqueDeTitre horsUE={horsUE} />
-        <span>{p.nom}</span>
-      </h1>
+      <TitrePage mesure={p.nom} horsUE={horsUE}>
+        {p.nom}
+      </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <p className="chapo">{t.honnetete}</p>
       <p>{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>

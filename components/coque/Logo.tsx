@@ -46,10 +46,10 @@ export function Logo({
 }
 
 /**
- * The landmark beside the title of a family of pages (the Atlas, the ministries, the companies, the territories, the
- * journal, the method, the data): the logo at the height of the title's first line, the arc in the accent when the page
- * speaks of a thread outside the European Union. Always the tab icon's drawing: the landmark is 26 to 42 px wide (0.8 em
- * of the title), and keeps the same weight at every width of the screen.
+ * The landmark beside the title of every page: the logo at the height of the title's first line, the arc in the accent
+ * when the page speaks of a thread outside the European Union. Always the tab icon's drawing: the landmark is 26 to 42 px
+ * wide (0.8 em of the title), and keeps the same weight at every width of the screen. Only components/coque/TitrePage.tsx
+ * draws it: a page writes its title there, never the landmark by itself.
  */
 export function MarqueDeTitre({ horsUE = false }: { horsUE?: boolean }) {
   return <Logo taille={34} forme="petit" className="signe-titre" fil={horsUE ? "hors-ue" : undefined} />;

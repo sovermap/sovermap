@@ -13,7 +13,7 @@ import { cheminFlux } from "@/lib/journal-flux";
 import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export function metadonneesJournal(langue: Langue): Metadata {
   const d = dictionnaire(langue);
@@ -71,10 +71,7 @@ export async function PageJournal({ langue }: PropsPage) {
   return (
     <Coque langue={langue} traduction="/journal">
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />
-      <h1 className="titre-page titre-marque">
-        <MarqueDeTitre />
-        {t.titre}
-      </h1>
+      <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       {/* A file, not a page: a plain link (no prefetch, no navigation of the app). */}
       <p className="releve-note">

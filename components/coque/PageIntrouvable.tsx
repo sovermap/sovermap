@@ -4,7 +4,7 @@ import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { en } from "@/lib/i18n/en";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
-import { Logo } from "./Logo";
+import { TitrePage } from "./TitrePage";
 
 /**
  * The 404 page: the not-found page of each language's pages, and the global one (an unknown address, and the target of
@@ -16,9 +16,8 @@ export function PageIntrouvable({ langue, global = false }: { langue: Langue; gl
   const t = dictionnaire(langue).notFound;
   return (
     <Coque langue={langue} fraicheur={false}>
-      <Logo taille={72} className="signe-introuvable" />
       <p className="etiquette-capitales valeur">{t.code}</p>
-      <h1 className="titre-page">{t.title}</h1>
+      <TitrePage>{t.title}</TitrePage>
       <p className="chapo">{t.lead}</p>
       <p>
         <Link href={chemin(langue, "/")} prefetch={false}>
