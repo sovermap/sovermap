@@ -19,8 +19,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export async function metadonneesRegion(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
   const d = dictionnaire(langue);
@@ -75,10 +74,7 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
         ]}
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
-      <h1 className={`titre-page titre-marque${classeDeTitre(t.titrePage(region.nom))}`}>
-        <MarqueDeTitre />
-        {t.titrePage(region.nom)}
-      </h1>
+      <TitrePage mesure={t.titrePage(region.nom)}>{t.titrePage(region.nom)}</TitrePage>
       <section className="releve" aria-labelledby="region-carte">
         <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
         <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />

@@ -23,8 +23,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export async function metadonneesDepartement(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
   const d = dictionnaire(langue);
@@ -88,10 +87,7 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
         ]}
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
-      <h1 className={`titre-page titre-marque${classeDeTitre(t.titrePage(departement.nom))}`}>
-        <MarqueDeTitre />
-        {t.titrePage(departement.nom)}
-      </h1>
+      <TitrePage mesure={t.titrePage(departement.nom)}>{t.titrePage(departement.nom)}</TitrePage>
       {surLaCarte ? (
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>

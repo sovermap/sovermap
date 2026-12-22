@@ -25,7 +25,7 @@ import { titreOnglet } from "@/lib/titre-onglet";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
 import type { PropsPageA, PropsPageStatique, PropsRouteA, PropsRouteStatique } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
 export const REGLES: Regles = { mode: (valeur) => (valeur === "expert" ? valeur : null) };
@@ -188,12 +188,9 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
     <Coque langue={langue} traduction={deLEtat(enregistrement) ? cheminFr : null} large>
       <FilAriane langue={langue} miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className="titre-page radiographie-titre titre-marque">
-        <MarqueDeTitre horsUE={horsUE} />
-        <span>
-          <Valeur texte={r.domaine} />
-        </span>
-      </h1>
+      <TitrePage horsUE={horsUE}>
+        <Valeur texte={r.domaine} />
+      </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filHorsUE}</p> : null}
       <p className="chapo">{t.chapo}</p>
       <p className="releve-note">

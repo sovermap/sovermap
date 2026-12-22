@@ -1,5 +1,6 @@
 "use client";
 
+import { TitrePage } from "@/components/coque/TitrePage";
 import { erreur } from "@/lib/i18n/en-erreur";
 
 // An English page whose data could not be read answers an error (lib/donnees/indisponible.ts): this page, with an error
@@ -7,7 +8,7 @@ import { erreur } from "@/lib/i18n/en-erreur";
 export default function Erreur() {
   return (
     <main id="contenu" className="contenu">
-      <h1 className="titre-page">{erreur.titre}</h1>
+      <TitrePage>{erreur.titre}</TitrePage>
       <p className="chapo">{erreur.texte}</p>
     </main>
   );

@@ -80,8 +80,10 @@ for (const largeur of LARGEURS) {
         (noms as string[]).map((nom, i) => {
           const h1 = document.querySelector("h1");
           if (h1 === null) throw new Error("pas de titre");
-          // The name is the last text of the title (the mark is a drawing before it).
-          const texte = [...h1.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).pop();
+          // The name is the text in the title's own box (the mark is a drawing before it).
+          const texte = [...(h1.querySelector(":scope > span")?.childNodes ?? [])]
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .pop();
           if (texte === undefined) throw new Error("pas de texte de titre");
           texte.textContent = nom;
           h1.className = `titre-page titre-marque${(classes as string[])[i]}`;

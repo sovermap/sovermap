@@ -17,7 +17,7 @@ import { avecMajuscule, phraseDuChangement } from "@/lib/journal-phrases";
 import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import type { PropsPageA, PropsRouteA } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 export async function metadonneesJour(langue: Langue, { params }: PropsRouteA<"date">): Promise<Metadata> {
   const d = dictionnaire(langue);
@@ -75,10 +75,7 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
         ]}
       />
       <p className="etiquette-capitales">{t.titre}</p>
-      <h1 className="titre-page titre-marque">
-        <MarqueDeTitre />
-        {t.jour(jourDe(date))}
-      </h1>
+      <TitrePage>{t.jour(jourDe(date))}</TitrePage>
       {raison !== null ? (
         <p className="chapo">{t[raison]}</p>
       ) : (
