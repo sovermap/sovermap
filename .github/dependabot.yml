@@ -24,6 +24,9 @@ updates:
     # waits for a real trial of the collection, then for the hours that are allowed: .github/workflows/fusion-planifiee.yml).
     # The names of the two first start with « collecte » so that a reader of the list of pull requests sees them at once;
     # the planned merge never reads a branch name: it reads the lock file, and tells what touches the collection by it.
+    # Dependabot's own comment on a closed pull request of a group says that closing it ignores none of its versions: only
+    # the « @dependabot ignore » commands store an ignore condition. The robot of this repository may not send commands to
+    # Dependabot ("only users with push access").
     groups:
       collecte-correctifs:
         applies-to: version-updates
