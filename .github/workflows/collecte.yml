@@ -752,7 +752,10 @@ jobs:
 
   publier:
     needs: [jour, assembler]
-    if: needs.assembler.outputs.publiable == 'true' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')
+    # A status function is needed here: a skip upstream reaches every job that follows it in the chain, whatever the jobs
+    # between them say. With the first half kept (the resumption), « mesurer-1 » is skipped; the assembly runs anyway
+    # (its always()), and a plain condition here would skip the publication of a day whose guards are all green.
+    if: "!cancelled() && needs.jour.result == 'success' && needs.assembler.result == 'success' && needs.assembler.outputs.publiable == 'true' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -871,7 +874,7 @@ jobs:
   # sits beside the one that writes « donnees ». A failed attestation leaves the published day as it is.
   attester:
     needs: publier
-    if: needs.publier.result == 'success'
+    if: "!cancelled() && needs.publier.result == 'success'" # a status function: see « publier »
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -890,7 +893,7 @@ jobs:
   # new one, with its e-mail.
   debloquer:
     needs: publier
-    if: needs.publier.result == 'success'
+    if: "!cancelled() && needs.publier.result == 'success'" # a status function: see « publier »
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

@@ -124,6 +124,26 @@ describe("the collection's workflow", () => {
     expect(workflow).not.toContain("needs.mesurer.");
   });
 
+  it("publishes a day whose first half was kept: a skip upstream reaches every job after it, unless a status function says otherwise", () => {
+    // With the first half kept (the resumption), « mesurer-1 » is skipped. The assembly runs anyway (always()), but a job
+    // after it, with a plain condition, is skipped with the chain: the day, all guards green, was never published
+    // (22/12/2026). Each job of the chain after the assembly names a status function and the exact results it needs.
+    const publier = tache("publier");
+    expect(publier).toContain("if: \"!cancelled() && needs.jour.result == 'success'");
+    expect(publier).toContain("needs.assembler.result == 'success' && needs.assembler.outputs.publiable == 'true'");
+    for (const nom of ["attester", "debloquer"]) {
+      expect(tache(nom), nom).toContain("if: \"!cancelled() && needs.publier.result == 'success'\"");
+    }
+    // No job after the measurement keeps a plain « if » (without always() or !cancelled()) while an ancestor of it can be
+    // skipped: the ones that start from the assembly or from the publication.
+    const apres = ["publier", "attester", "debloquer", "second-avis", "alerter"];
+    for (const nom of apres) {
+      const texte = tache(nom);
+      const condition = /\n {4}if: (?:>-\n(?: {6}[^\n]*\n?)+|[^\n]*)/.exec(texte)?.[0] ?? "";
+      expect(condition, nom).toMatch(/always\(\)|!cancelled\(\)/);
+    }
+  });
+
   it("never reads an error of GitHub's API as « today is not done » (the day would be measured twice)", () => {
     const jour = tache("jour");
     expect(jour).toContain('grep -q "HTTP 404"');
