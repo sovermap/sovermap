@@ -132,7 +132,7 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 |---|---|---|---|
 | E-mails par jour | 300 (https://help.brevo.com/hc/en-us/articles/208580669) ; pas de plafond par mois | jusqu'à 1 000 messages transactionnels gardés en file, puis perdus | — |
 | API transactionnelle | envoi : 3 600 000 requêtes par heure, 1 000 par seconde ; statistiques des envois : 5 par minute ; les autres adresses `/v3/smtp/` : 300 par heure (https://developers.brevo.com/docs/api-limits) | 429 | — |
-| Compte inactif | un compte gratuit non utilisé pendant 4 mois est supprimé ; des e-mails transactionnels réguliers comptent comme une activité | suppression définitive | un envoi d'essai tous les trimestres si Sovermap n'envoie plus rien |
+| Compte inactif | un compte gratuit non utilisé pendant 4 mois est supprimé ; des e-mails transactionnels réguliers comptent comme une activité | suppression définitive du compte, de ses clés et de l'expéditeur | **rien ne casse** : aucun workflow, aucun Worker ni aucune page ne lit Brevo (les alertes partent par Cloudflare ; seul `scripts/entretien/quotas.mjs`, à la main, le lit, et il écrit « HTTP 401 » sans s'arrêter) ; depuis la règle qui interdit tout e-mail, rien n'est envoyé : on laisse le compte s'éteindre, on n'envoie pas d'essai. Si le compte disparaît, les deux clés de signature (`brevo1._domainkey`, `brevo2._domainkey`) restent dans la zone sans effet, et les textes des mentions légales et de la confidentialité qui disent que les réponses partent par Brevo seraient à relire avant tout nouvel envoi |
 
 ## 5. Les résolveurs et les sources de la collecte
 
