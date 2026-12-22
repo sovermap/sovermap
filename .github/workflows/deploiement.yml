@@ -164,9 +164,10 @@ jobs:
           fi
 
   # Room first: before a deployment, only the current production and the one before it are kept, so that with the new
-  # one the project holds three productions at most at any moment (the plan's storage, 10 GB, is shared with the other
-  # projects of the team, and a deployment of the prepared pages weighs close to a gigabyte). The same tool as the cleaning
-  # after it (« nettoyer »), in its `--avant` mode. A failed deletion never stops the deployment.
+  # one the project holds three productions at most at any moment (the plan's storage is limited to 10 GB, and a
+  # deployment of the prepared pages weighs close to a gigabyte). The same tool as the cleaning after it (« nettoyer »),
+  # in its `--avant` mode. A failed deletion never stops the deployment; a deployment that fails leaves two productions
+  # until the next one succeeds.
   liberer:
     needs: decider
     if: needs.decider.outputs.deployer == 'true'
@@ -341,8 +342,8 @@ jobs:
           if [ "$code" -eq 0 ]; then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi
           exit "$code"
 
-  # After each deployment that succeeded, the old ones go: the plan's storage (10 GB, shared with the other projects of the
-  # team) counts every deployment kept, and a deployment of the prepared pages weighs hundreds of megabytes. The current
+  # After each deployment that succeeded, the old ones go: the plan's storage (10 GB) counts every deployment kept, and a
+  # deployment of the prepared pages weighs hundreds of megabytes. The current
   # production and the two before it stay (the way back), and so does anything that carries an address or is still being
   # built; the rest (older productions, previews, failed ones) is deleted, one by one, after Vercel itself has said that it
   # is this project's (scripts/deploiement/nettoyer.mjs). Plain Node.js and the project's own two scripts: no npm, no
