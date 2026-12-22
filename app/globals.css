@@ -917,7 +917,9 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    justify-content: center;
+    /* From the top, on every page, whatever its length: the date, the breadcrumb and the title sit at the same height
+       on all of them, and a short page does not move when one of its sections opens. */
+    justify-content: flex-start;
     gap: 1.25rem;
     width: 100%;
     /* One column of content, centred on the page, for every family of pages: below 62 rem a page of text reads in 42 rem
@@ -1335,7 +1337,6 @@
      centred: wider, never moved to a side. */
   .contenu-large {
     max-width: 72rem;
-    justify-content: flex-start;
   }
 
   /* The Radiographie (DESIGN.md §5 and §8): numbered layers, each with its source, its date and its level; at the
