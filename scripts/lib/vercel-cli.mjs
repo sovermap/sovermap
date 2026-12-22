@@ -460,16 +460,17 @@ export function suppressionRefusee(deploiement, projectId) {
   return null;
 }
 
-/** How many of the newest successful production deployments are kept: the current one and the three before it. */
-export const PRODUCTIONS_GARDEES = 4;
+/** How many of the newest successful production deployments are kept: the current one and the two before it. */
+export const PRODUCTIONS_GARDEES = 3;
 
 /**
  * The ids of the production deployments to keep, from Vercel's list (GET /v6/deployments, target production): the
  * newest successful ones, the current production first. An unreadable list keeps everything (null).
  * @param {unknown} liste
+ * @param {number} [combien] how many to keep (the current one included)
  * @returns {string[] | null}
  */
-export function productionsGardees(liste) {
+export function productionsGardees(liste, combien = PRODUCTIONS_GARDEES) {
   if (liste === null || typeof liste !== "object") return null;
   const brut = /** @type {{ deployments?: unknown }} */ (liste).deployments;
   if (!Array.isArray(brut)) return null;
@@ -483,13 +484,13 @@ export function productionsGardees(liste) {
     .filter((x) => typeof x?.uid === "string" && x.target === "production" && (x.state ?? x.readyState) === "READY");
   if (lus.length === 0) return null;
   lus.sort((a, b) => Number(b.created) - Number(a.created));
-  return lus.slice(0, PRODUCTIONS_GARDEES).map((x) => String(x.uid));
+  return lus.slice(0, combien).map((x) => String(x.uid));
 }
 
 /**
  * Why an OLD production deployment (GET /v13/deployments/<id>) may not be deleted, or null: unread, another project,
  * not a production, one of those to keep, or carrying an address NOW (the aliases read from
- * /v2/deployments/<id>/aliases). The rule: never the current production, the three before it, nor
+ * /v2/deployments/<id>/aliases). The rule: never the current production, the two before it, nor
  * a deployment that still carries an address. The `alias` field of the record is NOT used: it keeps the addresses a
  * deployment once got (the production's own, moved on to every newer deployment since), so it would refuse them all.
  * @param {unknown} deploiement

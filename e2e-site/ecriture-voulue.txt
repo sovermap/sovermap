@@ -1,19 +1,8 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 20/12/2026 : une seule échelle de tailles de texte, fixe, la même sur toutes les pages (le texte des pages de texte ne grandit
-# plus avec l’écran, les étiquettes et les légendes passent à 14 px, le mot-symbole à 16 px) et, à 1280 px, l’en-tête et le pied
-# à 1,5 rem de chaque bord : les douze pages comparées changent. Mesuré contre main, build local de production, Edge : à 360 px,
-# seuls changent le mot-symbole, la hauteur des pages qui ont des étiquettes ou du texte courant, et la taille de ce texte.
-/
-/en
-/donnees
-/en/donnees
-/ministeres
-/en/ministeres
-/societes
-/en/societes
-/radiographie/service.example
-/en/radiographie/service.example
+# 22/12/2026 : le logo à gauche du titre de chaque page. Parmi les pages comparées, seule la page Qualité n’avait pas son logo ;
+# les cinq autres (l’accueil, les données, les ministères, les sociétés, la radiographie) ne changent pas, à la tolérance de la
+# comparaison près. Mesuré contre main, build local de production, 1280 et 360 px, français et anglais.
 /qualite
 /en/qualite

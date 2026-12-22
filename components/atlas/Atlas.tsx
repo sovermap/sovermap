@@ -17,7 +17,7 @@ import { origineDuSite } from "@/lib/site";
 import { Globe } from "@/components/globe/Globe";
 import { distanceDeRepos, poseDeRepos } from "@/components/globe/vue";
 import { posterDuGlobe } from "@/lib/donnees/poster-globe";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   const t = dictionnaire(langue).atlas;
@@ -26,10 +26,9 @@ function ChiffreTitre({ c, langue }: { c: Chiffres; langue: Langue }) {
   const titre = c.chiffreTitre;
   return (
     <section className="atlas-chiffre" aria-labelledby="atlas-chiffre">
-      <p id="atlas-chiffre" className="chiffre-titre titre-marque">
-        <MarqueDeTitre horsUE={titre.auMoinsPourcent > 0} />
+      <TitrePage balise="p" classe="chiffre-titre" id="atlas-chiffre" horsUE={titre.auMoinsPourcent > 0}>
         {t.auMoins(pc(titre.auMoinsPourcent))}
-      </p>
+      </TitrePage>
       <p className="atlas-definition">{t.definition(nombre(titre.domaines))}</p>
       <ul className="atlas-voisins">
         <li>{t.probable(pc(titre.probablePourcent))}</li>

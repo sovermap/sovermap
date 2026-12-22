@@ -18,7 +18,7 @@ import { chemin, type Langue } from "@/lib/i18n/langue";
 import { alternatesDe, jsonLdDataset, partageDe, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
@@ -54,10 +54,7 @@ export async function PageDonnees({ langue }: PropsPage) {
   return (
     <Coque langue={langue} traduction="/donnees">
       <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.donnees, chemin: chemin(langue, "/donnees") }]} />
-      <h1 className="titre-page titre-marque">
-        <MarqueDeTitre />
-        {t.titre}
-      </h1>
+      <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>

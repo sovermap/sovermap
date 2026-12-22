@@ -1,0 +1,52 @@
+import type { ReactNode } from "react";
+import { MarqueDeTitre } from "@/components/coque/Logo";
+import { classeDeTitre } from "@/lib/titre";
+
+/**
+ * The title of a page: the only way the site writes one (a test refuses any other `<h1>`, tests/titre-page.test.ts), so
+ * that a page written tomorrow has its landmark without asking. The same logo (components/coque/Logo.tsx, the tab icon's
+ * drawing, 0.8 em of the title), at the same place (the height of the first line) and at the same distance (0.4 em) from
+ * the text, on every page, in both languages, at every width of the screen. It is in the page's own HTML, with its size
+ * in the markup: nothing moves when the page loads.
+ *
+ * Its colour is the text's; its arc takes the accent only when the page speaks of a thread outside the European Union
+ * (`horsUE`, DESIGN.md §5), and the page says it in words next to it. The text sits in its own box, so that a second line
+ * starts under the text, never under the logo. A long name takes a smaller title (`mesure`, lib/titre.ts): the logo then
+ * sits in the text (app/globals.css), so that the lines take the whole width.
+ *
+ * `balise="p"` is for one case: the Atlas's headline figure, which is the title the eye reads on the home page (its
+ * `<h1>`, the question, is the small label above it).
+ */
+export function TitrePage({
+  children,
+  mesure,
+  horsUE = false,
+  lang,
+  balise = "h1",
+  id,
+  classe = "titre-page",
+}: {
+  children: ReactNode;
+  /** The name that sets the size of the title, when it is a name of the data that can be long (lib/titre.ts). */
+  mesure?: string;
+  horsUE?: boolean;
+  /** The language of a name of the data written in French on an English page (WCAG 3.1.2). */
+  lang?: string | undefined;
+  balise?: "h1" | "p";
+  id?: string;
+  /** The type of the title: the page title's, or the Atlas's headline figure's. */
+  classe?: "titre-page" | "chiffre-titre";
+}) {
+  const Balise = balise;
+  return (
+    <Balise
+      id={id}
+      lang={lang}
+      data-titre-page=""
+      className={`${classe} titre-marque${mesure === undefined ? "" : classeDeTitre(mesure)}`}
+    >
+      <MarqueDeTitre horsUE={horsUE} />
+      <span>{children}</span>
+    </Balise>
+  );
+}

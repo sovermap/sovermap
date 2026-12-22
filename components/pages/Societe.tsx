@@ -35,8 +35,7 @@ import { lienRadiographie } from "@/lib/liens";
 import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
-import { MarqueDeTitre } from "@/components/coque/Logo";
-import { classeDeTitre } from "@/lib/titre";
+import { TitrePage } from "@/components/coque/TitrePage";
 
 /**
  * The metadata of a company's page prepared at build: the first page of its whole list. The pages that depend on the
@@ -172,10 +171,9 @@ export async function rendreSociete({
         ]}
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <h1 className={`titre-page titre-marque${classeDeTitre(s.nom)}`}>
-        <MarqueDeTitre horsUE={horsUE} />
+      <TitrePage mesure={s.nom} horsUE={horsUE}>
         {s.nom}
-      </h1>
+      </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>

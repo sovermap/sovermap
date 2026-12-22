@@ -145,6 +145,73 @@ describe("the production's workflow", () => {
     );
   });
 
+  it("makes room before a deployment, and never lets that stop the deployment", () => {
+    const liberer = tache("liberer");
+    expect(liberer).toContain("needs: decider");
+    expect(liberer).toContain("if: needs.decider.outputs.deployer == 'true'");
+    expect(liberer).toContain("environment: production");
+    expect(liberer).toContain("continue-on-error: true");
+    expect(liberer).toContain("run: node scripts/deploiement/nettoyer.mjs --avant");
+    expect(liberer).toMatch(/permissions:\n {6}contents: read\n/);
+    expect(liberer.match(/secrets\./g)).toHaveLength(3);
+    // The deployment waits for it but never depends on its success: a status function, and the decision alone counts.
+    const deployer = tache("deployer");
+    expect(deployer).toContain("needs: [decider, liberer]");
+    expect(deployer).toContain(
+      "if: \"!cancelled() && needs.decider.result == 'success' && needs.decider.outputs.deployer == 'true'\"",
+    );
+  });
+
+  it("deletes the old deployments after a deployment that succeeded, with the token in a step that runs no package", () => {
+    const nettoyer = tache("nettoyer");
+    // Only after a real deployment, in the production's environment (main only), with the least right.
+    expect(nettoyer).toContain("needs: deployer");
+    expect(nettoyer).toContain("if: needs.deployer.result == 'success'");
+    expect(nettoyer).toContain("environment: production");
+    expect(nettoyer).toMatch(/permissions:\n {6}contents: read\n/);
+    expect(nettoyer).toContain("run: node scripts/deploiement/nettoyer.mjs");
+    // Never a reason to turn the run red: the cap of automatic tries counts the failed runs.
+    expect(nettoyer).toContain("continue-on-error: true");
+    // No npm, no package launcher: the token meets the project's own two scripts, which import nothing from npm.
+    const code = nettoyer
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("#"))
+      .join("\n");
+    expect(code).not.toMatch(/\bnpx\b|\bnpm\b|\b(?:pnpm|yarn|bunx|bun|deno)\b|cache: npm/);
+    for (const fichier of ["scripts/deploiement/nettoyer.mjs", "scripts/lib/vercel-cli.mjs"]) {
+      const importes = [...readFileSync(fichier, "utf8").matchAll(/^import [^"]*from "([^"]+)"/gm)].map(
+        (m) => m[1] ?? "",
+      );
+      for (const source of importes) expect(source, fichier).toMatch(/^(node:|\.\.?\/)/);
+    }
+    // The secrets are named in this one step only, never printed.
+    expect(code.match(/secrets\./g)).toHaveLength(3);
+    // A failure of the cleaning is not a failure of the deployment: the alert reads the deployer and the probe only.
+    expect(tache("signaler")).not.toContain("nettoyer");
+  });
+
+  it("deploys nothing for a replay of the history that changes nothing a visitor reads, and deploys at any doubt", () => {
+    const decider = tache("decider");
+    // The one script it runs comes from a sparse checkout of the folder of the deployment tools, without credentials.
+    expect(decider).toMatch(
+      /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+persist-credentials: false\n\s+sparse-checkout: scripts\/deploiement\n/,
+    );
+    expect(decider).toMatch(/permissions:\n {6}actions: read[^\n]*\n {6}contents: read[^\n]*\n/);
+    expect(decider).toContain("compare/$donnees...$revision");
+    // Only when that file alone changed, on a descendant of the served data, in less than a page of files.
+    expect(decider).toContain(".behind_by == 0 and (.files | length) < 300");
+    expect(decider).toContain('[ "$fichiers" = "rejeu/historique-rejoue.json" ]');
+    expect(decider).toContain("node scripts/deploiement/rejeu-visible.mjs");
+    // The new data are skipped for that reason alone: the version of main and the late data still deploy.
+    expect(decider).toMatch(/elif \[ "\$rejeu_seul" != "true" \] && \[ -n "\$collecte" \]/);
+    expect(decider.indexOf('if [ "$servi" != "${TETE:0:7}" ]; then')).toBeLessThan(
+      decider.indexOf('"$rejeu_seul" != "true"'),
+    );
+    expect(decider).toContain("Données en retard, et les pages ne le disent pas encore : déploiement.");
+    // Nothing of the replay's fields reaches a command line as text: the files are read from the API into the runner's folder.
+    expect(decider).not.toMatch(/\$\{\{ *github\.event\.(?!workflow_run\.(?:name|conclusion|event))/);
+  });
+
   it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
     expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");
     expect(tache("deployer")).toContain("NEXT_PUBLIC_SITE_URL: https://sovermap.com\n");

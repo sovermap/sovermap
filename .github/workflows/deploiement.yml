@@ -81,10 +81,15 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read # counts today's failed runs: the cap of automatic tries
+      contents: read # the one script that reads the replay of the history (scripts/deploiement/rejeu-visible.mjs)
     outputs:
       deployer: ${{ steps.decision.outputs.deployer }}
       revision: ${{ steps.decision.outputs.revision }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/deploiement
       - id: decision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -126,27 +131,74 @@ jobs:
           collecte=$(printf '%s' "$page" | grep -o 'data-collecte="[^"]*"' | head -n 1 | cut -d'"' -f2) || collecte=""
           age=0
           if [ -n "$collecte" ]; then age=$(( $(date -u +%s) - $(date -u -d "$collecte" +%s) )); fi
+          # The replay of the history (rejeu.yml) rewrites one file of « donnees » every day. A deployment weighs close to a
+          # gigabyte of the storage of the shared plan: when that file is the only one that changed since the pages served,
+          # and a visitor would read the same from the new one (scripts/deploiement/rejeu-visible.mjs), nothing is deployed.
+          # Any doubt (a file that cannot be read, a rewritten branch, another file, more than a page of files) deploys.
+          rejeu_seul=false
+          if [ -n "$collecte" ] && [[ "$donnees" =~ ^[0-9a-f]{40}$ ]] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+            fichiers=$(gh api "repos/$DEPOT/compare/$donnees...$revision" --jq 'if .behind_by == 0 and (.files | length) < 300 then [.files[].filename] | join(",") else "" end' 2> /dev/null) || fichiers=""
+            if [ "$fichiers" = "rejeu/historique-rejoue.json" ]; then
+              for ref in "$donnees" "$revision"; do
+                gh api "repos/$DEPOT/contents/rejeu/historique-rejoue.json?ref=$ref" --jq .content 2> /dev/null | base64 -d > "$RUNNER_TEMP/rejeu-$ref.json" || true
+              done
+              if node scripts/deploiement/rejeu-visible.mjs "$RUNNER_TEMP/rejeu-$donnees.json" "$RUNNER_TEMP/rejeu-$revision.json"; then rejeu_seul=true; fi
+            fi
+          fi
           if [ "$servi" != "${TETE:0:7}" ]; then
             echo "La production sert $servi ; main est à ${TETE:0:7} : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
-          elif [ -n "$collecte" ] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
+          elif [ "$rejeu_seul" != "true" ] && [ -n "$collecte" ] && [ -n "$revision" ] && [ "$donnees" != "$revision" ]; then
             # (A closed door shows no day of collection: nothing to deploy for new data.)
             echo "Une publication plus récente que les pages servies : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           elif [ "$age" -gt 129600 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
             echo "Données en retard, et les pages ne le disent pas encore : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rejeu_seul" = "true" ]; then
+            echo "Seul le rejeu de l'historique a changé depuis les pages servies, et un visiteur lirait la même chose : rien à déployer."
+            echo "deployer=false" >> "$GITHUB_OUTPUT"
           else
             echo "La production sert la tête de main et les données publiées : rien à déployer."
             echo "deployer=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # Room first: before a deployment, only the current production and the one before it are kept, so that with the new
+  # one the project holds three productions at most at any moment (the plan's storage is limited to 10 GB, and a
+  # deployment of the prepared pages weighs close to a gigabyte). The same tool as the cleaning after it (« nettoyer »),
+  # in its `--avant` mode. A failed deletion never stops the deployment; a deployment that fails leaves two productions
+  # until the next one succeeds.
+  liberer:
+    needs: decider
+    if: needs.decider.outputs.deployer == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only « main » deploys to this environment (its rule); it holds the token.
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: La place d'un déploiement
+        continue-on-error: true
+        env:
+          JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/deploiement/nettoyer.mjs --avant
+
   # The CLI of Vercel and nothing else: no npm, no package of the project, no build here. Of the checkout, only the
   # CLI's install script runs, before any secret; Vercel builds what it sends, with the production's variables and the
   # two given below.
   deployer:
-    needs: decider
-    if: needs.decider.outputs.deployer == 'true'
+    # The room made before (« liberer ») never stops a deployment: a status function, and the decision alone counts.
+    needs: [decider, liberer]
+    if: "!cancelled() && needs.decider.result == 'success' && needs.decider.outputs.deployer == 'true'"
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Only « main » deploys to this environment (its rule); it holds the secrets below. It has no address: the list of an
@@ -289,6 +341,37 @@ jobs:
           fi
           if [ "$code" -eq 0 ]; then echo "sonde=vert" >> "$GITHUB_OUTPUT"; fi
           exit "$code"
+
+  # After each deployment that succeeded, the old ones go: the plan's storage (10 GB) counts every deployment kept, and a
+  # deployment of the prepared pages weighs hundreds of megabytes. The current
+  # production and the two before it stay (the way back), and so does anything that carries an address or is still being
+  # built; the rest (older productions, previews, failed ones) is deleted, one by one, after Vercel itself has said that it
+  # is this project's (scripts/deploiement/nettoyer.mjs). Plain Node.js and the project's own two scripts: no npm, no
+  # package. A failed deletion is told in its log, never a reason to turn a deployment red: the next one tries again.
+  nettoyer:
+    needs: deployer
+    if: needs.deployer.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only « main » deploys to this environment (its rule); it holds the token.
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Never a reason to fail the run: the daily cap of automatic tries counts the failed runs of this workflow.
+      - name: Les anciens déploiements
+        continue-on-error: true
+        env:
+          JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/deploiement/nettoyer.mjs
 
   # A failure, or an interrupted run, opens the issue « Déploiement en échec » (no e-mail); a success seen by
   # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.

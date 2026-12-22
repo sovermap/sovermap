@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
+import { TitrePage } from "@/components/coque/TitrePage";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { HistoriqueBarres } from "@/components/historique/Barres";
 import { EnTete, Sources } from "@/components/qualite/Commun";
@@ -60,7 +61,7 @@ export async function PageQualite({ langue }: PropsPage) {
         langue={langue}
         miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       {q === null || f === null ? (
         <p className="note">{t.nonPublie}</p>

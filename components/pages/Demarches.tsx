@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
+import { TitrePage } from "@/components/coque/TitrePage";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
@@ -112,7 +113,7 @@ export async function PageDemarches({ langue }: PropsPage) {
         langue={langue}
         miettes={[{ nom: mots.coque.navigation.demarches, chemin: chemin(langue, "/demarches") }]}
       />
-      <h1 className="titre-page">{t.titre}</h1>
+      <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       {/* The edition's period is the Observatoire's own words (« octobre 2026 »): said in French on an English page. */}
       <p className="releve-note">
