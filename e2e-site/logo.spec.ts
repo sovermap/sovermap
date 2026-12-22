@@ -1,33 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
-import { formesDuLogo, LOGO_FIDELE, LOGO_PETIT } from "../lib/design/logo";
+import { formesDuLogo, LOGO_PETIT } from "../lib/design/logo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
+import { adressesDuSite, enAnglais, routeDe, routesDesPages, routesNonCouvertes } from "./adresses-du-site";
 
-// The logo of the pages (A and D of the logo, chosen on 04/12/2026), door and indexing open, on the made-up published
-// state of scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the mark beside the word in the header
-// and the footer, the faithful drawing on the not-found page, and the landmark beside the title of the 17 families of
-// pages, its arc in the accent only when the page speaks of a thread outside the European Union (and the words that say it).
-const FAMILLES = [
-  "/",
-  "/ministeres",
-  "/ministeres/ministere-de-l-exemple",
-  "/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple",
-  "/societes",
-  "/societes/hebergeur-fr",
-  "/territoires",
-  "/regions/53-bretagne",
-  "/departements/35-ille-et-vilaine",
-  "/communes/35238-rennes",
-  "/groupements/200000001-metropole-exemple",
-  "/journal",
-  "/journal/2026-11-21",
-  "/methode",
-  "/donnees",
-  "/pays/etats-unis",
-  "/radiographie/service.example",
-] as const;
+// The logo of the pages (decision of 22/12/2026), door and indexing open, on the made-up published state of
+// scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the same logo, the same size, at the same
+// place and at the same distance, to the left of the title of EVERY page of the site, the pages that answer « not found »
+// included. The addresses are not a list of families written here: they come from the site's sitemaps, from its families
+// of pages (e2e-site/pages.ts) and from its routes, and the test turns red while a route has no address in the list.
+// The mark in the header and in the footer keeps the colour of the text, and the arc of the one in a title takes the
+// accent only when the page speaks of a thread outside the European Union (and says it in words).
 
-/** The pages that speak of a thread outside the Union, and those of the same family that do not. */
+/** The pages that speak of a thread outside the Union, and those of the same family that do not (read in the page, by hand). */
 const HORS_UE = ["/", "/pays/etats-unis", "/societes/cdn-us", "/radiographie/nuage.example"] as const;
 const SANS_FIL_HORS_UE = [
   "/pays/allemagne",
@@ -35,13 +20,51 @@ const SANS_FIL_HORS_UE = [
   "/radiographie/service.example",
   "/ministeres",
   "/methode",
+  "/qualite",
+  "/a-propos",
 ] as const;
 
-const enAnglais = (chemin: string) => (chemin === "/" ? "/en" : `/en${chemin}`);
+/** A fraction of a pixel's worth of rounding: positions and sizes are read in fractions of a pixel. */
+const TOLERANCE = 0.6;
+/** The rule of the logo, in em of the title: its size, its height under the top of the title, its distance to the text. */
+const TAILLE_EM = 0.8;
+const HAUT_EM = 0.16;
+const ECART_EM = 0.4;
 
-/** Where the landmark of a page is, how it is drawn, and what is around it: read in the page. */
-async function releverMarque(page: Page) {
-  return page.evaluate(() => {
+type Mesure = {
+  adresse: string;
+  /** The `<h1>`s and the drawings of the logo in the content of the page (the header and the footer are outside it). */
+  nombreDeH1: number;
+  nombreDeSignes: number;
+  /** The titles written by the component (data-titre-page), and the drawings of the logo inside the one that is the title. */
+  nombreDeTitres: number;
+  signesDansLeTitre: number;
+  /** The `<h1>` is the title; on the Atlas it is the label of the headline figure, which is. */
+  h1EstLeTitre: boolean;
+  h1EstLEtiquetteDeLAtlas: boolean;
+  ariaHidden: string | null;
+  focusable: string | null;
+  fil: string | null;
+  couleurDuTexte: string;
+  trait: string;
+  contraste: number;
+  mots: string[];
+  /** The title: its text, its class, its size, and where the logo sits in it (px). */
+  texte: string;
+  classe: string;
+  taille: number;
+  largeur: number;
+  haut: number;
+  gauche: number;
+  ecart: number;
+  /** The left edge of each line of the title's text, and the right edge of the logo. */
+  lignes: number[];
+  droiteDuLogo: number;
+};
+
+/** Where the logo of a page is, how it is drawn, and what is around it: read in the page. */
+async function mesurer(page: Page, adresse: string): Promise<Mesure> {
+  const m = await page.evaluate(() => {
     const canal = (c: string) => {
       const v = Number.parseFloat(c) / 255;
       return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -57,103 +80,245 @@ async function releverMarque(page: Page) {
       }
       return "rgb(255, 255, 255)";
     };
-    const marques = [...document.querySelectorAll<SVGSVGElement>("main .signe-titre")];
-    const m = marques[0];
-    const arc = m?.querySelector<SVGPathElement>(".signe-arc");
+    const contenu = document.querySelector("main") as HTMLElement;
+    const titres = [...contenu.querySelectorAll<HTMLElement>("[data-titre-page]")];
+    const titre = titres[0];
+    const h1 = contenu.querySelector("h1");
+    const signes = [...(titre?.querySelectorAll<SVGSVGElement>(".signe-titre") ?? [])];
+    const signe = signes[0];
+    const arc = signe?.querySelector<SVGPathElement>(".signe-arc");
     const trait = arc ? getComputedStyle(arc).stroke : "";
-    const fond = m ? fondDe(m) : "";
+    const fond = signe ? fondDe(signe) : "";
     const [a, b] = [luminance(trait), luminance(fond)];
+    const texte = titre?.querySelector(":scope > span") ?? null;
+    // The left edge of each line of the text: a name made of pieces (an address) has several boxes on one line.
+    const debuts = new Map<number, number>();
+    if (texte) {
+      const noeuds = document.createTreeWalker(texte, NodeFilter.SHOW_TEXT);
+      for (let n = noeuds.nextNode(); n; n = noeuds.nextNode()) {
+        const plage = document.createRange();
+        plage.selectNodeContents(n);
+        for (const r of plage.getClientRects()) {
+          if (r.width === 0) continue;
+          const ligne = Math.round(r.top / 4);
+          debuts.set(ligne, Math.min(debuts.get(ligne) ?? r.left, r.left));
+        }
+      }
+    }
+    const lignes = [...debuts.entries()].sort((x, y) => x[0] - y[0]).map(([, gauche]) => gauche);
+    const rs = signe?.getBoundingClientRect();
+    const rt = titre?.getBoundingClientRect();
     return {
-      nombre: marques.length,
-      ariaHidden: m?.getAttribute("aria-hidden") ?? null,
-      focusable: m?.getAttribute("focusable") ?? null,
-      fil: m?.getAttribute("data-fil") ?? null,
-      couleurDuTexte: m ? getComputedStyle(m).color : "",
+      nombreDeH1: contenu.querySelectorAll("h1").length,
+      nombreDeSignes: contenu.querySelectorAll(".signe").length,
+      nombreDeTitres: titres.length,
+      signesDansLeTitre: signes.length,
+      h1EstLeTitre: h1 !== null && h1.hasAttribute("data-titre-page"),
+      h1EstLEtiquetteDeLAtlas:
+        h1?.classList.contains("question") === true &&
+        contenu.querySelector("#atlas-chiffre[data-titre-page]") !== null,
+      ariaHidden: signe?.getAttribute("aria-hidden") ?? null,
+      focusable: signe?.getAttribute("focusable") ?? null,
+      fil: signe?.getAttribute("data-fil") ?? null,
+      couleurDuTexte: signe ? getComputedStyle(signe).color : "",
       trait,
       contraste: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
-      dansLeTitre: Boolean(m?.closest("h1, .chiffre-titre")),
-      largeur: m ? m.getBoundingClientRect().width : 0,
-      mots: [...document.querySelectorAll("main .marque-fil")].map((e) => e.textContent ?? ""),
+      mots: [...contenu.querySelectorAll(".marque-fil")].map((e) => e.textContent ?? ""),
+      texte: (texte?.textContent ?? "").trim(),
+      classe: titre?.className ?? "",
+      taille: titre ? Number.parseFloat(getComputedStyle(titre).fontSize) : 0,
+      largeur: rs?.width ?? 0,
+      haut: rs && rt ? rs.top - rt.top : 0,
+      gauche: rs && rt ? rs.left - rt.left : 0,
+      ecart: rs && lignes[0] !== undefined ? lignes[0] - rs.right : 0,
+      lignes,
+      droiteDuLogo: rs?.right ?? 0,
     };
   });
+  return { adresse, ...m };
+}
+
+/** What every title of the site has, whatever its page. */
+function verifierLeTitre(m: Mesure): void {
+  const ou = m.adresse;
+  expect(m.nombreDeH1, `${ou} : un seul titre de premier niveau`).toBe(1);
+  expect(m.nombreDeTitres, `${ou} : un seul titre écrit par le composant`).toBe(1);
+  expect(
+    m.h1EstLeTitre || m.h1EstLEtiquetteDeLAtlas,
+    `${ou} : le <h1> passe par le composant (ou est l'étiquette du chiffre de l'Atlas)`,
+  ).toBe(true);
+  // Exactly one logo in the content of the page, and it is the one of the title (the header and the footer have theirs, outside).
+  expect(m.nombreDeSignes, `${ou} : un seul logo dans le contenu`).toBe(1);
+  expect(m.signesDansLeTitre, `${ou} : un seul logo dans le titre`).toBe(1);
+  expect(m.ariaHidden, ou).toBe("true");
+  expect(m.focusable, ou).toBe("false");
+  expect(m.texte, `${ou} : le titre a un texte`).not.toBe("");
+  // The rule, in em of the title: its size, its height, its distance to the text, and the text starts after it.
+  const e = m.taille;
+  expect(e, `${ou} : taille du titre`).toBeGreaterThan(0);
+  expect(Math.abs(m.largeur - TAILLE_EM * e), `${ou} : logo de ${m.largeur} px pour un titre de ${e} px`).toBeLessThan(
+    TOLERANCE,
+  );
+  expect(Math.abs(m.gauche), `${ou} : le logo est au bord gauche du titre`).toBeLessThan(TOLERANCE);
+  expect(Math.abs(m.haut - HAUT_EM * e), `${ou} : logo à ${m.haut} px du haut d'un titre de ${e} px`).toBeLessThan(
+    TOLERANCE,
+  );
+  expect(
+    Math.abs(m.ecart - ECART_EM * e),
+    `${ou} : ${m.ecart} px entre le logo et le texte, pour un titre de ${e} px`,
+  ).toBeLessThan(TOLERANCE);
+  // A second line starts under the text, never under the logo; but a name of more than 100 characters, whose lines take the
+  // whole width (app/globals.css), keeps its rule: its logo sits in the text.
+  expect(m.lignes.length, `${ou} : le texte du titre a des lignes`).toBeGreaterThan(0);
+  if (m.classe.includes("titre-immense")) return;
+  for (const gauche of m.lignes) {
+    expect(
+      Math.abs(gauche - (m.lignes[0] ?? 0)),
+      `${ou} : une ligne du titre ne part pas sous le texte de la première`,
+    ).toBeLessThan(TOLERANCE);
+    expect(gauche, `${ou} : une ligne du titre part sous le logo`).toBeGreaterThanOrEqual(m.droiteDuLogo);
+  }
 }
 
 for (const [code, mots, versLaPage] of [
-  ["fr", fr, (c: string) => c],
+  ["fr", fr, (a: string) => a],
   ["en", en, enAnglais],
 ] as const) {
-  test(`logo (${code}) : le repère précède le titre de chacune des 17 familles de pages, caché des lecteurs d'écran`, async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    expect(FAMILLES).toHaveLength(17);
-    for (const famille of FAMILLES) {
-      const chemin = versLaPage(famille);
-      await page.goto(chemin);
-      const m = await releverMarque(page);
-      expect(m.nombre, chemin).toBe(1);
-      expect(m.dansLeTitre, chemin).toBe(true);
-      expect(m.ariaHidden, chemin).toBe("true");
-      expect(m.focusable, chemin).toBe("false");
-      // The title keeps its own name: the mark adds nothing to it (the Atlas's title is its headline figure).
-      if (famille !== "/") {
+  test(`logo (${code}) : chaque titre de chaque page a un logo, le même, à la même place`, async ({ page }) => {
+    const adresses = await adressesDuSite(page.request);
+    expect(adresses.length, "les adresses du site").toBeGreaterThan(30);
+    test.setTimeout(30_000 + adresses.length * 4_000);
+    const mesures: Mesure[] = [];
+    for (const adresse of adresses) {
+      const reponse = await page.goto(versLaPage(adresse));
+      const statut = reponse?.status() ?? 0;
+      expect([200, 404], `${adresse} : ${statut}`).toContain(statut);
+      const m = await mesurer(page, adresse);
+      verifierLeTitre(m);
+      // A page that answers « not found » is the page of that name: the global one is in French, even behind /en.
+      if (statut === 404) expect([fr.notFound.title, en.notFound.title], adresse).toContain(m.texte);
+      // The title is the name of the page, as the page says it: the logo adds nothing to its name (the Atlas's label is in capitals).
+      if (!m.h1EstLEtiquetteDeLAtlas) {
         const titre = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
-        await expect(page.getByRole("heading", { level: 1, name: titre, exact: true }), chemin).toHaveCount(1);
+        await expect(page.getByRole("heading", { level: 1, name: titre, exact: true }), adresse).toHaveCount(1);
       }
-      // 0.8 em of the title: 26 to 42 px, and as little as 12 px on a long name, whose title is smaller;
-      // never a jump of the page.
-      expect(m.largeur, chemin).toBeGreaterThanOrEqual(12);
-      expect(m.largeur, chemin).toBeLessThanOrEqual(44);
+      mesures.push(m);
+    }
+    // At an equal size of title, the same logo, at the same place, at the same distance: from one page to the other.
+    const parTaille = new Map<number, Mesure[]>();
+    for (const m of mesures) {
+      const cle = Math.round(m.taille * 100);
+      parTaille.set(cle, [...(parTaille.get(cle) ?? []), m]);
+    }
+    for (const groupe of parTaille.values()) {
+      const [premier, ...autres] = groupe;
+      if (premier === undefined) continue;
+      for (const m of autres) {
+        const de = `${m.adresse} et ${premier.adresse} (titres de ${m.taille} px)`;
+        expect(Math.abs(m.largeur - premier.largeur), `taille du logo : ${de}`).toBeLessThan(TOLERANCE);
+        expect(Math.abs(m.haut - premier.haut), `place du logo : ${de}`).toBeLessThan(TOLERANCE);
+        expect(Math.abs(m.gauche - premier.gauche), `bord du logo : ${de}`).toBeLessThan(TOLERANCE);
+        expect(Math.abs(m.ecart - premier.ecart), `écart du logo : ${de}`).toBeLessThan(TOLERANCE);
+      }
     }
   });
 
   test(`logo (${code}) : l'arc ne prend l'accent que sur une page qui parle d'un fil hors de l'Union, et la page le dit en mots`, async ({
     page,
   }) => {
-    test.setTimeout(120_000);
-    const accent = await (async () => {
-      await page.goto(versLaPage("/"));
-      return page.evaluate(() => {
-        const el = document.createElement("i");
-        el.style.color = "var(--color-accent)";
-        document.body.append(el);
-        const c = getComputedStyle(el).color;
-        el.remove();
-        return c;
-      });
-    })();
-    for (const famille of HORS_UE) {
-      const chemin = versLaPage(famille);
-      await page.goto(chemin);
-      const m = await releverMarque(page);
-      // The Atlas's arc follows its own figure (« at least N % »): the accent only above zero.
-      if (famille === "/") {
-        const pourcent = Number((await page.locator("#atlas-chiffre").innerText()).match(/\d+/)?.[0] ?? "0");
-        if (pourcent === 0) {
-          expect(m.fil, chemin).toBeNull();
-          continue;
-        }
-      }
-      expect(m.fil, chemin).toBe("hors-ue");
-      expect(m.trait, chemin).toBe(accent);
-      // WCAG 2.2, 1.4.11: a graphical object needs 3:1 against its ground.
-      expect(m.contraste, chemin).toBeGreaterThanOrEqual(3);
-      // Never the colour alone: on every page but the Atlas (whose definition says it under the figure), a line says it.
-      if (famille !== "/") expect(m.mots, chemin).toEqual([mots.coque.filHorsUE]);
+    const adresses = [...new Set([...(await adressesDuSite(page.request)), ...HORS_UE, ...SANS_FIL_HORS_UE])];
+    test.setTimeout(30_000 + adresses.length * 4_000);
+    await page.goto(versLaPage("/"));
+    const accent = await page.evaluate(() => {
+      const el = document.createElement("i");
+      el.style.color = "var(--color-accent)";
+      document.body.append(el);
+      const c = getComputedStyle(el).color;
+      el.remove();
+      return c;
+    });
+    const pourcentDeLAtlas = Number((await page.locator("#atlas-chiffre").innerText()).match(/\d+/)?.[0] ?? "0");
+    const vus = new Map<string, Mesure>();
+    for (const adresse of adresses) {
+      await page.goto(versLaPage(adresse));
+      vus.set(adresse, await mesurer(page, adresse));
     }
-    for (const famille of SANS_FIL_HORS_UE) {
-      const chemin = versLaPage(famille);
-      await page.goto(chemin);
-      const m = await releverMarque(page);
-      expect(m.fil, chemin).toBeNull();
-      expect(m.trait, chemin).toBe(m.couleurDuTexte);
-      expect(m.mots, chemin).toEqual([]);
+    for (const [adresse, m] of vus) {
+      if (m.fil === "hors-ue") {
+        expect(m.trait, adresse).toBe(accent);
+        // WCAG 2.2, 1.4.11: a graphical object needs 3:1 against its ground.
+        expect(m.contraste, adresse).toBeGreaterThanOrEqual(3);
+        // Never the colour alone: on every page but the Atlas (whose definition says it under the figure), a line says it.
+        if (adresse !== "/") expect(m.mots, adresse).toEqual([mots.coque.filHorsUE]);
+      } else {
+        // Everywhere else the logo is the colour of the text, whole, and the page says nothing of a thread outside the Union.
+        expect(m.fil, adresse).toBeNull();
+        expect(m.trait, adresse).toBe(m.couleurDuTexte);
+        expect(m.mots, adresse).toEqual([]);
+      }
+    }
+    for (const adresse of HORS_UE) {
+      // The Atlas's arc follows its own figure (« at least N % »): the accent only above zero.
+      const attendu = adresse === "/" && pourcentDeLAtlas === 0 ? null : "hors-ue";
+      expect(vus.get(adresse)?.fil ?? null, adresse).toBe(attendu);
+    }
+    for (const adresse of SANS_FIL_HORS_UE) {
+      expect(vus.has(adresse), `${adresse} : une adresse à lire`).toBe(true);
+      expect(vus.get(adresse)?.fil ?? null, adresse).toBeNull();
     }
   });
 
-  test(`logo (${code}) : le signe de l'en-tête et du pied reste de la couleur du texte, celui de la page introuvable est le dessin fidèle`, async ({
+  test(`logo (${code}) : un titre sur deux lignes repart sous le texte, jamais sous le logo, à 360 px`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const adresse of [
+      "/",
+      "/a-propos",
+      "/qualite",
+      "/pays/etats-unis",
+      "/societes/hebergeur-fr",
+      "/ministeres/ministere-de-l-exemple",
+      "/regions/53-bretagne",
+      "/page-qui-n-existe-pas",
+    ]) {
+      await page.goto(versLaPage(adresse));
+      // A name that needs two lines at this width, then one that needs more.
+      for (const nom of [
+        "Un titre de cinquante caracteres, ni plus ni moins",
+        "Un nom de quatre-vingts signes environ, bien plus long que la ligne, et encore un peu plus",
+      ]) {
+        await page.evaluate((texte) => {
+          const boite = document.querySelector("main [data-titre-page] > span");
+          if (boite) boite.textContent = texte;
+        }, nom);
+        const m = await mesurer(page, adresse);
+        verifierLeTitre(m);
+        expect(m.lignes.length, `${adresse} : « ${nom} » tient sur plusieurs lignes à 360 px`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  test(`logo (${code}) : le plus long des noms garde sa règle, le logo dans le texte, à la même place et au même écart`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(versLaPage("/ministeres/ministere-de-l-exemple"));
+    await page.evaluate(() => {
+      const titre = document.querySelector("main [data-titre-page]");
+      const boite = titre?.querySelector(":scope > span");
+      if (!titre || !boite) throw new Error("pas de titre");
+      boite.textContent =
+        "Ministère de la Transition écologique, de la Biodiversité et des Négociations internationales sur le Climat et la Nature";
+      titre.className = "titre-page titre-marque titre-immense";
+    });
+    const m = await mesurer(page, "ministère au nom de plus de cent caractères");
+    verifierLeTitre(m);
+    expect(m.taille, "le titre le plus petit du téléphone").toBe(16);
+    expect(m.lignes.length, "trois lignes au plus").toBeLessThanOrEqual(3);
+  });
+
+  test(`logo (${code}) : le signe de l'en-tête et du pied reste de la couleur du texte`, async ({ page }) => {
     await page.goto(versLaPage("/methode"));
     const petit = formesDuLogo(LOGO_PETIT).arc;
     for (const [lieu, taille] of [
@@ -174,14 +339,23 @@ for (const [code, mots, versLaPage] of [
     }
     // The link home keeps its name, whatever the mark beside the word.
     await expect(page.locator(".entete .logo")).toHaveAttribute("aria-label", mots.coque.logo);
-    // The not-found page: the faithful drawing at 72 px, above the code.
-    const reponse = await page.goto(versLaPage("/page-qui-n-existe-pas"));
-    expect(reponse?.status()).toBe(404);
-    const grand = page.locator("main .signe-introuvable");
-    await expect(grand).toHaveAttribute("width", "72");
-    await expect(grand.locator(".signe-arc")).toHaveAttribute("d", formesDuLogo(LOGO_FIDELE).arc);
   });
 }
+
+test("logo : chaque route de page a une adresse dans la liste, en français comme en anglais", async ({ page }) => {
+  const routes = routesDesPages();
+  // The two languages have the same pages.
+  expect(routes.en, "les routes anglaises sont les routes françaises").toEqual(routes.fr);
+  expect(routes.fr.length).toBeGreaterThan(20);
+  const reconnues: string[] = [];
+  for (const adresse of await adressesDuSite(page.request)) {
+    if ((await page.request.get(adresse)).status() === 200) reconnues.push(adresse);
+  }
+  // A route no address of the list reaches is a family of pages the logo test would not read: add its address to the list.
+  expect(routesNonCouvertes(reconnues, routes.fr), "routes sans adresse dans la liste").toEqual([]);
+  expect(routeDe("/ministeres/comparer", routes.fr)).toBe("/ministeres/comparer");
+  expect(routeDe("/ministeres/ministere-de-l-exemple", routes.fr)).toBe("/ministeres/[slug]");
+});
 
 test("logo : la page se lit comme avant, le titre garde son nom et rien ne bouge au chargement", async ({ page }) => {
   // The marks are in the page's own HTML (no image, no request, no script): the same markup before and after hydration.
@@ -197,8 +371,10 @@ test("logo : la page se lit comme avant, le titre garde son nom et rien ne bouge
     }).observe({ type: "layout-shift", buffered: true });
     (window as unknown as { __decalage: number }).__decalage = 0;
   });
-  await page.goto("/pays/etats-unis");
-  await page.waitForLoadState("load");
-  const decalages = await page.evaluate(() => (window as unknown as { __decalage: number }).__decalage);
-  expect(decalages).toBeLessThan(0.02);
+  for (const adresse of ["/pays/etats-unis", "/a-propos", "/qualite", "/page-qui-n-existe-pas"]) {
+    await page.goto(adresse);
+    await page.waitForLoadState("load");
+    const decalages = await page.evaluate(() => (window as unknown as { __decalage: number }).__decalage);
+    expect(decalages, adresse).toBeLessThan(0.02);
+  }
 });
