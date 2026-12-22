@@ -98,7 +98,9 @@ describe("the supply chain of the workflows", () => {
 
   it("attests the day's open files in a job of its own, which can only sign and keep the attestation", () => {
     const attester = tache(lire("collecte.yml"), "attester");
-    expect(attester).toMatch(/needs: publier\n {4}if: needs\.publier\.result == 'success'\n/);
+    expect(attester).toMatch(
+      /needs: publier\n(?: {4}#[^\n]*\n)* {4}if: "!cancelled\(\) && needs\.publier\.result == 'success'[^\n]*\n/,
+    );
     expect(attester).toMatch(
       /permissions:\n {6}id-token: write # [^\n]+\n {6}attestations: write # [^\n]+\n {4}steps:/,
     );

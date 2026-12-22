@@ -27,6 +27,10 @@ on:
         type: choice
         options: [aucun, disjoncteur]
         default: aucun
+      republier:
+        description: "Vide : la collecte du jour. Le numéro d'une exécution de cette collecte, sur main : le jour qu'elle a assemblé sans réserve et que sa publication n'a pas publié est publié, sans rien mesurer"
+        type: string
+        default: ""
   pull_request:
     paths:
       - "pipeline/**"
@@ -42,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: collecte-${{ github.event_name == 'pull_request' && github.ref || 'quotidienne' }}
+  group: collecte-${{ github.event_name == 'pull_request' && github.ref || (github.event_name == 'workflow_dispatch' && inputs.republier != '' && 'republication' || 'quotidienne') }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -80,6 +84,7 @@ jobs:
           REPO: ${{ github.repository }}
           DATE: ${{ steps.date.outputs.date }}
           SHA: ${{ github.sha }}
+          REPUBLIER: ${{ github.event_name == 'workflow_dispatch' && inputs.republier || '' }}
         run: |
           # The published day. Not found (HTTP 404: no data branch yet, the first day) reads as none; any other error
           # stops here: it is never read as « not done », which would measure the day twice and replace its journal.
@@ -156,7 +161,8 @@ jobs:
             if [ "$(date -u +%H%M)" -ge 1830 ]; then nouvelle=false; fi
           fi
           echo "reprise1=$reprise1" >> "$GITHUB_OUTPUT"
-          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
+          # A run that only publishes again the day of an earlier run (the input « republier ») measures nothing.
+          if [ "$ESSAI" != "true" ] && { [ "$publie" = "$DATE" ] || [ "${gardees:-0}" -gt 0 ] || [ "$nouvelle" != "true" ] || [ -n "$REPUBLIER" ]; }; then echo "faite=true"; else echo "faite=false"; fi >> "$GITHUB_OUTPUT"
 
   # The measurement, in jobs of one run that follow one another (a collection that approaches 3 hours is
   # split; day 3 took 216 minutes): each half of the list is measured in its own job, never two at once (the load on
@@ -752,23 +758,61 @@ jobs:
 
   publier:
     needs: [jour, assembler]
-    if: needs.assembler.outputs.publiable == 'true' && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')
+    # A status function is needed here: a skip upstream reaches every job that follows it in the chain, whatever the jobs
+    # between them say. With the first half kept (the resumption), « mesurer-1 » is skipped; the assembly runs anyway
+    # (its always()), and a plain condition here would skip the publication of a day whose guards are all green.
+    # Or the day of an earlier run, published again (the input « republier »): its assembly is not this run's.
+    if: "!cancelled() && needs.jour.result == 'success' && ((needs.assembler.result == 'success' && needs.assembler.outputs.publiable == 'true') || (github.event_name == 'workflow_dispatch' && inputs.republier != '')) && github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.essai != 'aucun')"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write # pushes the day to « donnees » and refreshes the Release donnees-courant
+      actions: read # reads another run and its artifact, for the input « republier » only
     # The local directory's publication (annuaire.yml) is in the same group: one writer of « donnees » at a time.
     concurrency:
       group: donnees-ecriture
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
-      DATE: ${{ needs.jour.outputs.date }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      # The day of an earlier run, published again (the input « republier »): only a finished, green run of this very
+      # workflow, on « main », started by the schedule or by hand; never a trial (a pull request's run is never from
+      # « main », and a manual trial's day is never publishable: the circuit breaker is set off on purpose).
+      - if: github.event_name == 'workflow_dispatch' && inputs.republier != ''
+        env:
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ inputs.republier }}
+        run: |
+          case "$NUMERO" in '' | *[!0-9]*) echo "republier : un numéro d'exécution, des chiffres seulement." >&2; exit 1 ;; esac
+          lu=$(gh api "repos/$REPO/actions/runs/$NUMERO" --jq '[(.path | split("@")[0]), .head_branch, .event, .status, .conclusion] | join(" ")')
+          case "$lu" in
+            ".github/workflows/collecte.yml main schedule completed success" | ".github/workflows/collecte.yml main workflow_dispatch completed success") ;;
+            *) echo "republier : l'exécution $NUMERO n'est pas une exécution terminée et verte de la collecte sur main." >&2; exit 1 ;;
+          esac
+      - if: github.event_name != 'workflow_dispatch' || inputs.republier == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: collecte
           path: collecte
+      - if: github.event_name == 'workflow_dispatch' && inputs.republier != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: collecte
+          path: collecte
+          run-id: ${{ inputs.republier }}
+          github-token: ${{ github.token }}
+      # What the other run assembled is checked again here: its report says the day is publishable (every guard green), and
+      # the state to publish is of the same day.
+      - if: github.event_name == 'workflow_dispatch' && inputs.republier != ''
+        run: |
+          if [ "$(jq -r '.publiable' collecte/rapport.json)" != "true" ]; then
+            echo "republier : le jour de l'exécution n'est pas publiable ; rien n'est publié." >&2
+            exit 1
+          fi
+          if [ "$(jq -r '.date' collecte/rapport.json)" != "$(jq -r '.date' collecte/sortie/etat.json)" ]; then
+            echo "republier : le rapport et l'état ne sont pas du même jour ; rien n'est publié." >&2
+            exit 1
+          fi
       # The only job that keeps a token in .git/config: it writes the « donnees » branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -798,9 +842,9 @@ jobs:
           fi
           # A late re-run never publishes an older day over a newer one, nor the same day twice (that day's journal would
           # be replaced): the day of the artifact must be newer than the published one.
+          du_jour=$(jq -r '.date' ../collecte/sortie/etat.json)
           if [ "$premier" = false ]; then
             publie=$(jq -r '.date // ""' etat.json 2> /dev/null || true)
-            du_jour=$(jq -r '.date' ../collecte/sortie/etat.json)
             if [ -n "$publie" ] && [[ "$du_jour" < "$publie" ]]; then
               echo "publication : le jour $du_jour est plus ancien que le jour publié ($publie) ; rien n'est publié." >&2
               exit 1
@@ -824,7 +868,7 @@ jobs:
             echo "publication : le jour $du_jour est déjà publié, avec un autre contenu ; rien n'est publié." >&2
             exit 1
           fi
-          git commit -q -m "donnees : collecte du $DATE"
+          git commit -q -m "donnees : collecte du $du_jour"
           if [ "$premier" = true ]; then revs="HEAD"; else revs=$'HEAD\n^HEAD~1'; fi
           octets=$(printf '%s\n' "$revs" | git pack-objects --revs --thin --stdout -q | wc -c)
           git push -q origin donnees
@@ -871,7 +915,9 @@ jobs:
   # sits beside the one that writes « donnees ». A failed attestation leaves the published day as it is.
   attester:
     needs: publier
-    if: needs.publier.result == 'success'
+    # A status function (see « publier »). Never for a day published again from another run: the attestation would say
+    # these files were built by this run.
+    if: "!cancelled() && needs.publier.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.republier == '')"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -890,7 +936,7 @@ jobs:
   # new one, with its e-mail.
   debloquer:
     needs: publier
-    if: needs.publier.result == 'success'
+    if: "!cancelled() && needs.publier.result == 'success'" # a status function: see « publier »
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

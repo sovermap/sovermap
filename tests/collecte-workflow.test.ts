@@ -124,6 +124,67 @@ describe("the collection's workflow", () => {
     expect(workflow).not.toContain("needs.mesurer.");
   });
 
+  it("publishes a day whose first half was kept: a skip upstream reaches every job after it, unless a status function says otherwise", () => {
+    // With the first half kept (the resumption), « mesurer-1 » is skipped. The assembly runs anyway (always()), but a job
+    // after it, with a plain condition, is skipped with the chain: the day, all guards green, was never published
+    // (22/12/2026). Each job of the chain after the assembly names a status function and the exact results it needs.
+    const publier = tache("publier");
+    expect(publier).toContain("if: \"!cancelled() && needs.jour.result == 'success'");
+    expect(publier).toContain("needs.assembler.result == 'success' && needs.assembler.outputs.publiable == 'true'");
+    expect(tache("debloquer")).toContain("if: \"!cancelled() && needs.publier.result == 'success'\"");
+    expect(tache("attester")).toContain("if: \"!cancelled() && needs.publier.result == 'success' && (");
+    // No job after the measurement keeps a plain « if » (without always() or !cancelled()) while an ancestor of it can be
+    // skipped: the ones that start from the assembly or from the publication.
+    const apres = ["publier", "attester", "debloquer", "second-avis", "alerter"];
+    for (const nom of apres) {
+      const texte = tache(nom);
+      const condition = /\n {4}if: (?:>-\n(?: {6}[^\n]*\n?)+|[^\n]*)/.exec(texte)?.[0] ?? "";
+      expect(condition, nom).toMatch(/always\(\)|!cancelled\(\)/);
+    }
+  });
+
+  it("publishes again the day another run assembled, after checking that run and its report, and never attests it", () => {
+    // The input « republier »: a day whose guards were all green but whose publication was skipped (22/12/2026) is
+    // published from the artifact of the run that assembled it, without measuring anything.
+    const texte = workflow;
+    expect(texte).toMatch(/\n {6}republier:\n {8}description: [^\n]+\n {8}type: string\n {8}default: ""\n/);
+    // It never reaches a script as text: a number in the environment, checked to be digits, then read through GitHub's API.
+    for (const bloc of texte.split("\n      - ")) {
+      if (bloc.includes("run: |")) expect(bloc.slice(bloc.indexOf("run: |"))).not.toContain("${{ inputs.republier }}");
+    }
+    // The day is « done » (nothing is measured), and the publication takes it.
+    const jour = tache("jour");
+    expect(jour).toContain("REPUBLIER: ${{ github.event_name == 'workflow_dispatch' && inputs.republier || '' }}");
+    expect(jour).toContain('|| [ -n "$REPUBLIER" ]; }; then echo "faite=true"');
+    const publier = tache("publier");
+    expect(publier).toContain("(github.event_name == 'workflow_dispatch' && inputs.republier != '')");
+    expect(publier).toContain("actions: read");
+    expect(publier).toContain("NUMERO: ${{ inputs.republier }}");
+    expect(publier).toContain("case \"$NUMERO\" in '' | *[!0-9]*)");
+    // The path of a run may carry the ref it ran on (« path@ref »): only the path is compared.
+    expect(publier).toContain('(.path | split("@")[0])');
+    expect(publier).toContain('".github/workflows/collecte.yml main schedule completed success"');
+    expect(publier).toContain('".github/workflows/collecte.yml main workflow_dispatch completed success"');
+    expect(publier).toContain("run-id: ${{ inputs.republier }}");
+    expect(publier).toContain("github-token: ${{ github.token }}");
+    // The other run's report is read again: publishable, and of the same day as the state.
+    expect(publier).toContain("jq -r '.publiable' collecte/rapport.json");
+    expect(publier).toContain("jq -r '.date' collecte/sortie/etat.json");
+    // The message of the commit names the day of the state, not the day of the run.
+    expect(publier).toContain('git commit -q -m "donnees : collecte du $du_jour"');
+    expect(publier).not.toContain("DATE:");
+    // A republication has a group of its own: it never replaces the day's next start waiting in « quotidienne » (it
+    // writes « donnees » one at a time anyway: the group of the publication).
+    expect(texte).toContain(
+      "(github.event_name == 'workflow_dispatch' && inputs.republier != '' && 'republication' || 'quotidienne')",
+    );
+    // A day built by another run is never attested as built by this one.
+    expect(tache("attester")).toContain("(github.event_name != 'workflow_dispatch' || inputs.republier == '')");
+    // Only the republication reads another run: the ordinary download has no run number.
+    expect(publier.match(/run-id:/g)).toHaveLength(1);
+    expect(texte.match(/inputs\.republier/g)?.length).toBeGreaterThan(5);
+  });
+
   it("never reads an error of GitHub's API as « today is not done » (the day would be measured twice)", () => {
     const jour = tache("jour");
     expect(jour).toContain('grep -q "HTTP 404"');
