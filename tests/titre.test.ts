@@ -40,11 +40,14 @@ describe("the class of a page's title", () => {
 
   it("is applied by every page whose title is a long name, with the string the page shows", () => {
     // The seven families whose name comes from the data (a ministry, a company, a group of communes, a commune, a department, a
-    // region, a country): each calls classeDeTitre on its h1 (a page that forgot it would keep six giant lines).
+    // region, a country): each gives its name to TitrePage as `mesure`, which calls classeDeTitre (a page that forgot it
+    // would keep six giant lines), and TitrePage does call it.
     for (const page of ["Ministere", "Societe", "Groupement", "Commune", "Departement", "Region", "Pays"]) {
       const source = readFileSync(`components/pages/${page}.tsx`, "utf8");
-      expect(source, page).toMatch(/import \{ classeDeTitre \} from "@\/lib\/titre"/);
-      expect(source, page).toMatch(/className=\{\`titre-page[^`]*\$\{classeDeTitre\(/);
+      expect(source, page).toMatch(/<TitrePage[^>]*\bmesure=\{/);
     }
+    const composant = readFileSync("components/coque/TitrePage.tsx", "utf8");
+    expect(composant).toMatch(/import \{ classeDeTitre \} from "@\/lib\/titre"/);
+    expect(composant).toMatch(/\$\{classe\} titre-marque\$\{mesure === undefined \? "" : classeDeTitre\(mesure\)\}/);
   });
 });
