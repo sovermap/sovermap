@@ -161,6 +161,8 @@ describe("the collection's workflow", () => {
     expect(publier).toContain("actions: read");
     expect(publier).toContain("NUMERO: ${{ inputs.republier }}");
     expect(publier).toContain("case \"$NUMERO\" in '' | *[!0-9]*)");
+    // The path of a run may carry the ref it ran on (« path@ref »): only the path is compared.
+    expect(publier).toContain('(.path | split("@")[0])');
     expect(publier).toContain('".github/workflows/collecte.yml main schedule completed success"');
     expect(publier).toContain('".github/workflows/collecte.yml main workflow_dispatch completed success"');
     expect(publier).toContain("run-id: ${{ inputs.republier }}");
@@ -171,6 +173,11 @@ describe("the collection's workflow", () => {
     // The message of the commit names the day of the state, not the day of the run.
     expect(publier).toContain('git commit -q -m "donnees : collecte du $du_jour"');
     expect(publier).not.toContain("DATE:");
+    // A republication has a group of its own: it never replaces the day's next start waiting in « quotidienne » (it
+    // writes « donnees » one at a time anyway: the group of the publication).
+    expect(texte).toContain(
+      "(github.event_name == 'workflow_dispatch' && inputs.republier != '' && 'republication' || 'quotidienne')",
+    );
     // A day built by another run is never attested as built by this one.
     expect(tache("attester")).toContain("(github.event_name != 'workflow_dispatch' || inputs.republier == '')");
     // Only the republication reads another run: the ordinary download has no run number.

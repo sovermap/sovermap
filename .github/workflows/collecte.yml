@@ -46,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: collecte-${{ github.event_name == 'pull_request' && github.ref || 'quotidienne' }}
+  group: collecte-${{ github.event_name == 'pull_request' && github.ref || (github.event_name == 'workflow_dispatch' && inputs.republier != '' && 'republication' || 'quotidienne') }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -784,7 +784,7 @@ jobs:
           NUMERO: ${{ inputs.republier }}
         run: |
           case "$NUMERO" in '' | *[!0-9]*) echo "republier : un numéro d'exécution, des chiffres seulement." >&2; exit 1 ;; esac
-          lu=$(gh api "repos/$REPO/actions/runs/$NUMERO" --jq '[.path, .head_branch, .event, .status, .conclusion] | join(" ")')
+          lu=$(gh api "repos/$REPO/actions/runs/$NUMERO" --jq '[(.path | split("@")[0]), .head_branch, .event, .status, .conclusion] | join(" ")')
           case "$lu" in
             ".github/workflows/collecte.yml main schedule completed success" | ".github/workflows/collecte.yml main workflow_dispatch completed success") ;;
             *) echo "republier : l'exécution $NUMERO n'est pas une exécution terminée et verte de la collecte sur main." >&2; exit 1 ;;
