@@ -1,8 +1,7 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 22/12/2026 : le logo à gauche du titre de chaque page. Parmi les pages comparées, seule la page Qualité n’avait pas son logo ;
-# les cinq autres (l’accueil, les données, les ministères, les sociétés, la radiographie) ne changent pas, à la tolérance de la
-# comparaison près. Mesuré contre main, build local de production, 1280 et 360 px, français et anglais.
-/qualite
-/en/qualite
+# 23/12/2026 : le paragraphe d’accueil arrive d’un seul tenant, au lieu de cinq morceaux de texte que des commentaires séparent.
+# Mêmes mots, mêmes lignes, même hauteur ; Firefox arrondit autrement les espaces d’une ligne justifiée (moins d’un demi-pixel,
+# 119 pixels de lissage à 1280 px, invisibles à l’œil). Les trois autres images de cette page sont pareilles à celles de main.
+/en
