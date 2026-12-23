@@ -797,7 +797,7 @@ function memesReponses(a: EnregistrementNom, b: EnregistrementNom): boolean {
 
 /**
  * Counted site by site, never as a difference of two totals: a site that moved, fell silent, came back, entered the list or
- * left it, or whose company changed hands, is not the proofs' doing, and is not counted.
+ * left it, or whose retained seat came into the EU or left it, is not the proofs' doing, and is not counted.
  */
 export function parLesPreuves(avant: Etat, apres: Etat): ParLesPreuves {
   const compte: ParLesPreuves = { gagnes: 0, perdus: 0 };
@@ -813,8 +813,8 @@ export function parLesPreuves(avant: Etat, apres: Etat): ParLesPreuves {
 }
 
 /**
- * One day of the figures' history: its date, its method, whether its rules changed, and its four figures. On a day of new
- * rules, what the proofs alone made of the headline figure is counted beside it (`parLesPreuves`).
+ * One day of the figures' history: its date, its method, whether its rules changed, and its four figures, with what the
+ * proofs alone made of the headline figure since the day published before (`parLesPreuves`).
  */
 export type JourHistorique = {
   date: string;

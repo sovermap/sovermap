@@ -42,8 +42,10 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const societes = indexLu === null ? new Map() : indexLu.statut === "ok" ? lireIndexSocietes(indexLu.donnees) : null;
   if (societes === null) indisponible();
   const raison = sansListe(jour);
-  // A day of new rules says what the proofs alone made of the home page's figure.
-  const preuves = jour.reglesChangees ? (await phrasesDesPreuves(langue)).get(date) : undefined;
+  // What the proofs alone made of the home page's figure that day.
+  const phrases = await phrasesDesPreuves(langue);
+  if (phrases === "indisponible") indisponible();
+  const preuves = phrases.get(date);
   return (
     <Coque
       langue={langue}

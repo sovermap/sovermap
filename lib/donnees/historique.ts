@@ -16,7 +16,7 @@ export type JourPublie = {
   chiffreTitre: FigureJour;
   /** True for a day replayed with the rules of today (K.2), never written by the collection itself. */
   rejoue?: true;
-  /** On a day of new rules: the sites that the proofs alone took into the figure, and out of it (pipeline/publication.ts). */
+  /** The sites that the proofs alone took into the figure that day, and out of it (pipeline/publication.ts). */
   parLesPreuves?: { gagnes: number; perdus: number };
 };
 
@@ -120,16 +120,16 @@ export function lireSerie(valeur: unknown): Serie {
   return { jours, ecartes, autres };
 }
 
-/** A day when the proofs moved the figure: the one published before it, its own, and how many sites more, or fewer. */
+/** A day when the proofs moved the figure: the one published before it, its own, and the sites that came in less those that left. */
 export type EffetDesPreuves = { date: string; avant: number; apres: number; sites: number };
 
 /** The proofs' part of a move is said from this many points on: four sites of the State's list. */
 const EFFET_MIN = 0.2;
 
 /**
- * The days when the proofs moved the figure, in date order. The collection counts, on a day of new rules, the sites whose
- * answers did not change and whose level of proof did (`parLesPreuves`). They are said to be the cause only when they
- * make at least half of the difference between the two published figures.
+ * The days when the proofs moved the figure, in date order. The collection counts the sites whose answers did not change
+ * and whose level of proof did (`parLesPreuves`). They are said to be the main cause when they make at least half of the
+ * difference between the two published figures.
  */
 export function effetsDesPreuves(valeur: unknown): EffetDesPreuves[] {
   const jours = lireHistorique(valeur);

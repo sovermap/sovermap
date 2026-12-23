@@ -31,7 +31,9 @@ export async function fluxDuJournal(langue: Langue): Promise<Response> {
   const index = await lecteur.fichier("index/exploitants.json");
   const societes = index.statut === "ok" ? lireIndexSocietes(index.donnees) : null;
   if (societes === null) return reponseIndisponible();
-  return new Response(fluxAtom(origineDuSite(), jours, langue, societes, await phrasesDesPreuves(langue)), {
+  const preuves = await phrasesDesPreuves(langue);
+  if (preuves === "indisponible") return reponseIndisponible();
+  return new Response(fluxAtom(origineDuSite(), jours, langue, societes, preuves), {
     headers: {
       "Content-Type": "application/atom+xml; charset=utf-8",
       "Cache-Control": CACHE_PLANS,

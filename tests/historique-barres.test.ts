@@ -112,8 +112,8 @@ describe("HistoriqueBarres", () => {
     const de = (langue: "fr" | "en") =>
       texte(renderToStaticMarkup(HistoriqueBarres({ serie: { ...serie, rejoues }, effets, langue })));
     const phrases = [
-      "Le 2 décembre 2026, le chiffre de l’accueil est monté de 9,1 % à 10,7 %, parce que 24 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
-      "Le 4 décembre 2026, le chiffre de l’accueil a baissé de 10,7 % à 10,5 %, parce que quatre sites ne sont plus confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
+      "Le 2 décembre 2026, le chiffre de l’accueil est monté de 9,1 % à 10,7 %, surtout parce que 24 sites de plus sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
+      "Le 4 décembre 2026, le chiffre de l’accueil a baissé de 10,7 % à 10,5 %, surtout parce que quatre sites de moins sont confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.",
       "Le 2 décembre 2026 a été recalculé",
     ];
     expect(de("fr")).toContain(phrases.slice(0, 2).join(""));
@@ -122,9 +122,11 @@ describe("HistoriqueBarres", () => {
     );
     expect(de("fr").match(/chiffre de l’accueil/g)).toHaveLength(2);
     expect(de("en")).toContain(
-      "On 2 December 2026, the home page’s figure rose from 9.1% to 10.7%, because 24 more sites are confirmed by two sources. None of these sites changed hosts.",
+      "On 2 December 2026, the home page’s figure rose from 9.1% to 10.7%, mainly because 24 more sites are confirmed by two sources. None of these sites changed hosts.",
     );
-    expect(de("en")).toContain("fell from 10.7% to 10.5%, because four sites are no longer confirmed by two sources.");
+    expect(de("en")).toContain(
+      "fell from 10.7% to 10.5%, mainly because four fewer sites are confirmed by two sources.",
+    );
   });
   it("la méthode de la phrase est celle du fichier publié, jamais un numéro écrit à la main", () => {
     const s041 = lireSerie({ jours: [jour("2026-12-05", 10.4, "0.4.1"), jour("2026-12-06", 10.3, "0.4.1")] });

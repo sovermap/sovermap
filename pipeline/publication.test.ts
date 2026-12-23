@@ -791,12 +791,12 @@ describe("the figures' history", () => {
     expect(h.jours[1]?.["chiffreTitre"]).toEqual({ perimetre: "État", auMoinsPourcent: 5.1, domaines: 1000 });
   });
 
-  it("keeps, on a day of new rules, the sites that the proofs alone moved", () => {
+  it("keeps, for each day, the sites that the proofs alone moved", () => {
     const preuves = { gagnes: 21, perdus: 2 };
     const publie = { historique: null, chiffres: figures(5.3), etat: { date: "2026-11-21", journal: {} } };
     const premier = lire(historique(publie, "2026-11-22", "0.2.2", true, figures(7.1), preuves));
     expect(premier.jours.map((j) => j["parLesPreuves"])).toEqual([undefined, preuves]);
-    // The next day's run reads it back and keeps it; a day without new rules has none, and a broken one is left out.
+    // The next day's run reads it back and keeps it; a day that does not count them has none, and a broken one is left out.
     const suivant = lire(
       historique({ historique: premier, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, figures(7.1)),
     );
