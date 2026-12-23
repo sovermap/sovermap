@@ -306,6 +306,7 @@ export function VueRadiographie({
         </Lien>
         <Lien
           href={chemin(langue, `/radiographie/${r.domaine}?mode=expert`)}
+          rel="nofollow"
           aria-current={expert ? "page" : undefined}
           defiler={false}
         >

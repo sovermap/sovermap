@@ -32,9 +32,9 @@
   ["M", { "className": "signe-titre", "forme": "petit", "taille": 34 }],
   ["p", { "className": "chapo" }],
   ["C"],
+  ["a", { "data-sans-defiler": "", "rel": "nofollow" }],
   ["Q"],
   ["a", { "aria-current": "page", "data-sans-defiler": "" }],
-  ["a", { "data-sans-defiler": "" }],
   ["a", { "href": "#couche-1" }],
   ["a", { "href": "#couche-2" }],
   ["a", { "href": "#couche-4" }],
@@ -80,7 +80,6 @@
   ["M", { "className": "signe-titre", "fil": "hors-ue", "forme": "petit", "taille": 34 }],
   ["p", { "className": "marque-fil hors-ue" }],
   ["ul", { "className": "liste-societes" }],
-  ["a", { "data-sans-defiler": "", "rel": "nofollow" }],
   ["h2", { "id": "titre-chaine" }],
   ["h2", { "id": "titre-domaines" }],
   ["section", { "aria-labelledby": "titre-chaine", "className": "releve" }],
@@ -120,6 +119,7 @@
   ["ol", { "className": "chaine" }],
   ["nav", { "aria-label": "View the domains", "className": "filtres-perimetre" }],
   ["nav", { "aria-label": "Voir les domaines", "className": "filtres-perimetre" }],
+  ["section", { "aria-labelledby": "titre-repartition", "className": "releve" }],
   ["table", { "aria-labelledby": "serveurs-phrase", "className": "releve-table serveurs-table" }],
   ["section", { "aria-labelledby": "comparer-premier-ministre", "className": "releve" }]
 ]

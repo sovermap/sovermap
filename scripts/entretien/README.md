@@ -17,6 +17,23 @@ Des outils qui resservent, lancés à la main depuis la racine du dépôt. Aucun
 | `poser-secret.mjs` | Poser un secret des réglages du dépôt par un tube, sans jamais l'afficher (le robot de GitHub l'écrit). `rotation` : la clé de l'application, lue dans son dossier sur ce PC, devient le secret `CLE_ROBOT` de l'environnement `rotation`. `vercel --fin aucune` (ou `--fin AAAA-MM-JJ`, une vraie date à venir) : le jeton copié dans le presse-papiers devient le secret `VERCEL_TOKEN` de l'environnement `production`, puis la variable des Actions `VERCEL_JETON_FIN` (« aucune » ou la date) est posée, puis le presse-papiers est vidé. Le drapeau est obligatoire : Vercel ne dit la fin d'un jeton d'équipe à personne, c'est donc la personne qui le dit ; un jeton fait avec « No Expiration » est « aucune ». Un jeton qui commence comme celui d'un autre service est refusé. Le contrôle mensuel lit la variable. | `node scripts/entretien/poser-secret.mjs vercel --fin aucune` |
 | `mots-fichiers.mjs` | Les contrôles de `scan:prive` sur un fichier qui va être publié ou envoyé (le texte d'une PR, un point, un journal, les fichiers d'une Release) : mots interdits (liste locale, jamais affichée), empreintes de l'ancien dépôt, chemins personnels, nom d'utilisateur Windows, adresses e-mail. `--donnees` pour un fichier de données. Ce qu'il ne sait pas lire à coup sûr (binaire, autre encodage, autre archive) est refusé. | `node scripts/entretien/mots-fichiers.mjs [--donnees] <fichier>…` |
 
+## Le poids des pages, et les deux fichiers que le site se prépare
+
+Une page préparée est gardée trois fois par l'hébergeur : son texte, les données de navigation, et les morceaux de ces données. Ce qui est pareil sur toutes les pages n'a donc pas à voyager avec chacune. Trois façons de faire, à garder quand une page change :
+
+- **la coque, l'en-tête, la tête du document et le fond des cartes** sont dessinés par le code du site (`components/coque/CoqueVue.tsx`, `components/entete/EnTete.tsx`, `components/design/Document.tsx`, `components/territoires/FondDeCarte.tsx`), à partir de quelques valeurs ; les pages et les mises en page restent des composants du serveur ;
+- **le contenu d'une page est plié** (`components/pli/`) : les formes qui reviennent partout sont dans une table commune, `components/pli/communs.json`, et la page n'écrit que ce qui lui est propre ;
+- **les liens sont de simples liens** (`components/texte/Lien.tsx`) : un seul écouteur, pour tout le document, en fait une navigation sans rechargement (`components/design/Clics.tsx`, `lib/clic.ts`). Ils marchent aussi sans aucun script.
+
+Le texte servi ne change pas : la page arrive entière, dessinée par le serveur.
+
+| Fichier | Quand le refaire | Commande |
+| --- | --- | --- |
+| `components/pli/communs.json` | Quand la forme de beaucoup de pages a changé. Une table ancienne coûte un peu de poids, jamais une erreur : la page écrit ce qui manque à la table. | mettre `[]` dans le fichier, `npm run build`, `npx tsx scripts/gabarits.ts`, `npx prettier --write components/pli/communs.json`, puis `npm run build` |
+| `lib/carte/cadres.json` et `lib/carte/contours.json` | Quand le fond de carte change, après `scripts/silhouette-metropole.ts`. | `npx tsx scripts/contours.ts` |
+
+Le poids de chaque famille de pages est tenu par `e2e-site/poids.spec.ts`.
+
 ## L'ordre habituel d'une préversion
 
 1. `preversion.mjs <branche>` : il affiche l'identifiant `dpl_…` ; l'adresse est dans `<dossier temporaire>/sovermap-preversion/adresse.txt`.
