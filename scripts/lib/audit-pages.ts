@@ -55,9 +55,13 @@ const DESCRIPTION = [50, 180] as const;
 const MOTEURS = ["Googlebot", "bingbot", "Applebot", "DuckDuckBot", "Qwantbot", "YandexBot"];
 
 const ENTITES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'", "#39": "'" };
-/** The text of a piece of HTML that React wrote: its few entities undone. */
+/** A piece of text that React wrote, its few entities undone. */
 const decode = (html: string): string => html.replace(/&(#?\w+);/g, (tout, nom: string) => ENTITES[nom] ?? tout);
-const sansBalises = (html: string): string => decode(html.replace(/<[^>]+>/g, ""));
+/** The text of a piece of HTML: what follows each of its tags. */
+const texteDe = (html: string): string => {
+  const [debut = "", ...morceaux] = html.split("<");
+  return decode([debut, ...morceaux.map((m) => m.slice(m.indexOf(">") + 1))].join(""));
+};
 /** A text without its spaces, whatever they are: the markup inside a sentence never hides it. */
 export const serre = (texte: string): string => texte.replace(/\s+/g, "");
 
@@ -69,12 +73,26 @@ function attributs(brut: string): ReadonlyMap<string, string> {
   return new Map([...brut.matchAll(ATTRIBUT)].map((m) => [(m[1] ?? "").toLowerCase(), decode(m[2] ?? "")]));
 }
 
+/** A page without its scripts and its styles, as React writes them: they are no part of what it says. */
+function sansCode(html: string): string {
+  const gardes: string[] = [];
+  let place = 0;
+  for (;;) {
+    const debuts = ["<script", "<style"].map((balise) => html.indexOf(balise, place)).filter((i) => i !== -1);
+    if (debuts.length === 0) return gardes.join("") + html.slice(place);
+    const debut = Math.min(...debuts);
+    gardes.push(html.slice(place, debut));
+    const fin = html.indexOf(html.startsWith("<script", debut) ? "</script>" : "</style>", debut);
+    if (fin === -1) return gardes.join("");
+    place = html.indexOf(">", fin) + 1;
+  }
+}
+
 export function lirePage(chemin: string, html: string): PageLue {
   const blocs = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(
     (m) => m[1] ?? "",
   );
-  // The scripts and the styles are no part of what a page says.
-  const net = html.replace(/<script[\s>][\s\S]*?<\/script>|<style[\s>][\s\S]*?<\/style>/g, "");
+  const net = sansCode(html);
   const finTete = net.indexOf("</head>");
   const tete = net.slice(0, finTete);
   const corps = net.slice(finTete);
@@ -113,10 +131,10 @@ export function lirePage(chemin: string, html: string): PageLue {
     ...page,
     titres: [...tete.matchAll(/<title[^>]*>([\s\S]*?)<\/title>/g)].map((m) => decode(m[1] ?? "")),
     carte,
-    grandsTitres: [...corps.matchAll(/<h1[\s>][\s\S]*?<\/h1>/g)].map((m) => sansBalises(m[0]).trim()),
+    grandsTitres: [...corps.matchAll(/<h1[\s>][\s\S]*?<\/h1>/g)].map((m) => texteDe(m[0]).trim()),
     blocs,
     ancres,
-    texte: serre(sansBalises(corps)),
+    texte: serre(texteDe(corps)),
   };
 }
 
@@ -171,7 +189,7 @@ function ecartsDesDonnees(p: PageLue, site: SiteConstruit): string[] {
       if (n["@type"] === "Question") {
         const reponse = noeuds(n["acceptedAnswer"])[0];
         for (const dit of [mot(n, "name"), reponse === undefined ? "" : mot(reponse, "text")])
-          if (dit === "" || !p.texte.includes(serre(sansBalises(dit))))
+          if (dit === "" || !p.texte.includes(serre(texteDe(dit))))
             ecarts.push(`ses données structurées disent « ${dit.slice(0, 60)}… », que la page ne montre pas`);
       }
     }
