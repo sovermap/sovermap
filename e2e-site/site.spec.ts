@@ -237,7 +237,7 @@ test("robots.txt : les moteurs lisent chaque page des plans, et aucune des famil
   const reponse = await request.get("/robots.txt");
   expect(reponse.status()).toBe(200);
   const texte = await reponse.text();
-  expect(ecartsRobots(texte)).toEqual([]);
+  expect(ecartsRobots(texte, await (await request.get("/plans/radiographies.xml")).text())).toEqual([]);
   const peutLire = lecteurDeRobots(texte);
   const adresses = (
     await Promise.all(["/plans/pages.xml", "/plans/radiographies.xml"].map(async (p) => (await request.get(p)).text()))

@@ -75,16 +75,23 @@ export const CHEMINS_SANS_IA: readonly string[] = ["/mentions-legales", "/en/men
 export const CHEMINS_INTERNES: readonly string[] = ["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"];
 
 /**
+ * The rules that aim at a key of the query, the first one or a later one, and at no key that only ends like it
+ * (« landing_page » is not « page »); « * » is any run of characters, « ? » is itself (RFC 9309, § 2.2.3).
+ */
+const adressesAvecCle = (debut: string, cle: string): string[] => [`${debut}?${cle}=`, `${debut}?*&${cle}=`];
+
+/**
  * The families of pages that no index holds and that a robot which gathers pages has no use for: the communes, the
  * groups of communes, the pairs of ministries, the days of the journal; then the views of a page that a key of its
- * address asks for (lib/vues.ts, VUES; « * » and « ? » as in RFC 9309, § 2.2.3). Tens of thousands of pages on a few
- * patterns, all « noindex » since the first day, most of them computed when they are asked for: a robot that reads them
- * spends its visit, and the site's computing time, on pages it must then forget. A page closed here is no longer read, so
- * its « noindex » is not either: a family enters this list only when no index holds a page of it (docs/referencement.md, § 3).
+ * address asks for (lib/vues.ts, VUES). Tens of thousands of pages on a few patterns, most of them computed when they are
+ * asked for: a robot that reads them spends its visit, and the site's computing time, on pages it must then forget. All
+ * are « noindex » since the first day, but for the Expert view of a radiography of the State, which names the simple view
+ * as its canonical address. A page closed here is no longer read, so neither its « noindex » nor its canonical address
+ * is: a family enters this list only when no index holds a page of it (docs/referencement.md, § 3).
  */
 export const CHEMINS_HORS_PARCOURS: readonly string[] = [
   ...["/communes/", "/groupements/", "/ministeres/comparer/", "/journal/2"].flatMap((c) => [c, `/en${c}`]),
-  ...["mode", "perimetre", "page"].map((cle) => `/*?*${cle}=`),
+  ...["mode", "perimetre", "page"].flatMap((cle) => adressesAvecCle("/*", cle)),
 ];
 
 /**
@@ -95,13 +102,21 @@ export const CHEMINS_SANS_ENTRAINEMENT: readonly string[] = ["/radiographie/", "
 
 /**
  * What the robots that gather pages may read of the radiographies: those of the State's sites, the only ones ever offered
- * to an index. Those that end in « .gouv.fr » in one line, each of the others by its name, in both languages (the longest
- * rule wins: RFC 9309, § 2.2.2). `autres`: the State's domains of the day that do not end in « .gouv.fr ».
+ * to an index. Those that end in « .gouv.fr » by a few patterns, which also hold for the address that a link carries with
+ * a key of its own (« ?utm_source=… ») or a last slash; each of the others by its name, one line for both languages, for
+ * its exact address only (the longest rule wins: RFC 9309, § 2.2.2). That line also holds for the page's internal
+ * addresses (CHEMINS_INTERNES), which answer a redirect to it. `autres`: the State's domains of the day that do not end
+ * in « .gouv.fr ».
  */
 export const radiographiesPermises = (autres: readonly string[]): string[] => [
-  ...CHEMINS_SANS_ENTRAINEMENT.map((c) => `${c}*.gouv.fr$`),
+  ...CHEMINS_SANS_ENTRAINEMENT.flatMap((c) => ["$", "/$", "?"].map((fin) => `${c}*.gouv.fr${fin}`)),
   ...[...autres].sort().map((domaine) => `/*radiographie/${domaine}$`),
 ];
+
+/** The Expert view of those that end in « .gouv.fr »: longer rules than the ones that let their query through. */
+const VUES_EXPERT_DE_L_ETAT: readonly string[] = CHEMINS_SANS_ENTRAINEMENT.flatMap((c) =>
+  adressesAvecCle(`${c}*.gouv.fr`, "mode"),
+);
 
 /**
  * The policy of robots.txt for the robots it names, group by group: the tokens of a group, and the paths its robots never
@@ -118,7 +133,13 @@ export const POLITIQUE_ROBOTS: readonly {
   },
   {
     jetons: ROBOTS_RECHERCHE_IA,
-    chemins: [...CHEMINS_SANS_ENTRAINEMENT, ...CHEMINS_HORS_PARCOURS, ...CHEMINS_SANS_IA, ...CHEMINS_INTERNES],
+    chemins: [
+      ...CHEMINS_SANS_ENTRAINEMENT,
+      ...VUES_EXPERT_DE_L_ETAT,
+      ...CHEMINS_HORS_PARCOURS,
+      ...CHEMINS_SANS_IA,
+      ...CHEMINS_INTERNES,
+    ],
     etat: true,
   },
   { jetons: ROBOTS_A_LA_DEMANDE, chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
@@ -127,6 +148,7 @@ export const POLITIQUE_ROBOTS: readonly {
 /** Any other robot, the search engines first: the same as an assistant's search, and the legal notices, to read their « noindex ». */
 export const CHEMINS_FERMES_A_TOUS: readonly string[] = [
   ...CHEMINS_SANS_ENTRAINEMENT,
+  ...VUES_EXPERT_DE_L_ETAT,
   ...CHEMINS_HORS_PARCOURS,
   ...CHEMINS_INTERNES,
 ];

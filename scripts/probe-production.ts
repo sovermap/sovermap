@@ -172,7 +172,8 @@ async function main() {
     // The robots policy (lib/robots-ia.ts), each rule in its own group, and the pages an index may hold open to the engines.
     const robots = await get(`${origin}/robots.txt`);
     if (robots.status !== 200) problems.push(`robots.txt répond ${robots.status}`);
-    problems.push(...ecartsRobots(robots.text));
+    const plan = await get(`${origin}/plans/radiographies.xml`);
+    problems.push(...ecartsRobots(robots.text, plan.text));
   }
 
   // 4. The closed production door, at every address of its list.

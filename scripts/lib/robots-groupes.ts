@@ -1,7 +1,12 @@
 // The groups of a robots.txt (RFC 9309, § 2.1 and 2.2): one or more user-agent lines, then the rules they share. A
 // robot follows only the group that names it, or the « * » group: a rule counts only in its own group. Pure.
 
-import { CHEMINS_FERMES_A_TOUS, POLITIQUE_ROBOTS } from "../../lib/robots-ia";
+import {
+  CHEMINS_FERMES_A_TOUS,
+  CHEMINS_SANS_ENTRAINEMENT,
+  POLITIQUE_ROBOTS,
+  radiographiesPermises,
+} from "../../lib/robots-ia";
 
 export type GroupeRobots = {
   /** The user agents the group names, in lower case (RFC 9309: matched without regard to case). */
@@ -48,7 +53,8 @@ function vise(chemin: string): (adresse: string) => boolean {
 /**
  * Whether a robot may read an address of the site (its path, and its query if any), as RFC 9309 says (§ 2.2.1, 2.2.2):
  * the rules of the groups that name it, else of the « * » group; the longest rule that aims at the address wins, and
- * « Allow » when two are as long; without a rule, it may.
+ * « Allow » when two are as long; without a rule, it may. Paths are compared as they are written: the percent-encoding
+ * that § 2.2.2 undoes first is not, since no rule and no address of the site has any.
  */
 export function lecteurDeRobots(texte: string): (agent: string, adresse: string) => boolean {
   const groupes = groupesRobots(texte).map((g) => ({
@@ -82,54 +88,74 @@ const PAGES_A_L_INDEX = [
   "/departements/35-ille-et-vilaine",
   "/methode",
   "/radiographie/impots.gouv.fr",
+  "/radiographie/impots.gouv.fr?utm_source=lettre",
   "/radiographie-de-sovermap",
   "/journal",
   "/mentions-legales",
 ].flatMap((chemin) => [chemin, chemin === "/" ? "/en" : `/en${chemin}`]);
 
+/** What the « * » group and the robots of an assistant's search may be allowed: a radiography of the State, by its rule. */
+const REGLES_PAR_MOTIF: readonly string[] = radiographiesPermises([]);
+const REGLE_D_UN_SITE = /^\/\*radiographie\/[a-z0-9_.-]+\$$/;
+
 /**
- * What a robots.txt, indexing open, gets wrong against the policy of the site (lib/robots-ia.ts), group by group: the
- * group of each named robot keeps it out of each of its paths; the « * » group keeps the others out of the paths closed to
- * all, and of nothing else; no search engine is kept out of a page that an index may hold. When the State's sites of the
- * day could not be told from the others, no radiography is closed to the robots that may read some of them (app/robots.ts).
- * In French, each message once.
+ * One radiography of the State outside « .gouv.fr », in each language, read in its sitemap (/plans/radiographies.xml):
+ * those are open by their name, from the day's index, so only the day's own list can say that they are.
  */
-export function ecartsRobots(texte: string): string[] {
+function fichesHorsGouv(plan: string): string[] {
+  const adresses = [...plan.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].flatMap((m) => m[1] ?? []);
+  return CHEMINS_SANS_ENTRAINEMENT.flatMap(
+    (debut) => adresses.find((a) => a.startsWith(debut) && !a.endsWith(".gouv.fr")) ?? [],
+  );
+}
+
+/**
+ * What a robots.txt, indexing open, gets wrong against the policy of the site (lib/robots-ia.ts), group by group: each
+ * named robot, and the « * » group, is kept out of each of its paths, and of nothing else, and is allowed nothing but the
+ * radiographies of the State where the policy says so; no search engine is kept out of a page that an index may hold.
+ * `plan`: the sitemap of the State's radiographies. A file written without the day's list of the State's sites
+ * (app/robots.ts), which closes no radiography, is a gap too. In French, each message once.
+ */
+export function ecartsRobots(texte: string, plan: string): string[] {
   const ecarts: string[] = [];
   const groupes = groupesRobots(texte);
-  const radiographiesOuvertes = !groupes.some(
-    (g) => g.agents.includes("*") && g.regles.includes("Disallow: /radiographie/"),
-  );
-  const attendus = (chemins: readonly string[], etat: boolean) =>
-    chemins.filter((c) => !(etat && radiographiesOuvertes && c.endsWith("/radiographie/")));
-  for (const { jetons, chemins, etat } of POLITIQUE_ROBOTS) {
+  const politique: typeof POLITIQUE_ROBOTS = [
+    ...POLITIQUE_ROBOTS,
+    { jetons: ["*"], chemins: CHEMINS_FERMES_A_TOUS, etat: true },
+  ];
+  for (const { jetons, chemins, etat } of politique) {
+    const permise = (chemin: string) =>
+      chemin === "/" || (etat === true && (REGLES_PAR_MOTIF.includes(chemin) || REGLE_D_UN_SITE.test(chemin)));
     for (const jeton of jetons) {
-      const groupe = groupes.find((g) => g.agents.includes(jeton.toLowerCase()));
-      if (groupe === undefined) {
-        ecarts.push(`robots.txt ne nomme pas ${jeton}`);
+      const siens = groupes.filter((g) => g.agents.includes(jeton.toLowerCase()));
+      const regles = siens.flatMap((g) => g.regles);
+      const qui = jeton === "*" ? "les robots" : jeton;
+      if (siens.length === 0) {
+        ecarts.push(jeton === "*" ? "robots.txt n'a pas de groupe « * »" : `robots.txt ne nomme pas ${jeton}`);
         continue;
       }
-      for (const chemin of attendus(chemins, etat === true)) {
-        if (!groupe.regles.includes(`Disallow: ${chemin}`))
-          ecarts.push(`robots.txt n'écarte pas ${jeton} de ${chemin}`);
+      for (const chemin of chemins)
+        if (!regles.includes(`Disallow: ${chemin}`)) ecarts.push(`robots.txt n'écarte pas ${qui} de ${chemin}`);
+      for (const regle of regles) {
+        const chemin = regle.slice(regle.indexOf(": ") + 2);
+        if (regle.startsWith("Allow")) {
+          if (!permise(chemin))
+            ecarts.push(
+              `robots.txt ouvre ${chemin} à ${jeton === "*" ? "tous les robots" : jeton}, hors de la politique`,
+            );
+        } else if (chemin !== "" && !chemins.includes(chemin)) {
+          ecarts.push(`robots.txt écarte ${jeton === "*" ? "tous les robots" : jeton} de ${chemin}`);
+        }
       }
-    }
-  }
-  const tous = groupes.find((g) => g.agents.includes("*"));
-  if (tous === undefined) ecarts.push("robots.txt n'a pas de groupe « * »");
-  else {
-    const fermes = attendus(CHEMINS_FERMES_A_TOUS, true).map((c) => `Disallow: ${c}`);
-    for (const regle of fermes)
-      if (!tous.regles.includes(regle)) ecarts.push(`robots.txt n'écarte pas les robots de ${regle.slice(10)}`);
-    for (const regle of tous.regles) {
-      if (/^Disallow: ./.test(regle) && !fermes.includes(regle))
-        ecarts.push(`robots.txt écarte tous les robots de ${regle.slice(10)}`);
     }
   }
   if (groupes.some((g) => g.regles.includes("Disallow: /"))) ecarts.push("robots.txt interdit encore tout");
+  const fiches = fichesHorsGouv(plan);
+  if (fiches.length < CHEMINS_SANS_ENTRAINEMENT.length)
+    ecarts.push("/plans/radiographies.xml ne donne pas de fiche de l'État hors .gouv.fr dans les deux langues");
   const peutLire = lecteurDeRobots(texte);
   for (const moteur of MOTEURS) {
-    for (const page of PAGES_A_L_INDEX)
+    for (const page of [...PAGES_A_L_INDEX, ...fiches])
       if (!peutLire(moteur, page)) ecarts.push(`robots.txt ferme ${page} à ${moteur}`);
   }
   return [...new Set(ecarts)];
