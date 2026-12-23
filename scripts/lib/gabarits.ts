@@ -10,8 +10,11 @@ export const LONGUEUR = 120;
 const DU_JOUR = /\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4}/;
 /** The address of a page of the site, or a place in the page; a record's address (a company, a ministry) is data. */
 const DU_SITE = /^"(?:#[\w-]+|(?:\/en)?(?:\/[a-z-]*)?(?:#[\w-]+)?)"$/;
+/** An identifier made of a record's name (« comparer-ministere-de-la-culture »): data too. */
+const D_UNE_FICHE = /^"#?(?:\w+-){3}/;
+const DESIGNE = new Set(["id", "htmlFor", "aria-labelledby", "aria-describedby", "aria-controls"]);
 const usuel = ([nom, valeur]: readonly [string, string]) =>
-  !DU_JOUR.test(valeur) && (nom !== "href" || DU_SITE.test(valeur));
+  !DU_JOUR.test(valeur) && (nom !== "href" || DU_SITE.test(valeur)) && !(DESIGNE.has(nom) && D_UNE_FICHE.test(valeur));
 
 type Lu = { balise: string; attributs: [nom: string, valeur: string][] };
 

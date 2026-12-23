@@ -133,6 +133,8 @@ describe("the common gabarits", () => {
       if (/^[A-Z]$/.test(g[0])) expect(REGISTRE[g[0]], nu(g)).toBeDefined();
       expect(nu(g)).not.toMatch(/\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4}/);
       expect(cheminFrancais(String(g[1]?.["href"] ?? "")), nu(g)).not.toMatch(/^\/[a-z-]+\//);
+      for (const nom of ["id", "aria-labelledby"])
+        expect(String(g[1]?.[nom] ?? "").split("-").length, nu(g)).toBeLessThan(4);
     }
   });
 

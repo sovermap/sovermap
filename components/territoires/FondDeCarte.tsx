@@ -16,8 +16,14 @@ import { type Plan, type Vue, zoomDe } from "./vue-carte";
 
 type Contours = typeof contoursEcrits;
 let demande: Promise<Contours> | undefined;
-/** The outlines (lib/carte/contours.json): a file of their own, asked for once. */
-const chargerContours = () => (demande ??= import("@/lib/carte/contours.json").then((m) => m.default));
+/** The outlines (lib/carte/contours.json): a file of their own, asked for once; a failed request is forgotten. */
+const chargerContours = () =>
+  (demande ??= import("@/lib/carte/contours.json")
+    .then((m) => m.default)
+    .catch((erreur: unknown) => {
+      demande = undefined;
+      throw erreur;
+    }));
 
 const jamais = () => () => {};
 /**

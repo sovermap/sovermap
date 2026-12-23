@@ -20,6 +20,7 @@
   ["td", { "className": "nombre valeur" }],
   ["i", { "className": "niveau-pastille" }],
   ["span", { "className": "valeur" }],
+  ["tr"],
   ["th", { "scope": "row" }],
   ["a", { "href": "/en/methode" }],
   ["a", { "href": "/methode" }],
@@ -61,9 +62,11 @@
   ["section", { "aria-labelledby": "titre-couches", "className": "radiographie-couches" }],
   ["section", { "aria-labelledby": "titre-messagerie", "className": "releve" }],
   ["span", { "aria-hidden": "true", "className": "niveau-couche niveau-confirme" }],
+  ["h2"],
   ["p", { "className": "ligne-role" }],
   ["a", { "lang": "fr" }],
   ["span", { "aria-hidden": "true", "className": "niveau-couche niveau-inconnu" }],
+  ["section", { "className": "releve" }],
   ["a", { "href": "/en/methode#ce-que-sovermap-montre" }],
   ["a", { "href": "/methode#ce-que-sovermap-montre" }],
   ["nav", { "aria-label": "Affichage", "className": "radiographie-modes" }],
@@ -87,6 +90,7 @@
   ["h2", { "id": "comparer-tableau" }],
   ["section", { "aria-labelledby": "comparer-tableau", "className": "releve" }],
   ["table", { "aria-labelledby": "comparer-tableau", "className": "releve-table" }],
+  ["tfoot"],
   ["h2", { "id": "titre-societes" }],
   ["section", { "aria-labelledby": "titre-societes", "className": "releve" }],
   ["h2", { "id": "titre-ministeres" }],
@@ -95,7 +99,9 @@
   ["span", { "aria-current": "page" }],
   ["h1", { "className": "titre-page titre-marque titre-long", "data-titre-page": "" }],
   ["details", { "className": "releve-note" }],
+  ["a", { "href": "/" }],
   ["a", { "href": "/en/societes" }],
+  ["a", { "href": "/en" }],
   ["a", { "href": "/societes" }],
   ["a", { "href": "/en/ministeres" }],
   ["a", { "href": "/ministeres" }],
@@ -110,73 +116,10 @@
   ["section", { "aria-labelledby": "departement-conseil", "className": "releve" }],
   ["section", { "aria-labelledby": "departement-groupements", "className": "releve" }],
   ["table", { "aria-labelledby": "departement-conseil", "className": "releve-table liste-releve" }],
+  ["li", { "data-hors-ue": "oui" }],
+  ["ol", { "className": "chaine" }],
   ["nav", { "aria-label": "View the domains", "className": "filtres-perimetre" }],
   ["nav", { "aria-label": "Voir les domaines", "className": "filtres-perimetre" }],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-l-agriculture-de-l-agro-alimentaire-et-de-la-souverainete-alimentaire",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-l-amenagement-du-territoire-et-de-la-decentralisation",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-l-economie-des-finances-et-de-la-souverainete-industrielle-energetique-et",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-l-enseignement-superieur-de-la-recherche-et-de-l-espace",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-la-sante-des-familles-de-l-autonomie-et-des-personnes-handicapees",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-de-la-transition-ecologique-de-la-biodiversite-et-des-negociations",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-des-petites-et-moyennes-entreprises-du-commerce-de-l-artisanat-du-tourisme-et-du",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-ministere-des-sports-de-la-jeunesse-et-de-la-vie-associative",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    {
-      "aria-labelledby": "comparer-secretariat-de-l-observatoire-des-impacts-environnementaux-du-numerique",
-      "className": "releve"
-    }
-  ],
-  [
-    "section",
-    { "aria-labelledby": "comparer-secretariat-du-conseil-de-defense-et-de-securite-nationale", "className": "releve" }
-  ]
+  ["table", { "aria-labelledby": "serveurs-phrase", "className": "releve-table serveurs-table" }],
+  ["section", { "aria-labelledby": "comparer-premier-ministre", "className": "releve" }]
 ]

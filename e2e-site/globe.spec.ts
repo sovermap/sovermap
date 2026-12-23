@@ -84,15 +84,18 @@ async function immobiliser(page: Page, recentrer: string) {
   // The flight lasts 1.2 s. From the resting view it changes nothing the view could show (the globe does not swing any
   // more), and a zoom asked during it would be taken back at the landing: it is waited out.
   await page.waitForTimeout(1500);
+  await attendreImmobile(page);
+  // Firefox scrolls a clicked button to the middle of the window (380 px here), which leaves the top of the globe
+  // above it, out of reach of the pointer: the page goes back to its top, where the whole scene stands.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
+
+/** The view stands still, a flight over. */
+async function attendreImmobile(page: Page) {
   let avant = "";
   for (let i = 0; i < 30; i += 1) {
     const v = JSON.stringify(await lireVue(page));
-    if (v === avant) {
-      // Firefox scrolls a clicked button to the middle of the window (380 px here), which leaves the top of the globe
-      // above it, out of reach of the pointer: the page goes back to its top, where the whole scene stands.
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      return;
-    }
+    if (v === avant) return;
     avant = v;
     await page.waitForTimeout(400);
   }
@@ -649,15 +652,22 @@ test("globe : le passage en anglais garde la vue, sans rien écrire dans le navi
   expect(apres?.lat).toBeCloseTo(avant?.lat ?? 0, 0);
   expect(Math.abs(((apres?.lon ?? 0) - (avant?.lon ?? 0) + 540) % 360) - 180).toBeLessThan(1);
   await rienEcrit(page, "l'accueil anglais, la vue reprise");
-  // A country's page and back, then the globe is as it was left.
-  await immobiliser(page, en.globe.recentrer);
+  // A country's page by its plate and back, then the globe is as it was left: turned to that country, closer than at rest.
   const { href, plaque } = await premierPays(page);
+  await plaque.focus();
+  await page.waitForTimeout(1500);
+  await attendreImmobile(page);
   await expect(plaque).toHaveAttribute("data-visible", "oui");
-  await plaque.click();
+  const laissee = await lireVue(page);
+  expect(laissee?.zoom ?? 0).toBeGreaterThan(1.1);
+  await plaque.press("Enter");
   await page.waitForURL(`**${href}`);
   await rienEcrit(page, "la page d'un pays");
   await page.goBack();
   await attendreScene(page, "pret");
+  const retrouvee = await lireVue(page);
+  expect(retrouvee?.zoom).toBeCloseTo(laissee?.zoom ?? 0, 1);
+  expect(retrouvee?.lat).toBeCloseTo(laissee?.lat ?? 0, 0);
   await rienEcrit(page, "le retour à l'accueil");
 });
 

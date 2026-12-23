@@ -839,7 +839,8 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
                       {contenu}
                     </span>
                   ) : (
-                    <a {...commun} href={lien}>
+                    // The page keeps the globe's view before the link is followed, as for a country clicked on the sphere.
+                    <a {...commun} href={lien} onClick={memoriser}>
                       {contenu}
                     </a>
                   )}
