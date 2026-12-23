@@ -2,16 +2,11 @@
 // small shares. Made-up names (RFC 2606), no network.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import type { DomaineServi, Groupe } from "@/lib/donnees/ministeres";
 import type { Categorie } from "@/lib/donnees/radiographie";
 import type { Langue } from "@/lib/i18n/langue";
-
-vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: unknown }) =>
-    createElement("a", { href }, children as string),
-}));
 
 /** Operators with their seat and their number of sites: the domains and the groups of a made-up ministry. */
 function ministere(operateurs: readonly [nom: string | null, categorie: Categorie, sites: number][]) {

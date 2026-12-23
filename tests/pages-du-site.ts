@@ -50,15 +50,3 @@ export function codeDeLaPage(route: string): string {
   const code = readFileSync(route, "utf8");
   return code.slice(code.indexOf("export default"));
 }
-
-/** The code of a page's metadata: the module's function its route calls, or the route's own generateMetadata. */
-export function codeDesMetadonnees(route: string): string {
-  const code = readFileSync(route, "utf8");
-  const page = pageDeLaRoute(route);
-  if (page === null) {
-    const debut = code.indexOf("export async function generateMetadata");
-    return debut < 0 ? "" : code.slice(debut, code.indexOf("\n}\n", debut));
-  }
-  const appel = /return (metadonnees\w+)\("/.exec(code)?.[1];
-  return appel === undefined ? "" : codeDe(page.module, appel);
-}

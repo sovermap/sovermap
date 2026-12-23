@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -15,25 +14,11 @@ import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The ministries a page of « Comparer » names: none (the form), one (chosen), or two (their pair, in the order of their page). */
 export type ParametresComparer = { a?: string | undefined; b?: string | undefined };
-
-// Never indexed (E.3): its canonical address is its own page, whether the form, a ministry chosen or a pair.
-export function metadonneesComparer(langue: Langue, { a, b }: ParametresComparer = {}): Metadata {
-  const d = dictionnaire(langue);
-  const t = d.ministeres.comparer;
-  return {
-    title: t.titre,
-    description: t.description,
-    alternates: alternatesDe(langue, adresseComparer("fr", a, b)),
-    robots: robotsDe(false),
-    openGraph: partageDe("ministere", d.meta.titre(t.titre), t.description, langue),
-  };
-}
 
 // « Comparer deux ministères » (R13): a form of two closed lists (the day's ministries; no free input), then the
 // two ministries side by side. Prepared at build, one page for each pair at its own address: nothing is computed
@@ -80,7 +65,16 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
   const enTetes =
     cotes === null || courts === null ? [] : courts[0] === courts[1] ? cotes.map((c) => c.ministere.nom) : courts;
   return (
-    <Coque langue={langue} traduction={adresseComparer("fr", a, b)}>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: t.titre,
+        description: t.description,
+        adresse: adresseComparer("fr", a, b),
+        partage: "ministere",
+        horsIndex: true,
+      }}
+    >
       <FilAriane
         langue={langue}
         miettes={[
@@ -112,13 +106,9 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                   <th scope="col">{t.categorie}</th>
                   {cotes.map((c, i) => (
                     <th key={c.ministere.id} scope="col" className="nombre">
-                      <Link
-                        href={chemin(langue, `/ministeres/${c.ministere.slug}`)}
-                        prefetch={false}
-                        lang={langueDesDonnees(langue)}
-                      >
+                      <Lien href={chemin(langue, `/ministeres/${c.ministere.slug}`)} lang={langueDesDonnees(langue)}>
                         {enTetes[i]}
-                      </Link>
+                      </Lien>
                     </th>
                   ))}
                 </tr>
@@ -166,9 +156,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                     {s.societe === null ? (
                       d.ministeres.sansSociete
                     ) : (
-                      <Link href={chemin(langue, `/societes/${s.societe}`)} prefetch={false}>
-                        {s.nom}
-                      </Link>
+                      <Lien href={chemin(langue, `/societes/${s.societe}`)}>{s.nom}</Lien>
                     )}
                     {t.separateur}
                     <span>{t.domaines(s.domaines)}</span>

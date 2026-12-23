@@ -55,14 +55,6 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
-vi.mock("next/link", async () => {
-  const { createElement: element } = await import("react");
-  return {
-    // A plain anchor with the link's own attributes (its `prefetch` is no attribute of an anchor).
-    default: ({ children, ...proprietes }: Record<string, unknown> & { children?: ReactNode }) =>
-      element("a", Object.fromEntries(Object.entries(proprietes).filter(([cle]) => cle !== "prefetch")), children),
-  };
-});
 vi.mock("@/components/coque/Coque", async () => {
   const { createElement: element } = await import("react");
   return { Coque: ({ children }: { children?: ReactNode }) => element("div", null, children) };

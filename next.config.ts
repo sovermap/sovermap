@@ -4,14 +4,19 @@ import { enTetesDeCache } from "./lib/cache";
 import { enTetesHorsIndex } from "./lib/hors-index";
 import { reecritures } from "./lib/porte";
 import { securityHeaders } from "./lib/security/headers";
-import { indexingOpen, revisionDonnees, servedVersion, sitePublic } from "./lib/site";
+import { indexingOpen, origineDuSite, revisionDonnees, servedVersion, sitePublic } from "./lib/site";
 import { redirectionsInternes, reecrituresDeVues, reecrituresPreparees } from "./lib/vues";
 
 const nextConfig: NextConfig = {
   // The commit of the build, frozen into the code when it is built (lib/site.ts): a page rendered on demand by Vercel
   // has neither GITHUB_SHA nor, for a deployment by the CLI, VERCEL_GIT_COMMIT_SHA.
-  // With it, the commit of the data the pages were prepared from ("" outside the deployment's workflow).
-  env: { SOVERMAP_VERSION: servedVersion(), SOVERMAP_REVISION: revisionDonnees() },
+  // With it, the commit of the data the pages were prepared from ("" outside the deployment's workflow), and the origin
+  // of the site, which the components that the browser draws write in their absolute addresses.
+  env: {
+    SOVERMAP_VERSION: servedVersion(),
+    SOVERMAP_REVISION: revisionDonnees(),
+    SOVERMAP_ORIGINE: origineDuSite(),
+  },
   poweredByHeader: false,
   // No source map is ever served in production (cahier §6).
   productionBrowserSourceMaps: false,

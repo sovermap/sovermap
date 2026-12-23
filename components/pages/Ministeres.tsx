@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { langueDesDonnees } from "@/components/texte/Francais";
@@ -10,21 +9,10 @@ import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export function metadonneesMinisteres(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    title: d.ministeres.titreMeta,
-    description: d.ministeres.description,
-    alternates: alternatesDe(langue, "/ministeres"),
-    openGraph: partageDe("ministere", d.meta.titre(d.ministeres.titreMeta), d.ministeres.description, langue),
-  };
-}
 
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of domains, in a table.
@@ -43,7 +31,11 @@ export async function PageMinisteres({ langue }: PropsPage) {
   const ministeres = lu.statut === "ok" ? lireMinisteres(lu.donnees) : null;
   if (ministeres === null || etat.statut !== "ok") indisponible();
   return (
-    <Coque langue={langue} traduction="/ministeres" large>
+    <Coque
+      langue={langue}
+      entete={{ titre: t.titreMeta, description: t.description, adresse: "/ministeres", partage: "ministere" }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[{ nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") }]}
@@ -54,15 +46,11 @@ export async function PageMinisteres({ langue }: PropsPage) {
           once their index is published, so that the link never leads to « not found ». */}
       {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
         <p className="releve-note">
-          <Link href={chemin(langue, "/demarches")} prefetch={false}>
-            {d.demarches.lien}
-          </Link>
+          <Lien href={chemin(langue, "/demarches")}>{d.demarches.lien}</Lien>
         </p>
       )}
       <p className="releve-note">
-        <Link href={chemin(langue, "/ministeres/comparer")} prefetch={false}>
-          {t.comparer.lien}
-        </Link>
+        <Lien href={chemin(langue, "/ministeres/comparer")}>{t.comparer.lien}</Lien>
       </p>
       <p className="releve-note" id="ministeres-liste">
         {t.entete(nombre(ministeres.length))}
@@ -82,9 +70,9 @@ export async function PageMinisteres({ langue }: PropsPage) {
           {ministeres.map((m) => (
             <tr key={m.id}>
               <th scope="row">
-                <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false} lang={langueDesDonnees(langue)}>
+                <Lien href={chemin(langue, `/ministeres/${m.slug}`)} lang={langueDesDonnees(langue)}>
                   {m.nom}
-                </Link>
+                </Lien>
                 {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
                 {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
                 {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}

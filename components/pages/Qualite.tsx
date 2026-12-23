@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
@@ -14,19 +13,8 @@ import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
 import { copiesDatees, qualiteDe } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import type { PropsPage } from "./proprietes";
-
-export function metadonneesQualite(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    title: d.qualite.titre,
-    description: d.qualite.description,
-    alternates: alternatesDe(langue, "/qualite"),
-    openGraph: partageDe("accueil", d.meta.titre(d.qualite.titre), d.qualite.description, langue),
-  };
-}
 
 // The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
 // data is read: the page answers « not found ». Its form is the guards' scales,
@@ -56,7 +44,7 @@ export async function PageQualite({ langue }: PropsPage) {
   // The copies kept with a date (the lists, the files the site is made from): their age is said, with the build's time.
   const copies = lu.statut === "ok" ? copiesDatees(lu.donnees.brut) : [];
   return (
-    <Coque langue={langue} traduction="/qualite">
+    <Coque langue={langue} entete={{ titre: t.titre, description: t.description, adresse: "/qualite" }}>
       <FilAriane
         langue={langue}
         miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}

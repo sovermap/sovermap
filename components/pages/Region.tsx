@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
+import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -14,34 +13,11 @@ import { indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
 import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import { chemin } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
+import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export async function metadonneesRegion(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.territoires;
-  const { cle } = await params;
-  const code = codeDeAdresse(cle, "region");
-  const region = code === null ? undefined : (await indexTerritoiresDuJour()).regions.get(code);
-  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
-  if (code === null || region === undefined) return { robots: robotsDe(false) };
-  return {
-    title: titreOnglet(t.ongletRegion(region.nom), langue),
-    description: t.descriptionRegion(region.nom),
-    alternates: alternatesDe(langue, adresseRegion(code, region.nom)),
-    robots: robotsDe(true),
-    openGraph: partageDe(
-      "accueil",
-      d.meta.titre(titreOnglet(t.ongletRegion(region.nom), langue)),
-      t.descriptionRegion(region.nom),
-      langue,
-    ),
-  };
-}
 
 // A région (D.2; address: spec EX-26): its map with its départements, its council's sites, and its départements in the
 // order of their names, each with its number of domains. The build prepares the right address of each région only
@@ -65,7 +41,15 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
     .filter((x) => x.region === code)
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   return (
-    <Coque langue={langue} traduction={adresse} large>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreOnglet(t.ongletRegion(region.nom), langue),
+        description: t.descriptionRegion(region.nom),
+        adresse,
+      }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[
@@ -119,9 +103,7 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
             {departements.map((x) => (
               <tr key={x.code}>
                 <th scope="row">
-                  <Link href={chemin(langue, adresseDepartement(x.code, x.nom))} prefetch={false}>
-                    {x.nom}
-                  </Link>
+                  <Lien href={chemin(langue, adresseDepartement(x.code, x.nom))}>{x.nom}</Lien>
                 </th>
                 <td className="nombre valeur">{nombre(x.domaines)}</td>
                 {parts === null ? null : <CellulePart r={parts.departements.get(x.code)} langue={langue} />}

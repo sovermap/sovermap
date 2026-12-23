@@ -5,7 +5,10 @@
 // also needs (globe, atlas, recherche) live in lib/i18n/navigateur.ts, taken here in their place.
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
-import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
+import { COQUE_FR } from "./navigateur-coque";
+import { ENTETE_FR } from "./navigateur-entete";
+import { MORCEAUX_FR } from "./navigateur-morceaux";
+import { CARTE_CADRE, CARTE_LIRE_FR, CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -35,14 +38,14 @@ export const fr = {
     question: `Qui héberge l’État${NBSP}?`,
     /** The home's visible heading: the name leads. */
     titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
-    description: `Sovermap relève chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français${NBSP}: société, maison mère et pays de leurs sièges.`,
+    description: ENTETE_FR.description,
     /** What Sovermap is, in one sentence: the same words on the About page, in the README, and in llms.txt. */
     definition: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
-    titre: (page: string) => `${page} · Sovermap`,
-    accueil: `Sovermap — Qui héberge l’État${NBSP}?`,
+    titre: ENTETE_FR.titre,
+    accueil: ENTETE_FR.accueil,
     /**
      * The title of the tab and of the results of a search for the pages whose name alone says too little: it says what
      * the page holds, in the words one types. Keyed by the page's French address; the page's own title (its heading)
@@ -57,44 +60,13 @@ export const fr = {
       "/pourquoi-ca-compte": `Les enjeux${NBSP}: le pays du siège d’un hébergeur`,
     } as Readonly<Record<string, string>>,
   },
-  coque: {
-    evitement: "Aller au contenu",
-    logo: "Sovermap, accueil",
-    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
-    filHorsUE: "Siège retenu hors de l’Union européenne",
-    /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
-    navigation: {
-      libelle: "Navigation principale",
-      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
-      menu: "Menu",
-      fermer: "Fermer",
-      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
-      rechercher: "Rechercher",
-      /** The breadcrumb's first crumb, on every page but the home page itself. */
-      accueil: "Accueil",
-      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
-      familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
-      ministeres: "Ministères",
-      societes: "Sociétés",
-      territoires: "Territoires",
-      demarches: "Démarches",
-      journal: "Journal",
-      donnees: "Données ouvertes",
-      qualite: "Qualité",
-    },
-    filAriane: "Fil d’Ariane",
-    /**
-     * The language switch (plan K; DESIGN.md §9: « FR · EN », the navigation's last item): each language's code, and its
-     * name written in that language (the link's title). The same in every language.
-     */
-    langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
-  },
+  coque: COQUE_FR.coque,
   attente: {
     title: "En préparation",
     lead: "Sovermap mesurera chaque jour l’hébergement des sites publics français, couche par couche, avec ses sources et sa méthode.",
     status: "Le site n’est pas encore ouvert. Aucune donnée n’est publiée pour l’instant.",
     /** The text alternative of the waiting page's share image (public/partage.png). */
-    partage: `Sovermap · Qui héberge l’État${NBSP}? Le site est en préparation.`,
+    partage: ENTETE_FR.attente,
   },
   /**
    * The share images of the full site (D.7, proposal A « la question »: public/partage/<type>.png, drawn by
@@ -102,31 +74,26 @@ export const fr = {
    */
   partage: {
     accueil: {
-      etiquette: "Atlas",
-      question: `Qui héberge l’État${NBSP}?`,
+      ...ENTETE_FR.partage.accueil,
       phrase: `Chaque site public français${NBSP}: la société qui le sert, sa maison mère et les pays de leurs sièges, jour après jour.`,
     },
     radiographie: {
-      etiquette: "Radiographie",
-      question: `Qui héberge ce site${NBSP}?`,
+      ...ENTETE_FR.partage.radiographie,
       phrase: "Du nom du site au pays du siège de la société qui le sert, couche par couche, chacune avec sa source.",
     },
     ministere: {
-      etiquette: "Ministère",
-      question: `Qui héberge ses sites${NBSP}?`,
+      ...ENTETE_FR.partage.ministere,
       phrase: `Les sites d’un ministère${NBSP}: l’exploitant de chacun, sa maison mère et les pays de leurs sièges.`,
     },
     societe: {
-      etiquette: "Exploitant",
-      question: `Quels sites publics sert-il${NBSP}?`,
+      ...ENTETE_FR.partage.societe,
       phrase: "Les domaines qu’il sert, sa chaîne de propriété jusqu’à la maison mère, et le pays de son siège.",
     },
     pays: {
-      etiquette: "Pays du siège",
-      question: `Quels sites publics dépendent de ses exploitants${NBSP}?`,
+      ...ENTETE_FR.partage.pays,
       phrase: "Le pays du siège, jamais l’emplacement des serveurs.",
     },
-    alt: (etiquette: string, question: string) => `Sovermap · ${etiquette}${NBSP}: ${question}`,
+    alt: ENTETE_FR.alt,
   },
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
@@ -135,26 +102,10 @@ export const fr = {
     sommaire: "Sommaire",
     revision: (date: string) => `Dernière modification${NBSP}: ${date}.`,
   },
-  footer: {
-    independent: "Site indépendant, sans lien avec l’État.",
-    /** The links to the text pages, behind an open door. */
-    liens: "Pages du site",
-  },
-  notFound: {
-    code: "404",
-    title: "Page introuvable",
-    lead: "Cette adresse ne correspond à aucune page de Sovermap.",
-    back: "Retour à l’accueil",
-  },
+  footer: COQUE_FR.footer,
+  notFound: COQUE_FR.notFound,
   /** « Citer cette page »: the page's title, the date of its data and its address, as plain text. */
-  citer: {
-    titre: "Citer cette page",
-    /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
-    modele: (titre: string, date: string) => `Sovermap, «${NBSP}${titre}${NBSP}», données du ${date}, `,
-    fin: ".",
-    /** The browser's own share sheet, when it has one. */
-    partager: "Partager",
-  },
+  citer: MORCEAUX_FR.citer,
   globe: NAVIGATEUR_FR.globe,
   /** Every page of the full site. */
   fraicheur: {
@@ -429,15 +380,7 @@ export const fr = {
       nul: "Ce domaine ne reçoit pas de courriel",
       echec: "Pas de réponse ce jour-là",
     },
-    verifier: {
-      titre: "Vérifiez vous-même",
-      chapo: "Les mêmes questions DNS, posées depuis votre ordinateur au résolveur public Quad9.",
-      windows: "Windows (PowerShell)",
-      macLinux: "macOS et Linux",
-      /** The commands: values, never translated. */
-      commandeWindows: (type: string, nom: string) => `Resolve-DnsName -Name ${nom} -Type ${type} -Server 9.9.9.9`,
-      commandeDig: (type: string, nom: string) => `dig ${type} ${nom} @9.9.9.9`,
-    },
+    verifier: MORCEAUX_FR.verifier,
   },
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
@@ -687,7 +630,7 @@ export const fr = {
       `${nom} (département)${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
     regions: "Les régions",
     departements: "Les départements",
-    outreMer: "Les collectivités d’outre-mer",
+    outreMer: CARTE_CADRE.fr.outreMer,
     regionUnique: `La région compte aussi les sites de sa collectivité${NBSP}: son total, celui de la carte, dépasse celui du département.`,
     conseilRegional: "Les sites du conseil régional",
     conseilDepartemental: "Les sites du conseil départemental",
@@ -732,7 +675,7 @@ export const fr = {
     attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; chaque rattachement est «${NBSP}probable${NBSP}» (une seule source).`,
-    fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,
+    fond: CARTE_CADRE.fr.fond,
   },
   /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
@@ -786,7 +729,7 @@ export const fr = {
     retour: "Tous les jours",
     /** The Journal's Atom feed. */
     flux: {
-      titre: "Sovermap, le journal",
+      titre: ENTETE_FR.flux,
       auteur: "Sovermap",
       lien: "Le journal en flux Atom",
     },
@@ -850,15 +793,7 @@ export const fr = {
   /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
   carteTerritoires: CARTE_TERRITOIRES_FR,
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
-  carteLire: {
-    titre: "Comment lire cette carte",
-    couleur:
-      "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
-    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) =>
-      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
-    usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Un clic choisit la région${NBSP}; une fois la carte zoomée, il choisit le département. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment la carte et, une fois zoomée, un doigt la déplace${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
-  },
+  carteLire: CARTE_LIRE_FR,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
   outilsTableau: NAVIGATEUR_FR.outilsTableau,

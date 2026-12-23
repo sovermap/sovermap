@@ -1,33 +1,10 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Atlas } from "@/components/atlas/Atlas";
 import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { fr } from "@/lib/i18n/fr";
-import type { Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
-
-// The share image of the waiting page (public/partage.png, drawn by scripts/design/icones.ts) behind a closed door; the
-// Atlas's behind an open one (public/partage/accueil.png, scripts/design/partage.ts). The door is read at build time.
-export function metadonneesAccueil(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    alternates: alternatesDe(langue, "/"),
-    openGraph: sitePublic()
-      ? partageDe("accueil", d.meta.accueil, d.site.description, langue)
-      : {
-          type: "website",
-          siteName: fr.site.name,
-          title: fr.meta.accueil,
-          description: fr.site.description,
-          locale: "fr_FR",
-          images: [{ url: "/partage.png", width: 1200, height: 630, alt: fr.attente.partage }],
-        },
-  };
-}
 
 // Production shows only this sober waiting page, without any data, until the launch: behind a
 // closed door, the French home page is the static waiting page and reads nothing, and the English one answers « not
@@ -38,7 +15,8 @@ export async function PageAccueil({ langue }: PropsPage) {
   if (sitePublic()) return <Atlas langue={langue} />;
   if (langue !== "fr") notFound();
   return (
-    <Coque langue="fr">
+    // Its share image is its own (public/partage.png, drawn by scripts/design/icones.ts).
+    <Coque langue="fr" entete={{ adresse: "/", attente: true }}>
       <p className="etiquette-capitales">{fr.attente.title}</p>
       <TitrePage>{fr.site.question}</TitrePage>
       <p className="chapo">{fr.attente.lead}</p>

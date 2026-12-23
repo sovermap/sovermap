@@ -1,5 +1,5 @@
 // /ministeres/[slug], in French: the page itself is components/pages/Ministere.tsx, which receives its language.
-import { metadonneesMinistere, PageMinistere } from "@/components/pages/Ministere";
+import { PageMinistere } from "@/components/pages/Ministere";
 import type { PropsRouteA } from "@/components/pages/proprietes";
 import { parametresMinisteres } from "@/lib/donnees/pre-rendu";
 
@@ -8,10 +8,6 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return parametresMinisteres();
-}
-
-export function generateMetadata(props: PropsRouteA<"slug">) {
-  return metadonneesMinistere("fr", props);
 }
 
 export default function Page(props: PropsRouteA<"slug">) {

@@ -8,7 +8,10 @@
 import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
-import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
+import { COQUE_EN } from "./navigateur-coque";
+import { ENTETE_EN } from "./navigateur-entete";
+import { MORCEAUX_EN } from "./navigateur-morceaux";
+import { CARTE_CADRE, CARTE_LIRE_EN, CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -20,15 +23,14 @@ export const en = {
     name: "Sovermap",
     question: "Who hosts the French State?",
     titreAccueil: "Sovermap — Who hosts the French State?",
-    description:
-      "Sovermap records daily, through the DNS, who hosts French government websites and public domains: the company, its parent and the country of their headquarters.",
+    description: ENTETE_EN.description,
     definition:
       "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
-    titre: (page: string) => `${page} · Sovermap`,
-    accueil: "Sovermap — Who hosts the French State?",
+    titre: ENTETE_EN.titre,
+    accueil: ENTETE_EN.accueil,
     /** The title of the tab and of the search results for the pages whose name alone says too little (as in French). */
     titresDePages: {
       "/territoires": "Territories: who hosts local authority sites?",
@@ -39,38 +41,7 @@ export const en = {
       "/pourquoi-ca-compte": "What is at stake: where a host is headquartered",
     } as Readonly<Record<string, string>>,
   },
-  coque: {
-    evitement: "Skip to content",
-    logo: "Sovermap, home",
-    /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
-    filHorsUE: "Retained headquarters outside the European Union",
-    /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
-    navigation: {
-      libelle: "Main navigation",
-      /** The compact menu's button, on a phone (DESIGN.md § 9), and the word it takes while the menu is open. */
-      menu: "Menu",
-      fermer: "Close",
-      /** The search of the header: the word of its key (the lens alone on a phone: its name). */
-      rechercher: "Search",
-      /** The breadcrumb's first crumb, on every page but the home page itself. */
-      accueil: "Home",
-      /** The three families of the menu: what the site shows, how to read it, the data behind it. */
-      familles: { explorer: "Explore", comprendre: "Understand", donnees: "Data" },
-      ministeres: "Ministries",
-      societes: "Companies",
-      territoires: "Territories",
-      demarches: "Procedures",
-      journal: "Journal",
-      donnees: "Open data",
-      qualite: "Quality",
-    },
-    filAriane: "Breadcrumb",
-    /**
-     * The language switch (plan K; DESIGN.md §9: “FR · EN”, the navigation's last item): each language's code, and its
-     * name written in that language (the link's title). The same in every language.
-     */
-    langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
-  },
+  coque: COQUE_EN.coque,
   attente: {
     title: "In preparation",
     lead: "Every day, Sovermap will measure the hosting of French public websites, layer by layer, with its sources and its method.",
@@ -84,34 +55,29 @@ export const en = {
    */
   partage: {
     accueil: {
-      etiquette: "Atlas",
-      question: "Who hosts the French State?",
+      ...ENTETE_EN.partage.accueil,
       phrase:
         "Every French public website: the company that serves it, its parent company and the countries of their headquarters, day after day.",
     },
     radiographie: {
-      etiquette: "X-ray",
-      question: "Who hosts this site?",
+      ...ENTETE_EN.partage.radiographie,
       phrase:
         "From the site’s name to the country of the headquarters of the company that serves it, layer by layer, each with its source.",
     },
     ministere: {
-      etiquette: "Ministry",
-      question: "Who hosts its sites?",
+      ...ENTETE_EN.partage.ministere,
       phrase: "A ministry’s sites: the operator of each, its parent company and the countries of their headquarters.",
     },
     societe: {
-      etiquette: "Operator",
-      question: "Which public websites does it serve?",
+      ...ENTETE_EN.partage.societe,
       phrase:
         "The domains it serves, its chain of ownership up to the parent company, and the country of its headquarters.",
     },
     pays: {
-      etiquette: "Country of headquarters",
-      question: "Which public websites depend on its operators?",
+      ...ENTETE_EN.partage.pays,
       phrase: "The country of the headquarters, never the location of the servers.",
     },
-    alt: (etiquette: string, question: string) => `Sovermap · ${etiquette}: ${question}`,
+    alt: ENTETE_EN.alt,
   },
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
@@ -120,26 +86,10 @@ export const en = {
     sommaire: "Contents",
     revision: (date: string) => `Last updated: ${date}.`,
   },
-  footer: {
-    independent: "Independent site, with no connection to the French State.",
-    /** The links to the text pages, behind an open door. */
-    liens: "Site pages",
-  },
-  notFound: {
-    code: "404",
-    title: "Page not found",
-    lead: "This address does not match any page on Sovermap.",
-    back: "Back to the home page",
-  },
+  footer: COQUE_EN.footer,
+  notFound: COQUE_EN.notFound,
   /** “Cite this page”: the page's title, the date of its data and its address, as plain text. */
-  citer: {
-    titre: "Cite this page",
-    /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
-    modele: (titre: string, date: string) => `Sovermap, “${titre}”, data of ${date}, `,
-    fin: ".",
-    /** The browser's own share sheet, when it has one. */
-    partager: "Share",
-  },
+  citer: MORCEAUX_EN.citer,
   globe: NAVIGATEUR_EN.globe,
   /** Every page of the full site. */
   fraicheur: {
@@ -415,15 +365,7 @@ export const en = {
       nul: "This domain does not receive email",
       echec: "No answer that day",
     },
-    verifier: {
-      titre: "Check for yourself",
-      chapo: "The same DNS queries, sent from your computer to the public resolver Quad9.",
-      windows: "Windows (PowerShell)",
-      macLinux: "macOS and Linux",
-      /** The commands: values, never translated. */
-      commandeWindows: (type: string, nom: string) => `Resolve-DnsName -Name ${nom} -Type ${type} -Server 9.9.9.9`,
-      commandeDig: (type: string, nom: string) => `dig ${type} ${nom} @9.9.9.9`,
-    },
+    verifier: MORCEAUX_EN.verifier,
   },
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
@@ -675,7 +617,7 @@ export const en = {
       `${nom} (department): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     regions: "Regions",
     departements: "Departments",
-    outreMer: "Overseas collectivities",
+    outreMer: CARTE_CADRE.en.outreMer,
     regionUnique:
       "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
     conseilRegional: "Sites of the regional council",
@@ -723,7 +665,7 @@ export const en = {
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
     source:
       "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE); each link is “probable” (a single source).",
-    fond: "Base map: IGN, ADMIN EXPRESS COG CARTO PE, November 2026 edition, Licence Ouverte 2.0; outlines simplified by Sovermap.",
+    fond: CARTE_CADRE.en.fond,
   },
   /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
@@ -771,7 +713,7 @@ export const en = {
     retour: "All days",
     /** The Journal's Atom feed. */
     flux: {
-      titre: "Sovermap, the journal",
+      titre: ENTETE_EN.flux,
       auteur: "Sovermap",
       lien: "The journal as an Atom feed",
     },
@@ -835,14 +777,7 @@ export const en = {
   recherche: NAVIGATEUR_EN.recherche,
   /** The map of the territories, in its proposals. */
   carteTerritoires: CARTE_TERRITOIRES_EN,
-  carteLire: {
-    titre: "How to read this map",
-    couleur:
-      "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
-    hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
-    usage:
-      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. A click chooses the region; once the map is zoomed, it chooses the department. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom the map and, once it is zoomed, one finger moves it; “Recenter” puts it back.",
-  },
+  carteLire: CARTE_LIRE_EN,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
   outilsTableau: NAVIGATEUR_EN.outilsTableau,

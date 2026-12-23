@@ -1,34 +1,18 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Lien } from "@/components/texte/Lien";
 import { cheminJour, joursPublies, lireJour, partagerJours, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import { chemin } from "@/lib/i18n/langue";
 import { cheminFlux } from "@/lib/journal-flux";
-import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
+import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export function metadonneesJournal(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  const titre = titreDePage("/journal", d.journal.titre, langue);
-  return {
-    title: titre,
-    description: d.journal.description,
-    // The Atom feed of the journal, announced to feed readers, in the page's language.
-    alternates: {
-      ...alternatesDe(langue, "/journal"),
-      types: { "application/atom+xml": [{ url: cheminFlux(langue), title: d.journal.flux.titre }] },
-    },
-    openGraph: partageDe("accueil", d.meta.titre(titre), d.journal.description, langue),
-  };
-}
 
 // The journal (D.2, R10): every published day, the latest first, with its number of confirmed changes, or why it has
 // none (the first day; a day of new rules). Behind a closed door, no data is read: « not found ».
@@ -55,9 +39,7 @@ export async function PageJournal({ langue }: PropsPage) {
     const raison = jour === null ? null : sansListe(jour);
     return (
       <li key={date}>
-        <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
-          {t.jour(jourDe(date))}
-        </Link>
+        <Lien href={chemin(langue, `/journal/${date}`)}>{t.jour(jourDe(date))}</Lien>
         <p>
           {jour === null
             ? d.radiographie.indisponible
@@ -69,7 +51,15 @@ export async function PageJournal({ langue }: PropsPage) {
     );
   };
   return (
-    <Coque langue={langue} traduction="/journal">
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreDePage("/journal", t.titre, langue),
+        description: t.description,
+        adresse: "/journal",
+        flux: true,
+      }}
+    >
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />
       <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>

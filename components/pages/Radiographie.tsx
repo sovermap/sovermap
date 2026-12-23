@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
@@ -18,13 +17,13 @@ import {
   radiographieDe,
   sourcesDe,
 } from "@/lib/donnees/radiographie";
+import type { EnTeteDePage } from "@/lib/entete";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { EnregistrementDomaine, EnregistrementNom } from "@/pipeline/publication";
 import { estNomDns } from "@/pipeline/schemas";
-import type { PropsPageA, PropsPageStatique, PropsRouteA, PropsRouteStatique } from "./proprietes";
+import type { PropsPageA, PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The one key of a Radiographie's address: « mode=expert », the Expert view; the simple view has none (G.9). */
@@ -45,57 +44,20 @@ export function domaineDe(brut: string): string | null {
 const deLEtat = (enregistrement: unknown): boolean => (enregistrement as EnregistrementDomaine).perimetre === "État";
 
 /**
- * The metadata of the Radiographie of a domain, the same for its two views (the Expert view is the same page for a
- * search: its canonical address is the simple view's, G.9).
+ * What the Radiographie of a domain says of itself in its <head>, the same for its two views (the Expert view is the same
+ * page for a search: its canonical address is the simple view's, G.9). The indexing policy (docs/referencement.md): the
+ * Radiographies of the « État » perimeter only; the others have no English page.
  */
-export async function metadonneesDuDomaine(langue: Langue, domaine: string): Promise<Metadata> {
+export function enTeteDuDomaine(langue: Langue, domaine: string, estDeLEtat: boolean): EnTeteDePage {
   const t = dictionnaire(langue).radiographie;
-  const cheminFr = `/radiographie/${domaine}`;
-  // The indexing policy (docs/referencement.md): the Radiographies of the « État » perimeter only, and never a page
-  // whose data could not be read. Behind a closed door, the reader reads nothing.
-  const etat = await lecteur.etat();
-  const lu = etat.statut === "ok" ? await fiche((c) => lecteur.fichier(c), "domaines", domaine) : etat;
-  const estDeLEtat = lu.statut === "ok" && deLEtat(lu.donnees);
-  // Beyond the « État » perimeter, no English Radiographie: the page answers « not found ».
-  if (langue === "en" && !estDeLEtat) return { robots: robotsDe(false) };
   return {
-    title: titreOnglet(t.ongletPage(domaine), langue),
+    titre: titreOnglet(t.ongletPage(domaine), langue),
     description: t.description(domaine),
-    alternates: alternatesDe(langue, cheminFr, estDeLEtat),
-    robots: robotsDe(estDeLEtat),
-    openGraph: partageDe(
-      "radiographie",
-      dictionnaire(langue).meta.titre(titreOnglet(t.ongletPage(domaine), langue)),
-      t.description(domaine),
-      langue,
-    ),
+    adresse: `/radiographie/${domaine}`,
+    partage: "radiographie",
+    horsIndex: !estDeLEtat,
+    seule: !estDeLEtat,
   };
-}
-
-export async function metadonneesRadiographie(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"domaine">,
-): Promise<Metadata> {
-  const brut = (await params).domaine;
-  const domaine = domaineDe(brut);
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (domaine === null || brut !== domaine) return {};
-  if (!adressePropre(chemin(langue, `/radiographie/${domaine}`), await searchParams, REGLES).propre) return {};
-  return metadonneesDuDomaine(langue, domaine);
-}
-
-/**
- * The metadata of the page prepared at build for a domain (address without a query: the simple view). The query, if any,
- * is never read: the Expert view is the page of components/pages/RadiographieVue.tsx.
- */
-export async function metadonneesRadiographiePreparee(
-  langue: Langue,
-  { params }: PropsRouteStatique<"domaine">,
-): Promise<Metadata> {
-  const brut = (await params).domaine;
-  const domaine = domaineDe(brut);
-  if (domaine === null || brut !== domaine) return {};
-  return metadonneesDuDomaine(langue, domaine);
 }
 
 // The Radiographie of a domain (D.2; spec R2, R3, R5): its layers from the site to the country of a seat, each with
@@ -183,9 +145,15 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
   // Each layer is dated by the record it was read from: the day before's, when today's could not be read.
   const dates = { domaine: lu.date, nom: web.statut === "ok" ? web.date : lu.date };
   const cheminFr = `/radiographie/${r.domaine}${mode === "expert" ? "?mode=expert" : ""}`;
+  const estDeLEtat = deLEtat(enregistrement);
   return (
-    // The switch leads to the English Radiographie of an « État » domain; of another, to the English home page.
-    <Coque langue={langue} traduction={deLEtat(enregistrement) ? cheminFr : null} large>
+    <Coque
+      langue={langue}
+      entete={enTeteDuDomaine(langue, r.domaine, estDeLEtat)}
+      // The switch leads to the same view of an « État » domain in English; of another, to the English home page.
+      {...(estDeLEtat ? { traduction: cheminFr } : {})}
+      large
+    >
       <FilAriane langue={langue} miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
       <TitrePage horsUE={horsUE}>
@@ -195,9 +163,7 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
       <p className="chapo">{t.chapo}</p>
       <p className="releve-note">
         {t.limites}
-        <Link href={chemin(langue, "/methode#ce-que-sovermap-montre")} prefetch={false}>
-          {t.limitesLien}
-        </Link>
+        <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limitesLien}</Lien>
         {t.limitesFin}
       </p>
       <VueRadiographie r={r} s={s} dates={dates} slugs={slugs} mode={mode} langue={langue} />

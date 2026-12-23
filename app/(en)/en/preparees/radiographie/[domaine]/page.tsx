@@ -1,6 +1,6 @@
 // /en/preparees/radiographie/[domaine], in English: the Radiographie of the domains prepared at build, which the routing sends
 // their public address to (lib/vues.ts, PREPAREES_EN_PARTIE). The page itself is components/pages/Radiographie.tsx.
-import { metadonneesRadiographiePreparee, PageRadiographiePreparee } from "@/components/pages/Radiographie";
+import { PageRadiographiePreparee } from "@/components/pages/Radiographie";
 import type { PropsRouteStatique } from "@/components/pages/proprietes";
 import { parametresRadiographies } from "@/lib/donnees/pre-rendu";
 
@@ -11,10 +11,6 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return parametresRadiographies("en");
-}
-
-export function generateMetadata(props: PropsRouteStatique<"domaine">) {
-  return metadonneesRadiographiePreparee("en", props);
 }
 
 export default function Page(props: PropsRouteStatique<"domaine">) {

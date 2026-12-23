@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { chercher, type Entree, lireIndexRecherche } from "@/lib/recherche";
@@ -59,15 +59,14 @@ export function Recherche({ langue }: { langue: Langue }) {
         <ul className="recherche-resultats">
           {resultats.map((r) => (
             <li key={r.adresse}>
-              <Link
+              <Lien
                 href={r.adresse}
-                prefetch={false}
                 className={r.type === "d" ? "valeur" : undefined}
                 // A ministry's official name stays in French on an English page (F.15; WCAG 3.1.2).
                 lang={r.type === "m" ? langueDesDonnees(langue) : undefined}
               >
                 {r.libelle}
-              </Link>
+              </Lien>
               <span>{r.etat ? t.categorieEtat : r.nature !== null ? t.natures[r.nature] : t.categories[r.type]}</span>
             </li>
           ))}

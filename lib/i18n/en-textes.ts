@@ -9,6 +9,7 @@
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
+import { NOMS_COURTS } from "./navigateur-coque";
 
 const NBSP = " ";
 /** The pages of answers (the frequently asked questions, “Cite Sovermap”) and the site map that lists them. */
@@ -80,7 +81,7 @@ const versionFrancaise = (chemin: string): readonly Segment[] => [
 
 export const aPropos: PageDeTexte = soignee({
   chemin: "/en/a-propos",
-  court: "About",
+  court: NOMS_COURTS.en["/a-propos"],
   titre: "About Sovermap",
   description:
     "Sovermap is a public measuring instrument: every day, through the DNS, it records who serves French government websites and French public domains, with its sources and its method.",
@@ -168,7 +169,7 @@ export const aPropos: PageDeTexte = soignee({
 export const corrections: PageDeTexte = soignee({
   chemin: "/en/corrections",
   avis: versionFrancaise("/corrections"),
-  court: "Report an error",
+  court: NOMS_COURTS.en["/corrections"],
   titre: "Report an error",
   description:
     "Does a piece of Sovermap’s data seem wrong to you? How to report it, what happens next, and the right of reply.",
@@ -329,7 +330,7 @@ const SECTION_GLOSSAIRE: Section = {
 /** The stakes page (“What is at stake”): every factual sentence ends with its dated source, read at the source. */
 export const pourquoi: PageDeTexte = soignee({
   chemin: "/en/pourquoi-ca-compte",
-  court: "What is at stake",
+  court: NOMS_COURTS.en["/pourquoi-ca-compte"],
   titre: "What is at stake",
   description:
     "Law, economics, geopolitics and the debate: what is at stake when a government site depends on a host headquartered abroad. Every fact has its source.",
@@ -828,7 +829,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
-  court: "Sovermap’s own X-ray",
+  court: NOMS_COURTS.en["/radiographie-de-sovermap"],
   titre: "Sovermap’s own X-ray",
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
@@ -899,7 +900,7 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
 
 export const methode: PageDeTexte = soignee({
   chemin: "/en/methode",
-  court: "Method",
+  court: NOMS_COURTS.en["/methode"],
   titre: "The method",
   description:
     "How Sovermap measures each public website through the DNS, layer by layer, with two sources for “confirmed”, and how to redo each measurement by hand.",
@@ -1076,7 +1077,7 @@ export const confidentialite: PageDeTexte = soignee({
   chemin: "/en/confidentialite",
   datee: true,
   avis: versionFrancaise("/confidentialite"),
-  court: "Privacy",
+  court: NOMS_COURTS.en["/confidentialite"],
   titre: "Privacy",
   description:
     "What Sovermap knows about its visitors: no cookie or tracker of its own; its host’s logs; the messages written to it; your rights.",
@@ -1225,7 +1226,7 @@ export const confidentialite: PageDeTexte = soignee({
 
 export const sources: PageDeTexte = soignee({
   chemin: "/en/sources",
-  court: "Sources and licences",
+  court: NOMS_COURTS.en["/sources"],
   titre: "Sources and attributions",
   description:
     "Sovermap’s sources: their public register, its decisions, the day’s downloads and the attributions, with the actual date of each file.",
@@ -1284,7 +1285,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
     chemin: "/en/mentions-legales",
     datee: true,
     avis: versionFrancaise("/mentions-legales"),
-    court: "Legal notice",
+    court: NOMS_COURTS.en["/mentions-legales"],
     titre: "Legal notice",
     description:
       "Sovermap’s publisher, its host, its other services and the right of reply, under Article 1-1 of the loi pour la confiance dans l’économie numérique.",
@@ -1366,7 +1367,7 @@ export const mentionsLegales: PageDeTexte = mentionsLegalesAvec(null);
  */
 export const planDuSite: PageDeTexte = soignee({
   chemin: "/en/plan-du-site",
-  court: "Site map",
+  court: NOMS_COURTS.en["/plan-du-site"],
   titre: "Site map",
   description:
     "All of Sovermap’s pages: the data (the Atlas, the ministries, the companies and organisations, the territories, the procedures, the journal), the method and the site.",
@@ -1828,7 +1829,7 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
 
 export const questionsFrequentes: PageDeTexte = soignee({
   chemin: "/en/questions-frequentes",
-  court: "Questions and glossary",
+  court: NOMS_COURTS.en["/questions-frequentes"],
   titre: "Frequently asked questions: who hosts French government websites?",
   description:
     "Who hosts French government websites, what share depends on a headquarters outside the EU, what “undetermined” means: the answers, with the day’s figures.",
@@ -1869,7 +1870,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
  */
 export const citer: PageDeTexte = soignee({
   chemin: "/en/citer",
-  court: "Cite Sovermap",
+  court: NOMS_COURTS.en["/citer"],
   titre: "Cite the site, its figures and its data",
   description:
     "How to cite Sovermap: the reference for the day’s data, the site, a page or a figure, with the licence and the date to give.",

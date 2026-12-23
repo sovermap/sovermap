@@ -8,7 +8,7 @@ import { MOTIF_REFERENCE } from "@/lib/donnees/ouvertes";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { cheminFrancais, type Langue } from "@/lib/i18n/langue";
-import { jsonLdQuestions } from "@/lib/referencement";
+import { enTeteDeTexte, jsonLdQuestions } from "@/lib/referencement";
 import { type CleDonnee, type PageDeTexte, questionsEnTexte, type Segment } from "@/lib/textes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
@@ -97,7 +97,7 @@ export function PageTexte({
       ? questionsEnTexte(page, (cle) => chiffre(donnees, cle), guillemets)
       : null;
   return (
-    <Coque langue={langue} traduction={cheminFrancais(page.chemin)}>
+    <Coque langue={langue} entete={enTeteDeTexte(page, langue)}>
       <FilAriane langue={langue} miettes={[{ nom: page.court, chemin: page.chemin }]} />
       {questions === null ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />

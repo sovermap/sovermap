@@ -14,10 +14,10 @@ import { llms } from "@/lib/i18n/fr-donnees";
 import { mentionsLegales, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
 import {
   ADRESSES_PAR_PLAN,
-  metadonneesDuSite,
+  enTeteDeTexte,
+  enTeteEcrit,
   indexDesPlans,
   jsonLdSite,
-  metadonneesTexte,
   PLAN_VIDE,
   plan,
   robotsDe,
@@ -118,7 +118,9 @@ describe("the site's structured data (D.7, H.3)", () => {
   });
 
   it("says the same in English on the English pages: the description and the definition", () => {
-    const graphe = (JSON.parse(jsonLdSite("https://sovermap.com", "en")) as { "@graph": Record<string, unknown>[] })["@graph"];
+    const graphe = (JSON.parse(jsonLdSite("https://sovermap.com", "en")) as { "@graph": Record<string, unknown>[] })[
+      "@graph"
+    ];
     expect(graphe[0]?.["description"]).toBe(en.site.description);
     expect(graphe[1]?.["description"]).toBe(en.site.definition);
   });
@@ -130,20 +132,10 @@ describe("the site's structured data (D.7, H.3)", () => {
 
 describe("the legal notices, out of the indexes", () => {
   it("are « noindex, follow » once indexing opens, and the other text pages keep the site's rule", () => {
-    const ancien = process.env["SITE_INDEXING"];
-    const ancienne = process.env["SITE_PUBLIC"];
-    process.env["SITE_INDEXING"] = "open";
-    process.env["SITE_PUBLIC"] = "open";
-    try {
-      expect(metadonneesTexte(mentionsLegales).robots).toEqual({ index: false, follow: true });
-      for (const p of PAGES_DE_TEXTE.filter((page) => page.horsIndex !== true)) {
-        expect(metadonneesTexte(p).robots).toBeUndefined();
-      }
-    } finally {
-      if (ancien === undefined) delete process.env["SITE_INDEXING"];
-      else process.env["SITE_INDEXING"] = ancien;
-      if (ancienne === undefined) delete process.env["SITE_PUBLIC"];
-      else process.env["SITE_PUBLIC"] = ancienne;
+    const ouvert = { SITE_PUBLIC: "open", SITE_INDEXING: "open" };
+    expect(enTeteEcrit(enTeteDeTexte(mentionsLegales), ouvert).robots).toBe("noindex, follow");
+    for (const p of PAGES_DE_TEXTE.filter((page) => page.horsIndex !== true)) {
+      expect(enTeteEcrit(enTeteDeTexte(p), ouvert).robots, p.chemin).toBe("index, follow");
     }
   });
 
@@ -256,13 +248,5 @@ describe("the brand name leads where a search engine reads it", () => {
     expect(aPropos).toContain(JSON.stringify(fr.site.definition).slice(1, -1));
     expect(aProposEn).toContain(JSON.stringify(en.site.definition).slice(1, -1));
     expect(lire("README.md").replaceAll("\u00a0", " ")).toContain(fr.site.definition.replaceAll("\u00a0", " "));
-  });
-
-  it("names the site as an application, and keeps the other pages' titles ending with the name", () => {
-    for (const langue of ["fr", "en"] as const) {
-      const meta = metadonneesDuSite(langue);
-      expect(meta.applicationName).toBe("Sovermap");
-      expect(meta.title).toMatchObject({ template: "%s · Sovermap" });
-    }
   });
 });

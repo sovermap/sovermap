@@ -14,7 +14,10 @@ import { expect, type Page, test } from "@playwright/test";
 // that no page changes after its first paint. The style sheet budget rose from 12.5 to 14.5 ko on 17/12/2026 (one
 // style sheet for every family): the choices for the home (the way in, the arrows), the menu (a bar with its column
 // of keys, a full-screen panel) and the map of the territories (round medallions, compact controls) measured 13.9 ko
-// in every family.
+// in every family. The script budget of the regions and departments rose from 163 to 172 ko on 23/12/2026 (166.9
+// measured): the browser draws their map itself, from the code it has, instead of reading the drawing a second time in
+// the page. The document of a region weighs 29 ko instead of 56, and a click on a link to it 4.5 ko instead of 48.
+// The home's fell from 325 to 320 (311.4 measured).
 
 type Budget = { js: number; css: number; polices: number; images: number };
 // Fonts: the two weights of the monospace are preloaded on every page since 16/12/2026 (app/fonts.ts).
@@ -22,11 +25,11 @@ type Famille = { nom: string; chemin: string; budget: Budget; sceneVivante?: boo
 
 const FAMILLES: readonly Famille[] = [
   // The home: the page's own code, then the 3D scene's (loaded after the first image has shown).
-  { nom: "accueil", chemin: "/", budget: { js: 325, css: 14.5, polices: 80, images: 0 }, sceneVivante: true },
+  { nom: "accueil", chemin: "/", budget: { js: 320, css: 14.5, polices: 80, images: 0 }, sceneVivante: true },
   {
     nom: "accueil (anglais)",
     chemin: "/en",
-    budget: { js: 325, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 320, css: 14.5, polices: 80, images: 0 },
     sceneVivante: true,
   },
   {
@@ -35,11 +38,11 @@ const FAMILLES: readonly Famille[] = [
     budget: { js: 155, css: 14.5, polices: 80, images: 0 },
   },
   { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 14.5, polices: 80, images: 0 } },
-  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 163, css: 14.5, polices: 80, images: 0 } },
+  { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 172, css: 14.5, polices: 80, images: 0 } },
   {
     nom: "département",
     chemin: "/departements/35-ille-et-vilaine",
-    budget: { js: 163, css: 14.5, polices: 80, images: 0 },
+    budget: { js: 172, css: 14.5, polices: 80, images: 0 },
   },
   {
     nom: "radiographie",

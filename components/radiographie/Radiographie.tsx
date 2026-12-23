@@ -1,10 +1,11 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import type { Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
 import { CoucheLue } from "./CoucheLue";
+import { Verifier } from "./Verifier";
 import {
   type Categorie,
   type ExploitantVu,
@@ -62,23 +63,13 @@ function RaisonNote({ raison, m }: { raison: Raison | null; m: Mots }) {
 
 /** A company's name leading to its page (every company of the day's index has one). */
 function LienSociete({ cle, langue, children }: { cle: string; langue: Langue; children: ReactNode }) {
-  return (
-    <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
-      {children}
-    </Link>
-  );
+  return <Lien href={chemin(langue, `/societes/${cle}`)}>{children}</Lien>;
 }
 
 /** A country's name leading to its page, when the countries' table knows it. */
 function LienPays({ code, langue, children }: { code: string | null; langue: Langue; children: ReactNode }) {
   const slug = code === null ? null : slugDuCode(code);
-  return slug === null ? (
-    <>{children}</>
-  ) : (
-    <Link href={chemin(langue, `/pays/${slug}`)} prefetch={false}>
-      {children}
-    </Link>
-  );
+  return slug === null ? <>{children}</> : <Lien href={chemin(langue, `/pays/${slug}`)}>{children}</Lien>;
 }
 
 /** The distinct companies of a list of operators, in their order. */
@@ -146,9 +137,7 @@ function Couche(props: {
           ) : (
             <>
               {t.champ(t.source, "")}
-              <Link href={props.lien} prefetch={false}>
-                {props.source}
-              </Link>
+              <Lien href={props.lien}>{props.source}</Lien>
             </>
           )}
         </p>
@@ -308,22 +297,21 @@ export function VueRadiographie({
     <div className="radiographie">
       <nav className="radiographie-modes" aria-label={t.modes.libelle}>
         {/* The page's two clean addresses (G.9): the simple view has no query, any other would answer a 308. */}
-        <Link
+        <Lien
           href={chemin(langue, `/radiographie/${r.domaine}`)}
           aria-current={expert ? undefined : "page"}
-          prefetch={false}
-          scroll={false}
+          defiler={false}
         >
           {t.modes.simple}
-        </Link>
-        <Link
+        </Lien>
+        <Lien
           href={chemin(langue, `/radiographie/${r.domaine}?mode=expert`)}
+          rel="nofollow"
           aria-current={expert ? "page" : undefined}
-          prefetch={false}
-          scroll={false}
+          defiler={false}
         >
           {t.modes.expert}
-        </Link>
+        </Lien>
       </nav>
       <div className="radiographie-colonnes">
         <section className="radiographie-couches" aria-labelledby="titre-couches">
@@ -362,13 +350,12 @@ export function VueRadiographie({
                       {/^[0-9a-f-]{36}$/.test(m) ? (
                         m
                       ) : (
-                        <Link
+                        <Lien
                           href={chemin(langue, `/ministeres/${slugs.get(m) ?? slugMinistere(m)}`)}
-                          prefetch={false}
                           lang={langueDesDonnees(langue)}
                         >
                           {m}
-                        </Link>
+                        </Lien>
                       )}
                     </li>
                   ))}
@@ -392,9 +379,7 @@ export function VueRadiographie({
               {r.serveurs.dnssec === null ? null : (
                 <p>
                   {r.serveurs.dnssec ? t.serveurs.dnssecOui : t.serveurs.dnssecNon}{" "}
-                  <Link href={chemin(langue, "/questions-frequentes#glossaire")} prefetch={false}>
-                    {t.serveurs.dnssecLien}
-                  </Link>
+                  <Lien href={chemin(langue, "/questions-frequentes#glossaire")}>{t.serveurs.dnssecLien}</Lien>
                 </p>
               )}
             </Couche>
@@ -437,14 +422,7 @@ export function VueRadiographie({
                 </>
               )}
             </Couche>
-            <Couche
-              m={mots}
-              numero={4}
-              titre={t.reseau.titre}
-              source={t.reseau.source}
-              date={s.ris}
-              niveau={null}
-            >
+            <Couche m={mots} numero={4} titre={t.reseau.titre} source={t.reseau.source} date={s.ris} niveau={null}>
               {web === null || web.reseaux.length === 0 ? (
                 <p>{t.reseau.aucun}</p>
               ) : (
@@ -628,34 +606,12 @@ export function VueRadiographie({
           <>
             <Societes liste={societesDesHotes(r.messagerie.hotes)} m={mots} />
             {expert ? <Valeurs valeurs={r.messagerie.mx.map((m) => m.hote)} /> : null}
-            <p className="releve-note">
-              {verdictDe(r.messagerie, mots)}
-            </p>
+            <p className="releve-note">{verdictDe(r.messagerie, mots)}</p>
             <RaisonNote raison={r.messagerie.raison} m={mots} />
           </>
         )}
       </section>
-      <section className="releve" aria-labelledby="titre-verifier">
-        <h2 id="titre-verifier">{t.verifier.titre}</h2>
-        <p>{t.verifier.chapo}</p>
-        <h3 className="etiquette-capitales">{t.verifier.windows}</h3>
-        {/* A block of commands may scroll sideways on a phone: it is reachable from the keyboard (WCAG 2.1.1). */}
-        <pre className="commande valeur" tabIndex={0} aria-label={t.verifier.windows}>
-          {[
-            t.verifier.commandeWindows("A", r.nomWeb),
-            t.verifier.commandeWindows("NS", r.domaine),
-            t.verifier.commandeWindows("MX", r.domaine),
-          ].join("\n")}
-        </pre>
-        <h3 className="etiquette-capitales">{t.verifier.macLinux}</h3>
-        <pre className="commande valeur" tabIndex={0} aria-label={t.verifier.macLinux}>
-          {[
-            t.verifier.commandeDig("A", r.nomWeb),
-            t.verifier.commandeDig("NS", r.domaine),
-            t.verifier.commandeDig("MX", r.domaine),
-          ].join("\n")}
-        </pre>
-      </section>
+      <Verifier langue={langue} nomWeb={r.nomWeb} domaine={r.domaine} />
     </div>
   );
 }

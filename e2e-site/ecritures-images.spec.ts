@@ -30,6 +30,11 @@ for (const taille of TAILLES)
       await page.setViewportSize(taille);
       await page.goto(chemin);
       await page.evaluate(() => document.fonts.ready);
+      // The globe has decided, live or still: its buttons or its sentence change the height of the page, and a machine
+      // without a graphics card takes a moment to say it. Never a picture taken in between.
+      const scene = page.locator(".scene");
+      if ((await scene.count()) > 0)
+        await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 30_000 });
       // A scrollbar that fades in and out (Firefox, under a command line) is not writing: none is drawn.
       await page.addStyleTag({ content: "* { scrollbar-width: none !important; }" });
       const nom = chemin === "/" ? "accueil" : chemin.slice(1).replace(/[/.]/g, "-");

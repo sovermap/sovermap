@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
@@ -18,35 +17,11 @@ import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import { chemin } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
-import { alternatesDe, partageDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export async function metadonneesMinistere(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.ministeres;
-  const { slug } = await params;
-  if (!estSlug(slug)) return {};
-  const etat = await lecteur.etat();
-  if (etat.statut !== "ok") return {};
-  const m = await ministereDe(slug);
-  return m === null || m === "indisponible"
-    ? {}
-    : {
-        title: titreOnglet(t.ongletPage(m.nom), langue),
-        description: t.descriptionPage(m.nom),
-        alternates: alternatesDe(langue, `/ministeres/${slug}`),
-        openGraph: partageDe(
-          "ministere",
-          d.meta.titre(titreOnglet(t.ongletPage(m.nom), langue)),
-          t.descriptionPage(m.nom),
-          langue,
-        ),
-      };
-}
 
 // A ministry's page (D.2, R8): its domains, how many fall in each category of seat, and the domains grouped by the
 // company that serves them, each leading to its Radiographie (in English, to the French one beyond the « État »
@@ -80,7 +55,15 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
     neRepondPas: d.territoires.neRepondPas,
   };
   return (
-    <Coque langue={langue} traduction={`/ministeres/${m.slug}`}>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreOnglet(t.ongletPage(m.nom), langue),
+        description: t.descriptionPage(m.nom),
+        adresse: `/ministeres/${m.slug}`,
+        partage: "ministere",
+      }}
+    >
       <FilAriane
         langue={langue}
         miettes={[
@@ -98,9 +81,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
       <p className="releve-note">
-        <Link href={adresseComparer(langue, m.slug)} prefetch={false}>
-          {t.comparer.lienDepuis}
-        </Link>
+        <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
       </p>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
@@ -128,9 +109,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
               {g.societe === null ? (
                 t.sansSociete
               ) : (
-                <Link href={chemin(langue, `/societes/${g.societe}`)} prefetch={false}>
-                  {g.nom}
-                </Link>
+                <Lien href={chemin(langue, `/societes/${g.societe}`)}>{g.nom}</Lien>
               )}
             </h3>
             {g.societe === null ? null : (

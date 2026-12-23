@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Fleche } from "@/components/atlas/Fleche";
+import { Lien } from "@/components/texte/Lien";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 
@@ -38,11 +38,11 @@ export function Entrees({
       <ul className="entrees-liste" role="list">
         {cles.map((c) => (
           <li key={c} role="listitem">
-            <Link className="entree" href={c === "pays" ? ADRESSES[c] : chemin(langue, ADRESSES[c])} prefetch={false}>
+            <Lien className="entree" href={c === "pays" ? ADRESSES[c] : chemin(langue, ADRESSES[c])}>
               <span className="entree-nom">{nom(c)}</span>
               <span className="entree-phrase">{t.phrase[c]}</span>
               <Fleche />
-            </Link>
+            </Lien>
           </li>
         ))}
       </ul>

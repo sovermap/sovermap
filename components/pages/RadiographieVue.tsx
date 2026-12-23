@@ -2,27 +2,13 @@
 // « /radiographie/<domaine>?mode=expert »): the one view that depends on the query, which the page prepared at build does
 // not read. The routing sends the address here (lib/vues.ts: a rewrite that reads the key « mode », never the page); the
 // page is computed at its first visit after a publication and kept by the CDN until the next one (lib/cache.ts). Any other
-// domain answers its Expert view itself (components/pages/Radiographie.tsx). Its content, its metadata and its canonical
+// domain answers its Expert view itself (components/pages/Radiographie.tsx). Its content, its <head> and its canonical
 // address are the Radiographie's.
-import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { adressePropre } from "@/lib/adresse-propre";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { domaineDe, metadonneesDuDomaine, REGLES, rendreRadiographie } from "./Radiographie";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
-
-export async function metadonneesRadiographieVue(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"domaine">,
-): Promise<Metadata> {
-  const brut = (await params).domaine;
-  const domaine = domaineDe(brut);
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (domaine === null || brut !== domaine) return {};
-  const { propre, valeurs } = adressePropre(chemin(langue, `/radiographie/${domaine}`), await searchParams, REGLES);
-  if (!propre || valeurs["mode"] === undefined) return {};
-  return metadonneesDuDomaine(langue, domaine);
-}
+import { chemin } from "@/lib/i18n/langue";
+import { domaineDe, REGLES, rendreRadiographie } from "./Radiographie";
+import type { PropsPageA } from "./proprietes";
 
 export async function PageRadiographieVue({ langue, params, searchParams }: PropsPageA<"domaine">) {
   const brut = (await params).domaine;

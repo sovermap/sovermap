@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { FiltreListe } from "@/components/societes/FiltreListe";
 import { Citer } from "@/components/texte/Citer";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -26,64 +25,45 @@ import {
   pageDe,
   parMinistere,
 } from "@/lib/donnees/societes";
+import type { EnTeteDePage } from "@/lib/entete";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { controleDetailEn } from "@/lib/i18n/controles-detail";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
+import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-/**
- * The metadata of a company's page prepared at build: the first page of its whole list. The pages that depend on the
- * query (a view of the list, a page past the first) are those of components/pages/SocieteVue.tsx.
- */
-export async function metadonneesSociete(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
-  const { cle } = await params;
-  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
-  if (!estCleSociete(cle)) return { robots: robotsDe(false) };
-  return metadonneesDeSociete(langue, cle, {});
-}
-
-/** The metadata of a company's page whose address is clean: `valeurs` are its view and its page (REGLES_SOCIETE). */
-export async function metadonneesDeSociete(
+/** What a company's page says of itself in its <head>: `valeurs` are its view of the list and its page (REGLES_SOCIETE). */
+export function enTeteDeSociete(
   langue: Langue,
   cle: string,
+  s: { nom: string; domaines: number },
   valeurs: Readonly<Record<string, string>>,
-): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.societes;
-  // The name comes from the day's index; the metadata never reads data behind a closed door (the page answers 404).
-  const etat = await lecteur.etat();
-  if (etat.statut !== "ok") return {};
-  const lu = await lecteur.fichier("index/exploitants.json");
-  const s = lu.statut === "ok" ? lireIndexSocietes(lu.donnees)?.get(cle) : undefined;
-  if (s === undefined) return { robots: robotsDe(false) };
+): EnTeteDePage {
+  const t = dictionnaire(langue).societes;
   // A page of the list past the first is its own canonical address, with its number in its title, and stays out of the
   // engines' index while they follow its links to the radiographies: one page per company is offered to a search
-  // (docs/referencement.md; the walk of the real day found the first page's title on each of them). A page that is not
-  // one answers a 308 (the page).
+  // (docs/referencement.md; the walk of the real day found the first page's title on each of them).
   // A view of the list (the « État » perimeter's domains, or the others) is never indexed, and the links that lead to it
   // are not followed (rel="nofollow" in the page): its address leads to the whole list's first page as canonical (F.5),
-  // and its title says which view it is. Its own length is not read here (the metadata reads no domain list).
+  // and its title says which view it is.
   const filtre = filtreDe(valeurs);
   const p = filtre !== "tout" ? 1 : numeroDePage(s.domaines, Number(valeurs.page ?? "1"));
   const pages = Math.max(1, Math.ceil(s.domaines / PAR_PAGE));
-  const titre =
-    filtre !== "tout"
-      ? t.titrePageVue(s.nom, filtre)
-      : p === 1
-        ? titreOnglet(t.ongletPage(s.nom), langue)
-        : t.titrePageSuite(s.nom, p, pages);
   return {
-    title: titre,
+    titre:
+      filtre !== "tout"
+        ? t.titrePageVue(s.nom, filtre)
+        : p === 1
+          ? titreOnglet(t.ongletPage(s.nom), langue)
+          : t.titrePageSuite(s.nom, p, pages),
     description: t.descriptionPage(s.nom),
-    alternates: alternatesDe(langue, adresseSociete(cle, p)),
-    robots: robotsDe(p === 1 && filtre === "tout"),
-    openGraph: partageDe("societe", d.meta.titre(titre), t.descriptionPage(s.nom), langue),
+    adresse: adresseSociete(cle, p),
+    partage: "societe",
+    horsIndex: p !== 1 || filtre !== "tout",
   };
 }
 
@@ -162,7 +142,11 @@ export async function rendreSociete({
   // The accent arc of the logo: the retained headquarters is outside the European Union (said in words under the title).
   const horsUE = s.categorie === "Europe hors UE" || s.categorie === "hors d'Europe";
   return (
-    <Coque langue={langue} traduction={adresseSociete(cle, p.page, filtre)}>
+    <Coque
+      langue={langue}
+      entete={enTeteDeSociete(langue, cle, s, valeurs)}
+      traduction={adresseSociete(cle, p.page, filtre)}
+    >
       <FilAriane
         langue={langue}
         miettes={[
@@ -192,9 +176,7 @@ export async function rendreSociete({
             {s.maillons.map((m) => (
               <li key={m.cle}>
                 {index?.has(m.cle) ? (
-                  <Link href={chemin(langue, `/societes/${m.cle}`)} prefetch={false}>
-                    {m.nom}
-                  </Link>
+                  <Lien href={chemin(langue, `/societes/${m.cle}`)}>{m.nom}</Lien>
                 ) : (
                   <span>{m.nom}</span>
                 )}
@@ -250,9 +232,7 @@ export async function rendreSociete({
         )}
         <p className="releve-note">
           {t.source.avant}
-          <Link href={chemin(langue, "/methode")} prefetch={false}>
-            {t.source.lien}
-          </Link>
+          <Lien href={chemin(langue, "/methode")}>{t.source.lien}</Lien>
           {t.source.apres}
         </p>
       </section>
@@ -266,13 +246,9 @@ export async function rendreSociete({
           <ul className="liste-par-ministere">
             {parMinisteres.ministeres.map(({ ministere, nombre: n }) => (
               <li key={ministere.id}>
-                <Link
-                  href={chemin(langue, `/ministeres/${ministere.slug}`)}
-                  prefetch={false}
-                  lang={langueDesDonnees(langue)}
-                >
+                <Lien href={chemin(langue, `/ministeres/${ministere.slug}`)} lang={langueDesDonnees(langue)}>
                   {ministere.nom}
-                </Link>
+                </Lien>
                 <span>{d.ministeres.domaines(n, nombre(n))}</span>
               </li>
             ))}
@@ -302,14 +278,13 @@ export async function rendreSociete({
                   {valeur === filtre ? (
                     <span aria-current="page">{libelle}</span>
                   ) : (
-                    <Link
+                    <Lien
                       href={chemin(langue, adresseSociete(cle, 1, valeur))}
-                      prefetch={false}
-                      scroll={false}
+                      defiler={false}
                       rel={valeur === "tout" ? undefined : "nofollow"}
                     >
                       {libelle}
-                    </Link>
+                    </Lien>
                   )}
                 </li>
               ))}
@@ -331,15 +306,15 @@ export async function rendreSociete({
         {p.pages > 1 ? (
           <nav className="pagination" aria-label={t.pagination}>
             {p.page > 1 ? (
-              <Link href={chemin(langue, adresseSociete(cle, p.page - 1, filtre))} prefetch={false} rel={relVue}>
+              <Lien href={chemin(langue, adresseSociete(cle, p.page - 1, filtre))} rel={relVue}>
                 {t.precedente}
-              </Link>
+              </Lien>
             ) : null}
             <span>{t.page(p.page, p.pages)}</span>
             {p.page < p.pages ? (
-              <Link href={chemin(langue, adresseSociete(cle, p.page + 1, filtre))} prefetch={false} rel={relVue}>
+              <Lien href={chemin(langue, adresseSociete(cle, p.page + 1, filtre))} rel={relVue}>
                 {t.suivante}
-              </Link>
+              </Lien>
             ) : null}
           </nav>
         ) : null}

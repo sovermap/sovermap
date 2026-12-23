@@ -12,13 +12,6 @@ import ErreurEnAnglais from "@/app/(en)/en/error";
 import ErreurEnFrancais from "@/app/(fr)/error";
 import { PALIERS_DE_TITRE } from "@/lib/titre";
 
-vi.mock("next/link", async () => {
-  const { createElement: element } = await import("react");
-  return {
-    default: ({ children, ...proprietes }: Record<string, unknown> & { children?: ReactNode }) =>
-      element("a", Object.fromEntries(Object.entries(proprietes).filter(([cle]) => cle !== "prefetch")), children),
-  };
-});
 vi.mock("@/components/coque/Coque", async () => {
   const { createElement: element } = await import("react");
   return { Coque: ({ children }: { children?: ReactNode }) => element("main", null, children) };
@@ -113,7 +106,9 @@ describe("the page not found and the error page", () => {
       ["erreur fr", renderToStaticMarkup(createElement(ErreurEnFrancais))],
       ["erreur en", renderToStaticMarkup(createElement(ErreurEnAnglais))],
     ];
-    for (const [nom, html] of pages) {
+    for (const [nom, entiere] of pages) {
+      // The 404 page comes with its shell, whose header and footer have the site's logo: its content is read here.
+      const html = /<main[\s>][\s\S]*<\/main>/.exec(entiere)?.[0] ?? "";
       expect(marques(html), nom).toBe(1);
       expect(html.match(/class="signe[ "]/g), nom).toHaveLength(1);
       const [titre, ...autres] = titres(html);
