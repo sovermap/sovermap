@@ -127,7 +127,11 @@ describe("the Quality page, in plain words", () => {
       const html = renderToStaticMarkup(
         createElement(EnTete, { q, f: fraicheurDe(q, Date.parse("2026-12-11T10:00:00Z")), langue }),
       );
-      expect(html).toContain(langue === "fr" ? "Collecte du 11/12/2026, publiée le 11/12/2026" : "Collection of");
+      expect(html.replaceAll("\u00a0", " ")).toContain(
+        langue === "fr"
+          ? "Collecte du 11 décembre 2026, publiée le même jour"
+          : "Collection of 11 December 2026, published the same day",
+      );
       expect(html).not.toMatch(/\d\d:\d\d|UTC/);
     });
   }

@@ -74,7 +74,7 @@ describe("a change of the journal, said in a sentence", () => {
 
   it("says a network with no company, and a server with no operator", () => {
     expect(dire(changement("serveursDeNoms", "x|false|AS64496", "x|false|alpha;"))).toBe(
-      "noms gérés par un réseau sans société reliée (AS64496) → Alpha (France) et 1 serveur sur 2 sans exploitant identifié",
+      "serveurs de noms tenus par un réseau dont l’exploitant n’est pas connu (AS64496) → Alpha (France) et 1 serveur sur 2 sans exploitant identifié",
     );
   });
 
@@ -83,7 +83,7 @@ describe("a change of the journal, said in a sentence", () => {
       "courriel reçu par Alpha (France) : 2 serveurs → 3 serveurs",
     );
     expect(dire(changement("serveursDeNoms", "x|true|alpha;beta", "x|true|beta;alpha"))).toBe(
-      "noms gérés par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : mêmes exploitants, dans un autre ordre",
+      "serveurs de noms tenus par Alpha (France) et Beta, Inc. (États-Unis, hors UE) : mêmes exploitants, dans un autre ordre",
     );
     expect(dire(changement("messagerie", "x|true|alpha;alpha;beta", "x|true|alpha;beta;beta"), "en")).toContain(
       ": same operators, spread differently across the servers",
@@ -102,13 +102,13 @@ describe("a change of the journal, said in a sentence", () => {
   // Seen on 06/12 (a silent name server, a truncated record): neither is a new operator.
   it("never makes a new operator out of a silent server or a missing detail", () => {
     expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha", "x|false|alpha;"))).toBe(
-      "noms gérés par Alpha (France) : 1 serveur sur 2 sans exploitant identifié",
+      "serveurs de noms tenus par Alpha (France) : 1 serveur sur 2 sans exploitant identifié",
     );
     expect(dire(changement("serveursDeNoms", "x|false|alpha;", "x|false|alpha"), "en")).toBe(
-      "domain names run by Alpha (France): every server identified again",
+      "name servers run by Alpha (France): every server linked to an operator again",
     );
     expect(dire(changement("serveursDeNoms", "x|false|alpha;alpha;alpha", "x|false|alpha;;"))).toBe(
-      "noms gérés par Alpha (France) : 2 serveurs sur 3 sans exploitant identifié",
+      "serveurs de noms tenus par Alpha (France) : 2 serveurs sur 3 sans exploitant identifié",
     );
     expect(dire(changement("messagerie", "x|false|", "x|false|alpha"))).toBe(
       "courriel reçu par Alpha (France) : détail d’avant non disponible",

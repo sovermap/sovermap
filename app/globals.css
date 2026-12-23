@@ -2337,19 +2337,13 @@
     color: var(--color-accent);
   }
 
-  /* « Who serves its sites, and from where » (DESIGN.md §5): a sentence, then the operators in a table.
+  /* « Who serves its sites, and from where » (DESIGN.md §5): the operators in a table.
      The swatch repeats the seat, which is always written beside it; the accent is « outside the EU », as everywhere. */
   .serveurs {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     max-width: 46rem;
-  }
-
-  .serveurs-phrase {
-    margin: 0;
-    font-size: var(--text-base);
-    line-height: 1.5;
   }
 
   .serveurs-table .nombre {

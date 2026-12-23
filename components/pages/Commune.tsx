@@ -53,7 +53,7 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletCommune(commune.nom), langue),
+        titre: titreOnglet(t.ongletCommune(commune.nom)),
         description: t.descriptionPage(commune.nom),
         adresse,
         // The pages of communes stay out of the engines' indexes (D.7: tens of thousands of pages of one model).

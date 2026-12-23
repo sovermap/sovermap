@@ -16,7 +16,8 @@ const bonneReponse = (attendu: Attendu, origineImage = "https://site.example"): 
       return r(
         200,
         "text/html",
-        `<link rel="icon" href="/icon.svg"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>` +
+        `<link rel="icon" href="/icon-96.png"/><link rel="icon" href="/icon.svg"/>` +
+          `<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>` +
           `<meta property="og:image" content="${origineImage}/partage.png"/>` +
           `<h1>${fr.site.question}</h1><p>${fr.attente.title}</p><p>${fr.attente.status}</p>`,
       );

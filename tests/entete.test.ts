@@ -13,7 +13,7 @@ import { en } from "@/lib/i18n/en";
 import { PAGES_DE_TEXTE as TEXTES_EN } from "@/lib/i18n/en-textes";
 import { fr } from "@/lib/i18n/fr";
 import { mentionsLegales, mentionsLegalesAvec, PAGES_DE_TEXTE } from "@/lib/i18n/fr-textes";
-import { enTeteDeTexte, enTeteEcrit } from "@/lib/referencement";
+import { enTeteDeTexte, enTeteEcrit, plan } from "@/lib/referencement";
 import { ORIGINE as SITE } from "@/lib/site";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: () => undefined }), usePathname: () => "/" }));
@@ -79,6 +79,7 @@ describe("the <head> of a page", () => {
       const html = tete(langue, MINISTERE);
       expect(meta(html, "og:title")).toEqual(["Un ministère · Sovermap"]);
       expect(meta(html, "og:description")).toEqual(["Ce que dit la page."]);
+      expect(meta(html, "og:url")).toEqual([langue === "fr" ? `${SITE}/ministeres/un` : `${SITE}/en/ministeres/un`]);
       expect(meta(html, "og:locale")).toEqual([langue === "fr" ? "fr_FR" : "en_GB"]);
       expect(meta(html, "og:image")).toEqual([
         langue === "fr" ? `${SITE}/partage/ministere.png` : `${SITE}/partage/en/ministere.png`,
@@ -94,11 +95,13 @@ describe("the <head> of a page", () => {
     }
   });
 
-  it("gives the home page its own title and the site's description, at the site's address without a slash", () => {
+  it("gives the home page its own title and the site's description, at the address that the sitemap and the links give", () => {
     const html = tete("fr", { adresse: "/" });
     expect(html).toContain(`<title>${fr.meta.accueil}</title>`);
     expect(meta(html, "description")).toEqual([fr.site.description]);
-    expect(liens(html, "canonical")).toEqual([`<link rel="canonical" href="${SITE}"/>`]);
+    expect(liens(html, "canonical")).toEqual([`<link rel="canonical" href="${SITE}/"/>`]);
+    expect(meta(html, "og:url")).toEqual([`${SITE}/`]);
+    expect(plan(SITE, [{ chemin: "/" }])).toContain(`<loc>${SITE}/</loc>`);
     expect(tete("en", { adresse: "/" })).toContain(`<title>${en.meta.accueil}</title>`);
   });
 
@@ -169,7 +172,11 @@ describe("the document of every page", () => {
       expect(meta(html, "application-name")).toEqual(["Sovermap"]);
       expect(meta(html, "sovermap-version")).toEqual(["abc1234"]);
       expect(meta(html, "twitter:card")).toEqual(["summary_large_image"]);
-      expect(liens(html, "icon")).toEqual(['<link rel="icon" href="/icon.svg" type="image/svg+xml"/>']);
+      // Google Search reads the PNG; a browser takes the last one it can draw, the SVG.
+      expect(liens(html, "icon")).toEqual([
+        '<link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png"/>',
+        '<link rel="icon" href="/icon.svg" type="image/svg+xml"/>',
+      ]);
       expect(liens(html, "apple-touch-icon")).toHaveLength(1);
     }
   });

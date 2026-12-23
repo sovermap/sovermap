@@ -5,11 +5,14 @@ import { notFound } from "next/navigation";
 import { indisponible } from "./indisponible";
 import { enLots } from "./lots";
 import { lecteur } from "./lecture";
+import type { PremierDuTerritoire } from "./phrases";
+import { type IndexSocietes, lireIndexSocietes } from "./radiographie";
 import {
   type FichierDepartement,
   type IndexTerritoires,
   lireFichierDepartement,
   lireIndexTerritoires,
+  type PremierLu,
 } from "./territoires";
 import { sitePublic } from "@/lib/site";
 
@@ -41,6 +44,27 @@ export async function fichierDepartementDuJour(code: string): Promise<FichierDep
   // never cached (fiche() treats a record of another day the same way).
   if (lu.statut === "ok" && etat.statut === "ok" && lu.date !== etat.date) indisponible();
   return fichier;
+}
+
+/** Every domain of some départements, their councils' included: whose changes a territory's page tells. */
+export async function domainesDuTerritoire(codes: readonly string[]): Promise<string[]> {
+  const fichiers = await Promise.all(codes.map(fichierDepartementDuJour));
+  return fichiers.flatMap((f) =>
+    [{ domaines: f.conseil }, ...f.communes, ...f.groupements].flatMap((x) => x.domaines.map((d) => d.domaine)),
+  );
+}
+
+/** The day's companies, by which a change is said (lib/journal-phrases.ts). */
+export async function societesDuJour(): Promise<IndexSocietes> {
+  const lu = await lecteur.fichier("index/exploitants.json");
+  if (lu.statut === "absent") return new Map();
+  return (lu.statut === "ok" ? lireIndexSocietes(lu.donnees) : null) ?? indisponible();
+}
+
+/** The operator that serves the most sites of a territory, by its name of the day; null when the index names none. */
+export async function premierDuTerritoire(premier: PremierLu | null): Promise<PremierDuTerritoire | null> {
+  const societe = premier === null ? undefined : (await societesDuJour()).get(premier.exploitant);
+  return premier === null || societe === undefined ? null : { nom: societe.nom, sites: premier.sites };
 }
 
 /** How many département files are read at once for the communes' index (the data cache and GitHub are spared a burst). */

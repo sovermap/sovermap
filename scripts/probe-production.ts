@@ -25,6 +25,7 @@ import { lireIndexCommunes } from "../lib/territoires-recherche";
 import { PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU, REFUS_DU_PARE_FEU_PAR_AGENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
+import { FICHE_A_LA_DEMANDE, FICHE_PREPAREE, FICHE_PREPAREE_EN_FRANCAIS } from "./lib/fiches-controle";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartPageFusionnee, ecartRedirection } from "./lib/redirections";
 import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
@@ -306,11 +307,11 @@ async function main() {
   // and ignores a made-up key (the same page, from the same file); its Expert view is the one address of it computed on
   // demand, which the routing sends the key « mode » to (lib/vues.ts): a value that is not « expert » answers a 308 to the
   // page's own address, and « expert » the Expert view itself (each would be a new entry of the CDN). Any other domain
-  // (here one that does not end in .gouv.fr) is rendered on demand: a made-up key answers a 308 to the page's own address
-  // before any read, never the page again.
+  // is rendered on demand: a made-up key answers a 308 to the page's own address before any read, never the page again.
+  // A listed site under another name is prepared in French and rendered on demand in English: one answer of each kind.
   if (porteOuverte) {
     for (const prefixe of ["", "/en"]) {
-      const prepare = `${prefixe}/radiographie/impots.gouv.fr`;
+      const prepare = `${prefixe}/radiographie/${FICHE_PREPAREE}`;
       const sale = await get(`${origin}${prepare}?sonde=1`);
       if (sale.status !== 200)
         problems.push(
@@ -327,7 +328,7 @@ async function main() {
       }
       const expert = await get(`${origin}${prepare}?mode=expert`);
       if (expert.status !== 200) problems.push(`${prepare}?mode=expert répond ${expert.status}, pas la vue experte`);
-      const aLaDemande = `${prefixe}/radiographie/gouvernement.fr`;
+      const aLaDemande = `${prefixe}/radiographie/${FICHE_A_LA_DEMANDE}`;
       const autre = await get(`${origin}${aLaDemande}?sonde=1`);
       const versLUnique = autre.headers.get("location") ?? "";
       if (
@@ -337,6 +338,10 @@ async function main() {
       ) {
         problems.push(`${aLaDemande}?sonde=1 répond ${autre.status}, pas une redirection vers ${aLaDemande}`);
       }
+      const cherchee = `${prefixe}/radiographie/${FICHE_PREPAREE_EN_FRANCAIS}?sonde=1`;
+      const attendu = prefixe === "" ? 200 : 308;
+      const recue = await get(`${origin}${cherchee}`);
+      if (recue.status !== attendu) problems.push(`${cherchee} répond ${recue.status}, pas ${attendu}`);
     }
     // The index of the communes of the territories' map (chantier 4; the browser loads it at the first search): JSON, in
     // the format the browser checks, with the day's communes (the whole of France has about 20 000 of them).

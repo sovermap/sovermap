@@ -14,6 +14,7 @@ import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 import { sitePublic } from "@/lib/site";
 import { TitrePage } from "@/components/coque/TitrePage";
 
@@ -28,7 +29,6 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
   const d = dictionnaire(langue);
   const t = d.ministeres.comparer;
   const { nombre } = formats(langue);
-  const adresse = chemin(langue, "/ministeres/comparer");
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
@@ -47,8 +47,8 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
     const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : new Map();
     // One ministry after the other: each reads its records 16 at once (ministere-lecture.ts), never 32 (a burst
     // past GitHub's limits makes the whole site wait a minute).
-    const domainesA = await domainesServis(paire[0], etat.donnees.date);
-    const domainesB = await domainesServis(paire[1], etat.donnees.date);
+    const domainesA = await domainesServis(paire[0].domaines, etat.donnees.date);
+    const domainesB = await domainesServis(paire[1].domaines, etat.donnees.date);
     if (
       societes === null ||
       domainesA === null ||
@@ -79,7 +79,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
         langue={langue}
         miettes={[
           { nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") },
-          { nom: t.titre, chemin: adresse },
+          { nom: t.titre, chemin: adresseComparer(langue, a, b) },
         ]}
       />
       <TitrePage>{t.titre}</TitrePage>
@@ -156,7 +156,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                     {s.societe === null ? (
                       d.ministeres.sansSociete
                     ) : (
-                      <Lien href={chemin(langue, `/societes/${s.societe}`)}>{s.nom}</Lien>
+                      <Lien href={chemin(langue, `/societes/${s.societe}`)}>{nomAffiche(s.nom ?? "", langue)}</Lien>
                     )}
                     {t.separateur}
                     <span>{t.domaines(s.domaines)}</span>

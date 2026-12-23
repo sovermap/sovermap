@@ -1,21 +1,28 @@
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Institutions } from "@/components/ministeres/Institutions";
 import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
+import { INSTITUTIONS } from "@/lib/donnees/institutions";
 import { lecteur } from "@/lib/donnees/lecture";
 import { langueDesDonnees } from "@/components/texte/Francais";
-import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
+import { domainesServis, sitesDesMinisteres } from "@/lib/donnees/ministere-lecture";
+import { estUnMinistere, groupesDe, lireMinisteres } from "@/lib/donnees/ministeres";
+import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { phrasesDesSites } from "@/lib/donnees/phrases";
+import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
+import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
-// never a ranking), each with its number of domains, in a table.
+// never a ranking), each with its number of domains, in a table; then the institutions that no ministry holds.
 // Behind a closed door, no data is read: « not found ».
 export async function PageMinisteres({ langue }: PropsPage) {
   // Behind a closed door, never rendered (« not found »); behind an open door, prepared at build from the day's
@@ -29,11 +36,26 @@ export async function PageMinisteres({ langue }: PropsPage) {
   const lu = etat.statut === "ok" ? await lecteur.fichier("index/ministeres.json") : etat;
   if (lu.statut === "absent") notFound();
   const ministeres = lu.statut === "ok" ? lireMinisteres(lu.donnees) : null;
-  if (ministeres === null || etat.statut !== "ok") indisponible();
+  const luSocietes = etat.statut === "ok" ? await lecteur.fichier("index/exploitants.json") : etat;
+  const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : null;
+  if (ministeres === null || societes === null || etat.statut !== "ok") indisponible();
+  const sites = await sitesDesMinisteres(ministeres, etat.donnees.date);
+  const deLEtat = await domainesDeLEtat();
+  if (sites === null || deLEtat === "indisponible") indisponible();
+  const horsMinisteres = await domainesServis(
+    INSTITUTIONS.flatMap((i) => (deLEtat.has(i.domaine) ? [i.domaine] : [])),
+    etat.donnees.date,
+  );
+  if (horsMinisteres === null) indisponible();
   return (
     <Coque
       langue={langue}
-      entete={{ titre: t.titreMeta, description: t.description, adresse: "/ministeres", partage: "ministere" }}
+      entete={{
+        titre: titreDePage("/ministeres", t.titre, langue),
+        description: t.description,
+        adresse: "/ministeres",
+        partage: "ministere",
+      }}
       large
     >
       <FilAriane
@@ -41,7 +63,10 @@ export async function PageMinisteres({ langue }: PropsPage) {
         miettes={[{ nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">{phrasesDesSites(sites, groupesDe(sites, societes), langue, "leurs").join(" ")}</p>
+      <p className="releve-note">
+        {d.reponses.siegeRetenu} {t.chapo}
+      </p>
       {/* The démarches' page (C.8, D.2) is also reached from here, but only
           once their index is published, so that the link never leads to « not found ». */}
       {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
@@ -85,6 +110,7 @@ export async function PageMinisteres({ langue }: PropsPage) {
           ))}
         </tbody>
       </table>
+      {horsMinisteres.length === 0 ? null : <Institutions sites={horsMinisteres} societes={societes} langue={langue} />}
     </Coque>
   );
 }

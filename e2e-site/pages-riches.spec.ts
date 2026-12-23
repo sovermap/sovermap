@@ -13,7 +13,7 @@ for (const [prefixe] of [[""], ["/en"]] as const) {
   }) => {
     await page.goto(`${prefixe}/communes/35238-rennes`);
     const phrase = await page.locator(".chapo").innerText();
-    expect(phrase).toContain(prefixe === "" ? "Siège retenu" : "Retained headquarters");
+    expect(phrase).toContain(prefixe === "" ? "Siège retenu" : "Reference headquarters");
     const liens = page.locator("nav[aria-labelledby='commune-liens'] a");
     await expect(liens).toHaveCount(3);
     await expect(liens.nth(0)).toHaveAttribute("href", new RegExp(`^${prefixe}/departements/35-`));
@@ -32,7 +32,7 @@ for (const [prefixe] of [[""], ["/en"]] as const) {
       `${prefixe}/societes/relais-us`,
     );
     // Both seats are said, and the domains it serves.
-    await expect(section).toContainText(prefixe === "" ? "Siège de la société" : "Headquarters of the company");
+    await expect(section).toContainText(prefixe === "" ? "Siège de l’exploitant" : "Operator’s headquarters");
     await expect(
       page.locator("nav[aria-label='" + (prefixe === "" ? fr.pays.voirAussi : en.pays.voirAussi) + "'] a"),
     ).toHaveCount(3);

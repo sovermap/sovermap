@@ -59,21 +59,32 @@ function servi(domaine: string, web: EnregistrementNom | null): DomaineServi {
   return { domaine, societe: e?.societe ?? null, categorie, motif };
 }
 
-/**
- * Each domain of a ministry with the company that serves it, from the day's records (cached). A record that cannot be
- * read gives null (the page then answers an error, never « non déterminé » kept by the CDN); a record that is not
- * published stays « non déterminé ».
- */
-export async function domainesServis(m: Ministere, date: string): Promise<DomaineServi[] | null> {
+/** What the day publishes of a domain: its own record, and that of its web name; null for one it does not publish. */
+export type FicheDuJour = { domaine: string; fiche: EnregistrementDomaine | null; web: EnregistrementNom | null };
+
+/** The day's records of each domain of a list (cached); null as a whole when one of them cannot be read. */
+export async function fichesDuJour(domaines: readonly string[], date: string): Promise<FicheDuJour[] | null> {
   const lire = (chemin: string) => lecteur.fichier(chemin);
-  const servis = await parLots(m.domaines, async (d): Promise<DomaineServi | null> => {
-    const lu = await fiche(lire, "domaines", d, date);
-    if (lu.statut === "absent") return servi(d, null);
+  const lues = await parLots(domaines, async (domaine): Promise<FicheDuJour | null> => {
+    const lu = await fiche(lire, "domaines", domaine, date);
+    if (lu.statut === "absent") return { domaine, fiche: null, web: null };
     if (lu.statut !== "ok") return null;
-    const nomWeb = (lu.donnees as unknown as EnregistrementDomaine).nomWeb;
-    const web = await fiche(lire, "noms", nomWeb, date);
+    const sienne = lu.donnees as unknown as EnregistrementDomaine;
+    const web = await fiche(lire, "noms", sienne.nomWeb, date);
     if (web.statut !== "ok" && web.statut !== "absent") return null;
-    return servi(d, web.statut === "ok" ? (web.donnees as unknown as EnregistrementNom) : null);
+    return { domaine, fiche: sienne, web: web.statut === "ok" ? (web.donnees as unknown as EnregistrementNom) : null };
   });
-  return servis.some((s) => s === null) ? null : servis.filter((s): s is DomaineServi => s !== null);
+  return lues.some((l) => l === null) ? null : lues.filter((l): l is FicheDuJour => l !== null);
 }
+
+/**
+ * Each domain of a list with the company that serves it. A record that cannot be read gives null (the page then answers an
+ * error, never « non déterminé » kept by the CDN); a record that is not published stays « non déterminé ».
+ */
+export async function domainesServis(domaines: readonly string[], date: string): Promise<DomaineServi[] | null> {
+  return (await fichesDuJour(domaines, date))?.map(({ domaine, web }) => servi(domaine, web)) ?? null;
+}
+
+/** Every site of the ministries, once (a few belong to two of them), with the company that serves it. */
+export const sitesDesMinisteres = (ministeres: readonly Ministere[], date: string): Promise<DomaineServi[] | null> =>
+  domainesServis([...new Set(ministeres.flatMap((m) => m.domaines))], date);

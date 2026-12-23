@@ -22,7 +22,7 @@ export async function PageJournal({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
   const d = dictionnaire(langue);
   const t = d.journal;
-  const { date: jourDe, nombre } = formats(langue);
+  const { dateDite: jourDe, nombre, nombreDit } = formats(langue);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
@@ -35,6 +35,10 @@ export async function PageJournal({ langue }: PropsPage) {
   // The days that carry changes are listed, each with its link; the others (no change, the first day, a day of new rules)
   // are said once, in one sentence, with no entry of their own.
   const { avecChangements, autres } = partagerJours(jours);
+  const dernier = avecChangements.find(({ jour }) => jour !== null && jour.changements.length > 0);
+  const n = dernier?.jour?.changements.length ?? 0;
+  const phrase =
+    dernier === undefined ? [] : [d.reponses.journal.phrase(jourDe(dernier.date), { n, texte: nombreDit(n) })];
   const ligne = ({ date, jour }: (typeof jours)[number]) => {
     const raison = jour === null ? null : sansListe(jour);
     return (
@@ -62,7 +66,7 @@ export async function PageJournal({ langue }: PropsPage) {
     >
       <FilAriane langue={langue} miettes={[{ nom: d.coque.navigation.journal, chemin: chemin(langue, "/journal") }]} />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">{[...phrase, t.chapo].join(" ")}</p>
       {/* A file, not a page: a plain link (no prefetch, no navigation of the app). */}
       <p className="releve-note">
         <a href={cheminFlux(langue)} type="application/atom+xml">

@@ -10,7 +10,7 @@ import type { Langue } from "@/lib/i18n/langue";
 export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Langue }) {
   const d = dictionnaire(langue);
   const t = d.qualite;
-  const { date } = formats(langue);
+  const { dateDite } = formats(langue);
   const fin = q.collecte.fin;
   return (
     <>
@@ -20,7 +20,7 @@ export function EnTete({ q, f, langue }: { q: Qualite; f: Fraicheur; langue: Lan
         </p>
       ) : null}
       <p className="bulletin-tete">
-        {fin === null ? t.nonPublie : t.entete(date(q.date), date(fin))} · {t.jours(q.jours)}
+        {fin === null ? t.nonPublie : t.entete(dateDite(q.date), dateDite(fin))} · {t.jours(q.jours)}
       </p>
     </>
   );

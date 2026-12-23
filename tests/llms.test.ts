@@ -69,7 +69,7 @@ describe("llms.txt", () => {
     const ouvert = llmsTxt(ORIGINE, true);
     expect(ouvert).toContain("## English");
     expect(ouvert).toContain(
-      "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites",
+      "Sovermap is a public measuring instrument. Every day, through the DNS alone, it records who hosts the websites of the French state",
     );
   });
 

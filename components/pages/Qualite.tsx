@@ -11,9 +11,11 @@ import { lireRejeu, lireSerie, reglesDeLEtat, serieAvecRejeu } from "@/lib/donne
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { maintenant } from "@/lib/donnees/maintenant";
+import { phrasesDeLaQualite } from "@/lib/donnees/phrases";
 import { copiesDatees, qualiteDe } from "@/lib/donnees/qualite";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin } from "@/lib/i18n/langue";
+import { titreDePage } from "@/lib/referencement";
 import type { PropsPage } from "./proprietes";
 
 // The Quality page (D.2, EX-16): what the day's collection measured and how it was checked. Behind a closed door, no
@@ -44,13 +46,16 @@ export async function PageQualite({ langue }: PropsPage) {
   // The copies kept with a date (the lists, the files the site is made from): their age is said, with the build's time.
   const copies = lu.statut === "ok" ? copiesDatees(lu.donnees.brut) : [];
   return (
-    <Coque langue={langue} entete={{ titre: t.titre, description: t.description, adresse: "/qualite" }}>
+    <Coque
+      langue={langue}
+      entete={{ titre: titreDePage("/qualite", t.titre, langue), description: t.description, adresse: "/qualite" }}
+    >
       <FilAriane
         langue={langue}
         miettes={[{ nom: dictionnaire(langue).coque.navigation.qualite, chemin: chemin(langue, "/qualite") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      {q === null ? null : <p className="chapo">{phrasesDeLaQualite(q, langue).join(" ")}</p>}
       {q === null || f === null ? (
         <p className="note">{t.nonPublie}</p>
       ) : (

@@ -1,10 +1,10 @@
 // The pages with a value that are prepared at build: every ministry and journal day the day's publication holds,
 // every country of the referential, and the record pages the search engines may index: each company, région and
 // département (every one of them: their routes answer « not found » to any other value, with nothing computed), and
-// the Radiographies of the domains that end in « .gouv.fr », in both languages. The other domains, the communes and the
-// groups of communes are rendered at their first visit and kept by the CDN (docs/quotas.md). Behind a closed door,
-// nothing is read, so nothing is prepared (lib/porte.ts). The keys are those of the day's indexes, written as the pages
-// write their own addresses.
+// the Radiographies of the domains that end in « .gouv.fr », in both languages, and of the other sites that people look
+// for, in French (lib/vues.ts). The other domains, the communes and the groups of communes are rendered at their first
+// visit and kept by the CDN (docs/quotas.md). Behind a closed door, nothing is read, so nothing is prepared
+// (lib/porte.ts). The keys are those of the day's indexes, written as the pages write their own addresses.
 import "server-only";
 import { toutesLesPaires } from "@/lib/comparer-adresse";
 import { lireIndexDomaines } from "@/lib/donnees/domaines";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/donnees/territoires";
 import type { Langue } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
-import { SUFFIXE_PREPARE } from "@/lib/vues";
+import { estPreparee } from "@/lib/vues";
 
 export async function parametresMinisteres(): Promise<{ slug: string }[]> {
   if (!sitePublic()) return [];
@@ -68,11 +68,10 @@ function cles(adresses: readonly string[], debut: string): { cle: string }[] {
 }
 
 /**
- * The domains whose Radiographie is prepared at build: those that end in « .gouv.fr » (lib/vues.ts), which carry the
- * routing's own rule, almost all of them of the « État » perimeter, the only one the search engines may index
- * (docs/referencement.md). In English, those of that perimeter only: beyond it, its French page is the one there is
- * (components/pages/Radiographie.tsx). Every other domain keeps its page computed at its first visit and kept by the CDN
- * (docs/quotas.md).
+ * The domains whose Radiographie is prepared at build, by the routing's own rule (lib/vues.ts, estPreparee): those that
+ * end in « .gouv.fr », and in French the other sites that people look for. In English, those of the « État » perimeter
+ * only: beyond it, its French page is the one there is (components/pages/Radiographie.tsx). Every other domain keeps its
+ * page computed at its first visit and kept by the CDN (docs/quotas.md).
  */
 export async function parametresRadiographies(langue: Langue): Promise<{ domaine: string }[]> {
   if (!sitePublic()) return [];
@@ -81,7 +80,7 @@ export async function parametresRadiographies(langue: Langue): Promise<{ domaine
   const domaines = lireIndexDomaines(brut);
   if (domaines === null) indisponible();
   const retenus = domaines
-    .filter((d) => d.domaine.endsWith(SUFFIXE_PREPARE) && (langue === "fr" || d.etat))
+    .filter((d) => estPreparee(langue, d.domaine) && (langue === "fr" || d.etat))
     .map((d) => d.domaine);
   return [...new Set(retenus)].map((domaine) => ({ domaine }));
 }

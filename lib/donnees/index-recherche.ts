@@ -5,6 +5,7 @@
 // English Radiographie (plan K): about 1,900 rather than 34,000.
 import "server-only";
 import type { Langue } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 import type { Entree } from "@/lib/recherche";
 import { lireIndexDomaines } from "./domaines";
 import { lecteur } from "./lecture";
@@ -58,10 +59,12 @@ export async function indexDeRecherche(langue: Langue): Promise<Response> {
   }
   const entrees: Entree[] = [
     ...ministeres.map((m): Entree => ["m", m.nom, m.slug]),
-    // A public body comes with its nature, never as a company (D.3, correction 1).
+    // A public body comes with its nature, never as a company. The statement published with a subsidiary is the one of the
+    // head of its chain: La Poste is not a public body because the Caisse des dépôts, which owns it, is one.
     ...[...societes].map(([cle, s]): Entree => {
-      const nature = natureDe(s.controle);
-      return nature === null ? ["s", s.nom, cle] : ["s", s.nom, cle, nature];
+      const nature = s.mere === cle ? natureDe(s.controle) : null;
+      const nom = nomAffiche(s.nom, langue);
+      return nature === null ? ["s", nom, cle] : ["s", nom, cle, nature];
     }),
     ...[...pays.keys()].flatMap((code): Entree[] => {
       const nom = nomPays(code, langue);

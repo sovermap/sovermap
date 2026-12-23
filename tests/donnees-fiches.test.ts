@@ -5,49 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cheminSeau, fiche, type LireFichier } from "@/lib/donnees/fiches";
 import type { Lecture } from "@/lib/donnees/lecture";
 import { type EnregistrementDomaine, type EnregistrementNom, fragments, seau } from "@/pipeline/publication";
-
-const nom = (n: string): EnregistrementNom => ({
-  nom: n,
-  domaine: n.replace(/^www\./, ""),
-  provenances: ["dinum:2026-11-19"],
-  types: [],
-  etat: "ok",
-  echec: null,
-  cname: [],
-  dnssec: false,
-  familleEnEchec: null,
-  reseaux: [{ as: 64496, plage: null }],
-  cdn: null,
-  exploitants: [
-    { role: "hébergé par", societe: "hebergeur-fr", preuve: "AS64496", niveau: "confirmé", niveauSociete: "confirmé" },
-  ],
-  categorie: "France",
-  horsUE: false,
-  niveau: "confirmé",
-  controle: { resolveur: "quad9", accord: true },
-});
-
-const domaine = (d: string): EnregistrementDomaine => ({
-  domaine: d,
-  nomWeb: `www.${d}`,
-  perimetre: "État",
-  raisons: ["gouv.fr"],
-  plateforme: false,
-  organismes: 0,
-  ministeres: [],
-  noms: 1,
-  zone: { etat: "ok", echec: null, ns: [`ns1.${d}`], soa: `ns1.${d}`, ds: false, caa: [] },
-  serveursDeNoms: { hotes: [], categorie: "France", horsUE: false, niveau: "probable" },
-  messagerie: {
-    etat: "aucun",
-    mx: [],
-    hotes: [],
-    categorie: "non déterminé",
-    horsUE: null,
-    niveau: "non déterminé",
-    spf: null,
-  },
-});
+import { ficheDuDomaine, ficheDuNom } from "./fiches-essai";
 
 /** The published files, read as the reader gives them (checked, with their day). */
 function lecteur(fichiers: Map<string, string>, date = "2026-11-22") {
@@ -86,9 +44,9 @@ describe("the records for the pages (part D)", () => {
     const fichiers = new Map([
       ...fragments(
         "noms",
-        ["www.d0.example", "www.d1.example"].map((n) => [n, nom(n)] as [string, EnregistrementNom]),
+        ["www.d0.example", "www.d1.example"].map((n) => [n, ficheDuNom(n)] as [string, EnregistrementNom]),
       ),
-      ...fragments("domaines", [["d0.example", domaine("d0.example")] as [string, EnregistrementDomaine]]),
+      ...fragments("domaines", [["d0.example", ficheDuDomaine("d0.example")] as [string, EnregistrementDomaine]]),
     ]);
     const { lire } = lecteur(fichiers);
     expect(await fiche(lire, "noms", "www.d1.example")).toMatchObject({
@@ -124,7 +82,7 @@ describe("the records for the pages (part D)", () => {
       const cles = memeSeau(30);
       const fichiers = fragments(
         "noms",
-        cles.map((n) => [n, nom(n)] as [string, EnregistrementNom]),
+        cles.map((n) => [n, ficheDuNom(n)] as [string, EnregistrementNom]),
       );
       const parties = [...fichiers.keys()].filter((c) => !c.endsWith("sommes.json"));
       expect(parties.length).toBeGreaterThan(1);

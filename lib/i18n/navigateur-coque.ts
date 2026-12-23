@@ -10,6 +10,8 @@ export const COQUE_FR = {
     logo: "Sovermap, accueil",
     /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
     filHorsUE: "Siège retenu hors de l’Union européenne",
+    /** The same on the page of a site or of an operator: either headquarters is enough. */
+    filExploitantHorsUE: "Exploitant ou maison mère hors de l’Union européenne",
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Navigation principale",
@@ -22,13 +24,17 @@ export const COQUE_FR = {
       accueil: "Accueil",
       /** The three families of the menu: what the site shows, how to read it, the data behind it. */
       familles: { explorer: "Explorer", comprendre: "Comprendre", donnees: "Données" },
+      /**
+       * The pages of data. Each page has one name, everywhere: the menu, the breadcrumb, its heading, the start of its tab
+       * and the site map (tests/noms-des-pages.test.ts); the text pages': NOMS_COURTS, below.
+       */
       ministeres: "Ministères",
-      societes: "Sociétés",
+      societes: "Sociétés et organismes",
       territoires: "Territoires",
-      demarches: "Démarches",
-      journal: "Journal",
+      demarches: "Démarches en ligne",
+      journal: "Journal des changements",
       donnees: "Données ouvertes",
-      qualite: "Qualité",
+      qualite: "Qualité des données",
     },
     filAriane: "Fil d’Ariane",
     /**
@@ -55,7 +61,9 @@ export const COQUE_EN: typeof COQUE_FR = {
     evitement: "Skip to content",
     logo: "Sovermap, home",
     /** The words that go with the logo's arc when it takes the accent: a thread outside the European Union. */
-    filHorsUE: "Retained headquarters outside the European Union",
+    filHorsUE: "Reference headquarters outside the European Union",
+    /** The same on the page of a site or of an operator: either headquarters is enough. */
+    filExploitantHorsUE: "Operator or parent company outside the European Union",
     /** The navigation of the full site (DESIGN.md §9), behind an open door only. */
     navigation: {
       libelle: "Main navigation",
@@ -69,12 +77,12 @@ export const COQUE_EN: typeof COQUE_FR = {
       /** The three families of the menu: what the site shows, how to read it, the data behind it. */
       familles: { explorer: "Explore", comprendre: "Understand", donnees: "Data" },
       ministeres: "Ministries",
-      societes: "Companies",
+      societes: "Companies and public bodies",
       territoires: "Territories",
-      demarches: "Procedures",
-      journal: "Journal",
+      demarches: "Government online services",
+      journal: "Hosting change log",
       donnees: "Open data",
-      qualite: "Quality",
+      qualite: "Data quality",
     },
     filAriane: "Breadcrumb",
     /**
@@ -84,7 +92,7 @@ export const COQUE_EN: typeof COQUE_FR = {
     langues: { fr: { code: "FR", nom: "Français" }, en: { code: "EN", nom: "English" } },
   },
   footer: {
-    independent: "Independent site, with no connection to the French State.",
+    independent: "Independent site, with no connection to the French state.",
     /** The links to the text pages, behind an open door. */
     liens: "Site pages",
   },
@@ -98,7 +106,7 @@ export const COQUE_EN: typeof COQUE_FR = {
 
 export const COQUE: Readonly<Record<Langue, typeof COQUE_FR>> = { fr: COQUE_FR, en: COQUE_EN };
 
-/** The short names of the text pages, by their French address: their own (`court`), the menu's and the footer's. */
+/** The names of the text pages, by their French address: their heading, the menu's, the footer's and the site map's. */
 export const NOMS_COURTS = {
   fr: {
     "/a-propos": "À propos",
@@ -123,7 +131,7 @@ export const NOMS_COURTS = {
     "/plan-du-site": "Site map",
     "/pourquoi-ca-compte": "What is at stake",
     "/questions-frequentes": "Questions and glossary",
-    "/radiographie-de-sovermap": "Sovermap’s own X-ray",
+    "/radiographie-de-sovermap": "Sovermap’s own hosting profile",
     "/sources": "Sources and licences",
   },
 } as const satisfies Readonly<Record<Langue, Readonly<Record<string, string>>>>;

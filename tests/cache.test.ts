@@ -1,6 +1,7 @@
 // Tests of the pages computed on demand and of their shared cache (D.4): nothing behind a closed door; behind an open
 // door, kept by Vercel's CDN only, until the deployment that follows the next publication. The routing that sends the
 // addresses of the views to them is lib/vues.ts.
+import { existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   A_LA_DEMANDE,
@@ -8,9 +9,13 @@ import {
   enTetesDeCache,
   FICHES_A_LA_DEMANDE,
   FICHES_PREPAREES,
+  FICHIERS_GARDES,
   TOUTES_LES_FICHES,
 } from "@/lib/cache";
+import { SITES_CHERCHES } from "@/lib/donnees/sites-cherches";
+import { LANGUES } from "@/lib/i18n/langue";
 import {
+  estPreparee,
   PREPAREES_EN_PARTIE,
   redirectionsInternes,
   reecrituresDeVues,
@@ -19,6 +24,23 @@ import {
   VUES,
 } from "@/lib/vues";
 
+/** The rules of the pages, without those of the fixed files. */
+const reglesDesPages = () => enTetesDeCache({ SITE_PUBLIC: "open" }).filter((r) => !(r.source in FICHIERS_GARDES));
+
+describe("the fixed files a browser keeps", () => {
+  it("are kept a week for the icons, a day for the globe's map and the share images, and only those", () => {
+    const regles = enTetesDeCache({ SITE_PUBLIC: "open" }).filter((r) => r.source in FICHIERS_GARDES);
+    expect(regles).toHaveLength(Object.keys(FICHIERS_GARDES).length);
+    for (const { source, headers } of regles) {
+      expect(headers, source).toEqual([{ key: "Cache-Control", value: FICHIERS_GARDES[source] }]);
+      expect(FICHIERS_GARDES[source], source).toMatch(
+        source.includes("icon") ? /^public, max-age=604800$/ : /^public, max-age=86400, stale-while-revalidate=604800$/,
+      );
+      expect(existsSync(`public${source.replace("/:image*", "")}`), source).toBe(true);
+    }
+  });
+});
+
 describe("the shared cache of the pages computed on demand (D.4)", () => {
   it("adds nothing behind a closed door", () => {
     expect(enTetesDeCache({})).toEqual([]);
@@ -26,7 +48,7 @@ describe("the shared cache of the pages computed on demand (D.4)", () => {
   });
 
   it("keeps each of them, in both languages, until the next publication, through Vercel's CDN header only", () => {
-    const regles = enTetesDeCache({ SITE_PUBLIC: "open" });
+    const regles = reglesDesPages();
     // The pages computed on demand by their address; then, for a prepared page, only the addresses whose query carries the
     // key of a view.
     const entieres = A_LA_DEMANDE;
@@ -68,11 +90,13 @@ describe("the routing of the views (lib/vues.ts)", () => {
     const reecritures = reecrituresDeVues({ SITE_PUBLIC: "open" });
     // The Expert view is a page of its own for the domains prepared at build only: any other domain answers it itself, so
     // that the router keeps the scroll of a page that goes to another view of the same route.
-    expect(reecritures).toContainEqual({
-      source: "/radiographie/:domaine(.+\\.gouv\\.fr)",
-      destination: "/vues/radiographie/:domaine",
-      has: [{ type: "query", key: "mode" }],
-    });
+    const vueExpert = reecritures.filter((x) => x.has[0]?.key === "mode");
+    expect(vueExpert.map((x) => x.destination)).toEqual([
+      "/vues/radiographie/:domaine",
+      "/en/vues/radiographie/:domaine",
+    ]);
+    // For the same domains as their prepared page, language by language.
+    expect(vueExpert.map((x) => x.source)).toEqual(reecrituresPreparees({ SITE_PUBLIC: "open" }).map((x) => x.source));
     expect(reecritures.map((x) => x.source)).not.toContain("/radiographie/:domaine");
     expect(reecritures).toContainEqual({
       source: "/en/societes/:cle",
@@ -104,28 +128,37 @@ describe("the routing of the Radiographies prepared at build (lib/vues.ts)", () 
     expect(reecrituresPreparees({ SITE_PUBLIC: "closed" })).toEqual([]);
   });
 
-  it("sends the domains that end in « .gouv.fr » to their prepared page, in both languages, and no other", () => {
+  it("sends to their prepared page the domains the build prepares, and no other: « .gouv.fr », and in French the other sites people look for", () => {
     const reecritures = reecrituresPreparees({ SITE_PUBLIC: "open" });
-    expect(reecritures).toEqual([
-      { source: "/radiographie/:domaine(.+\\.gouv\\.fr)", destination: "/preparees/radiographie/:domaine" },
-      { source: "/en/radiographie/:domaine(.+\\.gouv\\.fr)", destination: "/en/preparees/radiographie/:domaine" },
+    expect(reecritures.map((r) => r.destination)).toEqual([
+      "/preparees/radiographie/:domaine",
+      "/en/preparees/radiographie/:domaine",
     ]);
-    // The regular expression of the routing and the end the build prepares are the same.
-    const motif = new RegExp(`^${PREPAREES_EN_PARTIE[0].motif}$`);
-    expect(motif.test("impots.gouv.fr")).toBe(true);
-    expect(motif.test("a.b.gouv.fr")).toBe(true);
-    for (const autre of [
+    const autres = SITES_CHERCHES.filter((d) => !d.endsWith(SUFFIXE_PREPARE));
+    expect(autres.length).toBeGreaterThan(100);
+    const essais = [
+      ...SITES_CHERCHES,
+      "a.b.gouv.fr",
+      "inconnu.gouv.fr",
       "gouv.fr",
-      "service-public.fr",
-      "impots.gouv.fr.example",
-      "gouv.fr.example",
-      "xgouv.fr",
       "mairie.example",
-    ]) {
-      expect(motif.test(autre), autre).toBe(false);
+      "xgouv.fr",
+      "impots.gouv.fr.example",
+      // A listed name with another before it, after it, or with another character for its dot.
+      ...autres.slice(0, 20).flatMap((d) => [`www.${d}`, `${d}.example`, d.replaceAll(".", "x")]),
+    ];
+    for (const [i, langue] of LANGUES.entries()) {
+      const source = reecritures[i]?.source ?? "";
+      const debut = `${langue === "en" ? "/en" : ""}/radiographie/:domaine(`;
+      expect(source.startsWith(debut), langue).toBe(true);
+      // Next.js and Vercel anchor a rewrite's pattern at both ends, and refuse a source past 4,096 characters.
+      const motif = new RegExp(`^(?:${source.slice(debut.length, -1)})$`);
+      for (const d of essais) expect(motif.test(d), `${langue} : ${d}`).toBe(estPreparee(langue, d));
+      expect(source.length, langue).toBeLessThan(4096);
     }
-    expect("impots.gouv.fr".endsWith(SUFFIXE_PREPARE)).toBe(true);
-    expect("gouv.fr".endsWith(SUFFIXE_PREPARE)).toBe(false);
+    expect(estPreparee("fr", "impots.gouv.fr") && estPreparee("en", "impots.gouv.fr")).toBe(true);
+    expect(autres.every((d) => estPreparee("fr", d) && !estPreparee("en", d))).toBe(true);
+    expect(["gouv.fr", "mairie.example", "xgouv.fr"].some((d) => estPreparee("fr", d))).toBe(false);
   });
 
   it("holds a view's key above the routing to the prepared page: an address with a key goes to its view first", () => {

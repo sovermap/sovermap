@@ -67,6 +67,8 @@ export function ecartsPorte(adresse: AdressePorte, reponse: Reponse, textes: Tex
       }
       if (!/<link rel="icon" href="\/icon\.svg"/.test(reponse.texte))
         ecarts.push(`${ou} : l'icône de la page d'attente manque`);
+      if (!/<link rel="icon" href="\/icon-96\.png"/.test(reponse.texte))
+        ecarts.push(`${ou} : l'icône en PNG de la page d'attente manque`);
       if (!/<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/.test(reponse.texte))
         ecarts.push(`${ou} : l'icône d'écran d'accueil manque`);
       {

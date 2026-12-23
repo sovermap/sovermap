@@ -2,15 +2,18 @@ import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
+import { DernierMouvement } from "@/components/texte/DernierChangement";
 import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, nomDuPays, paysDuSlug, paysHorsUE, societesDuPays, societesLiees } from "@/lib/donnees/pays";
+import { descriptionDuPays, phrasesDuPays } from "@/lib/donnees/phrases";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
@@ -39,12 +42,13 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
   const liees = societesLiees(p.code, societes);
   const nomPays = (code: string) => nomDuPays(code, langue) ?? code;
   const horsUE = paysHorsUE(p.code);
+  const phrases = phrasesDuPays(p.code, chiffres, liste, langue);
   return (
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletPage(p.nom), langue),
-        description: t.descriptionPage(p.nom),
+        titre: titreOnglet(t.ongletPage(p.nom)),
+        description: descriptionDuPays(p.code, chiffres, liste, langue),
         adresse: `/pays/${slug}`,
         partage: "pays",
         // Indexable only when the country serves at least one domain: an empty page is never offered to the engines
@@ -58,8 +62,13 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
         {p.nom}
       </TitrePage>
       {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
-      <p className="chapo">{t.honnetete}</p>
-      <p>{t.domaines(nombre(chiffres.domaines), nombre(chiffres.domainesEtat))}</p>
+      {phrases.length === 0 ? null : <p className="chapo">{phrases.join(" ")}</p>}
+      <DernierMouvement
+        duGroupe={(cle) => societes.get(cle)?.paysRetenu === p.code}
+        seul={liste.length === 1}
+        langue={langue}
+      />
+      <p className="releve-note">{t.honnetete}</p>
       <p className="releve-note">{t.base}</p>
       <section className="releve" aria-labelledby="titre-societes">
         <h2 id="titre-societes">{t.societes}</h2>
@@ -69,7 +78,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           <ul className="liste-societes">
             {liste.map(([cle, s]) => (
               <li key={cle}>
-                <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
+                <Lien href={chemin(langue, `/societes/${cle}`)}>{nomAffiche(s.nom, langue)}</Lien>
                 {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
                 <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
@@ -84,7 +93,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           <ul className="liste-societes">
             {liees.map(([cle, s]) => (
               <li key={cle}>
-                <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
+                <Lien href={chemin(langue, `/societes/${cle}`)}>{nomAffiche(s.nom, langue)}</Lien>
                 <p>
                   {s.paysMere === null
                     ? d.radiographie.pays.societeSeule(nomPays(s.pays), null)

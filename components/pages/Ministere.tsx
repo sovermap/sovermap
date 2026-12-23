@@ -3,6 +3,7 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
+import { DernierChangement } from "@/components/texte/DernierChangement";
 import { Lien } from "@/components/texte/Lien";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
@@ -12,12 +13,14 @@ import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { domainesServis, estSlug, ministereDe } from "@/lib/donnees/ministere-lecture";
-import { estUnMinistere, groupesDe, libelleLigne, parCategorie } from "@/lib/donnees/ministeres";
+import { estUnMinistere, groupesDe, libelleLigne, nomUsuel, parCategorie } from "@/lib/donnees/ministeres";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { descriptionDuMinistere, phrasesDesSites } from "@/lib/donnees/phrases";
 import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageA } from "./proprietes";
@@ -41,7 +44,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   if (m === null) notFound();
   // A record that cannot be read is an error, never « non déterminé » kept by the CDN (lib/donnees/ministere-lecture.ts).
   const luSocietes = await lecteur.fichier("index/exploitants.json");
-  const domaines = await domainesServis(m, etat.donnees.date);
+  const domaines = await domainesServis(m.domaines, etat.donnees.date);
   if (luSocietes.statut !== "ok" && luSocietes.statut !== "absent") indisponible();
   const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : new Map();
   if (societes === null || domaines === null) indisponible();
@@ -49,6 +52,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
   const deLEtat = langue === "en" ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
   const groupes = groupesDe(domaines, societes);
+  const siens = new Set(m.domaines);
   const mots = {
     categories: d.radiographie.categories,
     raisons: d.radiographie.raisonsCourtes,
@@ -58,8 +62,8 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletPage(m.nom), langue),
-        description: t.descriptionPage(m.nom),
+        titre: titreOnglet(t.ongletPage(m.nom, nomUsuel(m.nom))),
+        description: descriptionDuMinistere(nomUsuel(m.nom), domaines, groupes, langue),
         adresse: `/ministeres/${m.slug}`,
         partage: "ministere",
       }}
@@ -80,6 +84,9 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       {langue === "en" && traductionMinistere(m.nom) !== null ? (
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
+      <p className="chapo">{phrasesDesSites(domaines, groupes, langue).join(" ")}</p>
+      <p className="releve-note">{d.reponses.siegeRetenu}</p>
+      <DernierChangement duGroupe={(x) => siens.has(x)} societes={societes} langue={langue} />
       <p className="releve-note">
         <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
       </p>
@@ -98,7 +105,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
       {domaines.length === 0 ? null : (
         <section className="releve" aria-labelledby="titre-serveurs">
           <h2 id="titre-serveurs">{t.serveurs.titre}</h2>
-          <Serveurs domaines={domaines} groupes={groupes} langue={langue} />
+          <Serveurs total={domaines.length} groupes={groupes} titre="titre-serveurs" langue={langue} />
         </section>
       )}
       <section className="releve" aria-labelledby="titre-groupes">
@@ -109,7 +116,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
               {g.societe === null ? (
                 t.sansSociete
               ) : (
-                <Lien href={chemin(langue, `/societes/${g.societe}`)}>{g.nom}</Lien>
+                <Lien href={chemin(langue, `/societes/${g.societe}`)}>{nomAffiche(g.nom ?? "", langue)}</Lien>
               )}
             </h3>
             {g.societe === null ? null : (

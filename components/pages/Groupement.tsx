@@ -44,7 +44,7 @@ export async function PageGroupement({ langue, params, searchParams }: PropsPage
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletGroupement(groupement.nom), langue),
+        titre: titreOnglet(t.ongletGroupement(groupement.nom)),
         description: t.descriptionPage(groupement.nom),
         adresse,
         // As the communes' (D.7): out of the engines' indexes.

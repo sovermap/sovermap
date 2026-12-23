@@ -23,7 +23,7 @@ import { TitrePage } from "@/components/coque/TitrePage";
 export async function PageJour({ langue, params }: PropsPageA<"date">) {
   const d = dictionnaire(langue);
   const t = d.journal;
-  const { date: jourDe, nombre } = formats(langue);
+  const { dateDite: jourDe, nombre } = formats(langue);
   const { date } = await params;
   if (!estJour(date)) notFound();
   const etat = await lecteur.etat();

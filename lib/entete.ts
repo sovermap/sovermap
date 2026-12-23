@@ -27,7 +27,7 @@ export type EnTeteDePage = {
   partage?: TypePartage;
   /** Kept out of the engines' indexes, its links still followed (docs/referencement.md). */
   horsIndex?: boolean;
-  /** It exists in this language only: it names no other version. */
+  /** It names no version in the other language: there is none, or the engines are offered this one only. */
   seule?: boolean;
   /** The journal: its Atom feed, announced to feed readers. */
   flux?: boolean;

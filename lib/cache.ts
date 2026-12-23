@@ -62,7 +62,20 @@ export const A_LA_DEMANDE: string[] = [...FICHES_A_LA_DEMANDE, ...VUES.map((v) =
 export const ROUTES_A_LA_DEMANDE = ["/ministeres/comparer/aller"];
 
 /**
- * The cache rules of next.config.ts's headers(): none behind a closed door. A page computed at its first visit is kept at
+ * The few files of public/ that a browser asks for over and over, and how long it keeps each without asking again: the
+ * icons a week; the globe's map and the share images a day, then shown at once while they are read again. Without a rule
+ * of ours, a browser asks for each at every visit (Next.js: « max-age=0 »).
+ */
+export const FICHIERS_GARDES: Readonly<Record<string, string>> = {
+  "/icon.svg": "public, max-age=604800",
+  "/icon-96.png": "public, max-age=604800",
+  "/apple-touch-icon.png": "public, max-age=604800",
+  "/globe/monde.json": "public, max-age=86400, stale-while-revalidate=604800",
+  "/partage/:image*": "public, max-age=86400, stale-while-revalidate=604800",
+};
+
+/**
+ * The cache rules of next.config.ts's headers(): none behind a closed door, whose answers no browser may keep. A page computed at its first visit is kept at
  * its address (the Radiographie of the domains prepared at build too: the CDN keeps the files of the build until the
  * next deployment anyway). A view of a prepared page is kept at the address it is asked at (the key of its query decides)
  * and at its own address.
@@ -70,7 +83,11 @@ export const ROUTES_A_LA_DEMANDE = ["/ministeres/comparer/aller"];
 export function enTetesDeCache(env: Env = process.env): RegleEnTetes[] {
   if (!sitePublic(env)) return [];
   const headers = [{ key: "Vercel-CDN-Cache-Control", value: CACHE_A_LA_DEMANDE }];
-  return LANGUES.flatMap((langue) => [
+  const fichiers = Object.entries(FICHIERS_GARDES).map(([source, value]) => ({
+    source,
+    headers: [{ key: "Cache-Control", value }],
+  }));
+  const pages = LANGUES.flatMap((langue) => [
     ...A_LA_DEMANDE.map((source) => ({ source: chemin(langue, source), headers })),
     ...VUES.filter((v) => !FICHES_A_LA_DEMANDE.includes(v.publique)).flatMap((v) =>
       v.cles.map((key) => ({
@@ -80,4 +97,5 @@ export function enTetesDeCache(env: Env = process.env): RegleEnTetes[] {
       })),
     ),
   ]);
+  return [...fichiers, ...pages];
 }

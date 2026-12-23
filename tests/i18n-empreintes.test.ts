@@ -66,7 +66,7 @@ describe("the words of the glossary", () => {
   /** The French word as a whole word (« exploitante » is not « exploitant »). */
   const contientMot = (texte: string, mot: string) => new RegExp(`(?<![\\p{L}])${mot}(?![\\p{L}])`, "iu").test(texte);
   /** A data's name, a link's address or a value is never translated (tests/i18n-parite.test.ts). */
-  const estUneValeur = (chemin: string) => /\.(donnee|valeur|vers|langue)$/.test(chemin);
+  const estUneValeur = (chemin: string) => /\.(donnee|valeur|vers|langue|chemin)$/.test(chemin);
 
   it("has its French words written in the English text of the same place", () => {
     const manques: string[] = [];
@@ -74,8 +74,8 @@ describe("the words of the glossary", () => {
       const anglais = textesEn.get(chemin);
       if (anglais === undefined || estUneValeur(chemin)) continue;
       for (const mot of GLOSSAIRE)
-        if (contientMot(francais, mot.fr) && !contient(anglais, mot.en))
-          manques.push(`${chemin} : « ${mot.fr} » sans « ${mot.en} »`);
+        if (contientMot(francais, mot.fr) && ![mot.en].flat().some((en) => contient(anglais, en)))
+          manques.push(`${chemin} : « ${mot.fr} » sans « ${[mot.en].flat().join(" » ni « ")} »`);
     }
     expect(manques.slice(0, 20), `${manques.length} textes à reprendre`).toEqual([]);
   });

@@ -34,7 +34,8 @@ describe("no statement on how a text was written", () => {
 });
 
 describe("what the screen no longer says", () => {
-  const phrases = () => PAGES_DE_TEXTE.flatMap((p) => textesDe(p).map((t) => [p.chemin, t.replace(/\s/g, " ")] as const));
+  const phrases = () =>
+    PAGES_DE_TEXTE.flatMap((p) => textesDe(p).map((t) => [p.chemin, t.replace(/\s/g, " ")] as const));
   it("no reading date, no working file of the repository, no history of the method's versions", () => {
     for (const [ou, texte] of phrases()) {
       expect(texte, ou).not.toMatch(/\blue?s? (sur Légifrance )?le \d|docs\/\w|\.md\b|fiche \d|^0\.\d(\.\d)? \(\d/i);
@@ -58,10 +59,11 @@ describe("what the screen no longer says", () => {
     expect(ecrites).toEqual([`Version de la méthode : ${version}.`]);
   });
   it("shows the day of its last change on the privacy page and the legal notices only", () => {
-    expect(PAGES_DE_TEXTE.filter((p) => p.datee === true).map((p) => p.chemin).sort()).toEqual([
-      "/confidentialite",
-      "/mentions-legales",
-    ]);
+    expect(
+      PAGES_DE_TEXTE.filter((p) => p.datee === true)
+        .map((p) => p.chemin)
+        .sort(),
+    ).toEqual(["/confidentialite", "/mentions-legales"]);
   });
 });
 
@@ -77,7 +79,7 @@ describe("the text pages (E.6)", () => {
       expect(chemins.has(p.chemin), p.chemin).toBe(false);
       chemins.add(p.chemin);
       for (const lien of liensDe(p)) {
-        expect(lien, p.chemin).toMatch(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(#[a-z0-9-]+)?$/);
+        expect(lien, p.chemin).toMatch(/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*|radiographie\/[a-z0-9.-]+)?(#[a-z0-9-]+)?$/);
       }
       expect(p.description.length, p.chemin).toBeGreaterThanOrEqual(50);
       expect(p.description.length, p.chemin).toBeLessThanOrEqual(180);

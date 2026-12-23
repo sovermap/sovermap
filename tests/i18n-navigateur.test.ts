@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { NAVIGATEUR, NAVIGATEUR_EN, NAVIGATEUR_FR } from "../lib/i18n/navigateur";
+import { LISTES } from "../lib/i18n/navigateur-listes";
 import {
   CARTE_CADRE,
   CARTE_LIRE,
@@ -76,14 +77,25 @@ describe("the texts the browser gets (lib/i18n/navigateur.ts)", () => {
     expect(fr.globe).toBe(NAVIGATEUR_FR.globe);
     expect(fr.atlas).toBe(NAVIGATEUR_FR.atlas);
     expect(fr.recherche).toBe(NAVIGATEUR_FR.recherche);
-    expect(fr.filtreListe).toBe(NAVIGATEUR_FR.filtreListe);
     expect(en.globe).toBe(NAVIGATEUR_EN.globe);
     expect(en.atlas).toBe(NAVIGATEUR_EN.atlas);
     expect(en.recherche).toBe(NAVIGATEUR_EN.recherche);
-    expect(en.filtreListe).toBe(NAVIGATEUR_EN.filtreListe);
     expect(NAVIGATEUR.fr.globe).toBe(fr.globe);
     expect(NAVIGATEUR.en.recherche).toBe(en.recherche);
-    expect(NAVIGATEUR.en.filtreListe).toBe(en.filtreListe);
+  });
+
+  it("give the tools of a long list their own module, so that a page with a list never carries the globe's texts", () => {
+    for (const [langue, d] of [
+      ["fr", fr],
+      ["en", en],
+    ] as const) {
+      expect(LISTES[langue].filtreListe).toBe(d.filtreListe);
+      expect(LISTES[langue].outilsTableau).toBe(d.outilsTableau);
+    }
+    for (const outil of ["FiltreListe", "OutilsTableau"]) {
+      const atteint = atteints(path.join(RACINE, "components", "societes", `${outil}.tsx`));
+      expect(atteint, outil).not.toContain(path.join(RACINE, "lib", "i18n", "navigateur.ts"));
+    }
   });
 
   it("give the territories' map its own module, so that the Atlas never carries its texts", () => {

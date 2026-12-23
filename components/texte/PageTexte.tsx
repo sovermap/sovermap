@@ -87,8 +87,11 @@ export function PageTexte({
   children?: ReactNode;
 }) {
   const t = dictionnaire(langue).textes;
-  // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9).
-  const titres = page.sections.flatMap((s, i) => (s.titre === undefined ? [] : [{ i, titre: s.titre }]));
+  // A long page (five titled sections or more) opens with its contents: each title leads to its section (F.9), by the
+  // section's own address when it has one (a question's: it can be shared).
+  const titres = page.sections.flatMap((s, i) =>
+    s.titre === undefined ? [] : [{ i, titre: s.titre, ancre: s.ancre ?? `section-${i}` }],
+  );
   const sommaire = titres.length >= SECTIONS_POUR_SOMMAIRE;
   // The page of answers also says its questions to the engines (schema.org FAQPage): the same words as the page.
   const guillemets = langue === "fr" ? (["«\u00a0", "\u00a0»"] as const) : (["“", "”"] as const);
@@ -98,7 +101,7 @@ export function PageTexte({
       : null;
   return (
     <Coque langue={langue} entete={enTeteDeTexte(page, langue)}>
-      <FilAriane langue={langue} miettes={[{ nom: page.court, chemin: page.chemin }]} />
+      <FilAriane langue={langue} miettes={[{ nom: page.titre, chemin: page.chemin }]} />
       {questions === null ? null : (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdQuestions(questions) }} />
       )}
@@ -114,9 +117,9 @@ export function PageTexte({
         <nav className="texte-sommaire" aria-labelledby="texte-sommaire">
           <h2 id="texte-sommaire">{t.sommaire}</h2>
           <ol>
-            {titres.map(({ i, titre }) => (
+            {titres.map(({ i, titre, ancre }) => (
               <li key={i}>
-                <a href={`#section-${i}`}>{titre}</a>
+                <a href={`#${ancre}`}>{titre}</a>
               </li>
             ))}
           </ol>
@@ -171,7 +174,7 @@ export function PageTexte({
           ))
         )}
         {page.datee === true ? (
-          <p className="releve-note texte-revision">{t.revision(formats(langue).date(page.revision))}</p>
+          <p className="releve-note texte-revision">{t.revision(formats(langue).dateDite(page.revision))}</p>
         ) : null}
       </section>
     </Coque>

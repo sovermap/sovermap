@@ -16,8 +16,9 @@ const INDEX: Entree[] = [
 ];
 
 describe("the search (D.2)", () => {
-  it("compares without accents or case", () => {
-    expect(comparable("Ministère de l’Œuvre")).toBe("ministere de l’oeuvre");
+  it("compares without accents or case, whichever the apostrophe", () => {
+    expect(comparable("Ministère de l’Œuvre")).toBe("ministere de l'oeuvre");
+    expect(comparable("Ministère de l'Œuvre")).toBe(comparable("Ministère de l’Œuvre"));
   });
 
   it("takes only the beginnings of words below 3 characters, never a small word: « Ét » finds neither Météo, Bretagne nor « … et des Comptes »", () => {

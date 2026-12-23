@@ -4,6 +4,7 @@
 // their codes or names, never by a share outside the EU. Pure.
 import type { Categorie } from "./radiographie";
 import { RAISONS, type Raison } from "@/pipeline/types";
+import { typographie } from "@/lib/typographie";
 
 /**
  * What the domains of a territory are, by the category of their retained seat (the territories' map, chantier 4): counted
@@ -22,6 +23,9 @@ export type Repartition = {
   neRepondPas: number;
 };
 
+/** The operator that serves the most sites of a territory, alone at the head (pipeline/territoires-index.ts). */
+export type PremierLu = { exploitant: string; sites: number };
+
 export type RegionIndex = {
   code: string;
   nom: string;
@@ -29,6 +33,8 @@ export type RegionIndex = {
   conseil: string[];
   /** Null in an index written before the collection counted them. */
   repartition: Repartition | null;
+  /** Null when no operator is alone at the head, or in an index written before the collection said it. */
+  premier: PremierLu | null;
 };
 export type DepartementIndex = {
   code: string;
@@ -37,8 +43,11 @@ export type DepartementIndex = {
   domaines: number;
   conseil: string[];
   repartition: Repartition | null;
+  premier: PremierLu | null;
 };
 export type IndexTerritoires = {
+  /** For the whole country, as the régions add up. */
+  premier: PremierLu | null;
   regions: Map<string, RegionIndex>;
   departements: Map<string, DepartementIndex>;
   /** A group's SIREN → the département whose file lists it. */
@@ -92,6 +101,7 @@ const CODE_REGION = /^[0-9]{2}$/;
 const CODE_DEPARTEMENT = /^(?:[0-9]{2}|2[AB]|9[78][0-9])$/;
 const CODE_COMMUNE = /^[0-9][0-9AB][0-9]{3}$/;
 const SIREN = /^[0-9]{9}$/;
+const CLE_SOCIETE = /^[a-z0-9-]{1,100}$/;
 const DOMAINE = /^[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?(\.[a-z0-9_]([a-z0-9_-]*[a-z0-9_])?)+$/;
 const CATEGORIES: readonly Categorie[] = [
   "France",
@@ -131,6 +141,16 @@ function lireRepartition(v: unknown, total: number): Repartition | null | "inval
   return { total, horsUE, france, ueHorsFrance, nonDetermine, neRepondPas };
 }
 
+/** The `premier` of a territory, checked: a company's key, and a number of sites that the territory can hold. */
+function lirePremier(v: unknown, total: number): PremierLu | null | "invalide" {
+  if (v === undefined) return null;
+  const o = objet(v);
+  const exploitant = o?.["exploitant"];
+  const sites = entier(o?.["sites"]);
+  if (typeof exploitant !== "string" || !CLE_SOCIETE.test(exploitant)) return "invalide";
+  return sites === null || sites === 0 || sites > total ? "invalide" : { exploitant, sites };
+}
+
 /** index/territoires.json, checked: null when it is not the index (an error, never an empty page kept by the CDN). */
 export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
   const o = objet(valeur);
@@ -146,8 +166,9 @@ export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
     const conseil = domaines(e?.["conseil"]);
     if (!CODE_REGION.test(code) || nom === null || n === null || conseil === null) return null;
     const repartition = lireRepartition(e?.["repartition"], n);
-    if (repartition === "invalide") return null;
-    regions.set(code, { code, nom, domaines: n, conseil, repartition });
+    const premier = lirePremier(e?.["premier"], n);
+    if (repartition === "invalide" || premier === "invalide") return null;
+    regions.set(code, { code, nom: typographie(nom), domaines: n, conseil, repartition, premier });
   }
   const departements = new Map<string, DepartementIndex>();
   for (const [code, brut] of Object.entries(d)) {
@@ -159,15 +180,18 @@ export function lireIndexTerritoires(valeur: unknown): IndexTerritoires | null {
     if (!CODE_DEPARTEMENT.test(code) || nom === null || n === null || conseil === null) return null;
     if (region !== null && (typeof region !== "string" || !CODE_REGION.test(region))) return null;
     const repartition = lireRepartition(e?.["repartition"], n);
-    if (repartition === "invalide") return null;
-    departements.set(code, { code, nom, region, domaines: n, conseil, repartition });
+    const premier = lirePremier(e?.["premier"], n);
+    if (repartition === "invalide" || premier === "invalide") return null;
+    departements.set(code, { code, nom: typographie(nom), region, domaines: n, conseil, repartition, premier });
   }
   const groupements = new Map<string, string>();
   for (const [siren, code] of Object.entries(g)) {
     if (!SIREN.test(siren) || typeof code !== "string" || !departements.has(code)) return null;
     groupements.set(siren, code);
   }
-  return { regions, departements, groupements };
+  const total = [...regions.values()].reduce((n, x) => n + x.domaines, 0);
+  const premier = lirePremier(o?.["premier"], total);
+  return premier === "invalide" ? null : { premier, regions, departements, groupements };
 }
 
 function lireDomaines(v: unknown): DomaineTerritoire[] | null {
@@ -209,7 +233,7 @@ export function lireFichierDepartement(valeur: unknown, code: string): FichierDe
     const nom = texte(e?.["nom"], 120);
     const liste = lireDomaines(e?.["domaines"]);
     if (typeof c !== "string" || !CODE_COMMUNE.test(c) || nom === null || liste === null) return null;
-    communes.push({ code: c, nom, domaines: liste });
+    communes.push({ code: c, nom: typographie(nom), domaines: liste });
   }
   const groupements: GroupementIndex[] = [];
   for (const brut of o["groupements"]) {
@@ -220,7 +244,7 @@ export function lireFichierDepartement(valeur: unknown, code: string): FichierDe
     if (nom === null || liste === null || (siren !== null && (typeof siren !== "string" || !SIREN.test(siren)))) {
       return null;
     }
-    groupements.push({ nom, siren, domaines: liste });
+    groupements.push({ nom: typographie(nom), siren, domaines: liste });
   }
   return { departement: code, conseil, communes, groupements };
 }

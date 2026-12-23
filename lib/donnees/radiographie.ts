@@ -8,7 +8,9 @@ import type { Raison } from "@/pipeline/types";
 import cdn from "@/referentiels/cdn.json";
 import pays from "@/referentiels/pays.json";
 import type { Langue } from "@/lib/i18n/langue";
+import { typographie } from "@/lib/typographie";
 import type { EtatPublie } from "./lecture";
+import { type Nature, natureDe } from "./nature";
 
 export type Niveau = "confirmé" | "probable" | "non déterminé";
 export type Categorie = "France" | "UE hors France" | "Europe hors UE" | "hors d'Europe" | "non déterminé";
@@ -66,7 +68,8 @@ export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
   for (const [cle, brut] of Object.entries(o)) {
     const e = objet(brut);
     if (e === null || !/^[a-z0-9-]{1,100}$/.test(cle)) continue;
-    const nom = texte(e["nom"], 200);
+    const lu = texte(e["nom"], 200);
+    const nom = lu === null ? null : typographie(lu);
     const paysSociete = codePays(e["pays"]);
     const categorie = CATEGORIES.find((c) => c === e["categorie"]);
     const mere = e["mere"] === null ? null : texte(e["mere"], 100);
@@ -78,7 +81,7 @@ export function lireIndexSocietes(valeur: unknown): IndexSocietes | null {
       const paysMaillon = codePays(o?.["pays"]);
       return cleMaillon === null || nomMaillon === null || paysMaillon === null
         ? []
-        : [{ cle: cleMaillon, nom: nomMaillon, pays: paysMaillon }];
+        : [{ cle: cleMaillon, nom: typographie(nomMaillon), pays: paysMaillon }];
     });
     const domaines = e["domaines"];
     index.set(cle, {
@@ -118,7 +121,7 @@ export function lireIndexMinisteres(valeur: unknown): IndexMinisteres | null {
   const index = new Map<string, string>();
   for (const [cle, brut] of Object.entries(o)) {
     const nom = texte(objet(brut)?.["nom"], 200);
-    if (nom !== null && /^[0-9a-f-]{36}$/.test(cle)) index.set(cle, nom);
+    if (nom !== null && /^[0-9a-f-]{36}$/.test(cle)) index.set(cle, typographie(nom));
   }
   return index;
 }
@@ -135,14 +138,20 @@ export const nomPays = (code: string | null, langue: Langue = "fr"): string | nu
   code === null ? null : (NOMS_PAYS[langue].get(code) ?? null);
 const NOMS_CDN = new Map<string, string>(cdn.fournisseurs.map((f) => [f.id, f.nom]));
 
-/** The ultimate parent: its name is null when the day's index does not publish it (before 23/11/2026). */
-export type MereVue = { cle: string; nom: string | null; pays: string | null; page: boolean } | "sommet" | null;
+/**
+ * The ultimate parent: its name is null when the day's index does not publish it (before 23/11/2026); its nature is that
+ * of a public body or a foundation, which controls a company and is never called its « maison mère ».
+ */
+export type MereVue =
+  { cle: string; nom: string | null; pays: string | null; page: boolean; nature: Nature | null } | "sommet" | null;
 export type SocieteVue = {
   cle: string;
   nom: string;
   pays: string;
   paysRetenu: string | null;
   mere: MereVue;
+  /** Its nature, when it is a public body or an association that nobody owns. */
+  nature: Nature | null;
   categorie: Categorie;
   maillons: Maillon[];
   /** The day its parent was searched for without result; null when none is written. */
@@ -152,7 +161,10 @@ export type ExploitantVu = {
   role: "hébergé par" | "diffusé par";
   societe: SocieteVue | null;
   preuve: string;
+  /** How well the whole chain is proven, up to the parent's headquarters. */
   niveau: Niveau;
+  /** The same for the operator and its own headquarters, whatever stands above it. */
+  niveauSociete: Niveau;
 };
 export type HoteVu = {
   hote: string;
@@ -261,19 +273,22 @@ export function societeVue(cle: string | null, societes: IndexSocietes): Societe
   if (s === undefined) return null;
   const sommet = s.maillons.at(-1);
   const nomMere = sommet?.cle === s.mere ? sommet.nom : (societes.get(s.mere ?? "")?.nom ?? null);
+  // The statement of control is the head's of the chain: the company's own only when it is that head.
+  const nature = natureDe(s.controle);
   // The parent has a page only when the day's index lists it (a company that serves sites itself).
   const mere: MereVue =
     s.mere === null
       ? null
       : s.mere === cle
         ? "sommet"
-        : { cle: s.mere, nom: nomMere, pays: s.paysMere, page: societes.has(s.mere) };
+        : { cle: s.mere, nom: nomMere, pays: s.paysMere, page: societes.has(s.mere), nature };
   return {
     cle,
     nom: s.nom,
     pays: s.pays,
     paysRetenu: s.paysRetenu,
     mere,
+    nature: mere === "sommet" ? nature : null,
     categorie: s.categorie,
     maillons: s.maillons,
     mereCherchee: s.mereCherchee,
@@ -296,6 +311,7 @@ function exploitantsVus(liste: EnregistrementNom["exploitants"], societes: Index
     societe: societeVue(e.societe, societes),
     preuve: e.preuve,
     niveau: niveauDe(e.niveau),
+    niveauSociete: niveauDe(e.niveauSociete),
   }));
 }
 

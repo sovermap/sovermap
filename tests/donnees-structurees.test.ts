@@ -97,8 +97,8 @@ describe("the structured data of the questions page (FAQPage)", () => {
   ] as const) {
     it(`${langue}: every question of the page has its answer, in plain text and in the words of the page`, () => {
       const questions = questionsEnTexte(page, chiffre, guillemets);
-      // The page holds one section per question, plus the list of the questions and the glossary.
-      expect(questions.length).toBe(page.sections.length - 2);
+      // The page holds one section per question, then the glossary.
+      expect(questions.length).toBe(page.sections.length - 1);
       expect(questions.length).toBeGreaterThanOrEqual(5);
       for (const q of questions) {
         expect(q.question.trim(), q.question).not.toBe("");
@@ -110,8 +110,10 @@ describe("the structured data of the questions page (FAQPage)", () => {
       expect(d["@type"]).toBe("FAQPage");
       const entites = d["mainEntity"] as Record<string, unknown>[];
       expect(entites.length).toBe(questions.length);
-      // The first question is the definition: « What is Sovermap? ».
-      expect(String(entites[0]?.["name"]), langue).toMatch(langue === "fr" ? /Qu’est-ce que Sovermap/ : /What is Sovermap/);
+      // What people ask first comes first: a site everyone knows.
+      expect(String(entites[0]?.["name"]), langue).toBe(
+        langue === "fr" ? `Qui héberge le site des impôts\u00a0?` : "Who hosts the French tax website?",
+      );
       for (const e of entites) {
         expect(e["@type"]).toBe("Question");
         const reponse = e["acceptedAnswer"] as Record<string, unknown>;

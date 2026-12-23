@@ -1,10 +1,11 @@
-// The table of who serves a ministry's sites: its sentence, its plurals in both languages, its ties, its
-// small shares. Made-up names (RFC 2606), no network.
+// Who serves a ministry's sites: the first sentences of its page, their plurals in both languages, their ties, then the
+// table and its small shares. Made-up names (RFC 2606), no network.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import type { DomaineServi, Groupe } from "@/lib/donnees/ministeres";
+import { phrasesDesSites } from "@/lib/donnees/phrases";
 import type { Categorie } from "@/lib/donnees/radiographie";
 import type { Langue } from "@/lib/i18n/langue";
 
@@ -19,66 +20,134 @@ function ministere(operateurs: readonly [nom: string | null, categorie: Categori
   return { domaines, groupes };
 }
 
-function rendre(langue: Langue, operateurs: Parameters<typeof ministere>[0]): { html: string; phrase: string } {
+const table = (langue: Langue, operateurs: Parameters<typeof ministere>[0]): string => {
   const { domaines, groupes } = ministere(operateurs);
-  const html = renderToStaticMarkup(createElement(Serveurs, { domaines, groupes, langue }));
-  const phrase = /<p class="serveurs-phrase" id="serveurs-phrase">([^<]*)<\/p>/.exec(html)?.[1] ?? "";
-  return { html, phrase: phrase.replace(/ /g, " ") };
-}
+  return renderToStaticMarkup(createElement(Serveurs, { total: domaines.length, groupes, titre: "titre", langue }));
+};
+const phrases = (langue: Langue, operateurs: Parameters<typeof ministere>[0], de?: "leurs" | "ministeres"): string => {
+  const { domaines, groupes } = ministere(operateurs);
+  return phrasesDesSites(domaines, groupes, langue, de).join(" ").replaceAll("\u00a0", " ");
+};
 
-describe("the sentence of the table", () => {
-  it("counts the sites by seat, then names the operator that serves the most", () => {
-    const { phrase } = rendre("fr", [
-      ["Alpha", "France", 5],
-      ["Beta", "UE hors France", 2],
-      ["Gamma", "hors d'Europe", 1],
-    ]);
-    expect(phrase).toBe(
-      "Sur 8 sites : 5 servis depuis la France, 2 depuis le reste de l’Union européenne et 1 depuis le reste du monde. Premier exploitant : Alpha, 5 sites.",
+describe("the first sentences of a ministry", () => {
+  it("name the operator that serves the most sites, then count them by headquarters", () => {
+    expect(
+      phrases("fr", [
+        ["Alpha", "France", 5],
+        ["Beta", "UE hors France", 2],
+        ["Gamma", "hors d'Europe", 1],
+      ]),
+    ).toBe(
+      "Alpha sert cinq de ses huit sites, plus que tout autre exploitant. Le siège retenu est en France pour cinq sites, dans le reste de l’Union européenne pour deux et hors de l’Union pour un.",
+    );
+    expect(
+      phrases("en", [
+        ["Alpha", "France", 3],
+        ["Beta", "UE hors France", 1],
+      ]),
+    ).toBe(
+      "Alpha serves three of its four sites, more than any other operator. The reference headquarters is in France for three sites and in the rest of the European Union for one.",
     );
   });
 
-  it("agrees « servi » with a single site served from France, and says it in English too", () => {
-    expect(
-      rendre("fr", [
-        ["Alpha", "France", 1],
-        ["Beta", "UE hors France", 1],
-      ]).phrase,
-    ).toContain("1 servi depuis la France");
-    expect(rendre("en", [["Alpha", "France", 1]]).phrase).toMatch(/^Out of 1 site: 1 served from France\./);
-    expect(
-      rendre("en", [
-        ["Alpha", "France", 3],
-        ["Beta", "UE hors France", 1],
-      ]).phrase,
-    ).toContain("3 served from France and 1 from the rest of the European Union");
+  it("speak of all the ministries' sites on their own page, and name them elsewhere", () => {
+    const deux: Parameters<typeof ministere>[0] = [
+      ["Alpha", "France", 5],
+      ["Beta", "France", 2],
+    ];
+    expect(phrases("fr", deux, "leurs")).toMatch(
+      /^Ces ministères et services ont sept sites mesurés\. Alpha en sert cinq, plus que tout autre exploitant\. /,
+    );
+    expect(phrases("fr", deux, "ministeres")).toMatch(
+      /^L’annuaire de l’État rattache sept sites mesurés à un ministère ou à un service\. Alpha en sert cinq, /,
+    );
+    expect(phrases("en", deux, "leurs")).toMatch(
+      /^These ministries and government offices have seven measured sites\. Alpha serves five of them, more than any other operator\. /,
+    );
+    expect(phrases("en", deux, "ministeres")).toMatch(
+      /^The state’s directory links seven measured sites to a ministry or a government office\. Alpha serves five of them, /,
+    );
+    expect(phrases("fr", [["Alpha", "France", 3]], "ministeres")).toContain(
+      " trois sites mesurés à un ministère ou à un service. Alpha les sert tous. ",
+    );
+    expect(phrases("en", [["Alpha", "France", 3]], "ministeres")).toContain(
+      " three measured sites to a ministry or a government office. Alpha serves all of them. ",
+    );
   });
 
-  it("names no first operator on a tie, nor when the sites of no known operator come first, nor for a single one", () => {
-    const egalite = rendre("fr", [
+  it("agree with a single site, in both languages", () => {
+    expect(phrases("fr", [["Alpha", "France", 1]])).toBe(
+      "Son seul site mesuré est servi par Alpha. Le siège retenu de cet exploitant est en France.",
+    );
+    expect(phrases("en", [["Alpha", "France", 1]])).toBe(
+      "Its only measured site is served by Alpha. This operator’s reference headquarters is in France.",
+    );
+    // The operator is named just before: only its parent company is missing.
+    expect(phrases("fr", [["Alpha", "non déterminé", 1]])).toBe(
+      "Son seul site mesuré est servi par Alpha. Le siège retenu n’est pas connu : la maison mère de cet exploitant n’a pas été trouvée.",
+    );
+    expect(phrases("en", [["Alpha", "non déterminé", 1]])).toBe(
+      "Its only measured site is served by Alpha. The reference headquarters is not known: this operator’s parent company has not been found.",
+    );
+    expect(phrases("fr", [[null, "non déterminé", 1]])).toBe(
+      "Un seul site est mesuré. Le siège retenu n’est pas connu : l’exploitant n’a pas été trouvé.",
+    );
+    expect(phrases("en", [[null, "non déterminé", 1]])).toBe(
+      "Only one site is measured. The reference headquarters is not known: the operator has not been found.",
+    );
+  });
+
+  it("name no leading operator on a tie, nor when the sites of no known operator are more numerous", () => {
+    const egalite = phrases("fr", [
       ["Alpha", "France", 1],
       ["Beta", "France", 1],
       ["Gamma", "France", 1],
-    ]).phrase;
-    expect(egalite).not.toContain("Premier exploitant");
-    const inconnu = rendre("fr", [
+    ]);
+    expect(egalite).toBe(
+      "Plusieurs exploitants servent ses trois sites, et aucun n’en sert plus que tous les autres. Le siège retenu est en France pour tous.",
+    );
+    const inconnu = phrases("fr", [
       [null, "non déterminé", 4],
       ["Alpha", "France", 2],
-    ]).phrase;
-    expect(inconnu).not.toContain("Premier exploitant");
-    expect(rendre("fr", [["Alpha", "France", 3]]).phrase).not.toContain("Premier exploitant");
+    ]);
+    expect(inconnu).toBe(
+      "Ses six sites sont mesurés chaque jour. Le siège retenu est en France pour deux sites. Pour quatre autres, ce siège n’est pas connu : il manque l’exploitant ou sa maison mère.",
+    );
+  });
+
+  it("count apart the sites that do not answer, whose operator nobody could know", () => {
+    const { domaines, groupes } = ministere([
+      ["Alpha", "France", 2],
+      [null, "non déterminé", 3],
+    ]);
+    const muets = domaines.map((x) => (x.societe === null ? { ...x, motif: "ne-repond-pas" as const } : x));
+    const dit = (langue: Langue) => phrasesDesSites(muets, groupes, langue).join(" ").replaceAll("\u00a0", " ");
+    expect(dit("fr")).toBe(
+      "Alpha sert deux de ses cinq sites, plus que tout autre exploitant. Le siège retenu est en France pour deux sites. Les trois restants ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
+    );
+    expect(dit("en")).toMatch(
+      /The remaining three did not answer: the DNS, the internet’s directory, gives no address for them\.$/,
+    );
+  });
+
+  it("say one place for all of them, and « outside France » when France has none", () => {
+    expect(phrases("fr", [["Alpha", "hors d'Europe", 2]])).toBe(
+      "Ses deux sites sont servis par Alpha. Le siège retenu est hors de l’Union européenne pour les deux.",
+    );
     expect(
-      rendre("en", [
-        ["Alpha", "France", 3],
-        ["Beta", "France", 1],
-      ]).phrase,
-    ).toContain("Largest operator");
+      phrases("fr", [
+        ["Alpha", "UE hors France", 2],
+        ["Beta", "Europe hors UE", 1],
+      ]),
+    ).toMatch(
+      /Le siège retenu est dans l’Union européenne, hors de France, pour deux sites et hors de l’Union pour un\.$/,
+    );
   });
 });
 
 describe("the table", () => {
   it("sorts the operators from the one that serves the most, each with its seat, its sites and its share", () => {
-    const { html } = rendre("fr", [
+    const html = table("fr", [
       ["Petit", "France", 1],
       ["Grand", "hors d'Europe", 3],
     ]);
@@ -93,18 +162,18 @@ describe("the table", () => {
       "France",
       i === 0 ? 400 : 1,
     ]);
-    const { html } = rendre("fr", douze);
+    const html = table("fr", douze);
     expect(html.replace(/ /g, " ")).toContain("&lt; 1 %");
     expect(html.replace(/ /g, " ")).toContain("2 autres exploitants");
     expect(html.match(/<tr>/g)?.length).toBe(1 + 10 + 1);
   });
 
-  it("is named by its sentence, and keeps a real header for each column", () => {
-    const { html } = rendre("fr", [
+  it("is named by the title above it, and keeps a real header for each column", () => {
+    const html = table("fr", [
       ["Alpha", "France", 2],
       ["Beta", "France", 1],
     ]);
-    expect(html).toContain('aria-labelledby="serveurs-phrase"');
+    expect(html).toContain('aria-labelledby="titre"');
     expect(html.match(/<th scope="col"/g)?.length).toBe(4);
     expect(html).toContain('<a href="/societes/exploitant-0">Alpha</a>');
   });

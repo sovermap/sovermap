@@ -194,6 +194,7 @@ const CHEMINS = [
   "/mentions-legales",
   "/_next/static/immutable/chunks/exemple.js",
   "/icon.svg",
+  "/icon-96.png",
 ];
 
 const CHROME_PERIME =

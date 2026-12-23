@@ -5,12 +5,15 @@ import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
+import { phrasesDesSocietes } from "@/lib/donnees/phrases";
 import { lireIndexSocietes, nomPays, type SocieteIndex } from "@/lib/donnees/radiographie";
 import { societesTriees } from "@/lib/donnees/societes";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
+import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
@@ -55,16 +58,26 @@ export async function PageSocietes({ langue }: PropsPage) {
   return (
     <Coque
       langue={langue}
-      entete={{ titre: t.titreMeta, description: t.description, adresse: "/societes", partage: "societe" }}
+      entete={{
+        titre: titreDePage("/societes", t.titre, langue),
+        description: t.description,
+        adresse: "/societes",
+        partage: "societe",
+      }}
       large
     >
-      <FilAriane langue={langue} miettes={[{ nom: t.miette, chemin: chemin(langue, "/societes") }]} />
+      <FilAriane
+        langue={langue}
+        miettes={[{ nom: d.coque.navigation.societes, chemin: chemin(langue, "/societes") }]}
+      />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">{phrasesDesSocietes(index, langue).join(" ")}</p>
       <p className="releve-note" id="societes-liste">
         {t.entete(nombre(societes.length))}
       </p>
-      <p className="releve-note">{t.baseListe}</p>
+      <p className="releve-note">
+        {d.reponses.siegeRetenu} {t.baseListe}
+      </p>
       <ul className="legende-preuve" aria-label={t.legendePreuve}>
         {(["trouvee", "sans", "inconnue"] as const).map((etat) => (
           <li key={etat}>
@@ -94,10 +107,11 @@ export async function PageSocietes({ langue }: PropsPage) {
         <tbody id="societes-lignes">
           {societes.map(([cle, s]) => {
             const siege = siegeDe(s, langue);
+            const nom = nomAffiche(s.nom, langue);
             return (
-              <tr key={cle} data-nom={s.nom} data-domaines={s.domaines}>
+              <tr key={cle} data-nom={nom} data-domaines={s.domaines}>
                 <th scope="row">
-                  <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
+                  <Lien href={chemin(langue, `/societes/${cle}`)}>{nom}</Lien>
                   {s.controle === null ? null : (
                     <span className="liste-controle">{phraseDeControle(cle, s, langue)}</span>
                   )}
@@ -105,7 +119,7 @@ export async function PageSocietes({ langue }: PropsPage) {
                 <td>
                   <i className={`preuve preuve-${siege.etat}`} aria-hidden="true" />
                   {siege.texte}
-                  <span className="liste-controle">{t.preuveLigne[siege.etat]}</span>
+                  <span className="liste-controle">{t.preuve[siege.etat]}</span>
                 </td>
                 <td className="nombre valeur">{nombre(s.domaines)}</td>
               </tr>

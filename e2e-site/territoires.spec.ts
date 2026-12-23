@@ -52,7 +52,7 @@ const dit = (langue: Langue, nom: string, total: number, pourcent: number) =>
   D[langue].commun.chiffre(
     nom,
     D[langue].commun.domaines(total, formats(langue).nombre(total)),
-    formats(langue).pourcent(pourcent, 0),
+    formats(langue).pourcent(pourcent, 1),
   );
 
 /** Requests to another domain and console errors, from the page's opening. */
@@ -84,7 +84,7 @@ test("carte : colorée sans script, ses classes et ses hachures sont dans le HTM
   await expect(page.locator(".carte-lire > summary")).toHaveText(fr.carteLire.titre);
   await expect(page.locator("table.releve-table")).toHaveCount(0);
   await expect(page.locator("ul.carte-liste")).toHaveCount(1);
-  await expect(page.locator(".carte-liste li", { hasText: "Bretagne" })).toContainText(formats("fr").pourcent(24, 0));
+  await expect(page.locator(".carte-liste li", { hasText: "Bretagne" })).toContainText(formats("fr").pourcent(24, 1));
   await expect(page.locator(".carte-liste li", { hasText: "Guadeloupe" })).not.toContainText("%");
   // An overseas collectivity that the map does not draw is a row of the same list, a link to its page.
   await expect(page.locator(".carte-liste a[href*='977']")).toHaveCount(1);
@@ -510,7 +510,7 @@ test("carte : une adresse de région ou de département s'ouvre déjà cadrée, 
   await expect(panneau(page).getByRole("heading", { level: 3 })).toHaveText("Bretagne");
   const tableau = page.locator("table.releve-table");
   await expect(tableau.locator("tbody tr", { hasText: "Ille-et-Vilaine" }).locator("td").nth(1)).toHaveText(
-    formats("fr").pourcent(25, 0),
+    formats("fr").pourcent(25, 1),
   );
   await expect(tableau.locator("tbody tr", { hasText: "Morbihan" }).locator("td").nth(1)).toHaveText(
     fr.carteTerritoires.carte.sansChiffre,

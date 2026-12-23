@@ -2,8 +2,7 @@
 // French and is marked as such wherever it is shown (the list, a ministry's page and its breadcrumb, the comparison's
 // columns, options and heading, a company's block, a Radiographie); on a French page, nothing is marked. A made-up day
 // (documentation names), the reader of the data and Next's navigation replaced; nothing is read from the network.
-import { createElement, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { PageComparer } from "@/components/pages/Comparer";
@@ -13,6 +12,7 @@ import { VueRadiographie } from "@/components/radiographie/Radiographie";
 import type * as MinistereLecture from "@/lib/donnees/ministere-lecture";
 import type { Ministere } from "@/lib/donnees/ministeres";
 import type { Radiographie } from "@/lib/donnees/radiographie";
+import { rendreServeur as rendre } from "./rendu-serveur";
 
 const NBSP = " ";
 const CULTURE = "Ministère de la Culture";
@@ -57,7 +57,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/components/coque/Coque", async () => {
   const { createElement: element } = await import("react");
-  return { Coque: ({ children }: { children?: ReactNode }) => element("div", null, children) };
+  return { Coque: ({ children }: { children?: React.ReactNode }) => element("div", null, children) };
 });
 
 const environnement = { ...process.env };
@@ -104,7 +104,6 @@ afterEach(() => {
   process.env = { ...environnement };
 });
 
-const rendre = (element: unknown) => renderToStaticMarkup(element as ReactNode);
 const marques = (html: string) => [...html.matchAll(/ lang="fr"/g)].length;
 
 describe("the breadcrumb", () => {
@@ -112,11 +111,11 @@ describe("the breadcrumb", () => {
     { nom: "Ministères", chemin: "/en/ministeres" },
     { nom: CULTURE, chemin: "/en/ministeres/ministere-de-la-culture", francais: true },
   ];
-  it("marks a name of the data in French on an English page, and only on an English page", () => {
-    const en = rendre(createElement(FilAriane, { langue: "en", miettes }));
+  it("marks a name of the data in French on an English page, and only on an English page", async () => {
+    const en = await rendre(createElement(FilAriane, { langue: "en", miettes }));
     expect(en).toContain(`<span aria-current="page" lang="fr">${CULTURE}</span>`);
     expect(en).not.toMatch(/<a [^>]*lang="fr"[^>]*>Ministères</);
-    const intermediaire = rendre(
+    const intermediaire = await rendre(
       createElement(FilAriane, {
         langue: "en",
         miettes: [
@@ -126,7 +125,7 @@ describe("the breadcrumb", () => {
       }),
     );
     expect(intermediaire).toMatch(new RegExp(`<a [^>]*lang="fr"[^>]*>${CULTURE}</a>`));
-    expect(marques(rendre(createElement(FilAriane, { langue: "fr", miettes })))).toBe(0);
+    expect(marques(await rendre(createElement(FilAriane, { langue: "fr", miettes })))).toBe(0);
   });
 });
 
@@ -139,7 +138,7 @@ describe("the list of the ministries", () => {
       [jour.ministeres[1]!.id]: { nom: CNCT, domaines: [] },
       [jour.ministeres[2]!.id]: { nom: "Un service sans traduction", domaines: [] },
     });
-    const en = rendre(await liste("en"));
+    const en = await rendre(await liste("en"));
     expect(marques(en)).toBe(3);
     expect(en).toContain('<span class="liste-controle">Ministry of Culture</span>');
     expect(en).toContain('<span class="liste-controle">National Counter-Terrorism Centre</span>');
@@ -147,14 +146,14 @@ describe("the list of the ministries", () => {
     expect([...en.matchAll(/liste-controle/g)]).toHaveLength(2);
     expect(en).not.toMatch(/\)\s*\(/);
     expect(en).not.toMatch(/\([^)]*\([^)]*\)/);
-    expect(en).toContain("the translation under each name is descriptive, not an official name");
+    expect(en).toContain("The translation under each name is ours, not an official name.");
   });
 
   it("marks and translates nothing on the French page", async () => {
     jour.fichiers.set("index/ministeres.json", {
       [jour.ministeres[0]!.id]: { nom: CULTURE, domaines: ["a.gouv.example"] },
     });
-    const fr = rendre(await liste("fr"));
+    const fr = await rendre(await liste("fr"));
     expect(marques(fr)).toBe(0);
     expect(fr).not.toContain('liste-controle">Ministry');
   });
@@ -165,7 +164,7 @@ describe("a ministry's page", () => {
     jour.fichiers.set("index/ministeres.json", {
       [jour.ministeres[0]!.id]: { nom: CULTURE, domaines: ["a.gouv.example"] },
     });
-    const html = rendre(
+    const html = await rendre(
       await PageMinistere({
         langue: "en",
         params: Promise.resolve({ slug: "ministere-de-la-culture" }),
@@ -178,8 +177,8 @@ describe("a ministry's page", () => {
       /<h1 lang="fr" data-titre-page="" class="titre-page titre-marque"><svg [^>]*aria-hidden="true"/,
     );
     expect(html).toContain(`</svg><span>${CULTURE}</span></h1>`);
-    expect(html).toContain("In English, descriptively: Ministry of Culture. Not an official name.");
-    const fr = rendre(
+    expect(html).toContain("In English: Ministry of Culture (our translation, not an official name).");
+    const fr = await rendre(
       await PageMinistere({
         langue: "fr",
         params: Promise.resolve({ slug: "ministere-de-la-culture" }),
@@ -188,7 +187,7 @@ describe("a ministry's page", () => {
     );
     expect(marques(fr)).toBe(0);
     // The translation is for the English page: the French page never shows it.
-    expect(fr).not.toContain("En anglais, description");
+    expect(fr).not.toContain("En anglais");
   });
 });
 
@@ -202,11 +201,11 @@ describe("the comparison of two ministries", () => {
 
   it("marks the names of its options, its column headings and its operators heading on the English page", async () => {
     jour.fichiers.set("index/ministeres.json", {});
-    const html = rendre(await comparer("en"));
+    const html = await rendre(await comparer("en"));
     // Two selects of three options each, two column headings, two sentences: every name is marked.
     expect([...html.matchAll(/<option [^>]*lang="fr"[^>]*>/g)]).toHaveLength(6);
     expect([...html.matchAll(/<th [^>]*><a [^>]*lang="fr"[^>]*>/g)]).toHaveLength(2);
-    expect(html).toContain(`<span lang="fr">${CULTURE}</span>: the operators that serve the most domains`);
+    expect(html).toContain(`<span lang="fr">${CULTURE}</span>: the operators that serve the most sites`);
     expect(marques(html)).toBe(6 + 2 + 2);
     // The names are the only parts marked: the sentence around them is English.
     expect(html).not.toContain(`lang="fr">${CULTURE}: the operators`);
@@ -222,16 +221,16 @@ describe("the comparison of two ministries", () => {
 
   it("marks nothing on the French page", async () => {
     jour.fichiers.set("index/ministeres.json", {});
-    const html = rendre(await comparer("fr"));
+    const html = await rendre(await comparer("fr"));
     expect(marques(html)).toBe(0);
     expect(html).toContain(`${CULTURE}${NBSP}: les exploitants`);
   });
 });
 
 describe("a layer's verdict with no category", () => {
-  it("says the reason once, never « non déterminé » twice", () => {
+  it("says the reason once, never « non déterminé » twice", async () => {
     const couche = { etat: "ok", mx: [], hotes: [], categorie: "non déterminé", niveau: "non déterminé" };
-    const html = rendre(
+    const html = await rendre(
       createElement(VueRadiographie, {
         r: {
           domaine: "mairie.example",
@@ -308,8 +307,8 @@ describe("a Radiographie", () => {
       }),
     );
 
-  it("marks the ministry's name as French on the English page only", () => {
-    expect(vue("en")).toMatch(new RegExp(`<a [^>]*lang="fr"[^>]*>${CULTURE}</a>`));
-    expect(vue("fr")).not.toContain('lang="fr"');
+  it("marks the ministry's name as French on the English page only", async () => {
+    expect(await vue("en")).toMatch(new RegExp(`<a [^>]*lang="fr"[^>]*>${CULTURE}</a>`));
+    expect(await vue("fr")).not.toContain('lang="fr"');
   });
 });

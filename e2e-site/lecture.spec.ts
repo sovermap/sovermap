@@ -181,6 +181,8 @@ for (const [largeur, hauteur] of [
     page,
   }, testInfo) => {
     test.skip(testInfo.project.use.hasTouch === true, "l'ordinateur ; le téléphone a son propre essai");
+    // Every page of the list, in both languages: more than the default 30 seconds on a busy machine.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: largeur, height: hauteur });
     let paragraphes = 0;
     for (const [chemin] of PAGES) {
@@ -204,6 +206,7 @@ test("texte justifié : à 360 px, sur chaque famille de pages, rien n'est justi
     testInfo.project.use.hasTouch === true,
     "la fenêtre étroite de l'ordinateur ; le téléphone a son propre essai",
   );
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 360, height: 740 });
   for (const [chemin] of PAGES) {
     for (const adresse of [chemin, EN(chemin)]) {

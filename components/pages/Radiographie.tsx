@@ -3,17 +3,22 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
+import { DernierChangement } from "@/components/texte/DernierChangement";
 import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
+import { radiographieALIndex } from "@/lib/a-l-index";
 import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres, type Ministere } from "@/lib/donnees/ministeres";
+import { jourDuDomaine } from "@/lib/donnees/perimetre";
+import { descriptionDuSite, phrasesDuSite } from "@/lib/donnees/phrases";
 import {
   lireIndexAs,
   lireIndexMinisteres,
   lireIndexSocietes,
+  type Radiographie,
   radiographieDe,
   sourcesDe,
 } from "@/lib/donnees/radiographie";
@@ -45,18 +50,22 @@ const deLEtat = (enregistrement: unknown): boolean => (enregistrement as Enregis
 
 /**
  * What the Radiographie of a domain says of itself in its <head>, the same for its two views (the Expert view is the same
- * page for a search: its canonical address is the simple view's, G.9). The indexing policy (docs/referencement.md): the
- * Radiographies of the « État » perimeter only; the others have no English page.
+ * page for a search: its canonical address is the simple view's, G.9): the day's answer, in its description. The engines
+ * are offered the sites that people look for, in French (lib/a-l-index.ts, docs/referencement.md): no page names its
+ * version in the other language.
  */
-export function enTeteDuDomaine(langue: Langue, domaine: string, estDeLEtat: boolean): EnTeteDePage {
-  const t = dictionnaire(langue).radiographie;
+export function enTeteDuDomaine(
+  langue: Langue,
+  r: Pick<Radiographie, "domaine" | "nomWeb" | "web">,
+  estDeLEtat: boolean,
+): EnTeteDePage {
   return {
-    titre: titreOnglet(t.ongletPage(domaine), langue),
-    description: t.description(domaine),
-    adresse: `/radiographie/${domaine}`,
+    titre: titreOnglet(dictionnaire(langue).radiographie.ongletPage(r.domaine)),
+    description: descriptionDuSite(r, langue),
+    adresse: `/radiographie/${r.domaine}`,
     partage: "radiographie",
-    horsIndex: !estDeLEtat,
-    seule: !estDeLEtat,
+    horsIndex: !radiographieALIndex(langue, r.domaine, estDeLEtat),
+    seule: true,
   };
 }
 
@@ -90,11 +99,25 @@ export async function PageRadiographiePreparee({ langue, params }: PropsPageStat
   const brut = (await params).domaine;
   const domaine = domaineDe(brut);
   if (domaine === null || brut !== domaine) notFound();
-  return rendreRadiographie({ langue, domaine, mode: "simple" });
+  return rendreRadiographie({ langue, domaine, mode: "simple", preparee: true });
 }
 
-/** The page of a domain in one of its two views: the one the address asks for, the domain already checked. */
-export async function rendreRadiographie({ langue, domaine, mode }: { langue: Langue; domaine: string; mode: Mode }) {
+/**
+ * The page of a domain in one of its two views: the one the address asks for, the domain already checked. Prepared at
+ * build, it also says what changed last, and the day it did: that reads the last days of the journal and the index of all
+ * the domains, once for all the pages of a build, never at a visit.
+ */
+export async function rendreRadiographie({
+  langue,
+  domaine,
+  mode,
+  preparee = false,
+}: {
+  langue: Langue;
+  domaine: string;
+  mode: Mode;
+  preparee?: boolean;
+}) {
   const t = dictionnaire(langue).radiographie;
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
@@ -140,8 +163,9 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
     ministeres: indexMinisteres,
   });
   const s = sourcesDe(etat.donnees);
-  // The accent arc of the logo: the collection's verdict, a company serving the domain (or its parent) outside the EU.
-  const horsUE = r.web?.horsUE === true;
+  // The accent arc of the logo: the collection's verdict, a company serving the domain (or its parent) outside the EU;
+  // never on a result that stays undetermined (two measurements that disagree).
+  const horsUE = r.web?.horsUE === true && r.web.niveau !== "non déterminé";
   // Each layer is dated by the record it was read from: the day before's, when today's could not be read.
   const dates = { domaine: lu.date, nom: web.statut === "ok" ? web.date : lu.date };
   const cheminFr = `/radiographie/${r.domaine}${mode === "expert" ? "?mode=expert" : ""}`;
@@ -149,18 +173,25 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
   return (
     <Coque
       langue={langue}
-      entete={enTeteDuDomaine(langue, r.domaine, estDeLEtat)}
+      entete={enTeteDuDomaine(langue, r, estDeLEtat)}
       // The switch leads to the same view of an « État » domain in English; of another, to the English home page.
       {...(estDeLEtat ? { traduction: cheminFr } : {})}
       large
     >
-      <FilAriane langue={langue} miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]} />
+      <FilAriane
+        langue={langue}
+        miettes={[{ nom: r.domaine, chemin: chemin(langue, `/radiographie/${r.domaine}`) }]}
+        modifiee={preparee ? await jourDuDomaine(r.domaine) : null}
+      />
       <p className="etiquette-capitales">{t.surtitre}</p>
       <TitrePage horsUE={horsUE}>
         <Valeur texte={r.domaine} />
       </TitrePage>
-      {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filHorsUE}</p> : null}
-      <p className="chapo">{t.chapo}</p>
+      {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filExploitantHorsUE}</p> : null}
+      <p className="chapo">{phrasesDuSite(r, langue).join(" ")}</p>
+      {preparee ? (
+        <DernierChangement duGroupe={(x) => x === r.domaine} seul societes={indexSocietes} langue={langue} />
+      ) : null}
       <p className="releve-note">
         {t.limites}
         <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limitesLien}</Lien>

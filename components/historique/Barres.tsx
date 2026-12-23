@@ -22,7 +22,7 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
   if (premier === undefined || dernier === undefined || premierJour === undefined || dernierJour === undefined)
     return null;
   const t = dictionnaire(langue).historique;
-  const { date, pourcent } = formats(langue);
+  const { dateDite, pourcent } = formats(langue);
   const jourCourt = new Intl.DateTimeFormat(langue === "en" ? "en-GB" : "fr-FR", {
     day: langue === "en" ? "numeric" : "2-digit",
     month: langue === "en" ? "short" : "2-digit",
@@ -33,7 +33,7 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
   const bout = (b: { date: string; valeur: number }) => (
     <p className="hist-bloc">
       <span className="hist-nombre">{pourcent(b.valeur, 1)}</span>
-      <span className="hist-date">{t.barres.date(date(b.date))}</span>
+      <span className="hist-date">{t.barres.date(dateDite(b.date))}</span>
     </p>
   );
   return (
@@ -42,16 +42,10 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       <p>
         {serie.jours.length === 1
           ? t.compareUn(dernierJour.methode, serie.ecartes, serie.autres)
-          : t.compare(
-              dernierJour.methode,
-              date(premierJour.date),
-              serie.ecartes,
-              serie.autres,
-              serie.rejoues !== undefined,
-            )}
+          : t.compare(dernierJour.methode, dateDite(premierJour.date), serie.ecartes, serie.autres)}
       </p>
       {serie.rejoues === undefined ? null : (
-        <p>{t.recalcules(serie.rejoues.nombre, date(serie.rejoues.premier), date(serie.rejoues.dernier))}</p>
+        <p>{t.recalcules(serie.rejoues.nombre, dateDite(serie.rejoues.premier), dateDite(serie.rejoues.dernier))}</p>
       )}
       {barres.length === 1 ? null : (
         <p>
@@ -105,7 +99,7 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
       <ul className="cache" aria-label={t.barres.valeurs}>
         {barres.map((b) => (
           <li key={b.date}>
-            {(b.rejoue === true ? t.barres.jourRecalcule : t.barres.jour)(date(b.date), pourcent(b.valeur, 1))}
+            {(b.rejoue === true ? t.barres.jourRecalcule : t.barres.jour)(dateDite(b.date), pourcent(b.valeur, 1))}
           </li>
         ))}
       </ul>

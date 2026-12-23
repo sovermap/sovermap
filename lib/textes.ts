@@ -4,8 +4,9 @@
 import type { Langue } from "@/lib/i18n/langue";
 
 /**
- * The figures of the day that a sentence names (a « donnee » segment): never written by hand, read from the day's data
- * when the page is rendered (lib/donnees/reponses.ts, components/pages/Reponses.tsx), in the page's language.
+ * What a text says from the day's data (a « donnee » segment): a figure inside a sentence, or whole sentences. Never
+ * written by hand, read when the page is rendered (lib/donnees/reponses.ts, components/pages/Reponses.tsx), in the
+ * page's language.
  */
 export const CLES_DONNEES = [
   "jour",
@@ -14,13 +15,25 @@ export const CLES_DONNEES = [
   "probable",
   "nonDetermine",
   "mereNonTrouvee",
+  "dansLUnion",
   "ministeres",
-  "exploitants",
-  "etatsUnis",
-  "france",
   "reference",
+  "impots",
+  "sitesDesMinisteres",
+  "paysEtatsUnis",
+  "paysFrance",
+  "collectivites",
 ] as const;
 export type CleDonnee = (typeof CLES_DONNEES)[number];
+
+/** The keys that stand for whole sentences: the first words of the other pages (lib/donnees/phrases.ts). */
+export const PHRASES_DU_JOUR: ReadonlySet<CleDonnee> = new Set<CleDonnee>([
+  "impots",
+  "sitesDesMinisteres",
+  "paysEtatsUnis",
+  "paysFrance",
+  "collectivites",
+]);
 
 /**
  * A piece of a sentence: plain text, a raw value (never broken in the middle), a link to a page of the site (with the
@@ -42,9 +55,8 @@ export type Section = { titre?: string; ancre?: string; blocs: readonly Bloc[] }
 export type PageDeTexte = {
   /** The address of the page (spec.md, EX-26). */
   chemin: string;
+  /** Its name: its heading, and the word for it in the menu, the footer, the breadcrumb and the site map. */
   titre: string;
-  /** Its name in the site's footer. */
-  court: string;
   /** The page's description for the engines, about 155 characters. */
   description: string;
   /**
@@ -111,17 +123,14 @@ export function segmentsEnTexte(
     .join("");
 }
 
-/**
- * The questions of the page of answers, each with its answer as plain text: every titled section but the list of the
- * questions and the glossary.
- */
+/** The questions of the page of answers, each with its answer as plain text: every titled section but the glossary. */
 export function questionsEnTexte(
   page: PageDeTexte,
   chiffre: (cle: CleDonnee) => string,
   guillemets: readonly [string, string],
 ): { question: string; reponse: string }[] {
   return page.sections.flatMap((s) =>
-    s.titre === undefined || s.ancre === "questions" || s.ancre === "glossaire"
+    s.titre === undefined || s.ancre === "glossaire"
       ? []
       : [
           {

@@ -1,10 +1,11 @@
 import { Lien } from "@/components/texte/Lien";
-import type { DomaineServi, Groupe } from "@/lib/donnees/ministeres";
+import type { Groupe } from "@/lib/donnees/ministeres";
 import { libelleLigne, rangsDesExploitants } from "@/lib/donnees/ministeres";
 import type { Categorie } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 
 /** The class of a seat's swatch: never the only way to tell the seat, which is always written beside it. */
 const TEINTE: Readonly<Record<Categorie, string>> = {
@@ -16,17 +17,21 @@ const TEINTE: Readonly<Record<Categorie, string>> = {
 };
 
 /**
- * « Who serves its sites, and from where »: one sentence that says it, then the operators from the
- * one that serves the most sites to the one that serves the fewest, each with its seat, its number of sites and its share.
- * The domains of each operator follow on the page, in the list that it already carries.
+ * « Who serves its sites, and from where »: the operators from the one that serves the most sites to the one that serves
+ * the fewest, each with its seat, its number of sites and its share. The page's first sentences say it in words; the
+ * domains of each operator follow on the page, in the list that it already carries.
  */
 export function Serveurs({
-  domaines,
+  total,
   groupes,
+  titre,
   langue,
 }: {
-  domaines: readonly DomaineServi[];
+  /** How many sites the ministry has. */
+  total: number;
   groupes: readonly Groupe[];
+  /** The id of the title that names the table. */
+  titre: string;
   langue: Langue;
 }) {
   const d = dictionnaire(langue);
@@ -37,44 +42,13 @@ export function Serveurs({
     raisons: d.radiographie.raisonsCourtes,
     neRepondPas: d.territoires.neRepondPas,
   };
-  const total = domaines.length;
   const { montres, reste } = rangsDesExploitants(groupes);
   const part = (n: number): string =>
     total === 0 ? "" : (100 * n) / total < 1 ? t.moinsDeUn : f.pourcent(Math.round((100 * n) / total), 0);
 
-  const de = (c: Categorie): number => domaines.filter((x) => x.categorie === c).length;
-  const france = de("France");
-  const ue = de("UE hors France");
-  const europe = de("Europe hors UE");
-  const monde = de("hors d'Europe");
-  const parties = [
-    [france, (n: string) => (france === 1 ? t.parties.franceUn : t.parties.france(n))],
-    [ue, t.parties.ue],
-    [europe, t.parties.europe],
-    [monde, t.parties.monde],
-    [total - france - ue - europe - monde, t.parties.inconnu],
-  ] as const;
-  const dits = parties.filter(([n]) => n > 0).map(([n, dire]) => dire(f.nombre(n)));
-  // « First operator » only when one named operator serves strictly more sites than any other line: on a tie, or when
-  // the sites of no known operator come first, the sentence says nothing rather than something false.
-  const tete = montres[0];
-  const premier =
-    groupes.length < 2 || tete === undefined || tete.nom === null || tete.sites <= (montres[1]?.sites ?? 0)
-      ? undefined
-      : tete;
-  const phrase = t.phrase(
-    total,
-    f.nombre(total),
-    new Intl.ListFormat(langue, { style: "long", type: "conjunction" }).format(dits),
-    premier?.nom == null ? null : t.premier(premier.nom, premier.sites, f.nombre(premier.sites)),
-  );
-
   return (
     <div className="serveurs">
-      <p className="serveurs-phrase" id="serveurs-phrase">
-        {phrase}
-      </p>
-      <table className="releve-table serveurs-table" aria-labelledby="serveurs-phrase">
+      <table className="releve-table serveurs-table" aria-labelledby={titre}>
         <thead>
           <tr>
             <th scope="col">{t.colonnes.exploitant}</th>
@@ -94,7 +68,7 @@ export function Serveurs({
                 {r.societe === null ? (
                   d.ministeres.sansSociete
                 ) : (
-                  <Lien href={chemin(langue, `/societes/${r.societe}`)}>{r.nom}</Lien>
+                  <Lien href={chemin(langue, `/societes/${r.societe}`)}>{nomAffiche(r.nom ?? "", langue)}</Lien>
                 )}
               </th>
               <td

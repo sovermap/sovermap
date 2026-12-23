@@ -248,8 +248,10 @@ for (const [code, mots, versLaPage] of [
         expect(m.trait, adresse).toBe(accent);
         // WCAG 2.2, 1.4.11: a graphical object needs 3:1 against its ground.
         expect(m.contraste, adresse).toBeGreaterThanOrEqual(3);
-        // Never the colour alone: on every page but the Atlas (whose definition says it under the figure), a line says it.
-        if (adresse !== "/") expect(m.mots, adresse).toEqual([mots.coque.filHorsUE]);
+        // Never the colour alone: on every page but the Atlas (whose definition says it under the figure), a line says it;
+        // for a country, that the seat it holds is outside the Union; for a site or an operator, that either seat is.
+        const ligne = adresse.startsWith("/pays/") ? mots.coque.filHorsUE : mots.coque.filExploitantHorsUE;
+        if (adresse !== "/") expect(m.mots, adresse).toEqual([ligne]);
       } else {
         // Everywhere else the logo is the colour of the text, whole, and the page says nothing of a thread outside the Union.
         expect(m.fil, adresse).toBeNull();

@@ -3,28 +3,37 @@
 // page, and the page that never depends on the « État » index to be shown. The reader of the data and Next's own
 // navigation functions are replaced; nothing is read from the network.
 import type { ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enTeteDeSociete, PageSociete } from "@/components/pages/Societe";
 import { PageSocieteVue } from "@/components/pages/SocieteVue";
+import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
+import { fichiersDesFiches } from "./fiches-essai";
+import { rendreServeur } from "./rendu-serveur";
 
 const NBSP = " ";
 
-/** The files of the made-up day, by path; the word « indisponible » stands for a file that cannot be read. */
-const donnees = vi.hoisted(() => ({ fichiers: new Map<string, unknown>() }));
+/**
+ * The files of the made-up day, by path; the word « indisponible » stands for a file that cannot be read. `date`: a test
+ * that reads the journal takes a day of its own, as the pages read the last days once for each published day.
+ */
+const donnees = vi.hoisted(() => ({
+  fichiers: new Map<string, unknown>(),
+  date: "2026-12-02",
+  sommes: {} as Record<string, string>,
+}));
 
 vi.mock("@/lib/donnees/lecture", () => ({
   lecteur: {
     etat: async () => ({
       statut: "ok",
-      donnees: { date: "2026-12-02", statut: "ok", jours: 1, sommes: {}, brut: {} },
-      date: "2026-12-02",
+      donnees: { date: donnees.date, statut: "ok", jours: 1, sommes: donnees.sommes, brut: {} },
+      date: donnees.date,
     }),
     fichier: async (chemin: string) => {
       const valeur = donnees.fichiers.get(chemin);
       if (valeur === undefined) return { statut: "absent" };
       if (valeur === "indisponible") return { statut: "indisponible" };
-      return { statut: "ok", donnees: valeur, date: "2026-12-02" };
+      return { statut: "ok", donnees: valeur, date: donnees.date };
     },
   },
 }));
@@ -64,6 +73,8 @@ function jourDeLEssai(options: { domainesEtat?: unknown } = {}) {
     ...Array.from({ length: 5 }, (_, i) => `h${i}.example`),
   ];
   donnees.fichiers.clear();
+  donnees.date = "2026-12-02";
+  donnees.sommes = {};
   donnees.fichiers.set("index/exploitants.json", {
     exemple: societe("Exemple SA", 5),
     toutetat: societe("Tout État SA", 2),
@@ -105,14 +116,10 @@ function jourDeLEssai(options: { domainesEtat?: unknown } = {}) {
 // The page prepared at build takes no query; an address that carries one is the page of the routing's rewrite
 // (lib/vues.ts), which reads it.
 const page = async (cle: string, langue: "fr" | "en", requete: Record<string, string> = {}) =>
-  renderToStaticMarkup(
-    (Object.keys(requete).length === 0
+  rendreServeur(
+    Object.keys(requete).length === 0
       ? await PageSociete({ langue, params: Promise.resolve({ cle }) })
-      : await PageSocieteVue({
-          langue,
-          params: Promise.resolve({ cle }),
-          searchParams: Promise.resolve(requete),
-        })) as ReactNode,
+      : await PageSocieteVue({ langue, params: Promise.resolve({ cle }), searchParams: Promise.resolve(requete) }),
   );
 const echec = async (cle: string, requete: Record<string, string>) => {
   try {
@@ -155,19 +162,23 @@ describe("the ministries of a company's « État » perimeter domains (F.5)", ()
 
   it("say how many of the « État » domains have no ministry, with true figures, and nothing when all have one", async () => {
     // a, b and c are « État » domains; c is linked to no ministry.
-    expect(await page("exemple", "fr")).toContain(`1 de ces 3${NBSP}domaines n’a aucun rattachement à un ministère.`);
-    expect(await page("exemple", "en")).toContain(`1 of these 3 domains has no link to a ministry.`);
+    expect(await page("exemple", "fr")).toContain(
+      `Un de ces 3${NBSP}domaines ne dépend d’aucun ministère dans cet annuaire.`,
+    );
+    expect(await page("exemple", "en")).toContain("One of these 3 domains belongs to no ministry in that directory.");
     donnees.fichiers.set("index/ministeres.json", {
       [MINISTERE(1)]: {
         nom: "Ministère de la Justice",
         domaines: ["a.gouv.example", "b.gouv.example", "c.gouv.example"],
       },
     });
-    expect(await page("exemple", "fr")).not.toContain("aucun rattachement");
+    expect(await page("exemple", "fr")).not.toContain("d’aucun ministère");
     donnees.fichiers.set("index/ministeres.json", {
       [MINISTERE(1)]: { nom: "Ministère de la Justice", domaines: ["a.gouv.example"] },
     });
-    expect(await page("exemple", "fr")).toContain(`2 de ces 3${NBSP}domaines n’ont aucun rattachement à un ministère.`);
+    expect(await page("exemple", "fr")).toContain(
+      `2 de ces 3${NBSP}domaines ne dépendent d’aucun ministère dans cet annuaire.`,
+    );
   });
 
   it("have a link of 44 px (its own list class), and the French name marked as such on an English page only", async () => {
@@ -193,7 +204,7 @@ describe("the views of a long list (F.5)", () => {
     const nav = html.slice(debutNav, html.indexOf("</nav>", debutNav));
     expect(nav).toContain("<ul>");
     expect([...nav.matchAll(/<li>/g)]).toHaveLength(3);
-    expect(nav).toContain(`<span aria-current="page">Sites de l’État (3)</span>`);
+    expect(nav).toContain(`<span aria-current="page">Domaines de l’État (3)</span>`);
     const liens = [...nav.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
     expect(liens).toHaveLength(2);
     expect(liens.find((l) => l.includes('href="/societes/exemple"'))).not.toContain("nofollow");
@@ -259,6 +270,60 @@ describe("a company's page and the « État » index", () => {
   });
 });
 
+describe("what a company's page says first", () => {
+  it("says how many domains it serves, how many are the State's, and where its headquarters is", async () => {
+    const chapo = (html: string) => /<p class="chapo">([^<]*)<\/p>/.exec(html)?.[1]?.replaceAll(NBSP, " ") ?? "";
+    expect(chapo(await page("exemple", "fr"))).toMatch(
+      /^Exemple SA sert cinq domaines d’organismes publics, dont trois de l’État\. Ce compte réunit les sites, les serveurs de noms et le courriel\. Le siège de cet exploitant est en France\./,
+    );
+    expect(chapo(await page("exemple", "en"))).toMatch(
+      /^Exemple SA serves five French public-sector domains, including three government domains\. This count covers websites, name servers and email\. /,
+    );
+    // Without the « État » index, it does not say « 0 »: it leaves the State out.
+    donnees.fichiers.set("index/domaines.json", "indisponible");
+    expect(chapo(await page("exemple", "fr"))).toMatch(/^Exemple SA sert cinq domaines d’organismes publics\. /);
+  });
+
+  it("says the last day a domain came to it or left it, on the prepared page only", async () => {
+    donnees.date = "2026-12-05";
+    donnees.sommes = { "journal/2026/12/2026-12-04.json": "x", "journal/2026/12/2026-12-05.json": "x" };
+    const changement = (domaine: string, avant: string, apres: string) => ({
+      domaine,
+      couche: "adresses",
+      avant: `France|false|${avant}|`,
+      apres: `France|false|${apres}|`,
+    });
+    const jour = (date: string, changements: unknown[]) => ({
+      date,
+      etatInitial: false,
+      reglesChangees: false,
+      changements,
+    });
+    donnees.fichiers.set(
+      "journal/2026/12/2026-12-04.json",
+      jour("2026-12-04", [
+        changement("a.gouv.example", "sansetat", "exemple"),
+        changement("e.example", "exemple", "grande"),
+      ]),
+    );
+    donnees.fichiers.set("journal/2026/12/2026-12-05.json", jour("2026-12-05", []));
+    // The day's records of the two domains: the layers that the journal does not name are read there.
+    for (const [chemin, contenu] of fichiersDesFiches([
+      ["a.gouv.example", "exemple"],
+      ["e.example", "grande"],
+    ]))
+      donnees.fichiers.set(chemin, contenu);
+    const html = (await page("exemple", "fr")).replaceAll(NBSP, " ");
+    expect(html).toContain(
+      "Derniers changements, notés le 4 décembre 2026 : un domaine a rejoint cet exploitant, un autre l’a quitté.",
+    );
+    expect(html).toContain('href="/journal/2026-12-04"');
+    expect(await page("exemple", "fr", { perimetre: "etat" })).not.toContain("Dernier changement");
+    // A company that nothing reached nor left says nothing.
+    expect(await page("toutetat", "fr")).not.toContain("Dernier changement");
+  });
+});
+
 describe("the field that narrows a page of the list (F.5)", () => {
   it("is offered for a page of more than twenty domains, disabled until the page runs, with its status line and its note without script", async () => {
     const html = await page("grande", "fr");
@@ -267,7 +332,7 @@ describe("the field that narrows a page of the list (F.5)", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain("<noscript>");
     expect(html).toContain(
-      `Cette recherche demande JavaScript${NBSP}: sans lui, tous les domaines de la page restent affichés.`,
+      "Cette recherche demande JavaScript. Sans lui, tous les domaines de la page restent affichés.",
     );
     const en = await page("grande", "en");
     expect(en).toContain("Search this page");
@@ -280,25 +345,51 @@ describe("the field that narrows a page of the list (F.5)", () => {
 });
 
 describe("what a view says of itself in its <head> (F.5)", () => {
-  const entete = (langue: "fr" | "en", valeurs: Record<string, string>) =>
-    enTeteDeSociete(langue, "exemple", { nom: "Exemple SA", domaines: 5 }, valeurs);
+  const fiche = (nom: string, mere: string | null, controle: string | null = null) =>
+    ({ nom, pays: "FR", mere, paysMere: "FR", categorie: "France", maillons: [], controle }) as unknown as SocieteIndex;
+  const societes: IndexSocietes = new Map([
+    ["exemple", fiche("Exemple SA", null)],
+    ["fille", fiche("Fille SA", "groupe")],
+    ["groupe", fiche("Groupe SA", "groupe")],
+    ["controlee", fiche("Contrôlée SA", "caisse", "Établissement public de l’État.")],
+    ["caisse", fiche("Caisse des exemples", "caisse", "Établissement public de l’État.")],
+  ]);
+  const entete = (langue: "fr" | "en", valeurs: Record<string, string>, cle = "exemple") =>
+    enTeteDeSociete(langue, cle, societes, { domaines: 5, etat: 3 }, valeurs);
+
+  it("announces a parent company in its tab only when there is one: a public body that controls a company is none", () => {
+    expect(entete("fr", {}, "fille").titre).toContain(`Fille SA${NBSP}: maison mère, siège`);
+    for (const cle of ["exemple", "groupe", "controlee"])
+      expect(entete("fr", {}, cle).titre, cle).not.toContain("maison mère");
+  });
 
   it("gives a view its own title, keeps it out of the index and leads to the whole list as its canonical address", () => {
     const liste = entete("fr", {});
     const vue = entete("fr", { perimetre: "etat" });
     expect(liste.horsIndex).toBe(false);
     expect(vue.horsIndex).toBe(true);
-    expect(vue.titre).toBe(`Exemple SA${NBSP}: les sites de l’État servis`);
+    expect(vue.titre).toBe(`Exemple SA${NBSP}: les domaines de l’État servis`);
     expect(vue.titre).not.toBe(liste.titre);
-    expect(entete("fr", { perimetre: "autres" }).titre).toContain("les autres sites publics");
+    expect(entete("fr", { perimetre: "autres" }).titre).toContain("les autres domaines servis");
     expect(vue.adresse).toBe(liste.adresse);
-    expect(entete("en", { perimetre: "etat" }).titre).toBe("Exemple SA: the French government websites served");
+    expect(entete("en", { perimetre: "etat" }).titre).toBe("Exemple SA: French government domains served");
   });
 
   it("gives a page past the first its own address and its number, out of the index", () => {
-    const suite = enTeteDeSociete("fr", "exemple", { nom: "Exemple SA", domaines: 5000 }, { page: "2" });
+    const suite = enTeteDeSociete("fr", "exemple", societes, { domaines: 5000, etat: 3 }, { page: "2" });
     expect(suite.adresse).toBe("/societes/exemple?page=2");
     expect(suite.titre).toContain("2");
     expect(suite.horsIndex).toBe(true);
+  });
+
+  it("keeps out of the index a company that serves no site of the State and few others, in both languages", () => {
+    const horsIndex = (domaines: number, etat: number | null, langue: "fr" | "en" = "fr") =>
+      enTeteDeSociete(langue, "exemple", societes, { domaines, etat }, {}).horsIndex;
+    expect(horsIndex(1, 1)).toBe(false);
+    expect(horsIndex(14, 0)).toBe(true);
+    expect(horsIndex(14, 0, "en")).toBe(true);
+    expect(horsIndex(15, 0)).toBe(false);
+    // The day's perimeter could not be read: nothing says that the page should leave the index.
+    expect(horsIndex(1, null)).toBe(false);
   });
 });

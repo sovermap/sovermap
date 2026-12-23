@@ -3,15 +3,20 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { FiltreListe } from "@/components/societes/FiltreListe";
 import { Citer } from "@/components/texte/Citer";
+import { DernierMouvement } from "@/components/texte/DernierChangement";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
+import { societeALIndex } from "@/lib/a-l-index";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres } from "@/lib/donnees/ministeres";
+import { natureDe } from "@/lib/donnees/nature";
+import { siegeHorsUE, slugDuCode } from "@/lib/donnees/pays";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
-import { lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
+import { descriptionDeLaSociete, type NombresServis, phrasesDeLaSociete } from "@/lib/donnees/phrases";
+import { type IndexSocietes, lireIndexSocietes, nomPays } from "@/lib/donnees/radiographie";
 import {
   aDesVues,
   adresseSociete,
@@ -31,19 +36,31 @@ import { controleDetailEn } from "@/lib/i18n/controles-detail";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { dansLePays } from "@/lib/i18n/lieux";
+import { TITRE_MAX } from "@/lib/i18n/navigateur-entete";
+import { nomAffiche, nomDOnglet } from "@/lib/i18n/noms";
 import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
-/** What a company's page says of itself in its <head>: `valeurs` are its view of the list and its page (REGLES_SOCIETE). */
+/**
+ * What a company's page says of itself in its <head>: `valeurs` are its view of the list and its page (REGLES_SOCIETE).
+ * The engines are offered the companies that count (lib/a-l-index.ts, docs/referencement.md).
+ */
 export function enTeteDeSociete(
   langue: Langue,
   cle: string,
-  s: { nom: string; domaines: number },
+  societes: IndexSocietes,
+  servis: NombresServis,
   valeurs: Readonly<Record<string, string>>,
 ): EnTeteDePage {
   const t = dictionnaire(langue).societes;
+  const s = societes.get(cle);
+  const nom = nomDOnglet(s?.nom ?? cle, langue, TITRE_MAX);
+  const onglets = t.ongletPage(nom);
+  // A public body or a foundation that controls a company is no « parent company »: the tab does not announce one.
+  const aUneMere = s !== undefined && s.mere !== null && s.mere !== cle && natureDe(s.controle) === null;
   // A page of the list past the first is its own canonical address, with its number in its title, and stays out of the
   // engines' index while they follow its links to the radiographies: one page per company is offered to a search
   // (docs/referencement.md; the walk of the real day found the first page's title on each of them).
@@ -51,19 +68,19 @@ export function enTeteDeSociete(
   // are not followed (rel="nofollow" in the page): its address leads to the whole list's first page as canonical (F.5),
   // and its title says which view it is.
   const filtre = filtreDe(valeurs);
-  const p = filtre !== "tout" ? 1 : numeroDePage(s.domaines, Number(valeurs.page ?? "1"));
-  const pages = Math.max(1, Math.ceil(s.domaines / PAR_PAGE));
+  const p = filtre !== "tout" ? 1 : numeroDePage(servis.domaines, Number(valeurs.page ?? "1"));
+  const pages = Math.max(1, Math.ceil(servis.domaines / PAR_PAGE));
   return {
     titre:
       filtre !== "tout"
-        ? t.titrePageVue(s.nom, filtre)
+        ? t.titrePageVue(nom, filtre)
         : p === 1
-          ? titreOnglet(t.ongletPage(s.nom), langue)
-          : t.titrePageSuite(s.nom, p, pages),
-    description: t.descriptionPage(s.nom),
+          ? titreOnglet(aUneMere ? [...t.ongletAvecMere(nom), ...onglets] : onglets)
+          : t.titrePageSuite(nom, p, pages),
+    description: descriptionDeLaSociete(cle, societes, servis, langue),
     adresse: adresseSociete(cle, p),
     partage: "societe",
-    horsIndex: p !== 1 || filtre !== "tout",
+    horsIndex: p !== 1 || filtre !== "tout" || !societeALIndex(servis),
   };
 }
 
@@ -74,22 +91,27 @@ export function enTeteDeSociete(
 export async function PageSociete({ langue, params }: PropsPageStatique<"cle">) {
   const { cle } = await params;
   if (!estCleSociete(cle)) notFound();
-  return rendreSociete({ langue, cle, valeurs: {} });
+  return rendreSociete({ langue, cle, valeurs: {}, preparee: true });
 }
 
-/** A company's page, the key checked and the address clean: `valeurs` are its view of the list and its page. */
+/**
+ * A company's page, the key checked and the address clean: `valeurs` are its view of the list and its page. Prepared at
+ * build, it also says the last day a domain came to it or left it (it reads the last days of the journal).
+ */
 export async function rendreSociete({
   langue,
   cle,
   valeurs,
+  preparee = false,
 }: {
   langue: Langue;
   cle: string;
   valeurs: Readonly<Record<string, string>>;
+  preparee?: boolean;
 }) {
   const d = dictionnaire(langue);
   const t = d.societes;
-  const { nombre, date } = formats(langue);
+  const { nombre, dateDite } = formats(langue);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
@@ -107,7 +129,8 @@ export async function rendreSociete({
   const s = index?.get(cle);
   if (index !== null && s === undefined) notFound();
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
-  if (s === undefined || domaines === null) indisponible();
+  if (index === null || s === undefined || domaines === null) indisponible();
+  const nom = nomAffiche(s.nom, langue);
   // The published statement is the one of the chain's head: a subsidiary's detail names it.
   const tete = s.mere === cle ? undefined : s.maillons.find((m) => m.cle === s.mere)?.nom;
   // On an English page the statement is said in English when it has been translated (F.3); else it stays the data's French.
@@ -115,6 +138,7 @@ export async function rendreSociete({
   const deLEtat: ReadonlySet<string> = luEtat === "indisponible" ? new Set<string>() : luEtat;
   const deLEtatServis = domaines.filter((x) => deLEtat.has(x));
   const nombreEtat = deLEtatServis.length;
+  const servis: NombresServis = { domaines: s.domaines, etat: luEtat === "indisponible" ? null : nombreEtat };
   const vues = aDesVues(domaines.length, nombreEtat);
   const filtre = filtreDe(valeurs);
   // A view that holds nothing (no « État » domain, or all of them): the address without a view. A 307, never a 308:
@@ -139,46 +163,54 @@ export async function rendreSociete({
   // The addresses of a view are pages to follow, never to index: the engines are told not to follow them (a page of
   // the whole list is followed as before).
   const relVue = filtre === "tout" ? undefined : "nofollow";
-  // The accent arc of the logo: the retained headquarters is outside the European Union (said in words under the title).
-  const horsUE = s.categorie === "Europe hors UE" || s.categorie === "hors d'Europe";
+  // The accent arc of the logo: a headquarters outside the European Union, its own or its parent's (said in words under
+  // the title). Its own is enough, even when its parent was not found.
+  const horsUE = siegeHorsUE(s);
+  // A public body, an association or a foundation at the head of its own chain: what it is, in place of « no parent ».
+  const nature = s.mere === cle ? natureDe(s.controle) : null;
+  // The country of its retained headquarters has a page: the other operators of the same country are there.
+  const pays = s.paysRetenu === null ? null : slugDuCode(s.paysRetenu);
+  const ou = dansLePays(s.paysRetenu, langue);
   return (
     <Coque
       langue={langue}
-      entete={enTeteDeSociete(langue, cle, s, valeurs)}
+      entete={enTeteDeSociete(langue, cle, index, servis, valeurs)}
       traduction={adresseSociete(cle, p.page, filtre)}
     >
       <FilAriane
         langue={langue}
         miettes={[
-          { nom: t.miette, chemin: chemin(langue, "/societes") },
-          { nom: s.nom, chemin: chemin(langue, `/societes/${cle}`) },
+          { nom: d.coque.navigation.societes, chemin: chemin(langue, "/societes") },
+          { nom, chemin: chemin(langue, `/societes/${cle}`) },
         ]}
       />
       <p className="etiquette-capitales">{t.surtitre}</p>
-      <TitrePage mesure={s.nom} horsUE={horsUE}>
-        {s.nom}
+      <TitrePage mesure={nom} horsUE={horsUE}>
+        {nom}
       </TitrePage>
-      {horsUE ? <p className="marque-fil hors-ue">{d.coque.filHorsUE}</p> : null}
+      {horsUE ? <p className="marque-fil hors-ue">{d.coque.filExploitantHorsUE}</p> : null}
+      <p className="chapo">{phrasesDeLaSociete(cle, index, servis, langue).join(" ")}</p>
+      {preparee ? <DernierMouvement duGroupe={(x) => x === cle} seul langue={langue} /> : null}
       <section className="releve" aria-labelledby="titre-chaine">
         <h2 id="titre-chaine">{t.chaine}</h2>
         <p>{t.pays(nomPays(s.pays, langue) ?? s.pays)}</p>
         {s.mere === null ? (
           <>
             <p>{t.mereInconnue}</p>
-            {s.mereCherchee === null ? null : <p className="releve-note">{t.mereCherchee(date(s.mereCherchee))}</p>}
+            {s.mereCherchee === null ? null : <p className="releve-note">{t.mereCherchee(dateDite(s.mereCherchee))}</p>}
           </>
         ) : s.mere === cle ? (
-          <p>{t.sommet}</p>
+          <p>{nature === null ? t.sommet : d.reponses.societe.organisme(d.reponses.natures[nature], null)}</p>
         ) : s.maillons.length === 0 ? (
           <p>{t.chaineNonPubliee}</p>
         ) : (
           <ol className="chaine">
             {s.maillons.map((m) => (
               <li key={m.cle}>
-                {index?.has(m.cle) ? (
-                  <Lien href={chemin(langue, `/societes/${m.cle}`)}>{m.nom}</Lien>
+                {index.has(m.cle) ? (
+                  <Lien href={chemin(langue, `/societes/${m.cle}`)}>{nomAffiche(m.nom, langue)}</Lien>
                 ) : (
-                  <span>{m.nom}</span>
+                  <span>{nomAffiche(m.nom, langue)}</span>
                 )}
                 <span>{nomPays(m.pays, langue) ?? m.pays}</span>
               </li>
@@ -205,6 +237,11 @@ export async function rendreSociete({
               )}
             </p>
             <p className="releve-note">{t.siegeExplication}</p>
+            {pays === null || ou === null ? null : (
+              <p className="releve-note">
+                <Lien href={chemin(langue, `/pays/${pays}`)}>{t.versPays(ou)}</Lien>
+              </p>
+            )}
           </>
         )}
         {s.controle === null ? null : (
@@ -242,14 +279,14 @@ export async function rendreSociete({
       {parMinisteres === null || parMinisteres.ministeres.length === 0 ? null : (
         <section className="releve" aria-labelledby="titre-ministeres">
           <h2 id="titre-ministeres">{t.parMinistere.titre}</h2>
-          <p className="releve-note">{t.parMinistere.note(nombre(parMinisteres.total))}</p>
+          <p className="releve-note">{t.parMinistere.note}</p>
           <ul className="liste-par-ministere">
             {parMinisteres.ministeres.map(({ ministere, nombre: n }) => (
               <li key={ministere.id}>
                 <Lien href={chemin(langue, `/ministeres/${ministere.slug}`)} lang={langueDesDonnees(langue)}>
                   {ministere.nom}
                 </Lien>
-                <span>{d.ministeres.domaines(n, nombre(n))}</span>
+                <span>{t.parMinistere.domaines(n, nombre(n))}</span>
               </li>
             ))}
           </ul>
@@ -321,7 +358,7 @@ export async function rendreSociete({
       </section>
       {etat.statut === "ok" ? (
         <Citer
-          titre={t.titrePage(s.nom)}
+          titre={t.titrePage(nom)}
           chemin={chemin(langue, `/societes/${cle}`)}
           date={etat.donnees.date}
           langue={langue}

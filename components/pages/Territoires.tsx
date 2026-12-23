@@ -4,7 +4,9 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
+import { phrasesDuTerritoire, sommeDesRepartitions } from "@/lib/donnees/phrases";
 import { lireIndexTerritoires, territoiresVides } from "@/lib/donnees/territoires";
+import { premierDuTerritoire } from "@/lib/donnees/territoires-lecture";
 import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin } from "@/lib/i18n/langue";
@@ -29,6 +31,15 @@ export async function PageTerritoires({ langue }: PropsPage) {
   // No office of the local directory yet: the page says why, and when it will come, rather than a list of zeros (E.1).
   const vide = territoiresVides(index);
   const parts = vide ? null : partsDe(index);
+  const phrases =
+    parts === null
+      ? []
+      : phrasesDuTerritoire(
+          null,
+          sommeDesRepartitions(parts.regions.values()),
+          langue,
+          await premierDuTerritoire(index.premier),
+        );
   return (
     <Coque
       langue={langue}
@@ -44,7 +55,8 @@ export async function PageTerritoires({ langue }: PropsPage) {
         miettes={[{ nom: d.coque.navigation.territoires, chemin: chemin(langue, "/territoires") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
+      <p className="chapo">{[...phrases, t.chapo].join(" ")}</p>
+      {phrases.length === 0 ? null : <p className="releve-note">{d.reponses.siegeRetenu}</p>}
       <section className="releve" aria-labelledby="territoires-carte">
         <h2 id="territoires-carte">{d.carteTerritoires.carte.section}</h2>
         <CarteDescente langue={langue} index={index} parts={parts} vide={vide} />

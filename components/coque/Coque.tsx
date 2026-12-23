@@ -12,7 +12,8 @@ import { Fraicheur } from "./Fraicheur";
  * Comprendre, Données, then « FR · EN ») joins the header behind an open door: until the launch, production shows only the
  * waiting page. `entete` is what the page says of itself in its <head> (lib/entete.ts). The switch leads to the same page
  * in the other language, or to that language's home page when the page has none; `traduction` is the French address it leads
- * to when it is not the page's canonical one (a view of the page).
+ * to when it is not the page's canonical one (a view of the page), or when the page names no other version to the engines
+ * and yet has one (`seule`: a Radiographie, a région).
  */
 export function Coque({
   children,
@@ -33,7 +34,7 @@ export function Coque({
       langue={langue}
       ouvert={ouvert}
       entete={enTeteEcrit(entete)}
-      {...(traduction === undefined || traduction === entete.adresse ? {} : { traduction })}
+      {...(traduction === undefined || (traduction === entete.adresse && entete.seule !== true) ? {} : { traduction })}
       {...(large ? { large } : {})}
     >
       <Pli>

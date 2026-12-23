@@ -1,6 +1,7 @@
 // npx tsx scripts/design/icones.ts [--planche <dossier> [--avant <ref>]]
 // Draws the site's icons from the logo's geometry (lib/design/logo.ts), with Edge and no other tool:
 //   public/icon.svg               the tab icon: thick strokes (legible at 16 px), light on a dark tab;
+//   public/icon-96.png            96 × 96, the same drawing on a transparent ground: Google Search reads no SVG icon;
 //   public/apple-touch-icon.png   180 × 180, opaque (iOS fills transparency with black), on the site's background;
 //   public/partage.png            1200 × 630, the share image of the waiting page (texts from lib/i18n/fr.ts).
 // With --planche, also draws the board of a point: tabs light and dark at 16 and 32 pixels (before and after, each
@@ -35,6 +36,13 @@ const dossier = option("planche");
 const navigateur = await lancerEdge();
 try {
   const page = await navigateur.newPage({ deviceScaleFactor: 1 });
+
+  // The icon of a search result: the tab icon's drawing, twice Google's 48 pixels.
+  await page.setViewportSize({ width: 96, height: 96 });
+  await page.setContent(
+    `<body style="margin:0"><img src="${enDonnee(svgLogo(LOGO_PETIT))}" width="96" height="96" style="display:block"></body>`,
+  );
+  await page.screenshot({ path: "public/icon-96.png", omitBackground: true });
 
   // The home-screen icon: the faithful drawing, about 70 % of the side, on the site's background.
   await page.setViewportSize({ width: 180, height: 180 });
@@ -138,6 +146,6 @@ try {
   rmSync(brouillons, { recursive: true, force: true });
 }
 console.log(
-  "icones : public/icon.svg, public/apple-touch-icon.png, public/partage.png" +
+  "icones : public/icon.svg, public/icon-96.png, public/apple-touch-icon.png, public/partage.png" +
     (dossier ? ` ; planche dans ${dossier}` : ""),
 );

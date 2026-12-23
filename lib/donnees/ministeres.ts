@@ -1,6 +1,7 @@
 // The ministries' pages (D.2, R8): the list of the ministries to which the DILA's Référentiel links measured sites, and
 // each ministry's page, its domains grouped by the company that serves their web name. From the day's index
 // (index/ministeres.json, checked here) and each domain's records. Pure.
+import { typographie } from "@/lib/typographie";
 import type { Categorie, IndexSocietes } from "./radiographie";
 
 export type Ministere = { id: string; nom: string; slug: string; domaines: string[] };
@@ -26,6 +27,12 @@ export function nomCourt(nom: string): string {
   const premier = (reste.split(",")[0] ?? reste).replace(/ et (?:des |du |de la |de l['’]|de )/u, " et ").trim();
   return premier === "" ? nom : premier.charAt(0).toLocaleUpperCase("fr") + premier.slice(1);
 }
+
+/**
+ * A ministry's usual name, for a title that must stay short: the official name up to its first comma (« Ministère de la
+ * Transition écologique »). The official name stays where the page names the ministry in full.
+ */
+export const nomUsuel = (nom: string): string => (nom.split(",")[0] ?? nom).trim();
 
 /** A ministry's address: its name without accents, apostrophes or spaces (« ministere-de-la-culture »), 90 characters. */
 export function slugMinistere(nom: string): string {
@@ -54,7 +61,7 @@ export function lireMinisteres(valeur: unknown): Ministere[] | null {
     const domaines = (o["domaines"] as unknown[])
       .filter((d): d is string => typeof d === "string" && d.length <= 253 && /^[a-z0-9_.-]+$/.test(d))
       .slice(0, 5000);
-    liste.push({ id, nom, slug: slugMinistere(nom), domaines });
+    liste.push({ id, nom: typographie(nom), slug: slugMinistere(nom), domaines });
   }
   const vus = new Map<string, number>();
   for (const m of liste) vus.set(m.slug, (vus.get(m.slug) ?? 0) + 1);

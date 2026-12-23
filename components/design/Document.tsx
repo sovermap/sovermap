@@ -35,6 +35,8 @@ export function Document({
         <meta name="application-name" content="Sovermap" />
         <meta name="sovermap-version" content={version} />
         <meta name="twitter:card" content="summary_large_image" />
+        {/* The PNG for Google Search, which reads no SVG icon; the browsers take the SVG, given after it. */}
+        <link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png" />
       </head>

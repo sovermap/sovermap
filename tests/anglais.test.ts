@@ -84,9 +84,9 @@ const texteDe = (p: PageDeTexte): string =>
     .replace(/\s/g, " ");
 
 describe("the English site map (plan K)", () => {
-  it("says that the English X-rays and the English search keep to the « État » perimeter, the French one unchanged", () => {
-    expect(texteDe(planDuSiteEn)).toContain("One X-ray in English per domain in the ‘State’ scope");
-    expect(texteDe(planDuSiteEn)).toContain("the X-rays of the other measured domains are in French only");
+  it("says that the English profiles and the English search keep to the « État » perimeter, the French one unchanged", () => {
+    expect(texteDe(planDuSiteEn)).toContain("One hosting profile in English for each French government domain");
+    expect(texteDe(planDuSiteEn)).toContain("The profiles of the other measured domains are in French only");
     expect(texteDe(planDuSiteFr)).toContain("Une radiographie par domaine mesuré");
   });
 });

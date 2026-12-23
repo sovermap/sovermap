@@ -17,8 +17,8 @@ export async function Fraicheur({ langue }: { langue: Langue }) {
   if (etat.statut !== "ok") return null;
   const t = dictionnaire(langue).fraicheur;
   const f = fraicheurDe(qualiteDe(etat.donnees), await maintenant());
-  const { date: jour, heureUtc } = formats(langue);
-  const date = t.dateHeure(jour(f.derniereCollecte), heureUtc(f.derniereCollecte));
+  const { dateDite, heureDite } = formats(langue);
+  const date = t.dateHeure(dateDite(f.derniereCollecte), heureDite(f.derniereCollecte));
   return (
     // What the deployment's workflow reads to know whether the pages served are the day's (deploiement.yml).
     <div

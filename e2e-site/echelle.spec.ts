@@ -57,7 +57,6 @@ const NIVEAUX: Niveau[] = [
       ".releve-ligne dt",
       ".releve-ligne dd",
       ".couche-valeur p:not(.releve-note)",
-      ".serveurs-phrase",
       ".liste-societes a",
       ".carte-panneau p:not(.releve-note)",
       ".demarche > p",
