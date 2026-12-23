@@ -1,6 +1,6 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 23/12/2026 : la phrase qui dit pourquoi le chiffre a bougé (« surtout parce que… ») change sur la page Qualité.
-/qualite
-/en/qualite
+# 24/12/2026 : une société des données d’essai change de nom (« Štít Exemple Ltd ») : sa lettre demande la seconde moitié des polices.
+/societes
+/en/societes
