@@ -2,7 +2,7 @@
 
 *Les limites que les pages officielles des services affichent, et ce que Sovermap s'impose en dessous. Quand une page ne chiffre pas une limite, la ligne dit « non publié » ; l'usage d'un compte n'est jamais écrit ici.*
 
-**Le but** : chaque service sous la moitié de sa limite en temps normal. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête tous les projets de l'équipe (les quotas sont partagés). Un dépassement coûterait donc plus qu'une alerte : on agit à 70 %, jamais à 100 %.
+**Le but** : au plus 15 % d'un quota partagé en temps normal, et la moitié de ceux que Sovermap ne partage avec personne. Un service gratuit qui dépasse sa limite s'arrête, et sur Vercel il arrête tous les projets de l'équipe (les quotas sont partagés). Un dépassement coûterait donc plus qu'une alerte : on agit à 70 %, jamais à 100 %.
 
 **Les seuils** (le contrôle quotidien les applique à ce qu'un jeton déjà en place peut lire ; le reste se lit à la main, voir « Qui lit quoi ») :
 - **plus de 50 %** : une ligne dans une issue ouverte par le robot (« La branche donnees grossit » ou « Cache des Actions : il se remplit ») ;
@@ -11,21 +11,22 @@
 
 ## La part de Sovermap, le fusible
 
-**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **la moitié au plus**, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
+**La règle** : sur la fenêtre de chaque quota partagé (jour, mois ou 30 jours glissants), Sovermap prend **15 % au plus** en temps normal, et le moins possible ; le total des sites qui partagent ce quota reste **sous 70 %**.
 
 | Quota partagé | Qui le partage | Plafond de Sovermap |
 |---|---|---|
-| CPU actif (4 h) | l'équipe Vercel | 2 h |
-| Invocations de fonctions (1 000 000) | l'équipe Vercel | 500 000 |
-| Requêtes du CDN (1 000 000) | l'équipe Vercel | 500 000 |
-| Données vers les visiteurs (100 Go) | l'équipe Vercel | 50 Go |
-| Transfert vers les fonctions (10 Go) | l'équipe Vercel | 5 Go |
-| Mémoire des fonctions (360 Go-heures) | l'équipe Vercel | 180 Go-heures |
-| Lectures et écritures ISR (1 000 000 et 200 000 par mois) | l'équipe Vercel | 500 000 et 100 000 |
-| Déploiements (100 par jour) | l'équipe Vercel | 30 par jour, dont 2 pour une urgence |
+| CPU actif (4 h) | l'équipe Vercel | 36 min |
+| Invocations de fonctions (1 000 000) | l'équipe Vercel | 150 000 |
+| Requêtes du CDN (1 000 000) | l'équipe Vercel | 150 000 |
+| Données vers les visiteurs (100 Go) | l'équipe Vercel | 15 Go |
+| Transfert vers les fonctions (10 Go) | l'équipe Vercel | 1,5 Go |
+| Mémoire des fonctions (360 Go-heures) | l'équipe Vercel | 54 Go-heures |
+| Lectures et écritures ISR (1 000 000 et 200 000 par mois) | l'équipe Vercel | 150 000 et 30 000 |
+| Stockage des déploiements (10 Go) | l'équipe Vercel | 1,5 Go |
+| Déploiements (100 par jour) | l'équipe Vercel | un par jour ; 15 au plus, préversions comprises, un jour de travaux |
 | Calcul des Actions des dépôts privés (12 $ par mois) | le compte GitHub | 0 : le dépôt est public, ses minutes ne sont pas comptées |
-| Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | le compte Cloudflare | 50 000 ; 1 déclencheur |
-| E-mails (300 par jour) | le compte Brevo | 150 |
+| Requêtes des Workers (100 000 par jour) et déclencheurs planifiés (5) | le compte Cloudflare | 15 000 ; 1 déclencheur |
+| E-mails (300 par jour) | le compte Brevo | 45 |
 
 Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le compte INPI ne sont partagés avec personne. Le site n'optimise aucune image : le quota de transformations de Vercel ne sert pas.
 
@@ -35,27 +36,41 @@ Le dépôt, son cache et ses artefacts (GitHub), la zone DNS (Cloudflare) et le 
 
 ## Ce qui coûte encore à la demande
 
-Les listes, les textes, les ministères, les pays, le journal, les fichiers (plans, flux, `llms.txt`, index de recherche) et les fiches que les moteurs de recherche peuvent indexer sont préparés à la construction, après chaque publication : chaque société, région et département (290, 18 et 101 par langue), et la Radiographie des domaines en `.gouv.fr` (1 258 par langue, tous de l'État). Les données se lisent alors dans un seul fichier, l'archive de la branche `donnees` à la révision que le déploiement a vue (`scripts/donnees/telecharger.ts`, une requête à `codeload.github.com` par construction, trois essais au plus à quelques secondes d'écart). La vérification fichier par fichier avec les sommes de `etat.json` ne repère qu'un fichier abîmé ou coupé : `etat.json` et ses sommes viennent de la même archive. La confiance repose sur TLS et sur le commit fixé d'un dépôt public. Si le téléchargement échoue (cela ne fait jamais échouer la construction), chaque fichier se lit par son adresse : c'est alors une construction lourde, environ 6 000 lectures de GitHub, et non « comme avant » (avant, aucune fiche n'était préparée). Une fiche préparée est un fichier du CDN : aucune fonction ne tourne, quel que soit le visiteur. Son adresse reste la même : un routage (`lib/vues.ts`) envoie la Radiographie d'un domaine en `.gouv.fr` vers sa page préparée (`/preparees/radiographie/[domaine]`, adresse interne). Une adresse de société, de région ou de département que la construction n'a pas préparée répond 404, sans rien calculer.
+Presque tout est préparé à la construction, après chaque publication : les listes, les textes, les ministères, les pays, le journal, les fichiers (plans, flux, `llms.txt`, index de recherche), chaque société, région et département (290, 18 et 101 par langue). Une partie des Radiographies l'est aussi : celles des 1 258 domaines de l'État en `.gouv.fr`, dans les deux langues, et celles de 187 autres sites de l'État que l'on cherche, en français (`lib/donnees/sites-cherches.ts`). Les données se lisent alors dans un seul fichier, l'archive de la branche `donnees` à la révision que le déploiement a vue (`scripts/donnees/telecharger.ts`, une requête à `codeload.github.com` par construction, trois essais au plus à quelques secondes d'écart). La vérification fichier par fichier avec les sommes de `etat.json` ne repère qu'un fichier abîmé ou coupé : `etat.json` et ses sommes viennent de la même archive. La confiance repose sur TLS et sur le commit fixé d'un dépôt public. Si le téléchargement échoue (cela ne fait jamais échouer la construction), chaque fichier se lit par son adresse : une construction lourde, environ 6 000 lectures de GitHub. Une fiche préparée est un fichier du CDN : aucune fonction ne tourne, quel que soit le visiteur. Son adresse reste la même : un routage (`lib/vues.ts`) envoie la Radiographie d'un de ces domaines vers sa page préparée (`/preparees/radiographie/[domaine]`, adresse interne). Une adresse de société, de région ou de département que la construction n'a pas préparée répond 404, sans rien calculer.
 
-Les autres pages sont calculées à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`, `lib/vues.ts`), comme avant :
-
-**Depuis le 23/12/2026, `robots.txt` ferme ces pages aux robots qui rassemblent des pages** (moteurs, recherche des assistants, entraînement), sauf les Radiographies des sites de l'État : aucune n'est dans un index, et la plus grande part de leurs visites venait de robots (`docs/referencement.md` § 3 et § 6). Un lecteur, et un assistant qui lit pour une personne, les ouvrent comme avant.
+Les autres pages sont calculées à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`, `lib/vues.ts`) :
 
 | Adresse (et sa version anglaise) | Pourquoi elle reste à la demande |
 |---|---|
-| `/radiographie/[domaine]` pour tout domaine qui ne finit pas par `.gouv.fr` : les 39 774 domaines hors de l'État, et 754 domaines de l'État (académies, services sous un autre nom) | les 39 774 domaines hors de l'État portent `noindex` : aucun moteur ne doit les garder, les préparer ferait plus de 6 Go par déploiement pour rien ; les 754 de l'État, indexables, restent à la demande parce qu'une route qui prépare une partie de ses valeurs et calcule les autres écrit chacune dans le cache durable de la régénération incrémentale, qui se compte à l'écriture (200 000 par mois sur l'offre Hobby) |
-| `/communes/[cle]` (20 541), `/groupements/[cle]` (1 247) | toutes portent `noindex` ; les préparer ferait environ 2,4 Go et 0,15 Go par langue |
-| `/radiographie/[domaine]?mode=expert` d'un domaine en `.gouv.fr` (et `/en/…`) | la vue experte dépend de la requête, que la page préparée ne lit pas : elle a sa propre page, vers laquelle le routage envoie l'adresse ; un autre domaine répond lui-même à sa vue experte |
+| `/radiographie/[domaine]` de tout autre domaine : les 39 774 domaines hors de l'État, et ceux de l'État qui ne finissent pas par `.gouv.fr` (567 en français, 754 en anglais) | toutes portent `noindex` ; les préparer ferait environ 2,2 Go par langue. Une même route ne peut pas préparer une partie de ses valeurs et calculer les autres : chacune serait écrite dans le cache durable de la régénération incrémentale, qui se compte à l'écriture (200 000 par mois sur l'offre Hobby) |
+| `/communes/[cle]` (20 541), `/groupements/[cle]` (1 247) | toutes portent `noindex` ; les préparer ferait environ 0,8 Go par langue |
+| `/radiographie/[domaine]?mode=expert` d'une fiche préparée (et `/en/…`) | la vue experte dépend de la requête, que la page préparée ne lit pas : elle a sa propre page, vers laquelle le routage envoie l'adresse ; un autre domaine répond lui-même à sa vue experte |
 | `/societes/[cle]?perimetre=…` et `?page=…` (et `/en/…`) | les vues et les pages d'une longue liste dépendent de la requête, de même |
 | `/ministeres/comparer/aller` | formulaire envoyé sans JavaScript et ancienne adresse à paramètres : elle ne lit aucune donnée, et le cache du CDN la garde un jour |
 
-Une adresse de ce tableau dont la requête n'est pas propre (une clé de plus, une valeur inutile, un domaine en capitales) répond aussitôt 308 vers son adresse propre, avant toute lecture. Une fiche préparée ne lit pas la requête : une clé qu'elle ne lit pas (`utm_…`, `fbclid`) sert le même fichier, et un nom qu'elle n'a pas préparé (un domaine en `.gouv.fr` en capitales) répond 404.
+**Depuis le 23/12/2026, `robots.txt` ferme ces pages aux robots qui rassemblent des pages** (moteurs, recherche des assistants, entraînement), sauf les Radiographies des sites de l'État : aucune n'est dans un index, et la plus grande part de leurs visites venait de robots (`docs/referencement.md` § 3 et § 6). Un lecteur, et un assistant qui lit pour une personne, les ouvrent comme avant.
+
+Une adresse de ce tableau dont la requête n'est pas propre (une clé de plus, une valeur inutile, un domaine en capitales) répond aussitôt 308 vers son adresse propre, avant toute lecture. Une fiche préparée ne lit pas la requête : une clé qu'elle ne lit pas (`utm_…`, `fbclid`) sert le même fichier, et un nom qu'elle n'a pas préparé (le même domaine écrit en capitales) répond 404.
 
 Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le navigateur. « Comparer deux ministères » est préparé à la construction, une page par paire (276 par langue pour les 24 ministères du jour).
 
-**Ce que pèse la préparation retenue** (mesuré le 19/12/2026 : construction à froid sur l'arbre publié du jour, deux cœurs, un seul processus de rendu) : 4 588 pages (dont 2 516 Radiographies de domaines en `.gouv.fr`, 1 258 par langue), **29 040 fichiers et 961 Mo** de sortie (Radiographies : 199 Mo en français, 204 Mo en anglais ; sociétés : 56 et 57 Mo ; régions : 14 Mo ; départements : 104 Mo ; le reste du site : environ 210 Mo), construits en **2 min 17 s** avec 1,6 Go de mémoire au plus. L'offre Hobby garde 10 Go de stockage de déploiements pour toute l'équipe (https://vercel.com/docs/deployment-storage, lu le 19/12/2026), au-delà desquels les déploiements sont bloqués, et conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-retention, lu le 19/12/2026) : **trois déploiements de cette taille font 2,9 Go (29 %)**, six 5,8 Go (58 %) : le robot n'en garde que trois (voir plus bas). Ce chiffre compte la seule sortie de construction ; Vercel peut y ajouter des fichiers, et le stockage est commun à l'équipe : à relever dans Usage après le premier déploiement (rien ne le prouve avant). **Une préversion construite porte ouverte pèse autant (environ 961 Mo), et le stockage de 10 Go de l'offre Hobby, commun à toute l'équipe, compte les préversions : une préversion se supprime après son contrôle** (le robot garde une préversion douze heures, puis la supprime ; avec les trois dernières productions, quelques préversions oubliées suffiraient à remplir la limite). La machine de construction de Vercel (2 vCPU, 8 Go, 45 minutes, https://vercel.com/docs/builds/managing-builds, lu le 19/12/2026) n'a pas été essayée : la mesure locale en est la seule estimation.
+**Ce que pèse un déploiement** (mesuré sur un PC le 23/12/2026, avec les données publiées du 22/12) : 4 767 pages, 24 600 fichiers, **306 Mo**. Il en pesait 961 le 19/12.
 
-**Pourquoi pas toutes les fiches** (mesuré le 19/12/2026, même méthode) : tout préparer ferait 89 446 pages, 538 156 fichiers et 12 494 Mo par déploiement (28 minutes de construction), pour 10 Go de stockage de déploiements : un seul déploiement de cette taille dépasse la limite. Les 41 786 domaines pèsent 6 421 Mo en français (154 Ko la page : 78 Ko de HTML, 46 Ko de données de navigation, 45 Ko de segments), les communes 2 366 Mo et 2 472 Mo, les groupements 143 Mo et 150 Mo. Les familles qui portent `noindex` n'ont aucune raison d'y entrer : un moteur ne les garde pas.
+| Famille | Pages | Mo |
+|---|---|---|
+| Radiographies | 2 703 | 147 |
+| Ministères et leurs comparaisons | 650 | 43 |
+| Départements | 202 | 43 |
+| Sociétés et organismes | 580 | 36 |
+| Pays | 498 | 19 |
+| Régions | 36 | 5 |
+| Tout le reste (accueil, listes, textes, journal, scripts, plans, recherche) | 98 | 12 |
+
+Chaque page est gardée trois fois : son texte, ses données de navigation et les morceaux de ces données. Ce qui est pareil partout ne voyage donc plus avec chacune : `scripts/entretien/README.md` dit comment.
+
+L'offre Hobby garde 10 Go de déploiements pour toute l'équipe (https://vercel.com/docs/deployment-storage, lu le 19/12/2026) ; au-delà, les déploiements sont bloqués. Elle conserve toujours les trois dernières productions réussies (https://vercel.com/docs/deployment-retention, lu le 19/12/2026) : trois déploiements de cette taille font environ 1 Go. **Une préversion pèse autant et compte aussi** : elle se supprime après son contrôle, sinon le robot la supprime au bout de douze heures. Le service peut ajouter quelques fichiers à la sortie de construction : ce qu'il compte vraiment se lit dans sa page Usage, au point des quotas.
+
+**Pourquoi pas toutes les fiches.** Les 41 786 Radiographies, les communes et les groupements feraient encore environ 6 Go par déploiement, dans les deux langues (54 Ko par Radiographie, 36 Ko par commune). Trois productions dépasseraient la limite de l'équipe. Aucune de ces pages n'est à l'index : un moteur ne les garderait pas.
 
 **À savoir si le choix change** : `dynamicParams = true` avec une liste partielle de valeurs, qui rendrait chaque valeur non préparée à sa première visite, n'est pas retenu. Mesuré en local : Next.js écrit alors chaque page rendue à la demande dans le cache d'incrémentation (`x-nextjs-cache: MISS`, puis `HIT`, `Cache-Control: s-maxage=31536000`), et une page qui attend la requête (`connection()`) y répond 500. Sur Vercel, ces écritures se comptent (8 Ko l'unité ; https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing, lu le 19/12/2026), et les visites de 40 000 domaines pourraient les épuiser. Le routage par le suffixe `.gouv.fr` garde les autres domaines dans une route ordinaire, qui ne les écrit pas.
 
@@ -86,8 +101,8 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | Lectures et écritures ISR | 1 000 000 de lectures et 200 000 écritures par mois (https://vercel.com/pricing, 14/12/2026) ; le cache d'exécution : les mêmes chiffres (https://vercel.com/docs/pricing) | non publié | — |
 | Transformations d'images | 5 000 (https://vercel.com/docs/image-optimization/limits-and-pricing) ; lectures du cache 300 000 ; écritures 100 000 | 402 pour les images nouvelles ; celles en cache restent | — |
 | Minutes de build | aucun quota publié pour Hobby ; un build dure 45 min au plus (https://vercel.com/docs/builds/managing-builds) | build interrompu après 45 min | — |
-| Déploiements par jour | 100 par jour, 100 par heure, 60 par 5 minutes (https://vercel.com/docs/limits) ; **Sovermap en fait un par jour**, celui qui suit la collecte (30 au plus, préversions comprises, dont 2 gardés pour une urgence) | non publié | une fusion et le rejeu de l'historique attendent la mise en production du jour ; ne partent sans l'attendre qu'une reprise après un échec, une version de sécurité et un départ à la main (`deploiement.yml`) |
-| Stockage des déploiements | 10 Go pour toute l'équipe (https://vercel.com/docs/deployment-storage) ; **Sovermap vise moins de 3 Go en permanence** | déploiements bloqués, suppression immédiate des non protégés | le nettoyage de `deploiement.yml` (ci-dessous), la durée de conservation, et une seule mise en production par jour |
+| Déploiements par jour | 100 par jour, 100 par heure, 60 par 5 minutes (https://vercel.com/docs/limits) ; **Sovermap en fait un par jour**, celui qui suit la collecte (15 au plus un jour de travaux, préversions comprises, dont 2 gardés pour une urgence) | non publié | une fusion et le rejeu de l'historique attendent la mise en production du jour ; ne partent sans l'attendre qu'une reprise après un échec, une version de sécurité et un départ à la main (`deploiement.yml`) |
+| Stockage des déploiements | 10 Go pour toute l'équipe (https://vercel.com/docs/deployment-storage) ; **Sovermap vise moins de 1,5 Go en permanence** | déploiements bloqués, suppression immédiate des non protégés | le nettoyage de `deploiement.yml` (ci-dessous), la durée de conservation, et une seule mise en production par jour |
 | Conservation des déploiements (réglage du projet) | une durée par type de déploiement, à partir d'un jour (réglage du projet, « Build and Deployment », « Deployment Retention Policy », lu le 17/12/2026) | **posée le 22/12/2026 à un jour pour les quatre types** (annulés, en erreur, préversions, productions) ; Vercel garde en plus, quoi qu'on règle, les trois dernières productions prêtes et les trois derniers déploiements créés | les déploiements plus vieux sont supprimés par Vercel | rien à faire ; le ménage de fin de chantier n'a plus rien à retirer |
 | Règles personnalisées du pare-feu | 3 par projet, dont au plus 1 de limitation de débit (https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) | non publié | pour un robot de plus : un groupe de plus dans la règle permanente (`GROUPES_ROBOTS_GOURMANDS`, `lib/robots-ia.ts`), jamais une quatrième règle |
 | Blocage d'adresses | 10 par projet (même page) | non publié | — |
@@ -95,7 +110,13 @@ Aucun `middleware` ni `proxy`, aucune route d'API : la recherche tourne dans le 
 | Journaux d'exécution | 1 heure de conservation (https://vercel.com/docs/limits) | — | l'observabilité garde 12 heures : relever vite après un pic |
 | Tâches planifiées de Vercel | une par jour au plus (https://vercel.com/docs/cron-jobs/usage-and-pricing) | le déploiement échoue | — |
 
-**Le stockage des déploiements, mesuré le 22/12/2026.** Un déploiement pèse environ 960 Mo : les pages préparées au build (4 588 pages en français et en anglais, dont 2 516 radiographies de domaines en `.gouv.fr`) font 934 Mo, en trois exemplaires de chaque page (le HTML 431 Mo, la charge de navigation `.rsc` 247 Mo, les segments de préchargement 244 Mo), le reste (500 Ko de scripts, quelques pages) est négligeable. Par famille : les radiographies 43 %, les départements 22 % (chacun porte la liste de ses communes), les sociétés, les ministères, les pays et les régions le reste. Un tiers de chaque page (44 % des données d'une radiographie) est le même sur toutes les pages d'une langue : l'en-tête, le menu et le pied sont écrits dans les données de chaque page. C'est le levier qui reste pour alléger un déploiement d'un tiers ; il demande de réécrire l'en-tête et le pied en composants du navigateur, ce qui change le poids des scripts et ce que le navigateur construit : non fait, à décider avec une mesure de la vitesse. Le 22/12/2026, le stockage de l'équipe approchait la limite de 10 Go (les productions étaient gardées une semaine, avec cinq à six mises en production par jour). La liste des déploiements supprimés (« Recently Deleted Deployments », réglages du projet, « Security ») garde un déploiement supprimé deux jours avant de le retirer pour de bon : on ignore si ces déploiements comptent encore dans le stockage, la page Usage du 24/12/2026 le dira. Ce que le robot fait seul, pour tenir moins de 3 Go : (1) une seule mise en production par jour, après la collecte : une fusion et le rejeu de l'historique l'attendent (`deploiement.yml`) ; (2) avant un déploiement, la tâche `liberer` ne garde que la production en cours et celle d'avant, pour que, avec la nouvelle, il n'y en ait jamais plus de trois à la fois (un déploiement qui échoue laisse deux productions jusqu'au suivant qui réussit) ; (3) après un déploiement réussi, la tâche `nettoyer` supprime le reste, une par une, en commençant par les plus anciens (quarante au plus à chaque passage) : jamais la production en cours ni les deux d'avant, jamais un déploiement qui porte une adresse ou qui se construit, jamais un aperçu de moins de douze heures (on le contrôle avant la fusion) ; (4) la conservation du projet est de un jour. Trois productions pèsent environ 2,9 Go : sous 3 Go, avec peu de marge ; un aperçu de plus la dépasse, d'où les douze heures. `nettoyer.mjs --essai` montre ce qu'il supprimerait, sans rien supprimer.
+**Le stockage des déploiements** se compte en permanence. Ce que le robot fait seul pour rester sous 1,5 Go :
+- une seule mise en production par jour, après la collecte ; une fusion et le rejeu de l'historique l'attendent (`deploiement.yml`) ;
+- avant un déploiement, la tâche `liberer` ne garde que la production en cours et celle d'avant. Avec la nouvelle, il n'y en a jamais plus de trois ; un déploiement qui échoue en laisse deux jusqu'au suivant ;
+- après un déploiement réussi, la tâche `nettoyer` supprime le reste, un par un, en commençant par les plus anciens (quarante au plus à chaque passage). Elle ne touche jamais la production en cours ni les deux d'avant, un déploiement qui porte une adresse ou qui se construit, ni une préversion de moins de douze heures ;
+- la conservation du projet est d'un jour.
+
+Vercel garde un déploiement supprimé deux jours de plus avant de le retirer pour de bon (« Recently Deleted Deployments », réglages du projet, « Security »). `nettoyer.mjs --essai` montre ce qu'il supprimerait, sans rien supprimer.
 
 **Alerte** : le contrôle quotidien ne lit pas ces lignes (aucun jeton ne le peut) : elles se relèvent à la main, dans la page Usage de l'équipe, quand quelqu'un l'ouvre ; la pause de l'équipe, elle, se voit de l'extérieur (503 « DEPLOYMENT_PAUSED ») et déclenche l'e-mail du contrôle quotidien. La marche à suivre pour réduire est dans `docs/urgence.md` § 2.
 
