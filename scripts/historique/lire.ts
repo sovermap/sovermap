@@ -7,6 +7,7 @@ import type { ReferentielCdn } from "../../pipeline/cdn";
 import type { EnregistrementDomaine, EnregistrementNom } from "../../pipeline/publication";
 import { seau } from "../../pipeline/publication";
 import { type ReferentielAs, type ReferentielSocietes, validerReferentiels } from "../../pipeline/societes";
+import { marquesDesRegles } from "./liens-releves";
 import type { Referentiels } from "./rejouer";
 
 const lireJson = <T>(fichier: string): T => JSON.parse(readFileSync(fichier, "utf8")) as T;
@@ -71,7 +72,14 @@ function lireFragments<T extends { [cle: string]: unknown }>(
   return { trouves, absents };
 }
 
-type VersionsDesRegles = { cdn: string; as: string; societes: string; methode: string };
+type VersionsDesRegles = {
+  cdn: string;
+  as: string;
+  societes: string;
+  methode: string;
+  /** The links « network → company » the providers' own files raised that day (liens-releves.ts); null when they do not read. */
+  fournisseurs: string[] | null;
+};
 
 export type Jour = {
   date: string;
@@ -85,13 +93,13 @@ export type Jour = {
 
 /** What etat.json says of a day: its date, its schema and the versions of its rules, each null when the state lacks it. */
 export function lireEtatJour(dossier: string): Pick<Jour, "date" | "schema" | "versions"> {
-  const etat = lireJson<{ date?: unknown; schema?: unknown; versions?: { regles?: Partial<VersionsDesRegles> } | null }>(
+  const etat = lireJson<{ date?: unknown; schema?: unknown; versions?: { regles?: Record<string, unknown> } | null }>(
     path.join(dossier, "etat.json"),
   );
   const r = etat.versions?.regles;
   const versions =
-    r !== undefined && [r.cdn, r.as, r.societes, r.methode].every((v) => typeof v === "string")
-      ? (r as VersionsDesRegles)
+    r !== undefined && ["cdn", "as", "societes", "methode"].every((v) => typeof r[v] === "string")
+      ? { ...(r as Omit<VersionsDesRegles, "fournisseurs">), fournisseurs: marquesDesRegles(r["fournisseurs"]) }
       : null;
   return {
     date: typeof etat.date === "string" ? etat.date : path.basename(dossier),

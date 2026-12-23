@@ -10,7 +10,8 @@
 // published state (a method merged and not yet collected), nothing is replayed and nothing is written, so the file never
 // claims a method it was not made with.
 // A day is replayed with the referentials of its own rules (etat.json, versions.regles), found in the history of the repository
-// as the commit whose three tables carry those versions: a day whose set is not found is left out, with its reason. The
+// as the commit whose three tables carry those versions: a day whose set is not found is left out, with its reason. The links
+// that the providers' own files raised (versions.regles.fournisseurs) are raised again, on the day's side and on today's. The
 // published days are never touched: the result is one file, replaced as a whole (the series is its own).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +19,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { CHEMIN_REJEU, type CorpsRejeu, ecrireFichier, lirePrecedent, VERSION_REJEU } from "./fichier-rejeu";
+import { avecLiensReleves, marquesDesRegles } from "./liens-releves";
 import { lireEtatJour, lireReferentiels } from "./lire";
 import { type Exclu, type JourSerie, recalculerJours } from "./serie";
 
@@ -125,6 +127,7 @@ function extraire(commit: string, dossier: string): void {
 
 // The rules of today: those of the last published state (the very ones the site compares the file with).
 const etatDuBout = JSON.parse(git(o.donnees ?? ".", ["show", `${o.ref ?? "HEAD"}:etat.json`])) as {
+  date?: unknown;
   versions?: { regles?: Record<string, unknown> };
 };
 const r = etatDuBout.versions?.regles;
@@ -142,7 +145,21 @@ if (!referentielsDe(aujourdhuiVersions)) {
     `les référentiels du dernier état (${etiquette(aujourdhuiVersions)}) ne sont dans aucun commit de ${o["depot-ref"] ?? "HEAD"}`,
   );
 }
-const aujourdhui = lireReferentiels(path.join(racineRef, etiquette(aujourdhuiVersions)));
+const tablesDAujourdhui = lireReferentiels(path.join(racineRef, etiquette(aujourdhuiVersions)));
+const fournisseurs = marquesDesRegles(r["fournisseurs"]);
+const leves =
+  fournisseurs === null
+    ? { inexpliquee: "liste illisible" }
+    : avecLiensReleves(tablesDAujourdhui.tableAs, fournisseurs, String(etatDuBout.date));
+if (fournisseurs === null || "inexpliquee" in leves) {
+  // An annotation of the run (« ::warning:: »): this stop would otherwise last unseen.
+  console.log(
+    `::warning::un lien relevé du dernier état publié ne s'explique pas (${"inexpliquee" in leves ? leves.inexpliquee : ""}) : rien n'est rejoué avant la prochaine collecte`,
+  );
+  if (o.tmp === undefined) rmSync(racine, { recursive: true, force: true });
+  process.exit(0);
+}
+const aujourdhui = { ...tablesDAujourdhui, tableAs: leves.tableAs };
 const methodeDuCode = /^const METHODE = "([^"]+)";/m.exec(
   git(o.depot ?? ".", ["show", `${o["depot-ref"] ?? "HEAD"}:pipeline/cli/collecter.ts`]),
 )?.[1];
@@ -154,7 +171,7 @@ if (methodeDuCode !== methode && !o["sans-garde-methode"]) {
   if (o.tmp === undefined) rmSync(racine, { recursive: true, force: true });
   process.exit(0);
 }
-const regle = { methode, referentiels: aujourdhuiVersions };
+const regle = { methode, referentiels: aujourdhuiVersions, fournisseurs };
 
 const precedent =
   o.precedent !== undefined && existsSync(o.precedent) ? lirePrecedent(readFileSync(o.precedent, "utf8"), regle) : null;
@@ -162,7 +179,7 @@ const jours: JourSerie[] = precedent?.jours ?? [];
 const exclus: Exclu[] = precedent?.exclus ?? [];
 const faits = new Set([...jours, ...exclus].map((j) => j.date));
 console.log(
-  `règles d'aujourd'hui : ${etiquette(aujourdhuiVersions)}, méthode ${methode} ; ${precedent === null ? "tout est rejoué" : `${faits.size} jour(s) déjà rejoués, gardés`}`,
+  `règles d'aujourd'hui : ${etiquette(aujourdhuiVersions)}, méthode ${methode}, ${fournisseurs.length} lien(s) relevé(s) par le fichier d'un fournisseur ; ${precedent === null ? "tout est rejoué" : `${faits.size} jour(s) déjà rejoués, gardés`}`,
 );
 
 for (const { date, commit } of joursPublies()) {
@@ -197,7 +214,7 @@ for (const { date, commit } of joursPublies()) {
   rmSync(dossier, { recursive: true, force: true });
 }
 
-const corps: CorpsRejeu = { methode, referentiels: aujourdhuiVersions, version: VERSION_REJEU, jours, exclus };
+const corps: CorpsRejeu = { ...regle, version: VERSION_REJEU, jours, exclus };
 mkdirSync(path.dirname(path.resolve(sortie)), { recursive: true });
 writeFileSync(sortie, ecrireFichier(corps), "utf8");
 console.log(

@@ -161,9 +161,17 @@ function combinaisons(taille: number): Niveau[][] {
 
 /**
  * Replays one name answering today. `jour`: the referentials of the day of the record (they give back the published
- * record, which fixes what the hidden levels may be); `aujourdhui`: the referentials the replay applies.
+ * record, which fixes what the hidden levels may be); `aujourdhui`: the referentials the replay applies. `sansFichiers`:
+ * the day's referentials without what the providers' own files raised. A day that could not read such a file keeps the
+ * published mark (pipeline/cli/collecter.ts) while its records are made without it: a record either of them gives back is
+ * the day's own, and the verdict of today never depends on which.
  */
-export function rejouerNom(n: EnregistrementNom, jour: Referentiels, aujourdhui: Referentiels): RejeuNom {
+export function rejouerNom(
+  n: EnregistrementNom,
+  jour: Referentiels,
+  aujourdhui: Referentiels,
+  sansFichiers: Referentiels = jour,
+): RejeuNom {
   if (n.reduit === true) return { statut: "inrejouable", pourquoi: "reduit" };
   if (n.tronque === true) return { statut: "inrejouable", pourquoi: "tronque" };
   // The published record keeps 20 networks at most and does not say when it cut: 20 may be a cut list, never replayed.
@@ -182,13 +190,14 @@ export function rejouerNom(n: EnregistrementNom, jour: Referentiels, aujourdhui:
   // Before it, behind a CDN the network layer plays no part in the verdict: one try is enough.
   const essais =
     connus !== null ? [connus] : n.cdn !== null ? [ases.map((): Niveau => "confirmé")] : combinaisons(ases.length);
-  const [ctxJour, ctxAujourdhui] = [contexteDe(jour), contexteDe(aujourdhui)];
+  const ctxAujourdhui = contexteDe(aujourdhui);
+  const ctxDuJour = (sansFichiers.tableAs === jour.tableAs ? [jour] : [jour, sansFichiers]).map(contexteDe);
   const parts = new Map<Part, Verdict>();
   let compatibles = 0;
   for (const niveaux of essais) {
     const principale = observation(n, niveaux, ases, adresseDePlage(n, jour));
-    const ancien = classer(principale, controleDe(n, principale), "État", ctxJour);
-    if (!redonne(ancien, n)) continue;
+    const controle = controleDe(n, principale);
+    if (!ctxDuJour.some((ctx) => redonne(classer(principale, controle, "État", ctx), n))) continue;
     compatibles += 1;
     const neuve = observation(n, niveaux, ases, adresseDePlage(n, aujourdhui));
     const c = classer(neuve, controleDe(n, neuve), "État", ctxAujourdhui);
@@ -241,6 +250,7 @@ export function rejouerJour(
   jour: Referentiels,
   aujourdhui: Referentiels,
   methode: string,
+  sansFichiers: Referentiels = jour,
 ): RejeuJour {
   const etat: Etat = { noms: new Map(), domaines: new Map() };
   const compte = { repondent: 0, rejoues: 0, ambigus: 0, incoherents: 0, inrejouables: 0 };
@@ -262,7 +272,7 @@ export function rejouerJour(
       continue;
     }
     compte.repondent += 1;
-    const r = rejouerNom(n, jour, aujourdhui);
+    const r = rejouerNom(n, jour, aujourdhui, sansFichiers);
     if (r.statut === "rejoue") {
       compte.rejoues += 1;
       const { raison, ...reste } = r.verdict;

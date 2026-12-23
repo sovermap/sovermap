@@ -47,7 +47,7 @@ describe("the figures' history (D.2)", () => {
 });
 
 describe("the replayed days (K.2)", () => {
-  const regles: RegleDuJour = { cdn: "0.2", as: "0.4", societes: "0.15", methode: "0.5" };
+  const regles: RegleDuJour = { cdn: "0.2", as: "0.4", societes: "0.15", methode: "0.5", fournisseurs: [] };
   const jour = (date: string, pourcent: number, plus: Record<string, unknown> = {}) => ({
     date,
     methode: "0.5",
@@ -65,6 +65,10 @@ describe("the replayed days (K.2)", () => {
 
   it("reads the rules of a state, and nothing when it does not say them all", () => {
     expect(reglesDeLEtat({ versions: { regles: { ...regles, iptoasn: "2026-11-20" } } })).toEqual(regles);
+    const { fournisseurs, ...sansLiens } = regles;
+    expect(reglesDeLEtat({ versions: { regles: sansLiens } })).toEqual({ ...sansLiens, fournisseurs });
+    expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: ["64500:b", "64496:a"] } } })?.fournisseurs).toEqual(["64496:a", "64500:b"]);
+    expect(reglesDeLEtat({ versions: { regles: { ...regles, fournisseurs: "64496:a" } } })).toBeNull();
     expect(reglesDeLEtat({ versions: { regles: { cdn: "0.2", as: "0.4" } } })).toBeNull();
     expect(reglesDeLEtat({ versions: null })).toBeNull();
     expect(reglesDeLEtat(null)).toBeNull();
@@ -113,6 +117,7 @@ describe("the replayed days (K.2)", () => {
       { ...regles, methode: "0.6" },
       { ...regles, cdn: "0.3" },
       { ...regles, as: "0.5" },
+      { ...regles, fournisseurs: ["64496:plages-exemple"] },
     ]) {
       expect(serieAvecRejeu(mesuree, rejeu, autres)).toBe(mesuree);
     }

@@ -9,6 +9,8 @@
 //                   set is missing cannot be replayed (what hides in its records cannot be told apart).
 // --comme-le-jour   apply the day's own referentials instead (the proof: the replay must give back the published
 //                   figure of the day, except that the method 0.4 splits « non déterminé » in two).
+// --fournisseurs    a link that a provider's own file raises today (« 64496:plages-exemple », etat.json versions.regles.fournisseurs);
+//                   repeat it for each one. The links a past day raised are read in its own etat.json.
 // --methode         the method the replay applies (default 0.4; it labels the days written).
 // --sortie          the history written: { methode, referentiels, jours, exclus } (jours as agregats/historique.json).
 // A day that is incomplete (a fragment, a part or a record missing, an old schema, no versions of its rules) or that cannot be
@@ -16,6 +18,7 @@
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { jsonStable } from "../../pipeline/publication";
+import { avecLiensReleves, marquesDesRegles } from "./liens-releves";
 import { lireReferentiels } from "./lire";
 import { recalculerJours } from "./serie";
 
@@ -25,13 +28,17 @@ const { values: o, positionals: dossiers } = parseArgs({
     referentiels: { type: "string", default: "referentiels" },
     "du-jour": { type: "string" },
     "comme-le-jour": { type: "boolean", default: false },
+    fournisseurs: { type: "string", multiple: true },
     methode: { type: "string", default: "0.4" },
     sortie: { type: "string" },
   },
 });
 
 if (dossiers.length === 0) throw new Error("usage : tsx scripts/historique/recalculer.ts <jour> … --referentiels <dossier> --du-jour <racine>");
-const aujourdhui = lireReferentiels(o.referentiels);
+const tables = lireReferentiels(o.referentiels);
+const leves = avecLiensReleves(tables.tableAs, marquesDesRegles(o.fournisseurs) ?? ["illisible"], new Date().toISOString().slice(0, 10));
+if ("inexpliquee" in leves) throw new Error(`--fournisseurs : lien inexpliqué (${leves.inexpliquee})`);
+const aujourdhui = { ...tables, tableAs: leves.tableAs };
 const { jours, exclus } = recalculerJours(
   dossiers,
   { aujourdhui, duJour: o["du-jour"], commeLeJour: o["comme-le-jour"], methode: o.methode },
