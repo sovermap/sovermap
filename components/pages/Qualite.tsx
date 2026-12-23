@@ -29,8 +29,10 @@ export async function PageQualite({ langue }: PropsPage) {
   // a state that does not exist yet.
   if (lu.statut === "indisponible") indisponible();
   const heure = await maintenant();
-  // The figure's history, only days measured with the same rules (a file that is absent or unreadable shows nothing).
+  // The figure's history, only days measured with the same rules: nothing is shown when there is none, but a file that
+  // cannot be read is an error, like the state's (the page would leave out what the proofs did to the figure).
   const histoire = lu.statut === "ok" ? await lecteur.fichier("agregats/historique.json") : null;
+  if (histoire?.statut === "indisponible") indisponible();
   const mesuree =
     histoire?.statut === "ok" ? lireSerie(histoire.donnees) : { jours: [], ecartes: false, autres: false };
   // The days replayed with the rules of today (K.2), published apart and checked by their own sum: used only when they were

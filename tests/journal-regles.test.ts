@@ -1,9 +1,11 @@
 // The day when the proofs moved the home page's figure, said by the journal wherever it speaks of that day: its list, the
-// day's page and the feed. Made-up data; the reader of the data is replaced; nothing is read from the network.
+// day's page and the feed; and by the Quality page, which never leaves it out in silence. Made-up data; the reader of the
+// data is replaced; nothing is read from the network.
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PageJour } from "@/components/pages/JourDuJournal";
 import { PageJournal } from "@/components/pages/Journal";
+import { PageQualite } from "@/components/pages/Qualite";
 import { fluxDuJournal } from "@/lib/donnees/flux-journal";
 import { rendreServeur } from "./rendu-serveur";
 
@@ -31,6 +33,7 @@ vi.mock("@/lib/donnees/lecture", () => ({
       if (valeur === ILLISIBLE) return { statut: "indisponible" };
       return valeur === undefined ? { statut: "absent" } : { statut: "ok", donnees: valeur, date: "2026-12-25" };
     },
+    fichierAPart: async () => ({ statut: "absent" }),
   },
 }));
 vi.mock("next/navigation", () => ({
@@ -151,6 +154,11 @@ describe("the day when the proofs moved the figure", () => {
     await expect(liste("fr")).rejects.toThrow("données indisponibles");
     await expect(page("fr", "2026-12-24")).rejects.toThrow("données indisponibles");
     expect((await fluxDuJournal("fr")).status).toBe(503);
+    const qualite = () => PageQualite({ langue: "fr", searchParams });
+    await expect(qualite()).rejects.toThrow("données indisponibles");
+    // No history at all, as on the first days: the page shows itself without it.
+    donnees.fichiers.delete("agregats/historique.json");
+    await expect(qualite()).resolves.toBeDefined();
   });
 
   it("is told by its own file alone when the history says nothing of it", async () => {
