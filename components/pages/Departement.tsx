@@ -41,12 +41,12 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
   const collectivite = departement.region === null;
   const surLaCarte = dansLeFondDeCarte(code);
   const parts = partsDe(territoires);
-  const lignes = (xs: readonly { nom: string; domaines: readonly unknown[] }[], code: (x: never) => string | null) =>
+  const lignes = (xs: readonly { nom: string; code: string | null; domaines: readonly unknown[] }[]) =>
     [...xs]
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
-      .map((x): LigneDeListe => [code(x as never), x.nom, x.domaines.length]);
-  const communes = lignes(fichier.communes, (c: { code: string }) => c.code);
-  const groupements = lignes(fichier.groupements, (g: { siren: string | null }) => g.siren);
+      .map((x): LigneDeListe => [x.code, x.nom, x.domaines.length]);
+  const communes = lignes(fichier.communes);
+  const groupements = lignes(fichier.groupements.map((g) => ({ ...g, code: g.siren })));
   return (
     <Coque
       langue={langue}
