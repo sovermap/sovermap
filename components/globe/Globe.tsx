@@ -13,7 +13,9 @@ import { NAVIGATEUR } from "@/lib/i18n/navigateur";
 import { enregistrer, lire, memoriser } from "@/lib/etat-page";
 import { IMAGE_MAX, longitudeRamenee, urlDeImage, validerReprise } from "./reprise";
 import type { Etat, Scene } from "./commun";
-import { estMonde, surSphere, type Fil } from "./geo";
+import { prendreLaCarte, sceneFixe } from "./carte";
+import { lireCarte, surSphere, type Fil } from "./geo";
+import { creerGlobe } from "./moteur";
 import type { PosterGlobe } from "./poster";
 import { nouvelleMemoire, type Place, type Point } from "./placement";
 import { poserLePoster } from "./pose-precoce";
@@ -25,7 +27,7 @@ import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDe
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; poster: PosterGlobe; langue: Langue };
 
 /** Exposed for the measures (scripts/design): frame rate, pixel density, the plates as placed. */
-type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number }; avancementFils?: () => number };
+type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number } };
 declare global {
   interface Window {
     __sovermap3d?: Mesure;
@@ -129,10 +131,9 @@ const Poster = memo(function Poster({ fils, origine, poster, pose, distance }: {
 let minuterieClic = 0;
 /** How long a click waits for a second one (ms): a double click, usually quicker than 300 ms, zooms and never opens a page. */
 const DELAI_DOUBLE_CLIC = 350;
-/** The 3D begins this long (ms) after the poster is shown: the page is whole and the main thread quiet by then. */
-const DELAI_APRES_POSE = 1000;
-/** If the poster is not shown within this time (ms), the 3D begins all the same. */
+/** If the plates are not placed within this time (ms), the 3D begins all the same. */
 const DELAI_POSE_MAX = 4000;
+const attendre = (ms: number) => new Promise<void>((fin) => setTimeout(fin, ms));
 
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
 const tailles = new WeakMap<HTMLElement, { l: number; h: number }>();
@@ -182,13 +183,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
   }, []);
 
   useEffect(() => {
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const economie = nav.connection?.saveData === true;
-    const faible = (nav.hardwareConcurrency || 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
-    // A browser with no WebGL 2 at all keeps the static scene at once. Whether it can really create a context is asked when
-    // the 3D starts: creating one holds the page for tens of milliseconds, and over a hundred in a browser just opened.
-    const webgl = typeof WebGL2RenderingContext !== "undefined";
     const reprise = lire("globe", (v, origine) => validerReprise(v, origine, distanceRepos / DISTANCE_MIN));
     let annule = false;
     let nettoyer = () => {};
@@ -303,66 +298,52 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       });
     });
 
-    // Settled once the poster is shown (the page is then whole): the 3D waits for it (see `demarrer`).
+    // Settled once the plates are placed (the page is then whole): the 3D waits for it (see `demarrer`).
     let poseFaite = () => {};
     const posee = new Promise<void>((fin) => {
       poseFaite = fin;
     });
 
     async function demarrer() {
-      // After the first paint and the load of the page ...
+      // After the first paint and the load of the page: its map comes then, at the lowest priority (carte.ts).
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
       // (the page may have gone meanwhile: no listener is put after the clean-up)
       if (annule) return;
-      // ... when the main thread is free.
+      const reponse = await prendreLaCarte();
+      // Checked when it is read: a missing or malformed file shows the static scene, never a broken globe.
+      const lue = reponse.ok ? lireCarte(await reponse.json()) : null;
+      if (lue === null) throw new Error("carte.json");
+      // The 3D is built once the page is whole, its plates placed (a safety delay if they never are), and its main thread free.
+      await Promise.race([posee, attendre(DELAI_POSE_MAX)]);
       await new Promise<void>((fin) => {
         if ("requestIdleCallback" in window) window.requestIdleCallback(() => fin(), { timeout: 1200 });
         else setTimeout(fin, 120);
       });
-      if (annule) return;
-      // ... and once the poster is shown, with a moment more: the page is whole and quiet, then the 3D begins. Its code and
-      // its map are fetched and run after that, never in the way of the first display (a safety delay if the pose never comes).
-      await Promise.race([posee, new Promise<void>((fin) => setTimeout(fin, DELAI_POSE_MAX))]);
-      await new Promise<void>((fin) => setTimeout(fin, DELAI_APRES_POSE));
-      if (annule) return;
-      // Only now, a context is asked for (see `webgl` above): a browser that cannot create one keeps the static scene,
-      // before the map and the 3D have been fetched.
-      let contexte = false;
-      try {
-        contexte = document.createElement("canvas").getContext("webgl2") !== null;
-      } catch {
-        contexte = false;
-      }
-      if (!contexte) throw new Error("webgl2");
-      // The map is checked when it arrives: a missing or malformed file shows the static scene, never a broken globe.
-      const carte = async () => {
-        const r = await fetch("/globe/monde.json");
-        const donnees: unknown = r.ok ? await r.json() : null;
-        if (!estMonde(donnees)) throw new Error("monde.json");
-        return donnees;
-      };
-      const [module, monde] = await Promise.all([import("./scene"), carte()]);
       const canvas = toile.current;
       if (annule || !canvas || !conteneur) return;
-      // The scene is built in steps, the main thread given back between them (no task of the start holds the page).
-      const s = await module.creer({ canvas, monde, fils, origine, jetons: JETONS, reduit: reduit, reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null, surMouvement: () => (conteneur.dataset["mouvement"] = "oui"), surRetour: oublier });
+      // The scene is built in steps, the main thread given back between them (no task of the start holds the page). Whether the
+      // browser can really create a WebGL context is known only now: one that cannot keeps the static scene.
+      const s = await creerGlobe({
+        canvas,
+        carte: lue,
+        fils,
+        origine,
+        jetons: JETONS,
+        reduit: reduit,
+        reprise: reprise ? { lat: reprise.lat, lon: reprise.lon, zoom: reprise.zoom } : null,
+        surMouvement: () => (conteneur.dataset["mouvement"] = "oui"),
+        surRetour: oublier,
+      });
       if (annule) {
         s.liberer();
         return;
       }
       scene.current = s;
       creee = s;
-      await s.preparer();
-      if (annule) {
-        s.liberer();
-        scene.current = null;
-        return;
-      }
       const plafond = Math.min(2, window.devicePixelRatio || 1);
       let dpr = plafond;
       const mesure: Mesure = { fps: [], dpr, pret: false };
       mesure.etat = () => s.etat();
-      mesure.avancementFils = () => s.avancementFils();
       window.__sovermap3d = mesure;
       // When the first image of the live scene was drawn (s), then the last one (a resized canvas is drawn again).
       let t0 = -1;
@@ -381,6 +362,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         return { pose: { lat: e.lat, lon: e.lon }, distance: e.distance, aspect: e.aspect };
       };
       let visible = true;
+      let pris = false;
       let image = 0;
       let avant = 0;
       let compte = 0;
@@ -395,13 +377,13 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         }
         const dt = Math.min(0.1, t - avant);
         avant = t;
-        const premiere = dernier < 0;
         dernier = t - t0;
-        s.dessiner(dernier, dt);
+        // At rest nothing changes and nothing is drawn: the frame rate, which sets the quality, is that of the moves alone.
+        const dessinee = s.dessiner(dernier, dt);
         mettreAJour();
-        if (premiere) prendreLaPlace();
-        compte += 1;
-        duree += dt;
+        if (dessinee && !pris) prendreLaPlace();
+        compte = dessinee ? compte + 1 : 0;
+        duree = dessinee ? duree + dt : 0;
         if (duree >= 1) {
           const fps = compte / duree;
           mesure.fps.push(Math.round(fps));
@@ -425,6 +407,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       // The live scene takes the poster's place in the very frame of its first image (globals.css, data-dessin): the two
       // are the same picture, nothing is seen to change.
       const prendreLaPlace = () => {
+        pris = true;
         canvas.dataset.pret = "oui";
         conteneur.dataset["dessin"] = "oui";
         mesure.pret = true;
@@ -474,7 +457,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
     const id = window.setTimeout(() => {
       poserImage(reprise?.image ? urlDeImage(reprise.image) : null);
       if (reprise) setRepris(true);
-      if (economie || faible || !webgl) {
+      if (sceneFixe()) {
         poserImage(null);
         setEtat("repli");
         return;

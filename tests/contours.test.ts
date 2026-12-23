@@ -1,12 +1,16 @@
 // The two files that the site draws its map from (lib/carte/cadres.json and contours.json) are the ones that the script makes
-// from the base map, and hold the same points: a change of the base map is not forgotten, and nothing moves by a unit.
+// from the base map, and hold the same points: a change of the base map is not forgotten, and nothing moves by a unit. So is
+// the globe's (public/globe/carte.json), made from lib/carte/monde.json.
 import { describe, expect, it } from "vitest";
 import cadresEcrits from "@/lib/carte/cadres.json";
 import contoursEcrits from "@/lib/carte/contours.json";
 import fond from "@/lib/carte/fond-de-carte.json";
+import monde from "@/lib/carte/monde.json";
 import silhouette from "@/lib/carte/silhouette-metropole.json";
 import { CADRES, estOutreMer } from "@/lib/donnees/carte-territoires";
-import { boiteDeChemins, commandesDe, contoursDuFond, enRelatif } from "../scripts/lib/contours";
+import carteEcrite from "@/public/globe/carte.json";
+import { lignesDe, lireCarte } from "../components/globe/geo";
+import { boiteDeChemins, carteDuGlobe, commandesDe, contoursDuFond, enRelatif } from "../scripts/lib/contours";
 
 /** The points of a relative path, added up one by one, as a browser reads them. */
 function pointsDuRelatif(d: string): string {
@@ -69,5 +73,23 @@ describe("les contours de la carte", () => {
     expect(boiteDeChemins([])).toBeNull();
     expect(() => enRelatif("M10 20C1 2 3 4 5 6")).toThrow("contour inattendu");
     expect(() => enRelatif("M10.5 20")).toThrow("contour inattendu");
+  });
+});
+
+describe("la carte du globe", () => {
+  it("est celle que le script écrit à partir de la carte gardée", () => {
+    expect(carteEcrite).toEqual(carteDuGlobe(monde));
+  });
+
+  it("rend, une fois lue, chaque point de la carte gardée, tel quel", () => {
+    // A few points of the kept map are written « -0 »: the same place as 0.
+    const tels = (lignes: number[][]) => lignes.map((ligne) => ligne.map((n) => n + 0));
+    const lue = lireCarte(carteEcrite);
+    // A speck without a ring has nothing to draw.
+    expect(lue?.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) }))).toEqual(
+      monde.pays.flatMap(({ c, p }) => (p.length === 0 ? [] : [{ c, p: tels(p) }])),
+    );
+    expect(lignesDe(lue?.cotes ?? "")).toEqual(tels(monde.cotes));
+    expect(lignesDe(lue?.frontieres ?? "")).toEqual(tels(monde.frontieres));
   });
 });

@@ -58,7 +58,7 @@ function essayer(langue: string, adresse: string, taille: Taille) {
     });
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });

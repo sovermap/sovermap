@@ -11,8 +11,6 @@ export type Jetons = {
   encre: string;
   discret: string;
   accent: string;
-  /** A light page puts a dark globe on a light ground: the halo is drawn as a tint, not added as light. */
-  clair: boolean;
   /**
    * The colours of the globe, as they show: every shader converts its colours to the screen (sRGB), like the built-in
    * materials. `arc` is the accent made luminous, for the rings of the countries outside the
@@ -40,7 +38,6 @@ export const JETONS: Jetons = {
   encre: "#20252C",
   discret: "#4D555D",
   accent: "#1F45B0",
-  clair: true,
   // The lit globe of Mist with every term divided by 12.92 (the slope of the sRGB curve in the dark tones), so that the
   // conversion to the screen gives back the look that was chosen.
   scene: {

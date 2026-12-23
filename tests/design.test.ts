@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { estMonde } from "../components/globe/geo";
+import { lireCarte } from "../components/globe/geo";
 import { texteAvecAppels } from "../components/texte/Texte";
 import { morceaux } from "../components/texte/Valeur";
 import { JETONS } from "../lib/design/tokens";
@@ -60,10 +60,23 @@ describe("appels de note et carte du globe", () => {
     expect(appels.get("1")).toBe(2);
   });
   it("accepts the map of the site and refuses a malformed one", () => {
-    expect(estMonde(JSON.parse(readFileSync("public/globe/monde.json", "utf8")))).toBe(true);
-    expect(estMonde({ pays: [], cotes: [[0, "1"]], frontieres: [] })).toBe(false);
-    expect(estMonde({ cotes: [], frontieres: [] })).toBe(false);
-    expect(estMonde(null)).toBe(false);
+    expect(lireCarte(JSON.parse(readFileSync("public/globe/carte.json", "utf8")))?.pays.length).toBeGreaterThan(150);
+    const carte = { source: "", pays: [["FR", "M0 0l5 5 5-5z"]], cotes: "M-10 5l3-4M7-1l1 1", frontieres: "" };
+    expect(lireCarte(carte)).toEqual(carte);
+    for (const faux of [
+      null,
+      [],
+      { ...carte, cotes: undefined },
+      { ...carte, cotes: "M0 0" },
+      { ...carte, frontieres: "l1 2 3 4" },
+      { ...carte, frontieres: "M1.5 2l3 4" },
+      { ...carte, frontieres: "M1 2L3 4" },
+      { ...carte, pays: { FR: "M0 0l5 5 5-5z" } },
+      { ...carte, pays: [["FR", [0, 0, 5, 5]]] },
+      { ...carte, pays: [[33, "M0 0l5 5 5-5z"]] },
+      { ...carte, pays: [null] },
+    ])
+      expect(lireCarte(faux)).toBeNull();
   });
 });
 

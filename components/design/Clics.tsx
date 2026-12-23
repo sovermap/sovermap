@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { preparerLaCarte } from "@/components/territoires/charger-carte";
 import { adresseDuClic } from "@/lib/clic";
 
 // The clicks on the site's links (components/texte/Lien.tsx), heard once for the whole document: a page of the site opens
@@ -43,6 +44,7 @@ export function Clics() {
       });
       if (adresse === null) return;
       e.preventDefault();
+      preparerLaCarte(adresse);
       router.push(adresse, { scroll: !lien.hasAttribute("data-sans-defiler") });
     };
     document.addEventListener("click", cliquer);

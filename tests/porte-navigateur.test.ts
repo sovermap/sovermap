@@ -140,12 +140,12 @@ describe("the browser script of the door's list", () => {
   });
 
   it("names the address that answers otherwise, as probe:prod would", async () => {
-    const i = ADRESSES_PORTE.findIndex((a) => a.chemin === "/globe/monde.json" && a.entetes === undefined);
+    const i = ADRESSES_PORTE.findIndex((a) => a.chemin === "/globe/carte.json" && a.entetes === undefined);
     const fausses = ADRESSES_PORTE.map((a, j) =>
       j === i ? { status: 200, type: "basic", contentType: "application/json", texte: "{}" } : bonneReponse(a.attendu),
     );
     const resultat = await executer(fausses);
-    expect(resultat.ecarts).toEqual(["/globe/monde.json répond 200, pas 404"]);
+    expect(resultat.ecarts).toEqual(["/globe/carte.json répond 200, pas 404"]);
   });
 
   it("refuses a share image on a local server when the page is online", async () => {

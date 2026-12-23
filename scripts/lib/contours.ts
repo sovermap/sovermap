@@ -1,6 +1,8 @@
 // The two files the site draws its map of the territories from, made from the base map (lib/carte/fond-de-carte.json):
 // the frames (which territories, where: read by the server and by the browser alike) and the outlines (their paths, in
-// the relative form of SVG: half the weight for the very same points, read only where the map is drawn).
+// the relative form of SVG: half the weight for the very same points, read only where the map is drawn). And the map that
+// the globe takes, made from lib/carte/monde.json: the same points, each said from the one before.
+import type { CarteEcrite } from "@/components/globe/geo";
 import type { Silhouette } from "./silhouette-metropole";
 
 export type Fond = {
@@ -110,4 +112,38 @@ export function contoursDuFond(fond: Fond, silhouette: Silhouette): { cadres: Ca
       silhouette: enRelatif(silhouette.d),
     },
   };
+}
+
+/** The map of the world as it is kept (Natural Earth): its lines as [longitude, latitude, …], in tenths of a degree. */
+export type MondeEcrit = {
+  source: string;
+  pays: { c: string; p: number[][] }[];
+  cotes: number[][];
+  frontieres: number[][];
+};
+
+/** Some lines as one path: « M », the first point of the line, « l », then each point as a step from the one before. */
+function lignesEnPas(lignes: readonly (readonly number[])[], fin: "" | "z" = ""): string {
+  return lignes
+    .map((ligne) => {
+      let [x, y] = [0, 0];
+      let sortie = "M";
+      for (let i = 0; i < ligne.length; i += 2) {
+        const [px, py] = [(ligne[i] ?? NaN) * 10, (ligne[i + 1] ?? NaN) * 10].map(Math.round) as [number, number];
+        if (px / 10 !== ligne[i] || py / 10 !== ligne[i + 1])
+          throw new Error(`point inattendu : ${ligne[i]} ${ligne[i + 1]}`);
+        const [dx, dy] = [px - x, py - y];
+        sortie += `${i <= 2 || dx < 0 ? "" : " "}${dx}${dy < 0 ? "" : " "}${dy}${i === 0 ? "l" : ""}`;
+        [x, y] = [px, py];
+      }
+      return sortie + fin;
+    })
+    .join("");
+}
+
+/** The map that the globe takes (public/globe/carte.json), read back by lireCarte (components/globe/geo.ts). */
+export function carteDuGlobe(monde: MondeEcrit): CarteEcrite {
+  // The specks have a place but no ring: nothing to draw, nothing to point at.
+  const pays = monde.pays.flatMap(({ c, p }): CarteEcrite["pays"] => (p.length === 0 ? [] : [[c, lignesEnPas(p, "z")]]));
+  return { source: monde.source, pays, cotes: lignesEnPas(monde.cotes), frontieres: lignesEnPas(monde.frontieres) };
 }

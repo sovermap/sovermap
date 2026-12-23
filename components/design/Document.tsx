@@ -1,6 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
+import { CoqueVue } from "@/components/coque/CoqueVue";
+import { Deplier } from "@/components/pli/Deplier";
+import { CoucheLue } from "@/components/radiographie/CoucheLue";
+import { FiltreListe } from "@/components/societes/FiltreListe";
+import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import type { Langue } from "@/lib/i18n/langue";
 import { Clics } from "./Clics";
 import { Geste } from "./Geste";
@@ -51,3 +57,11 @@ export function Document({
     </html>
   );
 }
+
+/**
+ * The shell of the pages and the light pieces they are made of: their code comes with the document. Left to each page, it
+ * would be a file of a few hundred bytes that the browser learns of by reading the page's answer, after a click: one more
+ * trip to the server, for each kind of page, before anything is shown. What weighs is asked for apart, at the intent: the
+ * map (components/territoires/charger-carte.ts), the search (components/coque/charger-recherche.ts), the globe.
+ */
+Document.pieces = [CoqueVue, Deplier, OutilsTableau, FiltreListe, CoucheLue, FormulaireComparer];

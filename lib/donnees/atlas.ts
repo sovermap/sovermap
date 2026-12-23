@@ -1,10 +1,10 @@
 // The Atlas (D.2): the day's figures (agregats/chiffres.json) and the threads of the globe (index/pays.json), checked at
-// the border; the countries' positions come from the map of the globe (public/globe/monde.json, Natural Earth) and their
+// the border; the countries' positions come from the map of the globe (lib/carte/monde.json, Natural Earth) and their
 // names and Union membership from the repository's countries' table. Server only, pure.
 import "server-only";
 import type { Fil } from "@/components/globe/geo";
 import type { Langue } from "@/lib/i18n/langue";
-import monde from "@/public/globe/monde.json";
+import monde from "@/lib/carte/monde.json";
 import pays from "@/referentiels/pays.json";
 
 /** One figure: « at least X % » (confirmed) out of a number of domains, with the probable and undetermined shares. */

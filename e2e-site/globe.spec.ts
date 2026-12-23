@@ -440,7 +440,7 @@ for (const taille of [
     // The map is held back: the plates are noted on the still image, before the first image of the 3D.
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });
@@ -561,7 +561,7 @@ test("globe zoomé : la plaque du pays survolé cède à la bulle, aucune ne rec
   await attendreScene(page, "pret");
   await immobiliser(page, fr.globe.recentrer);
   // The wheel zooms toward the pointer: put it on France, where the plates crowd.
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+  const monde = JSON.parse(readFileSync("lib/carte/monde.json", "utf8")) as {
     pays: { c: string; lx: number; ly: number }[];
   };
   const france = monde.pays.find((p) => p.c === "FR");
@@ -602,7 +602,7 @@ test("globe : un clic sur un pays de la sphère ouvre sa page, un double clic zo
   const { href } = await premierPays(page);
   const code = (await page.locator(`a.etiquette-pays[href="${href}"]`).getAttribute("data-code")) ?? "";
   // Where the country's point is on the screen, from the view (the same geometry as the scene's).
-  const monde = JSON.parse(readFileSync("public/globe/monde.json", "utf8")) as {
+  const monde = JSON.parse(readFileSync("lib/carte/monde.json", "utf8")) as {
     pays: { c: string; lx: number; ly: number }[];
   };
   const pays = monde.pays.find((p) => p.c === code);
@@ -754,7 +754,7 @@ test("globe : la scène fixe suit sa boîte, même quand elle n'est pas carrée,
   });
   await page.setViewportSize({ width: 1500, height: 520 });
   // The map of the globe never arrives: the 3D fails after it has begun, the static scene takes over.
-  await page.route("**/globe/monde.json", (route) => route.abort());
+  await page.route("**/globe/carte.json", (route) => route.abort());
   await page.goto("/");
   await attendreScene(page, "repli");
   const plaquesDansLaBoite = async () => {
@@ -844,7 +844,7 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
     page,
   }) => {
     // The map of the globe takes its time: the scene stays « attente » (the poster, its plates placed on it as soon as the fonts are there).
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await new Promise((fin) => setTimeout(fin, 3000));
       await route.continue();
     });
@@ -932,7 +932,7 @@ test.describe("a plate that nothing can bring back takes no focus", () => {
       expect(precoce.length).toBeGreaterThanOrEqual(2);
       // Second load: the small script is taken out of the page, so the component places the plates once React has hydrated.
       const autre = await page.context().newPage();
-      await autre.route("**/globe/monde.json", () => new Promise(() => {}));
+      await autre.route("**/globe/carte.json", () => new Promise(() => {}));
       await autre.route(
         (url) => url.pathname === "/",
         async (route) => {
@@ -987,7 +987,6 @@ test.describe("le globe arrive d'un coup", () => {
   type Arrivee = {
     visible: { pose: string | null; plaques: number[]; animations: number } | null;
     dessin: {
-      fils: number;
       plaques: number[];
       poster: number;
       toile: number;
@@ -1018,7 +1017,6 @@ test.describe("le globe arrive d'un coup", () => {
         if (scene.dataset.dessin !== "oui") return;
         o.disconnect();
         window.__arrivee.dessin = {
-          fils: window.__sovermap3d.avancementFils(),
           plaques: opacites(),
           poster: op(".scene-poster"),
           lumiere: op(".poster-lumiere"),
@@ -1043,9 +1041,8 @@ test.describe("le globe arrive d'un coup", () => {
     expect(vu.visible?.plaques.length).toBeGreaterThanOrEqual(2);
     expect(vu.visible?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.visible?.animations).toBe(0);
-    // The first image of the 3D: its threads whole, the plates unchanged, the sphere and its light taken over by the
-    // canvas at once; the poster's lines stay until the globe moves.
-    expect(vu.dessin?.fils).toBe(1);
+    // The first image of the 3D: the plates unchanged, the sphere and its light taken over by the canvas at once; the
+    // poster's lines and threads stay until the globe moves.
     expect(vu.dessin?.plaques.filter((o) => o !== 1)).toEqual([]);
     expect(vu.dessin?.poster).toBe(1);
     expect(vu.dessin?.lumiere).toBe(0);
@@ -1061,7 +1058,7 @@ test.describe("le globe arrive d'un coup", () => {
     page,
   }) => {
     // The map never arrives: the poster stays.
-    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.route("**/globe/carte.json", () => new Promise(() => {}));
     await page.goto("/");
     await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
     for (const selecteur of [".poster-quadrillage", ".poster-traits path >> nth=1", ".poster-traits path >> nth=2"])
@@ -1083,7 +1080,7 @@ test.describe("le globe arrive d'un coup", () => {
   }) => {
     test.skip(browserName === "webkit", "Safari ne met pas les liens dans l'ordre de Tab");
     // The map never arrives: the scene stays « attente » whatever the keyboard does.
-    await page.route("**/globe/monde.json", () => new Promise(() => {}));
+    await page.route("**/globe/carte.json", () => new Promise(() => {}));
     await page.goto("/");
     await page.waitForTimeout(2000);
     await expect(page.locator(".scene")).toHaveAttribute("data-etat", "attente");
@@ -1142,7 +1139,7 @@ test.describe("le globe arrive d'un coup", () => {
     // The map is held back until the plates of the poster are measured, then let go: the 3D takes them over.
     let lacher = () => {};
     const tenue = new Promise<void>((fin) => (lacher = fin));
-    await page.route("**/globe/monde.json", async (route) => {
+    await page.route("**/globe/carte.json", async (route) => {
       await tenue;
       await route.continue();
     });

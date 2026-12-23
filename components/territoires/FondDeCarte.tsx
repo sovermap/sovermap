@@ -2,7 +2,6 @@
 
 import { memo, use, useState, useSyncExternalStore } from "react";
 import { Lien } from "@/components/texte/Lien";
-import type contoursEcrits from "@/lib/carte/contours.json";
 import {
   type BoiteCarte,
   CADRE_SILHOUETTE,
@@ -12,18 +11,8 @@ import {
 } from "@/lib/donnees/carte-territoires";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
+import { chargerContours, type Contours } from "./charger-carte";
 import { type Plan, type Vue, zoomDe } from "./vue-carte";
-
-type Contours = typeof contoursEcrits;
-let demande: Promise<Contours> | undefined;
-/** The outlines (lib/carte/contours.json): a file of their own, asked for once; a failed request is forgotten. */
-const chargerContours = () =>
-  (demande ??= import("@/lib/carte/contours.json")
-    .then((m) => m.default)
-    .catch((erreur: unknown) => {
-      demande = undefined;
-      throw erreur;
-    }));
 
 const jamais = () => () => {};
 /**

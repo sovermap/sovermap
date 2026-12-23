@@ -17,8 +17,9 @@ describe("la pose précoce du globe (le script intégré à la page)", () => {
     expect(POSE_PRECOCE.length).toBeLessThan(10_500);
     expect(POSE_PRECOCE).not.toMatch(/\bimport\b|\bexport\b/);
     expect(POSE_PRECOCE).not.toContain("</script");
-    // Aucun code de la 3D : la pose ne charge rien.
-    expect(POSE_PRECOCE).not.toMatch(/WebGL|three/i);
+    // Aucun code de la 3D : le script regarde si le navigateur l'a, et demande sa carte, rien d'autre.
+    expect(POSE_PRECOCE).not.toMatch(/webgl2"|shader|gl_Position/i);
+    expect(POSE_PRECOCE.match(/fetch\([^)]*\)/g)).toEqual(['fetch("/globe/carte.json",{priority:"low"})']);
   });
 
   it("lit l'origine et les fils de la boîte, et refuse ce qui n'en est pas", () => {
