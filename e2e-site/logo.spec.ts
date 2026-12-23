@@ -3,6 +3,7 @@ import { formesDuLogo, LOGO_PETIT } from "../lib/design/logo";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { adressesDuSite, enAnglais, routeDe, routesDesPages, routesNonCouvertes } from "./adresses-du-site";
+import { codeLance } from "./appareil";
 
 // The logo of the pages (decision of 22/12/2026), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the same logo, the same size, at the same
@@ -285,6 +286,7 @@ for (const [code, mots, versLaPage] of [
       "/page-qui-n-existe-pas",
     ]) {
       await page.goto(versLaPage(adresse));
+      await codeLance(page);
       // A name that needs two lines at this width, then one that needs more.
       for (const nom of [
         "Un titre de cinquante caracteres, ni plus ni moins",
@@ -306,6 +308,7 @@ for (const [code, mots, versLaPage] of [
   }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto(versLaPage("/ministeres/ministere-de-l-exemple"));
+    await codeLance(page);
     await page.evaluate(() => {
       const titre = document.querySelector("main [data-titre-page]");
       const boite = titre?.querySelector(":scope > span");

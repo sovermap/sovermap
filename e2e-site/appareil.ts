@@ -1,4 +1,4 @@
-import type { Locator, TestInfo } from "@playwright/test";
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 /**
  * A phone: a project with touch, whatever the browser (Edge's Pixel 7, WebKit's iPhone, Firefox with a phone-sized window
@@ -12,6 +12,14 @@ export const telephone = (info: TestInfo): boolean => info.project.use.hasTouch 
  */
 export const ECRAN_A_150 = { viewport: { width: 1707, height: 800 }, deviceScaleFactor: 1.5 };
 export const TELEPHONE_DE_432 = { viewport: { width: 432, height: 800 }, deviceScaleFactor: 2.5 };
+
+/**
+ * The page once its code has run: the header's menu says so (components/coque/MenuTelephone.tsx). It runs after the load
+ * event, up to a second later on a slow machine, and React then writes the page again if a test has changed it by hand.
+ */
+export async function codeLance(page: Page): Promise<void> {
+  await expect(page.locator("details.navigation-compacte")).toHaveAttribute("data-pret", "oui");
+}
 
 /**
  * Types a text as a person does, key by key, after emptying the field. Playwright's `fill` leaves a field that React

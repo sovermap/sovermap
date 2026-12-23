@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { codeLance } from "./appareil";
 import { PAGES } from "./pages";
 
 // A page reached by a click is the page that the server serves: the same title, the same tags in its head, the same
@@ -51,10 +52,10 @@ const lire = (page: Page) =>
     };
   });
 
-/** The page once its code has run: the header's menu says so (components/coque/MenuTelephone.tsx), and the home's globe
- * is drawn (components/globe/Globe.tsx), which a browser without a graphics card does later. */
+/** The page once its code has run, and the home's globe is drawn (components/globe/Globe.tsx), which a browser without a
+ * graphics card does later. */
 async function installee(page: Page): Promise<void> {
-  await expect(page.locator("details.navigation-compacte")).toHaveAttribute("data-pret", "oui");
+  await codeLance(page);
   const globe = page.locator(".scene");
   if ((await globe.count()) === 0) return;
   await expect(globe).toHaveAttribute("data-etat", "pret", { timeout: 30_000 });
