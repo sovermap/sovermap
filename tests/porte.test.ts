@@ -113,6 +113,8 @@ describe("the production door", () => {
       "/robots.txt",
       "/sitemap.xml",
       "/icon.svg",
+      "/icon-96.png",
+      "/apple-touch-icon.png",
       "/licenses/manrope-OFL.txt",
       "/licenses/chakra-petch-OFL.txt",
       "/.well-known/security.txt",
@@ -139,6 +141,7 @@ describe("the production door", () => {
       "/sitemap-0.xml",
       "/sitemaps/index.xml",
       "/icon.svg.map",
+      "/icon-960.png",
       "/licenses/a/b.txt",
       "/licenses/manrope-OFL.txt.gz",
       "/donnees/etat.json",
@@ -214,15 +217,17 @@ describe("the production door", () => {
   });
 
   it("keeps every sign of data out of the dictionaries the browser receives (scan:build, 22/11/2026)", () => {
-    // The browser's components import lib/i18n/navigateur.ts (with format.ts; plan K), which takes its words from
-    // lib/i18n/fr.ts and lib/i18n/en.ts: their whole text is in the files served whatever the door. Words that name the
-    // data live in modules only the server reads (fr-donnees.ts, en-donnees.ts).
+    // The browser's components import the modules lib/i18n/navigateur*.ts (with format.ts): their whole text is in the
+    // files served whatever the door. Words that name the data live in modules only the server reads (fr-donnees.ts,
+    // en-donnees.ts).
     for (const fichier of [
       "lib/i18n/fr.ts",
       "lib/i18n/en.ts",
       "lib/i18n/langue.ts",
       "lib/i18n/dictionnaire.ts",
-      "lib/i18n/navigateur.ts",
+      ...readdirSync("lib/i18n")
+        .filter((n) => n.startsWith("navigateur"))
+        .map((n) => `lib/i18n/${n}`),
       "lib/i18n/format.ts",
     ]) {
       const texte = readFileSync(fichier, "utf8");

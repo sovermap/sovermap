@@ -62,6 +62,6 @@ describe("the logo beside a title, and its accent arc (DESIGN.md: the accent mea
 
   it("says the same words in both languages next to the accent arc", () => {
     expect(fr.coque.filHorsUE).toBe("Siège retenu hors de l’Union européenne");
-    expect(en.coque.filHorsUE).toBe("Retained headquarters outside the European Union");
+    expect(en.coque.filHorsUE).toBe("Reference headquarters outside the European Union");
   });
 });

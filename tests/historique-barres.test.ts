@@ -87,10 +87,10 @@ describe("HistoriqueBarres", () => {
     const html = renderToStaticMarkup(HistoriqueBarres({ serie, langue: "fr" }));
     const t = texte(html);
     expect(t).toContain("Le chiffre dans le temps");
-    expect(t).toContain("10,7 %au moins, le 02/12/2026");
-    expect(t).toContain("10,5 %au moins, le 04/12/2026");
-    expect(t).toContain("02/12/2026 : au moins 10,7 %");
-    expect(t).toContain("ceux d’avant le 02/12/2026 ne sont pas comparables");
+    expect(t).toContain("10,7 %au moins, le 2 décembre 2026");
+    expect(t).toContain("10,5 %au moins, le 4 décembre 2026");
+    expect(t).toContain("2 décembre 2026 : au moins 10,7 %");
+    expect(t).toContain("Ceux d’avant le 2 décembre 2026 ne les suivent pas et ne sont pas montrés.");
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/<table|<legend|pattern|stroke-dasharray/);
     expect(html.match(/<rect/g)).toHaveLength(2);
@@ -116,12 +116,12 @@ describe("HistoriqueBarres", () => {
     });
     const fr = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "fr" })));
     expect(fr).toContain(
-      "Jours mesurés avec la même méthode (0.4) et les mêmes référentiels ; des jours ne sont pas comparables et ne sont pas montrés.",
+      "Ces jours se comparent : ils suivent tous la même méthode (0.4) et les mêmes tables de sociétés et de réseaux. D’autres jours ne les suivent pas et ne sont pas montrés.",
     );
-    expect(fr).not.toContain("ceux d’avant");
+    expect(fr).not.toContain("Ceux d’avant");
     const en = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "en" })));
-    expect(en).toContain("; some days are not comparable and are not shown.");
-    expect(en).not.toContain("those before");
+    expect(en).toContain(" Other days do not follow them and are not shown.");
+    expect(en).not.toContain("days before");
   });
   it("des jours écartés avant et après : la phrase sans date les dit tous", () => {
     const s = lireSerie({
@@ -129,8 +129,8 @@ describe("HistoriqueBarres", () => {
       exclus: [{ date: "2026-12-01" }, { date: "2026-12-03" }],
     });
     const fr = texte(renderToStaticMarkup(HistoriqueBarres({ serie: s, langue: "fr" })));
-    expect(fr).toContain("; des jours ne sont pas comparables et ne sont pas montrés.");
-    expect(fr).not.toContain("ceux d’avant");
+    expect(fr).toContain(" D’autres jours ne les suivent pas et ne sont pas montrés.");
+    expect(fr).not.toContain("Ceux d’avant");
   });
   it("sans méthode dans le fichier : aucune parenthèse vide, avec deux jours comme avec un seul", () => {
     const deux = lireSerie({ jours: [jour("2026-12-02", 10.7, ""), jour("2026-12-04", 10.5, "")] });
@@ -142,13 +142,13 @@ describe("HistoriqueBarres", () => {
       }
     }
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: deux, langue: "fr" })))).toContain(
-      "Jours mesurés avec la même méthode et les mêmes référentiels.",
+      "ils suivent tous la même méthode et les mêmes tables de sociétés et de réseaux.",
     );
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: un, langue: "fr" })))).toContain(
       "Un seul jour est comparable pour l’instant.",
     );
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: un, langue: "en" })))).toContain(
-      "Only one day is comparable for now.",
+      "Only one day can be compared for now.",
     );
   });
   it("un seul jour comparable : son chiffre sans graphique, une phrase qui le dit (et dit que les jours d'avant sont écartés)", () => {
@@ -158,14 +158,14 @@ describe("HistoriqueBarres", () => {
     const html = renderToStaticMarkup(HistoriqueBarres({ serie: unSeul, langue: "fr" }));
     const t = texte(html);
     expect(t).toContain(
-      "Un seul jour est comparable pour l’instant (méthode 0.3.3) ; ceux d’avant ne sont pas comparables et ne sont pas montrés.",
+      "Un seul jour est comparable pour l’instant (méthode 0.3.3). Ceux d’avant suivent d’autres règles et ne sont pas montrés.",
     );
-    expect(t).toContain("10,5 %au moins, le 04/12/2026");
+    expect(t).toContain("10,5 %au moins, le 4 décembre 2026");
     expect(t).not.toContain("10,4");
     expect(html.match(/class="hist-nombre"/g)).toHaveLength(1);
     expect(html).not.toContain("<rect");
     expect(texte(renderToStaticMarkup(HistoriqueBarres({ serie: unSeul, langue: "en" })))).toContain(
-      "Only one day is comparable for now (method 0.3.3)",
+      "Only one day can be compared for now (method 0.3.3)",
     );
   });
   it("un seul jour qui n'a rien écarté : la phrase ne parle pas de jours d'avant", () => {

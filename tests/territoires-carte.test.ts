@@ -8,7 +8,7 @@ import {
   lireIndexTerritoires,
   type Repartition,
 } from "@/lib/donnees/territoires";
-import { classeDe, partsDe, pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
+import { classeDe, partsDe, pourcentDesSites, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { chercherCommunes, communesEnJson, lireIndexCommunes } from "@/lib/territoires-recherche";
 
 const rep = (r: Partial<Repartition>): Repartition => {
@@ -22,17 +22,19 @@ const ecrit = (r: Partial<Repartition>) => {
 };
 
 describe("the share outside the EU", () => {
-  it("is told by its floor, so that « at least » never says more than the data show", () => {
-    // 2 of 17: 11.76 %, told « at least 11 % », never 12.
-    expect(pourcentEntier(rep({ horsUE: 2, france: 15 }))).toBe(11);
-    expect(pourcentEntier(rep({ horsUE: 1, nonDetermine: 2 }))).toBe(33);
-    expect(pourcentEntier(rep({}))).toBeNull();
+  it("is rounded as the headline is, to one decimal", () => {
+    // 2 of 17: 11.76 %.
+    expect(pourcentDesSites(rep({ horsUE: 2, france: 15 }))).toBe(11.8);
+    expect(pourcentDesSites(rep({ horsUE: 1, nonDetermine: 2 }))).toBe(33.3);
+    expect(pourcentDesSites(rep({}))).toBeNull();
   });
 
   it("puts a territory on the scale by its share, and hatches the one with too few domains", () => {
     const de = (horsUE: number, total: number) => classeDe(rep({ horsUE, france: total - horsUE }));
     expect(de(0, 100)).toBe(0);
     expect(de(4, 100)).toBe(0);
+    // The scale reads the share that is shown: 4.96 % is written 5.0 %, and coloured so.
+    expect(de(496, 10_000)).toBe(1);
     expect(de(5, 100)).toBe(1);
     expect(de(10, 100)).toBe(2);
     expect(de(15, 100)).toBe(3);
@@ -44,7 +46,7 @@ describe("the share outside the EU", () => {
   it("counts the domains that do not decide in the total, never in the share", () => {
     const r = rep({ horsUE: 1, france: 1, nonDetermine: 6, neRepondPas: 12 });
     expect(r.total).toBe(20);
-    expect(pourcentEntier(r)).toBe(5);
+    expect(pourcentDesSites(r)).toBe(5);
     expect(classeDe(r)).toBe(1);
   });
 });
@@ -78,6 +80,29 @@ describe("the index that carries the shares", () => {
     expect(index({ repartition: { horsUE: 3, france: 0, ueHorsFrance: 0, nonDetermine: 0 } })).toBeNull();
     expect(index({ repartition: { ...ecrit({ horsUE: 3 }), autre: 0 } })).toBeNull();
     expect(index({ repartition: "3" })).toBeNull();
+  });
+
+  it("reads the operator that serves the most sites, when the index gives one, and refuses anything else", () => {
+    const premier = { exploitant: "alpha", sites: 2 };
+    expect(index({ premier })?.regions.get("53")?.premier).toEqual(premier);
+    expect(index({ premier })?.departements.get("35")?.premier).toEqual(premier);
+    expect(index({})?.regions.get("53")?.premier).toBeNull();
+    for (const faux of [
+      { exploitant: "Alpha SAS", sites: 2 },
+      { exploitant: "alpha", sites: 4 },
+      { exploitant: "alpha", sites: 0 },
+      "alpha",
+      null,
+    ])
+      expect(index({ premier: faux }), JSON.stringify(faux)).toBeNull();
+    const pays = (premierDuPays: unknown) =>
+      lireIndexTerritoires({
+        premier: premierDuPays,
+        regions: { "53": { nom: "Bretagne", domaines: 3, conseil: [] } },
+        departements: {},
+      });
+    expect(pays(premier)?.premier).toEqual(premier);
+    expect(pays({ exploitant: "alpha", sites: 9 })).toBeNull();
   });
 
   it("gives no shares when one territory lacks its own", () => {

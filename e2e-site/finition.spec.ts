@@ -72,9 +72,7 @@ for (const accueil of ACCUEILS) {
       expect(m.sceneBas, `${ou} : le globe entier`).toBeLessThanOrEqual(t.hauteur);
       expect(m.outilsBas, `${ou} : ses boutons`).toBeLessThanOrEqual(t.hauteur);
       expect(m.legendeBas, `${ou} : sa légende`).toBeLessThanOrEqual(t.hauteur);
-      // The English question wraps onto two lines and its definition is longer: on the smallest phone the line « How to read this
-      // globe », under the legend, is below the fold; the legend, the globe and its buttons are not.
-      if (!(accueil === "/en" && t.largeur === 360)) expect(m.resumeBas, `${ou} : « Comment lire ce globe »`).toBeLessThanOrEqual(t.hauteur);
+      expect(m.resumeBas, `${ou} : « Comment lire ce globe »`).toBeLessThanOrEqual(t.hauteur);
       expect(m.sceneLargeur, `${ou} : un globe qu'on distingue`).toBeGreaterThanOrEqual(200);
       expect(m.defile, ou).toBe(false);
       expect(m.coupes, `${ou} : un bouton dont le mot dépasse`).toBe(0);

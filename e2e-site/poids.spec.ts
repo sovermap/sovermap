@@ -17,7 +17,8 @@ import { expect, type Page, test } from "@playwright/test";
 // in every family. The script budget of the regions and departments rose from 163 to 172 ko on 23/12/2026 (166.9
 // measured): the browser draws their map itself, from the code it has, instead of reading the drawing a second time in
 // the page. The document of a region weighs 29 ko instead of 56, and a click on a link to it 4.5 ko instead of 48.
-// The home's fell from 325 to 320 (311.4 measured).
+// The home's fell from 325 to 320 (311.4 measured), and an operator's from 157 to 156 (154.4 measured: the page no longer
+// carries the globe's texts for the field above its list).
 
 type Budget = { js: number; css: number; polices: number; images: number };
 // Fonts: the two weights of the monospace are preloaded on every page since 16/12/2026 (app/fonts.ts).
@@ -37,7 +38,7 @@ const FAMILLES: readonly Famille[] = [
     chemin: "/ministeres/ministere-de-l-exemple",
     budget: { js: 155, css: 14.5, polices: 80, images: 0 },
   },
-  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 157, css: 14.5, polices: 80, images: 0 } },
+  { nom: "société", chemin: "/societes/hebergeur-fr", budget: { js: 156, css: 14.5, polices: 80, images: 0 } },
   { nom: "région", chemin: "/regions/53-bretagne", budget: { js: 172, css: 14.5, polices: 80, images: 0 } },
   {
     nom: "département",

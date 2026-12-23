@@ -105,7 +105,7 @@ describe("what probe:prod finds wrong in robots.txt, indexing open", () => {
       ]),
     );
     expect(ecartsRobots(COMPLET, PLAN.replaceAll("musee.example", "musee.gouv.fr"))).toEqual([
-      "/plans/radiographies.xml ne donne pas de fiche de l'État hors .gouv.fr dans les deux langues",
+      "/plans/radiographies.xml ne donne aucune fiche de l'État hors .gouv.fr",
     ]);
   });
 

@@ -74,6 +74,13 @@ describe("the logo", () => {
     const attendu = svgLogo({ ...LOGO_PETIT, claire: ENCRE_CLAIRE, titre: fr.site.name });
     expect(readFileSync("public/icon.svg", "utf8")).toBe(attendu);
   });
+
+  it("gives Google Search a square PNG larger than 48 pixels, on a transparent ground", () => {
+    const png = readFileSync("public/icon-96.png");
+    expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
+    // The header: width, height, bits of a channel, then the kind of colour (6: red, green, blue and transparency).
+    expect([png.readUInt32BE(16), png.readUInt32BE(20), png[24], png[25]]).toEqual([96, 96, 8, 6]);
+  });
 });
 
 describe("the site's origin, for the share image", () => {

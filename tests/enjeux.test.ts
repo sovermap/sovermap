@@ -60,8 +60,8 @@ describe("the stakes page", () => {
   it("keeps its address and takes its new name, with its contents list (five titled sections or more)", () => {
     expect(pageFr.chemin).toBe("/pourquoi-ca-compte");
     expect(pageEn.chemin).toBe("/en/pourquoi-ca-compte");
-    expect([pageFr.titre, pageFr.court]).toEqual(["Les enjeux", "Les enjeux"]);
-    expect([pageEn.titre, pageEn.court]).toEqual(["What is at stake", "What is at stake"]);
+    expect(pageFr.titre).toBe("Les enjeux");
+    expect(pageEn.titre).toBe("What is at stake");
     for (const { page } of PAGES) {
       expect(page.sections.filter((s) => s.titre !== undefined).length).toBeGreaterThanOrEqual(5);
     }

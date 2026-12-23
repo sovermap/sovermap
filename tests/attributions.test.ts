@@ -32,46 +32,51 @@ const complet = etat({
   ],
 });
 
-/** A date, or a period of two. */
-const PERIODE = String.raw`du \d{2}/\d{2}/\d{4}(?: au \d{2}/\d{2}/\d{4})?`;
+/** A date in full words, never cut at the end of a line; or a period of two. */
+const JOUR = String.raw`\d{1,2}(?:er)?\u00a0\p{L}+\u00a0\d{4}`;
+const PERIODE = `du ${JOUR}(?: au ${JOUR})?`;
+/** « 11 décembre 2024 », with the spaces that hold it on one line. */
+const le = (date: string) => date.replaceAll(" ", "\u00a0");
 
 describe("the sources' attributions (F.1)", () => {
   it("dates each source by the file the state was made from, and gives a period for several days", () => {
     const a = attributionsDe(complet);
     const exigees = a.exigees.join("\n");
-    expect(exigees).toContain("copie archivée du 11/12/2024");
-    expect(exigees).toContain("liste des noms de domaine des organismes publics, version du 19/11/2026");
-    expect(exigees).toContain("fichier dila_refOrga_admin_Etat_fr_20261121.json du 21/11/2026");
-    expect(exigees).toContain("Sites internet, mise à jour du 01/11/2026");
-    expect(exigees).toContain("mis à jour le 21/11/2026");
-    expect(exigees).toContain("RIPE Database (RIPE NCC), copie du 20/11/2026");
+    expect(exigees).toContain(`copie archivée du ${le("11 décembre 2024")}`);
+    expect(exigees).toContain(`liste des noms de domaine des organismes publics, version du ${le("19 novembre 2026")}`);
+    expect(exigees).toContain(`fichier dila_refOrga_admin_Etat_fr_20261121.json du ${le("21 novembre 2026")}`);
+    expect(exigees).toContain(`Sites internet, mise à jour du ${le("1er novembre 2026")}`);
+    expect(exigees).toContain(`mis à jour le ${le("21 novembre 2026")}`);
+    expect(exigees).toContain(`RIPE Database (RIPE NCC), copie du ${le("20 novembre 2026")}`);
     // The DILA's local directory: its file, its address and the dates of its state and of the copy read (fiche 50).
     expect(exigees).toContain(
-      "fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du 26/11/2026",
+      `fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${le("26 novembre 2026")}`,
     );
-    expect(exigees).toContain("local-administrations-directory, copie du 01/12/2026)");
+    expect(exigees).toContain(`local-administrations-directory, copie du ${le("1er décembre 2026")})`);
     // BANATIC: credited with the date of its file.
-    expect(exigees).toContain("BANATIC (base nationale sur l’intercommunalité), fichier du 27/01/2025");
+    expect(exigees).toContain(`BANATIC (base nationale sur l’intercommunalité), fichier du ${le("27 janvier 2025")}`);
     // INPI (fiche 35): credited with the date of the state read.
-    expect(exigees).toContain("du registre national des entreprises), dans son état du 15/12/2026");
+    expect(exigees).toContain(`du registre national des entreprises), dans son état du ${le("15 décembre 2026")}`);
     // The Observatoire of the démarches (card 55): only when their page is published, with the edition and its period.
     expect(exigees).not.toContain("Observatoire de la qualité des démarches");
     expect(attributionsDe(complet, { edition: 15, periode: "octobre 2026" }).exigees.join("\n")).toContain(
       "DINUM, Observatoire de la qualité des démarches en ligne, édition 15 (octobre 2026), Licence Ouverte",
     );
     const courtoisie = a.courtoisie.join("\n");
-    expect(courtoisie).toContain("(RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), du 20/11/2026 au 21/11/2026.");
+    expect(courtoisie).toContain(
+      `(RIPE NCC, ARIN, APNIC, LACNIC, AFRINIC), du ${le("20 novembre 2026")} au ${le("21 novembre 2026")}.`,
+    );
     // IPtoASN is in the public domain: named, never dated.
     expect(courtoisie).toContain("IPtoASN (iptoasn.com)");
     expect(courtoisie).not.toContain("relevé du");
-    expect(courtoisie).toContain("version du 19/11/2026");
+    expect(courtoisie).toContain(`version du ${le("19 novembre 2026")}`);
     expect(courtoisie).toContain("Natural Earth (domaine public)");
     // A licence's name and its version are never cut at the end of a line.
     expect(exigees).toContain("Licence Ouverte 2.0.");
     expect(exigees).toContain("(https://creativecommons.org/licenses/by/4.0/)");
     // The territories' sources, with the date of the directory's state (cards 50 and 52).
     expect(exigees).toContain("base de données locales, fichier all_latest.tar.bz2");
-    expect(exigees).toContain("Code officiel géographique au 01/01/2026");
+    expect(exigees).toMatch(/Code officiel géographique au 1er\sjanvier\s2026/);
     // And the communes' SIREN numbers, as a courtesy (card 51), only on a day that used them.
     expect(courtoisie).toContain("API Découpage administratif (geo.api.gouv.fr), DINUM");
     const sansListe = attributionsDe(
@@ -79,7 +84,9 @@ describe("the sources' attributions (F.1)", () => {
     );
     expect(sansListe.courtoisie.join("\n")).not.toContain("Découpage administratif");
     // The AMF's documents, dated by their files (Licence Ouverte asks the date of the information reused).
-    expect(exigees).toMatch(/Autorité des marchés financiers \(AMF\).* documents du \d{2}\/\d{2}\/\d{4}/);
+    expect(exigees).toMatch(
+      new RegExp(String.raw`Autorité des marchés financiers \(AMF\).* documents ${PERIODE}`, "u"),
+    );
   });
 
   it("leaves out a source whose date or name the state does not give, never dating it wrong", () => {
@@ -90,8 +97,8 @@ describe("the sources' attributions (F.1)", () => {
       }),
     );
     const tout = [...a.exigees, ...a.courtoisie].join("\n");
-    expect(tout).toContain("copie archivée du 11/12/2024");
-    expect(tout).not.toContain("version du 11/12/2024");
+    expect(tout).toContain(`copie archivée du ${le("11 décembre 2024")}`);
+    expect(tout).not.toContain(`version du ${le("11 décembre 2024")}`);
     expect(tout).not.toMatch(
       /Service-Public\.gouv\.fr \/ DILA|SIG|RIPE Database|IPtoASN|Public Suffix|registres Internet/,
     );
@@ -105,7 +112,7 @@ describe("the sources' attributions (F.1)", () => {
     expect(tout).not.toContain("Référentiel de l’organisation administrative de l’État");
     // The countries and the companies come with the site's own referentials: dated where the licence asks (Sirene).
     expect(tout).toMatch(/EU Vocabularies .*\(annexe A6\)\./);
-    expect(tout).toMatch(new RegExp(String.raw`base Sirene \(www\.insee\.fr\), données lues ${PERIODE}\.`));
+    expect(tout).toMatch(new RegExp(String.raw`base Sirene \(www\.insee\.fr\), données lues ${PERIODE}\.`, "u"));
     expect(tout).toMatch(/Données LEI\s: GLEIF\./);
   });
 });

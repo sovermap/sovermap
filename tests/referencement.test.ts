@@ -50,12 +50,13 @@ describe("the sitemaps (D.7)", () => {
     ]);
   });
 
-  it("writes each page's absolute address, escaped, with its date only when it is one", () => {
+  it("writes each page's absolute address, escaped, with its date only when it is one; in one language, no other version", () => {
     const xml = plan("https://sovermap.com", [
-      { chemin: "/radiographie/a.gouv.fr", date: "2026-11-21" },
-      { chemin: "/societes/x?page=2&y=1" },
-      { chemin: "/radiographie/b.gouv.fr", date: "hier" },
+      { chemin: "/radiographie/a.gouv.fr", date: "2026-11-21", langues: ["fr"] },
+      { chemin: "/societes/x?page=2&y=1", langues: ["fr"] },
+      { chemin: "/radiographie/b.gouv.fr", date: "hier", langues: ["fr"] },
     ]);
+    expect(xml).not.toMatch(/hreflang|xhtml|\/en\//);
     expect(xml).toContain(
       "<url><loc>https://sovermap.com/radiographie/a.gouv.fr</loc><lastmod>2026-11-21</lastmod></url>",
     );
@@ -66,11 +67,12 @@ describe("the sitemaps (D.7)", () => {
   it("never lists more than 50,000 addresses in one sitemap", () => {
     const adresses = Array.from({ length: ADRESSES_PAR_PLAN + 1 }, (_, i) => ({ chemin: `/radiographie/d${i}.fr` }));
     expect(plan("https://sovermap.com", adresses).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
-    expect(plan("https://sovermap.com", adresses, true).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
+    const enFrancais = adresses.map((a) => ({ ...a, langues: ["fr"] as const }));
+    expect(plan("https://sovermap.com", enFrancais).match(/<url>/g)?.length).toBe(ADRESSES_PAR_PLAN);
   });
 
   it("lists each page in both languages, each with the alternates of both, the French one by default (plan K)", () => {
-    const xml = plan("https://sovermap.com", [{ chemin: "/", date: "2026-11-21" }, { chemin: "/ministeres" }], true);
+    const xml = plan("https://sovermap.com", [{ chemin: "/", date: "2026-11-21" }, { chemin: "/ministeres" }]);
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
       "https://sovermap.com/",
@@ -98,7 +100,7 @@ describe("the site's structured data (D.7, H.3)", () => {
         {
           "@type": "WebSite",
           name: "Sovermap",
-          alternateName: ["Sovermap — Qui héberge l’État ?", "Sovermap — Who hosts the French State?"],
+          alternateName: ["Sovermap — Qui héberge l’État ?", "Sovermap — Who hosts the French state?"],
           description: fr.site.description,
           inLanguage: ["fr", "en"],
           url: "https://sovermap.com/",
@@ -209,9 +211,11 @@ describe("the titles of the pages whose name alone says too little", () => {
 
   it("are used for the tab, and only there: a page without one keeps its own title", async () => {
     const { titreDePage } = await import("@/lib/referencement");
-    expect(titreDePage("/journal", "Le journal", "fr")).toBe(`Le journal${NBSP}: changements d’hébergement des sites`);
-    expect(titreDePage("/journal", "The journal", "en")).toBe("The journal: changes in public sites’ hosting");
-    expect(titreDePage("/qualite", "La qualité", "fr")).toBe("La qualité");
+    expect(titreDePage("/qualite", "Qualité des données", "fr")).toBe(
+      `Qualité des données${NBSP}: les contrôles du jour`,
+    );
+    expect(titreDePage("/qualite", "Data quality", "en")).toBe("Data quality: the day’s checks");
+    expect(titreDePage("/confidentialite", "Confidentialité", "fr")).toBe("Confidentialité");
   });
 
   it("each say what the page holds, are different from one another, and stay short enough for a result", async () => {
@@ -219,7 +223,8 @@ describe("the titles of the pages whose name alone says too little", () => {
     const { en } = await import("@/lib/i18n/en");
     for (const d of [fr, en]) {
       const titres = Object.values(d.meta.titresDePages);
-      expect(titres).toHaveLength(6);
+      expect(Object.keys(d.meta.titresDePages)).toEqual(Object.keys(fr.meta.titresDePages));
+      expect(titres).toHaveLength(11);
       expect(new Set(titres).size).toBe(titres.length);
       // Under about 60 characters in a result (Google cuts by width), « · Sovermap » that follows each one included.
       for (const t of titres) expect(d.meta.titre(t).length, t).toBeLessThanOrEqual(60);

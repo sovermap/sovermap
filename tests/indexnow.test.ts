@@ -18,11 +18,12 @@ describe("the rules of IndexNow", () => {
     expect(plansDe(indexDesPlans(SITE))).toEqual([`${SITE}/plans/pages.xml`, `${SITE}/plans/radiographies.xml`]);
     const xml = plan(SITE, [
       { chemin: "/", date: "2026-12-02" },
-      { chemin: "/ministeres/comparer?a=x&b=y" },
-      { chemin: "/radiographie/impots.gouv.fr", date: "2026-11-21" },
+      { chemin: "/ministeres/comparer?a=x&b=y", langues: ["fr"] },
+      { chemin: "/radiographie/impots.gouv.fr", date: "2026-11-21", langues: ["fr"] },
     ]);
     expect(pagesDe(xml)).toEqual([
       { adresse: `${SITE}/`, jour: "2026-12-02" },
+      { adresse: `${SITE}/en`, jour: "2026-12-02" },
       { adresse: `${SITE}/ministeres/comparer?a=x&b=y`, jour: null },
       { adresse: `${SITE}/radiographie/impots.gouv.fr`, jour: "2026-11-21" },
     ]);
@@ -110,8 +111,13 @@ describe("the IndexNow script", { timeout: 60_000 }, () => {
   it("sends today's changed pages, then every page with « tout »", () => {
     const pages = {
       [`${SITE}/sitemap.xml`]: indexDesPlans(SITE),
-      [`${SITE}/plans/pages.xml`]: plan(SITE, [{ chemin: "/", date: aujourdhui }, { chemin: "/methode" }]),
-      [`${SITE}/plans/radiographies.xml`]: plan(SITE, [{ chemin: "/radiographie/impots.gouv.fr", date: "2026-11-21" }]),
+      [`${SITE}/plans/pages.xml`]: plan(SITE, [
+        { chemin: "/", date: aujourdhui, langues: ["fr"] },
+        { chemin: "/methode", langues: ["fr"] },
+      ]),
+      [`${SITE}/plans/radiographies.xml`]: plan(SITE, [
+        { chemin: "/radiographie/impots.gouv.fr", date: "2026-11-21", langues: ["fr"] },
+      ]),
     };
     const jour = lancer(pages);
     expect(jour.code).toBe(0);

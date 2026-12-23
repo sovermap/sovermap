@@ -13,7 +13,7 @@ const marquer = (page: Page) => page.evaluate(() => Object.assign(window, { __ma
 const marque = (page: Page) => page.evaluate(() => (window as unknown as { __marque?: number }).__marque);
 
 for (const [chemin, ancre] of [
-  ["/questions-frequentes", 'main a[href^="/questions-frequentes#"]'],
+  ["/questions-frequentes", '.texte-sommaire a[href^="#"]'],
   ["/methode", 'main a[href^="#section-"]'],
 ] as const) {
   test(`retour : ${chemin}, une place de la page puis une autre page, et la page revient`, async ({ page }) => {

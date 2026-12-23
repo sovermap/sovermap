@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { dateEn, dateFr, nombre, pourcent, pourcentEn } from "../lib/i18n/format";
+import { dateEn, dateFrDite, nombre, pourcent, pourcentEn } from "../lib/i18n/format";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { donneesOuvertes as donneesOuvertesEn } from "../lib/i18n/en-donnees";
@@ -26,18 +26,23 @@ for (const p of PAGES_DE_TEXTE) {
     // One source reads as a paragraph, several as a list.
     await expect(page.locator(".texte-sources :is(li, p:not(.texte-revision))")).toHaveCount(p.sources.length);
     await expect(page.locator(".texte-revision")).toHaveCount(p.datee === true ? 1 : 0);
-    if (p.datee === true) await expect(page.locator(".texte-revision")).toContainText(dateFr(p.revision));
+    if (p.datee === true) await expect(page.locator(".texte-revision")).toContainText(dateFrDite(p.revision));
   });
 }
 
 /** The robots rule of the indexing policy (docs/referencement.md), indexing open. */
 const ROBOTS: [string, string][] = [
   ["/", "index, follow"],
-  ["/radiographie/service.example", "index, follow"],
+  // Of the State's sites, those that people look for; the others stay for the reader.
+  ["/radiographie/impots.gouv.fr", "index, follow"],
+  ["/radiographie/senat.fr", "index, follow"],
+  ["/radiographie/service.example", "noindex, follow"],
   ["/radiographie/mairie.example", "noindex, follow"],
   ["/ministeres/ministere-de-l-exemple", "index, follow"],
   ["/ministeres/comparer", "noindex, follow"],
   ["/societes/hebergeur-fr", "index, follow"],
+  // One domain, and none of the State.
+  ["/societes/bouclier-il", "noindex, follow"],
   ["/pays/etats-unis", "index, follow"],
   ["/pays/allemagne", "noindex, follow"],
   ["/journal/2026-11-21", "noindex, follow"],
@@ -215,18 +220,16 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
   expect(pages).not.toContain("/pays/allemagne");
   expect(pages.filter((c) => c.startsWith("/communes/") || c.startsWith("/groupements/"))).toEqual([]);
   expect(pages.filter((c) => c.startsWith("/journal/") || c.startsWith("/radiographie/"))).toEqual([]);
-  // Each page in French, then in English (plan K): the English Radiographies of the « État » perimeter only.
+  expect(pages).not.toContain("/societes/bouclier-il");
+  // Each page in French, then in English; the régions, the départements and the Radiographies in French only.
   expect(pages).toEqual(expect.arrayContaining(["/en", "/en/ministeres", "/en/societes/hebergeur-fr", "/en/methode"]));
-  expect(pages.filter((c) => !c.startsWith("/en")).length * 2).toBe(pages.length);
+  const enFrancais = pages.filter((c) => c !== "/en" && !c.startsWith("/en/"));
+  const enAnglais = pages.filter((c) => c === "/en" || c.startsWith("/en/"));
+  expect(enAnglais).toEqual(
+    enFrancais.filter((c) => !/^\/(?:regions|departements)\//.test(c)).map((c) => (c === "/" ? "/en" : `/en${c}`)),
+  );
   const radiographies = chemins(await (await request.get("/plans/radiographies.xml")).text());
-  expect(radiographies).toEqual([
-    "/radiographie/nuage.example",
-    "/en/radiographie/nuage.example",
-    "/radiographie/relais.gouv.fr",
-    "/en/radiographie/relais.gouv.fr",
-    "/radiographie/service.example",
-    "/en/radiographie/service.example",
-  ]);
+  expect(radiographies).toEqual(["/radiographie/impots.gouv.fr", "/radiographie/senat.fr"]);
 });
 
 // The Sitemap line needs the site's configured address (NEXT_PUBLIC_SITE_URL), which this build has not: the unit test
@@ -646,7 +649,7 @@ test("site complet : la page Qualité montre l'historique du chiffre, des barres
   // The made-up history has three days: the first was measured with other rules, the second is the day the new rules
   // began, the third is the day: two comparable days, from 20/11/2026.
   const langues = [
-    { chemin: "/qualite", t: fr.historique, date: dateFr, pc: pourcent },
+    { chemin: "/qualite", t: fr.historique, date: dateFrDite, pc: pourcent },
     { chemin: "/en/qualite", t: en.historique, date: dateEn, pc: pourcentEn },
   ] as const;
   for (const { chemin, t, date, pc } of langues) {
@@ -720,7 +723,7 @@ test("citer : une Radiographie, un ministère, une société et un pays donnent 
     await page.goto(chemin);
     const bloc = page.locator("section.citer");
     await expect(bloc.getByRole("heading", { name: fr.citer.titre })).toBeVisible();
-    await expect(bloc).toContainText(`données du ${dateFr("2026-11-21")}`);
+    await expect(bloc).toContainText(`données du ${dateFrDite("2026-11-21")}`);
     await expect(bloc.locator(".citer-adresse")).toContainText(chemin);
   }
 });
@@ -988,12 +991,11 @@ test("questions fréquentes et citer : les chiffres du jour sont ceux de l'Atlas
     await page.goto(`${prefixe}/questions-frequentes`);
     const principal = page.locator("main");
     await expect(principal).toContainText(chiffre);
-    // A list of the questions first, then each question as a section of its own.
+    // The summary names the questions, then each question is a section of its own, under the same words.
     const questions = await page.locator(".texte-section h2").allInnerTexts();
     expect(questions.length).toBeGreaterThan(10);
-    const liste = page.locator("#questions li a");
-    // The list's own title and the glossary's are the two sections that are not questions.
-    expect(await liste.count()).toBe(questions.length - 2);
+    const liste = page.locator(".texte-sommaire li a");
+    expect(await liste.allInnerTexts()).toEqual(questions);
     // Each link of the list is a target of 44 px at least (DESIGN.md § 10), on a phone as on a computer.
     for (const lien of await liste.all()) expect((await lien.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);
     for (const href of await liste.evaluateAll((liens) => liens.map((a) => a.getAttribute("href") ?? ""))) {
@@ -1067,14 +1069,14 @@ test("the folders of the search index answer the 404 page, and the index itself 
   }
 });
 
-test("the tab title of a region and of a department says which it is, keeps the name first and fits 70 characters", async ({
+test("the tab title of a region and of a department keeps the name first, gives a department's number and fits 70 characters", async ({
   page,
 }) => {
   for (const [chemin, debut] of [
-    ["/regions/53-bretagne", /^Bretagne \(région\)/],
-    ["/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(département\)/],
-    ["/en/regions/53-bretagne", /^Bretagne \(region\)/],
-    ["/en/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(department\)/],
+    ["/regions/53-bretagne", /^Bretagne\s:/],
+    ["/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(35\)\s:/],
+    ["/en/regions/53-bretagne", /^Bretagne:/],
+    ["/en/departements/35-ille-et-vilaine", /^Ille-et-Vilaine \(35\):/],
   ] as const) {
     await page.goto(chemin);
     await expect(page, chemin).toHaveTitle(debut);

@@ -2,7 +2,7 @@
 // field itself runs in the browser; its logic is here, in the two languages.
 import { describe, expect, it } from "vitest";
 import { messageFiltre, reafficher, visibles } from "@/lib/filtre-liste";
-import { NAVIGATEUR_EN, NAVIGATEUR_FR } from "@/lib/i18n/navigateur";
+import { LISTES_EN, LISTES_FR } from "@/lib/i18n/navigateur-listes";
 
 const NBSP = " ";
 const liste = ["a.gouv.example", "b.gouv.example", "C.Example", "d.example"];
@@ -23,8 +23,8 @@ describe("which items of a page stay (F.5)", () => {
 });
 
 describe("the status line of the search (F.5)", () => {
-  const fr = NAVIGATEUR_FR.filtreListe;
-  const en = NAVIGATEUR_EN.filtreListe;
+  const fr = LISTES_FR.filtreListe;
+  const en = LISTES_EN.filtreListe;
 
   it("is empty while nothing is typed", () => {
     expect(messageFiltre(fr, "", 4, 4)).toBe("");
@@ -55,10 +55,9 @@ describe("the status line of the search (F.5)", () => {
     expect(Object.keys(en)).toEqual(Object.keys(fr));
     expect(fr.affiches.length).toBe(en.affiches.length);
     expect(fr.aucun.length).toBe(en.aucun.length);
-    // The French sentences keep their non-breaking spaces before « : » and around the guillemets.
-    expect(fr.aide).toContain(`${NBSP}:`);
-    expect(fr.sansScript).toContain(`${NBSP}:`);
-    expect(fr.aide).not.toMatch(/\S :/);
+    // The French sentences keep their non-breaking spaces before « : » and inside the guillemets.
+    for (const phrase of [fr.aide, fr.sansScript, fr.affiches(2, 4), fr.aucun("x")])
+      expect(phrase).not.toMatch(/ [:;?!»]|« /);
   });
 });
 

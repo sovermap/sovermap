@@ -2,6 +2,8 @@
 // answers (components/pages/Reponses.tsx) and /llms.txt (app/llms.txt/route.ts), against a made-up reader of the day's
 // files: the door, a state that is absent or unreadable, a file that does not read, and the answer that is never kept.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CleDonnee } from "@/lib/textes";
+import { fichiersDesFiches } from "./fiches-essai";
 
 const lecteur = vi.hoisted(() => ({ etat: vi.fn(), fichier: vi.fn() }));
 vi.mock("@/lib/donnees/lecture", () => ({ lecteur }));
@@ -32,31 +34,48 @@ const etat = (publie: boolean) => ({
     brut: publie ? { citer: REFERENCE } : {},
   },
 });
-const societe = {
-  nom: "Société",
-  pays: "FR",
+const societe = (nom: string, domaines: number, pays = "FR") => ({
+  nom,
+  pays,
   mere: null,
   paysMere: null,
-  paysRetenu: null,
-  categorie: "non déterminé",
+  paysRetenu: pays,
+  categorie: pays === "FR" ? "France" : "hors d'Europe",
   maillons: [],
-  controle: null,
-  domaines: 1,
-};
+  controle: "Capital dispersé.",
+  domaines,
+});
+/** The State's sites of the day, the company that serves each of them and where its headquarters is. */
+const SITES = [
+  ["un.gouv.example", "a", "France"],
+  ["deux.gouv.example", "a", "France"],
+  ["trois.gouv.example", "b", "hors d'Europe"],
+] as const;
+const repartition = { horsUE: 5, france: 30, ueHorsFrance: 2, nonDetermine: 3, neRepondPas: 0 };
 const FICHIERS: Record<string, unknown> = {
   "agregats/chiffres.json": {
     chiffreTitre: { auMoinsPourcent: 10.7, domaines: 1435, probablePourcent: 6.3, nonDeterminePourcent: 22 },
   },
   "index/ministeres.json": { "00000000-0000-4000-8000-000000000001": { nom: "Ministère A", domaines: ["a.gouv.fr"] } },
-  "index/exploitants.json": { a: societe, b: societe },
-  "index/pays.json": { US: { domaines: 10, domainesEtat: 7 }, FR: { domaines: 30, domainesEtat: 12 } },
+  "index/exploitants.json": { a: societe("Alpha SAS", 30), b: societe("Beta Inc.", 10, "US") },
+  "index/domaines.json": {
+    domaines: [...SITES.map(([d]) => [d, 1, "2026-12-04"]), ["mairie.example", 0, "2026-12-04"]],
+  },
+  "index/territoires.json": {
+    regions: { "53": { nom: "Bretagne", domaines: 40, conseil: [], repartition } },
+    departements: { "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 40, conseil: [], repartition } },
+    groupements: {},
+  },
 };
+/** The records of the same sites, in the files the collection cuts them into. */
+const FICHES: Record<string, unknown> = Object.fromEntries(fichiersDesFiches(SITES));
 /** The reader answers each file, except the ones the test takes away or makes unreadable. */
 function lire(sauf: Record<string, "indisponible" | "absent"> = {}) {
   lecteur.fichier.mockImplementation(async (chemin: string) => {
     const defaut = sauf[chemin];
     if (defaut !== undefined) return { statut: defaut };
-    return chemin in FICHIERS ? { statut: "ok", donnees: FICHIERS[chemin], date: "2026-12-04" } : { statut: "absent" };
+    const donnees = FICHIERS[chemin] ?? FICHES[chemin];
+    return donnees === undefined ? { statut: "absent" } : { statut: "ok", donnees, date: "2026-12-04" };
   });
 }
 
@@ -70,6 +89,11 @@ beforeEach(() => {
 
 const rendre = (page = fr.questionsFrequentes) =>
   PageDeReponses({ page, langue: "fr", searchParams: Promise.resolve({}) });
+/** The files read, the records of the sites aside (« noms/… », « domaines/… »). */
+const lus = () =>
+  [...new Set(lecteur.fichier.mock.calls.map(([chemin]) => String(chemin)))].filter((c) =>
+    /^(agregats|index)\//.test(c),
+  );
 
 describe("the page of answers (components/pages/Reponses.tsx)", () => {
   it("reads nothing behind a closed door: « not found »", async () => {
@@ -100,27 +124,60 @@ describe("the page of answers (components/pages/Reponses.tsx)", () => {
     await expect(rendre()).rejects.toThrow("données indisponibles");
   });
 
-  it("gives the page its figures, in the page's language, and reads only the files the page names", async () => {
+  it("gives the page its answers, in the page's language, and reads only the files the page names", async () => {
     lecteur.etat.mockResolvedValue(etat(true));
     lire();
     const page = await rendre();
-    expect(page.props.donnees).toEqual({
-      jour: "04/12/2026",
-      domaines: "1 435",
-      auMoins: "10,7 %",
-      probable: "6,3 %",
-      nonDetermine: "22,0 %",
-      mereNonTrouvee: "0,0\u202f%",
+    const donnees = page.props.donnees as Record<CleDonnee, string>;
+    const lisible = (cle: CleDonnee) => donnees[cle].replaceAll(/[\u00a0\u202f]/g, " ");
+    expect(Object.fromEntries(Object.keys(donnees).map((cle) => [cle, lisible(cle as CleDonnee)]))).toMatchObject({
+      jour: "4 décembre 2026",
+      domaines: "1 435",
+      auMoins: "10,7 %",
+      probable: "6,3 %",
+      nonDetermine: "22,0 %",
+      mereNonTrouvee: "0,0 %",
+      dansLUnion: "61,0 %",
       ministeres: "1",
-      exploitants: "2",
-      etatsUnis: "7",
-      france: "12",
+      // The day has no record of the tax site, nor of the ministry's only site: said, never guessed.
+      impots: "La mesure du site impots.gouv.fr n’est pas publiée pour ce jour.",
+      sitesDesMinisteres: "Un seul site est mesuré. Le siège retenu n’est pas connu : l’exploitant n’a pas été trouvé.",
     });
+    // The three sites of the State, read one by one: two in France, one in the United States; the town hall is not one.
+    expect(lisible("paysEtatsUnis")).toMatch(
+      /^Un seul des trois sites de l’État qui répondent .* est aux États-Unis\. Cet exploitant est Beta Inc\.$/,
+    );
+    expect(lisible("paysFrance")).toMatch(
+      /^Deux des trois sites de l’État qui répondent .* est en France\. Cet exploitant est Alpha SAS\.$/,
+    );
+    expect(lisible("collectivites")).toMatch(
+      /^En France, 40 sites de collectivités sont mesurés\. .* hors de l’Union pour 5 \(12,5 %\)\. /,
+    );
+    expect(lus().sort()).toEqual(Object.keys(FICHIERS).sort());
     // « Citer » names the reference and the headline figure: no other file than the headline's.
     lecteur.fichier.mockClear();
     const citer = await rendre(fr.citer);
     expect(citer.props.donnees.reference).toBe(REFERENCE);
     expect(lecteur.fichier.mock.calls.map(([chemin]) => chemin)).toEqual(["agregats/chiffres.json"]);
+  });
+
+  it("says that no local authority has a site yet when the day publishes no territory: a sentence, never a zero", async () => {
+    lecteur.etat.mockResolvedValue(etat(true));
+    lire({ "index/territoires.json": "absent" });
+    expect((await rendre()).props.donnees.collectivites).toMatch(
+      /^Aucun site n’est encore rattaché à une collectivité\./,
+    );
+    // An index that reads but gives no share is an error: the page never drops an answer in silence.
+    lecteur.fichier.mockImplementation(async (chemin: string) =>
+      chemin in FICHIERS
+        ? {
+            statut: "ok",
+            donnees: chemin === "index/territoires.json" ? { regions: "aucune" } : FICHIERS[chemin],
+            date: "2026-12-04",
+          }
+        : { statut: "absent" },
+    );
+    await expect(rendre()).rejects.toThrow("données indisponibles");
   });
 
   it("says there is no reference to cite yet on a day that is not published, and is still a page", async () => {

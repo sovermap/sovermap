@@ -173,6 +173,7 @@ describe("the Radiographie of a domain (D.2)", () => {
       nom: "Groupe Exemple",
       pays: "US",
       page: true,
+      nature: null,
     });
     expect(societeVue("sans-mere", index)?.mere).toBeNull();
     expect(societeVue("filiale-groupe", index)).toMatchObject({
@@ -187,6 +188,7 @@ describe("the Radiographie of a domain (D.2)", () => {
       nom: null,
       pays: "FR",
       page: false,
+      nature: null,
     });
     expect(societeVue("inconnue", index)).toBeNull();
     expect(societeVue(null, index)).toBeNull();
@@ -224,6 +226,36 @@ describe("the Radiographie of a domain (D.2)", () => {
     expect(rendu("en")).toContain("<li>Filiale Exemple · Ireland (parent company in the United States)</li>");
     // The name servers' company is its own parent: its line is left as it was.
     expect(rendu("fr")).toContain("<li>Hébergeur Exemple · France</li>");
+  });
+
+  it("says how well the operator is proven on its own line, and the whole chain on its parent's", () => {
+    const etat: EtatPublie = { date: "2026-11-21", statut: "preparation", jours: 1, sommes: {}, brut: {} };
+    const couches = (societe: string, niveau: "confirmé" | "probable") => {
+      const exploitants = [
+        { role: "hébergé par" as const, societe, preuve: "AS64496", niveau, niveauSociete: "confirmé" as const },
+      ];
+      const html = renderToStaticMarkup(
+        createElement(VueRadiographie, {
+          r: radiographieDe(
+            domaine,
+            { ...web, cdn: null, exploitants },
+            { societes: societes ?? new Map(), as: as ?? new Map(), ministeres: new Map() },
+          ),
+          s: sourcesDe(etat),
+          dates: { domaine: etat.date, nom: etat.date },
+          slugs: new Map(),
+          mode: "simple",
+          langue: "fr",
+        }),
+      );
+      const couche = (n: number) => html.slice(html.indexOf(`id="couche-${n}"`), html.indexOf(`id="couche-${n + 1}"`));
+      return [couche(5), couche(6)].map((texte) => [...texte.matchAll(/Niveau[\s\u00a0]: ([^<]+)</g)].map((m) => m[1]));
+    };
+    // The operator has two sources, the link to its parent only one: each line says its own.
+    expect(couches("filiale-us", "probable")).toEqual([["confirmé"], ["probable"]]);
+    expect(couches("filiale-us", "confirmé")).toEqual([["confirmé"], ["confirmé"]]);
+    // A parent not found has no level: the line says that it was not found, and nothing more.
+    expect(couches("sans-mere", "probable")).toEqual([["confirmé"], []]);
   });
 
   it("has the French words for the country of every parent company of the tables", () => {

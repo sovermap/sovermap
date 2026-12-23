@@ -34,6 +34,7 @@ describe("the territories' index, read at the border (D.2)", () => {
       domaines: 3,
       conseil: ["region.example"],
       repartition: null,
+      premier: null,
     });
     expect(lu?.departements.get("977")?.region).toBeNull();
     expect(lu?.groupements.get("200000001")).toBe("35");

@@ -75,10 +75,11 @@ describe("/llms-full.txt", () => {
     expect(texte).toContain("[collection date]");
     expect(texte).toContain("[the day’s number]");
     expect(texte).toContain("le chiffre du jour est en tête de /llms.txt");
-    // The method's own constants and a benchmark's figure stay: they hold every day. A day's figure sits before « domaines ».
+    // The method's own constants and a benchmark's figure stay: they hold every day. A day's figure sits before « sites ».
     expect(texte).not.toMatch(
-      /\d domaines de l’État dont le site répond|\d French government domains whose website answers/,
+      /\d (?:sites|domaines) de l’État (?:qui|dont)|\d (?:sites|domaines) publics (?:qui|dont)/,
     );
+    expect(texte).not.toMatch(/\d (?:French )?(?:government|public) (?:sites|websites|domains) (?:that|whose)/);
     expect(texte).not.toMatch(/au moins \d/);
   });
 

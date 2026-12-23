@@ -184,14 +184,22 @@ describe("the Expert view of a Radiographie", () => {
 });
 
 describe("what a Radiographie says of itself in its <head>", () => {
+  const site = (domaine: string) => ({ domaine, nomWeb: domaine, web: null });
+
   it("is the same for both views: the simple view's address, its canonical one, without a query", () => {
-    const entete = enTeteDuDomaine("fr", "nuage.example", true);
+    const entete = enTeteDuDomaine("fr", site("nuage.example"), true);
     expect(entete.adresse).toBe("/radiographie/nuage.example");
     expect(entete.titre).toContain("nuage.example");
+    expect(entete.description).toContain("nuage.example");
   });
 
-  it("offers the engines the « État » perimeter only, the one with an English page", () => {
-    expect(enTeteDuDomaine("fr", "nuage.example", true)).toMatchObject({ horsIndex: false, seule: false });
-    expect(enTeteDuDomaine("fr", "mairie.example", false)).toMatchObject({ horsIndex: true, seule: true });
+  it("offers the engines the sites of the State that people look for, in French only: no other version is named", () => {
+    const cherche = site("impots.gouv.fr");
+    expect(enTeteDuDomaine("fr", cherche, true)).toMatchObject({ horsIndex: false, seule: true });
+    expect(enTeteDuDomaine("en", cherche, true)).toMatchObject({ horsIndex: true, seule: true });
+    // A site of the State that nobody looks for, a listed name that is not the State's that day, a commune's site.
+    expect(enTeteDuDomaine("fr", site("nuage.example"), true)).toMatchObject({ horsIndex: true, seule: true });
+    expect(enTeteDuDomaine("fr", cherche, false)).toMatchObject({ horsIndex: true, seule: true });
+    expect(enTeteDuDomaine("fr", site("mairie.example"), false)).toMatchObject({ horsIndex: true, seule: true });
   });
 });

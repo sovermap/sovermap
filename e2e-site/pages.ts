@@ -1,3 +1,4 @@
+import { dateFrDite } from "../lib/i18n/format";
 import { fr } from "../lib/i18n/fr";
 import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { PAGES_DE_TEXTE } from "../lib/i18n/fr-textes";
@@ -15,11 +16,11 @@ export const PAGES: [string, string][] = [
   ["/ministeres/comparer/ministere-de-l-exemple/ministere-du-second-exemple", fr.ministeres.comparer.titre],
   ["/demarches", fr.demarches.titre],
   ["/journal", fr.journal.titre],
-  ["/journal/2026-11-21", fr.journal.jour("21/11/2026")],
+  ["/journal/2026-11-21", fr.journal.jour(dateFrDite("2026-11-21"))],
   ["/pays/etats-unis", "États-Unis"],
   ["/territoires", fr.territoires.titre],
   ["/regions/53-bretagne", fr.territoires.titrePage("Bretagne")],
-  ["/departements/35-ille-et-vilaine", fr.territoires.titrePage("Ille-et-Vilaine")],
+  ["/departements/35-ille-et-vilaine", fr.territoires.titrePage("Ille-et-Vilaine (35)")],
   ["/communes/35238-rennes", fr.territoires.titreCommune("Rennes")],
   ["/groupements/200000001-metropole-exemple", fr.territoires.titreGroupement("Métropole Exemple")],
   ["/qualite", fr.qualite.titre],

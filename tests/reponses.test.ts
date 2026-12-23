@@ -1,20 +1,20 @@
-// Tests of the pages of answers: the questions and « Citer Sovermap » name the day's figures by key
-// (never by hand), the figures are read from the day's files by the functions of lib/donnees/ and written in the page's
-// language, each question has its anchor, and the two languages follow each other.
+// Tests of the pages of answers: the questions and « Citer Sovermap » name by key the day's figures and the first
+// sentences of other pages (never by hand), which are read from the day's files by the functions of lib/donnees/ and
+// written in the page's language; each question has its anchor, and the two languages follow each other.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Chiffres } from "@/lib/donnees/atlas";
-import type { Ministere } from "@/lib/donnees/ministeres";
+import type { DomaineServi, Ministere } from "@/lib/donnees/ministeres";
 import { type DonneesOuvertes } from "@/lib/donnees/ouvertes";
 import type { IndexSocietes, SocieteIndex } from "@/lib/donnees/radiographie";
-import { FICHIER_DE, fichiersDe, reponsesDe } from "@/lib/donnees/reponses";
+import { FICHIERS_DE, fichiersDe, type LuDuJour, reponsesDe, SITE_DES_IMPOTS } from "@/lib/donnees/reponses";
 import * as en from "@/lib/i18n/en-textes";
 import * as fr from "@/lib/i18n/fr-textes";
 import { Segments } from "@/components/texte/PageTexte";
 import { ADRESSES_PORTE } from "@/lib/porte";
 import { ecartsReponses, PAGES_DE_REPONSES } from "../scripts/lib/reponses-controle";
-import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, type Segment } from "@/lib/textes";
+import { CLES_DONNEES, donneesDe, liensDe, type PageDeTexte, PHRASES_DU_JOUR, type Segment } from "@/lib/textes";
 
 const chiffres: Chiffres = {
   chiffreTitre: {
@@ -32,22 +32,22 @@ const ministeres: Ministere[] = [
   { id: "00000000-0000-4000-8000-000000000001", nom: "Ministère A", slug: "ministere-a", domaines: [] },
   { id: "00000000-0000-4000-8000-000000000002", nom: "Ministère B", slug: "ministere-b", domaines: [] },
 ];
-const societe = (): SocieteIndex => ({
-  nom: "Société",
-  pays: "FR",
+const societe = (nom: string, pays: string, domaines: number): SocieteIndex => ({
+  nom,
+  pays,
   mere: null,
   paysMere: null,
-  paysRetenu: null,
-  categorie: "non déterminé",
+  paysRetenu: pays,
+  categorie: pays === "FR" ? "France" : "hors d'Europe",
   maillons: [],
   controle: null,
   mereCherchee: null,
-  domaines: 1,
+  domaines,
 });
 const exploitants: IndexSocietes = new Map([
-  ["a", societe()],
-  ["b", societe()],
-  ["c", societe()],
+  ["alpha", societe("Alpha SAS", "FR", 40000)],
+  ["beta", societe("Beta SA", "FR", 12000)],
+  ["gamma", societe("Gamma Inc.", "US", 14648)],
 ]);
 const ouvertes: DonneesOuvertes = {
   date: "2026-12-04",
@@ -55,55 +55,163 @@ const ouvertes: DonneesOuvertes = {
   citer: "Sovermap, état publié du 2026-12-04, https://sovermap.com/donnees, Licence Ouverte 2.0.",
   sources: [],
 };
-const jour = {
+/** The State's sites: 30 of Alpha, 12 of Beta, 4 of Gamma, one whose operator is not known, two that do not answer. */
+const sitesDeLEtat: DomaineServi[] = [
+  ...(
+    [
+      ["alpha", 30],
+      ["beta", 12],
+      ["gamma", 4],
+      [null, 1],
+    ] as const
+  ).flatMap(([cle, n]) =>
+    Array.from({ length: n }, (_, i) => ({
+      domaine: `${cle ?? "inconnu"}-${i}.gouv.example`,
+      societe: cle,
+      categorie: cle === null ? ("non déterminé" as const) : ("France" as const),
+      ...(cle === null ? { motif: "exploitant-inconnu" as const } : {}),
+    })),
+  ),
+  ...[0, 1].map((i) => ({
+    domaine: `muet-${i}.gouv.example`,
+    societe: null,
+    categorie: "non déterminé" as const,
+    motif: "ne-repond-pas" as const,
+  })),
+];
+/** The ministries' sites: two of Alpha, one of Gamma. */
+const sites: DomaineServi[] = (["alpha", "alpha", "gamma"] as const).map((cle, i) => ({
+  domaine: `site-${i}.gouv.example`,
+  societe: cle,
+  categorie: cle === "alpha" ? "France" : "hors d'Europe",
+}));
+const jour: LuDuJour = {
   date: "2026-12-04",
   ouvertes,
   chiffres,
   ministeres,
   exploitants,
-  pays: new Map([
-    ["US", { domaines: 14648, domainesEtat: 408 }],
-    ["FR", { domaines: 52000, domainesEtat: 1204 }],
-  ]),
+  sites,
+  sitesDeLEtat,
+  impots: "non publié",
+  collectivites: { total: 200, horsUE: 25, france: 150, ueHorsFrance: 15, nonDetermine: 8, neRepondPas: 2 },
 };
+/** A sentence with plain spaces. */
+const lisible = (phrase: string | undefined) => (phrase ?? "").replaceAll(/[\u00a0\u202f]/g, " ");
 
-describe("the figures of the day (lib/donnees/reponses.ts)", () => {
+describe("the answers of the day (lib/donnees/reponses.ts)", () => {
   it("are text in the page's language, with the formats of that language", () => {
-    const toutes = [...CLES_DONNEES];
-    const NBSP = String.fromCharCode(0x202f);
-    expect(reponsesDe("fr", jour, toutes)).toEqual({
-      jour: "04/12/2026",
+    const FINE = String.fromCharCode(0x202f);
+    const chiffresDuJour = CLES_DONNEES.filter((c) => !PHRASES_DU_JOUR.has(c));
+    expect(reponsesDe("fr", jour, chiffresDuJour)).toEqual({
+      jour: "4\u00a0décembre\u00a02026",
       reference: ouvertes.citer,
-      domaines: `1${NBSP}435`,
-      auMoins: `10,7${NBSP}%`,
-      probable: `6,3${NBSP}%`,
+      domaines: `1${FINE}435`,
+      auMoins: `10,7${FINE}%`,
+      probable: `6,3${FINE}%`,
       // Apart, as on the home page: never added to « maison mère non trouvée ».
-      nonDetermine: `22,0${NBSP}%`,
-      mereNonTrouvee: `3,0${NBSP}%`,
+      nonDetermine: `22,0${FINE}%`,
+      mereNonTrouvee: `3,0${FINE}%`,
+      // What the four parts leave of a hundred: 100 - 10.7 - 6.3 - 22 - 3.
+      dansLUnion: `58,0${FINE}%`,
       ministeres: "2",
-      exploitants: "3",
-      etatsUnis: "408",
-      france: `1${NBSP}204`,
     });
-    expect(reponsesDe("en", jour, toutes)).toMatchObject({
+    expect(reponsesDe("en", jour, chiffresDuJour)).toMatchObject({
       domaines: "1,435",
       auMoins: "10.7%",
       nonDetermine: "22.0%",
     });
     // « 4 December 2026 », never cut: its spaces are no-break spaces.
-    expect(reponsesDe("en", jour, ["jour"])).toEqual({ jour: "4 December 2026" });
+    expect(reponsesDe("en", jour, ["jour"])).toEqual({ jour: "4\u00a0December\u00a02026" });
   });
 
-  it("count the United States' domains of the « État » perimeter as the country's page does, 0 when it has none", () => {
-    expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["etatsUnis"])).toEqual({ etatsUnis: "0" });
-    expect(reponsesDe("fr", { ...jour, pays: new Map() }, ["france"])).toEqual({ france: "0" });
+  it("hold whole sentences, those that the pages of the site, the ministries, the countries and the territories say", () => {
+    const francais = reponsesDe("fr", jour, [...PHRASES_DU_JOUR]);
+    expect(lisible(francais?.sitesDesMinisteres)).toBe(
+      "L’annuaire de l’État rattache trois sites mesurés à un ministère ou à un service. Alpha SAS en sert deux, plus que tout autre exploitant. Le siège retenu est en France pour deux sites et hors de l’Union européenne pour un.",
+    );
+    // Out of the State's sites that answer, as the headline figure counts them: 30 + 12 + 4 + 1.
+    expect(lisible(francais?.paysEtatsUnis)).toBe(
+      "4 des 47 sites de l’État qui répondent ont un exploitant dont le siège retenu est aux États-Unis. Cet exploitant est Gamma Inc.",
+    );
+    expect(lisible(francais?.paysFrance)).toBe(
+      "42 des 47 sites de l’État qui répondent ont un exploitant dont le siège retenu est en France. Ces exploitants sont Alpha SAS (30 sites) et Beta SA (12).",
+    );
+    expect(lisible(francais?.collectivites)).toBe(
+      "En France, 200 sites de collectivités sont mesurés. Le siège retenu est en France pour 150 sites, dans le reste de l’Union européenne pour 15 et hors de l’Union pour 25 (12,5 %). Pour 8 autres, ce siège n’est pas connu : il manque l’exploitant ou sa maison mère. Les 2 restants ne répondent pas : le DNS, l’annuaire d’Internet, ne leur donne aucune adresse.",
+    );
+    const anglais = reponsesDe("en", jour, [...PHRASES_DU_JOUR]);
+    expect(lisible(anglais?.sitesDesMinisteres)).toMatch(
+      /^The state’s directory links three measured sites to a ministry or a government office\. Alpha SAS serves two of them, more than any other operator\. /,
+    );
+    expect(lisible(anglais?.paysEtatsUnis)).toMatch(
+      /^4 of the 47 French government sites that answer use an operator whose reference headquarters is in the United States\. /,
+    );
+    expect(lisible(anglais?.collectivites)).toMatch(
+      /^In France, 200 local authority sites are measured\. .+ and outside the EU for 25 \(12\.5%\)\. /,
+    );
   });
 
-  it("are missing, as a whole, when a file a figure needs does not read: the page is then an error", () => {
-    expect(reponsesDe("fr", { ...jour, chiffres: null }, ["auMoins"])).toBeNull();
-    expect(reponsesDe("fr", { ...jour, ministeres: null }, ["ministeres"])).toBeNull();
-    expect(reponsesDe("fr", { ...jour, exploitants: null }, ["exploitants"])).toBeNull();
-    expect(reponsesDe("fr", { ...jour, pays: null }, ["etatsUnis"])).toBeNull();
+  it("say the host of the tax site as its own page does, and that a day has no record of it, never a guess", () => {
+    const societeVue = { cle: "alpha", nom: "Alpha SAS", pays: "FR", paysRetenu: "FR", mere: "sommet" as const };
+    const site = {
+      domaine: SITE_DES_IMPOTS,
+      nomWeb: `www.${SITE_DES_IMPOTS}`,
+      web: {
+        etat: "ok",
+        exploitants: [
+          {
+            role: "hébergé par",
+            societe: { ...societeVue, nature: null },
+            preuve: "reseau",
+            niveau: "confirmé",
+            niveauSociete: "confirmé",
+          },
+        ],
+        horsUE: false,
+        controle: { resolveur: "Quad9", accord: true },
+        categorie: "France",
+        niveau: "confirmé",
+        cdn: [],
+        raison: null,
+      },
+    } as unknown as Exclude<LuDuJour["impots"], "non publié" | null | undefined>;
+    expect(lisible(reponsesDe("fr", { ...jour, impots: site }, ["impots"])?.impots)).toMatch(
+      /^impots\.gouv\.fr est hébergé par Alpha SAS, dont le siège est en France\. /,
+    );
+    expect(lisible(reponsesDe("en", { ...jour, impots: site }, ["impots"])?.impots)).toMatch(
+      /^impots\.gouv\.fr is hosted by Alpha SAS, headquartered in France\. /,
+    );
+    for (const langue of ["fr", "en"] as const) {
+      const phrase = reponsesDe(langue, jour, ["impots"])?.impots ?? "";
+      expect(phrase).toContain(SITE_DES_IMPOTS);
+      expect(phrase, langue).not.toMatch(/héberg|hosted/);
+    }
+  });
+
+  it("stay sentences when the day counts nothing: a country without a domain, no local authority's site yet", () => {
+    const ici = sitesDeLEtat.filter((s) => s.societe === "alpha");
+    const vide = reponsesDe("fr", { ...jour, sitesDeLEtat: ici, collectivites: "aucune" }, [...PHRASES_DU_JOUR]);
+    expect(vide?.paysFrance).toMatch(/\.$/);
+    expect(lisible(vide?.paysEtatsUnis)).toBe(
+      "Aucun des 30 sites de l’État qui répondent n’a un exploitant dont le siège retenu est aux États-Unis.",
+    );
+    expect(vide?.collectivites).toMatch(/^Aucun site n’est encore rattaché à une collectivité/);
+  });
+
+  it("are missing, as a whole, when a file one of them needs does not read: the page is then an error", () => {
+    const sansFichier: [Partial<LuDuJour>, Parameters<typeof reponsesDe>[2]][] = [
+      [{ chiffres: null }, ["auMoins"]],
+      [{ ministeres: null }, ["ministeres"]],
+      [{ sites: null }, ["sitesDesMinisteres"]],
+      [{ exploitants: null }, ["sitesDesMinisteres"]],
+      [{ exploitants: null }, ["paysEtatsUnis"]],
+      [{ sitesDeLEtat: null }, ["paysFrance"]],
+      [{ impots: null }, ["impots"]],
+      [{ collectivites: null }, ["collectivites"]],
+    ];
+    for (const [manque, cles] of sansFichier)
+      expect(reponsesDe("fr", { ...jour, ...manque }, ["jour", ...cles]), cles[0]).toBeNull();
     // A state that is not published gives no reference: the page says so, in its language, never an error.
     const sans = { ...jour, ouvertes: { ...ouvertes, citer: null } };
     expect(reponsesDe("fr", sans, ["reference"])).toEqual({
@@ -113,16 +221,19 @@ describe("the figures of the day (lib/donnees/reponses.ts)", () => {
       reference: "The reference to write appears once the day’s state is published.",
     });
     // A figure the page does not name is not needed.
-    expect(reponsesDe("fr", { date: "2026-12-04", ouvertes }, ["jour"])).toEqual({ jour: "04/12/2026" });
+    expect(reponsesDe("fr", { date: "2026-12-04", ouvertes }, ["jour"])).toEqual({
+      jour: "4\u00a0décembre\u00a02026",
+    });
   });
 
-  it("name the one file each comes from, and a page reads only the files it names", () => {
-    expect(Object.keys(FICHIER_DE).sort()).toEqual([...CLES_DONNEES].sort());
+  it("name the files each comes from, and a page reads only the files it names, once each", () => {
+    expect(Object.keys(FICHIERS_DE).sort()).toEqual([...CLES_DONNEES].sort());
     expect(fichiersDe([])).toEqual([]);
     expect(fichiersDe(["jour", "reference"])).toEqual([]);
-    expect(fichiersDe(["auMoins", "probable", "domaines", "ministeres"])).toEqual([
+    expect(fichiersDe(["auMoins", "probable", "domaines", "ministeres", "sitesDesMinisteres"])).toEqual([
       "agregats/chiffres.json",
       "index/ministeres.json",
+      "index/exploitants.json",
     ]);
   });
 });
@@ -161,7 +272,9 @@ describe("the pages of answers", () => {
     }
     expect(donneesDe(en.questionsFrequentes)).toEqual(donneesDe(fr.questionsFrequentes));
     expect(donneesDe(en.citer)).toEqual(donneesDe(fr.citer));
-    expect(donneesDe(fr.questionsFrequentes).length).toBeGreaterThan(8);
+    // Between them, the two pages name every key: none is kept that no page says.
+    const nommees = new Set([...donneesDe(fr.questionsFrequentes), ...donneesDe(fr.citer)]);
+    expect([...nommees].sort()).toEqual([...CLES_DONNEES].sort());
   });
 
   it("never write a figure of the day by hand: a percentage or a count of domains, companies or ministries", () => {
@@ -173,28 +286,53 @@ describe("the pages of answers", () => {
     }
   });
 
-  it("give each question its anchor, listed first, each link of the list leading to it", () => {
+  it("give each question its anchor, the same ones in both languages; the glossary closes the page", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      const [liste, ...suite] = page.sections;
-      // The glossary closes the page: a section of definitions, not a question.
-      expect(suite.at(-1)?.ancre).toBe("glossaire");
-      const questions = suite.slice(0, -1);
-      expect(liste?.ancre).toBe("questions");
+      expect(page.sections.at(-1)?.ancre).toBe("glossaire");
+      const questions = page.sections.slice(0, -1);
       const ancres = questions.map((s) => s.ancre);
       expect(new Set(ancres).size).toBe(ancres.length);
       expect(ancres.every((a) => typeof a === "string" && /^[a-z0-9-]+$/.test(a))).toBe(true);
-      const bloc = liste?.blocs[0];
-      expect(bloc !== undefined && "liste" in bloc ? bloc.liste.length : 0).toBe(questions.length);
-      const dedans = liensDe(page).filter((l) => l.startsWith(`${page.chemin}#`) && !l.endsWith("#glossaire"));
-      expect(dedans.map((l) => l.split("#")[1])).toEqual(ancres);
-      // Every question is a question, and a section has its own words.
+      expect(ancres).toEqual(fr.questionsFrequentes.sections.slice(0, -1).map((s) => s.ancre));
+      // Every question is a question.
       for (const q of questions) expect(q.titre, page.chemin).toMatch(/\?$/);
+    }
+  });
+
+  it("start with what people ask, and answer it in the first words with the day's data", () => {
+    for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
+      const debuts = page.sections.slice(0, 5).map((s) => {
+        const [bloc] = s.blocs;
+        const [segment] = bloc !== undefined && "paragraphe" in bloc ? bloc.paragraphe : [];
+        return segment !== undefined && typeof segment !== "string" && "donnee" in segment ? segment.donnee : segment;
+      });
+      expect(debuts, page.chemin).toEqual([
+        "impots",
+        "sitesDesMinisteres",
+        "paysEtatsUnis",
+        page === fr.questionsFrequentes ? "Au moins " : "At least ",
+        "paysFrance",
+      ]);
+    }
+  });
+
+  it("are written in short sentences: none over thirty words", () => {
+    for (const [nom, page] of PAGES.slice(0, 2)) {
+      const longues = page.sections
+        .slice(0, -1)
+        .flatMap((s) =>
+          s.blocs.flatMap((b) => ("paragraphe" in b ? [texte(b.paragraphe)] : b.liste.map((e) => texte(e)))),
+        )
+        .flatMap((p) => p.split(/(?<=[.?!])\s+(?=[A-ZÉÀ{])/))
+        .filter((p) => p.split(/\s+/).filter((m) => /[\p{L}\d]/u.test(m)).length > 30);
+      // The law itself is said in two sentences, word for word as a lawyer would check them (docs/juridique.md, § 1.11).
+      expect(longues, nom).toEqual([]);
     }
   });
 
   it("answer each question in a few sentences, with a link to the page that proves it", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      for (const section of page.sections.slice(1, -1)) {
+      for (const section of page.sections.slice(0, -1)) {
         const mots = section.blocs
           .flatMap((b) => ("paragraphe" in b ? [texte(b.paragraphe)] : b.liste.map((e) => texte(e))))
           .join(" ")
@@ -218,33 +356,36 @@ describe("the pages of answers", () => {
     }
   });
 
-  it("name a company or a public body, never a company alone, wherever the operators are meant", () => {
-    for (const page of [fr.questionsFrequentes, en.questionsFrequentes]) {
-      const titre = page.sections.map((x) => x.titre ?? "").find((t) => /sociétés|companies/.test(t)) ?? "";
-      expect(titre, page.chemin).toMatch(/organismes|public bodies/);
-    }
+  it("say that an operator is a company or a public body, never a company alone", () => {
+    expect(phrases(fr.questionsFrequentes).join("\n")).toContain(
+      "Un exploitant est la société, ou l’organisme public, qui tient le réseau où mène l’adresse du site.",
+    );
+    expect(phrases(en.questionsFrequentes).join("\n")).toContain("An operator is the company, or the public body,");
     // The advice on how to write a citation names both too.
     expect(phrases(fr.citer).join("\n")).toContain("une société ou un organisme dont le siège");
-    expect(phrases(en.citer).join("\n")).toContain("a company or a body whose headquarters");
+    expect(phrases(en.citer).join("\n")).toContain("a company or a body headquartered in");
   });
 
-  it("keep their descriptions at about 155 characters, and say the truth about the English X-rays", () => {
+  it("keep their descriptions at about 155 characters, and say the truth about the English profiles", () => {
     for (const page of [fr.questionsFrequentes, en.questionsFrequentes, fr.citer, en.citer]) {
       expect(page.description.length, page.chemin).toBeGreaterThanOrEqual(110);
       expect(page.description.length, page.chemin).toBeLessThanOrEqual(160);
     }
-    // In English, the X-ray exists for the « État » scope only (components/pages/Radiographie.tsx): the answer says so.
-    const anglaise = phrases(en.questionsFrequentes).find((p) => p.startsWith("Each domain in the")) ?? "";
-    expect(anglaise).toContain("in the ‘State’ scope has its X-ray in English (the others, in French only)");
+    // In English, the profile exists for the « État » scope only (components/pages/Radiographie.tsx): the answers say so.
+    const anglaises = phrases(en.questionsFrequentes).join("\n");
+    expect(anglaises).toContain("in English for French government sites, in French only for the others");
+    expect(anglaises).toContain("The profile of each site, in French, says which operator serves it");
   });
 
-  it("say that the SecNumCloud layer today never links a qualification to a company, and that « probable » is written too", () => {
-    expect(phrases(fr.questionsFrequentes).join("\n")).toContain("Aujourd’hui, les données publiées ne relient pas");
-    expect(phrases(en.questionsFrequentes).join("\n")).toContain("today the published data do not link");
-    expect(phrases(fr.questionsFrequentes).join("\n").replaceAll("\u00a0", " ")).toContain(
-      "« probable » quand une seule le dit",
-    );
-    expect(phrases(en.questionsFrequentes).join("\n")).toContain("“probable” when only one says so");
+  it("link no site to a qualified service, which the DNS does not show, and say what « probable » means too", () => {
+    const francais = phrases(fr.questionsFrequentes).join("\n").replaceAll("\u00a0", " ");
+    const anglais = phrases(en.questionsFrequentes).join("\n");
+    // A qualification is about a named service, never a company (docs/juridique.md).
+    expect(francais).toContain("Elle porte sur un service désigné, jamais sur toute une société.");
+    expect(francais).toContain("Le DNS ne montre pas quelle offre un site utilise");
+    expect(anglais).toContain("The DNS does not show which service a site uses");
+    expect(francais).toContain("Il est « probable » quand une seule le donne.");
+    expect(anglais).toMatch(/“probable” when only one (?:does|gives it)/);
   });
 
   it("have their own address, title and description, in both languages, listed in the footer and the site map", () => {

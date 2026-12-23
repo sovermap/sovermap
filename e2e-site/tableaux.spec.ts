@@ -52,7 +52,7 @@ for (const langue of ["fr", "en"] as const) {
       await expect(champ).toBeEnabled();
       // What is read can be searched: the words of an established seat keep its rows, and only them.
       const etablis = await page.locator("#societes-lignes .preuve-trouvee").count();
-      await saisir(champ, MOTS[langue].societes.preuveLigne.trouvee);
+      await saisir(champ, MOTS[langue].societes.preuve.trouvee);
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(etablis);
       await saisir(champ, "Hébergeur");
       await expect(page.locator("#societes-lignes > tr:not([hidden])")).toHaveCount(1);

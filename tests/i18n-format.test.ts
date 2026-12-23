@@ -5,7 +5,9 @@ import {
   dateEn,
   dateEnCourte,
   dateFr,
+  dateFrDite,
   formats,
+  heureFrDite,
   heureUtc,
   minutes,
   minutesEn,
@@ -52,7 +54,20 @@ describe("the English formats", () => {
     expect(formats("en").nombre(1435)).toBe("1,435");
     expect(formats("en").pourcent(7, 1)).toBe("7.0%");
     expect(formats("en").date("2026-11-21")).toBe(dateEn("2026-11-21"));
-    expect(formats("en").heureUtc("2026-11-21T21:18:08.728Z")).toBe("21:18");
+    expect(formats("en").heureDite("2026-11-21T21:18:08.728Z")).toBe("21:18");
+  });
+
+  it("writes in words the days and the small numbers of a sentence", () => {
+    expect(formats("fr").dateDite("2026-11-21")).toBe(`21${INSECABLE}novembre${INSECABLE}2026`);
+    expect(formats("fr").heureDite("2026-11-21T21:18:08.728Z")).toBe(`21${INSECABLE}h${INSECABLE}18`);
+    expect(formats("en").dateDite("2026-11-21")).toBe(dateEn("2026-11-21"));
+    for (const [langue, un, neuf] of [
+      ["fr", "un", "neuf"],
+      ["en", "one", "nine"],
+    ] as const) {
+      const { nombreDit, nombre: enChiffres } = formats(langue);
+      expect([1, 9, 10, 1435].map(nombreDit)).toEqual([un, neuf, "10", enChiffres(1435)]);
+    }
   });
 });
 
@@ -69,6 +84,22 @@ describe("the French formats", () => {
     expect(pourcent(1.11)).toBe(`1,11${FINE}%`);
     expect(pourcent(100, 0)).toBe(`100${FINE}%`);
     expect(minutes(189)).toBe(`189${FINE}min`);
+  });
+
+  it("writes the UTC day in full words for a sentence, with « 1er », and the hour as French says it", () => {
+    expect(dateFrDite("2026-11-21T23:59:59.000Z")).toBe(`21${INSECABLE}novembre${INSECABLE}2026`);
+    expect(dateFrDite("2027-01-01")).toBe(`1er${INSECABLE}janvier${INSECABLE}2027`);
+    expect(dateFrDite("2026-08-31")).toBe(`31${INSECABLE}août${INSECABLE}2026`);
+    expect(dateFrDite("hier")).toBe("");
+    expect(heureFrDite("2026-11-21T09:04:08.728Z")).toBe(`9${INSECABLE}h${INSECABLE}04`);
+    expect(heureFrDite("")).toBe("");
+    const intl = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    for (let t = Date.UTC(2026, 0, 2); t < Date.UTC(2028, 0, 1); t += 86_400_000) {
+      const d = new Date(t);
+      expect(dateFrDite(d.toISOString().slice(0, 10)).replace("1er ", `1${INSECABLE}`)).toBe(
+        intl.format(d).replace(/^1er/, "1").replace(/\s/g, INSECABLE),
+      );
+    }
   });
 
   it("writes the UTC day as 21/11/2026, and the UTC time, never an unreadable value", () => {
