@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import robots from "../app/robots";
 import {
   agentEntrainement,
   AS_META,
+  CHEMINS_HORS_PARCOURS,
   CHEMINS_INTERNES,
   CHEMINS_SANS_ENTRAINEMENT,
   CHEMINS_SANS_IA,
@@ -17,9 +18,44 @@ import {
   REFUS_DU_PARE_FEU_PAR_AGENT,
   REGLE_PARE_FEU_ENTRAINEMENT,
   refuseeParLePareFeu,
+  ROBOTS_A_LA_DEMANDE,
   ROBOTS_ASSISTANTS,
+  ROBOTS_D_APERCU,
   ROBOTS_ENTRAINEMENT,
+  ROBOTS_RECHERCHE_IA,
 } from "../lib/robots-ia";
+import { VUES } from "../lib/vues";
+import { ecartsRobots, lecteurDeRobots } from "../scripts/lib/robots-groupes";
+
+/** The day's index, made up: two sites of the State, one of them outside « .gouv.fr », and a town's; null: not published. */
+const jour = vi.hoisted(() => ({ domaines: null as unknown[] | null }));
+vi.mock("@/lib/donnees/lecture", () => ({
+  lecteur: {
+    fichier: async () =>
+      jour.domaines === null
+        ? { statut: "absent" }
+        : { statut: "ok", donnees: { domaines: jour.domaines }, date: "2026-12-02" },
+  },
+}));
+
+/** The sitemap of the State's radiographies of that day. */
+const PLAN = ["/radiographie/impots.gouv.fr", "/radiographie/musee.example"]
+  .flatMap((c) => [`<loc>https://sovermap.com${c}</loc>`, `<loc>https://sovermap.com/en${c}</loc>`])
+  .join("");
+
+/** robots.txt as Next.js writes it: a group a rule, its agents, what it allows, what it forbids. */
+async function robotsTxt(): Promise<string> {
+  const { rules, sitemap } = await robots();
+  const lignes = [rules]
+    .flat()
+    .flatMap((r) => [
+      ...[r.userAgent ?? "*"].flat().map((a) => `User-Agent: ${a}`),
+      ...[r.allow ?? []].flat().map((c) => `Allow: ${c}`),
+      ...[r.disallow ?? []].flat().map((c) => `Disallow: ${c}`),
+      "",
+    ]);
+  return [...lignes, `Sitemap: ${String(sitemap)}`].join("\n");
+}
 
 // The robots policy (C3-2, E.4): the robots that train AI models are kept out of the radiographies, by robots.txt and
 // by one rule of Vercel's firewall; no search engine and no assistant that reads a page for a person is ever refused.
@@ -318,48 +354,130 @@ describe("the training robots (lib/robots-ia.ts)", () => {
 });
 
 describe("robots.txt (app/robots.ts)", () => {
+  beforeEach(() => {
+    jour.domaines = [
+      ["impots.gouv.fr", 1],
+      ["musee.example", 1],
+      ["ville.example", 0],
+    ];
+    vi.stubEnv("SITE_PUBLIC", "open");
+    vi.stubEnv("SITE_INDEXING", "open");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sovermap.com");
+  });
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("forbids everything while indexing is closed", () => {
-    vi.stubEnv("SITE_PUBLIC", "open");
+  /** One page of each family that no index holds, and the views of the pages that one may hold. */
+  const HORS_INDEX = [
+    "/communes/35238-rennes",
+    "/groupements/243500139-rennes-metropole",
+    "/ministeres/comparer/ministere-a/ministere-b",
+    "/journal/2026-12-22",
+    "/radiographie/ville.example",
+    "/radiographie/ville.example?utm_source=lettre",
+    "/radiographie/impots.gouv.fr?mode=expert",
+    "/radiographie/impots.gouv.fr?utm_source=lettre&mode=expert",
+    "/radiographie/musee.example?mode=expert",
+    "/societes/ovh-sas?page=2",
+    "/societes/ovh-sas?perimetre=etat",
+    "/societes/ovh-sas?perimetre=etat&page=3",
+  ].flatMap((c) => [c, `/en${c}`]);
+  /** One page of each family that an index may hold. */
+  const A_L_INDEX = [
+    "/ministeres",
+    "/ministeres/ministere-a",
+    "/ministeres/comparer",
+    "/journal",
+    "/societes/ovh-sas",
+    "/societes/ovh-sas?utm_source=lettre",
+    // A key that only ends like one of the site's.
+    "/societes/ovh-sas?landing_page=1",
+    "/societes/ovh-sas?utm_source=lettre&landing_page=1",
+    "/radiographie/impots.gouv.fr",
+    "/radiographie/impots.gouv.fr/",
+    "/radiographie/impots.gouv.fr?utm_source=lettre",
+    "/radiographie/impots.gouv.fr?fbclid=1",
+    "/radiographie/musee.example",
+    "/radiographie-de-sovermap",
+    "/regions/53-bretagne",
+  ].flatMap((c) => [c, `/en${c}`]);
+
+  it("forbids everything while indexing is closed", async () => {
     vi.stubEnv("SITE_INDEXING", "");
-    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+    expect(await robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
   });
 
-  it("keeps the training robots out of the radiographies and of the legal notices, the assistants' robots out of the legal notices only, and lets every other robot in (G.4)", () => {
-    vi.stubEnv("SITE_PUBLIC", "open");
-    vi.stubEnv("SITE_INDEXING", "open");
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sovermap.com");
-    expect(robots()).toEqual({
-      rules: [
-        {
-          userAgent: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
-          disallow: [...CHEMINS_SANS_ENTRAINEMENT, "/mentions-legales", "/en/mentions-legales", ...CHEMINS_INTERNES],
-        },
-        {
-          userAgent: [...ROBOTS_ASSISTANTS],
-          disallow: ["/mentions-legales", "/en/mentions-legales", ...CHEMINS_INTERNES],
-        },
-        { userAgent: "*", allow: "/", disallow: [...CHEMINS_INTERNES] },
-      ],
-      sitemap: "https://sovermap.com/sitemap.xml",
-    });
-    expect(CHEMINS_SANS_ENTRAINEMENT).toEqual(["/radiographie/", "/en/radiographie/"]);
-    expect(CHEMINS_SANS_IA).toEqual(["/mentions-legales", "/en/mentions-legales"]);
-    // The internal addresses of the views and of the prepared pages (lib/vues.ts): the same folders, in both languages.
-    expect(CHEMINS_INTERNES).toEqual(["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"]);
-    // None of them is a public address, and none of them hides one: no public page starts with these folders.
-    for (const interne of CHEMINS_INTERNES) {
-      expect(CHEMINS_SANS_ENTRAINEMENT.some((c) => c.startsWith(interne) || interne.startsWith(c))).toBe(false);
+  it("closes to the search engines and to the assistants' searches the pages that no index holds, and no other", async () => {
+    const peutLire = lecteurDeRobots(await robotsTxt());
+    for (const robot of ["Googlebot", "bingbot", "Qwantbot", "un-robot-inconnu", ...ROBOTS_RECHERCHE_IA]) {
+      for (const page of HORS_INDEX) expect(peutLire(robot, page), `${robot} ${page}`).toBe(false);
+      for (const page of ["/", "/en", ...A_L_INDEX]) expect(peutLire(robot, page), `${robot} ${page}`).toBe(true);
     }
-    // An assistant's token is never a training token (the group that names a robot is the only one it reads), and the
-    // tokens are bounded: « Claude-User » is not « ClaudeBot ».
+  });
+
+  it("lets a robot that reads a page for a person, or for the link they share, read them all, but the legal notices", async () => {
+    const peutLire = lecteurDeRobots(await robotsTxt());
+    for (const robot of [...ROBOTS_A_LA_DEMANDE, ...ROBOTS_D_APERCU]) {
+      for (const page of [...HORS_INDEX, ...A_L_INDEX]) expect(peutLire(robot, page), `${robot} ${page}`).toBe(true);
+    }
+    for (const page of CHEMINS_SANS_IA) {
+      for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(peutLire(jeton, page)).toBe(false);
+      for (const jeton of [...ROBOTS_ASSISTANTS, ...ROBOTS_D_APERCU]) expect(peutLire(jeton, page)).toBe(false);
+      // The engines must read them to see that they are not to be indexed.
+      expect(peutLire("Googlebot", page)).toBe(true);
+    }
+  });
+
+  it("keeps the training robots out of every radiography, the State's included", async () => {
+    const peutLire = lecteurDeRobots(await robotsTxt());
+    for (const { jeton } of ROBOTS_ENTRAINEMENT) {
+      for (const page of ["/radiographie/impots.gouv.fr", "/en/radiographie/musee.example", "/communes/35238-rennes"])
+        expect(peutLire(jeton, page), `${jeton} ${page}`).toBe(false);
+      expect(peutLire(jeton, "/methode")).toBe(true);
+    }
+  });
+
+  it("knows its limit: a site of the State outside « .gouv.fr » is open at its exact address only", async () => {
+    const peutLire = lecteurDeRobots(await robotsTxt());
+    for (const suite of ["?utm_source=lettre", "/"]) {
+      expect(peutLire("Googlebot", `/radiographie/musee.example${suite}`)).toBe(false);
+      expect(peutLire("ChatGPT-User", `/radiographie/musee.example${suite}`)).toBe(true);
+    }
+  });
+
+  it("closes no radiography to the engines when the day has no index of the domains, and probe:prod sees it", async () => {
+    jour.domaines = null;
+    const texte = await robotsTxt();
+    const peutLire = lecteurDeRobots(texte);
+    for (const page of [
+      "/radiographie/musee.example",
+      "/en/radiographie/impots.gouv.fr",
+      "/radiographie/ville.example",
+    ])
+      expect(peutLire("Googlebot", page), page).toBe(true);
+    expect(peutLire("GPTBot", "/radiographie/musee.example")).toBe(false);
+    expect(peutLire("Googlebot", "/communes/35238-rennes")).toBe(false);
+    expect(ecartsRobots(texte, PLAN)).toContain("robots.txt n'écarte pas les robots de /radiographie/");
+  });
+
+  it("closes the internal addresses to all, and names every key of a view (lib/vues.ts)", async () => {
+    const peutLire = lecteurDeRobots(await robotsTxt());
+    expect(CHEMINS_INTERNES).toEqual(["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"]);
+    for (const robot of ["Googlebot", ...ROBOTS_ASSISTANTS, ...ROBOTS_ENTRAINEMENT.map((r) => r.jeton)]) {
+      for (const interne of CHEMINS_INTERNES) expect(peutLire(robot, `${interne}societes/ovh-sas`)).toBe(false);
+    }
+    const cles = [...new Set(VUES.flatMap((v) => v.cles))].flatMap((cle) => [`/*?${cle}=`, `/*?*&${cle}=`]).sort();
+    expect(CHEMINS_HORS_PARCOURS.filter((c) => c.includes("?")).sort()).toEqual(cles);
+  });
+
+  it("follows the policy that probe:prod reads in production, and gives the sitemap", async () => {
+    const texte = await robotsTxt();
+    expect(ecartsRobots(texte, PLAN)).toEqual([]);
+    expect(texte).toContain("Sitemap: https://sovermap.com/sitemap.xml");
+    // An assistant's token is never a training token: a robot reads the one group that names it.
     const entrainement = new Set(ROBOTS_ENTRAINEMENT.map((r) => r.jeton.toLowerCase()));
     for (const jeton of ROBOTS_ASSISTANTS) expect(entrainement.has(jeton.toLowerCase())).toBe(false);
-    expect(ROBOTS_ASSISTANTS).toContain("OAI-SearchBot");
-    expect(ROBOTS_ASSISTANTS).toContain("Claude-SearchBot");
   });
 
   it("names the legal notices nowhere in llms.txt (G.4)", async () => {

@@ -31,28 +31,47 @@ export const ROBOTS_ENTRAINEMENT: readonly RobotEntrainement[] = [
 ];
 
 /**
- * The robots of the AI assistants: they index for an assistant's search or read a page because a person asked
- * (« OAI-SearchBot », « ChatGPT-User »…). Welcome everywhere but on the legal notices. Each token
- * is written as its company writes it: OpenAI (https://developers.openai.com/api/docs/bots), Anthropic (support.claude.com,
- * « Does Anthropic crawl data from the web »), Perplexity (https://docs.perplexity.ai/guides/bots), all three read on
- * 04/12/2026; Amazon, Meta and Mistral AI, read on 29/11/2026; « Claude-Agent » (Anthropic) and « DuckAssistBot »
- * (DuckDuckGo: it « is not used in any way to train AI models »), read on 10/12/2026 (docs/referencement.md, « Les robots »).
+ * The robots of the AI assistants, each token written as its company writes it: OpenAI
+ * (https://developers.openai.com/api/docs/bots), Anthropic (support.claude.com, « Does Anthropic crawl data from the
+ * web »), Perplexity (https://docs.perplexity.ai/guides/bots), all three read on 04/12/2026; Amazon, Meta and Mistral AI,
+ * read on 29/11/2026; « Claude-Agent » (Anthropic) and « DuckAssistBot » (DuckDuckGo: it « is not used in any way to
+ * train AI models »), read on 10/12/2026 (docs/referencement.md, « Les robots »). Two kinds:
+ * - those that gather the site's pages for an assistant's search: they read what a search engine reads;
+ * - those that read one page because a person has just asked for it: they read everything, as that person could.
+ * Neither reads the legal notices.
  */
-export const ROBOTS_ASSISTANTS: readonly string[] = [
+export const ROBOTS_RECHERCHE_IA: readonly string[] = [
   "OAI-SearchBot",
-  "ChatGPT-User",
   "Claude-SearchBot",
+  "PerplexityBot",
+  "Amzn-SearchBot",
+  "meta-webindexer",
+  "MistralAI-Index",
+];
+export const ROBOTS_A_LA_DEMANDE: readonly string[] = [
+  "ChatGPT-User",
   "Claude-User",
   "Claude-Agent",
-  "PerplexityBot",
   "Perplexity-User",
-  "Amzn-SearchBot",
   "Amzn-User",
-  "meta-webindexer",
   "meta-externalfetcher",
   "MistralAI-User",
-  "MistralAI-Index",
   "DuckAssistBot",
+];
+export const ROBOTS_ASSISTANTS: readonly string[] = [...ROBOTS_RECHERCHE_IA, ...ROBOTS_A_LA_DEMANDE];
+
+/**
+ * The robots that prepare the preview of a link a person has just shared (its title, its sentence, its picture): they
+ * read that one page, and none for an index. Meta's is written as its page writes it
+ * (https://developers.facebook.com/docs/sharing/webmasters/web-crawlers, read on 23/12/2026); the others, as their
+ * requests name them: no page of their companies could be read that day. Slack's does not read robots.txt, its page says.
+ */
+export const ROBOTS_D_APERCU: readonly string[] = [
+  "facebookexternalhit",
+  "Twitterbot",
+  "LinkedInBot",
+  "Discordbot",
+  "TelegramBot",
 ];
 
 /**
@@ -69,20 +88,84 @@ export const CHEMINS_SANS_IA: readonly string[] = ["/mentions-legales", "/en/men
  */
 export const CHEMINS_INTERNES: readonly string[] = ["/vues/", "/preparees/", "/en/vues/", "/en/preparees/"];
 
-/** The policy of robots.txt, group by group: the tokens of a group, and the paths its robots never read. */
-export const POLITIQUE_ROBOTS: readonly { jetons: readonly string[]; chemins: readonly string[] }[] = [
-  {
-    jetons: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
-    chemins: ["/radiographie/", "/en/radiographie/", ...CHEMINS_SANS_IA, ...CHEMINS_INTERNES],
-  },
-  { jetons: ROBOTS_ASSISTANTS, chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
+/**
+ * The rules that aim at a key of the query, the first one or a later one, and at no key that only ends like it
+ * (« landing_page » is not « page »); « * » is any run of characters, « ? » is itself (RFC 9309, § 2.2.3).
+ */
+const adressesAvecCle = (debut: string, cle: string): string[] => [`${debut}?${cle}=`, `${debut}?*&${cle}=`];
+
+/**
+ * The families of pages that no index holds and that a robot which gathers pages has no use for: the communes, the
+ * groups of communes, the pairs of ministries, the days of the journal; then the views of a page that a key of its
+ * address asks for (lib/vues.ts, VUES). Tens of thousands of pages on a few patterns, most of them computed when they are
+ * asked for: a robot that reads them spends its visit, and the site's computing time, on pages it must then forget. All
+ * are « noindex » since the first day, but for the Expert view of a radiography of the State, which names the simple view
+ * as its canonical address. A page closed here is no longer read, so neither its « noindex » nor its canonical address
+ * is: a family enters this list only when no index holds a page of it (docs/referencement.md, § 3).
+ */
+export const CHEMINS_HORS_PARCOURS: readonly string[] = [
+  ...["/communes/", "/groupements/", "/ministeres/comparer/", "/journal/2"].flatMap((c) => [c, `/en${c}`]),
+  ...["mode", "perimetre", "page"].flatMap((cle) => adressesAvecCle("/*", cle)),
 ];
 
 /**
- * The pages training robots never read: the radiographies, in French and in English (plan K);
- * « /radiographie-de-sovermap » is another page.
+ * The radiographies, in French and in English; « /radiographie-de-sovermap » is another page. The training robots read
+ * none of them.
  */
 export const CHEMINS_SANS_ENTRAINEMENT: readonly string[] = ["/radiographie/", "/en/radiographie/"];
+
+/**
+ * What the robots that gather pages may read of the radiographies: those of the State's sites, the only ones ever offered
+ * to an index. Those that end in « .gouv.fr » by a few patterns, which also hold for the address that a link carries with
+ * a key of its own (« ?utm_source=… ») or a last slash; each of the others by its name, one line for both languages, for
+ * its exact address only (the longest rule wins: RFC 9309, § 2.2.2). That line also holds for the page's internal
+ * addresses (CHEMINS_INTERNES), which answer a redirect to it. `autres`: the State's domains of the day that do not end
+ * in « .gouv.fr ».
+ */
+export const radiographiesPermises = (autres: readonly string[]): string[] => [
+  ...CHEMINS_SANS_ENTRAINEMENT.flatMap((c) => ["$", "/$", "?"].map((fin) => `${c}*.gouv.fr${fin}`)),
+  ...[...autres].sort().map((domaine) => `/*radiographie/${domaine}$`),
+];
+
+/** The Expert view of those that end in « .gouv.fr »: longer rules than the ones that let their query through. */
+const VUES_EXPERT_DE_L_ETAT: readonly string[] = CHEMINS_SANS_ENTRAINEMENT.flatMap((c) =>
+  adressesAvecCle(`${c}*.gouv.fr`, "mode"),
+);
+
+/**
+ * The policy of robots.txt for the robots it names, group by group: the tokens of a group, and the paths its robots never
+ * read. `etat`: the group reads the State's radiographies (radiographiesPermises), and no other.
+ */
+export const POLITIQUE_ROBOTS: readonly {
+  jetons: readonly string[];
+  chemins: readonly string[];
+  etat?: true;
+}[] = [
+  {
+    jetons: ROBOTS_ENTRAINEMENT.map((r) => r.jeton),
+    chemins: [...CHEMINS_SANS_ENTRAINEMENT, ...CHEMINS_HORS_PARCOURS, ...CHEMINS_SANS_IA, ...CHEMINS_INTERNES],
+  },
+  {
+    jetons: ROBOTS_RECHERCHE_IA,
+    chemins: [
+      ...CHEMINS_SANS_ENTRAINEMENT,
+      ...VUES_EXPERT_DE_L_ETAT,
+      ...CHEMINS_HORS_PARCOURS,
+      ...CHEMINS_SANS_IA,
+      ...CHEMINS_INTERNES,
+    ],
+    etat: true,
+  },
+  { jetons: [...ROBOTS_A_LA_DEMANDE, ...ROBOTS_D_APERCU], chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
+];
+
+/** Any other robot, the search engines first: the same as an assistant's search, and the legal notices, to read their « noindex ». */
+export const CHEMINS_FERMES_A_TOUS: readonly string[] = [
+  ...CHEMINS_SANS_ENTRAINEMENT,
+  ...VUES_EXPERT_DE_L_ETAT,
+  ...CHEMINS_HORS_PARCOURS,
+  ...CHEMINS_INTERNES,
+];
 
 /**
  * The pattern of the training robots' user agents, each token bounded (neither a letter, a digit nor a hyphen on either

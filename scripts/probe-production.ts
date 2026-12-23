@@ -22,19 +22,14 @@ import { ANCIENNES_ADRESSES } from "../lib/anciennes-adresses";
 import { LANGUES, chemin } from "../lib/i18n/langue";
 import { ADRESSES_PORTE } from "../lib/porte";
 import { lireIndexCommunes } from "../lib/territoires-recherche";
-import {
-  PASSAGES_DU_PARE_FEU,
-  POLITIQUE_ROBOTS,
-  REFUS_DU_PARE_FEU,
-  REFUS_DU_PARE_FEU_PAR_AGENT,
-} from "../lib/robots-ia";
+import { PASSAGES_DU_PARE_FEU, REFUS_DU_PARE_FEU, REFUS_DU_PARE_FEU_PAR_AGENT } from "../lib/robots-ia";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
 import { hsts } from "../lib/security/headers";
 import { ecartPareFeu, ecartPassage, ecartsPorte } from "./lib/porte-controle";
 import { ecartPageFusionnee, ecartRedirection } from "./lib/redirections";
 import { ecartsMentions, MENTIONS } from "./lib/mentions-controle";
 import { ecartsReponses, PAGES_DE_REPONSES } from "./lib/reponses-controle";
-import { ecartsPolitiqueRobotsIA } from "./lib/robots-groupes";
+import { ecartsRobots } from "./lib/robots-groupes";
 
 const { values } = parseArgs({
   options: {
@@ -174,11 +169,11 @@ async function main() {
     const sitemap = await get(`${origin}/sitemap.xml`);
     if (/<url>|<sitemap>/i.test(sitemap.text)) problems.push("le plan du site n'est pas vide");
   } else {
-    // The robots policy (C3-2): the training robots kept out of the radiographies, every other robot let in. A robot
-    // reads only the group that names it: each rule is checked in its own group.
+    // The robots policy (lib/robots-ia.ts), each rule in its own group, and the pages an index may hold open to the engines.
     const robots = await get(`${origin}/robots.txt`);
     if (robots.status !== 200) problems.push(`robots.txt répond ${robots.status}`);
-    problems.push(...ecartsPolitiqueRobotsIA(robots.text, POLITIQUE_ROBOTS));
+    const plan = await get(`${origin}/plans/radiographies.xml`);
+    problems.push(...ecartsRobots(robots.text, plan.text));
   }
 
   // 4. The closed production door, at every address of its list.

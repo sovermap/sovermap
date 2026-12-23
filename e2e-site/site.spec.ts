@@ -8,7 +8,7 @@ import { donneesOuvertes } from "../lib/i18n/fr-donnees";
 import { erreur } from "../lib/i18n/fr-erreur";
 import { citer, PAGES_DE_TEXTE, questionsFrequentes } from "../lib/i18n/fr-textes";
 import { CHEMIN_CLE_INDEXNOW, CLE_INDEXNOW } from "../lib/indexnow";
-import { CHEMINS_INTERNES, ROBOTS_ENTRAINEMENT } from "../lib/robots-ia";
+import { ecartsRobots, lecteurDeRobots } from "../scripts/lib/robots-groupes";
 import { attendrePlaques } from "./plaques";
 import { PAGES } from "./pages";
 import { saisir, telephone } from "./appareil";
@@ -231,23 +231,34 @@ test("plans du site : un index de deux sous-plans, qui ne listent que les pages 
 
 // The Sitemap line needs the site's configured address (NEXT_PUBLIC_SITE_URL), which this build has not: the unit test
 // of app/robots.ts checks it (tests/robots-ia.test.ts).
-test("robots.txt : les robots d'entraînement hors des radiographies, tous les autres admis", async ({ request }) => {
+test("robots.txt : les moteurs lisent chaque page des plans, et aucune des familles hors de l'index", async ({
+  request,
+}) => {
   const reponse = await request.get("/robots.txt");
   expect(reponse.status()).toBe(200);
   const texte = await reponse.text();
-  // One group for the training robots (lib/robots-ia.ts), then one for every other robot.
-  const groupes = texte.trim().split(/\n\s*\n/);
-  const entrainement = groupes.find((g) => /^User-Agent: GPTBot$/im.test(g)) ?? "";
-  for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(entrainement).toMatch(new RegExp(`^User-Agent: ${jeton}$`, "im"));
-  expect(entrainement).toMatch(/^Disallow: \/radiographie\/$/m);
-  expect(entrainement).toMatch(/^Disallow: \/en\/radiographie\/$/m);
-  expect(entrainement).not.toMatch(/^Disallow: \/$/m);
-  const tous = groupes.find((g) => /^User-Agent: \*$/im.test(g)) ?? "";
-  expect(tous).toMatch(/^Allow: \/$/m);
-  // Every other robot is kept out of the internal addresses only (they redirect to the public ones), and of nothing else.
-  expect(tous.match(/^Disallow:.*$/gm)).toEqual(CHEMINS_INTERNES.map((chemin) => `Disallow: ${chemin}`));
-  expect(entrainement).toContain("Disallow: /vues/");
-  expect(entrainement).toContain("Disallow: /en/preparees/");
+  expect(ecartsRobots(texte, await (await request.get("/plans/radiographies.xml")).text())).toEqual([]);
+  const peutLire = lecteurDeRobots(texte);
+  const adresses = (
+    await Promise.all(["/plans/pages.xml", "/plans/radiographies.xml"].map(async (p) => (await request.get(p)).text()))
+  ).flatMap((plan) => [...plan.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1] || "/"));
+  expect(adresses.length).toBeGreaterThan(50);
+  for (const robot of ["Googlebot", "bingbot", "OAI-SearchBot"]) {
+    expect(
+      adresses.filter((a) => !peutLire(robot, a)),
+      robot,
+    ).toEqual([]);
+    for (const ferme of [
+      "/radiographie/mairie.example",
+      "/radiographie/relais.gouv.fr?mode=expert",
+      "/societes/hebergeur-fr?page=2",
+      "/communes/35238-rennes",
+      "/en/journal/2026-11-22",
+    ])
+      expect(peutLire(robot, ferme), `${robot} ${ferme}`).toBe(false);
+  }
+  expect(peutLire("GPTBot", "/radiographie/relais.gouv.fr")).toBe(false);
+  expect(peutLire("ChatGPT-User", "/communes/35238-rennes")).toBe(true);
 });
 
 test("petits fichiers : security.txt, llms.txt et la clé IndexNow répondent, chacun en texte brut", async ({

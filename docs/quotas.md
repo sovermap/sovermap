@@ -39,6 +39,8 @@ Les listes, les textes, les ministères, les pays, le journal, les fichiers (pla
 
 Les autres pages sont calculées à leur première visite, puis gardées par le CDN jusqu'au déploiement suivant (`lib/cache.ts`, `lib/vues.ts`), comme avant :
 
+**Depuis le 23/12/2026, `robots.txt` ferme ces pages aux robots qui rassemblent des pages** (moteurs, recherche des assistants, entraînement), sauf les Radiographies des sites de l'État : aucune n'est dans un index, et la plus grande part de leurs visites venait de robots (`docs/referencement.md` § 3 et § 6). Un lecteur, et un assistant qui lit pour une personne, les ouvrent comme avant.
+
 | Adresse (et sa version anglaise) | Pourquoi elle reste à la demande |
 |---|---|
 | `/radiographie/[domaine]` pour tout domaine qui ne finit pas par `.gouv.fr` : les 39 774 domaines hors de l'État, et 754 domaines de l'État (académies, services sous un autre nom) | les 39 774 domaines hors de l'État portent `noindex` : aucun moteur ne doit les garder, les préparer ferait plus de 6 Go par déploiement pour rien ; les 754 de l'État, indexables, restent à la demande parce qu'une route qui prépare une partie de ses valeurs et calcule les autres écrit chacune dans le cache durable de la régénération incrémentale, qui se compte à l'écriture (200 000 par mois sur l'offre Hobby) |
