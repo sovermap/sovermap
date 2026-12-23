@@ -3,11 +3,14 @@
 // close to a gigabyte of the storage (docs/quotas.md). When that file is the only one that changed since the pages
 // served, and the pages would read the same from the new one, the workflow « Déploiement » deploys nothing.
 //
-// What the Quality page reads of the file (lib/donnees/historique.ts, lireRejeu and serieAvecRejeu): its method and
-// referentials, its days, and, of its excluded days, only two facts: is there one before the first day shown, is there
-// one after it. The first day shown is never later than the first replayed day (F below). Any doubt is a deployment.
+// What the Quality page reads of the file (lib/donnees/historique.ts, lireRejeu and serieAvecRejeu): its rules (method,
+// referentials, links raised by the providers' files), its days, and, of its excluded days, only two facts: is there one
+// before the first day shown, is there one after it. The first day shown is never later than the first replayed day (F
+// below). The day of the collection that the pages serve is always the measured one, never the replayed one: the replay
+// adds it to its days every afternoon, and nothing on the page moves. Any doubt is a deployment.
 //
-// Usage: node scripts/deploiement/rejeu-visible.mjs <served.json> <new.json> → exit 0 : nothing visible changes ; 1 : deploy.
+// Usage: node scripts/deploiement/rejeu-visible.mjs <served.json> <new.json> [<day served, YYYY-MM-DD>]
+//        → exit 0 : nothing visible changes ; 1 : deploy.
 // Plain Node.js, no package, no network: the workflow runs it in a job that holds no secret.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -43,17 +46,21 @@ export function joursExclus(fichier) {
  * True when the pages read the same from the new replay as from the served one.
  * @param {unknown} servi the file the served pages were built from
  * @param {unknown} nouveau the file of the data branch now
+ * @param {string} [jourServi] the day of the collection that the served pages show: measured, so its replay is not read
  */
-export function sansEffetVisible(servi, nouveau) {
+export function sansEffetVisible(servi, nouveau, jourServi) {
   if (!estObjet(servi) || !estObjet(nouveau)) return false;
   if (!Array.isArray(servi.jours) || !Array.isArray(nouveau.jours)) return false;
   // What is drawn from the file: its rules and its days, to the letter.
   if (canon(servi.methode) !== canon(nouveau.methode)) return false;
   if (canon(servi.referentiels) !== canon(nouveau.referentiels)) return false;
-  if (canon(servi.jours) !== canon(nouveau.jours)) return false;
+  if (canon(servi.fournisseurs) !== canon(nouveau.fournisseurs)) return false;
+  const lus = (fichier) => fichier.jours.filter((j) => !estJour(jourServi) || !estObjet(j) || j.date !== jourServi);
+  const joursLus = lus(nouveau);
+  if (canon(lus(servi)) !== canon(joursLus)) return false;
   // The first replayed day: the first day shown is this one or an earlier measured one, never a later one.
-  const jours = nouveau.jours.flatMap((j) => (estObjet(j) && estJour(j.date) ? [j.date] : []));
-  if (jours.length === 0 || jours.length !== nouveau.jours.length) return false;
+  const jours = joursLus.flatMap((j) => (estObjet(j) && estJour(j.date) ? [j.date] : []));
+  if (jours.length === 0 || jours.length !== joursLus.length) return false;
   const premier = [...jours].sort()[0];
   if (premier === undefined) return false;
   const [avant, apres] = [joursExclus(servi), joursExclus(nouveau)];
@@ -80,12 +87,12 @@ function lire(chemin) {
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [servi, nouveau] = process.argv.slice(2);
+  const [servi, nouveau, jourServi] = process.argv.slice(2);
   if (servi === undefined || nouveau === undefined) {
-    console.error("usage : node scripts/deploiement/rejeu-visible.mjs <servi.json> <nouveau.json>");
+    console.error("usage : node scripts/deploiement/rejeu-visible.mjs <servi.json> <nouveau.json> [<jour servi>]");
     process.exit(1);
   }
-  const sans = sansEffetVisible(lire(servi), lire(nouveau));
+  const sans = sansEffetVisible(lire(servi), lire(nouveau), jourServi);
   console.log(sans ? "rejeu : rien de visible ne change" : "rejeu : le visiteur lirait autre chose, ou le doute reste");
   process.exit(sans ? 0 : 1);
 }

@@ -120,6 +120,10 @@ export type RegleDuJour = { cdn: string; as: string; societes: string; methode: 
 
 const chaine = (v: unknown): string | null => (typeof v === "string" && v.length > 0 && v.length <= 40 ? v : null);
 
+/** One link raised by a provider's file, as a state writes it: the number of the AS, then the name of the file. */
+export const LIEN_RELEVE = /^([1-9]\d{0,9}):([a-z0-9][a-z0-9-]{0,39})$/;
+const estLienReleve = (v: unknown): v is string => typeof v === "string" && LIEN_RELEVE.test(v);
+
 /** The rules of a published state (etat.json, `versions.regles`), or null when it does not say them all. */
 export function reglesDeLEtat(brut: unknown): RegleDuJour | null {
   const v = typeof brut === "object" && brut !== null ? (brut as { versions?: unknown }).versions : undefined;
@@ -132,7 +136,8 @@ function reglesLues(r: unknown): RegleDuJour | null {
   const o = r as Record<string, unknown>;
   const [cdn, as, societes, methode] = [chaine(o["cdn"]), chaine(o["as"]), chaine(o["societes"]), chaine(o["methode"])];
   const brut = o["fournisseurs"] ?? [];
-  const fournisseurs = Array.isArray(brut) && brut.length <= 10_000 && brut.every((m) => chaine(m) !== null) ? (brut as string[]).toSorted() : null;
+  const fournisseurs =
+    Array.isArray(brut) && brut.length <= 10_000 && brut.every(estLienReleve) ? brut.toSorted() : null;
   if (cdn === null || as === null || societes === null || methode === null || fournisseurs === null) return null;
   return { cdn, as, societes, methode, fournisseurs };
 }

@@ -142,7 +142,7 @@ jobs:
               for ref in "$donnees" "$revision"; do
                 gh api "repos/$DEPOT/contents/rejeu/historique-rejoue.json?ref=$ref" --jq .content 2> /dev/null | base64 -d > "$RUNNER_TEMP/rejeu-$ref.json" || true
               done
-              if node scripts/deploiement/rejeu-visible.mjs "$RUNNER_TEMP/rejeu-$donnees.json" "$RUNNER_TEMP/rejeu-$revision.json"; then rejeu_seul=true; fi
+              if node scripts/deploiement/rejeu-visible.mjs "$RUNNER_TEMP/rejeu-$donnees.json" "$RUNNER_TEMP/rejeu-$revision.json" "${collecte:0:10}"; then rejeu_seul=true; fi
             fi
           fi
           if [ "$servi" != "${TETE:0:7}" ]; then

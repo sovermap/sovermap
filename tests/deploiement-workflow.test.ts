@@ -201,7 +201,10 @@ describe("the production's workflow", () => {
     // Only when that file alone changed, on a descendant of the served data, in less than a page of files.
     expect(decider).toContain(".behind_by == 0 and (.files | length) < 300");
     expect(decider).toContain('[ "$fichiers" = "rejeu/historique-rejoue.json" ]');
-    expect(decider).toContain("node scripts/deploiement/rejeu-visible.mjs");
+    // The day of the collection the pages serve goes with the two files: its replay is not read (a measured day wins).
+    expect(decider).toContain(
+      'node scripts/deploiement/rejeu-visible.mjs "$RUNNER_TEMP/rejeu-$donnees.json" "$RUNNER_TEMP/rejeu-$revision.json" "${collecte:0:10}"',
+    );
     // The new data are skipped for that reason alone: the version of main and the late data still deploy.
     expect(decider).toMatch(/elif \[ "\$rejeu_seul" != "true" \] && \[ -n "\$collecte" \]/);
     expect(decider.indexOf('if [ "$servi" != "${TETE:0:7}" ]; then')).toBeLessThan(

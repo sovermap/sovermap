@@ -152,8 +152,9 @@ const leves =
     ? { inexpliquee: "liste illisible" }
     : avecLiensReleves(tablesDAujourdhui.tableAs, fournisseurs, String(etatDuBout.date));
 if (fournisseurs === null || "inexpliquee" in leves) {
+  // An annotation of the run (« ::warning:: »): this stop would otherwise last unseen.
   console.log(
-    `un lien relevé du dernier état publié ne s'explique pas (${"inexpliquee" in leves ? leves.inexpliquee : ""}) : rien n'est rejoué avant la prochaine collecte`,
+    `::warning::un lien relevé du dernier état publié ne s'explique pas (${"inexpliquee" in leves ? leves.inexpliquee : ""}) : rien n'est rejoué avant la prochaine collecte`,
   );
   if (o.tmp === undefined) rmSync(racine, { recursive: true, force: true });
   process.exit(0);

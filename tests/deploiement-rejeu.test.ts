@@ -15,9 +15,10 @@ const jour = (date: string) => ({
 });
 const exclus = (...dates: string[]) => dates.map((date) => ({ date, raison: "0 nom ambigu, 1 incohérent" }));
 const fichier = (jours: string[], ex: string[], plus: Record<string, unknown> = {}) => ({
-  version: 1,
+  version: 2,
   methode: "0.7",
   referentiels: { cdn: "a", as: "b", societes: "c" },
+  fournisseurs: ["64496:plages-exemple"],
   jours: jours.map(jour),
   exclus: exclus(...ex),
   somme: "x",
@@ -32,6 +33,16 @@ describe("a replay that changes nothing visible", () => {
       somme: "y",
     });
     expect(sansEffetVisible(servi, nouveau)).toBe(true);
+  });
+
+  it("is the daily one too when every day replays: the day the pages serve is measured, so its replay is not read", () => {
+    const servi = fichier(JOURS, ["2026-11-21"]);
+    const nouveau = fichier([...JOURS, "2026-12-14"], ["2026-11-21"], { somme: "y" });
+    expect(sansEffetVisible(servi, nouveau, "2026-12-14")).toBe(true);
+    // Its figure moves in the replay (a new rule, a new link): the page keeps showing the measured one.
+    const [avant, apres] = [fichier([...JOURS, "2026-12-14"], []), fichier([...JOURS, "2026-12-14"], [])];
+    (apres.jours[3] as { chiffreTitre: { auMoinsPourcent: number } }).chiffreTitre.auMoinsPourcent = 41;
+    expect(sansEffetVisible(avant, apres, "2026-12-14")).toBe(true);
   });
 
   it("does not depend on the order of the keys", () => {
@@ -60,6 +71,24 @@ describe("a replay that a visitor could read differently", () => {
         fichier(JOURS, ["2026-11-21", "2026-12-20"], { referentiels: { cdn: "a2", as: "b", societes: "c" } }),
       ),
     ).toBe(false);
+  });
+
+  it("changes another day than the one the pages serve, or a day while the one served is unknown", () => {
+    const nouveau = fichier([...JOURS, "2026-12-14"], ["2026-11-21", "2026-12-20"]);
+    for (const jourServi of [undefined, "", "2026-12-15", "2026-02-30", "2026-12-14T05:00"])
+      expect(sansEffetVisible(servi, nouveau, jourServi)).toBe(false);
+    const deux = fichier([...JOURS, "2026-12-14", "2026-12-15"], ["2026-11-21", "2026-12-20"]);
+    expect(sansEffetVisible(servi, deux, "2026-12-15")).toBe(false);
+    // Nothing left to compare once the served day is out: doubt.
+    expect(sansEffetVisible(fichier(["2026-12-14"], []), fichier(["2026-12-14"], []), "2026-12-14")).toBe(false);
+  });
+
+  it("changes the links raised by the providers' files: the page then uses the replay, or stops using it", () => {
+    for (const fournisseurs of [[], undefined, ["64496:plages-exemple", "64500:plages-autre"]]) {
+      const autre = fichier(JOURS, ["2026-11-21", "2026-12-20"], { fournisseurs });
+      expect(sansEffetVisible(servi, autre)).toBe(false);
+      expect(sansEffetVisible(autre, servi)).toBe(false);
+    }
   });
 
   it("adds an excluded day before every other one, which can say « days before are left out » for the first time", () => {
@@ -110,15 +139,19 @@ describe("the command", () => {
     const a = ecrire("a.json", fichier(JOURS, ["2026-11-21", "2026-12-20"]));
     const b = ecrire("b.json", fichier(JOURS, ["2026-11-21", "2026-12-20", "2026-12-21"]));
     const c = ecrire("c.json", fichier(JOURS.slice(1), ["2026-11-21", "2026-12-20"]));
+    const d = ecrire("d.json", fichier([...JOURS, "2026-12-14"], ["2026-11-21", "2026-12-20"]));
     const casse = ecrire("casse.json", "{ pas du json");
     try {
       expect(lancer(a, b).status).toBe(0);
       expect(lancer(a, c).status).toBe(1);
+      expect(lancer(a, d).status).toBe(1);
+      expect(lancer(a, d, "").status).toBe(1);
+      expect(lancer(a, d, "2026-12-14").status).toBe(0);
       expect(lancer(a, casse).status).toBe(1);
       expect(lancer(a, path.join(dossier, "absent.json")).status).toBe(1);
       expect(lancer(a).status).toBe(1);
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 });

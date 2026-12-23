@@ -3,13 +3,15 @@
 // first of these days, 18/12/2026: one name of the State served by an AS whose row had a single producer, published
 // « confirmé » because Oracle publishes the range as its own. Without the mark the day's tables do not explain the record, and
 // the day was left out. Names under `.example`, companies with two made-up producers; no network.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { FOURNISSEURS } from "../pipeline/plages-fournisseurs";
 import { jsonStable, seau } from "../pipeline/publication";
 import { MERE_INCONNUE, niveauSources, type ReferentielAs } from "../pipeline/societes";
-import { avecLiensReleves, marquesDesRegles } from "../scripts/historique/liens-releves";
+import { avecLiensReleves, FOURNISSEURS_PASSES, marquesDesRegles } from "../scripts/historique/liens-releves";
 import { lireReferentiels } from "../scripts/historique/lire";
 import { recalculerJours } from "../scripts/historique/serie";
 
@@ -106,11 +108,8 @@ const domaine = {
   },
 };
 
-let compteur = 0;
-/** One published day replayed with the tables of 18/12 and the links raised today. */
-function rejouer(fournisseurs: unknown, n: Record<string, unknown> = fiche) {
-  compteur += 1;
-  const jour = `jours/${compteur}`;
+/** The files of a published day, as the branch « donnees » holds them. */
+function publier(jour: string, fournisseurs: unknown, n: Record<string, unknown> = fiche) {
   ecrire(`${jour}/etat.json`, {
     date: "2026-12-18",
     schema: 4,
@@ -119,6 +118,14 @@ function rejouer(fournisseurs: unknown, n: Record<string, unknown> = fiche) {
   ecrire(`${jour}/index/domaines.json`, { domaines: [["institut.example", 1, "2026-12-18"]] });
   ecrire(`${jour}/domaines/${seau("institut.example")}.json`, { domaines: [domaine] });
   ecrire(`${jour}/noms/${seau(nomWeb)}.json`, { noms: [n] });
+}
+
+let compteur = 0;
+/** One published day replayed with the tables of 18/12 and the links raised today. */
+function rejouer(fournisseurs: unknown, n: Record<string, unknown> = fiche) {
+  compteur += 1;
+  const jour = `jours/${compteur}`;
+  publier(jour, fournisseurs, n);
   const tables = lireReferentiels(path.join(racine, "tables/cdn0.2-as0.14-societes0.21"));
   const leves = avecLiensReleves(tables.tableAs, [MARQUE], "2026-12-22");
   if ("inexpliquee" in leves) throw new Error(leves.inexpliquee);
@@ -162,7 +169,78 @@ describe("the replay of 18/12/2026, the first day of the rule of the published r
   });
 });
 
+describe("the script of the workflow, on two small repositories made for the test", () => {
+  // The identity of the commits, assembled here: no address is written in the file (scan:prive).
+  const IDENTITE = ["essai", "exemple.test"].join("@");
+  const commettre = (depot: string, message: string) => {
+    for (const args of [
+      ["init", "-q"],
+      ["add", "--", "."],
+      ["commit", "-q", "-m", message],
+    ]) {
+      const git = ["-c", "user.name=essai", "-c", `user.email=${IDENTITE}`, "-c", "commit.gpgsign=false", ...args];
+      const { status, stderr } = spawnSync("git", git, { cwd: path.join(racine, depot), encoding: "utf8" });
+      if (status !== 0) throw new Error(stderr);
+    }
+  };
+  /** One published day whose state raises these links: what the script says and what it writes. */
+  function lancer(nom: string, marque: string) {
+    publier(`${nom}/donnees`, [marque]);
+    commettre(`${nom}/donnees`, "donnees : collecte du 2026-12-18");
+    mkdirSync(path.join(racine, nom, "code/pipeline/cli"), { recursive: true });
+    writeFileSync(path.join(racine, nom, "code/pipeline/cli/collecter.ts"), 'const METHODE = "0.6";\n');
+    cpSync(path.join(racine, "tables/cdn0.2-as0.14-societes0.21"), path.join(racine, nom, "code/referentiels"), {
+      recursive: true,
+    });
+    commettre(`${nom}/code`, "tables");
+    const sortie = path.join(racine, nom, "rejeu.json");
+    const args = ["--sortie", sortie, "--depot", path.join(racine, nom, "code")];
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      [
+        path.resolve("node_modules/tsx/dist/cli.mjs"),
+        path.resolve("scripts/historique/rejeu.ts"),
+        ...args,
+        "--donnees",
+        path.join(racine, nom, "donnees"),
+        "--tmp",
+        path.join(racine, nom, "tmp"),
+      ],
+      { encoding: "utf8" },
+    );
+    if (status !== 0) throw new Error(stderr);
+    return { dit: stdout, ecrit: existsSync(sortie) ? (JSON.parse(readFileSync(sortie, "utf8")) as unknown) : null };
+  }
+
+  it("raises the link on today's side as on the day's: the replayed figure is the published one", () => {
+    const { dit, ecrit } = lancer("juste", MARQUE);
+    expect(dit).not.toContain("::warning::");
+    expect(ecrit).toMatchObject({
+      version: 2,
+      fournisseurs: [MARQUE],
+      jours: [{ date: "2026-12-18", chiffreTitre: { domaines: 1, horsUEConfirme: 1, horsUEProbable: 0 } }],
+      exclus: [],
+    });
+  }, 120_000);
+
+  it("writes nothing for a link it cannot explain, and warns on a line of its own (an annotation of the run)", () => {
+    const { dit, ecrit } = lancer("inexplique", "31898:plages-inconnues");
+    expect(dit).toMatch(/^::warning::un lien relevé [^\n]*\(31898:plages-inconnues\) : rien n'est rejoué/m);
+    expect(ecrit).toBeNull();
+  }, 120_000);
+});
+
 describe("the marks and the links", () => {
+  it("still explains every pair of file and company ever published: a past day keeps the mark and the key of its day", () => {
+    // A pair is added here the day a provider enters FOURNISSEURS, and never leaves: one that is no longer read, or whose
+    // company changes its key, moves to FOURNISSEURS_PASSES as it was.
+    const publiees = [["plages-oracle", "oracle-corporation"]];
+    const connus = [...FOURNISSEURS, ...FOURNISSEURS_PASSES];
+    for (const [fichier, societe = ""] of publiees)
+      expect(connus.some((f) => f.source === fichier && f.societes.includes(societe))).toBe(true);
+    for (const f of FOURNISSEURS)
+      for (const societe of f.societes) expect(publiees).toContainEqual([f.source, societe]);
+  });
   it("reads the marks of a state sorted, none when it says none, and refuses a list that is not one", () => {
     expect(marquesDesRegles(undefined)).toEqual([]);
     expect(marquesDesRegles(["64500:plages-b", "31898:plages-oracle"])).toEqual([
