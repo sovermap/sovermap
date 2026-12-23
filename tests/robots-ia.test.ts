@@ -20,6 +20,7 @@ import {
   refuseeParLePareFeu,
   ROBOTS_A_LA_DEMANDE,
   ROBOTS_ASSISTANTS,
+  ROBOTS_D_APERCU,
   ROBOTS_ENTRAINEMENT,
   ROBOTS_RECHERCHE_IA,
 } from "../lib/robots-ia";
@@ -415,14 +416,14 @@ describe("robots.txt (app/robots.ts)", () => {
     }
   });
 
-  it("lets a robot that reads a page for a person read them all, but for the legal notices", async () => {
+  it("lets a robot that reads a page for a person, or for the link they share, read them all, but the legal notices", async () => {
     const peutLire = lecteurDeRobots(await robotsTxt());
-    for (const robot of ROBOTS_A_LA_DEMANDE) {
+    for (const robot of [...ROBOTS_A_LA_DEMANDE, ...ROBOTS_D_APERCU]) {
       for (const page of [...HORS_INDEX, ...A_L_INDEX]) expect(peutLire(robot, page), `${robot} ${page}`).toBe(true);
     }
     for (const page of CHEMINS_SANS_IA) {
       for (const { jeton } of ROBOTS_ENTRAINEMENT) expect(peutLire(jeton, page)).toBe(false);
-      for (const jeton of ROBOTS_ASSISTANTS) expect(peutLire(jeton, page)).toBe(false);
+      for (const jeton of [...ROBOTS_ASSISTANTS, ...ROBOTS_D_APERCU]) expect(peutLire(jeton, page)).toBe(false);
       // The engines must read them to see that they are not to be indexed.
       expect(peutLire("Googlebot", page)).toBe(true);
     }

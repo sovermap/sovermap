@@ -61,6 +61,20 @@ export const ROBOTS_A_LA_DEMANDE: readonly string[] = [
 export const ROBOTS_ASSISTANTS: readonly string[] = [...ROBOTS_RECHERCHE_IA, ...ROBOTS_A_LA_DEMANDE];
 
 /**
+ * The robots that prepare the preview of a link a person has just shared (its title, its sentence, its picture): they
+ * read that one page, and none for an index. Meta's is written as its page writes it
+ * (https://developers.facebook.com/docs/sharing/webmasters/web-crawlers, read on 23/12/2026); the others, as their
+ * requests name them: no page of their companies could be read that day. Slack's does not read robots.txt, its page says.
+ */
+export const ROBOTS_D_APERCU: readonly string[] = [
+  "facebookexternalhit",
+  "Twitterbot",
+  "LinkedInBot",
+  "Discordbot",
+  "TelegramBot",
+];
+
+/**
  * The legal notices, in French and in English: no AI robot reads them (they carry the publisher's name,
  * and these robots do not all respect a « noindex »). Search engines are not concerned.
  */
@@ -142,7 +156,7 @@ export const POLITIQUE_ROBOTS: readonly {
     ],
     etat: true,
   },
-  { jetons: ROBOTS_A_LA_DEMANDE, chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
+  { jetons: [...ROBOTS_A_LA_DEMANDE, ...ROBOTS_D_APERCU], chemins: [...CHEMINS_SANS_IA, ...CHEMINS_INTERNES] },
 ];
 
 /** Any other robot, the search engines first: the same as an assistant's search, and the legal notices, to read their « noindex ». */
