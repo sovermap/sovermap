@@ -10,18 +10,20 @@ name: Déploiement
 # reproduced on the PC. Then probe:prod, in a job of its own without any secret, checks the production as a stranger
 # sees it, in the door's mode read from the production's own variables (SITE_PUBLIC, SITE_INDEXING), pulled by the CLI.
 # One production a day (docs/quotas.md): most pages are prepared at build from the day's publication, so the run that
-# follows the collection, once its copy of « donnees » has caught up, deploys it with whatever « main » holds by then; the
-# build reads the very commit of « donnees » that the run saw, in the prepared pages and in those rendered on demand.
-# A merge deploys nothing by itself: it leaves with the production of the day. So do the replay of the history and the
-# weekly copy of the directory of administrations, which rewrite their own files of « donnees » some hours after the
-# collection (rejeu.yml, annuaire.yml). The daily run, each freshness check and the clock's are there to catch up: they deploy only data that the production does not serve yet, late data that its
-# pages do not say yet, or « main » after a deployment that failed. A security update leaves at once (the planned merge
-# starts this workflow by hand: fusion-planifiee.yml), and so does any start by hand; the monthly check starts one when
-# the last deployment is 25 days old (security.txt's date). A failure opens the issue « Déploiement en échec »,
-# without an e-mail; the production keeps serving the version before it. The robot tries again with the next run (each
-# freshness check, every six hours), three failures a day at most besides a start by hand; the next success
-# that probe:prod sees closes the issue; one it cannot see (Vercel's Security Checkpoint) closes nothing and opens
-# « Production : contrôle non concluant ».
+# follows the collection, once its copy of « donnees » has caught up, deploys it with whatever « main » holds by then;
+# the build reads the very commit of « donnees » that the run saw, in the prepared pages and in those rendered on
+# demand. A merge deploys nothing by itself: it leaves with the production of the day. So do the replay of the history
+# and the weekly copy of the directory of administrations, which rewrite their own files of « donnees » some hours
+# after the collection (rejeu.yml, annuaire.yml). The daily run, each freshness check and the clock's are there to
+# catch up: they deploy only data that the production does not serve yet, late data that its pages do not say yet, or
+# « main » after a deployment that failed. A security update leaves at once (the planned merge starts this workflow by
+# hand: fusion-planifiee.yml), and so does any start by hand; the monthly check starts one when the last deployment is
+# 25 days old (security.txt's date). Behind a closed door there is no production of the day to wait for: a merge is
+# deployed by the next run. When the collection fails for days, a merge that cannot wait is started by hand. A failure
+# opens the issue « Déploiement en échec », without an e-mail; the production keeps serving the version before it. The
+# robot tries again with the next run (each freshness check, every six hours), three failures a day at most besides a
+# start by hand; the next success that probe:prod sees closes the issue; one it cannot see (Vercel's Security
+# Checkpoint) closes nothing and opens « Production : contrôle non concluant ».
 
 on:
   schedule:
@@ -127,6 +129,9 @@ jobs:
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           elif [ "$age" -gt 129600 ] && ! printf '%s' "$page" | grep -q 'fraicheur-retard'; then
             echo "Données en retard, et les pages ne le disent pas encore : déploiement."
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+          elif [ -z "$collecte" ] && [ "$servi" != "${TETE:0:7}" ]; then
+            echo "La porte est fermée, sans mise en production du jour à attendre ; la production sert $servi et main est à ${TETE:0:7} : déploiement."
             echo "deployer=true" >> "$GITHUB_OUTPUT"
           elif [ "$servi" != "${TETE:0:7}" ] && [ "$echec_ouvert" -gt 0 ]; then
             echo "Le dernier déploiement a échoué et la production sert $servi ; main est à ${TETE:0:7} : nouvel essai."

@@ -60,6 +60,7 @@ import {
   pauseVercel,
   SEUIL_CACHE_OCTETS,
   TITRES,
+  versionServie,
   WORKFLOWS_PLANIFIES,
   workflowsEnEchec,
   workflowsFragiles,
@@ -422,14 +423,29 @@ async function cacheDesActions() {
     );
 }
 
+/** The home page of the production, asked once a run: no second try, since a 503 is an answer that `pause` looks for. */
+let accueil;
+const lireAccueil = () =>
+  (accueil ??= lire(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } }).then(async (r) => ({
+    statut: r.status,
+    entetes: r.headers,
+    texte: await r.text(),
+  })));
+
 /**
- * Next.js and React: the versions of package.json on main, which production serves, against GitHub's database of
- * advisories. An advisory that touches them opens the issue. Dependabot proposes the fixed version, and the planned merge
- * (.github/workflows/fusion-planifiee.yml) merges it once its checks have been green for two hours, without waiting for a
- * day since the last merge, then starts the deployment (docs/urgence.md § 5).
+ * Next.js and React: the versions that the production serves, against GitHub's database of advisories. A merge waits for
+ * the day's production (deploiement.yml), so they are read in the package.json of the commit that the home page names; when
+ * it names none (a challenge, an error), in main's, and the issue is then never closed. An advisory that touches them
+ * opens the issue. Dependabot proposes the fixed version, and the planned merge (.github/workflows/fusion-planifiee.yml)
+ * merges it once its checks have been green for two hours, without waiting for a day since the last merge, then starts the
+ * deployment (docs/urgence.md § 5).
  */
 async function securite() {
-  const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=main`);
+  const servie = await lireAccueil().then(
+    (page) => versionServie(page.texte),
+    () => null,
+  );
+  const contenu = await api(`repos/${DEPOT}/contents/package.json?ref=${servie ?? "main"}`);
   const paquets = paquetsSurveilles(JSON.parse(Buffer.from(contenu.content, "base64").toString("utf8")).dependencies);
   // Never a fail-open: a package without a readable version, or an answer that is not a list, ends the check in red.
   if (paquets.length !== PAQUETS_SECURITE.length)
@@ -438,13 +454,15 @@ async function securite() {
   if (!Array.isArray(avis)) throw new Error("la base d'avis de GitHub n'a pas répondu par une liste");
   const alertes = alertesSecurite(avis);
   note(`sécurité de ${paquets.join(", ")} : ${alertes.length} alerte(s)`);
-  if (alertes.length === 0) {
+  if (alertes.length === 0 && servie === null) {
+    note("la version que sert la production ne se lit pas : l'issue de sécurité reste comme elle est");
+  } else if (alertes.length === 0) {
     await clore(TITRES.securite, `Plus aucune alerte de sécurité ne touche ${paquets.join(", ")}.`);
   } else {
     await signaler(TITRES.securite, [
       `${alertes.length === 1 ? "Une alerte de sécurité touche" : `${alertes.length} alertes de sécurité touchent`} la version en production (${paquets.join(", ")}) :`,
       ...alertes.map((a) => `- ${a}`),
-      "Dependabot propose la version qui corrige ; le robot la fusionne quand ses contrôles sont verts depuis deux heures, et le déploiement suivant la sert.",
+      "Dependabot propose la version qui corrige ; le robot la fusionne quand ses contrôles sont verts depuis deux heures, puis lance le déploiement.",
     ]);
   }
 }
@@ -608,9 +626,8 @@ async function domaine() {
  * an unreadable answer says nothing (the daily probe tells the production's state).
  */
 async function pause() {
-  // No second try: a 503 is the very answer this check looks for.
-  const reponse = await lire(`${ORIGINE}/`, { redirect: "manual", headers: { "User-Agent": AGENT } });
-  if (pauseVercel(reponse.status, reponse.headers.get("x-vercel-error"))) {
+  const reponse = await lireAccueil();
+  if (pauseVercel(reponse.statut, reponse.entetes.get("x-vercel-error"))) {
     await signaler(
       TITRES.pause,
       [
@@ -619,7 +636,7 @@ async function pause() {
       ],
       { courriel: true, rappel: LUNDI },
     );
-  } else if (reponse.status < 400) {
+  } else if (reponse.statut < 400) {
     await clore(TITRES.pause, "La production répond de nouveau.");
   }
 }

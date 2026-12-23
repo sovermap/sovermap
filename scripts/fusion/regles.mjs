@@ -56,9 +56,11 @@ export const ATTENTE_AVANT_RATTRAPAGE_HEURES = 2;
 export const PAUSE_ENTRE_FUSIONS_HEURES = 24;
 /**
  * An update of the collection with a green trial holds the other merges for this long after the end of that trial at
- * most: an older trial missed its window and is stale by now (it is not run again), so it holds nothing back.
+ * most: an older trial missed its window and is stale by now (it is not run again), so it holds nothing back. Longer than
+ * the pause between two merges, a turn (six hours) and the closed hours below: the update that the pause makes wait goes
+ * first when the pause ends.
  */
-export const ESSAI_RETENU_HEURES = 24;
+export const ESSAI_RETENU_HEURES = 48;
 /**
  * When a merge that touches the collection may be made: from 12:00 UTC to 01:30 UTC, never from 02:00 to 12:00. Those
  * are the hours of the collection and of its trials; a merge moves main under them. An update that touches nothing of the
@@ -821,7 +823,7 @@ export function decider(donnees) {
   const ordre = [...prs].sort((x, y) => instant(x.creee) - instant(y.creee) || x.numero - y.numero);
 
   // A merge moves the lock file under every other pull request, and a trial is made on one lock file: while an update of
-  // what the collection runs on holds a trial that is running, or green for less than a day, and is otherwise ready, the
+  // what the collection runs on holds a trial that is running, or green for less than two days, and is otherwise ready, the
   // updates that touch nothing of it are not merged first (they would make that trial older than main, and it would be
   // made again). Never a security update (it waits for nobody). A green trial that ended long ago, or whose end is not
   // known, holds nothing: it missed its window and is stale, or proves nothing.
@@ -915,7 +917,7 @@ export function decider(donnees) {
       else if (collecteEnAttente && pr.securite !== true)
         note(
           pr,
-          "une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
+          "une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de deux jours : cette fusion attend qu'elle soit passée",
         );
       else if (attenteDeFusion !== null && pr.securite !== true) note(pr, attenteDeFusion);
       else if (plan.fusionner.length === 0) {

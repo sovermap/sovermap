@@ -17,7 +17,7 @@ name: Fusion planifiée de Dependabot
 #     update does not wait for it;
 #   - if it touches nothing of the collection (the report of its files says so in plain words; one that does not say it
 #     is judged as if it touched the collection): it is merged at any hour of the day, unless an update of the collection
-#     is ready with a trial that is running, or green for less than a day (the merge of this one would change the lock
+#     is ready with a trial that is running, or green for less than two days (the merge of this one would change the lock
 #     file under that trial, which would be older than main from then on: it waits for it). A security update never
 #     waits for it: it is told by GitHub's own database of advisories (an advisory that touched the old versions of the
 #     packages that change, and touches none of the new ones), never by the title or the text of the pull request;
@@ -166,7 +166,10 @@ jobs:
           done < <(jq -r '.[] | "\(.numero) \(.sha) \(.collecte) \(.securite)"' <<< "$LISTE")
 
   # A security update does not wait for the production of the day: once merged, the deployment starts (a start by hand,
-  # which always deploys). Should it fail, its own issue and the next freshness check take over (deploiement.yml).
+  # which always deploys). Should that deployment fail, its own issue and the next freshness check take over
+  # (deploiement.yml). Should GitHub refuse to start it, three times, the production of the day serves the update, and the
+  # daily check keeps its issue open until then: it reads the versions that the production serves
+  # (scripts/controle/controle.mjs).
   deployer:
     needs: fusionner
     if: needs.fusionner.outputs.securite == 'true'
@@ -179,7 +182,12 @@ jobs:
       REPO: ${{ github.repository }}
     steps:
       - run: |
-          gh workflow run deploiement.yml --repo "$REPO" --ref main
+          for essai in 1 2 3; do
+            if gh workflow run deploiement.yml --repo "$REPO" --ref main; then exit 0; fi
+            if [ "$essai" -lt 3 ]; then sleep 60; fi
+          done
+          echo "::error::Le déploiement de la mise à jour de sécurité n'a pas pu être lancé : elle part avec la mise en production du jour."
+          exit 1
 
   # The trial or the check to run again: one trial a turn, never in a closed slot (the rules decided it before).
   relancer:

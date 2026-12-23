@@ -96,5 +96,6 @@ export function pauseVercel(statut: number, enteteErreur: string | null | undefi
 export function niveauQuota(octets: number, limite: number): "ok" | "moitie" | "alerte";
 export function gigaoctets(octets: number): string;
 export const PAQUETS_SECURITE: readonly string[];
+export function versionServie(page: string): string | null;
 export function paquetsSurveilles(dependances: Readonly<Record<string, unknown>> | null | undefined): string[];
 export function alertesSecurite(avis: unknown): string[];

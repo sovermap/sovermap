@@ -339,19 +339,57 @@ describe("the production's workflow", () => {
   );
 
   essaiReel(
-    "says late data once, and stays still in front of a closed door or a page it cannot read",
+    "says late data once, and stays still in front of a page it cannot read",
     () => {
       const vieux = { donnees: A_JOUR, age: 37 * 3600 };
       expect(decision(vieux).deployer).toBe("true");
       expect(decision({ ...vieux, retardDit: true }).deployer).toBe("false");
       expect(decision({ ...vieux, age: 35 * 3600 }).deployer).toBe("false");
-      expect(decision({ donnees: null, servi: "0000000", fichiers: JOUR }).deployer).toBe("false");
       const illisible = decision({ servi: null, fichiers: JOUR });
       expect(illisible.deployer).toBe("false");
       expect(illisible.dit).toContain("::warning::La version servie ne se lit pas");
     },
     60_000,
   );
+
+  essaiReel(
+    "behind a closed door, deploys main without waiting for a production of the day that will not come",
+    () => {
+      const fermee = { donnees: null, fichiers: JOUR } as const;
+      expect(decision({ ...fermee, servi: "0000000" })).toMatchObject({ deployer: "true" });
+      expect(decision({ ...fermee, servi: "0000000", echecs: 3 }).deployer).toBe("false");
+      // New data alone show nothing behind a closed door.
+      expect(decision(fermee).deployer).toBe("false");
+    },
+    60_000,
+  );
+
+  // The two filters that the decision gives to `gh api --jq`, run by the real jq when the machine has one.
+  const JQ = spawnSync("jq", ["--version"], { encoding: "utf8" });
+  (JQ.error === undefined && JQ.status === 0 ? it : it.skip)("reads GitHub's answers with filters that say so", () => {
+    const decider = tache("decider");
+    const filtre = (motif: RegExp) => motif.exec(decider)?.[1] ?? "";
+    const passer = (programme: string, entree: unknown) =>
+      spawnSync("jq", ["-r", programme], { encoding: "utf8", input: JSON.stringify(entree) }).stdout.replaceAll(
+        "\r\n",
+        "\n",
+      );
+    const fichiers = filtre(/--jq '(if \.behind_by[^']+)'/);
+    const comparer = (behind_by: number, noms: string[]) =>
+      passer(fichiers, { behind_by, files: noms.map((filename) => ({ filename })) });
+    expect(comparer(0, [REJEU, "etat.json"])).toBe(`${REJEU}\netat.json\n`);
+    expect(comparer(0, [])).toBe("");
+    expect(comparer(1, [REJEU])).toBe("?\n");
+    expect(
+      comparer(
+        0,
+        Array.from({ length: 300 }, (_, i) => `rejeu/${i}`),
+      ),
+    ).toBe("?\n");
+    const issues = filtre(/--jq '(\[\.\[\] \| select\(\.title[^']+)'/);
+    expect(passer(issues, [{ title: TITRES.deploiement }, { title: "Autre" }])).toBe("1\n");
+    expect(passer(issues, [{ title: `${TITRES.deploiement} depuis plus d'une semaine` }])).toBe("0\n");
+  });
 
   it("reads what it decides from with the least rights, and puts nothing of an event in a command", () => {
     const decider = tache("decider");
@@ -376,18 +414,91 @@ describe("the production's workflow", () => {
       quotidien.indexOf("\n  production:\n"),
       quotidien.indexOf("\n  production-issue:\n"),
     );
-    // The whole history of main, then the served commit, only when it is one of main's; its own packages after it.
+    // Main's last commits, then the served one; its own packages after it.
     const etapes = [
-      "fetch-depth: 0\n",
-      'if [ -n "$servi" ] && git merge-base --is-ancestor "$servi" HEAD 2> /dev/null; then git checkout --quiet --detach "$servi"; fi\n',
+      "git fetch --quiet --no-tags --depth=100 origin main || true\n",
+      'git checkout --quiet --detach "$servi^{commit}"\n',
       "uses: actions/setup-node@",
       "- run: npm ci\n",
       '--commit "${SERVI:-illisible}"',
     ].map((texte) => production.indexOf(texte));
     expect(etapes.every((place) => place > 0)).toBe(true);
     expect([...etapes].sort((a, b) => a - b)).toEqual(etapes);
-    expect(production).not.toMatch(/secrets\.|GH_TOKEN|github\.token/);
+    expect(production).not.toMatch(/secrets\.|GH_TOKEN|github\.token|fetch-depth/);
   });
+
+  essaiReel(
+    "takes the served commit when it is one of main's, and main's own code otherwise, saying so",
+    () => {
+      const quotidien = readFileSync(".github/workflows/controle-quotidien.yml", "utf8");
+      const bloc = (/id: version\n {8}run: \|\n((?: {10}[^\n]*\n)+)/.exec(quotidien)?.[1] ?? "").replace(
+        /^ {10}/gm,
+        "",
+      );
+      expect(bloc).toContain("git merge-base --is-ancestor");
+      const dossier = mkdtempSync(path.join(tmpdir(), "version-servie-"));
+      const git = (ou: string, ...args: string[]) => {
+        const r = spawnSync(
+          "git",
+          [
+            "-c",
+            "user.name=essai",
+            "-c",
+            `user.email=${["essai", "exemple.invalid"].join("@")}`,
+            "-c",
+            "commit.gpgsign=false",
+            ...args,
+          ],
+          { cwd: ou, encoding: "utf8" },
+        );
+        expect(r.status, r.stderr).toBe(0);
+        return r.stdout.trim();
+      };
+      const origine = path.join(dossier, "origine");
+      git(dossier, "init", "--quiet", "--initial-branch=main", origine);
+      const commit = (texte: string) => {
+        writeFileSync(path.join(origine, "version.txt"), texte);
+        git(origine, "add", "version.txt");
+        git(origine, "commit", "--quiet", "--no-verify", "-m", texte);
+        return git(origine, "rev-parse", "HEAD");
+      };
+      const ancien = commit("servie");
+      commit("fusion en attente");
+      git(origine, "checkout", "--quiet", "-b", "ailleurs", ancien);
+      const ailleurs = commit("jamais sur main");
+      git(origine, "checkout", "--quiet", "main");
+      const lire = (page: string) => {
+        // As actions/checkout leaves it: main's head alone.
+        const ici = mkdtempSync(path.join(dossier, "copie-"));
+        git(dossier, "clone", "--quiet", "--depth=1", "--branch=main", `file://${origine.replaceAll("\\", "/")}`, ici);
+        const sortie = path.join(dossier, "sortie.txt");
+        writeFileSync(sortie, "");
+        const r = spawnSync(
+          "bash",
+          ["--noprofile", "--norc", "-eo", "pipefail", "-c", `curl() { printf '%s' "$FAUX_PAGE"; }\n${bloc}`],
+          {
+            cwd: ici,
+            encoding: "utf8",
+            env: { ...process.env, ORIGINE: "https://exemple.invalid", FAUX_PAGE: page, GITHUB_OUTPUT: sortie },
+          },
+        );
+        expect(r.status, r.stderr).toBe(0);
+        return {
+          code: readFileSync(path.join(ici, "version.txt"), "utf8"),
+          dit: r.stdout,
+          sortie: readFileSync(sortie, "utf8"),
+        };
+      };
+      const page = (sha: string) => `<meta name="sovermap-version" content="${sha.slice(0, 7)}"/>`;
+      expect(lire(page(ancien))).toEqual({ code: "servie", dit: "", sortie: `servi=${ancien.slice(0, 7)}\n` });
+      for (const autre of [page(ailleurs), "", '<meta name="sovermap-version" content="--force"/>']) {
+        const lu = lire(autre);
+        expect(lu.code).toBe("fusion en attente");
+        expect(lu.dit).toContain("::warning::La version servie (");
+      }
+    },
+    60_000,
+  );
 
   it("checks the production at its own domain, and every other address as a permanent redirect to it (C.2, C.6)", () => {
     expect(tache("decider")).toContain("ORIGINE: https://sovermap.com\n");

@@ -61,7 +61,8 @@ globalThis.fetch = async (adresse, init = {}) => {
       return suites.rdap.length > 0 ? repondre("rdap") : reponse(200, scenario.rdap ?? rdapCalme);
     }
     if (u.hostname === "sovermap.com" && chemin === "" && scenario.production) {
-      return new Response("", { status: scenario.production.statut, headers: scenario.production.entetes ?? {} });
+      const { statut, entetes = {}, texte = "" } = scenario.production;
+      return new Response(texte, { status: statut, headers: entetes });
     }
     return introuvable();
   }
@@ -120,7 +121,8 @@ globalThis.fetch = async (adresse, init = {}) => {
     return reponse(200, { active_caches_size_in_bytes: scenario.cache ?? 1000000000, active_caches_count: 12 });
   }
   if (methode === "GET" && chemin === "repos/exemple/depot/contents/package.json") {
-    const dependencies = scenario.dependances ?? { next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1" };
+    const dependencies = (scenario.dependancesDe ?? {})[u.searchParams.get("ref")] ??
+      scenario.dependances ?? { next: "16.5.0", react: "19.3.1", "react-dom": "19.3.1" };
     return reponse(200, { content: Buffer.from(JSON.stringify({ dependencies })).toString("base64") });
   }
   if (methode === "GET" && chemin === "advisories") {
@@ -433,6 +435,40 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
     expect(r.appels.some((a) => a.chemin === "advisories?next@16.5.0,react@19.3.1,react-dom@19.3.1")).toBe(true);
     expect(r.appels.some((a) => a.chemin === "repos/exemple/depot/actions/cache/usage")).toBe(true);
     expect(r.sortie).toContain("alerte=false");
+  });
+
+  it("« quotidien » reads the advisories of the versions that the production serves, not of main's (one production a day)", () => {
+    // Main holds the fix, the production still serves the version before it.
+    const servie = (sha: string) => ({ statut: 200, texte: `<meta name="sovermap-version" content="${sha}"/>` });
+    const dependancesDe = {
+      main: { next: "16.5.3", react: "19.3.1", "react-dom": "19.3.1" },
+      abc1234: { next: "16.5.2", react: "19.3.1", "react-dom": "19.3.1" },
+    };
+    const lus = (r: ReturnType<typeof lancer>) =>
+      r.appels.map((a) => a.chemin).filter((chemin) => chemin.startsWith("advisories?"));
+    const ouverte = issue(33, "Next.js ou React : une alerte de sécurité", "github-actions[bot]");
+    const r = lancer("quotidien", { workflows: ACTIFS, production: servie("abc1234"), dependancesDe });
+    expect(lus(r)).toEqual(["advisories?next@16.5.2,react@19.3.1,react-dom@19.3.1"]);
+    // The page is asked once, for the versions and for a pause of the project alike.
+    expect(r.appels.filter((a) => a.hote === "sovermap.com" && a.chemin === "")).toHaveLength(1);
+    // No advisory touches the versions served: the issue closes.
+    const calme = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: servie("abc1234"),
+      dependancesDe,
+      issues: [ouverte],
+    });
+    expect(suite(calme, 33)).toContain("PATCH /");
+    // A page that does not say its version (a challenge): main's versions are read, and the issue stays as it is.
+    const defi = lancer("quotidien", {
+      workflows: ACTIFS,
+      production: { statut: 403, entetes: { "x-vercel-mitigated": "challenge" } },
+      dependancesDe,
+      issues: [ouverte],
+    });
+    expect(lus(defi)).toEqual(["advisories?next@16.5.3,react@19.3.1,react-dom@19.3.1"]);
+    expect(suite(defi, 33)).toEqual([]);
+    expect(defi.resume).toContain("l'issue de sécurité reste comme elle est");
   });
 
   it("« quotidien » opens an issue, with no e-mail, when an advisory touches Next.js, and says Dependabot proposes the fix (B.6)", () => {

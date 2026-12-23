@@ -119,7 +119,29 @@ describe("the planned merge of Dependabot", () => {
     expect(droits("deployer")).toEqual(["actions: write"]);
     // One fixed command, on main; without the input « rattrapage », the deployment is never skipped (deploiement.yml).
     expect(deployer.match(/\bgh /g)).toHaveLength(1);
-    expect(deployer).toContain('gh workflow run deploiement.yml --repo "$REPO" --ref main\n');
+    // Three tries, a minute apart; a refusal of GitHub three times turns the job red and says what follows.
+    const bloc = (/ {6}- run: \|\n((?: {10}[^\n]*\n)+)/.exec(`${deployer}\n`)?.[1] ?? "").replace(/^ {10}/gm, "");
+    const lancer = (refus: number) =>
+      spawnSync(
+        "bash",
+        [
+          "--noprofile",
+          "--norc",
+          "-eo",
+          "pipefail",
+          "-c",
+          `n=0; sleep() { echo "pause $1"; }; gh() { n=$((n + 1)); echo "essai $n"; [ "$n" -gt ${refus} ]; }\n${bloc}`,
+        ],
+        { encoding: "utf8", env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", REPO: "exemple/depot" } },
+      );
+    if (spawnSync("bash", ["--version"]).status === 0) {
+      expect(lancer(0).stdout).toBe("essai 1\n");
+      expect(lancer(2)).toMatchObject({ status: 0, stdout: "essai 1\npause 60\nessai 2\npause 60\nessai 3\n" });
+      const refuse = lancer(3);
+      expect(refuse.status).toBe(1);
+      expect(refuse.stdout).toContain("::error::Le déploiement de la mise à jour de sécurité n'a pas pu être lancé");
+    }
+    expect(deployer).toContain('gh workflow run deploiement.yml --repo "$REPO" --ref main;');
     expect(deployer).not.toContain("rattrapage");
     expect(deployer).not.toMatch(/uses: |npm |npx |LISTE/);
     // Said by the job that merges, after the merge itself.

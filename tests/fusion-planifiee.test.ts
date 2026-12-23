@@ -13,6 +13,7 @@ import {
   CONTROLES_EXIGES,
   corrigeUnAvis,
   dansLaFenetreDeFusion,
+  DEBUT_DE_LA_FENETRE_MINUTES,
   decider,
   ESSAI_RETENU_HEURES,
   estPaquetDeLaCollecte,
@@ -21,6 +22,7 @@ import {
   etatDesControles,
   examinerMiseAJour,
   FERMETURE_JOURS,
+  FIN_DE_LA_FENETRE_MINUTES,
   GARDES_DE_L_ESSAI,
   GARDES_SANS_OBJET_A_L_ESSAI,
   genreDeMiseAJour,
@@ -2179,8 +2181,12 @@ describe("the plan of a turn", () => {
     }
   });
 
-  it("holds the merges that touch nothing of the collection while an update of it has a trial that runs or is green since less than a day", () => {
-    expect(ESSAI_RETENU_HEURES).toBe(24);
+  it("holds the merges that touch nothing of the collection while an update of it has a trial that runs or is green since less than two days", () => {
+    expect(ESSAI_RETENU_HEURES).toBe(48);
+    // The update that the pause between two merges makes wait still holds the others when the pause ends: the pause, a
+    // turn of the workflow, and the hours that are closed to what the collection runs on.
+    const heuresFermees = (DEBUT_DE_LA_FENETRE_MINUTES - FIN_DE_LA_FENETRE_MINUTES) / 60;
+    expect(ESSAI_RETENU_HEURES).toBeGreaterThan(PAUSE_ENTRE_FUSIONS_HEURES + 6 + heuresFermees);
     const essaiVert = (fin: string | null | undefined): Essai =>
       ({ etat: "vert", id: 70, tentative: 1, artefact: 900, fin }) as Essai;
     const simple = (extra: Partial<PrAExaminer> = {}) =>
@@ -2205,7 +2211,7 @@ describe("the plan of a turn", () => {
     const vert = tour([simple(), laCollecte()]);
     expect(vert.fusionner).toEqual([{ numero: 170, sha: "e".repeat(40), collecte: true, securite: false }]);
     expect(vert.notes.join("\n")).toContain(
-      "n° 160 : une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de 24 heures : cette fusion attend qu'elle soit passée",
+      "n° 160 : une mise à jour de ce que la collecte utilise a un essai en cours, ou vert depuis moins de deux jours : cette fusion attend qu'elle soit passée",
     );
     // A security update waits for nobody: it merges first, the update of the collection follows at the next turn.
     const securite = tour([simple({ securite: true }), laCollecte()]);
@@ -2219,12 +2225,12 @@ describe("the plan of a turn", () => {
         String(valeur),
       ).toEqual([170]);
     }
-    // A trial that is green holds for a day after its end, to the second; an older one, or one whose end is not known,
+    // A trial that is green holds for two days after its end, to the second; an older one, or one whose end is not known,
     // holds nothing back (it missed its window, or proves nothing).
     const limite = (fin: string | null | undefined) =>
       tour([simple(), laCollecte({ essai: essaiVert(fin) })]).fusionner.map((f) => f.numero);
-    expect(limite("2026-12-18T13:00:01.000Z")).toEqual([170]);
-    expect(limite("2026-12-18T13:00:00.000Z")).toEqual([160]);
+    expect(limite("2026-12-17T13:00:01.000Z")).toEqual([170]);
+    expect(limite("2026-12-17T13:00:00.000Z")).toEqual([160]);
     expect(limite("2026-12-10T09:00:00.000Z")).toEqual([160]);
     for (const inconnue of [null, undefined, "", "pas une date"])
       expect(limite(inconnue), String(inconnue)).toEqual([160]);
