@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { langueDesDonnees } from "@/components/texte/Francais";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { origineDuSite } from "@/lib/site";
+import { COQUE } from "@/lib/i18n/navigateur-coque";
+import { ORIGINE } from "@/lib/site";
 
 /** A crumb: its name and address; `francais` for a name of the data written in French (a ministry's official name). */
 export type Miette = { nom: string; chemin: string; francais?: boolean };
@@ -29,10 +29,10 @@ export function jsonLdFilAriane(tout: readonly Miette[], origine: string): strin
 
 /** The breadcrumb of a page in `langue`: the home page of that language first, then the page's own crumbs, at their addresses. */
 export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readonly Miette[] }) {
-  const d = dictionnaire(langue);
-  const tout: Miette[] = [{ nom: d.coque.navigation.accueil, chemin: chemin(langue, "/") }, ...miettes];
+  const t = COQUE[langue].coque;
+  const tout: Miette[] = [{ nom: t.navigation.accueil, chemin: chemin(langue, "/") }, ...miettes];
   return (
-    <nav className="fil-ariane" aria-label={d.coque.filAriane}>
+    <nav className="fil-ariane" aria-label={t.filAriane}>
       <ol>
         {tout.map((m, i) => {
           // On a page in another language, a name of the data written in French is said so (WCAG 3.1.2).
@@ -52,7 +52,7 @@ export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readon
           );
         })}
       </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdFilAriane(tout, origineDuSite()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdFilAriane(tout, ORIGINE) }} />
     </nav>
   );
 }

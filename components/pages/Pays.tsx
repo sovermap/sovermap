@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
@@ -11,36 +10,10 @@ import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export async function metadonneesPays(langue: Langue, { params }: PropsRouteA<"slug">): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.pays;
-  const { slug } = await params;
-  const p = paysDuSlug(slug, langue);
-  if (p === null) return {};
-  // Indexable only when the country serves at least one domain: an empty page is never offered to the engines
-  // (docs/referencement.md). Behind a closed door, the reader reads nothing.
-  const etat = await lecteur.etat();
-  const lu = etat.statut === "ok" ? await lecteur.fichier("index/pays.json") : etat;
-  const index = lu.statut === "ok" ? lireIndexPays(lu.donnees) : null;
-  return {
-    title: titreOnglet(t.ongletPage(p.nom), langue),
-    description: t.descriptionPage(p.nom),
-    alternates: alternatesDe(langue, `/pays/${slug}`),
-    robots: robotsDe((index?.get(p.code)?.domaines ?? 0) > 0),
-    openGraph: partageDe(
-      "pays",
-      d.meta.titre(titreOnglet(t.ongletPage(p.nom), langue)),
-      t.descriptionPage(p.nom),
-      langue,
-    ),
-  };
-}
 
 // A country's page (D.2, R7): the domains served from companies whose ultimate parent has its seat there, and those
 // companies, each leading to its page. The country of a seat, never the place of the servers (DESIGN.md §8). Behind a
@@ -67,7 +40,18 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
   const nomPays = (code: string) => nomDuPays(code, langue) ?? code;
   const horsUE = paysHorsUE(p.code);
   return (
-    <Coque langue={langue} traduction={`/pays/${slug}`}>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreOnglet(t.ongletPage(p.nom), langue),
+        description: t.descriptionPage(p.nom),
+        adresse: `/pays/${slug}`,
+        partage: "pays",
+        // Indexable only when the country serves at least one domain: an empty page is never offered to the engines
+        // (docs/referencement.md).
+        horsIndex: chiffres.domaines === 0,
+      }}
+    >
       <FilAriane langue={langue} miettes={[{ nom: p.nom, chemin: chemin(langue, `/pays/${slug}`) }]} />
       <p className="etiquette-capitales">{t.surtitre}</p>
       <TitrePage mesure={p.nom} horsUE={horsUE}>

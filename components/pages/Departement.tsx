@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
@@ -12,33 +11,10 @@ import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
 import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageStatique, PropsRouteStatique } from "./proprietes";
+import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export async function metadonneesDepartement(langue: Langue, { params }: PropsRouteStatique<"cle">): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.territoires;
-  const { cle } = await params;
-  const code = codeDeAdresse(cle, "departement");
-  const departement = code === null ? undefined : (await indexTerritoiresDuJour()).departements.get(code);
-  // A page that answers 404 never carries an index rule beside the one Next writes (« noindex »).
-  if (code === null || departement === undefined) return { robots: robotsDe(false) };
-  return {
-    title: titreOnglet(t.ongletDepartement(departement.nom), langue),
-    description: t.descriptionDepartement(departement.nom),
-    alternates: alternatesDe(langue, adresseDepartement(code, departement.nom)),
-    robots: robotsDe(true),
-    openGraph: partageDe(
-      "accueil",
-      d.meta.titre(titreOnglet(t.ongletDepartement(departement.nom), langue)),
-      t.descriptionDepartement(departement.nom),
-      langue,
-    ),
-  };
-}
 
 // A département (D.2; address: spec EX-26): where it lies in its région, its council's sites, then its communes and
 // its groups of communes in the order of their names, each with its sites. The build prepares the right address of each
@@ -72,7 +48,15 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
   const communes = lignes(fichier.communes, (c: { code: string }) => c.code);
   const groupements = lignes(fichier.groupements, (g: { siren: string | null }) => g.siren);
   return (
-    <Coque langue={langue} traduction={adresse} large>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreOnglet(t.ongletDepartement(departement.nom), langue),
+        description: t.descriptionDepartement(departement.nom),
+        adresse,
+      }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[

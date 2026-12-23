@@ -59,6 +59,12 @@ export function origineDuSite(env: Env = process.env): string {
 }
 
 /**
+ * The same, frozen into the code when it is built (next.config.ts): the browser, which has no environment, writes the
+ * addresses that the server wrote.
+ */
+export const ORIGINE: string = process.env.SOVERMAP_ORIGINE ?? origineDuSite();
+
+/**
  * The production door: open only on the exact value SITE_PUBLIC=open, set at the launch. Absent, empty or any other
  * value keeps it closed: only the waiting page answers (lib/porte.ts), and no data is read: every data reader checks
  * this function before any read, at build time as at request time.

@@ -2,9 +2,6 @@
 import type { PropsRoute } from "@/components/pages/proprietes";
 import { PageDeTexteSimple } from "@/components/pages/Texte";
 import { confidentialite as page } from "@/lib/i18n/fr-textes";
-import { metadonneesTexte } from "@/lib/referencement";
-
-export const metadata = metadonneesTexte(page, "fr");
 
 export default function Page(props: PropsRoute) {
   return <PageDeTexteSimple page={page} langue="fr" {...props} />;

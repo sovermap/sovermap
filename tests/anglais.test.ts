@@ -1,5 +1,5 @@
 // The English pages (plan K): their addresses, the French ones after /en; their links to a Radiographie, English for the
-// « État » perimeter only; their alternates (hreflang), the same on both sides; the countries' names in English.
+// « État » perimeter only; the countries' names in English.
 import { describe, expect, it } from "vitest";
 import { filsDe, origineDe } from "@/lib/donnees/atlas";
 import { paysDuSlug } from "@/lib/donnees/pays";
@@ -9,7 +9,6 @@ import { planDuSite as planDuSiteFr } from "@/lib/i18n/fr-textes";
 import { autreLangue, chemin, cheminFrancais } from "@/lib/i18n/langue";
 import { lienRadiographie } from "@/lib/liens";
 import { chercher, type Entree } from "@/lib/recherche";
-import { alternatesDe } from "@/lib/referencement";
 import type { PageDeTexte } from "@/lib/textes";
 
 describe("the addresses of each language", () => {
@@ -48,26 +47,6 @@ describe("the links to a Radiographie", () => {
       href: "/radiographie/mairie.example",
       hrefLang: "fr",
     });
-  });
-});
-
-describe("the alternates of a page (hreflang)", () => {
-  const ouvert = { SITE_PUBLIC: "open" };
-
-  it("name both languages and the French one by default, the same on both sides", () => {
-    const attendu = { fr: "/ministeres", en: "/en/ministeres", "x-default": "/ministeres" };
-    expect(alternatesDe("fr", "/ministeres", true, ouvert)).toEqual({ canonical: "/ministeres", languages: attendu });
-    expect(alternatesDe("en", "/ministeres", true, ouvert)).toEqual({
-      canonical: "/en/ministeres",
-      languages: attendu,
-    });
-  });
-
-  it("name none for a page without a translation, or behind a closed door", () => {
-    expect(alternatesDe("fr", "/radiographie/mairie.example", false, ouvert)).toEqual({
-      canonical: "/radiographie/mairie.example",
-    });
-    expect(alternatesDe("fr", "/", true, {})).toEqual({ canonical: "/" });
   });
 });
 

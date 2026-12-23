@@ -28,6 +28,6 @@ describe("the data tables", () => {
         if (id !== undefined) expect(code, `${fichier} : ${id}`).toContain(`id="${id}"`);
       }
     }
-    expect(tableaux).toBeGreaterThanOrEqual(11);
+    expect(tableaux).toBeGreaterThanOrEqual(10);
   });
 });

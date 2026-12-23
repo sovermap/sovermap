@@ -6,6 +6,8 @@
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
 import { COQUE_FR } from "./navigateur-coque";
+import { ENTETE_FR } from "./navigateur-entete";
+import { MORCEAUX_FR } from "./navigateur-morceaux";
 import { CARTE_CADRE, CARTE_LIRE_FR, CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
@@ -36,14 +38,14 @@ export const fr = {
     question: `Qui héberge l’État${NBSP}?`,
     /** The home's visible heading: the name leads. */
     titreAccueil: `Sovermap${NBSP}— Qui héberge l’État${NBSP}?`,
-    description: `Sovermap relève chaque jour, par le DNS, qui héberge les sites de l’État et les domaines publics français${NBSP}: société, maison mère et pays de leurs sièges.`,
+    description: ENTETE_FR.description,
     /** What Sovermap is, in one sentence: the same words on the About page, in the README, and in llms.txt. */
     definition: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve.`,
   },
   meta: {
     /** The title of a page, followed by the name of the site. */
-    titre: (page: string) => `${page} · Sovermap`,
-    accueil: `Sovermap — Qui héberge l’État${NBSP}?`,
+    titre: ENTETE_FR.titre,
+    accueil: ENTETE_FR.accueil,
     /**
      * The title of the tab and of the results of a search for the pages whose name alone says too little: it says what
      * the page holds, in the words one types. Keyed by the page's French address; the page's own title (its heading)
@@ -64,7 +66,7 @@ export const fr = {
     lead: "Sovermap mesurera chaque jour l’hébergement des sites publics français, couche par couche, avec ses sources et sa méthode.",
     status: "Le site n’est pas encore ouvert. Aucune donnée n’est publiée pour l’instant.",
     /** The text alternative of the waiting page's share image (public/partage.png). */
-    partage: `Sovermap · Qui héberge l’État${NBSP}? Le site est en préparation.`,
+    partage: ENTETE_FR.attente,
   },
   /**
    * The share images of the full site (D.7, proposal A « la question »: public/partage/<type>.png, drawn by
@@ -72,31 +74,26 @@ export const fr = {
    */
   partage: {
     accueil: {
-      etiquette: "Atlas",
-      question: `Qui héberge l’État${NBSP}?`,
+      ...ENTETE_FR.partage.accueil,
       phrase: `Chaque site public français${NBSP}: la société qui le sert, sa maison mère et les pays de leurs sièges, jour après jour.`,
     },
     radiographie: {
-      etiquette: "Radiographie",
-      question: `Qui héberge ce site${NBSP}?`,
+      ...ENTETE_FR.partage.radiographie,
       phrase: "Du nom du site au pays du siège de la société qui le sert, couche par couche, chacune avec sa source.",
     },
     ministere: {
-      etiquette: "Ministère",
-      question: `Qui héberge ses sites${NBSP}?`,
+      ...ENTETE_FR.partage.ministere,
       phrase: `Les sites d’un ministère${NBSP}: l’exploitant de chacun, sa maison mère et les pays de leurs sièges.`,
     },
     societe: {
-      etiquette: "Exploitant",
-      question: `Quels sites publics sert-il${NBSP}?`,
+      ...ENTETE_FR.partage.societe,
       phrase: "Les domaines qu’il sert, sa chaîne de propriété jusqu’à la maison mère, et le pays de son siège.",
     },
     pays: {
-      etiquette: "Pays du siège",
-      question: `Quels sites publics dépendent de ses exploitants${NBSP}?`,
+      ...ENTETE_FR.partage.pays,
       phrase: "Le pays du siège, jamais l’emplacement des serveurs.",
     },
-    alt: (etiquette: string, question: string) => `Sovermap · ${etiquette}${NBSP}: ${question}`,
+    alt: ENTETE_FR.alt,
   },
   /** The text pages (part E): their shared words. Each page's own words: lib/i18n/fr-textes.ts. */
   textes: {
@@ -108,14 +105,7 @@ export const fr = {
   footer: COQUE_FR.footer,
   notFound: COQUE_FR.notFound,
   /** « Citer cette page »: the page's title, the date of its data and its address, as plain text. */
-  citer: {
-    titre: "Citer cette page",
-    /** Before the address, which follows in its own element (it may wrap anywhere), then a full stop. */
-    modele: (titre: string, date: string) => `Sovermap, «${NBSP}${titre}${NBSP}», données du ${date}, `,
-    fin: ".",
-    /** The browser's own share sheet, when it has one. */
-    partager: "Partager",
-  },
+  citer: MORCEAUX_FR.citer,
   globe: NAVIGATEUR_FR.globe,
   /** Every page of the full site. */
   fraicheur: {
@@ -390,15 +380,7 @@ export const fr = {
       nul: "Ce domaine ne reçoit pas de courriel",
       echec: "Pas de réponse ce jour-là",
     },
-    verifier: {
-      titre: "Vérifiez vous-même",
-      chapo: "Les mêmes questions DNS, posées depuis votre ordinateur au résolveur public Quad9.",
-      windows: "Windows (PowerShell)",
-      macLinux: "macOS et Linux",
-      /** The commands: values, never translated. */
-      commandeWindows: (type: string, nom: string) => `Resolve-DnsName -Name ${nom} -Type ${type} -Server 9.9.9.9`,
-      commandeDig: (type: string, nom: string) => `dig ${type} ${nom} @9.9.9.9`,
-    },
+    verifier: MORCEAUX_FR.verifier,
   },
   /** The companies (D.2, R9): who hosts or delivers the measured sites, who owns whom. */
   societes: {
@@ -747,7 +729,7 @@ export const fr = {
     retour: "Tous les jours",
     /** The Journal's Atom feed. */
     flux: {
-      titre: "Sovermap, le journal",
+      titre: ENTETE_FR.flux,
       auteur: "Sovermap",
       lien: "Le journal en flux Atom",
     },

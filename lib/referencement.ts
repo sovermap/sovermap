@@ -1,6 +1,7 @@
 // The foundations of search-engine indexing (D.7; docs/referencement.md): the robots rule of a page, the sitemaps and
 // the site's structured data. Pure: the pages, the sitemap routes and the tests share it.
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
+import type { EnTeteDePage, EnTeteEcrit } from "@/lib/entete";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { en } from "@/lib/i18n/en";
 import { fr } from "@/lib/i18n/fr";
@@ -9,33 +10,9 @@ import { donneesOuvertes } from "@/lib/i18n/fr-donnees";
 import { chemin, cheminFrancais, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ORGANISATION } from "@/lib/donnees/ouvertes";
 import { DEPOT } from "@/lib/llms";
-import { indexingOpen, origineDuSite, servedVersion, sitePublic } from "@/lib/site";
+import { indexingOpen, sitePublic } from "@/lib/site";
 
 type Env = Readonly<Record<string, string | undefined>>;
-
-/**
- * The metadata every page of a language shares: its root layout's, and the global 404 page's, which has no layout. The
- * address of the site (metadataBase), the title's pattern (the subject first, « · Sovermap » at the end; the home's own title starts with the name), the robots
- * rule of a page the indexing policy lists, the logo (lib/design/logo.ts, drawn by scripts/design/icones.ts, served from
- * public/ at stable addresses) and the version frozen at build time (next.config.ts), else read now (tests, tools).
- */
-export function metadonneesDuSite(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    metadataBase: new URL(origineDuSite()),
-    title: { default: d.meta.accueil, template: d.meta.titre("%s") },
-    description: d.site.description,
-    // The name the browsers and the engines read for the site itself.
-    applicationName: d.site.name,
-    robots: robotsDe(true),
-    twitter: { card: "summary_large_image" },
-    icons: {
-      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    },
-    other: { "sovermap-version": process.env.SOVERMAP_VERSION ?? servedVersion() },
-  };
-}
 
 /** The viewport of every page: the whole screen, its safe areas included (DESIGN.md § 10). */
 export const VIEWPORT: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -48,6 +25,25 @@ export const VIEWPORT: Viewport = { width: "device-width", initialScale: 1, view
 export function robotsDe(indexable: boolean, env: Env = process.env): { index: boolean; follow: boolean } {
   const ouvert = indexingOpen(env);
   return { index: ouvert && indexable, follow: ouvert };
+}
+
+/**
+ * What is written of a page in its <head>, with what the server alone knows: its robots rule (none for a page that found
+ * nothing: Next.js writes « noindex » there, and a second rule would contradict it), and whether it names its version in
+ * the other language (never behind a closed door: the English pages answer 404 there, lib/porte.ts).
+ */
+export function enTeteEcrit(entete: EnTeteDePage, env: Env = process.env): EnTeteEcrit {
+  const { horsIndex = false, seule = false, flux = false, attente = false, ...reste } = entete;
+  const { index, follow } = robotsDe(!horsIndex, env);
+  return {
+    ...reste,
+    ...(entete.adresse === undefined
+      ? {}
+      : { robots: `${index ? "index" : "noindex"}, ${follow ? "follow" : "nofollow"}` }),
+    ...(seule || !sitePublic(env) ? { seule: true } : {}),
+    ...(flux ? { flux: true } : {}),
+    ...(attente ? { attente: true } : {}),
+  };
 }
 
 /** At most 50,000 addresses a sitemap (the sitemaps protocol; Google's documentation, read on 22/11/2026). */
@@ -87,7 +83,7 @@ const ESPACE_XHTML = "http://www.w3.org/1999/xhtml";
 /**
  * A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). Bilingual
  * (plan K): each page in French and in English, both listed, each with the alternates of both and the French one by
- * default (hreflang fr, en and x-default), as the pages themselves name them (alternatesDe).
+ * default (hreflang fr, en and x-default), as the pages themselves name them (components/entete/EnTete.tsx).
  */
 export function plan(origine: string, adresses: readonly AdressePlan[], bilingue = false): string {
   const absolue = (chemin: string) => echapper(`${origine}${chemin}`);
@@ -106,66 +102,6 @@ export function plan(origine: string, adresses: readonly AdressePlan[], bilingue
   });
   const espaces = bilingue ? `xmlns="${ESPACE}" xmlns:xhtml="${ESPACE_XHTML}"` : `xmlns="${ESPACE}"`;
   return `${ENTETE}\n<urlset ${espaces}>\n${lignes.join("\n")}\n</urlset>\n`;
-}
-
-/**
- * The kinds of page that have a share image (public/partage/<type>.png, and public/partage/en/<type>.png in English:
- * drawn by scripts/design/partage.ts).
- */
-export const TYPES_PARTAGE = ["accueil", "radiographie", "ministere", "societe", "pays"] as const;
-export type TypePartage = (typeof TYPES_PARTAGE)[number];
-
-/** The locale of each language's Open Graph data. */
-const LOCALES: Readonly<Record<Langue, string>> = { fr: "fr_FR", en: "en_GB" };
-
-/** The folder of a language's share images, under public/ (scripts/design/partage.ts): « /partage », « /partage/en ». */
-export const dossierPartage = (langue: Langue): string => (langue === "fr" ? "/partage" : `/partage/${langue}`);
-
-/**
- * A page's Open Graph data (D.7): its title and description, and the share image of its kind, a fixed file; in the
- * page's language (plan K).
- */
-export function partageDe(
-  type: TypePartage,
-  titre: string,
-  description: string,
-  langue: Langue = "fr",
-): NonNullable<Metadata["openGraph"]> {
-  const d = dictionnaire(langue);
-  const t = d.partage[type];
-  return {
-    type: "website",
-    siteName: d.site.name,
-    locale: LOCALES[langue],
-    title: titre,
-    description,
-    images: [
-      {
-        url: `${dossierPartage(langue)}/${type}.png`,
-        width: 1200,
-        height: 630,
-        alt: d.partage.alt(t.etiquette, t.question),
-      },
-    ],
-  };
-}
-
-/**
- * A page's addresses (D.7; plan K): its canonical address, in its language, from its French address; and, when it has
- * a version in the other language (`traduite`: an English Radiographie exists for the « État » perimeter only), its
- * alternates in both languages, the French one by default (hreflang fr, en and x-default), the same on both sides.
- * Behind a closed door, no alternate: the English pages answer 404 there (lib/porte.ts).
- */
-export function alternatesDe(
-  langue: Langue,
-  cheminFr: string,
-  traduite = true,
-  env: Env = process.env,
-): NonNullable<Metadata["alternates"]> {
-  const canonical = chemin(langue, cheminFr);
-  return traduite && sitePublic(env)
-    ? { canonical, languages: { fr: cheminFr, en: chemin("en", cheminFr), "x-default": cheminFr } }
-    : { canonical };
 }
 
 /**
@@ -211,22 +147,20 @@ export function titreDePage(chemin: string, titre: string, langue: Langue = "fr"
 }
 
 /**
- * The metadata of a text page (part E): its title, its description, its canonical address and the Atlas's image, in
- * its language (its address is already the one of its language: lib/i18n/en-textes.ts); for a page kept out of the
+ * What a text page (part E) says of itself: its title, its description, its address; for a page kept out of the
  * indexes (the legal notices, which name the publisher), « noindex, follow » once indexing opens.
  * Never the publisher's name: it is in the page's body only.
  */
-export function metadonneesTexte(
+export function enTeteDeTexte(
   page: { chemin: string; titre: string; description: string; horsIndex?: true },
   langue: Langue = "fr",
-): Metadata {
-  const titre = titreDePage(cheminFrancais(page.chemin), page.titre, langue);
+): EnTeteDePage {
+  const adresse = cheminFrancais(page.chemin);
   return {
-    title: titre,
+    titre: titreDePage(adresse, page.titre, langue),
     description: page.description,
-    alternates: alternatesDe(langue, cheminFrancais(page.chemin)),
-    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(titre), page.description, langue),
-    ...(page.horsIndex === true ? { robots: robotsDe(false) } : {}),
+    adresse,
+    horsIndex: page.horsIndex === true,
   };
 }
 

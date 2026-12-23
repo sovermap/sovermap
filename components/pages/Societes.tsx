@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
@@ -12,20 +11,9 @@ import { phraseDeControle } from "@/lib/i18n/controles";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export function metadonneesSocietes(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    title: d.societes.titreMeta,
-    description: d.societes.description,
-    alternates: alternatesDe(langue, "/societes"),
-    openGraph: partageDe("societe", d.meta.titre(d.societes.titreMeta), d.societes.description, langue),
-  };
-}
 
 /**
  * The retained seat (the farther of the company's and its ultimate parent's), as the table says it, and the state of its
@@ -65,7 +53,11 @@ export async function PageSocietes({ langue }: PropsPage) {
   if (index === null || etat.statut !== "ok") indisponible();
   const societes = societesTriees(index);
   return (
-    <Coque langue={langue} traduction="/societes" large>
+    <Coque
+      langue={langue}
+      entete={{ titre: t.titreMeta, description: t.description, adresse: "/societes", partage: "societe" }}
+      large
+    >
       <FilAriane langue={langue} miettes={[{ nom: t.miette, chemin: chemin(langue, "/societes") }]} />
       <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>

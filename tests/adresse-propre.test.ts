@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { A_LA_DEMANDE } from "@/lib/cache";
-import { adresseDe, codeDeLaPage, codeDesMetadonnees, fichiers, pageDeLaRoute } from "./pages-du-site";
+import { adresseDe, codeDeLaPage, fichiers, pageDeLaRoute } from "./pages-du-site";
 
 const MODE: Regles = { mode: (v) => (v === "expert" ? v : null) };
 
@@ -81,15 +81,8 @@ describe("every page rendered on demand (lib/cache.ts)", () => {
     }
   });
 
-  it("does the same in its metadata, when they read the day's data", () => {
-    for (const fichier of aLaDemande()) {
-      const metadonnees = codeDesMetadonnees(fichier);
-      const lecture = metadonnees.search(LECTURE);
-      if (lecture < 0) continue;
-      const controle = metadonnees.search(/adressePropre\(/);
-      expect(controle, fichier).toBeGreaterThan(0);
-      expect(controle, fichier).toBeLessThan(lecture);
-    }
+  it("reads nothing beside its component: its route exports no metadata, which would read the day's data a second time", () => {
+    for (const fichier of fichiers("page.tsx")) expect(readFileSync(fichier, "utf8"), fichier).not.toMatch(/etadata/);
   });
 
   it("gives each page's component its route's language, and nothing more", () => {

@@ -8,8 +8,7 @@ const jamaisSurLeServeur = () => false;
 
 /**
  * « Partager »: the browser's own share sheet, with the page's title and address, when the
- * browser has one; otherwise nothing is shown. No third party, nothing written in the browser. Its word comes from the
- * page's dictionary (Citer), so that the browser loads none for it.
+ * browser has one; otherwise nothing is shown. No third party, nothing stored in the browser. Its word comes from Citer.
  */
 export function Partager({ titre, adresse, libelle }: { titre: string; adresse: string; libelle: string }) {
   const possible = useSyncExternalStore(rienAEcouter, partageDisponible, jamaisSurLeServeur);

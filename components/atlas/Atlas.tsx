@@ -87,7 +87,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
     if (slug !== null) liens[f.code] = chemin(langue, `/pays/${slug}`);
   }
   return (
-    <Coque langue={langue} traduction="/" large>
+    <Coque langue={langue} entete={{ adresse: "/" }} large>
       <div className="atlas-haut">
         <div className="atlas-texte">
           <h1 className="question">{d.site.titreAccueil}</h1>

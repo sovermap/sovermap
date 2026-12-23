@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
@@ -14,21 +13,9 @@ import { type IndexSocietes, lireIndexSocietes } from "@/lib/donnees/radiographi
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, titreDePage } from "@/lib/referencement";
+import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
-
-export function metadonneesDemarches(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  const titre = titreDePage("/demarches", d.demarches.titre, langue);
-  return {
-    title: titre,
-    description: d.demarches.description,
-    alternates: alternatesDe(langue, "/demarches"),
-    // The site's general share image (« Qui héberge l'État ? »), as for the other pages that are not a record.
-    openGraph: partageDe("accueil", d.meta.titre(titre), d.demarches.description, langue),
-  };
-}
 
 /**
  * The name of its address: a raw value, which breaks only after a dot (DESIGN.md § 6; a démarche's name may not be its
@@ -108,7 +95,15 @@ export async function PageDemarches({ langue }: PropsPage) {
   const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : null;
   if (index === null || societes === null || etat.statut !== "ok") indisponible();
   return (
-    <Coque langue={langue} traduction="/demarches" large>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreDePage("/demarches", t.titre, langue),
+        description: t.description,
+        adresse: "/demarches",
+      }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[{ nom: mots.coque.navigation.demarches, chemin: chemin(langue, "/demarches") }]}

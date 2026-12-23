@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
@@ -12,34 +11,11 @@ import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
+import { chemin } from "@/lib/i18n/langue";
 import { avecMajuscule, phraseDuChangement } from "@/lib/journal-phrases";
 import { lienRadiographie } from "@/lib/liens";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export async function metadonneesJour(langue: Langue, { params }: PropsRouteA<"date">): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.journal;
-  const { date: jourDe } = formats(langue);
-  const { date } = await params;
-  // A day of the journal is never indexed: one a day, all alike; its links are followed (docs/referencement.md).
-  return estJour(date)
-    ? {
-        title: t.titreJour(jourDe(date)),
-        description: t.descriptionJour(jourDe(date)),
-        alternates: alternatesDe(langue, `/journal/${date}`),
-        robots: robotsDe(false),
-        openGraph: partageDe(
-          "accueil",
-          d.meta.titre(t.titreJour(jourDe(date))),
-          t.descriptionJour(jourDe(date)),
-          langue,
-        ),
-      }
-    : {};
-}
 
 // A day of the journal (D.2, R10): its confirmed changes by layer, each domain leading to its Radiographie (in English,
 // to the French one beyond the « État » perimeter: plan K). A day the state does not publish: « not found ». Behind a
@@ -66,7 +42,16 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
   if (societes === null) indisponible();
   const raison = sansListe(jour);
   return (
-    <Coque langue={langue} traduction={`/journal/${date}`}>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: t.titreJour(jourDe(date)),
+        description: t.descriptionJour(jourDe(date)),
+        adresse: `/journal/${date}`,
+        // A day of the journal is never indexed: one a day, all alike; its links are followed (docs/referencement.md).
+        horsIndex: true,
+      }}
+    >
       <FilAriane
         langue={langue}
         miettes={[

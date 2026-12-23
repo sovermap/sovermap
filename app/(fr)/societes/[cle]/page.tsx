@@ -1,5 +1,5 @@
 // /societes/[cle], in French: the page itself is components/pages/Societe.tsx, which receives its language.
-import { metadonneesSociete, PageSociete } from "@/components/pages/Societe";
+import { PageSociete } from "@/components/pages/Societe";
 import type { PropsRouteStatique } from "@/components/pages/proprietes";
 import { parametresSocietes } from "@/lib/donnees/pre-rendu";
 
@@ -9,10 +9,6 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return parametresSocietes();
-}
-
-export function generateMetadata(props: PropsRouteStatique<"cle">) {
-  return metadonneesSociete("fr", props);
 }
 
 export default function Page(props: PropsRouteStatique<"cle">) {

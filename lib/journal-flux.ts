@@ -3,15 +3,13 @@
 // sentence as the day's page); its address and the day's page. Built from the published days only
 // (lib/donnees/journal.ts checks each against its schema), every text escaped for XML. One feed per language (plan K),
 // at the journal's address in that language.
+import { CHEMIN_FLUX } from "@/lib/entete";
 import { parCouche, sansListe, type Jour } from "@/lib/donnees/journal";
 import type { IndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { phraseDuChangement } from "@/lib/journal-phrases";
-
-/** The feed's address: a family of its own behind the production door (lib/porte.ts). */
-export const CHEMIN_FLUX = "/journal/flux.xml";
 
 /** The feed's address in a language (« /en/journal/flux.xml »). */
 export const cheminFlux = (langue: Langue): string => chemin(langue, CHEMIN_FLUX);

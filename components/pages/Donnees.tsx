@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
@@ -15,24 +14,13 @@ import { donneesOuvertes as anglais } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, jsonLdDataset, partageDe, titreDePage } from "@/lib/referencement";
+import { jsonLdDataset, titreDePage } from "@/lib/referencement";
 import { origineDuSite, sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The open data's words in a language (lib/i18n/fr-donnees.ts, lib/i18n/en-donnees.ts). */
 const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
-
-export function metadonneesDonnees(langue: Langue): Metadata {
-  const t = motsDe(langue);
-  const titre = titreDePage("/donnees", t.titre, langue);
-  return {
-    title: titre,
-    description: t.description,
-    alternates: alternatesDe(langue, "/donnees"),
-    openGraph: partageDe("accueil", dictionnaire(langue).meta.titre(titre), t.description, langue),
-  };
-}
 
 // The open data (F.1): the day's files in the « donnees-courant » release, their licences, the day's dated sources,
 // the method's version, the sources' attributions with the real dates of their files, how to check a file; and the
@@ -52,8 +40,14 @@ export async function PageDonnees({ langue }: PropsPage) {
   const compte = compteDonnees(process.env);
   const fichiers = FICHIERS_OUVERTS.map((f) => ({ fichier: f, adresse: adresseFichierOuvert(f, compte) }));
   return (
-    <Coque langue={langue} traduction="/donnees">
-      <FilAriane langue={langue} miettes={[{ nom: dictionnaire(langue).coque.navigation.donnees, chemin: chemin(langue, "/donnees") }]} />
+    <Coque
+      langue={langue}
+      entete={{ titre: titreDePage("/donnees", t.titre, langue), description: t.description, adresse: "/donnees" }}
+    >
+      <FilAriane
+        langue={langue}
+        miettes={[{ nom: dictionnaire(langue).coque.navigation.donnees, chemin: chemin(langue, "/donnees") }]}
+      />
       <TitrePage>{t.titre}</TitrePage>
       <p className="chapo">{t.chapo}</p>
       <section className="texte-section" aria-labelledby="donnees-fichiers">

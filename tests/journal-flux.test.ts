@@ -1,7 +1,8 @@
 // The Journal's Atom feed: made-up days, a documentation address (RFC 2606).
 import { describe, expect, it } from "vitest";
 import type { Jour } from "@/lib/donnees/journal";
-import { CHEMIN_FLUX, fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
+import { CHEMIN_FLUX } from "@/lib/entete";
+import { fluxAtom, JOURS_DU_FLUX } from "@/lib/journal-flux";
 
 const jour = (date: string, n: number, o: Partial<Jour> = {}): Jour => ({
   date,

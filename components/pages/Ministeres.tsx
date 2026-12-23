@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
@@ -10,21 +9,10 @@ import { estUnMinistere, lireMinisteres } from "@/lib/donnees/ministeres";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
-
-export function metadonneesMinisteres(langue: Langue): Metadata {
-  const d = dictionnaire(langue);
-  return {
-    title: d.ministeres.titreMeta,
-    description: d.ministeres.description,
-    alternates: alternatesDe(langue, "/ministeres"),
-    openGraph: partageDe("ministere", d.meta.titre(d.ministeres.titreMeta), d.ministeres.description, langue),
-  };
-}
 
 // The ministries (D.2, R8): those to which the DILA's Référentiel links measured sites, in alphabetical order (a list,
 // never a ranking), each with its number of domains, in a table.
@@ -43,7 +31,11 @@ export async function PageMinisteres({ langue }: PropsPage) {
   const ministeres = lu.statut === "ok" ? lireMinisteres(lu.donnees) : null;
   if (ministeres === null || etat.statut !== "ok") indisponible();
   return (
-    <Coque langue={langue} traduction="/ministeres" large>
+    <Coque
+      langue={langue}
+      entete={{ titre: t.titreMeta, description: t.description, adresse: "/ministeres", partage: "ministere" }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[{ nom: d.coque.navigation.ministeres, chemin: chemin(langue, "/ministeres") }]}

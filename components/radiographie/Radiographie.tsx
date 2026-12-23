@@ -5,6 +5,7 @@ import { Valeur } from "@/components/texte/Valeur";
 import type { Raison } from "@/pipeline/types";
 import { Chaine, type Etape } from "./Chaine";
 import { CoucheLue } from "./CoucheLue";
+import { Verifier } from "./Verifier";
 import {
   type Categorie,
   type ExploitantVu,
@@ -437,14 +438,7 @@ export function VueRadiographie({
                 </>
               )}
             </Couche>
-            <Couche
-              m={mots}
-              numero={4}
-              titre={t.reseau.titre}
-              source={t.reseau.source}
-              date={s.ris}
-              niveau={null}
-            >
+            <Couche m={mots} numero={4} titre={t.reseau.titre} source={t.reseau.source} date={s.ris} niveau={null}>
               {web === null || web.reseaux.length === 0 ? (
                 <p>{t.reseau.aucun}</p>
               ) : (
@@ -628,34 +622,12 @@ export function VueRadiographie({
           <>
             <Societes liste={societesDesHotes(r.messagerie.hotes)} m={mots} />
             {expert ? <Valeurs valeurs={r.messagerie.mx.map((m) => m.hote)} /> : null}
-            <p className="releve-note">
-              {verdictDe(r.messagerie, mots)}
-            </p>
+            <p className="releve-note">{verdictDe(r.messagerie, mots)}</p>
             <RaisonNote raison={r.messagerie.raison} m={mots} />
           </>
         )}
       </section>
-      <section className="releve" aria-labelledby="titre-verifier">
-        <h2 id="titre-verifier">{t.verifier.titre}</h2>
-        <p>{t.verifier.chapo}</p>
-        <h3 className="etiquette-capitales">{t.verifier.windows}</h3>
-        {/* A block of commands may scroll sideways on a phone: it is reachable from the keyboard (WCAG 2.1.1). */}
-        <pre className="commande valeur" tabIndex={0} aria-label={t.verifier.windows}>
-          {[
-            t.verifier.commandeWindows("A", r.nomWeb),
-            t.verifier.commandeWindows("NS", r.domaine),
-            t.verifier.commandeWindows("MX", r.domaine),
-          ].join("\n")}
-        </pre>
-        <h3 className="etiquette-capitales">{t.verifier.macLinux}</h3>
-        <pre className="commande valeur" tabIndex={0} aria-label={t.verifier.macLinux}>
-          {[
-            t.verifier.commandeDig("A", r.nomWeb),
-            t.verifier.commandeDig("NS", r.domaine),
-            t.verifier.commandeDig("MX", r.domaine),
-          ].join("\n")}
-        </pre>
-      </section>
+      <Verifier langue={langue} nomWeb={r.nomWeb} domaine={r.domaine} />
     </div>
   );
 }

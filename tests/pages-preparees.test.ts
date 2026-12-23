@@ -9,7 +9,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { A_LA_DEMANDE, FICHES_A_LA_DEMANDE, FICHES_PREPAREES, ROUTES_A_LA_DEMANDE } from "@/lib/cache";
 import { PREPAREES_EN_PARTIE } from "@/lib/vues";
-import { adresseDe, codeDe, codeDeLaPage, codeDesMetadonnees, fichiers, pageDeLaRoute } from "./pages-du-site";
+import { adresseDe, codeDe, codeDeLaPage, fichiers, pageDeLaRoute } from "./pages-du-site";
 
 /** What would make a page computed at each visit. */
 const A_CHAQUE_VISITE = /connection\(\)|searchParams|adressePropre\(|AdressePropre\(|cookies\(|headers\(\)/;
@@ -24,17 +24,13 @@ describe("the pages prepared at build", () => {
     expect(preparees().length).toBeGreaterThanOrEqual(40);
   });
 
-  it("read no query and wait for no request, neither in the page nor in its metadata", () => {
-    for (const fichier of preparees()) {
-      expect(codeDeLaPage(fichier), fichier).not.toMatch(A_CHAQUE_VISITE);
-      expect(codeDesMetadonnees(fichier), fichier).not.toMatch(A_CHAQUE_VISITE);
-    }
+  it("read no query and wait for no request", () => {
+    for (const fichier of preparees()) expect(codeDeLaPage(fichier), fichier).not.toMatch(A_CHAQUE_VISITE);
   });
 
-  it("read no query in the bodies the prepared pages and their views share, nor in the metadata of a domain", () => {
+  it("read no query in the bodies the prepared pages and their views share", () => {
     for (const [module, nom] of [
       ["Radiographie.tsx", "rendreRadiographie"],
-      ["Radiographie.tsx", "metadonneesDuDomaine"],
       ["Societe.tsx", "rendreSociete"],
     ] as const) {
       const code = codeDe(path.join("components", "pages", module), nom);

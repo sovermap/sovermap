@@ -1,5 +1,5 @@
 // /departements/[cle], in French: the page itself is components/pages/Departement.tsx, which receives its language.
-import { metadonneesDepartement, PageDepartement } from "@/components/pages/Departement";
+import { PageDepartement } from "@/components/pages/Departement";
 import type { PropsRouteStatique } from "@/components/pages/proprietes";
 import { parametresDepartements } from "@/lib/donnees/pre-rendu";
 
@@ -8,10 +8,6 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return parametresDepartements();
-}
-
-export function generateMetadata(props: PropsRouteStatique<"cle">) {
-  return metadonneesDepartement("fr", props);
 }
 
 export default function Page(props: PropsRouteStatique<"cle">) {

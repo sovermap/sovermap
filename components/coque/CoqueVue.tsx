@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
+import { EnTete } from "@/components/entete/EnTete";
+import type { EnTeteEcrit } from "@/lib/entete";
+import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { COQUE } from "@/lib/i18n/navigateur-coque";
 import { liensDuPied } from "@/lib/navigation";
 import { Drapeau } from "./Drapeau";
@@ -64,22 +66,35 @@ export type PropsCoqueVue = {
   langue: Langue;
   /** The door is open: the navigation and the footer's links are there. */
   ouvert: boolean;
-  /** Where the language switch leads; none on a 404 page. */
-  vers?: string;
+  /** What the page says of itself in its <head>. */
+  entete: EnTeteEcrit;
+  /** The French address of what the language switch leads to, when it is not the page's canonical one. */
+  traduction?: string;
   large?: boolean;
 };
 
 /**
- * The shell of every page (DESIGN.md §9): a skip link, the header with the wordmark, the content, the footer. It is the same
- * on the 4,600 pages prepared at build: a component of the browser, so that its tags and its words are in the site's code,
- * once, and in the HTML of each page, but no longer in the copies that Next.js keeps of each page for a click or a
- * preload. components/coque/Coque.tsx gives it what the server alone knows.
+ * Where the language switch leads: to the same page in the other language, to that language's home page when the page has
+ * none; no switch on a page that found nothing (it has no address of its own).
  */
-export function CoqueVue({ children, langue, ouvert, vers, large = false }: PropsCoqueVue) {
+function versAutreLangue(langue: Langue, { adresse, seule }: EnTeteEcrit, traduction: string | undefined) {
+  if (adresse === undefined) return undefined;
+  return chemin(autreLangue(langue), traduction ?? (seule === true ? "/" : adresse));
+}
+
+/**
+ * The shell of every page (DESIGN.md §9): its <head>, then a skip link, the header with the wordmark, the content, the
+ * footer. It is the same on the 4,600 pages prepared at build: a component of the browser, so that its tags and its words
+ * are in the site's code, once, and in the HTML of each page, but no longer in the copies that Next.js keeps of each page
+ * for a click or a preload. components/coque/Coque.tsx gives it what the server alone knows.
+ */
+export function CoqueVue({ children, langue, ouvert, entete, traduction, large = false }: PropsCoqueVue) {
   const t = COQUE[langue];
+  const vers = versAutreLangue(langue, entete, traduction);
   const bascule = vers === undefined ? undefined : <Bascule langue={langue} vers={vers} />;
   return (
     <div className="coque">
+      <EnTete langue={langue} entete={entete} />
       <a className="evitement" href="#contenu">
         {t.coque.evitement}
       </a>
@@ -126,7 +141,7 @@ export function PageIntrouvableVue({
   const t = COQUE[langue].notFound;
   const en = COQUE.en.notFound;
   return (
-    <CoqueVue langue={langue} ouvert={ouvert}>
+    <CoqueVue langue={langue} ouvert={ouvert} entete={{ titre: t.title }}>
       <p className="etiquette-capitales valeur">{t.code}</p>
       <TitrePage>{t.title}</TitrePage>
       <p className="chapo">{t.lead}</p>

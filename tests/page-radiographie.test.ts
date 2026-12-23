@@ -6,13 +6,8 @@
 // the clean one before any read; a record that cannot be read is an error, never a page. The reader of the data and Next's
 // own navigation functions are replaced; nothing is read from the network.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  metadonneesRadiographie,
-  metadonneesRadiographiePreparee,
-  PageRadiographie,
-  PageRadiographiePreparee,
-} from "@/components/pages/Radiographie";
-import { metadonneesRadiographieVue, PageRadiographieVue } from "@/components/pages/RadiographieVue";
+import { enTeteDuDomaine, PageRadiographie, PageRadiographiePreparee } from "@/components/pages/Radiographie";
+import { PageRadiographieVue } from "@/components/pages/RadiographieVue";
 
 const donnees = vi.hoisted(() => ({
   etat: "ok" as "ok" | "porte fermée",
@@ -113,14 +108,6 @@ describe("the Radiographie prepared at build", () => {
   it("takes no query: its props are the route's value only", () => {
     // A prepared page that read its query would be computed at each visit (tests/pages-preparees.test.ts).
     expect(PageRadiographiePreparee.length).toBe(1);
-    expect(metadonneesRadiographiePreparee.length).toBe(2);
-  });
-
-  it("leaves metadata empty for an address that is no domain, and says nothing of one it does not know", async () => {
-    expect(await metadonneesRadiographiePreparee("fr", params("NUAGE.gouv.fr"))).toEqual({});
-    expect(donnees.lectures).toEqual([]);
-    const inconnue = await metadonneesRadiographiePreparee("fr", params("inconnu.gouv.fr"));
-    expect(inconnue.robots).toEqual({ index: false, follow: true });
   });
 });
 
@@ -162,12 +149,6 @@ describe("the Radiographie computed at its first visit", () => {
     donnees.fiches.set("domaines/panne.example", "indisponible");
     expect(await issue(PageRadiographie({ langue: "fr", ...requete("panne.example") }))).toMatch(/indisponibles/);
   });
-
-  it("leaves metadata empty for an address that is not clean", async () => {
-    expect(await metadonneesRadiographie("fr", requete("NUAGE.example"))).toEqual({});
-    expect(await metadonneesRadiographie("fr", requete("nuage.example", { x: "1" }))).toEqual({});
-    expect(donnees.lectures).toEqual([]);
-  });
 });
 
 describe("the Expert view of a Radiographie", () => {
@@ -195,20 +176,22 @@ describe("the Expert view of a Radiographie", () => {
     );
   });
 
-  it("answers « not found » to a domain the day does not publish, and has empty metadata for an address that is not clean", async () => {
+  it("answers « not found » to a domain the day does not publish", async () => {
     expect(await issue(PageRadiographieVue({ langue: "fr", ...vue("inconnu.example", { mode: "expert" }) }))).toBe(
       "NOT_FOUND",
     );
-    expect(await metadonneesRadiographieVue("fr", vue("nuage.example", { mode: "simple" }))).toEqual({});
-    expect(await metadonneesRadiographieVue("fr", vue("nuage.example", {}))).toEqual({});
-    expect(await metadonneesRadiographieVue("fr", vue("NUAGE.example", { mode: "expert" }))).toEqual({});
+  });
+});
+
+describe("what a Radiographie says of itself in its <head>", () => {
+  it("is the same for both views: the simple view's address, its canonical one, without a query", () => {
+    const entete = enTeteDuDomaine("fr", "nuage.example", true);
+    expect(entete.adresse).toBe("/radiographie/nuage.example");
+    expect(entete.titre).toContain("nuage.example");
   });
 
-  it("has the canonical address of the simple view in its metadata", async () => {
-    donnees.fiches.set("domaines/nuage.example", { domaine: "nuage.example", perimetre: "État" });
-    const simple = await metadonneesRadiographiePreparee("fr", params("nuage.example"));
-    const expert = await metadonneesRadiographieVue("fr", vue("nuage.example", { mode: "expert" }));
-    expect(expert.alternates?.canonical).toBe(simple.alternates?.canonical);
-    expect(expert.title).toBe(simple.title);
+  it("offers the engines the « État » perimeter only, the one with an English page", () => {
+    expect(enTeteDuDomaine("fr", "nuage.example", true)).toMatchObject({ horsIndex: false, seule: false });
+    expect(enTeteDuDomaine("fr", "mairie.example", false)).toMatchObject({ horsIndex: true, seule: true });
   });
 });

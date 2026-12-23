@@ -1,4 +1,5 @@
 import { Fragment, isValidElement, type ReactNode } from "react";
+import { COMMUNS } from "./communs";
 import type { Attributs, Forme, Gabarit, Noeud } from "./forme";
 import { type Entree, REGISTRE } from "./registre";
 
@@ -55,6 +56,24 @@ async function lire(noeud: unknown, sortie: Lu[], pieces: ReactNode[]): Promise<
   sortie.push(pieces.length - 1);
 }
 
+/** The common gabarits of each tag, the heaviest first, their values in writing. */
+const COMMUNS_PAR_BALISE = new Map<string, { rang: number; attributs: [string, string][]; poids: number }[]>();
+COMMUNS.forEach(([balise, attributs = {}], rang) => {
+  const memes = COMMUNS_PAR_BALISE.get(balise) ?? [];
+  const ecrits = Object.entries(attributs).map(([nom, v]): [string, string] => [nom, JSON.stringify(v)]);
+  memes.push({ rang, attributs: ecrits, poids: JSON.stringify(attributs).length });
+  COMMUNS_PAR_BALISE.set(
+    balise,
+    memes.sort((a, b) => b.poids - a.poids),
+  );
+});
+
+/** The heaviest common gabarit whose attributes the element all has. */
+function commun({ balise, attributs }: Element) {
+  const ecrits = new Map(attributs.map(([nom, v]) => [nom, JSON.stringify(v)]));
+  return COMMUNS_PAR_BALISE.get(balise)?.find((c) => c.attributs.every(([nom, v]) => ecrits.get(nom) === v));
+}
+
 const parcourir = (lus: readonly Lu[], f: (e: Element) => void) => {
   for (const x of lus) {
     if (typeof x !== "object") continue;
@@ -64,8 +83,9 @@ const parcourir = (lus: readonly Lu[], f: (e: Element) => void) => {
 };
 
 /**
- * Folds a page's content. An attribute that comes back on the same tag goes to the tag's gabarit; one that is said once
- * (an address, an id) stays with its element.
+ * Folds a page's content. An element takes the common gabarit that says the most of it; when another of its attributes
+ * comes back on the same tag in this page, it takes a gabarit of the page's own. An attribute that is said once (an
+ * address, an id) stays with its element.
  */
 export async function plier(contenu: ReactNode): Promise<Forme> {
   const pieces: ReactNode[] = [];
@@ -82,7 +102,7 @@ export async function plier(contenu: ReactNode): Promise<Forme> {
     const nom = JSON.stringify([balise, communs]);
     let rang = rangs.get(nom);
     if (rang === undefined) {
-      rang = gabarits.length;
+      rang = COMMUNS.length + gabarits.length;
       gabarits.push(communs.length === 0 ? [balise] : [balise, Object.fromEntries(communs)]);
       rangs.set(nom, rang);
     }
@@ -90,11 +110,14 @@ export async function plier(contenu: ReactNode): Promise<Forme> {
   };
   const ecrire = (x: Lu): Noeud => {
     if (typeof x !== "object") return x;
-    const communs: [string, unknown][] = [];
-    const propres: [string, unknown][] = [];
-    for (const a of x.attributs) ((nombre.get(cle(x.balise, a)) ?? 0) > 1 ? communs : propres).push(a);
+    const trouve = commun(x);
+    const dits = new Set(trouve?.attributs.map(([nom]) => nom));
+    const revient = (a: [string, unknown]) => (nombre.get(cle(x.balise, a)) ?? 0) > 1;
+    const suffit = trouve !== undefined && !x.attributs.some((a) => !dits.has(a[0]) && revient(a));
+    const propres = x.attributs.filter((a) => (suffit ? !dits.has(a[0]) : !revient(a)));
+    const rang = suffit ? trouve.rang : rangDe(x.balise, x.attributs.filter(revient));
     const reste: unknown[] = propres.length === 0 ? [] : [Object.fromEntries(propres) satisfies Attributs];
-    return [rangDe(x.balise, communs), ...reste, ...(x.valeurs ?? x.enfants.map(ecrire))];
+    return [rang, ...reste, ...(x.valeurs ?? x.enfants.map(ecrire))];
   };
   const n = lus.map(ecrire);
   return { g: gabarits, n, ...(pieces.length === 0 ? {} : { t: pieces }) };

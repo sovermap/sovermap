@@ -5,8 +5,8 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { metadonneesSociete, PageSociete } from "@/components/pages/Societe";
-import { metadonneesSocieteVue, PageSocieteVue } from "@/components/pages/SocieteVue";
+import { enTeteDeSociete, PageSociete } from "@/components/pages/Societe";
+import { PageSocieteVue } from "@/components/pages/SocieteVue";
 
 const NBSP = " ";
 
@@ -287,26 +287,26 @@ describe("the field that narrows a page of the list (F.5)", () => {
   });
 });
 
-describe("a view's metadata (F.5)", () => {
-  const meta = (langue: "fr" | "en", requete: Record<string, string>) =>
-    Object.keys(requete).length === 0
-      ? metadonneesSociete(langue, { params: Promise.resolve({ cle: "exemple" }) })
-      : metadonneesSocieteVue(langue, {
-          params: Promise.resolve({ cle: "exemple" }),
-          searchParams: Promise.resolve(requete),
-        });
+describe("what a view says of itself in its <head> (F.5)", () => {
+  const entete = (langue: "fr" | "en", valeurs: Record<string, string>) =>
+    enTeteDeSociete(langue, "exemple", { nom: "Exemple SA", domaines: 5 }, valeurs);
 
-  it("gives a view its own title, keeps it out of the index and leads to the whole list as its canonical address", async () => {
-    const liste = await meta("fr", {});
-    const vue = await meta("fr", { perimetre: "etat" });
-    expect(liste.robots).toEqual({ index: true, follow: true });
-    expect(vue.robots).toEqual({ index: false, follow: true });
-    expect(vue.title).toBe(`Exemple SA${NBSP}: les sites de l’État servis`);
-    expect(vue.title).not.toBe(liste.title);
-    expect((await meta("fr", { perimetre: "autres" })).title).toContain("les autres sites publics");
-    expect(vue.alternates?.canonical).toBe(liste.alternates?.canonical);
-    expect((await meta("en", { perimetre: "etat" })).title).toBe(
-      "Exemple SA: the French government websites served",
-    );
+  it("gives a view its own title, keeps it out of the index and leads to the whole list as its canonical address", () => {
+    const liste = entete("fr", {});
+    const vue = entete("fr", { perimetre: "etat" });
+    expect(liste.horsIndex).toBe(false);
+    expect(vue.horsIndex).toBe(true);
+    expect(vue.titre).toBe(`Exemple SA${NBSP}: les sites de l’État servis`);
+    expect(vue.titre).not.toBe(liste.titre);
+    expect(entete("fr", { perimetre: "autres" }).titre).toContain("les autres sites publics");
+    expect(vue.adresse).toBe(liste.adresse);
+    expect(entete("en", { perimetre: "etat" }).titre).toBe("Exemple SA: the French government websites served");
+  });
+
+  it("gives a page past the first its own address and its number, out of the index", () => {
+    const suite = enTeteDeSociete("fr", "exemple", { nom: "Exemple SA", domaines: 5000 }, { page: "2" });
+    expect(suite.adresse).toBe("/societes/exemple?page=2");
+    expect(suite.titre).toContain("2");
+    expect(suite.horsIndex).toBe(true);
   });
 });

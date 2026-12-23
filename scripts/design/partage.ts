@@ -14,7 +14,7 @@ import { LOGO_FIDELE, svgLogo } from "../../lib/design/logo";
 import { JETONS } from "../../lib/design/tokens";
 import { dictionnaire } from "../../lib/i18n/dictionnaire";
 import { LANGUES } from "../../lib/i18n/langue";
-import { dossierPartage, TYPES_PARTAGE } from "../../lib/referencement";
+import { dossierPartage, TYPES_PARTAGE } from "../../lib/entete";
 import { lancerEdge } from "./commun";
 
 const { fond: FOND, encre: ENCRE, discret: DISCRET } = JETONS;

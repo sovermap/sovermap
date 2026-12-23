@@ -3,9 +3,6 @@
 import type { PropsRoute } from "@/components/pages/proprietes";
 import { PageDeReponses } from "@/components/pages/Reponses";
 import { questionsFrequentes as page } from "@/lib/i18n/fr-textes";
-import { metadonneesTexte } from "@/lib/referencement";
-
-export const metadata = metadonneesTexte(page, "fr");
 
 export default function Page(props: PropsRoute) {
   return <PageDeReponses page={page} langue="fr" {...props} />;

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Pli } from "@/components/pli/Pli";
-import { autreLangue, chemin, type Langue } from "@/lib/i18n/langue";
+import type { EnTeteDePage } from "@/lib/entete";
+import type { Langue } from "@/lib/i18n/langue";
+import { enTeteEcrit } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import { CoqueVue } from "./CoqueVue";
 import { Fraicheur } from "./Fraicheur";
@@ -8,18 +10,21 @@ import { Fraicheur } from "./Fraicheur";
 /**
  * The shell of every page (CoqueVue.tsx) and its content, folded (components/pli). The navigation of the site (Explorer,
  * Comprendre, Données, then « FR · EN ») joins the header behind an open door: until the launch, production shows only the
- * waiting page. The switch leads to the same page in the other language (`traduction`, its French address), or to the
- * other language's home page when the page has none (null); the waiting page has no switch (undefined).
+ * waiting page. `entete` is what the page says of itself in its <head> (lib/entete.ts). The switch leads to the same page
+ * in the other language, or to that language's home page when the page has none; `traduction` is the French address it leads
+ * to when it is not the page's canonical one (a view of the page).
  */
 export function Coque({
   children,
   langue,
+  entete,
   traduction,
   large = false,
 }: {
   children: ReactNode;
   langue: Langue;
-  traduction?: string | null;
+  entete: EnTeteDePage;
+  traduction?: string;
   large?: boolean;
 }) {
   const ouvert = sitePublic();
@@ -27,7 +32,8 @@ export function Coque({
     <CoqueVue
       langue={langue}
       ouvert={ouvert}
-      {...(traduction === undefined ? {} : { vers: chemin(autreLangue(langue), traduction ?? "/") })}
+      entete={enTeteEcrit(entete)}
+      {...(traduction === undefined || traduction === entete.adresse ? {} : { traduction })}
       {...(large ? { large } : {})}
     >
       <Pli>

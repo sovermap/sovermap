@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentType, createElement, Fragment, type ReactNode } from "react";
+import { COMMUNS } from "./communs";
 import type { Attributs, Forme, Noeud } from "./forme";
 import { REGISTRE } from "./registre";
 
@@ -12,7 +13,7 @@ export function Deplier({ g, n, t = [] }: Forme) {
     if (typeof noeud === "string") return noeud;
     if (typeof noeud === "number") return t[noeud];
     const [rang, ...suite] = noeud;
-    const [balise, communs] = g[rang] ?? ["span"];
+    const [balise, communs] = COMMUNS[rang] ?? g[rang - COMMUNS.length] ?? ["span"];
     const propres = estAttributs(suite[0]) ? (suite.shift() as Attributs) : undefined;
     const entree = REGISTRE[balise];
     const attributs = { ...communs, ...propres };

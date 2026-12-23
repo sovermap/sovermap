@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Domaines } from "@/components/territoires/Domaines";
-import { adressePropre, exigerAdressePropre } from "@/lib/adresse-propre";
+import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
 import {
@@ -18,10 +17,9 @@ import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/
 import Link from "next/link";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
-import { chemin, type Langue } from "@/lib/i18n/langue";
-import { alternatesDe, partageDe, robotsDe } from "@/lib/referencement";
+import { chemin } from "@/lib/i18n/langue";
 import { titreOnglet } from "@/lib/titre-onglet";
-import type { PropsPageA, PropsRouteA } from "./proprietes";
+import type { PropsPageA } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
 
 /** The commune an address names, from its département's file; « not found » when the day's indexes do not list it. */
@@ -35,31 +33,6 @@ async function communeDe(cle: string) {
   if (commune === undefined) notFound();
   const region = departement.region === null ? undefined : territoires.regions.get(departement.region);
   return { commune, departement, region };
-}
-
-export async function metadonneesCommune(
-  langue: Langue,
-  { params, searchParams }: PropsRouteA<"cle">,
-): Promise<Metadata> {
-  const d = dictionnaire(langue);
-  const t = d.territoires;
-  const { cle } = await params;
-  // An address that is not clean answers a 308 (the page, G.9): nothing is read for it.
-  if (!adressePropre(chemin(langue, `/communes/${cle}`), await searchParams).propre) return {};
-  const { commune } = await communeDe(cle);
-  return {
-    title: titreOnglet(t.ongletCommune(commune.nom), langue),
-    description: t.descriptionPage(commune.nom),
-    alternates: alternatesDe(langue, adresseCommune(commune.code, commune.nom)),
-    // The pages of communes stay out of the engines' indexes (D.7: tens of thousands of pages of one model).
-    robots: robotsDe(false),
-    openGraph: partageDe(
-      "accueil",
-      d.meta.titre(titreOnglet(t.ongletCommune(commune.nom), langue)),
-      t.descriptionPage(commune.nom),
-      langue,
-    ),
-  };
 }
 
 // A commune (D.2; address: spec EX-26): the sites of its town hall, each with the category of its retained seat. An
@@ -77,7 +50,17 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
   const deLEtat = langue === "en" && commune.domaines.length > 0 ? await domainesDeLEtat() : new Set<string>();
   if (deLEtat === "indisponible") indisponible();
   return (
-    <Coque langue={langue} traduction={adresse} large>
+    <Coque
+      langue={langue}
+      entete={{
+        titre: titreOnglet(t.ongletCommune(commune.nom), langue),
+        description: t.descriptionPage(commune.nom),
+        adresse,
+        // The pages of communes stay out of the engines' indexes (D.7: tens of thousands of pages of one model).
+        horsIndex: true,
+      }}
+      large
+    >
       <FilAriane
         langue={langue}
         miettes={[
