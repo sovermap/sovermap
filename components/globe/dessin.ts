@@ -17,6 +17,8 @@ export type Dessin = {
   eclairer(code: string | null): void;
   /** Shows or hides the lines (coasts, borders, graticule, France, threads): the poster's stand in until a movement. */
   montrerTraits(visibles: boolean): void;
+  /** Is everything on the card? No while the browser has taken it back. */
+  pret(): boolean;
   liberer(): void;
 };
 
@@ -328,8 +330,9 @@ export async function creerDessin(
     pieces = { programmes, sphere, france, cotes, frontieres, graticule: quadrillage, traces };
   }
 
-  /** The last image drawn, as what it was drawn from. */
+  /** The last image drawn, as what it was drawn from: to a hundred-thousandth, a gap that no pixel shows. */
   let derniere = "";
+  const arrondi = (n: number) => Math.round(n * 1e5);
   // A browser may take the card back (a phone, in the background): everything is put on it again when it is given back.
   const perdre = (e: Event) => {
     e.preventDefault();
@@ -371,6 +374,7 @@ export async function creerDessin(
     montrerTraits(visibles) {
       traitsVisibles = visibles;
     },
+    pret: () => pieces !== null,
     peindre(vue, dt, encore = false) {
       if (pieces === null) return false;
       const { programmes, sphere, france, cotes, frontieres, graticule: quadrillage, traces } = pieces;
@@ -379,10 +383,7 @@ export async function creerDessin(
         t.eclat = Math.abs(vers - t.eclat) < 0.005 ? vers : t.eclat + (vers - t.eclat) * Math.min(1, dt * 14);
       }
       const image = [
-        vue.lat,
-        vue.lon,
-        vue.distance,
-        vue.zoom,
+        ...[vue.lat, vue.lon, vue.distance, vue.zoom].map(arrondi),
         canvas.width,
         canvas.height,
         densite,

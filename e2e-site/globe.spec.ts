@@ -91,10 +91,10 @@ async function immobiliser(page: Page, recentrer: string) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
-/** The view stands still, a flight over. */
-async function attendreImmobile(page: Page) {
+/** The view stands still, a flight over: tried again every 400 ms (a browser without a graphics card draws slowly). */
+async function attendreImmobile(page: Page, essais = 30) {
   let avant = "";
-  for (let i = 0; i < 30; i += 1) {
+  for (let i = 0; i < essais; i += 1) {
     const v = JSON.stringify(await lireVue(page));
     if (v === avant) return;
     avant = v;
@@ -442,7 +442,7 @@ test("globe : la carte graphique reprise par le navigateur puis rendue, la même
   // On a view that is not the still image's, its lines drawn by the 3D.
   await page.locator(".scene").focus();
   for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowRight");
-  await attendreImmobile(page);
+  await attendreImmobile(page, 100);
   await expect(page.locator(".scene")).toHaveAttribute("data-mouvement", "oui");
   const toile = page.locator(".scene-toile");
   const photo = async () => lirePng(await toile.screenshot());
@@ -467,6 +467,113 @@ test("globe : la carte graphique reprise par le navigateur puis rendue, la même
     .poll(async () => pixelsDifferents(avant, await photo(), 8), { timeout: 15_000 })
     .toBeLessThan(avant.pixels.length / 4 / 1000);
 });
+
+test("globe : au repos rien n'est dessiné, ni à l'arrivée, ni après un geste, ni au plus près", async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const w = window as unknown as { __dessins: number };
+    w.__dessins = 0;
+    if (!("WebGL2RenderingContext" in window)) return;
+    const prototype = WebGL2RenderingContext.prototype;
+    const dessiner = prototype.drawElements;
+    prototype.drawElements = function (...mots) {
+      w.__dessins += 1;
+      dessiner.apply(this, mots);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
+  );
+  const dessins = () => page.evaluate(() => (window as unknown as { __dessins: number }).__dessins);
+  /** The last movement ends within a few seconds, and a whole second then goes by without a single drawing. */
+  const seTaire = (quand: string) =>
+    expect
+      .poll(
+        async () => {
+          const avant = await dessins();
+          await page.waitForTimeout(1000);
+          return (await dessins()) - avant;
+        },
+        { message: `dessins en une seconde, ${quand}`, timeout: 30_000 },
+      )
+      .toBe(0);
+  await seTaire("à l'arrivée");
+  await page.locator(".scene").focus();
+  const arrivee = await dessins();
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowRight");
+  await expect.poll(dessins, { message: "un geste se dessine" }).toBeGreaterThan(arrivee);
+  await seTaire("après un geste");
+  // At the nearest, turned as far from France as the view allows.
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("+");
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("ArrowRight");
+  await seTaire("au plus près");
+});
+
+test("globe : une carte graphique reprise et jamais rendue laisse la place à l'image fixe, et rien ne bouge autour", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de carte graphique à reprendre (échec de l'environnement, pas du site)",
+  );
+  const avant = await reperes(page);
+  await page.evaluate(() =>
+    document
+      .querySelector<HTMLCanvasElement>(".scene-toile")
+      ?.getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context")
+      ?.loseContext(),
+  );
+  await attendreScene(page, "repli");
+  await expect(page.locator(".scene-toile")).toHaveCount(0);
+  await expect(page.locator(".scene")).not.toHaveAttribute("data-dessin", "oui");
+  await expect(page.locator(".scene a.etiquette-pays[data-visible='oui']").first()).toBeVisible();
+  expect(await reperes(page)).toEqual(avant);
+});
+
+test("globe : quand sa carte n'arrive pas, la phrase de l'image fixe prend la place des boutons, sans rien déplacer", async ({
+  page,
+}) => {
+  let couper = () => {};
+  const retenue = new Promise<void>((fin) => (couper = fin));
+  await page.route("**/globe/carte.json", async (route) => {
+    await retenue;
+    await route.abort();
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-pose", "oui");
+  await expect(page.locator(".scene-outils")).toBeVisible();
+  const avant = await reperes(page);
+  couper();
+  await attendreScene(page, "repli");
+  await expect(page.locator(".scene-outils")).toHaveCount(0);
+  expect(await reperes(page)).toEqual(avant);
+  // The sentence stands in the room the buttons had, over nothing that follows.
+  const phrase = await page.locator(".scene-aide").boundingBox();
+  const scene = await page.locator(".scene").boundingBox();
+  const bas = (scene?.y ?? 0) + (scene?.height ?? 0);
+  expect(phrase?.y).toBeGreaterThanOrEqual(bas);
+  expect((phrase?.y ?? 0) + (phrase?.height ?? 0)).toBeLessThanOrEqual(bas + 52);
+});
+
+/** Where the blocks of the page stand: the globe's square, then everything that follows it. */
+const reperes = (page: Page) =>
+  page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        "header, h1, .scene, .atlas-globe ~ *, .atlas-globe > :not(.scene), main section, footer",
+      ),
+    ].map((e) => {
+      const r = e.getBoundingClientRect();
+      return [e.tagName, ...[r.x, r.y + scrollY, r.width, r.height].map(Math.round)].join(" ");
+    }),
+  );
 
 /** The plates that are seen, by country, where each stands in the scene's box. */
 type Releve = Record<string, { x: number; y: number }>;

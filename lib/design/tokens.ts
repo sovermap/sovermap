@@ -12,8 +12,8 @@ export type Jetons = {
   discret: string;
   accent: string;
   /**
-   * The colours of the globe, as they show: every shader converts its colours to the screen (sRGB), like the built-in
-   * materials. `arc` is the accent made luminous, for the rings of the countries outside the
+   * The colours of the globe, as they show: every program converts its colours to the screen (sRGB,
+   * dessin.ts). `arc` is the accent made luminous, for the rings of the countries outside the
    * European Union; `filUE` a luminous neutral, for France and the countries inside it: in the data, the accent always
    * means « outside the EU ». `fils` and `halo`: the threads and the glow, darker than the rings and the edge, as Mist
    * showed them before the conversion (its tokens recalibrated, gap measured on the image: OKLab 0.0091 at most).

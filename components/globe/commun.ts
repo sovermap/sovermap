@@ -6,8 +6,8 @@ export type Etat = { lat: number; lon: number; zoom: number };
 
 /** What the page asks of the scene; the page owns the loop, the pointer and the labels. */
 export type Scene = {
-  /** Moves the globe on by `dt` seconds and draws it if anything changed: true when an image was drawn. */
-  dessiner(t: number, dt: number): boolean;
+  /** Moves the globe on by `dt` seconds and draws it if anything changed (or in any case, with `encore`): true when an image was drawn. */
+  dessiner(t: number, dt: number, encore?: boolean): boolean;
   taille(largeur: number, hauteur: number, dpr: number): void;
   glisser(dx: number, dy: number): void;
   lacher(): void;
@@ -25,6 +25,8 @@ export type Scene = {
   zoomMax: number;
   /** Has nothing been asked of the globe yet (no turn, zoom, flight or recentring)? */
   enRepos(): boolean;
+  /** Is the scene on the graphics card? No while the browser has taken the card back. */
+  prete(): boolean;
   /** A small image of the globe as drawn now (a data address), for the next page to show at once. */
   instantane(largeurMax: number): string | null;
   liberer(): void;

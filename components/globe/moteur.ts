@@ -18,6 +18,9 @@ import {
   type Pose,
 } from "./vue";
 
+/** The momentum of a turn, one image later; under a thousandth of a degree nobody sees it any more, and it is over. */
+const ralentir = (v: number) => (Math.abs(v) < 0.001 ? 0 : v * 0.92);
+
 /** The scene, built in steps (the main thread is given back between two of them): settled when it is ready to be drawn. */
 export async function creerGlobe(o: Options): Promise<Scene> {
   const dessin = await creerDessin(o.canvas, o);
@@ -107,7 +110,7 @@ export async function creerGlobe(o: Options): Promise<Scene> {
 
   return {
     zoomMax,
-    dessiner(t, dt) {
+    dessiner(t, dt, encore) {
       maintenant = t;
       if (cible) {
         const k = o.reduit ? 1 : adoucir((t - cible.t0) / 1.2);
@@ -128,15 +131,15 @@ export async function creerGlobe(o: Options): Promise<Scene> {
         if (!tenu) {
           lon += vLon;
           lat = Math.max(-60, Math.min(70, lat + vLat));
-          vLon *= 0.92;
-          vLat *= 0.92;
+          vLon = ralentir(vLon);
+          vLat = ralentir(vLat);
         }
       }
       // Zoomed in, France stays in the round window: never a screen of empty ocean (vue.ts).
       ({ lat, lon } = garderEnVue({ lat, lon }, o.origine, distance(), zoom));
       // A quarter of a pixel or so: from there the live lines are drawn, the poster's can no longer follow.
       if (Math.abs(lat - repos.lat) > 0.05 || Math.abs(lon - repos.lon) > 0.05 || Math.abs(zoom - 1) > 0.001) marquerMouvement();
-      return dessin.peindre({ lat, lon, distance: distance(), zoom }, dt);
+      return dessin.peindre({ lat, lon, distance: distance(), zoom }, dt, encore);
     },
     taille(w, h, dpr) {
       largeur = w;
@@ -209,6 +212,7 @@ export async function creerGlobe(o: Options): Promise<Scene> {
     },
     etat: () => ({ lat, lon, zoom: zoomCible, distance: distance(), aspect }),
     enRepos: () => auRepos && !cible,
+    prete: dessin.pret,
     instantane(largeurMax) {
       // The next image, drawn at once: its pixels are taken in the same task (the buffer is not kept between frames).
       const c = o.canvas;

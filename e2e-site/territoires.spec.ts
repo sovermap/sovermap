@@ -299,6 +299,9 @@ test("carte : les départements gardent leur couleur à toutes les échelles, un
 test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-delà de 48 px, une seule liste", async ({
   page,
 }, info) => {
+  // A window wide and high enough for long drags: a mouse led by a driver never leaves the window.
+  const fenetre = { width: 1920, height: 1400 };
+  if (!telephone(info)) await page.setViewportSize(fenetre);
   await page.goto("/territoires");
   await pret(page);
   const vue = async () => {
@@ -314,17 +317,21 @@ test("carte : la vue ne sort jamais du plan, rien en dessous de la carte au-del�
   if (!telephone(info)) {
     const boite = await svg(page).boundingBox();
     const [cx, cy] = [(boite?.x ?? 0) + (boite?.width ?? 0) / 2, (boite?.y ?? 0) + (boite?.height ?? 0) / 2];
-    // Dragged far to the four corners: the view stays on the plane, never on blank space around it.
+    const dedans = (v: number, taille: number) => Math.min(Math.max(v, 2), taille - 3);
+    // Dragged far to the four corners, twice up to the edge of the window: the view stays on the plane, never on blank
+    // space around it.
     for (const [dx, dy] of [
       [900, 900],
       [-1800, 0],
       [0, -1800],
       [1800, 0],
     ] as const) {
-      await page.mouse.move(cx, cy);
-      await page.mouse.down();
-      await page.mouse.move(cx + dx, cy + dy, { steps: 6 });
-      await page.mouse.up();
+      for (let i = 0; i < 2; i += 1) {
+        await page.mouse.move(cx, cy);
+        await page.mouse.down();
+        await page.mouse.move(dedans(cx + dx, fenetre.width), dedans(cy + dy, fenetre.height), { steps: 4 });
+        await page.mouse.up();
+      }
       const v = await vue();
       expect(v.x).toBeGreaterThanOrEqual(plan.x - 0.5);
       expect(v.y).toBeGreaterThanOrEqual(plan.y - 0.5);
@@ -795,6 +802,7 @@ test("carte : un département choisi avant l'arrivée de l'index attend l'index,
 test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de la France (clic, toucher, clavier)", async ({
   page,
   hasTouch,
+  browserName,
 }) => {
   await page.goto("/territoires");
   await pret(page);
@@ -830,7 +838,8 @@ test("carte : un territoire d'outre-mer choisi s'affiche en grand à la place de
   await expect.poll(() => visibilite(grande)).toBe("hidden");
   await expect(recentrer).toHaveAttribute("aria-disabled", "true");
   // A click, or a tap, anywhere on the medallion (the frame as well as the shape): the same.
-  if (hasTouch) await medaillon.tap();
+  // (The driver of the machine's own Firefox sends no touch at all: a click there.)
+  if (hasTouch && browserName !== "firefox") await medaillon.tap();
   else await medaillon.click();
   await expect(titre).toHaveText("Guadeloupe");
   await expect.poll(() => visibilite(grande)).toBe("visible");

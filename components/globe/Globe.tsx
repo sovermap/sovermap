@@ -140,6 +140,10 @@ let minuterieClic = 0;
 const DELAI_DOUBLE_CLIC = 350;
 /** If the plates are not placed within this time (ms), the 3D begins all the same. */
 const DELAI_POSE_MAX = 4000;
+/** How long nothing has been drawn when a move is over (s): between two images of a move there is much less. */
+const FIN_DU_GESTE = 0.1;
+/** How long the globe waits for a graphics card that the browser took back (s), before the static scene takes its place. */
+const SANS_CARTE_MAX = 3;
 const attendre = (ms: number) => new Promise<void>((fin) => setTimeout(fin, ms));
 
 /** What the page remembers of a plate: its measured size (a plate is measured once). */
@@ -311,6 +315,20 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       poseFaite = fin;
     });
 
+    /** Whatever failed (the map, the shaders, the card), the scene already built is given back and the static one stays. */
+    const abandonner = () => {
+      nettoyer();
+      nettoyer = () => {};
+      creee?.liberer();
+      if (scene.current === creee) scene.current = null;
+      creee = null;
+      // Unless this run was cancelled (the page went, or the effect runs again: the next run decides).
+      if (annule) return;
+      source = sourceStatique;
+      poserImage(null);
+      setEtat("repli");
+    };
+
     async function demarrer() {
       // After the first paint and the load of the page: its map comes then, at the lowest priority (carte.ts).
       await new Promise<void>((fin) => (document.readyState === "complete" ? fin() : window.addEventListener("load", () => fin(), { once: true })));
@@ -348,69 +366,17 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
       scene.current = s;
       creee = s;
       const plafond = Math.min(2, window.devicePixelRatio || 1);
+      // The density of the moves, which follows the frame rate, and the one in use: at rest nothing is drawn any more, and
+      // the image that stays is always the sharpest.
       let dpr = plafond;
+      let densite = plafond;
       const mesure: Mesure = { fps: [], dpr, pret: false };
       mesure.etat = () => s.etat();
       window.__sovermap3d = mesure;
       // When the first image of the live scene was drawn (s), then the last one (a resized canvas is drawn again).
       let t0 = -1;
       let dernier = -1;
-      const redimensionner = () => {
-        s.taille(conteneur.clientWidth, conteneur.clientHeight, dpr);
-        // A resized canvas is empty: drawn again in the same task, no frame shows the page through it.
-        if (dernier >= 0) s.dessiner(dernier, 0);
-        mettreAJour(true);
-      };
-      redimensionner();
-      const ro = new ResizeObserver(redimensionner);
-      ro.observe(conteneur);
-      source = () => {
-        const e = s.etat();
-        return { pose: { lat: e.lat, lon: e.lon }, distance: e.distance, aspect: e.aspect };
-      };
-      let visible = true;
       let pris = false;
-      let image = 0;
-      let avant = 0;
-      let compte = 0;
-      let duree = 0;
-      const boucle = (ms: number) => {
-        image = 0;
-        if (!visible || document.hidden) return;
-        const t = ms / 1000;
-        if (t0 < 0) {
-          t0 = t;
-          avant = t;
-        }
-        const dt = Math.min(0.1, t - avant);
-        avant = t;
-        dernier = t - t0;
-        // At rest nothing changes and nothing is drawn: the frame rate, which sets the quality, is that of the moves alone.
-        const dessinee = s.dessiner(dernier, dt);
-        mettreAJour();
-        if (dessinee && !pris) prendreLaPlace();
-        compte = dessinee ? compte + 1 : 0;
-        duree = dessinee ? duree + dt : 0;
-        if (duree >= 1) {
-          const fps = compte / duree;
-          mesure.fps.push(Math.round(fps));
-          if (mesure.fps.length > 300) mesure.fps.shift();
-          // Quality follows the frame rate: fewer pixels when it drops, back up when it is comfortable.
-          if (!window.__sovermapQualiteFixe) {
-            if (fps < 45 && dpr > 1) {
-              dpr = Math.max(1, dpr - 0.25);
-              redimensionner();
-            } else if (fps > 58 && dpr < plafond) {
-              dpr = Math.min(plafond, dpr + 0.25);
-              redimensionner();
-            }
-          }
-          mesure.dpr = dpr;
-          compte = 0;
-          duree = 0;
-        }
-        image = requestAnimationFrame(boucle);
-      };
       // The live scene takes the poster's place in the very frame of its first image (globals.css, data-dessin): the two
       // are the same picture, nothing is seen to change.
       const prendreLaPlace = () => {
@@ -422,11 +388,89 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         // The image the previous page left (the kept view) goes at once: kept, it would show a second globe.
         poserImage(null);
       };
+      const dessiner = (dt: number, encore = false) => {
+        const dessinee = s.dessiner(dernier, dt, encore);
+        if (dessinee && !pris) prendreLaPlace();
+        return dessinee;
+      };
+      const redimensionner = () => {
+        s.taille(conteneur.clientWidth, conteneur.clientHeight, densite);
+        // A resized canvas is empty: drawn again in the same task, no frame shows the page through it.
+        if (dernier >= 0) dessiner(0);
+        mettreAJour(true);
+      };
+      const passerA = (d: number) => {
+        if (d === densite) return;
+        densite = d;
+        redimensionner();
+      };
+      redimensionner();
+      const ro = new ResizeObserver(redimensionner);
+      ro.observe(conteneur);
+      source = () => {
+        const e = s.etat();
+        return { pose: { lat: e.lat, lon: e.lon }, distance: e.distance, aspect: e.aspect };
+      };
+      let visible = true;
+      let image = 0;
+      let avant = 0;
+      let compte = 0;
+      let duree = 0;
+      let calme = 0;
+      let sansCarte = 0;
+      const boucle = (ms: number) => {
+        image = 0;
+        if (!visible || document.hidden) return;
+        const t = ms / 1000;
+        if (t0 < 0) {
+          t0 = t;
+          avant = t;
+        }
+        const dt = Math.min(0.1, t - avant);
+        avant = t;
+        dernier = t - t0;
+        // A card taken back is given again as soon as the page is seen; one that is not leaves the static scene.
+        sansCarte = s.prete() ? 0 : sansCarte + dt;
+        if (sansCarte > SANS_CARTE_MAX) return abandonner();
+        const dessinee = dessiner(dt);
+        mettreAJour();
+        calme = dessinee ? 0 : calme + dt;
+        if (calme > FIN_DU_GESTE) {
+          compte = 0;
+          duree = 0;
+          passerA(plafond);
+        } else {
+          compte += 1;
+          duree += dt;
+          if (dessinee) passerA(dpr);
+        }
+        // The frame rate, which sets the quality, is that of the moves alone.
+        if (duree >= 1) {
+          const fps = compte / duree;
+          mesure.fps.push(Math.round(fps));
+          if (mesure.fps.length > 300) mesure.fps.shift();
+          // Quality follows the frame rate: fewer pixels when it drops, back up when it is comfortable.
+          if (!window.__sovermapQualiteFixe) {
+            if (fps < 45) dpr = Math.max(1, dpr - 0.25);
+            else if (fps > 58) dpr = Math.min(plafond, dpr + 0.25);
+            passerA(dpr);
+          }
+          mesure.dpr = dpr;
+          compte = 0;
+          duree = 0;
+        }
+        image = requestAnimationFrame(boucle);
+      };
       const relancer = () => {
         if (!image && visible && !document.hidden) {
           avant = performance.now() / 1000;
           image = requestAnimationFrame(boucle);
         }
+      };
+      // Back on the page: drawn again whatever became of the canvas meanwhile (a phone may empty it).
+      const revenir = () => {
+        if (!document.hidden && dernier >= 0) dessiner(0, true);
+        relancer();
       };
       const io = new IntersectionObserver(
         ([entree]) => {
@@ -436,7 +480,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         { threshold: 0.01 },
       );
       io.observe(conteneur);
-      document.addEventListener("visibilitychange", relancer);
+      document.addEventListener("visibilitychange", revenir);
       // What the page keeps for the next one, asked when it leaves or when the language switch is used.
       const arreter = enregistrer("globe", (plein) => {
         const e = s.etat();
@@ -453,7 +497,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         arreter();
         ro.disconnect();
         io.disconnect();
-        document.removeEventListener("visibilitychange", relancer);
+        document.removeEventListener("visibilitychange", revenir);
         cancelAnimationFrame(image);
         s.liberer();
         scene.current = null;
@@ -469,17 +513,7 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
         setEtat("repli");
         return;
       }
-      void demarrer().catch(() => {
-        // Whatever failed (the map, the shaders, the context), the scene already built is given back ...
-        creee?.liberer();
-        if (scene.current === creee) scene.current = null;
-        creee = null;
-        // ... and the static one stays, unless this run was cancelled (the page went, or the effect runs again: the next run decides).
-        if (annule) return;
-        source = sourceStatique;
-        poserImage(null);
-        setEtat("repli");
-      });
+      void demarrer().catch(abandonner);
     }, 0);
     return () => {
       annule = true;
@@ -840,8 +874,11 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
           </ul>
         </nav>
         <div ref={bulle} className="scene-bulle" data-visible="non" aria-hidden="true" />
-        {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the 3D is ready. */}
-        {etat !== "repli" ? (
+        {/* The controls are there from the first image with the rest of the globe (nothing arrives later); they do nothing until the
+            3D is ready. In the static scene its sentence takes their place: nothing under the globe moves. */}
+        {repli ? (
+          <p className="scene-aide">{mots.repli}</p>
+        ) : (
           <div className="scene-outils">
             <button type="button" className="bouton bouton-zoom" aria-disabled={etat === "pret" ? undefined : true} aria-label={mots.zoomMoins} onClick={() => scene.current?.zoomer(1 / 1.5)}>
               {mots.signeZoomMoins}
@@ -853,11 +890,10 @@ export function Globe({ fils, origine, liens, poster, langue }: Props) {
               {mots.recentrer}
             </button>
           </div>
-        ) : null}
+        )}
         {/* The plates are placed here, as soon as the box is laid out and the fonts are there, not when the scripts have run (pose-precoce.ts). */}
         <script dangerouslySetInnerHTML={{ __html: POSE_PRECOCE }} />
       </div>
-      {repli ? <p className="scene-aide">{mots.repli}</p> : null}
     </>
   );
 }

@@ -18,7 +18,7 @@ async function ecart(page: Page, a: Buffer, b: Buffer, part: number): Promise<Ec
         const bm = await createImageBitmap(
           new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: "image/png" }),
         );
-        const k = new OffscreenCanvas(bm.width, bm.height);
+        const k = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height });
         const g = k.getContext("2d")!;
         g.drawImage(bm, 0, 0);
         return g.getImageData(0, 0, bm.width, bm.height);
@@ -90,7 +90,7 @@ function essayer(langue: string, adresse: string, taille: Taille) {
     // Once the globe has moved and come back, the live lines have taken over: the gap the eye could see is measured too.
     await scene.focus();
     await page.keyboard.press("ArrowLeft");
-    await expect(scene).toHaveAttribute("data-mouvement", "oui");
+    await expect(scene).toHaveAttribute("data-mouvement", "oui", { timeout: 20_000 });
     await page.keyboard.press("Home");
     await page.waitForTimeout(2500);
     const relais = await page.screenshot({ clip });

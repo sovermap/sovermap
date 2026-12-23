@@ -81,7 +81,7 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
       const lire = async (d: string) => {
         const octets = Uint8Array.from(atob(d), (c) => c.charCodeAt(0));
         const bm = await createImageBitmap(new Blob([octets], { type: "image/png" }));
-        const c = new OffscreenCanvas(bm.width, bm.height);
+        const c = Object.assign(document.createElement("canvas"), { width: bm.width, height: bm.height });
         const g = c.getContext("2d")!;
         g.drawImage(bm, 0, 0);
         const k = bm.width / innerWidth;
@@ -143,11 +143,14 @@ const premiereNeuve = ({ mesures }: Film) => mesures.findIndex((m) => m.depart >
 /**
  * A film that shows the new page. While two frames are still on their way, Chromium drops the next one, and a page that does
  * not move is drawn once: on a busy machine its only frame may be missing. Such a film says nothing, and the scene is played
- * again, three times at most. A film that shows the new page is judged, whatever it shows.
+ * again, three times at most. A film that shows the new page is judged, whatever it shows, and a page that stayed empty
+ * is a fault at once.
  */
-async function film(prise: () => Promise<Film>): Promise<Film> {
+async function film(page: Page, prise: () => Promise<Film>): Promise<Film> {
   let f = await prise();
   for (let i = 1; i < 3 && premiereNeuve(f) < 0; i += 1) {
+    const [aLaFin] = await ecarts(page, [(await page.screenshot()).toString("base64")]);
+    expect(aLaFin?.vide, "la page est restée vide").toBe(false);
     test.setTimeout(90_000);
     f = await prise();
   }
@@ -175,7 +178,7 @@ function toutEntiere(f: Film, quoi: string, info: TestInfo) {
 for (const [depuis, vers] of TRAJETS) {
   test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    const f = await film(async () => {
+    const f = await film(page, async () => {
       await page.goto(depuis);
       await page.evaluate(() => document.fonts.ready);
       // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
@@ -202,13 +205,17 @@ for (const [depuis, vers] of TRAJETS) {
       return { images, mesures: await ecarts(page, images, avant) };
     });
     toutEntiere(f, `${depuis} → ${vers} (${info.project.name})`, info);
+    expect(
+      f.mesures.findIndex((m) => m.vide),
+      "une image vide entre les deux pages",
+    ).toBe(-1);
     expect(await page.evaluate(() => document.getAnimations().length), "animations").toBe(0);
   });
 }
 
 test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, browserName }, info) => {
   test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-  const f = await film(async () => {
+  const f = await film(page, async () => {
     await page.goto("/");
     await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
     await page.locator('a[href="/pays/etats-unis"]').last().click();
@@ -226,7 +233,7 @@ test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, b
 for (const chemin of CHARGEMENTS) {
   test(`arrivée : ${chemin} chargée directement s'affiche d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    const f = await film(async () => {
+    const f = await film(page, async () => {
       await page.goto("about:blank");
       const images = await filmer(page, () => page.goto(chemin));
       return { images, mesures: await ecarts(page, images) };

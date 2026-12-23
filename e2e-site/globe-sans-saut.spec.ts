@@ -38,12 +38,20 @@ for (const taille of TAILLES) {
         test.skip(browserName !== "chromium", "les images viennent du protocole de Chromium");
         test.skip(taille.tel !== telephone(info), "une taille par appareil");
         test.slow();
+        // The map of the globe is held back until the film runs: it starts on the still image, before the 3D takes its place.
+        let lacher = () => {};
+        const retenue = new Promise<void>((fin) => (lacher = fin));
+        await page.route("**/globe/carte.json", async (route) => {
+          await retenue;
+          await route.continue();
+        });
         await page.goto(adresse);
         const scene = page.locator(".scene");
         await expect(scene).toHaveAttribute("data-pose", "oui");
         const cdp = await page.context().newCDPSession(page);
         const vues: { data: string; t: number }[] = [];
         let jugees = 0;
+        let avantLa3D = 0;
         cdp.on("Page.screencastFrame", (f) => {
           vues.push({ data: f.data, t: f.metadata.timestamp ?? 0 });
           void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
@@ -51,14 +59,18 @@ for (const taille of TAILLES) {
         await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
         // However the test ends (a skip included), the recording is stopped.
         try {
+          await expect.poll(() => vues.length, { message: "le film commence sur l'image fixe" }).toBeGreaterThan(0);
+          await expect(scene).toHaveAttribute("data-etat", "attente");
+          avantLa3D = vues.length;
+          lacher();
           await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
           test.skip(
             (await scene.getAttribute("data-etat")) === "repli",
             "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
           );
           await page.waitForTimeout(3500);
-          // The globe draws nothing at rest, so the film of a page that does not change may hold one frame. The film was
-          // running to the end all the same: a mark put in the page now has a frame of its own.
+          // The globe draws nothing at rest, so nothing is filmed once the 3D has taken over. The film was running to the end
+          // all the same: a mark put in the page now has a frame of its own.
           jugees = vues.length;
           await page.evaluate(() => {
             const marque = document.createElement("div");
@@ -76,7 +88,7 @@ for (const taille of TAILLES) {
 
         vues.length = jugees;
         vues.sort((a, b) => a.t - b.t);
-        expect(vues.length, "des images ont été filmées").toBeGreaterThan(0);
+        expect(vues.length, "la reprise par la 3D est filmée").toBeGreaterThan(avantLa3D);
         // The frames are decoded here, one after the other; two byte-for-byte equal frames are one picture.
         const pas: number[] = [];
         let precedente: Image | null = null;

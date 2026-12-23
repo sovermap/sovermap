@@ -69,7 +69,7 @@ export function lignesDuPoster(lignes: readonly (readonly number[])[], pose: Pos
   return morceaux.join("");
 }
 
-/** The dots of the graticule, the same places as in the live scene (scene.ts), as zero-length strokes. */
+/** The dots of the graticule, the same places as in the live scene (dessin.ts), as zero-length strokes. */
 export function pointsDuQuadrillage(pose: Pose, distance: number): string {
   let sortie = "";
   let x = 0;
