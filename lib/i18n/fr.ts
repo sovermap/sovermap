@@ -6,7 +6,7 @@
 import { abrege } from "./format";
 import { NAVIGATEUR_FR } from "./navigateur";
 import { COQUE_FR } from "./navigateur-coque";
-import { CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
+import { CARTE_CADRE, CARTE_LIRE_FR, CARTE_TERRITOIRES_FR } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -648,7 +648,7 @@ export const fr = {
       `${nom} (département)${NBSP}: les sites de ses collectivités mesurés par Sovermap, l’exploitant qui sert chacun et la catégorie du pays des sièges.`,
     regions: "Les régions",
     departements: "Les départements",
-    outreMer: "Les collectivités d’outre-mer",
+    outreMer: CARTE_CADRE.fr.outreMer,
     regionUnique: `La région compte aussi les sites de sa collectivité${NBSP}: son total, celui de la carte, dépasse celui du département.`,
     conseilRegional: "Les sites du conseil régional",
     conseilDepartemental: "Les sites du conseil départemental",
@@ -693,7 +693,7 @@ export const fr = {
     attenteAnnuaire: `Aucun site n’est encore rattaché à une collectivité${NBSP}: Sovermap rattache les sites aux collectivités par la base de données locales de l’annuaire de l’administration, qu’il relit chaque lundi.`,
     sansSiren: `Un groupement sans numéro SIREN dans l’annuaire n’a pas de page à lui${NBSP}: son nom n’est pas un lien.`,
     source: `Source${NBSP}: annuaire de l’administration, base de données locales (DILA), et Code officiel géographique (INSEE)${NBSP}; chaque rattachement est «${NBSP}probable${NBSP}» (une seule source).`,
-    fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,
+    fond: CARTE_CADRE.fr.fond,
   },
   /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
@@ -811,15 +811,7 @@ export const fr = {
   /** The map of the territories (chantier 4): the texts the browser also needs, in lib/i18n/navigateur-territoires.ts. */
   carteTerritoires: CARTE_TERRITOIRES_FR,
   /** How to read the territories' map, under it: shown by the server alone, so not in the browser's module. */
-  carteLire: {
-    titre: "Comment lire cette carte",
-    couleur:
-      "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
-    // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
-    hachures: (seuil: string) =>
-      `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
-    usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Un clic choisit la région${NBSP}; une fois la carte zoomée, il choisit le département. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment la carte et, une fois zoomée, un doigt la déplace${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
-  },
+  carteLire: CARTE_LIRE_FR,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_FR.filtreListe,
   outilsTableau: NAVIGATEUR_FR.outilsTableau,

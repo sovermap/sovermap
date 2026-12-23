@@ -1,7 +1,8 @@
 // The texts of the territories' map that run in the browser, in both languages, in a module of
 // their own: only the map's components import it, so that the Atlas and the other pages never carry them. lib/i18n/fr.ts
-// and lib/i18n/en.ts take this section from here, so that each text keeps one source (tests/i18n-navigateur.test.ts).
-// The reading help under the map (`carteLire`) is shown by the server alone: it is in the dictionaries.
+// and lib/i18n/en.ts take these sections from here, so that each text keeps one source (tests/i18n-navigateur.test.ts).
+// The whole frame of the map is drawn by the browser's components (its legend, its reading help and its credit too): said
+// here once, these words are no longer in the navigation data of the 238 pages that show the map.
 import type { Dictionnaire, Langue } from "./langue";
 
 /** The narrow no-break space of French percentages (lib/i18n/format.ts). */
@@ -135,3 +136,37 @@ export const CARTE_TERRITOIRES: Readonly<Record<Langue, Dictionnaire["carteTerri
   fr: CARTE_TERRITOIRES_FR,
   en: CARTE_TERRITOIRES_EN,
 };
+
+/** « How to read this map » (`carteLire` in the dictionaries). */
+export const CARTE_LIRE_FR = {
+  titre: "Comment lire cette carte",
+  couleur:
+    "La couleur dit la part des domaines du territoire dont le siège retenu, celui de la société ou de sa maison mère, est hors de l’Union européenne, confirmé ou probable (l’accueil, plus strict, ne compte que le confirmé).",
+  // The threshold is the one of the legend and of the hatching (`SEUIL_PEU_DE_DOMAINES`): given by the page, never written twice.
+  hachures: (seuil: string) =>
+    `Un territoire hachuré a moins de ${seuil}${NBSP}domaines${NBSP}: sa part n’est pas donnée.`,
+  usage: `Choisissez un territoire sur la carte, ou au clavier dans la liste à côté${NBSP}: ses chiffres s’affichent et la carte ne bouge pas. Un clic choisit la région${NBSP}; une fois la carte zoomée, il choisit le département. Pour descendre aux départements, puis aux communes, utilisez le bouton qui le dit. Au téléphone, deux doigts zooment la carte et, une fois zoomée, un doigt la déplace${NBSP}; «${NBSP}Recentrer${NBSP}» la remet à sa place.`,
+};
+
+export const CARTE_LIRE_EN: Dictionnaire["carteLire"] = {
+  titre: "How to read this map",
+  couleur:
+    "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
+  hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
+  usage:
+    "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. A click chooses the region; once the map is zoomed, it chooses the department. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom the map and, once it is zoomed, one finger moves it; “Recenter” puts it back.",
+};
+
+export const CARTE_LIRE: Readonly<Record<Langue, Dictionnaire["carteLire"]>> = { fr: CARTE_LIRE_FR, en: CARTE_LIRE_EN };
+
+/** The credit of the base map, and the title of the territories that it does not draw (`territoires` in the dictionaries). */
+export const CARTE_CADRE = {
+  fr: {
+    fond: `Fond de carte${NBSP}: IGN, ADMIN EXPRESS COG CARTO PE, édition novembre 2026, Licence Ouverte 2.0${NBSP}; contours simplifiés par Sovermap.`,
+    outreMer: "Les collectivités d’outre-mer",
+  },
+  en: {
+    fond: "Base map: IGN, ADMIN EXPRESS COG CARTO PE, November 2026 edition, Licence Ouverte 2.0; outlines simplified by Sovermap.",
+    outreMer: "Overseas collectivities",
+  },
+} as const;

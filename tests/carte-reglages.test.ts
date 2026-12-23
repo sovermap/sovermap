@@ -2,12 +2,13 @@
 // département files spare the source and survive a failure, a map without its shares stays drawn, plain, with its counts.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { describe, expect, it, vi } from "vitest";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CommentLire } from "@/components/territoires/CommentLire";
 import { Legende } from "@/components/territoires/Legende";
 import { molettePourLaPage, ZOOM_MAX } from "@/components/territoires/vue-carte";
-import { territoiresCarte } from "@/lib/donnees/carte-territoires";
+import { lignesDeCarte, territoiresDeCarte } from "@/lib/donnees/carte-territoires";
 import { enLots } from "@/lib/donnees/lots";
 import { lireIndexTerritoires } from "@/lib/donnees/territoires";
 import { partsDe } from "@/lib/donnees/territoires-parts";
@@ -90,7 +91,7 @@ describe("the map while the index does not carry the shares yet", () => {
 
   it("gives each territory its number of domains and no class of the scale", () => {
     expect(partsDe(index!)).toBeNull();
-    const { regions, departements } = territoiresCarte(index!, null);
+    const { regions, departements } = territoiresDeCarte(lignesDeCarte(index!, null));
     expect(regions.map((r) => [r.code, r.total, r.classe])).toEqual([["53", 25, "aucune"]]);
     expect(departements.map((d) => [d.code, d.total, d.classe])).toEqual([
       ["35", 24, "aucune"],
@@ -98,8 +99,11 @@ describe("the map while the index does not carry the shares yet", () => {
     ]);
   });
 
-  it("draws the map plain, says the share is coming, and never claims how to read a colour that is not there", () => {
-    const carte = renderToStaticMarkup(createElement(CarteDescente, { langue: "fr", index: index!, parts: null }));
+  it("draws the map plain, says the share is coming, and never claims how to read a colour that is not there", async () => {
+    // The server waits for the outlines: the map is whole in the HTML it writes.
+    const { prelude } = await prerender(createElement(CarteDescente, { langue: "fr", index: index!, parts: null }));
+    const carte = await new Response(prelude).text();
+    expect(carte.match(/<path[^>]* d="m[^"]+"[^>]* id="t-/g)).toHaveLength(101);
     expect(carte).toContain('id="t-35"');
     expect(carte).toContain('data-cr="aucune"');
     expect(carte).not.toMatch(/data-cr="[0-4]"/);

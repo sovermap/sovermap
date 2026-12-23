@@ -7,7 +7,13 @@ import { describe, expect, it } from "vitest";
 import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { NAVIGATEUR, NAVIGATEUR_EN, NAVIGATEUR_FR } from "../lib/i18n/navigateur";
-import { CARTE_TERRITOIRES, CARTE_TERRITOIRES_EN, CARTE_TERRITOIRES_FR } from "../lib/i18n/navigateur-territoires";
+import {
+  CARTE_CADRE,
+  CARTE_LIRE,
+  CARTE_TERRITOIRES,
+  CARTE_TERRITOIRES_EN,
+  CARTE_TERRITOIRES_FR,
+} from "../lib/i18n/navigateur-territoires";
 
 const fichiers = (dossier: string): string[] =>
   readdirSync(dossier, { withFileTypes: true }).flatMap((e) =>
@@ -85,8 +91,15 @@ describe("the texts the browser gets (lib/i18n/navigateur.ts)", () => {
     expect(en.carteTerritoires).toBe(CARTE_TERRITOIRES_EN);
     expect(CARTE_TERRITOIRES.fr).toBe(fr.carteTerritoires);
     expect(CARTE_TERRITOIRES.en).toBe(en.carteTerritoires);
-    // The reading help is shown by the server alone: it is in the dictionaries, not in the browser's module.
-    expect(JSON.stringify(CARTE_TERRITOIRES_FR)).not.toContain(fr.carteLire.titre);
+    // The reading help, the credit and the overseas title are drawn with the map, by the browser's components too.
+    expect(CARTE_LIRE.fr).toBe(fr.carteLire);
+    expect(CARTE_LIRE.en).toBe(en.carteLire);
+    for (const [langue, d] of [
+      ["fr", fr],
+      ["en", en],
+    ] as const) {
+      expect(CARTE_CADRE[langue]).toEqual({ fond: d.territoires.fond, outreMer: d.territoires.outreMer });
+    }
     expect(JSON.stringify(NAVIGATEUR_FR)).not.toContain("carteTerritoires");
   });
 

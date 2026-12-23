@@ -1,7 +1,7 @@
 import { SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
-import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
+import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 
 /**
  * The legend of the colour scale, at the top of the map's frame:
@@ -10,7 +10,7 @@ import type { Langue } from "@/lib/i18n/langue";
  * list). The long definition of the share is in « How to read this map », beside it.
  */
 export function Legende({ langue, sansPart = false }: { langue: Langue; sansPart?: boolean }) {
-  const t = dictionnaire(langue).carteTerritoires.commun;
+  const t = CARTE_TERRITOIRES[langue].commun;
   const { nombre } = formats(langue);
   // The index does not carry the shares yet: no colour is told, and the page says when it will be.
   if (sansPart) return <p className="releve-note legende-part">{t.partAbsente}</p>;

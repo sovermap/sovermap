@@ -1,7 +1,6 @@
 // The territories' map that descends: the arithmetic of the view (wheel, pinch, framing) and the
 // boxes of the territories on the base map.
 import { describe, expect, it } from "vitest";
-import fond from "@/lib/carte/fond-de-carte.json";
 import {
   adoucir,
   borner,
@@ -16,7 +15,13 @@ import {
   zoomerAutour,
   ZOOM_MAX,
 } from "@/components/territoires/vue-carte";
-import { boiteDeChemins, estOutreMer, PLAN_METROPOLE, territoiresCarte } from "@/lib/donnees/carte-territoires";
+import {
+  CADRES,
+  estOutreMer,
+  lignesDeCarte,
+  PLAN_METROPOLE,
+  territoiresDeCarte,
+} from "@/lib/donnees/carte-territoires";
 import { lireIndexTerritoires } from "@/lib/donnees/territoires";
 
 const PLAN = { l: 2000, h: 1567 };
@@ -65,11 +70,12 @@ describe("the view of the map", () => {
 
   it("draws the metropole alone on its plane: every outline of the mainland is inside it, no overseas one is", () => {
     const [x0, y0, l, h] = [PLAN_METROPOLE.x0, PLAN_METROPOLE.y0, PLAN_METROPOLE.l, PLAN_METROPOLE.h];
-    for (const d of fond.departements) {
-      const boite = boiteDeChemins([d.d]);
-      expect(boite).not.toBeNull();
-      const [x, y, bl, bh] = boite ?? [0, 0, 0, 0];
-      if (estOutreMer(d.code)) {
+    expect(CADRES.length).toBe(101);
+    for (const {
+      code,
+      boite: [x, y, bl, bh],
+    } of CADRES) {
+      if (estOutreMer(code)) {
         expect(x + bl).toBeLessThan(x0);
       } else {
         expect(x).toBeGreaterThanOrEqual(x0);
@@ -78,8 +84,6 @@ describe("the view of the map", () => {
         expect(y + bh).toBeLessThanOrEqual(y0 + h);
       }
     }
-    // Every overseas département has its medallion (its inset box on the base map).
-    expect(fond.encarts.map((e) => e.code).sort()).toEqual(fond.departements.filter((d) => estOutreMer(d.code)).map((d) => d.code).sort());
   });
 
   it("zooms around a point so that the point stays where it is on screen", () => {
@@ -130,7 +134,9 @@ describe("the territories on the base map", () => {
   });
 
   it("gives each département its box (an overseas one its inset) and each région the union of theirs", () => {
-    const { regions, departements } = territoiresCarte(index!, { regions: new Map(), departements: new Map() });
+    const { regions, departements } = territoiresDeCarte(
+      lignesDeCarte(index!, { regions: new Map(), departements: new Map() }),
+    );
     expect(departements.map((d) => d.code).sort()).toEqual(["22", "35", "971"]);
     const guadeloupe = departements.find((d) => d.code === "971");
     expect(guadeloupe?.boite[2]).toBe(300);
@@ -151,23 +157,57 @@ describe("the territories on the base map", () => {
       neRepondPas: 0,
     });
     // Guadeloupe: the région counts the collectivity's own site too (29 against 28 on the live data).
-    const { departements } = territoiresCarte(index!, {
-      regions: new Map([
-        ["01", part(37, 3)],
-        ["53", part(90, 9)],
-      ]),
-      departements: new Map([
-        ["971", part(36, 3)],
-        ["22", part(40, 4)],
-        ["35", part(45, 4)],
-      ]),
-    });
+    const { departements } = territoiresDeCarte(
+      lignesDeCarte(index!, {
+        regions: new Map([
+          ["01", part(37, 3)],
+          ["53", part(90, 9)],
+        ]),
+        departements: new Map([
+          ["971", part(36, 3)],
+          ["22", part(40, 4)],
+          ["35", part(45, 4)],
+        ]),
+      }),
+    );
     expect(departements.find((d) => d.code === "971")).toMatchObject({ total: 37, horsUE: 3 });
     expect(departements.find((d) => d.code === "22")).toMatchObject({ total: 40, horsUE: 4 });
   });
 
-  it("reads the box of an outline from its points", () => {
-    expect(boiteDeChemins(["M10 20 30 5Z", "M-4 8 12 40Z"])).toEqual([-4, 5, 34, 35]);
-    expect(boiteDeChemins([])).toBeNull();
+  it("sends every figure of a territory and reads each back in its place", () => {
+    const figures = { total: 90, horsUE: 9, france: 50, ueHorsFrance: 11, nonDetermine: 13, neRepondPas: 7 };
+    const lignes = lignesDeCarte(index!, {
+      regions: new Map([["53", figures]]),
+      departements: new Map([["22", figures]]),
+    });
+    const { regions, departements } = territoiresDeCarte(lignes);
+    expect(regions.find((r) => r.code === "53")).toMatchObject({
+      ...figures,
+      nom: "Bretagne",
+      region: null,
+      classe: 2,
+    });
+    expect(departements.find((d) => d.code === "22")).toMatchObject({ ...figures, region: "53", classe: 2 });
+  });
+
+  it("keeps a territory that the base map does not draw for the list alone", () => {
+    const avec = lireIndexTerritoires({
+      regions: {
+        "53": { nom: "Bretagne", domaines: 3, conseil: [] },
+        "99": { nom: "Ailleurs", domaines: 1, conseil: [] },
+      },
+      departements: {
+        "35": { nom: "Ille-et-Vilaine", region: "53", domaines: 2, conseil: [] },
+        "987": { nom: "Polynésie française", region: null, domaines: 4, conseil: [] },
+        "977": { nom: "Saint-Barthélemy", region: null, domaines: 1, conseil: [] },
+      },
+    });
+    const { regions, departements, horsCarte } = territoiresDeCarte(lignesDeCarte(avec!, null));
+    expect(regions.map((r) => r.code)).toEqual(["53"]);
+    expect(departements.map((d) => d.code)).toEqual(["35"]);
+    expect(horsCarte).toEqual([
+      { code: "987", nom: "Polynésie française", adresse: "/departements/987-polynesie-francaise", domaines: 4 },
+      { code: "977", nom: "Saint-Barthélemy", adresse: "/departements/977-saint-barthelemy", domaines: 1 },
+    ]);
   });
 });

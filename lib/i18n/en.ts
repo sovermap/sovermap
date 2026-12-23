@@ -9,7 +9,7 @@ import { abrege } from "./format";
 import type { Dictionnaire } from "./langue";
 import { NAVIGATEUR_EN } from "./navigateur";
 import { COQUE_EN } from "./navigateur-coque";
-import { CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
+import { CARTE_CADRE, CARTE_LIRE_EN, CARTE_TERRITOIRES_EN } from "./navigateur-territoires";
 
 const NBSP = " ";
 
@@ -636,7 +636,7 @@ export const en = {
       `${nom} (department): the sites of its local authorities measured by Sovermap, the operator that serves each one and the category of the country of the headquarters.`,
     regions: "Regions",
     departements: "Departments",
-    outreMer: "Overseas collectivities",
+    outreMer: CARTE_CADRE.en.outreMer,
     regionUnique:
       "The region also counts its council’s own websites: its total, the one on the map, is higher than the département’s.",
     conseilRegional: "Sites of the regional council",
@@ -684,7 +684,7 @@ export const en = {
     sansSiren: "A group with no SIREN number in the directory has no page of its own: its name is not a link.",
     source:
       "Source: administration directory, local database (DILA), and Code officiel géographique (INSEE); each link is “probable” (a single source).",
-    fond: "Base map: IGN, ADMIN EXPRESS COG CARTO PE, November 2026 edition, Licence Ouverte 2.0; outlines simplified by Sovermap.",
+    fond: CARTE_CADRE.en.fond,
   },
   /** The journal (D.2, R10): the changes of hosting confirmed by two successive collections, day by day. */
   journal: {
@@ -796,14 +796,7 @@ export const en = {
   recherche: NAVIGATEUR_EN.recherche,
   /** The map of the territories, in its proposals. */
   carteTerritoires: CARTE_TERRITOIRES_EN,
-  carteLire: {
-    titre: "How to read this map",
-    couleur:
-      "The colour gives the share of the territory’s domains whose retained headquarters, the company’s or its parent company’s, is outside the European Union, confirmed or probable (the home page is stricter and counts only the confirmed ones).",
-    hachures: (seuil: string) => `A hatched territory has fewer than ${seuil} domains: its share is not given.`,
-    usage:
-      "Choose a territory on the map, or with the keyboard in the list beside it: its figures appear and the map does not move. A click chooses the region; once the map is zoomed, it chooses the department. To go down to the departments, then to the communes, use the button that says so. On a phone, two fingers zoom the map and, once it is zoomed, one finger moves it; “Recenter” puts it back.",
-  },
+  carteLire: CARTE_LIRE_EN,
   /** The field that narrows the domains of a company's page (F.5). */
   filtreListe: NAVIGATEUR_EN.filtreListe,
   outilsTableau: NAVIGATEUR_EN.outilsTableau,

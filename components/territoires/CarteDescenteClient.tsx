@@ -1,8 +1,8 @@
 "use client";
 
-// The interactive layer of the territories' map that descends. The map itself is
-// an SVG drawn by the server (children: it is there, coloured, without a script, each département in its own colour from the
-// view of France); here it is moved (drag), zoomed (wheel, two fingers, buttons, double click) by changing its `viewBox`,
+// The territories' map that descends. The map itself is
+// an SVG that the server writes (FondDeCarte.tsx: it is there, coloured, without a script, each département in its own colour
+// from the view of France); here it is moved (drag), zoomed (wheel, two fingers, buttons, double click) by changing its `viewBox`,
 // its territories are pointed at (a bubble with the figure) and chosen: a click or a tap CHOOSES (the territory is
 // outlined and its figures are in the panel) and never moves the map. Going down (région → départements → communes) is a
 // button of its own, named, and only then is the map framed. A click chooses the région while the map is at its starting scale and
@@ -10,17 +10,27 @@
 // frame (always clickable), not shapes of the plane: the first one brings the whole of the metropole back. The panel holds the
 // one list of the territories, the links, and is the keyboard's way into the map (the shapes are not tab stops: the list's
 // buttons do what a click on a shape does). On a phone, at the starting scale one finger scrolls the page and two move the map;
-// once the map is zoomed one finger moves it too, and the page scrolls by everything outside the map.
+// once the map is zoomed one finger moves it too, and the page scrolls by everything outside the map. The frame holds everything
+// about the map: its legend, « How to read this map » and the credit of the base map above it, its commands under it.
 import Link from "next/link";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import type { TerritoireCarte } from "@/lib/donnees/carte-territoires";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type LigneDeListe,
+  type LignesDeCarte,
+  PLAN_METROPOLE,
+  type TerritoireCarte,
+  territoiresDeCarte,
+} from "@/lib/donnees/carte-territoires";
 import { pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
-import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
+import { CARTE_CADRE, CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
 import { adresseCommune, estOutreMer } from "@/lib/donnees/territoires";
 import type { IndexCommunes } from "@/lib/territoires-recherche";
+import { CommentLire } from "./CommentLire";
 import { enregistrer, lire } from "./etat-vue";
+import { FondDeCarte } from "./FondDeCarte";
+import { Legende } from "./Legende";
 import { chargerIndexCommunes, RechercheCommune } from "./RechercheCommune";
 import {
   adoucir,
@@ -46,27 +56,21 @@ import {
 type Choix = { region: string | null; dep: string | null; ouvert: boolean };
 /** What a page opens on: a région page is opened on its région, a département page on its communes. */
 type Depart = { region: string | null; dep: string | null };
-/** A territory that the map does not draw (an overseas collectivity): a row of the list that leads to its page. */
-export type HorsCarte = { code: string; nom: string; adresse: string; domaines: number };
 /** What the panel lists of a commune: its code, its name and its number of domains. */
-export type CommuneDeListe = { code: string; nom: string; n: number };
+type CommuneDeListe = { code: string; nom: string; n: number };
 type Props = {
   langue: Langue;
-  regions: TerritoireCarte[];
-  departements: TerritoireCarte[];
-  plan: Plan;
+  /** The régions and the départements with the day's figures. */
+  lignes: LignesDeCarte;
   depart: Depart;
   /** The communes of the département the page is about (its page has them already): its list needs no load. */
-  communesDuDepart?: readonly CommuneDeListe[] | undefined;
-  /** The overseas collectivities the map does not draw: rows of the list, links to their pages. */
-  horsCarte: readonly HorsCarte[];
-  /** The title of that group of rows (the page's own words). */
-  titreHorsCarte: string;
-  /** The top of the frame, drawn by the server: the legend, « How to read this map », the credit of the base map. */
-  entete: ReactNode;
-  /** The map (the SVG of the metropole and the overseas medallions), drawn by the server. */
-  children: ReactNode;
+  communes?: readonly LigneDeListe[];
+  /** The page has no local directory yet: the legend would promise shares that depend on it, so it is left out. */
+  vide?: boolean;
 };
+
+/** The plane of the map: the metropole alone (the overseas départements are medallions, drawn apart, over the frame). */
+const plan: Plan = PLAN_METROPOLE;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** The medallion of metropolitan France (the others are named by the code of their département). */
@@ -74,7 +78,7 @@ const METROPOLE = "metropole";
 /** Past this zoom the map is no longer at its starting scale: a click chooses the département, not the région. */
 const ZOOM_DEPART = 1.02;
 /** The list of a département's communes comes from the index, unless it is the page's own département (already in the page). */
-const listeVientDeLIndex = (c: Choix, depart: Depart, communesDuDepart: Props["communesDuDepart"]): boolean =>
+const listeVientDeLIndex = (c: Choix, depart: Depart, communesDuDepart: Props["communes"]): boolean =>
   c.dep !== null && c.ouvert && !(c.dep === depart.dep && communesDuDepart !== undefined);
 /** A région is open when its départements are listed (explicit descent) or when one of them is chosen. */
 const regionOuverte = (c: Choix): boolean => c.region !== null && (c.ouvert || c.dep !== null);
@@ -107,20 +111,11 @@ function validerEtat(
   };
 }
 
-export function CarteDescenteClient({
-  langue,
-  regions,
-  departements,
-  plan,
-  depart,
-  communesDuDepart,
-  horsCarte,
-  titreHorsCarte,
-  entete,
-  children,
-}: Props) {
+export function CarteDescenteClient({ langue, lignes, depart, communes: communesDuDepart, vide = false }: Props) {
   const t = CARTE_TERRITOIRES[langue];
   const { nombre } = formats(langue);
+  const { regions, departements, horsCarte } = useMemo(() => territoiresDeCarte(lignes), [lignes]);
+  const sansPart = regions.every((r) => r.classe === "aucune");
   const racine = useRef<HTMLDivElement>(null);
   const bulle = useRef<HTMLDivElement>(null);
   /** The choice, and whether the gesture that made it frames the map on it (a descent, a step back up) or only outlines it. */
@@ -756,7 +751,10 @@ export function CarteDescenteClient({
   // The commune list of a département: 20 000 communes filtered and sorted once per département, not at each render.
   const communesDuDep = useMemo((): CommuneDeListe[] => {
     if (!communesVoulues || codeChoisi === null) return [];
-    if (listeDeLaPage) return [...(communesDuDepart ?? [])].sort((a, b) => parNom(a.nom, b.nom));
+    if (listeDeLaPage)
+      return (communesDuDepart ?? [])
+        .map(([code, nom, n]) => ({ code: code ?? "", nom, n }))
+        .sort((a, b) => parNom(a.nom, b.nom));
     return communes === null
       ? []
       : communes.communes.filter((c) => c.dep === codeChoisi).sort((a, b) => parNom(a.nom, b.nom));
@@ -806,6 +804,17 @@ export function CarteDescenteClient({
             ? t.commun.recherche.chargement
             : t.carte.communes(nombre(communesDuDep.length));
   const Titre = courant === undefined ? "h3" : "h4";
+  /** The view that the page opens on: France, or the région or the département that it is about. */
+  const vueDuDepart = useMemo(() => {
+    const boite = (
+      depart.dep === null
+        ? regions.find((r) => r.code === depart.region)
+        : departements.find((d) => d.code === depart.dep)
+    )?.boite;
+    return boite === undefined || !boiteSurLePlan(boite, plan)
+      ? planEntier(plan)
+      : cadrer(boite, plan, depart.dep === null ? MARGE_REGION : MARGE_DEPARTEMENT);
+  }, [regions, departements, depart]);
   const peutDescendreAuxDepartements =
     region !== undefined && depChoisi === undefined && !choix.ouvert && departementsDeLaRegion.length > 1;
   const peutDescendreAuxCommunes = depChoisi !== undefined && !choix.ouvert;
@@ -820,9 +829,22 @@ export function CarteDescenteClient({
       data-grand={grandeVue}
     >
       <div className="carte-zone">
-        {entete}
+        <div className="carte-entete">
+          <div className="carte-entete-ligne">
+            {vide ? null : <Legende langue={langue} sansPart={sansPart} />}
+            {vide ? null : <CommentLire langue={langue} sansPart={sansPart} />}
+          </div>
+          <p className="carte-credit">{CARTE_CADRE[langue].fond}</p>
+        </div>
         <div className="carte-cadre">
-          {children}
+          <FondDeCarte
+            langue={langue}
+            regions={regions}
+            departements={departements}
+            plan={plan}
+            vue={vueDuDepart}
+            depart={depart}
+          />
           <div className="carte-bulle" ref={bulle} aria-hidden="true" hidden />
         </div>
         <div className="carte-outils" role="group" aria-label={t.carte.commandes}>
@@ -968,7 +990,7 @@ export function CarteDescenteClient({
                   )}
               {niveauListe === "regions" && horsCarte.length > 0 ? (
                 <>
-                  <li className="carte-groupe">{titreHorsCarte}</li>
+                  <li className="carte-groupe">{CARTE_CADRE[langue].outreMer}</li>
                   {horsCarte.map((x) => (
                     <li key={x.code}>
                       <Link href={chemin(langue, x.adresse)} prefetch={false} className="carte-ligne carte-ligne-lien">
