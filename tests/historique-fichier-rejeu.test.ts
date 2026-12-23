@@ -21,7 +21,7 @@ const jour = (date: string, pourcent = 5.3): JourSerie =>
     chiffreTitre: { ...figure, auMoinsPourcent: pourcent },
     sousChiffreGouvFr: null,
   }) as unknown as JourSerie;
-const regle = { methode: "0.5", referentiels: { cdn: "0.2", as: "0.4", societes: "0.15" } };
+const regle = { methode: "0.5", referentiels: { cdn: "0.2", as: "0.4", societes: "0.15" }, fournisseurs: ["64496:plages-exemple"] };
 const corps = (jours: JourSerie[]): CorpsRejeu => ({
   ...regle,
   version: VERSION_REJEU,
@@ -46,7 +46,7 @@ describe("the replayed history's file (K.2)", () => {
     const { somme, ...reste } = JSON.parse(texte) as Record<string, unknown>;
     expect(sha256(jsonStable(reste))).toBe(somme);
     const lu = lireRejeu(reste);
-    expect(lu?.regles).toEqual({ ...regle.referentiels, methode: "0.5" });
+    expect(lu?.regles).toEqual({ ...regle.referentiels, methode: "0.5", fournisseurs: regle.fournisseurs });
     expect(lu?.jours.map((j) => [j.date, j.rejoue, j.chiffreTitre.auMoinsPourcent])).toEqual([
       ["2026-12-02", true, 4.1],
     ]);
@@ -58,6 +58,9 @@ describe("the replayed history's file (K.2)", () => {
     expect(lirePrecedent(texte, regle)?.jours.map((j) => j.date)).toEqual(["2026-12-02"]);
     expect(lirePrecedent(texte, regle)?.exclus.map((e) => e.date)).toEqual(["2026-11-21"]);
     expect(lirePrecedent(texte, { ...regle, methode: "0.6" })).toBeNull();
+    // A link raised or no longer raised by a provider's own file is a change of rules too.
+    for (const fournisseurs of [[], ["64496:plages-exemple", "64500:plages-exemple"]])
+      expect(lirePrecedent(texte, { ...regle, fournisseurs })).toBeNull();
     for (const t of ["cdn", "as", "societes"] as const) {
       expect(lirePrecedent(texte, { ...regle, referentiels: { ...regle.referentiels, [t]: "9.9" } })).toBeNull();
     }

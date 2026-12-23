@@ -29,11 +29,11 @@ const versionDe = (table: string) =>
 let racine = "";
 let donnees = "";
 const regles = { cdn: "", as: "", societes: "", methode: "" };
-const etat = (date: string, methode: string, schema = 2) =>
-  JSON.stringify({ date, schema, versions: { regles: { ...regles, methode } } });
+const etat = (date: string, methode: string, fournisseurs?: string[], schema = 2) =>
+  JSON.stringify({ date, schema, versions: { regles: { ...regles, methode, fournisseurs } } });
 /** One commit of the branch « donnees » : the state of a day. */
-function jour(date: string, methode = regles.methode) {
-  writeFileSync(path.join(donnees, "etat.json"), etat(date, methode), "utf8");
+function jour(date: string, methode = regles.methode, fournisseurs?: string[]) {
+  writeFileSync(path.join(donnees, "etat.json"), etat(date, methode, fournisseurs), "utf8");
   git(donnees, ["add", "--", "etat.json"]);
   git(donnees, ["commit", "-q", "-m", `donnees : collecte du ${date}`]);
 }
@@ -84,6 +84,7 @@ describe("the replay's script on a branch of two days", () => {
     const lu = lirePrecedent(texte, {
       methode: regles.methode,
       referentiels: { cdn: regles.cdn, as: regles.as, societes: regles.societes },
+      fournisseurs: [],
     });
     expect(lu?.jours).toEqual([]);
     expect(lu?.exclus.map((e) => e.date)).toEqual(["2026-12-01"]);
@@ -110,8 +111,20 @@ describe("the replay's script on a branch of two days", () => {
     expect(dit).toContain("2026-12-01 : laissé de côté");
   }, 120_000);
 
+  it("replays all again when the last state raises other links, and nothing when it raises one the code cannot explain", () => {
+    jour("2026-12-02", regles.methode, ["31898:plages-oracle"]);
+    const sortie = path.join(racine, "liens.json");
+    const dit = lancer(sortie, path.join(racine, "un.json"));
+    expect(dit).toContain("1 lien(s) relevé(s) par le fichier d'un fournisseur ; tout est rejoué");
+    expect(JSON.parse(readFileSync(sortie, "utf8"))).toMatchObject({ fournisseurs: ["31898:plages-oracle"] });
+    jour("2026-12-03", regles.methode, ["31898:plages-inconnues"]);
+    const inexplique = path.join(racine, "inexplique.json");
+    expect(lancer(inexplique)).toContain("ne s'explique pas (31898:plages-inconnues) : rien n'est rejoué");
+    expect(existsSync(inexplique)).toBe(false);
+  }, 120_000);
+
   it("writes nothing, and says so, when the method of the code is not the one of the last published state", () => {
-    jour("2026-12-02", "0.0-autre");
+    jour("2026-12-04", "0.0-autre");
     const sortie = path.join(racine, "garde.json");
     const dit = lancer(sortie);
     expect(dit).toContain("n'est pas celle du dernier état publié");

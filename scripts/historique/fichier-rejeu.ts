@@ -9,12 +9,14 @@ import type { Exclu, JourSerie } from "./serie";
  * The version of the file and of the replay behind it: when it changes, the days already replayed are replayed again.
  * Raise it with every change of rejouer.ts or serie.ts that can change a figure (the method's version does not move for it).
  */
-export const VERSION_REJEU = 1;
+export const VERSION_REJEU = 2;
 export const CHEMIN_REJEU = "rejeu/historique-rejoue.json";
 
 export type RegleRejeu = {
   methode: string;
   referentiels: { cdn: string; as: string; societes: string };
+  /** The links the providers' own files raise, as the last published state says them (liens-releves.ts), sorted. */
+  fournisseurs: string[];
 };
 export type CorpsRejeu = RegleRejeu & { version: number; jours: JourSerie[]; exclus: Exclu[] };
 
@@ -49,7 +51,8 @@ export function lirePrecedent(texte: string, regle: RegleRejeu): { jours: JourSe
     ref === null ||
     ref["cdn"] !== regle.referentiels.cdn ||
     ref["as"] !== regle.referentiels.as ||
-    ref["societes"] !== regle.referentiels.societes
+    ref["societes"] !== regle.referentiels.societes ||
+    jsonStable(reste["fournisseurs"] ?? null) !== jsonStable(regle.fournisseurs)
   ) {
     return null;
   }

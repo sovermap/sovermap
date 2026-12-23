@@ -3,6 +3,7 @@
 // of its rules, with a fragment missing, or with a name that cannot be replayed is an exclusion, never a crash.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { avecLiensReleves } from "./liens-releves";
 import { JourIncomplet, lireEtatJour, lireJour, lireReferentiels } from "./lire";
 import { type FigureRejouee, type Referentiels, rejouerJour } from "./rejouer";
 
@@ -15,7 +16,7 @@ export type JourSerie = {
 };
 export type Exclu = { date: string; pourquoi: string };
 export type OptionsSerie = {
-  /** The referentials the replay applies. */
+  /** The referentials the replay applies, with the links raised by the rules of today (liens-releves.ts). */
   aujourdhui: Referentiels;
   /** A folder with the referentials of each day, one subfolder per set (`cdn<v>-as<v>-societes<v>`); without it, no day is replayed. */
   duJour: string | undefined;
@@ -72,8 +73,14 @@ export function recalculerJours(
       exclure(e.date, `jour incomplet : ${erreur.message.replace(`${dossier} : `, "")}`);
       continue;
     }
-    const duJour = lireReferentiels(dossierJour);
-    const r = rejouerJour(j.date, j.domaines, j.noms, duJour, o.commeLeJour ? duJour : o.aujourdhui, o.methode);
+    const tables = lireReferentiels(dossierJour);
+    const leves = v.fournisseurs === null ? { inexpliquee: "liste illisible" } : avecLiensReleves(tables.tableAs, v.fournisseurs, e.date);
+    if ("inexpliquee" in leves) {
+      exclure(e.date, `un lien relevé ce jour-là par le fichier d'un fournisseur ne s'explique pas (${leves.inexpliquee})`);
+      continue;
+    }
+    const duJour = { ...tables, tableAs: leves.tableAs };
+    const r = rejouerJour(j.date, j.domaines, j.noms, duJour, o.commeLeJour ? duJour : o.aujourdhui, o.methode, tables);
     const n = r.noms;
     dire(
       `${j.date} méthode ${v.methode} ${etiquette} : ${n.repondent} noms qui répondent, ${n.rejoues} rejoués, ${n.ambigus} ambigus, ${n.incoherents} incohérents, ${n.inrejouables} non rejouables ; hors UE confirmé entre ${r.horsUEConfirmeBornes[0]} et ${r.horsUEConfirmeBornes[1]}`,
