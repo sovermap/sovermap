@@ -52,13 +52,13 @@ describe("the days when the proofs moved the figure", () => {
   const jour = (date: string, confirmes: number, preuves?: [gagnes: number, perdus: number]) => ({
     date,
     methode: "0.7",
-    reglesChangees: preuves !== undefined,
+    reglesChangees: false,
     chiffreTitre: { ...figure, auMoinsPourcent: confirmes / 10, domaines: 1000 },
     ...(preuves === undefined ? {} : { parLesPreuves: { gagnes: preuves[0], perdus: preuves[1] } }),
   });
   const effets = (...jours: unknown[]) => effetsDesPreuves({ jours });
 
-  it("are given with the two published figures and the number of sites, up or down", () => {
+  it("are given with the two published figures and the sites that came in less those that left, up or down", () => {
     expect(effets(jour("2026-12-23", 114), jour("2026-12-24", 152, [39, 2]))).toEqual([
       { date: "2026-12-24", avant: 11.4, apres: 15.2, sites: 37 },
     ]);
@@ -72,7 +72,7 @@ describe("the days when the proofs moved the figure", () => {
   it("are not those that the proofs did not move, or not for the most part", () => {
     const de = (confirmes: number, preuves?: [number, number]) =>
       effets(jour("2026-12-23", 114), jour("2026-12-24", confirmes, preuves));
-    // No new rules; one site; the proofs the other way; less than half of the move; a figure that stays where it was.
+    // Nothing counted; one site; the proofs the other way; less than half of the move; a figure that stays where it was.
     expect(de(150)).toEqual([]);
     expect(de(115, [1, 0])).toEqual([]);
     expect(de(110, [6, 0])).toEqual([]);

@@ -603,12 +603,12 @@ describe("the sites that the proofs alone take into the headline figure, or out 
   };
 
   it("are those whose level changed on the same answers, whatever the name the tables give to the company", () => {
-    expect(parLesPreuves(probables(base, 0, 1, 2), probables(base, 3))).toEqual({ gagnes: 3, perdus: 1 });
-    expect(parLesPreuves(base, base)).toEqual({ gagnes: 0, perdus: 0 });
+    expect(parLesPreuves(probables(base, 0, 1, 2), probables(base, 3), [])).toEqual({ gagnes: 3, perdus: 1 });
+    expect(parLesPreuves(base, base, [])).toEqual({ gagnes: 0, perdus: 0 });
     const exploitants: EnregistrementNom["exploitants"] = [
       { role: "diffusé par", societe: "autre-cle", preuve: "AS64501", niveau: "confirmé", niveauSociete: "confirmé" },
     ];
-    expect(parLesPreuves(probables(base, 0), avec(base, 0, { exploitants }))).toEqual({ gagnes: 1, perdus: 0 });
+    expect(parLesPreuves(probables(base, 0), avec(base, 0, { exploitants }), [])).toEqual({ gagnes: 1, perdus: 0 });
   });
 
   it("are never a site whose answers, seat or place in the list changed", () => {
@@ -629,7 +629,7 @@ describe("the sites that the proofs alone take into the headline figure, or out 
       ["a site that leaves the State's list", avant, ailleurs],
       ["another web name", autreNom, base],
     ] as const)
-      expect(parLesPreuves(a, b), cas).toEqual({ gagnes: 0, perdus: 0 });
+      expect(parLesPreuves(a, b, []), cas).toEqual({ gagnes: 0, perdus: 0 });
   });
 
   it("are told apart from the real move and the end of a failure that a day of new rules publishes with them", () => {
@@ -642,7 +642,22 @@ describe("the sites that the proofs alone take into the headline figure, or out 
       (e) => (chiffres(e, "0.7", "2026-12-24", false)["chiffreTitre"] as Part).horsUEConfirme,
     );
     expect(comptes).toEqual([2, 6]);
-    expect(parLesPreuves(publie, b.etat)).toEqual({ gagnes: 2, perdus: 0 });
+    expect(b.preuves).toEqual({ gagnes: 2, perdus: 0 });
+  });
+
+  it("are counted on an ordinary day too, but for a site that the day's journal says has moved", () => {
+    // A relay's list read for the first time confirms 0 and 1; 1 has passed to another company's relay on the same network.
+    const exploitants: EnregistrementNom["exploitants"] = [
+      { role: "diffusé par", societe: "relais-us", preuve: "AS64501", niveau: "confirmé", niveauSociete: "confirmé" },
+    ];
+    const jour = avec(base, 1, { exploitants });
+    const b = bilan(jour, jour, probables(base, 0, 1), false);
+    expect(b.reglesChangees).toBe(false);
+    expect(b.changements.map((c) => [c.domaine, c.couche])).toEqual([["d1.example", "adresses"]]);
+    expect(b.preuves).toEqual({ gagnes: 1, perdus: 0 });
+    // A day where nothing moved counts nothing; the first day ever published has nothing to count from.
+    expect(bilan(base, base, base, false).preuves).toEqual({ gagnes: 0, perdus: 0 });
+    expect(bilan(base, null, null, false).preuves).toBeNull();
   });
 });
 
@@ -750,7 +765,7 @@ describe("the figures' history", () => {
   const lire = (texte: string) => JSON.parse(texte) as { jours: Record<string, unknown>[] };
 
   it("tells a published history that reads again from one that does not (the collection holds the day then)", () => {
-    expect(historiqueRelu(lire(historique(null, "2026-11-22", "0.2.3", false, figures(4.9))))).toBe(true);
+    expect(historiqueRelu(lire(historique(null, "2026-11-22", "0.2.3", false, figures(4.9), null)))).toBe(true);
     expect(historiqueRelu(null)).toBe(false);
     expect(historiqueRelu("pas un objet")).toBe(false);
     expect(historiqueRelu({ jours: [{ date: "pas une date" }] })).toBe(false);
@@ -782,6 +797,7 @@ describe("the figures' history", () => {
         "0.2.2",
         true,
         figures(5.1),
+        null,
       ),
     );
     expect(h.jours.map((j) => [j["date"], j["methode"], j["reglesChangees"]])).toEqual([
@@ -791,19 +807,21 @@ describe("the figures' history", () => {
     expect(h.jours[1]?.["chiffreTitre"]).toEqual({ perimetre: "État", auMoinsPourcent: 5.1, domaines: 1000 });
   });
 
-  it("keeps, on a day of new rules, the sites that the proofs alone moved", () => {
+  it("keeps, for each day, the sites that the proofs alone moved", () => {
     const preuves = { gagnes: 21, perdus: 2 };
     const publie = { historique: null, chiffres: figures(5.3), etat: { date: "2026-11-21", journal: {} } };
     const premier = lire(historique(publie, "2026-11-22", "0.2.2", true, figures(7.1), preuves));
     expect(premier.jours.map((j) => j["parLesPreuves"])).toEqual([undefined, preuves]);
-    // The next day's run reads it back and keeps it; a day without new rules has none, and a broken one is left out.
+    // The next day's run reads it back and keeps it; a day that does not count them has none, and a broken one is left out.
     const suivant = lire(
-      historique({ historique: premier, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, figures(7.1)),
+      historique({ historique: premier, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, figures(7.1), null),
     );
     expect(suivant.jours.map((j) => j["parLesPreuves"])).toEqual([undefined, preuves, undefined]);
     for (const casse of [{ gagnes: 21 }, { gagnes: -1, perdus: 0 }, { gagnes: 1.5, perdus: 0 }, "21"]) {
       const lu = { jours: [{ date: "2026-11-22", methode: "0.2.2", reglesChangees: true, parLesPreuves: casse }] };
-      const h = lire(historique({ historique: lu, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, {}));
+      const h = lire(
+        historique({ historique: lu, chiffres: null, etat: null }, "2026-11-23", "0.2.2", false, {}, null),
+      );
       expect(h.jours.map((j) => "parLesPreuves" in j)).toEqual([false, false]);
     }
   });
@@ -820,12 +838,12 @@ describe("the figures' history", () => {
       chiffres: null,
       etat: null,
     };
-    const h = lire(historique(publie, "2026-11-22", "0.2.3", false, figures(4.9)));
+    const h = lire(historique(publie, "2026-11-22", "0.2.3", false, figures(4.9), null));
     expect(h.jours.map((j) => [j["date"], j["methode"]])).toEqual([
       ["2026-11-21", "0.2.1"],
       ["2026-11-22", "0.2.3"],
     ]);
-    expect(lire(historique(null, "2026-11-23", "0.2.3", false, figures(4.9))).jours).toHaveLength(1);
+    expect(lire(historique(null, "2026-11-23", "0.2.3", false, figures(4.9), null)).jours).toHaveLength(1);
   });
 });
 

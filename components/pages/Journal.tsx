@@ -36,6 +36,7 @@ export async function PageJournal({ langue }: PropsPage) {
   // The days that carry changes are listed, each with its link, and those when the proofs moved the home page's figure; the
   // others (no change, the first day, a day of new rules) are said once, in one sentence, with no entry of their own.
   const preuves = await phrasesDesPreuves(langue);
+  if (preuves === "indisponible") indisponible();
   const { avecChangements, autres } = partagerJours(jours, preuves);
   const dernier = avecChangements.find(({ jour }) => jour !== null && jour.changements.length > 0);
   const n = dernier?.jour?.changements.length ?? 0;

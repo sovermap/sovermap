@@ -84,7 +84,6 @@ import {
   VERSION_SCHEMA,
   domaineAJour,
   nomAJour,
-  parLesPreuves,
 } from "../publication";
 import { paysDesAs, titulairesRipe } from "../registres";
 import { TableIpToAsn, TableRis } from "../reseau";
@@ -1157,9 +1156,6 @@ async function principal(): Promise<number> {
   // « en préparation » until then (pipeline/citer.ts).
   const publiees = donneesPubliees(process.env, o.essai);
   const figures = chiffres(b.etat, METHODE, date, publiees);
-  // On a day of new rules, the sites that the proofs alone took into the headline figure or out of it: the site says it
-  // where the figure is read over time (Quality, journal).
-  const preuves = b.reglesChangees && publie !== null ? parLesPreuves(publie.etat, b.etat) : null;
   // The day of each domain's last change on the site (D.7, the sitemaps' lastmod).
   const jours = joursDeChangement(
     b.etat,
@@ -1215,7 +1211,7 @@ async function principal(): Promise<number> {
         METHODE,
         b.reglesChangees,
         figures,
-        preuves,
+        b.preuves,
       ),
     ],
     [`journal/${date.slice(0, 4)}/${date.slice(5, 7)}/${date}.json`, journal(date, b)],

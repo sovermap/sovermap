@@ -278,6 +278,8 @@ export type Bilan = {
   reglesChangees: boolean;
   /** A day of new rules whose certain moves were looked for (demenagementsCertains): false, nothing was compared. */
   certainsSeulement: boolean;
+  /** What the proofs alone made of the headline figure since the state published before, whatever the day's rules; null: none was published. */
+  preuves: ParLesPreuves | null;
   /** Share of the domains measured both days whose hosting changed between yesterday and today (same rules). */
   disjoncteur: { compares: number; changes: number; part: number | null };
 };
@@ -391,7 +393,15 @@ export function bilan(
   };
   const disjoncteur = comparer();
   if (publie === null)
-    return { etat: jour, changements: [], etatInitial: true, reglesChangees, certainsSeulement: false, disjoncteur };
+    return {
+      etat: jour,
+      changements: [],
+      etatInitial: true,
+      reglesChangees,
+      certainsSeulement: false,
+      preuves: null,
+      disjoncteur,
+    };
 
   // On a day of new rules, the published state is rebased on yesterday, classified with the new rules: nothing of the
   // rules' effect ever enters the journal, only the moves that are certain (demenagementsCertains).
@@ -447,7 +457,9 @@ export function bilan(
       }
     }
   }
-  return { etat: { noms, domaines }, changements, etatInitial: false, reglesChangees, certainsSeulement, disjoncteur };
+  const etat: Etat = { noms, domaines };
+  const preuves = parLesPreuves(publie, etat, changements);
+  return { etat, changements, etatInitial: false, reglesChangees, certainsSeulement, preuves, disjoncteur };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -797,11 +809,14 @@ function memesReponses(a: EnregistrementNom, b: EnregistrementNom): boolean {
 
 /**
  * Counted site by site, never as a difference of two totals: a site that moved, fell silent, came back, entered the list or
- * left it, or whose company changed hands, is not the proofs' doing, and is not counted.
+ * left it, or whose retained seat came into the EU or left it, is not the proofs' doing, and is not counted. Nor is a site
+ * that the day's journal says has moved (`changements`): the same networks may carry another company's relay.
  */
-export function parLesPreuves(avant: Etat, apres: Etat): ParLesPreuves {
+export function parLesPreuves(avant: Etat, apres: Etat, changements: readonly Changement[]): ParLesPreuves {
   const compte: ParLesPreuves = { gagnes: 0, perdus: 0 };
+  const deplaces = new Set(changements.filter((c) => c.couche === "adresses").map((c) => c.domaine));
   for (const [domaine, d] of apres.domaines) {
+    if (deplaces.has(domaine)) continue;
     const hier = avant.domaines.get(domaine);
     if (d.perimetre !== "État" || hier?.perimetre !== "État" || hier.nomWeb !== d.nomWeb) continue;
     const [a, b] = [avant.noms.get(d.nomWeb), apres.noms.get(d.nomWeb)];
@@ -813,8 +828,8 @@ export function parLesPreuves(avant: Etat, apres: Etat): ParLesPreuves {
 }
 
 /**
- * One day of the figures' history: its date, its method, whether its rules changed, and its four figures. On a day of new
- * rules, what the proofs alone made of the headline figure is counted beside it (`parLesPreuves`).
+ * One day of the figures' history: its date, its method, whether its rules changed, and its four figures, with what the
+ * proofs alone made of the headline figure since the day published before (`parLesPreuves`).
  */
 export type JourHistorique = {
   date: string;
@@ -872,7 +887,7 @@ export function historique(
   methode: string,
   reglesChangees: boolean,
   figures: Record<string, unknown>,
-  preuves: ParLesPreuves | null = null,
+  preuves: ParLesPreuves | null,
 ): string {
   const lus =
     estObjet(publie?.historique) && Array.isArray(publie.historique["jours"]) ? publie.historique["jours"] : [];
