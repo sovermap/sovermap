@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { aPrecharger } from "@/lib/prechargement";
 
-// The pages prepared at build are loaded ahead at the intent of a link (lib/prechargement.ts): the links keep
-// prefetch={false}, so a long list loads nothing while it scrolls. One listener per intent, on the whole document.
+// The pages prepared at build are loaded ahead at the intent of a link (lib/prechargement.ts): a long list loads nothing
+// while it scrolls. One listener per intent, on the whole document.
 export function Prechargement() {
   const router = useRouter();
 

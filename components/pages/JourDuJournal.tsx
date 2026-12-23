@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { cheminJour, estJour, joursPublies, lireJour, parCouche, sansListe } from "@/lib/donnees/journal";
@@ -85,9 +85,7 @@ export async function PageJour({ langue, params }: PropsPageA<"date">) {
         </>
       )}
       <p>
-        <Link href={chemin(langue, "/journal")} prefetch={false}>
-          {t.retour}
-        </Link>
+        <Lien href={chemin(langue, "/journal")}>{t.retour}</Lien>
       </p>
     </Coque>
   );

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { FiltreListe } from "@/components/societes/FiltreListe";
 import { Citer } from "@/components/texte/Citer";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -176,9 +176,7 @@ export async function rendreSociete({
             {s.maillons.map((m) => (
               <li key={m.cle}>
                 {index?.has(m.cle) ? (
-                  <Link href={chemin(langue, `/societes/${m.cle}`)} prefetch={false}>
-                    {m.nom}
-                  </Link>
+                  <Lien href={chemin(langue, `/societes/${m.cle}`)}>{m.nom}</Lien>
                 ) : (
                   <span>{m.nom}</span>
                 )}
@@ -234,9 +232,7 @@ export async function rendreSociete({
         )}
         <p className="releve-note">
           {t.source.avant}
-          <Link href={chemin(langue, "/methode")} prefetch={false}>
-            {t.source.lien}
-          </Link>
+          <Lien href={chemin(langue, "/methode")}>{t.source.lien}</Lien>
           {t.source.apres}
         </p>
       </section>
@@ -250,13 +246,9 @@ export async function rendreSociete({
           <ul className="liste-par-ministere">
             {parMinisteres.ministeres.map(({ ministere, nombre: n }) => (
               <li key={ministere.id}>
-                <Link
-                  href={chemin(langue, `/ministeres/${ministere.slug}`)}
-                  prefetch={false}
-                  lang={langueDesDonnees(langue)}
-                >
+                <Lien href={chemin(langue, `/ministeres/${ministere.slug}`)} lang={langueDesDonnees(langue)}>
                   {ministere.nom}
-                </Link>
+                </Lien>
                 <span>{d.ministeres.domaines(n, nombre(n))}</span>
               </li>
             ))}
@@ -286,14 +278,13 @@ export async function rendreSociete({
                   {valeur === filtre ? (
                     <span aria-current="page">{libelle}</span>
                   ) : (
-                    <Link
+                    <Lien
                       href={chemin(langue, adresseSociete(cle, 1, valeur))}
-                      prefetch={false}
-                      scroll={false}
+                      defiler={false}
                       rel={valeur === "tout" ? undefined : "nofollow"}
                     >
                       {libelle}
-                    </Link>
+                    </Lien>
                   )}
                 </li>
               ))}
@@ -315,15 +306,15 @@ export async function rendreSociete({
         {p.pages > 1 ? (
           <nav className="pagination" aria-label={t.pagination}>
             {p.page > 1 ? (
-              <Link href={chemin(langue, adresseSociete(cle, p.page - 1, filtre))} prefetch={false} rel={relVue}>
+              <Lien href={chemin(langue, adresseSociete(cle, p.page - 1, filtre))} rel={relVue}>
                 {t.precedente}
-              </Link>
+              </Lien>
             ) : null}
             <span>{t.page(p.page, p.pages)}</span>
             {p.page < p.pages ? (
-              <Link href={chemin(langue, adresseSociete(cle, p.page + 1, filtre))} prefetch={false} rel={relVue}>
+              <Lien href={chemin(langue, adresseSociete(cle, p.page + 1, filtre))} rel={relVue}>
                 {t.suivante}
-              </Link>
+              </Lien>
             ) : null}
           </nav>
         ) : null}

@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Domaines } from "@/components/territoires/Domaines";
+import { Lien } from "@/components/texte/Lien";
 import { exigerAdressePropre } from "@/lib/adresse-propre";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
@@ -14,7 +15,6 @@ import {
   repartitionDesSites,
 } from "@/lib/donnees/territoires";
 import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
-import Link from "next/link";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
@@ -93,21 +93,17 @@ export async function PageCommune({ langue, params, searchParams }: PropsPageA<"
         <h2 id="commune-liens">{t.liens.titre}</h2>
         <ul className="liste-societes">
           <li>
-            <Link href={chemin(langue, adresseDepartement(departement.code, departement.nom))} prefetch={false}>
+            <Lien href={chemin(langue, adresseDepartement(departement.code, departement.nom))}>
               {t.liens.departement(departement.nom)}
-            </Link>
+            </Lien>
           </li>
           {region === undefined ? null : (
             <li>
-              <Link href={chemin(langue, adresseRegion(region.code, region.nom))} prefetch={false}>
-                {t.liens.region(region.nom)}
-              </Link>
+              <Lien href={chemin(langue, adresseRegion(region.code, region.nom))}>{t.liens.region(region.nom)}</Lien>
             </li>
           )}
           <li>
-            <Link href={chemin(langue, "/territoires")} prefetch={false}>
-              {t.liens.tous}
-            </Link>
+            <Lien href={chemin(langue, "/territoires")}>{t.liens.tous}</Lien>
           </li>
         </ul>
       </nav>

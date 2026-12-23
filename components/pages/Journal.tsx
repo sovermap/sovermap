@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Lien } from "@/components/texte/Lien";
 import { cheminJour, joursPublies, lireJour, partagerJours, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -39,9 +39,7 @@ export async function PageJournal({ langue }: PropsPage) {
     const raison = jour === null ? null : sansListe(jour);
     return (
       <li key={date}>
-        <Link href={chemin(langue, `/journal/${date}`)} prefetch={false}>
-          {t.jour(jourDe(date))}
-        </Link>
+        <Lien href={chemin(langue, `/journal/${date}`)}>{t.jour(jourDe(date))}</Lien>
         <p>
           {jour === null
             ? d.radiographie.indisponible

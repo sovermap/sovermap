@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { type DemarcheServie, lireIndexDemarches, servieDe } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -58,9 +58,7 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
                   {nom === null ? (
                     mots.radiographie.mere.nomNonPublie
                   ) : (
-                    <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
-                      {nom}
-                    </Link>
+                    <Lien href={chemin(langue, `/societes/${cle}`)}>{nom}</Lien>
                   )}
                 </span>
               ))}

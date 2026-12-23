@@ -12,13 +12,6 @@ import ErreurEnAnglais from "@/app/(en)/en/error";
 import ErreurEnFrancais from "@/app/(fr)/error";
 import { PALIERS_DE_TITRE } from "@/lib/titre";
 
-vi.mock("next/link", async () => {
-  const { createElement: element } = await import("react");
-  return {
-    default: ({ children, ...proprietes }: Record<string, unknown> & { children?: ReactNode }) =>
-      element("a", Object.fromEntries(Object.entries(proprietes).filter(([cle]) => cle !== "prefetch")), children),
-  };
-});
 vi.mock("@/components/coque/Coque", async () => {
   const { createElement: element } = await import("react");
   return { Coque: ({ children }: { children?: ReactNode }) => element("main", null, children) };

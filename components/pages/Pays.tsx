@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexPays, nomDuPays, paysDuSlug, paysHorsUE, societesDuPays, societesLiees } from "@/lib/donnees/pays";
@@ -69,9 +69,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           <ul className="liste-societes">
             {liste.map(([cle, s]) => (
               <li key={cle}>
-                <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
-                  {s.nom}
-                </Link>
+                <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
                 {s.controle === null ? null : <p>{phraseDeControle(cle, s, langue)}</p>}
                 <p>{d.societes.domaines(s.domaines, nombre(s.domaines))}</p>
               </li>
@@ -86,9 +84,7 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
           <ul className="liste-societes">
             {liees.map(([cle, s]) => (
               <li key={cle}>
-                <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
-                  {s.nom}
-                </Link>
+                <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
                 <p>
                   {s.paysMere === null
                     ? d.radiographie.pays.societeSeule(nomPays(s.pays), null)
@@ -104,19 +100,13 @@ export async function PagePays({ langue, params }: PropsPageA<"slug">) {
         <h2>{t.voirAussi}</h2>
         <ul className="liste-societes">
           <li>
-            <Link href={chemin(langue, "/")} prefetch={false}>
-              {d.coque.navigation.accueil}
-            </Link>
+            <Lien href={chemin(langue, "/")}>{d.coque.navigation.accueil}</Lien>
           </li>
           <li>
-            <Link href={chemin(langue, "/ministeres")} prefetch={false}>
-              {d.coque.navigation.ministeres}
-            </Link>
+            <Lien href={chemin(langue, "/ministeres")}>{d.coque.navigation.ministeres}</Lien>
           </li>
           <li>
-            <Link href={chemin(langue, "/societes")} prefetch={false}>
-              {d.coque.navigation.societes}
-            </Link>
+            <Lien href={chemin(langue, "/societes")}>{d.coque.navigation.societes}</Lien>
           </li>
         </ul>
       </nav>

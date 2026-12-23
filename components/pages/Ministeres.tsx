@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
+import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { langueDesDonnees } from "@/components/texte/Francais";
@@ -46,15 +46,11 @@ export async function PageMinisteres({ langue }: PropsPage) {
           once their index is published, so that the link never leads to « not found ». */}
       {etat.donnees.sommes["index/demarches.json"] === undefined ? null : (
         <p className="releve-note">
-          <Link href={chemin(langue, "/demarches")} prefetch={false}>
-            {d.demarches.lien}
-          </Link>
+          <Lien href={chemin(langue, "/demarches")}>{d.demarches.lien}</Lien>
         </p>
       )}
       <p className="releve-note">
-        <Link href={chemin(langue, "/ministeres/comparer")} prefetch={false}>
-          {t.comparer.lien}
-        </Link>
+        <Lien href={chemin(langue, "/ministeres/comparer")}>{t.comparer.lien}</Lien>
       </p>
       <p className="releve-note" id="ministeres-liste">
         {t.entete(nombre(ministeres.length))}
@@ -74,9 +70,9 @@ export async function PageMinisteres({ langue }: PropsPage) {
           {ministeres.map((m) => (
             <tr key={m.id}>
               <th scope="row">
-                <Link href={chemin(langue, `/ministeres/${m.slug}`)} prefetch={false} lang={langueDesDonnees(langue)}>
+                <Lien href={chemin(langue, `/ministeres/${m.slug}`)} lang={langueDesDonnees(langue)}>
                   {m.nom}
-                </Link>
+                </Lien>
                 {/* An entry that is no ministry (the SGDSN, the CNCT…) says what it is in the list too (F.8). */}
                 {estUnMinistere(m.nom) ? null : <span className="releve-note"> · {t.surtitreService}</span>}
                 {/* The descriptive translation, on a line of its own: never a bracket next to the name's own (F.15). */}

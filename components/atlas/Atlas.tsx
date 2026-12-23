@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Coque } from "@/components/coque/Coque";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { type Chiffres, filsDe, lireChiffres, origineDe } from "@/lib/donnees/atlas";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -138,9 +138,9 @@ export async function Atlas({ langue }: { langue: Langue }) {
                     {lien === undefined ? (
                       <Valeur texte={f.nom} />
                     ) : (
-                      <Link href={lien} prefetch={false}>
+                      <Lien href={lien}>
                         <Valeur texte={f.nom} />
-                      </Link>
+                      </Lien>
                     )}
                   </th>
                   <td className="nombre valeur">{nombre(f.sites)}</td>
@@ -156,9 +156,7 @@ export async function Atlas({ langue }: { langue: Langue }) {
         <p>{t.limites.montre}</p>
         <p>
           {t.limites.neMontrePas}
-          <Link href={chemin(langue, "/methode#ce-que-sovermap-montre")} prefetch={false}>
-            {t.limites.lien}
-          </Link>
+          <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limites.lien}</Lien>
           {t.limites.fin}
         </p>
       </section>

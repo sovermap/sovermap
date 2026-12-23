@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { type Mode, VueRadiographie } from "@/components/radiographie/Radiographie";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { adressePropre, type Regles } from "@/lib/adresse-propre";
 import { fiche } from "@/lib/donnees/fiches";
@@ -163,9 +163,7 @@ export async function rendreRadiographie({ langue, domaine, mode }: { langue: La
       <p className="chapo">{t.chapo}</p>
       <p className="releve-note">
         {t.limites}
-        <Link href={chemin(langue, "/methode#ce-que-sovermap-montre")} prefetch={false}>
-          {t.limitesLien}
-        </Link>
+        <Lien href={chemin(langue, "/methode#ce-que-sovermap-montre")}>{t.limitesLien}</Lien>
         {t.limitesFin}
       </p>
       <VueRadiographie r={r} s={s} dates={dates} slugs={slugs} mode={mode} langue={langue} />

@@ -4,7 +4,7 @@
 // how it is drawn (scripts/lib/gabarits.ts). Nothing is read from the network.
 import { createElement as e, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Logo } from "@/components/coque/Logo";
 import { COMMUNS } from "@/components/pli/communs";
@@ -14,18 +14,10 @@ import { plier } from "@/components/pli/plier";
 import { REGISTRE } from "@/components/pli/registre";
 import { Verifier } from "@/components/radiographie/Verifier";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
 import { cheminFrancais } from "@/lib/i18n/langue";
 import { tableDe } from "../scripts/lib/gabarits";
-
-vi.mock("next/link", async () => {
-  const { createElement: element } = await import("react");
-  return {
-    default: ({ children, ...proprietes }: Record<string, unknown> & { children?: ReactNode }) =>
-      element("a", Object.fromEntries(Object.entries(proprietes).filter(([cle]) => cle !== "prefetch")), children),
-  };
-});
-const { default: Link } = await import("next/link");
 
 /** The same HTML whatever the order of a tag's attributes. */
 const range = (html: string) =>
@@ -97,7 +89,7 @@ describe("a folded page", () => {
 
   it("writes the components of the register as React does", async () => {
     const vus = await memeQueReact([
-      e(Link, { key: "L", href: "/methode", prefetch: false }, "La méthode"),
+      e(Lien, { key: "L", href: "/methode" }, "La méthode"),
       e(Logo, { key: "M", taille: 34, forme: "petit", className: "signe-titre" } as Parameters<typeof Logo>[0]),
       e(Valeur, { key: "V", texte: "www.exemple.gouv.example" }),
       e(FilAriane, {

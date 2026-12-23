@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { EnTete } from "@/components/entete/EnTete";
+import { Lien } from "@/components/texte/Lien";
 import type { EnTeteEcrit } from "@/lib/entete";
 import { autreLangue, chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { COQUE } from "@/lib/i18n/navigateur-coque";
@@ -23,9 +23,7 @@ function ListeDeLiens({ liens }: { liens: readonly { vers: string; texte: string
     <ul className="liste-liens" role="list">
       {liens.map((l) => (
         <li key={l.vers} role="listitem">
-          <Link href={l.vers} prefetch={false}>
-            {l.texte}
-          </Link>
+          <Lien href={l.vers}>{l.texte}</Lien>
         </li>
       ))}
     </ul>
@@ -99,10 +97,10 @@ export function CoqueVue({ children, langue, ouvert, entete, traduction, large =
         {t.coque.evitement}
       </a>
       <header className="entete">
-        <Link className="logo" href={chemin(langue, "/")} aria-label={t.coque.logo} prefetch={false}>
+        <Lien className="logo" href={chemin(langue, "/")} aria-label={t.coque.logo}>
           <Logo taille={26} />
           {NOM}
-        </Link>
+        </Lien>
         {ouvert ? <Navigation langue={langue} bascule={bascule} /> : null}
       </header>
       <main id="contenu" className={large ? "contenu contenu-large" : "contenu"}>
@@ -146,9 +144,7 @@ export function PageIntrouvableVue({
       <TitrePage>{t.title}</TitrePage>
       <p className="chapo">{t.lead}</p>
       <p>
-        <Link href={chemin(langue, "/")} prefetch={false}>
-          {t.back}
-        </Link>
+        <Lien href={chemin(langue, "/")}>{t.back}</Lien>
       </p>
       {global ? (
         <div lang="en" className="releve">

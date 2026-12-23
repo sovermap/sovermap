@@ -12,8 +12,8 @@
 // buttons do what a click on a shape does). On a phone, at the starting scale one finger scrolls the page and two move the map;
 // once the map is zoomed one finger moves it too, and the page scrolls by everything outside the map. The frame holds everything
 // about the map: its legend, « How to read this map » and the credit of the base map above it, its commands under it.
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Lien } from "@/components/texte/Lien";
 import {
   type LigneDeListe,
   type LignesDeCarte,
@@ -943,9 +943,9 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
               </button>
             ) : null}
             <p className="carte-liens">
-              <Link href={chemin(langue, courant.adresse)} prefetch={false}>
+              <Lien href={chemin(langue, courant.adresse)}>
                 {depChoisi === undefined ? t.carte.pageRegion : t.carte.pageDepartement}
-              </Link>
+              </Lien>
             </p>
           </div>
         )}
@@ -966,9 +966,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
               >
                 {communesDuDep.map((c) => (
                   <li key={c.code} data-commune={c.code} className={c.code === commune ? "choisie" : undefined}>
-                    <Link href={chemin(langue, adresseCommune(c.code, c.nom))} prefetch={false}>
-                      {c.nom}
-                    </Link>
+                    <Lien href={chemin(langue, adresseCommune(c.code, c.nom))}>{c.nom}</Lien>
                     <span>{t.commun.domaines(c.n, nombre(c.n))}</span>
                   </li>
                 ))}
@@ -993,11 +991,11 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
                   <li className="carte-groupe">{CARTE_CADRE[langue].outreMer}</li>
                   {horsCarte.map((x) => (
                     <li key={x.code}>
-                      <Link href={chemin(langue, x.adresse)} prefetch={false} className="carte-ligne carte-ligne-lien">
+                      <Lien href={chemin(langue, x.adresse)} className="carte-ligne carte-ligne-lien">
                         <span aria-hidden="true" />
                         <span className="carte-ligne-nom">{x.nom}</span>
                         <span className="carte-ligne-chiffre">{t.commun.domaines(x.domaines, nombre(x.domaines))}</span>
-                      </Link>
+                      </Lien>
                     </li>
                   ))}
                 </>

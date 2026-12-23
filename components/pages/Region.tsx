@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
+import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -103,9 +103,7 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
             {departements.map((x) => (
               <tr key={x.code}>
                 <th scope="row">
-                  <Link href={chemin(langue, adresseDepartement(x.code, x.nom))} prefetch={false}>
-                    {x.nom}
-                  </Link>
+                  <Lien href={chemin(langue, adresseDepartement(x.code, x.nom))}>{x.nom}</Lien>
                 </th>
                 <td className="nombre valeur">{nombre(x.domaines)}</td>
                 {parts === null ? null : <CellulePart r={parts.departements.get(x.code)} langue={langue} />}

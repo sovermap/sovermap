@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
+import { Lien } from "@/components/texte/Lien";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexSocietes, nomPays, type SocieteIndex } from "@/lib/donnees/radiographie";
@@ -97,9 +97,7 @@ export async function PageSocietes({ langue }: PropsPage) {
             return (
               <tr key={cle} data-nom={s.nom} data-domaines={s.domaines}>
                 <th scope="row">
-                  <Link href={chemin(langue, `/societes/${cle}`)} prefetch={false}>
-                    {s.nom}
-                  </Link>
+                  <Lien href={chemin(langue, `/societes/${cle}`)}>{s.nom}</Lien>
                   {s.controle === null ? null : (
                     <span className="liste-controle">{phraseDeControle(cle, s, langue)}</span>
                   )}

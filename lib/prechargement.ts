@@ -7,6 +7,9 @@ const A_LA_DEMANDE =
   /^(?:\/en)?\/(?:(?:radiographie|communes|groupements|societes|regions|departements|vues|preparees)\/|ministeres\/comparer\/aller$)/;
 const FICHIER = /\.(?:xml|json|txt|csv|parquet|png|svg|pdf|zip)$/i;
 
+/** An address of the site that is a file, not a page. */
+export const estUnFichier = (chemin: string): boolean => FICHIER.test(chemin);
+
 export function aPrecharger(adresse: string, courante: string): string | null {
   let cible: URL;
   let ici: URL;
@@ -17,6 +20,6 @@ export function aPrecharger(adresse: string, courante: string): string | null {
     return null;
   }
   if (cible.origin !== ici.origin || cible.search !== "" || cible.pathname === ici.pathname) return null;
-  if (A_LA_DEMANDE.test(cible.pathname) || FICHIER.test(cible.pathname)) return null;
+  if (A_LA_DEMANDE.test(cible.pathname) || estUnFichier(cible.pathname)) return null;
   return cible.pathname;
 }

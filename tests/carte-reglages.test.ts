@@ -15,10 +15,6 @@ import { partsDe } from "@/lib/donnees/territoires-parts";
 import { cacheCommunes } from "@/lib/territoires-recherche";
 
 // The router is not mounted in a test: the map is drawn with plain links and a router that goes nowhere.
-vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: unknown }) =>
-    createElement("a", { href }, children as string),
-}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }) }));
 
 describe("the wheel over the map", () => {

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FormulaireComparer } from "@/components/comparer/FormulaireComparer";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { type CoteComparaison, coteDe, paireDe } from "@/lib/donnees/comparaison";
 import { indisponible } from "@/lib/donnees/indisponible";
@@ -106,13 +106,9 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                   <th scope="col">{t.categorie}</th>
                   {cotes.map((c, i) => (
                     <th key={c.ministere.id} scope="col" className="nombre">
-                      <Link
-                        href={chemin(langue, `/ministeres/${c.ministere.slug}`)}
-                        prefetch={false}
-                        lang={langueDesDonnees(langue)}
-                      >
+                      <Lien href={chemin(langue, `/ministeres/${c.ministere.slug}`)} lang={langueDesDonnees(langue)}>
                         {enTetes[i]}
-                      </Link>
+                      </Lien>
                     </th>
                   ))}
                 </tr>
@@ -160,9 +156,7 @@ export async function PageComparer({ langue, a, b }: { langue: Langue } & Parame
                     {s.societe === null ? (
                       d.ministeres.sansSociete
                     ) : (
-                      <Link href={chemin(langue, `/societes/${s.societe}`)} prefetch={false}>
-                        {s.nom}
-                      </Link>
+                      <Lien href={chemin(langue, `/societes/${s.societe}`)}>{s.nom}</Lien>
                     )}
                     {t.separateur}
                     <span>{t.domaines(s.domaines)}</span>

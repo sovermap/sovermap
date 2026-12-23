@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Serveurs } from "@/components/ministeres/Serveurs";
 import { Citer } from "@/components/texte/Citer";
+import { Lien } from "@/components/texte/Lien";
 import { adresseComparer } from "@/lib/comparer-adresse";
 import { langueDesDonnees } from "@/components/texte/Francais";
 import { traductionMinistere } from "@/lib/i18n/ministeres-en";
@@ -81,9 +81,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
         <p className="releve-note">{t.traduction(traductionMinistere(m.nom) ?? "")}</p>
       ) : null}
       <p className="releve-note">
-        <Link href={adresseComparer(langue, m.slug)} prefetch={false}>
-          {t.comparer.lienDepuis}
-        </Link>
+        <Lien href={adresseComparer(langue, m.slug)}>{t.comparer.lienDepuis}</Lien>
       </p>
       <section className="releve" aria-labelledby="titre-repartition">
         <h2 id="titre-repartition">{t.repartition}</h2>
@@ -111,9 +109,7 @@ export async function PageMinistere({ langue, params }: PropsPageA<"slug">) {
               {g.societe === null ? (
                 t.sansSociete
               ) : (
-                <Link href={chemin(langue, `/societes/${g.societe}`)} prefetch={false}>
-                  {g.nom}
-                </Link>
+                <Lien href={chemin(langue, `/societes/${g.societe}`)}>{g.nom}</Lien>
               )}
             </h3>
             {g.societe === null ? null : (

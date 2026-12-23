@@ -5,9 +5,9 @@
 // would tell what is typed: the site's rule) and searched in the browser; typing sends nothing anywhere. The map may
 // take the choice itself (`onChoisir`: centre the map on the commune's département) when it can show it; otherwise (the
 // commune's département has no shape on the map) the link does what a link does, and Enter opens the commune's page.
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
+import { Lien } from "@/components/texte/Lien";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
@@ -106,9 +106,8 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
         <ul className="recherche-resultats">
           {resultats.map((c) => (
             <li key={c.code}>
-              <Link
+              <Lien
                 href={chemin(langue, adresseDeCommune(c))}
-                prefetch={false}
                 onClick={(e) => {
                   if (onChoisir === undefined || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                   // Taken by the map: the page stays; else the link goes to the commune's page.
@@ -116,7 +115,7 @@ export function RechercheCommune({ langue, onChoisir }: Props) {
                 }}
               >
                 {c.nom}
-              </Link>
+              </Lien>
               <span>{t.recherche.detail(c.depNom, t.domaines(c.n, nombre(c.n)))}</span>
             </li>
           ))}

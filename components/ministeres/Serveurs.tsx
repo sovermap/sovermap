@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Lien } from "@/components/texte/Lien";
 import type { DomaineServi, Groupe } from "@/lib/donnees/ministeres";
 import { libelleLigne, rangsDesExploitants } from "@/lib/donnees/ministeres";
 import type { Categorie } from "@/lib/donnees/radiographie";
@@ -94,9 +94,7 @@ export function Serveurs({
                 {r.societe === null ? (
                   d.ministeres.sansSociete
                 ) : (
-                  <Link href={chemin(langue, `/societes/${r.societe}`)} prefetch={false}>
-                    {r.nom}
-                  </Link>
+                  <Lien href={chemin(langue, `/societes/${r.societe}`)}>{r.nom}</Lien>
                 )}
               </th>
               <td

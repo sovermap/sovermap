@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { memo, use, useState, useSyncExternalStore } from "react";
+import { Lien } from "@/components/texte/Lien";
 import type contoursEcrits from "@/lib/carte/contours.json";
 import {
   type BoiteCarte,
@@ -232,9 +232,7 @@ export const FondDeCarte = memo(function FondDeCarte({ langue, regions, departem
               : []
           ).map((x) => (
             <li key={x.code}>
-              <Link href={chemin(langue, x.adresse)} prefetch={false}>
-                {x.nom}
-              </Link>
+              <Lien href={chemin(langue, x.adresse)}>{x.nom}</Lien>
             </li>
           ))}
         </ul>

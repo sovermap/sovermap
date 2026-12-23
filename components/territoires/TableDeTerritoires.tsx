@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Lien } from "@/components/texte/Lien";
 import type { LigneDeListe } from "@/lib/donnees/carte-territoires";
 import { adresseCommune, adresseGroupement } from "@/lib/donnees/territoires";
 import { formats } from "@/lib/i18n/format";
@@ -40,15 +40,7 @@ export function TableDeTerritoires({
       <tbody>
         {lignes.map(([code, nom, domaines]) => (
           <tr key={code ?? nom}>
-            <th scope="row">
-              {code === null ? (
-                nom
-              ) : (
-                <Link href={chemin(langue, adresse(code, nom))} prefetch={false}>
-                  {nom}
-                </Link>
-              )}
-            </th>
+            <th scope="row">{code === null ? nom : <Lien href={chemin(langue, adresse(code, nom))}>{nom}</Lien>}</th>
             <td className="nombre valeur">{nombre(domaines)}</td>
           </tr>
         ))}

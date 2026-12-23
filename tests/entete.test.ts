@@ -2,7 +2,7 @@
 // (components/design/Document.tsx): the tags that the engines, the browsers and the shared links read, in both languages,
 // open door and closed. The checks of the production read some of them as text (scripts/probe-production.ts,
 // scripts/lib/porte-controle.ts, the workflows): a tag's name comes before its content. Nothing is read from the network.
-import { createElement, type ReactNode } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PageIntrouvableVue } from "@/components/coque/CoqueVue";
@@ -16,13 +16,6 @@ import { mentionsLegales, mentionsLegalesAvec, PAGES_DE_TEXTE } from "@/lib/i18n
 import { enTeteDeTexte, enTeteEcrit } from "@/lib/referencement";
 import { ORIGINE as SITE } from "@/lib/site";
 
-vi.mock("next/link", async () => {
-  const { createElement: element } = await import("react");
-  return {
-    default: ({ children, ...proprietes }: Record<string, unknown> & { children?: ReactNode }) =>
-      element("a", Object.fromEntries(Object.entries(proprietes).filter(([cle]) => cle !== "prefetch")), children),
-  };
-});
 vi.mock("next/navigation", () => ({ useRouter: () => ({ prefetch: () => undefined }), usePathname: () => "/" }));
 
 const OUVERT = { SITE_PUBLIC: "open", SITE_INDEXING: "open" };

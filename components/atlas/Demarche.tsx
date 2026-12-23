@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Fleche } from "@/components/atlas/Fleche";
+import { Lien } from "@/components/texte/Lien";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 
@@ -16,16 +16,16 @@ export function Demarche({ langue }: { langue: Langue }) {
       </p>
       <ul className="demarche-liens" role="list">
         <li role="listitem">
-          <Link className="demarche-lien" href={chemin(langue, "/pourquoi-ca-compte")} prefetch={false}>
+          <Lien className="demarche-lien" href={chemin(langue, "/pourquoi-ca-compte")}>
             <span className="demarche-nom">{t.lienEnjeux}</span>
             <Fleche />
-          </Link>
+          </Lien>
         </li>
         <li role="listitem">
-          <Link className="demarche-lien" href={chemin(langue, "/methode")} prefetch={false}>
+          <Lien className="demarche-lien" href={chemin(langue, "/methode")}>
             <span className="demarche-nom">{t.lienMethode}</span>
             <Fleche />
-          </Link>
+          </Lien>
         </li>
       </ul>
     </div>

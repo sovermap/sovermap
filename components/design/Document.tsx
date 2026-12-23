@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Langue } from "@/lib/i18n/langue";
+import { Clics } from "./Clics";
 import { Geste } from "./Geste";
 import { AttendreLaPage, AttendreLesPolices, FinDePage } from "./PageEntiere";
 import { Prechargement } from "./Prechargement";
@@ -43,6 +44,7 @@ export function Document({
         <FinDePage />
         <Geste />
         <Prechargement />
+        <Clics />
       </body>
     </html>
   );

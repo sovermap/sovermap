@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { langueDesDonnees } from "@/components/texte/Francais";
+import { Lien } from "@/components/texte/Lien";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { COQUE } from "@/lib/i18n/navigateur-coque";
 import { ORIGINE } from "@/lib/site";
@@ -44,9 +44,9 @@ export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readon
                   {m.nom}
                 </span>
               ) : (
-                <Link href={m.chemin} prefetch={false} lang={parle}>
+                <Lien href={m.chemin} lang={parle}>
                   {m.nom}
-                </Link>
+                </Lien>
               )}
             </li>
           );
