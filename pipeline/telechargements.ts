@@ -8,9 +8,9 @@ import path from "node:path";
 import { lireDila } from "./dila";
 import { gunzipBorne } from "./gzip";
 import { FOURNISSEURS, lireFichier } from "./plages-fournisseurs";
+import { LISTES_DES_RELAIS, lireListeDeRelais } from "./plages-relais";
 import { ErreurDefinitive, RefusRobots, type Telechargeur } from "./sources";
 import { type IndexCommunes, lireListeCommunes, SANS_SIRENS, type Sirens, sirensDe } from "./territoires";
-import { validerListeFastly } from "./valider";
 import { lireZip } from "./zip";
 
 export type Source = {
@@ -18,6 +18,8 @@ export type Source = {
   fiche: number;
   url: string;
   frequence: "jour" | "semaine";
+  /** A file of a few kilobytes: it comes at once or not today. A shorter time limit, one more try, no third one. */
+  petite?: true;
   /**
    * Throws when the body is not what the source gives (an error page served with status 200, a cut file): the
    * download then counts as failed, and yesterday's copy serves (plan § 13.4). Nothing malformed reaches the day.
@@ -38,13 +40,6 @@ const archiveDila = (corps: Buffer): void => {
 /** A delegation file of a registry: lines « registry|country|asn|… ». */
 const delegations = (corps: Buffer): void => {
   if (!/^[a-z]+\|[A-Z]{2}\|asn\|/m.test(corps.toString("latin1"))) throw new Error("aucune ligne d'AS");
-};
-/** A list of ranges, one per line. */
-const listePlages = (corps: Buffer): void => {
-  if (!/^[0-9a-f.:]+\/\d{1,3}$/im.test(corps.toString("utf8"))) throw new Error("aucune plage");
-};
-const listeFastly = (corps: Buffer): void => {
-  if (validerListeFastly(JSON.parse(corps.toString("utf8")) as unknown).length === 0) throw new Error("liste vide");
 };
 
 /** The list of the communes with their SIREN (card 51): complete enough, or the last copy serves. */
@@ -101,27 +96,17 @@ export const SOURCES: readonly Source[] = [
     frequence: "semaine",
     verifier: gzip,
   },
-  {
-    id: "cloudflare-ipv4",
+  // The ranges that the relays (CDN, security relays) publish as their own (pipeline/plages-relais.ts).
+  ...LISTES_DES_RELAIS.map((l): Source => ({
+    id: l.source,
     fiche: 27,
-    url: "https://www.cloudflare.com/ips-v4",
-    frequence: "jour",
-    verifier: listePlages,
-  },
-  {
-    id: "cloudflare-ipv6",
-    fiche: 27,
-    url: "https://www.cloudflare.com/ips-v6",
-    frequence: "jour",
-    verifier: listePlages,
-  },
-  {
-    id: "fastly",
-    fiche: 27,
-    url: "https://api.fastly.com/public-ip-list",
-    frequence: "jour",
-    verifier: listeFastly,
-  },
+    url: l.url,
+    frequence: l.frequence,
+    petite: true,
+    verifier: (corps) => {
+      lireListeDeRelais(l, corps.toString("utf8"));
+    },
+  })),
   // Read once a week (its identifiers change with the communes), never republished (no written licence, card 51).
   {
     id: "communes-siren",
@@ -218,6 +203,9 @@ export function attenteDemandee(valeur: string | null, maintenantMs: number): nu
 /** Three tries at most, 30 s then 2 min apart: a registry's server that is slow or busy for a moment is not a failed day. */
 const ATTENTES_MS: readonly number[] = [30_000, 120_000];
 
+/** The time limit of one request for a small file: the downloader's own is made for the hundreds of megabytes of RIS. */
+const DELAI_D_UNE_PETITE_MS = 45_000;
+
 /**
  * Can another try help? A refusal by robots.txt or a client error (a file that moved, a forbidden address) will answer
  * the same; a timeout, a dropped connection, a busy server (5xx, 408, 429) may not, and a cut or malformed body may be
@@ -301,7 +289,7 @@ export async function telechargerSources(
     }
     for (let essai = 1; ; essai += 1) {
       try {
-        const r = await telechargeur.obtenir(s.url);
+        const r = await telechargeur.obtenir(s.url, {}, s.petite === true ? DELAI_D_UNE_PETITE_MS : undefined);
         if (r.statut !== 200)
           throw new ReponseHttp(r.statut, attenteDemandee(r.entetes.get("retry-after"), maintenant.getTime()));
         if (r.corps.length === 0 || r.corps.length > AU_PLUS) throw new Error(`taille ${r.corps.length}`);
@@ -326,7 +314,7 @@ export async function telechargerSources(
         etats.push({ ...s, etat: "du jour", date: meta.date, octets: meta.octets, sha256: meta.sha256 });
         break;
       } catch (e) {
-        const attente = attentes[essai - 1];
+        const attente = s.petite === true && essai > 1 ? undefined : attentes[essai - 1];
         // The server's own request for a longer wait than ours is respected as « not today »; and the phase has its budget.
         const demande = e instanceof ReponseHttp ? e.attenteDemandeeMs : null;
         const encore =

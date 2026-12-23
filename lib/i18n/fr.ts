@@ -817,6 +817,14 @@ export const fr = {
       nombre === 1
         ? `Le ${premier} a été recalculé avec la méthode et les tables d’aujourd’hui, à partir des données publiées à l’époque.`
         : `${nombre}${NBSP}jours, du ${premier} au ${dernier}, ont été recalculés avec la méthode et les tables d’aujourd’hui, à partir des données publiées à l’époque.`,
+    /**
+     * A day when the proofs moved the figure of the home page: from how much to how much, and by how many sites. No date
+     * where it is the title.
+     */
+    effetDesPreuves: (date: string | null, avant: string, apres: string, sites: string, monte: boolean) =>
+      `${date === null ? "Ce jour-là" : `Le ${date}`}, le chiffre de l’accueil ${monte ? "est monté" : "a baissé"} de ${avant} à ${apres}, parce que ${
+        monte ? `${sites} sites de plus sont` : `${sites} sites ne sont plus`
+      } confirmés par deux sources. Aucun de ces sites n’a changé d’hébergeur.`,
     barres: {
       date: (date: string) => `au moins, le${NBSP}${date}`,
       /** One sentence on how far the figure moved, over the days shown. */

@@ -50,7 +50,6 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   dri: SALARIES,
   hcl: ["Établissement public de santé.", "Public health institution."],
   acoss: NATIONAL,
-  nameshield: SALARIES,
   "next-alt": UNE_PERSONNE,
   "groupe-industriel-marcel-dassault": [
     "Société non cotée, contrôlée par des particuliers.",
@@ -70,7 +69,6 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   cirso: ["Organisme de la Sécurité sociale.", "Body of the French social security system."],
   octopuce: PARTICULIERS,
   "atos-group": SANS_MERE,
-  "sas-valence-914993795": PARTICULIERS,
   boscop: ["Coopérative contrôlée par ses salariés.", "Cooperative controlled by its employees."],
   cnam: NATIONAL,
   ina: NATIONAL,
@@ -167,10 +165,6 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Société non cotée, détenue par Permira depuis 2022, selon Mimecast.",
     "Unlisted company, owned by Permira since 2022, according to Mimecast.",
   ],
-  "team-blue-topco": [
-    "Contrôlée par des fonds gérés par Hg, selon la Commission (décision de 2022).",
-    "Controlled by funds managed by Hg, according to the Commission (2022 decision).",
-  ],
   "etix-everywhere-holding-france": [
     "Contrôlée ensemble par deux fonds (Infranity et Eurazeo), selon la Commission européenne.",
     "Jointly controlled by two funds (Infranity and Eurazeo), per the European Commission.",
@@ -204,13 +198,13 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Société cotée ; trois personnes et un fonds détiennent plus de 5 %, selon elle.",
     "Listed company; three people and one fund hold over 5%, by its own account.",
   ],
-  inherent: [
+  proxima: [
     "Des fonds gérés par Keensight Capital, majoritaires depuis 2021, selon l’investisseur.",
     "Funds managed by Keensight Capital, majority holders since 2021, per the investor.",
   ],
   ozinvest: [
-    "Des personnes physiques, dirigeants du groupe, selon un fonds partenaire.",
-    "Individuals, the group’s managers, per a partner fund.",
+    "Détenue par des particuliers et deux sociétés civiles.",
+    "Owned by private individuals and two civil-law partnerships.",
   ],
   nvl: ["Groupe français à capitaux privés, selon lui.", "French group with private capital, by its own account."],
   "ordipat-sas": [
@@ -254,6 +248,64 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Établissement public local (communauté urbaine).",
     "Local public body (an urban community).",
   ],
+  eyona: UNE_PERSONNE,
+  alwaysdata: PARTICULIERS,
+  "neuronnexion-scop": SALARIES,
+  "oracle-corporation": SANS_MAJORITAIRE,
+  altinea: PARTICULIERS,
+  "sitec-corse": [
+    "Société d’économie mixte, contrôlée par la Collectivité de Corse.",
+    "Semi-public company, controlled by the Collectivity of Corsica.",
+  ],
+  enix: [
+    "Détenue par des particuliers, avec une société minoritaire.",
+    "Owned by private individuals, with a minority company.",
+  ],
+  mezcalito: SALARIES,
+  "gigalis-gip": ["Groupement d’intérêt public.", "Public interest group."],
+  "mono-solutions-aps": [
+    "Détenue à parts égales par trois éditeurs européens.",
+    "Owned in equal shares by three European publishers.",
+  ],
+  "wix-com-ltd": SANS_MAJORITAIRE,
+  "netscout-systems-inc": SANS_MAJORITAIRE,
+  "sakura-internet-inc": SANS_MAJORITAIRE,
+  "gmo-internet-group": SANS_MAJORITAIRE,
+  "groupe-alsatis": [
+    "Détenue par des particuliers et deux fonds, sans majorité connue.",
+    "Owned by private individuals and two funds, with no known majority.",
+  ],
+  "amedia-solutions": UNE_PERSONNE,
+  ladn: ["Détenue d’abord par les salariés de son groupe.", "Owned first of all by the employees of its group."],
+  "ielo-liazo-group": [
+    "Détenue par des particuliers et une société, sans majorité connue.",
+    "Owned by private individuals and one company, with no known majority.",
+  ],
+  "sas-chaponost-938110962": [
+    "Détenue à parts égales par deux personnes.",
+    "Owned in equal shares by two individuals.",
+  ],
+  "sas-valence-850607300": PARTICULIERS,
+  vinci: SANS_MAJORITAIRE,
+  "canal-plus-sa": [
+    "Société cotée ; Bolloré SE, premier actionnaire, n’en a pas le contrôle, selon elle.",
+    "Listed company; its largest shareholder, Bolloré SE, does not control it, it says.",
+  ],
+  "shm-lightning-investors-llc": ["Associés non publiés.", "Members not published."],
+  "corilis-digital-infrastructure-limited": SANS_MAJORITAIRE,
+  "team-blue-equityco-sarl": [
+    "Contrôlée par des fonds gérés par Hg, selon la Commission (décision de 2022).",
+    "Controlled by funds managed by Hg, according to the Commission (2022 decision).",
+  ],
+  "bcpl-holdings-limited": [
+    "Personne à déclarer comme la contrôlant, selon le registre britannique.",
+    "No one to declare as controlling it, according to the British register.",
+  ],
+  "panther-commercial-holdings-lp": [
+    "Contrôlée par des fonds de Francisco Partners.",
+    "Controlled by funds of Francisco Partners.",
+  ],
+  "dupleix-holding": ["Détenue à parts égales par deux sociétés.", "Owned in equal shares by two companies."],
 };
 
 /** The French typography of the site: a non-breaking space before « % » and before « ; : ». */

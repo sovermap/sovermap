@@ -1,9 +1,9 @@
 // Tests of the territories' index: made-up domains (RFC 2606) and made-up COG lines; no network.
 import { describe, expect, it } from "vitest";
 import { lireEtatPublie } from "../lib/donnees/lecture";
-import type { EnregistrementDomaine, EnregistrementNom, Etat } from "./publication";
+import type { EnregistrementDomaine, EnregistrementNom, Etat, Exploitant } from "./publication";
 import type { Territoire } from "./territoires";
-import { indexTerritoires, lireNomsCog, type Repartition } from "./territoires-index";
+import { indexTerritoires, lireNomsCog, premierDe, type Repartition } from "./territoires-index";
 
 const NOMS = lireNomsCog(
   "reg,cheflieu,libelle\n84,69123,Auvergne-Rhône-Alpes\n",
@@ -21,7 +21,9 @@ const territoire = (t: Partial<Territoire>): Territoire => ({
 });
 
 /** A made-up day: each domain with its territory, its web name classified. */
-function jour(domaines: [string, Territoire | undefined, EnregistrementNom["categorie"], boolean | null][]): Etat {
+function jour(
+  domaines: [string, Territoire | undefined, EnregistrementNom["categorie"], boolean | null, Exploitant[]?][],
+): Etat {
   return {
     domaines: new Map(
       domaines.map(([d, t]) => [
@@ -34,9 +36,9 @@ function jour(domaines: [string, Territoire | undefined, EnregistrementNom["cate
       ]),
     ),
     noms: new Map(
-      domaines.map(([d, , categorie, horsUE]) => [
+      domaines.map(([d, , categorie, horsUE, exploitants = []]) => [
         `www.${d}`,
-        { nom: `www.${d}`, domaine: d, categorie, horsUE, etat: "ok" } as unknown as EnregistrementNom,
+        { nom: `www.${d}`, domaine: d, categorie, horsUE, etat: "ok", exploitants } as unknown as EnregistrementNom,
       ]),
     ),
   };
@@ -377,5 +379,55 @@ describe("a site shared by a city and its group, and a département of one commu
     expect(rhone.communes.map((c) => [c.code, noms(c.domaines)])).toEqual([["69123", ["conseil.example"]]]);
     const index = lire("index/territoires.json");
     expect(index.departements["69"]).toMatchObject({ domaines: 1, conseil: ["conseil.example"] });
+  });
+});
+
+describe("the operator that serves the most sites of a territory", () => {
+  const heberge = (societe: string | null) => ({ role: "hébergé par", societe }) as unknown as Exploitant;
+  const diffuse = (societe: string) => ({ role: "diffusé par", societe }) as unknown as Exploitant;
+  const site = (exploitants: Exploitant[], etat = "ok") => ({ etat, exploitants }) as unknown as EnregistrementNom;
+
+  it("counts each site once: under the operator that delivers it, otherwise the first that hosts it", () => {
+    expect(
+      premierDe([
+        site([heberge("alpha"), diffuse("beta")]),
+        site([heberge("beta"), heberge("alpha")]),
+        site([heberge(null), heberge("alpha")]),
+      ]),
+    ).toEqual({ exploitant: "beta", sites: 2 });
+  });
+
+  it("names nobody when two are equal, or when more sites have no known operator", () => {
+    expect(premierDe([site([heberge("alpha")]), site([heberge("beta")])])).toBeUndefined();
+    expect(premierDe([site([heberge("alpha")]), site([heberge(null)])])).toBeUndefined();
+    expect(premierDe([site([heberge("alpha")]), site([heberge("alpha")]), site([])])).toEqual({
+      exploitant: "alpha",
+      sites: 2,
+    });
+    expect(premierDe([])).toBeUndefined();
+  });
+
+  it("leaves out a site that does not answer, or that has no record", () => {
+    expect(premierDe([site([heberge("alpha")]), site([heberge("beta")], "nxdomain"), undefined])).toEqual({
+      exploitant: "alpha",
+      sites: 1,
+    });
+  });
+
+  it("stands beside the répartition of a région and of a département, and for the whole country, only when there is one", () => {
+    const lieu = (commune: string) =>
+      territoire({ commune: { code: commune, nom: commune }, departement: "01", region: "84" });
+    const index = (exploitants: Exploitant[][]) =>
+      JSON.parse(
+        indexTerritoires(
+          jour(exploitants.map((e, i) => [`c${i}.example`, lieu(`0100${i}`), "France", false, e])),
+          NOMS,
+        ).get("index/territoires.json") ?? "{}",
+      ) as Record<"regions" | "departements", Record<string, Record<string, unknown>>> & { premier?: unknown };
+    const deux = index([[heberge("alpha")], [heberge("alpha")], [heberge("beta")]]);
+    expect(deux.regions["84"]?.["premier"]).toEqual({ exploitant: "alpha", sites: 2 });
+    expect(deux.departements["01"]?.["premier"]).toEqual({ exploitant: "alpha", sites: 2 });
+    expect(deux.premier).toEqual({ exploitant: "alpha", sites: 2 });
+    expect(index([[heberge("alpha")], [heberge("beta")]]).regions["84"]).not.toHaveProperty("premier");
   });
 });

@@ -42,14 +42,16 @@ export function joursPublies(etat: EtatPublie): string[] {
 
 /**
  * The days of the journal's page, split in two: those that carry changes, listed in full (and a day whose file
- * cannot be read, which must never hide), and the others (no change, the first day, a day of new rules with no certain
- * move), folded.
+ * cannot be read, which must never hide, and a day when the proofs moved the home page's figure: `chiffreDeplace`), and
+ * the others (no change, the first day, a day of new rules with no certain move), folded.
  */
-export function partagerJours<T extends { jour: Jour | null }>(
+export function partagerJours<T extends { date: string; jour: Jour | null }>(
   jours: readonly T[],
+  chiffreDeplace: { has(date: string): boolean } = new Set(),
 ): { avecChangements: T[]; autres: T[] } {
   const avecChangements = jours.filter(
-    ({ jour }) => jour === null || (sansListe(jour) === null && jour.changements.length > 0),
+    ({ date, jour }) =>
+      jour === null || chiffreDeplace.has(date) || (sansListe(jour) === null && jour.changements.length > 0),
   );
   return { avecChangements, autres: jours.filter((j) => !avecChangements.includes(j)) };
 }

@@ -3,7 +3,7 @@
 // the Code officiel géographique (referentiels/cog/). Facts, never a ranking: every list in the order of its codes,
 // never by a share outside the EU. Pure: no files, no network.
 import { lignesCsv } from "./liste";
-import { type Etat, type Fichiers, jsonStable } from "./publication";
+import { type EnregistrementNom, type Etat, type Fichiers, jsonStable } from "./publication";
 import type { Categorie, Raison } from "./types";
 
 /** The official names of the COG: régions, départements (with their région) and overseas collectivities. */
@@ -73,6 +73,30 @@ export function repartitionDe(domaines: readonly DomaineListe[]): Repartition {
   return r;
 }
 
+/** The operator that serves the most sites of a territory, and their number. */
+export type Premier = { exploitant: string; sites: number };
+
+/**
+ * The operator that serves the most of these sites, each counted once: under the operator that delivers it, otherwise
+ * under the first that hosts it (the rule of the ministries' pages, lib/donnees/ministere-lecture.ts). Only when it is
+ * alone at the head: more sites than any other operator, and than the sites that answer without a known operator.
+ * Undefined otherwise.
+ */
+export function premierDe(sites: readonly (EnregistrementNom | undefined)[]): Premier | undefined {
+  const comptes = new Map<string, number>();
+  let sans = 0;
+  for (const web of sites) {
+    if (web?.etat !== "ok") continue;
+    const connus = web.exploitants.filter((e) => e.societe !== null);
+    const societe = (connus.find((e) => e.role === "diffusé par") ?? connus[0])?.societe ?? null;
+    if (societe === null) sans += 1;
+    else comptes.set(societe, (comptes.get(societe) ?? 0) + 1);
+  }
+  const [premier, second] = [...comptes].sort(([, a], [, b]) => b - a);
+  if (premier === undefined || premier[1] <= Math.max(second?.[1] ?? 0, sans)) return undefined;
+  return { exploitant: premier[0], sites: premier[1] };
+}
+
 const par = <T>(m: Map<string, T>, cle: string, neuf: () => T): T => {
   const connu = m.get(cle);
   if (connu !== undefined) return connu;
@@ -84,7 +108,8 @@ const trierCles = <T>(m: ReadonlyMap<string, T>) => [...m.keys()].sort();
 
 /**
  * The index of the territories: index/territoires.json (each région and département with its official name, its
- * number of domains, their répartition by category of seat, and the domains of its council) and
+ * number of domains, their répartition by category of seat, the operator that serves the most of their sites, and the
+ * domains of its council) and
  * index/territoires/<département>.json (its communes and its groups of communes, each with its domains). A domain
  * counts in the région and the département of its territory; a council's domains are those whose territory stops at
  * the région or the département. A site shared by a group and its seat's commune is listed under both, and counted
@@ -147,12 +172,18 @@ export function indexTerritoires(
         ...(web?.etat === "ok" && web.raison !== undefined ? { raison: web.raison } : {}),
       };
     });
+  const premier = (domaines: Set<string>) => {
+    const p = premierDe([...domaines].map((d) => etat.noms.get(etat.domaines.get(d)?.nomWeb ?? "")));
+    return p === undefined ? {} : { premier: p };
+  };
   const nomRegion = (code: string) => noms.regions.get(code);
   const nomDepartement = (code: string) => noms.departements.get(code)?.nom;
   const fichiers: Fichiers = new Map();
   fichiers.set(
     "index/territoires.json",
     `${jsonStable({
+      // The whole country, as the régions add up.
+      ...premier(new Set([...regions.values()].flatMap((r) => [...r.domaines]))),
       regions: Object.fromEntries(
         trierCles(regions).map((code) => {
           const r = regions.get(code);
@@ -163,6 +194,7 @@ export function indexTerritoires(
               ...(nomRegion(code) === undefined ? { nomInconnu: true } : {}),
               domaines: r?.domaines.size ?? 0,
               repartition: repartitionDe(liste(r?.domaines ?? new Set())),
+              ...premier(r?.domaines ?? new Set()),
               conseil: [...(r?.conseil ?? [])].sort(),
             },
           ];
@@ -179,6 +211,7 @@ export function indexTerritoires(
               region: noms.departements.get(code)?.region ?? null,
               domaines: dep?.domaines.size ?? 0,
               repartition: repartitionDe(liste(dep?.domaines ?? new Set())),
+              ...premier(dep?.domaines ?? new Set()),
               conseil: [...(dep?.conseil ?? [])].sort(),
             },
           ];

@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { FiltreListe } from "@/components/societes/FiltreListe";
@@ -30,6 +30,7 @@ import {
   pageDe,
   parMinistere,
 } from "@/lib/donnees/societes";
+import { REMPLACEES } from "@/lib/donnees/societes-remplacees";
 import type { EnTeteDePage } from "@/lib/entete";
 import { phraseDeControle } from "@/lib/i18n/controles";
 import { controleDetailEn } from "@/lib/i18n/controles-detail";
@@ -127,7 +128,11 @@ export async function rendreSociete({
   ]);
   const index = luIndex.statut === "ok" ? lireIndexSocietes(luIndex.donnees) : null;
   const s = index?.get(cle);
-  if (index !== null && s === undefined) notFound();
+  if (index !== null && s === undefined) {
+    const suite = REMPLACEES.get(cle);
+    if (suite !== undefined && index.has(suite)) permanentRedirect(chemin(langue, adresseSociete(suite, 1)));
+    notFound();
+  }
   const domaines = luDomaines.statut === "ok" ? lireDomainesSociete(luDomaines.donnees, cle) : null;
   if (index === null || s === undefined || domaines === null) indisponible();
   const nom = nomAffiche(s.nom, langue);

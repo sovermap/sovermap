@@ -115,4 +115,27 @@ describe("the sources' attributions (F.1)", () => {
     expect(tout).toMatch(new RegExp(String.raw`base Sirene \(www\.insee\.fr\), données lues ${PERIODE}\.`, "u"));
     expect(tout).toMatch(/Données LEI\s: GLEIF\./);
   });
+
+  it("credits the registers of companies outside Europe as their terms ask, in both languages (fiches 96 to 98)", () => {
+    const fr = attributionsDe(etat({}));
+    const en = attributionsDe(etat({}), null, "en");
+    // Australia: CC BY 3.0, the licence named with its address; Japan: the source, its address, and the reworking said.
+    expect(fr.exigees.join("\n")).toMatch(
+      new RegExp(
+        String.raw`Investments Commission \(ASIC\), .*data\.gov\.au, lecture ${PERIODE}, CC\sBY\s3\.0\sAustralie`,
+        "u",
+      ),
+    );
+    expect(fr.exigees.join("\n")).toMatch(
+      new RegExp(
+        String.raw`Japon\s: .*houjin-bangou\.nta\.go\.jp/\), lecture ${PERIODE}\s; mis en forme par Sovermap`,
+        "u",
+      ),
+    );
+    expect(en.exigees.join("\n")).toMatch(/licenses\/by\/3\.0\/au\/\); formatted by Sovermap\./);
+    expect(en.exigees.join("\n")).toMatch(/National Tax Agency .*; formatted by Sovermap\./);
+    // The American States' files are in the public domain: named by courtesy, never among the required ones.
+    expect(fr.courtoisie.join("\n")).toMatch(/États-Unis \(domaine public\)\s: .*Colorado, .*Texas\./);
+    expect(fr.exigees.join("\n")).not.toContain("Texas");
+  });
 });

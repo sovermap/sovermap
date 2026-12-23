@@ -16,10 +16,14 @@ export type JourPublie = {
   chiffreTitre: FigureJour;
   /** True for a day replayed with the rules of today (K.2), never written by the collection itself. */
   rejoue?: true;
+  /** On a day of new rules: the sites that the proofs alone took into the figure, and out of it (pipeline/publication.ts). */
+  parLesPreuves?: { gagnes: number; perdus: number };
 };
 
 const part = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 100 ? v : null;
+
+const estCompte = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
 /** A day of the calendar written YYYY-MM-DD: « 2026-13-45 » and « 2026-02-30 » are not days. */
 export function estJourDuCalendrier(texte: unknown): texte is string {
@@ -41,8 +45,14 @@ function figureDe(v: unknown): FigureJour | null {
   const mereNonTrouveePourcent = mere === undefined ? 0 : part(mere);
   if (auMoinsPourcent === null || probablePourcent === null || nonDeterminePourcent === null) return null;
   if (mereNonTrouveePourcent === null) return null;
-  if (typeof domaines !== "number" || !Number.isSafeInteger(domaines) || domaines < 0) return null;
+  if (!estCompte(domaines)) return null;
   return { auMoinsPourcent, probablePourcent, nonDeterminePourcent, mereNonTrouveePourcent, domaines };
+}
+
+function preuvesDe(v: unknown): { gagnes: number; perdus: number } | null {
+  if (typeof v !== "object" || v === null) return null;
+  const { gagnes, perdus } = v as Record<string, unknown>;
+  return estCompte(gagnes) && estCompte(perdus) ? { gagnes, perdus } : null;
 }
 
 /**
@@ -59,12 +69,14 @@ export function lireHistorique(valeur: unknown): JourPublie[] {
     const methode = o["methode"];
     const chiffreTitre = figureDe(o["chiffreTitre"]);
     if (!estJourDuCalendrier(date) || chiffreTitre === null) continue;
+    const parLesPreuves = preuvesDe(o["parLesPreuves"]);
     parDate.set(date, {
       date,
       methode: typeof methode === "string" ? methode.slice(0, 20) : "",
       reglesChangees: o["reglesChangees"] === true,
       chiffreTitre,
       ...(o["rejoue"] === true ? { rejoue: true as const } : {}),
+      ...(parLesPreuves === null ? {} : { parLesPreuves }),
     });
   }
   return [...parDate.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-4000);
@@ -106,6 +118,31 @@ export function lireSerie(valeur: unknown): Serie {
     else if (date > premier) autres = true;
   }
   return { jours, ecartes, autres };
+}
+
+/** A day when the proofs moved the figure: the one published before it, its own, and how many sites more, or fewer. */
+export type EffetDesPreuves = { date: string; avant: number; apres: number; sites: number };
+
+/** The proofs' part of a move is said from this many points on: four sites of the State's list. */
+const EFFET_MIN = 0.2;
+
+/**
+ * The days when the proofs moved the figure, in date order. The collection counts, on a day of new rules, the sites whose
+ * answers did not change and whose level of proof did (`parLesPreuves`). They are said to be the cause only when they
+ * make at least half of the difference between the two published figures.
+ */
+export function effetsDesPreuves(valeur: unknown): EffetDesPreuves[] {
+  const jours = lireHistorique(valeur);
+  return jours.flatMap(({ date, chiffreTitre, parLesPreuves }, i) => {
+    const avant = jours[i - 1]?.chiffreTitre.auMoinsPourcent;
+    if (avant === undefined || parLesPreuves === undefined) return [];
+    const apres = chiffreTitre.auMoinsPourcent;
+    const sites = parLesPreuves.gagnes - parLesPreuves.perdus;
+    const points = (100 * sites) / Math.max(1, chiffreTitre.domaines);
+    return apres !== avant && Math.abs(points) >= EFFET_MIN && points / (apres - avant) >= 0.5
+      ? [{ date, avant, apres, sites: Math.abs(sites) }]
+      : [];
+  });
 }
 
 /** The days from one day to another (YYYY-MM-DD, UTC); NaN when one of them is not a day. */

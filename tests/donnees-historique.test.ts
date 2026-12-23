@@ -1,6 +1,7 @@
 // Tests of the figures' history (D.2, the time slider): made-up days, no network.
 import { describe, expect, it } from "vitest";
 import {
+  effetsDesPreuves,
   lireHistorique,
   lireRejeu,
   lireSerie,
@@ -43,6 +44,51 @@ describe("the figures' history (D.2)", () => {
     ]);
     expect(lireHistorique(null)).toEqual([]);
     expect(lireHistorique({ jours: "beaucoup" })).toEqual([]);
+  });
+});
+
+describe("the days when the proofs moved the figure", () => {
+  /** A day of 1,000 sites, `confirmes` of them counted; `preuves`: those that the proofs alone took in, then out. */
+  const jour = (date: string, confirmes: number, preuves?: [gagnes: number, perdus: number]) => ({
+    date,
+    methode: "0.7",
+    reglesChangees: preuves !== undefined,
+    chiffreTitre: { ...figure, auMoinsPourcent: confirmes / 10, domaines: 1000 },
+    ...(preuves === undefined ? {} : { parLesPreuves: { gagnes: preuves[0], perdus: preuves[1] } }),
+  });
+  const effets = (...jours: unknown[]) => effetsDesPreuves({ jours });
+
+  it("are given with the two published figures and the number of sites, up or down", () => {
+    expect(effets(jour("2026-12-23", 114), jour("2026-12-24", 152, [39, 2]))).toEqual([
+      { date: "2026-12-24", avant: 11.4, apres: 15.2, sites: 37 },
+    ]);
+    expect(effets(jour("2026-12-23", 150), jour("2026-12-24", 140, [1, 8]))).toEqual([
+      { date: "2026-12-24", avant: 15, apres: 14, sites: 7 },
+    ]);
+    // Days without a publication in between: the count is made between the two published states, whatever their dates.
+    expect(effets(jour("2026-12-20", 114), jour("2026-12-24", 150, [36, 0]))).toHaveLength(1);
+  });
+
+  it("are not those that the proofs did not move, or not for the most part", () => {
+    const de = (confirmes: number, preuves?: [number, number]) =>
+      effets(jour("2026-12-23", 114), jour("2026-12-24", confirmes, preuves));
+    // No new rules; one site; the proofs the other way; less than half of the move; a figure that stays where it was.
+    expect(de(150)).toEqual([]);
+    expect(de(115, [1, 0])).toEqual([]);
+    expect(de(110, [6, 0])).toEqual([]);
+    expect(de(150, [17, 0])).toEqual([]);
+    expect(de(114, [6, 0])).toEqual([]);
+    // As many in as out; no day before.
+    expect(de(120, [8, 8])).toEqual([]);
+    expect(effets(jour("2026-12-24", 150, [36, 0]))).toEqual([]);
+    expect(effetsDesPreuves(null)).toEqual([]);
+  });
+
+  it("are none when the published file does not count them, or not in its own form", () => {
+    for (const parLesPreuves of [undefined, null, "36", { gagnes: 36 }, { gagnes: 36, perdus: -1 }])
+      expect(
+        effets(jour("2026-12-23", 114), { ...jour("2026-12-24", 150), reglesChangees: true, parLesPreuves }),
+      ).toEqual([]);
   });
 });
 

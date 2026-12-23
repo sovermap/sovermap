@@ -7,7 +7,9 @@ import { indisponible } from "./indisponible";
 import { cheminJour, type Jour, joursPublies, lireJour } from "./journal";
 import { lecteur } from "./lecture";
 import { fichesDuJour } from "./ministere-lecture";
-import type { Signatures } from "./recents";
+import { lireIndexSocietes } from "./radiographie";
+import { relireAvec, type Signatures } from "./recents";
+import { REMPLACEES } from "./societes-remplacees";
 
 /** How many days « recent » goes back: a change older than that is the journal's to tell. */
 const JOURS_RECENTS = 30;
@@ -29,7 +31,14 @@ export async function joursRecents(): Promise<readonly Jour[]> {
             return lu.statut === "ok" ? lireJour(lu.donnees) : null;
           }),
       );
-      return jours.map((j) => j ?? indisponible()).filter((j) => j.changements.length > 0);
+      // An old key is read under the new one from the day the index no longer holds it, not before.
+      const lu = await lecteur.fichier("index/exploitants.json");
+      const societes = (lu.statut === "ok" ? lireIndexSocietes(lu.donnees) : null) ?? indisponible();
+      const actuelle = (cle: string) => (societes.has(cle) ? cle : (REMPLACEES.get(cle) ?? cle));
+      return jours
+        .map((j) => j ?? indisponible())
+        .filter((j) => j.changements.length > 0)
+        .map((j) => relireAvec(j, actuelle));
     };
     memoire = { date: etat.donnees.date, jours: lire(), signatures: null };
     memoire.jours.catch(() => (memoire = null));

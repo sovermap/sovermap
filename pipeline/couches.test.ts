@@ -194,7 +194,7 @@ describe("the layers v1", () => {
         },
       },
       societes: {
-        version: "essai",
+        ...contexte.societes,
         societes: {
           ...contexte.societes.societes,
           suisse: {

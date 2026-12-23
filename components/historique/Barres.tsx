@@ -1,5 +1,6 @@
-import type { Serie } from "@/lib/donnees/historique";
-import { barresDe, graduationsDe, HAUTEUR, LARGEUR, reperesDe } from "@/lib/donnees/historique-barres";
+import { type EffetDesPreuves, joursEntre, type Serie } from "@/lib/donnees/historique";
+import { barresDe, FENETRE_BARRES, graduationsDe, HAUTEUR, LARGEUR, reperesDe } from "@/lib/donnees/historique-barres";
+import { phraseDesPreuves } from "@/lib/donnees/phrases";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import type { Langue } from "@/lib/i18n/langue";
@@ -10,10 +11,19 @@ import type { Langue } from "@/lib/i18n/langue";
  * the figure of the first and of the last bar written large, in the accent (« outside the EU »); one
  * sentence says how far the figure has moved; the reader aloud gets every value in a list. A day that is missing has no
  * bar and no mark, and nothing is hatched. One sentence says what the days have in common (the method is the one the
- * published file gives). With a single comparable day, the section shows its figure and says so, without a chart. Rendered by the server,
- * no script, nothing stored in the browser.
+ * published file gives). With a single comparable day, the section shows its figure and says so, without a chart. Each day
+ * when the proofs moved the figure, among those that the chart can cover, is told by a sentence, before the one that says
+ * which days were recomputed since. Rendered by the server, no script, nothing stored in the browser.
  */
-export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Langue }) {
+export function HistoriqueBarres({
+  serie,
+  effets = [],
+  langue,
+}: {
+  serie: Serie;
+  effets?: readonly EffetDesPreuves[];
+  langue: Langue;
+}) {
   const barres = barresDe(serie.jours);
   const premier = barres[0];
   const dernier = barres[barres.length - 1];
@@ -28,6 +38,9 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
     month: langue === "en" ? "short" : "2-digit",
     timeZone: "UTC",
   });
+  const recents = effets.filter(
+    (e) => e.date <= dernierJour.date && joursEntre(e.date, dernierJour.date) < FENETRE_BARRES,
+  );
   const haut = Math.max(...barres.map((b) => b.valeur));
   const bas = Math.min(...barres.map((b) => b.valeur));
   const bout = (b: { date: string; valeur: number }) => (
@@ -44,6 +57,9 @@ export function HistoriqueBarres({ serie, langue }: { serie: Serie; langue: Lang
           ? t.compareUn(dernierJour.methode, serie.ecartes, serie.autres)
           : t.compare(dernierJour.methode, dateDite(premierJour.date), serie.ecartes, serie.autres)}
       </p>
+      {recents.map((e) => (
+        <p key={e.date}>{phraseDesPreuves(e, langue)}</p>
+      ))}
       {serie.rejoues === undefined ? null : (
         <p>{t.recalcules(serie.rejoues.nombre, dateDite(serie.rejoues.premier), dateDite(serie.rejoues.dernier))}</p>
       )}

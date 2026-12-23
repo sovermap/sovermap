@@ -778,6 +778,10 @@ export const en = {
       nombre === 1
         ? `${premier} was recomputed with today’s method and tables, from the data published at the time.`
         : `${nombre} days, from ${premier} to ${dernier}, were recomputed with today’s method and tables, from the data published at the time.`,
+    effetDesPreuves: (date: string | null, avant: string, apres: string, sites: string, monte: boolean) =>
+      `${date === null ? "That day" : `On ${date}`}, the home page’s figure ${monte ? "rose" : "fell"} from ${avant} to ${apres}, because ${
+        monte ? `${sites} more sites are` : `${sites} sites are no longer`
+      } confirmed by two sources. None of these sites changed hosts.`,
     barres: {
       date: (date: string) => `at least, on ${date}`,
       entre: (jours: number, bas: string, haut: string) =>

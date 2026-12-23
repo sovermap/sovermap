@@ -4,8 +4,8 @@ import { type ContexteV1, coucheReseauPubliable } from "./couches";
 import { TableIpToAsn, TableRis } from "./reseau";
 
 const deux = [
-  { titre: "Registre exemple", url: "https://registre.example/fiche", lu_le: "2026-11-19" },
-  { titre: "Société exemple", url: "https://societes.example/fiche", lu_le: "2026-11-19" },
+  { titre: "Registre exemple", url: "https://registre.example/fiche", lu_le: "2026-11-19", producteur: "registre" },
+  { titre: "Société exemple", url: "https://societes.example/fiche", lu_le: "2026-11-19", producteur: "elle-meme" },
 ];
 
 export function contexteEssai(): ContexteV1 {
@@ -33,6 +33,7 @@ export function contexteEssai(): ContexteV1 {
           id: "cdn-exemple",
           nom: "CDN Exemple",
           societe: "cdn-us",
+          sources_societe: deux,
           suffixes: [{ suffixe: ".cdn.example", source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
           as: [{ numero: 64500, suffit_seul: true, source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
         },
@@ -50,6 +51,7 @@ export function contexteEssai(): ContexteV1 {
     },
     societes: {
       version: "essai",
+      producteurs: { registre: "Un registre", "elle-meme": "L'organisation elle-même" },
       societes: {
         "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux },
         "cdn-us": { nom: "CDN Exemple, Inc.", pays: "US", mere: null, sources: deux, sources_mere: deux },

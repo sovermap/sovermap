@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { estPlage } from "./cdn";
 import { adresseEnEntier, coucheReseau, type TableIpToAsn, type TableRis } from "./reseau";
-import { niveauSources, type ReferentielAs } from "./societes";
+import { ELLE_MEME, niveauSources, type ReferentielAs, type Source } from "./societes";
 
 /** Ranges an AS must announce, each in one piece, for the file to speak for it: one stray range proves nothing. */
 export const PLAGES_MINIMUM = 3;
@@ -200,11 +200,20 @@ export function lireDeclarations(
   return { declarations, ecartes };
 }
 
+/** The source that a provider's file is, on the day it was read: the company itself says which ranges are its own. */
+export const sourceDuFichier = (fournisseur: Pick<FournisseurPlages, "titre" | "url">, luLe: string): Source => ({
+  titre: fournisseur.titre,
+  url: fournisseur.url,
+  lu_le: luLe,
+  producteur: ELLE_MEME,
+});
+
 /**
  * The AS table of the day: a copy of the hand-kept table where the links that one provider's file corroborates have
  * that file as a second source. A link is raised only when it had exactly one producer, the file's company is the
- * row's company, the AS announces at least PLAGES_MINIMUM of the declared ranges, and the file's host is another
- * producer than the one already there. Nothing else changes; the table is the same object when nothing is raised.
+ * row's company, the AS announces at least PLAGES_MINIMUM of the declared ranges, and the producer already there is not
+ * the company itself, which is the one who speaks in its file. Nothing else changes; the table is the same object when
+ * nothing is raised.
  */
 export function appliquerDeclarations(
   tableAs: ReferentielAs,
@@ -217,7 +226,7 @@ export function appliquerDeclarations(
       const ligne = lignes[String(asn)];
       if (plages < PLAGES_MINIMUM || ligne === undefined || !d.fournisseur.societes.includes(ligne.societe)) continue;
       if (niveauSources(ligne.sources) !== "probable") continue;
-      const sources = [...ligne.sources, { titre: d.fournisseur.titre, url: d.fournisseur.url, lu_le: d.date }];
+      const sources = [...ligne.sources, sourceDuFichier(d.fournisseur, d.date)];
       if (niveauSources(sources) !== "confirmé") continue;
       lignes[String(asn)] = { ...ligne, sources };
       effets.push({ asn, societe: ligne.societe, source: d.fournisseur.source, plages });

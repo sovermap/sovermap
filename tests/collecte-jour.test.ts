@@ -51,6 +51,8 @@ type Scenario = {
   publie?: string | null;
   caches: { key: string; createdAt: string }[];
   essai?: boolean;
+  /** What scripts/fusion/essai-utile.mjs answered, on a pull request. */
+  utile?: string;
   execution?: string;
   /** What the step decides: the day is done (nothing is measured), and the run whose first half is kept. */
   faite: boolean;
@@ -211,6 +213,29 @@ const SCENARIOS: Scenario[] = [
     reprise1: "111",
   },
   {
+    nom: "a trial that nothing asks for (a package the collection does not run on): nothing is measured",
+    heure: "12:00",
+    essai: true,
+    utile: "non",
+    caches: [],
+    faite: true,
+  },
+  {
+    nom: "a trial of what the collection runs on: it is measured",
+    heure: "12:00",
+    essai: true,
+    utile: "oui",
+    caches: [],
+    faite: false,
+  },
+  {
+    nom: "a day's collection is never stopped by the answer that a trial gives",
+    heure: "04:05",
+    utile: "non",
+    caches: [],
+    faite: false,
+  },
+  {
     nom: "a trial never resumes",
     heure: "12:00",
     essai: true,
@@ -259,6 +284,7 @@ describe("the « jour » step of the collection, run", { timeout: 30_000 }, () =
         GITHUB_RUN_ID: s.execution ?? "999",
         GITHUB_OUTPUT: sortie.replace(/\\/g, "/"),
         ESSAI: s.essai === true ? "true" : "false",
+        ESSAI_UTILE: s.utile ?? "",
       },
       encoding: "utf8",
     });

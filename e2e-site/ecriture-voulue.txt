@@ -1,19 +1,9 @@
 # Changements d’écriture voulus, lus par la CI : un chemin de page par ligne, la raison au-dessus.
 # Ce fichier ne garde que les pages de la PR en cours, mesurées contre main (Edge, 1280 et 360 px) : il se réécrit à chaque PR
 # qui l’édite ; des pages restées sur la liste sans avoir changé ne seraient plus comparées pour rien.
-# 23/12/2026 : chaque page a maintenant un seul nom, le même dans le menu, le pied, le fil d’Ariane et son titre (Sociétés et
-# organismes, Démarches en ligne, Journal des changements, Qualité des données). Le menu et le pied sont sur toutes les pages :
-# aucune image ne peut donc être celle de main. Les listes, la fiche d’un site et la qualité ont aussi une première phrase
-# nouvelle, qui donne la réponse du jour.
-/
-/en
+# 23/12/2026 : la page Données cite les registres de sociétés lus pour les preuves (Australie, Japon, Colorado) ; la page
+# Qualité dit pourquoi le chiffre a bougé un jour de règles nouvelles.
 /donnees
 /en/donnees
-/ministeres
-/en/ministeres
-/societes
-/en/societes
-/radiographie/service.example
-/en/radiographie/service.example
 /qualite
 /en/qualite

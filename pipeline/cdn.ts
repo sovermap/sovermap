@@ -2,6 +2,7 @@
 // range list of the provider, or an AS dedicated to the CDN. Never by the AS of the address alone when that AS is shared.
 import { isIP } from "node:net";
 import { adresseEnEntier } from "./reseau";
+import { niveauSources, type Source } from "./societes";
 import type { Niveau } from "./types";
 
 export type FournisseurCdn = {
@@ -9,11 +10,25 @@ export type FournisseurCdn = {
   nom: string;
   /** Key of the operating company in referentiels/societes.json. */
   societe: string;
+  /**
+   * Who names that company for this relay (docs/methode.md, couche 9): two independent producers make the link
+   * « confirmé », one « probable ». Absent only from the tables of the days before the version 0.3, which did not weigh
+   * it: a replay reads such a day the way it was made.
+   */
+  sources_societe?: Source[];
+  /** What the sources do not say, or say against each other. */
+  note?: string;
   suffixes: { suffixe: string; source: string; lu_le: string }[];
   as: { numero: number; suffit_seul: boolean; source: string; lu_le: string }[];
-  /** Official range lists, downloaded at run time; « texte »: one range per line; « fastly-json »: Fastly's format. */
-  listes_plages?: { url: string; format: "texte" | "fastly-json" }[];
+  /** Official range lists, downloaded at run time (pipeline/plages-relais.ts). */
+  listes_plages?: { url: string; format: FormatDeListe }[];
 };
+
+/**
+ * « texte »: one range per line; « fastly-json »: Fastly's own; « geofeed »: RFC 8805; « article-json »: an article of a
+ * documentation portal, its HTML inside JSON.
+ */
+export type FormatDeListe = "texte" | "fastly-json" | "geofeed" | "article-json";
 
 export type ReferentielCdn = { version: string; fournisseurs: FournisseurCdn[] };
 
@@ -25,7 +40,10 @@ export type DetectionCdn = {
   nom: string;
   societe: string;
   methode: "cname" | "plage" | "as";
+  /** The level of « this relay is in front of the site ». */
   niveau: Niveau;
+  /** The level of « this company operates this relay ». */
+  niveauExploitant: Niveau;
   preuve: string;
 };
 
@@ -59,6 +77,21 @@ function dansPlage(adresse: string, plage: string): boolean {
   }
 }
 
+const detection = (
+  f: FournisseurCdn,
+  methode: DetectionCdn["methode"],
+  niveau: Niveau,
+  preuve: string,
+): DetectionCdn => ({
+  id: f.id,
+  nom: f.nom,
+  societe: f.societe,
+  methode,
+  niveau,
+  niveauExploitant: f.sources_societe === undefined ? "confirmé" : niveauSources(f.sources_societe),
+  preuve,
+});
+
 /** The CDN in front of a name, if any, with the strongest proof found. */
 export function detecterCdn(
   chaineCname: readonly string[],
@@ -71,44 +104,19 @@ export function detecterCdn(
     const suffixe = f.suffixes.find((s) =>
       chaineCname.some((maillon) => maillon === s.suffixe.replace(/^\./, "") || maillon.endsWith(s.suffixe)),
     );
-    if (suffixe)
-      return {
-        id: f.id,
-        nom: f.nom,
-        societe: f.societe,
-        methode: "cname",
-        niveau: "confirmé",
-        preuve: `CNAME *${suffixe.suffixe}`,
-      };
+    if (suffixe) return detection(f, "cname", "confirmé", `CNAME *${suffixe.suffixe}`);
   }
   for (const f of referentiel.fournisseurs) {
     const officielles = plages[f.id];
     // The proof is the official range, never the address (a CDN's addresses change every day: plan § 4).
     const plage = officielles?.plages.find((p) => adresses.some((a) => dansPlage(a, p)));
-    if (officielles && plage) {
-      return {
-        id: f.id,
-        nom: f.nom,
-        societe: f.societe,
-        methode: "plage",
-        niveau: "confirmé",
-        // No date in the proof: a record must stay the same from one day to the next (the hysteresis compares them);
-        // the list's date is in etat.json, with its source.
-        preuve: `plage ${plage} de la liste officielle`,
-      };
-    }
+    // No date in the proof: a record must stay the same from one day to the next (the hysteresis compares them);
+    // the list's date is in etat.json, with its source.
+    if (officielles && plage) return detection(f, "plage", "confirmé", `plage ${plage} de la liste officielle`);
   }
   for (const f of referentiel.fournisseurs) {
     const as = f.as.find((a) => a.suffit_seul && asns.includes(a.numero));
-    if (as)
-      return {
-        id: f.id,
-        nom: f.nom,
-        societe: f.societe,
-        methode: "as",
-        niveau: "probable",
-        preuve: `AS${as.numero} réservé au CDN`,
-      };
+    if (as) return detection(f, "as", "probable", `AS${as.numero} réservé au CDN`);
   }
   return null;
 }

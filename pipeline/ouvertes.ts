@@ -118,7 +118,7 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
   {
     name: "level",
     type: "string",
-    description: "Le niveau de confiance : confirmed (deux sources par couche), probable (une source) ou undetermined.",
+    description: "Le niveau de preuve : confirmed (deux sources par couche), probable (une source) ou undetermined.",
   },
   {
     name: "undetermined_reason",
@@ -132,7 +132,7 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     type: "string",
     description: "La même catégorie, pour les serveurs de noms du domaine.",
   },
-  { name: "mail_category", type: "string", description: "La même catégorie, pour la messagerie du domaine." },
+  { name: "mail_category", type: "string", description: "La même catégorie, pour le courriel du domaine." },
   {
     name: "ministries",
     type: "string",
@@ -150,13 +150,13 @@ const CHAMPS_DOMAINES: readonly Champ[] = [
     name: "zone_resolution_path",
     type: "string",
     description:
-      "Le chemin par lequel les réponses de la zone du domaine (serveurs de noms, SOA, CAA, messagerie, enregistrement SPF) sont arrivées : knot-local ou quad9 (voir web_resolution_path). Les adresses des serveurs de noms et de messagerie et le développement de l'enregistrement SPF sont toujours mesurés par le résolveur de la collecte.",
+      "Le chemin par lequel les réponses de la zone du domaine (serveurs de noms, SOA, CAA, courriel, enregistrement SPF) sont arrivées : knot-local ou quad9 (voir web_resolution_path). Les adresses des serveurs de noms et de courriel et le développement de l'enregistrement SPF sont toujours mesurés par le résolveur de la collecte.",
   },
   {
     name: "network_level",
     type: "string",
     description:
-      "Le niveau de la couche réseau du nom web (schéma 4) : confirmed (une seconde source de routage s'accorde avec la première pour toutes ses adresses), probable (une seule source) ou undetermined (les deux se contredisent, ou aucune ne connaît l'adresse). Le plus faible niveau de ses réseaux ; vide si le nom web n'a pas de réseau, ou si sa fiche date d'avant le schéma 4. C'est la part du niveau de confiance (level) qui vient de cette couche, sauf derrière un CDN, où cette couche n'y entre pas ; il permet de refaire le calcul d'un jour passé.",
+      "Le niveau de la couche réseau du nom web (schéma 4) : confirmed (une seconde source de routage s'accorde avec la première pour toutes ses adresses), probable (une seule source) ou undetermined (les deux se contredisent, ou aucune ne connaît l'adresse). Le plus faible niveau de ses réseaux ; vide si le nom web n'a pas de réseau, ou si sa fiche date d'avant le schéma 4. C'est la part du niveau de preuve (level) qui vient de cette couche, sauf derrière un CDN, où cette couche n'y entre pas ; il permet de refaire le calcul d'un jour passé.",
   },
 ];
 
@@ -225,7 +225,7 @@ const CHAMPS_PAYS: readonly Champ[] = [
     name: "domains",
     type: "integer",
     description:
-      "Le nombre de domaines dont le nom web est servi par au moins un exploitant dont le siège retenu, établi, est dans ce pays (le plus éloigné du sien et de celui de sa maison mère ultime) (les serveurs de noms et la messagerie ne sont pas comptés ici).",
+      "Le nombre de domaines dont le nom web est servi par au moins un exploitant dont le siège retenu, établi, est dans ce pays (le plus éloigné du sien et de celui de sa maison mère ultime) (les serveurs de noms et le courriel ne sont pas comptés ici).",
   },
   { name: "state_domains", type: "integer", description: "Dont ceux du périmètre « État »." },
 ];

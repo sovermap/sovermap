@@ -777,13 +777,55 @@ const FIGURES = ["chiffreTitre", "sousChiffreGouvFr", "serveursDeNoms", "message
 /** At most this many days are kept in the history (about ten years). */
 export const JOURS_HISTORIQUE_MAX = 4000;
 
-/** One day of the figures' history: its date, its method, whether its rules changed, and its four figures. */
-export type JourHistorique = { date: string; methode: string; reglesChangees: boolean } & Partial<
-  Record<(typeof FIGURES)[number], Record<string, unknown>>
->;
+/**
+ * The State's sites that came into the headline figure (`gagnes`) or left it (`perdus`) from one published state to the
+ * next by the proofs alone: the same answers in both, a seat outside the EU in both, and another level of proof.
+ */
+export type ParLesPreuves = { gagnes: number; perdus: number };
+
+/** Whether two published records of a name hold the same answers: its aliases, its networks, the control's word. */
+function memesReponses(a: EnregistrementNom, b: EnregistrementNom): boolean {
+  const reseaux = (n: EnregistrementNom) => [...new Set(n.reseaux.map((r) => r.as))].sort((x, y) => x - y).join();
+  return (
+    a.etat === "ok" &&
+    b.etat === "ok" &&
+    a.cname.join() === b.cname.join() &&
+    reseaux(a) === reseaux(b) &&
+    a.controle?.accord === b.controle?.accord
+  );
+}
+
+/**
+ * Counted site by site, never as a difference of two totals: a site that moved, fell silent, came back, entered the list or
+ * left it, or whose company changed hands, is not the proofs' doing, and is not counted.
+ */
+export function parLesPreuves(avant: Etat, apres: Etat): ParLesPreuves {
+  const compte: ParLesPreuves = { gagnes: 0, perdus: 0 };
+  for (const [domaine, d] of apres.domaines) {
+    const hier = avant.domaines.get(domaine);
+    if (d.perimetre !== "État" || hier?.perimetre !== "État" || hier.nomWeb !== d.nomWeb) continue;
+    const [a, b] = [avant.noms.get(d.nomWeb), apres.noms.get(d.nomWeb)];
+    if (a?.horsUE !== true || b?.horsUE !== true || !memesReponses(a, b)) continue;
+    if (a.niveau !== "confirmé" && b.niveau === "confirmé") compte.gagnes += 1;
+    if (a.niveau === "confirmé" && b.niveau !== "confirmé") compte.perdus += 1;
+  }
+  return compte;
+}
+
+/**
+ * One day of the figures' history: its date, its method, whether its rules changed, and its four figures. On a day of new
+ * rules, what the proofs alone made of the headline figure is counted beside it (`parLesPreuves`).
+ */
+export type JourHistorique = {
+  date: string;
+  methode: string;
+  reglesChangees: boolean;
+  parLesPreuves?: ParLesPreuves;
+} & Partial<Record<(typeof FIGURES)[number], Record<string, unknown>>>;
 
 const estObjet = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const estDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const estNombreDeSites = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
 
 /** A day of the history, read back and checked: only its known fields; null when it is not one. */
 function jourHistorique(v: unknown): JourHistorique | null {
@@ -803,6 +845,9 @@ function jourHistorique(v: unknown): JourHistorique | null {
     const figure = v[f];
     if (estObjet(figure)) jour[f] = figure;
   }
+  const preuves = v["parLesPreuves"];
+  if (estObjet(preuves) && estNombreDeSites(preuves["gagnes"]) && estNombreDeSites(preuves["perdus"]))
+    jour.parLesPreuves = { gagnes: preuves["gagnes"], perdus: preuves["perdus"] };
   return jour;
 }
 
@@ -827,6 +872,7 @@ export function historique(
   methode: string,
   reglesChangees: boolean,
   figures: Record<string, unknown>,
+  preuves: ParLesPreuves | null = null,
 ): string {
   const lus =
     estObjet(publie?.historique) && Array.isArray(publie.historique["jours"]) ? publie.historique["jours"] : [];
@@ -836,7 +882,7 @@ export function historique(
     const veille = jourHistorique({ ...publie.chiffres, date: publie.etat["date"], reglesChangees: regles });
     if (veille !== null) jours.push(veille);
   }
-  const jour = jourHistorique({ ...figures, date, methode, reglesChangees });
+  const jour = jourHistorique({ ...figures, date, methode, reglesChangees, parLesPreuves: preuves });
   const tous = [...jours.filter((j) => j.date !== date), ...(jour === null ? [] : [jour])]
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
     .slice(-JOURS_HISTORIQUE_MAX);

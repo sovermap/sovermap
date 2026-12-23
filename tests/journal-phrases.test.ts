@@ -132,6 +132,12 @@ describe("a change of the journal, said in a sentence", () => {
     );
   });
 
+  it("reads a key that the table no longer holds with the operator that took its place", () => {
+    const phrase = dire(changement("serveursDeNoms", "x|true|nsone-inc;nsone-inc|", "x|false|alpha;alpha|"));
+    expect(phrase).toMatch(/IBM|International Business Machines/);
+    expect(phrase).toContain("États-Unis");
+  });
+
   it("never shows a raw field", () => {
     for (const langue of ["fr", "en"] as const)
       for (const couche of ["adresses", "serveursDeNoms", "messagerie"] as const)

@@ -1,7 +1,9 @@
 // The planned merge of Dependabot (scripts/fusion/, .github/workflows/fusion-planifiee.yml): the rules, pure, then the
 // turn that gathers the facts from a made-up GitHub. No network, no real token.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ATTENTE_AVANT_RATTRAPAGE_HEURES,
@@ -15,6 +17,7 @@ import {
   dansLaFenetreDeFusion,
   DEBUT_DE_LA_FENETRE_MINUTES,
   decider,
+  demandeUnEssai,
   ESSAI_RETENU_HEURES,
   estPaquetDeLaCollecte,
   estUnIntervalleSimple,
@@ -171,6 +174,118 @@ const manifeste = (dependances: Record<string, string>, autre: Record<string, un
 });
 const FICHIERS = ["package.json", "package-lock.json"];
 
+describe("a trial of the collection, asked for only when it proves something", () => {
+  const avant = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
+  const demande = (
+    paquets: Record<string, ReturnType<typeof entree>>,
+    options: { fichiers?: string[]; apres?: Manifeste; verrouApres?: Partial<Verrou> } = {},
+  ) =>
+    demandeUnEssai({
+      fichiers: options.fichiers ?? FICHIERS,
+      manifeste: { avant: manifeste({ next: "16.5.2" }), apres: options.apres ?? manifeste({ next: "16.5.3" }) },
+      verrou: { avant, apres: { ...verrou(paquets), ...options.verrouApres } },
+    });
+  const hyparquet = { "node_modules/hyparquet": entree("1.34.2") };
+
+  it("is not asked for by packages that the collection does not run on: a patch, a major version, an addition", () => {
+    expect(demande({ ...hyparquet, "node_modules/next": entree("16.5.3") })).toBe(false);
+    expect(demande({ ...hyparquet, "node_modules/next": entree("17.0.0") })).toBe(false);
+    expect(demande({ ...hyparquet, "node_modules/next": entree("16.5.2"), "node_modules/a": entree("1.0.0") })).toBe(
+      false,
+    );
+    // Files that the workflow does not watch change nothing to it.
+    expect(
+      demande({ ...hyparquet, "node_modules/next": entree("16.5.3") }, { fichiers: [...FICHIERS, "docs/a.md"] }),
+    ).toBe(false);
+  });
+
+  it("is asked for by a package that the collection runs on, however deep it is, and by the collection's own files", () => {
+    const next = { "node_modules/next": entree("16.5.2") };
+    expect(demande({ ...next, "node_modules/hyparquet": entree("1.34.3") })).toBe(true);
+    expect(demande(next)).toBe(true); // removed
+    expect(demande({ ...next, ...hyparquet, "node_modules/a/node_modules/@esbuild/linux-x64": entree("0.28.3") })).toBe(
+      true,
+    );
+    // A key of another name that fetches the archive of one of them.
+    const deguise = { ...entree("1.35.0"), name: "hyparquet" };
+    expect(demande({ ...next, ...hyparquet, "node_modules/inoffensif": deguise })).toBe(true);
+    const deLaCollecte = ["pipeline/garde.ts", "referentiels/pays.json", ".github/workflows/collecte.yml"];
+    // What its code runs with: the version of Node.js, npm's settings, the compiler's.
+    for (const f of [...deLaCollecte, ".nvmrc", ".npmrc", "tsconfig.json"]) {
+      expect(demande({ ...hyparquet, ...next }, { fichiers: [...FICHIERS, f] }), f).toBe(true);
+    }
+    expect(demande({ ...hyparquet, ...next }, { fichiers: [...FICHIERS, "e2e/tsconfig.json"] })).toBe(false);
+  });
+
+  it("is asked for when the two files change more than versions, and when they cannot be read", () => {
+    const paquets = { ...hyparquet, "node_modules/next": entree("16.5.3") };
+    expect(demande(paquets, { apres: manifeste({ next: "16.5.3" }, { overrides: { a: "1.0.0" } }) })).toBe(true);
+    expect(demande(paquets, { verrouApres: { lockfileVersion: 4 } })).toBe(true);
+    expect(demande(paquets, { fichiers: [] })).toBe(true);
+    const illisible = { avant: {}, apres: {} };
+    expect(demandeUnEssai({ fichiers: FICHIERS, manifeste: null, verrou: null })).toBe(true);
+    expect(demandeUnEssai({ fichiers: FICHIERS, manifeste: illisible, verrou: illisible })).toBe(true);
+  });
+
+  it("is read by the workflow from the merge that GitHub checks out", { timeout: 60_000 }, () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "essai-utile-"));
+    const script = path.join(process.cwd(), "scripts", "fusion", "essai-utile.mjs");
+    const git = (...mots: string[]) => {
+      const lu = spawnSync(
+        "git",
+        ["-c", "user.name=essai", "-c", "user.email=essai", "-c", "commit.gpgsign=false", ...mots],
+        {
+          cwd: dossier,
+          encoding: "utf8",
+        },
+      );
+      expect(lu.status, `git ${mots.join(" ")} : ${lu.stderr}`).toBe(0);
+    };
+    const ecrire = (hyparquetEn: string, nextEn: string) => {
+      writeFileSync(path.join(dossier, "package.json"), JSON.stringify(manifeste({ next: nextEn })));
+      const lu = verrou({ "node_modules/hyparquet": entree(hyparquetEn), "node_modules/next": entree(nextEn) });
+      writeFileSync(path.join(dossier, "package-lock.json"), JSON.stringify(lu));
+    };
+    const reponse = () => spawnSync(process.execPath, [script], { cwd: dossier, encoding: "utf8" }).stdout.trim();
+    const fusion = (nom: string, hyparquetEn: string, nextEn: string) => {
+      git("checkout", "-q", "-b", nom, "base");
+      ecrire(hyparquetEn, nextEn);
+      git("commit", "-q", "-a", "-m", nom);
+      git("checkout", "-q", "--detach", "base");
+      git("merge", "-q", "--no-ff", "-m", "merge", nom);
+    };
+    try {
+      git("init", "-q");
+      git("checkout", "-q", "-b", "base");
+      ecrire("1.34.2", "16.5.2");
+      git("add", "package.json", "package-lock.json");
+      git("commit", "-q", "-m", "base");
+      // No first parent to read: a trial.
+      expect(reponse()).toBe("utile=oui");
+      fusion("next", "1.34.2", "16.5.3");
+      expect(reponse()).toBe("utile=non");
+      fusion("hyparquet", "1.34.3", "16.5.2");
+      expect(reponse()).toBe("utile=oui");
+      // A file of the collection moved elsewhere, without a change, is a change of the collection.
+      git("checkout", "-q", "base");
+      mkdirSync(path.join(dossier, "pipeline"));
+      writeFileSync(path.join(dossier, "pipeline", "garde.ts"), "export const garde = 1;\n".repeat(20));
+      git("add", "pipeline/garde.ts");
+      git("commit", "-q", "-m", "garde");
+      git("checkout", "-q", "-b", "deplace", "base");
+      ecrire("1.34.2", "16.5.3");
+      mkdirSync(path.join(dossier, "scripts"));
+      git("mv", "pipeline/garde.ts", "scripts/garde.ts");
+      git("commit", "-q", "-a", "-m", "deplace");
+      git("checkout", "-q", "--detach", "base");
+      git("merge", "-q", "--no-ff", "-m", "merge", "deplace");
+      expect(reponse()).toBe("utile=oui");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("what an update of Dependabot changes, read from its files", () => {
   const avant = verrou({ "node_modules/hyparquet": entree("1.34.2"), "node_modules/next": entree("16.5.2") });
 
@@ -215,6 +330,14 @@ describe("what an update of Dependabot changes, read from its files", () => {
       verrou: { avant: sous, apres: sousApres },
     });
     expect(lu).toEqual({ ok: true, genre: "corrective", collecte: true });
+    // What the planned merge wants a trial for, the workflow measures.
+    expect(
+      demandeUnEssai({
+        fichiers: ["package-lock.json"],
+        manifeste: { avant: manifeste({}), apres: manifeste({}) },
+        verrou: { avant: sous, apres: sousApres },
+      }),
+    ).toBe(true);
   });
 
   const refuse = (

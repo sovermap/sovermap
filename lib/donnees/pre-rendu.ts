@@ -14,6 +14,7 @@ import { lecteur } from "@/lib/donnees/lecture";
 import { listeMinisteres } from "@/lib/donnees/ministere-lecture";
 import { SLUGS_PAYS } from "@/lib/donnees/pays";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
+import { REMPLACEES } from "./societes-remplacees";
 import {
   adresseDepartement,
   adresseRegion,
@@ -85,14 +86,15 @@ export async function parametresRadiographies(langue: Langue): Promise<{ domaine
   return [...new Set(retenus)].map((domaine) => ({ domaine }));
 }
 
-/** Every company of the day's index (index/exploitants.json). */
+/** Every company of the day's index (index/exploitants.json), and the old key of one: its page leads to it. */
 export async function parametresSocietes(): Promise<{ cle: string }[]> {
   if (!sitePublic()) return [];
   const brut = await fichierDuJour("index/exploitants.json");
   if (brut === null) return [];
   const societes = lireIndexSocietes(brut);
   if (societes === null) indisponible();
-  return [...societes.keys()].map((cle) => ({ cle }));
+  const anciennes = [...REMPLACEES].flatMap(([cle, vers]) => (!societes.has(cle) && societes.has(vers) ? [cle] : []));
+  return [...societes.keys(), ...anciennes].map((cle) => ({ cle }));
 }
 
 /** The territories' index of the day, read once by this process. */

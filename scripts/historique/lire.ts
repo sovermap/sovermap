@@ -6,7 +6,13 @@ import path from "node:path";
 import type { ReferentielCdn } from "../../pipeline/cdn";
 import type { EnregistrementDomaine, EnregistrementNom } from "../../pipeline/publication";
 import { seau } from "../../pipeline/publication";
-import { type ReferentielAs, type ReferentielSocietes, validerReferentiels } from "../../pipeline/societes";
+import {
+  type ReferentielAs,
+  type ReferentielSocietes,
+  type Source,
+  validerReferentiels,
+  versionAvant,
+} from "../../pipeline/societes";
 import { marquesDesRegles } from "./liens-releves";
 import type { Referentiels } from "./rejouer";
 
@@ -24,11 +30,46 @@ export class JourIncomplet extends Error {
   }
 }
 
+/** The first tables that name the producer of each source. */
+const PREMIERES_TABLES_NOMMEES = [0, 23] as const;
+
+/**
+ * The tables as they are, or, for those of the days before the version 0.23 of the companies, with the producer that the
+ * collection counted in those days: the host name of the source. A replay has to read a past day the way it was made;
+ * a later table without its list is not one of those, and is left to validerReferentiels, which refuses it.
+ */
+export function avecProducteurs(
+  tableAs: ReferentielAs,
+  societes: ReferentielSocietes,
+): { tableAs: ReferentielAs; societes: ReferentielSocietes } {
+  if (societes.producteurs !== undefined || !versionAvant(societes.version, PREMIERES_TABLES_NOMMEES))
+    return { tableAs, societes };
+  const producteurs: Record<string, string> = {};
+  const nommees = (sources: readonly Source[]): Source[] =>
+    sources.map((s) => {
+      const hote = URL.canParse(s.url) ? new URL(s.url).hostname.replace(/^www\./, "") : s.url;
+      producteurs[hote] = hote;
+      return { ...s, producteur: hote };
+    });
+  const as = Object.fromEntries(
+    Object.entries(tableAs.as).map(([asn, l]) => [asn, { ...l, sources: nommees(l.sources) }]),
+  );
+  const parCle = Object.fromEntries(
+    Object.entries(societes.societes).map(([cle, s]) => [
+      cle,
+      { ...s, sources: nommees(s.sources), sources_mere: nommees(s.sources_mere) },
+    ]),
+  );
+  return { tableAs: { ...tableAs, as }, societes: { ...societes, producteurs, societes: parCle } };
+}
+
 /** The three tables of a folder, checked before any use (validerReferentiels). */
 export function lireReferentiels(dossier: string): Referentiels {
   const cdn = lireJson<ReferentielCdn>(path.join(dossier, "cdn.json"));
-  const tableAs = lireJson<ReferentielAs>(path.join(dossier, "as-societes.json"));
-  const societes = lireJson<ReferentielSocietes>(path.join(dossier, "societes.json"));
+  const { tableAs, societes } = avecProducteurs(
+    lireJson<ReferentielAs>(path.join(dossier, "as-societes.json")),
+    lireJson<ReferentielSocietes>(path.join(dossier, "societes.json")),
+  );
   const erreurs = validerReferentiels(cdn, tableAs, societes);
   if (erreurs.length > 0) throw new Error(`${dossier} : tables de référence invalides :\n- ${erreurs.join("\n- ")}`);
   return { cdn, tableAs, societes };
@@ -57,11 +98,14 @@ function lireFragments<T extends { [cle: string]: unknown }>(
     for (let k = 0; k < parties; k += 1) {
       const fichier = fichierDe(k);
       if (!existsSync(fichier)) {
-        absents.push(`${dossier}/${haut}/${path.basename(fichier)} (${k === 0 ? "fragment" : `partie ${k + 1} sur ${parties}`})`);
+        absents.push(
+          `${dossier}/${haut}/${path.basename(fichier)} (${k === 0 ? "fragment" : `partie ${k + 1} sur ${parties}`})`,
+        );
         break;
       }
       const j = lireJson<Record<string, unknown>>(fichier);
-      if (k === 0 && typeof j["parties"] === "number" && Number.isInteger(j["parties"]) && j["parties"] > 1) parties = j["parties"];
+      if (k === 0 && typeof j["parties"] === "number" && Number.isInteger(j["parties"]) && j["parties"] > 1)
+        parties = j["parties"];
       for (const e of (j[dossier] ?? []) as T[]) {
         const nom = e[cle];
         if (typeof nom === "string" && voulues.has(nom)) trouves.set(nom, e);
@@ -116,12 +160,17 @@ export function lireJour(dossier: string): Jour {
   const etat = lireEtatJour(dossier);
   const fichierIndex = path.join(dossier, "index", "domaines.json");
   if (!existsSync(fichierIndex)) throw new JourIncomplet(dossier, ["index/domaines.json (le périmètre du jour)"]);
-  const candidats = lireJson<{ domaines: [string, number, string][] }>(fichierIndex).domaines.flatMap(([d, etatPerimetre]) =>
-    etatPerimetre === 1 ? [d] : [],
+  const candidats = lireJson<{ domaines: [string, number, string][] }>(fichierIndex).domaines.flatMap(
+    ([d, etatPerimetre]) => (etatPerimetre === 1 ? [d] : []),
   );
   const lusDomaines = lireFragments<EnregistrementDomaine>(dossier, "domaines", "domaine", candidats);
   const domaines = [...lusDomaines.trouves.values()].filter((d) => d.perimetre === "État");
-  const lusNoms = lireFragments<EnregistrementNom>(dossier, "noms", "nom", domaines.map((d) => d.nomWeb));
+  const lusNoms = lireFragments<EnregistrementNom>(
+    dossier,
+    "noms",
+    "nom",
+    domaines.map((d) => d.nomWeb),
+  );
   const absents = [...lusDomaines.absents, ...lusNoms.absents];
   if (absents.length > 0) throw new JourIncomplet(dossier, absents);
   return { ...etat, domaines, noms: lusNoms.trouves };

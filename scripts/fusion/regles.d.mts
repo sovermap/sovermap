@@ -85,6 +85,11 @@ export function examinerMiseAJour(entree: {
   manifeste: { avant: Manifeste; apres: Manifeste };
   verrou: { avant: Verrou; apres: Verrou };
 }): MiseAJour;
+export function demandeUnEssai(entree: {
+  fichiers: readonly string[];
+  manifeste: { avant: Manifeste; apres: Manifeste } | null;
+  verrou: { avant: Verrou; apres: Verrou } | null;
+}): boolean;
 
 export type ExecutionDeControle = {
   id: number;

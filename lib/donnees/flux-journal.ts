@@ -2,6 +2,7 @@
 // under /en): the latest published days, read from the day's data and shared an hour, like the sitemaps. The route
 // checks its address first; this module reads. Behind a closed door, the door answers 404 before the route.
 import "server-only";
+import { phrasesDesPreuves } from "@/lib/donnees/historique-lecture";
 import { cheminJour, joursPublies, lireJour, type Jour } from "@/lib/donnees/journal";
 import { lecteur } from "@/lib/donnees/lecture";
 import { lireIndexSocietes } from "@/lib/donnees/radiographie";
@@ -30,7 +31,7 @@ export async function fluxDuJournal(langue: Langue): Promise<Response> {
   const index = await lecteur.fichier("index/exploitants.json");
   const societes = index.statut === "ok" ? lireIndexSocietes(index.donnees) : null;
   if (societes === null) return reponseIndisponible();
-  return new Response(fluxAtom(origineDuSite(), jours, langue, societes), {
+  return new Response(fluxAtom(origineDuSite(), jours, langue, societes, await phrasesDesPreuves(langue)), {
     headers: {
       "Content-Type": "application/atom+xml; charset=utf-8",
       "Cache-Control": CACHE_PLANS,

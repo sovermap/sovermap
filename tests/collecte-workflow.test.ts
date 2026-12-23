@@ -116,6 +116,8 @@ describe("the collection's workflow", () => {
     expect(collecter).toContain("const nomsTemoins = ref.temoins.temoins.map((t) => t.nom);");
     expect(collecter).toContain("const verdictsParTranche = tranchesDuJour.map((t) => {");
     expect(collecter).toContain("if (veilleObs !== null && !(veilleObs.date < date)) {");
+    // Yesterday is read with today's rules: IPtoASN, the table of the networks, the lists that the relays publish.
+    expect(collecter).toContain("contexteDe(o.veille, ref, true, copieIptoasn, tableAsDuJour, contexteBrut.plages),");
     // The publication and the alarm follow the assembly.
     expect(tache("publier")).toContain("needs: [jour, assembler]");
     expect(tache("publier")).toContain("needs.assembler.outputs.publiable == 'true'");
@@ -249,13 +251,29 @@ describe("the collection's workflow", () => {
     }
   });
 
+  it("asks no server anything for a pull request that changes no package the collection runs on", () => {
+    const jour = tache("jour");
+    // Read from the merge of the pull request alone (two commits), before the decision, without installing anything.
+    const lecture = jour.indexOf('run: node scripts/fusion/essai-utile.mjs >> "$GITHUB_OUTPUT"');
+    expect(lecture).toBeGreaterThan(jour.indexOf("fetch-depth: 2"));
+    expect(jour.indexOf("fetch-depth: 2")).toBeGreaterThan(jour.indexOf("persist-credentials: false"));
+    expect(lecture).toBeLessThan(jour.indexOf("- id: publie"));
+    expect(jour).toContain("ESSAI_UTILE: ${{ steps.utile.outputs.utile }}");
+    expect(jour).not.toContain("npm ci");
+    expect(jour.match(/if: github\.event_name == 'pull_request'\n/g)).toHaveLength(2);
+    // Every job of a trial that asks a server reads this answer, the one of the second opinion included.
+    for (const nom of ["mesurer-1", "mesurer-2", "second-avis-essai"])
+      expect(/^ {4}if: .+$/m.exec(tache(nom))?.[0], nom).toContain("needs.jour.outputs.faite != 'true'");
+  });
+
   it("never lets a trial take the place of a day's measurement, nor measure during or around one", () => {
     // Both halves wait in the same queue, and both check the slot: a trial's second half may have waited in it (the
     // review of B.8: another trial's first half measured meanwhile).
     for (const nom of ["mesurer-1", "mesurer-2"]) {
       const mesurer = tache(nom);
+      // The jobs that wait keep their turn: by default GitHub keeps one and cancels the others.
       expect(mesurer).toContain(
-        "group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}",
+        "group: collecte-mesure-${{ github.event_name == 'pull_request' && 'essai' || 'jour' }}\n      cancel-in-progress: false\n      queue: max\n",
       );
       const creneau = mesurer.indexOf("npx tsx pipeline/cli/creneau-essai.ts");
       expect(creneau).toBeGreaterThan(-1);

@@ -30,7 +30,7 @@ const MINISTERE = "00000000-0000-4000-8000-000000000001";
 const MINISTERE_2 = "00000000-0000-4000-8000-000000000002";
 
 /** The AS of each made-up company: the CDN's, the relay's (an American subsidiary of a French group), the host's. */
-const AS_DE: Readonly<Record<string, number>> = { "cdn-us": 64500, "relais-us": 64501, "bouclier-il": 64502 };
+const AS_DE: Readonly<Record<string, number>> = { "cdn-us": 64500, "relais-us": 64501, "imperva-inc": 64502 };
 const asDe = (societe: string | null) => (societe === null ? 64496 : (AS_DE[societe] ?? 64496));
 
 const nom = (
@@ -106,7 +106,7 @@ const etat: Etat = {
     // A company outside Europe whose parent is unknown: « hors d'Europe » whatever that parent, but no retained seat.
     [
       "www.bouclier.example",
-      nom("www.bouclier.example", "bouclier.example", "bouclier-il", "hébergé par", "hors d'Europe"),
+      nom("www.bouclier.example", "bouclier.example", "imperva-inc", "hébergé par", "hors d'Europe"),
     ],
     ["www.panne.example", nom("www.panne.example", "panne.example", null, "hébergé par", "non déterminé")],
     ["www.nompanne.example", nom("www.nompanne.example", "nompanne.example", null, "hébergé par", "non déterminé")],
@@ -118,7 +118,7 @@ const figures = chiffres(etat, "0.2.1", DATE_ESSAI, false);
 // The figures' history (agregats/historique.json, its real format), for the Quality page's section: a day measured with
 // other rules (never shown), the day the new rules began, and the day: two comparable days, the first of them the
 // 20/11/2026, and a sentence that says the days before are left out.
-const veille = { perimetre: "État", domaines: 3, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 1 };
+const veille = { perimetre: "État", domaines: 6, horsUEConfirme: 0, horsUEProbable: 0, nonDetermine: 2 };
 const historique = {
   jours: [
     {
@@ -131,7 +131,15 @@ const historique = {
       date: "2026-11-20",
       methode: "0.2.1",
       reglesChangees: true,
-      chiffreTitre: { ...veille, horsUEConfirme: 1, auMoinsPourcent: 33.3, probablePourcent: 0, nonDeterminePourcent: 33.3 },
+      chiffreTitre: {
+        ...veille,
+        horsUEConfirme: 2,
+        auMoinsPourcent: 33.3,
+        probablePourcent: 0,
+        nonDeterminePourcent: 33.3,
+      },
+      // Two sites counted by their proofs alone: they moved the figure, and the site says so.
+      parLesPreuves: { gagnes: 2, perdus: 0 },
     },
     { date: DATE_ESSAI, methode: "0.2.1", reglesChangees: false, chiffreTitre: figures["chiffreTitre"] },
   ],
@@ -188,7 +196,8 @@ const fichiers = new Map<string, string>([
         },
       ],
       [
-        "bouclier-il",
+        // A real key, for it took the place of an older one: the old address must lead to it (lib/donnees/societes-remplacees.ts).
+        "imperva-inc",
         {
           maillons: [],
           controle: null,
@@ -264,6 +273,17 @@ const fichiers = new Map<string, string>([
   [
     `journal/${DATE_ESSAI.slice(0, 4)}/${DATE_ESSAI.slice(5, 7)}/${DATE_ESSAI}.json`,
     `${jsonStable({ date: DATE_ESSAI, etatInitial: true, reglesChangees: false, changements: [] })}\n`,
+  ],
+  // The day of the new rules (the history above): no certain move, but they moved the figure, which the journal says.
+  [
+    "journal/2026/11/2026-11-20.json",
+    `${jsonStable({
+      date: "2026-11-20",
+      etatInitial: false,
+      reglesChangees: true,
+      certainsSeulement: true,
+      changements: [],
+    })}\n`,
   ],
 ]);
 // index/domaines.json, until the collection's own index writes it (its branch merges after the second day): every
@@ -358,7 +378,10 @@ if (!fichiers.has("index/territoires.json")) {
 // The globe's countries (index/pays.json): France and the United States come from the domains above. Austria, with one
 // « État » domain, crowds Europe a little, as the published data does: its plate has to share the room with France's
 // while the globe is at rest (e2e-site/globe.spec.ts). One country only: the other tests of the globe aim at its canvas.
-const paysDuGlobe = JSON.parse(fichiers.get("index/pays.json") ?? "{}") as Record<string, { domaines: number; domainesEtat: number }>;
+const paysDuGlobe = JSON.parse(fichiers.get("index/pays.json") ?? "{}") as Record<
+  string,
+  { domaines: number; domainesEtat: number }
+>;
 paysDuGlobe["AT"] ??= { domaines: 1, domainesEtat: 1 };
 fichiers.set("index/pays.json", `${jsonStable(paysDuGlobe)}\n`);
 // A domain whose record cannot be read: its file is altered after its checksum was taken, so that the reader finds

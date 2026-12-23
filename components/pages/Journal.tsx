@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { Lien } from "@/components/texte/Lien";
+import { phrasesDesPreuves } from "@/lib/donnees/historique-lecture";
 import { cheminJour, joursPublies, lireJour, partagerJours, sansListe } from "@/lib/donnees/journal";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
@@ -32,25 +33,24 @@ export async function PageJournal({ langue }: PropsPage) {
       return { date, jour: lu.statut === "ok" ? lireJour(lu.donnees) : null };
     }),
   );
-  // The days that carry changes are listed, each with its link; the others (no change, the first day, a day of new rules)
-  // are said once, in one sentence, with no entry of their own.
-  const { avecChangements, autres } = partagerJours(jours);
+  // The days that carry changes are listed, each with its link, and those when the proofs moved the home page's figure; the
+  // others (no change, the first day, a day of new rules) are said once, in one sentence, with no entry of their own.
+  const preuves = await phrasesDesPreuves(langue);
+  const { avecChangements, autres } = partagerJours(jours, preuves);
   const dernier = avecChangements.find(({ jour }) => jour !== null && jour.changements.length > 0);
   const n = dernier?.jour?.changements.length ?? 0;
   const phrase =
     dernier === undefined ? [] : [d.reponses.journal.phrase(jourDe(dernier.date), { n, texte: nombreDit(n) })];
   const ligne = ({ date, jour }: (typeof jours)[number]) => {
-    const raison = jour === null ? null : sansListe(jour);
+    const compte =
+      jour === null || sansListe(jour) !== null
+        ? null
+        : t.changements(jour.changements.length, nombre(jour.changements.length));
+    const textes = jour === null ? [d.radiographie.indisponible] : [compte, preuves.get(date) ?? null];
     return (
       <li key={date}>
         <Lien href={chemin(langue, `/journal/${date}`)}>{t.jour(jourDe(date))}</Lien>
-        <p>
-          {jour === null
-            ? d.radiographie.indisponible
-            : raison !== null
-              ? t[raison]
-              : t.changements(jour.changements.length, nombre(jour.changements.length))}
-        </p>
+        {textes.map((texte) => (texte === null ? null : <p key={texte}>{texte}</p>))}
       </li>
     );
   };

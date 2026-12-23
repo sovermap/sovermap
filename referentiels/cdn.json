@@ -1,13 +1,27 @@
 {
-  "version": "0.2",
-  "date": "2026-11-21",
-  "statut": "Provisoire (C.3, 21/11/2026) : cinq fournisseurs, dont deux relais de sécurité (Imperva, Radware), chaque suffixe lu dans une page officielle et chaque AS confirmé par des sources retenues (fiches 18, 21, 22), jamais par le RDAP (contrôle seulement). Restent : CDN77 (sa société, C.1), et CloudFront, Azure, Gcore et Bunny (fiche 28), à ajouter quand la collecte les verra.",
-  "regle": "confirmé : suffixe CNAME documenté par le fournisseur, ou adresse dans sa liste officielle de plages ; probable : AS réservé au seul CDN, confirmé au registre ; sinon, pas de CDN.",
+  "version": "0.3",
+  "date": "2026-12-23",
+  "statut": "Neuf relais : Cloudflare, Fastly, Akamai, Imperva, Radware, F5, Orange CDN, bunny.net et Gcore. Un relais est un réseau de diffusion ou un pare-feu en ligne, placé devant le vrai serveur d'un site. Chaque suffixe est lu dans une page officielle du relais, chaque réseau dans un registre. Les listes d'adresses que Cloudflare, Fastly, F5 et Imperva publient sont relues par la collecte. Version 0.3 (23/12/2026, méthode 0.7) : la société de chaque relais a ses propres sources, et son niveau.",
+  "regle": "confirmé : suffixe CNAME documenté par le fournisseur, ou adresse dans sa liste officielle de plages ; probable : AS réservé au seul CDN, confirmé au registre ; sinon, pas de CDN. Société du relais : celle que les documents du fournisseur nomment ; deux producteurs indépendants : confirmé ; un seul : probable.",
   "fournisseurs": [
     {
       "id": "cloudflare",
       "nom": "Cloudflare",
       "societe": "cloudflare-inc",
+      "sources_societe": [
+        {
+          "titre": "Cloudflare, page Website Terms of Use (en vigueur au 01/08/2025) : « Cloudflare » y désigne Cloudflare, Inc. et ses affiliés",
+          "url": "https://www.cloudflare.com/website-terms/",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS13335 « CLOUDFLARENET - Cloudflare, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21",
+          "producteur": "iptoasn"
+        }
+      ],
       "suffixes": [
         {
           "suffixe": ".cdn.cloudflare.net",
@@ -21,6 +35,12 @@
           "suffit_seul": true,
           "source": "IPtoASN (fiche 18, copie du 20/11/2026) : AS13335 « CLOUDFLARENET - Cloudflare, Inc. », US ; délégation de l'ARIN (fiche 21, fichier du 20/11/2026) : attribué, US",
           "lu_le": "2026-11-21"
+        },
+        {
+          "numero": 209242,
+          "suffit_seul": true,
+          "source": "Cloudflare, documentation « Letter of Agency » (page du 11/12/2026, https://developers.cloudflare.com/byoip/concepts/loa/) : ce numéro est le sien, pour annoncer les adresses que des clients lui confient ; RIPE NCC, RDAP (fiche 23) : AS209242 « CLOUDFLARESPECTRUM », Cloudflare London, LLC",
+          "lu_le": "2026-12-23"
         }
       ],
       "listes_plages": [
@@ -38,6 +58,20 @@
       "id": "fastly",
       "nom": "Fastly",
       "societe": "fastly-inc",
+      "sources_societe": [
+        {
+          "titre": "Fastly, page Terms of Service : le contrat des services de Fastly est celui de Fastly, Inc.",
+          "url": "https://www.fastly.com/terms",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "IPtoASN (fiche 18, copie du 20/11/2026) : AS54113 « FASTLY - Fastly, Inc. », US",
+          "url": "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
+          "lu_le": "2026-11-21",
+          "producteur": "iptoasn"
+        }
+      ],
       "suffixes": [
         {
           "suffixe": ".fastly.net",
@@ -64,6 +98,20 @@
       "id": "akamai",
       "nom": "Akamai",
       "societe": "akamai-international-bv",
+      "sources_societe": [
+        {
+          "titre": "SEC EDGAR, formulaire 10-K 2025 d'Akamai Technologies, Inc., annexe 21.1 « Subsidiaries of the registrant as of December 31, 2025 » : AKAMAI INTERNATIONAL B.V., constituée aux Pays-Bas ; lue à la main (la SEC refuse l'agent du projet)",
+          "url": "https://www.sec.gov/edgar/browse/?CIK=1086222",
+          "lu_le": "2026-12-01",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS20940 AKAMAI-ASN1, organisation ORG-AT1-RIPE « Akamai International B.V. »",
+          "url": "https://rdap.db.ripe.net/autnum/20940",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        }
+      ],
       "suffixes": [
         {
           "suffixe": ".edgesuite.net",
@@ -99,7 +147,28 @@
     {
       "id": "imperva",
       "nom": "Imperva",
-      "societe": "incapsula-inc",
+      "societe": "imperva-inc",
+      "sources_societe": [
+        {
+          "titre": "Imperva, page CLOUD Act and Government Data Requests (24/09/2026) : Imperva, société dont le siège est aux États-Unis, détenue par Thales",
+          "url": "https://www.imperva.com/trust-center/cloud-act-and-government-data-requests/",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "Imperva, page License Agreement : les conditions des produits et services d'Imperva, Inc.",
+          "url": "https://www.imperva.com/legal/license-agreement/",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "TorIX, liste des membres (fiche 76, page du 02/12/2026) : Imperva Inc., AS19551",
+          "url": "https://www.torix.ca/peers/",
+          "lu_le": "2026-12-23",
+          "producteur": "torix"
+        }
+      ],
+      "note": "Le registre inscrit l'AS19551 au nom d'Incapsula Inc, et le point d'échange AMS-IX écrit encore ce nom. Une plage du relais, 131.125.128.0/17, est au nom de Thales DIS Technologies B.V. (Pays-Bas) : aucun document lu ne dit qu'elle exploite le relais.",
       "suffixes": [
         {
           "suffixe": ".impervadns.net",
@@ -120,12 +189,31 @@
           "lu_le": "2026-11-21"
         }
       ],
-      "listes_plages": []
+      "listes_plages": [
+        {
+          "url": "https://docs-cybersec-be.thalesgroup.com/api/bundle/z-kb-articles-knowledgebase-support/page/290228110.html",
+          "format": "article-json"
+        }
+      ]
     },
     {
       "id": "radware",
       "nom": "Radware",
       "societe": "radware-ltd",
+      "sources_societe": [
+        {
+          "titre": "Radware, formulaire 20-F de l'exercice 2025 : Radware Ltd. vend le service « Cloud DDoS Protection Service »",
+          "url": "https://www.sec.gov/Archives/edgar/data/1094366/000117891326001923/zk2634899.htm",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS48851 radware, organisation ORG-RL239-RIPE « Radware Ltd »",
+          "url": "https://rdap.db.ripe.net/autnum/48851",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        }
+      ],
       "suffixes": [],
       "as": [
         {
@@ -141,6 +229,147 @@
           "lu_le": "2026-11-21"
         }
       ],
+      "listes_plages": []
+    },
+    {
+      "id": "f5",
+      "nom": "F5",
+      "societe": "f5-inc",
+      "sources_societe": [
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : plage 159.60.0.0 - 159.60.255.255, organisation ORG-FI76-RIPE « F5, Inc. » ; sa partie 159.60.128.0 - 159.60.191.255 y porte le nom « F5-DISTRIBUTED-CLOUD-1 »",
+          "url": "https://rdap.db.ripe.net/ip/159.60.80.0",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "F5, liste publiée de ses plages (« F5 Inc. Geofeed », 14/12/2026) : 159.60.64.0/21 et 159.60.128.0/19 y sont",
+          "url": "https://www.f5.com/content/dam/f5/geofeed.txt",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "F5, page sur le RGPD : F5 fait fonctionner la plateforme Distributed Cloud pour ses clients ; contrat avec F5, Inc. (États-Unis), ou avec sa filiale F5 Networks, Ltd. (Royaume-Uni) pour l'Europe",
+          "url": "https://www.f5.com/company/trust-center/general-data-protection-regulation-and-data-protection-framework",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        }
+      ],
+      "note": "Les adresses et leur liste sont au nom de F5, Inc. ; l'AS35280 qui les annonce est inscrit au nom de sa filiale française, F5 Networks SARL. Les adresses du service servent à placer F5 devant des sites (page « Public VIPs » de sa documentation) : F5 est un relais, pas l'hébergeur. Aucune page de F5 lue ne documente l'alias « ves.io » : il ne sert pas de preuve.",
+      "suffixes": [],
+      "as": [
+        {
+          "numero": 35280,
+          "suffit_seul": true,
+          "source": "RIPE NCC, RDAP (fiche 23) : AS35280 « F5 », F5 Networks SARL ; IPtoASN (fiche 18, copie du 20/11/2026) : c'est lui qui annonce les plages 159.60.64.0/21 et 159.60.128.0/19 de la liste officielle",
+          "lu_le": "2026-12-23"
+        }
+      ],
+      "listes_plages": [
+        {
+          "url": "https://www.f5.com/content/dam/f5/geofeed.txt",
+          "format": "geofeed"
+        }
+      ]
+    },
+    {
+      "id": "orange-cdn",
+      "nom": "Orange CDN",
+      "societe": "orange",
+      "sources_societe": [
+        {
+          "titre": "Orange, page Orange CDN de sa branche de gros à l'international : le service est « directly operated on Orange's global network »",
+          "url": "https://wholesale.orange.com/international/en/our-solutions/orange-cdn.html",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "Orange Wholesale International, notice du 05/09/2025 sur les données personnelles : ce nom y désigne Orange SA",
+          "url": "https://wholesale.orange.com/portail/resources/other/GDPR_at_OWI_Notice_Information_V1.5_05.09.2025.pdf",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : plage 80.15.250.0 - 80.15.250.255, réseau « CDN-WIN », contact « NOC Orange CDN », remarque « Orange »",
+          "url": "https://rdap.db.ripe.net/ip/80.15.250.0",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        },
+        {
+          "titre": "NaMeX, réseaux connectés (fiche 76) : Orange CDN, AS328126",
+          "url": "https://www.namex.it/connected-networks/",
+          "lu_le": "2026-12-23",
+          "producteur": "namex"
+        }
+      ],
+      "note": "Le numéro AS328126, qui annonce ces adresses, est inscrit en Afrique au nom d'Orange Tunisie ; les adresses, elles, sont celles d'Orange, et le point d'échange NaMeX appelle ce réseau Orange CDN. Aucune page lue ne documente l'alias « cdn.orange.com » : il ne sert pas de preuve.",
+      "suffixes": [],
+      "as": [
+        {
+          "numero": 328126,
+          "suffit_seul": true,
+          "source": "NaMeX, réseaux connectés (fiche 76) : « Orange CDN », AS328126 ; IPtoASN (fiche 18, copie du 20/11/2026) : il annonce les plages 80.15.250.0 et 2a01:c9c0:c008::, que le RIPE nomme « CDN-WIN »",
+          "lu_le": "2026-12-23"
+        }
+      ],
+      "listes_plages": []
+    },
+    {
+      "id": "bunny",
+      "nom": "bunny.net",
+      "societe": "bunnyway",
+      "sources_societe": [
+        {
+          "titre": "bunny.net, conditions du service (version qui prend effet le 09/01/2027) : BunnyWay d.o.o. fournit les services de bunny.net",
+          "url": "https://bunny.net/tos/",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS200325 « BunnyCDN », organisation ORG-BISD2-RIPE « BUNNYWAY, informacijske storitve d.o.o. »",
+          "url": "https://rdap.db.ripe.net/autnum/200325",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        }
+      ],
+      "note": "Ses serveurs sont souvent chez d'autres : les adresses vues sont celles de Datacamp et de Cogent. C'est l'alias du site qui fait la preuve.",
+      "suffixes": [
+        {
+          "suffixe": ".b-cdn.net",
+          "source": "https://bunny.net/docs/cdn/custom-hostname",
+          "lu_le": "2026-12-23"
+        }
+      ],
+      "as": [],
+      "listes_plages": []
+    },
+    {
+      "id": "gcore",
+      "nom": "Gcore",
+      "societe": "g-core-labs-sa",
+      "sources_societe": [
+        {
+          "titre": "Gcore, contrat-cadre de ses services (28/10/2026) : G-Core Labs S.A., « incorporated under the laws of Luxembourg », siège à Contern",
+          "url": "https://gcore.com/legal",
+          "lu_le": "2026-12-23",
+          "producteur": "elle-meme"
+        },
+        {
+          "titre": "RIPE NCC, RDAP (fiche 23, même base que la fiche 22) : AS199524 « GCORE », organisation « G-Core Labs S.A. »",
+          "url": "https://rdap.db.ripe.net/autnum/199524",
+          "lu_le": "2026-12-23",
+          "producteur": "ripe"
+        }
+      ],
+      "note": "Son réseau sert aussi à de l'hébergement ordinaire : l'AS199524 seul ne suffit pas, il faut l'alias.",
+      "suffixes": [
+        {
+          "suffixe": ".gcdn.co",
+          "source": "https://docs.gcore.com/cdn/getting-started/integrate-cdn-with-cms/integrate-cdn-resource-with-cloudflare",
+          "lu_le": "2026-12-23"
+        }
+      ],
+      "as": [],
       "listes_plages": []
     }
   ]

@@ -647,6 +647,31 @@ export function examinerMiseAJour({ fichiers, manifeste, verrou }) {
   };
 }
 
+/** The two files of the packages. */
+const FICHIERS_DES_PAQUETS = ["package.json", "package-lock.json"];
+/** What else the workflow of the collection watches (collecte.yml, `paths`), and what its code runs with. */
+const CHEMINS_DE_LA_COLLECTE_SEULE =
+  /^(?:pipeline\/|referentiels\/|\.github\/workflows\/collecte\.yml$|(?:\.nvmrc|\.npmrc|tsconfig\.json)$)/;
+
+/**
+ * Does a pull request ask for a trial of the collection? Yes when it changes the collection itself; for the two files of
+ * the packages alone, only when they change a package that the collection runs on, or more than lists of dependencies (a
+ * script, a setting, an override, the format of the lock file). The planned merge asks for a trial of the first kind of
+ * update only (`examinerMiseAJour`, `collecte`), and what it asks for is always asked for here. What cannot be read asks
+ * for one: a trial too many, never one too few. `fichiers`, `manifeste`, `verrou`: as for `examinerMiseAJour`.
+ */
+export function demandeUnEssai({ fichiers, manifeste, verrou }) {
+  if (!Array.isArray(fichiers) || !fichiers.some((f) => FICHIERS_DES_PAQUETS.includes(f))) return true;
+  if (fichiers.some((f) => CHEMINS_DE_LA_COLLECTE_SEULE.test(f))) return true;
+  if (![manifeste?.avant, manifeste?.apres].every(estUnObjet)) return true;
+  if (![verrou?.avant?.packages, verrou?.apres?.packages].every(estUnObjet)) return true;
+  if (reste(manifeste.avant) !== reste(manifeste.apres)) return true;
+  if (texte({ ...verrou.avant, packages: undefined }) !== texte({ ...verrou.apres, packages: undefined })) return true;
+  return changementsDuVerrou(verrou.avant, verrou.apres).some((l) =>
+    [l.nom, l.nomLu, l.nomReel, nomDansLAdresse(l.resolu)].some((nom) => nom !== null && estPaquetDeLaCollecte(nom)),
+  );
+}
+
 /**
  * The state of the checks that main requires, for one commit: `controles` are its check runs. A check run of another
  * app, or of another name, never counts; of several runs of the same name (a re-run), the latest counts.

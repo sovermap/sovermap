@@ -160,22 +160,22 @@ export class Telechargeur {
   }
 
   /** A host's robots.txt, read once: requests asked at once wait for the same reading (never two). */
-  #robotsDe(url: URL): Promise<Robots> {
+  #robotsDe(url: URL, delaiMs: number): Promise<Robots> {
     const connu = this.#robots.get(url.host);
     if (connu) return connu;
-    const lecture = this.#lireRobots(url);
+    const lecture = this.#lireRobots(url, delaiMs);
     this.#robots.set(url.host, lecture);
     // A reading that failed is not kept: the next request tries again (as before the reading was shared).
     lecture.catch(() => this.#robots.delete(url.host));
     return lecture;
   }
 
-  async #lireRobots(url: URL): Promise<Robots> {
+  async #lireRobots(url: URL, delaiMs: number): Promise<Robots> {
     await this.#attendre(url.host, null);
     const reponse = await this.#fetch(`${url.protocol}//${url.host}/robots.txt`, {
       headers: { "user-agent": this.#agent },
       redirect: "follow",
-      signal: AbortSignal.timeout(this.#delaiMs),
+      signal: AbortSignal.timeout(delaiMs),
     });
     // The redirects of a robots.txt are followed (RFC 9309), but never to plain http: the rules would come from the wire.
     if (reponse.url !== "" && !reponse.url.startsWith("https://")) {
@@ -222,22 +222,26 @@ export class Telechargeur {
     return Buffer.concat(morceaux);
   }
 
-  /** A GET that obeys robots.txt at every hop (5 redirects at most). */
-  async obtenir(adresse: string, entetes: Record<string, string> = {}): Promise<Reponse> {
+  /** A GET that obeys robots.txt at every hop (5 redirects at most). `delaiMs`: the time limit of each of its requests. */
+  async obtenir(
+    adresse: string,
+    entetes: Record<string, string> = {},
+    delaiMs: number = this.#delaiMs,
+  ): Promise<Reponse> {
     let url = new URL(adresse);
     // The caller's headers go to the host it asked for; the host of a redirect gets them too, except the credentials (a range
     // or an accept stays: the files of the directory are asked by ranges, on the CDN a redirect leads to).
     const hoteDemande = url.host;
     for (let saut = 0; saut <= 5; saut += 1) {
       if (url.protocol !== "https:") throw new ErreurDefinitive(`adresse non https refusée : ${url.host}`);
-      const robots = await this.#robotsDe(url);
+      const robots = await this.#robotsDe(url, delaiMs);
       if (!autorise(robots, url.pathname + url.search))
         throw new RefusRobots(`${url.host}${url.pathname} : interdit par robots.txt`);
       await this.#attendre(url.host, robots.delaiSecondes);
       const reponse = await this.#fetch(url, {
         headers: { "user-agent": this.#agent, ...(url.host === hoteDemande ? entetes : sansIdentification(entetes)) },
         redirect: "manual",
-        signal: AbortSignal.timeout(this.#delaiMs),
+        signal: AbortSignal.timeout(delaiMs),
       });
       if (reponse.status >= 300 && reponse.status < 400) {
         const suivante = reponse.headers.get("location");

@@ -11,32 +11,52 @@ import type { ReferentielCdn } from "../pipeline/cdn";
 import { classer, type Contexte } from "../pipeline/classement";
 import { coucheReseauPubliable } from "../pipeline/couches";
 import type { ObservationDns } from "../pipeline/dns";
-import { type EnregistrementDomaine, type EnregistrementNom, exploitantsDe, jsonStable, seau } from "../pipeline/publication";
+import {
+  type EnregistrementDomaine,
+  type EnregistrementNom,
+  exploitantsDe,
+  jsonStable,
+  seau,
+} from "../pipeline/publication";
 import { TableIpToAsn, TableRis } from "../pipeline/reseau";
 import { type Niveau, niveauMin } from "../pipeline/types";
 import { MERE_INCONNUE, type ReferentielAs, type ReferentielSocietes } from "../pipeline/societes";
 import { lireJour } from "../scripts/historique/lire";
 import { partDe, type Referentiels, rejouerJour, rejouerNom } from "../scripts/historique/rejouer";
 
-const source = (hote: string) => ({ titre: hote, url: `https://${hote}/fiche`, lu_le: "2026-11-19" });
+const source = (hote: string) => ({
+  titre: hote,
+  url: `https://${hote}/fiche`,
+  lu_le: "2026-11-19",
+  producteur: hote,
+});
 const deux = [source("registre.example"), source("societes.example")];
 const une = [source("registre.example")];
 
+const producteurs = { "registre.example": "Un registre", "societes.example": "Un autre registre" };
 const societesDuJour: ReferentielSocietes = {
   version: "jour",
+  producteurs,
   societes: {
     "hebergeur-fr": { nom: "Hébergeur Exemple SAS", pays: "FR", mere: null, sources: deux, sources_mere: deux },
     "cdn-filiale-nl": { nom: "CDN Exemple B.V.", pays: "NL", mere: "cdn-us", sources: deux, sources_mere: deux },
     "cdn-us": { nom: "CDN Exemple, Inc.", pays: "US", mere: null, sources: deux, sources_mere: deux },
     // One producer only the day the record was made: its parent is « probable ».
     "cloud-us": { nom: "Cloud Exemple, Inc.", pays: "US", mere: null, sources: une, sources_mere: une },
-    "filiale-inconnue": { nom: "Filiale Exemple SARL", pays: "FR", mere: MERE_INCONNUE, sources: deux, sources_mere: [] },
+    "filiale-inconnue": {
+      nom: "Filiale Exemple SARL",
+      pays: "FR",
+      mere: MERE_INCONNUE,
+      sources: deux,
+      sources_mere: [],
+    },
     "hebergeur-ch": { nom: "Hébergeur Exemple AG", pays: "CH", mere: null, sources: une, sources_mere: une },
   },
 };
 /** Today: the cloud has a second producer, and the Swiss host has none that is not established any more. */
 const societesAujourdhui: ReferentielSocietes = {
   version: "aujourdhui",
+  producteurs,
   societes: {
     ...societesDuJour.societes,
     "cloud-us": { nom: "Cloud Exemple, Inc.", pays: "US", mere: null, sources: deux, sources_mere: deux },
@@ -61,6 +81,7 @@ const cdn: ReferentielCdn = {
       id: "cdn-exemple",
       nom: "CDN Exemple",
       societe: "cdn-filiale-nl",
+      sources_societe: deux,
       suffixes: [{ suffixe: ".cdn.example", source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
       as: [{ numero: 64500, suffit_seul: true, source: "https://cdn.example/doc", lu_le: "2026-11-19" }],
       listes_plages: [{ url: "https://cdn.example/ips", format: "texte" }],
@@ -83,9 +104,19 @@ const IPTOASN = [
 ].join("\n");
 /** Three RIS tables: it agrees with IPtoASN everywhere; it knows nothing of the cloud's range; it contradicts it. */
 const RIS = {
-  accord: ["64496\t192.0.2.0/24\t300", "64500\t198.51.100.0/24\t250", "64501\t203.0.113.0/25\t200", "64503\t203.0.113.128/25\t200"],
+  accord: [
+    "64496\t192.0.2.0/24\t300",
+    "64500\t198.51.100.0/24\t250",
+    "64501\t203.0.113.0/25\t200",
+    "64503\t203.0.113.128/25\t200",
+  ],
   muet: ["64496\t192.0.2.0/24\t300", "64500\t198.51.100.0/24\t250", "64503\t203.0.113.128/25\t200"],
-  contredit: ["64496\t192.0.2.0/24\t300", "64500\t198.51.100.0/24\t250", "64502\t203.0.113.0/25\t200", "64503\t203.0.113.128/25\t200"],
+  contredit: [
+    "64496\t192.0.2.0/24\t300",
+    "64500\t198.51.100.0/24\t250",
+    "64502\t203.0.113.0/25\t200",
+    "64503\t203.0.113.128/25\t200",
+  ],
 };
 
 const observation = (nom: string, a: string[], chaineCname: string[] = []): ObservationDns => ({
@@ -130,7 +161,9 @@ function publier(
       .filter((a) => contexte.iptoasn.chercher(a)?.asn === as)
       .map((a) => (contexte.coucheReseau ?? coucheReseauPubliable)(a, contexte.iptoasn, contexte.ris).niveau)
       .reduce<Niveau>((x, y) => niveauMin(x, y), "confirmé");
-  const reseaux = [...new Set([...principale.a].flatMap((a) => contexte.iptoasn.chercher(a)?.asn ?? []))].sort((x, y) => x - y);
+  const reseaux = [...new Set([...principale.a].flatMap((a) => contexte.iptoasn.chercher(a)?.asn ?? []))].sort(
+    (x, y) => x - y,
+  );
   return {
     nom: principale.nom,
     domaine: "exemple.example",
@@ -188,7 +221,12 @@ describe("rejouerNom : la preuve par le vrai classement", () => {
             const controle =
               ctl === "aucun"
                 ? null
-                : { ...principale, resolveur: "quad9", a: ctl === "accord" ? adresses : ["192.0.2.77"], chaineCname: ctl === "accord" ? cname : [] };
+                : {
+                    ...principale,
+                    resolveur: "quad9",
+                    a: ctl === "accord" ? adresses : ["192.0.2.77"],
+                    chaineCname: ctl === "accord" ? cname : [],
+                  };
             const publie = publier(principale, controle, contexteReel(jour, ris));
             const verite = classer(principale, controle, "État", contexteReel(aujourdhui, ris));
             const rejeu = rejouerNom(publie, jour, aujourdhui);
@@ -248,16 +286,23 @@ describe("rejouerNom : autant de fournisseurs de CDN que la liste en a", () => {
   const cinq: Referentiels = { cdn: { version: "test", fournisseurs }, tableAs, societes: societesDuJour };
   it.each([0, 1, 2, 3, 4])("le fournisseur n° %i, trouvé par sa plage, se rejoue", (i) => {
     const principale = observation("www.exemple.example", ["198.51.100.9"]);
-    const contexte = { ...contexteReel(cinq, RIS.accord), plages: { [`cdn${i + 1}`]: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } } };
+    const contexte = {
+      ...contexteReel(cinq, RIS.accord),
+      plages: { [`cdn${i + 1}`]: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } },
+    };
     const publie = publier(principale, null, contexte);
     expect(publie.cdn).toEqual({ id: `cdn${i + 1}`, methode: "plage" });
     const rejeu = rejouerNom(publie, cinq, cinq);
     expect(rejeu.statut).toBe("rejoue");
-    if (rejeu.statut === "rejoue") expect(partDe(rejeu.verdict)).toBe(partDe(classer(principale, null, "État", contexte)));
+    if (rejeu.statut === "rejoue")
+      expect(partDe(rejeu.verdict)).toBe(partDe(classer(principale, null, "État", contexte)));
   });
   it("un fournisseur absent des référentiels d'aujourd'hui n'est pas deviné : le nom est rejoué sans lui, ou dit incohérent", () => {
     const principale = observation("www.exemple.example", ["198.51.100.9"]);
-    const contexte = { ...contexteReel(cinq, RIS.accord), plages: { cdn5: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } } };
+    const contexte = {
+      ...contexteReel(cinq, RIS.accord),
+      plages: { cdn5: { plages: ["198.51.100.0/24"], source: "documentation", date: "" } },
+    };
     const publie = publier(principale, null, contexte);
     const sansLe5 = { ...cinq, cdn: { version: "test", fournisseurs: fournisseurs.slice(0, 4) } };
     // The day's referentials hold it, today's do not: the CDN is not found by range any more.
@@ -269,8 +314,14 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
   const principale = observation("www.exemple.example", ["192.0.2.10"]);
   const publie = publier(principale, null, contexteReel(jour, RIS.accord));
   it("une fiche réduite ou tronquée n'est jamais rejouée", () => {
-    expect(rejouerNom({ ...publie, reduit: true }, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "reduit" });
-    expect(rejouerNom({ ...publie, tronque: true }, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "tronque" });
+    expect(rejouerNom({ ...publie, reduit: true }, jour, aujourdhui)).toEqual({
+      statut: "inrejouable",
+      pourquoi: "reduit",
+    });
+    expect(rejouerNom({ ...publie, tronque: true }, jour, aujourdhui)).toEqual({
+      statut: "inrejouable",
+      pourquoi: "tronque",
+    });
   });
   it("une fiche à vingt réseaux a pu être coupée sans le dire : elle n'est jamais rejouée", () => {
     const reseau = publie.reseaux[0];
@@ -284,7 +335,13 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
     expect(rejouerNom(faux, jour, aujourdhui)).toEqual({ statut: "incoherent" });
   });
   it("un nom web dont la fiche manque n'est jamais sauté : il rend le jour non rejouable", () => {
-    const d = { domaine: "a.example", nomWeb: "www.a.example", perimetre: "État", raisons: [], noms: 1 } as unknown as EnregistrementDomaine;
+    const d = {
+      domaine: "a.example",
+      nomWeb: "www.a.example",
+      perimetre: "État",
+      raisons: [],
+      noms: 1,
+    } as unknown as EnregistrementDomaine;
     const r = rejouerJour("2026-12-04", [d], new Map(), jour, jour, "0.4");
     expect(r.chiffreTitre).toBeNull();
     expect(r.sousChiffreGouvFr).toBeNull();
@@ -293,7 +350,10 @@ describe("rejouerNom : ce qui ne se rejoue pas", () => {
   });
   it("trop de réseaux : non rejouée", () => {
     const reseaux = [64496, 64500, 64501, 64502, 64503].map((as) => ({ as, plage: null }));
-    expect(rejouerNom({ ...publie, reseaux }, jour, aujourdhui)).toEqual({ statut: "inrejouable", pourquoi: "reseaux" });
+    expect(rejouerNom({ ...publie, reseaux }, jour, aujourdhui)).toEqual({
+      statut: "inrejouable",
+      pourquoi: "reseaux",
+    });
   });
   it("une famille d'adresses en échec garde son verdict : il ne dépend d'aucun référentiel", () => {
     const r = rejouerNom({ ...publie, familleEnEchec: "AAAA" }, jour, aujourdhui);
@@ -317,7 +377,15 @@ describe("rejouerJour", () => {
       noms: 1,
       zone: { etat: "ok", echec: null, ns: [], soa: null, ds: null, caa: null },
       serveursDeNoms: { hotes: [], categorie: "non déterminé", horsUE: null, niveau: "non déterminé" },
-      messagerie: { etat: "aucun", mx: [], hotes: [], categorie: "non déterminé", horsUE: null, niveau: "non déterminé", spf: null },
+      messagerie: {
+        etat: "aucun",
+        mx: [],
+        hotes: [],
+        categorie: "non déterminé",
+        horsUE: null,
+        niveau: "non déterminé",
+        spf: null,
+      },
     }) as EnregistrementDomaine;
   const fiche = (nom: string, adresses: string[], controle = false) => {
     const principale = observation(nom, adresses);
@@ -337,7 +405,14 @@ describe("rejouerJour", () => {
     const r = rejouerJour("2026-12-04", domaines, noms, jour, jour, "0.4");
     expect(r.noms).toEqual({ repondent: 3, rejoues: 3, ambigus: 0, incoherents: 0, inrejouables: 0 });
     // The CDN's company (Netherlands, its parent American) puts the site outside the EU; without a control resolver, « probable ».
-    expect(r.chiffreTitre).toMatchObject({ domaines: 3, horsUEConfirme: 0, horsUEProbable: 1, auMoinsPourcent: 0, probablePourcent: 33.3, neRepondentPas: 0 });
+    expect(r.chiffreTitre).toMatchObject({
+      domaines: 3,
+      horsUEConfirme: 0,
+      horsUEProbable: 1,
+      auMoinsPourcent: 0,
+      probablePourcent: 33.3,
+      neRepondentPas: 0,
+    });
     expect(r.horsUEConfirmeBornes).toEqual([0, 0]);
   });
   it("laisse le jour de côté (aucun chiffre) dès qu'un nom est ambigu, et dit les bornes", () => {
@@ -378,7 +453,16 @@ describe("lireJour : les fragments d'un jour publié", () => {
       if (deja !== undefined) [x, y] = [deja, nom];
       else vus.set(seau(nom), nom);
     }
-    const fiche = (nom: string) => ({ nom, etat: "ok", cname: [], reseaux: [], exploitants: [], controle: null, familleEnEchec: null, cdn: null });
+    const fiche = (nom: string) => ({
+      nom,
+      etat: "ok",
+      cname: [],
+      reseaux: [],
+      exploitants: [],
+      controle: null,
+      familleEnEchec: null,
+      cdn: null,
+    });
     const dom = (nom: string) => ({ domaine: nom.replace(/^www\./, ""), nomWeb: nom, perimetre: "État", raisons: [] });
     const [haut = "", bas = ""] = seau(x).split("/");
     mkdirSync(path.join(racine, "noms", haut), { recursive: true });
@@ -394,11 +478,21 @@ describe("lireJour : les fragments d'un jour publié", () => {
     mkdirSync(path.join(racine, "index"), { recursive: true });
     writeFileSync(
       path.join(racine, "index", "domaines.json"),
-      jsonStable({ domaines: [[x.replace(/^www\./, ""), 1, "2026-12-04"], [y.replace(/^www\./, ""), 1, "2026-12-04"], [domainesBas[0], 0, "2026-12-04"]] }),
+      jsonStable({
+        domaines: [
+          [x.replace(/^www\./, ""), 1, "2026-12-04"],
+          [y.replace(/^www\./, ""), 1, "2026-12-04"],
+          [domainesBas[0], 0, "2026-12-04"],
+        ],
+      }),
     );
     writeFileSync(
       path.join(racine, "etat.json"),
-      jsonStable({ date: "2026-12-04", schema: 3, versions: { regles: { cdn: "0.2", as: "0.4", societes: "0.6", methode: "0.3.3" } } }),
+      jsonStable({
+        date: "2026-12-04",
+        schema: 3,
+        versions: { regles: { cdn: "0.2", as: "0.4", societes: "0.6", methode: "0.3.3" } },
+      }),
     );
     const j = lireJour(racine);
     expect(j.date).toBe("2026-12-04");

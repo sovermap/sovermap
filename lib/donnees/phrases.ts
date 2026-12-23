@@ -7,6 +7,7 @@ import type { Langue } from "@/lib/i18n/langue";
 import { dansLePays } from "@/lib/i18n/lieux";
 import { nomDansLaPhrase, nomDansUneListe } from "@/lib/i18n/noms";
 import type { DemarcheServie } from "./demarches";
+import type { EffetDesPreuves } from "./historique";
 import type { Changement } from "./journal";
 import { type DomaineServi, type Groupe, groupesDe, type Rang, rangsDesExploitants } from "./ministeres";
 import type { Nature } from "./nature";
@@ -876,5 +877,17 @@ export function phraseDuDernierMouvement(
     ecrit(arrives),
     ecrit(partis),
     seul,
+  );
+}
+
+/** What the proofs made of the home page's figure one day: said the same way wherever the figure is read over time. */
+export function phraseDesPreuves({ date, avant, apres, sites }: EffetDesPreuves, langue: Langue, datee = true): string {
+  const { dateDite, nombreDit, pourcent } = formats(langue);
+  return dictionnaire(langue).historique.effetDesPreuves(
+    datee ? dateDite(date) : null,
+    pourcent(avant, 1),
+    pourcent(apres, 1),
+    nombreDit(sites),
+    apres > avant,
   );
 }
