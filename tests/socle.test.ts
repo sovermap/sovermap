@@ -66,21 +66,21 @@ describe("site", () => {
 
 describe("robots.txt", () => {
   afterEach(() => vi.unstubAllEnvs());
-  it("is closed to every robot while the site is not open", () => {
+  it("is closed to every robot while the site is not open", async () => {
     vi.stubEnv("SITE_INDEXING", "");
-    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+    expect(await robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
     // Behind a closed door, SITE_INDEXING=open alone changes nothing.
     vi.stubEnv("SITE_PUBLIC", "");
     vi.stubEnv("SITE_INDEXING", "open");
-    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+    expect(await robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
   });
-  it("announces the sitemap by its absolute address once open, and leaves it out without the site's address", () => {
+  it("announces the sitemap by its absolute address once open, and leaves it out without the site's address", async () => {
     vi.stubEnv("SITE_PUBLIC", "open");
     vi.stubEnv("SITE_INDEXING", "open");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.example/");
-    expect(robots().sitemap).toBe("https://site.example/sitemap.xml");
+    expect((await robots()).sitemap).toBe("https://site.example/sitemap.xml");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
-    expect(robots().sitemap).toBeUndefined();
+    expect((await robots()).sitemap).toBeUndefined();
   });
 });
 
