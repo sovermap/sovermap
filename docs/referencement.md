@@ -102,13 +102,13 @@ Une fiche n'est à l'index que si son site est dans la liste **et** dans le pér
 Une page fermée peut encore paraître dans les résultats par sa seule adresse, si d'autres pages y mènent (documentation de Google) : aucun autre site ne mène à ces familles, et leur `noindex` reste écrit pour qui les lit (pour la vue Expert d'un site de l'État, l'adresse canonique). Rien ne change pour le lecteur.
 
 **La veille des pages clés** (depuis le 23/12/2026). Chaque soir, le contrôle quotidien lit vingt pages comme un moteur les lit (`scripts/controle/pages-cles.ts`) : l'accueil, les listes, les pages de fond, une fiche par grande famille, quatre pages anglaises. Une page est fermée si l'un de ces points manque :
-- elle répond 200 ;
+- elle répond 200, sans refus du pare-feu ;
 - elle ne se dit pas hors des index, ni dans la page ni dans un en-tête ;
 - son adresse canonique est la sienne ;
 - elle est dans un plan du site ;
 - `robots.txt` l'ouvre à Google, Bing, Apple, DuckDuckGo, Qwant et Yandex.
 
-Une page fermée deux jours de suite relance un déploiement de la tête de `main`, une seule fois. Si elle reste fermée le lendemain, une issue le dit. Une vérification du pare-feu de Vercel n'est pas une page fermée : ce jour-là ne compte pas. La CI lit les mêmes pages dans chaque version avant sa fusion (`e2e-site/construction.spec.ts`).
+Une page fermée deux jours de suite relance un déploiement de la tête de `main`, une seule fois. Si elle reste fermée le lendemain, une issue le dit, avec les seules pages fermées depuis deux jours. Un refus du pare-feu ouvre l'issue tout de suite : un nouveau déploiement n'y changerait rien. Quand Vercel répond à la place du site (une vérification du navigateur, trop de requêtes, le projet en pause), on ne sait rien de la page : ce jour-là ne compte pas. La CI fait le même contrôle avant chaque fusion, dans la construction elle-même, sur dix-neuf de ces pages (`e2e-site/construction.spec.ts`) : ses données inventées n'ont pas la vingtième, la fiche d'OVH.
 
 ## 4. Les recherches visées, et la page qui y répond
 

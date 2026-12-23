@@ -9,6 +9,7 @@ import {
   lireSuivi,
   PAGES_CLES,
   PLANS,
+  REFUSEE,
   suiviDuJour,
   type PageServie,
   type Suivi,
@@ -25,6 +26,7 @@ const canonique = (href: string) => `<link rel="canonical" href="${href}"/>`;
 const servie = (change: Partial<PageServie> = {}): PageServie => ({
   statut: 200,
   mitigee: null,
+  erreur: null,
   robots: null,
   texte: `<head>${canonique(`${ORIGINE}/methode`)}</head>`,
   ...change,
@@ -60,10 +62,15 @@ describe("a key page, as a search engine reads it", () => {
     expect(ecarts({}, pourTous)?.[0]).toMatch(/Googlebot, bingbot, Applebot, DuckDuckBot, Qwantbot, YandexBot$/);
   });
 
-  it("is not judged when Vercel's firewall answers in its place", () => {
+  it("is not judged when Vercel answers in its place: a check of the browser, too many requests, a paused project", () => {
     expect(ecarts({ statut: 403, mitigee: "challenge" })).toBeNull();
     expect(ecarts({ statut: 429 })).toBeNull();
-    // A refusal that is not the firewall's is a closed page.
+    expect(ecarts({ statut: 503, erreur: "DEPLOYMENT_PAUSED" })).toBeNull();
+    expect(ecarts({ statut: 503 })).toEqual(["répond 503"]);
+  });
+
+  it("is closed when the firewall refuses it: an engine would meet the same refusal", () => {
+    expect(ecarts({ statut: 403, mitigee: "deny" })).toEqual([REFUSEE]);
     expect(ecarts({ statut: 403 })).toEqual(["répond 403"]);
   });
 });
@@ -90,46 +97,97 @@ describe("the twenty key pages", () => {
 });
 
 describe("the days in a row", () => {
-  const lues = (fermee: boolean | null) =>
+  /** A day's reading: /methode closed (true), open (false), or null when nothing is known of it; the home is open. */
+  const lues = (fermee: boolean | null, pourquoi = "répond 404") =>
     new Map<string, string[] | null>([
       ["/", []],
-      ["/methode", fermee === null ? null : fermee ? ["répond 404"] : []],
+      ["/methode", fermee === null ? null : fermee ? [pourquoi] : []],
     ]);
-  const suite = (...jours: [string, boolean | null][]): Suivi => {
+  /** The memory after those days, with the new deployment started on the day that asks for it, as the check does. */
+  const suivre = (...jours: [string, boolean | null][]) => {
     let suivi: Suivi | null = null;
-    for (const [jour, fermee] of jours) suivi = suiviDuJour(suivi, lues(fermee), jour);
-    return suivi as Suivi;
+    const gestes: string[] = [];
+    for (const [jour, fermee] of jours) {
+      suivi = suiviDuJour(suivi, lues(fermee), jour);
+      const { geste } = gesteDuJour(suivi, lues(fermee));
+      if (geste === "relancer") suivi.relance = jour;
+      gestes.push(geste);
+    }
+    return { fermees: suivi?.fermees, relance: suivi?.relance, gestes };
   };
 
   it("count a page closed once a day, and one missed check does not break the row", () => {
-    expect(suite(["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
-    expect(suite(["2026-12-24", true], ["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
-    expect(suite(["2026-12-24", true], ["2026-12-25", true]).fermees).toEqual({ "/methode": 2 });
-    expect(suite(["2026-12-24", true], ["2026-12-26", true]).fermees).toEqual({ "/methode": 2 });
+    expect(suivre(["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
+    expect(suivre(["2026-12-24", true], ["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
+    expect(suivre(["2026-12-24", true], ["2026-12-25", true]).fermees).toEqual({ "/methode": 2 });
+    expect(suivre(["2026-12-24", true], ["2026-12-26", true]).fermees).toEqual({ "/methode": 2 });
     // Three days later, nobody knows what the page was in between.
-    expect(suite(["2026-12-24", true], ["2026-12-27", true]).fermees).toEqual({ "/methode": 1 });
+    expect(suivre(["2026-12-24", true], ["2026-12-27", true]).fermees).toEqual({ "/methode": 1 });
     // A memory of the future is no memory.
-    expect(suite(["2026-12-25", true], ["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
+    expect(suivre(["2026-12-25", true], ["2026-12-24", true]).fermees).toEqual({ "/methode": 1 });
   });
 
   it("start again once the page is open, and wait while nothing can be said of it", () => {
-    expect(suite(["2026-12-24", true], ["2026-12-25", false]).fermees).toEqual({});
-    expect(suite(["2026-12-24", true], ["2026-12-25", null]).fermees).toEqual({ "/methode": 1 });
-    expect(suite(["2026-12-24", null]).fermees).toEqual({});
+    expect(suivre(["2026-12-24", true], ["2026-12-25", false]).fermees).toEqual({});
+    expect(suivre(["2026-12-24", true], ["2026-12-25", null]).fermees).toEqual({ "/methode": 1 });
+    expect(suivre(["2026-12-24", null]).fermees).toEqual({});
   });
 
-  it("ask for nothing, then for one new deployment, then for an issue", () => {
-    const premier = suite(["2026-12-24", true]);
-    const deuxieme = suite(["2026-12-24", true], ["2026-12-25", true]);
-    expect([premier, deuxieme].map(gesteDuJour)).toEqual(["rien", "relancer"]);
-    const relance: Suivi = { ...deuxieme, relance: "2026-12-25" };
-    // The same day, the new deployment has not had its time yet.
-    expect(gesteDuJour(suiviDuJour(relance, lues(true), "2026-12-25"))).toBe("rien");
-    expect(gesteDuJour(suiviDuJour(relance, lues(true), "2026-12-26"))).toBe("signaler");
-    // Open again, all is forgotten: another closure starts from its first day.
-    const rouverte = suiviDuJour(relance, lues(false), "2026-12-26");
-    expect(rouverte.relance).toBeNull();
-    expect(gesteDuJour(suiviDuJour(rouverte, lues(true), "2026-12-27"))).toBe("rien");
+  it("ask for nothing, then for one new deployment, then for an issue; open again, all is forgotten", () => {
+    const { gestes, relance } = suivre(
+      ["2026-12-24", true],
+      ["2026-12-25", true],
+      // The same day, the new deployment has not had its time yet.
+      ["2026-12-25", true],
+      ["2026-12-26", true],
+      ["2026-12-27", true],
+      ["2026-12-28", false],
+      ["2026-12-29", true],
+      ["2026-12-30", true],
+    );
+    expect(gestes).toEqual(["rien", "relancer", "rien", "signaler", "signaler", "rien", "rien", "relancer"]);
+    expect(relance).toBe("2026-12-30");
+  });
+
+  it("ask for nothing on a day when no closed page was seen", () => {
+    expect(suivre(["2026-12-24", true], ["2026-12-25", true], ["2026-12-26", null]).gestes[2]).toBe("rien");
+    // The new deployment was refused by GitHub the day before: it is tried again when the page is seen closed, not before.
+    const refusee: Suivi = { jour: "2026-12-25", fermees: { "/methode": 2 }, relance: null };
+    expect(gesteDuJour(suiviDuJour(refusee, lues(null), "2026-12-26"), lues(null)).geste).toBe("rien");
+    expect(gesteDuJour(suiviDuJour(refusee, lues(true), "2026-12-26"), lues(true)).geste).toBe("relancer");
+  });
+
+  it("never deploy twice for one closure, however long nothing could be read in between", () => {
+    const { gestes } = suivre(
+      ["2026-12-24", true],
+      ["2026-12-25", true],
+      ["2026-12-26", true],
+      // Two days without a check at all, then the page is closed still.
+      ["2026-12-29", true],
+      ["2026-12-30", true],
+      ["2026-12-31", null],
+      ["2027-01-09", true],
+      ["2027-01-10", true],
+    );
+    expect(gestes).toEqual(["rien", "relancer", "signaler", "rien", "signaler", "rien", "rien", "signaler"]);
+  });
+
+  it("deploy nothing for a refusal of the firewall, which a deployment does not lift: an issue says it", () => {
+    const refusee = lues(true, REFUSEE);
+    const deuxieme = suiviDuJour(suiviDuJour(null, refusee, "2026-12-24"), refusee, "2026-12-25");
+    expect(gesteDuJour(deuxieme, refusee)).toEqual({ geste: "signaler", pages: ["/methode"] });
+  });
+
+  it("name only the pages closed since two days at least", () => {
+    const hier: Suivi = { jour: "2026-12-24", fermees: { "/methode": 1 }, relance: null };
+    const jour = new Map([
+      ["/", ["répond 500"]],
+      ["/methode", ["répond 404"]],
+    ]);
+    expect(gesteDuJour(suiviDuJour(hier, jour, "2026-12-25"), jour)).toEqual({
+      geste: "relancer",
+      pages: ["/methode"],
+    });
   });
 
   it("are read from the file kept from the day before, and from nothing else", () => {

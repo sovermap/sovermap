@@ -57,7 +57,7 @@ export const TITRES = {
   domaine: "Domaine : l'échéance approche",
   pause: "Production : Vercel a mis le projet en pause",
   pages: "Pages clés fermées aux moteurs de recherche",
-  poids: "Le déploiement s'alourdit",
+  poids: "Le poids du déploiement",
   mois: "Contrôle mensuel : points ouverts",
 };
 

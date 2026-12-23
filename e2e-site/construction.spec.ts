@@ -33,9 +33,10 @@ test("les pages clés : ouvertes aux moteurs, telles que cette version les prép
     const texte = texteDe(adresse);
     if (texte === null) absentes.push(adresse);
     else
-      expect(ecartsDeLaPage(adresse, { statut: 200, mitigee: null, robots: null, texte }, annonces), adresse).toEqual(
-        [],
-      );
+      expect(
+        ecartsDeLaPage(adresse, { statut: 200, mitigee: null, erreur: null, robots: null, texte }, annonces),
+        adresse,
+      ).toEqual([]);
   }
   // The made-up data name no real company.
   expect(absentes).toEqual(["/societes/ovh-sas"]);
@@ -44,7 +45,7 @@ test("les pages clés : ouvertes aux moteurs, telles que cette version les prép
 /**
  * What one page of each prepared family may weigh on the made-up data, its three copies together, in KB: what it weighed on
  * 23/12/2026, and a tenth more. A family that is not here is not prepared: preparing one more is a choice, weighed first
- * (docs/quotas.md). The whole weight, on the real data, is read every day in production (scripts/controle/controle.mjs).
+ * (docs/quotas.md). The whole weight, on the real data, is read after each production (scripts/deploiement/poids.mjs).
  */
 const POIDS_D_UNE_PAGE: Readonly<Record<string, number>> = {
   departements: 114,
