@@ -4,14 +4,16 @@
 // « : ; ! ? »; a non-breaking space keeps a licence or a standard with its version (Licence Ouverte 2.0, CC BY 4.0).
 // The official names of French sources stay in French, as in lib/i18n/en.ts. Typed by the French words' own shape.
 import type * as Francais from "./fr-donnees";
+import { COQUE_EN } from "./navigateur-coque";
 
 const NBSP = " ";
 
 /** The open data's page (F.1): the day's files, their licences, the dated sources, how to check a file. */
 export const donneesOuvertes: typeof Francais.donneesOuvertes = {
-  titre: "The data",
-  description: `Sovermap’s data, free to reuse: the day’s state in CSV and JSON, with their schema, their licences, their dated sources and their checksums.`,
-  chapo: "Everything Sovermap publishes may be reused freely. Here is the day’s state, as open files.",
+  titre: COQUE_EN.coque.navigation.donnees,
+  description:
+    "Sovermap’s data is free to reuse: the day’s state in CSV and JSON, with the schema, the licences and the checksums.",
+  chapo: "All of Sovermap’s data is free to reuse. Here is the day’s state, as open files.",
   fichiers: "The day’s files",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "The download links are not available at the moment.",
@@ -24,8 +26,8 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     "sovermap-domains.json": "the domains (JSON)",
     "sovermap-operators.csv": "the operators, companies or public bodies (CSV)",
     "sovermap-operators.json": "the operators (JSON)",
-    "sovermap-ministries.csv": "the ministries and services (CSV)",
-    "sovermap-ministries.json": "the ministries and services (JSON)",
+    "sovermap-ministries.csv": "the ministries and government offices (CSV)",
+    "sovermap-ministries.json": "the ministries and government offices (JSON)",
     "sovermap-countries.csv": "the countries of the headquarters (CSV)",
     "sovermap-countries.json": "the countries of the headquarters (JSON)",
     "datapackage.json":
@@ -59,10 +61,10 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
     iptoasn: "IPtoASN",
     "plages-oracle": "Address ranges Oracle publishes for its own networks",
     "liste-dinum": "List of public bodies’ domain names (DINUM)",
-    "perimetre-sig": "State websites (Government Information Service)",
+    "perimetre-sig": "French government websites (Government Information Service)",
     "perimetre-mesr": "Higher education institutions (Ministry of Higher Education and Research)",
     psl: "Public Suffix List",
-    secnumcloud: "Catalogue of SecNumCloud qualified offers (ANSSI)",
+    secnumcloud: "Catalogue of SecNumCloud-qualified services (ANSSI)",
   },
   sourcesDates:
     "For each source, the date of the file read. Unless noted, it is the latest published at the time of the collection.",
@@ -114,7 +116,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
       `Source: Autorité des marchés financiers (AMF), regulated information and notices, published as open data by the DILA (dataset “INFO-FINANCIERE” on data.gouv.fr), documents ${periode}, Licence Ouverte (the French Open Licence): facts noted for the companies’ reference table.`,
     annuaire: (date: string, copie: string | null) =>
       `Source: Service-Public.gouv.fr / DILA, Annuaire de l’administration, local database, file all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) as of ${date}, taken from the copy processed by the DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copy of ${copie}`}), Licence Ouverte${NBSP}2.0.`,
-    cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, departments, regions), Licence Ouverte.`,
+    cog: `Source: Insee, Code officiel géographique as of 1 January 2026 (communes, départements, regions), Licence Ouverte.`,
     banatic: (date: string) =>
       `Source: DGCL, BANATIC (national database of inter-municipal bodies), file of ${date}, Licence Ouverte${NBSP}2.0 (the French Open Licence): the nature of public bodies noted for the companies’ reference table.`,
     inpi: (periode: string) =>
@@ -141,7 +143,7 @@ export const donneesOuvertes: typeof Francais.donneesOuvertes = {
 export const llms: typeof Francais.llms = {
   titre: "Sovermap",
   resume:
-    "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof. It then links each network to its company and its country through open registries.",
+    "Sovermap is a public measuring instrument. Every day, through the DNS alone, it records who hosts the websites of the French state and of other French public bodies, communes included. It shows the operator, its parent company and the country of their headquarters, with the level of proof of each fact. Public registers link each network to its operator, and each operator to its parent company.",
   invitation: `The data may be reused freely (Licence Ouverte${NBSP}2.0, except the names of organisations drawn from the RIPE Database, subject to its terms). Rather than reading the pages one by one, take the day’s complete files: they hold everything the pages show, and are made again every day.`,
   chiffres: "The day’s headline figure",
   chiffre: (
@@ -152,30 +154,30 @@ export const llms: typeof Francais.llms = {
     nonDetermine: string,
     mereNonTrouvee: string,
   ) =>
-    `On ${jour}: at least ${auMoins} of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources). Another ${probable} are probably in the same case (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. The country of the headquarters, never where the servers are.`,
+    `On ${jour}, at least ${auMoins} of the ${domaines} French government sites that answered were served by an operator headquartered outside the European Union, or whose parent company is. For each, two independent sources establish every step that leads outside the Union. A further ${probable} probably are (a single source). Parent company not found: ${mereNonTrouvee}. Undetermined: ${nonDetermine}. This is the country of the headquarters, never the location of the servers.`,
   citer: (reference: string) => `To cite: ${reference}`,
   fichiers: "The day’s files",
   reference: "The method and the sources",
   pages: "The pages that answer",
   liens: {
     methode: ["Method", "the method, which anyone can redo by hand"],
-    sources: ["Sources", "the register of the sources, with their licences"],
-    donnees: ["Data", "the open files, their licences and their checksums"],
+    sources: ["Sources and licences", "the register of the sources, with their licences"],
+    donnees: ["Open data", "the open files, their licences and their checksums"],
     complet: ["Full text", "the main pages in a single file, in French then in English"],
     code: ["Code", "the code and the history of the data"],
-    anglais: ["English", "the same pages in English (the X-rays of French government sites only)"],
+    anglais: ["English", "the same pages in English (the hosting profiles of French government sites only)"],
     questions: [
-      "Frequently asked questions",
+      "Questions and glossary",
       "who hosts French government websites, what share depends on a headquarters outside the EU, “undetermined”, the CLOUD Act, SecNumCloud, with the day’s figures",
     ],
     citer: ["Cite Sovermap", "the reference to write for the data, the site, a page or a figure"],
-    atlas: ["The Atlas", "the day’s headline figure, the countries of the headquarters and the search for a domain"],
-    ministeres: ["The ministries", "the sites of each ministry and State service, and who serves them"],
+    atlas: ["Home", "the day’s headline figure, the countries of the headquarters and the search for a domain"],
+    ministeres: ["Ministries", "the sites of each ministry and government office, and who serves them"],
     societes: [
-      "The companies and organisations",
-      "those that serve the measured sites, their chain of ownership, the country of their headquarters",
+      "Companies and public bodies",
+      "those that serve the measured sites, their parent company and the country of their headquarters",
     ],
-    territoires: ["The territories", "the sites of the regions, departments, communes and groups of communes"],
+    territoires: ["Territories", "the sites of the regions, départements, communes and groups of communes"],
     enjeux: [
       "What is at stake",
       "the law, the economy and geopolitics around the hosting of public sites, and what Sovermap does not conclude from it",
@@ -189,6 +191,7 @@ export const llms: typeof Francais.llms = {
     sources: "Sources",
     marqueJour: "[collection date]",
     marqueNombre: "[the day’s number]",
+    marquePhrase: "[the day’s answer, on the page]",
     marqueReference: "[the day’s reference, at the head of /llms.txt]",
   },
 };

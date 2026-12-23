@@ -34,13 +34,19 @@ Le texte servi ne change pas : la page arrive entière, dessinée par le serveur
 
 Le poids de chaque famille de pages est tenu par `e2e-site/poids.spec.ts`.
 
+## Toutes les pages préparées, relues ensemble
+
+`npx tsx scripts/audit-pages.ts .next <dossier des données publiées>` lit la construction qui vient d'être faite, sans serveur, en quelques secondes. Il cherche les titres trop longs ou en double, les adresses qui ne se répondent pas d'une langue à l'autre, les données structurées fausses, les liens morts, les détours, les ancres qui manquent, et les plans du site qui ne disent pas la même chose que les pages. Il finit en erreur au premier défaut, et nomme les pages ouvertes aux moteurs auxquelles aucune page ne mène. La CI fait le même contrôle sur les données d'essai (`e2e-site/construction.spec.ts`).
+
+Pour une construction sur les données publiées : une copie de la branche `donnees` dans un dossier, puis `npm run build` avec `SOVERMAP_DONNEES_LOCALES=<ce dossier>`, `SITE_PUBLIC=open` et `SITE_INDEXING=open`.
+
 ## L'ordre habituel d'une préversion
 
 1. `preversion.mjs <branche>` : il affiche l'identifiant `dpl_…` ; l'adresse est dans `<dossier temporaire>/sovermap-preversion/adresse.txt`.
 2. Dans Edge, ouvrir cette adresse, puis lancer le script de `npm run porte:navigateur -- --arriere-plan` dans l'onglet ; lire `window.__porte` une minute plus tard.
 3. `supprimer-deploiement.mjs <dpl_…>`.
 
-Une mise en production par jour, celle qui suit la collecte : une fusion dans `main` l'attend. Au plus 30 déploiements par jour (UTC), préversions comprises, dont toujours 2 gardés pour une urgence.
+Une mise en production par jour, celle qui suit la collecte : une fusion dans `main` l'attend. Au plus 15 déploiements par jour (UTC), préversions comprises, dont toujours 2 gardés pour une urgence.
 
 ## Le pare-feu, quand la règle change
 

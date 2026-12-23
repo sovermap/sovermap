@@ -4,21 +4,19 @@
 // notice) open on a notice, before their first section: the French version is authoritative, and a link leads
 // to it. British English, with the vocabulary of lib/i18n/en.ts; the names of French bodies and the titles of French
 // laws and decrees stay in French.
-// English typography: no space before : ; ! ? or %, curly quotes “ ” (‘ ’ for the ‘State’ scope), dates as
+// English typography: no space before : ; ! ? or %, curly quotes “ ”, dates as
 // 29 November 2026, numbers as 1,920 and 37.2%.
 import { CONTACT, CONTACT_SECURITE, HEBERGEUR } from "@/lib/editeur";
 import { LOGICIELS } from "@/lib/credits";
 import type { Bloc, PageDeTexte, Section, Segment } from "@/lib/textes";
 import { NOMS_COURTS } from "./navigateur-coque";
+import { REPONSES_EN } from "./reponses";
 
 const NBSP = " ";
-/** The pages of answers (the frequently asked questions, “Cite Sovermap”) and the site map that lists them. */
-const REVISION_G = "2026-12-04";
-/** The pages from which the reading dates and the versions were taken off. */
-const REVISION_C5 = "2026-12-08";
-const REVISION_C8 = "2026-12-17";
-/** The privacy and legal pages, corrected on 14/12/2026. */
-const REVISION_C7 = "2026-12-14";
+/** The day the pages were last rewritten, in one of their two languages: the site maps give it, so it is a true one. */
+const REVISION = "2026-12-23";
+/** The privacy and legal pages, whose words have not moved since. */
+const REVISION_LEGALE = "2026-12-14";
 
 /**
  * English typography for a text written with plain spaces. English puts no space before « : ; ! ? % » and its quotes
@@ -81,51 +79,47 @@ const versionFrancaise = (chemin: string): readonly Segment[] => [
 
 export const aPropos: PageDeTexte = soignee({
   chemin: "/en/a-propos",
-  court: NOMS_COURTS.en["/a-propos"],
-  titre: "About Sovermap",
+  titre: NOMS_COURTS.en["/a-propos"],
   description:
-    "Sovermap is a public measuring instrument: every day, through the DNS, it records who serves French government websites and French public domains, with its sources and its method.",
-  chapo: "An independent site, with no connection to the French State.",
+    "Sovermap is an independent public measuring instrument. Every day, through the DNS, it records who hosts the websites of the French state and local authorities.",
+  chapo:
+    "Every day, Sovermap measures who hosts the websites of the French state and local authorities. It is an independent site, with no connection to the state.",
   sections: [
     {
       titre: "What is Sovermap?",
       blocs: [
         {
           paragraphe: [
-            "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
+            "Sovermap is a public measuring instrument. Every day, through the DNS alone, it records who hosts the websites of the French state and of other French public bodies, communes included. It shows the operator, its parent company and the country of their headquarters, with the level of proof of each fact.",
           ],
         },
         {
           paragraphe: [
-            "Independent of the State, Sovermap is not without ties to the companies it describes: its hosting, its data and its domain name depend on companies that may be among those it measures (see ",
-            { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
-            ").",
+            "The DNS is the internet’s directory. Sovermap never visits the sites it measures: it downloads no page and opens no connection to them.",
           ],
         },
         {
           paragraphe: [
-            "Every day, Sovermap measures, through the DNS alone (the Internet’s directory), the French public websites on the official list of public-sector domain names, supplemented by other open sources: tens of thousands of registered domains, a small share of which makes up the ‘State’ scope.",
-            " Their counts for the day are on the ",
-            { lien: "Quality", vers: "/en/qualite" },
+            "The domains come from the official list of public-sector domain names, supplemented by other open sources. There are tens of thousands of them, and a small share belongs to the state. Their counts for the day are on the ",
+            { lien: "Data quality", vers: "/en/qualite" },
             " page.",
           ],
         },
         {
           paragraphe: [
-            "For each one, it gives the company or the organisation that serves it, and the countries of its headquarters and of its parent company’s, layer by layer, with the source and the date of each layer.",
+            "Sovermap is independent of the state. It does have ties to companies it describes: its hosting, its data and its domain name depend on companies that may appear in its measurements. The page ",
+            { lien: "Sovermap’s own hosting profile", vers: "/en/radiographie-de-sovermap" },
+            " names them.",
           ],
-        },
-        {
-          paragraphe: ["It never visits the measured sites: no page is downloaded, no connection is opened to them."],
         },
         {
           paragraphe: [
-            "Its code (EUPL 1.2 licence) and its data (Licence Ouverte 2.0) are public. Anyone can redo the measurement by hand: ",
-            { lien: "the method", vers: "/en/methode" },
-            " shows how, command by command.",
+            "Its code (EUPL 1.2 licence) and its data (Licence Ouverte 2.0) are public. Anyone can repeat the measurement by hand: the ",
+            { lien: "method", vers: "/en/methode" },
+            " says how, command by command.",
           ],
         },
-        { paragraphe: ["The site has no accounts and sets no cookie or tracker of its own."] },
+        { paragraphe: ["The site has no accounts and sets no cookies or trackers of its own."] },
         {
           paragraphe: [
             "To write to the site: ",
@@ -142,13 +136,17 @@ export const aPropos: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["Facts, with no grade and no ranking: a dependency is described, nobody is judged."],
-            ["A level of proof for each link: ‘confirmed’ means two independent sources, ‘probable’ means one."],
-            ["The whole chain: name servers, addresses, network, operator, parent company, and the country of their headquarters."],
-            ["Every day, the websites of the State and every public domain, communes included."],
-            ["Every measurement can be redone by hand, with the exact command."],
-            ["The journal of changes, and the day’s open data, with their checksums."],
-            ["Its limits, stated plainly: the country of the headquarters, not where the servers are, and no opinion on whether the law is respected."],
+            ["Facts, with no grade and no ranking. A dependency is described; nobody is judged."],
+            [
+              "The whole chain: name servers, addresses, network, operator, parent company and the countries of their headquarters.",
+            ],
+            ["A level of proof for each fact: “confirmed” for two independent sources, “probable” for only one."],
+            ["A measurement every day, of the websites of the state and of other public bodies, communes included."],
+            ["The exact command to repeat each measurement by hand."],
+            ["The change log, and the day’s open data with its checksums."],
+            [
+              "Limits stated plainly: Sovermap gives the country of the headquarters, never the location of the servers, nor an opinion on whether the law is respected.",
+            ],
           ],
         },
       ],
@@ -163,18 +161,17 @@ export const aPropos: PageDeTexte = soignee({
       ".",
     ],
   ],
-  revision: REVISION_C8,
+  revision: REVISION,
 });
 
 export const corrections: PageDeTexte = soignee({
   chemin: "/en/corrections",
   avis: versionFrancaise("/corrections"),
-  court: NOMS_COURTS.en["/corrections"],
-  titre: "Report an error",
+  titre: NOMS_COURTS.en["/corrections"],
   description:
-    "Does a piece of Sovermap’s data seem wrong to you? How to report it, what happens next, and the right of reply.",
+    "Does something on Sovermap look wrong to you? Here is how to report it, what happens next, and how to use your right of reply.",
   chapo:
-    "Sovermap can be wrong: a source running late, a company linked to the wrong parent company, a misclassified site. Report it: every correction is dated, and no response time is guaranteed.",
+    "Does something look wrong? Report it. Sovermap can be mistaken: a source running late, a company linked to the wrong parent, a misclassified site. Every correction is dated. No response time is guaranteed.",
   sections: [
     {
       titre: "How to report",
@@ -203,7 +200,9 @@ export const corrections: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            ["A report waits until a person reads it, with no guaranteed delay; it is then checked against the sources of the layer concerned."],
+            [
+              "A report waits until a person reads it, with no guaranteed delay; it is then checked against the sources of the layer concerned.",
+            ],
             ["If the error is confirmed, the data is corrected at the next collection, and the correction is dated."],
             ["If the rule itself is at fault, the method changes version, and that day is marked “new rules”."],
           ],
@@ -242,9 +241,9 @@ export const corrections: PageDeTexte = soignee({
     [
       "Décret n° 2007-1527 du 24 octobre 2007 relatif au droit de réponse applicable aux services de communication au public en ligne, Articles 1 to 5.",
     ],
-    ["Sovermap’s method and the journal of confirmed changes."],
+    ["Sovermap’s method and its change log, where every change is confirmed."],
   ],
-  revision: REVISION_C5,
+  revision: REVISION,
 });
 
 /** The glossary: a section of the page of the questions since chantier 5, a page of its own before. */
@@ -255,73 +254,71 @@ const SECTION_GLOSSAIRE: Section = {
     { paragraphe: ["The site’s words, in a few words each."] },
     {
       liste: [
-        ["DNS: the Internet’s directory. It translates a name into server addresses. Sovermap measures only the DNS."],
+        ["DNS: the internet’s directory. It gives the addresses that match a name. It is all that Sovermap measures."],
         ["Domain: a name registered with a registry, for example ", { valeur: "impots.gouv.fr" }, "."],
-        [
-          "Web name: the name under which a domain’s site is served, often ",
-          { valeur: "www." },
-          " followed by the domain.",
-        ],
+        ["Web name: the name that leads to a domain’s website, often ", { valeur: "www." }, " followed by the domain."],
         ["Name servers: the servers that answer for a domain in the DNS."],
         [
-          "DNSSEC: a signature that makes it possible to check that the DNS answers of a zone were not altered on the way. Sovermap does not judge the absence of a signature: it says whether the resolver could verify the zone’s answers.",
+          "DNSSEC: a signature on DNS answers. It makes it possible to check that they were not altered on the way. Sovermap says whether those answers could be verified. It does not judge the absence of a signature.",
         ],
-        ["CNAME: an alias. One name points to another name."],
-        ["Address: an IPv4 or IPv6 address, where the name leads."],
+        ["CNAME: an alias, that is, a name that points to another name."],
+        ["Address: an IPv4 or IPv6 address, the number that a name leads to."],
         [
-          "AS (autonomous system): a network of the Internet, identified by a number, for example ",
+          "AS (autonomous system): a network of the internet, identified by a number, for example ",
           { valeur: "AS16276" },
           ". Each address belongs to the network that announces it.",
         ],
-        ["Operator: the company, or the public body, that operates a network (AS)."],
+        ["Operator: the company, or the public body, that runs a network."],
         [
-          "Ultimate parent company: the company that controls the operating company, at the top of the chain of ownership.",
+          "Parent company: the company, or the public body, that controls the operator, at the very top of the chain of ownership.",
         ],
         [
-          "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The site is not placed in the category of that company’s headquarters, which would suppose its parent company in the same country: it is counted apart, with the company’s country and, when it is known, the date of the search. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
+          "No parent company: no company controls this operator. It belongs, for example, to individuals, to its employees, to funds or to many shareholders. Sovermap writes this only when a source says so, and never names the individuals.",
         ],
         [
-          "At the top of its chain: a company that no other company controls (it belongs to people, to its employees, to a family, to a foundation…). Its country is then the one retained. Sovermap writes it only when a source says so explicitly, and never writes the names of the people.",
+          "Parent company not found: the operator is known, but Sovermap has not found its parent company. The site is then counted apart, because the operator’s country does not tell the parent company’s. One exception: if the operator itself is headquartered outside the European Union, the site is counted as outside the EU.",
         ],
         [
-          "Does not answer: a name, a name server or a mail server that did not answer that day. It is never “undetermined”: a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
-        ],
-        [
-          "Country of headquarters: the country where the company that serves the site has its headquarters, and that of its parent company; the farther of the two, the retained headquarters, sets the category. It is never the location of the servers.",
+          "Reference headquarters: the operator’s or its parent company’s. Sovermap keeps the one that comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. It is never the location of the servers.",
         ],
         [
           "CDN (content delivery network): a network placed in front of a site, which serves it to visitors from its own servers.",
         ],
-        ["Hosted by: the operator whose network serves the site when no CDN sits in between."],
+        ["Hosted by: the site’s address leads to this operator’s network."],
         [
-          "Delivered by: the company whose CDN serves the site to visitors. Behind a CDN, the origin host is not observable from outside.",
+          "Delivered by: the site’s address leads to a CDN run by this company. From outside, the host behind it cannot be seen.",
         ],
-        ["Confirmed: for each layer, at least two independent sources agree."],
+        ["Confirmed: at least two independent sources say the same thing."],
+        ["Probable: only one source says it, and nothing contradicts it."],
         [
-          "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
-        ],
-        ["Probable: a single source, consistent."],
-        [
-          "Undetermined: the sources are missing or contradict each other; the disagreement is shown. Sovermap never guesses.",
+          "Independent sources: two sources that share neither their author nor their database. To say who owns a company, the company and its group count as one source. Another one is then needed, from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares to a register does not count.",
         ],
         [
-          "Category: the country of the headquarters, sorted into four categories, from the nearest to the farthest: “France”; “EU outside France”; “Europe outside the EU” (the United Kingdom, Switzerland, Norway…); “outside Europe”. When the country is known, it is always written with it (“United States · outside Europe”). For a site, it is the farthest of the categories of the company that serves it and of its parent company.",
+          "Undetermined: the sources are missing, or contradict each other. Sovermap shows the disagreement and never guesses.",
         ],
         [
-          "Outside the EU: the company that serves the site, or its parent company, has its headquarters outside the European Union.",
+          "Did not answer: a name or a server that did not answer that day. It is counted apart, never among the undetermined.",
         ],
         [
-          "‘State’ scope: the domains under ",
+          "Category: the area of the country of headquarters, from the nearest to the farthest. They are “France”, “EU outside France”, “Europe outside the EU” (the United Kingdom, Switzerland, Norway…) and “outside Europe”.",
+        ],
+        ["Outside the EU: the site’s operator, or its parent company, is headquartered outside the European Union."],
+        [
+          "French government sites: those under ",
           { valeur: ".gouv.fr" },
-          ", plus those of the services and establishments of the French State listed by the Référentiel de l’organisation administrative de l’État (DILA) and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the ",
-          { lien: "Quality", vers: "/en/qualite" },
+          ", and those of the offices and bodies listed by the state’s directory (DILA’s Référentiel) and by SIG’s Observatoire. The sites of state agencies and of public higher education institutions are added to them. Their number for the day is on the ",
+          { lien: "Data quality", vers: "/en/qualite" },
           " page.",
         ],
         [
-          "SecNumCloud: an ANSSI qualification for cloud offerings. That a company has at least one qualified offering does not mean that a site it serves uses it.",
+          "SecNumCloud: a qualification that ANSSI gives to cloud services. A company may have a qualified service that a site it serves does not use.",
         ],
-        ["X-ray: a domain’s page, layer by layer, from its name to the country of headquarters."],
-        ["Journal: the changes in hosting confirmed by two successive collections, day by day."],
+        [
+          "Hosting profile: a domain’s page. It shows who serves its site, step by step, from the name to the country of the headquarters.",
+        ],
+        [
+          "Hosting change log: the changes in hosting, day by day. A change enters it only once two collections in a row have seen it.",
+        ],
       ],
     },
   ],
@@ -330,12 +327,11 @@ const SECTION_GLOSSAIRE: Section = {
 /** The stakes page (“What is at stake”): every factual sentence ends with its dated source, read at the source. */
 export const pourquoi: PageDeTexte = soignee({
   chemin: "/en/pourquoi-ca-compte",
-  court: NOMS_COURTS.en["/pourquoi-ca-compte"],
-  titre: "What is at stake",
+  titre: NOMS_COURTS.en["/pourquoi-ca-compte"],
   description:
-    "Law, economics, geopolitics and the debate: what is at stake when a government site depends on a host headquartered abroad. Every fact has its source.",
+    "Law, economics, geopolitics, the debate: what is at stake when a government site depends on a company headquartered abroad. Every fact has its source.",
   chapo:
-    "Where is the headquarters of the company or body that hosts a site? It can affect which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies; it never says that a site is at fault.",
+    "The country where a host is headquartered can decide which law applies to the data. This page sets out the law, the economy, geopolitics and the debate, in that order. Every fact has its source. Sovermap describes dependencies. It never says that a site is at fault.",
   sections: [
     {
       titre: "Law: the United States",
@@ -447,7 +443,7 @@ export const pourquoi: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Article 31 of the loi n° 2024-449 du 21 mai 2024 (law of 21 May 2024) asks the State administration, its agencies and certain groupings to make sure, for data of particular sensitivity, that the cloud service protects that data against any access by public authorities of third States that Union law or the law of a Member State does not allow (report No. 3054 of the National Assembly, 8 July 2026).",
+            "Article 31 of the loi n° 2024-449 du 21 mai 2024 (law of 21 May 2024) asks the state administration, its agencies and certain groupings to make sure, for data of particular sensitivity, that the cloud service protects that data against any access by public authorities of third countries that Union law or the law of a Member State does not allow (report No. 3054 of the National Assembly, 8 July 2026).",
           ],
         },
         {
@@ -517,7 +513,7 @@ export const pourquoi: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "On the hosting of data in the cloud, DINUM told the committee of inquiry that in 2025, for the strict scope of central administrations, 99% of their cloud orders went to European players, mostly French; according to the report, the figure is 89% when State agencies are added and 70% across the whole Ugap market (report No. 3054, 8 July 2026).",
+            "On the hosting of data in the cloud, DINUM told the committee of inquiry that in 2025, for the strict scope of central administrations, 99% of their cloud orders went to European players, mostly French; according to the report, the figure is 89% when state agencies are added and 70% across the whole Ugap market (report No. 3054, 8 July 2026).",
           ],
         },
         {
@@ -769,7 +765,7 @@ export const pourquoi: PageDeTexte = soignee({
       "CISPE, “Europe Takes a Tentative Step Towards Strategic Autonomy”, 4 June 2026, on cispe.cloud; CCIA, “Discriminatory EU Cloud and AI Development Act Risks Severe Market Fragmentation”, 3 June 2026, on ccianet.org; AmCham EU, “Cloud and AI Development Act”, position paper of 7 October 2026.",
     ],
   ],
-  revision: REVISION_C8,
+  revision: REVISION,
 });
 
 /** The credits: sections of the page of the sources since chantier 5, a page of its own before. */
@@ -829,8 +825,7 @@ const SECTIONS_CREDITS: readonly Section[] = [
 
 export const radiographieDeSovermap: PageDeTexte = soignee({
   chemin: "/en/radiographie-de-sovermap",
-  court: NOMS_COURTS.en["/radiographie-de-sovermap"],
-  titre: "Sovermap’s own X-ray",
+  titre: NOMS_COURTS.en["/radiographie-de-sovermap"],
   description:
     "Sovermap, too, depends on companies whose parent company has its headquarters outside the European Union: its hosting, its data, its collection.",
   chapo:
@@ -895,16 +890,16 @@ export const radiographieDeSovermap: PageDeTexte = soignee({
     ["The site’s security headers (no third-party domain allowed)."],
   ],
   // The chain was measured on 01/12/2026 (checked again on 08/12/2026): no date on screen, as the French page.
-  revision: REVISION_C5,
+  revision: REVISION,
 });
 
 export const methode: PageDeTexte = soignee({
   chemin: "/en/methode",
-  court: NOMS_COURTS.en["/methode"],
-  titre: "The method",
+  titre: NOMS_COURTS.en["/methode"],
   description:
-    "How Sovermap measures each public website through the DNS, layer by layer, with two sources for “confirmed”, and how to redo each measurement by hand.",
-  chapo: "How Sovermap measures each public website, layer by layer, and how to redo each measurement by hand.",
+    "How Sovermap measures who hosts a public website: through the DNS, layer by layer, with two sources for every confirmed result. You can redo it all by hand.",
+  chapo:
+    "Every day, Sovermap queries the DNS, the public directory of internet names. It goes from a site’s name to its address, then to the network, the company and its parent. You can redo each measurement by hand.",
   sections: [
     {
       titre: "What Sovermap shows, and what it does not show",
@@ -929,14 +924,14 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["where the servers are physically located;"],
             ["where users’ data is stored;"],
-            ["the State’s internal systems;"],
+            ["the state’s internal systems;"],
             ["whether a site respects the law;"],
             ["the origin host hidden behind a CDN (“not observable”)."],
           ],
         },
         {
           paragraphe: [
-            "The site’s question, “Who hosts the French State?”, is read in its everyday sense: who serves its sites to visitors. When a content delivery network (CDN) is placed in front of a site, Sovermap writes “delivered by”, not “hosted by”: the CDN serves the site, but the origin host, behind it, is not observable from outside.",
+            "The site’s question, “Who hosts the French state?”, is read in its everyday sense: who serves its sites to visitors. When a content delivery network (CDN) is placed in front of a site, Sovermap writes “delivered by”, not “hosted by”: the CDN serves the site, but the origin host, behind it, is not observable from outside.",
           ],
         },
         {
@@ -948,7 +943,7 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "Blue means one thing only: the retained headquarters is outside the European Union. The colour is never alone: a line in words says it again.",
+            "Blue means one thing only: the reference headquarters is outside the European Union. The colour is never alone: a line in words says it again.",
           ],
         },
       ],
@@ -965,9 +960,9 @@ export const methode: PageDeTexte = soignee({
         },
         {
           paragraphe: [
-            "The headline figure covers the ‘State’ scope: the domains under ",
+            "The figure on the home page covers French government sites: the domains under ",
             { valeur: ".gouv.fr" },
-            ", plus those of the services and establishments of the French State listed by DILA’s Référentiel and SIG’s Observatoire, plus those of State agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the Quality page. The figure limited to the domains under ",
+            ", plus those of the offices and bodies of the French state listed by DILA’s Référentiel and SIG’s Observatoire, plus those of state agencies and of public higher education institutions (list of the Ministry of Higher Education). Their number for the day is on the Data quality page. The figure limited to the domains under ",
             { valeur: ".gouv.fr" },
             " is published alongside.",
           ],
@@ -994,18 +989,18 @@ export const methode: PageDeTexte = soignee({
               "SecNumCloud: does the company have at least one qualified offering? This does not mean that the site uses it.",
             ],
             ["The CDN placed in front of the site, recognised by an alias or by its network."],
-            ["The domain’s email, outside the headline figure."],
+            ["The domain’s email, which does not count in the figure on the home page."],
           ],
         },
       ],
     },
     {
-      titre: "The confidence levels",
+      titre: "The levels of proof",
       blocs: [
         {
           liste: [
             [
-              "Confirmed: for each layer, at least two independent sources agree. Every day, all the domains in the ‘State’ scope are submitted again to a European control resolver (Quad9). The other sites get a second opinion from another public resolver (Cloudflare): a name is ‘confirmed’ as soon as both resolvers see the same companies. A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
+              "Confirmed: for each layer, at least two independent sources agree. Every day, all French government domains are measured a second time by a European control resolver (Quad9). The other sites get a second opinion from another public resolver (Cloudflare): a name is “confirmed” as soon as both resolvers see the same companies. A name whose answer comes from Quad9 itself (the fallback, below) has no such second opinion that day.",
             ],
             [
               "Independent: two sources that come neither from the same issuer nor from the same database. To say who owns a company, it and its group count only once, and at least one source must come from outside: an authority’s decision, another group’s accounts, or an official register that itself establishes the ownership. What the company declares there does not count.",
@@ -1018,7 +1013,7 @@ export const methode: PageDeTexte = soignee({
               "Parent company not found: the company that serves the site is known, but its parent company was not found after a search. The company’s country is shown, with the date of the search when it is known; the site is never placed in the category of that company’s headquarters, and this share is counted apart from “undetermined”. If the company’s own headquarters is itself outside the European Union, the site is counted as outside the EU.",
             ],
             [
-              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A silent web name is counted apart, outside the denominator of the headline figure; a silent server does not count in the verdict of its layer, and a domain none of whose servers answered is counted apart in that layer’s figure.",
+              "Does not answer: a name, a name server or a mail server that did not answer that day is never “undetermined”. A web name that does not answer is counted apart, outside the total on which the home page’s figure is based. A server that does not answer does not weigh on the result of its layer. A domain none of whose servers answered is counted apart in that layer.",
             ],
           ],
         },
@@ -1031,7 +1026,7 @@ export const methode: PageDeTexte = soignee({
           liste: [
             ["A change is published only after two successive collections that agree."],
             [
-              "On a day when a list or the method changes, the journal keeps only certain moves: the website, its name servers or its email changed both network and company, and the new answer was seen two days running.",
+              "On a day when a list or the method changes, the log keeps only certain moves: the website, its name servers or its email changed both network and company, and the new answer was seen two days running.",
             ],
             [
               "If a collection changes more than 2% of the classifications, nothing is published, and the previous day’s state stays displayed.",
@@ -1039,7 +1034,7 @@ export const methode: PageDeTexte = soignee({
             ["Witness domains, whose behaviour is known, are checked at each collection."],
             ["Beyond 2% of domains whose failure the control resolver does not confirm, nothing is published."],
             [
-              "When the collection’s resolver does not answer for a domain, the collection asks Quad9, a public resolver, the same questions before counting the domain as failed: its answer is kept and says its path (“quad9”, on the record and in the open data, instead of “knot-local”, the collection’s own resolver). A “the name does not exist” answer from Quad9 is never kept (it blocks some domains that way). The collection stops only if 15% of the domains still fail after this fallback. The fallback is limited: at most 800 are asked to Quad9 per half of the collection, and it is suspended for ten minutes when ten domains in a row get no answer; beyond that, a failing domain is counted as failed at once.",
+              "When the collection’s resolver does not answer for a domain, the collection asks Quad9, a public resolver, the same questions before counting the domain as failed: its answer is kept and says its path (“quad9”, on the site’s profile and in the open data, instead of “knot-local”, the collection’s own resolver). A “the name does not exist” answer from Quad9 is never kept (it blocks some domains that way). The collection stops only if 15% of the domains still fail after this fallback. The fallback is limited: at most 800 are asked to Quad9 per half of the collection, and it is suspended for ten minutes when ten domains in a row get no answer; beyond that, a failing domain is counted as failed at once.",
             ],
             [
               "The measurement is polite: a user agent that identifies itself, no request to the measured sites, and a limited rate. The aim is never to exceed 10 queries per second to any one server. A wider limit is published: never more than 15 queries in one second to any one server, and at most one second above 10 (or 0.1% of the seconds, if that is more). Every day, the collection’s overruns, the resolver’s own queries included (its DNSSEC validation, for example), are published in the open data, then examined.",
@@ -1057,7 +1052,7 @@ export const methode: PageDeTexte = soignee({
             { valeur: "Resolve-DnsName -Name www.impots.gouv.fr -Server 9.9.9.9" },
             ". On macOS or Linux: ",
             { valeur: "dig www.impots.gouv.fr @9.9.9.9" },
-            ". Each X-ray gives, in expert mode, the commands for each of its layers.",
+            ". Each hosting profile gives, in expert mode, the commands for each of its layers.",
           ],
         },
       ],
@@ -1066,19 +1061,16 @@ export const methode: PageDeTexte = soignee({
       blocs: [{ paragraphe: ["Version of the method: 0.6."] }],
     },
   ],
-  sources: [
-    ["The detailed method, in Sovermap’s public repository."],
-  ],
+  sources: [["The detailed method, in Sovermap’s public repository."]],
   // The page's last change (its texts; method 0.5, of 08/12/2026).
-  revision: REVISION_C5,
+  revision: REVISION,
 });
 
 export const confidentialite: PageDeTexte = soignee({
   chemin: "/en/confidentialite",
   datee: true,
   avis: versionFrancaise("/confidentialite"),
-  court: NOMS_COURTS.en["/confidentialite"],
-  titre: "Privacy",
+  titre: NOMS_COURTS.en["/confidentialite"],
   description:
     "What Sovermap knows about its visitors: no cookie or tracker of its own; its host’s logs; the messages written to it; your rights.",
   chapo:
@@ -1221,17 +1213,16 @@ export const confidentialite: PageDeTexte = soignee({
   // 30/11/2026: as the French: what Vercel's documents say of the logs. 01/12/2026: as the
   // French: the publisher named on the legal notice, Brevo. 03/12/2026: rule 0.7 (the firewall's settings and the plan's
   // budget leave the page).
-  revision: REVISION_C7,
+  revision: REVISION_LEGALE,
 });
 
 export const sources: PageDeTexte = soignee({
   chemin: "/en/sources",
-  court: NOMS_COURTS.en["/sources"],
-  titre: "Sources and attributions",
+  titre: NOMS_COURTS.en["/sources"],
   description:
-    "Sovermap’s sources: their public register, its decisions, the day’s downloads and the attributions, with the actual date of each file.",
+    "Where Sovermap’s data comes from: the public register of its sources, their licences, the day’s downloads and the attributions.",
   chapo:
-    "Sovermap publishes only what its sources allow it to republish. Each has its entry in a public register, before any use.",
+    "Each source has its entry in a public register, before any use. Sovermap publishes only what its sources allow it to republish.",
   sections: [
     {
       titre: "The register",
@@ -1269,7 +1260,7 @@ export const sources: PageDeTexte = soignee({
     ["Sovermap’s register of sources: its rules and its possible decisions."],
     ["The licences of the site’s dependencies and fonts."],
   ],
-  revision: REVISION_C5,
+  revision: REVISION,
 });
 
 /**
@@ -1285,8 +1276,7 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
     chemin: "/en/mentions-legales",
     datee: true,
     avis: versionFrancaise("/mentions-legales"),
-    court: NOMS_COURTS.en["/mentions-legales"],
-    titre: "Legal notice",
+    titre: NOMS_COURTS.en["/mentions-legales"],
     description:
       "Sovermap’s publisher, its host, its other services and the right of reply, under Article 1-1 of the loi pour la confiance dans l’économie numérique.",
     chapo: "Who publishes Sovermap, who hosts it, and how to write to the site.",
@@ -1350,10 +1340,12 @@ export function mentionsLegalesAvec(nom: string | null): PageDeTexte {
       [
         "Loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique, Article 1-1 (I, II and III), version in force, on Légifrance; décret n° 2007-1527 du 24 octobre 2007 (online right of reply).",
       ],
-      ["Vercel, privacy policy (updated on 1 June 2026), terms (updated on 19 October 2026) and copyright policy page (vercel.com/legal/dmca-policy)."],
+      [
+        "Vercel, privacy policy (updated on 1 June 2026), terms (updated on 19 October 2026) and copyright policy page (vercel.com/legal/dmca-policy).",
+      ],
       ["Brevo: its legal notice and its general terms and conditions (version of 1 October 2025)."],
     ],
-    revision: REVISION_C7,
+    revision: REVISION_LEGALE,
     horsIndex: true,
   });
 }
@@ -1367,10 +1359,9 @@ export const mentionsLegales: PageDeTexte = mentionsLegalesAvec(null);
  */
 export const planDuSite: PageDeTexte = soignee({
   chemin: "/en/plan-du-site",
-  court: NOMS_COURTS.en["/plan-du-site"],
-  titre: "Site map",
+  titre: NOMS_COURTS.en["/plan-du-site"],
   description:
-    "All of Sovermap’s pages: the data (the Atlas, the ministries, the companies and organisations, the territories, the procedures, the journal), the method and the site.",
+    "All of Sovermap’s pages: the ministries, the companies and public bodies, the territories, the government online services, the data, the method and the site.",
   chapo: "All of Sovermap’s pages, by section.",
   sections: [
     {
@@ -1379,26 +1370,31 @@ export const planDuSite: PageDeTexte = soignee({
         {
           liste: [
             [
-              { lien: "The Atlas", vers: "/en" },
-              ": the share of French government sites that depend on a headquarters outside the European Union, the countries of the headquarters, and the search for a domain.",
+              { lien: "Home", vers: "/en" },
+              ": the share of French government sites that depend on a headquarters outside the European Union, the globe of the headquarters, and the search for a domain.",
             ],
             [
-              { lien: "The ministries", vers: "/en/ministeres" },
-              " and the government services, each with its domains; ",
+              { lien: "Ministries", vers: "/en/ministeres" },
+              ": each ministry and government office with its sites, then the other institutions.",
+            ],
+            [
               { lien: "Compare two ministries", vers: "/en/ministeres/comparer" },
-              ".",
+              ": their sites and their operators, side by side.",
             ],
             [
-              { lien: "The companies and organisations", vers: "/en/societes" },
-              " that host or deliver the measured sites, each with its domains.",
+              { lien: "Companies and public bodies", vers: "/en/societes" },
+              ": those that serve the measured sites, each with its domains.",
             ],
             [
-              { lien: "The territories", vers: "/en/territoires" },
-              ": the regions, the departments, the communes and the groups of communes.",
+              { lien: "Territories", vers: "/en/territoires" },
+              ": the regions, the départements, the communes and the groups of communes.",
             ],
-            [{ lien: "The online procedures", vers: "/en/demarches" }, " and what serves each of them."],
             [
-              "One X-ray in English per domain in the ‘State’ scope, and one page per country of headquarters: the Atlas’s search finds each of these domains, and the pages of the ministries, of the companies and of the countries lead to them; the X-rays of the other measured domains are in French only.",
+              { lien: "Government online services", vers: "/en/demarches" },
+              ": the most used, and who serves each one.",
+            ],
+            [
+              "One hosting profile in English for each French government domain, and one page per country of headquarters. The search finds each of these domains, and the pages of the ministries, companies and countries lead to them. The profiles of the other measured domains are in French only.",
             ],
           ],
         },
@@ -1409,14 +1405,17 @@ export const planDuSite: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            [{ lien: "The method", vers: "/en/methode" }, ", which can be redone by hand."],
-            [{ lien: "What is at stake", vers: "/en/pourquoi-ca-compte" }, "."],
+            [{ lien: "Method", vers: "/en/methode" }, ": how each site is measured, and how to redo the measurement."],
+            [
+              { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
+              ": why the country of the headquarters matters.",
+            ],
             [
               { lien: "Questions and glossary", vers: "/en/questions-frequentes" },
               ": who hosts French government websites, in the day’s figures, and what the words mean.",
             ],
             [
-              { lien: "Sovermap’s own X-ray", vers: "/en/radiographie-de-sovermap" },
+              { lien: "Sovermap’s own hosting profile", vers: "/en/radiographie-de-sovermap" },
               ": the site put through its own measure.",
             ],
           ],
@@ -1428,10 +1427,10 @@ export const planDuSite: PageDeTexte = soignee({
       blocs: [
         {
           liste: [
-            [{ lien: "The open data", vers: "/en/donnees" }, ": the day’s files, their licences and their checksums."],
-            [{ lien: "Quality and freshness", vers: "/en/qualite" }, " of the day’s collection."],
-            [{ lien: "The journal", vers: "/en/journal" }, " of confirmed changes, day by day."],
-            [{ lien: "The sources", vers: "/en/sources" }, ", their licences and their limits."],
+            [{ lien: "Open data", vers: "/en/donnees" }, ": the day’s files, their licences and their checksums."],
+            [{ lien: "Data quality", vers: "/en/qualite" }, ": what the day’s collection measured, and its checks."],
+            [{ lien: "Hosting change log", vers: "/en/journal" }, ": which sites changed hosts, day by day."],
+            [{ lien: "Sources and licences", vers: "/en/sources" }, ": where the data comes from."],
             [{ lien: "Cite Sovermap", vers: "/en/citer" }, ": the reference to write, with the date."],
           ],
         },
@@ -1452,30 +1451,26 @@ export const planDuSite: PageDeTexte = soignee({
     },
   ],
   sources: [["The site’s own pages, arranged as the menu arranges them."]],
-  revision: REVISION_G,
+  revision: REVISION,
 });
 
 /**
- * The frequently asked questions in English: the French ones (lib/i18n/fr-textes.ts), question for
- * question, block for block and segment for segment; the day's figures are « donnee » segments read from the data.
+ * The questions in English: the French ones (lib/i18n/fr-textes.ts), question for question, block for block and segment
+ * for segment; the day's figures and sentences are « donnee » segments read from the data.
  */
 const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Bloc[] }[] = [
   {
-    ancre: "quest-ce-que-sovermap",
-    question: "What is Sovermap?",
+    ancre: "impots",
+    question: "Who hosts the French tax website?",
     blocs: [
+      { paragraphe: [{ donnee: "impots" }] },
       {
         paragraphe: [
-          "Sovermap is a public measuring instrument: every day, through the DNS alone, it records who hosts French government websites and the public domains of the official list, communes included, and shows the company or body, its parent company and the country of their headquarters, each with its level of proof.",
-        ],
-      },
-      {
-        paragraphe: [
-          "It is an independent site, with no connection to the French State. The ",
-          { lien: "About", vers: "/en/a-propos" },
-          " page says what it does and what it does not do; the ",
-          { lien: "method", vers: "/en/methode" },
-          " shows how to redo each measurement by hand.",
+          "That is the measurement of ",
+          { donnee: "jour" },
+          ". ",
+          { lien: "The hosting profile of impots.gouv.fr", vers: "/en/radiographie/impots.gouv.fr" },
+          " shows the source for each step.",
         ],
       },
     ],
@@ -1484,22 +1479,84 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     ancre: "qui-heberge",
     question: "Who hosts French government websites?",
     blocs: [
+      { paragraphe: [{ donnee: "sitesDesMinisteres" }] },
       {
         paragraphe: [
-          "It depends on the site. Each French public website is served by a company or a public body, a host or a content delivery network (CDN) placed in front of it, and it is not the same from one site to the next. Every day Sovermap looks for who serves each measured site, through the DNS only, and writes only what its sources establish: “confirmed” when two independent sources agree, “probable” when only one says so, “undetermined” otherwise.",
+          `An operator is the company, or the public body, that runs the network where the site’s address leads. ${REPONSES_EN.siegeRetenu}`,
         ],
       },
       {
         paragraphe: [
-          "On ",
+          "The next questions count every French government site that answers, which is more. The ",
+          { lien: "Companies and public bodies", vers: "/en/societes" },
+          " page lists every operator of the domains measured. The ",
+          { lien: "Ministries", vers: "/en/ministeres" },
+          " page gives the sites of each ministry.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "etats-unis",
+    question: "Which French government websites depend on an American company?",
+    blocs: [
+      { paragraphe: [{ donnee: "paysEtatsUnis" }] },
+      {
+        paragraphe: [
+          "This count covers both the confirmed results and the probable ones. The page for the ",
+          { lien: "United States", vers: "/en/pays/etats-unis" },
+          " also counts name servers and email, for all public bodies, so its totals are larger. It lists these operators, and the page of each one gives its domains.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "hors-ue",
+    question: "What share of French government websites depends on a company based outside the European Union?",
+    blocs: [
+      {
+        paragraphe: [
+          "At least ",
+          { donnee: "auMoins" },
+          ", on ",
           { donnee: "jour" },
-          ", the headline figure covers ",
+          ". Of the ",
           { donnee: "domaines" },
-          " French government domains whose website answers. ",
-          { lien: "The Atlas", vers: "/en" },
-          " gives that figure and searches for a domain; the page ",
-          { lien: "The companies and organisations", vers: "/en/societes" },
-          " lists those that serve the sites, each with its domains.",
+          " French government sites that answer, that is the share whose operator, or its parent company, is headquartered outside the EU. For each one, every step that leads outside the EU has two independent sources.",
+        ],
+      },
+      {
+        paragraphe: [
+          "For a further ",
+          { donnee: "probable" },
+          ", this is probable: one step has only a single source. For ",
+          { donnee: "mereNonTrouvee" },
+          ", the parent company has not been found. For ",
+          { donnee: "nonDetermine" },
+          ", the measurement is not conclusive. For all the others, ",
+          { donnee: "dansLUnion" },
+          ", the reference headquarters is in the EU, France included.",
+        ],
+      },
+      {
+        paragraphe: [
+          "This figure looks only at the website. The country pages also count name servers and email, so their totals are larger. The ",
+          { lien: "method", vers: "/en/methode" },
+          " gives the full definition.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "hebergeurs-francais",
+    question: "Which French hosts serve French government websites?",
+    blocs: [
+      { paragraphe: [{ donnee: "paysFrance" }] },
+      {
+        paragraphe: [
+          "A French company whose parent company is abroad counts as foreign. The page for ",
+          { lien: "France", vers: "/en/pays/france" },
+          " lists all these operators, each with its domains. Sovermap recommends none of them.",
         ],
       },
     ],
@@ -1510,168 +1567,25 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Sovermap does not say where the servers are: it does not geolocate any address. It gives the country of the headquarters of the company that serves each site, and that of its parent company’s headquarters. A site can therefore be served from France by a company whose headquarters is in another country, and the other way round.",
-        ],
-      },
-      {
-        paragraphe: [
-          "The day’s countries are in the table of ",
-          { lien: "the Atlas", vers: "/en" },
-          ", and each country has its page, including the one for ",
-          { lien: "France", vers: "/en/pays/france" },
-          ".",
+          "Sovermap does not measure that, because it does not locate servers. It gives the country where the operator of each site has its headquarters, and that of its parent company. A foreign company can host a site in France, and a French company can host one abroad. The table on ",
+          { lien: "the home page", vers: "/en" },
+          " shows the countries for the latest day measured.",
         ],
       },
     ],
   },
   {
-    ancre: "hors-ue",
-    question: "What share of French government websites depends on a headquarters outside the European Union?",
+    ancre: "commune",
+    question: "Who owns the company that hosts a French town’s website?",
     blocs: [
       {
         paragraphe: [
-          "On ",
-          { donnee: "jour" },
-          ", at least ",
-          { donnee: "auMoins" },
-          " of the ",
-          { donnee: "domaines" },
-          " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources. Another ",
-          { donnee: "probable" },
-          " are probably in the same case (a single source). For ",
-          { donnee: "mereNonTrouvee" },
-          ", the parent company was not found. For ",
-          { donnee: "nonDetermine" },
-          ", the measurement cannot conclude.",
+          "Start from the ",
+          { lien: "Territories", vers: "/en/territoires" },
+          " page: choose the region, the département, then the commune. Its page lists its sites. The profile of each site, in French, says which operator serves it and who owns that operator.",
         ],
       },
-      {
-        paragraphe: [
-          "These shares are thresholds, not a judgement: a dependency is not a fault. The full definition is in ",
-          { lien: "the method", vers: "/en/methode" },
-          ", and each country of headquarters has its page, for example the one for the ",
-          { lien: "United States", vers: "/en/pays/etats-unis" },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "non-determine",
-    question: "What does “undetermined” mean?",
-    blocs: [
-      {
-        paragraphe: [
-          "A layer is “undetermined” when the sources are missing or contradict each other: Sovermap never guesses, and shows the disagreement. On ",
-          { donnee: "jour" },
-          ", for ",
-          { donnee: "nonDetermine" },
-          " of the domains in the headline figure, the measurement cannot conclude, and for ",
-          { donnee: "mereNonTrouvee" },
-          ", the parent company was not found. It says nothing about the site itself: it is a limit of what can be established from outside. The other words of the measurement are in the ",
-          { lien: "glossary", vers: "/en/questions-frequentes#glossaire" },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "cloud-act",
-    question: "What does the CLOUD Act say about public websites served by an operator whose retained headquarters is in the United States?",
-    blocs: [
-      {
-        paragraphe: [
-          "A United States law provides that the providers subject to United States law disclose, on lawful request, the data they hold, even when it is stored outside the United States (18 U.S.C. § 2713, added by the CLOUD Act of 2018). Sovermap sees neither a site’s data nor how sensitive it is: it therefore never says that a site is subject to it, or at fault.",
-        ],
-      },
-      {
-        paragraphe: [
-          "On ",
-          { donnee: "jour" },
-          ", ",
-          { donnee: "etatsUnis" },
-          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in the United States, whatever the confidence level; the page for the ",
-          { lien: "United States", vers: "/en/pays/etats-unis" },
-          " lists these operators. The texts, cited and dated, are in ",
-          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "secnumcloud",
-    question: "What does SecNumCloud mean for a public website?",
-    blocs: [
-      {
-        paragraphe: [
-          "SecNumCloud is an ANSSI qualification for cloud offerings. It covers a named service, not a company; it attests in particular that the service offers protection against non-European law.",
-        ],
-      },
-      {
-        paragraphe: [
-          "The “Cloud au centre” doctrine (rule R9 of the DINUM) asks for an offering qualified under SecNumCloud for data of particular sensitivity, which Sovermap cannot see. An X-ray has its SecNumCloud layer: that a company has at least one qualified offering does not mean that the site it serves uses it, and today the published data do not link the qualification to the company: the layer says so. The texts are in ",
-          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "cloud-souverain",
-    question: "What is meant by a sovereign cloud?",
-    blocs: [
-      {
-        paragraphe: [
-          "There is no single definition, and Sovermap adopts none: it never says that a hosting is sovereign or is not. Most often, the word means a cloud whose provider is subject to European or French law only, and not to a foreign law that could require it to hand over data.",
-        ],
-      },
-      {
-        paragraphe: [
-          "What Sovermap measures helps to judge it: the country of the headquarters of the company that serves each site, and that of its parent company, with the source of each link. The two preceding questions speak of it: the CLOUD Act and SecNumCloud (ANSSI’s qualification). The texts, cited and dated, are in ",
-          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
-          ".",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "hebergeurs-francais",
-    question: "Which French hosts serve government websites?",
-    blocs: [
-      {
-        paragraphe: [
-          "On ",
-          { donnee: "jour" },
-          ", ",
-          { donnee: "france" },
-          " French government domains have their website, their name servers or their email with an operator whose retained headquarters is in France, whatever the confidence level. The page of ",
-          { lien: "France", vers: "/en/pays/france" },
-          " lists these operators, each with its domains.",
-        ],
-      },
-      {
-        paragraphe: [
-          "The retained headquarters is the farther of the two: the company’s, or its parent company’s. A French company whose parent company is abroad therefore counts as abroad. Sovermap recommends no host.",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "societes",
-    question: "Which companies or public bodies serve French government websites?",
-    blocs: [
-      {
-        paragraphe: [
-          "On ",
-          { donnee: "jour" },
-          ", ",
-          { donnee: "exploitants" },
-          " companies and public bodies serve domains that Sovermap measures, not only French government ones. The page ",
-          { lien: "The companies and organisations", vers: "/en/societes" },
-          " gives, for each, the domains it serves, its chain of ownership and the country of its headquarters. Sovermap does not rank them and does not recommend any.",
-        ],
-      },
+      { paragraphe: [{ donnee: "collectivites" }] },
     ],
   },
   {
@@ -1680,28 +1594,13 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "On ",
-          { donnee: "jour" },
-          ", ",
+          "Each of the ",
           { donnee: "ministeres" },
-          " ministries and government services have their page in ",
-          { lien: "The ministries", vers: "/en/ministeres" },
-          ": for each, its sites, the company or the body that serves each of them, and the country of its headquarters or of its parent company’s. ",
+          " ministries and government offices on ",
+          { lien: "the list", vers: "/en/ministeres" },
+          " has its own page. It gives its sites, the operator of each one and the country of the reference headquarters. The ",
           { lien: "Compare two ministries", vers: "/en/ministeres/comparer" },
-          " sets two side by side.",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "commune",
-    question: "How can I find out who hosts a municipality’s or a department’s website?",
-    blocs: [
-      {
-        paragraphe: [
-          "The page ",
-          { lien: "The territories", vers: "/en/territoires" },
-          " gives, by region, department, commune and group of communes, who serves their sites and the countries of the headquarters.",
+          " page shows two side by side.",
         ],
       },
     ],
@@ -1712,29 +1611,117 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Each domain in the ‘State’ scope has its X-ray in English (the others, in French only). The search of ",
-          { lien: "the Atlas", vers: "/en" },
-          " finds it by the domain’s name, for example ",
+          "Type its name in the search box on ",
+          { lien: "the home page", vers: "/en" },
+          ", for example ",
           { valeur: "impots.gouv.fr" },
-          ". It shows, layer by layer, from the name to the country of the headquarters, the source, the date and the confidence level of each layer, and what you need to redo the measurement by hand. A site that is not on the official list of public-sector domain names, nor in Sovermap’s other open sources, has no X-ray.",
+          ". Every measured domain has its own page, its hosting profile: in English for French government sites, in French only for the others. It says which operator serves the site, who owns that operator, and where both have their headquarters. Each fact comes with its source, its date and its level of proof. A site that is not on the open lists Sovermap uses has no profile.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "cloud-act",
+    question: "What does the CLOUD Act mean for a public website?",
+    blocs: [
+      {
+        paragraphe: [
+          "Under a United States law, providers subject to that country’s law must disclose the data they hold, on lawful request. This applies even to data stored outside the United States (18 U.S.C. § 2713, added by the CLOUD Act of 2018).",
+        ],
+      },
+      {
+        paragraphe: [
+          "What it means for a site therefore depends on the data its operator holds. Sovermap does not see that data, so it does not say which sites are affected. The ",
+          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
+          " page quotes the laws, with their dates.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "secnumcloud",
+    question: "What does SecNumCloud mean for a public website?",
+    blocs: [
+      {
+        paragraphe: [
+          "It is a qualification that ANSSI, the French cybersecurity agency, awards to cloud services. It covers a named service, never a whole company. It attests in particular that the service offers protection against non-European law.",
+        ],
+      },
+      {
+        paragraphe: [
+          "The state’s “Cloud au centre” policy asks for a qualified service for particularly sensitive data. Sovermap does not see that data. A company may have a qualified service that a site it serves does not use. The DNS does not show which service a site uses, so Sovermap links no site to a qualified service. The ",
+          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
+          " page quotes the laws and the policy.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "cloud-souverain",
+    question: "What is a sovereign cloud?",
+    blocs: [
+      {
+        paragraphe: [
+          "There is no single definition, and Sovermap adopts none. Most often, the term means a cloud whose provider is subject to European or French law only. No foreign law could then require it to hand over data.",
+        ],
+      },
+      {
+        paragraphe: [
+          "Sovermap gives facts, each with its source: the country of every operator’s headquarters, and that of its parent company. The ",
+          { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
+          " page quotes the laws and gives their dates.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "non-determine",
+    question: "What does “undetermined” mean?",
+    blocs: [
+      {
+        paragraphe: [
+          "The sources are missing, or contradict each other, and Sovermap never guesses. On ",
+          { donnee: "jour" },
+          ", that was the case for ",
+          { donnee: "nonDetermine" },
+          " of the ",
+          { donnee: "domaines" },
+          " French government sites that answer. For a further ",
+          { donnee: "mereNonTrouvee" },
+          ", the operator is known, but its parent company has not been found. This says nothing about the site itself. It is the limit of what can be established from outside. The ",
+          { lien: "glossary", vers: "/en/questions-frequentes#glossaire" },
+          " explains the other words.",
+        ],
+      },
+    ],
+  },
+  {
+    ancre: "quest-ce-que-sovermap",
+    question: "What is Sovermap?",
+    blocs: [
+      {
+        paragraphe: [
+          "An independent measuring instrument, open to all, with no connection to the French state. Every day, it records who hosts the websites of the state and of other French public bodies, communes included. It shows the operator, its parent company and the country where each has its headquarters, with the level of proof of each fact. The ",
+          { lien: "About", vers: "/en/a-propos" },
+          " page says what it does, and what it does not do.",
         ],
       },
     ],
   },
   {
     ancre: "mesure",
-    question: "How does Sovermap measure, and does it visit the sites?",
+    question: "How does Sovermap measure hosting?",
     blocs: [
       {
         paragraphe: [
-          "Sovermap measures only the DNS, the Internet’s directory: it never visits the measured sites (no page is downloaded, no connection is opened to them) and does not geolocate any address. It then links each network to its company and its country through open registers. For a layer to be “confirmed”, two independent sources must agree.",
+          "Only through the DNS, the internet’s directory. Sovermap never visits the sites it measures, and does not try to locate their servers. Public registers then link each network to its operator, and each operator to its parent company. A fact is “confirmed” when two independent sources give it. It is “probable” when only one does.",
         ],
       },
       {
         paragraphe: [
-          "The ",
+          "Anyone can repeat the measurement by hand, command by command: the ",
           { lien: "method", vers: "/en/methode" },
-          " can be redone by hand, command by command, and the code is public.",
+          " says how. The code is public.",
         ],
       },
     ],
@@ -1745,9 +1732,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "No. Sovermap describes dependencies, sourced and dated: it never says that a site is “compliant” or “non-compliant”, or that a host is “sovereign” or is not. It sees neither a site’s data, nor how sensitive it is, nor the contracts of its publisher: a dependency is not a fault. See ",
+          "No. It describes dependencies, with their sources and their dates. It never says that a site is “compliant” or “non-compliant”, or whether any hosting is “sovereign”. It sees neither a site’s data nor its publisher’s contracts. A dependency is not a fault. The ",
           { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" },
-          ".",
+          " page quotes the laws.",
         ],
       },
     ],
@@ -1758,13 +1745,13 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Those on this page are the figures of the collection of ",
+          "Yes. The measurement is repeated every day, and the figures on this page are those of ",
           { donnee: "jour" },
-          ". The measurement is redone every day, and each day replaces the one before. The page ",
-          { lien: "Quality", vers: "/en/qualite" },
-          " gives the age of each source and the checks that validated the collection, and ",
-          { lien: "the journal", vers: "/en/journal" },
-          " the confirmed changes of hosting.",
+          ". The ",
+          { lien: "Data quality", vers: "/en/qualite" },
+          " page gives the age of each source and the checks passed before publication. The ",
+          { lien: "hosting change log", vers: "/en/journal" },
+          " gives the latest changes in hosting.",
         ],
       },
     ],
@@ -1775,10 +1762,10 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "From the public DNS, which is the open directory of the internet, and from public lists and registers: the official lists of public domains and their attachment, the registers of networks and of companies. Sovermap visits none of the sites it measures. The page ",
+          "From the DNS, the internet’s open directory, then from public lists and registers. The official lists give the domains of public bodies, and the body each one belongs to. The registers give the networks and the companies. The ",
           { lien: "Sources and licences", vers: "/en/sources" },
-          " gives each source and its licence; the page ",
-          { lien: "The method", vers: "/en/methode" },
+          " page names each source and its licence. The ",
+          { lien: "method", vers: "/en/methode" },
           " says how they are used.",
         ],
       },
@@ -1790,11 +1777,11 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Yes: the data can be reused freely (Licence Ouverte 2.0, except the organisation names taken from the RIPE database, which stay under its terms) and the code is under the EUPL 1.2 licence. The page ",
+          "Yes, it can be reused freely, under the Licence Ouverte 2.0. One exception: the organisation names taken from the RIPE database stay under its terms. The code is under the EUPL 1.2 licence. The ",
           { lien: "Open data", vers: "/en/donnees" },
-          " gives the day’s files in CSV and JSON, with their checksums. The page ",
+          " page gives the day’s files in CSV and JSON, with their checksums. The ",
           { lien: "Cite Sovermap", vers: "/en/citer" },
-          " gives the reference to write, for the site, for a figure and for the data.",
+          " page gives the reference to use.",
         ],
       },
     ],
@@ -1805,22 +1792,9 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
     blocs: [
       {
         paragraphe: [
-          "Report it. The page ",
+          "Report it. The ",
           { lien: "Report an error", vers: "/en/corrections" },
-          " says how to do it, what happens next and the right of reply. If the error is confirmed, the data is corrected at the next collection, and the correction is dated.",
-        ],
-      },
-    ],
-  },
-  {
-    ancre: "officiel",
-    question: "Is Sovermap a State website?",
-    blocs: [
-      {
-        paragraphe: [
-          "No. Sovermap is an independent site with no link to the State: it measures public websites from outside, through the DNS, with open sources. See ",
-          { lien: "About", vers: "/en/a-propos" },
-          ".",
+          " page explains how to do it, what happens next and how to use the right of reply. A confirmed error is corrected at the next collection, and the correction is dated.",
         ],
       },
     ],
@@ -1829,21 +1803,12 @@ const QUESTIONS: readonly { ancre: string; question: string; blocs: readonly Blo
 
 export const questionsFrequentes: PageDeTexte = soignee({
   chemin: "/en/questions-frequentes",
-  court: NOMS_COURTS.en["/questions-frequentes"],
-  titre: "Frequently asked questions: who hosts French government websites?",
+  titre: NOMS_COURTS.en["/questions-frequentes"],
   description:
-    "Who hosts French government websites, what share depends on a headquarters outside the EU, what “undetermined” means: the answers, with the day’s figures.",
+    "Who hosts the French tax website? Which government sites depend on an American company? The answers, with the day’s figures, then a glossary.",
   chapo:
-    "The answers to the questions most often asked about the hosting of French public websites. Each figure is the day’s, read from the data, with the page that shows it.",
-  sections: [
-    {
-      titre: "The questions",
-      ancre: "questions",
-      blocs: [{ liste: QUESTIONS.map((q) => [{ lien: q.question, vers: `/en/questions-frequentes#${q.ancre}` }]) }],
-    },
-    ...QUESTIONS.map((q) => ({ titre: q.question, ancre: q.ancre, blocs: q.blocs })),
-    SECTION_GLOSSAIRE,
-  ],
+    "Here are the answers to the questions most often asked about the hosting of French public websites. All figures are for the latest day measured. A glossary follows the answers.",
+  sections: [...QUESTIONS.map((q) => ({ titre: q.question, ancre: q.ancre, blocs: q.blocs })), SECTION_GLOSSAIRE],
   sources: [
     [
       "Sovermap’s published data, state of ",
@@ -1861,7 +1826,7 @@ export const questionsFrequentes: PageDeTexte = soignee({
     ],
     ["For the legal texts: ", { lien: "What is at stake", vers: "/en/pourquoi-ca-compte" }, " and its sources."],
   ],
-  revision: REVISION_C8,
+  revision: REVISION,
 });
 
 /**
@@ -1870,12 +1835,11 @@ export const questionsFrequentes: PageDeTexte = soignee({
  */
 export const citer: PageDeTexte = soignee({
   chemin: "/en/citer",
-  court: NOMS_COURTS.en["/citer"],
-  titre: "Cite the site, its figures and its data",
+  titre: NOMS_COURTS.en["/citer"],
   description:
     "How to cite Sovermap: the reference for the day’s data, the site, a page or a figure, with the licence and the date to give.",
   chapo:
-    "How to cite the site, a figure or the data, with the date to give. Each day replaces the one before: the date matters.",
+    "Always give the date: the data changes every day. Here is the reference to write for the data, the site, a page or a figure.",
   sections: [
     {
       titre: "Cite the day’s data",
@@ -1902,7 +1866,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "The site: Sovermap, “Who hosts the French State?”, ",
+            "The site: Sovermap, “Who hosts the French state?”, ",
             { valeur: "https://sovermap.com" },
             ", then the date you consulted it.",
           ],
@@ -1920,22 +1884,22 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "A figure changes every day: give it with its date and its scope. For example: on ",
+            "Give a figure with its date and what it counts. For example, on ",
             { donnee: "jour" },
-            ", at least ",
-            { donnee: "auMoins" },
-            " of the ",
+            ": ",
             { donnee: "domaines" },
-            " French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union (each link checked against two independent sources).",
+            " French government sites answered. At least ",
+            { donnee: "auMoins" },
+            " of them were served by an operator headquartered outside the European Union, or whose parent company is.",
           ],
         },
         {
           paragraphe: [
-            "“At least” is the confirmed figure: “probable” and “undetermined” are cited separately. The full definition is in ",
-            { lien: "the method", vers: "/en/methode" },
-            ", and the answers to the questions most often asked are in the ",
-            { lien: "frequently asked questions", vers: "/en/questions-frequentes" },
-            ".",
+            "“At least” is the confirmed share: for each of these sites, two independent sources establish every step that leads outside the Union. The “probable” and “undetermined” shares are cited separately. ",
+            { lien: "The method", vers: "/en/methode" },
+            " gives the full definition, and ",
+            { lien: "Questions and glossary", vers: "/en/questions-frequentes" },
+            " answers the most common questions.",
           ],
         },
       ],
@@ -1946,7 +1910,7 @@ export const citer: PageDeTexte = soignee({
       blocs: [
         {
           paragraphe: [
-            "Sovermap gives the country of the headquarters of the company that serves a site, and that of its parent company, never where the servers are. Write “served by a company or a body whose headquarters is in such a country”, not “hosted in such a country”.",
+            "Sovermap gives the country of the operator’s headquarters and that of its parent company’s, never where the servers are. Write “served by a company or a body headquartered in such a country”, not “hosted in such a country”.",
           ],
         },
       ],
@@ -1959,7 +1923,7 @@ export const citer: PageDeTexte = soignee({
           paragraphe: [
             "The file ",
             { valeur: "/llms.txt" },
-            " summarises the site and points to the day’s complete files, which are better taken than reading the pages one by one. The file ",
+            " summarises the site and points to the day’s complete files. It is better to take those than to read the pages one by one. The file ",
             { valeur: "/llms-full.txt" },
             " gathers the site’s main pages into a single text.",
           ],
@@ -1979,7 +1943,7 @@ export const citer: PageDeTexte = soignee({
       ".",
     ],
   ],
-  revision: REVISION_G,
+  revision: REVISION,
 });
 
 /** Every text page, in the order of the site's footer. */

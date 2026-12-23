@@ -21,7 +21,7 @@ import {
   type TerritoireCarte,
   territoiresDeCarte,
 } from "@/lib/donnees/carte-territoires";
-import { pourcentEntier, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
+import { pourcentDesSites, SEUIL_PEU_DE_DOMAINES } from "@/lib/donnees/territoires-parts";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
 import { CARTE_CADRE, CARTE_TERRITOIRES } from "@/lib/i18n/navigateur-territoires";
@@ -180,7 +180,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
     const domaines = t.commun.domaines(x.total, nombre(x.total));
     if (x.classe === "aucune") return t.commun.chiffreSansPart(x.nom, domaines);
     if (x.classe === "peu") return t.commun.chiffrePeu(x.nom, domaines);
-    return t.commun.chiffre(x.nom, domaines, formats(langue).pourcent(pourcentEntier(x) ?? 0, 0));
+    return t.commun.chiffre(x.nom, domaines, formats(langue).pourcent(pourcentDesSites(x) ?? 0, 1));
   };
   /** A région of one département (an overseas one) is chosen as that département: there is nothing between the two. */
   const uniqueDep = (region: string | null): TerritoireCarte | undefined => {
@@ -788,7 +788,7 @@ export function CarteDescenteClient({ langue, lignes, depart, communes: communes
           {t.commun.domaines(x.total, nombre(x.total))}
           {x.classe === "peu" || x.classe === "aucune"
             ? ""
-            : ` · ${formats(langue).pourcent(pourcentEntier(x) ?? 0, 0)}`}
+            : ` · ${formats(langue).pourcent(pourcentDesSites(x) ?? 0, 1)}`}
         </span>
       </button>
     </li>

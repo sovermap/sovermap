@@ -19,22 +19,22 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   thales: [
     "société cotée, société mère du groupe ; contrôlée de concert par TSA, que l'État détient en entier, et par Dassault Aviation ; les lignes « secteur public » (TSA et l'État en direct) et « Dassault Aviation » totalisent 53,19 % du capital et 66,26 % des droits de vote au 31/12/2025 (somme calculée ; document d'enregistrement universel 2025)",
-    "listed company, parent company of the group; jointly controlled by TSA, which the French State wholly owns, and by Dassault Aviation; the “public sector” lines (TSA and the French State directly) and “Dassault Aviation” together total 53.19% of the capital and 66.26% of the voting rights at 31 December 2025 (calculated sum; 2025 universal registration document)",
+    "listed company, parent company of the group; jointly controlled by TSA, which the French state wholly owns, and by Dassault Aviation; the “public sector” lines (TSA and the French state directly) and “Dassault Aviation” together total 53.19% of the capital and 66.26% of the voting rights at 31 December 2025 (calculated sum; 2025 universal registration document)",
   ],
   "radware-ltd": [
     "société cotée (Nasdaq) qu'aucune société, aucun État ni aucune personne ne détient ni ne contrôle, seul ou avec d'autres, d'après son rapport annuel 2025 ; premier actionnaire à 9,73 %",
-    "listed company (Nasdaq) that no company, State or person holds or controls, alone or with others, according to its 2025 annual report; largest shareholder at 9.73%",
+    "listed company (Nasdaq) that no company, state or person holds or controls, alone or with others, according to its 2025 annual report; largest shareholder at 9.73%",
   ],
   dinum: [
     "administration centrale de l'État, rattachée au Premier ministre",
-    "central administration of the French State, attached to the Prime Minister",
+    "central administration of the French state, attached to the Prime Minister",
   ],
-  mae: ["administration centrale de l'État", "central administration of the French State"],
+  mae: ["administration centrale de l'État", "central administration of the French state"],
   "ovh-groupe": [
     "société cotée, contrôlée par une famille (membres et sociétés de détention) : 81,33 % du capital et des droits de vote d'après l'avis de l'AMF 225C2113 du 12/12/2025",
     "listed company, controlled by a family (members and holding companies): 81.33% of the capital and of the voting rights according to AMF notice 225C2113 of 12 December 2025",
   ],
-  renater: ["groupement d'intérêt public, opérateur de l'État", "public interest group, operator of the French State"],
+  renater: ["groupement d'intérêt public, opérateur de l'État", "public consortium (GIP) working for the French state"],
   // Added on 11/12/2026.
   ozinvest: [
     "Des personnes physiques, dirigeants du groupe Ozitem, selon un fonds qui les a accompagnés",
@@ -70,7 +70,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
     "société cotée ; au 30/06/2026, aucun actionnaire n'a plus de 10,7 % des droits de vote (Bpifrance), et aucun pacte ni action de concert n'est mentionné (rapport financier semestriel 2026)",
     "listed company; at 30 June 2026, no shareholder holds more than 10.7% of the voting rights (Bpifrance), and no shareholders’ agreement or concerted action is mentioned (2026 half-year financial report)",
   ],
-  "france-travail": ["établissement public de l'État", "public body of the French State"],
+  "france-travail": ["établissement public de l'État", "public body of the French state"],
   antemeta: [
     "société indépendante, selon elle ; actionnaires non publiés",
     "independent company, by its own account; shareholders not published",
@@ -263,15 +263,15 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   cnaf: ["établissement public national à caractère administratif", "national public body of an administrative nature"],
   "red-es": [
     "entité publique d'entreprise (entidad pública empresarial), rattachée à un ministère de l'État espagnol, d'après sa politique de qualité du 28/10/2025",
-    "public business entity (entidad pública empresarial), attached to a ministry of the Spanish State, according to its quality policy of 28 October 2025",
+    "public business entity (entidad pública empresarial), attached to a ministry of the Spanish state, according to its quality policy of 28 October 2025",
   ],
   "telia-company-ab": [
     "société cotée, sans actionnaire majoritaire : l'État suédois en est le premier actionnaire, avec 41,06 % du capital au 31/12/2025 (rapport annuel 2025 de la société)",
-    "listed company, with no majority shareholder: the Swedish State is its largest shareholder, with 41.06% of the capital at 31 December 2025 (the company’s 2025 annual report)",
+    "listed company, with no majority shareholder: the Swedish state is its largest shareholder, with 41.06% of the capital at 31 December 2025 (the company’s 2025 annual report)",
   ],
   "swisscom-ag": [
     "Confédération suisse (État), majoritaire : 50,95 % du capital au 31/12/2025, d'après le rapport annuel de Swisscom",
-    "Swiss Confederation (State), majority holder: 50.95% of the capital at 31 December 2025, according to Swisscom’s annual report",
+    "Swiss Confederation (the Swiss state), majority holder: 50.95% of the capital at 31 December 2025, according to Swisscom’s annual report",
   ],
   "lumen-technologies-inc": [
     "société cotée, capital dispersé : aucun actionnaire n'a la majorité (procuration de 2026 : trois actionnaires au-delà de 5 %, à 13,3 %, 10,6 % et 5,3 %)",
@@ -279,7 +279,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "ntt-corp": [
     "société cotée, sans actionnaire majoritaire : l'État japonais, par le ministre des Finances, en est le premier actionnaire, avec 35,83 % des actions en circulation (hors actions propres) et des droits de vote, et le rapport dit qu'il peut y exercer une influence considérable (rapport de valeurs mobilières du 41e exercice, clos le 31/03/2026)",
-    "listed company, with no majority shareholder: the Japanese State, through the Minister of Finance, is its largest shareholder, with 35.83% of the shares outstanding (excluding treasury shares) and of the voting rights, and the report says it can exercise considerable influence over it (securities report for the 41st fiscal year, ended 31 March 2026)",
+    "listed company, with no majority shareholder: the Japanese state, through the Minister of Finance, is its largest shareholder, with 35.83% of the shares outstanding (excluding treasury shares) and of the voting rights, and the report says it can exercise considerable influence over it (securities report for the 41st fiscal year, ended 31 March 2026)",
   ],
   lumii: [
     "institut scientifique de l'Université de Lettonie, personne publique dérivée, d'après la page de l'Université",
@@ -287,7 +287,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   vnpt: [
     "entreprise d'État (« State-Owned Enterprise », d'après la présentation du groupe de novembre 2025) : l'État vietnamien est au sommet, sa part n'est pas chiffrée",
-    "State-owned enterprise (“State-Owned Enterprise”, according to the group’s November 2025 presentation): the Vietnamese State is at the top, its share is not quantified",
+    "State-owned enterprise (“State-Owned Enterprise”, according to the group’s November 2025 presentation): the Vietnamese state is at the top, its share is not quantified",
   ],
   "opt-polynesie-francaise": [
     "établissement public à caractère industriel et commercial (EPIC) de la Polynésie française, collectivité d'outre-mer de la République française ; entité tête du groupe d'après son rapport d'activité 2023",
@@ -344,7 +344,7 @@ const DETAIL: Readonly<Record<string, readonly [string, string]>> = {
   ],
   edizione: ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
   "groupe-isa": ["personnes physiques, selon GLEIF", "individuals, according to GLEIF"],
-  mipih: ["groupement d'intérêt public", "public interest group"],
+  mipih: ["groupement d'intérêt public", "public consortium (GIP)"],
   "block-inc": ["aucune société ne la consolide, selon GLEIF", "no company consolidates it, according to GLEIF"],
   "squarespace-inc": [
     "fonds conseillés par Permira (société de gestion) depuis 2024, selon Squarespace",

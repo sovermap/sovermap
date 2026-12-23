@@ -28,7 +28,7 @@ const motsDe = (langue: Langue) => (langue === "en" ? anglais : francais);
 export async function PageDonnees({ langue }: PropsPage) {
   if (!sitePublic()) notFound();
   const t = motsDe(langue);
-  const { date } = formats(langue);
+  const { dateDite } = formats(langue);
   const etat = await lecteur.etat();
   if (etat.statut === "porte fermée" || etat.statut === "absent") notFound();
   if (etat.statut !== "ok") indisponible();
@@ -52,7 +52,7 @@ export async function PageDonnees({ langue }: PropsPage) {
       <p className="chapo">{t.chapo}</p>
       <section className="texte-section" aria-labelledby="donnees-fichiers">
         <h2 id="donnees-fichiers">{t.fichiers}</h2>
-        <p>{t.fichiersDate(date(d.date))}</p>
+        <p>{t.fichiersDate(dateDite(d.date))}</p>
         {/* The reference to cite, word for word the one of etat.json (pipeline/citer.ts), once the day is published; in
             French on an English page, marked as such (WCAG 3.1.2). */}
         {d.citer === null ? null : (
@@ -88,7 +88,6 @@ export async function PageDonnees({ langue }: PropsPage) {
       <ListeAttributions
         attributions={attributionsDe(etat.donnees, demarches.statut === "ok" ? demarches : null, langue)}
         langue={langue}
-        francaises={demarches.statut === "ok" ? [demarches.periode] : []}
       />
       <section className="texte-section" aria-labelledby="donnees-verifier">
         <h2 id="donnees-verifier">{t.verifier}</h2>

@@ -1,6 +1,8 @@
 // A small published state for the end-to-end tests of the full site (D.8), written by the collection's own publication
-// code (pipeline/publication.ts: fragments, indexes, figures, checksums), so that it always has the real format: three
-// made-up domains under .example (RFC 2606), documentation AS numbers (RFC 5398), no person, no network.
+// code (pipeline/publication.ts: fragments, indexes, figures, checksums), so that it always has the real format:
+// made-up domains under .example (RFC 2606), documentation AS numbers (RFC 5398), no person, no network. Two domains are
+// named after real sites, since only a site of the list that people look for has a page in the engines' index
+// (lib/a-l-index.ts): what is said of them here is made up like the rest, and never published.
 //   npx tsx scripts/donnees-essai.ts <dossier>
 // The site reads it instead of GitHub when SOVERMAP_DONNEES_LOCALES names that folder (lib/donnees/lecture.ts; never on
 // Vercel).
@@ -86,6 +88,8 @@ const etat: Etat = {
     ["service.example", domaine("service.example", "État", [MINISTERE])],
     ["nuage.example", domaine("nuage.example", "État", [MINISTERE])],
     ["relais.gouv.fr", domaine("relais.gouv.fr", "État", [MINISTERE, MINISTERE_2])],
+    ["impots.gouv.fr", domaine("impots.gouv.fr", "État", [])],
+    ["senat.fr", domaine("senat.fr", "État", [])],
     ["mairie.example", domaine("mairie.example", "hors État", [])],
     ["bouclier.example", domaine("bouclier.example", "hors État", [])],
     ["panne.example", domaine("panne.example", "hors État", [])],
@@ -96,6 +100,8 @@ const etat: Etat = {
     ["www.nuage.example", nom("www.nuage.example", "nuage.example", "cdn-us", "diffusé par", "hors d'Europe")],
     // The Imperva case (rule C2-4): served by an American subsidiary of a French group, « hors d'Europe » by its seat.
     ["www.relais.gouv.fr", nom("www.relais.gouv.fr", "relais.gouv.fr", "relais-us", "hébergé par", "hors d'Europe")],
+    ["www.impots.gouv.fr", nom("www.impots.gouv.fr", "impots.gouv.fr", "hebergeur-fr", "hébergé par", "France")],
+    ["www.senat.fr", nom("www.senat.fr", "senat.fr", "hebergeur-fr", "hébergé par", "France")],
     ["www.mairie.example", nom("www.mairie.example", "mairie.example", null, "hébergé par", "non déterminé")],
     // A company outside Europe whose parent is unknown: « hors d'Europe » whatever that parent, but no retained seat.
     [
@@ -306,9 +312,12 @@ const domainesDe = (communes: { domaines: DomaineEssai[] }[], groupements: { dom
   ...communes.flatMap((c) => c.domaines),
   ...groupements.flatMap((g) => g.domaines),
 ];
-const territoireEssai = (domaines: DomaineEssai[]) => ({
+/** `sites`: how many of them the made-up host serves, alone at the head; none when it is not given. */
+const premierEssai = (sites: number) => ({ premier: { exploitant: "hebergeur-fr", sites } });
+const territoireEssai = (domaines: DomaineEssai[], sites?: number) => ({
   domaines: domaines.length,
   repartition: repartitionDe(domaines),
+  ...(sites === undefined ? {} : premierEssai(sites)),
 });
 const domainesDu35 = domainesDe(communesDu35, groupementsDu35);
 const domainesDu56 = domainesDe(communesDu56);
@@ -318,12 +327,13 @@ if (!fichiers.has("index/territoires.json")) {
   fichiers.set(
     "index/territoires.json",
     `${jsonStable({
+      ...premierEssai(15),
       regions: {
         "01": { nom: "Guadeloupe", ...territoireEssai(domainesDu971), conseil: [] },
-        "53": { nom: "Bretagne", ...territoireEssai([...domainesDu35, ...domainesDu56]), conseil: [] },
+        "53": { nom: "Bretagne", ...territoireEssai([...domainesDu35, ...domainesDu56], 15), conseil: [] },
       },
       departements: {
-        "35": { nom: "Ille-et-Vilaine", region: "53", ...territoireEssai(domainesDu35), conseil: [] },
+        "35": { nom: "Ille-et-Vilaine", region: "53", ...territoireEssai(domainesDu35, 14), conseil: [] },
         "56": { nom: "Morbihan", region: "53", ...territoireEssai(domainesDu56), conseil: [] },
         "971": { nom: "Guadeloupe", region: "01", ...territoireEssai(domainesDu971), conseil: [] },
         "977": { nom: "Saint-Barthélemy", region: null, ...territoireEssai(domainesDu977), conseil: [] },

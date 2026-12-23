@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { messageFiltre, reafficher, visibles } from "@/lib/filtre-liste";
 import type { Langue } from "@/lib/i18n/langue";
-import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { LISTES } from "@/lib/i18n/navigateur-listes";
 
 /** True once the page runs in the browser: the server's render, and a browser without JavaScript, see false. */
 const abonner = () => () => undefined;
@@ -23,7 +23,7 @@ export type Tri = { cle: string; libelle: string; sens: "croissant" | "decroissa
  * sort is the order the server wrote. Without JavaScript the table stays as written and the tools say so, keeping their place.
  */
 export function OutilsTableau({ corps, tris, langue }: { corps: string; tris: readonly Tri[]; langue: Langue }) {
-  const t = NAVIGATEUR[langue].outilsTableau;
+  const t = LISTES[langue].outilsTableau;
   const id = useId();
   const pret = useSyncExternalStore(abonner, enNavigateur, surLeServeur);
   const [actif, setActif] = useState(tris[0]?.cle ?? "");

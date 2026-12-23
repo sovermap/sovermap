@@ -1,7 +1,8 @@
 // The formats of numbers, dates and times for the site (DESIGN.md § 6), in each language. In French: a narrow no-break
 // space between thousands, before « % » and before a unit, so that a value is never cut in the middle; a decimal comma;
-// dates as 21/11/2026 (the UTC day). In English (plan K): a comma between thousands and a decimal point (1,435; 7.0%),
-// a no-break space before a unit, dates as 21 November 2026, never cut. Times in UTC, for raw values only.
+// dates as 21/11/2026 in a table and as 21 novembre 2026 in a sentence (the UTC day). In English (plan K): a comma between
+// thousands and a decimal point (1,435; 7.0%), a no-break space before a unit, dates as 21 November 2026, never cut.
+// Times in UTC.
 import type { Langue } from "./langue";
 
 /** The narrow no-break space (U+202F) and the no-break space (U+00A0). */
@@ -51,6 +52,38 @@ export function heureUtc(iso: string): string {
   const d = jour(iso);
   return d === null ? "" : `${deux(d.getUTCHours())}:${deux(d.getUTCMinutes())}`;
 }
+
+const MOIS_FR = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+] as const;
+
+/** The day as a French sentence says it: « 21 novembre 2026 », « 1er janvier 2027 », never cut. */
+export function dateFrDite(iso: string): string {
+  const d = jour(iso);
+  if (d === null) return "";
+  const quantieme = d.getUTCDate();
+  return `${quantieme === 1 ? "1er" : quantieme}${INSECABLE}${MOIS_FR[d.getUTCMonth()] ?? ""}${INSECABLE}${d.getUTCFullYear()}`;
+}
+
+/** An ISO time as a French sentence says it: « 11 h 04 » (UTC), never cut. */
+export function heureFrDite(iso: string): string {
+  const d = jour(iso);
+  return d === null ? "" : `${d.getUTCHours()}${INSECABLE}h${INSECABLE}${deux(d.getUTCMinutes())}`;
+}
+
+const CHIFFRES_FR = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"] as const;
+const CHIFFRES_EN = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"] as const;
 
 /** 101827 → « 101,827 »; 0.054 with 3 decimals → « 0.054 ». */
 export function nombreEn(n: number, decimales = 0): string {
@@ -107,12 +140,34 @@ export type Formats = {
   date: (iso: string) => string;
   /** For a narrow column: the same day, in less room. */
   dateCourte: (iso: string) => string;
-  heureUtc: (iso: string) => string;
+  /** In a sentence that holds no larger number: in words up to nine (« deux », « two »), else as `nombre` writes it. */
+  nombreDit: (n: number) => string;
+  /** In a sentence: the day in full words, and the hour (« 21 novembre 2026 », « 11 h 04 »; « 21 November 2026 », « 11:04 »). */
+  dateDite: (iso: string) => string;
+  heureDite: (iso: string) => string;
 };
 
 const FORMATS: Readonly<Record<Langue, Formats>> = {
-  fr: { nombre, pourcent, minutes, date: dateFr, dateCourte: dateFr, heureUtc },
-  en: { nombre: nombreEn, pourcent: pourcentEn, minutes: minutesEn, date: dateEn, dateCourte: dateEnCourte, heureUtc },
+  fr: {
+    nombre,
+    nombreDit: (n) => CHIFFRES_FR[n] ?? nombre(n),
+    pourcent,
+    minutes,
+    date: dateFr,
+    dateCourte: dateFr,
+    dateDite: dateFrDite,
+    heureDite: heureFrDite,
+  },
+  en: {
+    nombre: nombreEn,
+    nombreDit: (n) => CHIFFRES_EN[n] ?? nombreEn(n),
+    pourcent: pourcentEn,
+    minutes: minutesEn,
+    date: dateEn,
+    dateCourte: dateEnCourte,
+    dateDite: dateEn,
+    heureDite: heureUtc,
+  },
 };
 
 /** The formats of a language: the French ones above, or the English ones. */

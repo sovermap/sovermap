@@ -28,7 +28,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "cloudflare-inc": ["Contrôlée par ses fondateurs.", "Controlled by its founders."],
   thales: [
     "Société cotée, contrôlée par l’État et Dassault Aviation.",
-    "Listed company, controlled by the French State and Dassault Aviation.",
+    "Listed company, controlled by the French state and Dassault Aviation.",
   ],
   dinum: [
     "Administration de l’État, rattachée au Premier ministre.",
@@ -36,7 +36,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   mae: ["Administration de l’État.", "French government department."],
   "ovh-groupe": ["Société cotée, contrôlée par une famille.", "Listed company, controlled by a family."],
-  renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public interest group working for the State."],
+  renater: ["Groupement d’intérêt public, opérateur de l’État.", "Public consortium working for the French state."],
   "syndicat-mixte-somme-numerique": SYNDICAT_MIXTE,
   "syndicat-mixte-manche-numerique": SYNDICAT_MIXTE,
   orange: COTEE,
@@ -45,7 +45,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
     "Société cotée : aucun actionnaire n’a plus de 10,7 % des droits de vote.",
     "Listed company: no shareholder holds more than 10.7% of the voting rights.",
   ],
-  "france-travail": ["Établissement public de l’État.", "Public body of the French State."],
+  "france-travail": ["Établissement public de l’État.", "Public body of the French state."],
   antemeta: INDEPENDANTE,
   dri: SALARIES,
   hcl: ["Établissement public de santé.", "Public health institution."],
@@ -129,10 +129,10 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   "proton-foundation": ["Fondation suisse à but non lucratif.", "Swiss non-profit foundation."],
   "sas-lyon-539797936": ["Entreprise familiale, selon son groupe.", "Family business, according to its group."],
   cnaf: NATIONAL,
-  "red-es": ["Organisme public de l’État espagnol.", "Public body of the Spanish State."],
+  "red-es": ["Organisme public de l’État espagnol.", "Public body of the Spanish state."],
   "telia-company-ab": [
     "Société cotée ; l’État suédois est son premier actionnaire (41,06 %).",
-    "Listed company; the Swedish State is its largest shareholder (41.06%).",
+    "Listed company; the Swedish state is its largest shareholder (41.06%).",
   ],
   "swisscom-ag": [
     "Contrôlée par la Confédération suisse (50,95 %).",
@@ -140,7 +140,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   "ntt-corp": [
     "Société cotée ; l’État japonais est son premier actionnaire (35,83 %).",
-    "Listed company; the Japanese State is its largest shareholder (35.83%).",
+    "Listed company; the Japanese state is its largest shareholder (35.83%).",
   ],
   lumii: ["Institut de l’Université de Lettonie.", "Institute of the University of Latvia."],
   vnpt: ["Entreprise de l’État vietnamien.", "Vietnamese state-owned enterprise."],
@@ -232,7 +232,7 @@ const PHRASES: Readonly<Record<string, readonly [string, string]>> = {
   ],
   edizione: PARTICULIERS,
   "groupe-isa": PARTICULIERS,
-  mipih: ["Groupement d’intérêt public.", "Public interest group."],
+  mipih: ["Groupement d’intérêt public.", "Public consortium (GIP)."],
   "block-inc": SANS_MERE,
   "squarespace-inc": [
     "Contrôlée par des fonds conseillés par Permira depuis 2024.",

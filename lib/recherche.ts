@@ -26,7 +26,8 @@ export function comparable(texte: string): string {
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
     .replace(/œ/g, "oe")
-    .replace(/æ/g, "ae");
+    .replace(/æ/g, "ae")
+    .replace(/’/g, "'");
 }
 
 const adresseFrancaise = (e: Entree): string => {

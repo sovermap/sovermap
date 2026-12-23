@@ -44,8 +44,8 @@ try {
       .regle { position: absolute; left: 88px; right: 88px; top: 134px; height: 1px; background: rgba(32,37,44,0.32); box-shadow: 0 1px 0 rgba(255,255,255,0.58); }
       .bloc { position: absolute; left: 88px; top: 196px; width: 720px; }
       .etiquette { margin: 0 0 18px; font: 600 21px Texte; letter-spacing: 0.12em; text-transform: uppercase; color: ${DISCRET}; }
-      h1 { margin: 0; font: 600 ${taille}px/1.08 Titre; letter-spacing: -0.012em; }
-      .phrase { margin: 26px 0 0; width: 660px; font: 500 25px/1.42 Texte; color: ${DISCRET}; }
+      h1 { margin: 0; font: 600 ${taille}px/1.08 Titre; letter-spacing: -0.012em; text-wrap: balance; }
+      .phrase { margin: 26px 0 0; width: 660px; font: 500 25px/1.42 Texte; color: ${DISCRET}; text-wrap: balance; }
       img { position: absolute; right: 88px; top: 165px; width: 270px; height: 270px; }
     </style></head><body>
       <div class="lueur"></div>

@@ -7,12 +7,10 @@ import { llmsTxt } from "@/lib/llms";
 import { CACHE_PLANS } from "@/lib/referencement";
 import { enConstruction, indexingOpen, origineDuSite } from "@/lib/site";
 
-// /llms.txt: with indexing closed, one sentence, made at build time
-// and read from nothing. With indexing open, rendered on demand with the day's headline figure, read from the day's
-// data by the functions the pages use, and shared an hour by the CDN like the sitemaps (D.4). Behind a closed door it
-// answers 404 like any other address (lib/porte.ts). When the day's data cannot be read, the file is served without
-// its figure, never kept (a read again at the next request): an AI that fetches it always gets the day's whole files.
-// Prepared at build from the day's publication, then served by the CDN until the next one.
+// /llms.txt: with indexing closed, one sentence, read from nothing. With indexing open, the day's headline figure and the
+// day's files, read by the functions the pages use. Behind a closed door it answers 404 like any other address
+// (lib/porte.ts). Prepared at build from the day's publication, then served by the CDN until the next one: a build that
+// cannot read the day's data stops, and the file of the day before stays.
 export const dynamic = "force-static";
 
 const CLES = ["jour", "domaines", "auMoins", "probable", "nonDetermine", "mereNonTrouvee"] as const;

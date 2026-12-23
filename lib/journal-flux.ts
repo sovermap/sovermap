@@ -44,7 +44,7 @@ export function fluxAtom(
   societes: IndexSocietes = new Map(),
 ): string {
   const t = dictionnaire(langue).journal;
-  const { date } = formats(langue);
+  const { dateDite } = formats(langue);
   const flux = cheminFlux(langue);
   const tries = [...jours].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, JOURS_DU_FLUX);
   const derniere = tries[0]?.date ?? "1970-01-01";
@@ -53,7 +53,7 @@ export function fluxAtom(
     return [
       "  <entry>",
       `    <id>${adresse}</id>`,
-      `    <title>${echapper(t.titreJour(date(jour.date)))}</title>`,
+      `    <title>${echapper(t.titreJour(dateDite(jour.date)))}</title>`,
       `    <updated>${jour.date}T00:00:00Z</updated>`,
       `    <link rel="alternate" type="text/html" href="${adresse}"/>`,
       `    <summary>${echapper(resume(jour, societes, langue))}</summary>`,

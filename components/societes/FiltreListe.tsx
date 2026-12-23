@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { messageFiltre, reafficher, visibles } from "@/lib/filtre-liste";
 import type { Langue } from "@/lib/i18n/langue";
-import { NAVIGATEUR } from "@/lib/i18n/navigateur";
+import { LISTES } from "@/lib/i18n/navigateur-listes";
 
 /** True once the page runs in the browser: the server's render, and a browser without JavaScript, see false. */
 const abonner = () => () => undefined;
@@ -18,7 +18,7 @@ const surLeServeur = () => false;
  * when the list changes (a view, a page), so that what was typed never stays above another list.
  */
 export function FiltreListe({ liste, langue }: { liste: string; langue: Langue }) {
-  const t = NAVIGATEUR[langue].filtreListe;
+  const t = LISTES[langue].filtreListe;
   const id = useId();
   const pret = useSyncExternalStore(abonner, enNavigateur, surLeServeur);
   const [etat, setEtat] = useState({ texte: "", affiches: 0, total: 0 });

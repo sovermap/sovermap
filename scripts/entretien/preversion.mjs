@@ -12,7 +12,7 @@
 //   node --env-file=.env.local scripts/entretien/preversion.mjs <branch or commit> [fermee|ouverte]
 // The CLI is looked for in SOVERMAP_CLI_VERCEL (its vc.js), else in %LOCALAPPDATA%\sovermap\cli-vercel. Then: the
 // door's list in Edge (npm run porte:navigateur -- --arriere-plan), and the preview deleted once checked
-// (scripts/entretien/supprimer-deploiement.mjs). At most 30 deployments a day (UTC), previews included, 2 of them kept for an emergency.
+// (scripts/entretien/supprimer-deploiement.mjs). At most 15 deployments a day (UTC), previews included, 2 of them kept for an emergency.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -130,7 +130,9 @@ async function principal() {
   const adresse = adresseDeLaSortie(`${deployer.stdout ?? ""}\n${deployer.stderr ?? ""}`);
   if (deployer.status !== 0 || adresse === null) process.exit(1);
   writeFileSync(fichierAdresse, `${adresse}\n`);
-  const r = await api(`/v13/deployments/${encodeURIComponent(new URL(adresse).host)}`);
+  // The connection opened before the build may have closed while it ran: a read that fails is made once more, on a new one.
+  const lireDeploiement = () => api(`/v13/deployments/${encodeURIComponent(new URL(adresse).host)}`);
+  const r = await lireDeploiement().catch(lireDeploiement);
   const j = r.status === 200 ? await r.json() : null;
   const preversion = j !== null && j.projectId === projet.projectId && (j.target ?? null) === null;
   console.log(

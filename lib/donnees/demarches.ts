@@ -2,6 +2,8 @@
 // volume its edition gives), each with the name of its address and what serves it that day. From the day's index
 // (index/demarches.json, checked here, entry by entry). Pure.
 import type { Etat } from "@/pipeline/mesure";
+import type { Langue } from "@/lib/i18n/langue";
+import { typographie } from "@/lib/typographie";
 import { RAISONS, type Raison } from "@/pipeline/types";
 import type { Lecture } from "./lecture";
 import type { Categorie, Niveau } from "./radiographie";
@@ -118,7 +120,7 @@ export function lireIndexDemarches(valeur: unknown): IndexDemarches | null {
     const adresse = hote !== null && domaine !== null;
     demarches.push({
       id,
-      nom: nomDemarche,
+      nom: typographie(nomDemarche),
       perimetre,
       administration: texte(d["administration"], 120),
       volumeTotal: volume(d["volumeTotal"]),
@@ -164,6 +166,19 @@ export function servieDe(mesure: MesureDemarche | null, nomDe: (cle: string) => 
       return jamais;
     }
   }
+}
+
+const mois = (langue: Langue): string[] =>
+  Array.from({ length: 12 }, (_, m) =>
+    new Intl.DateTimeFormat(langue, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, m, 1)),
+  );
+
+/** The edition's period, written in French by its source, as the page says it: « October 2026 » on an English page. */
+export function periodeDite(periode: string, langue: Langue): string {
+  if (langue === "fr") return periode;
+  const francais = mois("fr");
+  const autres = mois(langue);
+  return periode.replace(/\p{L}+/gu, (mot) => autres[francais.indexOf(mot.toLowerCase())] ?? mot);
 }
 
 /**

@@ -4,14 +4,24 @@ import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { Domaines } from "@/components/territoires/Domaines";
 import { TableDeTerritoires } from "@/components/territoires/TableDeTerritoires";
+import { DernierChangement } from "@/components/texte/DernierChangement";
+import { territoireALIndex } from "@/lib/a-l-index";
 import { dansLeFondDeCarte, type LigneDeListe } from "@/lib/donnees/carte-territoires";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { descriptionDuTerritoire, phrasesDuTerritoire } from "@/lib/donnees/phrases";
 import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
-import { fichierDepartementDuJour, indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import {
+  domainesDuTerritoire,
+  fichierDepartementDuJour,
+  indexTerritoiresDuJour,
+  premierDuTerritoire,
+  societesDuJour,
+} from "@/lib/donnees/territoires-lecture";
 import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { chemin } from "@/lib/i18n/langue";
+import { dansLeTerritoire } from "@/lib/i18n/lieux";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
 import { TitrePage } from "@/components/coque/TitrePage";
@@ -47,14 +57,27 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
       .map((x): LigneDeListe => [x.code, x.nom, x.domaines.length]);
   const communes = lignes(fichier.communes);
   const groupements = lignes(fichier.groupements.map((g) => ({ ...g, code: g.siren })));
+  const { repartition, premier } = departement;
+  // With its number: overseas, a région and its département have one name.
+  const nom = t.departement(departement.nom, code);
+  const phrases = phrasesDuTerritoire(
+    dansLeTerritoire("departement", departement, langue),
+    repartition,
+    langue,
+    await premierDuTerritoire(premier),
+  );
+  const siens = new Set(await domainesDuTerritoire([code]));
   return (
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletDepartement(departement.nom), langue),
-        description: t.descriptionDepartement(departement.nom),
+        titre: titreOnglet(t.ongletTerritoire(nom)),
+        description: descriptionDuTerritoire(nom, repartition, langue),
         adresse,
+        horsIndex: !territoireALIndex(langue),
+        seule: true,
       }}
+      traduction={adresse}
       large
     >
       <FilAriane
@@ -68,7 +91,14 @@ export async function PageDepartement({ langue, params }: PropsPageStatique<"cle
         ]}
       />
       <p className="etiquette-capitales">{collectivite ? t.surtitres.collectivite : t.surtitres.departement}</p>
-      <TitrePage mesure={t.titrePage(departement.nom)}>{t.titrePage(departement.nom)}</TitrePage>
+      <TitrePage mesure={t.titrePage(nom)}>{t.titrePage(nom)}</TitrePage>
+      {phrases.length === 0 ? null : (
+        <>
+          <p className="chapo">{phrases.join(" ")}</p>
+          <p className="releve-note">{d.reponses.siegeRetenu}</p>
+        </>
+      )}
+      <DernierChangement duGroupe={(x) => siens.has(x)} societes={await societesDuJour()} langue={langue} />
       {surLaCarte ? (
         <section className="releve" aria-labelledby="departement-carte">
           <h2 id="departement-carte">{d.carteTerritoires.carte.section}</h2>

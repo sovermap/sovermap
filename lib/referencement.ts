@@ -74,23 +74,30 @@ export function indexDesPlans(origine: string): string {
   return `${ENTETE}\n<sitemapindex xmlns="${ESPACE}">\n${lignes.join("\n")}\n</sitemapindex>\n`;
 }
 
-/** A page of a sitemap: its path, and the day of its last confirmed change when the data give it (YYYY-MM-DD). */
-export type AdressePlan = { chemin: string; date?: string };
+/**
+ * A page of a sitemap: its French path, the day of its last confirmed change when the data give it (YYYY-MM-DD), and the
+ * languages it is offered in (both, unless said: lib/a-l-index.ts).
+ */
+export type AdressePlan = { chemin: string; date?: string; langues?: readonly Langue[] };
 
 /** The namespace of the alternates of a page in a sitemap (Google's documentation, « Localized versions »). */
 const ESPACE_XHTML = "http://www.w3.org/1999/xhtml";
 
 /**
- * A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts). Bilingual
- * (plan K): each page in French and in English, both listed, each with the alternates of both and the French one by
- * default (hreflang fr, en and x-default), as the pages themselves name them (components/entete/EnTete.tsx).
+ * A sitemap: the pages by their absolute canonical addresses, 50,000 at most (the route says when it cuts), in each
+ * language they are offered in. A page offered in both is listed twice, each time with the alternates of both and the
+ * French one by default (hreflang fr, en and x-default), as the pages themselves name them
+ * (components/entete/EnTete.tsx); a page offered in one language names no other.
  */
-export function plan(origine: string, adresses: readonly AdressePlan[], bilingue = false): string {
+export function plan(origine: string, adresses: readonly AdressePlan[]): string {
   const absolue = (chemin: string) => echapper(`${origine}${chemin}`);
-  const entrees = adresses.flatMap((a) =>
-    bilingue ? LANGUES.map((langue) => ({ ...a, loc: chemin(langue, a.chemin) })) : [{ ...a, loc: a.chemin }],
-  );
-  const lignes = entrees.slice(0, ADRESSES_PAR_PLAN).map(({ chemin: cheminFr, loc, date }) => {
+  const entrees = adresses
+    .flatMap((a) => {
+      const langues = a.langues ?? LANGUES;
+      return langues.map((langue) => ({ ...a, loc: chemin(langue, a.chemin), bilingue: langues.length > 1 }));
+    })
+    .slice(0, ADRESSES_PAR_PLAN);
+  const lignes = entrees.map(({ chemin: cheminFr, loc, date, bilingue }) => {
     const jour = date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `<lastmod>${date}</lastmod>` : "";
     const alternatives = bilingue
       ? [
@@ -100,7 +107,7 @@ export function plan(origine: string, adresses: readonly AdressePlan[], bilingue
       : "";
     return `<url><loc>${absolue(loc)}</loc>${jour}${alternatives}</url>`;
   });
-  const espaces = bilingue ? `xmlns="${ESPACE}" xmlns:xhtml="${ESPACE_XHTML}"` : `xmlns="${ESPACE}"`;
+  const espaces = `xmlns="${ESPACE}"${entrees.some((e) => e.bilingue) ? ` xmlns:xhtml="${ESPACE_XHTML}"` : ""}`;
   return `${ENTETE}\n<urlset ${espaces}>\n${lignes.join("\n")}\n</urlset>\n`;
 }
 

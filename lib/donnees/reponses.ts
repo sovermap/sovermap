@@ -1,40 +1,59 @@
-// The figures of the day that the pages of answers name (the frequently asked questions, « Citer Sovermap »): never
-// written by hand in a text, always read from the day's published files by the functions that the other pages use,
-// and written in the page's language. Pure: the page reads the files, this module assembles.
+// What the pages of answers say from the day (the frequently asked questions, « Citer Sovermap »): figures, and the first
+// sentences of other pages. Never written by hand in a text, always read from the day's published files by the functions
+// that the other pages use, and written in the page's language. Pure: the page reads the files, this module assembles.
 import type { Chiffres } from "@/lib/donnees/atlas";
-import type { Ministere } from "@/lib/donnees/ministeres";
+import { type DomaineServi, groupesDe, type Ministere } from "@/lib/donnees/ministeres";
 import type { DonneesOuvertes } from "@/lib/donnees/ouvertes";
+import {
+  phrasesDesSites,
+  phrasesDesSitesDeLEtat,
+  phrasesDuSite,
+  phrasesDuTerritoire,
+  type Site,
+} from "@/lib/donnees/phrases";
 import type { IndexSocietes } from "@/lib/donnees/radiographie";
+import type { Repartition } from "@/lib/donnees/territoires";
+import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { donneesOuvertes as donneesOuvertesEn } from "@/lib/i18n/en-donnees";
 import { formats } from "@/lib/i18n/format";
 import { donneesOuvertes as donneesOuvertesFr } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 import type { CleDonnee } from "@/lib/textes";
 
-/** The countries' index of the day (index/pays.json, read by lireIndexPays). */
-type IndexPays = ReadonlyMap<string, { domaines: number; domainesEtat: number }>;
-
-/** The figures a page named, by their keys. */
+/** What a page named, by its keys. */
 export type Reponses = Readonly<Partial<Record<CleDonnee, string>>>;
 
-/** The published file each figure is read from (null: the day's state, etat.json, which every page has read). */
-export const FICHIER_DE: Readonly<Record<CleDonnee, string | null>> = {
-  jour: null,
-  reference: null,
-  domaines: "agregats/chiffres.json",
-  auMoins: "agregats/chiffres.json",
-  probable: "agregats/chiffres.json",
-  nonDetermine: "agregats/chiffres.json",
-  mereNonTrouvee: "agregats/chiffres.json",
-  ministeres: "index/ministeres.json",
-  exploitants: "index/exploitants.json",
-  etatsUnis: "index/pays.json",
-  france: "index/pays.json",
+/** The site whose host is asked for by its name. */
+export const SITE_DES_IMPOTS = "impots.gouv.fr";
+
+const CHIFFRES = "agregats/chiffres.json";
+const MINISTERES = "index/ministeres.json";
+const EXPLOITANTS = "index/exploitants.json";
+
+/**
+ * The published files each key is read from (none: the day's state, etat.json, which every page has read). The records
+ * of the sites it names are read besides (components/pages/Reponses.tsx).
+ */
+export const FICHIERS_DE: Readonly<Record<CleDonnee, readonly string[]>> = {
+  jour: [],
+  reference: [],
+  domaines: [CHIFFRES],
+  auMoins: [CHIFFRES],
+  probable: [CHIFFRES],
+  nonDetermine: [CHIFFRES],
+  mereNonTrouvee: [CHIFFRES],
+  dansLUnion: [CHIFFRES],
+  ministeres: [MINISTERES],
+  impots: [EXPLOITANTS],
+  sitesDesMinisteres: [MINISTERES, EXPLOITANTS],
+  paysEtatsUnis: [EXPLOITANTS],
+  paysFrance: [EXPLOITANTS],
+  collectivites: ["index/territoires.json"],
 };
 
-/** The files a page needs to say the figures it names, each once. */
+/** The files a page needs to say what it names, each once. */
 export function fichiersDe(cles: readonly CleDonnee[]): string[] {
-  return [...new Set(cles.flatMap((c) => FICHIER_DE[c] ?? []))];
+  return [...new Set(cles.flatMap((c) => FICHIERS_DE[c]))];
 }
 
 /** What was read of the day: the state's day and reference, and the files of `fichiersDe`, checked. */
@@ -44,37 +63,78 @@ export type LuDuJour = {
   chiffres?: Chiffres | null;
   ministeres?: readonly Ministere[] | null;
   exploitants?: IndexSocietes | null;
-  pays?: IndexPays | null;
+  /** Every site of the ministries, with the company that serves it. */
+  sites?: readonly DomaineServi[] | null;
+  /** Every site of the State, as the headline figure counts them, with the company that serves it. */
+  sitesDeLEtat?: readonly DomaineServi[] | null;
+  /** The site of the taxes; « non publié » when the day has no record of it. */
+  impots?: Site | "non publié" | null;
+  /** The local authorities' domains of the whole country; « aucune » when the day counts none. */
+  collectivites?: Repartition | "aucune" | null;
 };
 
 /**
- * The figures a page names, as text in a language: the day of the state, the headline figure's three parts and its
- * domains, the number of ministries and of operators, the domains of the « État » perimeter whose seat is in the United
- * States or in France (the same count as the country's page), and the reference to cite the day's files (etat.json's own, word for
- * word, or a sentence that says there is none yet). Null when a file a figure needs is missing or does not read: the
- * page is then an error, never a page cached without its figures.
+ * What a page names, as text in a language: the day of the state, the headline figure's parts and its domains, the number
+ * of ministries, the reference to cite the day's files (etat.json's own, word for word, or a sentence that says there is
+ * none yet), and the first sentences of the pages that hold the whole answer: a site's, the ministries', a country's, the
+ * territories'. Null when a file it needs is missing or does not read: the page is then an error, never a page cached
+ * without its answers.
  */
 export function reponsesDe(langue: Langue, jour: LuDuJour, cles: readonly CleDonnee[]): Reponses | null {
   const f = formats(langue);
+  const d = dictionnaire(langue);
+  const { exploitants, impots, sites, sitesDeLEtat, collectivites } = jour;
   const titre = jour.chiffres?.chiffreTitre;
-  const valeurs: Readonly<Record<CleDonnee, string | null>> = {
-    jour: f.date(jour.date),
+  // No sentence when no site of the State answers: null, never an answer left empty on the page.
+  const pays = (code: string): string | null =>
+    sitesDeLEtat == null || exploitants == null
+      ? null
+      : phrasesDesSitesDeLEtat(code, sitesDeLEtat, exploitants, langue).join(" ") || null;
+  const valeurs: Readonly<Record<CleDonnee, () => string | null>> = {
+    jour: () => f.dateDite(jour.date),
     // A state not published (a trial, a day « en préparation ») gives none: the page says so, in its language.
-    reference: jour.ouvertes.citer ?? (langue === "en" ? donneesOuvertesEn : donneesOuvertesFr).sansReference,
-    domaines: titre === undefined ? null : f.nombre(titre.domaines),
-    auMoins: titre === undefined ? null : f.pourcent(titre.auMoinsPourcent, 1),
-    probable: titre === undefined ? null : f.pourcent(titre.probablePourcent, 1),
-    // The same two parts as on the home page: the parent not found is counted apart from « non déterminé » (method 0.4).
-    nonDetermine: titre === undefined ? null : f.pourcent(titre.nonDeterminePourcent, 1),
-    mereNonTrouvee: titre === undefined ? null : f.pourcent(titre.mereNonTrouveePourcent, 1),
-    ministeres: jour.ministeres == null ? null : f.nombre(jour.ministeres.length),
-    exploitants: jour.exploitants == null ? null : f.nombre(jour.exploitants.size),
-    etatsUnis: jour.pays == null ? null : f.nombre(jour.pays.get("US")?.domainesEtat ?? 0),
-    france: jour.pays == null ? null : f.nombre(jour.pays.get("FR")?.domainesEtat ?? 0),
+    reference: () => jour.ouvertes.citer ?? (langue === "en" ? donneesOuvertesEn : donneesOuvertesFr).sansReference,
+    domaines: () => (titre === undefined ? null : f.nombre(titre.domaines)),
+    auMoins: () => (titre === undefined ? null : f.pourcent(titre.auMoinsPourcent, 1)),
+    probable: () => (titre === undefined ? null : f.pourcent(titre.probablePourcent, 1)),
+    // The same two parts as on the home page: the parent not found is counted apart from « non déterminé ».
+    nonDetermine: () => (titre === undefined ? null : f.pourcent(titre.nonDeterminePourcent, 1)),
+    mereNonTrouvee: () => (titre === undefined ? null : f.pourcent(titre.mereNonTrouveePourcent, 1)),
+    // All the others, France included: what the four parts leave of a hundred, so that the page's shares add up.
+    dansLUnion: () =>
+      titre === undefined
+        ? null
+        : f.pourcent(
+            100 -
+              titre.auMoinsPourcent -
+              titre.probablePourcent -
+              titre.mereNonTrouveePourcent -
+              titre.nonDeterminePourcent,
+            1,
+          ),
+    ministeres: () => (jour.ministeres == null ? null : f.nombre(jour.ministeres.length)),
+    impots: () =>
+      impots == null
+        ? null
+        : impots === "non publié"
+          ? d.reponses.site.sansMesure(SITE_DES_IMPOTS)
+          : phrasesDuSite(impots, langue).join(" "),
+    sitesDesMinisteres: () =>
+      sites == null || exploitants == null
+        ? null
+        : phrasesDesSites(sites, groupesDe(sites, exploitants), langue, "ministeres").join(" "),
+    paysEtatsUnis: () => pays("US"),
+    paysFrance: () => pays("FR"),
+    collectivites: () =>
+      collectivites == null
+        ? null
+        : collectivites === "aucune"
+          ? d.territoires.attenteAnnuaire
+          : phrasesDuTerritoire(null, collectivites, langue).join(" "),
   };
   const reponses: Partial<Record<CleDonnee, string>> = {};
   for (const cle of cles) {
-    const v = valeurs[cle];
+    const v = valeurs[cle]();
     if (v === null) return null;
     reponses[cle] = v;
   }

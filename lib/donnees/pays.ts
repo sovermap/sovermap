@@ -28,6 +28,14 @@ export function paysDuSlug(slug: string, langue: Langue = "fr"): { code: string;
 }
 /** Is the country outside the European Union (the referential of countries)? */
 export const paysHorsUE = (code: string): boolean => HORS_UE.has(code);
+/**
+ * Is a company, or the parent that owns it, headquartered outside the European Union? Its own headquarters is enough,
+ * even when its parent was not found and no headquarters is retained for it.
+ */
+export function siegeHorsUE(s: Pick<SocieteIndex, "categorie" | "pays">): boolean {
+  if (s.categorie === "non déterminé") return paysHorsUE(s.pays);
+  return s.categorie === "Europe hors UE" || s.categorie === "hors d'Europe";
+}
 /** A country's address, from its ISO code, or null. */
 export const slugDuCode = (code: string): string | null => PAR_CODE.get(code)?.slug ?? null;
 

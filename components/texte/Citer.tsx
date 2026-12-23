@@ -26,7 +26,7 @@ export function Citer({
     <section className="releve citer" aria-labelledby="citer-titre">
       <h2 id="citer-titre">{t.titre}</h2>
       <p>
-        {t.modele(titre, formats(langue).date(date))}
+        {t.modele(titre, formats(langue).dateDite(date))}
         <span className="citer-adresse">{adresse}</span>
         {t.fin}
       </p>

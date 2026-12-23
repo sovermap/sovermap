@@ -1,7 +1,7 @@
 // The texts that the components running in the browser show (the globe, the Atlas's panel, the
 // search), in both languages, in a module of their own: the browser gets these three sections alone, never both whole
-// dictionaries (about 74 KB of source). The territories' map has its own module for the same
-// reason: navigateur-territoires.ts. lib/i18n/fr.ts and lib/i18n/en.ts take these sections
+// dictionaries (about 74 KB of source). The territories' map and the tools of the long lists have their own modules for
+// the same reason: navigateur-territoires.ts, navigateur-listes.ts. lib/i18n/fr.ts and lib/i18n/en.ts take these sections
 // from here, in their own place, so that each text keeps one source and tests/i18n-parite.test.ts still compares them.
 import type { Dictionnaire, Langue } from "./langue";
 
@@ -10,10 +10,11 @@ const NBSP = " ";
 export const NAVIGATEUR_FR = {
   globe: {
     titre: "Les fils de la France vers les pays des sièges",
-    honnetete: `Chaque fil va de la France vers le pays où est le siège de la société qui sert des sites de l’État${NBSP}; plus il est épais, plus il y a de domaines.`,
+    honnetete:
+      "Chaque fil va de la France vers un pays où des exploitants de sites de l’État ont leur siège retenu. Plus il est épais, plus il y a de domaines.",
     lireTitre: "Comment lire ce globe",
-    lire: `Si la société et sa maison mère n’ont pas leur siège dans le même pays, on retient le pays du siège le plus éloigné de la France. Le globe montre des pays de sièges, pas l’emplacement des serveurs.`,
-    descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des sociétés. La liste des pays suit.`,
+    lire: `L’exploitant et sa maison mère n’ont pas toujours leur siège dans le même pays. Sovermap retient alors celui qui vient en dernier dans cet ordre${NBSP}: France, reste de l’Union européenne, reste de l’Europe, reste du monde. Le globe montre ces pays, jamais l’emplacement des serveurs.`,
+    descriptionScene: `Globe${NBSP}: des fils partent de la France vers les pays des sièges retenus des exploitants. La liste des pays suit.`,
     etiquettes: "Les pays du globe",
     etiquette: (nom: string, n: string) => `${nom}${NBSP}· ${n}${NBSP}${n === "1" ? "domaine" : "domaines"}`,
     survol: (nom: string, n: string, ue: string) =>
@@ -31,20 +32,21 @@ export const NAVIGATEUR_FR = {
   atlas: {
     auMoins: (pourcent: string) => `Au moins ${pourcent}`,
     definition: (domaines: string) =>
-      `des ${domaines}${NBSP}domaines de l’État dont le site répond sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Chacun de ces liens est vérifié par deux sources indépendantes.`,
+      `des ${domaines}${NBSP}sites de l’État qui répondent sont servis par un exploitant dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Pour chacun, deux sources indépendantes le confirment.`,
     probable: (pourcent: string) => `${pourcent} de plus le sont probablement (une seule source)`,
     mereNonTrouvee: (pourcent: string) => `Maison mère non trouvée${NBSP}: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Non déterminé${NBSP}: ${pourcent}`,
     collecte: (date: string) => `Collecte du ${date}`,
-    sousChiffres: "À côté",
-    gouvFr: (pourcent: string, domaines: string) => `Domaines en .gouv.fr${NBSP}: au moins ${pourcent} de ${domaines}`,
+    sousChiffres: "Autres chiffres",
+    gouvFr: (pourcent: string, domaines: string) =>
+      `Sites en .gouv.fr${NBSP}: au moins ${pourcent} des ${domaines} qui répondent`,
     serveursDeNoms: (pourcent: string, domaines: string) =>
-      `Serveurs de noms${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
+      `Serveurs de noms${NBSP}: au moins ${pourcent} des ${domaines}${NBSP}domaines`,
     messagerie: (pourcent: string, domaines: string) =>
-      `Messagerie${NBSP}: au moins ${pourcent} de ${domaines}${NBSP}domaines`,
+      `Courriel${NBSP}: au moins ${pourcent} des ${domaines}${NBSP}domaines`,
     tableau: "Les pays des sièges, en tableau",
     /** What the table's numbers count, above it: wider than the headline figure, which it must not be read as. */
-    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays, quel que soit le niveau de confiance${NBSP}: un même domaine peut donc compter pour plusieurs pays. Le chiffre du haut est plus étroit${NBSP}: il ne regarde que le site, et seulement ce qui est confirmé.`,
+    tableauBase: `Un domaine compte ici dès que son site, ses serveurs de noms ou son courriel passent par un exploitant de ce pays. Il peut donc compter pour plusieurs pays. Les résultats confirmés et probables sont réunis. Le chiffre du haut est plus strict${NBSP}: il ne compte que les sites, et seulement les résultats confirmés.`,
     colonnes: {
       pays: "Pays du siège",
       domaines: "Domaines de l’État",
@@ -55,8 +57,9 @@ export const NAVIGATEUR_FR = {
     /** What the site shows and does not show (spec EX-25), in short; the whole text is the Method's first section. */
     limites: {
       titre: "Ce que Sovermap montre, et ce qu’il ne montre pas",
-      montre: `Pour chaque site public de la liste, Sovermap montre qui le sert, couche par couche${NBSP}: ses serveurs de noms, ses adresses, son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges, avec la source, la date et le niveau de confiance de chaque couche.`,
-      neMontrePas: `Il ne montre ni où se trouvent les serveurs, ni où sont stockées les données des usagers, ni si un site respecte la loi${NBSP}: une dépendance n’est pas une faute (voir `,
+      montre: `Pour chaque site de la liste, Sovermap montre qui le sert${NBSP}: son réseau, l’exploitant de ce réseau, sa maison mère et les pays de leurs sièges. Il montre aussi ses serveurs de noms et son courriel. Chaque fait a sa source, sa date et son niveau de preuve.`,
+      neMontrePas:
+        "Il ne montre pas où sont les serveurs, ni où sont gardées les données des usagers, ni si un site respecte la loi. Une dépendance n’est pas une faute (voir ",
       lien: "la méthode",
       fin: ").",
     },
@@ -73,27 +76,16 @@ export const NAVIGATEUR_FR = {
       gip: "Groupement d’intérêt public",
       etablissement: "Établissement public",
       securiteSociale: "Organisme de sécurité sociale",
+      constitutionnelle: "Autorité constitutionnelle",
+      syndicatMixte: "Syndicat mixte",
+      intercommunalite: "Intercommunalité",
+      association: "Association",
+      fondation: "Fondation",
+      entrepriseEtat: "Entreprise d’État",
+      institutionUE: "Institution de l’Union européenne",
+      internationale: "Organisation internationale",
     },
     categorieEtat: "Domaine de l’État",
-  },
-  /** The field that narrows the domains of a company's page (F.5). */
-  filtreListe: {
-    libelle: "Chercher dans cette page",
-    aide: `Cherche parmi les domaines de la page affichée, sans rien envoyer${NBSP}: les autres pages de la liste ne sont pas fouillées.`,
-    sansScript: `Cette recherche demande JavaScript${NBSP}: sans lui, tous les domaines de la page restent affichés.`,
-    affiches: (n: number, total: number) =>
-      `${n === 1 ? "1 domaine affiché" : `${n}${NBSP}domaines affichés`} sur${NBSP}${total}`,
-    aucun: (texte: string) => `Aucun domaine ne contient «${NBSP}${texte}${NBSP}» sur cette page.`,
-  },
-  /** The tools of a long table: a search of its rows and a choice of sort. */
-  outilsTableau: {
-    libelle: "Chercher dans le tableau",
-    aide: `Cherche parmi les lignes du tableau, sans rien envoyer${NBSP}: il est tout entier sur cette page.`,
-    sansScript: `Cette recherche et ce tri demandent JavaScript${NBSP}: sans lui, le tableau reste tel qu’il est écrit.`,
-    trier: "Trier par",
-    affiches: (n: number, total: number) =>
-      `${n === 1 ? "1 ligne affichée" : `${n}${NBSP}lignes affichées`} sur${NBSP}${total}`,
-    aucun: (texte: string) => `Aucune ligne ne contient «${NBSP}${texte}${NBSP}».`,
   },
 } as const;
 
@@ -101,11 +93,11 @@ export const NAVIGATEUR_EN = {
   globe: {
     titre: "Threads from France to the countries of headquarters",
     honnetete:
-      "Each thread runs from France to the country where the company that serves French government websites has its headquarters; the thicker it is, the more domains it carries.",
+      "Each thread links France to a country where operators of these sites have their reference headquarters. The thicker, the more domains.",
     lireTitre: "How to read this globe",
-    lire: "When a company and its parent company are headquartered in different countries, the one farther from France is retained. The globe shows countries of headquarters, not the location of servers.",
+    lire: "An operator and its parent company are not always headquartered in the same country. Sovermap then keeps the one that comes last in this order: France, the rest of the European Union, the rest of Europe, the rest of the world. The globe shows these countries, never the location of the servers.",
     descriptionScene:
-      "Globe: threads run from France to the countries of the companies’ retained headquarters. The list of countries follows.",
+      "Globe: threads run from France to the countries of the operators’ reference headquarters. The list of countries follows.",
     etiquettes: "Countries of the globe",
     etiquette: (nom: string, n: string) => `${nom} · ${n} ${n === "1" ? "domain" : "domains"}`,
     survol: (nom: string, n: string, ue: string) => `${nom}: ${n} ${n === "1" ? "domain" : "domains"}, ${ue}`,
@@ -121,18 +113,20 @@ export const NAVIGATEUR_EN = {
   atlas: {
     auMoins: (pourcent: string) => `At least ${pourcent}`,
     definition: (domaines: string) =>
-      `of the ${domaines} French government domains whose website answers are served by a company whose headquarters, or its parent company’s, is outside the European Union. Each of these links is checked against two independent sources.`,
-    probable: (pourcent: string) => `Probably a further ${pourcent} (a single source)`,
+      `of the ${domaines} French government sites that answer are served by an operator headquartered outside the European Union, or whose parent company is. For each, two independent sources confirm it.`,
+    probable: (pourcent: string) => `A further ${pourcent} probably are (a single source)`,
     mereNonTrouvee: (pourcent: string) => `Parent company not found: ${pourcent}`,
     nonDetermine: (pourcent: string) => `Undetermined: ${pourcent}`,
     collecte: (date: string) => `Collection of ${date}`,
-    sousChiffres: "Alongside",
-    gouvFr: (pourcent: string, domaines: string) => `.gouv.fr domains: at least ${pourcent} of ${domaines}`,
-    serveursDeNoms: (pourcent: string, domaines: string) => `Name servers: at least ${pourcent} of ${domaines} domains`,
-    messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of ${domaines} domains`,
+    sousChiffres: "Other figures",
+    gouvFr: (pourcent: string, domaines: string) =>
+      `.gouv.fr sites: at least ${pourcent} of the ${domaines} that answer`,
+    serveursDeNoms: (pourcent: string, domaines: string) =>
+      `Name servers: at least ${pourcent} of the ${domaines} domains`,
+    messagerie: (pourcent: string, domaines: string) => `Email: at least ${pourcent} of the ${domaines} domains`,
     tableau: "Countries of headquarters, as a table",
     tableauBase:
-      "A domain counts here as soon as its site, its name servers or its email go through an operator of that country, whatever the confidence level: the same domain can therefore count for several countries. The figure at the top is narrower: it looks only at the site, and only at what is confirmed.",
+      "A domain counts here as soon as its site, its name servers or its email use an operator of that country. It can therefore count for several countries. Confirmed and probable results are counted together. The figure at the top is stricter: it counts websites only, and confirmed results only.",
     colonnes: {
       pays: "Country of headquarters",
       domaines: "French government domains",
@@ -144,9 +138,9 @@ export const NAVIGATEUR_EN = {
     limites: {
       titre: "What Sovermap shows, and what it does not show",
       montre:
-        "For each public website on the list, Sovermap shows who serves it, layer by layer: its name servers, its addresses, its network, the operator of that network, its parent company and the countries of their headquarters, with the source, the date and the confidence level of each layer.",
+        "For each site on the list, Sovermap shows who serves it: its network, the operator of that network, its parent company and the countries of their headquarters. It also shows its name servers and its email. Each fact has its source, its date and its level of proof.",
       neMontrePas:
-        "It shows neither where the servers are, nor where users’ data is stored, nor whether a site respects the law: a dependency is not a fault (see ",
+        "It does not show where the servers are, where users’ data is kept, or whether a site complies with the law. A dependency is not a fault (see ",
       lien: "the method",
       fin: ").",
     },
@@ -156,36 +150,28 @@ export const NAVIGATEUR_EN = {
     exemple: "impots.gouv.fr, Culture, OVH, United States…",
     erreur: "The search could not load. Try again later.",
     nombre: (n: number) => (n === 0 ? "No results" : n === 1 ? "1 result" : `${n} results`),
-    categories: { d: "Domain", s: "Operator", m: "Ministry or State service", p: "Country of headquarters" },
+    categories: { d: "Domain", s: "Operator", m: "Ministry or government office", p: "Country of headquarters" },
     /** An operator that is a public body: its nature, never “Operator” alone (D.3, correction 1). */
     natures: {
-      administration: "State administration",
-      gip: "Public interest group",
-      etablissement: "Public establishment",
+      administration: "Government body",
+      gip: "Public consortium (GIP)",
+      etablissement: "Public body",
       securiteSociale: "Social security body",
+      constitutionnelle: "Constitutional body",
+      syndicatMixte: "Joint public body",
+      intercommunalite: "Group of communes",
+      association: "Non-profit association",
+      fondation: "Foundation",
+      entrepriseEtat: "State-owned company",
+      institutionUE: "Institution of the European Union",
+      internationale: "International organisation",
     },
     categorieEtat: "French government domain",
-  },
-  /** The field that narrows the domains of a company's page (F.5). */
-  filtreListe: {
-    libelle: "Search this page",
-    aide: "Searches among the domains of the page shown, without sending anything: the other pages of the list are not searched.",
-    sansScript: "This search needs JavaScript: without it, every domain of the page stays shown.",
-    affiches: (n: number, total: number) => `${n === 1 ? "1 domain shown" : `${n} domains shown`} of ${total}`,
-    aucun: (texte: string) => `No domain contains “${texte}” on this page.`,
-  },
-  outilsTableau: {
-    libelle: "Search the table",
-    aide: "Searches among the rows of the table, without sending anything: it is all on this page.",
-    sansScript: "This search and this sort need JavaScript: without it, the table stays as written.",
-    trier: "Sort by",
-    affiches: (n: number, total: number) => `${n === 1 ? "1 row shown" : `${n} rows shown`} of ${total}`,
-    aucun: (texte: string) => `No row contains “${texte}”.`,
   },
 } as const;
 
 /** The browser's sections of a language. */
-export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche" | "filtreListe" | "outilsTableau">;
+export type TextesNavigateur = Pick<Dictionnaire, "globe" | "atlas" | "recherche">;
 
 /** The browser's sections, by language. */
 export const NAVIGATEUR: Readonly<Record<Langue, TextesNavigateur>> = { fr: NAVIGATEUR_FR, en: NAVIGATEUR_EN };

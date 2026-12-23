@@ -1,13 +1,15 @@
 // The open data's words (F.1), apart from the dictionary (lib/i18n/fr.ts): the globe, the atlas and the search take
 // the dictionary to the browser, and these words name the day's files, a sign of data (« donnees-courant ») that the
 // browser's files never carry while the door is closed (scan:build). Only the server reads this module.
+import { COQUE_FR } from "./navigateur-coque";
+
 const NBSP = " ";
 
 /** The open data's page (F.1): the day's files, their licences, the dated sources, how to check a file. */
 export const donneesOuvertes = {
-  titre: "Les données",
-  description: `Les données de Sovermap, librement réutilisables${NBSP}: l’état du jour en CSV et en JSON, avec leur schéma, leurs licences, leurs sources datées et leurs sommes de contrôle.`,
-  chapo: `Tout ce que Sovermap publie se réutilise librement. Voici l’état du jour, en fichiers ouverts.`,
+  titre: COQUE_FR.coque.navigation.donnees,
+  description: `Les données de Sovermap se réutilisent librement${NBSP}: l’état du jour en CSV et en JSON, avec le schéma, les licences et les sommes de contrôle.`,
+  chapo: "Toutes les données de Sovermap se réutilisent librement. Voici l’état du jour, en fichiers ouverts.",
   fichiers: "Les fichiers du jour",
   /** While the data is not published by the project's organization (chantier 3): no link, no account's name. */
   sansLiens: "Les liens de téléchargement ne sont pas disponibles pour le moment.",
@@ -89,7 +91,7 @@ export const donneesOuvertes = {
       "Celles que la licence ou les conditions de chaque source exigent, avec la date de la donnée quand elles la demandent. Aucune ne vaut aval du producteur.",
     courtoisie: "Les attributions de courtoisie",
     courtoisieIntro: "Celles qu’aucune licence n’exige, données par courtoisie.",
-    /** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 » for files or readings of several days. */
+    /** « du 21 novembre 2026 », or both days for files or readings of several days. */
     periode: (debut: string, fin: string) => (debut === fin ? `du ${fin}` : `du ${debut} au ${fin}`),
     dinumArchive: (date: string) =>
       `Source${NBSP}: DINUM / Etalab, liste des noms de domaine des organismes publics, copie archivée du ${date}, https://github.com/etalab/noms-de-domaine-organismes-publics, Licence Ouverte${NBSP}2.0.`,
@@ -115,7 +117,7 @@ export const donneesOuvertes = {
     annuaire: (date: string, copie: string | null) =>
       `Source${NBSP}: Service-Public.gouv.fr / DILA, Annuaire de l’administration, base de données locales, fichier all_latest.tar.bz2 (https://lecomarquage.service-public.gouv.fr/donnees_locales_v4/all_latest.tar.bz2) dans son état du ${date}, repris dans la copie retraitée par la DINUM (Hugging Face, AgentPublic/local-administrations-directory${copie === null ? "" : `, copie du ${copie}`}), Licence Ouverte${NBSP}2.0.`,
     /** Card 52: the official communes, departments and regions. */
-    cog: `Source${NBSP}: Insee, Code officiel géographique au 01/01/2026 (communes, départements, régions), Licence Ouverte.`,
+    cog: `Source${NBSP}: Insee, Code officiel géographique au 1er janvier 2026 (communes, départements, régions), Licence Ouverte.`,
     /** Fiche 10: the nature of a public grouping, read for the companies' referential. */
     banatic: (date: string) =>
       `Source${NBSP}: DGCL, BANATIC (base nationale sur l’intercommunalité), fichier du ${date}, Licence Ouverte${NBSP}2.0${NBSP}: nature de groupements relevée pour le référentiel des sociétés.`,
@@ -144,7 +146,8 @@ export const donneesOuvertes = {
  */
 export const llms = {
   titre: "Sovermap",
-  resume: `Sovermap est un instrument de mesure public${NBSP}: chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et les domaines publics de la liste officielle, communes comprises, et montre la société ou l’organisme, sa maison mère et le pays de leurs sièges, chacun avec son niveau de preuve. Il relie ensuite chaque réseau à sa société et à son pays par des registres ouverts.`,
+  resume:
+    "Sovermap est un instrument de mesure public. Chaque jour, par le DNS seulement, il relève qui héberge les sites de l’État et des autres organismes publics français, communes comprises. Il montre l’exploitant, sa maison mère et le pays de leurs sièges, avec le niveau de preuve de chaque fait. Des registres publics relient chaque réseau à son exploitant, et chaque exploitant à sa maison mère.",
   invitation: `Les données se réutilisent librement (Licence Ouverte${NBSP}2.0, sauf les noms d’organisations tirés de la base du RIPE, soumis à ses conditions). Plutôt que de lire les pages une à une, prenez les fichiers complets du jour${NBSP}: ils contiennent tout ce que montrent les pages, et sont refaits chaque jour.`,
   /** The day's headline figure, written from the day's data (lib/llms.ts): never by hand. */
   chiffres: "Le chiffre du jour",
@@ -156,30 +159,30 @@ export const llms = {
     nonDetermine: string,
     mereNonTrouvee: string,
   ) =>
-    `Le ${jour}${NBSP}: au moins ${auMoins} des ${domaines}${NBSP}domaines de l’État dont le site répond sont servis par une société dont le siège, ou celui de sa maison mère, est hors de l’Union européenne (chaque lien vérifié par deux sources indépendantes). ${probable} de plus le sont probablement (une seule source). Maison mère non trouvée${NBSP}: ${mereNonTrouvee}. Non déterminé${NBSP}: ${nonDetermine}. Le pays du siège, jamais l’emplacement des serveurs.`,
+    `Le ${jour}, au moins ${auMoins} des ${domaines}${NBSP}sites de l’État qui répondent sont servis par un exploitant dont le siège, ou celui de sa maison mère, est hors de l’Union européenne. Pour chacun, deux sources indépendantes établissent chaque étape qui mène hors de l’Union. ${probable} de plus le sont probablement (une seule source). Maison mère non trouvée${NBSP}: ${mereNonTrouvee}. Non déterminé${NBSP}: ${nonDetermine}. C’est le pays du siège, jamais l’emplacement des serveurs.`,
   citer: (reference: string) => `À citer${NBSP}: ${reference}`,
   fichiers: "Les fichiers du jour",
   reference: "La méthode et les sources",
   pages: "Les pages qui répondent",
   liens: {
     methode: ["Méthode", "la méthode, refaisable à la main"],
-    sources: ["Sources", "le registre des sources, avec leurs licences"],
-    donnees: ["Données", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
+    sources: ["Sources et licences", "le registre des sources, avec leurs licences"],
+    donnees: ["Données ouvertes", "les fichiers ouverts, leurs licences et leurs sommes de contrôle"],
     complet: ["Texte complet", "les pages de fond en un seul fichier, en français puis en anglais"],
     code: ["Code", "le code et l’historique des données"],
     anglais: ["English", "les mêmes pages en anglais (les radiographies des sites de l’État seulement)"],
     questions: [
-      "Questions fréquentes",
+      "Questions et glossaire",
       `qui héberge les sites de l’État, quelle part dépend d’un siège hors de l’Union européenne, «${NBSP}non déterminé${NBSP}», CLOUD Act, SecNumCloud, avec les chiffres du jour`,
     ],
     citer: ["Citer Sovermap", "la référence à écrire pour les données, le site, une page ou un chiffre"],
-    atlas: ["L’Atlas", "le chiffre du jour, les pays des sièges et la recherche d’un domaine"],
-    ministeres: ["Les ministères", "les sites de chaque ministère et de chaque service de l’État, et qui les sert"],
+    atlas: ["Accueil", "le chiffre du jour, les pays des sièges et la recherche d’un domaine"],
+    ministeres: ["Ministères", "les sites de chaque ministère et de chaque service de l’État, et qui les sert"],
     societes: [
-      "Les sociétés et organismes",
-      "ceux qui servent les sites mesurés, leur chaîne de propriété, le pays de leur siège",
+      "Sociétés et organismes",
+      "ceux qui servent les sites mesurés, leur maison mère et le pays de leur siège",
     ],
-    territoires: ["Les territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
+    territoires: ["Territoires", "les sites des régions, des départements, des communes et de leurs groupements"],
     enjeux: [
       "Les enjeux",
       "le droit, l’économie et la géopolitique autour de l’hébergement des sites publics, et ce que Sovermap n’en conclut pas",
@@ -193,6 +196,7 @@ export const llms = {
     sources: "Sources",
     marqueJour: "[date de la collecte]",
     marqueNombre: "[nombre du jour]",
+    marquePhrase: "[la réponse du jour, sur la page]",
     marqueReference: "[référence du jour, en tête de /llms.txt]",
   },
 };

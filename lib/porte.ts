@@ -23,6 +23,7 @@ export const LISTE_BLANCHE: readonly string[] = [
   "sitemap\\.xml$",
   // The icons of the waiting page (tab, home screen) and its share image (scripts/design/icones.ts).
   "icon\\.svg$",
+  "icon-96\\.png$",
   "apple-touch-icon\\.png$",
   "partage\\.png$",
   // The licences of the fonts it uses (SIL OFL 1.1), for example manrope-OFL.txt.
@@ -159,6 +160,7 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: "/robots.txt", famille: "robots.txt", attendu: "robots-ferme" },
   { chemin: "/sitemap.xml", famille: "plan du site", attendu: "plan-vide" },
   { chemin: "/icon.svg", famille: "icône de la page d'attente", attendu: "fichier" },
+  { chemin: "/icon-96.png", famille: "icône en PNG, pour Google", attendu: "fichier" },
   { chemin: "/apple-touch-icon.png", famille: "icône d'écran d'accueil", attendu: "fichier" },
   { chemin: "/partage.png", famille: "image de partage de la page d'attente", attendu: "fichier" },
   { chemin: "/licenses/manrope-OFL.txt", famille: "licences des polices", attendu: "fichier" },

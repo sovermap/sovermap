@@ -3,17 +3,26 @@ import { Coque } from "@/components/coque/Coque";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { CarteDescente } from "@/components/territoires/CarteDescente";
 import { CellulePart } from "@/components/territoires/CellulePart";
+import { DernierChangement } from "@/components/texte/DernierChangement";
 import { Lien } from "@/components/texte/Lien";
 import { LienDuSite } from "@/components/texte/LienDuSite";
 import { Valeur } from "@/components/texte/Valeur";
+import { territoireALIndex } from "@/lib/a-l-index";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { domainesDeLEtat } from "@/lib/donnees/perimetre";
+import { descriptionDuTerritoire, phrasesDuTerritoire } from "@/lib/donnees/phrases";
 import { adresseDepartement, adresseRegion, codeDeAdresse } from "@/lib/donnees/territoires";
-import { indexTerritoiresDuJour } from "@/lib/donnees/territoires-lecture";
+import {
+  domainesDuTerritoire,
+  indexTerritoiresDuJour,
+  premierDuTerritoire,
+  societesDuJour,
+} from "@/lib/donnees/territoires-lecture";
 import { partsDe } from "@/lib/donnees/territoires-parts";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin } from "@/lib/i18n/langue";
+import { dansLeTerritoire } from "@/lib/i18n/lieux";
 import { lienRadiographie } from "@/lib/liens";
 import { titreOnglet } from "@/lib/titre-onglet";
 import type { PropsPageStatique } from "./proprietes";
@@ -40,14 +49,24 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
   const departements = [...territoires.departements.values()]
     .filter((x) => x.region === code)
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const phrases = phrasesDuTerritoire(
+    dansLeTerritoire("region", region, langue),
+    region.repartition,
+    langue,
+    await premierDuTerritoire(region.premier),
+  );
+  const siens = new Set([...region.conseil, ...(await domainesDuTerritoire(departements.map((x) => x.code)))]);
   return (
     <Coque
       langue={langue}
       entete={{
-        titre: titreOnglet(t.ongletRegion(region.nom), langue),
-        description: t.descriptionRegion(region.nom),
+        titre: titreOnglet(t.ongletTerritoire(region.nom)),
+        description: descriptionDuTerritoire(region.nom, region.repartition, langue),
         adresse,
+        horsIndex: !territoireALIndex(langue),
+        seule: true,
       }}
+      traduction={adresse}
       large
     >
       <FilAriane
@@ -59,6 +78,13 @@ export async function PageRegion({ langue, params }: PropsPageStatique<"cle">) {
       />
       <p className="etiquette-capitales">{t.surtitres.region}</p>
       <TitrePage mesure={t.titrePage(region.nom)}>{t.titrePage(region.nom)}</TitrePage>
+      {phrases.length === 0 ? null : (
+        <>
+          <p className="chapo">{phrases.join(" ")}</p>
+          <p className="releve-note">{d.reponses.siegeRetenu}</p>
+        </>
+      )}
+      <DernierChangement duGroupe={(x) => siens.has(x)} societes={await societesDuJour()} langue={langue} />
       <section className="releve" aria-labelledby="region-carte">
         <h2 id="region-carte">{d.carteTerritoires.carte.section}</h2>
         <CarteDescente langue={langue} index={territoires} parts={parts} depart={{ region: code, dep: null }} />

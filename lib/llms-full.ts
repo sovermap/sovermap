@@ -11,7 +11,7 @@ import type { Langue } from "@/lib/i18n/langue";
 import { pagesDeTexte } from "@/lib/i18n/pages-de-texte";
 import { DEPOT, llmsTxt } from "@/lib/llms";
 import { CHEMINS_SANS_IA } from "@/lib/robots-ia";
-import type { Bloc, Segment } from "@/lib/textes";
+import { type Bloc, PHRASES_DU_JOUR, type Segment } from "@/lib/textes";
 
 /** The text pages of the file, in its order (the French address of each; the English page has the same). */
 const PAGES = ["/a-propos", "/methode", "/pourquoi-ca-compte", "/questions-frequentes", "/citer"] as const;
@@ -41,7 +41,9 @@ function segment(s: Segment, origine: string, langue: Langue): string {
     ? complet.marqueJour
     : s.donnee === "reference"
       ? complet.marqueReference
-      : complet.marqueNombre;
+      : PHRASES_DU_JOUR.has(s.donnee)
+        ? complet.marquePhrase
+        : complet.marqueNombre;
 }
 
 function phrase(segments: readonly Segment[], origine: string, langue: Langue): string {

@@ -7,10 +7,10 @@ import type { Langue } from "@/lib/i18n/langue";
 /** The day's sources (F.1): each source by its name, with the date of its file and what that date means. */
 export function SourcesDuJour({ donnees, langue }: { donnees: DonneesOuvertes; langue: Langue }) {
   const t = langue === "en" ? anglais : francais;
-  const { date } = formats(langue);
+  const { dateDite } = formats(langue);
   const noms: Readonly<Record<string, string>> = t.nomsDesSources;
   const ligne = (s: SourceDatee): string => {
-    const jour = s.date === null ? t.sansDate : date(s.date);
+    const jour = s.date === null ? t.sansDate : dateDite(s.date);
     switch (s.etat) {
       case "du jour":
         return t.source.duJour(jour);

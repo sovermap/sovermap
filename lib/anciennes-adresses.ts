@@ -2,7 +2,7 @@
 // languages, to the section of the page that took its place. Only behind an open door: a closed door answers the
 // waiting page's 404 at every address, so no redirect may tell that a page ever existed (lib/porte.ts). next.config.ts
 // imports this module: no "@/" alias here.
-import { adresseAller, adresseComparer } from "./comparer-adresse";
+import { adresseAller } from "./comparer-adresse";
 import { chemin, LANGUES, type Langue } from "./i18n/langue";
 import { sitePublic } from "./site";
 

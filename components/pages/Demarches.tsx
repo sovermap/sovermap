@@ -3,16 +3,18 @@ import { Coque } from "@/components/coque/Coque";
 import { TitrePage } from "@/components/coque/TitrePage";
 import { FilAriane } from "@/components/coque/FilAriane";
 import { OutilsTableau } from "@/components/societes/OutilsTableau";
-import { AvecValeurFrancaise, langueDesDonnees } from "@/components/texte/Francais";
+import { langueDesDonnees } from "@/components/texte/Francais";
 import { Lien } from "@/components/texte/Lien";
 import { Valeur } from "@/components/texte/Valeur";
-import { type DemarcheServie, lireIndexDemarches, servieDe } from "@/lib/donnees/demarches";
+import { type DemarcheServie, lireIndexDemarches, periodeDite, servieDe } from "@/lib/donnees/demarches";
 import { indisponible } from "@/lib/donnees/indisponible";
 import { lecteur } from "@/lib/donnees/lecture";
+import { phrasesDesDemarches } from "@/lib/donnees/phrases";
 import { type IndexSocietes, lireIndexSocietes } from "@/lib/donnees/radiographie";
 import { dictionnaire } from "@/lib/i18n/dictionnaire";
 import { formats } from "@/lib/i18n/format";
 import { chemin, type Langue } from "@/lib/i18n/langue";
+import { nomAffiche } from "@/lib/i18n/noms";
 import { titreDePage } from "@/lib/referencement";
 import { sitePublic } from "@/lib/site";
 import type { PropsPage } from "./proprietes";
@@ -58,7 +60,7 @@ function Servie({ d, societes, langue }: { d: DemarcheServie; societes: IndexSoc
                   {nom === null ? (
                     mots.radiographie.mere.nomNonPublie
                   ) : (
-                    <Lien href={chemin(langue, `/societes/${cle}`)}>{nom}</Lien>
+                    <Lien href={chemin(langue, `/societes/${cle}`)}>{nomAffiche(nom, langue)}</Lien>
                   )}
                 </span>
               ))}
@@ -92,6 +94,7 @@ export async function PageDemarches({ langue }: PropsPage) {
   const luSocietes = etat.statut === "ok" ? await lecteur.fichier("index/exploitants.json") : etat;
   const societes = luSocietes.statut === "ok" ? lireIndexSocietes(luSocietes.donnees) : null;
   if (index === null || societes === null || etat.statut !== "ok") indisponible();
+  const periode = periodeDite(index.periode, langue);
   return (
     <Coque
       langue={langue}
@@ -107,15 +110,9 @@ export async function PageDemarches({ langue }: PropsPage) {
         miettes={[{ nom: mots.coque.navigation.demarches, chemin: chemin(langue, "/demarches") }]}
       />
       <TitrePage>{t.titre}</TitrePage>
-      <p className="chapo">{t.chapo}</p>
-      {/* The edition's period is the Observatoire's own words (« octobre 2026 »): said in French on an English page. */}
-      <p className="releve-note">
-        <AvecValeurFrancaise
-          langue={langue}
-          phrase={(periode) => t.entete(nombre(index.demarches.length), String(index.edition), periode)}
-          valeur={index.periode}
-        />
-      </p>
+      <p className="chapo">{phrasesDesDemarches(index.demarches, societes, langue).join(" ")}</p>
+      <p className="releve-note">{t.chapo}</p>
+      <p className="releve-note">{t.entete(nombre(index.demarches.length), String(index.edition), periode)}</p>
       {/* The table follows a source's edition (its words, its host names): rather than be clipped by the page's frame,
           it scrolls sideways inside its own, reachable by the keyboard. */}
       <OutilsTableau
@@ -167,13 +164,7 @@ export async function PageDemarches({ langue }: PropsPage) {
           </tbody>
         </table>
       </div>
-      <p className="releve-note">
-        <AvecValeurFrancaise
-          langue={langue}
-          phrase={(periode) => t.source(String(index.edition), periode)}
-          valeur={index.periode}
-        />
-      </p>
+      <p className="releve-note">{t.source(String(index.edition), periode)}</p>
     </Coque>
   );
 }

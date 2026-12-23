@@ -6,6 +6,24 @@ import { lireIndexDomaines } from "./domaines";
 import { lecteur } from "./lecture";
 
 const DEJA_LUS = new WeakMap<object, ReadonlySet<string>>();
+const JOURS_LUS = new WeakMap<object, ReadonlyMap<string, string>>();
+
+/**
+ * The day a domain's Radiographie last changed (the sitemap's own date), or null when the index does not give it. For the
+ * pages prepared at build only: the index of all the domains is read and kept once for all of them.
+ */
+export async function jourDuDomaine(domaine: string): Promise<string | null> {
+  const lu = await lecteur.fichier("index/domaines.json");
+  if (lu.statut !== "ok" || typeof lu.donnees !== "object" || lu.donnees === null) return null;
+  let jours = JOURS_LUS.get(lu.donnees);
+  if (jours === undefined) {
+    jours = new Map(
+      (lireIndexDomaines(lu.donnees) ?? []).flatMap((d) => (d.date === null ? [] : [[d.domaine, d.date]])),
+    );
+    JOURS_LUS.set(lu.donnees, jours);
+  }
+  return jours.get(domaine) ?? null;
+}
 
 /**
  * The day's « État » domains; an empty set when the index is not published (the English pages then lead every domain to

@@ -8,14 +8,12 @@ import { ORIGINE } from "@/lib/site";
 export type Miette = { nom: string; chemin: string; francais?: boolean };
 
 /**
- * The breadcrumb (D.7): visible, from the Atlas to the page, and its structured data (schema.org BreadcrumbList, with
- * absolute addresses from the configured origin). The data are JSON in a script that is never executed, its « < »
- * escaped as Next.js's documentation advises, so that no name can close the script.
+ * The breadcrumb's structured data (schema.org BreadcrumbList, with absolute addresses from the configured origin), as the
+ * text of a script that is never executed: JSON whose « < » can never close the script. With the page's own node
+ * (WebPage) and the day it last changed when the data know it: `modifiee`, never the day of the collection.
  */
-/** The breadcrumb's structured data, as the text of its script: JSON whose « < » can never close the script. */
-export function jsonLdFilAriane(tout: readonly Miette[], origine: string): string {
-  const donnees = {
-    "@context": "https://schema.org",
+export function jsonLdFilAriane(tout: readonly Miette[], origine: string, modifiee: string | null = null): string {
+  const fil = {
     "@type": "BreadcrumbList",
     itemListElement: tout.map((m, i) => ({
       "@type": "ListItem",
@@ -24,11 +22,27 @@ export function jsonLdFilAriane(tout: readonly Miette[], origine: string): strin
       item: `${origine}${m.chemin}`,
     })),
   };
+  const page = { "@type": "WebPage", url: `${origine}${tout.at(-1)?.chemin ?? "/"}`, dateModified: modifiee };
+  const donnees = {
+    "@context": "https://schema.org",
+    ...(modifiee === null ? fil : { "@graph": [page, fil] }),
+  };
   return JSON.stringify(donnees).replace(/</g, "\\u003c");
 }
 
-/** The breadcrumb of a page in `langue`: the home page of that language first, then the page's own crumbs, at their addresses. */
-export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readonly Miette[] }) {
+/**
+ * The breadcrumb of a page in `langue` (D.7): the home page of that language first, then the page's own crumbs, at their
+ * addresses, and its structured data. `modifiee` is the day the page last changed, when the data give it.
+ */
+export function FilAriane({
+  langue,
+  miettes,
+  modifiee = null,
+}: {
+  langue: Langue;
+  miettes: readonly Miette[];
+  modifiee?: string | null;
+}) {
   const t = COQUE[langue].coque;
   const tout: Miette[] = [{ nom: t.navigation.accueil, chemin: chemin(langue, "/") }, ...miettes];
   return (
@@ -52,7 +66,10 @@ export function FilAriane({ langue, miettes }: { langue: Langue; miettes: readon
           );
         })}
       </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdFilAriane(tout, ORIGINE) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdFilAriane(tout, ORIGINE, modifiee) }}
+      />
     </nav>
   );
 }

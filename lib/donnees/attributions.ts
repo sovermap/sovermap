@@ -8,6 +8,7 @@ import { donneesOuvertes as francais } from "@/lib/i18n/fr-donnees";
 import type { Langue } from "@/lib/i18n/langue";
 import pays from "@/referentiels/pays.json";
 import societes from "@/referentiels/societes.json";
+import { periodeDite } from "./demarches";
 import type { EtatPublie } from "./lecture";
 
 export type Attributions = { exigees: string[]; courtoisie: string[] };
@@ -19,13 +20,13 @@ const jour = (v: unknown): string | null =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}(?:$|[T_])/.test(v) ? v.slice(0, 10) : null;
 const presente = (v: string | null): v is string => v !== null;
 
-/** « du 21/11/2026 », or « du 20/11/2026 au 21/11/2026 », from some days, in a language; null without any. */
+/** « du 21 novembre 2026 », or « du 20 novembre 2026 au 21 novembre 2026 », from some days, in a language; null without any. */
 function periode(jours: readonly (string | null)[], langue: Langue): string | null {
   const tries = jours.filter(presente).sort();
   const premier = tries[0];
   const dernier = tries.at(-1);
   if (premier === undefined || dernier === undefined) return null;
-  const { date } = formats(langue);
+  const { dateDite: date } = formats(langue);
   return (langue === "en" ? anglais : francais).attributions.periode(date(premier), date(dernier));
 }
 
@@ -63,7 +64,7 @@ export function attributionsDe(
   langue: Langue = "fr",
 ): Attributions {
   const t = (langue === "en" ? anglais : francais).attributions;
-  const { date } = formats(langue);
+  const { dateDite: date } = formats(langue);
   const versions = objet(etat.brut["versions"]);
   const regles = objet(versions?.["regles"]);
   const telecharges = new Map<string, string>();
@@ -118,7 +119,7 @@ export function attributionsDe(
         : null,
       sig === undefined ? null : t.sig(date(sig)),
       mesr === undefined ? null : t.mesr(date(mesr)),
-      demarches === null ? null : t.observatoire(String(demarches.edition), demarches.periode),
+      demarches === null ? null : t.observatoire(String(demarches.edition), periodeDite(demarches.periode, langue)),
       annuaire === null ? null : t.annuaire(date(annuaire), copieAnnuaire === null ? null : date(copieAnnuaire)),
       territoires === null ? null : t.cog,
       sirene === null ? null : t.sirene(sirene),

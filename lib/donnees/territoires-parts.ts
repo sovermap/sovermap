@@ -1,7 +1,7 @@
-// The share of a territory's domains served from outside the EU (the territories' map, chantier 4): read from the
-// `repartition` that the collection writes into index/territoires.json (lib/donnees/territoires.ts), never counted by the
-// site. The share is a minimum: the domains whose retained seat is not determined, and those whose web name did not
-// answer, are in the total and never in the share. Pure.
+// The share of a territory's sites served from outside the EU (the territories' map): read from the `repartition` that the
+// collection writes into index/territoires.json (lib/donnees/territoires.ts), never counted by the site. The sites whose
+// operator's headquarters is not known, and those whose web name did not answer, are in the total and never in the
+// share: the pages say how many they are. Pure.
 import type { IndexTerritoires, Repartition } from "./territoires";
 
 export const REPARTITION_VIDE: Repartition = {
@@ -13,9 +13,9 @@ export const REPARTITION_VIDE: Repartition = {
   neRepondPas: 0,
 };
 
-/** The share in whole percent, rounded DOWN: « at least X % » never says more than the data show. */
-export const pourcentEntier = (r: Repartition): number | null =>
-  r.total === 0 ? null : Math.floor((100 * r.horsUE) / r.total);
+/** The share in percent, to one decimal and rounded as usual, like the headline figure: 110 of 1,151 make 9.6. */
+export const pourcentDesSites = (r: Repartition): number | null =>
+  r.total === 0 ? null : Math.round((1000 * r.horsUE) / r.total) / 10;
 
 /** Under this number of domains a share says little (a single site moves it by several points): the map says so. */
 export const SEUIL_PEU_DE_DOMAINES = 20;
@@ -24,10 +24,10 @@ export const PALIERS_PART: readonly [number, number, number, number] = [5, 10, 1
 /** « peu »: too few domains to tell a share (hatched); « aucune »: the index does not carry the shares yet (plain). */
 export type Classe = 0 | 1 | 2 | 3 | 4 | "peu" | "aucune";
 
-/** The class of a territory on the scale: « peu » when it has too few domains to say. */
+/** The class of a territory on the scale, from the share as it is written; « peu » when it has too few sites to say. */
 export function classeDe(r: Repartition): Classe {
-  if (r.total < SEUIL_PEU_DE_DOMAINES) return "peu";
-  const pourcent = (100 * r.horsUE) / r.total;
+  const pourcent = pourcentDesSites(r);
+  if (pourcent === null || r.total < SEUIL_PEU_DE_DOMAINES) return "peu";
   if (pourcent >= PALIERS_PART[3]) return 4;
   if (pourcent >= PALIERS_PART[2]) return 3;
   if (pourcent >= PALIERS_PART[1]) return 2;

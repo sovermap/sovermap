@@ -48,6 +48,10 @@ function societeDe(cle: string, societes: IndexSocietes): { nom: string; pays: s
   return { nom: societe.nom, pays: societe.pays, retenu: siegeRetenu(societe.pays, mere?.pays ?? null).pays };
 }
 
+/** The name of an operator that a signature gives by its key; null for a network that no known company runs. */
+export const nomDeLExploitant = (cle: string, societes: IndexSocietes): string | null =>
+  societeDe(cle, societes)?.nom ?? null;
+
 /** A company, or a network, with the country of its seat and, when it counts, its parent's. */
 function exploitant(cle: string, societes: IndexSocietes, langue: Langue): string {
   const t = dictionnaire(langue).journal.phrase;

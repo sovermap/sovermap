@@ -5,7 +5,7 @@ import { chemin, type Langue, LANGUES } from "@/lib/i18n/langue";
 import { ENTETE } from "@/lib/i18n/navigateur-entete";
 import { ORIGINE } from "@/lib/site";
 
-const absolue = (adresse: string) => `${ORIGINE}${adresse === "/" ? "" : adresse}`;
+const absolue = (adresse: string) => `${ORIGINE}${adresse}`;
 
 /** The locale of each language's Open Graph data. */
 const LOCALES: Readonly<Record<Langue, string>> = { fr: "fr_FR", en: "en_GB" };
@@ -47,6 +47,7 @@ export function EnTete({ langue, entete }: { langue: Langue; entete: EnTeteEcrit
           ) : null}
           <meta property="og:title" content={titreEntier} />
           <meta property="og:description" content={description} />
+          <meta property="og:url" content={absolue(chemin(langue, adresse))} />
           <meta property="og:site_name" content="Sovermap" />
           <meta property="og:locale" content={LOCALES[langue]} />
           <meta

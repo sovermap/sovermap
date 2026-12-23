@@ -99,21 +99,23 @@ const REGLES_PAR_MOTIF: readonly string[] = radiographiesPermises([]);
 const REGLE_D_UN_SITE = /^\/\*radiographie\/[a-z0-9_.-]+\$$/;
 
 /**
- * One radiography of the State outside « .gouv.fr », in each language, read in its sitemap (/plans/radiographies.xml):
- * those are open by their name, from the day's index, so only the day's own list can say that they are.
+ * One radiography of the State outside « .gouv.fr », in each language: a site that the sitemap of the radiographies names
+ * (/plans/radiographies.xml, which offers them in French only). Those are open by their name, from the day's index, so
+ * only the day's own list can say that they are; the English one is open too, for its « noindex » to be read.
  */
 function fichesHorsGouv(plan: string): string[] {
-  const adresses = [...plan.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].flatMap((m) => m[1] ?? []);
-  return CHEMINS_SANS_ENTRAINEMENT.flatMap(
-    (debut) => adresses.find((a) => a.startsWith(debut) && !a.endsWith(".gouv.fr")) ?? [],
+  const domaines = [...plan.matchAll(/<loc>https?:\/\/[^/]+\/radiographie\/([^/<]+)<\/loc>/g)].flatMap(
+    (m) => m[1] ?? [],
   );
+  const domaine = domaines.find((d) => !d.endsWith(".gouv.fr"));
+  return domaine === undefined ? [] : CHEMINS_SANS_ENTRAINEMENT.map((debut) => `${debut}${domaine}`);
 }
 
 /**
  * What a robots.txt, indexing open, gets wrong against the policy of the site (lib/robots-ia.ts), group by group: each
  * named robot, and the « * » group, is kept out of each of its paths, and of nothing else, and is allowed nothing but the
  * radiographies of the State where the policy says so; no search engine is kept out of a page that an index may hold.
- * `plan`: the sitemap of the State's radiographies. A file written without the day's list of the State's sites
+ * `plan`: the sitemap of the radiographies. A file written without the day's list of the State's sites
  * (app/robots.ts), which closes no radiography, is a gap too. In French, each message once.
  */
 export function ecartsRobots(texte: string, plan: string): string[] {
@@ -151,8 +153,7 @@ export function ecartsRobots(texte: string, plan: string): string[] {
   }
   if (groupes.some((g) => g.regles.includes("Disallow: /"))) ecarts.push("robots.txt interdit encore tout");
   const fiches = fichesHorsGouv(plan);
-  if (fiches.length < CHEMINS_SANS_ENTRAINEMENT.length)
-    ecarts.push("/plans/radiographies.xml ne donne pas de fiche de l'État hors .gouv.fr dans les deux langues");
+  if (fiches.length === 0) ecarts.push("/plans/radiographies.xml ne donne aucune fiche de l'État hors .gouv.fr");
   const peutLire = lecteurDeRobots(texte);
   for (const moteur of MOTEURS) {
     for (const page of [...PAGES_A_L_INDEX, ...fiches])
