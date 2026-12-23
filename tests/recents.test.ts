@@ -2,14 +2,7 @@
 // last day a domain came to an operator of a group or left them all. Made-up names (RFC 2606), no network.
 import { describe, expect, it } from "vitest";
 import type { Changement, Jour } from "@/lib/donnees/journal";
-import type { ExploitantVu, Radiographie } from "@/lib/donnees/radiographie";
-import {
-  changeDExploitant,
-  dernierChangement,
-  dernierMouvement,
-  type Signatures,
-  tientEncore,
-} from "@/lib/donnees/recents";
+import { changeDExploitant, dernierChangement, dernierMouvement, type Signatures } from "@/lib/donnees/recents";
 
 /** A change of one layer, from operators to operators, as the collection signs them. */
 const change = (domaine: string, avant: string, apres: string, couche: Changement["couche"] = "adresses") => ({
@@ -31,19 +24,65 @@ const JOURS = [
   jour("2026-12-04", change("d.example", "", "alpha")),
 ];
 
+const signature = (operateurs: string) => `France|false|${operateurs}|`;
+/** The day's own record of a domain: the operators of its site, of its name servers and of its email. */
+const record = (web: string, ns = "autre", courriel = "autre"): Signatures => ({
+  adresses: signature(web),
+  serveursDeNoms: signature(ns),
+  messagerie: signature(courriel),
+});
+const AUJOURDHUI = new Map([
+  ["a.example", record("beta")],
+  ["b.example", record("gamma")],
+  ["c.example", record("beta")],
+  ["d.example", record("alpha")],
+]);
+
 describe("the last change of a group of domains", () => {
+  const de = (jours: readonly Jour[], duJour: ReadonlyMap<string, Signatures>, ...domaines: string[]) =>
+    dernierChangement(jours, duJour, (domaine) => domaines.includes(domaine));
+
   it("is the latest day that holds one, with those of the group only", () => {
-    expect(dernierChangement(JOURS, (c) => c.domaine === "a.example")).toEqual({
+    expect(de(JOURS, AUJOURDHUI, "a.example")).toEqual({
       date: "2026-12-20",
       changements: [change("a.example", "alpha", "beta")],
     });
-    expect(dernierChangement(JOURS, (c) => !["a.example", "b.example"].includes(c.domaine))?.date).toBe("2026-12-12");
-    expect(dernierChangement(JOURS, () => true)?.changements).toHaveLength(2);
+    expect(de(JOURS, AUJOURDHUI, "c.example", "d.example")?.date).toBe("2026-12-12");
+    expect(de(JOURS, AUJOURDHUI, "a.example", "b.example", "c.example")?.changements).toHaveLength(2);
   });
 
-  it("is nothing for a group that no day touches", () => {
-    expect(dernierChangement(JOURS, (c) => c.domaine === "z.example")).toBeNull();
-    expect(dernierChangement([], () => true)).toBeNull();
+  it("is nothing for a group that no day touches, or that no change of operator touches", () => {
+    expect(de(JOURS, AUJOURDHUI, "z.example")).toBeNull();
+    expect(de([], AUJOURDHUI, "a.example")).toBeNull();
+    expect(de(JOURS, AUJOURDHUI, "d.example")).toBeNull();
+  });
+
+  it("is never one that the day's records no longer show: the domain has moved again, and no day noted it", () => {
+    const revenu = new Map([...AUJOURDHUI, ["a.example", record("alpha")] as const]);
+    // The other domain of the same day holds; alone, the one that moved back says nothing, and its older change neither.
+    expect(de(JOURS, revenu, "a.example", "b.example")?.changements).toEqual([change("b.example", "alpha", "gamma")]);
+    expect(de(JOURS, revenu, "a.example")).toBeNull();
+    // Another domain of the group, on an older day, holds.
+    expect(de(JOURS, revenu, "a.example", "c.example")).toEqual({
+      date: "2026-12-12",
+      changements: [change("c.example", "alpha,beta", "beta")],
+    });
+    // One operator more, a record that says nothing, no record at all.
+    for (const web of [signature("beta,gamma"), "nul", "echec"])
+      expect(de(JOURS, new Map([["a.example", { ...record("beta"), adresses: web }]]), "a.example"), web).toBeNull();
+    expect(de(JOURS, new Map(), "a.example")).toBeNull();
+  });
+
+  it("is read layer by layer, a network of no known company included", () => {
+    const jours = [
+      jour(
+        "2026-12-20",
+        change("a.example", "alpha", "beta"),
+        change("a.example", "alpha", "beta,AS64500", "messagerie"),
+      ),
+    ];
+    const duJour = new Map([["a.example", record("gamma", "autre", "AS64500;beta")]]);
+    expect(de(jours, duJour, "a.example")?.changements.map((c) => c.couche)).toEqual(["messagerie"]);
   });
 });
 
@@ -57,41 +96,9 @@ describe("a change of operator", () => {
     expect(changeDExploitant(change("a.example", "alpha", ""))).toBe(false);
     expect(changeDExploitant(change("a.example", "", "alpha"))).toBe(false);
   });
-
-  it("holds on the page of its site as long as the day's record shows the same operators", () => {
-    const vus = (...cles: string[]) => cles.map((cle) => ({ societe: { cle } }) as unknown as ExploitantVu);
-    const jour = (web: ExploitantVu[], ns: ExploitantVu[] = []) =>
-      ({
-        web: { exploitants: web },
-        serveurs: { hotes: [{ exploitants: ns }] },
-        messagerie: { hotes: [] },
-      }) as unknown as Pick<Radiographie, "web" | "serveurs" | "messagerie">;
-    expect(tientEncore(change("a.example", "alpha", "beta"), jour(vus("beta")))).toBe(true);
-    expect(tientEncore(change("a.example", "alpha", "beta"), jour(vus("gamma")))).toBe(false);
-    expect(tientEncore(change("a.example", "alpha", "beta"), jour(vus("beta", "gamma")))).toBe(false);
-    expect(tientEncore(change("a.example", "alpha", "beta", "serveursDeNoms"), jour(vus("alpha"), vus("beta")))).toBe(
-      true,
-    );
-    // A network of no known company is not compared: the record names it otherwise.
-    expect(tientEncore(change("a.example", "alpha", "beta,AS64500"), jour(vus("beta")))).toBe(true);
-    expect(tientEncore(change("a.example", "alpha", "beta"), { ...jour([]), web: null })).toBe(false);
-  });
 });
 
 describe("the last movement of an operator, or of a country's operators", () => {
-  const signature = (operateurs: string) => `France|false|${operateurs}|`;
-  /** The day's own record of a domain: the operators of its site, of its name servers and of its email. */
-  const record = (web: string, ns = "autre", courriel = "autre"): Signatures => ({
-    adresses: signature(web),
-    serveursDeNoms: signature(ns),
-    messagerie: signature(courriel),
-  });
-  const AUJOURDHUI = new Map([
-    ["a.example", record("beta")],
-    ["b.example", record("gamma")],
-    ["c.example", record("beta")],
-    ["d.example", record("alpha")],
-  ]);
   const de = (jours: readonly Jour[], duJour: ReadonlyMap<string, Signatures>, ...cles: string[]) =>
     dernierMouvement(jours, duJour, (cle) => cles.includes(cle));
 

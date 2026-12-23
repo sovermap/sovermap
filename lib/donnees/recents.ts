@@ -2,7 +2,6 @@
 // a territory's domains, and the last day a domain came to a company or left it. Pure: lib/donnees/recents-lecture.ts
 // reads the days.
 import type { Changement, Couche, Jour } from "./journal";
-import type { Radiographie } from "./radiographie";
 
 export type DernierChangement = { date: string; changements: Changement[] };
 export type DernierMouvement = { date: string; arrives: number; partis: number };
@@ -28,28 +27,24 @@ export function changeDExploitant(c: Changement): boolean {
 }
 
 /**
- * Whether the day's record still shows the operators that a change brought. A change enters the journal after two
- * collections: a site that has moved again since would otherwise be told twice, in two ways, on its own page.
+ * The last day with a change of operator among the domains of a group, or of one domain, and the changes of that day:
+ * only those that the day's own signatures (`duJour`) still show. A change enters the journal after two collections, and
+ * a day of new rules notes only what is certain: a domain may have moved again since without a line, and a page would say
+ * « now » of an operator that has left. `jours`, the latest first: of one layer of one domain, only the latest change counts.
  */
-export function tientEncore(c: Changement, r: Pick<Radiographie, "web" | "serveurs" | "messagerie">): boolean {
-  const vus =
-    c.couche === "adresses"
-      ? (r.web?.exploitants ?? [])
-      : (c.couche === "serveursDeNoms" ? r.serveurs : r.messagerie).hotes.flatMap((h) => h.exploitants);
-  const connus = new Set(vus.flatMap((e) => e.societe?.cle ?? []));
-  return memes(
-    operateurs(c.apres).filter((cle) => !/^AS\d+$/.test(cle)),
-    [...connus],
-  );
-}
-
-/** The last day with one of the changes looked for, and those of that day; `jours`, the latest first. */
 export function dernierChangement(
   jours: readonly Jour[],
-  cherche: (c: Changement) => boolean,
+  duJour: ReadonlyMap<string, Signatures>,
+  duGroupe: (domaine: string) => boolean,
 ): DernierChangement | null {
+  const vues = new Set<string>();
   for (const { date, changements } of jours) {
-    const siens = changements.filter(cherche);
+    const siens = changements.filter((c) => {
+      const couche = `${c.domaine} ${c.couche}`;
+      if (!duGroupe(c.domaine) || !changeDExploitant(c) || vues.has(couche)) return false;
+      vues.add(couche);
+      return memes(operateurs(c.apres), operateurs(duJour.get(c.domaine)?.[c.couche] ?? ""));
+    });
     if (siens.length > 0) return { date, changements: siens };
   }
   return null;

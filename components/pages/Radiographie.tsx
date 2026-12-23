@@ -14,7 +14,6 @@ import { lecteur } from "@/lib/donnees/lecture";
 import { lireMinisteres, type Ministere } from "@/lib/donnees/ministeres";
 import { jourDuDomaine } from "@/lib/donnees/perimetre";
 import { descriptionDuSite, phrasesDuSite } from "@/lib/donnees/phrases";
-import { tientEncore } from "@/lib/donnees/recents";
 import {
   lireIndexAs,
   lireIndexMinisteres,
@@ -191,12 +190,7 @@ export async function rendreRadiographie({
       {horsUE ? <p className="marque-fil hors-ue">{dictionnaire(langue).coque.filExploitantHorsUE}</p> : null}
       <p className="chapo">{phrasesDuSite(r, langue).join(" ")}</p>
       {preparee ? (
-        <DernierChangement
-          duGroupe={(x) => x === r.domaine}
-          tient={(c) => tientEncore(c, r)}
-          societes={indexSocietes}
-          langue={langue}
-        />
+        <DernierChangement duGroupe={(x) => x === r.domaine} seul societes={indexSocietes} langue={langue} />
       ) : null}
       <p className="releve-note">
         {t.limites}
