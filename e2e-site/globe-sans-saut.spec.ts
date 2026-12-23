@@ -5,7 +5,7 @@
 // lines taking over from the still image's by themselves, two seconds in, once the globe had swung by a hair; the swing
 // is gone. A second test follows the plates: placed once, with the page's own fonts, before the first image.
 import { expect, test } from "@playwright/test";
-import { telephone } from "./appareil";
+import { ECRAN_A_150, telephone, TELEPHONE_DE_432 } from "./appareil";
 import { lirePng, pixelsDifferents, type Image } from "./png";
 
 /**
@@ -16,9 +16,11 @@ import { lirePng, pixelsDifferents, type Image } from "./png";
 const MARCHE_MAX = 1500;
 
 const TAILLES = [
-  { nom: "1366 × 768", largeur: 1366, hauteur: 768 },
-  { nom: "1920 × 1080", largeur: 1920, hauteur: 1080 },
-  { nom: "téléphone", largeur: 0, hauteur: 0 },
+  { nom: "1366 × 768", tel: false, ecran: { viewport: { width: 1366, height: 768 } } },
+  { nom: "1707 × 800 à 150 %", tel: false, ecran: ECRAN_A_150 },
+  { nom: "1920 × 1080", tel: false, ecran: { viewport: { width: 1920, height: 1080 } } },
+  { nom: "téléphone", tel: true, ecran: {} },
+  { nom: "téléphone de 432 px", tel: true, ecran: TELEPHONE_DE_432 },
 ];
 const PAGES = [
   { langue: "fr", adresse: "/" },
@@ -26,61 +28,74 @@ const PAGES = [
 ];
 
 for (const taille of TAILLES) {
-  for (const { langue, adresse } of PAGES) {
-    test(`globe (${langue}, ${taille.nom}) : aucune image ne change d'un cran à l'autre, cinq secondes au moins sans aucun geste`, async ({
-      page,
-      browserName,
-    }, info) => {
-      test.skip(browserName !== "chromium", "les images viennent du protocole de Chromium");
-      test.skip((taille.largeur === 0) !== telephone(info), "une taille par appareil");
-      test.slow();
-      if (taille.largeur > 0) await page.setViewportSize({ width: taille.largeur, height: taille.hauteur });
-      await page.goto(adresse);
-      const scene = page.locator(".scene");
-      await expect(scene).toHaveAttribute("data-pose", "oui");
-      const cdp = await page.context().newCDPSession(page);
-      const vues: { data: string; t: number }[] = [];
-      cdp.on("Page.screencastFrame", (f) => {
-        vues.push({ data: f.data, t: f.metadata.timestamp ?? 0 });
-        void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-      });
-      await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
-      // However the test ends (a skip included), the recording is stopped.
-      try {
-        await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
-        test.skip(
-          (await scene.getAttribute("data-etat")) === "repli",
-          "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
-        );
-        await page.waitForTimeout(3500);
-      } finally {
-        await cdp.send("Page.stopScreencast").catch(() => {});
-        await cdp.detach().catch(() => {});
-      }
-      // The 3D did take over (the picture is not the still image's any more), and nothing moved it.
-      await expect(scene).toHaveAttribute("data-dessin", "oui");
-      await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
+  test.describe(taille.nom, () => {
+    test.use(taille.ecran);
+    for (const { langue, adresse } of PAGES) {
+      test(`globe (${langue}, ${taille.nom}) : aucune image ne change d'un cran à l'autre, cinq secondes au moins sans aucun geste`, async ({
+        page,
+        browserName,
+      }, info) => {
+        test.skip(browserName !== "chromium", "les images viennent du protocole de Chromium");
+        test.skip(taille.tel !== telephone(info), "une taille par appareil");
+        test.slow();
+        await page.goto(adresse);
+        const scene = page.locator(".scene");
+        await expect(scene).toHaveAttribute("data-pose", "oui");
+        const cdp = await page.context().newCDPSession(page);
+        const vues: { data: string; t: number }[] = [];
+        let jugees = 0;
+        cdp.on("Page.screencastFrame", (f) => {
+          vues.push({ data: f.data, t: f.metadata.timestamp ?? 0 });
+          void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+        });
+        await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
+        // However the test ends (a skip included), the recording is stopped.
+        try {
+          await expect(scene).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+          test.skip(
+            (await scene.getAttribute("data-etat")) === "repli",
+            "WebGL absent dans cet environnement : pas de 3D à regarder (échec de l'environnement, pas du site)",
+          );
+          await page.waitForTimeout(3500);
+          // The globe draws nothing at rest, so the film of a page that does not change may hold one frame. The film was
+          // running to the end all the same: a mark put in the page now has a frame of its own.
+          jugees = vues.length;
+          await page.evaluate(() => {
+            const marque = document.createElement("div");
+            marque.style.cssText = "position:fixed;left:0;top:0;width:40px;height:40px;background:#000;z-index:9999";
+            document.body.append(marque);
+          });
+          await expect.poll(() => vues.length, { message: "le film tournait jusqu'à la fin" }).toBeGreaterThan(jugees);
+        } finally {
+          await cdp.send("Page.stopScreencast").catch(() => {});
+          await cdp.detach().catch(() => {});
+        }
+        // The 3D did take over (the picture is not the still image's any more), and nothing moved it.
+        await expect(scene).toHaveAttribute("data-dessin", "oui");
+        await expect(scene).not.toHaveAttribute("data-mouvement", "oui");
 
-      vues.sort((a, b) => a.t - b.t);
-      expect(vues.length, "des images ont été filmées").toBeGreaterThan(1);
-      // The frames are decoded here, one after the other; two byte-for-byte equal frames are one picture.
-      const pas: number[] = [];
-      let precedente: Image | null = null;
-      let precedentes: Buffer | null = null;
-      for (const v of vues) {
-        const octets = Buffer.from(v.data, "base64");
-        if (precedentes?.equals(octets)) continue;
-        const image = lirePng(octets);
-        if (precedente) pas.push(pixelsDifferents(precedente, image, 6));
-        precedente = image;
-        precedentes = octets;
-      }
-      expect(
-        Math.max(0, ...pas),
-        `pixels qui changent (plus de 6 niveaux sur 255) d'une image à la suivante : ${pas.join(" ")}`,
-      ).toBeLessThanOrEqual(MARCHE_MAX);
-    });
-  }
+        vues.length = jugees;
+        vues.sort((a, b) => a.t - b.t);
+        expect(vues.length, "des images ont été filmées").toBeGreaterThan(0);
+        // The frames are decoded here, one after the other; two byte-for-byte equal frames are one picture.
+        const pas: number[] = [];
+        let precedente: Image | null = null;
+        let precedentes: Buffer | null = null;
+        for (const v of vues) {
+          const octets = Buffer.from(v.data, "base64");
+          if (precedentes?.equals(octets)) continue;
+          const image = lirePng(octets);
+          if (precedente) pas.push(pixelsDifferents(precedente, image, 6));
+          precedente = image;
+          precedentes = octets;
+        }
+        expect(
+          Math.max(0, ...pas),
+          `pixels qui changent (plus de 6 niveaux sur 255) d'une image à la suivante : ${pas.join(" ")}`,
+        ).toBeLessThanOrEqual(MARCHE_MAX);
+      });
+    }
+  });
 }
 
 for (const { langue, adresse } of PAGES) {

@@ -27,7 +27,14 @@ import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, molettePourLaPage, poseDe
 type Props = { fils: Fil[]; origine: Fil; liens: Record<string, string>; poster: PosterGlobe; langue: Langue };
 
 /** Exposed for the measures (scripts/design): frame rate, pixel density, the plates as placed. */
-type Mesure = { fps: number[]; dpr: number; pret: boolean; places?: Place[]; fils?: Point[][]; etat?: () => Etat & { distance: number; aspect: number } };
+type Mesure = {
+  fps: number[];
+  dpr: number;
+  pret: boolean;
+  places?: Place[];
+  fils?: Point[][];
+  etat?: () => Etat & { distance: number; aspect: number };
+};
 declare global {
   interface Window {
     __sovermap3d?: Mesure;

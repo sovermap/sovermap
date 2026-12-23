@@ -144,6 +144,8 @@ function lignesEnPas(lignes: readonly (readonly number[])[], fin: "" | "z" = "")
 /** The map that the globe takes (public/globe/carte.json), read back by lireCarte (components/globe/geo.ts). */
 export function carteDuGlobe(monde: MondeEcrit): CarteEcrite {
   // The specks have a place but no ring: nothing to draw, nothing to point at.
-  const pays = monde.pays.flatMap(({ c, p }): CarteEcrite["pays"] => (p.length === 0 ? [] : [[c, lignesEnPas(p, "z")]]));
+  const pays = monde.pays.flatMap(({ c, p }): CarteEcrite["pays"] =>
+    p.length === 0 ? [] : [[c, lignesEnPas(p, "z")]],
+  );
   return { source: monde.source, pays, cotes: lignesEnPas(monde.cotes), frontieres: lignesEnPas(monde.frontieres) };
 }

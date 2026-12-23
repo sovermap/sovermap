@@ -305,7 +305,12 @@ export const ADRESSES_PORTE: readonly AdressePorte[] = [
   { chemin: CHEMIN_FERME, famille: "cible de la porte", attendu: "introuvable" },
   { chemin: CHEMIN_FERME, famille: "cible de la porte, navigation interne", attendu: "introuvable", entetes: RSC },
   { chemin: "/globe/carte.json", famille: "fichiers publics hors de la page d'attente", attendu: "introuvable" },
-  { chemin: "/globe/carte.json", famille: "fichier public, préchargement", attendu: "introuvable", entetes: PRECHARGEMENT },
+  {
+    chemin: "/globe/carte.json",
+    famille: "fichier public, préchargement",
+    attendu: "introuvable",
+    entetes: PRECHARGEMENT,
+  },
   { chemin: "/_next/image?url=%2Ficon.svg&w=64&q=75", famille: "images optimisées", attendu: "refusee" },
   { chemin: "/ROBOTS.TXT", famille: "liste blanche en capitales", attendu: "introuvable", laisseeParLaRegle: true },
   {

@@ -9,6 +9,5 @@ export const LOGICIELS: readonly Logiciel[] = [
   { nom: "react", version: null, licence: "MIT" },
   { nom: "react-dom", version: null, licence: "MIT" },
   { nom: "server-only", version: null, licence: "MIT" },
-  { nom: "three", version: null, licence: "MIT" },
   { nom: "Knot Resolver (CZ.NIC)", version: "6.5.1-20261201", licence: "GPL" },
 ];

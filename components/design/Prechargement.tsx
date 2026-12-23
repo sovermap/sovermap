@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { preparerLaCarte } from "@/components/territoires/charger-carte";
 import { aPrecharger } from "@/lib/prechargement";
+import { preparerLaPage } from "./preparer";
 
 // The pages prepared at build are loaded ahead at the intent of a link (lib/prechargement.ts): a mouse that comes over it,
 // or the keyboard's focus. A long list loads nothing while it scrolls. A finger loads nothing ahead: between the moment it
@@ -20,7 +20,7 @@ export function Prechargement() {
       const chemin = aPrecharger(lien.href, location.href);
       if (chemin === null || demandes.has(chemin)) return;
       demandes.add(chemin);
-      preparerLaCarte(chemin);
+      preparerLaPage(chemin);
       router.prefetch(chemin);
     };
     // A mouse that moves over a link, never a page that scrolls under a still one; the focus that the keyboard gives, never

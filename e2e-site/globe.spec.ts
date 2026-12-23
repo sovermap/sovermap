@@ -7,6 +7,7 @@ import { en } from "../lib/i18n/en";
 import { fr } from "../lib/i18n/fr";
 import { attendrePlaques } from "./plaques";
 import { telephone } from "./appareil";
+import { lirePng, pixelsDifferents } from "./png";
 
 // The globe of the Atlas (proposal A), door and indexing open, on the made-up published state of
 // scripts/donnees-essai.ts, in both languages, on a computer and a Pixel 7: the static first image and the plates are on
@@ -397,6 +398,74 @@ test("globe : en tournant, jamais deux plaques l'une sur l'autre, jamais une pla
     await page.waitForTimeout(60);
   }
   expect([...vus]).toEqual([]);
+});
+
+// The map is the heaviest thing the home page asks for: the page's own small script asks for it as soon as the page is
+// loaded, and the scene takes that answer; reached by a link, the scene asks for it itself (components/globe/carte.ts).
+for (const [comment, ouvrir] of [
+  ["ouverte par son adresse", (page: Page) => page.goto("/").then(() => undefined)],
+  [
+    "atteinte par un lien",
+    async (page: Page) => {
+      await page.goto("/methode");
+      await page.locator('header a[href="/"]').first().click();
+      await page.waitForURL((u) => u.pathname === "/");
+    },
+  ],
+] as const) {
+  test(`globe : la page ${comment}, sa carte n'est demandée qu'une fois`, async ({ page }) => {
+    const demandees: string[] = [];
+    page.on("request", (r) => {
+      const { pathname } = new URL(r.url());
+      if (pathname.startsWith("/globe/")) demandees.push(pathname);
+    });
+    await ouvrir(page);
+    await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+    expect(demandees).toEqual(["/globe/carte.json"]);
+  });
+}
+
+test("globe : la carte graphique reprise par le navigateur puis rendue, la même image revient sans un geste", async ({
+  page,
+}) => {
+  test.slow();
+  await page.addInitScript(() => {
+    // A fixed quality: two pictures are compared, not the frame rate.
+    window.__sovermapQualiteFixe = true;
+  });
+  await page.goto("/");
+  await expect(page.locator(".scene")).toHaveAttribute("data-etat", /^(pret|repli)$/, { timeout: 20_000 });
+  test.skip(
+    (await page.locator(".scene").getAttribute("data-etat")) === "repli",
+    "WebGL absent dans cet environnement : pas de carte graphique à reprendre (échec de l'environnement, pas du site)",
+  );
+  // On a view that is not the still image's, its lines drawn by the 3D.
+  await page.locator(".scene").focus();
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowRight");
+  await attendreImmobile(page);
+  await expect(page.locator(".scene")).toHaveAttribute("data-mouvement", "oui");
+  const toile = page.locator(".scene-toile");
+  const photo = async () => lirePng(await toile.screenshot());
+  const avant = await photo();
+  const vide = await page.evaluate(async () => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".scene-toile");
+    const carte = canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (!canvas || !carte) return null;
+    const evenement = (nom: string) =>
+      new Promise<void>((fin) => canvas.addEventListener(nom, () => fin(), { once: true }));
+    const perdue = evenement("webglcontextlost");
+    carte.loseContext();
+    await perdue;
+    const rendue = evenement("webglcontextrestored");
+    // The browser gives it back once the event of the loss is over.
+    setTimeout(() => carte.restoreContext(), 50);
+    await rendue;
+    return true;
+  });
+  expect(vide, "l'extension WEBGL_lose_context").toBe(true);
+  await expect
+    .poll(async () => pixelsDifferents(avant, await photo(), 8), { timeout: 15_000 })
+    .toBeLessThan(avant.pixels.length / 4 / 1000);
 });
 
 /** The plates that are seen, by country, where each stands in the scene's box. */

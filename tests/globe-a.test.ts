@@ -1,8 +1,30 @@
 // Proposal A of the globe: the labels' placement and the camera's geometry, pure and measured.
 import { afterAll, describe, expect, it } from "vitest";
-import { nouvelleMemoire, placer, seCroisent, toucheBoite, type Ancre, type Place } from "../components/globe/placement";
-import { arc, cachePar, distanceDeRepos, hauteurArc, poseDeRepos, projeter, molettePourLaPage, rayonFenetre, rayonFil, zoomPourFil } from "../components/globe/vue";
-import type { Fil } from "../components/globe/geo";
+import {
+  nouvelleMemoire,
+  placer,
+  seCroisent,
+  toucheBoite,
+  type Ancre,
+  type Place,
+} from "../components/globe/placement";
+import {
+  arc,
+  cachePar,
+  DISTANCE_MIN,
+  distanceDeRepos,
+  hauteurArc,
+  matrice,
+  poseDeRepos,
+  projeter,
+  molettePourLaPage,
+  rayonFenetre,
+  rayonFil,
+  tangente,
+  viser,
+  zoomPourFil,
+} from "../components/globe/vue";
+import { surSphere, type Fil } from "../components/globe/geo";
 import { resolveObjectURL } from "node:buffer";
 import { IMAGE_MAX, imageValide, longitudeRamenee, urlDeImage, validerReprise } from "../components/globe/reprise";
 import { decoderFragment, coderFragment } from "../lib/etat-page";
@@ -90,6 +112,59 @@ describe("vue (the camera as numbers)", () => {
     expect(cachePar([0, 0, -1.01], { lat: 0, lon: 0 }, d)).toBe(true);
     // Just above the limb, sideways: seen.
     expect(cachePar([1.05, 0, 0], { lat: 0, lon: 0 }, d)).toBe(false);
+  });
+});
+
+describe("what is under the pointer", () => {
+  const vues = [
+    { lat: 46.6, lon: 2.4 },
+    { lat: -54, lon: 184.9 },
+    { lat: 70, lon: -170 },
+  ];
+  // Points spread over the whole globe, always the same ones.
+  const lieux = Array.from({ length: 400 }, (_, i) => ({
+    lat: (Math.asin(1 - (2 * (i + 0.5)) / 400) * 180) / Math.PI,
+    lon: ((i * 137.508) % 360) - 180,
+  }));
+
+  it("is the way back of the projection, on the whole face of the globe, at every view, zoom and shape of the window", () => {
+    let vus = 0;
+    for (const pose of vues)
+      for (const distance of [DISTANCE_MIN, 2.4, 4])
+        for (const aspect of [0.7, 1, 1.8])
+          for (const lieu of lieux) {
+            const p = surSphere(lieu.lat, lieu.lon);
+            const q = projeter(p, pose, distance, aspect);
+            if (q.face < 0.02) continue;
+            const lu = viser(2 * q.x - 1, 1 - 2 * q.y, pose, distance, aspect);
+            expect(lu, JSON.stringify({ pose, distance, aspect, lieu })).not.toBeNull();
+            const r = surSphere(lu?.lat ?? 0, lu?.lon ?? 0);
+            expect(Math.hypot(p[0] - r[0], p[1] - r[1], p[2] - r[2])).toBeLessThan(1e-6);
+            vus += 1;
+          }
+    expect(vus).toBeGreaterThan(3000);
+  });
+
+  it("is nothing beside the globe", () => {
+    for (const pose of vues) {
+      expect(viser(0.99, 0.99, pose, 4)).toBeNull();
+      expect(viser(-0.99, 0, pose, 4, 1.8)).toBeNull();
+      expect(viser(0, 0, pose, 4)).not.toBeNull();
+    }
+  });
+
+  it("the graphics card turns the globe as the projection does", () => {
+    for (const pose of vues)
+      for (const { lat, lon } of lieux.slice(0, 60)) {
+        const [x, y, z] = surSphere(lat, lon);
+        const m = matrice(pose);
+        // Column by column: the third line gives the depth, the two others the place in the window.
+        const ligne = (i: number) => (m[i] ?? 0) * x + (m[i + 3] ?? 0) * y + (m[i + 6] ?? 0) * z;
+        const q = projeter([x, y, z], pose, 3);
+        expect(ligne(2)).toBeCloseTo(q.z, 9);
+        expect(ligne(0)).toBeCloseTo((2 * q.x - 1) * (3 - q.z) * tangente(1), 9);
+        expect(ligne(1)).toBeCloseTo((1 - 2 * q.y) * (3 - q.z) * tangente(1), 9);
+      }
   });
 });
 

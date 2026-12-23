@@ -192,7 +192,7 @@ export async function creerDessin(
   canvas: HTMLCanvasElement,
   { carte, fils, origine, jetons }: { carte: CarteEcrite; fils: Fil[]; origine: Fil; jetons: Jetons },
 ): Promise<Dessin> {
-  const contexte = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  const contexte = canvas.getContext("webgl2", { antialias: true });
   if (contexte === null) throw new Error("webgl2");
   const gl = contexte;
   const maximum = sitesMax(fils);
@@ -228,7 +228,11 @@ export async function creerDessin(
   /** The browser compiles on its side (KHR_parallel_shader_compile): the page is not held while it does. */
   async function compiles(programmes: Programme[]) {
     const ext = gl.getExtension("KHR_parallel_shader_compile");
-    while (ext && !gl.isContextLost() && !programmes.every((p) => gl.getProgramParameter(p.programme, ext.COMPLETION_STATUS_KHR)))
+    while (
+      ext &&
+      !gl.isContextLost() &&
+      !programmes.every((p) => gl.getProgramParameter(p.programme, ext.COMPLETION_STATUS_KHR))
+    )
       await new Promise((fin) => setTimeout(fin, 8));
     if (!programmes.every((p) => gl.getProgramParameter(p.programme, gl.LINK_STATUS))) throw new Error("webgl2");
   }
@@ -240,7 +244,12 @@ export async function creerDessin(
     return t;
   }
   /** `ordre`: the points in the order they are joined in, or the ones already on the card with their number (the threads). */
-  function forme(mode: number, points: Float32Array, ordre: Uint32Array | { tampon: WebGLBuffer; nombre: number }, pas = 3): Forme {
+  function forme(
+    mode: number,
+    points: Float32Array,
+    ordre: Uint32Array | { tampon: WebGLBuffer; nombre: number },
+    pas = 3,
+  ): Forme {
     const sommets = gl.createVertexArray();
     aEnlever.push(() => gl.deleteVertexArray(sommets));
     gl.bindVertexArray(sommets);
@@ -296,7 +305,11 @@ export async function creerDessin(
     await respirer();
     // One dot every 1.5 degrees along the 15-degree lines: their points, not joined.
     const { points } = traits(graticule(15, 1.5));
-    const quadrillage = forme(gl.POINTS, points, Uint32Array.from({ length: points.length / 3 }, (_, i) => i));
+    const quadrillage = forme(
+      gl.POINTS,
+      points,
+      Uint32Array.from({ length: points.length / 3 }, (_, i) => i),
+    );
     // Threads, thicker with more sites, raised above the map like a trajectory; the accent only for the countries
     // outside the EU, the luminous neutral for the others.
     const faces = { tampon: tampon(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(FACES)), nombre: FACES.length };
@@ -304,17 +317,25 @@ export async function creerDessin(
       .sort((x, y) => y.sites - x.sites)
       .map((f): Trace => {
         const t = forme(gl.TRIANGLES, tube(origine, f, rayonFil(f.sites, maximum)), faces, 6);
-        return { code: f.code, forme: t, couleur: enEcran(f.horsUE ? couleurs.fils.horsUE : couleurs.fils.ue), eclat: 0 };
+        return {
+          code: f.code,
+          forme: t,
+          couleur: enEcran(f.horsUE ? couleurs.fils.horsUE : couleurs.fils.ue),
+          eclat: 0,
+        };
       });
     await compiles(Object.values(programmes));
     pieces = { programmes, sphere, france, cotes, frontieres, graticule: quadrillage, traces };
   }
 
+  /** The last image drawn, as what it was drawn from. */
+  let derniere = "";
   // A browser may take the card back (a phone, in the background): everything is put on it again when it is given back.
   const perdre = (e: Event) => {
     e.preventDefault();
     pieces = null;
     aEnlever = [];
+    derniere = "";
   };
   const retrouver = () => void installer().catch(() => undefined);
   canvas.addEventListener("webglcontextlost", perdre);
@@ -333,7 +354,6 @@ export async function creerDessin(
   let [aspect, densite, finesse] = [1, 1, 0];
   let traitsVisibles = false;
   let allume: string | null = null;
-  let derniere = "";
   return {
     taille(largeur, hauteur, dpr, diametre) {
       const [l, h] = [Math.floor(largeur * dpr), Math.floor(hauteur * dpr)];
@@ -358,7 +378,18 @@ export async function creerDessin(
         const vers = t.code === allume ? 1 : 0;
         t.eclat = Math.abs(vers - t.eclat) < 0.005 ? vers : t.eclat + (vers - t.eclat) * Math.min(1, dt * 14);
       }
-      const image = [vue.lat, vue.lon, vue.distance, vue.zoom, canvas.width, canvas.height, densite, finesse, traitsVisibles, ...traces.map((t) => t.eclat)].join();
+      const image = [
+        vue.lat,
+        vue.lon,
+        vue.distance,
+        vue.zoom,
+        canvas.width,
+        canvas.height,
+        densite,
+        finesse,
+        traitsVisibles,
+        ...traces.map((t) => t.eclat),
+      ].join();
       if (image === derniere && !encore) return false;
       derniere = image;
 

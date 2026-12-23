@@ -7,6 +7,13 @@ import type { Locator, TestInfo } from "@playwright/test";
 export const telephone = (info: TestInfo): boolean => info.project.use.hasTouch === true;
 
 /**
+ * Two common screens whose pixels do not fall on the page's own, where a line or a box may jump by a part of a pixel: one
+ * of 2560 px at Windows' 150 %, and a phone of 1080 px at 2.5.
+ */
+export const ECRAN_A_150 = { viewport: { width: 1707, height: 800 }, deviceScaleFactor: 1.5 };
+export const TELEPHONE_DE_432 = { viewport: { width: 432, height: 800 }, deviceScaleFactor: 2.5 };
+
+/**
  * Types a text as a person does, key by key, after emptying the field. Playwright's `fill` leaves a field that React
  * controls unchanged in Firefox (the value is set without the input event React hears): a person who types is heard.
  */

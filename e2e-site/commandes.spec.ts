@@ -9,8 +9,9 @@ import { attendrePlaques } from "./plaques";
 const TAILLES = [
   { largeur: 360, hauteur: 740 },
   { largeur: 393, hauteur: 852 },
-  { largeur: 412, hauteur: 915 },
+  { largeur: 432, hauteur: 800 },
   { largeur: 1366, hauteur: 768 },
+  { largeur: 1707, hauteur: 800 },
   { largeur: 1920, hauteur: 1080 },
 ] as const;
 

@@ -13,13 +13,14 @@ export const chargerContours = (): Promise<Contours> =>
 
 /** The pages that show the map of the territories. */
 const AVEC_LA_CARTE = /^(?:\/en)?\/(?:territoires$|(?:regions|departements)\/)/;
+export const montreLaCarte = (adresse: string): boolean => AVEC_LA_CARTE.test(adresse.replace(/[?#].*$/, ""));
 
 /**
  * Asks for the map's code and its outlines at the click that opens a page with the map, in the same trip as the page
  * itself: the browser would otherwise learn of the first in the page's answer, and of the second by running the first.
  */
 export function preparerLaCarte(adresse: string): void {
-  if (!AVEC_LA_CARTE.test(adresse.replace(/[?#].*$/, ""))) return;
+  if (!montreLaCarte(adresse)) return;
   // A request that fails is made again by the page, which then says so.
   void Promise.all([import("./CarteDescenteClient"), chargerContours()]).catch(() => undefined);
 }

@@ -135,14 +135,29 @@ async function ecarts(page: Page, images: string[], avant: Awaited<ReturnType<ty
   );
 }
 
-/** Every frame that shows the new page (no longer the start, nor its bare background) is already the last one. */
-function toutEntiere(
-  mesures: { vide: boolean; depart: number; fin: number; zone: string }[],
-  quoi: string,
-  images: string[],
-  info: TestInfo,
-) {
-  const nouvelles = mesures.findIndex((m) => m.depart > 0.02 && !m.vide);
+type Film = { images: string[]; mesures: Awaited<ReturnType<typeof ecarts>> };
+
+/** The first frame that shows the new page: no longer the start, nor its bare background. */
+const premiereNeuve = ({ mesures }: Film) => mesures.findIndex((m) => m.depart > 0.02 && !m.vide);
+
+/**
+ * A film that shows the new page. While two frames are still on their way, Chromium drops the next one, and a page that does
+ * not move is drawn once: on a busy machine its only frame may be missing. Such a film says nothing, and the scene is played
+ * again, three times at most. A film that shows the new page is judged, whatever it shows.
+ */
+async function film(prise: () => Promise<Film>): Promise<Film> {
+  let f = await prise();
+  for (let i = 1; i < 3 && premiereNeuve(f) < 0; i += 1) {
+    test.setTimeout(90_000);
+    f = await prise();
+  }
+  return f;
+}
+
+/** Every frame that shows the new page is already the last one. */
+function toutEntiere(f: Film, quoi: string, info: TestInfo) {
+  const { images, mesures } = f;
+  const nouvelles = premiereNeuve(f);
   expect(nouvelles, `${quoi} : la nouvelle page est filmée`).toBeGreaterThan(0);
   const morceaux = mesures.slice(nouvelles).map((m) => Math.round(m.fin * 10_000) / 100);
   const zone = mesures[nouvelles]?.zone ?? "";
@@ -160,53 +175,62 @@ function toutEntiere(
 for (const [depuis, vers] of TRAJETS) {
   test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    await page.goto(depuis);
-    await page.evaluate(() => document.fonts.ready);
-    // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
-    if (depuis === "/territoires") {
-      await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
-      await page.locator("#t-35").click();
-    }
-    const liens = page.locator(`a[href="${vers}"]`);
-    // A link in the menu: the lists around it that this screen shows are opened, the outer one first.
-    if ((await liens.filter({ visible: true }).count()) === 0)
-      for (const liste of await page.locator("details", { has: liens }).all()) {
-        const titre = liste.locator("> summary");
-        if ((await titre.isVisible()) && (await liste.getAttribute("open")) === null) await titre.click();
+    const f = await film(async () => {
+      await page.goto(depuis);
+      await page.evaluate(() => document.fonts.ready);
+      // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
+      if (depuis === "/territoires") {
+        await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
+        await page.locator("#t-35").click();
       }
-    const lien = liens.filter({ visible: true }).first();
-    await lien.scrollIntoViewIfNeeded();
-    await lien.hover();
-    await page.waitForTimeout(300);
-    const avant = await zoneDuGlobe(page);
-    const images = await filmer(page, async () => {
-      await lien.click();
-      await page.waitForURL(`**${vers}`);
+      const liens = page.locator(`a[href="${vers}"]`);
+      // A link in the menu: the lists around it that this screen shows are opened, the outer one first.
+      if ((await liens.filter({ visible: true }).count()) === 0)
+        for (const liste of await page.locator("details", { has: liens }).all()) {
+          const titre = liste.locator("> summary");
+          if ((await titre.isVisible()) && (await liste.getAttribute("open")) === null) await titre.click();
+        }
+      const lien = liens.filter({ visible: true }).first();
+      await lien.scrollIntoViewIfNeeded();
+      await lien.hover();
+      await page.waitForTimeout(300);
+      const avant = await zoneDuGlobe(page);
+      const images = await filmer(page, async () => {
+        await lien.click();
+        await page.waitForURL(`**${vers}`);
+      });
+      return { images, mesures: await ecarts(page, images, avant) };
     });
-    toutEntiere(await ecarts(page, images, avant), `${depuis} → ${vers} (${info.project.name})`, images, info);
+    toutEntiere(f, `${depuis} → ${vers} (${info.project.name})`, info);
     expect(await page.evaluate(() => document.getAnimations().length), "animations").toBe(0);
   });
 }
 
 test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, browserName }, info) => {
   test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-  await page.goto("/");
-  await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
-  await page.locator('a[href="/pays/etats-unis"]').last().click();
-  await page.waitForURL("**/pays/etats-unis");
-  await page.waitForTimeout(500);
-  const images = await filmer(page, async () => {
-    await page.goBack();
-    await page.waitForURL((u) => u.pathname === "/");
+  const f = await film(async () => {
+    await page.goto("/");
+    await page.locator(".atlas-haut .scene[data-pose='oui']").waitFor();
+    await page.locator('a[href="/pays/etats-unis"]').last().click();
+    await page.waitForURL("**/pays/etats-unis");
+    await page.waitForTimeout(500);
+    const images = await filmer(page, async () => {
+      await page.goBack();
+      await page.waitForURL((u) => u.pathname === "/");
+    });
+    return { images, mesures: await ecarts(page, images) };
   });
-  toutEntiere(await ecarts(page, images), `retour à / (${info.project.name})`, images, info);
+  toutEntiere(f, `retour à / (${info.project.name})`, info);
 });
 
 for (const chemin of CHARGEMENTS) {
   test(`arrivée : ${chemin} chargée directement s'affiche d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    await page.goto("about:blank");
-    const images = await filmer(page, () => page.goto(chemin));
-    toutEntiere(await ecarts(page, images), `${chemin} (${info.project.name})`, images, info);
+    const f = await film(async () => {
+      await page.goto("about:blank");
+      const images = await filmer(page, () => page.goto(chemin));
+      return { images, mesures: await ecarts(page, images) };
+    });
+    toutEntiere(f, `${chemin} (${info.project.name})`, info);
   });
 }

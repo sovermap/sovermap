@@ -1,5 +1,5 @@
-// Which page a link's intent (the pointer over it, the focus on it, a finger starting to touch it) loads ahead: a page
-// prepared at build, served whole by the CDN, so that the click shows it at once. Never a record page (a domain, a
+// Which page a link's intent (a mouse over it, the keyboard's focus on it) loads ahead: a page prepared at build, served
+// whole by the CDN, so that the click shows it at once. Never a record page (a domain, a
 // company, a territory: tens of thousands, each a transfer for a click that may not come), never a view computed on
 // demand (lib/cache.ts, A_LA_DEMANDE: its render would cost the quota too), never a file, never the page already shown,
 // never another site. Pure.

@@ -3,6 +3,7 @@
 // 3D then takes the sphere's place and keeps those lines until the globe moves. Measured on the sphere's disc, in the
 // home page of each language, at the two desktop sizes and on the phone.
 import { expect, test, type Page } from "@playwright/test";
+import { ECRAN_A_150, TELEPHONE_DE_432 } from "./appareil";
 
 const telephone = (projet: string) => projet === "pixel-7";
 
@@ -116,8 +117,13 @@ for (const [langue, adresse] of [
     essayer(langue, adresse, taille);
 }
 
-// A common Windows laptop: the screen at 150 %.
+// The two screens whose pixels do not fall on the page's own.
 test.describe("écran à 150 %", () => {
-  test.use({ deviceScaleFactor: 1.5 });
-  essayer("fr", "/", { nom: "1707 à 150 %", largeur: 1707, hauteur: 799 });
+  test.use(ECRAN_A_150);
+  const { width: largeur, height: hauteur } = ECRAN_A_150.viewport;
+  essayer("fr", "/", { nom: "1707 à 150 %", largeur, hauteur });
+});
+test.describe("téléphone de 432 px", () => {
+  test.use(TELEPHONE_DE_432);
+  essayer("fr", "/", { nom: "téléphone de 432 px", largeur: 0, hauteur: 0 });
 });

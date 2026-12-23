@@ -3,7 +3,20 @@
 import { adoucir, type Options, type Scene } from "./commun";
 import { creerDessin } from "./dessin";
 import { indexPays, lignesDe, surSphere } from "./geo";
-import { arc, cachePar, DISTANCE_MIN, distanceDeRepos, FOV, garderEnVue, poseDeRepos, projeter, RAD, viser, zoomPourFil, type Pose } from "./vue";
+import {
+  arc,
+  cachePar,
+  DISTANCE_MIN,
+  distanceDeRepos,
+  FOV,
+  garderEnVue,
+  poseDeRepos,
+  projeter,
+  RAD,
+  viser,
+  zoomPourFil,
+  type Pose,
+} from "./vue";
 
 /** The scene, built in steps (the main thread is given back between two of them): settled when it is ready to be drawn. */
 export async function creerGlobe(o: Options): Promise<Scene> {
@@ -12,7 +25,8 @@ export async function creerGlobe(o: Options): Promise<Scene> {
   const zoomMax = distanceRepos / DISTANCE_MIN;
   // Read when the land is first asked for: the start does not wait for it.
   let index: ReturnType<typeof indexPays> | null = null;
-  const trouverPays = (p: Pose) => (index ??= indexPays({ pays: o.carte.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) })) }))(p.lat, p.lon);
+  const trouverPays = (p: Pose) =>
+    (index ??= indexPays({ pays: o.carte.pays.map(([c, anneaux]) => ({ c, p: lignesDe(anneaux) })) }))(p.lat, p.lon);
   const repos: Pose = poseDeRepos(o.origine);
   let lat = o.reprise?.lat ?? repos.lat;
   let lon = o.reprise?.lon ?? repos.lon;
@@ -129,7 +143,12 @@ export async function creerGlobe(o: Options): Promise<Scene> {
       hauteur = h;
       aspect = w / h;
       // The sphere's diameter in the window, at rest.
-      dessin.taille(w, h, dpr, Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)));
+      dessin.taille(
+        w,
+        h,
+        dpr,
+        Math.min(w, h) * (1 / Math.sqrt(distanceRepos * distanceRepos - 1) / Math.tan((FOV / 2) * RAD)),
+      );
     },
     glisser(dx, dy) {
       auRepos = false;
@@ -198,8 +217,9 @@ export async function creerGlobe(o: Options): Promise<Scene> {
       try {
         // The kept image has its lines, even before any movement.
         dessin.montrerTraits(true);
-        dessin.peindre({ lat, lon, distance: distance(), zoom }, 0, true);
+        const dessinee = dessin.peindre({ lat, lon, distance: distance(), zoom }, 0, true);
         dessin.montrerTraits(bouge);
+        if (!dessinee) return null;
         const k = Math.min(1, largeurMax / c.width);
         const copie = document.createElement("canvas");
         copie.width = Math.max(1, Math.round(c.width * k));
