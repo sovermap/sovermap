@@ -5,12 +5,12 @@ name: Contrôle quotidien
 # days are closed, so that Dependabot never pauses), the certificates and the expiry date of the domain, a production
 # paused by Vercel, a deployment that has failed for a week, the size of the repository, the Actions cache (emptied of
 # npm's caches over 70 %), the security advisories of Next.js and React, then the production seen from outside
-# (probe:prod, in the door's mode given by the
-# variable PORTE, set at the launch). The freshness of the last collection has its own workflow, every 6 hours
-# (fraicheur.yml). Each problem opens an issue, or comments the one already open, and says what the robot did. An e-mail
-# (alerte.yml) goes only for what the owner alone can do: the domain's renewal that failed, a project paused by Vercel,
-# a deployment that has failed for a week.
-# It goes once, then again each Monday while the condition lasts.
+# (probe:prod, in the door's mode given by the variable PORTE, set at the launch), then twenty key pages, read as a
+# search engine reads them (closed two days in a row, the site is deployed again, once), and the weight of the
+# deployment. The freshness of the last collection has its own workflow, every 6 hours (fraicheur.yml). Each problem
+# opens an issue, or comments the one already open, and says what the robot did. An e-mail (alerte.yml) goes only for
+# what the owner alone can do: the domain's renewal that failed, a project paused by Vercel, a deployment that has
+# failed for a week. It goes once, then again each Monday while the condition lasts.
 
 on:
   schedule:
@@ -151,15 +151,17 @@ jobs:
             echo "$borne"
           } >> "$GITHUB_OUTPUT"
 
-  # Always, even when the probe could not run (its install, the variable PORTE): an unchecked production is said.
+  # Always, even when the probe could not run (its install, the variable PORTE): an unchecked production is said. Then the
+  # key pages and the weight of the deployment, once the probe has ended: one pass at a time over the production.
   production-issue:
     needs: production
     if: always() && needs.production.result != 'skipped'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20 # some twenty-five addresses, one second apart; each may hang for twenty seconds, twice
     permissions:
       contents: read
-      issues: write # opens or closes the issue « Production : probe:prod rouge »
+      actions: write # starts a new deployment when a key page stays closed two days in a row
+      issues: write # opens or closes the issues of the production: the probe, the key pages, the weight
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,6 +179,30 @@ jobs:
           CODE: ${{ needs.production.outputs.code || 'illisible' }}
           LIGNES: ${{ needs.production.outputs.lignes }}
         run: node scripts/controle/controle.mjs production
+      # What the last checks found closed, kept from one day to the next in the Actions cache (a few hundred bytes).
+      - name: Les pages clés, la veille
+        if: always()
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: pages-cles.json
+          key: pages-cles-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pages-cles-
+      - name: Les pages clés et le poids du déploiement
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
+          PORTE: ${{ vars.PORTE || 'fermee' }}
+          SUIVI_DES_PAGES: pages-cles.json
+        run: node scripts/controle/controle.mjs pages
+      - name: Les pages clés, gardées pour demain
+        if: always() && hashFiles('pages-cles.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: pages-cles.json
+          key: pages-cles-${{ github.run_id }}-${{ github.run_attempt }}
 
   alerte-controles:
     needs: controles

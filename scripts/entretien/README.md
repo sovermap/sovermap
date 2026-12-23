@@ -32,7 +32,7 @@ Le texte servi ne change pas : la page arrive entière, dessinée par le serveur
 | `components/pli/communs.json` | Quand la forme de beaucoup de pages a changé. Une table ancienne coûte un peu de poids, jamais une erreur : la page écrit ce qui manque à la table. | mettre `[]` dans le fichier, `npm run build`, `npx tsx scripts/gabarits.ts`, `npx prettier --write components/pli/communs.json`, puis `npm run build` |
 | `lib/carte/cadres.json` et `lib/carte/contours.json` | Quand le fond de carte change, après `scripts/silhouette-metropole.ts`. | `npx tsx scripts/contours.ts` |
 
-Le poids de chaque famille de pages est tenu par `e2e-site/poids.spec.ts`.
+Deux essais tiennent le poids de chaque famille de pages : `e2e-site/poids.spec.ts`, ce que reçoit le lecteur ; `e2e-site/construction.spec.ts`, ce que garde l'hébergeur. Après une construction, `SITE_PUBLIC=open node scripts/poids-deploiement.ts` dit ce que pèserait le déploiement, et l'écrit dans `.next/static/poids.json`.
 
 ## Toutes les pages préparées, relues ensemble
 

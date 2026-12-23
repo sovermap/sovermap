@@ -170,4 +170,26 @@ describe("the daily check (.github/workflows/controle-quotidien.yml)", () => {
     expect(issue).toContain("if: always() && needs.production.result != 'skipped'");
     expect(issue).toContain("CODE: ${{ needs.production.outputs.code || 'illisible' }}");
   });
+
+  it("reads the key pages after the probe, never beside it, and keeps what it found from one day to the next", () => {
+    const issue = tache(quotidien, "production-issue");
+    expect(issue).toContain("needs: production");
+    const etapes = [
+      "node scripts/controle/controle.mjs production",
+      "uses: actions/cache/restore@",
+      "node scripts/controle/controle.mjs pages",
+      "uses: actions/cache/save@",
+    ].map((e) => issue.indexOf(e));
+    expect(etapes.every((i) => i > 0)).toBe(true);
+    expect([...etapes].sort((a, b) => a - b)).toEqual(etapes);
+    // The last memory written is the one read, whatever run wrote it; a cache is never written over.
+    expect(issue.match(/key: pages-cles-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}\n/g)).toHaveLength(
+      2,
+    );
+    expect(issue).toContain("restore-keys: pages-cles-\n");
+    expect(issue).toContain("SUIVI_DES_PAGES: pages-cles.json");
+    // It may start a deployment: the right is this job's alone, and no package is installed beside the token.
+    expect(issue).toMatch(/permissions:\n\s+contents: read\n\s+actions: write [^\n]*\n\s+issues: write/);
+    expect(issue).not.toContain("- run: npm ci");
+  });
 });
