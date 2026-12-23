@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "regions": ["cdg1"],
   "ignoreCommand": "node scripts/vercel-ignore.ts",
+  "buildCommand": "npm run build && node scripts/poids-deploiement.ts",
   "git": {
     "deploymentEnabled": {
       "dependabot/**": false,

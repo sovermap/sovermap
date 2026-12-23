@@ -1,12 +1,13 @@
 // The groups of a robots.txt (RFC 9309, § 2.1 and 2.2): one or more user-agent lines, then the rules they share. A
-// robot follows only the group that names it, or the « * » group: a rule counts only in its own group. Pure.
+// robot follows only the group that names it, or the « * » group: a rule counts only in its own group. Pure. The daily
+// check reads it with Node alone (scripts/controle/pages-cles.ts): the import below names its file whole.
 
 import {
   CHEMINS_FERMES_A_TOUS,
   CHEMINS_SANS_ENTRAINEMENT,
   POLITIQUE_ROBOTS,
   radiographiesPermises,
-} from "../../lib/robots-ia";
+} from "../../lib/robots-ia.ts";
 
 export type GroupeRobots = {
   /** The user agents the group names, in lower case (RFC 9309: matched without regard to case). */
@@ -74,7 +75,7 @@ export function lecteurDeRobots(texte: string): (agent: string, adresse: string)
 }
 
 /** The search engines the site is written for: none is named in robots.txt, each reads the « * » group. */
-const MOTEURS = ["Googlebot", "bingbot", "Applebot", "DuckDuckBot", "Qwantbot", "YandexBot"];
+export const MOTEURS = ["Googlebot", "bingbot", "Applebot", "DuckDuckBot", "Qwantbot", "YandexBot"];
 /** One page of each family that an index may hold, in both languages: the search engines read them all. */
 const PAGES_A_L_INDEX = [
   "/",

@@ -14,7 +14,12 @@
 //                                                    the freshness check every 6 hours);
 //   node scripts/controle/controle.mjs production  the outcome of a run of probe:prod (CODE, its exit code, and
 //                                                    LIGNES, its lines): red opens TITRES.production, green closes it;
-//   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it.
+//   node scripts/controle/controle.mjs pages       the twenty key pages, read as a search engine reads them (closed two
+//                                                    days in a row, the site is deployed again, once; closed still, an
+//                                                    issue);
+//   node scripts/controle/controle.mjs deploiement  the deployment's outcome (RESULTAT): a failure opens its issue, a success closes it;
+//   node scripts/controle/controle.mjs poids       what the deployment weighs (POIDS, read in its build's log; POIDS_LU,
+//                                                    whether that log was read): past the budget, an issue.
 // Each problem opens an issue of a fixed title (scripts/controle/regles.mjs), or comments the one already open; an issue
 // whose problem is gone is closed. What the robot can repair, it repairs, and the issue says what it did. An e-mail goes
 // only for what the owner alone can do (the domain's renewal that failed, a project paused by Vercel, a deployment that
@@ -27,7 +32,9 @@
 // Environment: GH_TOKEN, REPO (owner/name), ORIGINE (the production's origin), DOMAINES (hosts whose certificates are
 // read), ESSAI_REACTIVATION (a workflow file: disabled on purpose, then enabled again, to prove the enabling), RUN,
 // VERCEL_JETON_FIN (the Actions variable, plain text: `aucune` or a date AAAA-MM-JJ, to replace the end of the token that
-// deploys the site written in echeances.json; the monthly check only).
+// deploys the site written in echeances.json; the monthly check only), and for « pages » only: PORTE (the door's state),
+// SUIVI_DES_PAGES (the key pages found closed at the last check, a line of JSON; today's go out as the step's output
+// « suivi ») and PAUSE_ENTRE_PAGES_MS (one second by default; the tests alone set it).
 import { appendFileSync, readFileSync } from "node:fs";
 import tls from "node:tls";
 import {
@@ -87,8 +94,8 @@ const PAUSE_ESSAI_MS = 1000;
 /** Monday (UTC): the day a condition that lasts is said again by e-mail. */
 const LUNDI = maintenant.getUTCDay() === 1;
 
-if (!["quotidien", "mensuel", "entretien", "production", "deploiement"].includes(MODE ?? "")) {
-  throw new Error("mode attendu : quotidien, mensuel, entretien, production ou deploiement");
+if (!["quotidien", "mensuel", "entretien", "production", "pages", "deploiement", "poids"].includes(MODE ?? "")) {
+  throw new Error("mode attendu : quotidien, mensuel, entretien, production, pages, deploiement ou poids");
 }
 if (JETON === "" || !/^[\w.-]+\/[\w.-]+$/.test(DEPOT)) throw new Error("GH_TOKEN et REPO sont exigés");
 if (ESSAI !== "" && !WORKFLOWS_PLANIFIES.includes(ESSAI)) throw new Error("ESSAI_REACTIVATION : un workflow planifié");
@@ -942,6 +949,140 @@ async function deploiement() {
   );
 }
 
+/** Never two requests within a second on our own site. */
+const PAUSE_ENTRE_PAGES_MS = Number(process.env.PAUSE_ENTRE_PAGES_MS ?? 1000);
+
+/**
+ * One address of the production, as it answers: a redirect is not followed, and the address is asked once more, one second
+ * later, when nothing came back or an error of the server. Never two requests within a second.
+ */
+async function servie(adresse) {
+  for (let essai = 1; ; essai += 1) {
+    await new Promise((fin) => setTimeout(fin, PAUSE_ENTRE_PAGES_MS));
+    let page = { statut: 0, mitigee: null, erreur: null, robots: null, texte: "" };
+    try {
+      const r = await lire(`${ORIGINE}${adresse}`, { redirect: "manual", headers: { "User-Agent": AGENT } });
+      const entete = (nom) => r.headers.get(nom);
+      page = {
+        statut: r.status,
+        mitigee: entete("x-vercel-mitigated"),
+        erreur: entete("x-vercel-error"),
+        robots: entete("x-robots-tag"),
+        texte: await r.text(),
+      };
+    } catch {
+      // Nothing came back: status 0.
+    }
+    if (essai === 2 || (page.statut !== 0 && page.statut < 500)) return page;
+  }
+}
+
+/**
+ * The twenty key pages (scripts/controle/pages-cles.ts). A key page closed two days in a row sends the head of main to the
+ * production once more; closed still at the next check, an issue says it. What is remembered from one day to the next
+ * comes in SUIVI_DES_PAGES and goes out as « suivi ».
+ */
+async function pagesCles() {
+  const { ecartsDeLaPage, gesteDuJour, lireSuivi, PAGES_CLES, PLANS, sansReponse, suiviDuJour } =
+    await import("./pages-cles.ts");
+  const robots = await servie("/robots.txt");
+  const plans = [];
+  for (const plan of PLANS) plans.push(await servie(plan));
+  if ([robots, ...plans].some(sansReponse)) {
+    note(
+      "pages clés : Vercel répond à la place du site (une vérification, ou le projet en pause), ce jour ne compte pas",
+    );
+    return;
+  }
+  const annonces = {
+    origine: ORIGINE,
+    plans: plans.map((p) => (p.statut === 200 ? p.texte : "")),
+    // RFC 9309, § 2.3.1: a file that is not there closes nothing, one that the server cannot give closes everything.
+    robots:
+      robots.statut === 200
+        ? robots.texte
+        : robots.statut >= 400 && robots.statut < 500
+          ? ""
+          : "User-agent: *\nDisallow: /",
+  };
+  const lues = new Map();
+  for (const adresse of PAGES_CLES) lues.set(adresse, ecartsDeLaPage(adresse, await servie(adresse), annonces));
+  const jour = maintenant.toISOString().slice(0, 10);
+  const suivi = suiviDuJour(lireSuivi(process.env.SUIVI_DES_PAGES ?? ""), lues, jour);
+  const fermees = [...lues].flatMap(([adresse, ecarts]) =>
+    ecarts?.length ? [`- ${adresse} ${ecarts.join(", ")}`] : [],
+  );
+  const muettes = [...lues.values()].filter((ecarts) => ecarts === null).length;
+  note(
+    `pages clés : ${lues.size - fermees.length - muettes} ouvertes, ${fermees.length} fermée(s), ${muettes} sans réponse claire (Vercel a répondu à leur place)`,
+  );
+  for (const ligne of fermees) note(ligne);
+  const { geste, pages } = gesteDuJour(suivi, lues);
+  let refusee = false;
+  if (geste === "relancer") {
+    try {
+      await api(`repos/${DEPOT}/actions/workflows/deploiement.yml/dispatches`, {
+        methode: "POST",
+        corps: { ref: "main" },
+      });
+      suivi.relance = jour;
+      note("pages clés : fermées deux jours de suite, un nouveau déploiement de main est lancé");
+    } catch {
+      refusee = true;
+    }
+  }
+  // Kept before any issue is touched: should GitHub refuse what follows, the day still counts.
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `suivi=${JSON.stringify(suivi)}\n`);
+  if (refusee || geste === "signaler") {
+    await signaler(TITRES.pages, [
+      refusee
+        ? "Des pages clés du site sont fermées aux moteurs de recherche depuis deux jours, et le robot n'a pas pu relancer le déploiement :"
+        : suivi.relance !== null
+          ? "Des pages clés du site restent fermées aux moteurs de recherche, après un nouveau déploiement :"
+          : "Des pages clés du site sont fermées aux moteurs de recherche depuis deux jours, et un nouveau déploiement n'y changerait rien :",
+      ...pages.map((adresse) => `- ${adresse} ${lues.get(adresse).join(", ")}`),
+      "Un moteur retire de son index une page qu'il trouve fermée plusieurs jours.",
+    ]);
+  } else if (fermees.length === 0 && muettes === 0) {
+    await clore(TITRES.pages, "Les pages clés du site sont de nouveau ouvertes aux moteurs de recherche.");
+  }
+}
+
+/**
+ * What the deployment weighs, as its build said it in its log (scripts/poids-deploiement.ts, read by
+ * scripts/deploiement/poids.mjs): past the budget, or never said by a log that was read, an issue. A log that Vercel did
+ * not give one day is no alarm: the next deployment is read again.
+ */
+async function poidsDuDeploiement() {
+  const { lirePoids, POIDS_ATTEINT, POIDS_MAX } = await import("../poids-deploiement.ts");
+  if (process.env.POIDS_LU !== "true") {
+    note("poids du déploiement : le journal de la construction ne s'est pas lu, rien n'est dit cette fois");
+    return;
+  }
+  const poids = lirePoids(process.env.POIDS ?? "");
+  if (poids === null) {
+    await signaler(TITRES.poids, [
+      "La construction ne dit plus son poids : la ligne de `scripts/poids-deploiement.ts` manque à son journal, ou ne compte aucune page.",
+      "Sans elle, un déploiement qui s'alourdit ne se verrait plus. Vercel a sans doute changé l'endroit où il range ce qu'il construit (docs/quotas.md).",
+    ]);
+    return;
+  }
+  const mo = (octets) => `${Math.round(octets / 1e6)} Mo`;
+  note(`poids du déploiement : ${mo(poids.octets)}, ${poids.pages} pages, ${poids.fichiers} fichiers`);
+  if (poids.octets <= POIDS_MAX) {
+    await clore(TITRES.poids, `Le déploiement pèse ${mo(poids.octets)}, sous le budget de ${mo(POIDS_MAX)}.`);
+    return;
+  }
+  const lourdes = Object.entries(poids.familles)
+    .sort(([, a], [, b]) => b.octets - a.octets)
+    .slice(0, 5);
+  await signaler(TITRES.poids, [
+    `Le déploiement pèse ${mo(poids.octets)}, plus que son budget de ${mo(POIDS_MAX)} : la valeur atteinte le 23/12/2026 (${mo(POIDS_ATTEINT)}), plus 10 %.`,
+    `Les familles les plus lourdes : ${lourdes.map(([nom, f]) => `${nom} (${mo(f.octets)})`).join(", ")}.`,
+    "Rien n'est retenu : la publication du jour et les mises à jour de sécurité continuent. Trois productions sont gardées à la fois, sur 10 Go en tout (docs/quotas.md).",
+  ]);
+}
+
 switch (MODE) {
   case "quotidien":
     await controle("workflows", entretien);
@@ -965,8 +1106,16 @@ switch (MODE) {
   case "production":
     await controle("probe:prod", production);
     break;
+  case "pages":
+    // Behind a closed door, or before the indexing opens, the site has nothing to show: nothing is read.
+    if (process.env.PORTE === "ouverte-indexee") await controle("pages clés", pagesCles);
+    else note("pages clés : la porte ou l'indexation est fermée, rien à lire");
+    break;
   case "deploiement":
     await controle("déploiement", deploiement);
+    break;
+  case "poids":
+    await controle("poids du déploiement", poidsDuDeploiement);
     break;
   default:
     throw new Error(`mode inconnu : ${MODE}`);

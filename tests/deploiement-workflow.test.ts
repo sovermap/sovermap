@@ -177,22 +177,46 @@ describe("the production's workflow", () => {
     expect(nettoyer).toContain("run: node scripts/deploiement/nettoyer.mjs");
     // Never a reason to turn the run red: the cap of automatic tries counts the failed runs.
     expect(nettoyer).toContain("continue-on-error: true");
-    // No npm, no package launcher: the token meets the project's own two scripts, which import nothing from npm.
+    // No npm, no package launcher: the token meets the project's own scripts, which import nothing from npm.
     const code = nettoyer
       .split("\n")
       .filter((l) => !l.trim().startsWith("#"))
       .join("\n");
     expect(code).not.toMatch(/\bnpx\b|\bnpm\b|\b(?:pnpm|yarn|bunx|bun|deno)\b|cache: npm/);
-    for (const fichier of ["scripts/deploiement/nettoyer.mjs", "scripts/lib/vercel-cli.mjs"]) {
+    for (const fichier of [
+      "scripts/deploiement/nettoyer.mjs",
+      "scripts/deploiement/poids.mjs",
+      "scripts/poids-deploiement.ts",
+      "scripts/lib/vercel-cli.mjs",
+    ]) {
       const importes = [...readFileSync(fichier, "utf8").matchAll(/^import [^"]*from "([^"]+)"/gm)].map(
         (m) => m[1] ?? "",
       );
       for (const source of importes) expect(source, fichier).toMatch(/^(node:|\.\.?\/)/);
     }
-    // The secrets are named in this one step only, never printed.
-    expect(code.match(/secrets\./g)).toHaveLength(3);
+    // The secrets are named in its two steps only, never printed.
+    expect(code.match(/secrets\./g)).toHaveLength(6);
     // A failure of the cleaning is not a failure of the deployment: the alert reads the deployer and the probe only.
     expect(tache("signaler")).not.toContain("nettoyer");
+  });
+
+  it("reads what the build weighs where the token is, and holds it against the budget where it is not", () => {
+    const nettoyer = tache("nettoyer");
+    // Neither the cleaning nor the reading turns the run red.
+    expect(nettoyer.match(/continue-on-error: true/g)).toHaveLength(2);
+    expect(nettoyer).toContain("run: node scripts/deploiement/poids.mjs");
+    expect(nettoyer).toContain("poids: ${{ steps.poids.outputs.poids }}");
+    const poids = tache("poids");
+    expect(poids).toContain("needs: [deployer, nettoyer]");
+    expect(poids).toContain(
+      "if: \"!cancelled() && needs.deployer.result == 'success' && needs.deployer.outputs.porte == 'ouverte'\"",
+    );
+    expect(poids).toMatch(/permissions:\n {6}contents: read\n {6}issues: write [^\n]*\n/);
+    expect(poids).toContain("- continue-on-error: true");
+    expect(poids).toContain("run: node scripts/controle/controle.mjs poids");
+    expect(poids).not.toMatch(/secrets\.|environment:|- run: npm/);
+    // The failure of a deployment is told whatever its weight does.
+    expect(tache("signaler")).not.toMatch(/poids/);
   });
 
   // The decision itself, run by bash as the runner does, with made-up answers for « git », « curl » and « gh ».

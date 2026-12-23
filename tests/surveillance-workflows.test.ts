@@ -170,4 +170,33 @@ describe("the daily check (.github/workflows/controle-quotidien.yml)", () => {
     expect(issue).toContain("if: always() && needs.production.result != 'skipped'");
     expect(issue).toContain("CODE: ${{ needs.production.outputs.code || 'illisible' }}");
   });
+
+  it("reads the key pages after the probe, never beside it, in the one job that may act", () => {
+    const issue = tache(quotidien, "production-issue");
+    expect(issue).toContain("needs: [production, pages-hier]");
+    const etapes = ["production", "pages"].map((mode) => issue.indexOf(`node scripts/controle/controle.mjs ${mode}\n`));
+    expect(etapes[0]).toBeGreaterThan(0);
+    expect(etapes[1]).toBeGreaterThan(etapes[0] ?? 0);
+    expect(issue).toContain("SUIVI_DES_PAGES: ${{ needs.pages-hier.outputs.suivi }}");
+    // It may start a deployment: the right is this job's alone. No package runs beside the token, and no archive that a
+    // job with packages may have written is opened there (a cache).
+    expect(issue).toMatch(/permissions:\n\s+contents: read\n\s+actions: write [^\n]*\n\s+issues: write/);
+    expect(issue).not.toMatch(/- run: npm ci|actions\/cache/);
+  });
+
+  it("keeps the memory of the key pages in two jobs without any right, which run nothing of the repository", () => {
+    const [hier, demain] = [tache(quotidien, "pages-hier"), tache(quotidien, "pages-demain")];
+    for (const t of [hier, demain]) {
+      expect(t).toContain("    permissions: {}\n");
+      expect(t).not.toMatch(/checkout|node |npm|secrets\.|github\.token/);
+      // The last memory written is the one read, whatever run wrote it; a cache is never written over.
+      expect(t).toContain("key: pages-cles-${{ github.run_id }}-${{ github.run_attempt }}\n");
+    }
+    expect(hier).toContain("uses: actions/cache/restore@");
+    expect(hier).toContain("restore-keys: pages-cles-\n");
+    expect(demain).toContain("uses: actions/cache/save@");
+    expect(demain).toContain("if: always() && needs.production-issue.outputs.suivi != ''");
+    // The text goes through the environment, never into the command itself.
+    expect(demain).toContain("run: printf '%s\\n' \"$SUIVI\" > pages-cles.json");
+  });
 });

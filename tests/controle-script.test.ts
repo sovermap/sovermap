@@ -8,7 +8,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
+import { PAGES_CLES, PLANS } from "../scripts/controle/pages-cles";
 import { moisArchive, WORKFLOWS_PLANIFIES } from "../scripts/controle/regles.mjs";
+import { POIDS_MAX } from "../scripts/poids-deploiement";
 
 const DOSSIER = mkdtempSync(path.join(tmpdir(), "controle-script-"));
 afterAll(() => rmSync(DOSSIER, { recursive: true, force: true }));
@@ -55,6 +57,9 @@ globalThis.fetch = async (adresse, init = {}) => {
   // Outside GitHub's API: the production's security.txt, the production's answer and the registry's, when the scenario
   // has them; nothing else (the npm registry).
   if (u.hostname !== "api.github.com") {
+    const page = u.hostname === "sovermap.com" ? scenario.site?.[u.pathname] : undefined;
+    if (page?.muette) throw new TypeError("fetch failed");
+    if (page) return new Response(page.texte ?? "", { status: page.statut ?? 200, headers: page.entetes ?? {} });
     if (chemin === ".well-known/security.txt" && suites.security.length > 0) return repondre("security");
     if (chemin === ".well-known/security.txt" && scenario.securityTxt) return new Response(scenario.securityTxt, { status: 200 });
     if (u.hostname === "rdap.verisign.com") {
@@ -139,7 +144,9 @@ globalThis.fetch = async (adresse, init = {}) => {
     if (verrous.get(numero) === true) return reponse(403, { message: "Unable to create comment because issue is locked." });
     return reponse(201, {});
   }
+  if (methode === "POST" && chemin.endsWith("/dispatches")) return reponse(scenario.lancementRefuse ? 403 : 204, null);
   if (methode === "POST" && chemin === "repos/exemple/depot/issues") {
+    if (scenario.issuesRefusees) return reponse(502, null);
     verrous.set(41, false);
     return reponse(201, { number: 41 });
   }
@@ -1400,6 +1407,179 @@ describe("the checks' script (scripts/controle/controle.mjs)", () => {
       // The value is a plain variable, but it is never written back: no line, no issue, no e-mail carries it.
       const secret = mensuelLe(J25, { VERCEL_JETON_FIN: "ne-pas-recopier-7" });
       expect(JSON.stringify(secret)).not.toContain("ne-pas-recopier-7");
+    });
+  });
+
+  describe("« pages »: the twenty key pages", () => {
+    type Page = { statut?: number; entetes?: Record<string, string>; texte?: string; muette?: true };
+    const ORIGINE = "https://sovermap.com";
+    const page = (adresse: string, robots = ""): Page => ({
+      texte: `<head>${robots}<link rel="canonical" href="${ORIGINE}${adresse}"/></head>`,
+    });
+    /** The site as an engine finds it, everything open, but for what a case changes. */
+    const site = (change: Record<string, Page> = {}): Record<string, Page> => ({
+      "/robots.txt": { texte: "User-agent: *\nAllow: /\n" },
+      [PLANS[0]]: { texte: PAGES_CLES.map((a) => `<url><loc>${ORIGINE}${a}</loc></url>`).join("") },
+      [PLANS[1]]: { texte: "<urlset></urlset>" },
+      ...Object.fromEntries(PAGES_CLES.map((a) => [a, page(a)])),
+      ...change,
+    });
+    const FERMEE = { "/methode": page("/methode", '<meta name="robots" content="noindex"/>') };
+    const PAGES = "Pages clés fermées aux moteurs de recherche";
+    /** The check of one day; `hier`: what the check before it left, as the workflow carries it from one to the next. */
+    const veille = (hier: string, jour: string, scenario: Record<string, unknown>, env = {}) =>
+      lancer(
+        "pages",
+        { horloge: `${jour}T20:00:00Z`, site: site(), ...scenario },
+        { PORTE: "ouverte-indexee", SUIVI_DES_PAGES: hier, PAUSE_ENTRE_PAGES_MS: "0", ...env },
+      );
+    /** What a check leaves to the next one: one line, or nothing when the day does not count. */
+    const laisse = (r: ReturnType<typeof lancer>) => /^suivi=(.*)$/m.exec(r.sortie)?.[1] ?? "";
+    const lancements = (r: ReturnType<typeof lancer>) => r.appels.filter((a) => a.chemin.endsWith("/dispatches"));
+    const ouvertes = (r: ReturnType<typeof lancer>) =>
+      r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues").map((a) => a.corps);
+
+    it("reads each page once, and says nothing to anyone when all are open", () => {
+      const r = veille("", "2026-12-24", {});
+      expect(r.code, r.erreurs).toBe(0);
+      expect(r.resume).toContain("pages clés : 20 ouvertes, 0 fermée(s), 0 sans réponse claire");
+      expect(r.appels.filter((a) => a.hote === "sovermap.com").map((a) => `/${a.chemin}`)).toEqual([
+        "/robots.txt",
+        ...PLANS,
+        ...PAGES_CLES,
+      ]);
+      expect(r.appels.filter((a) => a.methode !== "GET")).toEqual([]);
+    });
+
+    it("waits for a second day, deploys once, then says it in an issue, and forgets once the page is open", () => {
+      const premier = veille("", "2026-12-24", { site: site(FERMEE) });
+      expect(premier.resume).toContain("- /methode se dit hors des index");
+      expect(premier.appels.filter((a) => a.methode !== "GET")).toEqual([]);
+
+      const deuxieme = veille(laisse(premier), "2026-12-25", { site: site(FERMEE) });
+      expect(lancements(deuxieme).map((a) => [a.chemin, a.corps])).toEqual([
+        ["repos/exemple/depot/actions/workflows/deploiement.yml/dispatches", { ref: "main" }],
+      ]);
+      expect(ouvertes(deuxieme)).toEqual([]);
+
+      const troisieme = veille(laisse(deuxieme), "2026-12-26", { site: site(FERMEE) });
+      expect(lancements(troisieme)).toEqual([]);
+      expect(ouvertes(troisieme)).toEqual([{ title: PAGES, body: expect.stringContaining("- /methode") }]);
+      // The robot repaired what it could: nothing is asked of the owner by e-mail.
+      expect(troisieme.sortie).toContain("alerte=false");
+
+      const rouverte = veille(laisse(troisieme), "2026-12-27", { issues: [issue(12, PAGES, "github-actions[bot]")] });
+      expect(suite(rouverte, 12)).toContain("PATCH /");
+      expect(JSON.parse(laisse(rouverte))).toEqual({ jour: "2026-12-27", fermees: {}, relance: null });
+    });
+
+    it("says at once a new deployment that the robot could not start", () => {
+      const hier = laisse(veille("", "2026-12-24", { site: site(FERMEE) }));
+      const r = veille(hier, "2026-12-25", { site: site(FERMEE), lancementRefuse: true });
+      expect(ouvertes(r)).toEqual([{ title: PAGES, body: expect.stringContaining("n'a pas pu relancer") }]);
+      expect(JSON.parse(laisse(r))).toMatchObject({ fermees: { "/methode": 2 }, relance: null });
+    });
+
+    it("keeps the day's memory even when GitHub refuses the issue", () => {
+      const relancee = JSON.stringify({ jour: "2026-12-25", fermees: { "/methode": 2 }, relance: "2026-12-25" });
+      const r = veille(relancee, "2026-12-26", { site: site(FERMEE), issuesRefusees: true });
+      expect(r.code).toBe(1);
+      expect(JSON.parse(laisse(r))).toEqual({ jour: "2026-12-26", fermees: { "/methode": 3 }, relance: "2026-12-25" });
+    });
+
+    it("deploys nothing for a paused project, whose own check says it", () => {
+      const pause: Page = { statut: 503, entetes: { "x-vercel-error": "DEPLOYMENT_PAUSED" }, texte: "paused" };
+      const partout = Object.fromEntries(["/robots.txt", ...PLANS, ...PAGES_CLES].map((a) => [a, pause]));
+      const hier = JSON.stringify({ jour: "2026-12-24", fermees: { "/methode": 1 }, relance: null });
+      const r = veille(hier, "2026-12-25", { site: partout });
+      expect(r.code, r.erreurs).toBe(0);
+      expect(r.resume).toContain("ce jour ne compte pas");
+      expect(r.appels.filter((a) => a.methode !== "GET")).toEqual([]);
+      expect(laisse(r)).toBe("");
+    });
+
+    it("says a refusal of the firewall in an issue, without a new deployment", () => {
+      const refus: Page = { statut: 403, entetes: { "x-vercel-mitigated": "deny" }, texte: "Forbidden" };
+      const hier = JSON.stringify({ jour: "2026-12-24", fermees: { "/methode": 1 }, relance: null });
+      const r = veille(hier, "2026-12-25", { site: site({ "/methode": refus }) });
+      expect(lancements(r)).toEqual([]);
+      expect(ouvertes(r)).toEqual([
+        { title: PAGES, body: expect.stringContaining("un nouveau déploiement n'y changerait rien") },
+      ]);
+    });
+
+    it("does not take a check of Vercel's firewall for a closed page", () => {
+      const defi: Page = { statut: 403, entetes: { "x-vercel-mitigated": "challenge" }, texte: "Security Checkpoint" };
+      const tout = veille("", "2026-12-24", { site: site({ "/robots.txt": defi }) });
+      expect(tout.code, tout.erreurs).toBe(0);
+      expect(tout.resume).toContain("ce jour ne compte pas");
+      expect(laisse(tout)).toBe("");
+      // One page alone behind it: nothing is said of it, and an open issue stays open.
+      const une = veille("", "2026-12-24", {
+        site: site({ "/methode": defi }),
+        issues: [issue(12, PAGES, "github-actions[bot]")],
+      });
+      expect(une.resume).toContain("19 ouvertes, 0 fermée(s), 1 sans réponse claire (Vercel a répondu à leur place)");
+      expect(suite(une, 12)).toEqual([]);
+    });
+
+    it("asks twice a page that does not answer, and reads robots.txt as an engine does when it is not there", () => {
+      const muette = veille("", "2026-12-24", { site: site({ "/methode": { muette: true } }) });
+      expect(muette.appels.filter((a) => a.chemin === "methode")).toHaveLength(2);
+      expect(muette.resume).toContain("- /methode ne répond pas");
+      const sans = veille("", "2026-12-24", { site: site({ "/robots.txt": { statut: 404 } }) });
+      expect(sans.resume).toContain("20 ouvertes");
+      const cassee = veille("", "2026-12-24", { site: site({ "/robots.txt": { statut: 500 } }) });
+      expect(cassee.resume).toContain("0 ouvertes, 20 fermée(s)");
+    });
+
+    it("reads nothing behind a closed door", () => {
+      for (const PORTE of ["fermee", "ouverte"]) {
+        const r = veille("", "2026-12-24", {}, { PORTE });
+        expect(r.code, r.erreurs).toBe(0);
+        expect(r.appels).toEqual([]);
+      }
+    });
+  });
+
+  describe("« poids »: what the deployment weighs", () => {
+    const POIDS = "Le poids du déploiement";
+    const dit = (octets: number) =>
+      JSON.stringify({
+        octets,
+        fichiers: 24_630,
+        pages: 4767,
+        familles: { radiographie: { pages: 2703, octets: 147_300_000 }, code: { pages: 0, octets: 3_800_000 } },
+      });
+    const peser = (env: Record<string, string>, issues: unknown[] = []) => lancer("poids", { issues }, env);
+    const ouvertes = (r: ReturnType<typeof lancer>) =>
+      r.appels.filter((a) => a.methode === "POST" && a.chemin === "repos/exemple/depot/issues").map((a) => a.corps);
+
+    it("opens an issue past the budget, and closes it under", () => {
+      const lourd = peser({ POIDS_LU: "true", POIDS: dit(POIDS_MAX + 1) });
+      expect(lourd.code, lourd.erreurs).toBe(0);
+      expect(ouvertes(lourd)).toEqual([
+        { title: POIDS, body: expect.stringContaining("radiographie (147 Mo), code (4 Mo)") },
+      ]);
+      // A budget holds nothing back and asks nothing of the owner.
+      expect(lourd.sortie).toContain("alerte=false");
+      const juste = peser({ POIDS_LU: "true", POIDS: dit(POIDS_MAX) }, [issue(13, POIDS, "github-actions[bot]")]);
+      expect(juste.resume).toContain("4767 pages, 24630 fichiers");
+      expect(suite(juste, 13)).toContain("PATCH /");
+    });
+
+    it("says a build that no longer gives its weight, and is silent about a log that Vercel did not give", () => {
+      for (const illisible of ["", "{}", dit(0)]) {
+        const muet = peser({ POIDS_LU: "true", POIDS: illisible });
+        expect(muet.code, muet.erreurs).toBe(0);
+        expect(ouvertes(muet)).toEqual([{ title: POIDS, body: expect.stringContaining("ne dit plus son poids") }]);
+      }
+      for (const POIDS_LU of ["false", ""]) {
+        const absent = peser({ POIDS_LU, POIDS: "" });
+        expect(absent.code, absent.erreurs).toBe(0);
+        expect(absent.appels).toEqual([]);
+        expect(absent.resume).toContain("ne s'est pas lu");
+      }
     });
   });
 

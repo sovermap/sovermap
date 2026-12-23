@@ -18,7 +18,8 @@ name: Déploiement
 # catch up: they deploy only data that the production does not serve yet, late data that its pages do not say yet, or
 # « main » after a deployment that failed. A security update leaves at once (the planned merge starts this workflow by
 # hand: fusion-planifiee.yml), and so does any start by hand; the monthly check starts one when the last deployment is
-# 25 days old (security.txt's date). Behind a closed door there is no production of the day to wait for: a merge is
+# 25 days old (security.txt's date), and the daily check one, once, when a key page has been closed to the search
+# engines for two days (controle-quotidien.yml). Behind a closed door there is no production of the day to wait for: a merge is
 # deployed by the next run. When the collection fails for days, a merge that cannot wait is started by hand. A failure
 # opens the issue « Déploiement en échec », without an e-mail; the production keeps serving the version before it. The
 # robot tries again with the next run (each freshness check, every six hours), three failures a day at most besides a
@@ -338,6 +339,9 @@ jobs:
     environment: production
     permissions:
       contents: read
+    outputs:
+      poids_lu: ${{ steps.poids.outputs.lu }}
+      poids: ${{ steps.poids.outputs.poids }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -353,6 +357,42 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: node scripts/deploiement/nettoyer.mjs
+      # What the build said it weighs, in its log (scripts/poids-deploiement.ts): read here, where the token is.
+      - name: Ce que pèse le déploiement
+        id: poids
+        continue-on-error: true
+        env:
+          JETON_VERCEL: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: node scripts/deploiement/poids.mjs
+
+  # The weight held against its budget (docs/quotas.md): past it, an issue. Nothing is held back for it, and whatever goes
+  # wrong here never turns a deployment red. Behind a closed door the few pages left say nothing of the site's weight.
+  poids:
+    needs: [deployer, nettoyer]
+    if: "!cancelled() && needs.deployer.result == 'success' && needs.deployer.outputs.porte == 'ouverte'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # opens or closes the issue of the weight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_number }}
+          WORKFLOW: ${{ github.workflow }}
+          POIDS_LU: ${{ needs.nettoyer.outputs.poids_lu }}
+          POIDS: ${{ needs.nettoyer.outputs.poids }}
+        run: node scripts/controle/controle.mjs poids
 
   # A failure, or an interrupted run, opens the issue « Déploiement en échec » (no e-mail); a success seen by
   # probe:prod closes it; a success unseen (the Checkpoint) closes nothing, and says so in its own issue.

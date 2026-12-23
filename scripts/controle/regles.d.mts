@@ -15,6 +15,8 @@ export const TITRES: Readonly<
     | "archive"
     | "domaine"
     | "pause"
+    | "pages"
+    | "poids"
     | "mois"
     | "deploiementGele",
     string
