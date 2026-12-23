@@ -175,40 +175,48 @@ function toutEntiere(f: Film, quoi: string, info: TestInfo) {
   ).toBeLessThanOrEqual(0.1);
 }
 
+/** The film of a click on the link of a page that leads to another. */
+const filmDUnClic = (page: Page, depuis: string, vers: string) =>
+  film(page, async () => {
+    await page.goto(depuis);
+    await page.evaluate(() => document.fonts.ready);
+    // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
+    if (depuis === "/territoires") {
+      await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
+      await page.locator("#t-35").click();
+    }
+    const liens = page.locator(`a[href="${vers}"]`);
+    // A link in the menu: the lists around it that this screen shows are opened, the outer one first.
+    if ((await liens.filter({ visible: true }).count()) === 0)
+      for (const liste of await page.locator("details", { has: liens }).all()) {
+        const titre = liste.locator("> summary");
+        if ((await titre.isVisible()) && (await liste.getAttribute("open")) === null) await titre.click();
+      }
+    const lien = liens.filter({ visible: true }).first();
+    await lien.scrollIntoViewIfNeeded();
+    await lien.hover();
+    await page.waitForTimeout(300);
+    const avant = await zoneDuGlobe(page);
+    const images = await filmer(page, async () => {
+      await lien.click();
+      await page.waitForURL(`**${vers}`);
+    });
+    return { images, mesures: await ecarts(page, images, avant) };
+  });
+
+/** The new page comes whole, straight after the one before: no empty frame between the two. */
+function sansTrou(f: Film, quoi: string, info: TestInfo) {
+  toutEntiere(f, quoi, info);
+  expect(
+    f.mesures.findIndex((m) => m.vide),
+    "une image vide entre les deux pages",
+  ).toBe(-1);
+}
+
 for (const [depuis, vers] of TRAJETS) {
   test(`arrivée : de ${depuis} à ${vers}, la page arrive d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    const f = await film(page, async () => {
-      await page.goto(depuis);
-      await page.evaluate(() => document.fonts.ready);
-      // The map of the territories offers the page of a région once the région is chosen (a click on its shape).
-      if (depuis === "/territoires") {
-        await expect(page.locator(".carte-descente")).toHaveAttribute("data-pret", "oui");
-        await page.locator("#t-35").click();
-      }
-      const liens = page.locator(`a[href="${vers}"]`);
-      // A link in the menu: the lists around it that this screen shows are opened, the outer one first.
-      if ((await liens.filter({ visible: true }).count()) === 0)
-        for (const liste of await page.locator("details", { has: liens }).all()) {
-          const titre = liste.locator("> summary");
-          if ((await titre.isVisible()) && (await liste.getAttribute("open")) === null) await titre.click();
-        }
-      const lien = liens.filter({ visible: true }).first();
-      await lien.scrollIntoViewIfNeeded();
-      await lien.hover();
-      await page.waitForTimeout(300);
-      const avant = await zoneDuGlobe(page);
-      const images = await filmer(page, async () => {
-        await lien.click();
-        await page.waitForURL(`**${vers}`);
-      });
-      return { images, mesures: await ecarts(page, images, avant) };
-    });
-    toutEntiere(f, `${depuis} → ${vers} (${info.project.name})`, info);
-    expect(
-      f.mesures.findIndex((m) => m.vide),
-      "une image vide entre les deux pages",
-    ).toBe(-1);
+    sansTrou(await filmDUnClic(page, depuis, vers), `${depuis} → ${vers} (${info.project.name})`, info);
     expect(await page.evaluate(() => document.getAnimations().length), "animations").toBe(0);
   });
 }
@@ -230,14 +238,45 @@ test("arrivée : le retour à l'accueil arrive d'un seul coup", async ({ page, b
   toutEntiere(f, `retour à / (${info.project.name})`, info);
 });
 
+const filmDUnChargement = (page: Page, chemin: string) =>
+  film(page, async () => {
+    await page.goto("about:blank");
+    const images = await filmer(page, () => page.goto(chemin));
+    return { images, mesures: await ecarts(page, images) };
+  });
+
 for (const chemin of CHARGEMENTS) {
   test(`arrivée : ${chemin} chargée directement s'affiche d'un seul coup`, async ({ page, browserName }, info) => {
     test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
-    const f = await film(page, async () => {
-      await page.goto("about:blank");
-      const images = await filmer(page, () => page.goto(chemin));
-      return { images, mesures: await ecarts(page, images) };
+    toutEntiere(await filmDUnChargement(page, chemin), `${chemin} (${info.project.name})`, info);
+  });
+}
+
+// A name holds « Š », of the second half of the fonts: a file more, that a browser asks for by itself only once the page is
+// laid out, and until then it draws no word of that font (components/pli/polices.tsx). However late the file comes, the
+// page comes whole: at its first load, and after a click, where the page before stays on the screen.
+const NOMS_RARES: readonly (readonly [depuis: string | null, vers: string])[] = [
+  [null, "/societes"],
+  [null, "/en/societes"],
+  [null, "/societes/imperva-inc"],
+  ["/", "/societes"],
+  ["/societes", "/societes/imperva-inc"],
+];
+for (const [depuis, vers] of NOMS_RARES) {
+  test(`arrivée : ${depuis === null ? vers : `de ${depuis} à ${vers}`}, avec la police d'un nom en retard`, async ({
+    page,
+    browserName,
+  }, info) => {
+    test.skip(browserName !== "chromium", "le film image par image vient du protocole de Chromium");
+    let demandes = 0;
+    await page.route(/latin_ext/, async (route) => {
+      demandes += 1;
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
     });
-    toutEntiere(f, `${chemin} (${info.project.name})`, info);
+    const quoi = `${depuis ?? "chargement"} → ${vers} (${info.project.name})`;
+    if (depuis === null) toutEntiere(await filmDUnChargement(page, vers), quoi, info);
+    else sansTrou(await filmDUnClic(page, depuis, vers), quoi, info);
+    expect(demandes, "la police du nom est demandée").toBeGreaterThan(0);
   });
 }

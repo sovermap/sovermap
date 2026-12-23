@@ -1,14 +1,17 @@
 "use client";
 
-import { type ComponentType, createElement, Fragment, type ReactNode } from "react";
+import { type ComponentType, createElement, Fragment, type ReactNode, use } from "react";
 import { COMMUNS } from "./communs";
 import type { Attributs, Forme, Noeud } from "./forme";
+import { policesAttendues } from "./polices";
 import { REGISTRE } from "./registre";
 
 const estAttributs = (v: unknown): v is Attributs => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** Writes a folded page back (forme.ts): the same tags, the same texts, in the server's HTML and in the browser. */
-export function Deplier({ g, n, t = [] }: Forme) {
+export function Deplier({ g, n, t = [], p }: Forme) {
+  const attendues = p === undefined ? null : policesAttendues(p);
+  if (attendues !== null) use(attendues);
   const ouvrir = (noeud: Noeud): ReactNode => {
     if (typeof noeud === "string") return noeud;
     if (typeof noeud === "number") return t[noeud];
